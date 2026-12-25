@@ -262,8 +262,8 @@
 "start.when.check" = "À vérifier";
 "returns.refund.by" = "Argent attendu d’ici au %@";
 "pickup.done.long" = "Je l’ai retiré";
-"pickup.done.short" = "Je l’ai retiré";
-"returns.done.sent.short" = "Je l’ai envoyé";
+"pickup.done.short" = "Retiré";
+"returns.done.sent.short" = "Envoyé";
 "returns.done.sent" = "Je l’ai envoyé";
 "returns.done.money" = "Argent reçu";
 "action.change" = "Modifier";
@@ -293,6 +293,11 @@
 "returns.refund.about" = "Argent attendu vers le %@";
 "returns.estimate" = "Estimation : 14 jours";
 "returns.refund.due" = "L’argent devrait être là.";
-"returns.refund.look" = "Vérifie.";
 "remind.refund.none" = "L’argent pour « %@ » est-il revenu ? Vérifie maintenant.";
 "detail.expects" = "Attendu %@";
+"row.days" = "encore %d jours";
+"row.tomorrow" = "jusqu’à demain";
+"row.look" = "Vérifier chez %@";
+"returns.estimated" = "estimé à 14 jours";
+"returns.refund.amount" = "%@ devraient être là";
+"returns.refund.due.row" = "L’argent devrait être là (estimé)";

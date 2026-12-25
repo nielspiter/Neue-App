@@ -262,8 +262,8 @@
 "start.when.check" = "Check";
 "returns.refund.by" = "Money expected by %@";
 "pickup.done.long" = "I picked it up";
-"pickup.done.short" = "Picked it up";
-"returns.done.sent.short" = "Sent it back";
+"pickup.done.short" = "Picked up";
+"returns.done.sent.short" = "Sent";
 "returns.done.sent" = "I sent it back";
 "returns.done.money" = "Money received";
 "action.change" = "Edit";
@@ -293,6 +293,11 @@
 "returns.refund.about" = "Money expected by about %@";
 "returns.estimate" = "Estimate: 14 days";
 "returns.refund.due" = "Money should be here.";
-"returns.refund.look" = "Take a look.";
 "remind.refund.none" = "Is the money for “%@” back? Check now.";
 "detail.expects" = "Expected %@";
+"row.days" = "%d days left";
+"row.tomorrow" = "until tomorrow";
+"row.look" = "Check with %@";
+"returns.estimated" = "estimated after 14 days";
+"returns.refund.amount" = "%@ should be here";
+"returns.refund.due.row" = "Money should be here (estimated)";

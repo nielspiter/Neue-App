@@ -18,7 +18,11 @@ enum DemoData {
         try? context.save()
     }
 
-    private static func tag(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+    /// Tag mit fester Uhrzeit vor 9:41, der Uhr auf den Fotos. Ohne Angabe 7:05.
+    private static func tag(_ n: Int, _ stunde: Int = 7, _ minute: Int = 5) -> Date {
+        let tag = Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now
+        return Calendar.current.date(bySettingHour: stunde, minute: minute, second: 0, of: tag) ?? tag
+    }
 
     private static var zaehler: UInt8 = 0
 
@@ -32,12 +36,16 @@ enum DemoData {
                                 erwartet: Int? = nil, seit: Int = 2) -> Shipment {
         let nummern = ["dpd": "01505012345678", "hermes": "H1001234567890123456", "gls": "12345678901", "ups": "1Z999AA10123456784",
                        "amazon": "TBA123456789012", "dpag": "RR123456785DE", "postat": "1234567890123456789012"]
+        let id = kennung(form)
+        // Am selben Tag Eingetragenes behält seine Reihenfolge: je Sendung eine Sekunde später.
         let s = Shipment(number: nummern[dienst.id] ?? "00340434161234564418", carrierID: dienst.id,
-                         title: schluessel.isEmpty ? "" : T(schluessel), createdAt: tag(-seit))
-        s.uuid = kennung(form)
+                         title: schluessel.isEmpty ? "" : T(schluessel), createdAt: tag(-seit).addingTimeInterval(Double(zaehler)))
+        s.uuid = id
         if stand != .added {
-            s.record(.inTransit, at: tag(-1))
-            if stand != .inTransit { s.record(stand, at: stand == .outForDelivery || stand == .pickupReady ? .now : tag(-1)) }
+            // Erst heute Eingetragenes war auch erst heute unterwegs.
+            s.record(.inTransit, at: tag(-min(1, seit), 7, 30))
+            let heute = stand == .outForDelivery || stand == .pickupReady
+            if stand != .inTransit { s.record(stand, at: tag(heute ? 0 : -min(1, seit), 8, 12)) }
         }
         s.expectedDate = erwartet.map { tag($0) }
         return s

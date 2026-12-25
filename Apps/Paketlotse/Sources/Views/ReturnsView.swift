@@ -15,9 +15,7 @@ struct ReturnsView: View {
     @State private var fragt: ReturnCase?
     @State private var erledigteOffen = UserDefaults.standard.bool(forKey: "shotDone")
     /// „Ich hab’s abgeschickt“ getippt: Das Band reißt, der Karton geht zu, dann erst gilt es.
-    @State private var gerissen = false
-    /// „Hab’s abgeschickt“ in einer Zeile getippt: Ihr kleines Band reißt.
-    @State private var reisst: UUID?
+    @State private var riss: CGFloat = 0
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
@@ -30,10 +28,11 @@ struct ReturnsView: View {
                 oberes(oben)
                 if !weitere.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
+                        Trennung()
                         ForEach(weitere) { zeile($0) }
                     }
-                    // 24 davor und danach; 12 davon bringen die Zeilen mit.
-                    .padding(.vertical, 12)
+                    // 24 danach; 12 davon bringt die letzte Zeile mit.
+                    .padding(.bottom, 12)
                 } else {
                     Color.clear.frame(height: Mass.luecke)
                 }
@@ -54,10 +53,8 @@ struct ReturnsView: View {
     @ViewBuilder
     private func oberes(_ oben: RetourenKopf) -> some View {
         switch oben {
-        case .schicken(let r), .ohneFrist(let r): eine(r, knopf: T("returns.done.sent"), umriss: false) { schicken(r) }
-        // Verpasst oder Geld nicht da: kein schwarzer Knopf, denn zuerst heißt es nachfragen oder nachsehen.
-        case .verpasst(let r): eine(r, knopf: T("returns.done.sent"), umriss: true) { schicken(r) }
-        case .geldFehlt(let r): eine(r, knopf: T("returns.done.money"), umriss: true) { geld(r) }
+        case .schicken(let r), .ohneFrist(let r), .verpasst(let r): eine(r, knopf: T("returns.done.sent")) { schicken(r) }
+        case .geldFehlt(let r): eine(r, knopf: T("returns.done.money")) { geld(r) }
         case .summe(let betrag, let anzahl): summe(betrag, anzahl)
         case .leer:
             LeerSeite(titel: T("returns.empty.title"), satz: T("returns.empty.text"), knopf: T("returns.add"),
@@ -67,7 +64,7 @@ struct ReturnsView: View {
         }
     }
 
-    private func eine(_ r: ReturnCase, knopf: String, umriss: Bool, _ erledigen: @escaping () -> Void) -> some View {
+    private func eine(_ r: ReturnCase, knopf: String, _ erledigen: @escaping () -> Void) -> some View {
         let schritt = RetourenSchritt(r, now: nav.heute)
         let laeuft = r.phase == .toSend && FristBand.make(bis: r.returnBy, now: nav.heute) != nil
         return VStack(alignment: .leading, spacing: gross ? 20 : Mass.luecke) {
@@ -76,11 +73,12 @@ struct ReturnsView: View {
                 if gross {
                     VStack(alignment: .leading, spacing: Mass.eng) {
                         LageText(lage: schritt.lage).fixedSize(horizontal: false, vertical: true)
+                        if !schritt.zusatz.isEmpty { Text(schritt.zusatz).schrift(.unterzeile).foregroundStyle(Palette.neben) }
                         if !schritt.rat.isEmpty { Text(schritt.rat).schrift(.unterzeile).foregroundStyle(Palette.text) }
-                        if laeuft { FristGross(bis: r.returnBy, gerissen: gerissen) }
+                        if laeuft { FristGross(bis: r.returnBy, riss: riss) }
                     }
                 } else if laeuft {
-                    FristGross(bis: r.returnBy, gerissen: gerissen)
+                    FristGross(bis: r.returnBy, riss: riss)
                 }
             }
             .contentShape(Rectangle())
@@ -92,7 +90,7 @@ struct ReturnsView: View {
             .accessibilityAction { editing = r }
             .accessibilityAction(named: T("action.delete")) { fragt = r }
             .accessibilityIdentifier("returnsHeader")
-            KnopfZeile(knopf: knopf, umriss: umriss, gesperrt: gerissen, name: r.title, kennung: "returnDone", aendern: { editing = r }, erledigen: erledigen)
+            KnopfZeile(knopf: knopf, gesperrt: riss > 0, name: r.title, kennung: "returnDone", aendern: { editing = r }, erledigen: erledigen)
         }
         .id(r.uuid)
         .transition(.opacity)
@@ -100,21 +98,18 @@ struct ReturnsView: View {
 
     private func kopf(_ r: ReturnCase, _ schritt: RetourenSchritt) -> some View {
         // Beim Abschicken geht der Karton schon zu, während das Band reißt.
-        let motiv: KopfMotiv = gerissen ? .paket(PaketForm(r.uuid)) : KopfMotiv(r)
+        let motiv: KopfMotiv = riss > 0 ? .paket(PaketForm(r.uuid)) : KopfMotiv(r)
         return Group {
             if gross {
-                Kopf(titel: r.title, unter: [r.shop, r.amountText].filter { !$0.isEmpty }.joined(separator: "\n"), motiv: nil)
+                Kopf(titel: r.title, unter: schritt.angaben.joined(separator: "\n"), motiv: nil)
             } else {
-                Kopf(titel: r.title, lage: schritt.lage, unter: r.ladenUndBetrag, rat: schritt.rat, motiv: motiv, hoechstens: 3)
+                Kopf(titel: r.title, lage: schritt.lage, unter: schritt.unter, rat: schritt.rat, motiv: motiv, hoechstens: 3)
             }
         }
     }
 
     private func vorlesen(_ r: ReturnCase, _ schritt: RetourenSchritt) -> String {
-        var teile = [KopfWorte.satz(titel: r.title, lage: schritt.lage, unter: r.ladenUndBetrag, rat: schritt.rat)]
-        if r.phase == .toSend, case .laeuft(let tage) = Frist(r.returnBy, now: nav.heute) { teile.append(tage == 1 ? T("slip.day") : T("slip.days", tage)) }
-        if r.phase == .toSend, Frist(r.returnBy, now: nav.heute) == .letzterTag { teile.append(T("slip.today")) }
-        return teile.joined(separator: ", ")
+        ([KopfWorte.satz(titel: r.title, lage: schritt.lage, unter: schritt.unter, rat: schritt.rat)] + r.tageGesprochen(now: nav.heute)).joined(separator: ", ")
     }
 
     /// Alles ist unterwegs zurück: das Geld, das noch kommt. Ohne einen einzigen Betrag die Zahl der offenen, nie eine Summe von null.
@@ -132,18 +127,25 @@ struct ReturnsView: View {
     // MARK: Zeilen
 
     private func zeile(_ r: ReturnCase) -> some View {
-        let ganz = RetourenSchritt(r, now: nav.heute), schritt = ganz.zeile
+        let schritt = RetourenSchritt(r, now: nav.heute).zeile
         let schicken = r.phase == .toSend
-        // Der Satz zum Geld darf umbrechen, nur nicht mitten im Datum.
-        let frist = schicken ? schritt.text : NebenMass.laengstesStueck(schritt.text, stufe)
-        return NebenZeile(name: r.title, knopf: T(schicken ? "returns.done.sent.short" : "returns.done.money"), frist: frist,
+        // Höchstens drei Zeilen: Name, Laden und Betrag, was als Nächstes kommt.
+        return NebenZeile(name: r.title, knopf: T(schicken ? "returns.done.sent.short" : "returns.done.money"), breitester: r.ladenUndBetrag,
                           vorlesen: r.vorlesen(now: nav.heute), tippen: { editing = r }, erledigen: { schicken ? zeileSchicken(r) : geld(r) }) {
-            Text(r.title.zahlBleibt).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
-            if !r.shop.isEmpty { Text(r.shop).schrift(.neben).foregroundStyle(Palette.neben) }
-            if !r.amountText.isEmpty { Text(r.amountText).schrift(.neben).foregroundStyle(Palette.neben) }
-            Text(schritt.text).schrift(schritt.ton == .warnt ? .nebenStark : .neben).foregroundStyle(LageText.farbe(schritt.ton))
-            if !ganz.schaetzung.isEmpty { Text(ganz.schaetzung).schrift(.neben).foregroundStyle(Palette.neben) }
-            if schicken { KleinesBand(bis: r.returnBy, gerissen: reisst == r.uuid) }
+            EmptyView()
+        } daneben: {
+            Text(r.title.zahlBleibt).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 1)
+            if gross {
+                ForEach([r.shop, r.amountText].filter { !$0.isEmpty }, id: \.self) { Text($0).schrift(.neben).foregroundStyle(Palette.neben) }
+            } else {
+                LadenZeile(laden: r.shop, betrag: r.amountText)
+            }
+        } unten: {
+            if schicken, let frist = FristZeile.make(r.returnBy, now: nav.heute) {
+                FristText(zeile: frist)
+            } else {
+                Text(schritt.text).schrift(schritt.ton == .warnt ? .nebenStark : .neben).foregroundStyle(LageText.farbe(schritt.ton))
+            }
         }
         .modifier(RetourenMenue(loeschen: { fragt = r }))
         .accessibilityAction(named: T("action.delete")) { fragt = r }
@@ -207,32 +209,25 @@ struct ReturnsView: View {
 
     /// Der große Knopf: Das Band reißt, der offene Karton blendet zum geschlossenen.
     private func schicken(_ r: ReturnCase) {
-        guard !gerissen, nav.tippFrei() else { return }
+        guard riss == 0, nav.tippFrei(dauer: AppNav.bewegungsPause) else { return }
         Haptics.tap()
         Task { @MainActor in
-            withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeIn(duration: 0.45)) { gerissen = true }
+            withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeIn(duration: 0.45)) { riss = 1 }
             try? await Task.sleep(for: .milliseconds(ruhig ? 250 : 500))
             abgeschickt(r)
-            gerissen = false
+            riss = 0
+            nav.tippPauseNeu()
         }
     }
 
     private func zeileSchicken(_ r: ReturnCase) {
         guard nav.tippFrei() else { return }
-        Haptics.tap()
-        Task { @MainActor in
-            if !ruhig, !gross, FristBand.kleineFelder(bis: r.returnBy, now: nav.heute) != nil {
-                withAnimation(.easeIn(duration: 0.45)) { reisst = r.uuid }
-                try? await Task.sleep(for: .milliseconds(450))
-            }
-            abgeschickt(r)
-            reisst = nil
-        }
+        Haptics.success()
+        abgeschickt(r)
     }
 
     private func abgeschickt(_ r: ReturnCase) {
         withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.abgeschickt(r, in: context) }
-        nav.tippPauseNeu()
     }
 
     private func geld(_ r: ReturnCase) {
@@ -319,10 +314,13 @@ struct ReturnEditor: View {
     /// Bei einer bestehenden steht unter dem Titel, was los ist.
     private var kopf: some View {
         let titel = T(existing == nil ? "returns.new" : "returns.edit")
-        let lage = existing.map { RetourenSchritt($0, now: nav.heute).lage }
-        return Kopf(titel: titel.zweizeilig, lage: lage, motiv: .paket(form, art: sent ? .zu : .offen))
+        let schritt = existing.map { RetourenSchritt($0, now: nav.heute) }
+        let lage = schritt?.lage
+        // „Schätzung: 14 Tage“ steht nur hier, in der Liste genügt „bis etwa“.
+        let unter = schritt.map { $0.zusatz.isEmpty ? $0.schaetzung : $0.zusatz } ?? ""
+        return Kopf(titel: titel.zweizeilig, lage: lage, unter: unter, motiv: .paket(form, art: sent ? .zu : .offen))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(KopfWorte.satz(titel: titel, lage: lage))
+            .accessibilityLabel(KopfWorte.satz(titel: titel, lage: lage, unter: unter))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -356,8 +354,8 @@ struct ReturnEditor: View {
         if sent {
             DatumZeile(titel: T("returns.step.sent"), leer: "", tag: Binding(get: { sentAt }, set: { neu in
                 guard let neu else { return }
+                refundBy = Ledger.refundBy(bisher: refundBy, alterVersand: sentAt, neuerVersand: neu)
                 sentAt = neu
-                refundBy = Ledger.defaultRefundBy(sentAt: neu)
             }), entfernbar: false)
             feld(T("add.number")) {
                 ClearField(T("returns.placeholder.optional"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled()

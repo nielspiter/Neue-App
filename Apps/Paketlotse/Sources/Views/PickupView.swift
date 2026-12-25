@@ -9,7 +9,7 @@ struct AbholTeil: View {
     let sendung: Shipment
     var zweizeilig = false
     var luecke = Mass.luecke
-    var gerissen = false
+    var riss: CGFloat = 0
     var weg = false
     /// In der Einzelansicht öffnet der Code die Angaben, auf „Abholen“ nicht: Dort hält man ihn jemandem hin.
     var codeTippen: (() -> Void)? = nil
@@ -53,11 +53,11 @@ struct AbholTeil: View {
                 band
             }
         }
-        KnopfZeile(knopf: T("pickup.done.long"), gesperrt: gerissen || weg, dazwischen: gross ? sendung.placeText : "", name: sendung.displayTitle,
+        KnopfZeile(knopf: T("pickup.done.long"), gesperrt: riss > 0 || weg, dazwischen: gross ? sendung.placeText : "", name: sendung.displayTitle,
                    kennung: "pickedUp", aendern: { aendern(false) }, erledigen: abholen)
     }
 
-    private var band: some View { FristGross(bis: sendung.pickupDeadline, abholung: sendung.uuid, gerissen: gerissen) }
+    private var band: some View { FristGross(bis: sendung.pickupDeadline, abholung: sendung.uuid, riss: riss) }
 
     @ViewBuilder
     private var ohneCode: some View {
@@ -67,7 +67,8 @@ struct AbholTeil: View {
                 .accessibilityIdentifier("enterCode")
             Button(T("pickup.done.long"), action: abholen)
                 .buttonStyle(UmrissStil())
-                .allowsHitTesting(!gerissen && !weg)
+                .modifier(BlassNachTipp())
+                .allowsHitTesting(riss == 0 && !weg)
                 .accessibilityLabel(T("action.named", sendung.displayTitle, T("pickup.done.long")))
                 .accessibilityIdentifier("pickedUp")
         }
@@ -84,11 +85,9 @@ struct PickupView: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query private var shipments: [Shipment]
-    /// „Ich hab’s abgeholt“ getippt: erst reißt das Band, dann gleitet der Code weg, dann erst gilt es.
-    @State private var gerissen = false
+    /// „Ich hab’s abgeholt“ getippt: erst reißt das Band, dann geht der Karton auf, dann gleitet der Code weg, dann erst gilt es.
+    @State private var abriss = Abriss.start
     @State private var weg = false
-    /// „Hab’s abgeholt“ in einer Zeile getippt: Ihr kleines Band reißt.
-    @State private var reisst: UUID?
     @State private var bearbeiten: Bearbeitung?
     /// „Paket auswählen“ auf der leeren Seite.
     @State private var waehlt = false
@@ -155,8 +154,8 @@ struct PickupView: View {
 
     private func eine(_ s: Shipment, allein: Bool) -> some View {
         VStack(alignment: .leading, spacing: gross ? 20 : luecke) {
-            kopf(s).opacity(weg ? 0 : 1)
-            AbholTeil(sendung: s, zweizeilig: allein && passtZweizeilig(s), luecke: luecke, gerissen: gerissen, weg: weg,
+            kopf(s).environment(\.abriss, abriss).opacity(weg ? 0 : 1)
+            AbholTeil(sendung: s, zweizeilig: allein && passtZweizeilig(s), luecke: luecke, riss: abriss.riss, weg: weg,
                       aendern: { bearbeiten = Bearbeitung(sendung: s, code: $0) }, abholen: { abholen(s) })
         }
         .id(s.uuid)
@@ -185,7 +184,7 @@ struct PickupView: View {
         .modifier(SendungsMenue(sendung: s))
     }
 
-    /// Zwei Zeilen nur, wenn bis zum Knopf alles über die Leiste passt. Auf dem kleinen iPhone fällt der Code mit langem Namen
+    /// Zwei Zeilen nur, wenn alles bis „Ändern“ über die Leiste passt. Auf dem kleinen iPhone fällt der Code mit langem Namen
     /// oder solange „Rückgängig“ zu sehen ist auf eine Zeile.
     private func passtZweizeilig(_ s: Shipment) -> Bool {
         guard s.codeInZweiZeilen else { return false }
@@ -196,7 +195,7 @@ struct PickupView: View {
         let code = GrosserCode.hoehe(s.codeText, breite: breite, zweizeilig: true)
         let frist = s.pickupDeadline == nil ? 52 : FristGross.hoehe(s.pickupDeadline, now: nav.heute, stufe: stufe)
         let luecken = (frist > 0 ? 3 : 2) * luecke
-        return Mass.statusleiste + Mass.titelOben + kopf.hoehe + code + frist + 48 + luecken <= platzBis
+        return Mass.statusleiste + Mass.titelOben + kopf.hoehe + code + frist + KnopfZeile.hoehe(stufe) + luecken <= platzBis
     }
 
     /// Dasselbe bei sehr großer Schrift: „Ich hab’s abgeholt“ steht ganz über der Leiste, mindestens zwölf darüber.
@@ -213,22 +212,16 @@ struct PickupView: View {
     }
 
     private func abholen(_ s: Shipment) {
-        guard nav.tippFrei() else { return }
+        guard abriss == Abriss(), nav.tippFrei(dauer: AppNav.bewegungsPause) else { return }
         Haptics.tap()
         Task { @MainActor in
-            if ruhig {
-                withAnimation(.easeInOut(duration: 0.2)) { weg = true }
-                try? await Task.sleep(for: .milliseconds(200))
-            } else {
-                withAnimation(.easeIn(duration: 0.45)) { gerissen = true }
-                try? await Task.sleep(for: .milliseconds(450))
-                withAnimation(.easeInOut(duration: 0.25)) { weg = true }
-                try? await Task.sleep(for: .milliseconds(300))
-            }
+            await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross)
+            withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.25)) { weg = true }
+            try? await Task.sleep(for: .milliseconds(ruhig ? 200 : 300))
             nav.pickupID = nil
             withAnimation(.easeInOut(duration: 0.2)) {
                 nav.angekommen(s, in: context)
-                gerissen = false
+                abriss = Abriss()
                 weg = false
             }
             nav.tippPauseNeu()
@@ -239,18 +232,19 @@ struct PickupView: View {
     /// Weitere Abholungen: Tippen auf den Text tauscht sie nach oben, der Knopf erledigt genau diese.
     private func weitere(_ liste: [Shipment]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !liste.isEmpty { Trennung() }
             ForEach(liste) { s in
-                let knopf = T("pickup.done.short")
-                NebenZeile(name: s.displayTitle, knopf: knopf, frist: s.fristKurz(now: nav.heute)?.text ?? "", vorlesen: s.vorlesenAbholung(now: nav.heute),
+                NebenZeile(name: s.displayTitle, knopf: T("pickup.done.short"), vorlesen: s.vorlesenAbholung(now: nav.heute),
                            tippen: { tauschen(s) }, erledigen: { erledigt(s) }) {
                     Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
-                    AbholAngaben(sendung: s, gerissen: reisst == s.uuid)
+                } daneben: {
+                    AbholCode(sendung: s)
+                } unten: {
+                    AbholRest(sendung: s)
                 }
                 .modifier(SendungsMenue(sendung: s))
             }
         }
-        // 24 unter der Knopfzeile; 12 davon bringt die erste Zeile mit.
-        .padding(.top, liste.isEmpty ? 0 : 12)
     }
 
     private func tauschen(_ s: Shipment) {
@@ -260,16 +254,8 @@ struct PickupView: View {
 
     private func erledigt(_ s: Shipment) {
         guard nav.tippFrei() else { return }
-        Haptics.tap()
-        Task { @MainActor in
-            if !ruhig, !gross, FristBand.kleineFelder(bis: s.pickupDeadline, now: nav.heute) != nil {
-                withAnimation(.easeIn(duration: 0.45)) { reisst = s.uuid }
-                try? await Task.sleep(for: .milliseconds(450))
-            }
-            withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
-            reisst = nil
-            nav.tippPauseNeu()
-        }
+        Haptics.success()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
     }
 }
 

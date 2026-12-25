@@ -262,8 +262,8 @@
 "start.when.check" = "Nakijken";
 "returns.refund.by" = "Geld verwacht t/m %@";
 "pickup.done.long" = "Ik heb het opgehaald";
-"pickup.done.short" = "Heb ’t opgehaald";
-"returns.done.sent.short" = "Heb ’t verstuurd";
+"pickup.done.short" = "Opgehaald";
+"returns.done.sent.short" = "Verstuurd";
 "returns.done.sent" = "Ik heb het verstuurd";
 "returns.done.money" = "Geld is binnen";
 "action.change" = "Wijzigen";
@@ -293,6 +293,11 @@
 "returns.refund.about" = "Geld verwacht rond %@";
 "returns.estimate" = "Schatting: 14 dagen";
 "returns.refund.due" = "Het geld zou er moeten zijn.";
-"returns.refund.look" = "Kijk even na.";
 "remind.refund.none" = "Is het geld voor “%@” terug? Controleer het nu.";
 "detail.expects" = "Verwacht %@";
+"row.days" = "nog %d dagen";
+"row.tomorrow" = "t/m morgen";
+"row.look" = "Kijk bij %@";
+"returns.estimated" = "geschat na 14 dagen";
+"returns.refund.amount" = "%@ zou er moeten zijn";
+"returns.refund.due.row" = "Het geld zou er moeten zijn (geschat)";

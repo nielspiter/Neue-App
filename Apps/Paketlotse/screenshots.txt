@@ -34,6 +34,8 @@
 32-sendung-unterwegs -shotStage 2 -seedDemo YES -demo ohne -shotDetail way
 33-sendung-erwartet -shotStage 2 -seedDemo YES -shotDetail day
 34-retouren-geld-eigener-tag -shotStage 2 -seedDemo YES -startTab returns -demoReturns eigenertag
+35-abholen-band-halb-gerissen -shotStage 2 -seedDemo YES -startTab pickup -shotTear halb
+36-abholen-karton-offen -shotStage 2 -seedDemo YES -startTab pickup -shotTear offen
 # Proben aus dem Entwurf
 40-code-4-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 4829
 41-code-5-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 48291
@@ -97,6 +99,9 @@
 101-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 102-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 103-abholen-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+104-start-abholung-groesste-schrift -shotStage 2 -seedDemo YES -demo abholung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+105-retouren-geld-ueberfaellig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+106-abholen-zwei-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 110-start-abholung-dunkel -shotStage 2 -seedDemo YES -demo abholung
 111-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
@@ -137,3 +142,7 @@ klein
 152-klein-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 153-klein-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl
 154-klein-retouren-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns weg -shotUndo retoure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+155-klein-start-abholung -shotStage 2 -seedDemo YES -demo abholung
+156-klein-retouren-geld-ueberfaellig -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig
+157-klein-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
+158-klein-start-abholung-fr -shotStage 2 -seedDemo YES -demo abholung -app.language fr

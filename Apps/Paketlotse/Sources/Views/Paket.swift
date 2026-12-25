@@ -46,29 +46,35 @@ struct PaketBild: View, Animatable {
     var band: Double = 1
     /// Fester Strich, damit alle Pakete eines Stapels gleich gezeichnet sind.
     var strich: CGFloat? = nil
+    /// Nur bei `zu`: So weit sind die Klappen schon offen. Der Karton steht dabei auf derselben Ecke und behält seinen Platz auf der Seite.
+    var auf: Double = 0
 
-    var animatableData: Double {
-        get { band }
-        set { band = newValue }
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(band, auf) }
+        set { (band, auf) = (newValue.first, newValue.second) }
     }
 
     var body: some View {
-        let riss = self.riss
+        let platz = self.riss
+        let riss = art == .zu && auf > 0 ? platz.aufgeklappt(form, CGFloat(auf)) : platz
         Canvas { ctx, _ in
             switch art {
             case .leer: riss.zeichneLeer(ctx)
             case .offen: riss.zeichneOffen(ctx)
+            case .zu where auf > 0: riss.zeichneOffen(ctx, etikett: etikett)
             case .zu: riss.zeichneZu(ctx, band: CGFloat(band), etikett: etikett)
             }
         }
         .frame(width: riss.groesse.width, height: riss.groesse.height)
+        .offset(x: platz.fuss.x - riss.fuss.x, y: platz.fuss.y - riss.fuss.y)
+        .frame(width: platz.groesse.width, height: platz.groesse.height, alignment: .topLeading)
         .scaleEffect(x: form.gespiegelt ? -1 : 1, y: 1)
         .accessibilityHidden(true)
     }
 
     var groesse: CGSize { riss.groesse }
 
-    private var riss: PaketRiss { PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe, strich: strich) }
+    private var riss: PaketRiss { PaketRiss(form: form, auf: art == .offen ? 1 : 0, breite: breite, hoehe: hoehe, strich: strich) }
 }
 
 /// Rechnet die Kanten eines Pakets in Bildpunkte um und zeichnet sie.
@@ -80,13 +86,16 @@ private struct PaketRiss {
     let groesse: CGSize
     private let links: CGFloat, oben: CGFloat, mass: CGFloat, rand: CGFloat
     private let klappen: [[Punkt]]
+    /// Wie weit die Klappen offen sind, null bis eins.
+    private let auf: CGFloat
 
     /// Breite läuft nach rechts unten, Tiefe nach links unten, Höhe nach oben.
     fileprivate static func projiziere(_ p: Punkt) -> CGPoint {
         CGPoint(x: 0.93 * p.x - 0.50 * p.y, y: 0.23 * p.x + 0.40 * p.y - 0.92 * p.z)
     }
 
-    init(form: PaketForm, offen: Bool, breite: CGFloat, hoehe: CGFloat?, strich: CGFloat? = nil) {
+    /// `fest`: Maßstab eines anderen Risses statt der Höchstmaße.
+    init(form: PaketForm, auf: CGFloat, breite: CGFloat, hoehe: CGFloat?, strich: CGFloat? = nil, fest: CGFloat? = nil) {
         let k = form.kanten
         self.w = k.w
         self.d = k.d
@@ -101,16 +110,19 @@ private struct PaketRiss {
         // Klappen: a = Länge der vorderen und hinteren, b = der seitlichen, je fünf Prozent eingezogen.
         let a: CGFloat = 0.46 * d, b: CGFloat = 0.36 * w
         let x0: CGFloat = 0.05 * w, x1: CGFloat = 0.95 * w, y0: CGFloat = 0.05 * d, y1: CGFloat = 0.95 * d
-        let hintenY: CGFloat = -0.62 * a, hintenZ: CGFloat = h + 0.62 * a
-        let linksX: CGFloat = -0.80 * b, linksZ: CGFloat = h + 0.34 * b
-        let rechtsX: CGFloat = w + 0.72 * b, rechtsZ: CGFloat = h + 0.10 * b
-        let vornY: CGFloat = d + 0.70 * a, vornZ: CGFloat = h - 0.42 * a
+        let hinten = Self.klappe(a, auf, y: -0.62, z: 0.62), links = Self.klappe(b, auf, y: -0.80, z: 0.34)
+        let rechts = Self.klappe(b, auf, y: -0.72, z: 0.10), vorn = Self.klappe(a, auf, y: -0.70, z: -0.42)
+        let hintenY: CGFloat = hinten.innen, hintenZ: CGFloat = h + hinten.hoch
+        let linksX: CGFloat = links.innen, linksZ: CGFloat = h + links.hoch
+        let rechtsX: CGFloat = w - rechts.innen, rechtsZ: CGFloat = h + rechts.hoch
+        let vornY: CGFloat = d - vorn.innen, vornZ: CGFloat = h + vorn.hoch
         let hintere: [Punkt] = [(0, 0, h), (w, 0, h), (x1, hintenY, hintenZ), (x0, hintenY, hintenZ)]
         let linke: [Punkt] = [(0, 0, h), (0, d, h), (linksX, y1, linksZ), (linksX, y0, linksZ)]
         let rechte: [Punkt] = [(w, 0, h), (w, d, h), (rechtsX, y1, rechtsZ), (rechtsX, y0, rechtsZ)]
         let vordere: [Punkt] = [(0, d, h), (w, d, h), (x1, vornY, vornZ), (x0, vornY, vornZ)]
-        let klappen: [[Punkt]] = offen ? [hintere, linke, rechte, vordere] : []
+        let klappen: [[Punkt]] = auf > 0 ? [hintere, linke, rechte, vordere] : []
         self.klappen = klappen
+        self.auf = auf
 
         let koerper: [Punkt] = [(0, 0, h), (w, 0, h), (w, 0, 0), (w, d, 0), (0, d, 0), (0, d, h)]
         let alle: [CGPoint] = (koerper + klappen.flatMap { $0 }).map { Self.projiziere($0) }
@@ -119,11 +131,30 @@ private struct PaketRiss {
         let m = linie / 2 + 0.3
         var s = (breite - 2 * m) / (maxX - minX)
         if let hoehe { s = min(s, (hoehe - 2 * m) / (maxY - minY)) }
-        links = minX
+        if let fest { s = fest }
+        self.links = minX
         oben = minY
         mass = s
         rand = m
         groesse = CGSize(width: (maxX - minX) * s + 2 * m, height: (maxY - minY) * s + 2 * m)
+    }
+
+    /// Freie Kante einer Klappe: liegt bei null flach nach innen auf dem Karton und dreht sich bis zu ihrem Platz am offenen (`y`, `z` als Anteil der Länge).
+    private static func klappe(_ laenge: CGFloat, _ auf: CGFloat, y: CGFloat, z: CGFloat) -> (innen: CGFloat, hoch: CGFloat) {
+        guard auf < 1 else { return (y * laenge, z * laenge) }
+        var ziel = atan2(z, y)
+        if ziel < 0 { ziel += 2 * .pi }
+        let winkel: CGFloat = ziel * auf
+        let radius: CGFloat = laenge * (1 + (hypot(y, z) - 1) * auf)
+        return (radius * cos(winkel), radius * sin(winkel))
+    }
+
+    /// Vordere untere Ecke, auf der der Karton steht.
+    var fuss: CGPoint { q(w, d, 0) }
+
+    /// Derselbe Karton mit offenen Klappen, bis 15 Prozent kleiner, damit sie neben dem Titel und unter der Statusleiste Platz haben.
+    func aufgeklappt(_ form: PaketForm, _ auf: CGFloat) -> PaketRiss {
+        PaketRiss(form: form, auf: auf, breite: gross ? 100 : 80, hoehe: nil, strich: linie, fest: mass * (1 - 0.15 * auf))
     }
 
     private func q(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CGPoint {
@@ -245,15 +276,15 @@ private struct PaketRiss {
         }
     }
 
-    func zeichneOffen(_ ctx: GraphicsContext) {
+    func zeichneOffen(_ ctx: GraphicsContext, etikett: Bool = false) {
         guard klappen.count == 4 else { return }
         func klappe(_ i: Int) {
             let p = gerundet(klappen[i].map { q($0.x, $0.y, $0.z) })
             ctx.fill(p, with: .color(Palette.deckel))
             ctx.stroke(p, with: .color(Palette.kante), style: kante)
         }
-        klappe(0)
-        klappe(1)
+        // Halb offen liegen auch die hinteren Klappen noch über der Öffnung.
+        if auf >= 1 { klappe(0); klappe(1) }
         var innen = ctx
         innen.clip(to: umriss)
         let tiefe = min(h * 0.7, 0.55)
@@ -261,9 +292,11 @@ private struct PaketRiss {
         innen.fill(flaeche([q(0, 0, h), q(0, d, h), q(0, d, h - tiefe), q(0, 0, h - tiefe)]), with: .color(Palette.wand))
         innen.stroke(strich([q(0, 0, h), q(0, 0, h - tiefe)]), with: .color(Palette.kante), style: kante)
         waende(innen)
+        if etikett { aufkleber(innen) }
         innenkanten(ctx, bis: (1, 1, 1), farbe: Palette.kante, stil: kante)
         ctx.stroke(strich([q(w, 0, h), q(0, 0, h), q(0, d, h)]), with: .color(Palette.kante), style: kante)
         ctx.stroke(strich([q(0, d, h), q(0, d, 0), q(w, d, 0), q(w, 0, 0), q(w, 0, h)]), with: .color(Palette.kante), style: kante)
+        if auf < 1 { klappe(0); klappe(1) }
         klappe(2)
         klappe(3)
     }
@@ -419,8 +452,8 @@ struct Klebeband: View {
     let felder: Int
     /// Belegte Felder von links. Danach ist das Band zu Ende, der Rest der Zeile bleibt leer.
     let belegt: Int
-    /// Reißt von links nach rechts ab.
-    var gerissen = false
+    /// So weit von links nach rechts abgerissen.
+    var riss: CGFloat = 0
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
     var hoehe: CGFloat = 16
@@ -429,7 +462,7 @@ struct Klebeband: View {
         let voll = min(felder, belegt)
         let versatz: CGFloat = gestern == true ? 1 : 0
         ZStack {
-            BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: gerissen ? 1 : 0).fill(Palette.band)
+            BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: riss).fill(Palette.band)
             BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(Palette.grund)
             if let gestern {
                 BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
@@ -450,27 +483,14 @@ struct Klebeband: View {
     }
 }
 
-/// Kleines Band unter einer Frist in einer Zeile: ein Feld je Tag, ohne Beschriftung. Nur an Fristen des Nutzers, nie am Geldtag.
-struct KleinesBand: View {
-    let bis: Date?
-    var gerissen = false
-    @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var stufe
-
-    var body: some View {
-        if !stufe.isAccessibilitySize, let felder = FristBand.kleineFelder(bis: bis, now: nav.heute) {
-            Klebeband(felder: felder, belegt: felder, gerissen: gerissen, hoehe: 8).frame(width: FristBand.kleineBreite(felder)).padding(.top, Mass.eng)
-        }
-    }
-}
-
 /// Großes Band der Frist, die im Kopf steht: überall gleich, für Abholungen und für die nächste Retoure. Der Satz dazu ist die Lagezeile.
 /// Nichts bei mehr als vierzehn Tagen, nach Ablauf und ohne Tag; bei sehr großer Schrift ohne Beschriftung. VoiceOver übergeht es.
 struct FristGross: View {
     let bis: Date?
     /// Gesetzt bei Abholungen: Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab.
     var abholung: UUID? = nil
-    var gerissen = false
+    /// So weit abgerissen. Bei „Bewegung reduzieren“ bleibt es ganz.
+    var riss: CGFloat = 0
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
@@ -479,9 +499,9 @@ struct FristGross: View {
     var body: some View {
         if let band = FristBand.make(bis: bis, now: nav.heute) {
             if stufe.isAccessibilitySize {
-                Klebeband(felder: band.plaetze, belegt: band.tage.count, gerissen: gerissen && !ruhig, hoehe: 20).frame(maxWidth: band.breiteste)
+                Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: ruhig ? 0 : riss, hoehe: 20).frame(maxWidth: band.breiteste)
             } else {
-                FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: neuerTag)
+                FristBandAnsicht(band: band, riss: ruhig ? 0 : riss, neuerTag: neuerTag)
                     .onAppear(perform: merke)
                     .id(band.tage.first)
             }
@@ -507,19 +527,19 @@ struct FristGross: View {
 /// Klebeband der Abholfrist mit Wochentag und Zahl unter den Feldern. Es wird von Tag zu Tag um ein Feld kürzer.
 struct FristBandAnsicht: View {
     let band: FristBand
-    let gerissen: Bool
+    let riss: CGFloat
     @State private var gestern: Bool?
 
     /// `neuerTag`: seit gestern zum ersten Mal zu sehen, das Feld von gestern reißt jetzt ab.
-    init(band: FristBand, gerissen: Bool = false, neuerTag: Bool = false) {
+    init(band: FristBand, riss: CGFloat = 0, neuerTag: Bool = false) {
         self.band = band
-        self.gerissen = gerissen
+        self.riss = riss
         _gestern = State(initialValue: neuerTag ? true : nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Mass.eng) {
-            Klebeband(felder: band.plaetze, belegt: band.tage.count, gerissen: gerissen, gestern: gestern)
+            Klebeband(felder: band.plaetze, belegt: band.tage.count, riss: riss, gestern: gestern)
             HStack(spacing: 0) {
                 if band.jederTagBeschriftet {
                     ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in

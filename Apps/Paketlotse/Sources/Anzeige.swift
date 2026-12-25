@@ -44,14 +44,6 @@ struct FristBand: Equatable {
     /// So lang ist ein Tag in einer Zeile dieser Breite.
     func feldBreite(in breite: CGFloat) -> CGFloat { min(breite, breiteste) / CGFloat(plaetze) }
 
-    /// Kleines Band in Zeilen: zwölf je Tag, zusammen höchstens so breit wie der Text einer Nebenzeile mindestens ist; dann werden die Tage schmaler.
-    static let kleinesFeld: CGFloat = 12
-    static func kleineBreite(_ felder: Int) -> CGFloat { min(kleinesFeld * CGFloat(felder), NebenMass.mindestens) }
-
-    static func kleineFelder(bis: Date?, now: Date = .now, calendar: Calendar = .current) -> Int? {
-        make(bis: bis, now: now, calendar: calendar)?.tage.count
-    }
-
     /// „Mi“, „We“, „mer“: kurz genug für ein Feld auf dem schmalsten iPhone.
     static func tagName(_ tag: Date, locale: Locale) -> String {
         tag.formatted(.dateTime.weekday(.short).locale(locale)).replacingOccurrences(of: ".", with: "")
@@ -114,6 +106,40 @@ struct Lage: Equatable {
         guard sprache != "fr", woerter.count > mit else { return davor + "\n" + rest }
         return woerter.dropLast(mit).joined(separator: " ") + "\n" + (woerter.suffix(mit) + [rest]).joined(separator: " ")
     }
+}
+
+/// Frist in einer Listenzeile: „noch 6 Tage, bis Do. 31. Dez.“. Vorn halbfett, was zählt, dahinter der Tag.
+struct FristZeile: Equatable {
+    let stark: String
+    var rest = ""
+    var ton = Lage.Ton.normal
+
+    var text: String { stark + rest }
+
+    /// Bricht nur nach dem Komma um: Zahl und Wort bleiben zusammen, „bis“ bleibt beim Datum.
+    var gebunden: FristZeile {
+        guard rest.hasPrefix(", ") else { return self }
+        func fest(_ t: String) -> String { t.replacingOccurrences(of: " ", with: "\u{00A0}") }
+        return FristZeile(stark: fest(stark), rest: ", " + fest(String(rest.dropFirst(2))), ton: ton)
+    }
+
+    /// `nil` ohne Tag und nach Ablauf: Dann sagt jede Seite selbst, was gilt.
+    static func make(_ tag: Date?, now: Date = .now) -> FristZeile? {
+        guard let tag else { return nil }
+        let frist = Frist(tag, now: now), ton: Lage.Ton = frist.knapp ? .knapp : .normal
+        switch frist {
+        case .keine, .vorbei: return nil
+        case .letzterTag: return FristZeile(stark: T("slip.today").kleinAmAnfang, ton: ton)
+        case .laeuft(1): return FristZeile(stark: T("row.tomorrow"), rest: ", " + tag.shortDay, ton: ton)
+        case .laeuft(let tage): return FristZeile(stark: T("row.days", tage), rest: ", " + T("ticket.until", tag.shortDay), ton: ton)
+        }
+    }
+}
+
+/// Wie weit das Klebeband schon abgerissen (`riss`) und der Karton aufgeklappt ist (`auf`), beides von null bis eins.
+struct Abriss: Equatable {
+    var riss: CGFloat = 0
+    var auf: Double = 0
 }
 
 /// Linkes Wort einer Zeile auf dem Start: wann etwas kommt oder was damit ist.
@@ -216,6 +242,12 @@ extension Shipment {
     /// Frist für eine Zeile: „bis Di. 29. Dez.“, am letzten Tag und danach in Worten. `nil` = kein Tag eingetragen.
     func fristKurz(now: Date = .now) -> Lage? { frist("ticket.until", now: now) }
 
+    /// Frist in einer Listenzeile, nach Ablauf mit dem verpassten Tag.
+    func fristZeile(now: Date = .now) -> FristZeile? {
+        if let tag = pickupDeadline, Frist(tag, now: now) == .vorbei { return FristZeile(stark: T("pickup.overdue", tag.shortDay), ton: .warnt) }
+        return FristZeile.make(pickupDeadline, now: now)
+    }
+
     /// Frist im Kopf: „Abholen bis Di. 29. Dez.“. `nil`, solange niemand einen Tag eingetragen hat.
     func fristSatz(now: Date = .now) -> Lage? { frist("pickup.by", now: now) }
 
@@ -262,6 +294,28 @@ extension Shipment {
         return isOpen && Ledger.group(of: self, now: now) == .overdue ? T("start.overdue") : ""
     }
 
+    /// Was in der Liste unter „Klären“ steht, nur was bekannt ist: der gespeicherte Grund, der überschrittene Tag oder das Wort des Stands.
+    /// Ein „Problem“ ohne beides sagt nichts; dann steht da, wo nachzusehen ist.
+    func ausnahmeGrund(now: Date = .now) -> String {
+        let wort = ausnahmeWort(now: now)
+        guard !wort.isEmpty else { return "" }
+        if status.isException, let letzter = events.last, letzter.status == status {
+            let grund = letzter.note.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !grund.isEmpty { return grund }
+        }
+        if !status.isException || status == .problem, let tag = ueberschritten(now: now) { return T("detail.since", T("start.overdue"), tag.shortDay) }
+        return status == .problem ? nachsehen : wort
+    }
+
+    /// Der erwartete Tag ist vorbei; ohne ihn der Tag, an dem es zuletzt im Wagen war. Nach dem Wort „Überfällig“ steht in der Einzelansicht derselbe.
+    private func ueberschritten(now: Date) -> Date? {
+        if let tag = expectedDate { return Ledger.daysUntil(tag, from: now) < 0 ? tag : nil }
+        return status.isException ? nil : ausnahmeSeit
+    }
+
+    /// „Bei Hermes nachsehen“. Ohne Nummer gibt es dort nichts zu sehen, dann „Sendung ansehen“. Getippt wird die Zeile, sie öffnet die Sendung.
+    var nachsehen: String { dienstSeite == nil ? T("start.openShipment") : T("row.look", carrier.displayName) }
+
     /// Lagezeile der Einzelansicht und des Starts bei einem Problem. Rot nennt nur die Tatsache mit ihrem Tag, nie einen Rat.
     func lage(now: Date = .now) -> Lage {
         if !isOpen {
@@ -276,7 +330,8 @@ extension Shipment {
         if needsPickup { return abholLage(now: now) }
         // Nur im Wagen heißt es „kommt“. Ein eingetragener Tag ist eine Erwartung und heißt auch so; der Pfeil zeigt, dass er sich ändern lässt.
         switch wann(now: now) {
-        case .heute where status == .outForDelivery: return Lage(text: T("detail.comes", T("day.today")))
+        // War es nur gestern oder früher im Wagen, ist heute bloß der erwartete Tag.
+        case .heute where status == .outForDelivery && !canRepeatDelivery(now: now): return Lage(text: T("detail.comes", T("day.today")))
         case .heute: return Lage(text: T("detail.expects", T("day.today")), pfeil: true)
         case .morgen: return Lage(text: T("detail.expects", T("day.tomorrow")), pfeil: true)
         case .tag(let tag): return Lage(text: T("detail.expects.on", tag.shortDay), datum: tag.shortDay, pfeil: true)
@@ -316,7 +371,9 @@ extension Shipment {
     func vorlesen(now: Date = .now) -> String {
         let wann = self.wann(now: now)
         if wann == .abholen { return wann.text + ", " + vorlesenAbholung(now: now) }
-        return [wann.text, displayTitle, hasName ? carrier.displayName : "", ausnahmeWort(now: now)].filter { !$0.isEmpty }.joined(separator: ", ")
+        let wort = ausnahmeWort(now: now), grund = ausnahmeGrund(now: now)
+        return [wann.text, displayTitle, hasName ? carrier.displayName : "", status.isException ? wort : "", grund == wort && status.isException ? "" : grund]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
@@ -324,7 +381,7 @@ extension Shipment {
         ([displayTitle, codeGesprochen, placeLine] + fristGesprochen(now: now)).filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// Die Frist ausgeschrieben, dazu die Tage, die das Klebeband zeigt. Leer ohne eingetragenen Tag.
+    /// Die Frist ausgeschrieben, dazu die Tage, die noch bleiben. Leer ohne eingetragenen Tag.
     func fristGesprochen(now: Date = .now) -> [String] {
         guard let tag = pickupDeadline else { return [] }
         switch Frist(tag, now: now) {
@@ -394,6 +451,9 @@ struct VerlaufTag {
         default: return tag.shortDay
         }
     }
+
+    /// Nur für den jetzigen Stand und nur, wenn er von heute ist. An älteren Einträgen zählt der Tag.
+    func uhrzeit(now: Date = .now) -> String { Ledger.daysUntil(tag, from: now) == 0 ? tag.uhrzeit : "" }
 
     func kurz(now: Date = .now) -> String? { (-1...0).contains(Ledger.daysUntil(tag, from: now)) ? nil : tag.dayMonth }
 }
@@ -547,13 +607,24 @@ struct RetourenSchritt: Equatable {
     let lage: Lage
     /// In einer Zeile kürzer: „Zurück bis Di. 5. Jan.“.
     let zeile: Lage
-    /// Steht nur im Kopf, nie in Rot: „Frag beim Laden nach.“, bei einem geschätzten Tag „Schau nach. Schätzung: 14 Tage“.
+    /// Steht nur im Kopf, nie in Rot: „Frag beim Laden nach.“.
     var rat = ""
-    /// „Schätzung: 14 Tage“, wenn den Geldtag die App gerechnet hat.
+    /// „Schätzung: 14 Tage“, wenn den Geldtag die App gerechnet hat. Steht in der Einzelansicht; VoiceOver hört es auch in der Liste.
     var schaetzung = ""
+    /// Laden und Betrag im Kopf. Nennt die Lagezeile den Betrag schon, nur der Laden.
+    let angaben: [String]
+    /// Eigene Zeile darunter: „geschätzt nach 14 Tagen“, „überfällig seit Di. 22. Dez.“.
+    var zusatz = ""
+
+    /// Unterzeile im Kopf.
+    var unter: String { [angaben.joined(separator: " · "), zusatz].filter { !$0.isEmpty }.joined(separator: "\n") }
 
     init(_ r: ReturnCase, now: Date = .now) {
-        switch Ledger.nextStep(r, now: now) {
+        let schritt = Ledger.nextStep(r, now: now)
+        // Überfälliges Geld führt mit seinem Betrag.
+        let betrag = schritt == .refundLate ? r.amountText : ""
+        angaben = [r.shop, betrag.isEmpty ? r.amountText : ""].filter { !$0.isEmpty }
+        switch schritt {
         case .sendBy(let tag):
             let ton: Lage.Ton = Frist(tag, now: now).knapp ? .knapp : .normal
             lage = Lage(text: T("returns.next.send", tag.shortDay), datum: tag.shortDay, ton: ton)
@@ -570,15 +641,20 @@ struct RetourenSchritt: Equatable {
             lage = Lage(text: T("returns.refund.by", tag.shortDay), datum: tag.shortDay)
             zeile = lage
         case .refundLate where r.geldtagGeschaetzt:
-            // Eine Schätzung ist kein Versäumnis des Ladens: kein Rot, nur die Bitte nachzusehen.
-            lage = Lage(text: T("returns.refund.due"))
-            zeile = Lage(text: T("returns.refund.due") + " " + T("returns.refund.look"))
+            // Eine Schätzung ist kein Versäumnis des Ladens: kein Rot, und das Wort „geschätzt“ steht dabei.
+            lage = Lage(text: betrag.isEmpty ? T("returns.refund.due") : T("returns.refund.amount", betrag))
+            zeile = Lage(text: T("returns.refund.due.row"))
             schaetzung = T("returns.estimate")
-            rat = T("returns.refund.look") + " " + schaetzung
+            zusatz = T("returns.estimated")
         case .refundLate:
             let tag = r.refundBy?.shortDay ?? ""
-            lage = Lage(text: T("returns.lage.moneyLate", tag), datum: tag, ton: .warnt)
-            zeile = lage
+            zeile = Lage(text: T("returns.lage.moneyLate", tag), datum: tag, ton: .warnt)
+            if betrag.isEmpty {
+                lage = zeile
+            } else {
+                lage = Lage(text: T("returns.refund.amount", betrag), ton: .warnt)
+                zusatz = T("detail.since", T("start.overdue"), tag).kleinAmAnfang
+            }
             rat = T("returns.advice")
         case .setDeadline:
             lage = Lage(text: T("returns.next.setDeadline"))
@@ -596,13 +672,23 @@ extension ReturnCase {
 
     func vorlesen(now: Date = .now) -> String {
         let schritt = RetourenSchritt(self, now: now)
-        return [title, shop, amountText, schritt.zeile.text, schritt.schaetzung].filter { !$0.isEmpty }.joined(separator: ", ")
+        return ([title, shop, amountText, schritt.zeile.text, schritt.schaetzung] + tageGesprochen(now: now)).filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// Der Geldtag stammt von der App (14 Tage nach dem Abschicken), nicht vom Nutzer. Verglichen wird der Tag, mit Luft für eine Reise in eine andere Zeitzone.
+    /// Wie viele Tage zum Zurückschicken bleiben, für VoiceOver. Leer, sobald es weg oder die Frist vorbei ist.
+    func tageGesprochen(now: Date = .now) -> [String] {
+        guard phase == .toSend else { return [] }
+        switch Frist(returnBy, now: now) {
+        case .laeuft(let tage): return [tage == 1 ? T("slip.day") : T("slip.days", tage)]
+        case .letzterTag: return [T("slip.today")]
+        case .keine, .vorbei: return []
+        }
+    }
+
+    /// Der Geldtag stammt von der App (14 Tage nach dem Abschicken), nicht vom Nutzer.
     var geldtagGeschaetzt: Bool {
         guard let sentAt, let refundBy else { return false }
-        return abs(refundBy.timeIntervalSince(Ledger.defaultRefundBy(sentAt: sentAt))) < 20 * 3600
+        return Ledger.geschaetzt(refundBy, sentAt: sentAt)
     }
 
     /// „Modehaus Lindner · 49,95 €“. Was fehlt, steht nicht da.

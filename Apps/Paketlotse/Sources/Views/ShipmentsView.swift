@@ -12,6 +12,8 @@ struct ShipmentsView: View {
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
+    /// „Ich hab’s abgeholt“ getippt: Das Band reißt, der Karton geht auf, dann erst gilt es.
+    @State private var abriss = Abriss()
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
@@ -29,7 +31,8 @@ struct ShipmentsView: View {
         let inhalt = StartInhalt.make(open: offen, now: nav.heute)
         return TabSeite {
             kopfzeile
-            VStack(alignment: .leading, spacing: Mass.luecke) {
+            // Auf dem kleinen iPhone enger, damit „Zugestellt“ ohne Rollen zu sehen bleibt.
+            VStack(alignment: .leading, spacing: gross ? Mass.luecke : 2 * Mass.zeileHalb) {
                 kopf(inhalt.kopf)
                 liste(inhalt)
                 if archiv > 0 { pfeilZeile(T("start.archive", archiv), kennung: "archive") { nav.path.append(.archiv) } }
@@ -74,14 +77,14 @@ struct ShipmentsView: View {
     @ViewBuilder
     private func heute(_ liste: [Shipment]) -> some View {
         if liste.count == 1, let s = liste.first {
-            // Auf dem kleinen iPhone steht der Knopf in der Zeile des Dienstes, damit „Zugestellt“ ohne Rollen zu sehen bleibt.
-            let eng = Mass.niedrig && !gross && s.hasName
-            VStack(alignment: .leading, spacing: eng ? -16 : 16) {
+            VStack(alignment: .leading, spacing: knopfAbstand) {
                 kopfKnopf(s, titel: T("start.today.one", s.displayTitle).nachDoppelpunkt, unter: s.hasName ? s.carrier.displayName : "")
-                angekommen(s)
+                hauptknopf(s, T("detail.arrived"), kennung: "startArrived") {
+                    guard nav.tippFrei() else { return }
+                    Haptics.success()
+                    withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+                }
             }
-            // Bis zur Liste 28, auf dem kleinen iPhone 20.
-            .padding(.bottom, eng ? -4 : 4)
         } else {
             let titel = Mehrzahl("start.today", liste.count)
             Kopf(titel: titel.nachDoppelpunkt.zahlMitWort, motiv: KopfMotiv(liste))
@@ -92,28 +95,43 @@ struct ShipmentsView: View {
         }
     }
 
-    /// Rechts wie „Ich hab’s abgeholt“, bei sehr großer Schrift über die ganze Breite.
-    @ViewBuilder
-    private func angekommen(_ s: Shipment) -> some View {
-        let knopf = Button(T("detail.arrived")) {
-            guard nav.tippFrei() else { return }
-            Haptics.success()
-            withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
-        }
-        .accessibilityLabel(T("action.named", s.displayTitle, T("detail.arrived")))
-        .accessibilityIdentifier("startArrived")
-        if gross {
-            knopf.buttonStyle(KnopfStil())
-        } else {
-            knopf.buttonStyle(KurzStil()).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
-        }
+    /// Vom Text oder Klebeband zum Hauptknopf.
+    private var knopfAbstand: CGFloat { gross ? 20 : Mass.niedrig ? 12 : Mass.luecke }
+
+    /// Der eine Knopf im Kopf, immer über die ganze Breite.
+    private func hauptknopf(_ s: Shipment, _ titel: String, kennung: String, _ aktion: @escaping () -> Void) -> some View {
+        Button(titel, action: aktion)
+            .buttonStyle(KnopfStil())
+            .modifier(BlassNachTipp())
+            .accessibilityLabel(T("action.named", s.displayTitle, titel))
+            .accessibilityIdentifier(kennung)
     }
 
-    /// Ist die Abholung das Thema des Starts, stehen Code und Klebeband groß da; dorthin führt auch das Tippen.
-    @ViewBuilder
+    /// Ist die Abholung das Thema des Starts, stehen Code und Klebeband groß da, dorthin führt auch das Tippen, und darunter „Ich hab’s abgeholt“.
     private func abholen(_ s: Shipment) -> some View {
-        kopfKnopf(s, titel: T("start.pickup", s.displayTitle).nachDoppelpunkt, lage: s.abholLage(kurz: true, now: nav.heute), unter: s.abholUnterzeile(kurz: true, now: nav.heute))
-        if !s.codeText.isEmpty { codeUndFrist(s) }
+        VStack(alignment: .leading, spacing: gross ? 20 : 2 * Mass.zeileHalb) {
+            kopfKnopf(s, titel: T("start.pickup", s.displayTitle).nachDoppelpunkt, lage: s.abholLage(kurz: true, now: nav.heute), unter: s.abholUnterzeile(kurz: true, now: nav.heute))
+                .environment(\.abriss, abriss)
+            if !s.codeText.isEmpty { codeUndFrist(s) }
+            // Fehlt der Code, ist er der nächste Schritt: Den trägt man auf „Abholen“ ein.
+            if !s.codeNoetig { hauptknopf(s, T("pickup.done.long"), kennung: "startPickedUp") { abgeholt(s) } }
+        }
+        .id(s.uuid)
+        .transition(.opacity)
+    }
+
+    /// Dasselbe wie auf „Abholen“: Band, Karton, dann erst der Eintrag mit „Rückgängig“.
+    private func abgeholt(_ s: Shipment) {
+        guard abriss == Abriss(), nav.tippFrei(dauer: AppNav.bewegungsPause) else { return }
+        Haptics.tap()
+        Task { @MainActor in
+            await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross)
+            withAnimation(.easeInOut(duration: 0.2)) {
+                nav.angekommen(s, in: context)
+                abriss = Abriss()
+            }
+            nav.tippPauseNeu()
+        }
     }
 
     private func codeUndFrist(_ s: Shipment) -> some View {
@@ -124,7 +142,7 @@ struct ShipmentsView: View {
         } label: {
             VStack(alignment: .leading, spacing: Mass.luecke) {
                 GrosserCode(code: s.codeText)
-                FristGross(bis: s.pickupDeadline, abholung: s.uuid)
+                FristGross(bis: s.pickupDeadline, abholung: s.uuid, riss: abriss.riss)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -190,7 +208,7 @@ struct ShipmentsView: View {
                 }
             }
             // Die erste und die letzte Zeile bringen ihren halben Abstand schon mit.
-            .padding(.vertical, gross ? -16 : -12)
+            .padding(.vertical, gross ? -16 : -Mass.zeileHalb)
         }
     }
 
@@ -205,7 +223,7 @@ struct ShipmentsView: View {
         return SpaltenZeile(links: gruppe.sendungen.isEmpty ? gruppe.wann.text : "") {
             pfeilZeile(n == 1 ? T("start.pickup.more.one") : T("start.pickup.more", n), kennung: "morePickups") { nav.waehle(.pickup) }
         }
-        .padding(.vertical, gross ? 16 : 12)
+        .padding(.vertical, gross ? 16 : Mass.zeileHalb)
     }
 
     /// Weg zu mehr: Text in Nebentextfarbe und Pfeil, ohne Linie. 44 hoch, Abstände zählen ab dem Text.
@@ -352,7 +370,7 @@ struct ArchiveView: View {
         let unter: [String] = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Getrennt(s.displayTitle, .text).foregroundStyle(Palette.text)
+                NamenZeile(name: s.displayTitle, breite: Mass.textBreite)
                 if !unter.isEmpty { Text(unter.joined(separator: " · ")).schrift(.neben).foregroundStyle(Palette.neben) }
             }
             .multilineTextAlignment(.leading)
