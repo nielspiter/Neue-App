@@ -2,12 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis direkt nach dem Foto: große Ampel, Zutaten mit Entscheidungsfragen, Koffein, speichern.
+/// Ergebnis direkt nach dem Foto: Urteil, Risiko, die eine Frage, dann Zutaten, Koffein, speichern.
 struct FoodResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Environment(DayClock.self) private var day
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var caffeine: [CaffeineEntry]
 
     let images: [UIImage]
@@ -28,7 +29,7 @@ struct FoodResultView: View {
     /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
     /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
     private var shownPhoto: UIImage? {
-        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo("demo-pasta") : nil) ?? images.first
+        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo("demo-fruehstueck") : nil) ?? images.first
     }
 
     private var needsConfirmation: Bool {
@@ -39,56 +40,65 @@ struct FoodResultView: View {
     private var caffeineToday: Int { Caffeine.total(caffeine, on: day.now) }
     private var verdict: Verdict { SafetyRules.finalVerdict(analysis, caffeineToday: caffeineToday, answers: answers) }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var showsResult: Bool { analysis.isUsable && !needsConfirmation }
+    private var isOpen: Bool { verdict != .avoid && SafetyRules.openQuestion(analysis, answers: answers) != nil }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    if isDemo { DemoPill() }
-                    Spacer()
-                    if analysis.isUsable && !needsConfirmation {
-                        ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.headline)
-                                .frame(width: 44, height: 44)
-                                .foregroundStyle(Pass.ink)
-                        }
-                        .accessibilityLabel(T("share.button"))
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if showsResult {
+                        CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
+                                           topInset: proxy.safeAreaInsets.top + 52)
+                        more.padding(.horizontal, Pass.side).padding(.top, 24)
+                    } else {
+                        Group { if needsConfirmation { confirmCard } else { unusable } }
+                            .padding(.horizontal, Pass.side)
+                            .padding(.top, proxy.safeAreaInsets.top + 60)
                     }
-                    Button { onDone(false) } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .frame(width: 44, height: 44)
-                            .foregroundStyle(Pass.ink)
-                    }
-                    .accessibilityLabel(T("common.close"))
+                    // In den größten Schriften rollt der Knopf mit, statt den Text zu verdecken.
+                    if isLarge { actions.padding(.top, 20) }
                 }
-                if needsConfirmation {
-                    confirmCard
-                } else if analysis.isUsable {
-                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers)
-                    if analysis.caffeineMg > 0 { caffeineCard }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle())
-                        Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())
-                        if verdict >= .avoid, let support = core.config.legal.support {
-                            Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())
-                        }
-                    }
-                    BauchSourceNote()
-                } else {
-                    unusable
-                }
+                .padding(.bottom, 20)
             }
-            .padding(20)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2) }
+            .safeAreaInset(edge: .bottom) { if !isLarge { actions.background(Pass.background) } }
         }
-        .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom) { actions }
         .background(Pass.background.ignoresSafeArea())
-        .coversStatusBar()
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)
             }
+        }
+    }
+
+    private var topButtons: some View {
+        HStack(spacing: 8) {
+            if isDemo { DemoPill() }
+            if showsResult {
+                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) { PassRound(symbol: "square.and.arrow.up") }
+                    .accessibilityLabel(T("share.button"))
+            }
+            Button { onDone(false) } label: { PassRound(symbol: "xmark") }
+                .accessibilityLabel(T("common.close"))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var more: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            if analysis.caffeineMg > 0 { caffeineCard }
+            VStack(alignment: .leading, spacing: 0) {
+                Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle())
+                Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())
+                if verdict >= .avoid, let support = core.config.legal.support {
+                    Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())
+                }
+            }
+            BauchSourceNote()
         }
     }
 
@@ -109,7 +119,7 @@ struct FoodResultView: View {
 
     private var confirmCard: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if let photo = shownPhoto { ResultPhoto(image: photo) }
+            if let photo = shownPhoto { PlatePhoto(image: photo, size: 180).frame(maxWidth: .infinity) }
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("confirm.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
                 Text(T("confirm.sub", analysis.dishName)).font(Pass.body(16)).foregroundStyle(Pass.mute)
@@ -131,7 +141,7 @@ struct FoodResultView: View {
             Text(T("result.caffeine.body", analysis.caffeineMg, caffeineToday, Caffeine.dailyLimit))
                 .font(Pass.body(16)).foregroundStyle(Pass.mute)
             CaffeineBar(today: caffeineToday, adding: addCaffeine ? analysis.caffeineMg : 0)
-            if canSave { Toggle(T("result.caffeine.add"), isOn: $addCaffeine).font(Pass.body(16)).tint(Pass.fill) }
+            if canSave { Toggle(T("result.caffeine.add"), isOn: $addCaffeine).font(Pass.body(16)).tint(Pass.toggle) }
         }
     }
 
@@ -142,7 +152,6 @@ struct FoodResultView: View {
             Text(T("result.unusable.free")).font(Pass.caption).foregroundStyle(Pass.mute)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 24)
     }
 
     /// Ein Beispiel ist keine Prüfung: Es kommt nicht in den Verlauf und zählt kein Koffein.
@@ -155,15 +164,20 @@ struct FoodResultView: View {
                 Button(T("confirm.yes")) { withAnimation { confirmed = true } }.buttonStyle(PassButtonStyle())
                 Button(T("confirm.change")) { correct() }.buttonStyle(PassLinkStyle())
             } else if analysis.isUsable {
-                Button(canSave ? T("result.save") : T("common.close")) { canSave ? save() : onDone(false) }.buttonStyle(PassButtonStyle())
+                if isOpen, canSave {
+                    // Solange die Frage offen ist, ist die Antwort wichtiger als das Speichern.
+                    Button(T("result.save.open"), action: save).buttonStyle(PassLinkStyle())
+                } else {
+                    Button(canSave ? T("result.save") : T("common.close")) { canSave ? save() : onDone(false) }.buttonStyle(PassButtonStyle())
+                }
             } else {
                 Button(T("result.retake")) { onRetake() }.buttonStyle(PassButtonStyle())
             }
         }
-        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Pass.side)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(Pass.background)
     }
 
     private func save() {
@@ -184,29 +198,17 @@ struct FoodResultView: View {
     }
 }
 
-/// Foto des Gerichts, ohne Marke darauf.
-struct ResultPhoto: View {
-    let image: UIImage
-
-    var body: some View {
-        // Das Bild als Überlagerung: So bestimmt es nie die Breite der Seite.
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: 200)
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
-            .clipShape(RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
-/// Inhalt einer Prüfung (auch im Verlauf): worauf es ankommt, die eine Frage, dann Zutaten und Hinweise.
+/// Inhalt einer Prüfung (auch im Verlauf): Urteil, Risiko, die eine Frage, was passt; dann Hinweise und jede Zutat.
 struct CheckDetailContent: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: FoodCheckAnalysis
     let verdict: Verdict
     let photo: UIImage?
     /// Antworten auf die Entscheidungsfragen; im Verlauf nur lesend (`.constant`).
     @Binding var answers: SafetyRules.Answers
     var editable = true
+    /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
+    var topInset: CGFloat = 16
 
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
@@ -214,20 +216,51 @@ struct CheckDetailContent: View {
     private var open: FoodQuestion? {
         verdict == .avoid ? nil : SafetyRules.openQuestion(analysis, answers: answers)
     }
+    private var fitting: [FoodItem] { items.filter { SafetyRules.itemVerdict($0, answers: answers) == .ok } }
+    /// Worum es in der Überschrift geht: die offene Frage, sonst die strengste Zutat.
+    private var focus: FoodItem? {
+        if let open { return open.item }
+        guard verdict > .ok else { return nil }
+        return items.filter { SafetyRules.itemVerdict($0, answers: answers) > .ok }
+            .max { SafetyRules.itemVerdict($0, answers: answers) < SafetyRules.itemVerdict($1, answers: answers) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            header
-            itemList
-            if !analysis.labelText.isEmpty { labelText }
-            if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
-            if !analysis.checkYourself.isEmpty { lines(T("result.check.title"), analysis.checkYourself) }
-            if !analysis.goodForYou.isEmpty, verdict != .avoid {
-                lines(T("result.good.title"), goodLines)
+        VStack(alignment: .leading, spacing: 0) {
+            if typeSize.isAccessibilitySize { largeHeader } else { header }
+            VStack(alignment: .leading, spacing: 20) {
+                advice
+                Text(estimateNote)
+                    .font(Pass.body(14, relativeTo: .footnote))
+                    .foregroundStyle(Pass.mute)
+                itemList
+                if !analysis.labelText.isEmpty { labelText }
+                if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
+                if !analysis.goodForYou.isEmpty, verdict != .avoid {
+                    lines(T("result.good.title"), goodLines)
+                }
             }
-            Text(estimateNote)
-                .font(Pass.caption)
-                .foregroundStyle(Pass.mute)
+            .padding(.horizontal, Pass.side)
+            .padding(.top, 16)
+        }
+    }
+
+    /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
+    @ViewBuilder
+    private var advice: some View {
+        let safer: String = focus?.saferOption ?? ""
+        if !safer.isEmpty || !analysis.checkYourself.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                if !safer.isEmpty {
+                    Text(isMenu ? T("result.menu.ask", safer) : safer).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !analysis.checkYourself.isEmpty {
+                    if !safer.isEmpty { PassRule() }
+                    lines(T("result.check.title"), analysis.checkYourself)
+                }
+                PassRule()
+            }
         }
     }
 
@@ -245,25 +278,113 @@ struct CheckDetailContent: View {
         return analysis.note.isEmpty ? base : "\(base) \(analysis.note)"
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let photo { ResultPhoto(image: photo) }
-            VStack(alignment: .leading, spacing: 4) {
-                PassCaption(analysis.dishName)
-                Text(T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)))
-                    .font(Pass.head(30, relativeTo: .largeTitle))
-                    .foregroundStyle(Pass.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+    // MARK: Kopf
+
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            PassCaption(analysis.dishName).lineLimit(2)
+            Text(T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)))
+                .font(Pass.head(36, relativeTo: .largeTitle))
+                .foregroundStyle(Pass.ink)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    /// Das Zeichen des Urteils und daneben in derselben Farbe das Risiko beim Namen, direkt unter der Überschrift.
+    @ViewBuilder
+    private var riskLine: some View {
+        if verdict != .ok {
+            let name: String = focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Image(systemName: verdict.symbol).font(Pass.body(20)).accessibilityHidden(true)
+                Text(name).font(Pass.body(17, bold: true)).fixedSize(horizontal: false, vertical: true)
             }
-            if let open {
-                symbolLine(.caution, ResultHeadline.line(name: open.item.name, question: open.text))
-                if editable { answerButtons(open) }
-            } else {
-                symbolLine(verdict, reason)
+            .foregroundStyle(verdict.color)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    @ViewBuilder
+    private var explanation: some View {
+        if let open {
+            Text(ResultHeadline.line(name: open.item.name, question: open.text)).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if editable { mainAnswers(open) }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                if verdict == .ok {
+                    Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
+                }
+                Text(reason).font(Pass.body(verdict == .ok ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// Unten im Kopf liegt der Teller an der Rundung, links im Bauch steht, was passt.
+    private static let plateRow: CGFloat = 236
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                headline
+                riskLine
+                explanation
+            }
+            .padding(.leading, 172).padding(.trailing, Pass.side)
+            .padding(.top, topInset)
+            HStack(alignment: .center, spacing: 0) {
+                fittingList(limit: 4, onBelly: true).padding(.leading, 22)
+                Spacer(minLength: 10)
+                PlatePhoto(image: photo, size: 170, ring: 4).padding(.trailing, 16)
+            }
+            .frame(height: Self.plateRow)
+            .padding(.top, 14)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            GeometryReader { box in
+                BellyLine(girth: 0.53, apexY: box.size.height - 122, unit: 4.12).fill(Pass.belly)
+            }
+            .clipped()
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var largeHeader: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            headline
+            riskLine
+            explanation
+            PlatePhoto(image: photo, size: 150)
+            fittingList(limit: 8, onBelly: false)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Pass.side)
+        .padding(.top, topInset)
+    }
+
+    @ViewBuilder
+    private func fittingList(limit: Int, onBelly: Bool) -> some View {
+        let shown = Array(fitting.prefix(limit))
+        let rest = fitting.count - shown.count
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 9) {
+                Text(Verdict.ok.title).font(Pass.body(17, bold: true)).accessibilityAddTraits(.isHeader)
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: Verdict.ok.symbol).font(Pass.body(16)).accessibilityHidden(true)
+                        Text(item.name).font(Pass.body(17)).lineLimit(onBelly ? 1 : nil).minimumScaleFactor(onBelly ? 0.75 : 1)
+                    }
+                }
+                if rest > 0 { Text(rest == 1 ? T("result.more.one") : T("result.more", rest)).font(Pass.body(15, relativeTo: .subheadline)) }
+                if shown.contains(where: { Produce.isEatenRaw($0.name) }) {
+                    Text(T("result.wash")).font(Pass.body(15, bold: true, relativeTo: .subheadline)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .foregroundStyle(onBelly ? Color.white : Pass.ink)
+        }
     }
 
     private var reason: String {
@@ -274,12 +395,18 @@ struct CheckDetailContent: View {
         return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
     }
 
-    private func symbolLine(_ level: Verdict, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VerdictDot(verdict: level, size: 24)
-            Text(text).font(Pass.body(17)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+    // MARK: Antworten
+
+    /// Die eine Frage, die das Urteil entscheidet: zwei gefüllte Knöpfe.
+    private func mainAnswers(_ question: FoodQuestion) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 9))
+        return layout {
+            Button(T("answer.yes")) { set(question.key, true) }
+            Button(T("answer.no")) { set(question.key, false) }
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(PassButtonStyle(height: 52))
+        .padding(.leading, typeSize.isAccessibilitySize ? 0 : 14)
+        .padding(.top, 4)
     }
 
     private func answerButtons(_ question: FoodQuestion) -> some View {
@@ -293,9 +420,10 @@ struct CheckDetailContent: View {
         Button(action: action) {
             Text(title)
                 .font(Pass.body(16, bold: true))
-                .foregroundStyle(selected ? Color.white : Pass.stamp)
+                .foregroundStyle(selected ? Pass.onButton : Pass.ink)
+                .padding(.horizontal, 12)
                 .frame(minWidth: 84, minHeight: 44)
-                .background(selected ? Pass.fill : Pass.tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(selected ? Pass.button : Pass.field, in: PassPill())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -383,6 +511,6 @@ struct CheckDetailContent: View {
         } label: {
             title(T("result.label.title"))
         }
-        .tint(Pass.stamp)
+        .tint(Pass.ink)
     }
 }

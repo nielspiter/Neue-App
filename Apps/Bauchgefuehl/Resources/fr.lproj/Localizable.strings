@@ -3,7 +3,7 @@
 "common.close" = "Fermer";
 "common.done" = "Terminé";
 "tab.home" = "Aujourd'hui";
-"tab.profile" = "Profil";
+"tab.profile" = "Moi";
 
 /* Questionnaire (trois pages au maximum avant la première photo) */
 "q.welcome.title" = "Puis-je manger ça ?";
@@ -18,7 +18,7 @@
 "diet.vegan" = "Végane";
 
 /* Appareil photo et analyse */
-"scan.title" = "Que veux-tu manger ?";
+"scan.title" = "Toute l’assiette à l’image";
 "scan.button" = "Vérifier le plat";
 "scan.tip.1" = "Mets l'assiette, l'emballage, l'étiquette ou le menu en entier dans l'image";
 "scan.tip.2" = "Une bonne lumière, pour bien voir les ingrédients";
@@ -32,14 +32,10 @@
 "scan.step.4" = "Je compte la caféine …";
 
 /* Feu tricolore */
-"verdict.ok" = "Rien à signaler";
-"verdict.ok.short" = "Convient";
+"verdict.ok" = "Convient";
 "verdict.caution" = "Ça dépend";
-"verdict.caution.short" = "Ça dépend";
 "verdict.avoid" = "Mieux vaut éviter";
-"verdict.avoid.short" = "Mieux vaut éviter";
-"verdict.unclear" = "Refais la photo, s'il te plaît";
-"verdict.unclear.short" = "Pas d'avis";
+"verdict.unclear" = "Pas d'avis";
 
 /* Résultat */
 "result.items.title" = "Les ingrédients en un coup d'œil";
@@ -78,7 +74,7 @@
 "home.scan.title" = "Puis-je manger ça ?";
 "home.scan.button" = "Vérifier le plat";
 "home.lexicon.button" = "Chercher sans photo";
-"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.value" = "%d sur %d mg";
 "home.caffeine.none" = "Pas encore de caféine aujourd'hui. Touche une boisson pour la compter.";
 "home.caffeine.left" = "Il reste environ %d mg aujourd'hui avant la limite conseillée.";
 "home.caffeine.over" = "Au-dessus de la limite conseillée de 200 mg. Demain est un autre jour.";
@@ -202,7 +198,7 @@
 /* Historique */
 "history.empty.title" = "Rien de vérifié pour l'instant";
 "history.empty.body" = "Photographie ton prochain repas. Tu verras ici tout ce que tu as déjà vérifié.";
-"history.week" = "%d vérifications ces 7 derniers jours";
+"history.week" = "%d vérifications en 7 jours";
 "history.filter" = "Filtre";
 "history.all" = "Tout";
 "history.unnamed" = "Repas";
@@ -210,12 +206,9 @@
 "history.detail.week" = "Vérifié à la SA %d, %@";
 
 /* Profil */
-"profile.pregnancy" = "Grossesse";
 "profile.due" = "Terme prévu";
 "profile.due.footer" = "Tu trouveras le terme dans ton carnet de maternité. Il reste uniquement sur ton iPhone.";
-"profile.week" = "Semaine aujourd'hui";
 "profile.diet" = "Alimentation";
-"profile.care" = "Rappel";
 "profile.reminder" = "Rappel quotidien d'acide folique et d'iode";
 "profile.reminder.time" = "Heure";
 "profile.reminder.footer" = "Quels compléments et en quelle quantité, tu en parles avec ton médecin ou ta sage-femme.";
@@ -238,24 +231,18 @@
 
 /* Page d'abonnement */
 "paywall.headline" = "Manger l'esprit tranquille";
-"paywall.sub" = "Vérifie chaque plat, chaque emballage et chaque menu, aussi souvent que tu veux.";
-"paywall.b.checks" = "Vérifications par photo : 3 gratuites, illimitées avec l'abonnement";
+"paywall.sub" = "Vérifie chaque repas autant que tu veux. Avec projet de naissance, prénoms, photos du ventre et rapport.";
 
 /* Données d'exemple pour les captures d'écran */
-"demo.s.pizza" = "Pizza margherita";
-"demo.s.sushi" = "Plateau de sushis au saumon";
-"demo.s.cheese" = "Camembert du rayon frais";
-"demo.s.soup" = "Soupe de lentilles";
-"demo.s.tiramisu" = "Tiramisu";
 
 /* Tour 1 selon l'étalon */
 "q.welcome.b4" = "Les photos ne partent vers un service d'IA qu'avec ton accord, avec ta semaine, ton alimentation, ta réponse sur la toxoplasmose, la caféine, la langue et le pays, sans ton nom. Le service peut garder les demandes un court moment. Le terme et tes saisies sont enregistrés sur ton iPhone.";
 "result.correct" = "Quelque chose ne va pas ? Compléter et revérifier";
 "result.label.title" = "Texte lu sur l'étiquette";
 "result.label.hint" = "Compare le texte avec l'emballage. S'il manque quelque chose, photographie l'étiquette de plus près.";
-"confidence.high" = "Fiabilité : élevée";
-"confidence.medium" = "Fiabilité : moyenne";
-"confidence.low" = "Fiabilité : faible";
+"confidence.high" = "Reconnaissance : sûre";
+"confidence.medium" = "Reconnaissance : assez sûre";
+"confidence.low" = "Reconnaissance : incertaine";
 "profile.toxo" = "Test de la toxoplasmose";
 "profile.toxo.footer" = "Le résultat du test de la toxoplasmose figure dans ton carnet de maternité. La viande crue reste malgré tout à éviter, à cause des listéria et des salmonelles.";
 "toxo.unknown" = "Je ne sais pas";
@@ -316,11 +303,6 @@
 "correct.label" = "Liste des ingrédients (comme sur l'emballage)";
 
 "lexicon.expired" = "La date de cette liste est plus ancienne que prévu. Les classements peuvent être dépassés : dans le doute, demande à ta sage-femme ou à ton médecin.";
-"demo.s.pizza.r" = "Pizza cuite avec mozzarella et tomate : rien à signaler.";
-"demo.s.sushi.r" = "Le saumon cru peut contenir des listéria. Les rouleaux cuits ou végétariens sont un meilleur choix.";
-"demo.s.cheese.r" = "Le camembert pasteurisé sans la croûte convient ; avec la croûte, seulement gratiné bien chaud.";
-"demo.s.soup.r" = "Les lentilles cuites apportent du fer et des folates.";
-"demo.s.tiramisu.r" = "Le plus souvent fait avec de l'œuf cru. Sans œuf cru, par exemple avec de la crème, il convient.";
 
 /* Tour 3 : liste élargie */
 "lex.milk" = "Lait (pasteurisé, UHT)";
@@ -426,10 +408,7 @@
 "lex.avocado.d" = "Conviennent. Évite plutôt les olives et antipasti en vrac au rayon traiteur.";
 "lex.seeds" = "Graines et pépins";
 "lex.seeds.d" = "Conviennent et apportent des fibres.";
-"demo.s.salad" = "Salade colorée, lavée par toi-même";
-"demo.s.salad.r" = "Légumes fraîchement lavés : rien à signaler.";
-"demo.s.toast" = "Tartine aux fruits et au fromage frais";
-"demo.s.toast.r" = "Fromage frais pasteurisé et fruits lavés : rien à signaler.";
+"demo.s.toast" = "Toast à l’œuf";
 
 "lang.system" = "Comme l'iPhone";
 
@@ -607,7 +586,7 @@
 "ms.leave" = "Début du congé maternité (Allemagne)";
 "ms.term" = "À partir de là, le bébé n'est plus considéré comme prématuré";
 "ms.due" = "Terme prévu";
-"tools.plus" = "Plus";
+"tools.plus" = "Premium";
 "tools.footer" = "L'appli enregistre tes saisies sur ton iPhone.";
 "tool.kicks" = "Compter les coups de pied";
 "tool.contractions" = "Minuteur de contractions";
@@ -622,7 +601,6 @@
 "tool.checks" = "Repas vérifiés";
 "tool.report" = "Rapport";
 "kick.idle" = "Touche le bouton à chaque mouvement.";
-"kick.running" = "depuis %@";
 "kick.button" = "Coup de pied";
 "kick.button.hint" = "Compte un mouvement. Le temps démarre au premier toucher.";
 "kick.finish" = "Terminé";
@@ -747,10 +725,6 @@
 "report.note" = "Saisi par toi-même avec l'appli Trinota. Pas un diagnostic.";
 "report.file" = "Trinota-Rapport";
 "report.footer" = "Les 4 dernières semaines. Le PDF est créé sur ton iPhone et ne le quitte que si tu le partages.";
-"paywall.b.report" = "Rapport en PDF pour ta sage-femme ou ton médecin";
-"paywall.b.lists" = "Projet de naissance et liste de prénoms";
-"paywall.b.bump" = "Photos du ventre, semaine après semaine";
-"paywall.b.free" = "Semaine, coups de pied, contractions, valeurs, rendez-vous, valise";
 "profile.language" = "Langue";
 "profile.language.footer" = "S'applique tout de suite à toute l'appli.";
 "profile.end" = "Clôturer le suivi";
@@ -761,9 +735,6 @@
 "ctr.col.start" = "Début";
 "ctr.col.duration" = "Durée";
 "ctr.col.interval" = "Intervalle";
-"tools.group.count" = "Compter & mesurer";
-"tools.group.plan" = "Planifier & rappeler";
-"tools.group.food" = "Repas & rapports";
 "result.estimate.note" = "Estimation d’après la photo, elle peut se tromper. En cas de doute, demandez à votre sage-femme ou à votre médecin.";
 "tool.care" = "Calendrier de suivi";
 "care.footer" = "Suivi habituel en Allemagne, en semaines révolues (8+0 = 8 semaines et 0 jour). Ton cabinet ou ton pays peut prévoir d'autres dates. L'avis de ton médecin ou de ta sage-femme prime.";
@@ -820,15 +791,8 @@
 "care.range" = "%@ à %@";
 "care.past" = "période passée";
 "care.toggle" = "Coche ou décoche.";
-"act.cook" = "Seulement bien cuit";
-"act.past" = "Seulement au lait pasteurisé";
-"act.hot" = "Seulement bien chauffé";
-"act.egg" = "Seulement sans œuf cru";
-"act.fresh" = "Seulement fraîchement préparé";
-"act.packed" = "Seulement en emballage d'origine";
 "act.little" = "Seulement un peu";
 "act.caffeine" = "Compter la caféine";
-"act.check" = "À vérifier d'abord";
 "result.ok.answered" = "Avec tes réponses, rien de particulier. Ce que la photo ne montre pas figure plus bas, avec les ingrédients.";
 "urgent.title" = "Quand appeler tout de suite ?";
 "urgent.number" = "Numéro de ta maternité ou sage-femme";
@@ -907,7 +871,6 @@
 "ctr.noweek" = "Plusieurs contractions en une heure. Sans terme saisi, l'appli ne connaît pas ta semaine : si tu es avant 37+0 (37 semaines complètes pas encore passées) ou si tu as un doute, appelle maintenant la maternité ou ta sage-femme.";
 "lexq.alcfreebeer" = "L'étiquette indique-t-elle « 0,0 % » ?";
 "lexq.alcfreewine" = "L'étiquette indique-t-elle « 0,0 % » ?";
-"act.zero" = "Seulement à 0,0 %";
 "lex.cinnamoncaps" = "Gélules de cannelle";
 "lex.cinnamoncaps.d" = "Les gélules peuvent contenir beaucoup de coumarine. Pendant la grossesse, seulement après avis du médecin ou de la sage-femme.";
 "source.bfr" = "Institut fédéral allemand d'évaluation des risques (BfR), à vérifier d'ici fin 2027";
@@ -927,9 +890,78 @@
 "lex.poppy.d" = "Les graines de pavot peuvent contenir des traces de morphine. Mieux vaut éviter les grandes quantités. Quelques graines sur un petit pain, c'est bon.";
 "source.vz" = "Verbraucherzentrale (association allemande de consommateurs), état décembre 2026, à vérifier d'ici fin 2027";
 "source.bund" = "gesund.bund.de (ministère fédéral allemand de la Santé), à vérifier d'ici fin 2027";
-"history.week.one" = "1 vérification ces 7 derniers jours";
+"history.week.one" = "1 vérification en 7 jours";
 "kick.row.one" = "1 coup de pied · %@";
 "report.more.one" = "… et 1 autre entrée dans l'appli";
 "plan.answer" = "Ta réponse";
 "ctr.clear.last" = "Supprimer la dernière contraction";
 "ctr.forgotten" = "Si une mesure n'est arrêtée qu'après plus de 10 minutes, seul le début compte. La durée affiche alors un tiret.";
+
+/* Meisterentwurf „Bauchlinie“ (25.12.2026) */
+"tab.food" = "Repas";
+"common.more" = "Plus";
+"food.all" = "Toutes les vérifications";
+"home.week.hint" = "Affiche cette semaine";
+"week.explain" = "%@ correspond à la semaine numéro %d.";
+"week.previous" = "Semaine précédente";
+"week.next" = "Semaine suivante";
+"week.source.line" = "La ligne du ventre est un schéma, pas une mesure de ton ventre.";
+"welcome.notice" = "Une estimation, pas un avis médical. Les photos ne partent vers un service d’IA qu’avec ton accord.";
+"welcome.more" = "Ce qui est transmis";
+"act.wait" = "Ne le mange pas encore";
+"result.more" = "et %d autres";
+"result.more.one" = "et 1 autre";
+"result.wash" = "Bien laver ce qui est cru.";
+"result.save.open" = "Enregistrer sans réponse";
+"call.now" = "Appeler";
+"call.add" = "Ajouter le numéro";
+"call.when" = "Quand appeler ?";
+"kick.tap" = "Touche ici à chaque mouvement";
+"kick.since" = "depuis %d min";
+"kick.undo" = "Annuler le dernier coup";
+"kick.last" = "Dernière fois";
+"status.yesterday" = "hier %d";
+"tools.group.now" = "Maintenant";
+"tools.group.health" = "Santé";
+"tools.group.prepare" = "Préparation";
+"profile.number" = "Maternité ou sage-femme";
+"profile.change" = "Modifier";
+"profile.legal" = "Confidentialité et mentions légales";
+"profile.premium.on" = "actif";
+"paywall.example" = "Exemple";
+"paywall.free" = "Gratuit : %d vérifications, coups, contractions, mesures, rendez-vous.";
+"paywall.used" = "Tes vérifications gratuites sont épuisées.";
+"paywall.year" = "Annuel";
+"paywall.month" = "Mensuel";
+"paywall.price.year" = "%@ par an";
+"paywall.price.month" = "%@ par mois";
+"paywall.permonth" = "%@ par mois";
+"paywall.trial" = "%d jours gratuits";
+"paywall.trial.one" = "1 jour gratuit";
+"paywall.trial.none" = "sans jours gratuits";
+"paywall.terms" = "%1$@, puis le %2$@ : %3$@.";
+"paywall.renews" = "Renouvellement automatique, résiliable jusqu’à 24 heures avant la fin.";
+"paywall.remind" = "Rappel au jour %d si tu veux.";
+"paywall.link.terms" = "Conditions";
+"lex.friedegg" = "Œuf au plat";
+"lex.friedegg.d" = "Avec un jaune coulant, des salmonelles sont possibles. Cuis les œufs jusqu’à ce que le blanc et le jaune soient fermes.";
+"lexq.friedegg" = "Le blanc et le jaune sont-ils fermes ?";
+"demo.egg.safer" = "Cuis les œufs jusqu’à ce que le blanc et le jaune soient fermes.";
+"demo.flowers" = "Fleurs : à ne manger que si elles sont comestibles.";
+"demo.i.bread" = "Pain grillé";
+"demo.i.bread.r" = "Le pain cuit convient.";
+"demo.i.tomato" = "Tomate";
+"demo.i.pepper" = "Poivron vert";
+"demo.i.herbs" = "Herbes";
+"demo.i.mince" = "Sauce à la viande hachée";
+"demo.i.mince.q" = "La viande n’est-elle plus rose à l’intérieur ?";
+"demo.s.bolognese" = "Bolognese";
+"demo.s.bolognese.r" = "La photo ne montre pas si la viande est bien cuite.";
+"demo.s.tofu" = "Poêlée de tofu";
+"demo.s.tofu.r" = "Le tofu poêlé aux légumes convient.";
+"demo.s.falafel" = "Falafel";
+"demo.s.falafel.r" = "Des pois chiches bien frits conviennent.";
+"demo.s.curry" = "Curry";
+"demo.s.curry.r" = "Des pois chiches cuits dans une sauce chaude conviennent.";
+"demo.s.oats" = "Porridge";
+"demo.s.oats.r" = "Les flocons d’avoine cuits conviennent.";

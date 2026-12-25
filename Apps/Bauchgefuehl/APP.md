@@ -1,8 +1,20 @@
 # Trinota (Ordner `Bauchgefuehl`)
 
+> **Fassung 4 „Bauchlinie“ (25.12.2026).** Geht allem Älteren vor. Noch nicht auf einem Gerät gesehen.
+> - **Zeichen der App:** die Bauchlinie (`BellyLine.swift`), sie wächst stufenlos mit der Woche. Malve gehört allein dem Bauch, Knöpfe sind tintenfarben.
+>   Statt Früchten wächst im Bauch für alle Wochen dieselbe ruhige Form (`GrowingShape`); der Größenvergleich steht in Worten daneben.
+> - **Vier Reiter:** Heute, Essen, Werkzeuge, Ich. Die Woche öffnet sich vom Bauch auf „Heute“ aus.
+> - **Urteil:** Solange eine Frage offen ist, die Angabe unsicher oder die Liste unvollständig ist, steht „Noch nicht essen“ da (`ResultHeadline`), das Risiko direkt darunter.
+>   Drei Urteile mit eigenem Zeichen und Wort überall (`VerdictLabel`): Passt, Kommt darauf an, Lieber nicht.
+> - **Anrufen:** Ein Hörer steht nur an Knöpfen, die wirklich wählen. Ohne eingetragene Nummer heißt der Knopf „Nummer eintragen“.
+> - **Eigene Begrüßung und Bezahlseite** (`WelcomePage`, `TrinotaPaywall`); der vollständige Hinweis liegt einen Tipp entfernt (`NoticeSheet`).
+>   Die Bezahlseite hängt am Kern-Haken `EnvironmentValues.paywallPage`; ohne ihn zeigt der Kern seine eigene.
+> - **Neuer Listeneintrag Spiegelei** (`friedegg`): gleiche Aussage und Quelle wie das weiche Ei (Gesund ins Leben). Sonst keine neue medizinische Aussage.
+> - **Fotos vor dem Store:** Beispielfotos sind belegt frei (`BILDNACHWEISE.md`), aber fremd. Schöner wäre ein eigenes Foto eines Tellers von oben
+>   für Begrüßung und Bezahlseite.
+
 > **Fassung 3 (22.12.2026).** Wo ältere Abschnitte abweichen, gilt dies:
-> - **Aussehen:** `Sources/Style.swift` (`Pass`), eine Akzentfarbe `#B23A7A`, Grund `#F6F8FB`, SF Pro. Markenzeichen: gezeichnete Frucht je Woche
->   (`FruitDrawing.swift`, Pfade in `FruitPaths.swift`, erzeugt von `qa/fruechte.py`).
+> - **Aussehen:** `Sources/Style.swift` (`Pass`), eine Akzentfarbe `#B23A7A`, Grund `#F6F8FB`, SF Pro. Seit Fassung 4 abgelöst.
 > - **Termin:** Kalendertag `bauch.dueDay` ohne Uhrzeit; vier Wege (`DueInput`): Termin, Woche, letzte Periode mit Zykluslänge, Embryo-Transfer.
 > - **Größe und Gewicht:** gerechnet in `Growth` (`Weeks.swift`): Robinson/Fleming 1975, Haase-Regel, Hadlock 1991. Keine getippten Werte.
 > - **Warnzeichen:** `Warning.swift`, `UrgentView.swift` (Quelle CDC „Hear Her“). Die App wertet nichts aus und beruhigt nie.
@@ -43,7 +55,7 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
   Fahrplan durch die Drittel mit Ernährungs-Schwerpunkten (DGE: +250 kcal im zweiten, +500 kcal im letzten Drittel).
 - **Folsäure und Jod abhaken** mit Serie und täglicher Erinnerung (Uhrzeit wählbar). Keine Mengen: die bespricht
   man mit Ärztin oder Hebamme.
-- **Lebensmittel-Liste** mit 92 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
+- **Lebensmittel-Liste** mit 93 Einträgen, Suche und Bereichen, ohne Internet und ohne Foto; bei „kommt darauf an“ steht die Frage dabei, bei jedem Eintrag Quelle und Stand.
 - **Fragebogen:** Begrüßung, Schwangerschaftswoche, Toxoplasmose (mit „weiß ich nicht“). Ernährungsform im Profil.
 - **Verlauf** nach Tagen mit Ampel-Filter und Wochenzählung.
 

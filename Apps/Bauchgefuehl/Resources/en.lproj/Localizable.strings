@@ -3,7 +3,7 @@
 "common.close" = "Close";
 "common.done" = "Done";
 "tab.home" = "Today";
-"tab.profile" = "Profile";
+"tab.profile" = "Me";
 
 /* Questions (at most three pages before the first photo) */
 "q.welcome.title" = "Can I eat this?";
@@ -18,7 +18,7 @@
 "diet.vegan" = "Vegan";
 
 /* Camera and analysis */
-"scan.title" = "What would you like to eat?";
+"scan.title" = "Whole plate in view";
 "scan.button" = "Check food";
 "scan.tip.1" = "Get the whole plate, package, label or menu in the picture";
 "scan.tip.2" = "Good light so the ingredients are easy to see";
@@ -32,19 +32,15 @@
 "scan.step.4" = "Counting caffeine …";
 
 /* Traffic light */
-"verdict.ok" = "Nothing stands out";
-"verdict.ok.short" = "Fine";
+"verdict.ok" = "Fine";
 "verdict.caution" = "It depends";
-"verdict.caution.short" = "Depends";
 "verdict.avoid" = "Better not";
-"verdict.avoid.short" = "Better not";
-"verdict.unclear" = "Please take a new photo";
-"verdict.unclear.short" = "No verdict";
+"verdict.unclear" = "No verdict";
 
 /* Result */
 "result.items.title" = "Ingredients at a glance";
 "result.safe.title" = "How to lower the risk";
-"result.check.title" = "Please check yourself";
+"result.check.title" = "Check yourself";
 "result.good.title" = "Good for you";
 "result.alcohol" = "Contains alcohol";
 "result.caffeine.title" = "Caffeine";
@@ -78,7 +74,7 @@
 "home.scan.title" = "Can I eat this?";
 "home.scan.button" = "Check food";
 "home.lexicon.button" = "Look it up without a photo";
-"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.value" = "%d of %d mg";
 "home.caffeine.none" = "No caffeine yet today. Tap a drink to count it.";
 "home.caffeine.left" = "About %d mg left today until the recommended limit.";
 "home.caffeine.over" = "Above the recommended limit of 200 mg. Tomorrow is a new day.";
@@ -202,7 +198,7 @@
 /* History */
 "history.empty.title" = "Nothing checked yet";
 "history.empty.body" = "Take a photo of your next meal. Everything you have checked will show up here.";
-"history.week" = "%d checks in the last 7 days";
+"history.week" = "%d checks in 7 days";
 "history.filter" = "Filter";
 "history.all" = "All";
 "history.unnamed" = "Food";
@@ -210,12 +206,9 @@
 "history.detail.week" = "Checked in week %d, %@";
 
 /* Profile */
-"profile.pregnancy" = "Pregnancy";
 "profile.due" = "Due date";
 "profile.due.footer" = "You'll find the due date in your maternity records. It stays on your iPhone only.";
-"profile.week" = "Week today";
 "profile.diet" = "Diet";
-"profile.care" = "Reminder";
 "profile.reminder" = "Daily reminder for folic acid and iodine";
 "profile.reminder.time" = "Time";
 "profile.reminder.footer" = "Which supplements and how much: please discuss with your doctor or midwife.";
@@ -238,24 +231,18 @@
 
 /* Paywall */
 "paywall.headline" = "Eat with peace of mind";
-"paywall.sub" = "Check every meal, package and menu as often as you like.";
-"paywall.b.checks" = "Photo checks: 3 free, unlimited with subscription";
+"paywall.sub" = "Check any food as often as you like. Plus birth plan, names, bump photos and report.";
 
 /* Sample data for screenshots */
-"demo.s.pizza" = "Pizza margherita";
-"demo.s.sushi" = "Sushi platter with salmon";
-"demo.s.cheese" = "Camembert from the fridge aisle";
-"demo.s.soup" = "Lentil soup";
-"demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Photos only go to an AI service for analysis once you agree, together with your week, diet, toxoplasmosis answer, caffeine, language and country, without your name. The service may keep requests for a short time. Due date and entries are saved on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
-"confidence.high" = "Confidence: high";
-"confidence.medium" = "Confidence: medium";
-"confidence.low" = "Confidence: low";
+"confidence.high" = "Recognition: certain";
+"confidence.medium" = "Recognition: fairly certain";
+"confidence.low" = "Recognition: uncertain";
 "profile.toxo" = "Toxoplasmosis test";
 "profile.toxo.footer" = "Your toxoplasmosis result is in your maternity records. Raw meat stays off limits anyway because of listeria and salmonella.";
 "toxo.unknown" = "Don't know";
@@ -316,11 +303,6 @@
 "correct.label" = "Ingredient list (as on the package)";
 
 "lexicon.expired" = "This list is older than planned. Ratings may be out of date: if in doubt, ask your midwife or doctor.";
-"demo.s.pizza.r" = "Baked pizza with mozzarella and tomato: nothing stands out.";
-"demo.s.sushi.r" = "Raw salmon can contain listeria. Cooked or vegetarian rolls are the better choice.";
-"demo.s.cheese.r" = "Pasteurised camembert without the rind is fine; with the rind only when baked hot.";
-"demo.s.soup.r" = "Cooked lentils provide iron and folate.";
-"demo.s.tiramisu.r" = "Usually made with raw egg. Without raw egg, for example with cream, it's fine.";
 
 /* Runde 3: Liste erweitert */
 "lex.milk" = "Milk (pasteurised, UHT)";
@@ -426,10 +408,7 @@
 "lex.avocado.d" = "Fine. Better skip olives and antipasti from open tubs at the counter.";
 "lex.seeds" = "Seeds";
 "lex.seeds.d" = "Fine and provides fibre.";
-"demo.s.salad" = "Mixed salad, washed at home";
-"demo.s.salad.r" = "Freshly washed vegetables: nothing stands out.";
-"demo.s.toast" = "Toast with fruit and cream cheese";
-"demo.s.toast.r" = "Pasteurised cream cheese and washed fruit: nothing stands out.";
+"demo.s.toast" = "Fried egg toast";
 
 "lang.system" = "Same as iPhone";
 
@@ -607,7 +586,7 @@
 "ms.leave" = "Maternity leave begins (Germany)";
 "ms.term" = "From now on the baby no longer counts as preterm";
 "ms.due" = "Due date";
-"tools.plus" = "Plus";
+"tools.plus" = "Premium";
 "tools.footer" = "The app saves your entries on your iPhone.";
 "tool.kicks" = "Kick counter";
 "tool.contractions" = "Contraction timer";
@@ -622,7 +601,6 @@
 "tool.checks" = "Checked food";
 "tool.report" = "Report";
 "kick.idle" = "Tap the button for every movement.";
-"kick.running" = "for %@";
 "kick.button" = "Kick";
 "kick.button.hint" = "Counts one movement. The timer starts with the first tap.";
 "kick.finish" = "Done";
@@ -747,10 +725,6 @@
 "report.note" = "Entered by yourself in the Trinota app. Not a diagnosis.";
 "report.file" = "Trinota-Report";
 "report.footer" = "The last 4 weeks. The PDF is created on your iPhone and only leaves it if you share it.";
-"paywall.b.report" = "Report as a PDF for your midwife or doctor";
-"paywall.b.lists" = "Birth plan and list of names";
-"paywall.b.bump" = "Bump photos, week by week";
-"paywall.b.free" = "Week, kicks, contractions, readings, appointments, hospital bag";
 "profile.language" = "Language";
 "profile.language.footer" = "Applies to the whole app right away.";
 "profile.end" = "End tracking";
@@ -761,9 +735,6 @@
 "ctr.col.start" = "Start";
 "ctr.col.duration" = "Length";
 "ctr.col.interval" = "Interval";
-"tools.group.count" = "Count & measure";
-"tools.group.plan" = "Plan & remind";
-"tools.group.food" = "Food & reports";
 "result.estimate.note" = "Estimate from the photo, it can be wrong. If in doubt, ask your midwife or doctor.";
 "tool.care" = "Check-up plan";
 "care.footer" = "Usual check-ups in Germany, in completed weeks (8+0 = 8 weeks and 0 days). Your practice or country may use other times. What your doctor or midwife says goes.";
@@ -820,15 +791,8 @@
 "care.range" = "%@ to %@";
 "care.past" = "period has passed";
 "care.toggle" = "Sets or removes your tick.";
-"act.cook" = "Only if well cooked";
-"act.past" = "Only if pasteurised";
-"act.hot" = "Only if heated right through";
-"act.egg" = "Only without raw egg";
-"act.fresh" = "Only if freshly made";
-"act.packed" = "Only if factory-sealed";
 "act.little" = "Only a little";
 "act.caffeine" = "Count the caffeine";
-"act.check" = "Check first";
 "result.ok.answered" = "With your answers, nothing stands out. What the photo does not show is listed below with the ingredients.";
 "urgent.title" = "When to call right away";
 "urgent.number" = "Your hospital's or midwife's number";
@@ -907,7 +871,6 @@
 "ctr.noweek" = "Several contractions within an hour. Without a due date the app does not know your week: if you are before 37+0 (37 full weeks have not passed yet) or unsure, call your hospital or midwife now.";
 "lexq.alcfreebeer" = "Does the label say “0.0 %”?";
 "lexq.alcfreewine" = "Does the label say “0.0 %”?";
-"act.zero" = "Only with 0.0 %";
 "lex.cinnamoncaps" = "Cinnamon capsules";
 "lex.cinnamoncaps.d" = "Capsules can contain a lot of coumarin. During pregnancy only after checking with your doctor or midwife.";
 "source.bfr" = "German Federal Institute for Risk Assessment (BfR), to be reviewed by end of 2027";
@@ -927,9 +890,78 @@
 "lex.poppy.d" = "Poppy seeds can contain traces of morphine. Better avoid large amounts. A few on a bread roll are fine.";
 "source.vz" = "Verbraucherzentrale (German consumer advice centre), as of December 2026, to be reviewed by end of 2027";
 "source.bund" = "gesund.bund.de (German Federal Ministry of Health), to be reviewed by end of 2027";
-"history.week.one" = "1 check in the last 7 days";
+"history.week.one" = "1 check in 7 days";
 "kick.row.one" = "1 kick · %@";
 "report.more.one" = "… and 1 more entry in the app";
 "plan.answer" = "Your answer";
 "ctr.clear.last" = "Delete last contraction";
 "ctr.forgotten" = "If a timing is stopped only after more than 10 minutes, just the start counts. The duration then shows a dash.";
+
+/* Meisterentwurf „Bauchlinie“ (25.12.2026) */
+"tab.food" = "Food";
+"common.more" = "More";
+"food.all" = "All checks";
+"home.week.hint" = "Shows this week";
+"week.explain" = "%@ is week number %d of pregnancy.";
+"week.previous" = "Previous week";
+"week.next" = "Next week";
+"week.source.line" = "The belly line is a diagram, not a measure of your belly.";
+"welcome.notice" = "An estimate, not medical advice. Photos only go to an AI service after you agree.";
+"welcome.more" = "What is sent";
+"act.wait" = "Don’t eat it yet";
+"result.more" = "and %d more";
+"result.more.one" = "and 1 more";
+"result.wash" = "Wash raw produce well.";
+"result.save.open" = "Save without an answer";
+"call.now" = "Call now";
+"call.add" = "Add number";
+"call.when" = "When to call?";
+"kick.tap" = "Tap here for every movement";
+"kick.since" = "for %d min";
+"kick.undo" = "Undo last kick";
+"kick.last" = "Last round";
+"status.yesterday" = "yesterday %d";
+"tools.group.now" = "Now";
+"tools.group.health" = "Health";
+"tools.group.prepare" = "Preparation";
+"profile.number" = "Hospital or midwife";
+"profile.change" = "Change";
+"profile.legal" = "Privacy and legal";
+"profile.premium.on" = "active";
+"paywall.example" = "Example";
+"paywall.free" = "Free: %d checks, kicks, contractions, readings, appointments.";
+"paywall.used" = "You have used your free checks.";
+"paywall.year" = "Yearly";
+"paywall.month" = "Monthly";
+"paywall.price.year" = "%@ a year";
+"paywall.price.month" = "%@ a month";
+"paywall.permonth" = "%@ per month";
+"paywall.trial" = "%d days free";
+"paywall.trial.one" = "1 day free";
+"paywall.trial.none" = "no free days";
+"paywall.terms" = "%1$@, then on %2$@: %3$@.";
+"paywall.renews" = "Renews automatically; cancel up to 24 hours before it ends.";
+"paywall.remind" = "Optional reminder on day %d.";
+"paywall.link.terms" = "Terms";
+"lex.friedegg" = "Fried egg";
+"lex.friedegg.d" = "With a runny yolk, salmonella is possible. Fry eggs until white and yolk are firm.";
+"lexq.friedegg" = "Are the white and yolk firm?";
+"demo.egg.safer" = "Fry eggs until white and yolk are firm.";
+"demo.flowers" = "Flowers: only eat them if they are edible ones.";
+"demo.i.bread" = "Toast";
+"demo.i.bread.r" = "Baked bread is fine.";
+"demo.i.tomato" = "Tomato";
+"demo.i.pepper" = "Green pepper";
+"demo.i.herbs" = "Herbs";
+"demo.i.mince" = "Minced meat sauce";
+"demo.i.mince.q" = "Is the meat no longer pink inside?";
+"demo.s.bolognese" = "Bolognese";
+"demo.s.bolognese.r" = "The photo does not show whether the meat is cooked through.";
+"demo.s.tofu" = "Tofu stir-fry";
+"demo.s.tofu.r" = "Fried tofu with vegetables is fine.";
+"demo.s.falafel" = "Falafel";
+"demo.s.falafel.r" = "Chickpeas fried right through are fine.";
+"demo.s.curry" = "Curry";
+"demo.s.curry.r" = "Cooked chickpeas in hot sauce are fine.";
+"demo.s.oats" = "Porridge";
+"demo.s.oats.r" = "Cooked oats are fine.";

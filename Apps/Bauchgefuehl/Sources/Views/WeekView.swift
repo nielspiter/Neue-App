@@ -1,145 +1,262 @@
 import SwiftUI
 import PhotoCore
 
-/// Reiter „Woche“: Leiste 4–42 oben, darunter die gewählte Woche mit der Frucht. Beim Wischen wächst sie stufenlos mit.
+/// Die Woche, erreichbar vom Bauch auf „Heute“. Die Bauchlinie ist der Regler: ziehen oder die Pfeile antippen,
+/// dann wächst der Bauch stufenlos mit und darunter steht die gewählte Woche.
 struct WeekView: View {
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Environment(DayClock.self) private var day
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: Int?
+    /// Woche unter dem Finger, stufenlos.
+    @State private var dragged: Double?
     @State private var editsDue = false
 
-    private var current: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0, now: day.now).week } }
-    /// Ohne Termin beginnt die Leiste vorn; keine Woche gilt dann als „jetzt“.
-    private var shown: Int { selected ?? min(max(current ?? WeekInfo.first, WeekInfo.first), WeekInfo.last) }
+    private var progress: (week: Int, day: Int)? {
+        CalendarDay.date(dueDay).map { date in
+            let found = Pregnancy.progress(due: date, now: day.now)
+            return (week: found.week, day: found.day)
+        }
+    }
+
+    /// Ohne Termin beginnt die Seite vorn; keine Woche gilt dann als „jetzt“.
+    private var shown: Int {
+        if let dragged { return Self.clamped(Int(dragged.rounded())) }
+        return selected ?? Self.clamped(progress?.week ?? WeekInfo.first)
+    }
+
+    private var isCurrent: Bool { shown == progress?.week }
+    private var info: WeekInfo { WeekInfo.info(for: shown) }
+
+    private var girth: CGFloat {
+        if let dragged { return Growing.share(week: dragged) }
+        if isCurrent, let progress { return Growing.share(week: progress.week, day: progress.day) }
+        return Growing.share(week: Double(shown))
+    }
+
+    static func clamped(_ week: Int) -> Int { min(max(week, WeekInfo.first), WeekInfo.last) }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                timeline
-                GeometryReader { outer in
-                    TabView(selection: Binding(get: { shown }, set: { selected = $0 })) {
-                        ForEach(WeekInfo.all) { info in
-                            ScrollView {
-                                WeekPage(info: info, isCurrent: info.week == current, pageWidth: outer.size.width,
-                                         originX: outer.frame(in: .global).minX, onAddDue: current == nil ? { editsDue = true } : nil)
-                                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 32)
-                            }
-                            .scrollIndicators(.hidden)
-                            .tag(info.week)
-                        }
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if typeSize.isAccessibilitySize {
+                        largeHeader(top: proxy.safeAreaInsets.top - Pass.bar)
+                    } else {
+                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar)
                     }
-                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    texts.padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 32)
                 }
             }
-            .background(Pass.background.ignoresSafeArea())
-            .toolbarBackground(Pass.background, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationTitle(T("tab.week"))
-            .navigationBarTitleDisplayMode(.inline)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
         }
+        .background(Pass.background.ignoresSafeArea())
+        .navigationTitle(T("week.title", shown))
+        .plainBar()
+        .onChange(of: dueDay) { _, _ in selected = nil }
         .sheet(isPresented: $editsDue) { DueDateSheet() }
     }
 
-    private var timeline: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(WeekInfo.first...WeekInfo.last, id: \.self) { week in
-                        let isSelected = week == shown
-                        Button { withAnimation(.snappy) { selected = week } } label: {
-                            Text("\(week)")
-                                .font(.system(size: 17, weight: isSelected || week == current ? .semibold : .regular))
-                                .monospacedDigit()
-                                .foregroundStyle(isSelected ? Color.white : (week == current ? Pass.stamp : Pass.mute))
-                                .frame(width: 44, height: 44)
-                                .background {
-                                    if isSelected { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pass.fill) }
-                                }
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .id(week)
-                        .accessibilityLabel(T("week.title", week))
-                        .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    }
+    // MARK: Bild
+
+    private func picture(width: CGFloat, top: CGFloat) -> some View {
+        let lift: CGFloat = top - 59
+        let height: CGFloat = 474 + lift
+        let unit: CGFloat = 3.82
+        let unitX: CGFloat = 3.82 * width / 393
+        let apexY: CGFloat = 92 + lift + (62 + 3 * girth) * unit
+        let line = BellyLine(girth: girth, apexY: apexY, unit: unit, unitX: unitX)
+        return ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                otherWeeks([32, 40], apexY: apexY, unit: unit, unitX: unitX, color: Pass.bellyOutline)
+                BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX, showsGrowing: true)
+                otherWeeks([8, 16], apexY: apexY, unit: unit, unitX: unitX, color: Color.white.opacity(0.35)).clipShape(line)
+            }
+            .contentShape(Rectangle())
+            .gesture(drag(perWeek: 44 / 36 * unitX))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("week.title", shown))
+            .accessibilityValue(info.headline)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: move(1)
+                case .decrement: move(-1)
+                @unknown default: break
                 }
-                .padding(.horizontal, 12)
             }
-            .scrollIndicators(.hidden)
-            .frame(height: 52)
-            .background(Pass.background)
-            .clipped()
-            .onAppear { proxy.scrollTo(shown, anchor: .center) }
-            .onChange(of: selected) { _, week in
-                if let week { withAnimation(.snappy) { proxy.scrollTo(week, anchor: .center) } }
-            }
-            // Neue Woche begonnen, während die App offen war.
-            .onChange(of: current) { _, _ in
-                if selected == nil { withAnimation(.snappy) { proxy.scrollTo(shown, anchor: .center) } }
-            }
-            .onChange(of: dueDay) { _, _ in
-                selected = nil
-                proxy.scrollTo(shown, anchor: .center)
+            title.padding(.leading, width * 150 / 393).padding(.trailing, 12).padding(.top, top + 1)
+                .allowsHitTesting(false)
+            Text(T("week.title", 40)).font(Pass.caption).foregroundStyle(Pass.mute)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(.trailing, 12).padding(.bottom, 14)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            regulator.position(x: min(line.apex.x, width - 62), y: apexY)
+        }
+        .frame(width: width, height: height)
+        .clipped()
+        .animation(dragged == nil && !reduceMotion ? .spring(response: 0.35, dampingFraction: 0.9) : nil, value: girth)
+    }
+
+    private func otherWeeks(_ weeks: [Int], apexY: CGFloat, unit: CGFloat, unitX: CGFloat, color: Color) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(weeks, id: \.self) { week in
+                let share = Growing.share(week: Double(week))
+                BellyLine(girth: share, apexY: apexY + 3 * (share - girth) * unit, unit: unit, unitX: unitX, isFilled: false)
+                    .stroke(color, lineWidth: 1.8)
             }
         }
     }
-}
 
-/// Eine Wochenseite.
-struct WeekPage: View {
-    let info: WeekInfo
-    var isCurrent = false
-    var pageWidth: CGFloat = 0
-    var originX: CGFloat = 0
-    var onAddDue: (() -> Void)?
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("week.title", shown)).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(caption).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            fruit
-            VStack(alignment: .leading, spacing: 4) {
-                PassCaption(T("week.title", info.week) + " · " + T("home.trimester.short", Pregnancy.trimester(week: info.week))
-                            + (isCurrent ? " · " + T("week.now") : ""))
-                Text(info.headline).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(info.measures).font(Pass.body(16)).foregroundStyle(Pass.mute)
+    /// „2. Drittel, jetzt. 23+4 ist die 24. Schwangerschaftswoche.“
+    private var caption: String {
+        let part: String = T("home.trimester.short", Pregnancy.trimester(week: shown)) + (isCurrent ? ", " + T("week.now") : "")
+        let days: String = isCurrent ? "\(shown)+\(progress?.day ?? 0)" : "\(shown)+0"
+        return part + "\n" + T("week.explain", days, shown + 1)
+    }
+
+    private var regulator: some View {
+        HStack(spacing: 0) {
+            arrow("chevron.left", step: -1, label: "week.previous")
+            Text(verbatim: "\(shown)").font(.system(size: 18, weight: .semibold)).monospacedDigit().frame(width: 26)
+            arrow("chevron.right", step: 1, label: "week.next")
+        }
+        .foregroundStyle(Pass.onButton)
+        .background(Pass.button, in: Capsule())
+        .background { Capsule().fill(Pass.background).padding(-4) }
+    }
+
+    private func arrow(_ symbol: String, step: Int, label: String) -> some View {
+        let target = shown + step
+        let isPossible = target >= WeekInfo.first && target <= WeekInfo.last
+        return Button { move(step) } label: {
+            Image(systemName: symbol).font(.system(size: 14, weight: .bold)).frame(width: 44, height: 46).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isPossible ? 1 : 0.35)
+        .disabled(!isPossible)
+        .accessibilityLabel(T(label))
+    }
+
+    private func move(_ step: Int) {
+        Haptics.tick()
+        selected = Self.clamped(shown + step)
+    }
+
+    private func drag(perWeek: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                // Senkrecht heißt rollen, nicht ziehen.
+                guard dragged != nil || abs(value.translation.width) > abs(value.translation.height) else { return }
+                let before = shown
+                let start: Double = Double(selected ?? Self.clamped(progress?.week ?? WeekInfo.first))
+                let moved: Double = start + Double(value.translation.width / perWeek)
+                dragged = min(max(moved, Double(WeekInfo.first)), Double(WeekInfo.last))
+                if shown != before { Haptics.tick() }
             }
-            if let onAddDue {
-                Button(T("home.nodue.button"), action: onAddDue).buttonStyle(PassLinkStyle())
+            .onEnded { _ in
+                guard dragged != nil else { return }
+                let week = shown
+                selected = week
+                dragged = nil
+            }
+    }
+
+    /// Größte Schriften: Titel über die ganze Breite, Pfeile groß darunter, der Bauch als Bild daneben.
+    private func largeHeader(top: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            title
+            HStack(spacing: 12) {
+                Button { move(-1) } label: { Image(systemName: "chevron.left") }.disabled(shown <= WeekInfo.first)
+                    .accessibilityLabel(T("week.previous"))
+                Button { move(1) } label: { Image(systemName: "chevron.right") }.disabled(shown >= WeekInfo.last)
+                    .accessibilityLabel(T("week.next"))
+            }
+            .buttonStyle(PassOutlineStyle())
+        }
+        .padding(.leading, 96).padding(.trailing, Pass.side)
+        .padding(.top, top + 50).padding(.bottom, 12)
+        .background {
+            GeometryReader { box in
+                BellyPicture(girth: girth * 0.6, apexY: box.size.height - 40, unit: 1.6)
+            }
+            .clipped()
+        }
+    }
+
+    // MARK: Texte
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(info.headline).font(Pass.head(24, relativeTo: .title2)).foregroundStyle(Pass.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(info.measures).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+            }
+            if progress == nil {
+                Button(T("home.nodue.button")) { editsDue = true }.buttonStyle(PassLinkStyle())
             }
             part(T("week.baby"), info.baby)
             part(T("week.you"), info.you)
             part(T("week.tip"), info.tip)
-            if let step = WeekInfo.milestone(for: info.week) {
-                PassGroup {
-                    NavigationLink { CarePlanView() } label: { PassRow(symbol: "list.bullet.rectangle", title: step.title, value: step.range) }
-                        .buttonStyle(.plain)
+            warning
+            if let step = WeekInfo.milestone(for: shown) {
+                VStack(spacing: 0) {
+                    PassRule()
+                    NavigationLink { CarePlanView() } label: { PassRow(title: step.title, value: step.range) }.buttonStyle(.plain)
+                    PassRule()
                 }
             }
-            Text(T("week.source")).font(Pass.caption).foregroundStyle(Pass.mute)
+            Text(T("week.source") + " " + T("week.source.line")).font(Pass.caption).foregroundStyle(Pass.mute)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Größe aus der Lage der Seite: Halb zwischen Woche 23 und 24 gewischt, ist die Frucht 23,5 Wochen groß.
-    private var fruit: some View {
-        GeometryReader { proxy in
-            let offset = pageWidth > 0 ? (proxy.frame(in: .global).midX - originX - pageWidth / 2) / pageWidth : 0
-            let side = 240 * FruitDrawing.growth(week: Double(info.week) - Double(min(max(offset, -1), 1)))
-            HStack(alignment: .bottom, spacing: 18) {
-                FruitDrawing(key: info.sizeKey).frame(width: side, height: side)
-                MeasureLine(text: info.lengthText).frame(height: side)
+    /// Ab der zweiten Hälfte stehen die Zeichen dabei, die man leicht mit gewöhnlichen dicken Füßen verwechselt. Wortlaut wie in der Liste.
+    private var warning: some View {
+        NavigationLink { UrgentView() } label: {
+            HStack(alignment: .top, spacing: 12) {
+                VerdictDot(verdict: .caution, size: 22)
+                VStack(alignment: .leading, spacing: 4) {
+                    if shown >= 20 {
+                        Text(T("urgent.call.title")).font(Pass.body(16, bold: true))
+                        Text(T("urgent.call.swelling"))
+                        Text(T("urgent.call.headache"))
+                    } else {
+                        Text(T("urgent.title")).font(Pass.body(16, bold: true))
+                    }
+                }
+                .font(Pass.body(16))
+                .foregroundStyle(Pass.ink)
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute).accessibilityHidden(true)
             }
-            .frame(width: proxy.size.width, height: 240, alignment: .center)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .frame(height: 240)
-        .accessibilityHidden(true)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     private func part(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
-            Text(text).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+            Text(text).font(Pass.body(16)).lineSpacing(3).foregroundStyle(Pass.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

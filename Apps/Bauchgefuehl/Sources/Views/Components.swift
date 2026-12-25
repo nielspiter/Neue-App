@@ -11,7 +11,7 @@ struct VerdictDot: View {
             .font(.system(size: size, weight: .semibold))
             .foregroundStyle(verdict.color)
             .frame(width: size + 4)
-            .accessibilityLabel(verdict.short)
+            .accessibilityLabel(verdict.title)
     }
 }
 
@@ -45,7 +45,7 @@ struct CaffeineBar: View {
     private func color(for mg: Int) -> Color {
         if mg > Caffeine.dailyLimit { return Verdict.avoid.color }
         if mg > Caffeine.dailyLimit * 3 / 4 { return Verdict.caution.color }
-        return Pass.stamp
+        return Pass.button
     }
 }
 
@@ -68,5 +68,64 @@ enum NutrientStyle {
     static func name(_ nutrient: String) -> String {
         let known = ["folate", "iodine", "iron", "calcium", "omega3", "protein", "fibre", "vitamin_d", "b12"]
         return known.contains(nutrient) ? T("nutrient.\(nutrient)") : nutrient
+    }
+}
+
+/// Zeichen und Wort des Urteils, überall dieselben drei.
+struct VerdictLabel: View {
+    let verdict: Verdict
+    /// Auf der Bauchfläche weiß, sonst in der Farbe der Stufe.
+    var onBelly = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Image(systemName: verdict.symbol).accessibilityHidden(true)
+            Text(verdict.title)
+        }
+        .font(Pass.body(13, bold: true, relativeTo: .footnote))
+        .foregroundStyle(onBelly ? Color.white : verdict.color)
+    }
+}
+
+/// Anrufen, wenn eine Nummer hinterlegt ist (nur dann mit Hörer), sonst der Weg, sie einzutragen; daneben die Warnzeichen.
+struct CallButtons: View {
+    @Environment(\.openURL) private var openURL
+    @AppStorage(Warning.numberKey) private var number = ""
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 9) { buttons.lineLimit(1) }
+            VStack(spacing: 10) { buttons }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        if let url = Warning.telURL(number) {
+            Button { openURL(url) } label: { Label(T("call.now"), systemImage: "phone") }
+                .buttonStyle(PassOutlineStyle())
+                .accessibilityLabel(T("urgent.call", number))
+        } else {
+            NavigationLink { NumberView() } label: { Text(T("call.add")) }.buttonStyle(PassOutlineStyle())
+        }
+        NavigationLink { UrgentView() } label: { Text(T("call.when")) }.buttonStyle(PassOutlineStyle(isQuiet: true))
+    }
+}
+
+/// Warntext im vollen Wortlaut, der erste Satz kräftig.
+struct WarningText: View {
+    let text: String
+
+    var body: some View {
+        let parts = Self.split(text)
+        (Text(parts.first).fontWeight(.semibold) + Text(parts.rest))
+            .font(Pass.body(17)).foregroundStyle(Pass.ink).lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    static func split(_ text: String) -> (first: String, rest: String) {
+        guard let end = text.range(of: ". ") else { return (text, "") }
+        return (String(text[..<end.upperBound]), String(text[end.upperBound...]))
     }
 }

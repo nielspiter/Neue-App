@@ -445,7 +445,27 @@ private struct OnboardingHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+/// Eigene Bezahlseite einer App. Der Kern zeigt sie überall dort, wo sonst seine eigene steht (von selbst geöffnet und
+/// vor der Kamera, wenn die Gratis-Auswertungen aufgebraucht sind). Die Seite ruft `close` auf, wenn sie fertig ist.
+public struct PaywallPage {
+    let make: (@escaping () -> Void) -> AnyView
+
+    public init<Page: View>(@ViewBuilder _ make: @escaping (_ close: @escaping () -> Void) -> Page) {
+        self.make = { AnyView(make($0)) }
+    }
+}
+
+private struct PaywallPageKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: PaywallPage? = nil
+}
+
 public extension EnvironmentValues {
+    /// Eigene Bezahlseite der App. `nil` (Standard) = Bezahlseite des Kerns wie bisher.
+    var paywallPage: PaywallPage? {
+        get { self[PaywallPageKey.self] }
+        set { self[PaywallPageKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App auf der Begrüßungsseite (`.info`) statt des großen Symbols.
     var onboardingHero: AnyView? {
         get { self[OnboardingHeroKey.self] }

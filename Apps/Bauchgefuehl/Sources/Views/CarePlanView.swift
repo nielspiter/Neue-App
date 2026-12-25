@@ -39,7 +39,7 @@ struct CarePlanView: View {
         HStack(alignment: .center, spacing: 14) {
             Group {
                 if step.isVisit {
-                    Image(systemName: state == .done ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.stamp)
+                    Image(systemName: state == .done ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.ink)
                 } else {
                     Circle().fill(Pass.rule).frame(width: 8, height: 8)
                 }

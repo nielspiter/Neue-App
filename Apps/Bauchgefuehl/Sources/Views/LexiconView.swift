@@ -85,8 +85,8 @@ struct LexiconView: View {
                 .font(Pass.body(15, bold: true, relativeTo: .subheadline))
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .foregroundStyle(selected ? Color.white : Pass.ink)
-                .background(selected ? Pass.fill : Pass.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .foregroundStyle(selected ? Pass.onButton : Pass.ink)
+                .background(selected ? Pass.button : Pass.field, in: PassPill())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

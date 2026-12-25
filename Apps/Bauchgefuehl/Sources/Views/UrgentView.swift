@@ -4,8 +4,6 @@ import PhotoCore
 /// „Wann sofort anrufen?“: Warnzeichen, eigene Nummer, Notruf. Immer gratis, ohne Internet, ohne Auswertung.
 struct UrgentView: View {
     @Environment(\.openURL) private var openURL
-    @AppStorage(Warning.numberKey) private var number = ""
-    @FocusState private var editing: Bool
     /// Nach Geburt oder Verlust gelten andere Zeichen (und keine Kindsbewegungen mehr).
     let afterwards: Bool
 
@@ -15,19 +13,7 @@ struct UrgentView: View {
 
     var body: some View {
         List {
-            Section {
-                TextField(T("urgent.number"), text: $number)
-                    .keyboardType(.phonePad)
-                    .focused($editing)
-                    .frame(minHeight: 44)
-                if let url = Warning.telURL(number) {
-                    Button { openURL(url) } label: { Label(T("urgent.call", number), systemImage: "phone.fill") }
-                        .buttonStyle(PassButtonStyle(height: 50))
-                        .listRowSeparator(.hidden)
-                }
-            } footer: {
-                Text(T("urgent.number.footer"))
-            }
+            NumberSection()
             Section {
                 ForEach(Warning.emergency, id: \.self) { key in
                     Text(T("urgent.sos.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.vertical, 4)
@@ -57,16 +43,17 @@ struct UrgentView: View {
         .passBackground()
         .navigationTitle(T("urgent.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button(T("common.done")) { editing = false }
-            }
-        }
     }
 
     private func heading(_ text: String) -> some View {
         Text(text).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).textCase(nil)
+    }
+}
+
+/// Weg zu den Warnzeichen aus einer Liste. Ohne Hörer: Die Zeile ruft nicht an.
+struct UrgentLink: View {
+    var body: some View {
+        NavigationLink { UrgentView() } label: { Text(T("urgent.title")).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink) }
     }
 }
 
@@ -76,14 +63,46 @@ struct TalkLineLink: View {
 
     var body: some View {
         if let url = Warning.telURL(line.number) {
-            Link("\(line.name) \(line.number)", destination: url).font(Pass.body(17, bold: true)).foregroundStyle(Pass.stamp)
+            Link("\(line.name) \(line.number)", destination: url).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
         }
     }
 }
 
-/// Verweis auf die Warnzeichen, überall gleich.
-struct UrgentLink: View {
+/// Nummer der Klinik oder Hebamme eintragen und mit einem Tipp anrufen.
+struct NumberSection: View {
+    @Environment(\.openURL) private var openURL
+    @AppStorage(Warning.numberKey) private var number = ""
+    @FocusState private var editing: Bool
+
     var body: some View {
-        NavigationLink { UrgentView() } label: { Label(T("urgent.title"), systemImage: "phone").foregroundStyle(Pass.stamp) }
+        Section {
+            TextField(T("urgent.number"), text: $number)
+                .keyboardType(.phonePad)
+                .focused($editing)
+                .frame(minHeight: 44)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(T("common.done")) { editing = false }
+                    }
+                }
+            if let url = Warning.telURL(number) {
+                Button { openURL(url) } label: { Label(T("urgent.call", number), systemImage: "phone.fill") }
+                    .buttonStyle(PassButtonStyle(height: 50))
+                    .listRowSeparator(.hidden)
+            }
+        } footer: {
+            Text(T("urgent.number.footer"))
+        }
+    }
+}
+
+/// Dieselbe Nummer als eigene Seite, erreichbar aus „Ich“ und von den Zählern.
+struct NumberView: View {
+    var body: some View {
+        List { NumberSection() }
+            .passBackground()
+            .navigationTitle(T("profile.number"))
+            .navigationBarTitleDisplayMode(.inline)
     }
 }

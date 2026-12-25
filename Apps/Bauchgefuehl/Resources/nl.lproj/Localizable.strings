@@ -3,7 +3,7 @@
 "common.close" = "Sluiten";
 "common.done" = "Klaar";
 "tab.home" = "Vandaag";
-"tab.profile" = "Profiel";
+"tab.profile" = "Ik";
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Mag ik dit eten?";
@@ -18,7 +18,7 @@
 "diet.vegan" = "Veganistisch";
 
 /* Kamera und Analyse */
-"scan.title" = "Wat wil je eten?";
+"scan.title" = "Hele bord in beeld";
 "scan.button" = "Eten checken";
 "scan.tip.1" = "Zet het bord, de verpakking, het etiket of de menukaart helemaal in beeld";
 "scan.tip.2" = "Goed licht, zodat de ingrediënten goed te zien zijn";
@@ -32,19 +32,15 @@
 "scan.step.4" = "Cafeïne tellen …";
 
 /* Ampel */
-"verdict.ok" = "Niets bijzonders";
-"verdict.ok.short" = "Past";
+"verdict.ok" = "Past";
 "verdict.caution" = "Hangt ervan af";
-"verdict.caution.short" = "Hangt af";
 "verdict.avoid" = "Liever niet";
-"verdict.avoid.short" = "Liever niet";
-"verdict.unclear" = "Maak een nieuwe foto";
-"verdict.unclear.short" = "Geen oordeel";
+"verdict.unclear" = "Geen oordeel";
 
 /* Ergebnis */
 "result.items.title" = "Ingrediënten op een rij";
 "result.safe.title" = "Zo verklein je het risico";
-"result.check.title" = "Zelf even nakijken";
+"result.check.title" = "Zelf controleren";
 "result.good.title" = "Goed voor jou";
 "result.alcohol" = "Bevat alcohol";
 "result.caffeine.title" = "Cafeïne";
@@ -78,7 +74,7 @@
 "home.scan.title" = "Mag ik dit eten?";
 "home.scan.button" = "Eten checken";
 "home.lexicon.button" = "Zonder foto opzoeken";
-"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.value" = "%d van %d mg";
 "home.caffeine.none" = "Nog geen cafeïne vandaag. Tik op een drankje om het mee te tellen.";
 "home.caffeine.left" = "Vandaag nog ongeveer %d mg tot de aanbevolen grens.";
 "home.caffeine.over" = "Boven de aanbevolen grens van 200 mg. Morgen is er weer een dag.";
@@ -202,7 +198,7 @@
 /* Verlauf */
 "history.empty.title" = "Nog niets gecheckt";
 "history.empty.body" = "Fotografeer je volgende maaltijd. Hier zie je dan alles wat je al hebt gecheckt.";
-"history.week" = "%d checks in de afgelopen 7 dagen";
+"history.week" = "%d checks in 7 dagen";
 "history.filter" = "Filter";
 "history.all" = "Alles";
 "history.unnamed" = "Eten";
@@ -210,12 +206,9 @@
 "history.detail.week" = "Gecheckt in week %d, %@";
 
 /* Profil */
-"profile.pregnancy" = "Zwangerschap";
 "profile.due" = "Uitgerekende datum";
 "profile.due.footer" = "De datum staat op je zwangerschapskaart. Hij blijft alleen op je iPhone.";
-"profile.week" = "Week vandaag";
 "profile.diet" = "Voeding";
-"profile.care" = "Herinnering";
 "profile.reminder" = "Dagelijks herinneren aan foliumzuur en jodium";
 "profile.reminder.time" = "Tijd";
 "profile.reminder.footer" = "Welke middelen en hoeveel, bespreek je met je arts of verloskundige.";
@@ -238,24 +231,18 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Eten met een goed gevoel";
-"paywall.sub" = "Check elke maaltijd, elke verpakking en elke menukaart, zo vaak je wilt.";
-"paywall.b.checks" = "Fotochecks: 3 gratis, met abonnement onbeperkt";
+"paywall.sub" = "Check al je eten zo vaak je wilt. Plus geboorteplan, namen, buikfoto’s en rapport.";
 
 /* Beispieldaten für Bildschirmfotos */
-"demo.s.pizza" = "Pizza margherita";
-"demo.s.sushi" = "Sushischotel met zalm";
-"demo.s.cheese" = "Camembert uit het koelvak";
-"demo.s.soup" = "Linzensoep";
-"demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Foto's gaan pas na jouw toestemming naar een AI-dienst, samen met je week, voeding, toxoplasmose-antwoord, cafeïne, taal en land, zonder naam. De dienst kan aanvragen kort bewaren. Je datum en invoer worden op je iPhone bewaard.";
 "result.correct" = "Klopt er iets niet? Aanvullen en opnieuw checken";
 "result.label.title" = "Gelezen tekst van het etiket";
 "result.label.hint" = "Vergelijk de tekst met de verpakking. Ontbreekt er iets, fotografeer het etiket dan van dichterbij.";
-"confidence.high" = "Zekerheid: hoog";
-"confidence.medium" = "Zekerheid: gemiddeld";
-"confidence.low" = "Zekerheid: laag";
+"confidence.high" = "Herkenning: zeker";
+"confidence.medium" = "Herkenning: redelijk zeker";
+"confidence.low" = "Herkenning: onzeker";
 "profile.toxo" = "Toxoplasmosetest";
 "profile.toxo.footer" = "De uitslag van de toxoplasmosetest staat op je zwangerschapskaart. Rauw vlees blijft toch taboe, vanwege listeria en salmonella.";
 "toxo.unknown" = "Weet ik niet";
@@ -316,11 +303,6 @@
 "correct.label" = "Ingrediëntenlijst (zoals op de verpakking)";
 
 "lexicon.expired" = "De stand van deze lijst is ouder dan gepland. De beoordelingen kunnen verouderd zijn: vraag het bij twijfel aan je verloskundige of arts.";
-"demo.s.pizza.r" = "Gebakken pizza met mozzarella en tomaat: niets bijzonders.";
-"demo.s.sushi.r" = "Rauwe zalm kan listeria bevatten. Gegaarde of vegetarische rolletjes zijn de betere keuze.";
-"demo.s.cheese.r" = "Gepasteuriseerde camembert zonder korst past; met korst alleen heet overbakken.";
-"demo.s.soup.r" = "Gekookte linzen leveren ijzer en foliaat.";
-"demo.s.tiramisu.r" = "Meestal gemaakt met rauw ei. Zonder rauw ei, bijvoorbeeld met slagroom, past het.";
 
 /* Runde 3: Liste erweitert */
 "lex.milk" = "Melk (gepasteuriseerd, houdbaar)";
@@ -426,10 +408,7 @@
 "lex.avocado.d" = "Past. Laat olijven en antipasti uit open bakken in de winkel liever staan.";
 "lex.seeds" = "Zaden en pitten";
 "lex.seeds.d" = "Past en levert vezels.";
-"demo.s.salad" = "Gemengde salade, zelf gewassen";
-"demo.s.salad.r" = "Vers gewassen groente: niets bijzonders.";
-"demo.s.toast" = "Toast met fruit en roomkaas";
-"demo.s.toast.r" = "Gepasteuriseerde roomkaas en gewassen fruit: niets bijzonders.";
+"demo.s.toast" = "Toast met ei";
 
 "lang.system" = "Zoals de iPhone";
 
@@ -607,7 +586,7 @@
 "ms.leave" = "Zwangerschapsverlof begint (Duitsland)";
 "ms.term" = "Vanaf nu geldt de baby niet meer als te vroeg geboren";
 "ms.due" = "Uitgerekende datum";
-"tools.plus" = "Plus";
+"tools.plus" = "Premium";
 "tools.footer" = "De app bewaart je invoer op je iPhone.";
 "tool.kicks" = "Schopjes tellen";
 "tool.contractions" = "Weeëntimer";
@@ -622,7 +601,6 @@
 "tool.checks" = "Gecheckt eten";
 "tool.report" = "Rapport";
 "kick.idle" = "Tik bij elke beweging op de knop.";
-"kick.running" = "sinds %@";
 "kick.button" = "Schopje";
 "kick.button.hint" = "Telt één beweging. De tijd start met de eerste tik.";
 "kick.finish" = "Klaar";
@@ -747,10 +725,6 @@
 "report.note" = "Zelf ingevuld met de app Trinota. Geen diagnose.";
 "report.file" = "Trinota-Rapport";
 "report.footer" = "De laatste 4 weken. De PDF wordt op je iPhone gemaakt en verlaat hem alleen als je hem deelt.";
-"paywall.b.report" = "Rapport als PDF voor verloskundige of arts";
-"paywall.b.lists" = "Geboorteplan en namenlijst";
-"paywall.b.bump" = "Buikfoto’s week na week";
-"paywall.b.free" = "Week, schopjes, weeën, waarden, afspraken, ziekenhuistas";
 "profile.language" = "Taal";
 "profile.language.footer" = "Geldt meteen voor de hele app.";
 "profile.end" = "Begeleiding beëindigen";
@@ -761,9 +735,6 @@
 "ctr.col.start" = "Begin";
 "ctr.col.duration" = "Duur";
 "ctr.col.interval" = "Tussentijd";
-"tools.group.count" = "Tellen & meten";
-"tools.group.plan" = "Plannen & herinneren";
-"tools.group.food" = "Eten & verslagen";
 "result.estimate.note" = "Schatting op basis van de foto, kan fout zijn. Twijfel je, vraag het je verloskundige of arts.";
 "tool.care" = "Controleplan";
 "care.footer" = "Gebruikelijke controles in Duitsland, in voltooide weken (8+0 = 8 weken en 0 dagen). Je praktijk of land kan andere momenten hebben. Wat je arts of verloskundige zegt, geldt.";
@@ -820,15 +791,8 @@
 "care.range" = "%@ tot %@";
 "care.past" = "periode voorbij";
 "care.toggle" = "Zet of verwijdert je vinkje.";
-"act.cook" = "Alleen goed doorbakken";
-"act.past" = "Alleen van gepasteuriseerde melk";
-"act.hot" = "Alleen goed doorverhit";
-"act.egg" = "Alleen zonder rauw ei";
-"act.fresh" = "Alleen vers bereid";
-"act.packed" = "Alleen in originele verpakking";
 "act.little" = "Alleen een beetje";
 "act.caffeine" = "Cafeïne meetellen";
-"act.check" = "Eerst even checken";
 "result.ok.answered" = "Met jouw antwoorden valt er niets op. Wat de foto niet laat zien, staat hieronder bij de ingrediënten.";
 "urgent.title" = "Wanneer meteen bellen?";
 "urgent.number" = "Nummer van je ziekenhuis of verloskundige";
@@ -907,7 +871,6 @@
 "ctr.noweek" = "Meerdere weeën in een uur. Zonder uitgerekende datum kent de app je week niet: ben je vóór 37+0 (37 volle weken nog niet voorbij) of twijfel je, bel dan nu je ziekenhuis of verloskundige.";
 "lexq.alcfreebeer" = "Staat er ‘0,0 %’ op het etiket?";
 "lexq.alcfreewine" = "Staat er ‘0,0 %’ op het etiket?";
-"act.zero" = "Alleen met 0,0 %";
 "lex.cinnamoncaps" = "Kaneelcapsules";
 "lex.cinnamoncaps.d" = "Capsules kunnen veel coumarine bevatten. Tijdens de zwangerschap alleen na overleg met je arts of verloskundige.";
 "source.bfr" = "Duits federaal instituut voor risicobeoordeling (BfR), te herzien vóór eind 2027";
@@ -927,9 +890,78 @@
 "lex.poppy.d" = "Maanzaad kan resten morfine bevatten. Vermijd liever grote hoeveelheden. Een beetje op een broodje is goed.";
 "source.vz" = "Verbraucherzentrale (Duitse consumentenorganisatie), versie december 2026, te herzien vóór eind 2027";
 "source.bund" = "gesund.bund.de (Duits ministerie van Volksgezondheid), te herzien vóór eind 2027";
-"history.week.one" = "1 check in de afgelopen 7 dagen";
+"history.week.one" = "1 check in 7 dagen";
 "kick.row.one" = "1 schopje · %@";
 "report.more.one" = "… en nog 1 vermelding in de app";
 "plan.answer" = "Jouw antwoord";
 "ctr.clear.last" = "Laatste wee verwijderen";
 "ctr.forgotten" = "Stopt een meting pas na meer dan 10 minuten, dan telt alleen het begin. Bij de duur staat dan een streepje.";
+
+/* Meisterentwurf „Bauchlinie“ (25.12.2026) */
+"tab.food" = "Eten";
+"common.more" = "Meer";
+"food.all" = "Alle checks";
+"home.week.hint" = "Toont deze week";
+"week.explain" = "%@ is week nummer %d.";
+"week.previous" = "Vorige week";
+"week.next" = "Volgende week";
+"week.source.line" = "De buiklijn is een schema, geen maat voor jouw buik.";
+"welcome.notice" = "Een inschatting, geen medisch advies. Foto’s gaan pas na jouw toestemming naar een AI-dienst.";
+"welcome.more" = "Wat er wordt verstuurd";
+"act.wait" = "Nog niet eten";
+"result.more" = "en nog %d";
+"result.more.one" = "en nog 1";
+"result.wash" = "Rauwe groente en fruit goed wassen.";
+"result.save.open" = "Opslaan zonder antwoord";
+"call.now" = "Nu bellen";
+"call.add" = "Nummer invullen";
+"call.when" = "Wanneer bellen?";
+"kick.tap" = "Tik hier bij elke beweging";
+"kick.since" = "sinds %d min";
+"kick.undo" = "Laatste schopje ongedaan maken";
+"kick.last" = "Laatste keer";
+"status.yesterday" = "gisteren %d";
+"tools.group.now" = "Nu";
+"tools.group.health" = "Gezondheid";
+"tools.group.prepare" = "Voorbereiding";
+"profile.number" = "Kliniek of verloskundige";
+"profile.change" = "Wijzigen";
+"profile.legal" = "Privacy en juridisch";
+"profile.premium.on" = "actief";
+"paywall.example" = "Voorbeeld";
+"paywall.free" = "Gratis: %d checks, schopjes, weeën, waarden, afspraken.";
+"paywall.used" = "Je gratis checks zijn op.";
+"paywall.year" = "Jaarlijks";
+"paywall.month" = "Maandelijks";
+"paywall.price.year" = "%@ per jaar";
+"paywall.price.month" = "%@ per maand";
+"paywall.permonth" = "%@ per maand";
+"paywall.trial" = "%d dagen gratis";
+"paywall.trial.one" = "1 dag gratis";
+"paywall.trial.none" = "zonder gratis dagen";
+"paywall.terms" = "%1$@, daarna op %2$@: %3$@.";
+"paywall.renews" = "Wordt automatisch verlengd; opzegbaar tot 24 uur voor het einde.";
+"paywall.remind" = "Als je wilt een herinnering op dag %d.";
+"paywall.link.terms" = "Voorwaarden";
+"lex.friedegg" = "Spiegelei";
+"lex.friedegg.d" = "Bij een vloeibare dooier is salmonella mogelijk. Bak eieren tot eiwit en dooier gestold zijn.";
+"lexq.friedegg" = "Zijn eiwit en dooier gestold?";
+"demo.egg.safer" = "Bak eieren tot eiwit en dooier gestold zijn.";
+"demo.flowers" = "Bloemen: alleen eten als ze eetbaar zijn.";
+"demo.i.bread" = "Geroosterd brood";
+"demo.i.bread.r" = "Gebakken brood is prima.";
+"demo.i.tomato" = "Tomaat";
+"demo.i.pepper" = "Groene paprika";
+"demo.i.herbs" = "Kruiden";
+"demo.i.mince" = "Gehaktsaus";
+"demo.i.mince.q" = "Is het vlees vanbinnen niet meer roze?";
+"demo.s.bolognese" = "Bolognese";
+"demo.s.bolognese.r" = "De foto laat niet zien of het vlees helemaal gaar is.";
+"demo.s.tofu" = "Roergebakken tofu";
+"demo.s.tofu.r" = "Gebakken tofu met groente is prima.";
+"demo.s.falafel" = "Falafel";
+"demo.s.falafel.r" = "Goed doorgebakken kikkererwten zijn prima.";
+"demo.s.curry" = "Curry";
+"demo.s.curry.r" = "Gekookte kikkererwten in hete saus zijn prima.";
+"demo.s.oats" = "Havermout";
+"demo.s.oats.r" = "Gekookte havermout is prima.";

@@ -25,9 +25,9 @@ struct MeasureView: View {
                 Section {
                     Chart(shown.reversed()) { value in
                         LineMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, plotted(value)), series: .value("s", "upper"))
-                            .foregroundStyle(Pass.stamp)
+                            .foregroundStyle(Pass.ink)
                         PointMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, plotted(value)))
-                            .foregroundStyle(Pass.stamp)
+                            .foregroundStyle(Pass.ink)
                         if kind == .bloodPressure {
                             LineMark(x: .value(T("measure.date"), value.date), y: .value(T("measure.lower"), value.value2), series: .value("s", "lower"))
                                 .foregroundStyle(Pass.mute)
@@ -221,8 +221,8 @@ struct FlowChips: View {
                     Text(title(item))
                         .font(Pass.body(15, bold: true, relativeTo: .subheadline))
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(on ? Color.white : Pass.ink)
-                        .background(on ? Pass.fill : Pass.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .foregroundStyle(on ? Pass.onButton : Pass.ink)
+                        .background(on ? Pass.button : Pass.field, in: PassPill())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -345,7 +345,7 @@ private struct AppointmentSheet: View {
                 }
                 DatePicker(T("appt.date"), selection: $date)
                 TextField(T("appt.note"), text: $note, axis: .vertical)
-                Toggle(T("appt.remind"), isOn: $remind).tint(Pass.fill)
+                Toggle(T("appt.remind"), isOn: $remind).tint(Pass.toggle)
             }
             .passBackground()
             .navigationTitle(item == nil ? T("appt.new") : T("appt.edit"))
@@ -440,7 +440,7 @@ struct ChecklistView: View {
         } label: {
             HStack {
                 Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(Pass.stamp)
+                    .foregroundStyle(Pass.ink)
                     .font(.title3)
                 Text(item.title).foregroundStyle(Pass.ink).strikethrough(item.done && list == "bag")
             }

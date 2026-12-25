@@ -1,5 +1,9 @@
 # Übergabe Schwangerschaft (Trinota, Ordner Bauchgefuehl) · Stand 16.12.2026 12:55 Wien (Konto 1, wieder Besitzer)
 
+## Stand 25.12. · Fassung 4 „Bauchlinie“ (Meisterentwurf)
+- Überblick in `APP.md` (oberster Kasten). Neu: `BellyLine`, `DemoCheck`, `Views/FoodView`, `Views/WelcomePage`, `Views/TrinotaPaywall`. Entfallen: `FruitDrawing`, `FruitPaths`.
+- Neue Startargumente: `-startTab food`, `-shotPage week|urgent`, `-shotSheet notice`; `-shotProfileEnd` gibt es nicht mehr.
+
 ## Stand 22.12. · Fassung 3 (Funktionsprüfung P1 bis P8, Design D1 bis D5)
 - Überblick in `APP.md` (oberster Kasten) und `VERLAUF.md`. Neue Dateien: `Warning`, `Tools`, `OwnReminders`, `LexiconWords`, `FruitDrawing`, `FruitPaths`,
   `Views/ClosingView`, `Views/UrgentView`, `Views/DueDateView`.

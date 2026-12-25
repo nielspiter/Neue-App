@@ -269,13 +269,16 @@ final class BegleitungTests: XCTestCase {
     func testHeadlineSaysWhatItDependsOn() throws {
         let mince = item("Hackfleisch", "caution", risk: "toxoplasma", question: "innen nicht mehr rosa?", yes: "ok", no: "avoid")
         let result = analysis("caution", [mince])
-        XCTAssertEqual(ResultHeadline.key(result, verdict: .caution), "act.cook")
+        XCTAssertEqual(ResultHeadline.key(result, verdict: .caution), "act.wait")
         XCTAssertEqual(ResultHeadline.line(name: "Hackfleisch", question: "innen nicht mehr rosa?"), "Hackfleisch: innen nicht mehr rosa?")
         XCTAssertEqual(ResultHeadline.line(name: "Ei", question: "Ist das Ei durch?"), "Ist das Ei durch?")
         XCTAssertEqual(ResultHeadline.key(result, verdict: .ok), "verdict.ok")
-        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Camembert", "caution")]), verdict: .caution), "act.past")
-        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Etwas", "caution")]), verdict: .caution), "act.check")
-        XCTAssertEqual(try bundle("de").localizedString(forKey: "act.cook", value: nil, table: nil), "Nur gut durchgegart")
+        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Camembert", "caution")]), verdict: .caution), "act.wait")
+        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Etwas", "caution")]), verdict: .caution), "act.wait")
+        XCTAssertEqual(try bundle("de").localizedString(forKey: "act.wait", value: nil, table: nil), "Noch nicht essen")
+        // Nur wo nichts mehr offen ist, darf die Menge in der Überschrift stehen.
+        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Thunfisch aus der Dose", "ok")]), verdict: .caution), "act.little")
+        XCTAssertEqual(ResultHeadline.key(analysis("caution", [item("Camembert", "ok"), item("Thunfisch aus der Dose", "ok")]), verdict: .caution), "act.wait")
         try assertTranslated(ResultHeadline.all.map { "act.\($0)" })
         XCTAssertTrue(Set(ResultHeadline.byEntry.values).union(ResultHeadline.byRisk.values).isSubset(of: ResultHeadline.all))
         XCTAssertTrue(ResultHeadline.byEntry.keys.allSatisfy { id in Lexicon.entries.contains { $0.id == id } })
@@ -295,17 +298,36 @@ final class BegleitungTests: XCTestCase {
         XCTAssertEqual(WeekInfo.info(for: 42).weightG, WeekInfo.info(for: 40).weightG, "nach dem Termin wird nicht weitergerechnet")
     }
 
-    func testEveryWeekHasADrawing() throws {
-        for info in WeekInfo.all {
-            let outline = try XCTUnwrap(FruitPaths.outline[info.sizeKey], info.sizeKey)
-            XCTAssertFalse(outline.isEmpty)
-            for text in outline + (FruitPaths.detail[info.sizeKey] ?? []) { XCTAssertNotNil(FruitPath.parse(text), info.sizeKey) }
+    // MARK: Bauchlinie
+
+    func testBellyGrowsEveryDay() {
+        XCTAssertEqual(Growing.share(week: 4), 0)
+        XCTAssertEqual(Growing.share(week: 40), 1)
+        XCTAssertEqual(Growing.share(week: 42), 1, "nach dem Termin wächst das Bild nicht weiter")
+        XCTAssertEqual(Growing.share(week: 1), 0)
+        XCTAssertLessThan(Growing.share(week: 23, day: 0), Growing.share(week: 23, day: 1))
+        var last: CGFloat = 0
+        for week in 5...40 {
+            let share = Growing.share(week: Double(week))
+            let line = BellyLine(girth: share, apexY: 300, unit: 4, unitX: nil)
+            XCTAssertGreaterThan(line.apex.x, last, "Woche \(week)")
+            XCTAssertGreaterThan(GrowingShape.diameter(girth: share, unit: 4), 0)
+            last = line.apex.x
         }
-        XCTAssertNil(FruitPath.parse("M 1"))
-        // Wächst stufenlos, auch zwischen zwei Wochen.
-        XCTAssertLessThan(FruitDrawing.growth(week: 23), FruitDrawing.growth(week: 23.5))
-        XCTAssertLessThan(FruitDrawing.growth(week: 23.5), FruitDrawing.growth(week: 24))
-        XCTAssertEqual(FruitDrawing.growth(week: 40), 1)
+    }
+
+    /// Dieselbe Form in jeder Woche, und sie bleibt im Bauch.
+    func testGrowingShapeStaysInsideTheBelly() {
+        for week in 4...40 {
+            let share = Growing.share(week: Double(week))
+            let line = BellyLine(girth: share, apexY: 300, unit: 4.3, unitX: nil)
+            let size = GrowingShape.diameter(girth: share, unit: 4.3)
+            XCTAssertGreaterThan(line.apex.x - size - 5 * 4.3, 0, "Woche \(week)")
+        }
+        let path = GrowingShape().path(in: CGRect(x: 0, y: 0, width: 100, height: 100))
+        XCTAssertFalse(path.isEmpty)
+        XCTAssertLessThan(path.boundingRect.width, 112)
+        XCTAssertFalse(BellyLine(girth: 0.5, apexY: 300, unit: 4).path(in: CGRect(x: 0, y: 0, width: 393, height: 600)).isEmpty)
     }
 
     // MARK: Vorsorge
@@ -349,26 +371,18 @@ final class BegleitungTests: XCTestCase {
 
     // MARK: Werkzeuge (D3, D5)
 
-    func testContractionBarOnlyFromWeek36() {
-        XCTAssertFalse(Tool.showsContractionBar(week: 35))
-        XCTAssertTrue(Tool.showsContractionBar(week: 36))
-        XCTAssertFalse(Tool.showsContractionBar(week: nil))
-        // Jedes Werkzeug steht genau einmal in der Liste.
-        let listed = ToolsView.groups.flatMap(\.tools)
+    func testContractionsComeFirstFromWeek36() throws {
+        XCTAssertFalse(Tool.putsContractionsFirst(week: 35))
+        XCTAssertTrue(Tool.putsContractionsFirst(week: 36))
+        XCTAssertFalse(Tool.putsContractionsFirst(week: nil))
+        let now = try XCTUnwrap(ToolsView.groups.first).tools
+        XCTAssertEqual(ToolsView.ordered(now, week: 20), now)
+        XCTAssertEqual(ToolsView.ordered(now, week: 37).first, .contractions)
+        XCTAssertEqual(Set(ToolsView.ordered(now, week: 37)), Set(now))
+        // Jedes Werkzeug steht genau einmal: unter „Werkzeuge“ oder unter „Essen“.
+        let listed = ToolsView.groups.flatMap(\.tools) + FoodView.tools
         XCTAssertEqual(listed.count, Tool.allCases.count)
         XCTAssertEqual(Set(listed), Set(Tool.allCases))
-    }
-
-    func testHomeShowsTheTwoLastUsedTools() {
-        XCTAssertEqual(RecentTools.two("", week: 10), [.supplement, .caffeine])
-        XCTAssertEqual(RecentTools.two("", week: 30), [.kicks, .supplement])
-        var raw = RecentTools.noted(.measure, in: "")
-        raw = RecentTools.noted(.names, in: raw)
-        XCTAssertEqual(RecentTools.two(raw, week: 30), [.names, .measure])
-        raw = RecentTools.noted(.measure, in: raw)
-        XCTAssertEqual(RecentTools.two(raw, week: 30), [.measure, .names])
-        // Termine stehen auf „Heute“ schon als eigene Zeile.
-        XCTAssertFalse(RecentTools.two(RecentTools.noted(.appointments, in: raw), week: 30).contains(.appointments))
     }
 
     func testOwnEntriesStayOpenWithoutSubscription() {
@@ -385,7 +399,7 @@ final class BegleitungTests: XCTestCase {
     func testEverythingStoredIsErased() {
         XCTAssertEqual(Set(DataEraser.keys), [Pregnancy.dueDayKey, Pregnancy.legacyDueKey, Pregnancy.dietKey, Pregnancy.toxoKey, PregnancyPhase.key,
                                               SupplementLog.key, SupplementLog.reminderKey, SupplementLog.reminderHourKey, Warning.numberKey,
-                                              CareStep.doneKey, RecentTools.key])
+                                              CareStep.doneKey])
     }
 
     func testReportFilesAreRemoved() throws {

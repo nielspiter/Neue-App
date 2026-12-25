@@ -88,6 +88,7 @@ enum Lexicon {
                                               "heilbutt", "halibut", "seeteufel", "monkfish"], source: .bfr),
         // Eier und Süßes
         LexiconEntry("softegg", .avoid, .eggs, ["weiches ei", "wachsweich", "soft-boiled", "runny yolk", "spiegelei flüssig"]),
+        LexiconEntry("friedegg", .caution, .eggs, ["spiegelei", "spiegeleier", "fried egg", "fried eggs"], yes: .ok, no: .avoid),
         LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hard-boiled", "rührei"]),
         LexiconEntry("homemayo", .avoid, .eggs, ["hausgemachte mayonnaise", "selbst gemachte mayo", "aioli", "homemade mayo"]),
         LexiconEntry("jarmayo", .ok, .eggs, ["mayonnaise aus dem glas", "jar mayo"]),
@@ -226,7 +227,7 @@ enum LexiconRisks {
     static let asked: [String: Set<String>] = [
         "softcheese": ["listeria"], "bluecheese": ["listeria"], "feta": ["listeria"], "goatcheese": ["listeria"],
         "softice": ["listeria", "salmonella"], "salami": ["toxoplasma", "listeria", "salmonella"], "doener": ["toxoplasma", "salmonella"],
-        "smokedsalmon": ["listeria"], "hotsmoked": ["listeria"], "tiramisu": ["raw_egg", "salmonella"], "hollandaise": ["raw_egg", "salmonella"],
+        "smokedsalmon": ["listeria"], "hotsmoked": ["listeria"], "tiramisu": ["raw_egg", "salmonella"], "friedegg": ["raw_egg", "salmonella"], "hollandaise": ["raw_egg", "salmonella"],
         "sprouts": ["listeria", "salmonella"], "frozenberries": ["listeria", "salmonella"], "delisalad": ["listeria"], "cutfruit": ["listeria", "salmonella"],
         "sausage": ["listeria", "salmonella"], "leberkaese": ["listeria", "salmonella"], "bacon": ["toxoplasma", "listeria", "salmonella"],
         "shrimp": ["listeria", "salmonella"], "mussels": ["listeria", "salmonella"], "alcfreebeer": ["alcohol"], "alcfreewine": ["alcohol"]

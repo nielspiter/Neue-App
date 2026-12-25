@@ -12,10 +12,21 @@ enum ScreenshotSupport {
 
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    /// `-shotTool contractions` öffnet im Reiter Werkzeuge gleich dieses Werkzeug.
-    static var startPath: [Tool] { UserDefaults.standard.string(forKey: "shotTool").flatMap(Tool.init(rawValue:)).map { [$0] } ?? [] }
+    private static var shotTool: Tool? { UserDefaults.standard.string(forKey: "shotTool").flatMap(Tool.init(rawValue:)) }
 
-    /// `-shotSheet urgent|end|due` zeigt diese Seite.
+    /// `-startTab tools -shotTool contractions` öffnet gleich dieses Werkzeug (die Lebensmittel-Liste und „Alle Prüfungen“ mit `-startTab food`).
+    static func startPath(in tools: [Tool]) -> [Tool] { shotTool.flatMap { tools.contains($0) ? [$0] : nil } ?? [] }
+
+    /// `-shotPage week|urgent` öffnet diese Seite aus „Heute“.
+    static var homePath: [HomeRoute] {
+        switch UserDefaults.standard.string(forKey: "shotPage") {
+        case "week": return [.week]
+        case "urgent": return [.urgent]
+        default: return []
+        }
+    }
+
+    /// `-shotSheet urgent|end|due|notice` zeigt diese Seite.
     static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
     /// `-bauch.phase loss -shotClosedSettings YES` öffnet die Einstellungen nach dem Ende.
@@ -43,60 +54,37 @@ enum ScreenshotSupport {
         if let due = DueInput.week(week > 0 ? week : 23, defaults.object(forKey: "shotDay") == nil ? 4 : defaults.integer(forKey: "shotDay")).due() { Pregnancy.setDue(due) }
         defaults.set("mixed", forKey: Pregnancy.dietKey)
         defaults.set("us1,us2", forKey: CareStep.doneKey)
-        defaults.set("measure,kicks", forKey: RecentTools.key)
+        // Rufnummer aus dem Bereich, den die Bundesnetzagentur für Film und Fernsehen freihält: Dort geht niemand ans Telefon.
+        defaults.set("030 23125 014", forKey: Warning.numberKey)
         if SupplementLog.days(defaults).isEmpty {
             let days = (1...12).compactMap { calendar.date(byAdding: .day, value: -$0, to: .now) }.map { SupplementLog.dayString($0) }
             defaults.set(days, forKey: SupplementLog.key)
         }
     }
 
-    static func demoAnalysis() -> FoodCheckAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoCheck", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(FoodCheckAnalysis.self, from: data)
-    }
-
     @MainActor
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<FoodCheck>())) ?? 0) == 0,
-              let demo = demoAnalysis() else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        // Ältere Beispieldaten ersetzen, sonst zeigen die Bilder einen alten Stand.
+        DataEraser.eraseEntries(context: context)
         let calendar = Calendar.current
         func ago(_ days: Int, hour: Int) -> Date {
             let day = calendar.date(byAdding: .day, value: -days, to: .now) ?? .now
             return calendar.date(bySettingHour: hour, minute: 15, second: 0, of: day) ?? day
         }
-
-        // (Schlüssel, Ampel, Tage zurück, Uhrzeit, Art, Risiko)
-        let samples: [(String, Verdict, Int, Int, String, String)] = [
-            ("salad", .ok, 0, 7, "dish", "none"),
-            ("toast", .ok, 1, 8, "dish", "none"),
-            ("sushi", .avoid, 1, 19, "menu", "listeria"),
-            ("cheese", .caution, 2, 12, "label", "listeria"),
-            ("tiramisu", .caution, 5, 20, "dish", "raw_egg")
-        ]
-        context.insert(FoodCheck(date: ago(0, hour: 8), analysis: demo, verdict: SafetyRules.finalVerdict(demo), week: 23,
-                                 photo: photoData("demo-pasta")))
-        let photos = ["salad": "demo-salat", "toast": "demo-fruehstueck"]
-        for sample in samples {
-            var analysis = demo
-            analysis.dishName = T("demo.s.\(sample.0)")
-            analysis.verdict = sample.1.rawValue
-            analysis.verdictReason = T("demo.s.\(sample.0).r")
-            analysis.photoKind = sample.4
-            analysis.labelText = ""
-            analysis.caffeineMg = 0
-            analysis.makeItSafe = []
-            analysis.checkYourself = []
-            analysis.goodForYou = []
-            analysis.note = ""
-            analysis.items = [FoodItem(name: analysis.dishName, status: sample.1.rawValue, risk: sample.5,
-                                       reason: analysis.verdictReason, saferOption: "", question: "",
-                                       ifYes: sample.1.rawValue, ifNo: sample.1.rawValue)]
-            let check = FoodCheck(date: ago(sample.2, hour: sample.3), analysis: analysis, verdict: sample.1, week: 23,
-                                  photo: photos[sample.0].flatMap { photoData($0) })
+        func add(_ analysis: FoodCheckAnalysis, _ days: Int, _ hour: Int, _ photo: String, answers: SafetyRules.Answers = [:]) {
+            let check = FoodCheck(date: ago(days, hour: hour), analysis: analysis, verdict: SafetyRules.finalVerdict(analysis, answers: answers),
+                                  week: 23, photo: photoData(photo))
+            check.answers = answers
             context.insert(check)
         }
+        add(DemoCheck.fine("tofu"), 0, 7, "demo-tofu")
+        // Der Dotter war noch flüssig: beantwortet, darum „Lieber nicht“.
+        add(DemoCheck.toast(), 1, 8, "demo-fruehstueck", answers: [T("lex.friedegg"): false])
+        add(DemoCheck.fine("curry"), 1, 19, "demo-curry")
+        add(DemoCheck.fine("falafel"), 2, 12, "demo-falafel")
+        add(DemoCheck.bolognese(), 3, 19, "demo-pasta")
+        add(DemoCheck.fine("oats"), 4, 8, "demo-hafer")
         // Koffein heute: Cappuccino am Morgen und ein Tee.
         context.insert(CaffeineEntry(date: ago(0, hour: 8), mg: Caffeine.Drink.cappuccino.mg, kind: Caffeine.Drink.cappuccino.rawValue))
         context.insert(CaffeineEntry(date: ago(0, hour: 11), mg: Caffeine.Drink.blackTea.mg, kind: Caffeine.Drink.blackTea.rawValue))
@@ -108,8 +96,12 @@ enum ScreenshotSupport {
             context.insert(HealthValue(date: ago(28 - i * 7, hour: 7), kind: .weight, value: kg))
         }
         context.insert(HealthValue(date: ago(3, hour: 9), kind: .bloodPressure, value: 112, value2: 71))
-        context.insert(KickSession(start: ago(0, hour: 7), end: ago(0, hour: 7).addingTimeInterval(38 * 60), count: 10))
         context.insert(KickSession(start: ago(1, hour: 21), end: ago(1, hour: 21).addingTimeInterval(52 * 60), count: 10))
+        if shotTool == .kicks {
+            let running = KickSession(start: Date.now.addingTimeInterval(-24 * 60 - 5), count: 7)
+            running.last = Date.now.addingTimeInterval(-60)
+            context.insert(running)
+        }
         let visit = calendar.date(bySettingHour: 9, minute: 30, second: 0, of: calendar.date(byAdding: .day, value: 3, to: .now) ?? .now) ?? .now
         context.insert(Appointment(date: visit, kind: "checkup", note: "", remind: false))
         // Wehen der letzten halben Stunde für das Bild des Wehen-Timers.
@@ -117,6 +109,7 @@ enum ScreenshotSupport {
             let start = Date.now.addingTimeInterval(-minutes * 60)
             context.insert(Contraction(start: start, end: start.addingTimeInterval(seconds)))
         }
+        if shotTool == .contractions { context.insert(Contraction(start: Date.now.addingTimeInterval(-48))) }
         context.insert(SymptomLog(date: ago(1, hour: 20), symptoms: ["back", "heartburn"], mood: 4, note: ""))
         try? context.save()
         Checklists.seedIfNeeded(context: context)

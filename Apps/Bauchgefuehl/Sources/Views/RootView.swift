@@ -19,20 +19,23 @@ struct MainTabs: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "heart.text.square") {
-                    HomeView(onScan: { showScan = true }, onOpenCheck: { opened = $0 })
-                },
-                ShellTab(id: "week", title: T("tab.week"), systemImage: "calendar.day.timeline.left") { WeekView() },
-                ShellTab(id: "tools", title: T("tab.tools"), systemImage: "square.grid.2x2") {
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") { HomeView(onScan: { showScan = true }, onOpenCheck: { opened = $0 }) },
+                ShellTab(id: "food", title: T("tab.food"), systemImage: "fork.knife") { FoodView(onScan: { showScan = true }, onOpenCheck: { opened = $0 }) },
+                ShellTab(id: "tools", title: T("tab.tools"), systemImage: "slider.horizontal.3") {
                     ToolsView(onScan: { showScan = true }, onOpenCheck: { opened = $0 })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") { ProfileScreen() }
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") { ProfileScreen() }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // „Heute“ und „Essen“ haben den Knopf auf der Seite; auf den anderen wäre er im Weg.
+            hidesScanButtonOn: ["home", "food", "tools", "profile"],
             onScan: { showScan = true }
         )
+        // Der Kern-Einstieg setzt die Farben der Kamera; der Hauptbereich ist tintenfarben.
         .badgeCelebration(store: badges)
+        .environment(\.theme, AppRecipe.theme)
+        .tint(Pass.ink)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
@@ -46,6 +49,7 @@ struct MainTabs: View {
             switch ScreenshotSupport.sheet {
             case "end": EndPregnancySheet()
             case "due": DueDateSheet()
+            case "notice": NoticeSheet()
             default: NavigationStack { UrgentView() }
             }
         }
@@ -59,7 +63,7 @@ struct MainTabs: View {
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { saved in
-                        if saved { tab = "home" }
+                        if saved { tab = "food" }
                         scan.close()
                     },
                     reanalyze: (scan.canReanalyze && !scan.isDemo) ? Optional(scan.reanalyze) : nil,

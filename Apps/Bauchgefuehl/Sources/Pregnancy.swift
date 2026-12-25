@@ -432,33 +432,27 @@ enum SafetyRules {
     }
 }
 
-/// Überschrift des Ergebnisses: sagt bei Gelb gleich, worauf es ankommt („Nur gut durchgegart“).
+/// Überschrift des Ergebnisses. Solange etwas offen ist, sagt sie unmissverständlich „Noch nicht essen“;
+/// nur Menge und Koffein haben einen eigenen Satz, weil dort keine Klärung fehlt.
 enum ResultHeadline {
-    /// Je Eintrag der Tabelle, wenn die Frage aus der Tabelle kommt.
+    /// Einträge der Tabelle, bei denen es auf die Menge ankommt.
     static let byEntry: [String: String] = [
-        "softcheese": "past", "feta": "past", "goatcheese": "past",
-        "bluecheese": "hot", "salami": "hot", "doener": "hot", "smokedsalmon": "hot", "hotsmoked": "hot",
-        "leberkaese": "hot", "sausage": "hot", "bacon": "hot",
-        "shrimp": "cook", "mussels": "cook", "sprouts": "cook", "frozenberries": "cook",
-        "tiramisu": "egg", "hollandaise": "egg", "cutfruit": "fresh", "delisalad": "fresh", "softice": "packed",
         "tuna": "little", "liquorice": "little", "herbaltea": "little", "seaweed": "little", "poppy": "little", "sweetener": "little",
-        "coffee": "caffeine", "greentea": "caffeine", "alcfreebeer": "zero", "alcfreewine": "zero"
+        "cinnamoncaps": "little", "coffee": "caffeine", "greentea": "caffeine"
     ]
-    /// Je Risiko, wenn die Frage von der KI kommt. Listerien haben viele Ursachen: dann nur „Erst kurz prüfen“.
+    /// Dasselbe je Risiko, wenn die Einstufung von der KI kommt.
     static let byRisk: [String: String] = [
-        "toxoplasma": "cook", "salmonella": "cook", "raw_egg": "egg", "mercury": "little", "vitamin_a": "little",
-        "herbal": "little", "sweetener": "little", "caffeine": "caffeine"
+        "mercury": "little", "vitamin_a": "little", "herbal": "little", "sweetener": "little", "caffeine": "caffeine"
     ]
-    static let all = ["cook", "past", "hot", "egg", "fresh", "packed", "little", "caffeine", "zero", "check"]
+    static let all = ["wait", "little", "caffeine"]
 
     static func key(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
         guard verdict == .caution else { return "verdict.\(verdict.rawValue)" }
-        if let question = SafetyRules.openQuestion(analysis, answers: answers) {
-            return "act.\(question.entryID.flatMap { byEntry[$0] } ?? byRisk[question.item.risk] ?? "check")"
-        }
-        guard let item = yellowItem(analysis, answers: answers) else { return "act.check" }
+        // Offene Frage, unsicher gelesen oder unvollständige Liste: warten.
+        guard SafetyRules.openQuestion(analysis, answers: answers) == nil, analysis.confidence != "low", !analysis.isListIncomplete,
+              let item = yellowItem(analysis, answers: answers) else { return "act.wait" }
         let entry = Lexicon.hits(item.name).first { $0.verdict == .caution && byEntry[$0.id] != nil }
-        return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "check")"
+        return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "wait")"
     }
 
     static func yellowItem(_ analysis: FoodCheckAnalysis, answers: SafetyRules.Answers) -> FoodItem? {
@@ -538,7 +532,7 @@ enum ShareSummary {
         for item in SafetyRules.sortedItems(analysis, answers: answers) {
             let level = SafetyRules.itemVerdict(item, answers: answers)
             let why = SafetyRules.reason(item, level: level)
-            lines.append("• \(item.name): \(level.short)" + (why.isEmpty ? "" : " – \(why)"))
+            lines.append("• \(item.name): \(level.title)" + (why.isEmpty ? "" : " – \(why)"))
         }
         lines.append("")
         lines.append(T("share.footer"))
@@ -551,7 +545,7 @@ enum ShareSummary {
         for check in checks {
             let date = check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))
             let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
-            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
+            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.title)")
             // Der Grund zur gezeigten Stufe, nicht der Satz der KI: Der kann milder sein („Passt gut“ unter Rot).
             if let analysis = check.analysis {
                 let reason = SafetyRules.reason(analysis, verdict: check.verdict, answers: check.answers)
@@ -588,6 +582,6 @@ extension Verdict {
         }
     }
 
+    /// Genau ein Wortlaut je Stufe: „Passt“, „Kommt darauf an“, „Lieber nicht“ (und „Kein Urteil“).
     var title: String { T("verdict.\(rawValue)") }
-    var short: String { T("verdict.\(rawValue).short") }
 }

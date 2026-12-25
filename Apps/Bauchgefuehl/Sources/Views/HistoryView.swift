@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: alle Prüfungen nach Tagen, mit Ampel-Filter und Wochen-Übersicht.
+/// Verlauf: alle Prüfungen nach Tagen, nach Urteil gefiltert, mit Wochen-Übersicht.
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \FoodCheck.date, order: .reverse) private var checks: [FoodCheck]
@@ -76,17 +76,41 @@ struct HistoryView: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker(T("history.filter"), selection: $filter) {
-                Text(T("history.all")).tag(Verdict?.none)
-                Text(Verdict.ok.short).tag(Verdict?.some(.ok))
-                Text(Verdict.caution.short).tag(Verdict?.some(.caution))
-                Text(Verdict.avoid.short).tag(Verdict?.some(.avoid))
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    chip(nil)
+                    chip(.ok)
+                    chip(.caution)
+                    chip(.avoid)
+                }
             }
-            .pickerStyle(.segmented)
+            .scrollIndicators(.hidden)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(T("history.filter"))
             Text(Self.weekText(checks.filter { $0.date > Date.now.addingTimeInterval(-7 * 86_400) }.count))
                 .font(Pass.caption).foregroundStyle(Pass.mute)
         }
         .padding(.vertical, 6)
+    }
+
+    /// Dieselben drei Zeichen wie überall.
+    private func chip(_ value: Verdict?) -> some View {
+        let isOn = filter == value
+        return Button { withAnimation(.snappy) { filter = value } } label: {
+            HStack(spacing: 6) {
+                if let value {
+                    Image(systemName: value.symbol).foregroundStyle(isOn ? Pass.onButton : value.color).accessibilityHidden(true)
+                }
+                Text(value?.title ?? T("history.all"))
+            }
+            .font(Pass.body(15, bold: true, relativeTo: .subheadline))
+            .foregroundStyle(isOn ? Pass.onButton : Pass.ink)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(isOn ? Pass.button : Pass.field, in: PassPill())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     private func row(_ check: FoodCheck) -> some View {
@@ -95,19 +119,17 @@ struct HistoryView: View {
                 if let data = check.photo, let image = UIImage(data: data) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Pass.background.overlay(Image(systemName: "fork.knife").foregroundStyle(Pass.mute))
+                    Pass.field.overlay(Image(systemName: "fork.knife").foregroundStyle(Pass.mute))
                 }
             }
             .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(Circle())
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.dishName.isEmpty ? T("history.unnamed") : check.dishName)
                     .font(Pass.body(17))
                     .foregroundStyle(Pass.ink)
                     .lineLimit(2)
-                Label(check.verdict.short, systemImage: check.verdict.symbol)
-                    .font(Pass.body(15, relativeTo: .subheadline))
-                    .foregroundStyle(check.verdict.color)
+                VerdictLabel(verdict: check.verdict)
             }
             Spacer(minLength: 4)
             Text(check.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale)))

@@ -2,9 +2,11 @@ import XCTest
 @testable import Bauchgefuehl
 
 final class BauchgefuehlTests: XCTestCase {
+    /// Das Beispiel der App unter einem Namen, der in der Tabelle nichts auslöst (die Prüfungen hier tauschen die Zutaten aus).
     private func demo() throws -> FoodCheckAnalysis {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCheck", withExtension: "json"))
-        return try JSONDecoder().decode(FoodCheckAnalysis.self, from: Data(contentsOf: url))
+        var analysis = try JSONDecoder().decode(FoodCheckAnalysis.self, from: JSONEncoder().encode(DemoCheck.toast()))
+        analysis.dishName = "Teller"
+        return analysis
     }
 
     private func item(_ name: String, _ status: String, risk: String = "none") -> FoodItem {
@@ -14,7 +16,7 @@ final class BauchgefuehlTests: XCTestCase {
     func testDemoDecodes() throws {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.items.count, 4)
+        XCTAssertEqual(analysis.items.count, 5)
         XCTAssertEqual(SafetyRules.finalVerdict(analysis), .caution)
         // Die strengste Zutat steht oben.
         XCTAssertEqual(SafetyRules.sortedItems(analysis).first?.status, "caution")

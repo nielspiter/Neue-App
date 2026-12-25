@@ -50,7 +50,7 @@ struct EndPregnancySheet: View {
             HStack {
                 Text(title).font(Pass.body(17)).foregroundStyle(Pass.ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                Image(systemName: chosen == phase ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.stamp)
+                Image(systemName: chosen == phase ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.ink)
             }
             .padding(.vertical, 8)
             .frame(minHeight: 60)
@@ -80,7 +80,7 @@ struct ClosingView: View {
                         Text(T("closing.\(phase.rawValue).body")).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink)
                     }
                     PassGroup {
-                        NavigationLink { UrgentView(afterwards: true) } label: { PassRow(symbol: "phone", title: T("urgent.title")) }
+                        NavigationLink { UrgentView(afterwards: true) } label: { PassRow(symbol: "cross.case", title: T("urgent.title")) }
                             .buttonStyle(.plain)
                         if phase != .cleared {
                             PassRule()
@@ -160,7 +160,7 @@ struct ArchiveView: View {
             if tools.isEmpty { Text(T("closing.entries.none")).foregroundStyle(Pass.mute) }
             ForEach(tools) { tool in
                 NavigationLink { ToolDestination(tool: tool, onScan: nil, onOpenCheck: { opened = $0 }) } label: {
-                    Label { Text(tool.title).foregroundStyle(Pass.ink) } icon: { Image(systemName: tool.symbol).foregroundStyle(Pass.stamp) }
+                    Label { Text(tool.title).foregroundStyle(Pass.ink) } icon: { Image(systemName: tool.symbol).foregroundStyle(Pass.ink) }
                         .font(Pass.body(17)).frame(minHeight: 44)
                 }
             }

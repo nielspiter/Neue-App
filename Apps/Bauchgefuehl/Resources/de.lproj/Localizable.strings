@@ -3,7 +3,7 @@
 "common.close" = "Schließen";
 "common.done" = "Fertig";
 "tab.home" = "Heute";
-"tab.profile" = "Profil";
+"tab.profile" = "Ich";
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Darf ich das essen?";
@@ -18,7 +18,7 @@
 "diet.vegan" = "Vegan";
 
 /* Kamera und Analyse */
-"scan.title" = "Was möchtest du essen?";
+"scan.title" = "Teller ganz ins Bild";
 "scan.button" = "Essen prüfen";
 "scan.tip.1" = "Teller, Packung, Etikett oder Speisekarte ganz ins Bild";
 "scan.tip.2" = "Gutes Licht, damit Zutaten gut zu sehen sind";
@@ -32,19 +32,15 @@
 "scan.step.4" = "Zähle Koffein …";
 
 /* Ampel */
-"verdict.ok" = "Nichts Auffälliges";
-"verdict.ok.short" = "Passt";
+"verdict.ok" = "Passt";
 "verdict.caution" = "Kommt darauf an";
-"verdict.caution.short" = "Je nachdem";
 "verdict.avoid" = "Lieber nicht";
-"verdict.avoid.short" = "Lieber nicht";
-"verdict.unclear" = "Bitte neu fotografieren";
-"verdict.unclear.short" = "Kein Urteil";
+"verdict.unclear" = "Kein Urteil";
 
 /* Ergebnis */
 "result.items.title" = "Zutaten im Blick";
 "result.safe.title" = "So sinkt das Risiko";
-"result.check.title" = "Bitte selbst prüfen";
+"result.check.title" = "Selbst prüfen";
 "result.good.title" = "Gut für dich";
 "result.alcohol" = "Enthält Alkohol";
 "result.caffeine.title" = "Koffein";
@@ -78,7 +74,7 @@
 "home.scan.title" = "Darf ich das essen?";
 "home.scan.button" = "Essen prüfen";
 "home.lexicon.button" = "Ohne Foto nachschlagen";
-"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.value" = "%d von %d mg";
 "home.caffeine.none" = "Noch kein Koffein heute. Tippe auf ein Getränk, um es zu zählen.";
 "home.caffeine.left" = "Heute noch etwa %d mg bis zur empfohlenen Grenze.";
 "home.caffeine.over" = "Über der empfohlenen Grenze von 200 mg. Morgen ist ein neuer Tag.";
@@ -202,7 +198,7 @@
 /* Verlauf */
 "history.empty.title" = "Noch nichts geprüft";
 "history.empty.body" = "Fotografiere dein nächstes Essen. Hier siehst du dann alles, was du schon geprüft hast.";
-"history.week" = "%d Prüfungen in den letzten 7 Tagen";
+"history.week" = "%d Prüfungen in 7 Tagen";
 "history.filter" = "Filter";
 "history.all" = "Alle";
 "history.unnamed" = "Essen";
@@ -210,12 +206,9 @@
 "history.detail.week" = "Geprüft in SSW %d, %@";
 
 /* Profil */
-"profile.pregnancy" = "Schwangerschaft";
 "profile.due" = "Errechneter Termin";
 "profile.due.footer" = "Den Termin findest du im Mutterpass. Er bleibt nur auf deinem iPhone.";
-"profile.week" = "Woche heute";
 "profile.diet" = "Ernährung";
-"profile.care" = "Erinnerung";
 "profile.reminder" = "Täglich an Folsäure und Jod erinnern";
 "profile.reminder.time" = "Uhrzeit";
 "profile.reminder.footer" = "Welche Präparate und wie viel, besprichst du mit deiner Ärztin oder Hebamme.";
@@ -238,24 +231,18 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Mit gutem Gefühl essen";
-"paywall.sub" = "Prüfe jedes Essen, jede Packung und jede Speisekarte, so oft du willst.";
-"paywall.b.checks" = "Foto-Prüfungen: 3 gratis, mit Abo unbegrenzt";
+"paywall.sub" = "Prüfe jedes Essen, so oft du willst. Dazu Geburtsplan, Namen, Bauchfotos und Bericht.";
 
 /* Beispieldaten für Bildschirmfotos */
-"demo.s.pizza" = "Pizza Margherita";
-"demo.s.sushi" = "Sushi-Platte mit Lachs";
-"demo.s.cheese" = "Camembert aus dem Kühlregal";
-"demo.s.soup" = "Linsensuppe";
-"demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Fotos gehen erst nach deiner Zustimmung zur Auswertung an einen KI-Dienst, zusammen mit Woche, Ernährung, Toxoplasmose-Angabe, Koffein, Sprache und Land, ohne Namen. Der Dienst kann Anfragen kurz aufbewahren. Termin und Einträge speichert die App auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
-"confidence.high" = "Sicherheit: hoch";
-"confidence.medium" = "Sicherheit: mittel";
-"confidence.low" = "Sicherheit: gering";
+"confidence.high" = "Erkennung: sicher";
+"confidence.medium" = "Erkennung: mittel sicher";
+"confidence.low" = "Erkennung: unsicher";
 "profile.toxo" = "Toxoplasmose-Test";
 "profile.toxo.footer" = "Das Ergebnis des Toxoplasmose-Tests steht im Mutterpass. Rohes Fleisch bleibt trotzdem tabu, wegen Listerien und Salmonellen.";
 "toxo.unknown" = "Weiß ich nicht";
@@ -316,11 +303,6 @@
 "correct.label" = "Zutatenliste (wie auf der Packung)";
 
 "lexicon.expired" = "Der Stand dieser Liste ist älter als geplant. Die Einstufungen können veraltet sein: frag im Zweifel deine Hebamme oder Ärztin.";
-"demo.s.pizza.r" = "Gebackene Pizza mit Mozzarella und Tomate: nichts Auffälliges.";
-"demo.s.sushi.r" = "Roher Lachs kann Listerien enthalten. Gegarte oder vegetarische Rollen sind die bessere Wahl.";
-"demo.s.cheese.r" = "Pasteurisierter Camembert ohne Rinde passt; mit Rinde nur heiß überbacken.";
-"demo.s.soup.r" = "Gekochte Linsen liefern Eisen und Folat.";
-"demo.s.tiramisu.r" = "Meist mit rohem Ei gemacht. Ohne rohes Ei, zum Beispiel mit Sahne, passt es.";
 
 /* Runde 3: Liste erweitert */
 "lex.milk" = "Milch (pasteurisiert, H-Milch)";
@@ -426,10 +408,7 @@
 "lex.avocado.d" = "Passt. Oliven und Antipasti aus offenen Behältern an der Theke lieber nicht.";
 "lex.seeds" = "Samen und Kerne";
 "lex.seeds.d" = "Passt und liefert Ballaststoffe.";
-"demo.s.salad" = "Bunter Salat, selbst gewaschen";
-"demo.s.salad.r" = "Frisch gewaschenes Gemüse: nichts Auffälliges.";
-"demo.s.toast" = "Toast mit Obst und Frischkäse";
-"demo.s.toast.r" = "Pasteurisierter Frischkäse und gewaschenes Obst: nichts Auffälliges.";
+"demo.s.toast" = "Spiegelei-Toast";
 
 "lang.system" = "Wie das iPhone";
 
@@ -607,7 +586,7 @@
 "ms.leave" = "Mutterschutz beginnt (Deutschland)";
 "ms.term" = "Ab jetzt gilt das Baby nicht mehr als Frühgeburt";
 "ms.due" = "Errechneter Termin";
-"tools.plus" = "Plus";
+"tools.plus" = "Premium";
 "tools.footer" = "Deine Einträge speichert die App auf deinem iPhone.";
 "tool.kicks" = "Tritte zählen";
 "tool.contractions" = "Wehen-Timer";
@@ -622,7 +601,6 @@
 "tool.checks" = "Geprüftes Essen";
 "tool.report" = "Bericht";
 "kick.idle" = "Tippe bei jeder Bewegung auf den Knopf.";
-"kick.running" = "seit %@";
 "kick.button" = "Tritt";
 "kick.button.hint" = "Zählt eine Bewegung. Die Zeit startet mit dem ersten Tipp.";
 "kick.finish" = "Fertig";
@@ -747,10 +725,6 @@
 "report.note" = "Selbst eingetragen mit der App Trinota. Keine Diagnose.";
 "report.file" = "Trinota-Bericht";
 "report.footer" = "Die letzten 4 Wochen. Das PDF entsteht auf deinem iPhone und verlässt es nur, wenn du es teilst.";
-"paywall.b.report" = "Bericht als PDF für Hebamme oder Ärztin";
-"paywall.b.lists" = "Geburtsplan und Namensliste";
-"paywall.b.bump" = "Bauchfotos Woche für Woche";
-"paywall.b.free" = "Woche, Tritte, Wehen, Werte, Termine, Kliniktasche";
 "profile.language" = "Sprache";
 "profile.language.footer" = "Gilt sofort für die ganze App.";
 "profile.end" = "Begleitung beenden";
@@ -761,9 +735,6 @@
 "ctr.col.start" = "Beginn";
 "ctr.col.duration" = "Dauer";
 "ctr.col.interval" = "Abstand";
-"tools.group.count" = "Zählen & messen";
-"tools.group.plan" = "Planen & erinnern";
-"tools.group.food" = "Essen & Berichte";
 "result.estimate.note" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel Hebamme oder Praxis fragen.";
 "tool.care" = "Vorsorge-Fahrplan";
 "care.footer" = "Übliche Vorsorge in Deutschland, in vollendeten Wochen (8+0 = 8 Wochen und 0 Tage). Deine Praxis oder dein Land kann andere Zeiten haben. Es gilt, was deine Ärztin oder Hebamme sagt.";
@@ -820,15 +791,8 @@
 "care.range" = "%@ bis %@";
 "care.past" = "Zeitraum vorbei";
 "care.toggle" = "Setzt oder entfernt deinen Haken.";
-"act.cook" = "Nur gut durchgegart";
-"act.past" = "Nur aus erhitzter Milch";
-"act.hot" = "Nur ganz durcherhitzt";
-"act.egg" = "Nur ohne rohes Ei";
-"act.fresh" = "Nur frisch zubereitet";
-"act.packed" = "Nur original verpackt";
 "act.little" = "Nur wenig davon";
 "act.caffeine" = "Koffein mitzählen";
-"act.check" = "Erst kurz prüfen";
 "result.ok.answered" = "Mit deinen Antworten bleibt nichts Auffälliges. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
 "urgent.title" = "Wann sofort anrufen?";
 "urgent.number" = "Nummer deiner Klinik oder Hebamme";
@@ -907,7 +871,6 @@
 "ctr.noweek" = "Mehrere Wehen in einer Stunde. Ohne eingetragenen Termin kennt die App deine Woche nicht: Bist du vor 37+0 (37 volle Wochen noch nicht vorbei) oder unsicher, ruf jetzt deine Klinik oder Hebamme an.";
 "lexq.alcfreebeer" = "Steht „0,0 %“ auf dem Etikett?";
 "lexq.alcfreewine" = "Steht „0,0 %“ auf dem Etikett?";
-"act.zero" = "Nur mit 0,0 %";
 "lex.cinnamoncaps" = "Zimt-Kapseln";
 "lex.cinnamoncaps.d" = "Kapseln können viel Cumarin enthalten. In der Schwangerschaft nur nach Rücksprache mit Ärztin, Arzt oder Hebamme.";
 "source.bfr" = "Bundesinstitut für Risikobewertung (BfR), zu prüfen bis Ende 2027";
@@ -927,9 +890,78 @@
 "lex.poppy.d" = "Mohn kann Reste von Morphin enthalten. Große Mengen lieber meiden. Ein wenig Mohn auf dem Brötchen ist in Ordnung.";
 "source.vz" = "Verbraucherzentrale, Stand Dezember 2026, zu prüfen bis Ende 2027";
 "source.bund" = "gesund.bund.de (Bundesgesundheitsministerium), zu prüfen bis Ende 2027";
-"history.week.one" = "1 Prüfung in den letzten 7 Tagen";
+"history.week.one" = "1 Prüfung in 7 Tagen";
 "kick.row.one" = "1 Tritt · %@";
 "report.more.one" = "… und 1 weiterer Eintrag in der App";
 "plan.answer" = "Deine Antwort";
 "ctr.clear.last" = "Letzte Wehe löschen";
 "ctr.forgotten" = "Endet eine Messung erst nach mehr als 10 Minuten, zählt nur der Beginn. Dann steht bei der Dauer ein Strich.";
+
+/* Meisterentwurf „Bauchlinie“ (25.12.2026) */
+"tab.food" = "Essen";
+"common.more" = "Mehr";
+"food.all" = "Alle Prüfungen";
+"home.week.hint" = "Zeigt diese Woche";
+"week.explain" = "%@ ist die %d. Schwangerschaftswoche.";
+"week.previous" = "Vorige Woche";
+"week.next" = "Nächste Woche";
+"week.source.line" = "Die Bauchlinie ist ein Schema, kein Maß für deinen Bauch.";
+"welcome.notice" = "Eine Einschätzung, keine medizinische Beratung. Fotos gehen erst nach deiner Zustimmung an einen KI-Dienst.";
+"welcome.more" = "Was übertragen wird";
+"act.wait" = "Noch nicht essen";
+"result.more" = "und %d weitere";
+"result.more.one" = "und 1 weitere";
+"result.wash" = "Rohes gut waschen.";
+"result.save.open" = "Ohne Antwort speichern";
+"call.now" = "Jetzt anrufen";
+"call.add" = "Nummer eintragen";
+"call.when" = "Wann anrufen?";
+"kick.tap" = "Bei jeder Bewegung hier tippen";
+"kick.since" = "seit %d Min.";
+"kick.undo" = "Letzten Tritt zurücknehmen";
+"kick.last" = "Zuletzt";
+"status.yesterday" = "gestern %d";
+"tools.group.now" = "Jetzt";
+"tools.group.health" = "Gesundheit";
+"tools.group.prepare" = "Vorbereitung";
+"profile.number" = "Klinik oder Hebamme";
+"profile.change" = "Ändern";
+"profile.legal" = "Datenschutz und Rechtliches";
+"profile.premium.on" = "aktiv";
+"paywall.example" = "Beispiel";
+"paywall.free" = "Gratis: %d Prüfungen, Tritte, Wehen, Werte, Termine.";
+"paywall.used" = "Deine Gratis-Prüfungen sind aufgebraucht.";
+"paywall.year" = "Jährlich";
+"paywall.month" = "Monatlich";
+"paywall.price.year" = "%@ pro Jahr";
+"paywall.price.month" = "%@ pro Monat";
+"paywall.permonth" = "%@ je Monat";
+"paywall.trial" = "%d Tage gratis";
+"paywall.trial.one" = "1 Tag gratis";
+"paywall.trial.none" = "ohne Gratis-Tage";
+"paywall.terms" = "%1$@, dann am %2$@: %3$@.";
+"paywall.renews" = "Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.";
+"paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
+"paywall.link.terms" = "Bedingungen";
+"lex.friedegg" = "Spiegelei";
+"lex.friedegg.d" = "Bei flüssigem Dotter sind Salmonellen möglich. Eier braten, bis Eiweiß und Dotter fest sind.";
+"lexq.friedegg" = "Sind Eiweiß und Dotter fest?";
+"demo.egg.safer" = "Eier braten, bis Eiweiß und Dotter fest sind.";
+"demo.flowers" = "Blüten: nur essen, wenn es Speiseblüten sind.";
+"demo.i.bread" = "Toastbrot";
+"demo.i.bread.r" = "Gebackenes Brot passt.";
+"demo.i.tomato" = "Tomate";
+"demo.i.pepper" = "Grüne Paprika";
+"demo.i.herbs" = "Kräuter";
+"demo.i.mince" = "Hackfleischsoße";
+"demo.i.mince.q" = "Ist das Fleisch innen nicht mehr rosa?";
+"demo.s.bolognese" = "Bolognese";
+"demo.s.bolognese.r" = "Ob das Fleisch ganz durchgegart ist, zeigt das Foto nicht.";
+"demo.s.tofu" = "Tofu-Pfanne";
+"demo.s.tofu.r" = "Gebratener Tofu mit Gemüse passt.";
+"demo.s.falafel" = "Falafel";
+"demo.s.falafel.r" = "Durchgebratene Kichererbsen passen.";
+"demo.s.curry" = "Curry";
+"demo.s.curry.r" = "Gekochte Kichererbsen in heißer Soße passen.";
+"demo.s.oats" = "Haferbrei";
+"demo.s.oats.r" = "Gekochte Haferflocken passen.";

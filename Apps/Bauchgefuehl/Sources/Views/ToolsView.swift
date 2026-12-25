@@ -2,14 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Werkzeuge: drei Gruppen, je Zeile Name und Stand. Der Wehen-Timer steht ab Woche 36 als Balken oben.
+/// Werkzeuge: links die Bauchlinie, rechts drei Gruppen, je Zeile Name und Stand.
 struct ToolsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Environment(DayClock.self) private var day
     @State private var owned: Set<Tool> = []
-    @State private var path = ScreenshotSupport.startPath
+    @State private var path = ScreenshotSupport.startPath(in: Tool.allCases.filter { !FoodView.tools.contains($0) })
     let onScan: () -> Void
     let onOpenCheck: (FoodCheck) -> Void
 
@@ -19,48 +20,74 @@ struct ToolsView: View {
     }
 
     static let groups: [ToolGroup] = [
-        ToolGroup(id: "tools.group.count", tools: [.contractions, .kicks, .measure, .symptoms, .supplement, .caffeine]),
-        ToolGroup(id: "tools.group.plan", tools: [.appointments, .care, .bag, .plan, .names, .bump]),
-        ToolGroup(id: "tools.group.food", tools: [.checks, .lexicon, .report])
+        ToolGroup(id: "tools.group.now", tools: [.kicks, .contractions, .caffeine, .supplement]),
+        ToolGroup(id: "tools.group.health", tools: [.appointments, .care, .measure, .symptoms, .report]),
+        ToolGroup(id: "tools.group.prepare", tools: [.bag, .plan, .names, .bump])
     ]
 
-    private var showsBar: Bool {
-        Tool.showsContractionBar(week: CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0, now: day.now).week })
+    /// Kurz vor der Geburt steht der Wehen-Timer ganz oben.
+    static func ordered(_ tools: [Tool], week: Int?) -> [Tool] {
+        guard Tool.putsContractionsFirst(week: week), tools.contains(.contractions) else { return tools }
+        return [.contractions] + tools.filter { $0 != .contractions }
     }
+
+    private var progress: (week: Int, day: Int)? {
+        CalendarDay.date(dueDay).map { date in
+            let found = Pregnancy.progress(due: date, now: day.now)
+            return (week: found.week, day: found.day)
+        }
+    }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text(T("tools.footer"))
-                        .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
-                    if showsBar {
-                        NavigationLink(value: Tool.contractions) { Label(Tool.contractions.title, systemImage: Tool.contractions.symbol) }
-                            .buttonStyle(PassButtonStyle())
-                    }
-                    ForEach(Self.groups) { group in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T(group.id)).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink)
-                                .accessibilityAddTraits(.isHeader)
-                            PassGroup {
-                                let tools = group.tools.filter { !(showsBar && $0 == .contractions) }
-                                ForEach(tools) { tool in
-                                    row(tool)
-                                    if tool != tools.last { PassRule() }
-                                }
-                            }
-                        }
-                    }
+            GeometryReader { proxy in
+                ScrollView {
+                    list
+                        .padding(.leading, isLarge ? Pass.side : 150 * proxy.size.width / 393)
+                        .padding(.trailing, Pass.side)
+                        .padding(.top, 1).padding(.bottom, 28)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 4).padding(.bottom, 32)
+                .scrollIndicators(.hidden)
+                // Die Bauchlinie steht, nur die Liste rollt; unter der Uhr läuft nichts durch.
+                .clipped()
+                .background {
+                    if !isLarge { belly(size: proxy.size, top: proxy.safeAreaInsets.top).ignoresSafeArea() }
+                }
             }
-            .scrollIndicators(.hidden)
-            .passBackground()
+            .background(Pass.background.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.tools"))
             .navigationDestination(for: Tool.self) { ToolDestination(tool: $0, onScan: onScan, onOpenCheck: onOpenCheck) }
             .onAppear { owned = Set(Tool.allCases.filter { ToolStatus.hasOwnEntries($0, context: context) }) }
         }
+    }
+
+    private func belly(size: CGSize, top: CGFloat) -> some View {
+        let girth: CGFloat = progress.map { Growing.share(week: $0.week, day: $0.day) } ?? 0
+        let unit: CGFloat = (size.height + top) * 560 / 768 / 100
+        return BellyLine(girth: girth, apexY: top + 45 + (62 + 3 * girth) * unit, unit: unit, unitX: 1.85 * size.width / 393)
+            .fill(Pass.belly)
+            .accessibilityHidden(true)
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("tab.tools")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Self.groups) { group in
+                Text(T(group.id)).font(Pass.body(14, bold: true, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 20).padding(.bottom, 2)
+                ForEach(Self.ordered(group.tools, week: progress?.week)) { row($0) }
+            }
+            Text(T("tools.footer")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -129,7 +156,7 @@ struct SupplementView: View {
                     Achievements.evaluate(context: context, badges: badges)
                 } label: {
                     HStack(spacing: 14) {
-                        Image(systemName: taken ? "checkmark.circle.fill" : "circle").font(.system(size: 30)).foregroundStyle(Pass.stamp)
+                        Image(systemName: taken ? "checkmark.circle.fill" : "circle").font(.system(size: 30)).foregroundStyle(Pass.ink)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(taken ? T("home.supplement.done") : T("home.supplement.mark")).font(Pass.body(17)).foregroundStyle(Pass.ink)
                             if streak.current > 1 { Text(T("home.supplement.streak", streak.current)).font(Pass.caption).foregroundStyle(Pass.mute) }
@@ -158,14 +185,24 @@ struct SupplementReminderRows: View {
 
     var body: some View {
         Toggle(T("profile.reminder"), isOn: Binding(get: { isOn }, set: { set($0) }))
-            .tint(Pass.fill)
+            .font(Pass.body(17)).foregroundStyle(Pass.ink)
+            .tint(Pass.toggle)
+            .frame(minHeight: 44)
             .task(id: day.now) { await check() }
         if isOn {
-            Picker(T("profile.reminder.time"), selection: Binding(get: { hour }, set: { hour = $0; set(true) })) {
-                ForEach([6, 7, 8, 9, 12, 18, 20, 21], id: \.self) { hour in
-                    Text(ClockText.hour(hour)).tag(hour)
+            HStack {
+                Text(T("profile.reminder.time")).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                Spacer(minLength: 8)
+                Picker(T("profile.reminder.time"), selection: Binding(get: { hour }, set: { hour = $0; set(true) })) {
+                    ForEach([6, 7, 8, 9, 12, 18, 20, 21], id: \.self) { hour in
+                        Text(ClockText.hour(hour)).tag(hour)
+                    }
                 }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .tint(Pass.mute)
             }
+            .frame(minHeight: 44)
         }
         if denied { NotificationsOffHint() }
     }
@@ -231,7 +268,7 @@ struct CaffeineView: View {
                             Text(T("drink.\(drink.rawValue)")).foregroundStyle(Pass.ink)
                             Spacer()
                             Text(T("mg.value", drink.mg)).foregroundStyle(Pass.mute).monospacedDigit()
-                            Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Pass.stamp)
+                            Image(systemName: "plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Pass.ink)
                         }
                         .font(Pass.body(17))
                         .frame(minHeight: 44)
@@ -243,7 +280,7 @@ struct CaffeineView: View {
                         context.delete(last)
                         try? context.save()
                     }
-                    .foregroundStyle(Pass.stamp)
+                    .foregroundStyle(Pass.ink)
                 }
             } footer: {
                 Text(T("home.caffeine.source"))

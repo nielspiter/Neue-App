@@ -8,6 +8,8 @@ struct BauchgefuehlApp: App {
     @State private var badges: BadgeStore
     @State private var dayClock = DayClock()
     @AppStorage(PregnancyPhase.key) private var phaseRaw = PregnancyPhase.active.rawValue
+    /// Schritt des Kern-Einstiegs: 0 Begrüßung, 1 Termin, 2 App. Die Begrüßung zeichnet die App selbst (`WelcomePage`).
+    @AppStorage("core.stage") private var stage = 0
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
 
     init() {
@@ -22,8 +24,7 @@ struct BauchgefuehlApp: App {
     @MainActor private static func services() -> CoreServices {
         // Auch Datum und Zahlen des Kerns (Bezahlseite) folgen der Sprache der App.
         CoreText.apply(language: AppLanguage.selected == .system ? nil : AppLanguage.code)
-        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: try? JSONEncoder().encode(DemoCheck.toast()))
     }
 
     var body: some Scene {
@@ -31,13 +32,15 @@ struct BauchgefuehlApp: App {
             Group {
                 switch AppRoute.of(phaseRaw: phaseRaw) {
                 case .closed(let phase):
-                    ClosingView(phase: phase).tint(Pass.stamp)
+                    ClosingView(phase: phase).tint(Pass.ink)
+                case .tracking where stage == 0:
+                    WelcomePage { withAnimation(.easeInOut) { stage = 1 } }
                 case .tracking:
                     CoreRoot(
                         questions: AppRecipe.questions,
                         finishTitle: T("q.finish"),
                         onAnswers: { _ in },
-                        plan: { _, next in DueDateSetupPage(onDone: next) },
+                        plan: { _, next in DueDateSetupPage(onDone: next).tint(Pass.ink) },
                         main: { MainTabs() }
                     )
                 }
@@ -46,7 +49,7 @@ struct BauchgefuehlApp: App {
             .environment(dayClock)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeFruits()))
+            .environment(\.paywallPage, PaywallPage { close in TrinotaPaywall(onClose: close) })
             .environment(\.locale, AppLanguage.locale)
             // Sprachwechsel wirkt sofort: Die Dienste entstehen neu, weil der Kern seine Texte beim Anlegen bekommt.
             .id(ObjectIdentifier(core))

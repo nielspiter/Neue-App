@@ -1,22 +1,31 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Trinota leicht“ (koordination/DESIGN_STANDARD.md): Weiß/kühles Hellgrau, SF Pro, eine Akzentfarbe „Malve“.
-/// Alle Farben, Schriften und Formen der App-eigenen Bildschirme kommen nur von hier.
+/// Grundstil „Bauchlinie“ (Meisterentwurf 25.12.2026): Weiß, SF Pro, tintenfarbene Knöpfe und Verweise.
+/// Malve gehört allein dem Bauch (`BellyLine`). Alle Farben, Schriften und Formen der App-eigenen Bildschirme kommen nur von hier.
 enum Pass {
     static let ink = Color.dynamic(light: 0x111827, dark: 0xF3F4F6)
     static let mute = Color.dynamic(light: 0x5F6673, dark: 0x9CA3AF)
     static let rule = Color.dynamic(light: 0xE6E8EC, dark: 0x2A2B31)
-    /// Akzentfarbe Malve für Schrift, Symbole und Linien (auf Weiß ca. 5,6:1).
-    static let stamp = Color.dynamic(light: 0xB23A7A, dark: 0xE37DB0)
-    /// Akzentfarbe als Fläche unter weißer Schrift, hell und dunkel gleich.
-    static let fill = Color.dynamic(light: 0xB23A7A, dark: 0xB23A7A)
-    /// Fläche der Frucht-Zeichnung.
-    static let fruit = Color.dynamic(light: 0xF9E3EE, dark: 0x3A1F2E)
-    /// Helle Tönung für Hinweise.
-    static let tint = Color.dynamic(light: 0xF9EEF4, dark: 0x2B1A24)
-    static let paper = Color.dynamic(light: 0xFFFFFF, dark: 0x16171C)
-    static let background = Color.dynamic(light: 0xF6F8FB, dark: 0x0B0B0F)
+    /// Der Bauch: hell und dunkel gleich, darauf weiße Schrift (5,6:1).
+    static let belly = Color(hex: 0xB23A7A)
+    /// Was im Bauch wächst: dieselbe Farbe, heller.
+    static let bellyLight = Color(hex: 0xDE9CC2)
+    /// Die Linie der Woche 40 neben dem Bauch.
+    static let bellyOutline = Color.dynamic(light: 0xE3BBD1, dark: 0x6B3552)
+    /// Knöpfe, Schalter und Auswahl, mit `onButton` als Schrift darauf.
+    static let button = Color.dynamic(light: 0x111827, dark: 0xF3F4F6)
+    static let onButton = Color.dynamic(light: 0xFFFFFF, dark: 0x111827)
+    /// Schalter: im Dunkeln grau, damit der weiße Knopf darauf sichtbar bleibt.
+    static let toggle = Color.dynamic(light: 0x111827, dark: 0x8A909C)
+    /// Ruhige Fläche für Suchfeld und runde Tasten.
+    static let field = Color.dynamic(light: 0xF6F8FB, dark: 0x1C1D23)
+    static let background = Color.dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
+
+    /// Rand links und rechts.
+    static let side: CGFloat = 20
+    /// Höhe der Titelleiste: Auf den Bauch-Seiten steht der Titel in derselben Zeile wie der Zurück-Pfeil.
+    static let bar: CGFloat = 44
 
     // MARK: Schriften: SF Pro, Titel halbfett, große Zahlen leicht; wachsen mit der Systemschrift
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
@@ -88,7 +97,7 @@ struct PassRule: View {
     }
 }
 
-/// Der eine gefüllte Knopf je Seite.
+/// Der eine gefüllte Knopf je Seite: tintenfarbene Pille.
 struct PassButtonStyle: ButtonStyle {
     var height: CGFloat = 56
     @Environment(\.isEnabled) private var isEnabled
@@ -97,72 +106,122 @@ struct PassButtonStyle: ButtonStyle {
         configuration.label
             .font(Pass.head(17, relativeTo: .headline))
             .multilineTextAlignment(.center)
-            // Gesperrt: graue Fläche mit gut lesbarer Schrift statt blassem Weiß auf Rosa.
-            .foregroundStyle(isEnabled ? Color.white : Pass.mute)
+            // Gesperrt: graue Fläche mit gut lesbarer Schrift.
+            .foregroundStyle(isEnabled ? Pass.onButton : Pass.mute)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(isEnabled ? Pass.fill.opacity(configuration.isPressed ? 0.85 : 1) : Pass.rule, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(isEnabled ? Pass.button.opacity(configuration.isPressed ? 0.8 : 1) : Pass.rule, in: PassPill())
             .contentShape(Rectangle())
     }
 }
 
-/// Verweis als Text in der Akzentfarbe, mindestens 44 pt hoch.
+/// Zweiter Knopf: nur Rand, 48 pt.
+struct PassOutlineStyle: ButtonStyle {
+    var isQuiet = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Pass.body(16, bold: true))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Pass.ink)
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background { PassPill().stroke(isQuiet ? Pass.rule : Pass.ink, lineWidth: 1.5).padding(0.75) }
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Pille, die bei mehreren Zeilen (große Schrift) nicht zum Halbkreis wird.
+struct PassPill: Shape {
+    func path(in rect: CGRect) -> Path {
+        RoundedRectangle(cornerRadius: min(rect.height / 2, 34), style: .continuous).path(in: rect)
+    }
+}
+
+/// Verweis als Text, mindestens 44 pt hoch.
 struct PassLinkStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Pass.body(16, bold: true))
-            .foregroundStyle(Pass.stamp.opacity(configuration.isPressed ? 0.6 : 1))
+            .foregroundStyle(Pass.ink.opacity(configuration.isPressed ? 0.6 : 1))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
     }
 }
 
-/// Zeile einer Liste, 60 pt: Symbol, Titel, Stand rechts, Pfeil.
-struct PassRow: View {
+/// Runde Taste oben rechts (Schließen, Teilen, Mehr).
+struct PassRound: View {
     let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Pass.ink)
+            .frame(width: 44, height: 44)
+            .background(Pass.field, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Zeile einer Liste: Titel, Stand rechts, Pfeil. Ein Symbol nur dort, wo es beim Finden hilft.
+struct PassRow: View {
+    var symbol: String?
     let title: String
+    var detail: String = ""
     var value: String = ""
+    var isBold = false
+    var minHeight: CGFloat = 56
     var locked = false
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(Pass.stamp)
-                .frame(width: 28)
-                .accessibilityHidden(true)
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(Pass.ink)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    name.lineLimit(1)
+                    names.lineLimit(1)
                     Spacer(minLength: 8)
                     status.lineLimit(1)
                 }
-                VStack(alignment: .leading, spacing: 2) { name; status }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    names
+                    if !value.isEmpty { status }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Image(systemName: locked ? "lock" : "chevron.right")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Pass.mute)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 60)
+        .padding(.vertical, 6)
+        .frame(minHeight: minHeight)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var name: some View { Text(title).font(Pass.body(17)).foregroundStyle(Pass.ink) }
-    private var status: some View { Text(value).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute).monospacedDigit() }
+    private var names: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(Pass.body(17, bold: isBold)).foregroundStyle(Pass.ink)
+            if !detail.isEmpty { Text(detail).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute) }
+        }
+    }
+
+    private var status: some View { Text(value).font(Pass.body(17)).foregroundStyle(Pass.mute).monospacedDigit() }
 }
 
-/// Weiße Gruppe mit Haarlinien zwischen den Zeilen (statt Karte an Karte).
+/// Zeilen untereinander, dazwischen Haarlinien; kein Kasten.
 struct PassGroup<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
     }
 }
 
@@ -173,6 +232,13 @@ extension View {
             .background(Pass.background.ignoresSafeArea())
             .toolbarBackground(Pass.background, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    /// Leiste ohne Titel über dem Bauch: Der Titel steht groß auf der Seite. Erst beim Rollen bekommt sie einen Grund.
+    func plainBar() -> some View {
+        navigationBarTitleDisplayMode(.inline)
+            .toolbarRole(.editor)
+            .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: " ").accessibilityHidden(true) } }
     }
 
     /// Für Seiten ohne Titelleiste: Beim Rollen läuft nichts unter Uhr und Akku durch.

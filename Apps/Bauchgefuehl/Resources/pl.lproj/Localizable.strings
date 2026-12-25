@@ -3,7 +3,7 @@
 "common.close" = "Zamknij";
 "common.done" = "Gotowe";
 "tab.home" = "Dziś";
-"tab.profile" = "Profil";
+"tab.profile" = "Ja";
 
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Czy mogę to zjeść?";
@@ -18,7 +18,7 @@
 "diet.vegan" = "Wegańska";
 
 /* Kamera und Analyse */
-"scan.title" = "Co chcesz zjeść?";
+"scan.title" = "Cały talerz w kadrze";
 "scan.button" = "Sprawdź jedzenie";
 "scan.tip.1" = "Talerz, opakowanie, etykieta lub menu w całości w kadrze";
 "scan.tip.2" = "Dobre światło, żeby składniki były dobrze widoczne";
@@ -32,14 +32,10 @@
 "scan.step.4" = "Liczę kofeinę …";
 
 /* Ampel */
-"verdict.ok" = "Nic niepokojącego";
-"verdict.ok.short" = "W porządku";
+"verdict.ok" = "W porządku";
 "verdict.caution" = "To zależy";
-"verdict.caution.short" = "Zależy";
 "verdict.avoid" = "Lepiej nie";
-"verdict.avoid.short" = "Lepiej nie";
-"verdict.unclear" = "Zrób zdjęcie jeszcze raz";
-"verdict.unclear.short" = "Bez oceny";
+"verdict.unclear" = "Bez oceny";
 
 /* Ergebnis */
 "result.items.title" = "Składniki w skrócie";
@@ -78,7 +74,7 @@
 "home.scan.title" = "Czy mogę to zjeść?";
 "home.scan.button" = "Sprawdź jedzenie";
 "home.lexicon.button" = "Sprawdź bez zdjęcia";
-"home.caffeine.value" = "%d / %d mg";
+"home.caffeine.value" = "%d z %d mg";
 "home.caffeine.none" = "Dziś jeszcze bez kofeiny. Dotknij napoju, żeby go policzyć.";
 "home.caffeine.left" = "Do zalecanej granicy zostało dziś około %d mg.";
 "home.caffeine.over" = "Powyżej zalecanej granicy 200 mg. Jutro jest nowy dzień.";
@@ -202,7 +198,7 @@
 /* Verlauf */
 "history.empty.title" = "Jeszcze nic nie sprawdzono";
 "history.empty.body" = "Zrób zdjęcie następnego posiłku. Tu zobaczysz wszystko, co już sprawdziłaś.";
-"history.week" = "Sprawdzenia w ostatnich 7 dniach: %d";
+"history.week" = "Sprawdzenia w 7 dni: %d";
 "history.filter" = "Filtr";
 "history.all" = "Wszystkie";
 "history.unnamed" = "Jedzenie";
@@ -210,12 +206,9 @@
 "history.detail.week" = "Sprawdzone w tyg. %d, %@";
 
 /* Profil */
-"profile.pregnancy" = "Ciąża";
 "profile.due" = "Wyliczony termin";
 "profile.due.footer" = "Termin znajdziesz w karcie ciąży. Zostaje tylko na twoim iPhonie.";
-"profile.week" = "Tydzień dziś";
 "profile.diet" = "Odżywianie";
-"profile.care" = "Przypomnienie";
 "profile.reminder" = "Codziennie przypominaj o kwasie foliowym i jodzie";
 "profile.reminder.time" = "Godzina";
 "profile.reminder.footer" = "Jakie preparaty i w jakiej ilości, omów z lekarzem lub położną.";
@@ -238,24 +231,18 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Jedz ze spokojem";
-"paywall.sub" = "Sprawdzaj każde jedzenie, każde opakowanie i każde menu, ile razy chcesz.";
-"paywall.b.checks" = "Sprawdzenia ze zdjęcia: 3 za darmo, z subskrypcją bez limitu";
+"paywall.sub" = "Sprawdzaj każde jedzenie, ile chcesz. Do tego plan porodu, imiona, zdjęcia brzucha i raport.";
 
 /* Beispieldaten für Bildschirmfotos */
-"demo.s.pizza" = "Pizza Margherita";
-"demo.s.sushi" = "Półmisek sushi z łososiem";
-"demo.s.cheese" = "Camembert z lodówki sklepowej";
-"demo.s.soup" = "Zupa z soczewicy";
-"demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Zdjęcia trafiają do usługi AI dopiero po twojej zgodzie, razem z tygodniem, dietą, odpowiedzią o toksoplazmozie, kofeiną, językiem i krajem, bez imienia. Usługa może krótko przechowywać zapytania. Termin i wpisy są zapisywane na twoim iPhonie.";
 "result.correct" = "Coś się nie zgadza? Uzupełnij i sprawdź ponownie";
 "result.label.title" = "Tekst odczytany z etykiety";
 "result.label.hint" = "Porównaj tekst z opakowaniem. Jeśli czegoś brakuje, zrób zdjęcie etykiety z bliska.";
-"confidence.high" = "Pewność: wysoka";
-"confidence.medium" = "Pewność: średnia";
-"confidence.low" = "Pewność: niska";
+"confidence.high" = "Rozpoznanie: pewne";
+"confidence.medium" = "Rozpoznanie: dość pewne";
+"confidence.low" = "Rozpoznanie: niepewne";
 "profile.toxo" = "Test na toksoplazmozę";
 "profile.toxo.footer" = "Wynik testu na toksoplazmozę jest w karcie ciąży. Surowe mięso i tak pozostaje zakazane, z powodu listerii i salmonelli.";
 "toxo.unknown" = "Nie wiem";
@@ -316,11 +303,6 @@
 "correct.label" = "Lista składników (jak na opakowaniu)";
 
 "lexicon.expired" = "Stan tej listy jest starszy, niż planowano. Oceny mogą być nieaktualne: w razie wątpliwości zapytaj położną lub lekarza.";
-"demo.s.pizza.r" = "Pieczona pizza z mozzarellą i pomidorem: nic niepokojącego.";
-"demo.s.sushi.r" = "Surowy łosoś może zawierać listerię. Rolki z ugotowaną rybą lub wegetariańskie to lepszy wybór.";
-"demo.s.cheese.r" = "Pasteryzowany camembert bez skórki pasuje; ze skórką tylko zapieczony do gorąca.";
-"demo.s.soup.r" = "Ugotowana soczewica dostarcza żelazo i folian.";
-"demo.s.tiramisu.r" = "Zwykle robione z surowym jajkiem. Bez surowego jajka, na przykład ze śmietanką, pasuje.";
 
 /* Runde 3: Liste erweitert */
 "lex.milk" = "Mleko (pasteryzowane, UHT)";
@@ -426,10 +408,7 @@
 "lex.avocado.d" = "Pasuje. Lepiej unikać oliwek i antipasti z otwartych pojemników na stoisku.";
 "lex.seeds" = "Nasiona i pestki";
 "lex.seeds.d" = "Pasują i dostarczają błonnik.";
-"demo.s.salad" = "Kolorowa sałatka, umyta w domu";
-"demo.s.salad.r" = "Świeżo umyte warzywa: nic niepokojącego.";
-"demo.s.toast" = "Tost z owocami i serkiem śmietankowym";
-"demo.s.toast.r" = "Pasteryzowany serek śmietankowy i umyte owoce: nic niepokojącego.";
+"demo.s.toast" = "Tost z jajkiem";
 
 "lang.system" = "Jak iPhone";
 
@@ -607,7 +586,7 @@
 "ms.leave" = "Początek urlopu macierzyńskiego (Niemcy)";
 "ms.term" = "Od teraz dziecko nie jest już wcześniakiem";
 "ms.due" = "Wyznaczony termin";
-"tools.plus" = "Plus";
+"tools.plus" = "Premium";
 "tools.footer" = "Aplikacja zapisuje wpisy na twoim iPhonie.";
 "tool.kicks" = "Liczenie kopnięć";
 "tool.contractions" = "Stoper skurczów";
@@ -622,7 +601,6 @@
 "tool.checks" = "Sprawdzone jedzenie";
 "tool.report" = "Raport";
 "kick.idle" = "Dotknij przycisku przy każdym ruchu.";
-"kick.running" = "od %@";
 "kick.button" = "Kopnięcie";
 "kick.button.hint" = "Liczy jeden ruch. Czas zaczyna się od pierwszego dotknięcia.";
 "kick.finish" = "Gotowe";
@@ -747,10 +725,6 @@
 "report.note" = "Wpisane samodzielnie w aplikacji Trinota. To nie jest diagnoza.";
 "report.file" = "Trinota-Raport";
 "report.footer" = "Ostatnie 4 tygodnie. PDF powstaje na twoim iPhonie i opuszcza go tylko wtedy, gdy go udostępnisz.";
-"paywall.b.report" = "Raport w PDF dla położnej lub lekarza";
-"paywall.b.lists" = "Plan porodu i lista imion";
-"paywall.b.bump" = "Zdjęcia brzuszka tydzień po tygodniu";
-"paywall.b.free" = "Tydzień, kopnięcia, skurcze, wartości, wizyty, torba";
 "profile.language" = "Język";
 "profile.language.footer" = "Obowiązuje od razu w całej aplikacji.";
 "profile.end" = "Zakończ śledzenie";
@@ -761,9 +735,6 @@
 "ctr.col.start" = "Początek";
 "ctr.col.duration" = "Czas";
 "ctr.col.interval" = "Odstęp";
-"tools.group.count" = "Liczyć i mierzyć";
-"tools.group.plan" = "Planować i przypominać";
-"tools.group.food" = "Jedzenie i raporty";
 "result.estimate.note" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości zapytaj położną lub lekarza.";
 "tool.care" = "Plan badań";
 "care.footer" = "Typowa opieka w Niemczech, w ukończonych tygodniach (8+0 = 8 tygodni i 0 dni). Twoja przychodnia lub kraj mogą mieć inne terminy. Decyduje to, co mówi lekarz lub położna.";
@@ -820,15 +791,8 @@
 "care.range" = "%@ do %@";
 "care.past" = "okres minął";
 "care.toggle" = "Dodaje lub usuwa zaznaczenie.";
-"act.cook" = "Tylko dobrze wypieczone";
-"act.past" = "Tylko z mleka pasteryzowanego";
-"act.hot" = "Tylko dobrze podgrzane";
-"act.egg" = "Tylko bez surowego jajka";
-"act.fresh" = "Tylko świeżo przygotowane";
-"act.packed" = "Tylko w oryginalnym opakowaniu";
 "act.little" = "Tylko trochę";
 "act.caffeine" = "Policz kofeinę";
-"act.check" = "Najpierw sprawdź";
 "result.ok.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości. Czego zdjęcie nie pokazuje, znajdziesz niżej przy składnikach.";
 "urgent.title" = "Kiedy od razu dzwonić?";
 "urgent.number" = "Numer szpitala lub położnej";
@@ -907,7 +871,6 @@
 "ctr.noweek" = "Kilka skurczów w ciągu godziny. Bez wpisanego terminu aplikacja nie zna twojego tygodnia: jeśli to przed 37+0 (nie minęło jeszcze 37 pełnych tygodni) albo nie masz pewności, zadzwoń teraz do szpitala lub położnej.";
 "lexq.alcfreebeer" = "Czy na etykiecie jest „0,0 %”?";
 "lexq.alcfreewine" = "Czy na etykiecie jest „0,0 %”?";
-"act.zero" = "Tylko 0,0 %";
 "lex.cinnamoncaps" = "Kapsułki z cynamonem";
 "lex.cinnamoncaps.d" = "Kapsułki mogą zawierać dużo kumaryny. W ciąży tylko po rozmowie z lekarzem lub położną.";
 "source.bfr" = "Niemiecki Federalny Instytut Oceny Ryzyka (BfR), do sprawdzenia do końca 2027";
@@ -927,9 +890,78 @@
 "lex.poppy.d" = "Mak może zawierać śladowe ilości morfiny. Lepiej unikać dużych ilości. Odrobina na bułce jest w porządku.";
 "source.vz" = "Verbraucherzentrale (niemiecka centrala konsumencka), stan z grudnia 2026 r., do sprawdzenia do końca 2027";
 "source.bund" = "gesund.bund.de (niemieckie Ministerstwo Zdrowia), do sprawdzenia do końca 2027";
-"history.week.one" = "Sprawdzenia w ostatnich 7 dniach: 1";
+"history.week.one" = "Sprawdzenia w 7 dni: 1";
 "kick.row.one" = "Kopnięcia: 1 · %@";
 "report.more.one" = "… oraz w aplikacji jeszcze: 1";
 "plan.answer" = "Twoja odpowiedź";
 "ctr.clear.last" = "Usuń ostatni skurcz";
 "ctr.forgotten" = "Jeśli pomiar zakończysz dopiero po ponad 10 minutach, liczy się tylko początek. Przy czasie trwania jest wtedy kreska.";
+
+/* Meisterentwurf „Bauchlinie“ (25.12.2026) */
+"tab.food" = "Jedzenie";
+"common.more" = "Więcej";
+"food.all" = "Wszystkie sprawdzenia";
+"home.week.hint" = "Pokazuje ten tydzień";
+"week.explain" = "%@ to %d. tydzień ciąży.";
+"week.previous" = "Poprzedni tydzień";
+"week.next" = "Następny tydzień";
+"week.source.line" = "Linia brzucha to schemat, a nie miara twojego brzucha.";
+"welcome.notice" = "To ocena, a nie porada medyczna. Zdjęcia trafiają do usługi AI dopiero za twoją zgodą.";
+"welcome.more" = "Co jest wysyłane";
+"act.wait" = "Jeszcze nie jedz";
+"result.more" = "i jeszcze %d";
+"result.more.one" = "i jeszcze 1";
+"result.wash" = "Surowe dobrze umyj.";
+"result.save.open" = "Zapisz bez odpowiedzi";
+"call.now" = "Zadzwoń teraz";
+"call.add" = "Dodaj numer";
+"call.when" = "Kiedy dzwonić?";
+"kick.tap" = "Dotknij tu przy każdym ruchu";
+"kick.since" = "od %d min";
+"kick.undo" = "Cofnij ostatnie kopnięcie";
+"kick.last" = "Ostatnio";
+"status.yesterday" = "wczoraj %d";
+"tools.group.now" = "Teraz";
+"tools.group.health" = "Zdrowie";
+"tools.group.prepare" = "Przygotowania";
+"profile.number" = "Szpital lub położna";
+"profile.change" = "Zmień";
+"profile.legal" = "Prywatność i informacje prawne";
+"profile.premium.on" = "aktywne";
+"paywall.example" = "Przykład";
+"paywall.free" = "Za darmo: %d sprawdzenia, kopnięcia, skurcze, pomiary, terminy.";
+"paywall.used" = "Darmowe sprawdzenia zostały wykorzystane.";
+"paywall.year" = "Roczny";
+"paywall.month" = "Miesięczny";
+"paywall.price.year" = "%@ rocznie";
+"paywall.price.month" = "%@ miesięcznie";
+"paywall.permonth" = "%@ miesięcznie";
+"paywall.trial" = "%d dni za darmo";
+"paywall.trial.one" = "1 dzień za darmo";
+"paywall.trial.none" = "bez darmowych dni";
+"paywall.terms" = "%1$@, potem %2$@: %3$@.";
+"paywall.renews" = "Odnawia się automatycznie; możesz anulować do 24 godzin przed końcem.";
+"paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
+"paywall.link.terms" = "Warunki";
+"lex.friedegg" = "Jajko sadzone";
+"lex.friedegg.d" = "Przy płynnym żółtku możliwe są salmonelle. Smaż jajka, aż białko i żółtko się zetną.";
+"lexq.friedegg" = "Czy białko i żółtko są ścięte?";
+"demo.egg.safer" = "Smaż jajka, aż białko i żółtko się zetną.";
+"demo.flowers" = "Kwiaty: jedz je tylko, jeśli są jadalne.";
+"demo.i.bread" = "Tost";
+"demo.i.bread.r" = "Pieczony chleb jest w porządku.";
+"demo.i.tomato" = "Pomidor";
+"demo.i.pepper" = "Zielona papryka";
+"demo.i.herbs" = "Zioła";
+"demo.i.mince" = "Sos z mielonym mięsem";
+"demo.i.mince.q" = "Czy mięso w środku nie jest już różowe?";
+"demo.s.bolognese" = "Bolognese";
+"demo.s.bolognese.r" = "Zdjęcie nie pokazuje, czy mięso jest dobrze ugotowane.";
+"demo.s.tofu" = "Smażone tofu";
+"demo.s.tofu.r" = "Smażone tofu z warzywami jest w porządku.";
+"demo.s.falafel" = "Falafel";
+"demo.s.falafel.r" = "Dobrze usmażona ciecierzyca jest w porządku.";
+"demo.s.curry" = "Curry";
+"demo.s.curry.r" = "Gotowana ciecierzyca w gorącym sosie jest w porządku.";
+"demo.s.oats" = "Owsianka";
+"demo.s.oats.r" = "Gotowane płatki owsiane są w porządku.";

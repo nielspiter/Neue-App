@@ -51,7 +51,7 @@ struct DueDateForm: View {
                             Text(T("due.way.\(item.rawValue)")).font(Pass.body(17)).foregroundStyle(Pass.ink)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
-                            Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Pass.stamp)
+                            Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Pass.ink)
                                 .opacity(way == item ? 1 : 0)
                         }
                         .frame(minHeight: 50)
@@ -180,7 +180,13 @@ struct DueDateSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView { DueDateForm(result: $result, current: Pregnancy.storedDue).padding(20) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    DueDateForm(result: $result, current: Pregnancy.storedDue)
+                    Text(T("profile.due.footer")).font(Pass.caption).foregroundStyle(Pass.mute)
+                }
+                .padding(20)
+            }
                 .passBackground()
                 .navigationTitle(T("home.editdue"))
                 .navigationBarTitleDisplayMode(.inline)

@@ -43,6 +43,8 @@ enum LexiconWords {
         "roe": ["œufs de saumon", "œufs de poisson", "huevas", "caviale", "uova di pesce", "ovas de peixe", "kaviaar", "viskuit", "kawior", "ikra"],
         "softegg": ["œuf à la coque", "œuf mollet", "œuf coulant", "huevo pasado por agua", "yema líquida", "uovo alla coque", "tuorlo liquido",
                     "ovo escalfado", "gema mole", "zachtgekookt ei", "jajko na miękko"],
+        "friedegg": ["œuf au plat", "œufs au plat", "oeuf au plat", "huevo frito", "huevos fritos", "uovo al tegamino", "uovo fritto", "uova fritte",
+                     "ovo estrelado", "ovos estrelados", "ovo frito", "gebakken ei", "spiegelei", "jajko sadzone", "jajka sadzone"],
         "homemayo": ["mayonnaise maison", "aïoli", "alioli", "mayonesa casera", "maionese fatta in casa", "maionese caseira", "zelfgemaakte mayonaise",
                      "domowy majonez"],
         "tiramisu": ["tiramisù", "tiramisú", "mousse de chocolate", "mousse al cioccolato", "mousse de chocolat", "chocolademousse", "mus czekoladowy"],

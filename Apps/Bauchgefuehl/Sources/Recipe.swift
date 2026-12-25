@@ -6,24 +6,24 @@ enum AppRecipe {
     static let appID = "pregnancy"
 
     /// Zeile „Trinota“ in docs/VARIANTEN.md (Welle 2).
-    /// Grundstil „Trinota leicht“ (Projektstandard Design 23:25): Weiß/kühles Grau, Akzent Malve, feine Karten, Pillen-Knöpfe.
+    /// Grundstil „Bauchlinie“: Weiß, tintenfarbene Pillen-Knöpfe, ruhige Menüleiste. Malve gehört allein dem Bauch.
     /// App-eigene Bildschirme nehmen Farben und Schriften aus `Pass` (Style.swift); der Kern nimmt diese Werte.
     /// Zweite Akzentfarbe gleich der ersten: dann gibt es nirgends einen Farbverlauf.
     static let theme: Theme = {
         var theme = Theme(
-        accent: Color(hex: 0xB23A7A),
-        accentSecondary: Color(hex: 0xB23A7A),
-        onAccent: .white,
+        accent: Pass.button,
+        accentSecondary: Pass.button,
+        onAccent: Pass.onButton,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "camera.viewfinder",
         surface: .outlined,
-        buttonShape: .rounded,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .classic,
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,
@@ -40,15 +40,25 @@ enum AppRecipe {
         theme.system = .premium
         // Begrüßung und Bezahlseite auf demselben Grund wie der Rest der App; Akzentschrift auch im Dunkeln lesbar.
         theme.page = Pass.background
-        theme.accentInk = Pass.stamp
+        theme.accentInk = Pass.ink
         return theme
+    }()
+
+    /// Für Kamera, Auswertung und Zustimmung (`ScanFlowView` nimmt immer `config.theme`). Dort ist der Grund dunkel, tintenfarbene
+    /// Knöpfe wären kaum zu sehen; darum liegt die Hauptfarbe im Bauch-Ton.
+    static let cameraTheme: Theme = {
+        var camera = AppRecipe.theme
+        camera.accent = Pass.belly
+        camera.accentSecondary = Pass.belly
+        camera.onAccent = .white
+        return camera
     }()
 
     /// Neu gelesen bei jedem Sprachwechsel (`texts`).
     static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Trinota",
-        theme: theme,
+        theme: cameraTheme,
         freeScans: 3,
         subscriptions: SubscriptionConfig(
             yearlyID: "bauchgefuehl.premium.yearly",
@@ -80,16 +90,11 @@ enum AppRecipe {
     /// „Alles löschen“ nennt genau, was weg ist; „Sprache“ meint hier die iPhone-Einstellungen (die App hat eine eigene Wahl).
     static let ownCoreKeys = ["consent.title", "settings.delete.message", "settings.language"]
 
+    /// Der Kern braucht einen Inhalt; gezeigt wird überall die eigene Bezahlseite (`TrinotaPaywall`).
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "fork.knife", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "–", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "list.clipboard", text: T("paywall.b.lists"), freeValue: "–", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.bump"), freeValue: "–", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "calendar.day.timeline.left", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
-        ],
+        benefits: [],
         symbol: "fork.knife"
     ) }
 

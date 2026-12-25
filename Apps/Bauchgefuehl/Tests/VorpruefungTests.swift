@@ -178,7 +178,7 @@ final class VorpruefungTests: XCTestCase {
         reported.containsAlcohol = true
         XCTAssertEqual(SafetyRules.finalVerdict(reported), .avoid)
         for code in AppLanguage.supported {
-            for key in ["lexq.alcfreebeer", "lexq.alcfreewine", "act.zero"] {
+            for key in ["lexq.alcfreebeer", "lexq.alcfreewine"] {
                 XCTAssertTrue(try text(code, key).replacingOccurrences(of: ".", with: ",").contains("0,0"), "\(code) \(key)")
             }
         }

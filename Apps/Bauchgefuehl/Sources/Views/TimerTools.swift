@@ -2,28 +2,55 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-// MARK: - Tritte zählen (wie Leitbild: Start, je Tritt ein Tipp, Fertig; zusätzlich nachtragen)
+// MARK: - Tritte zählen (der Bauch ist die Taste; zusätzlich zurücknehmen und nachtragen)
 
 struct KickCounterView: View {
     @Environment(DayClock.self) private var day
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Query(sort: \KickSession.start, order: .reverse) private var sessions: [KickSession]
     @State private var showManual = false
+    /// Beule der Bauchlinie, in Punkt.
+    @State private var bump: CGFloat = 0
 
     private var running: KickSession? { sessions.first { $0.end == nil } }
+    private var last: KickSession? { sessions.first { $0.end != nil } }
 
     /// Nach dem Ende der Begleitung nur noch die eigenen Aufzeichnungen, kein Zählen und kein Text zu Kindsbewegungen.
     private let closed = PregnancyPhase.current().isClosed
 
     var body: some View {
-        List {
-            if !closed { counter }
-            history
+        if closed { KickHistoryView() } else { counter }
+    }
+
+    private var counter: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if typeSize.isAccessibilitySize {
+                        largeHeader.padding(.horizontal, Pass.side).padding(.top, proxy.safeAreaInsets.top + 8)
+                    } else {
+                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar)
+                    }
+                    VStack(alignment: .leading, spacing: 16) {
+                        // Steht immer da, auch nach zehn Tritten: Eine Zahl beruhigt nicht, das eigene Gefühl zählt.
+                        WarningText(text: T("kick.footer"))
+                        CallButtons()
+                        lastRound
+                    }
+                    .padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 28)
+                }
+            }
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
         }
-        .passBackground()
+        .background(Pass.background.ignoresSafeArea())
         .navigationTitle(T("tool.kicks"))
+        .plainBar()
         .toolbar {
-            if !closed {
+            ToolbarItem(placement: .primaryAction) {
                 Button { showManual = true } label: { Label(T("kick.manual"), systemImage: "plus") }
             }
         }
@@ -32,66 +59,107 @@ struct KickCounterView: View {
         .onChange(of: day.now) { _, _ in closeForgotten() }
     }
 
-    @ViewBuilder
-    private var counter: some View {
-        Section {
-            VStack(spacing: 16) {
-                TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    VStack(spacing: 4) {
-                        Text("\(running?.count ?? 0)")
-                            .font(Pass.number(88))
-                            .foregroundStyle(Pass.ink)
-                            .contentTransition(.numericText())
-                        Text(running.map { T("kick.running", DurationText.clock($0.duration)) } ?? T("kick.idle"))
-                            .font(Pass.body(15))
-                            .foregroundStyle(Pass.mute)
-                    }
+    // MARK: Bild
+
+    private var girth: CGFloat {
+        guard let due = CalendarDay.date(dueDay) else { return Growing.share(week: 23) }
+        let found = Pregnancy.progress(due: due, now: day.now)
+        // Ganz früh wäre die Taste zu schmal zum Treffen.
+        return max(Growing.share(week: found.week, day: found.day), 0.4)
+    }
+
+    private func picture(width: CGFloat, top: CGFloat) -> some View {
+        let wide: CGFloat = width / 393
+        let unit: CGFloat = 4.3
+        let line = BellyLine(girth: girth, apexY: top + 75 + (62 + 3 * girth) * unit, unit: unit, unitX: unit * wide, kick: bump)
+        return ZStack(alignment: .topLeading) {
+            Button(action: kick) {
+                ZStack(alignment: .topLeading) {
+                    line.fill(Pass.belly)
+                    Text(T("kick.tap")).font(Pass.head(25, relativeTo: .title2)).foregroundStyle(Color.white)
+                        .multilineTextAlignment(.leading)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: 158 * wide, height: 104, alignment: .topLeading)
+                        .padding(.leading, 30).padding(.top, top + 281)
                 }
-                Button(T("kick.button"), action: kick)
-                .buttonStyle(PassButtonStyle(height: 66))
-                .accessibilityHint(T("kick.button.hint"))
-                if running != nil {
-                    Button(T("kick.finish"), action: finish)
-                        .font(Pass.body(16, bold: true))
-                        .foregroundStyle(Pass.ink)
-                        .frame(minHeight: 44)
-                        .buttonStyle(.plain)
+                .contentShape(line)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("kick.button"))
+            .accessibilityHint(T("kick.button.hint"))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("tool.kicks")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                count(size: 104).padding(.top, -4)
+            }
+            .padding(.leading, 166 * wide).padding(.trailing, 58).padding(.top, top + 3)
+            .allowsHitTesting(false)
+            if running != nil {
+                Button(T("kick.undo"), action: undo)
+                    .font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Color.white)
+                    .multilineTextAlignment(.leading)
+                    .buttonStyle(.plain)
+                    .frame(width: 150 * wide, alignment: .leading)
+                    .frame(minHeight: 44)
+                    .padding(.leading, 30).padding(.top, top + 384)
+                Button(T("kick.finish"), action: finish)
+                    .buttonStyle(PassOutlineStyle())
+                    .frame(width: 112)
+                    .padding(.trailing, Pass.side).padding(.top, top + 443)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .frame(width: width, height: top + 509, alignment: .topLeading)
+        .clipped()
+    }
+
+    /// Zahl und Zeit seit dem ersten Tritt der Runde.
+    private func count(size: CGFloat) -> some View {
+        TimelineView(.periodic(from: .now, by: 20)) { timeline in
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: "\(running?.count ?? 0)")
+                    .font(Pass.number(size)).monospacedDigit().foregroundStyle(Pass.ink)
+                    .contentTransition(.numericText())
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                if let running {
+                    Text(T("kick.since", max(Int(timeline.date.timeIntervalSince(running.start) / 60), 0)))
+                        .font(Pass.body(17)).foregroundStyle(Pass.mute)
                 }
             }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
         }
-        // Steht immer da, auch nach zehn Tritten: Eine Zahl beruhigt nicht, das eigene Gefühl zählt.
-        Section {
-            Text(T("kick.footer")).font(Pass.body(16)).foregroundStyle(Pass.ink)
-            UrgentLink()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Größte Schriften: kein Bild, dafür eine Taste in voller Breite, direkt unter der Zahl.
+    private var largeHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("tool.kicks")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+            count(size: 80)
+            Button(T("kick.button"), action: kick)
+                .buttonStyle(PassButtonStyle(height: 66))
+                .accessibilityHint(T("kick.button.hint"))
+            if running != nil {
+                Button(T("kick.undo"), action: undo).buttonStyle(PassLinkStyle())
+                Button(T("kick.finish"), action: finish).buttonStyle(PassOutlineStyle())
+            } else {
+                Text(T("kick.idle")).font(Pass.body(16)).foregroundStyle(Pass.mute)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var lastRound: some View {
+        if let last {
+            NavigationLink { KickHistoryView() } label: {
+                PassRow(title: T("kick.last"), detail: KickRules.text(last) + ", " + RelativeDay.text(last.start), minHeight: 44)
+            }
+            .buttonStyle(.plain)
         }
     }
 
-    private var history: some View {
-        Section(T("kick.history")) {
-            if sessions.filter({ $0.end != nil }).isEmpty {
-                Text(T("kick.empty")).foregroundStyle(Pass.mute)
-            }
-            ForEach(sessions.filter { $0.end != nil }) { session in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(session.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
-                        if session.manual { Text(T("kick.manual.tag")).font(Pass.caption).foregroundStyle(Pass.mute) }
-                    }
-                    Spacer()
-                    Text(KickRules.text(session))
-                        .monospacedDigit()
-                        .foregroundStyle(Pass.mute)
-                }
-            }
-            .onDelete { offsets in
-                let done = sessions.filter { $0.end != nil }
-                offsets.map { done[$0] }.forEach { context.delete($0) }
-                try? context.save()
-            }
-        }
-    }
+    // MARK: Zählen
 
     private func closeForgotten() {
         if KickRules.closeForgotten(sessions) { try? context.save() }
@@ -109,11 +177,75 @@ struct KickCounterView: View {
         }
         try? context.save()
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        guard !reduceMotion else { return }
+        withAnimation(.easeOut(duration: 0.09)) {
+            bump = 16
+        } completion: {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.5)) { bump = 0 }
+        }
+    }
+
+    /// Ein Tipp zu viel: Der erste Tritt einer Runde nimmt die Runde mit zurück.
+    private func undo() {
+        guard let running else { return }
+        if running.count > 1 { running.count -= 1 } else { context.delete(running) }
+        try? context.save()
+        Haptics.tick()
     }
 
     private func finish() {
         running?.end = .now
         try? context.save()
+    }
+}
+
+/// Alle Runden, zum Löschen nach links wischen.
+struct KickHistoryView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \KickSession.start, order: .reverse) private var sessions: [KickSession]
+
+    private var done: [KickSession] { sessions.filter { $0.end != nil } }
+
+    var body: some View {
+        List {
+            Section(T("kick.history")) {
+                if done.isEmpty { Text(T("kick.empty")).foregroundStyle(Pass.mute) }
+                ForEach(done) { row($0) }
+                    .onDelete { offsets in
+                        let shown = done
+                        offsets.map { shown[$0] }.forEach { context.delete($0) }
+                        try? context.save()
+                    }
+            }
+        }
+        .passBackground()
+        .navigationTitle(T("tool.kicks"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ session: KickSession) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
+                if session.manual { Text(T("kick.manual.tag")).font(Pass.caption).foregroundStyle(Pass.mute) }
+            }
+            Spacer()
+            Text(KickRules.text(session))
+                .monospacedDigit()
+                .foregroundStyle(Pass.mute)
+        }
+    }
+}
+
+/// „Gestern, 21:15“ in der Sprache der App.
+enum RelativeDay {
+    static func text(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = AppLanguage.locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        formatter.doesRelativeDateFormatting = true
+        return formatter.string(from: date)
     }
 }
 
@@ -155,47 +287,59 @@ struct ContractionTimerView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Contraction.start, order: .reverse) private var all: [Contraction]
     private let closed = PregnancyPhase.current().isClosed
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var confirmClear = false
 
     private var running: Contraction? { all.first { $0.end == nil } }
     private var done: [Contraction] { all.filter { $0.end != nil } }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                switch closed ? .none : ContractionMath.advice(all, week: Pregnancy.currentWeek(now: day.now), now: max(day.now, .now)) {
-                case .early: call(T("ctr.early"))
-                case .call: call(T("ctr.call"))
-                case .unknownWeek: call(T("ctr.noweek"))
-                case .none:
-                    if !closed { Text(T("ctr.safety")).font(Pass.body(16)).foregroundStyle(Pass.ink) }
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if closed {
+                        Color.clear.frame(height: proxy.safeAreaInsets.top)
+                    } else {
+                        header(width: proxy.size.width, top: proxy.safeAreaInsets.top)
+                    }
+                    VStack(alignment: .leading, spacing: 16) {
+                        if !closed {
+                            // Der Knopf steht gleich unter der Uhr, darunter in jedem Zustand, wann anzurufen ist.
+                            Button(running == nil ? T("ctr.start") : T("ctr.stop"), action: toggle)
+                                .buttonStyle(PassButtonStyle(height: 66))
+                            advice
+                            CallButtons()
+                        }
+                        let hour = ContractionMath.lastHour(all)
+                        if !hour.isEmpty { hourFields(hour) }
+                        table
+                        if !closed {
+                            Text(T("ctr.rule")).font(Pass.caption).foregroundStyle(Pass.mute)
+                            Text(T("ctr.forgotten")).font(Pass.caption).foregroundStyle(Pass.mute)
+                        }
+                    }
+                    .padding(.horizontal, Pass.side)
                 }
-                NavigationLink { UrgentView() } label: { Label(T("urgent.title"), systemImage: "phone") }
-                    .buttonStyle(PassLinkStyle())
-                let hour = ContractionMath.lastHour(all)
-                if !hour.isEmpty { hourFields(hour) }
-                table
-                if !closed {
-                    Text(T("ctr.rule")).font(Pass.caption).foregroundStyle(Pass.mute)
-                    Text(T("ctr.forgotten")).font(Pass.caption).foregroundStyle(Pass.mute)
-                }
+                .padding(.bottom, 28)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea(edges: .top)
         }
-        .passBackground()
-        .safeAreaInset(edge: .bottom) { if !closed { clockAndButton } }
-        // Astra Runde 1 (hoch): kein roter Prüfknopf direkt unter dem Stopp-Knopf.
+        .background(Pass.background.ignoresSafeArea())
+        // Kein Prüfknopf auf dieser Seite: Hier zählt nur der eine Knopf.
         .hidesShellScanButton()
         .navigationTitle(T("tool.contractions"))
+        .plainBar()
         .toolbar {
             if !all.isEmpty {
-                Menu {
-                    // Der häufigste Fehler ist ein Tipp zu viel; dafür muss nicht alles weg.
-                    Button(T("ctr.clear.last"), systemImage: "arrow.uturn.backward") { deleteLast() }
-                    Button(T("ctr.clear"), systemImage: "trash", role: .destructive) { confirmClear = true }
-                } label: {
-                    Label(T("common.delete"), systemImage: "trash")
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        // Der häufigste Fehler ist ein Tipp zu viel; dafür muss nicht alles weg.
+                        Button(T("ctr.clear.last"), systemImage: "arrow.uturn.backward") { deleteLast() }
+                        Button(T("ctr.clear"), systemImage: "trash", role: .destructive) { confirmClear = true }
+                    } label: {
+                        Label(T("common.more"), systemImage: "ellipsis")
+                    }
                 }
             }
         }
@@ -209,12 +353,94 @@ struct ContractionTimerView: View {
         }
     }
 
+    // MARK: Kopf: Uhr am Bauch, die Ringe zeigen eine laufende Wehe
+
+    @ViewBuilder
+    private func header(width: CGFloat, top: CGFloat) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+                clock
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Pass.side)
+            .padding(.top, top + 8)
+        } else {
+            let start: CGFloat = top - Pass.bar
+            let wide: CGFloat = width / 393
+            ZStack(alignment: .topLeading) {
+                rings(apexY: start + 59 + 64.8 * 2.7, unitX: 3.2 * wide)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.trailing, 48)
+                    clock
+                }
+                .padding(.leading, 166 * wide).padding(.trailing, 10).padding(.top, start + 3)
+            }
+            .frame(width: width, height: start + 316, alignment: .topLeading)
+            .clipped()
+        }
+    }
+
+    private func rings(apexY: CGFloat, unitX: CGFloat) -> some View {
+        let line = BellyLine(girth: 0.944, apexY: apexY, unit: 2.7, unitX: unitX)
+        return ZStack(alignment: .topLeading) {
+            line.fill(Pass.belly)
+            if running != nil {
+                ForEach(1..<4, id: \.self) { index in
+                    BellyLine(girth: 0.944 - CGFloat(index) * 0.19, apexY: apexY - CGFloat(index) * 1.5, unit: 2.7, unitX: unitX, isFilled: false)
+                        .stroke(Color.white.opacity(0.62 - Double(index) * 0.15), lineWidth: CGFloat(5 - index))
+                }
+                .clipShape(line)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var clock: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(clockText(timeline.date))
+                    .font(Pass.number(76)).tracking(-2).monospacedDigit()
+                    .foregroundStyle(Pass.ink)
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
+                    .font(Pass.body(17))
+                    .foregroundStyle(Pass.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func clockText(_ now: Date) -> String {
+        guard let start = running?.start ?? done.first?.start else { return "0:00" }
+        return DurationText.clock(now.timeIntervalSince(start))
+    }
+
+    /// Wann anzurufen ist. Ist es so weit, steht es rot und groß da, sonst der allgemeine Satz.
+    @ViewBuilder
+    private var advice: some View {
+        switch ContractionMath.advice(all, week: Pregnancy.currentWeek(now: day.now), now: max(day.now, .now)) {
+        case .early: call(T("ctr.early"))
+        case .call: call(T("ctr.call"))
+        case .unknownWeek: call(T("ctr.noweek"))
+        case .none: WarningText(text: T("ctr.safety"))
+        }
+    }
+
     private func call(_ text: String) -> some View {
-        Label(text, systemImage: "phone.fill")
-            .font(Pass.head(20, relativeTo: .title3))
-            .foregroundStyle(Verdict.avoid.color)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: Verdict.avoid.symbol).accessibilityHidden(true)
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Pass.head(20, relativeTo: .title3))
+        .foregroundStyle(Verdict.avoid.color)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func hourFields(_ hour: [Contraction]) -> some View {
@@ -236,7 +462,7 @@ struct ContractionTimerView: View {
                 field(T("ctr.count"), "\(hour.count)")
             }
         }
-        .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+        .background(Pass.field, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("ctr.hour"))
     }
@@ -275,27 +501,6 @@ struct ContractionTimerView: View {
                 PassRule()
             }
         }
-    }
-
-    private var clockAndButton: some View {
-        VStack(spacing: 8) {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(spacing: 0) {
-                    Text(running.map { DurationText.clock(context.date.timeIntervalSince($0.start)) }
-                         ?? done.first.map { DurationText.clock(context.date.timeIntervalSince($0.start)) } ?? "0:00")
-                        .font(Pass.number(52))
-                        .monospacedDigit()
-                        .foregroundStyle(Pass.ink)
-                    Text(running != nil ? T("ctr.during") : (done.isEmpty ? T("ctr.idle") : T("ctr.since")))
-                        .font(Pass.body(14))
-                        .foregroundStyle(Pass.mute)
-                }
-            }
-            Button(running == nil ? T("ctr.start") : T("ctr.stop"), action: toggle)
-                .buttonStyle(PassButtonStyle(height: 66))
-        }
-        .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 6)
-        .background(Pass.background)
     }
 
     private func closeForgotten() {
