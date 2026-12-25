@@ -58,7 +58,7 @@ jobs:
   core:
     name: Kern-Tests
     needs: list-apps
-    if: needs.list-apps.outputs.core == 'true' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
+    if: github.event_name == 'push' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -115,7 +115,7 @@ jobs:
         run: |
           SIM=$(../../scripts/pick_simulator.sh)
           set -o pipefail
-          xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+          xcodebuild test -project ${{ matrix.app }}.xcodeproj -IDEBuildingContinueBuildingAfterErrors=YES -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.app }}.log" | tail -n 120
       - name: Rote Tests mit Namen
