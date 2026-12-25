@@ -797,6 +797,7 @@
 "urgent.title" = "When to call right away";
 "urgent.number" = "Your hospital's or midwife's number";
 "urgent.number.footer" = "Enter it now and one tap will do later. It stays on your iPhone.";
+"urgent.number.change" = "Change number";
 "urgent.call" = "Call %@";
 "urgent.call.title" = "Call your doctor, hospital or midwife now";
 "urgent.call.footer" = "This list is not complete. If something just feels wrong, call too.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "An estimate, not medical advice. Photos only go to an AI service after you agree.";
 "welcome.more" = "What is sent";
 "act.wait" = "Don’t eat it yet";
+"result.fit" = "%d ingredients are fine";
 "result.more" = "and %d more";
 "result.more.one" = "and 1 more";
 "result.wash" = "Wash raw produce well.";

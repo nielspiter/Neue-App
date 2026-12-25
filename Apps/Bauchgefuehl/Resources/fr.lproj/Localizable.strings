@@ -797,6 +797,7 @@
 "urgent.title" = "Quand appeler tout de suite ?";
 "urgent.number" = "Numéro de ta maternité ou sage-femme";
 "urgent.number.footer" = "Saisis-le maintenant : plus tard, un geste suffira. Il reste sur ton iPhone.";
+"urgent.number.change" = "Modifier le numéro";
 "urgent.call" = "Appeler le %@";
 "urgent.call.title" = "Appelle tout de suite médecin, maternité ou sage-femme";
 "urgent.call.footer" = "Cette liste n'est pas complète. Si quelque chose t'inquiète, appelle aussi.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "Une estimation, pas un avis médical. Les photos ne partent vers un service d’IA qu’avec ton accord.";
 "welcome.more" = "Ce qui est transmis";
 "act.wait" = "Ne le mange pas encore";
+"result.fit" = "%d ingrédients conviennent";
 "result.more" = "et %d autres";
 "result.more.one" = "et 1 autre";
 "result.wash" = "Bien laver ce qui est cru.";

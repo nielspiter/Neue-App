@@ -797,6 +797,7 @@
 "urgent.title" = "Quando chiamare subito?";
 "urgent.number" = "Numero dell'ospedale o dell'ostetrica";
 "urgent.number.footer" = "Inseriscilo ora: poi basterà un tocco. Resta sul tuo iPhone.";
+"urgent.number.change" = "Cambia numero";
 "urgent.call" = "Chiama %@";
 "urgent.call.title" = "Chiama subito medico, ospedale o ostetrica";
 "urgent.call.footer" = "L'elenco non è completo. Chiama anche se hai solo una brutta sensazione.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "Una stima, non un parere medico. Le foto vanno a un servizio di IA solo dopo il tuo consenso.";
 "welcome.more" = "Che cosa viene inviato";
 "act.wait" = "Non mangiarlo ancora";
+"result.fit" = "%d ingredienti vanno bene";
 "result.more" = "e altri %d";
 "result.more.one" = "e un altro";
 "result.wash" = "Lava bene ciò che è crudo.";

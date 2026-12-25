@@ -242,9 +242,7 @@ extension View {
 
     /// Leiste ohne Titel über dem Bauch: Der Titel steht groß auf der Seite. Erst beim Rollen bekommt sie einen Grund.
     func plainBar() -> some View {
-        navigationBarTitleDisplayMode(.inline)
-            .toolbarRole(.editor)
-            .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: " ").accessibilityHidden(true) } }
+        modifier(PlainBar())
     }
 
     /// Für Seiten ohne Titelleiste: Beim Rollen läuft nichts unter Uhr und Akku durch.
@@ -255,6 +253,65 @@ extension View {
     /// Seiten, deren Bild bis unter die Uhr reicht: Der weiche Rand des Systems würde Titel und Bauch oben verwischen.
     /// Er erscheint erst, wenn gerollt wird und wirklich Text unter Uhr und Leiste liegt.
     func clearTop() -> some View { modifier(ClearTop()) }
+}
+
+/// Eigener Zurück-Knopf mit fester heller Fläche wie Schließen und Teilen: Das Glas des Systems färbt sich über dem Bauch rosa.
+private struct PlainBar: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        let page = content
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: " ").accessibilityHidden(true) } }
+            .background { SwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
+        if #available(iOS 26, *) {
+            page.toolbar { ToolbarItem(placement: .topBarLeading) { back }.sharedBackgroundVisibility(.hidden) }
+        } else {
+            page.toolbar { ToolbarItem(placement: .topBarLeading) { back } }
+        }
+    }
+
+    private var back: some View {
+        Button { dismiss() } label: { PassRound(symbol: "chevron.left") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(coreText("common.back"))
+    }
+}
+
+/// Ohne den Zurück-Knopf des Systems schaltet iOS auch das Wischen vom linken Rand ab; das hier hält es an.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController, UIGestureRecognizerDelegate {
+        private weak var stack: UINavigationController?
+        private weak var before: UIGestureRecognizerDelegate?
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            guard let stack = navigationController, let swipe = stack.interactivePopGestureRecognizer, swipe.delegate !== self else { return }
+            self.stack = stack
+            before = swipe.delegate
+            swipe.delegate = self
+        }
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            guard let swipe = stack?.interactivePopGestureRecognizer, swipe.delegate === self else { return }
+            swipe.delegate = before
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let stack else { return false }
+            return stack.viewControllers.count > 1 && stack.transitionCoordinator == nil
+        }
+
+        /// Rollen und Ziehen an der Bauchlinie warten, bis feststeht, dass nicht vom Rand gewischt wird.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            other is UIPanGestureRecognizer
+        }
+    }
 }
 
 private struct ClearTop: ViewModifier {

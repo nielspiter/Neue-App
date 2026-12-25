@@ -797,6 +797,7 @@
 "urgent.title" = "Wanneer meteen bellen?";
 "urgent.number" = "Nummer van je ziekenhuis of verloskundige";
 "urgent.number.footer" = "Vul het nu in, dan is later één tik genoeg. Het blijft op je iPhone.";
+"urgent.number.change" = "Nummer wijzigen";
 "urgent.call" = "%@ bellen";
 "urgent.call.title" = "Bel meteen je arts, ziekenhuis of verloskundige";
 "urgent.call.footer" = "De lijst is niet volledig. Bel ook als iets niet goed voelt.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "Een inschatting, geen medisch advies. Foto’s gaan pas na jouw toestemming naar een AI-dienst.";
 "welcome.more" = "Wat er wordt verstuurd";
 "act.wait" = "Nog niet eten";
+"result.fit" = "%d ingrediënten passen";
 "result.more" = "en nog %d";
 "result.more.one" = "en nog 1";
 "result.wash" = "Rauwe groente en fruit goed wassen.";

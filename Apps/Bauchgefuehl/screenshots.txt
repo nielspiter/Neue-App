@@ -8,7 +8,7 @@ leer-werkzeuge -shotStage 2 -startTab tools
 leer-ich -shotStage 2 -startTab profile
 # Die 15 Bilder des Meisterentwurfs, gleiche Namen.
 02-heute -shotStage 2 -seedDemo YES -startTab home
-03-fotografieren -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
+03-fotografieren -shotStage 2 -seedDemo YES -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 05-essen -shotStage 2 -seedDemo YES -startTab food
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -57,7 +57,7 @@ verlust-hilfe -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSupport YE
 geloescht -shotStage 2 -bauch.phase cleared
 dark
 dunkel-einstieg -shotStage 0
-dunkel-fotografieren -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
+dunkel-fotografieren -shotStage 2 -seedDemo YES -shotCameraPreview YES
 dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 dunkel-essen -shotStage 2 -seedDemo YES -startTab food
 dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

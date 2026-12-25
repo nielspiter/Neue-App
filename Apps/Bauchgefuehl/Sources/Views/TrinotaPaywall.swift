@@ -209,11 +209,11 @@ struct TrinotaPaywall: View {
     }
 
     private var footnotes: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("paywall.free", core.gate.freeScans))
-            if let line = reminderLine { Text(line) }
-            if isSample { Text(coreText("paywall.fine.sample")) }
-        }
+        // Ein Absatz statt drei: In langen Sprachen wurde sonst die letzte Zeile vom Knopfbereich durchgeschnitten.
+        var parts: [String] = [T("paywall.free", core.gate.freeScans)]
+        if let line = reminderLine { parts.append(line) }
+        if isSample { parts.append(coreText("paywall.fine.sample")) }
+        return Text(parts.joined(separator: " "))
         .font(Pass.body(14, relativeTo: .footnote))
         .foregroundStyle(Pass.mute)
     }

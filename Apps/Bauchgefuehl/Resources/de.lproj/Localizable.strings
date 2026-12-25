@@ -797,6 +797,7 @@
 "urgent.title" = "Wann sofort anrufen?";
 "urgent.number" = "Nummer deiner Klinik oder Hebamme";
 "urgent.number.footer" = "Trag sie jetzt ein, dann reicht später ein Tipp. Sie bleibt auf deinem iPhone.";
+"urgent.number.change" = "Nummer ändern";
 "urgent.call" = "%@ anrufen";
 "urgent.call.title" = "Sofort Praxis, Klinik oder Hebamme anrufen";
 "urgent.call.footer" = "Die Liste ist nicht vollständig. Auch wenn du nur ein ungutes Gefühl hast, ruf an.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "Eine Einschätzung, keine medizinische Beratung. Fotos gehen erst nach deiner Zustimmung an einen KI-Dienst.";
 "welcome.more" = "Was übertragen wird";
 "act.wait" = "Noch nicht essen";
+"result.fit" = "%d Zutaten passen";
 "result.more" = "und %d weitere";
 "result.more.one" = "und 1 weitere";
 "result.wash" = "Rohes gut waschen.";

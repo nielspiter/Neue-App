@@ -797,6 +797,7 @@
 "urgent.title" = "Kiedy od razu dzwonić?";
 "urgent.number" = "Numer szpitala lub położnej";
 "urgent.number.footer" = "Wpisz go teraz, potem wystarczy jedno dotknięcie. Zostaje na twoim iPhonie.";
+"urgent.number.change" = "Zmień numer";
 "urgent.call" = "Zadzwoń: %@";
 "urgent.call.title" = "Od razu dzwoń do lekarza, szpitala lub położnej";
 "urgent.call.footer" = "Lista nie jest pełna. Zadzwoń także wtedy, gdy coś cię niepokoi.";
@@ -910,6 +911,7 @@
 "welcome.notice" = "To ocena, a nie porada medyczna. Zdjęcia trafiają do usługi AI dopiero za twoją zgodą.";
 "welcome.more" = "Co jest wysyłane";
 "act.wait" = "Jeszcze nie jedz";
+"result.fit" = "Składniki w porządku: %d";
 "result.more" = "i jeszcze %d";
 "result.more.one" = "i jeszcze 1";
 "result.wash" = "Surowe dobrze umyj.";

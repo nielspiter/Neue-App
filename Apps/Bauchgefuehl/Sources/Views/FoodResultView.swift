@@ -66,7 +66,7 @@ struct FoodResultView: View {
             .clearTop()
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2) }
-            .safeAreaInset(edge: .bottom) { if !isLarge { actions.background(Pass.background) } }
+            .safeAreaInset(edge: .bottom) { if !isLarge { actions.background(Pass.background).overlay(alignment: .top) { softEdge } } }
         }
         .background(Pass.background.ignoresSafeArea())
         .sheet(isPresented: $showCorrection) {
@@ -74,6 +74,15 @@ struct FoodResultView: View {
                 reanalyze?(changes)
             }
         }
+    }
+
+    /// Weicher Übergang über dem Knopf: Beim Rollen wird keine Zeile hart durchgeschnitten.
+    private var softEdge: some View {
+        LinearGradient(colors: [Pass.background.opacity(0), Pass.background], startPoint: .top, endPoint: .bottom)
+            .frame(height: 16)
+            .offset(y: -16)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var topButtons: some View {
@@ -212,6 +221,8 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
+    /// „4 Zutaten passen“ ist eine Zeile; antippen zeigt die Namen.
+    @State private var showsFitting = false
 
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
@@ -262,7 +273,6 @@ struct CheckDetailContent: View {
                     if !safer.isEmpty { PassRule() }
                     lines(T("result.check.title"), analysis.checkYourself)
                 }
-                PassRule()
             }
         }
     }
@@ -302,7 +312,7 @@ struct CheckDetailContent: View {
             let name: String = focus.flatMap { RiskName.text($0.risk) } ?? (analysis.containsAlcohol ? T("risk.alcohol") : verdict.title)
             HStack(alignment: .firstTextBaseline, spacing: 9) {
                 Image(systemName: verdict.symbol).font(Pass.body(20)).accessibilityHidden(true)
-                Text(name).font(Pass.body(17, bold: true)).fixedSize(horizontal: false, vertical: true)
+                Text(name).font(Pass.capped(17, bold: true, upTo: .accessibilityExtraLarge)).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(verdict.color)
             .accessibilityElement(children: .combine)
@@ -313,7 +323,8 @@ struct CheckDetailContent: View {
     private var explanation: some View {
         if let open {
             Text(ResultHeadline.line(name: open.item.name, question: open.text))
-                .font(Pass.capped(17, upTo: .accessibilityLarge)).foregroundStyle(Pass.ink)
+                // In den größten Schriften so groß wie die Überschrift: Die Frage ist dann die Hauptsache der Seite.
+                .font(typeSize.isAccessibilitySize ? Pass.head(26, relativeTo: .title2) : Pass.body(17)).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if editable { mainAnswers(open) }
         } else {
@@ -327,7 +338,7 @@ struct CheckDetailContent: View {
     }
 
     /// Unten im Kopf liegt der Teller an der Rundung, links im Bauch steht, was passt.
-    private static let plateRow: CGFloat = 236
+    private var plateRow: CGFloat { showsFitting && fitting.count > 1 ? 236 : 186 }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -343,13 +354,13 @@ struct CheckDetailContent: View {
                 Spacer(minLength: 10)
                 PlatePhoto(image: photo, size: 170, ring: 4).padding(.trailing, 16)
             }
-            .frame(height: Self.plateRow)
-            .padding(.top, 14)
+            .frame(height: plateRow)
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { box in
-                BellyLine(girth: 0.53, apexY: box.size.height - 122, unit: 4.12).fill(Pass.belly)
+                BellyLine(girth: 0.53, apexY: box.size.height - plateRow / 2 - 4, unit: 4.12).fill(Pass.belly)
             }
             .clipped()
             .accessibilityHidden(true)
@@ -369,26 +380,62 @@ struct CheckDetailContent: View {
         .padding(.top, topInset)
     }
 
+    /// Eine Zeile sagt, wie viel passt; die Namen stehen einen Tipp tiefer. Der Hinweis zum Waschen bleibt immer sichtbar.
     @ViewBuilder
     private func fittingList(limit: Int, onBelly: Bool) -> some View {
-        let shown = Array(fitting.prefix(limit))
-        let rest = fitting.count - shown.count
-        if !shown.isEmpty {
+        if !fitting.isEmpty {
             VStack(alignment: .leading, spacing: 9) {
-                Text(Verdict.ok.title).font(Pass.body(17, bold: true)).accessibilityAddTraits(.isHeader)
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: Verdict.ok.symbol).font(Pass.body(16)).accessibilityHidden(true)
-                        Text(item.name).font(Pass.body(17)).lineLimit(onBelly ? 1 : nil).minimumScaleFactor(onBelly ? 0.75 : 1)
-                    }
+                if fitting.count == 1 {
+                    Text(Verdict.ok.title).font(fittingFont(17, bold: true)).accessibilityAddTraits(.isHeader)
+                    fittingNames(limit: limit, onBelly: onBelly)
+                } else {
+                    fittingToggle
+                    if showsFitting { fittingNames(limit: limit, onBelly: onBelly) }
                 }
-                if rest > 0 { Text(rest == 1 ? T("result.more.one") : T("result.more", rest)).font(Pass.body(15, relativeTo: .subheadline)) }
-                if shown.contains(where: { Produce.isEatenRaw($0.name) }) {
-                    Text(T("result.wash")).font(Pass.body(15, bold: true, relativeTo: .subheadline)).fixedSize(horizontal: false, vertical: true)
+                if fitting.contains(where: { Produce.isEatenRaw($0.name) }) {
+                    Text(T("result.wash")).font(fittingFont(15, bold: true)).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .foregroundStyle(onBelly ? Color.white : Pass.ink)
         }
+    }
+
+    private var fittingToggle: some View {
+        // Auf einer Speisekarte sind es Gerichte, keine Zutaten.
+        let title: String = isMenu ? "\(Verdict.ok.title): \(fitting.count)" : T("result.fit", fitting.count)
+        return Button {
+            Haptics.tick()
+            showsFitting.toggle()
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(title).font(fittingFont(17, bold: true)).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: showsFitting ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // VoiceOver liest die Namen gleich mit vor.
+        .accessibilityValue(showsFitting ? "" : fitting.map(\.name).joined(separator: ", "))
+    }
+
+    @ViewBuilder
+    private func fittingNames(limit: Int, onBelly: Bool) -> some View {
+        let shown = Array(fitting.prefix(limit))
+        let rest = fitting.count - shown.count
+        ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: Verdict.ok.symbol).font(fittingFont(16)).accessibilityHidden(true)
+                Text(item.name).font(fittingFont(17)).lineLimit(onBelly ? 1 : nil).minimumScaleFactor(onBelly ? 0.75 : 1)
+            }
+        }
+        if rest > 0 { Text(rest == 1 ? T("result.more.one") : T("result.more", rest)).font(fittingFont(15)) }
+    }
+
+    /// Bleibt in den größten Schriften kleiner als die Frage darüber.
+    private func fittingFont(_ size: CGFloat, bold: Bool = false) -> Font {
+        Pass.capped(size, bold: bold, upTo: .accessibilityLarge)
     }
 
     private var reason: String {
