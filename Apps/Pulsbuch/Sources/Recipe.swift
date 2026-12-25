@@ -80,11 +80,11 @@ enum AppRecipe {
         usesAI: false
     ) }
 
-    /// Nur was Premium wirklich freischaltet. Was gratis bleibt, sagt der eigene Satz darunter.
+    /// Pflichtangabe für den Kern; gezeigt wird die eigene Seite `OfferView`. Nur was Premium wirklich freischaltet.
+    /// Was gratis bleibt, sagt der eigene Satz darunter.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
             benefits: [
                 PaywallBenefit(systemImage: "chart.bar.xaxis", text: T("paywall.b.long")),
                 PaywallBenefit(systemImage: "arrow.left.arrow.right", text: T("paywall.b.compare")),
@@ -106,15 +106,15 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "heart.text.square", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .info(systemImage: "", bullets: [])
             ),
             OnboardingQuestion(
                 id: "times", title: T("q.times.title"), subtitle: T("q.times.sub"),
                 kind: .choice([
-                    OnboardingOption("both", title: T("q.times.both"), systemImage: "sun.and.horizon"),
-                    OnboardingOption("morning", title: T("q.times.morning"), systemImage: "sunrise"),
-                    OnboardingOption("evening", title: T("q.times.evening"), systemImage: "moon"),
-                    OnboardingOption("none", title: T("q.times.none"), systemImage: "bell.slash")
+                    OnboardingOption("both", title: T("q.times.both")),
+                    OnboardingOption("morning", title: T("q.times.morning")),
+                    OnboardingOption("evening", title: T("q.times.evening")),
+                    OnboardingOption("none", title: T("q.times.none"))
                 ])
             ),
             OnboardingQuestion(

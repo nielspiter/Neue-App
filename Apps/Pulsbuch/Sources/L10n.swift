@@ -90,11 +90,13 @@ extension Date {
     /// Datum/Uhrzeit in der gewählten App-Sprache (nicht nur der des iPhones).
     func shown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
         formatted(Date.FormatStyle(date: date, time: time, locale: LanguageChoice.locale))
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// „Mo. 14. Dez.“
     var weekdayDay: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Ein Buchstabe für den Wochentag.

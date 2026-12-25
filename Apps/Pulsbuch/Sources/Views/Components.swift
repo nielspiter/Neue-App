@@ -126,7 +126,9 @@ struct MeasuringGuideView: View {
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.vertical, 8)
+                .padding(.bottom, 24)
             }
+            .softEdges()
             .background(Praxis.paper)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

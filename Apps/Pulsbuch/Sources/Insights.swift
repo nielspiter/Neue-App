@@ -65,6 +65,13 @@ struct WeekDay: Equatable, Identifiable, Sendable {
     var id: Date { day }
 }
 
+/// Ein Tag der Messwoche mit seinen Messungen, früheste zuerst.
+struct WeekColumn: Equatable, Identifiable, Sendable {
+    var day: Date
+    var readings: [ReadingValue]
+    var id: Date { day }
+}
+
 /// Mittel eines Zeitraums neben dem gleich langen Zeitraum davor.
 struct PeriodComparison: Equatable, Sendable {
     var current: Average
@@ -167,6 +174,40 @@ enum Insights {
         }
     }
 
+    /// Die letzten sieben Tage mit allen Messungen, ältester Tag zuerst.
+    static func weekColumns(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> [WeekColumn] {
+        week(readings, now: now, calendar: calendar).map { item in
+            let that = readings.filter { calendar.isDate($0.date, inSameDayAs: item.day) }
+            return WeekColumn(day: item.day, readings: that.sorted { $0.date < $1.date })
+        }
+    }
+
+    /// Sieben Tage am Stück morgens und abends gemessen, der letzte davon heute oder gestern. Dann ist der Bericht bereit.
+    static func hasFullWeek(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> Bool {
+        [0, 1].contains { back in
+            guard let end = calendar.date(byAdding: .day, value: -back, to: now) else { return false }
+            return week(readings, now: end, calendar: calendar).allSatisfy { $0.morning > 0 && $0.evening > 0 }
+        }
+    }
+
+    /// Ausschnitt der Skala um ein Wertepaar und das eigene Ziel, mit etwas Luft und nie enger als 64 mmHg.
+    static func focus(_ reading: (systolic: Int, diastolic: Int), target: TargetRange?) -> ClosedRange<Double> {
+        let top = Double(max(reading.systolic, target?.systolicBelow ?? 0)) + 6
+        let bottom = Double(min(reading.diastolic, target?.diastolicBelow ?? 999)) - 6
+        let missing = max(64 - (top - bottom), 0) / 2
+        return (bottom - missing)...(top + missing)
+    }
+
+    /// Mittel je Tag für die letzten `days` Tage, ältester zuerst; `nil` = an dem Tag nicht gemessen.
+    static func dailyAverages(_ readings: [ReadingValue], days: Int, now: Date = .now, calendar: Calendar = .current) -> [Average?] {
+        let first = start(days: days, now: now, calendar: calendar)
+        let grouped = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
+        return (0..<days).map { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: first) else { return nil }
+            return average(grouped[calendar.startOfDay(for: day)] ?? [])
+        }
+    }
+
     /// Ab wann die zweite Messung derselben Sitzung möglich ist. `nil`, wenn keine offen ist. Echte Zeitpunkte, keine Ortszeit.
     static func secondReadingDue(dates: [Date], now: Date = .now) -> Date? {
         guard let last = dates.max(), now >= last.addingTimeInterval(-60), now < last.addingTimeInterval(sittingLength) else { return nil }
@@ -182,9 +223,14 @@ enum Insights {
     }
 
     /// Stichworte, Gewicht und Notiz in einer Zeile.
-    static func details(_ reading: ReadingValue) -> String {
-        var parts = ReadingTag.allCases.filter(reading.tags.contains).map(\.title)
-        if let weight = reading.weightKg { parts.append("\(weight.oneDecimal) kg") }
+    static func details(_ reading: ReadingValue) -> String { line(reading, ReadingTag.allCases) }
+
+    /// Nur, was an dieser Messung besonders war. Arm und Haltung bleiben meist gleich und stehen in der Messung selbst.
+    static func remarks(_ reading: ReadingValue) -> String { line(reading, ReadingTag.circumstances) }
+
+    private static func line(_ reading: ReadingValue, _ shown: [ReadingTag]) -> String {
+        var parts = shown.filter(reading.tags.contains).map(\.title)
+        if let weight = reading.weightKg { parts.append("\(weight.oneDecimal)\u{00A0}kg") }
         if !reading.note.isEmpty { parts.append(reading.note) }
         return parts.joined(separator: " · ")
     }

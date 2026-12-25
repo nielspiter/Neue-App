@@ -39,6 +39,8 @@ public enum ReportBlock {
     /// Kleiner grauer Hinweis.
     case note(String)
     case spacer(CGFloat)
+    /// Eigene Zeichnung der App über die ganze Breite, z. B. ein Diagramm (UIKit). Sie wird nie über zwei Seiten geteilt.
+    case drawing(height: CGFloat, draw: (CGRect) -> Void)
 }
 
 public struct ReportPDF {
@@ -127,12 +129,14 @@ public struct ReportPDF {
         case text(NSAttributedString, CGRect)
         case rule(CGRect)
         case fill(CGRect)
+        case drawing(CGRect, (CGRect) -> Void)
 
         func draw() {
             switch self {
             case .text(let string, let rect): string.draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
             case .rule(let rect): UIColor.lightGray.setFill(); UIRectFill(rect)
             case .fill(let rect): UIColor(white: 0.95, alpha: 1).setFill(); UIRectFill(rect)
+            case .drawing(let rect, let draw): draw(rect)
             }
         }
     }
@@ -189,6 +193,10 @@ public struct ReportPDF {
                 layoutTable(table, header: true, into: &pager)
             case .spacer(let height):
                 pager.y += height
+            case .drawing(let height, let draw):
+                pager.ensure(height)
+                pager.add(.drawing(CGRect(x: Self.margin, y: pager.y, width: pager.width, height: height), draw))
+                pager.y += height + 8
             }
         }
         return pager.pages

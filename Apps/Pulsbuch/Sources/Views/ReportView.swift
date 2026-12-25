@@ -4,8 +4,8 @@ import Charts
 import PhotoCore
 import PDFKit
 
-/// Bericht: je Messung ein Balken vom unteren bis zum oberen Wert, das eigene Ziel als zwei gestrichelte Linien mit der Zahl am
-/// rechten Rand, Mittel morgens und abends, Vergleich mit dem Zeitraum davor (Premium), dann das PDF mit Vorschau und die Tabelle.
+/// Bericht: Mittel morgens und abends als Strich mit Zahlen, darunter jede Messung als Strich, das eigene Ziel als zwei gestrichelte
+/// Linien mit der Zahl am rechten Rand, Vergleich mit dem Zeitraum davor (Premium), dann das PDF mit Vorschau und die Tabelle.
 struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
@@ -16,6 +16,7 @@ struct ReportView: View {
     @State private var preview: SharedFile?
     @State private var table: SharedFile?
     @State private var fileFailed = false
+    @State private var showsOffer = false
 
     private var target: TargetRange? { people.active.target }
 
@@ -25,18 +26,21 @@ struct ReportView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    PraxisTitle(text: T("tab.report"), sub: TN("count.readings", values.count))
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
-                        Text(T("history.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
-                            .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 18) {
+                            if everything.isEmpty { WeekStrokes(days: Insights.weekColumns([])).accessibilityHidden(true) }
+                            Text(everything.isEmpty ? T("report.none") : T("history.empty.message"))
+                                .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     } else {
+                        averages(values)
                         if period.needsPremiumForChart && !core.purchases.hasAccess {
                             locked(T("report.locked"))
                         } else {
                             chart(values)
                         }
-                        averages(values)
                         comparison(everything)
                     }
                     VStack(alignment: .leading, spacing: 6) {
@@ -55,17 +59,19 @@ struct ReportView: View {
                     NotADoctorLine()
                 }
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.interactively)
+            .softEdges()
             Button(action: openPreview) { Text(T("report.preview")) }
                 .buttonStyle(ActionButtonStyle())
                 .disabled(values.isEmpty)
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 10)
+                .padding(.bottom, 10)
         }
         .background(Praxis.paper)
+        .offerCover($showsOffer)
         .sheet(item: $preview, onDismiss: ShareFiles.clear) { file in
             ReportPreview(url: file.url, onShared: noteShared)
         }
@@ -98,7 +104,7 @@ struct ReportView: View {
 
     private var barWidth: CGFloat {
         switch period {
-        case .week: return 10
+        case .week: return 6
         case .month: return 4
         case .quarter, .all: return 2
         }
@@ -122,13 +128,27 @@ struct ReportView: View {
         return Array(Set(days.filter { range.contains($0) })).sorted()
     }
 
+    /// Eine Woche in derselben Zeichnung wie auf „Heute“, nur größer; längere Zeiträume als Diagramm auf der Zeitachse.
     private func chart(_ values: [ReadingValue]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if period == .week {
+                WeekStrokes(days: Insights.weekColumns(values), height: 200, target: target, marksNewest: false)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("report.chart.title"))
+                    .accessibilityValue(spokenAverages(values))
+            } else {
+                timeline(values)
+            }
+            Text(target.map { T("report.chart.goal", $0.text) } ?? T("report.chart.span"))
+                .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func timeline(_ values: [ReadingValue]) -> some View {
         let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
-        let highest = max(values.map(\.systolic).max() ?? 160, goals.max() ?? 0)
-        let lowest = min(values.map(\.diastolic).min() ?? 60, goals.min() ?? 60)
-        let scale = min(50, lowest - 5)...max(160, highest + 10)
-        return VStack(alignment: .leading, spacing: 10) {
-            legend(values)
+        let scale = MeasureColumn.scale(values.map { .init(systolic: $0.systolic, diastolic: $0.diastolic) })
+        return VStack(alignment: .leading, spacing: 0) {
             Chart {
                 ForEach(Array(values.enumerated()), id: \.offset) { _, item in
                     BarMark(x: .value(T("report.col.date"), item.date),
@@ -167,26 +187,6 @@ struct ReportView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("report.chart.title"))
             .accessibilityValue(spokenAverages(values))
-            Text(target.map { T("report.chart.goal", $0.text) } ?? T("report.chart.span"))
-                .font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func legend(_ values: [ReadingValue]) -> some View {
-        let hasOther = values.contains { $0.daypart == .daytime || $0.daypart == .night }
-        return FlowLayout(spacing: 16) {
-            swatch(Praxis.data, Daypart.morning.title)
-            swatch(Praxis.dusk, Daypart.evening.title)
-            if hasOther { swatch(Praxis.faint, T("daypart.other")) }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func swatch(_ color: Color, _ title: String) -> some View {
-        HStack(spacing: 6) {
-            Capsule().fill(color).frame(width: 6, height: 16)
-            Text(title).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
         }
     }
 
@@ -203,31 +203,48 @@ struct ReportView: View {
         let morning = Insights.average(values, .morning)
         let evening = Insights.average(values, .evening)
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("report.averages")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                .accessibilityAddTraits(.isHeader)
             if dynamicTypeSize.isAccessibilitySize {
-                averageColumn(Daypart.morning.title, morning)
-                averageColumn(Daypart.evening.title, evening)
+                averageColumn(.morning, morning)
+                averageColumn(.evening, evening)
             } else {
                 HStack(alignment: .top, spacing: 16) {
-                    averageColumn(Daypart.morning.title, morning)
-                    averageColumn(Daypart.evening.title, evening)
+                    averageColumn(.morning, morning)
+                    averageColumn(.evening, evening)
                 }
+            }
+            if values.contains(where: { $0.daypart == .daytime || $0.daypart == .night }) {
+                HStack(spacing: 8) {
+                    Capsule().fill(Praxis.faint).frame(width: 7, height: 18)
+                    Text(T("daypart.other")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                }
+                .accessibilityHidden(true)
             }
         }
     }
 
-    private func averageColumn(_ title: String, _ average: Average?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-            Text(average?.text ?? "–").font(Praxis.number(28, .regular, max: 60)).foregroundStyle(Praxis.ink)
-            if let average, average.pulse > 0 {
-                Text(T("today.pulse", average.pulse)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+    /// Strich mit Zahlen, zugleich die Legende: morgens dunkel, abends hell.
+    private func averageColumn(_ part: Daypart, _ average: Average?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T(part == .morning ? "report.avg.morning" : "report.avg.evening"))
+                .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let average {
+                SpanFigure(systolic: average.systolic, diastolic: average.diastolic, size: 48, largest: 64,
+                           unit: dynamicTypeSize.isAccessibilitySize ? 2.6 : 2, color: color(part))
+            } else {
+                Text(verbatim: "–").font(Praxis.number(48, .regular, max: 64)).foregroundStyle(Praxis.faint)
             }
-            Text(TN("count.readings", average?.count ?? 0)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            Text(caption(average)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    private func caption(_ average: Average?) -> String {
+        let count = TN("count.readings", average?.count ?? 0)
+        guard let average, average.pulse > 0 else { return count }
+        return count + "\n" + T("today.pulse", average.pulse)
     }
 
     // MARK: Vergleich (Premium)
@@ -278,13 +295,12 @@ struct ReportView: View {
     }
 
     private func locked(_ text: String) -> some View {
-        PraxisSheet {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(text).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(T("report.unlock")) { core.isPaywallPresented = true }.buttonStyle(QuietButtonStyle())
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("report.unlock")) { showsOffer = true }.buttonStyle(QuietButtonStyle())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Teilen

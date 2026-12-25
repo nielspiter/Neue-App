@@ -16,8 +16,7 @@ enum Praxis {
     /// Aufgezeichnete Daten im Diagramm: neutral, nie Akzent, damit nichts nach Befund aussieht.
     static let data = dyn(0x374151, 0xD1D5DB)         // morgens
     static let dusk = dyn(0x93A4BC, 0x6F8098)         // abends
-    static let faint = dyn(0xC9D1DB, 0x3C424D)        // andere Zeiten, frühere Messungen auf der Säule
-    static let zone = dyn(0xEAF1F7, 0x1B2430)         // Zielbereich
+    static let faint = dyn(0xC9D1DB, 0x4A515E)        // andere Zeiten, leere Plätze
     static let line = dyn(0xE3E6EB, 0x2A2B31)         // feine Linien
     static let soft = dyn(0xE9EDF2, 0x26272D)         // neutrales Hellgrau (Auswahl, Flächen)
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
@@ -92,7 +91,7 @@ struct PraxisTitle: View {
     var sub: String? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(text).font(Praxis.title()).foregroundStyle(Praxis.ink)
                 .accessibilityAddTraits(.isHeader)
             if let sub { Text(sub).font(Praxis.text(16)).foregroundStyle(Praxis.mute) }
@@ -184,133 +183,20 @@ struct LedgerRow<Trailing: View>: View {
     }
 }
 
-/// Senkrechte mmHg-Skala: Zielbereich als Fläche, frühere Messungen als blasse Striche, die neueste farbig (Markenzeichen).
-/// Eine neue Messung wächst einmal von unten nach oben.
-struct MeasureColumn: View {
-    struct Stroke: Equatable {
-        var systolic: Int
-        var diastolic: Int
-    }
-
-    /// Älteste zuerst, die letzte ist die aktuelle.
-    let strokes: [Stroke]
-    let target: TargetRange?
-    /// Wechselt dieser Wert, wächst der letzte Strich neu.
-    var trigger: Date?
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var grown: CGFloat = 1
-
-    /// Skala mindestens 60 bis 180, bei höheren oder tieferen Werten weiter, damit kein Strich am Rand abgeschnitten wird.
-    static func scale(_ strokes: [Stroke]) -> ClosedRange<Int> {
-        let top = strokes.map(\.systolic).max() ?? 180
-        let bottom = strokes.map(\.diastolic).min() ?? 60
-        let high = max(180, (top + 19) / 20 * 20)
-        let low = min(60, bottom / 20 * 20)
-        return low...high
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let scale = Self.scale(strokes)
-            ZStack(alignment: .topLeading) {
-                if let target { zone(target, scale, geo.size) }
-                axis(scale, geo.size.height)
-                marks(scale, geo.size)
-            }
-        }
-        .accessibilityHidden(true)
-        .onChange(of: trigger) { old, new in
-            guard !reduceMotion, old != nil, new != nil else { return }
-            grown = 0
-            withAnimation(.easeOut(duration: 0.6).delay(0.35)) { grown = 1 }
-        }
-    }
-
-    private func y(_ value: Int, _ scale: ClosedRange<Int>, _ height: CGFloat) -> CGFloat {
-        let share = CGFloat(value - scale.lowerBound) / CGFloat(scale.upperBound - scale.lowerBound)
-        return height - share * height
-    }
-
-    private func zone(_ target: TargetRange, _ scale: ClosedRange<Int>, _ size: CGSize) -> some View {
-        let top = y(min(target.systolicBelow, scale.upperBound), scale, size.height)
-        let lower = y(max(target.diastolicBelow, scale.lowerBound), scale, size.height)
-        return ZStack(alignment: .topLeading) {
-            Rectangle().fill(Praxis.zone)
-                .frame(width: max(size.width - 40, 0), height: size.height - top)
-                .offset(x: 40, y: top)
-            ForEach([top, lower], id: \.self) { line in
-                Path { path in
-                    path.move(to: CGPoint(x: 40, y: line))
-                    path.addLine(to: CGPoint(x: size.width, y: line))
-                }
-                .stroke(Praxis.mute, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }
-        }
-    }
-
-    private func axis(_ scale: ClosedRange<Int>, _ height: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(Array(stride(from: scale.lowerBound, through: scale.upperBound, by: 20)), id: \.self) { value in
-                Text(verbatim: "\(value)")
-                    .font(Praxis.number(13, .regular, relativeTo: .footnote, max: 15))
-                    .foregroundStyle(Praxis.mute)
-                    .frame(width: 32, alignment: .trailing)
-                    .position(x: 16, y: y(value, scale, height))
-            }
-            Path { path in
-                path.move(to: CGPoint(x: 40, y: 0))
-                path.addLine(to: CGPoint(x: 40, y: height))
-                for value in stride(from: scale.lowerBound, through: scale.upperBound, by: 10) {
-                    let length: CGFloat = value % 20 == 0 ? 8 : 5
-                    path.move(to: CGPoint(x: 40, y: y(value, scale, height)))
-                    path.addLine(to: CGPoint(x: 40 + length, y: y(value, scale, height)))
-                }
-            }
-            .stroke(Praxis.faint, lineWidth: 1)
-        }
-    }
-
-    private func marks(_ scale: ClosedRange<Int>, _ size: CGSize) -> some View {
-        let left: CGFloat = 56
-        let step = strokes.count > 1 ? (size.width - left - 12) / CGFloat(strokes.count - 1) : 0
-        return ZStack(alignment: .topLeading) {
-            ForEach(strokes.indices, id: \.self) { index in
-                let isLast = index == strokes.count - 1
-                let top = y(strokes[index].systolic, scale, size.height)
-                let bottom = y(strokes[index].diastolic, scale, size.height)
-                let width: CGFloat = isLast ? 14 : 6
-                Capsule()
-                    .fill(isLast ? Praxis.accent : Praxis.faint)
-                    .frame(width: width, height: max(width, bottom - top))
-                    .scaleEffect(x: 1, y: isLast ? grown : 1, anchor: .bottom)
-                    .position(x: strokes.count > 1 ? left + step * CGFloat(index) : size.width / 2 + 20, y: (top + bottom) / 2)
-            }
-        }
+extension View {
+    /// Rollender Inhalt läuft oben und unten weich aus, statt an einer Kante abgeschnitten zu werden.
+    func softEdges() -> some View {
+        overlay(alignment: .top) { SoftEdge(from: .top).frame(height: 14) }
+            .overlay(alignment: .bottom) { SoftEdge(from: .bottom).frame(height: 30) }
     }
 }
 
-/// Bild der Begrüßung: die Säule mit erfundenen Beispielwerten.
-struct WelcomeColumn: View {
-    var body: some View {
-        MeasureColumn(strokes: [
-            .init(systolic: 141, diastolic: 89), .init(systolic: 136, diastolic: 86), .init(systolic: 138, diastolic: 84),
-            .init(systolic: 133, diastolic: 85), .init(systolic: 135, diastolic: 82), .init(systolic: 129, diastolic: 80),
-            .init(systolic: 132, diastolic: 83)
-        ], target: nil)
-        .frame(width: 240, height: 190)
-    }
-}
-
-/// Weiße Karte mit feiner Linie (Projektstandard Design).
-struct PraxisSheet<Content: View>: View {
-    @ViewBuilder var content: Content
+private struct SoftEdge: View {
+    let from: UnitPoint
 
     var body: some View {
-        content
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
-            .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.line, lineWidth: Praxis.border))
+        LinearGradient(colors: [Praxis.paper, Praxis.paper.opacity(0)], startPoint: from, endPoint: from == .top ? .bottom : .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

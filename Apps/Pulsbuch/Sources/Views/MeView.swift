@@ -4,7 +4,7 @@ import StoreKit
 import UIKit
 import PhotoCore
 
-/// Einstellungen: Erinnerungen, Ziel, Personen, Apple Health, Sprache, Daten, Premium, Datenschutz. Eigene Ansicht statt
+/// Einstellungen auf einer Seite: links das Thema, rechts der Stand, dahinter je eine kurze Seite. Eigene Ansicht statt
 /// `CoreSettingsView`, weil dort von Fotos und KI die Rede ist; TensiNote überträgt nichts.
 struct MeView: View {
     @Environment(\.dismiss) private var dismiss
@@ -32,35 +32,13 @@ struct MeView: View {
     @AppStorage(HealthSync.readKey) private var healthRead = false
     @AppStorage(HealthSync.writeKey) private var healthWrite = false
     @State private var healthNote: String?
+    @State private var path: [Page] = []
+    @State private var showsOffer = false
+
+    enum Page: String, Hashable { case reminders, people, health, premium, privacy }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                Form {
-                    measureSection
-                    peopleSection
-                    if HealthSync.isAvailable { healthSection }
-                    Section { LanguagePicker() }
-                    dataSection
-                    premiumSection.id("premium")
-                    privacySection
-                }
-                .scrollContentBackground(.hidden)
-                .background(Praxis.paper)
-                .task {
-                    // Nur für automatische Bildschirmfotos: unteren Teil zeigen.
-                    guard UserDefaults.standard.string(forKey: "shotScroll") == "bottom" else { return }
-                    try? await Task.sleep(nanoseconds: 600_000_000)
-                    proxy.scrollTo("premium", anchor: .top)
-                }
-            }
-            .tint(Praxis.accent)
-            .navigationTitle(T("settings.open"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
-            .manageSubscriptionsSheet(isPresented: $showManage)
+        dialogs
             .onChange(of: plan) { _, newValue in
                 newValue.save()
                 ReminderScheduler.apply(ask: true)
@@ -72,6 +50,64 @@ struct MeView: View {
                 // Zurück aus den iPhone-Einstellungen: Erlaubnis neu prüfen (`RootView` holt die Erinnerungen nach).
                 Task { await checkPermission(after: 0) }
             }
+    }
+
+    private var pages: some View {
+        NavigationStack(path: $path) {
+            Form {
+                measureLinks
+                Section {
+                    link(.people, T("people.title"), people.hasSeveral ? "\(people.list.count)" : people.active.title)
+                    if HealthSync.isAvailable { link(.health, "Apple Health", healthRead || healthWrite ? T("me.on") : T("me.off")) }
+                    LanguagePicker()
+                }
+                Section {
+                    link(.premium, "Premium", core.purchases.hasAccess ? T("me.on") : "")
+                    link(.privacy, T("me.privacy"), "")
+                }
+                dataSection
+            }
+            .page(T("settings.open"))
+            .navigationDestination(for: Page.self) { destination($0) }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
+        }
+        .tint(Praxis.accent)
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: gleich eine Unterseite zeigen.
+            if let page = UserDefaults.standard.string(forKey: "shotPage").flatMap(Page.init(rawValue:)) { path = [page] }
+        }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .offerCover($showsOffer)
+    }
+
+    private var measureLinks: some View {
+        Section {
+            link(.reminders, T("me.reminders"), remindersValue)
+            Button { editTarget = true } label: {
+                SettingRow(title: T("me.target"), value: people.active.target?.text ?? T("me.target.none"), opens: true)
+            }
+            Button { showGuide = true } label: { SettingRow(title: T("guide.open"), value: "", opens: true) }
+        } footer: {
+            if people.hasSeveral { Text(T("me.target.person", people.active.title)) }
+        }
+    }
+
+    @ViewBuilder
+    private func destination(_ page: Page) -> some View {
+        switch page {
+        case .reminders: Form { reminderSection }.page(T("me.reminders"))
+        case .people: Form { peopleSection }.page(T("people.title"))
+        case .health: Form { healthSection }.page("Apple Health")
+        case .premium: Form { premiumSection }.page("Premium")
+        case .privacy: Form { privacySection }.page(T("me.privacy"))
+        }
+    }
+
+    /// Alle Blätter und Rückfragen liegen außen, damit sie auch von den Unterseiten aus erscheinen.
+    private var dialogs: some View {
+        pages
             .sheet(isPresented: $editTarget) { TargetEditor(person: people.active) }
             .sheet(isPresented: $showGuide) { MeasuringGuideView() }
             .sheet(item: $table, onDismiss: ShareFiles.clear) { file in
@@ -89,15 +125,25 @@ struct MeView: View {
             .alert(failure ?? "", isPresented: hasFailure) {
                 Button(T("common.ok"), role: .cancel) {}
             }
-        }
+    }
+
+    private func link(_ page: Page, _ title: String, _ value: String) -> some View {
+        NavigationLink(value: page) { SettingRow(title: title, value: value) }
+            .accessibilityIdentifier("settings.\(page.rawValue)")
+    }
+
+    /// „7:30 · 19:30“ oder „aus“.
+    private var remindersValue: String {
+        let times = [plan.timeText(.morning), plan.timeText(.evening)].compactMap { $0 }
+        return times.isEmpty ? T("me.off") : times.joined(separator: " · ")
     }
 
     private var isRemoving: Binding<Bool> { Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }) }
     private var hasFailure: Binding<Bool> { Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }) }
 
-    // MARK: Messen
+    // MARK: Erinnerungen
 
-    private var measureSection: some View {
+    private var reminderSection: some View {
         Section {
             Toggle(T("me.morning"), isOn: $plan.morningOn)
             if plan.morningOn { timePicker(T("me.morning.time"), hour: $plan.morningHour, minute: $plan.morningMinute) }
@@ -112,21 +158,7 @@ struct MeView: View {
                     .frame(minHeight: 44)
                 }
             }
-            Button { editTarget = true } label: {
-                ViewThatFits(in: .horizontal) {
-                    HStack { targetLabel; Spacer(minLength: 12); targetValue }
-                    VStack(alignment: .leading, spacing: 4) { targetLabel; targetValue }
-                }
-            }
-            Button(T("guide.open")) { showGuide = true }.foregroundStyle(Praxis.ink)
-        } header: { Text(T("me.measure")) } footer: {
-            if people.hasSeveral { Text(T("me.target.person", people.active.title)) }
         }
-    }
-
-    private var targetLabel: some View { Text(T("me.target")).foregroundStyle(Praxis.ink) }
-    private var targetValue: some View {
-        Text(people.active.target?.text ?? T("me.target.none")).foregroundStyle(Praxis.mute)
     }
 
     private func timePicker(_ title: String, hour: Binding<Int>, minute: Binding<Int>) -> some View {
@@ -149,22 +181,25 @@ struct MeView: View {
     private var peopleSection: some View {
         Section {
             ForEach(people.list) { person in
-                Button { people.select(person.id) } label: {
-                    HStack {
-                        Text(person.title).foregroundStyle(Praxis.ink)
-                        Spacer()
-                        if person.id == people.activeID, people.hasSeveral {
-                            Image(systemName: "checkmark").foregroundStyle(Praxis.accent)
+                HStack(spacing: 12) {
+                    Button { people.select(person.id) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark").font(Praxis.text(17, .semibold, max: 28)).foregroundStyle(Praxis.accent)
+                                .opacity(person.id == people.activeID ? 1 : 0)
+                            Text(person.title).foregroundStyle(Praxis.ink)
+                            Spacer(minLength: 0)
                         }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
-                }
-                .accessibilityAddTraits(person.id == people.activeID ? .isSelected : [])
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    if !person.isMain { Button(T("people.remove")) { removing = person }.tint(.red) }
-                }
-                .contextMenu {
-                    if !person.isMain { Button(T("people.remove"), role: .destructive) { removing = person } }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(person.id == people.activeID ? .isSelected : [])
+                    if !person.isMain {
+                        Button(T("people.remove")) { removing = person }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.red)
+                            .frame(minHeight: 44)
+                    }
                 }
             }
             Button(T("people.add")) {
@@ -172,10 +207,10 @@ struct MeView: View {
                     newName = ""
                     askName = true
                 } else {
-                    openPaywall()
+                    showsOffer = true
                 }
             }
-        } header: { Text(T("people.title")) } footer: { Text(T("people.footer")) }
+        } footer: { Text(T("people.footer")) }
     }
 
     private func remove(_ person: Person) {
@@ -214,20 +249,25 @@ struct MeView: View {
                 }
             }))
             if let healthNote { Text(healthNote).foregroundStyle(Praxis.mute) }
-        } header: { Text(verbatim: "Apple Health") } footer: { Text(T("health.footer")) }
+        } footer: { Text(T("health.footer")) }
     }
 
     // MARK: Daten
 
+    @ViewBuilder
     private var dataSection: some View {
         Section {
-            Button(T("me.export"), action: export).disabled(readings.isEmpty)
+            Button { export() } label: { Text(T("me.export")).foregroundStyle(readings.isEmpty ? Praxis.mute : Praxis.ink) }
+                .disabled(readings.isEmpty)
+        } footer: { Text(T("me.backup")) }
+        Section {
             Button(T("me.delete"), role: .destructive) { confirmDelete = true }
+                .foregroundStyle(.red)
                 .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button(T("me.delete"), role: .destructive) { deleteEverything() }
                     Button(T("common.cancel"), role: .cancel) {}
                 } message: { Text(T("me.delete.detail")) }
-        } header: { Text(T("me.data")) } footer: { Text(T("me.backup")) }
+        }
     }
 
     private func export() {
@@ -279,21 +319,12 @@ struct MeView: View {
             if core.purchases.hasAccess {
                 Label(T("me.premium.active"), systemImage: "checkmark").foregroundStyle(Praxis.ink)
             } else {
-                Button(T("me.premium.get")) { openPaywall() }
+                Button(T("me.premium.get")) { showsOffer = true }
             }
             Button(T("me.manage")) { showManage = true }
             Button(T("me.restore"), action: restore).disabled(isRestoring)
             if let restoreNote { Text(restoreNote).foregroundStyle(Praxis.mute) }
-        } header: { Text(verbatim: "Premium") } footer: { Text(T("paywall.free")) }
-    }
-
-    /// Die Bezahlseite gehört dem Kern und liegt hinter diesem Blatt: erst schließen, dann öffnen.
-    private func openPaywall() {
-        dismiss()
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 600_000_000)
-            core.isPaywallPresented = true
-        }
+        } footer: { Text(T("paywall.free")) }
     }
 
     private func restore() {
@@ -318,7 +349,48 @@ struct MeView: View {
             Button(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
             Button(T("me.terms")) { openURL(core.config.legal.terms) }
             if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
-        } header: { Text(T("me.privacy")) } footer: { Text(T("disclaimer.long")) }
+        } footer: { Text(T("disclaimer.long")) }
+    }
+}
+
+private extension View {
+    /// Gemeinsamer Rahmen der Einstellungsseiten.
+    func page(_ title: String) -> some View {
+        scrollContentBackground(.hidden)
+            .background(Praxis.paper)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Zeile: links das Thema, rechts der Stand in Grau. Passt beides nicht nebeneinander, steht der Stand darunter.
+private struct SettingRow: View {
+    let title: String
+    let value: String
+    /// Öffnet ein Blatt statt einer Unterseite: Pfeil selbst zeichnen, damit alle Zeilen gleich aussehen.
+    var opens = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack { name; Spacer(minLength: 12); state }
+                VStack(alignment: .leading, spacing: 4) { name; state }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if opens {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color(uiColor: .tertiaryLabel))
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title).foregroundStyle(Praxis.ink) }
+
+    @ViewBuilder
+    private var state: some View {
+        if !value.isEmpty { Text(value).foregroundStyle(Praxis.mute) }
     }
 }
 

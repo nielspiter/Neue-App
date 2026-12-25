@@ -3,12 +3,14 @@ import SwiftData
 import PhotoCore
 
 /// Verlauf: Zeitraum als Wörter mit Unterstrich, alle weiteren Filter in einem Menü, Durchschnitt genau dieser Auswahl,
-/// darunter die Messungen nach Tagen. Antippen = bearbeiten. Ein kleiner Punkt steht an Werten über dem eigenen Ziel.
+/// darunter je Tag die Messungen nebeneinander als Striche mit Zahlen, alle auf derselben Skala. Antippen = bearbeiten. Ein kleiner
+/// Punkt steht an Zahlen über dem eigenen Ziel.
 struct HistoryView: View {
     let readings: [Reading]
     /// Öffnet „Wert eintragen“.
     let onAdd: () -> Void
     @Environment(People.self) private var people
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var period: Period = .month
     @State private var daypart: Daypart?
     @State private var tag: ReadingTag?
@@ -32,23 +34,23 @@ struct HistoryView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    PraxisTitle(text: T("tab.history"))
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
-                    if !readings.isEmpty { filterMenu }
-                    if let average = Insights.average(shown.map(\.value)) {
-                        averageCard(average)
-                        ForEach(Self.groups(shown), id: \.day) { group in dayBlock(group.day, group.items) }
-                    } else {
+                    if !readings.isEmpty { summary(Insights.average(shown.map(\.value))) }
+                    if shown.isEmpty {
                         emptyState
+                    } else {
+                        ForEach(Self.groups(shown), id: \.day) { group in dayBlock(group.day, group.items) }
                     }
                 }
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 8)
+                .padding(.top, 6)
+                .padding(.bottom, 32)
             }
+            .softEdges()
             Button(action: onAdd) { Text(T("entry.add")) }
                 .buttonStyle(ActionButtonStyle())
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 10)
+                .padding(.bottom, 10)
         }
         .background(Praxis.paper)
         .sheet(item: $editing) { item in EntryView(existing: item) }
@@ -73,7 +75,7 @@ struct HistoryView: View {
         } label: {
             HStack(spacing: 6) {
                 Text(isFiltered ? filterTitle : T("history.filter.all")).multilineTextAlignment(.leading)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                Image(systemName: "chevron.up.chevron.down").font(Praxis.text(13, .semibold, max: 22)).accessibilityHidden(true)
             }
             .font(Praxis.text(16, .semibold))
             .foregroundStyle(isFiltered ? Praxis.accent : Praxis.ink)
@@ -84,51 +86,62 @@ struct HistoryView: View {
         .accessibilityValue(isFiltered ? filterTitle : T("history.filter.all"))
     }
 
-    private func averageCard(_ average: Average) -> some View {
-        PraxisSheet {
+    /// Durchschnitt der Auswahl und daneben, was ausgewählt ist.
+    private func summary(_ average: Average?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    averageLabel(average)
-                    Spacer(minLength: 12)
-                    averageValue(average)
+                HStack(alignment: .lastTextBaseline, spacing: 12) {
+                    averageBlock(average)
+                    Spacer(minLength: 0)
+                    filterMenu.fixedSize()
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    averageLabel(average)
-                    averageValue(average)
+                VStack(alignment: .leading, spacing: 4) {
+                    averageBlock(average)
+                    filterMenu
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func averageLabel(_ average: Average) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T("history.avg")).font(Praxis.text(16, .semibold)).foregroundStyle(Praxis.ink)
-            Text(TN("count.readings", average.count)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-        }
-    }
-
-    private func averageValue(_ average: Average) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text(average.text).font(Praxis.number(28, .regular, max: 60)).foregroundStyle(Praxis.ink)
-            if average.pulse > 0 {
-                Text(T("today.pulse", average.pulse)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            if let target = people.active.target, average != nil {
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    Circle().fill(Praxis.accent).frame(width: 7, height: 7).accessibilityHidden(true)
+                    Text(T("history.legend", "\(target.systolicBelow)/\(target.diastolicBelow)"))
+                        .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func averageBlock(_ average: Average?) -> some View {
+        if let average {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(T("history.avg")), \(TN("count.readings", average.count))")
+                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                Text(average.text).font(Praxis.number(48, .regular, relativeTo: .largeTitle, max: 72)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(readings.isEmpty ? T("today.empty.title") : T("history.empty.title"))
-                .font(Praxis.text(22, .semibold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
-            Text(readings.isEmpty ? T("today.empty.message") : T("history.empty.message"))
-                .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
-            if isFiltered {
-                Button(T("history.filter.reset")) { daypart = nil; tag = nil }.buttonStyle(QuietButtonStyle())
+        VStack(alignment: .leading, spacing: 18) {
+            if readings.isEmpty {
+                // Die sieben Tage, die hier entstehen: noch lauter leere Plätze.
+                WeekStrokes(days: Insights.weekColumns([])).accessibilityHidden(true)
             }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(readings.isEmpty ? T("today.empty.title") : T("history.empty.title"))
+                    .font(Praxis.text(24, .semibold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
+                Text(readings.isEmpty ? T("history.none") : T("history.empty.message"))
+                    .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                if isFiltered {
+                    Button(T("history.filter.reset")) { daypart = nil; tag = nil }.buttonStyle(QuietButtonStyle())
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 12)
     }
 
@@ -142,65 +155,66 @@ struct HistoryView: View {
         }
     }
 
+    private var perRow: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 4 }
+    /// Länge je mmHg; bei großer Schrift länger, damit der Strich zu den Zahlen passt.
+    private var unit: CGFloat { dynamicTypeSize.isAccessibilitySize ? 2 : 1.15 }
+
     private func dayBlock(_ day: Date, _ items: [Reading]) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let remarks = items.map(\.value).filter { !Insights.remarks($0).isEmpty }
+        let rows = stride(from: 0, to: items.count, by: perRow).map { Array(items[$0..<min($0 + perRow, items.count)]) }
+        return VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Praxis.line).frame(height: 1)
             Text(day.weekdayDay).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                 .accessibilityAddTraits(.isHeader)
+            ForEach(rows.indices, id: \.self) { index in row(rows[index]) }
+            ForEach(Array(remarks.enumerated()), id: \.offset) { _, item in
+                Text("\(item.date.shown(date: .omitted, time: .shortened)) \(Insights.remarks(item))")
+                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Bis zu vier Messungen nebeneinander. Je höher der obere Wert, desto höher beginnt der Strich.
+    private func row(_ items: [Reading]) -> some View {
+        let highest = items.map(\.systolic).max() ?? 0
+        return HStack(alignment: .top, spacing: 0) {
             ForEach(items) { item in
-                Button { editing = item } label: { line(item.value) }
+                Button { editing = item } label: { figure(item.value, highest: highest) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("history.edit"))
             }
+            ForEach(items.count..<max(perRow, items.count), id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+            }
         }
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
     }
 
-    private func line(_ item: ReadingValue) -> some View {
-        let details = Insights.details(item)
-        return HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        when(item).frame(minWidth: 124, alignment: .leading)
-                        figures(item)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        when(item)
-                        figures(item)
-                    }
-                }
-                if !details.isEmpty {
-                    Text(details).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                        .multilineTextAlignment(.leading).lineLimit(3)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Praxis.mute)
-                .accessibilityHidden(true)
+    private func figure(_ item: ReadingValue, highest: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            small(item.date.shown(date: .omitted, time: .shortened))
+            SpanFigure(systolic: item.systolic, diastolic: item.diastolic,
+                       largest: dynamicTypeSize.isAccessibilitySize ? 46 : 28, unit: unit,
+                       color: color(item.daypart), target: people.active.target)
+                .padding(.top, CGFloat(highest - item.systolic) * unit)
+            if item.hasPulse { small(T("today.pulse", item.pulse)) }
         }
-        .padding(.vertical, 6)
-        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private func when(_ item: ReadingValue) -> some View {
-        Text("\(item.daypart.title) \(item.date.shown(date: .omitted, time: .shortened))")
-            .font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+    private func small(_ text: String) -> some View {
+        Text(text).font(Praxis.text(15, relativeTo: .footnote, max: 26)).foregroundStyle(Praxis.mute)
+            .lineLimit(1).minimumScaleFactor(0.75)
     }
 
-    private func figures(_ item: ReadingValue) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(item.pressure).font(Praxis.number(21, max: 44)).foregroundStyle(Praxis.ink)
-            if let target = people.active.target, !target.contains(item) {
-                Circle().fill(Praxis.accent).frame(width: 7, height: 7)
-                    .accessibilityLabel(T("target.above"))
-            }
-            if item.hasPulse {
-                Text(T("today.pulse", item.pulse)).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
-            }
+    private func color(_ part: Daypart) -> Color {
+        switch part {
+        case .morning: return Praxis.data
+        case .evening: return Praxis.dusk
+        case .daytime, .night: return Praxis.faint
         }
     }
 }

@@ -12,7 +12,10 @@ struct PulsbuchApp: App {
     init() {
         // Vor dem ersten Zeichnen: Auch die Kern-Seiten (Fragebogen, Bezahlseite) sprechen die gewählte Sprache.
         AppRecipe.applyLanguage()
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        // Die Premium-Seite ist eine eigene (`OfferView`); die des Kerns erscheint nie.
+        core.isPaywallPresented = false
+        _core = State(initialValue: core)
     }
 
     var body: some Scene {
@@ -29,7 +32,7 @@ struct PulsbuchApp: App {
             .environment(people)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
-            .environment(\.onboardingHero, AnyView(WelcomeColumn()))
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .id(language)
             .onChange(of: language) { _, _ in
                 AppRecipe.applyLanguage()

@@ -297,7 +297,102 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(MeasureColumn.scale([.init(systolic: 215, diastolic: 45)]), 40...220)
     }
 
+    // MARK: Der Strich
+
+    /// Sieben Tage morgens und abends; heute darf noch fehlen, eine Lücke dazwischen nicht.
+    func testFullWeek() {
+        let full = (8...14).flatMap { [r($0, 7, 130, 80), r($0, 19, 128, 79)] }
+        XCTAssertTrue(Insights.hasFullWeek(full, now: date(14, 22), calendar: calendar))
+        XCTAssertTrue(Insights.hasFullWeek(full, now: date(15, 6), calendar: calendar))
+        XCTAssertFalse(Insights.hasFullWeek(full, now: date(16, 6), calendar: calendar))
+        let gap = full.filter { $0.date != date(11, 19) }
+        XCTAssertFalse(Insights.hasFullWeek(gap, now: date(14, 22), calendar: calendar))
+        XCTAssertFalse(Insights.hasFullWeek([], now: date(14, 22), calendar: calendar))
+    }
+
+    func testWeekColumnsKeepEveryReading() {
+        let columns = Insights.weekColumns([r(14, 19, 120, 78), r(14, 7, 130, 80), r(14, 13, 140, 90), r(1, 7, 150, 95)],
+                                           now: date(14, 22), calendar: calendar)
+        XCTAssertEqual(columns.count, 7)
+        XCTAssertEqual(columns.last?.readings.map(\.systolic), [130, 140, 120])
+        XCTAssertEqual(columns.first?.readings.count, 0)
+    }
+
+    /// Der Ausschnitt zeigt Werte und Ziel immer ganz.
+    func testFocusHoldsReadingAndTarget() {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        for reading in [(systolic: 132, diastolic: 84), (systolic: 290, diastolic: 40), (systolic: 100, diastolic: 96)] {
+            let range = Insights.focus(reading, target: target)
+            for value in [reading.systolic, reading.diastolic, 135, 85] { XCTAssertTrue(range.contains(Double(value))) }
+            XCTAssertGreaterThanOrEqual(range.upperBound - range.lowerBound, 64)
+        }
+        XCTAssertFalse(Insights.focus((systolic: 100, diastolic: 60), target: nil).contains(135))
+    }
+
+    func testDailyAverages() {
+        let days = Insights.dailyAverages([r(14, 7, 130, 80), r(14, 19, 120, 70), r(12, 7, 140, 90)], days: 3,
+                                          now: date(14, 22), calendar: calendar)
+        XCTAssertEqual(days.map { $0?.text }, ["140/90", nil, "125/75"])
+    }
+
+    /// Die Premium-Seite zeigt eigene Werte erst, wenn sie weiter zurückreichen als die Gratis-Ansicht. Sonst das Beispiel.
+    @MainActor
+    func testLongViewUsesOwnValuesOnlyWhenOldEnough() throws {
+        let now = date(14, 22)
+        func reading(daysAgo: Int) throws -> ReadingValue {
+            let day = try XCTUnwrap(calendar.date(byAdding: .day, value: -daysAgo, to: now))
+            return ReadingValue(date: day, systolic: 130, diastolic: 80, pulse: 70)
+        }
+        let recent = try (0..<20).map { try reading(daysAgo: $0) }
+        XCTAssertNil(LongView.own(recent, now: now, calendar: calendar))
+        let old = try (40..<50).map { try reading(daysAgo: $0) }
+        XCTAssertEqual(LongView.own(recent + old, now: now, calendar: calendar)?.count, LongView.total)
+        XCTAssertEqual(LongView.example.count, LongView.total)
+    }
+
+    // MARK: Eintragen
+
+    @MainActor
+    func testKeypadTyping() {
+        XCTAssertEqual(EntryView.typed("13", digit: 2, replacing: false), "132")
+        XCTAssertEqual(EntryView.typed("132", digit: 5, replacing: false), "132", "Nach drei Ziffern ist Schluss")
+        XCTAssertEqual(EntryView.typed("132", digit: 1, replacing: true), "1", "Angetippte Zahl beginnt neu")
+    }
+
+    /// Im Verlauf steht nur, was besonders war; Arm und Haltung nicht.
+    func testRemarks() {
+        XCTAssertEqual(Insights.remarks(r(14, 7, 130, 80, tags: [.leftArm, .sitting])), "")
+        XCTAssertEqual(Insights.remarks(r(14, 7, 130, 80, tags: [.leftArm, .stressed])), ReadingTag.stressed.title)
+    }
+
+    // MARK: Premium-Seite
+
+    /// Betrag und Probetage stehen da; ohne Probezeit wird keine genannt. Eine Erinnerung nur, wenn sie kommen kann.
+    @MainActor
+    func testOfferTerms() {
+        AppRecipe.applyLanguage()
+        let trial = OfferView.Offer(id: "y", isYearly: true, price: "39,99 €", perMonth: nil, trialDays: 7)
+        let plain = OfferView.Offer(id: "m", isYearly: false, price: "6,99 €", perMonth: nil, trialDays: 0)
+        let text = OfferView.terms(trial, promise: .none, today: date(14, 9))
+        XCTAssertTrue(text.contains("39,99 €"))
+        XCTAssertTrue(text.contains(date(21, 9).shown(date: .long, time: .omitted)))
+        XCTAssertGreaterThan(OfferView.terms(trial, promise: .sure, today: date(14, 9)).count, text.count)
+        XCTAssertEqual(OfferView.terms(plain, promise: .sure, today: date(14, 9)), OfferView.terms(plain, promise: .none))
+    }
+
     // MARK: Bericht
+
+    /// Das Diagramm steht im PDF, seine Zielzahlen auch, und ein leerer Zeitraum bricht nichts ab.
+    func testReportPDFHasChart() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let readings = (8...14).flatMap { [r($0, 7, 130, 80), r($0, 13, 128, 79), r($0, 19, 126, 78)] }
+        let full = DoctorReport.pdf(readings: readings, period: .month, target: target, name: "", now: date(14, 22))
+        let text = try XCTUnwrap(PDFDocument(data: full)?.string)
+        XCTAssertTrue(text.contains("mmHg"))
+        XCTAssertTrue(text.contains(Daypart.evening.title))
+        let empty = DoctorReport.pdf(readings: [], period: .week, target: nil, name: "", now: date(14, 22))
+        XCTAssertNotNil(PDFDocument(data: empty))
+    }
 
     func testReportSummaryAndPDF() throws {
         let readings = [r(14, 7, 130, 80), r(14, 13, 140, 90)]

@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Unten nur Heute · Verlauf · Bericht, „Einstellungen“ oben rechts auf jeder Hauptseite. Eintragen ist eine Handlung (der eine
 /// Knopf auf Heute und Verlauf), kein Bereich. Eigene Leiste statt `TabShell`, weil der Kern-Leiste immer ein Mittelknopf gehört.
-/// Bei mehreren Personen steht oben links, wessen Werte zu sehen sind.
+/// Oben steht der Name der Seite, bei mehreren Personen darunter, wessen Werte zu sehen sind.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -15,14 +15,23 @@ struct RootView: View {
     @Query(sort: \Reading.date, order: .reverse) private var everyone: [Reading]
     @State private var tab = "today"
     @State private var sheet: Page?
+    @State private var showsOffer = false
 
     enum Page: String, Identifiable {
         case entry, settings, guide
         var id: String { rawValue }
     }
 
-    private var tabs: [(id: String, title: String)] {
-        [("today", T("tab.today")), ("history", T("tab.history")), ("report", T("tab.report"))]
+    private struct TabItem: Identifiable {
+        let id: String
+        let title: String
+        let glyph: StrokeGlyph.Kind
+    }
+
+    private var tabs: [TabItem] {
+        [TabItem(id: "today", title: T("tab.today"), glyph: .today),
+         TabItem(id: "history", title: T("tab.history"), glyph: .history),
+         TabItem(id: "report", title: T("tab.report"), glyph: .report)]
     }
 
     /// Messungen der angezeigten Person, neueste zuerst.
@@ -35,7 +44,8 @@ struct RootView: View {
                 switch tab {
                 case "history": HistoryView(readings: readings, onAdd: { sheet = .entry })
                 case "report": ReportView(readings: readings)
-                default: TodayView(readings: readings, onAdd: { sheet = .entry }, onGuide: { sheet = .guide })
+                default: TodayView(readings: readings, onAdd: { sheet = .entry }, onGuide: { sheet = .guide },
+                                  onReport: { tab = "report" })
                 }
             }
             // Andere Person oder andere Schriftgröße: Seite frisch aufbauen.
@@ -45,7 +55,8 @@ struct RootView: View {
             wordBar
         }
         .background(Praxis.paper)
-        .badgeCelebration(store: badges)
+        .modifier(MomentNotice(badges: badges))
+        .offerCover($showsOffer)
         .sheet(item: $sheet) { page in
             switch page {
             case .entry: EntryView(existing: nil) { tab = "today" }
@@ -76,59 +87,73 @@ struct RootView: View {
         case "guide": sheet = .guide
         default: break
         }
+        if defaults.bool(forKey: "showPaywall") { showsOffer = true }
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            if people.hasSeveral {
-                Menu {
-                    ForEach(people.list) { person in
-                        Button { people.select(person.id) } label: {
-                            if person.id == people.activeID { Label(person.title, systemImage: "checkmark") } else { Text(person.title) }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(people.active.title).lineLimit(1)
-                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                    }
-                    .font(Praxis.text(17, .semibold, relativeTo: .callout, max: 28))
-                    .foregroundStyle(Praxis.ink)
-                    .frame(minHeight: 44)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(tabs.first { $0.id == tab }?.title ?? "")
+                    .font(Praxis.title(32)).foregroundStyle(Praxis.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button { sheet = .settings } label: {
+                    Text(T("settings.open")).lineLimit(1).minimumScaleFactor(0.7)
+                        .font(Praxis.text(17, .regular, relativeTo: .callout, max: 26))
+                        .foregroundStyle(Praxis.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                .accessibilityLabel(T("people.shown", people.active.title))
-                .accessibilityIdentifier("people.menu")
+                .accessibilityIdentifier("settings.open")
             }
-            Spacer(minLength: 0)
-            Button { sheet = .settings } label: {
-                Text(T("settings.open")).lineLimit(1).minimumScaleFactor(0.7)
-                    .font(Praxis.text(17, .regular, relativeTo: .callout, max: 28))
-                    .foregroundStyle(Praxis.accent)
-                    .frame(minHeight: 44)
-            }
-            .accessibilityIdentifier("settings.open")
+            if people.hasSeveral { personMenu }
         }
         .padding(.horizontal, Praxis.gutter)
+        .padding(.top, 4)
+        .readableWidth()
+    }
+
+    private var personMenu: some View {
+        Menu {
+            ForEach(people.list) { person in
+                Button { people.select(person.id) } label: {
+                    if person.id == people.activeID { Label(person.title, systemImage: "checkmark") } else { Text(person.title) }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(people.active.title).lineLimit(1)
+                Image(systemName: "chevron.down").font(Praxis.text(13, .semibold, max: 20)).accessibilityHidden(true)
+            }
+            .font(Praxis.text(17, .semibold, relativeTo: .callout, max: 28))
+            .foregroundStyle(Praxis.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("people.shown", people.active.title))
+        .accessibilityIdentifier("people.menu")
     }
 
     private var wordBar: some View {
         HStack(spacing: 0) {
-            ForEach(tabs, id: \.id) { item in
+            ForEach(tabs) { item in
                 let on = item.id == tab
                 Button {
                     tab = item.id
                 } label: {
-                    Text(item.title)
-                        .font(Praxis.text(17, on ? .semibold : .regular, relativeTo: .callout, max: 24))
-                        .foregroundStyle(on ? Praxis.ink : Praxis.mute)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.top, 10)
-                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
-                        .overlay(alignment: .top) {
-                            Rectangle().fill(on ? Praxis.accent : Color.clear).frame(width: 36, height: 2)
-                        }
-                        .contentShape(Rectangle())
+                    VStack(spacing: 3) {
+                        StrokeGlyph(kind: item.glyph, color: on ? Praxis.accent : Praxis.mute)
+                        Text(item.title)
+                            .font(Praxis.text(15, on ? .semibold : .regular, relativeTo: .callout, max: 22))
+                            .foregroundStyle(on ? Praxis.ink : Praxis.mute)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .padding(.top, 9)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .top)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? [.isSelected] : [])
@@ -175,7 +200,7 @@ enum DemoData {
             // Heute nur, was schon war; an manchen Abenden fehlt etwas, wie im echten Leben.
             guard date <= now, index % 23 != 11 else { continue }
             var tags: Set<ReadingTag> = [.sitting, .leftArm]
-            if index % 17 == 5 { tags.insert(.stressed) }
+            if index % 13 == 5 { tags.insert(.stressed) }
             let shift = index / 14
             result.append(Reading(date: date, systolic: upper[index % 14] + shift, diastolic: lower[index % 14] + shift,
                                   pulse: beats[index % 14], weightKg: index == 0 ? 78.4 : nil, tags: tags))
