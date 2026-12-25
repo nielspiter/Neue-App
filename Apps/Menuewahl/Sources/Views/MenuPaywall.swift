@@ -20,7 +20,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: Beispielkarte und Satz auf dem Tuch, zwei Abos mit vollem Preis, erste Abbuchung mit Tag und Betrag, ein Knopf.
+/// Bezahlseite: Beispielkarte, Teller und Satz, zwei Abos mit vollem Preis, erste Abbuchung mit Tag und Betrag, ein Knopf.
 /// Ohne Antwort von Apple steht kein Preis da.
 struct MenuPaywall: View {
     let onClose: () -> Void
@@ -143,7 +143,7 @@ struct MenuPaywall: View {
     }
 
     private var example: some View {
-        Tischtuch()
+        Farbe.flaeche
             .frame(height: 232)
             .overlay { Beispieltisch(seite: .bezahlen) }
             .clipped()

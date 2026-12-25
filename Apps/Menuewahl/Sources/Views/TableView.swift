@@ -36,6 +36,9 @@ struct TableView: View {
 
     // MARK: Übliche Schrift
 
+    /// Vor dem ersten Restaurant fehlt eine Zeile: Der Platz wird Luft um Tuch, Knopf und Zeilen.
+    private var luft: Bool { visits.isEmpty }
+
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -46,8 +49,8 @@ struct TableView: View {
                 table
                 scanButton(T("scan.button"))
                     .padding(.horizontal, 24)
-                    .padding(.top, 16)
-                rows.padding(.horizontal, 24).padding(.vertical, 4)
+                    .padding(.top, luft ? 20 : 16)
+                rows.padding(.horizontal, 24).padding(.vertical, luft ? 10 : 4)
             }
         }
     }
@@ -65,18 +68,19 @@ struct TableView: View {
         GeometryReader { geo in
             let faktor = geo.size.width / 393
             let wahl = platz(hunger)
+            let versatz: CGFloat = luft ? 8 : 0
             ZStack {
                 Tischtuch()
                 Besteck(durchmesser: wahl.d)
-                    .position(x: wahl.x * faktor, y: wahl.y)
+                    .position(x: wahl.x * faktor, y: wahl.y + versatz)
                 ForEach(Hunger.allCases) { stufe in
                     let ort = platz(stufe)
                     plate(stufe, durchmesser: ort.d)
-                        .position(x: ort.x * faktor, y: ort.y)
+                        .position(x: ort.x * faktor, y: ort.y + versatz)
                 }
             }
         }
-        .frame(height: 352)
+        .frame(height: luft ? 368 : 352)
         .clipped()
     }
 

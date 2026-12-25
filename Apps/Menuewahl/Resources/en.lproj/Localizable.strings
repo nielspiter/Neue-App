@@ -177,9 +177,9 @@
 "example.label" = "Example";
 "example.a11y" = "Example: a photo of an Italian menu becomes a ready sentence to order with.";
 
-"welcome.example" = "The sea bass, please.";
+"welcome.example" = "The salad, please.";
 
-"paywall.example" = "The grilled sea bass, please.";
+"paywall.example" = "The salad, please.";
 "paywall.sub.open" = "Three menus are free. Premium has no limit.";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
@@ -283,12 +283,29 @@
 "restriction.short.pork" = "pork";
 
 "demo.mushrooms" = "mushrooms";
-"demo.pho" = "Chicken phở";
-"demo.potato" = "Baked potato";
-"demo.moussaka" = "Moussaka";
 "demo.chickenburger" = "Chicken burger";
 "demo.veggieburger" = "Veggie burger";
 "demo.cuisine.vietnamese" = "Vietnamese";
-"demo.cuisine.german" = "German";
-"demo.cuisine.greek" = "Greek";
 "demo.cuisine.burger" = "Burgers";
+
+/* Beispielbilder von Speisen */
+"places.legend.pictures" = "What you had last (example pictures).";
+"record.pictures" = "The pictures are examples, not your plate.";
+"result.verdict" = "%1$@, but ask first: %2$@ unclear for all dishes";
+"result.verdict.weak" = "%1$@. Ask before ordering: %2$@ unclear for all dishes";
+"bild.schild" = "Example picture";
+"bild.hinweis" = "Pictures are examples, not photos from this restaurant.";
+"bild.a11y" = "Example picture, not a photo from this restaurant: %@";
+"bild.falafel" = "falafel, red cabbage, kale, tomatoes, light sauce";
+"bild.ragu" = "spaghetti, meat sauce with tomatoes, cheese";
+"bild.chicken-bowl" = "chicken, red rice, corn, tomatoes, red cabbage";
+"bild.chicken" = "chicken, kale, pomegranate, rice";
+"bild.kale-egg" = "kale, egg, tomatoes, onions";
+"bild.fried-rice" = "fried rice, fried egg, vegetables, sesame";
+"bild.fried-eggs" = "fried eggs, garlic, chilli";
+"bild.curry" = "chickpeas, pumpkin, spinach, rice";
+"demo.falafel" = "Falafel bowl";
+"demo.chickenbowl" = "Chicken bowl";
+"demo.friedrice" = "Egg fried rice";
+"demo.cuisine.levant" = "Levantine";
+"demo.cuisine.cafe" = "Café";

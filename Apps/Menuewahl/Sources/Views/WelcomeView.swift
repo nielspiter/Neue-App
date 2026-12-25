@@ -12,7 +12,7 @@ struct WelcomeView: View {
             let hoehe = schriftgrad.isAccessibilitySize ? 250 : min(520, ganz * 0.6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Tischtuch()
+                    Farbe.flaeche
                         .overlay(alignment: .top) {
                             Beispieltisch(seite: .einstieg)
                                 .scaleEffect(hoehe / 520, anchor: .top)

@@ -2,9 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz: die letzten fünf gewählten Gerichte als Teller, ein Haken heißt „passte gut“.
+/// Bilanz: die letzten fünf gewählten Gerichte auf ihren Tellern, ein Haken heißt „passte gut“.
 struct RecordView: View {
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var schriftgrad
+    @State private var profile = DinerProfile(answers: OnboardingStore.load())
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
     let onScan: () -> Void
 
@@ -20,15 +22,15 @@ struct RecordView: View {
                         .padding(.horizontal, 24)
                         .padding(.top, 8)
                         .padding(.bottom, 20)
-                    plates(recent)
+                    if recent.isEmpty {
+                        Speiseteller(bild: nil, durchmesser: 96).frame(maxWidth: .infinity).padding(.vertical, 24)
+                    } else {
+                        plates(recent).padding(.horizontal, 24)
+                    }
                     VStack(alignment: .leading, spacing: 0) {
                         if recent.isEmpty {
                             Text(T("record.fit.empty")).font(.body).foregroundStyle(Farbe.tinte).padding(.bottom, 16)
                             Button(T("scan.button"), action: onScan).buttonStyle(.primary).padding(.bottom, 16)
-                        } else {
-                            ForEach(recent) { line($0) }
-                                .padding(.vertical, 9)
-                            Spacer().frame(height: 14)
                         }
                         NavigationLink { PathView(onScan: onScan) } label: {
                             Zeile(titel: T("path.good"), wert: T("record.of", min(good, 10), 10))
@@ -37,7 +39,7 @@ struct RecordView: View {
                         NavigationLink { BadgesView() } label: {
                             Zeile(titel: T("record.badges"), wert: T("record.of", badges.unlocked.count, badges.all.count))
                         }
-                        Text(T("record.note"))
+                        Text(recent.contains { $0.beispielbild(profile) != nil } ? T("record.note") + " " + T("record.pictures") : T("record.note"))
                             .font(.footnote)
                             .foregroundStyle(Farbe.neben)
                             .fixedSize(horizontal: false, vertical: true)
@@ -50,35 +52,65 @@ struct RecordView: View {
             }
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
         }
     }
 
-    /// Fünf Teller, wie in der Liste darunter das Neueste zuerst.
-    private func plates(_ recent: [Visit]) -> some View {
-        GeometryReader { geo in
-            let seite = max(min(64, (geo.size.width - 48) / 5 - 4), 1)
-            ZStack {
-                Tischtuch()
-                HStack(spacing: 0) {
-                    ForEach(0..<5, id: \.self) { index in
-                        if index > 0 { Spacer(minLength: 0) }
-                        Teller(durchmesser: seite) {
-                            if index < recent.count, recent[index].chosenFit >= MenuInsights.goodFit {
-                                Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold))
+    /// Das Neueste zuerst: drei Teller nebeneinander, darunter zwei. Bei größter Schrift untereinander.
+    @ViewBuilder private func plates(_ recent: [Visit]) -> some View {
+        if schriftgrad.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 18) {
+                ForEach(recent) { visit in
+                    HStack(spacing: 14) {
+                        plate(visit, durchmesser: 72)
+                        words(visit, alignment: .leading)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        } else {
+            let breite = max((UIScreen.main.bounds.width - 64) / 3, 1)
+            VStack(spacing: 22) {
+                ForEach(0..<2, id: \.self) { reihe in
+                    let teil = reihe == 0 ? Array(recent.prefix(3)) : Array(recent.dropFirst(3))
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(teil) { visit in
+                            VStack(spacing: 10) {
+                                plate(visit, durchmesser: min(breite - 8, 104))
+                                words(visit, alignment: .center)
                             }
+                            .frame(width: breite)
+                            .accessibilityElement(children: .combine)
                         }
                     }
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 24)
             }
         }
-        .frame(height: 172)
-        .accessibilityHidden(true)
     }
 
-    private func line(_ visit: Visit) -> some View {
-        Speisezeile(name: visit.plateName, zusatz: Self.shortDay(visit.date), wert: MenuInsights.fitWord(visit.chosenFit).lowercasedFirst,
-                    leise: visit.chosenFit < MenuInsights.goodFit)
+    private func plate(_ visit: Visit, durchmesser: CGFloat) -> some View {
+        Speiseteller(bild: visit.beispielbild(profile), durchmesser: durchmesser, worte: [])
+            .overlay(alignment: .topTrailing) {
+                if visit.chosenFit >= MenuInsights.goodFit {
+                    Haken(groesse: 26).overlay { Circle().strokeBorder(Farbe.grund, lineWidth: 2) }
+                }
+            }
+    }
+
+    private func words(_ visit: Visit, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            // Fester Bindestrich: „Falafel-Bowl“ bleibt in einer Zeile.
+            Text(visit.plateName.replacingOccurrences(of: "-", with: "\u{2011}")).fontWeight(.semibold).foregroundStyle(Farbe.tinte)
+                .minimumScaleFactor(0.75)
+            Text(MenuInsights.fitWord(visit.chosenFit).lowercasedFirst).foregroundStyle(Farbe.neben)
+        }
+        .font(.subheadline)
+        .lineLimit(2)
+        .multilineTextAlignment(alignment == .center ? .center : .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityValue(Self.shortDay(visit.date))
     }
 
     private static func shortDay(_ date: Date) -> String {

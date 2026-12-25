@@ -17,7 +17,8 @@ enum Farbe {
     /// Karten, die jemand anderem gezeigt werden, bleiben auch im Dunkeln weiß.
     static let schwarz = Color(hex: 0x14151A)
     static let grauAufWeiss = Color(hex: 0x626875)
-    static let schatten = Color(hex: 0x362A00)
+    /// Warmes Braun: Ein grauer oder grünlicher Schatten macht das Gelb oliv.
+    static let schatten = Color(hex: 0x4A2A00)
 
     static func dynamisch(_ hell: UInt32, _ dunkel: UInt32) -> Color {
         let light = UIColor(Color(hex: hell)), dark = UIColor(Color(hex: dunkel))
@@ -73,7 +74,7 @@ struct Tischtuch: View {
                 stops: [
                     .init(color: .white.opacity(dunkel ? 0.05 : 0.24), location: 0),
                     .init(color: .white.opacity(0), location: 0.55),
-                    .init(color: .black.opacity(dunkel ? 0.25 : 0.07), location: 1)
+                    .init(color: Color(hex: 0x7A3E00).opacity(dunkel ? 0.1 : 0.05), location: 1)
                 ],
                 startPoint: .topLeading, endPoint: .bottomTrailing
             )
@@ -84,8 +85,9 @@ struct Tischtuch: View {
 
     private static func zeichne(_ zeichnung: GraphicsContext, _ groesse: CGSize, karo: CGFloat, dunkel: Bool) {
         let grund = Color(hex: dunkel ? 0x17181D : 0xFFFFFF)
-        let faden = Color(hex: dunkel ? 0x2C2A20 : 0xFFF1A6)
-        let voll = Color(hex: dunkel ? 0x5C5220 : 0xFFDC14)
+        let faden = Color(hex: dunkel ? 0x4A3C1C : 0xFFF1A6)
+        // Das Gelb bleibt auch im Dunkeln Gelb; abgedunkelt wäre es oliv.
+        let voll = Color(hex: dunkel ? 0xF7CC10 : 0xFFDC14)
         zeichnung.fill(Path(CGRect(origin: .zero, size: groesse)), with: .color(grund))
         // Mittig ausgerichtet, damit links und rechts gleiche Reststreifen bleiben.
         let spalten = anfaenge(laenge: groesse.width, karo: karo)
@@ -106,7 +108,7 @@ struct Tischtuch: View {
             gewebe.addLine(to: CGPoint(x: start + groesse.height, y: 0))
             start += 4.25
         }
-        zeichnung.stroke(gewebe, with: .color(dunkel ? .black.opacity(0.16) : .white.opacity(0.2)), lineWidth: 1)
+        zeichnung.stroke(gewebe, with: .color(dunkel ? .black.opacity(0.08) : .white.opacity(0.2)), lineWidth: 1)
     }
 
     /// Linke bzw. obere Kanten der farbigen Streifen; einer davon liegt genau in der Mitte.
@@ -194,15 +196,6 @@ struct Tellertext: View {
             ergebnis *= breite / laengstes * 0.98
         }
         return ergebnis
-    }
-}
-
-/// Kleiner leerer Teller vor einem Gericht, das man nach oben holen kann.
-struct Beiteller: View {
-    var body: some View {
-        Teller(durchmesser: 30) { EmptyView() }
-            .overlay { Circle().strokeBorder(Farbe.ring, lineWidth: 1) }
-            .accessibilityHidden(true)
     }
 }
 
@@ -475,7 +468,7 @@ struct Warnzeile: View {
 
 // MARK: - Beispiel im Einstieg und auf der Bezahlseite
 
-/// Gezeichnete Beispielkarte und davor der Satz daraus. Trägt immer das Wort „Beispiel“.
+/// Gezeichnete Beispielkarte, der Teller dazu und davor der Satz daraus. Trägt immer das Wort „Beispiel“.
 struct Beispieltisch: View {
     enum Seite { case einstieg, bezahlen }
     let seite: Seite
@@ -488,20 +481,21 @@ struct Beispieltisch: View {
             Color.clear
             switch seite {
             case .einstieg:
-                bild(breite: 262).offset(x: 34, y: 74)
-                satz("Il branzino,\nper favore.", T("welcome.example"), groesse: 25)
-                    .frame(width: 254, height: 146, alignment: .leading)
+                bild(breite: 212).offset(x: 22, y: 76)
+                Speiseteller(bild: .salatMitEi, durchmesser: 250).offset(x: 129, y: 106)
+                satz("L'insalata, per favore.", T("welcome.example"), groesse: 25)
+                    .frame(width: 312, height: 112, alignment: .leading)
                     .tischkarte(.white)
-                    .rotationEffect(.degrees(3))
-                    .offset(x: 112, y: 350)
-                schild.offset(x: 306, y: 74)
+                    .offset(x: 40, y: 384)
+                schild.offset(x: 300, y: 76)
             case .bezahlen:
-                bild(breite: 158).offset(x: 24, y: 18)
-                satz("Il branzino alla griglia, per favore.", T("paywall.example"), groesse: 22)
-                    .frame(width: 251, height: 146, alignment: .leading)
+                bild(breite: 138).offset(x: 24, y: 20)
+                Speiseteller(bild: .salatMitEi, durchmesser: 164).offset(x: 192, y: 16)
+                satz("L'insalata, per favore.", T("paywall.example"), groesse: 21)
+                    .frame(width: 270, height: 80, alignment: .leading)
                     .tischkarte(.white)
-                    .offset(x: 118, y: 58)
-                schild.offset(x: 300, y: 18)
+                    .offset(x: 99, y: 138)
+                schild.offset(x: 304, y: 12)
             }
         }
         .frame(width: 393, height: seite == .einstieg ? 520 : 232)
@@ -522,7 +516,7 @@ struct Beispieltisch: View {
     }
 
     private func satz(_ italienisch: String, _ deutsch: String, groesse: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: italienisch).font(.system(size: groesse, weight: .semibold)).tracking(-0.4).foregroundStyle(Farbe.schwarz)
             Text(deutsch).font(.system(size: 16)).foregroundStyle(Farbe.grauAufWeiss)
         }

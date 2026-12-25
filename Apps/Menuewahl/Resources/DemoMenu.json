@@ -9,96 +9,96 @@
   "top": [
     {
       "rank": 1,
-      "dish": "Gegrillter Wolfsbarsch mit Gemüse",
-      "original_name": "Branzino alla griglia",
-      "price": 24.5,
+      "dish": "Grünkohlsalat mit Ei und Tomaten",
+      "original_name": "Insalata con uova",
+      "price": 13.5,
       "fit_score": 91,
-      "why": "Gegrillter Fisch liefert viel Eiweiß bei wenig Fett. Mit dem Gemüse bleibt das Gericht leicht und macht trotzdem satt.",
+      "why": "Viel Grünkohl und Tomaten, dazu Ei, das satt macht. Mit dem Dressing extra bestimmst du selbst, wie viel Öl auf den Teller kommt.",
       "tags": [
-        "Viel Eiweiß",
-        "Gegrillt",
+        "Viel Gemüse",
+        "Vegetarisch",
         "Leicht"
       ],
-      "kcal_low": 420,
-      "kcal_high": 560,
-      "protein": "high",
+      "kcal_low": 340,
+      "kcal_high": 480,
+      "protein": "medium",
       "order_tips": [
-        "Öl separat bestellen",
+        "Dressing extra",
         "Brotkorb lieber weglassen"
       ],
-      "order_phrase": "Il branzino alla griglia, per favore, con l'olio a parte.",
-      "order_phrase_translation": "Den gegrillten Wolfsbarsch bitte, das Öl separat.",
+      "order_phrase": "L'insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "Den Salat mit Ei bitte, das Dressing extra.",
       "watch_out": [],
-      "certainty": "high",
-      "certainty_reason": "Zubereitung steht auf der Karte: gegrillt, mit Gemüse.",
+      "certainty": "medium",
+      "certainty_reason": "Zutaten stehen auf der Karte, das Dressing nicht.",
       "contains": [
-        "fish"
+        "egg"
       ],
-      "short_name": "Wolfsbarsch"
+      "short_name": "Grünkohlsalat"
     },
     {
       "rank": 2,
-      "dish": "Gemüsesuppe",
-      "original_name": "Minestrone di verdure",
-      "price": 8.9,
-      "fit_score": 84,
-      "why": "Viel Gemüse und Ballaststoffe, wärmt und sättigt bei wenigen Kalorien. Gut als Vorspeise oder kleines Hauptgericht.",
+      "dish": "Gegrilltes Hähnchen mit Grünkohl und Reis",
+      "original_name": "Pollo alla griglia",
+      "price": 16.5,
+      "fit_score": 82,
+      "why": "Gegrilltes Hähnchen liefert viel Eiweiß, der Grünkohl macht satt. Mit wenig Reis und ohne die Haut bleibt es leichter.",
       "tags": [
-        "Viel Gemüse",
-        "Vegetarisch"
+        "Viel Eiweiß",
+        "Gegrillt"
       ],
-      "kcal_low": 180,
-      "kcal_high": 260,
-      "protein": "low",
+      "kcal_low": 520,
+      "kcal_high": 700,
+      "protein": "high",
       "order_tips": [
-        "Ohne Parmesan obendrauf",
-        "Dazu ein Salat statt Brot"
+        "Wenig Reis bestellen",
+        "Haut übrig lassen"
       ],
-      "order_phrase": "Un minestrone, per favore, senza parmigiano.",
-      "order_phrase_translation": "Eine Minestrone bitte, ohne Parmesan.",
+      "order_phrase": "Il pollo alla griglia, per favore, con poco riso.",
+      "order_phrase_translation": "Das gegrillte Hähnchen bitte, mit wenig Reis.",
       "watch_out": [
-        "Sellerie",
-        "eventuell Gluten in den Nudeln"
+        "Senf in der Marinade"
       ],
       "certainty": "medium",
-      "certainty_reason": "Ob Nudeln oder Bohnen drin sind, steht nicht auf der Karte.",
+      "certainty_reason": "Zubereitung steht auf der Karte, die Portion nicht.",
       "contains": [
-        "gluten",
-        "celery"
+        "poultry",
+        "mustard"
       ],
-      "short_name": "Minestrone"
+      "short_name": "Grillhähnchen"
     },
     {
       "rank": 3,
-      "dish": "Hähnchensalat mit Rucola",
-      "original_name": "Insalata di pollo e rucola",
-      "price": 14.5,
-      "fit_score": 80,
-      "why": "Mageres Hähnchen und viel Grün. Mit dem Dressing extra bestimmst du selbst, wie viel Öl auf den Teller kommt.",
+      "dish": "Spaghetti mit Hackfleischsoße",
+      "original_name": "Spaghetti al ragù",
+      "price": 13.9,
+      "fit_score": 72,
+      "why": "Als halbe Portion passt auch Pasta. Die Soße mit Rindfleisch bringt Eiweiß und macht satt.",
       "tags": [
-        "Viel Eiweiß",
-        "Frisch"
+        "Klassiker",
+        "Halbe Portion"
       ],
-      "kcal_low": 380,
-      "kcal_high": 520,
-      "protein": "high",
+      "kcal_low": 420,
+      "kcal_high": 600,
+      "protein": "medium",
       "order_tips": [
-        "Dressing extra",
-        "Ohne Croûtons"
+        "Halbe Portion bestellen",
+        "Dazu ein Salat"
       ],
-      "order_phrase": "L'insalata di pollo, per favore, con il condimento a parte e senza crostini.",
-      "order_phrase_translation": "Den Hähnchensalat bitte, mit dem Dressing extra und ohne Croûtons.",
+      "order_phrase": "Gli spaghetti al ragù, per favore, mezza porzione.",
+      "order_phrase_translation": "Die Spaghetti mit Hackfleischsoße bitte, eine halbe Portion.",
       "watch_out": [
-        "Senf im Dressing möglich"
+        "Sellerie in der Soße"
       ],
-      "certainty": "low",
-      "certainty_reason": "Dressing und Portion sind unbekannt, das ändert die Kalorien stark.",
+      "certainty": "medium",
+      "certainty_reason": "Wie groß die halbe Portion ist, steht nicht auf der Karte.",
       "contains": [
-        "poultry",
         "gluten",
-        "mustard"
+        "meat",
+        "dairy",
+        "celery"
       ],
-      "short_name": "Hähnchensalat"
+      "short_name": "Spaghetti al ragù"
     }
   ],
   "avoid": [
@@ -115,16 +115,16 @@
       "reason": "Frittiert, dadurch viel Öl."
     }
   ],
-  "allergen_note": "Auf der Karte stehen keine Allergene; Fisch, Gluten, Milch und Sellerie kommen häufig vor.",
+  "allergen_note": "Auf der Karte stehen keine Allergene; Ei, Gluten, Milch und Sellerie kommen häufig vor.",
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata di pollo e rucola",
-    "Spaghetti Carbonara",
+    "Insalata con uova",
+    "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all'arrabbiata",
     "Risotto ai funghi",
-    "Branzino alla griglia",
+    "Pollo alla griglia",
     "Fritto misto",
     "Saltimbocca alla romana",
     "Tiramisù",
@@ -144,12 +144,12 @@
       "fit": "good"
     },
     {
-      "name": "Insalata di pollo e rucola",
+      "name": "Insalata con uova",
       "fit": "good"
     },
     {
-      "name": "Spaghetti Carbonara",
-      "fit": "poor"
+      "name": "Spaghetti al ragù",
+      "fit": "good"
     },
     {
       "name": "Lasagne al forno",
@@ -164,7 +164,7 @@
       "fit": "clash"
     },
     {
-      "name": "Branzino alla griglia",
+      "name": "Pollo alla griglia",
       "fit": "good"
     },
     {

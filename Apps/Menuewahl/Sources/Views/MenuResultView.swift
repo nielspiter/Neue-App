@@ -99,9 +99,9 @@ struct MenuResultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 SchliessenKnopf { onDone(visit?.chosenRank != nil) }
             }
-            // Allergien stehen über allen Gerichten.
-            if !profile.allergies.isEmpty {
-                Warnzeile(text: T("result.unclear", Restriction.list(profile.allergies)))
+            // Allergien stehen über allen Gerichten, im selben Satz wie das Lob.
+            if let selected, !profile.allergies.isEmpty {
+                Warnzeile(text: selected.verdict(asking: profile.allergies))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
@@ -122,47 +122,35 @@ struct MenuResultView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Ein Teller mit dem Namen, wie er auf der Karte steht, und dem Preis.
+    /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = isLarge ? 232 : 248
+        let durchmesser: CGFloat = 236
+        let bild = dish.beispielbild(profile)
         return Tischtuch()
-            .frame(height: durchmesser + 44)
+            .frame(height: durchmesser + 28)
             .overlay {
                 ZStack {
                     Besteck(durchmesser: durchmesser)
-                    Teller(durchmesser: durchmesser) { plateText(dish, breite: durchmesser * 0.66) }
+                    Speiseteller(bild: bild, durchmesser: durchmesser, worte: dish.lesbareZutaten)
                 }
                 .offset(y: appeared || wenigBewegung ? 0 : 24)
                 .opacity(appeared ? 1 : 0)
             }
+            .overlay(alignment: .bottom) { if bild != nil { Bildschild().padding(.bottom, 8) } }
             .clipped()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([dish.printedName, MenuInsights.priceText(dish.price, currency: analysis.currency)]
-                .compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel(bild.map { T("bild.a11y", $0.zutaten) } ?? dish.lesbareZutaten.joined(separator: ", "))
     }
 
-    private func plateText(_ dish: TopDish, breite: CGFloat) -> some View {
-        VStack(spacing: 6) {
-            Tellertext(text: dish.printedName, groesse: isLarge ? 28 : 24, breite: breite, zeilen: 4)
-            if let price = MenuInsights.priceText(dish.price, currency: analysis.currency) {
-                Text(price).font(.system(size: isLarge ? 28 : 17, weight: .medium)).monospacedDigit()
-            }
-        }
-        .frame(maxHeight: breite)
-    }
-
-    /// Warum: eine Zeile, der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
+    /// Name wie gedruckt und Preis, darunter die Eigenschaften; der Rest einen Tipp tiefer. Was oft drin ist, aber nicht auf der Karte steht, bleibt sichtbar.
     private func reason(_ dish: TopDish) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
                 HStack(spacing: 12) {
-                    Text(dish.summary).font(.body).foregroundStyle(Farbe.tinte)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+                    printedLine(dish)
                     Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
                 }
-                .frame(minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -174,7 +162,33 @@ struct MenuResultView: View {
         }
         .padding(.horizontal, rand)
         .padding(.top, 8)
+        .padding(.bottom, 4)
     }
+
+    private func printedLine(_ dish: TopDish) -> some View {
+        let price = MenuInsights.priceText(dish.price, currency: analysis.currency)
+        // Das Lob steht mit der Allergie schon oben, sonst gehört es hierher.
+        let satz = profile.allergies.isEmpty ? dish.summary : dish.traits
+        return VStack(alignment: .leading, spacing: 2) {
+            if dish.showsOriginal {
+                Speisezeile(name: dish.originalName, wert: price, gewicht: .semibold)
+                Text(satz).font(.body).foregroundStyle(Farbe.neben)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Speisezeile(name: satz, wert: price)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Nur Alternativen haben ein Bild: Dann steht der Hinweis bei ihnen, sonst trägt ihn der große Teller.
+    private var hintsAtOthers: Bool {
+        guard let selected, selected.beispielbild(profile) == nil else { return false }
+        return analysis.top.contains { $0.beispielbild(profile) != nil }
+    }
+
+    private var hasPictures: Bool { analysis.top.contains { $0.beispielbild(profile) != nil } }
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -182,9 +196,15 @@ struct MenuResultView: View {
                 Haarlinie()
                 otherDish(dish)
             }
+            if hintsAtOthers {
+                Text(T("bild.hinweis")).font(.footnote).foregroundStyle(Farbe.neben)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+            }
             Haarlinie()
             Button { path.append(.alleGerichte) } label: { Zeile(titel: T("result.all", max(analysis.dishesRead.count, analysis.top.count))) }
-            Haarlinie()
+            // Eigener Absatz: Der Name des Restaurants soll nicht an der Knopfleiste kleben.
+            Haarlinie().padding(.top, 32)
             Button {
                 nameDraft = restaurantName
                 renaming = true
@@ -206,11 +226,11 @@ struct MenuResultView: View {
             }
         } label: {
             HStack(spacing: 12) {
-                if !isLarge { Beiteller() }
+                if !isLarge { Speiseteller(bild: dish.beispielbild(profile), durchmesser: 44) }
                 Speisezeile(name: dish.buttonName ?? dish.dish, wert: MenuInsights.priceText(dish.price, currency: analysis.currency))
             }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .contentShape(Rectangle())
         }
     }
@@ -218,6 +238,7 @@ struct MenuResultView: View {
     private var notes: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("result.allergen.ask"))
+            if hasPictures, !hintsAtOthers { Text(T("bild.hinweis")) }
             Text(T("result.estimate"))
             if isDemo { DemoPill() }
         }

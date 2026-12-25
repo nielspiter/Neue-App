@@ -14,11 +14,11 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `menuewahl.premium.monthly` (5,99 €) (Wochenabo seit Runde 1 entfernt: Menüwahl braucht man selten, ein günstiges Jahr passt besser) |
 | Gratis | 3 Speisekarten |
 | Aufbau | „Der gedeckte Tisch“ (`LEITBILD.md`): Menüleiste klassisch, eigene Begrüßung, zwei Fragen als Zeilen, direkt zur Kamera, eigene Bezahlseite (`MenuPaywall`), eigene Hauptseite, Ergebnis, Bestellkarte, Restaurants, Bilanz, Ich |
-| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch |
+| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch (Am Tisch, Ergebnis, Bestellen) |
 
 ## Eigener Nutzen
 - Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
-- Ergebnis: das beste Gericht auf einem großen Teller (Name wie gedruckt, Preis), die übrigen Vorschläge als kurze Zeilen, die man auf
+- Ergebnis: das beste Gericht auf einem großen Teller (Beispielbild oder Zutaten aus dem Namen), darunter Name wie gedruckt und Preis, die übrigen Vorschläge als kurze Zeilen, die man auf
   den Teller holt. Der Pfeil öffnet Begründung, Bestell-Tipps, Kalorien als Spanne und wie sicher die Schätzung ist. Hauptknopf
   „Satz zum Bestellen zeigen“. „Lieber nicht“ mit Grund, Foto und alle gelesenen Gerichte liegen unter „Alle Gerichte ansehen“.
 - „Mag ich nicht“ und Allergien prüft das iPhone nach (`MenuAnalysis.respecting`): erkannte Bestandteile (`contains`), vom Dienst
@@ -26,7 +26,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Bestellkarte zum Hinlegen: oben, zur Bedienung gedreht, der Satz in der Sprache der Karte mit der Allergie-Nachfrage, unten die
   Übersetzung. Vorlesen läuft auf dem iPhone. Ergebnis und Verlauf bauen sie auf demselben Weg (`OrderCard`); Allergien, die der
   gespeicherte Satz nicht nennt, stehen zusätzlich in der eigenen Sprache darauf.
-- Restaurants: letztes Restaurant als gedeckter Tisch, übrige als Zeilen; Name änderbar, nachträglich wählen, „Hat es geschmeckt?“.
+- Restaurants: letztes Restaurant mit zwei großen Tellern, übrige als Zeilen mit Teller; Name änderbar, nachträglich wählen, „Hat es geschmeckt?“.
 - Bilanz: letzte fünf Gerichte als Teller, Haken ab Passung 70; „Dein Weg“ und Abzeichen auf Unterseiten.
 - Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“; Premium, Datenschutz und Hilfe aus dem Kern.
 
@@ -45,13 +45,11 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Echtes, freigegebenes Foto einer gedruckten Speisekarte statt der gezeichneten Karte „Trattoria da Lucia“ (`Resources/Samples/menu-1.jpg`,
   im Einstieg und auf der Bezahlseite mit „Beispiel“ gekennzeichnet).
 
-## Fehlende Bilder von Speisen (Stand 25.12.2026)
-Kein lizenziertes Bild passt zu einem Gericht der Beispielkarte, deshalb tragen die Teller Schrift. Nur für „Beispiel“ (Einstieg, Bezahlseite,
-Store), nie im echten Ergebnis: Dort wäre ein Foto eines fremden Tellers erfunden. Alle senkrecht von oben, Tageslicht von links, auf glattem
-weißem Teller mit Rand, Teller freigestellt, ohne Besteck und Schrift, mindestens 1600 × 1600 px, Lizenz für App und Werbung:
-1. `dish-branzino.jpg`: ganzer gegrillter Wolfsbarsch mit Grillstreifen, daneben Zucchini, Paprika und Zitronenspalte, kein Reis, keine Nüsse.
-2. `dish-minestrone.jpg`: Gemüsesuppe im tiefen weißen Teller mit Karotte, Sellerie, Bohnen und kurzen Nudeln, ohne Parmesan.
-3. `dish-pollo.jpg`: Rucolasalat mit gegrillten Hähnchenstreifen, Dressing im Schälchen daneben, ohne Croûtons und Nüsse.
+## Bilder von Speisen (Stand 25.12.2026)
+Acht echte Fotos (`Resources/Samples/dish-*.jpg`, Nachweis in `LIZENZEN.md`), rund freigestellt. Sie stehen für die Art des Gerichts, nie
+für das Restaurant: überall als „Beispielbild“ gekennzeichnet. `Sources/Beispielbild.swift` ordnet sie über Stichwörter im Namen zu (DE, EN, IT,
+FR, ES), prüft die erkannten Bestandteile und zeigt nichts, was jemand meidet. Ohne passendes Bild bleibt der Teller mit den Zutaten aus dem Namen.
+Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pizza, Steak, Schnitzel, Risotto, Burger.
 
 ## Wünsche an den Kern
 - Keine. Benutzt den Haken `paywallPage` (wie Autolupe) für die eigene Bezahlseite.

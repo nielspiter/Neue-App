@@ -9,96 +9,96 @@
   "top": [
     {
       "rank": 1,
-      "dish": "Grilled sea bass with vegetables",
-      "original_name": "Branzino alla griglia",
-      "price": 24.5,
+      "dish": "Kale salad with egg and tomatoes",
+      "original_name": "Insalata con uova",
+      "price": 13.5,
       "fit_score": 91,
-      "why": "Grilled fish gives you plenty of protein with little fat. With the vegetables the dish stays light and still fills you up.",
+      "why": "Plenty of kale and tomatoes, plus egg to fill you up. With the dressing on the side you decide how much oil ends up on the plate.",
       "tags": [
-        "High protein",
-        "Grilled",
+        "Lots of vegetables",
+        "Vegetarian",
         "Light"
       ],
-      "kcal_low": 420,
-      "kcal_high": 560,
-      "protein": "high",
+      "kcal_low": 340,
+      "kcal_high": 480,
+      "protein": "medium",
       "order_tips": [
-        "Ask for the oil on the side",
+        "Dressing on the side",
         "Better skip the bread basket"
       ],
-      "order_phrase": "Il branzino alla griglia, per favore, con l'olio a parte.",
-      "order_phrase_translation": "The grilled sea bass, please, with the oil on the side.",
+      "order_phrase": "L'insalata con uova, per favore, con il condimento a parte.",
+      "order_phrase_translation": "The salad with egg, please, with the dressing on the side.",
       "watch_out": [],
-      "certainty": "high",
-      "certainty_reason": "The menu states the preparation: grilled, with vegetables.",
+      "certainty": "medium",
+      "certainty_reason": "The menu lists the ingredients, but not the dressing.",
       "contains": [
-        "fish"
+        "egg"
       ],
-      "short_name": "Sea bass"
+      "short_name": "Kale salad"
     },
     {
       "rank": 2,
-      "dish": "Vegetable soup",
-      "original_name": "Minestrone di verdure",
-      "price": 8.9,
-      "fit_score": 84,
-      "why": "Plenty of vegetables and fibre, warming and filling with few calories. Good as a starter or a small main.",
+      "dish": "Grilled chicken with kale and rice",
+      "original_name": "Pollo alla griglia",
+      "price": 16.5,
+      "fit_score": 82,
+      "why": "Grilled chicken gives you plenty of protein, the kale fills you up. With little rice and without the skin it stays lighter.",
       "tags": [
-        "Lots of vegetables",
-        "Vegetarian"
+        "High protein",
+        "Grilled"
       ],
-      "kcal_low": 180,
-      "kcal_high": 260,
-      "protein": "low",
+      "kcal_low": 520,
+      "kcal_high": 700,
+      "protein": "high",
       "order_tips": [
-        "No parmesan on top",
-        "A salad with it instead of bread"
+        "Ask for little rice",
+        "Leave the skin"
       ],
-      "order_phrase": "Un minestrone, per favore, senza parmigiano.",
-      "order_phrase_translation": "A minestrone, please, without parmesan.",
+      "order_phrase": "Il pollo alla griglia, per favore, con poco riso.",
+      "order_phrase_translation": "The grilled chicken, please, with little rice.",
       "watch_out": [
-        "celery",
-        "possibly gluten in the pasta"
+        "mustard in the marinade"
       ],
       "certainty": "medium",
-      "certainty_reason": "The menu does not say whether it contains pasta or beans.",
+      "certainty_reason": "The menu states the preparation, but not the portion.",
       "contains": [
-        "gluten",
-        "celery"
+        "poultry",
+        "mustard"
       ],
-      "short_name": "Minestrone"
+      "short_name": "Grilled chicken"
     },
     {
       "rank": 3,
-      "dish": "Chicken salad with rocket",
-      "original_name": "Insalata di pollo e rucola",
-      "price": 14.5,
-      "fit_score": 80,
-      "why": "Lean chicken and lots of greens. With the dressing on the side you decide how much oil ends up on the plate.",
+      "dish": "Spaghetti with meat sauce",
+      "original_name": "Spaghetti al ragù",
+      "price": 13.9,
+      "fit_score": 72,
+      "why": "As a half portion, pasta fits too. The beef sauce adds protein and fills you up.",
       "tags": [
-        "High protein",
-        "Fresh"
+        "Classic",
+        "Half portion"
       ],
-      "kcal_low": 380,
-      "kcal_high": 520,
-      "protein": "high",
+      "kcal_low": 420,
+      "kcal_high": 600,
+      "protein": "medium",
       "order_tips": [
-        "Dressing on the side",
-        "No croutons"
+        "Order a half portion",
+        "A salad with it"
       ],
-      "order_phrase": "L'insalata di pollo, per favore, con il condimento a parte e senza crostini.",
-      "order_phrase_translation": "The chicken salad, please, with the dressing on the side and without croutons.",
+      "order_phrase": "Gli spaghetti al ragù, per favore, mezza porzione.",
+      "order_phrase_translation": "The spaghetti with meat sauce, please, a half portion.",
       "watch_out": [
-        "possibly mustard in the dressing"
+        "celery in the sauce"
       ],
-      "certainty": "low",
-      "certainty_reason": "Dressing and portion are unknown, which changes the calories a lot.",
+      "certainty": "medium",
+      "certainty_reason": "The menu does not say how big a half portion is.",
       "contains": [
-        "poultry",
         "gluten",
-        "mustard"
+        "meat",
+        "dairy",
+        "celery"
       ],
-      "short_name": "Chicken salad"
+      "short_name": "Spaghetti al ragù"
     }
   ],
   "avoid": [
@@ -115,16 +115,16 @@
       "reason": "Deep-fried, so a lot of oil."
     }
   ],
-  "allergen_note": "The menu lists no allergens; fish, gluten, milk and celery are common here.",
+  "allergen_note": "The menu lists no allergens; egg, gluten, milk and celery are common here.",
   "dishes_read": [
     "Bruschetta al pomodoro",
     "Minestrone di verdure",
-    "Insalata di pollo e rucola",
-    "Spaghetti Carbonara",
+    "Insalata con uova",
+    "Spaghetti al ragù",
     "Lasagne al forno",
     "Penne all'arrabbiata",
     "Risotto ai funghi",
-    "Branzino alla griglia",
+    "Pollo alla griglia",
     "Fritto misto",
     "Saltimbocca alla romana",
     "Tiramisù",
@@ -144,12 +144,12 @@
       "fit": "good"
     },
     {
-      "name": "Insalata di pollo e rucola",
+      "name": "Insalata con uova",
       "fit": "good"
     },
     {
-      "name": "Spaghetti Carbonara",
-      "fit": "poor"
+      "name": "Spaghetti al ragù",
+      "fit": "good"
     },
     {
       "name": "Lasagne al forno",
@@ -164,7 +164,7 @@
       "fit": "clash"
     },
     {
-      "name": "Branzino alla griglia",
+      "name": "Pollo alla griglia",
       "fit": "good"
     },
     {

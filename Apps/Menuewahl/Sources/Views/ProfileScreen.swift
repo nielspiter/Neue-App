@@ -53,12 +53,9 @@ struct ProfileScreen: View {
         .foregroundStyle(Farbe.tinte)
         .fixedSize(horizontal: false, vertical: true)
         .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 172)
-        .tischkarte()
-        .padding(.horizontal, schriftgrad.isAccessibilitySize ? 20 : 44)
-        .padding(.vertical, 36)
-        .background { Tischtuch() }
-        .clipped()
+        .frame(maxWidth: .infinity, minHeight: 150)
+        .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.horizontal, schriftgrad.isAccessibilitySize ? 20 : 24)
         .accessibilityElement(children: .combine)
     }
 

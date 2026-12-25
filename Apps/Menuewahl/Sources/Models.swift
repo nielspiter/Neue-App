@@ -277,7 +277,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     var certaintyReason: String
     /// Erkennbare Bestandteile laut Karte und Gerichtsname (z. B. "meat", "pork", "dairy"); leer = unbekannt.
     var contains: [String]
-    /// Kurzer Name für Knopf und Teller, z. B. „Wolfsbarsch“; leer, solange der Dienst ihn nicht liefert.
+    /// Kurzer Name für Knopf und Teller, z. B. „Grillhähnchen“; leer, solange der Dienst ihn nicht liefert.
     var shortName: String
     /// Einträge aus „Mag ich nicht“, die hier eine Hauptzutat sind (meldet der KI-Dienst); leer bei älteren Auswertungen.
     var mainDislikes: [String]
@@ -356,6 +356,18 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         if let heaviness { parts.append(heaviness.title.lowercasedFirst) }
         parts.append(T("protein.\(["low", "medium", "high"].contains(protein) ? protein : "medium")").lowercasedFirst)
         return parts.joined(separator: ", ") + "."
+    }
+
+    /// Nur die Eigenschaften, wenn das Lob schon oben steht: „Eher leicht, viel Eiweiß.“
+    var traits: String {
+        let eiweiss = T("protein.\(["low", "medium", "high"].contains(protein) ? protein : "medium")")
+        guard let heaviness else { return eiweiss + "." }
+        return heaviness.title + ", " + eiweiss.lowercasedFirst + "."
+    }
+
+    /// Lob und Allergie in einem Satz: „Passt super, aber erst fragen: Nüsse bei allen Gerichten unklar“.
+    func verdict(asking allergies: [Restriction]) -> String {
+        T(fitScore >= MenuInsights.goodFit ? "result.verdict" : "result.verdict.weak", MenuInsights.fitWord(fitScore), Restriction.list(allergies))
     }
 
     /// Grobe Stufe statt Scheinzahl: leicht, mittel oder schwer (aus der Mitte der Spanne).

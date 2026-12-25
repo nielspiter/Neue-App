@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Restaurants: das letzte als gedeckter Tisch, die übrigen als Zeilen.
+/// Restaurants: beim letzten die Teller groß, die übrigen als Zeilen mit ihrem Teller.
 struct PlacesView: View {
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
+    @State private var profile = DinerProfile(answers: OnboardingStore.load())
     let onScan: () -> Void
 
     private var places: [PlaceSummary] { MenuInsights.places(visits) }
@@ -26,24 +27,23 @@ struct PlacesView: View {
             }
             .seitengrund()
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear { profile = DinerProfile(answers: OnboardingStore.load()) }
         }
     }
 
     @ViewBuilder private var empty: some View {
         Seitentitel(titel: T("places.empty.title"), satz: T("places.empty.body"))
-        Tischtuch(karo: 25)
-            .frame(height: 220)
-            .overlay { Teller(durchmesser: 150) { EmptyView() }.accessibilityHidden(true) }
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .padding(.vertical, 20)
+        Speiseteller(bild: nil, durchmesser: 96)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 40)
         Button(T("scan.button"), action: onScan).buttonStyle(.primary)
     }
 
     @ViewBuilder private var list: some View {
-        Seitentitel(titel: T("tab.places"), satz: T("places.legend")).padding(.bottom, 14)
+        Seitentitel(titel: T("tab.places"), satz: T(visits.contains { $0.beispielbild(profile) != nil } ? "places.legend.pictures" : "places.legend")).padding(.bottom, 14)
         if let first = places.first {
             NavigationLink { PlaceDetailView(placeKey: first.key) } label: {
-                TischMitTellern(place: first, visits: visits(of: first))
+                TischMitTellern(place: first, visits: visits(of: first), profile: profile)
             }
             .buttonStyle(.plain)
             .padding(.bottom, 12)
@@ -77,10 +77,11 @@ struct PlacesView: View {
     }
 }
 
-/// Gedeckter Tisch: je gewähltem Gericht ein Teller, höchstens zwei, dann „+3“.
+/// Das letzte Restaurant: je gewähltem Gericht ein Teller mit seinem Namen, höchstens zwei.
 private struct TischMitTellern: View {
     let place: PlaceSummary
     let visits: [Visit]
+    let profile: DinerProfile
 
     private var dishes: [Visit] { visits.filter { $0.chosenRank != nil } }
 
@@ -90,30 +91,8 @@ private struct TischMitTellern: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Tischtuch(karo: 25)
-                .frame(height: 150)
-                .overlay {
-                    HStack(spacing: 28) {
-                        ForEach(dishes.prefix(2)) { visit in
-                            Teller(durchmesser: 126) {
-                                Tellertext(text: visit.plateName, groesse: 15, breite: 84)
-                            }
-                        }
-                    }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if dishes.count > 2 {
-                        Text("+\(dishes.count - 2)")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Farbe.aufTinte)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Farbe.tinte, in: Capsule())
-                            .padding(8)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        VStack(alignment: .leading, spacing: 18) {
+            if !dishes.isEmpty { plates }
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(place.name).font(.title3.weight(.semibold)).foregroundStyle(Farbe.tinte)
@@ -129,11 +108,31 @@ private struct TischMitTellern: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    private var plates: some View {
+        HStack(alignment: .top, spacing: 16) {
+            ForEach(dishes.prefix(2)) { visit in
+                VStack(spacing: 12) {
+                    Speiseteller(bild: visit.beispielbild(profile), durchmesser: 150, worte: [visit.plateName])
+                    // Ohne Bild steht der Name schon auf dem Teller.
+                    if visit.beispielbild(profile) != nil {
+                        Text(visit.plateName).font(.subheadline.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.7)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.top, 6)
+    }
 }
 
-/// Zeile für einen Besuch: Name und Tag, darunter das Gericht.
+/// Zeile für einen Besuch: Teller, Name und Tag, darunter das Gericht.
 struct BesuchZeile: View {
     @Environment(\.dynamicTypeSize) private var schriftgrad
+    @State private var profile = DinerProfile(answers: OnboardingStore.load())
     let title: String
     let visit: Visit
 
@@ -144,7 +143,8 @@ struct BesuchZeile: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 14) {
+            if !schriftgrad.isAccessibilitySize { Speiseteller(bild: visit.beispielbild(profile), durchmesser: 56) }
             VStack(alignment: .leading, spacing: 2) {
                 if schriftgrad.isAccessibilitySize {
                     name
@@ -167,7 +167,7 @@ struct BesuchZeile: View {
         .font(.body)
         .multilineTextAlignment(.leading)
         .padding(.vertical, 10)
-        .frame(minHeight: 74)
+        .frame(minHeight: 78)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -183,6 +183,10 @@ struct PlaceDetailView: View {
     let placeKey: String
 
     private var visits: [Visit] { allVisits.filter { MenuInsights.placeKey($0.restaurantName) == placeKey } }
+    private var showsPictures: Bool {
+        let profile = DinerProfile(answers: OnboardingStore.load())
+        return visits.contains { $0.beispielbild(profile) != nil }
+    }
 
     var body: some View {
         let place = MenuInsights.places(visits).first
@@ -206,6 +210,11 @@ struct PlaceDetailView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                if showsPictures {
+                    Text(T("bild.hinweis")).font(.footnote).foregroundStyle(Farbe.neben)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
@@ -219,14 +228,16 @@ struct PlaceDetailView: View {
 
     /// Das Gericht, das man hier am häufigsten nimmt, auf seinem Teller.
     private func favouritePlate(_ dish: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Tischtuch(karo: 25)
-                .frame(height: 196)
-                .overlay {
-                    Teller(durchmesser: 164) { Tellertext(text: dish, groesse: 17, breite: 109, zeilen: 4) }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Text(T("place.favourite")).font(.subheadline).foregroundStyle(Farbe.neben)
+        let profile = DinerProfile(answers: OnboardingStore.load())
+        let bild = visits.first { $0.chosenDish == dish }?.beispielbild(profile)
+        return VStack(alignment: .leading, spacing: 14) {
+            Speiseteller(bild: bild, durchmesser: 176, worte: [dish])
+                .overlay(alignment: .bottom) { if bild != nil { Bildschild() } }
+                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("place.favourite")).font(.subheadline).foregroundStyle(Farbe.neben)
+                Text(dish).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }

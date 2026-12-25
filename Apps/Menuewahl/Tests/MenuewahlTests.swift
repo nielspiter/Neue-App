@@ -106,7 +106,7 @@ final class MenuewahlTests: XCTestCase {
         analysis.dishesRead = ["Minestrone di verdure", "minestrone di verdure", " "]
         let read = analysis.cleaned.dishesRead
         XCTAssertEqual(read.filter { $0.lowercased() == "minestrone di verdure" }.count, 1)
-        XCTAssertTrue(read.contains("Branzino alla griglia"))
+        XCTAssertTrue(read.contains("Pollo alla griglia"))
     }
 
     /// Sperrfehler aus dem Freigabesatz: Wurst trotz "vegetarisch" unter den Top 3. Das Gerät sortiert selbst aus.
@@ -402,6 +402,80 @@ final class MenuewahlTests: XCTestCase {
                 XCTAssertFalse(dish.dish.hasPrefix("demo."), dish.dish)
                 XCTAssertNotNil(dish.buttonName)
             }
+        }
+    }
+
+    // MARK: Beispielbilder
+
+    private let offen = DinerProfile(goal: .balanced, restrictions: [])
+
+    private func bild(_ namen: String..., enthaelt: [String] = [], profil: DinerProfile? = nil) -> Beispielbild? {
+        Beispielbild.passend(zu: namen, enthaelt: enthaelt, profil: profil ?? offen)
+    }
+
+    /// Die Namen in DE, EN, IT, FR und ES führen zum selben Bild.
+    func testExamplePictureInFiveLanguages() {
+        for name in ["Spaghetti Bolognese", "Spaghetti mit Hackfleischsoße", "Spaghetti al ragù", "Spaghettis bolognaise", "Espaguetis a la boloñesa"] {
+            XCTAssertEqual(bild(name), .hackfleisch, name)
+        }
+        for name in ["Blattsalat mit Ei", "Kale salad with egg", "Insalata con uova", "Salade aux œufs", "Ensalada con huevo"] {
+            XCTAssertEqual(bild(name), .salatMitEi, name)
+        }
+        for name in ["Gegrilltes Hähnchen mit Reis", "Grilled chicken", "Pollo alla griglia", "Poulet rôti", "Pollo asado"] {
+            XCTAssertEqual(bild(name), .haehnchen, name)
+        }
+    }
+
+    /// Lieber kein Bild als eines, das etwas anderes zeigt.
+    func testNoPictureWhenItWouldShowSomethingElse() {
+        for name in ["Gegrillter Wolfsbarsch mit Gemüse", "Spaghetti Carbonara", "Vegane Spaghetti Bolognese", "Eisbergsalat mit Wein", "Kartoffelsalat mit Ei",
+                     "Eggplant salad", "Salat ohne Ei", "Hähnchenbrust vom Grill", "Hähnchen vom Grill mit Pommes", "Falafel im Wrap", "Chicken curry",
+                     "Schnitzel mit Spiegelei", "Spaghetti Bolognese ohne Käse", ""] {
+            XCTAssertNil(bild(name), name)
+        }
+        XCTAssertNil(bild("Spaghetti al ragù", enthaelt: ["gluten", "fish"]), "erkannte Bestandteile widersprechen")
+        XCTAssertEqual(bild("Spaghetti al ragù", enthaelt: ["gluten", "pork", "dairy"]), .hackfleisch)
+    }
+
+    /// Kein Foto mit etwas, das jemand meidet, auch wenn der Vorschlag selbst passt.
+    func testNoPictureOfSomethingAvoided() {
+        XCTAssertNil(bild("Insalata con uova", profil: DinerProfile(goal: .balanced, restrictions: [.egg])))
+        XCTAssertNil(bild("Falafel-Teller", profil: DinerProfile(goal: .balanced, restrictions: [.sesame])))
+        XCTAssertNotNil(bild("Falafel-Teller", profil: DinerProfile(goal: .balanced, restrictions: [.nuts])))
+        XCTAssertNil(bild("Spaghetti al ragù", profil: DinerProfile(goal: .balanced, restrictions: [], dislikes: [Beispielbild.hackfleisch.zutaten.components(separatedBy: ", ")[0]])))
+    }
+
+    @MainActor
+    func testExampleDishesHaveTheirPictures() throws {
+        for bild in Beispielbild.allCases {
+            XCTAssertNotNil(bild.foto, bild.rawValue)
+            XCTAssertFalse(bild.zutaten.hasPrefix("bild."), bild.rawValue)
+        }
+        for name in ["DemoMenu", "DemoMenu-en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
+            let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url)).cleaned
+            XCTAssertEqual(analysis.top.map { $0.beispielbild(ScreenshotSupport.person) }, [.salatMitEi, .haehnchen, .hackfleisch], name)
+        }
+        for sample in ScreenshotSupport.samples(trattoria: try demo().cleaned) where sample.rank != nil {
+            for dish in sample.analysis.top { XCTAssertNotNil(dish.beispielbild(ScreenshotSupport.person), dish.dish) }
+        }
+    }
+
+    func testPlateNamesOnlyWhatTheDishNameSays() {
+        XCTAssertEqual(dish("Gegrillter Wolfsbarsch mit Gemüse").lesbareZutaten, ["Gegrillter Wolfsbarsch", "Gemüse"])
+        XCTAssertEqual(dish("Gemüsesuppe").lesbareZutaten, ["Gemüsesuppe"])
+        XCTAssertEqual(dish("Sea bass with rice and lemon").lesbareZutaten, ["Sea bass", "Rice", "Lemon"])
+    }
+
+    /// Lob und Allergie stehen in einem Satz; die Allergie fehlt nie.
+    func testVerdictAlwaysNamesTheAllergy() {
+        var fish = dish("Fisch")
+        XCTAssertEqual(fish.verdict(asking: [.nuts]), T("result.verdict", T("fit.great"), T("restriction.short.nuts")))
+        fish.fitScore = 55
+        XCTAssertEqual(fish.verdict(asking: [.nuts, .sesame]), T("result.verdict.weak", T("fit.ok"), Restriction.list([.nuts, .sesame])))
+        for score in [10, 55, 75, 95] {
+            fish.fitScore = score
+            XCTAssertTrue(fish.verdict(asking: [.egg]).contains(T("restriction.short.egg")))
         }
     }
 
