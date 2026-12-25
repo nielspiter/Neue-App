@@ -79,6 +79,7 @@ private struct FormPage<Title: View, Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var edge = FooterEdge()
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
@@ -96,13 +97,14 @@ private struct FormPage<Title: View, Content: View>: View {
                     content
                     if big { saveButton.padding(.top, 24) }
                 }
+                .jkEnds(edge)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !big, endTyping == nil { saveButton.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4).jkFooter() }
+                if !big, endTyping == nil { saveButton.padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4).jkFooter(edge) }
             }
             .jkCoversStatusBar()
             .background(AppRecipe.page.ignoresSafeArea())

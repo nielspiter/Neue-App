@@ -63,7 +63,7 @@ S = {
  "seat.lastHarvest": ("Zuletzt: %1$@ am %2$@", "Last: %1$@ on %2$@"), "seat.lastSighting": ("%1$d × %2$@ gesehen am %3$@", "%1$d × %2$@ seen on %3$@"),
  # Revier zeichnen
  "draw.title": ("Revier zeichnen", "Draw hunting ground"),
- "draw.hint": ("Tippe die Ecken der Grenze nacheinander an. Punkte: %d", "Tap the corners of the boundary in order. Points: %d"),
+ "draw.hint": ("Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d", "Move the map until a corner of the boundary is in the crosshair. Points: %d"),
  "draw.undo": ("Zurück", "Undo"), "draw.done": ("Fertig", "Done"), "draw.name.title": ("Name des Reviers", "Name of the hunting ground"),
  "draw.name.placeholder": ("z. B. Hirschberg", "e.g. Deer Hill"), "draw.name.message": ("Etwa %@ ha", "About %@ ha"), "draw.defaultName": ("Revier %d", "Ground %d"),
  # Formulare
@@ -136,7 +136,7 @@ S = {
  "me.import.ok": ("%d Einträge eingelesen, schon vorhandene übersprungen.", "%d entries restored, existing ones skipped."),
  "me.import.fail": ("Diese Datei ist keine Sicherung der VentoMap.", "This file is not a VentoMap backup."),
  "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),
- "move.hint": ("Tippe auf die neue Stelle von „%@“.", "Tap the new spot for “%@”."),
+ "move.hint": ("Schiebe die Karte, bis die neue Stelle von „%@“ im Fadenkreuz liegt.", "Move the map until the new spot for “%@” is in the crosshair."),
  "move.here": ("Hierher (Fadenkreuz)", "Move here (crosshair)"),
  "draw.setHere": ("Punkt am Fadenkreuz setzen", "Add point at crosshair"),
  # Prüfung 22.12. (P1–P7, D1–D6)
@@ -275,7 +275,8 @@ S = {
  "seat.tightFrom": ("Ab %@ knapp", "Borderline from %@"),
  "seat.badFrom": ("Ab %@ passt nicht", "No fit from %@"),
  "seat.goodWith": ("Gut bei %@", "Good with %@"),
- "seat.fitsFromWind": ("Passt ab %1$@, dann kommt der Wind aus %2$@.", "Good from %1$@, when the wind comes from %2$@."),
+ "seat.nearMiss": ("Knapp daneben: Gut ist hier Wind aus %@", "Just off: this stand needs wind from %@"),
+ "light.asLong": ("So lange ist Büchsenlicht", "That is when shooting light ends"),
  "seat.showBetter": ("Passenden Sitz zeigen", "Show a stand that fits"),
  "seat.checkedOn": ("Zuletzt kontrolliert am %@", "Last checked on %@"),
  "wind.spoken": ("Wind aus %@", "Wind from the %@"),

@@ -118,7 +118,7 @@
 "seat.lastHarvest" = "Última: %1$@ el %2$@";
 "seat.lastSighting" = "%1$d × %2$@, avistamiento del %3$@";
 "draw.title" = "Dibujar el coto";
-"draw.hint" = "Toca las esquinas del límite en orden. Puntos: %d";
+"draw.hint" = "Mueve el mapa hasta que una esquina del límite quede en la retícula. Puntos: %d";
 "draw.undo" = "Deshacer";
 "draw.done" = "Listo";
 "draw.name.title" = "Nombre del coto";
@@ -224,7 +224,7 @@
 "me.import.fail" = "Este archivo no es una copia de VentoMap.";
 "move.button" = "Mover";
 "move.title" = "Mover instalación";
-"move.hint" = "Toca el nuevo lugar de «%@».";
+"move.hint" = "Mueve el mapa hasta que el nuevo lugar de «%@» quede en la retícula.";
 "move.here" = "Aquí (retícula)";
 "draw.setHere" = "Añadir punto en la retícula";
 "wind.asOf.apple" = "El Tiempo de Apple · a las %@";
@@ -357,7 +357,8 @@
 "seat.tightFrom" = "Justo a partir de las %@";
 "seat.badFrom" = "No va bien a partir de las %@";
 "seat.goodWith" = "Bien con %@";
-"seat.fitsFromWind" = "Bien a partir de las %1$@, con viento %2$@.";
+"seat.nearMiss" = "Por poco: aquí hace falta viento %@";
+"light.asLong" = "Hasta entonces hay luz de tiro";
 "seat.showBetter" = "Ver un puesto adecuado";
 "seat.checkedOn" = "Última revisión el %@";
 "wind.spoken" = "Viento del %@";

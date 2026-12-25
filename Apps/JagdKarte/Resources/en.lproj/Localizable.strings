@@ -118,7 +118,7 @@
 "seat.lastHarvest" = "Last: %1$@ on %2$@";
 "seat.lastSighting" = "%1$d × %2$@ seen on %3$@";
 "draw.title" = "Draw hunting ground";
-"draw.hint" = "Tap the corners of the boundary in order. Points: %d";
+"draw.hint" = "Move the map until a corner of the boundary is in the crosshair. Points: %d";
 "draw.undo" = "Undo";
 "draw.done" = "Done";
 "draw.name.title" = "Name of the hunting ground";
@@ -224,7 +224,7 @@
 "me.import.fail" = "This file is not a VentoMap backup.";
 "move.button" = "Move";
 "move.title" = "Move facility";
-"move.hint" = "Tap the new spot for “%@”.";
+"move.hint" = "Move the map until the new spot for “%@” is in the crosshair.";
 "move.here" = "Move here (crosshair)";
 "draw.setHere" = "Add point at crosshair";
 "wind.asOf.apple" = "Apple Weather · as of %@";
@@ -357,7 +357,8 @@
 "seat.tightFrom" = "Borderline from %@";
 "seat.badFrom" = "No fit from %@";
 "seat.goodWith" = "Good with %@";
-"seat.fitsFromWind" = "Good from %1$@, when the wind comes from %2$@.";
+"seat.nearMiss" = "Just off: this stand needs wind from %@";
+"light.asLong" = "That is when shooting light ends";
 "seat.showBetter" = "Show a stand that fits";
 "seat.checkedOn" = "Last checked on %@";
 "wind.spoken" = "Wind from the %@";

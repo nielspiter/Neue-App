@@ -118,7 +118,7 @@
 "seat.lastHarvest" = "Zuletzt: %1$@ am %2$@";
 "seat.lastSighting" = "%1$d × %2$@ gesehen am %3$@";
 "draw.title" = "Revier zeichnen";
-"draw.hint" = "Tippe die Ecken der Grenze nacheinander an. Punkte: %d";
+"draw.hint" = "Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d";
 "draw.undo" = "Zurück";
 "draw.done" = "Fertig";
 "draw.name.title" = "Name des Reviers";
@@ -224,7 +224,7 @@
 "me.import.fail" = "Diese Datei ist keine Sicherung der VentoMap.";
 "move.button" = "Verschieben";
 "move.title" = "Einrichtung verschieben";
-"move.hint" = "Tippe auf die neue Stelle von „%@“.";
+"move.hint" = "Schiebe die Karte, bis die neue Stelle von „%@“ im Fadenkreuz liegt.";
 "move.here" = "Hierher (Fadenkreuz)";
 "draw.setHere" = "Punkt am Fadenkreuz setzen";
 "wind.asOf.apple" = "Apple Wetter · Stand %@";
@@ -357,7 +357,8 @@
 "seat.tightFrom" = "Ab %@ knapp";
 "seat.badFrom" = "Ab %@ passt nicht";
 "seat.goodWith" = "Gut bei %@";
-"seat.fitsFromWind" = "Passt ab %1$@, dann kommt der Wind aus %2$@.";
+"seat.nearMiss" = "Knapp daneben: Gut ist hier Wind aus %@";
+"light.asLong" = "So lange ist Büchsenlicht";
 "seat.showBetter" = "Passenden Sitz zeigen";
 "seat.checkedOn" = "Zuletzt kontrolliert am %@";
 "wind.spoken" = "Wind aus %@";

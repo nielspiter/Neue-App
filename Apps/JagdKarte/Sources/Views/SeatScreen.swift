@@ -112,6 +112,15 @@ struct SeatScreen: View {
                     WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: color, lineWidth: 1.6)
                 }
             }
+            // Zum Blatt hin läuft die Karte aus, sonst steht dort ein loses Stück der Grenze.
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                LinearGradient(stops: [.init(color: AppRecipe.page.opacity(0), location: 0), .init(color: AppRecipe.page.opacity(0.88), location: 0.7),
+                                       .init(color: AppRecipe.page, location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 64)
+                AppRecipe.page.frame(height: SeatFrame.overlap)
+            }
+            .allowsHitTesting(false)
             marks(frame, map).position(frame.mid)
         }
         .frame(width: frame.size.width, height: frame.size.height)
@@ -123,11 +132,9 @@ struct SeatScreen: View {
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(slot.map { WindText.spoken($0.direction, $0.strength) + ", " + outlook.fit.title } ?? seat.kind.title)
-        // Nach dem Vorlesetext: Der Verweis auf die Datenquellen bleibt so für VoiceOver erreichbar.
-        .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 6) }
     }
 
-    /// Quellen von Wind und Karte in einer Zeile, in langen Sprachen untereinander.
+    /// Quellen von Wind und Karte in einer Zeile, in langen Sprachen untereinander. Sie stehen im Blatt: Auf der Karte lief die Grenze hindurch.
     private var credits: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -141,7 +148,6 @@ struct SeatScreen: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .modifier(Halo())
     }
 
     @ViewBuilder private var weatherCredit: some View {
@@ -217,6 +223,7 @@ struct SeatScreen: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             buttons.padding(.top, 18)
+            credits.padding(.top, 14)
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)

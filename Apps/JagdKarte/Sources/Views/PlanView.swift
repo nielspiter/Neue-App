@@ -110,6 +110,7 @@ struct PlanView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var wind = WindDir.sw
+    @State private var edge = FooterEdge()
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
@@ -148,13 +149,14 @@ struct PlanView: View {
                 .padding(.top, 16)
                 if big { foot.padding(.top, 20) }
             }
+            .jkEnds(edge)
             .padding(.top, 2)
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !big { foot.padding(.horizontal, 20).padding(.vertical, 8).jkFooter() }
+            if !big { foot.padding(.horizontal, 20).padding(.vertical, 8).jkFooter(edge) }
         }
         .jkCoversStatusBar()
         .background(AppRecipe.page.ignoresSafeArea())

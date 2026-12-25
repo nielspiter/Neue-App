@@ -476,8 +476,8 @@
   "en": "Draw hunting ground"
  },
  "draw.hint": {
-  "de": "Tippe die Ecken der Grenze nacheinander an. Punkte: %d",
-  "en": "Tap the corners of the boundary in order. Points: %d"
+  "de": "Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d",
+  "en": "Move the map until a corner of the boundary is in the crosshair. Points: %d"
  },
  "draw.undo": {
   "de": "Zurück",
@@ -900,8 +900,8 @@
   "en": "Move facility"
  },
  "move.hint": {
-  "de": "Tippe auf die neue Stelle von „%@“.",
-  "en": "Tap the new spot for “%@”."
+  "de": "Schiebe die Karte, bis die neue Stelle von „%@“ im Fadenkreuz liegt.",
+  "en": "Move the map until the new spot for “%@” is in the crosshair."
  },
  "move.here": {
   "de": "Hierher (Fadenkreuz)",
@@ -1431,9 +1431,13 @@
   "de": "Gut bei %@",
   "en": "Good with %@"
  },
- "seat.fitsFromWind": {
-  "de": "Passt ab %1$@, dann kommt der Wind aus %2$@.",
-  "en": "Good from %1$@, when the wind comes from %2$@."
+ "seat.nearMiss": {
+  "de": "Knapp daneben: Gut ist hier Wind aus %@",
+  "en": "Just off: this stand needs wind from %@"
+ },
+ "light.asLong": {
+  "de": "So lange ist Büchsenlicht",
+  "en": "That is when shooting light ends"
  },
  "seat.showBetter": {
   "de": "Passenden Sitz zeigen",

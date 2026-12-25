@@ -160,8 +160,9 @@ enum SeatText {
             if outlook.change != nil { return note(outlook, good: good) + "." }
             return T("wind.scentTo", WindDir.nearest(wind.scentDegrees).longTitle) + "."
         }
-        if let next = outlook.nextGood { return T("seat.fitsFromWind", hour(next.date), next.direction.title) }
-        return T("seat.better", orList(good.map(\.title)))
+        // Erst warum, dann ab wann.
+        let why = T(outlook.fit == .borderline ? "seat.nearMiss" : "seat.better", orList(good.map(\.title))) + "."
+        return outlook.nextGood.map { why + " " + T("seat.fitsFrom", hour($0.date)) + "." } ?? why
     }
 
     /// „aus SW 3 Bft“, ohne Stärke nur „aus SW“.

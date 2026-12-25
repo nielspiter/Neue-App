@@ -75,6 +75,11 @@ struct MapScreen: View {
     /// Läuft jede Minute mit, damit Büchsenlicht und Stunden stimmen.
     @State private var now = ScreenshotSupport.now
 
+    /// Gemessene Höhe der unteren Karte: Apples Zeile und die Wetterquelle stehen immer knapp darüber, in jeder Sprache und Schriftgröße.
+    @State private var cardHeight: CGFloat = 164
+    /// Die leere Karte wurde berührt: Statt des Beispiels ist die laufende Karte zu sehen.
+    @State private var explored = false
+
     static let space = "jk.map"
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
@@ -86,6 +91,11 @@ struct MapScreen: View {
     private var near: Bool { span < 0.010 }
     private var lineColor: Color { kind == .standard ? AppRecipe.ink : .white }
     private var openSeat: Facility? { facilities.first { $0.id == focus.seatID } }
+
+    /// Beispiel nur, solange wirklich noch nichts eingetragen ist.
+    private var showsExample: Bool {
+        !explored && !isAiming && reviere.isEmpty && facilities.isEmpty && harvests.isEmpty && sightings.isEmpty
+    }
 
     // MARK: Wind und Licht
 
@@ -103,17 +113,7 @@ struct MapScreen: View {
     }
 
     var body: some View {
-        ZStack {
-            map.ignoresSafeArea().accessibilityHidden(openSeat != nil)
-            if !drawing, moving == nil { header.accessibilityHidden(openSeat != nil) }
-            footer.accessibilityHidden(openSeat != nil)
-            if let seat = openSeat {
-                SeatScreen(seat: seat, timeline: timeline, hour: hour, near: location.last, onEntry: onEntry,
-                           onMove: { focus.seatID = nil; moving = seat; aim(at: seat.coord, span: 0.008) }, onEdit: { editing = seat })
-                    .transition(.opacity)
-            }
-        }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: focus.seatID)
+        layers
         .onAppear(perform: frameCamera)
         // Datenschutz: an Apple Wetter geht nur der gerundete Reviermittelpunkt, nie der eigene Standort.
         // Läuft neu, wenn ein anderes Revier gewählt, seine Grenze geändert oder es gelöscht wird.
@@ -161,6 +161,33 @@ struct MapScreen: View {
             if ScreenshotSupport.lastHour, hour == nil { hour = timeline.picks.last?.date }
             if ScreenshotSupport.open == "seat", focus.seatID == nil { focus.seatID = facilities.first { $0.name == DemoData.photoSeat }?.id }
             if ScreenshotSupport.open == "wind" { showWind = true }
+        }
+    }
+
+    private var layers: some View {
+        ZStack {
+            map.ignoresSafeArea().accessibilityHidden(openSeat != nil)
+            if showsExample {
+                ExampleGround(kind: kind, top: headBottom + 16, bottom: mapBottom + 44)
+                    .contentShape(Rectangle())
+                    // Berühren holt die laufende Karte am eigenen Ort hervor.
+                    .gesture(DragGesture(minimumDistance: 0).onEnded { _ in explored = true })
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
+            if !drawing, moving == nil { header.accessibilityHidden(openSeat != nil) }
+            footer.accessibilityHidden(openSeat != nil)
+            if let seat = openSeat {
+                SeatScreen(seat: seat, timeline: timeline, hour: hour, near: location.last, onEntry: onEntry,
+                           onMove: { focus.seatID = nil; moving = seat; aim(at: seat.coord, span: 0.008) }, onEdit: { editing = seat })
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: focus.seatID)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: showsExample)
+        // Wird die untere Karte höher oder niedriger, passt sich der Ausschnitt an, solange niemand die Karte selbst bewegt hat.
+        .onChange(of: cardHeight) { _, _ in
+            if currentRevier != nil, !isAiming, !position.positionedByUser, !position.followsUserLocation { frameCamera() }
         }
     }
 
@@ -232,8 +259,7 @@ struct MapScreen: View {
             .mapControls { MapCompass(); MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
             // Beim Zeichnen und Verschieben oben und unten gleich viel: Nur dann ist die gemeldete Kartenmitte genau die Bildmitte mit dem Fadenkreuz.
-            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : reviere.isEmpty ? 120 : big ? 262 : 230, leading: 16,
-                                        bottom: isAiming ? 266 : big ? 296 : 266, trailing: 16))
+            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : headBottom + 10, leading: 16, bottom: isAiming ? 266 : mapBottom, trailing: 16))
             .onMapCameraChange(frequency: .continuous) { ctx in
                 let c = Coord(ctx.camera.centerCoordinate)
                 mapCenter = c
@@ -242,7 +268,6 @@ struct MapScreen: View {
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .overlay {
-                if reviere.isEmpty, !drawing { ExampleOutline().allowsHitTesting(false) }
                 if isAiming { Crosshair().allowsHitTesting(false) }
             }
             .onTapGesture(coordinateSpace: .named(Self.space)) { point in
@@ -374,7 +399,7 @@ struct MapScreen: View {
             // Deckt bis unter die letzte Zeile, dann schnell aus, damit die Grenze oben klar bleibt.
             LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: reviere.isEmpty ? 0.7 : 0.88),
                                    .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .frame(height: reviere.isEmpty ? 130 : big ? 275 : 252)
+                .frame(height: reviere.isEmpty ? 130 : headBottom / 0.88)
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
@@ -426,55 +451,73 @@ struct MapScreen: View {
         .accessibilityLabel(T("map.layers"))
     }
 
-    /// Wind groß, rechts was er heißt: wie viele Sitze passen und wie lange Büchsenlicht ist.
+    /// Eine Zeile: links der Wind, rechts was er heißt. Das Büchsenlicht steht unten bei der besten Wahl, die Quelle bei den Angaben zur Karte.
     private var conditions: some View {
-        let light = place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) }.map(\.line)
         let value: String = slot.map { WindText.spoken($0.direction, $0.strength) } ?? T("wind.choose")
-        let spoken: [String?] = [value, windCaption, countLine, light]
+        let spoken: [String?] = [value, windCaption, countLine]
         return VStack(alignment: .leading, spacing: 0) {
-            // Apples Zeichen und die Datenquellen stehen unten bei den Angaben zur Karte (`footer`).
-            if !big { Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true) }
-            Button { showWind = true } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    windValue
-                    if !big {
-                        Group {
-                            if let countLine { Text(countLine).jk(20, .semibold).foregroundStyle(AppRecipe.ink) }
-                            if let light { Text(light).jk(15).foregroundStyle(AppRecipe.muted) }
+            if showsWindRow {
+                Button { showWind = true } label: {
+                    HStack(alignment: .lastTextBaseline, spacing: 12) {
+                        windValue.layoutPriority(1)
+                        if !big, let countLine {
+                            Spacer(minLength: 0)
+                            Text(countLine).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                                .multilineTextAlignment(.trailing).lineLimit(2).minimumScaleFactor(0.8)
                         }
-                        .lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    if big, let light { Text(light).jk(20).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true) }
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ", "))
+                .accessibilityHint(T("wind.choose"))
+                .accessibilityAddTraits(.isButton)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ", "))
-            .accessibilityHint(T("wind.choose"))
-            .accessibilityAddTraits(.isButton)
+            if showsCaption { Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted).lineLimit(1).minimumScaleFactor(0.7).accessibilityHidden(showsWindRow) }
         }
     }
+
+    /// Fehlt der Wind, fragt die Karte unten danach; ein zweiter Knopf oben wäre doppelt.
+    private var showsWindRow: Bool { slot != nil || revierSeats.isEmpty }
+
+    /// Nur was vom Üblichen abweicht, bekommt eine eigene Zeile: Wind von Hand, ein älterer Wert, eine andere Stunde ohne Sitze oder kein Wind.
+    private var showsCaption: Bool {
+        guard let slot else { return wind.forecastFailed }
+        if !wind.fromForecast { return true }
+        return slot.isNow ? wind.isOld(now: now) : countLine == nil
+    }
+
+    /// Unterkante des Kopfs, vom oberen Bildschirmrand gemessen.
+    private var headBottom: CGFloat {
+        guard !reviere.isEmpty else { return 110 }
+        let rows: CGFloat = showsWindRow ? (big ? 60 : 40) : 0
+        let caption: CGFloat = showsCaption ? (big ? 34 : 19) : 0
+        return (big ? 120 : 108) + rows + caption
+    }
+
+    /// So hoch ist der untere Teil bis knapp über die Karte mit der besten Wahl. Dort beginnt Apples Zeile mit Zeichen und „Rechtliche Informationen“.
+    private var mapBottom: CGFloat { 106 + cardHeight + 4 }
 
     @ViewBuilder private var windValue: some View {
         if let slot {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Text(WindText.word(slot.direction).trimmingCharacters(in: .whitespaces)).jk(17).foregroundStyle(AppRecipe.muted)
-                Text(WindText.short(slot.direction, slot.strength)).jk(52, .light).foregroundStyle(AppRecipe.ink)
+                Text(WindText.short(slot.direction, slot.strength)).jk(40, .light).foregroundStyle(AppRecipe.ink)
                     .contentTransition(reduceMotion ? .identity : .opacity)
                 if slot.strength != nil { Text("Bft").jk(17).foregroundStyle(AppRecipe.muted) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             // Große Ziffern bringen viel leere Zeilenhöhe mit.
-            .padding(.vertical, -4)
+            .padding(.vertical, -3)
         } else {
             HStack(spacing: 6) {
                 Text(T("wind.choose")).jk(26, .semibold)
                 Image(systemName: "chevron.right").jk(15, .semibold)
             }
             .foregroundStyle(AppRecipe.ink)
-            .frame(minHeight: 50)
+            .frame(minHeight: 40)
         }
     }
 
@@ -490,7 +533,8 @@ struct MapScreen: View {
     private var countLine: String? {
         guard let slot, !revierSeats.isEmpty, revierSeats.contains(where: { !$0.goodWinds.isEmpty }) else { return nil }
         let count = revierSeats.filter { $0.fit(slot.direction) == .good }.count
-        if slot.isNow { return count == 0 ? T("map.fit.now.none") : count == 1 ? T("map.fit.now.one") : T("map.fit.now", count) }
+        // Passt jetzt keiner, sagt es schon die Karte unten.
+        if slot.isNow { return count == 0 ? nil : count == 1 ? T("map.fit.now.one") : T("map.fit.now", count) }
         let time = SeatText.hour(slot.date)
         return count == 0 ? T("map.fit.at.none", time) : count == 1 ? T("map.fit.at.one", time) : T("map.fit.at", count, time)
     }
@@ -498,6 +542,7 @@ struct MapScreen: View {
     private func locate() {
         if location.isDenied { locationDenied = true; return }
         location.request()
+        explored = true
         position = .userLocation(fallback: position)
     }
 
@@ -511,26 +556,53 @@ struct MapScreen: View {
             } else if drawing {
                 drawBar.padding(.bottom, 20)
             } else {
-                HStack(alignment: .bottom, spacing: 12) {
-                    // Woher der Wind kommt, gleich über Apples Zeichen zur Karte.
-                    if !reviere.isEmpty, wind.fromForecast, wind.direction != nil { WeatherCredit().modifier(Halo()) }
-                    Spacer(minLength: 0)
-                    if !big {
-                        Button(action: locate) { RoundIcon(symbol: "location", floats: true) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("map.locate"))
-                    }
+                if !big {
+                    Button(action: locate) { RoundIcon(symbol: "location", floats: true) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("map.locate"))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        // Darunter steht die Zeile mit den Quellen von Karte und Wetter.
+                        .padding(.bottom, 40)
                 }
-                // Etwas höher als im Entwurf: darunter stehen Apples rechtliche Hinweise.
-                .padding(.bottom, 32)
-                Group { if reviere.isEmpty { firstRevier } else { choiceCard } }
+                VStack(spacing: 0) { if reviere.isEmpty { firstRevier } else { choiceCard } }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { cardHeight = $0 }
                     .padding(.bottom, 106)
             }
+        }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottom) {
+            // Dieselbe Grundlinie wie Apples Zeichen links.
+            if !isAiming { credits.padding(.bottom, mapBottom + 8) }
         }
         .padding(.horizontal, 16)
         .ignoresSafeArea(edges: .bottom)
         // Auf der Karte wächst die Schrift nur begrenzt, sonst verdecken die Felder das Revier. Dieselben Angaben stehen größer im Reiter „Ansitz“.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// So breit ist Apples eigene Angabe zur Karte in der längsten Sprache (Niederländisch), gemessen auf Gerätefotos. Dort steht nie etwas von uns.
+    private static let appleMarks: CGFloat = 192
+
+    /// Quelle des Winds rechts neben Apples Angabe zur Karte; reicht der Platz nicht, eine Zeile darüber.
+    @ViewBuilder private var credits: some View {
+        if showsExample {
+            MapCredit().modifier(Halo()).frame(maxWidth: .infinity, alignment: .leading)
+        } else if !reviere.isEmpty, wind.fromForecast, wind.direction != nil {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    Color.clear.frame(width: Self.appleMarks, height: 1).allowsHitTesting(false)
+                    Spacer(minLength: 0)
+                    WeatherCredit()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    WeatherCredit()
+                    Color.clear.frame(height: 24).allowsHitTesting(false)
+                }
+                .padding(.leading, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .modifier(Halo())
+        }
     }
 
     /// Noch kein Revier: was es bringt und der eine Knopf dazu.
@@ -583,10 +655,13 @@ struct MapScreen: View {
                         if let best {
                             if !big { Text(T(timeline.hasForecast ? "sit.best.today" : "sit.best.now")).jk(13, .medium).foregroundStyle(AppRecipe.muted) }
                             Text(best.name).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
-                            FitLabel(fit: .good, text: SeatText.state(timeline.outlook(good: best.goodWinds)))
+                            let outlook = timeline.outlook(good: best.goodWinds)
+                            FitLabel(fit: .good, text: SeatText.state(outlook))
+                            if let light = lightLine(outlook) { Text(light).jk(15).foregroundStyle(AppRecipe.muted) }
                         } else if let message {
                             Text(message.title).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
                             if let detail = message.detail { Text(detail).jk(15).foregroundStyle(AppRecipe.muted) }
+                            if let light = lightLine(nil) { Text(light).jk(15).foregroundStyle(AppRecipe.muted) }
                         }
                     }
                     .multilineTextAlignment(.leading)
@@ -602,6 +677,12 @@ struct MapScreen: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// Büchsenlicht unter dem Urteil. Passt der Sitz genau so lange, steht die Uhrzeit schon darüber und wird nicht wiederholt.
+    private func lightLine(_ outlook: SeatOutlook?) -> String? {
+        if outlook?.fitsToTheEnd == true { return T("light.asLong") }
+        return place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) }.map(\.line)
     }
 
     /// Es fehlt noch etwas: ein Satz und der Knopf dazu.
@@ -785,9 +866,11 @@ struct MapScreen: View {
         let south = lats.min() ?? 0, north = lats.max() ?? 0, west = lons.min() ?? 0, east = lons.max() ?? 0
         let tall = north - south, wide = east - west
         // Unten mehr Rand: Dort stehen Apples Zeichen, „Rechtliche Informationen“ und die Wetterquelle, die Grenze läuft nicht hindurch.
-        let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * 0.06, longitude: (west + east) / 2)
+        // Bei sehr großer Schrift sind es zwei Zeilen über einem kleineren Bild.
+        let above = 0.025, below = big ? 0.26 : 0.145
+        let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * (below - above) / 2, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.
-        let span = MKCoordinateSpan(latitudeDelta: max(tall * 1.17, 0.002), longitudeDelta: max(wide * 1.03, 0.002))
+        let span = MKCoordinateSpan(latitudeDelta: max(tall * (1 + above + below), 0.002), longitudeDelta: max(wide * 1.03, 0.002))
         position = .region(MKCoordinateRegion(center: center, span: span))
     }
 }
@@ -830,34 +913,49 @@ enum MapVeil {
     }
 }
 
-/// Leere Karte: So sieht eine Grenze aus. Gepunktet, blass und mit dem Wort „Beispiel“, damit sie niemand für echt hält.
-private struct ExampleOutline: View {
-    private static let corners: [CGPoint] = [
-        CGPoint(x: -820, y: 760), CGPoint(x: -100, y: 960), CGPoint(x: 760, y: 860), CGPoint(x: 900, y: 60), CGPoint(x: 620, y: -640), CGPoint(x: -560, y: -560)
-    ]
+/// Leere Karte: das Beispiel-Revier mit einem Sitz und seiner Fahne auf einem fertigen Kartenbild. Anders als die laufende Karte zeigt es nie
+/// halb geladene Kacheln; ohne Netz bleibt eine ruhige graue Fläche. Das Wort „Beispiel“ und die gepunktete Grenze sagen, dass nichts davon echt ist.
+private struct ExampleGround: View {
+    let kind: MapKind
+    /// Freier Platz zwischen Kopf und unterer Karte.
+    let top: CGFloat
+    let bottom: CGFloat
 
     var body: some View {
         GeometryReader { g in
-            let points = Self.corners.map { CGPoint(x: g.size.width / 2 + ($0.x - 60) * 0.165, y: 345 - ($0.y - 140) * 0.165) }
+            let room = max(g.size.height - top - bottom, 160)
+            let half = min(g.size.width / 2 - 20, room / 2)
+            // Das Beispiel-Revier misst gut 1000 m von der Mitte bis zum Rand.
+            let fit = RevierFit(around: DemoData.center, meters: 1060, radius: half, mid: CGPoint(x: g.size.width / 2, y: top + room / 2))
+            let line = kind == .standard ? AppRecipe.ink : Color.white
             ZStack(alignment: .topLeading) {
-                Path { p in
-                    p.addLines(points)
-                    p.closeSubpath()
+                MapImage(fit: fit, size: g.size, kind: kind)
+                Canvas { ctx, size in
+                    let ground = fit.path(DemoData.boundary)
+                    var veil = Path(CGRect(origin: .zero, size: size))
+                    veil.addPath(ground)
+                    ctx.fill(veil, with: .color(kind == .standard ? AppRecipe.veil : .black.opacity(0.42)), style: FillStyle(eoFill: true))
+                    ctx.stroke(ground, with: .color(line.opacity(0.75)), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round, dash: [0.1, 7.5]))
+                    if let seat = Self.seat {
+                        WindArt.plume(ctx, at: fit.point(seat.coord), length: fit.length(meters: ScentFlag.length(3)), bearing: WindDir.sw.scentDegrees, color: AppRecipe.flagGood)
+                    }
                 }
-                .stroke(AppRecipe.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 7.5]))
-                .opacity(0.38)
-                ForEach(points.indices, id: \.self) { i in
-                    Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink.opacity(0.38), lineWidth: 2.5))
-                        .frame(width: 14, height: 14)
-                        .position(points[i])
+                if let seat = Self.seat {
+                    let p = fit.point(seat.coord)
+                    SeatPin(fit: .good).position(p)
+                    Text(seat.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(AppRecipe.ink).fixedSize()
+                        .modifier(Halo())
+                        .position(x: p.x, y: p.y + 30)
                 }
-                Text(T("map.example")).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                Text(T("map.example")).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.ink).fixedSize()
                     .modifier(Halo())
-                    .position(x: points[0].x + 58, y: points[0].y + 38)
+                    .position(fit.point(Coord(lat: DemoData.center.lat - 0.0035, lon: DemoData.center.lon + 0.0025)))
             }
         }
         .accessibilityHidden(true)
     }
+
+    private static var seat: SeatMark? { SampleGround.seats.first }
 }
 
 /// Wind für heute: von Hand, auf Wunsch aus Apple Wetter.

@@ -118,7 +118,7 @@
 "seat.lastHarvest" = "Ostatnio: %1$@, %2$@";
 "seat.lastSighting" = "%1$d × %2$@, obserwacja %3$@";
 "draw.title" = "Narysuj łowisko";
-"draw.hint" = "Dotknij kolejno narożników granicy. Punkty: %d";
+"draw.hint" = "Przesuń mapę, aż narożnik granicy znajdzie się w celowniku. Punkty: %d";
 "draw.undo" = "Cofnij";
 "draw.done" = "Gotowe";
 "draw.name.title" = "Nazwa łowiska";
@@ -224,7 +224,7 @@
 "me.import.fail" = "Ten plik nie jest kopią VentoMap.";
 "move.button" = "Przesuń";
 "move.title" = "Przesuń urządzenie";
-"move.hint" = "Dotknij nowego miejsca dla „%@”.";
+"move.hint" = "Przesuń mapę, aż nowe miejsce dla „%@” znajdzie się w celowniku.";
 "move.here" = "Tutaj (celownik)";
 "draw.setHere" = "Dodaj punkt w celowniku";
 "wind.asOf.apple" = "Pogoda Apple · stan na %@";
@@ -357,7 +357,8 @@
 "seat.tightFrom" = "Od %@ na granicy";
 "seat.badFrom" = "Od %@ nie pasuje";
 "seat.goodWith" = "Pasuje przy %@";
-"seat.fitsFromWind" = "Pasuje od %1$@, przy wietrze %2$@.";
+"seat.nearMiss" = "Tuż obok: tu dobry jest wiatr z %@";
+"light.asLong" = "Do tej pory jest światło";
 "seat.showBetter" = "Pokaż pasującą ambonę";
 "seat.checkedOn" = "Ostatnia kontrola: %@";
 "wind.spoken" = "Kierunek wiatru: %@";

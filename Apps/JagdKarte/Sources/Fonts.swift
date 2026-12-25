@@ -79,10 +79,13 @@ extension View {
         }
     }
 
-    /// Feste Fläche am unteren Rand: deckend, mit feiner Linie als Oberkante. Kein Verlauf, damit keine Zeile halb ausgeblendet dasteht.
-    func jkFooter() -> some View {
-        background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { JKLine() }
+    /// Feste Fläche am unteren Rand: deckend, kein Verlauf, damit keine Zeile halb ausgeblendet dasteht.
+    /// Die Linie als Oberkante erscheint nur, solange Inhalt (`jkEnds`) darunter durchrollt.
+    func jkFooter(_ edge: FooterEdge) -> some View { modifier(JKFooter(edge: edge)) }
+
+    /// Merkt sich, wo der rollende Inhalt endet.
+    func jkEnds(_ edge: FooterEdge) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY.rounded() } action: { edge.contentEnd = $0 }
     }
 
     /// Unterseite: Titel klein in der Leiste, Grund der App.
@@ -91,6 +94,26 @@ extension View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/// Wo der Inhalt endet und wo der feste Fuß beginnt. Nur der Fuß liest mit, die Seite zeichnet beim Rollen nicht neu.
+@Observable
+final class FooterEdge {
+    var contentEnd: CGFloat = 0
+    var footTop: CGFloat = .infinity
+    /// Inhalt liegt unter dem Fuß.
+    var isCovering: Bool { contentEnd > footTop + 1 }
+}
+
+private struct JKFooter: ViewModifier {
+    let edge: FooterEdge
+
+    func body(content: Content) -> some View {
+        content
+            .background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { if edge.isCovering { JKLine() } }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY.rounded() } action: { edge.footTop = $0 }
     }
 }
 

@@ -112,6 +112,7 @@ struct PremiumView: View {
     @State private var isRestoring = false
     @State private var message: String?
     @State private var reminder: Reminders.Promise = .none
+    @State private var edge = FooterEdge()
 
     private var purchases: Purchases { core.purchases }
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -163,6 +164,7 @@ struct PremiumView: View {
 
     private func page(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0, content: content)
+            .jkEnds(edge)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -228,7 +230,7 @@ struct PremiumView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .jkFooter()
+        .jkFooter(edge)
     }
 
     // MARK: Sehr große Schrift
@@ -258,7 +260,6 @@ struct PremiumView: View {
 
     private var largeFoot: some View {
         VStack(spacing: 0) {
-            JKLine()
             VStack(spacing: 12) {
                 if let selected {
                     Text(selected.foot).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -268,7 +269,7 @@ struct PremiumView: View {
             .padding(.horizontal, 20)
             .padding(.top, 12)
         }
-        .background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
+        .jkFooter(edge)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 

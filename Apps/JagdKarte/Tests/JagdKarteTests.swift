@@ -453,6 +453,29 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(day.outlook(good: []).fit, .unknown)
     }
 
+    /// „Knapp“ und „passt nicht“ sagen zuerst, welcher Wind hier gut wäre, dann ab wann es heute passt.
+    func testAdviceGivesTheReason() {
+        let day = turningDay()
+        let good: [WindDir] = [.w, .nw]
+        let tight = SeatText.advice(day.outlook(good: good), good: good, wind: .sw)
+        let winds = orList(good.map(\.title))
+        XCTAssertTrue(tight.hasPrefix(T("seat.nearMiss", winds) + "."), tight)
+        XCTAssertTrue(tight.hasSuffix(T("seat.fitsFrom", SeatText.hour(at(2026, 12, 20, 16, 0))) + "."), tight)
+        let north: [WindDir] = [.n, .ne]
+        XCTAssertEqual(SeatText.advice(day.outlook(good: north), good: north, wind: .sw), T("seat.better", orList(north.map(\.title))) + ".")
+    }
+
+    /// Die Linie über dem festen Fuß erscheint nur, solange Inhalt darunterliegt.
+    func testFooterLineOnlyOverContent() {
+        let edge = FooterEdge()
+        XCTAssertFalse(edge.isCovering)
+        edge.footTop = 700
+        edge.contentEnd = 690
+        XCTAssertFalse(edge.isCovering)
+        edge.contentEnd = 760
+        XCTAssertTrue(edge.isCovering)
+    }
+
     /// Passt länger vor passt kürzer, dann der nähere Sitz, dann der Name. „Knapp“ ist nie die beste Wahl.
     func testBestChoice() {
         let day = turningDay()
