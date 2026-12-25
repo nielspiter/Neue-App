@@ -249,7 +249,9 @@ final class BandTests: XCTestCase {
     /// Beim Ziehen im ganzen Streifen bleibt die Stelle unter dem Finger, auch an den Rändern.
     func testDraggedLensKeepsThePlaceUnderTheFinger() throws {
         let spans = (0..<30).map { index -> (Double, Double, Band.Voice) in
-            (Double(index) * 20, Double(index + 1) * 20, index % 2 == 0 ? .first : .me)
+            let start = Double(index) * 20
+            let voice: Band.Voice = index.isMultiple(of: 2) ? .first : .me
+            return (start, start + 20, voice)
         }
         let talk = band(spans, duration: 600)
         for share in [0.0, 0.25, 0.5, 0.9, 1.0] {
