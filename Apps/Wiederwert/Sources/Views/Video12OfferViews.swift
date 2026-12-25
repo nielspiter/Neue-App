@@ -639,7 +639,7 @@ struct OfferPublishSheet: View {
         .navigationDestination(isPresented: $reviews) { AdReviewView(item: item, start: cell.boerse, only: true) }
         .sheet(isPresented: $showsFields) {
             DetailLines(title: T("ww277.publish.fields"),
-                        lines: way.steps.map { BoerseAssistant.fieldName($0.field) + ": " + $0.value }).solidSheet()
+                        lines: way.steps.map { BoerseAssistant.fieldName($0.field) + ": " + AdFieldList.shownValue($0, boerse: boerse) }).solidSheet()
         }
         .task { await onOpen(item, boerse: boerse, steps: way.steps) }
         .sheet(item: $consentFor) { boerse in

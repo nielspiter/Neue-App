@@ -126,6 +126,10 @@ struct BoerseBoardSheet: View {
                     boardItem(item)
                     if item.id != chosenItems.last?.id { RowLine() }
                 }
+                Text(boersen.map { Boerse.find($0).name + ": " + String(BoerseBoard.counts(cells, boersen: boersen)[$0] ?? 0) }.joined(separator: ", "))
+                    .font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
@@ -161,6 +165,11 @@ struct BoerseBoardSheet: View {
         let there = boersen.filter { item.isAlreadyOn($0) }
         let doubtful = boersen.filter { !item.isAlreadyOn($0) && Video12Offer.mayBeOnline(item, on: $0) }
         return VStack(alignment: .leading, spacing: 12) {
+            // Ein Tipp auf das Teil schaltet alle seine Börsen an oder aus.
+            Button {
+                Haptics.tick()
+                cells = BoerseBoard.toggledRow(cells, item: item, boersen: boersen)
+            } label: {
             HStack(spacing: 14) {
                 WareThumb(data: item.photo, side: 64, shape: ItemShape.of(item.analysis))
                 VStack(alignment: .leading, spacing: 2) {
@@ -181,8 +190,14 @@ struct BoerseBoardSheet: View {
                             .font(.subheadline).foregroundStyle(style.secondaryText.color)
                     }
                 }
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("board.row.hint"))
             MarketChips(title: nil, markets: boersen.filter { !there.contains($0) }, isOn: { cells.contains(BoardCell(itemID: item.id, boerse: $0)) },
                         label: { id in
                             // Hat das Inserat bei dieser Börse einen eigenen Preis, steht er im Knopf.

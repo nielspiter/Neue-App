@@ -345,7 +345,7 @@ struct AdFieldList: View {
                     RowLine()
                 }
                 ForEach(shown) { step in
-                    row(BoerseAssistant.fieldName(step.field), value: shownValue(step), open: false) { onEdit(step.field, step.value) }
+                    row(BoerseAssistant.fieldName(step.field), value: Self.shownValue(step, boerse: boerse), open: false) { onEdit(step.field, step.value) }
                         .accessibilityIdentifier("adField." + step.field.rawValue)
                     RowLine()
                 }
@@ -361,7 +361,7 @@ struct AdFieldList: View {
     }
 
     /// Die Preisart heißt überall „Verhandelbar“; „VB“ steht nur im Formular der Börse.
-    private func shownValue(_ step: BoerseStep) -> String {
+    static func shownValue(_ step: BoerseStep, boerse: Boerse) -> String {
         guard step.field == .priceKind else { return step.value }
         let same = step.value == PriceKind.negotiable.label || step.value == boerse.words.priceWord(.negotiable)
         return same ? PriceKind.negotiable.shownLabel : step.value

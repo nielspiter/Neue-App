@@ -168,6 +168,15 @@ struct SellPlanView: View {
                 }
             }
         }
+        // „Gelöscht“ nimmt die Zeile weg; hier kommt sie zurück, falls es ein Versehen war.
+        if NewSurface.isOn, item.stage.isSold {
+            ForEach(SoldElsewhere.others(of: item).filter { SoldElsewhere.isRemoved($0, of: item) }) { platform in
+                Button {
+                    item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform)
+                    save()
+                } label: { Label(T("sold.stillOnline.a11y", platform.name), systemImage: "arrow.uturn.backward") }
+            }
+        }
         Button(role: .destructive) {
             confirmDelete = true
         } label: {
@@ -275,10 +284,20 @@ struct SellPlanView: View {
                     .accessibilityAddTraits(.isHeader)
                 // Nummern statt Haken: Noch ist nichts davon erledigt.
                 NumberedLines(lines: [T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], small: true, spacing: 10)
+                removeHint.padding(.top, 10)
             }
             .padding(.top, 4)
         case .done:
-            EmptyView()
+            removeHint
+        }
+    }
+
+    /// Was „Öffnen“ tut und was nicht, solange noch etwas zu löschen ist.
+    @ViewBuilder
+    private var removeHint: some View {
+        if SoldElsewhere.openCount(of: item) > 0 {
+            Text(T("sold.remove.hint")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
