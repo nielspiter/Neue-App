@@ -278,7 +278,7 @@
 "week.done.one" = "Er ontbreekt er maar één: %1$@, %2$@.";
 "week.done.text" = "Zo’n week kunt u het best meenemen naar uw arts.";
 "week.done.title" = "Zeven dagen gelukt";
-"week.first" = "Uw eerste 7 dagen";
+"week.first" = "Metingen van uw eerste 7 dagen";
 "week.report" = "Rapport voor de praktijk openen";
 "week.spoken" = "Laatste 7 dagen: ’s ochtends gemeten op %1$d van 7 dagen, ’s avonds op %2$d van 7.";
 "week.title" = "Uw laatste 7 dagen";
@@ -298,7 +298,6 @@
 "report.inTarget.value" = "%1$d van %2$d (%3$@)";
 "report.mark" = "%@ in de tabel";
 "report.mark.text" = "Deze meting valt buiten het doel.";
-"report.pdf.free" = "De pdf is gratis.";
 "report.person" = "Naam, geboortedatum";
 "report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden alleen op deze iPhone bewaard. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
 "report.today" = "vandaag";
@@ -306,3 +305,8 @@
 "week.mean.few" = "Weekgemiddelde van %d metingen, mmHg";
 "week.mean.one" = "Weekgemiddelde van %d meting, mmHg";
 "week.mean.other" = "Weekgemiddelde van %d metingen, mmHg";
+"week.days.morning" = "%1$d van %2$d ochtenden binnen doel";
+"week.days.evening" = "%1$d van %2$d avonden binnen doel";
+"week.of" = "van %d";
+"week.of.readings" = "van %d metingen";
+"paywall.short" = "Premium toont beide perioden naast elkaar.";

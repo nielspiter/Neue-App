@@ -102,8 +102,10 @@ struct OfferView: View {
                 FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
                     VStack(alignment: .leading, spacing: isLarge ? 28 : Self.gap(unit)) {
                         if isLarge {
-                            // Größte Schrift: Der Preis steht im ersten Ausschnitt, dann Bedingungen, was Premium ist und das Bild. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; benefits; picture(1.9)
+                            // Größte Schrift: Der Nutzen in einem Satz, dann der Preis, beides im ersten Ausschnitt. Danach Bedingungen, was
+                            // Premium ist und das Bild. Unten bleibt nur der Knopf fest.
+                            VStack(alignment: .leading, spacing: 10) { title; short }
+                            plans; terms; benefits; picture(1.9)
                             linkRows.id("end")
                         } else {
                             picture(unit); benefits; plans; terms
@@ -156,7 +158,7 @@ struct OfferView: View {
     }
 
     /// Wird es eng, rücken zuerst die Abstände zusammen: Das Bild hat eine Mindesthöhe, und die Verweise unten sollen nicht rollen.
-    private static func gap(_ unit: CGFloat) -> CGFloat { unit > 1.8 ? 16 : unit > 1.4 ? 11 : 8 }
+    private static func gap(_ unit: CGFloat) -> CGFloat { unit > 1.8 ? 20 : unit > 1.4 ? 13 : 8 }
 
     private var headline: String { T("paywall.headline", period.days ?? 90) }
 
@@ -188,6 +190,11 @@ struct OfferView: View {
                 .fixedSize(horizontal: false, vertical: true)
             CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit)
         }
+    }
+
+    private var short: some View {
+        Text(T("paywall.short")).font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var benefits: some View {

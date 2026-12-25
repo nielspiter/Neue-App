@@ -130,7 +130,7 @@ struct HistoryView: View {
     private func list(_ shown: [ReadingValue]) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let days = HistoryDay.days(shown)
-        let scale = HistoryScale(days, isLarge: isLarge)
+        let scale = HistoryScale(days, isLarge: isLarge, target: target)
         head(shown, isLarge: isLarge)
         ForEach(days) { item in
             Button { opened = OpenDay(day: item.day) } label: {
@@ -234,8 +234,10 @@ struct HistoryScale: Equatable {
     let unit: CGFloat
     let height: CGFloat
 
-    init(_ days: [HistoryDay], isLarge: Bool) {
-        let spans = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }.map { $0.exactSystolic - $0.exactDiastolic }
+    init(_ days: [HistoryDay], isLarge: Bool, target: TargetRange? = nil) {
+        let means = days.flatMap { day in day.parts.compactMap { Insights.average($0.readings) } }
+        // Ist der untere Wert nicht im Ziel, reicht die Zeichnung bis zur Ziel-Linie hinab.
+        let spans = means.map { mean in mean.exactSystolic - min(mean.exactDiastolic, target.map { Double($0.diastolicBelow) } ?? mean.exactDiastolic) }
         let longest = CGFloat(max(spans.max() ?? 50, 1))
         // Liegen die Werte weit auseinander, wird der Maßstab kleiner, damit die Zeilen gleich hoch bleiben.
         unit = min(isLarge ? 1.5 : 0.82, (isLarge ? 96 : 48) / longest)

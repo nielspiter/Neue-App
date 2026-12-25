@@ -136,18 +136,12 @@ private enum Ink {
         path.stroke()
     }
 
-    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, das Ende, das nicht im Ziel ist, in Himbeere, mit Fuge.
+    /// Derselbe Strich wie auf dem Bildschirm, in Grautönen, der Abstand zum Ziel in Himbeere, mit Fuge.
     static func stroke(_ span: BarSpan, x: CGFloat, white: CGFloat) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
-        let shape = UIBezierPath(roundedRect: CGRect(x: x, y: span.top, width: span.width, height: span.height), cornerRadius: span.width / 2)
         let over = UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
-        for piece in span.pieces {
-            let place = CGRect(x: x, y: span.top + piece.top, width: span.width, height: piece.height)
+        for piece in span.outlines(x: x) {
             (piece.isOver ? over : UIColor(white: white, alpha: 1)).setFill()
-            context.saveGState()
-            context.clip(to: place.insetBy(dx: -1, dy: 0))
-            shape.fill()
-            context.restoreGState()
+            UIBezierPath(cgPath: piece.path).fill()
         }
     }
 }

@@ -278,7 +278,7 @@
 "week.done.one" = "Brakuje tylko jednego: %1$@, %2$@.";
 "week.done.text" = "Taki tydzień najlepiej zabrać ze sobą do lekarza.";
 "week.done.title" = "Siedem dni za Tobą";
-"week.first" = "Pierwsze 7 dni";
+"week.first" = "Pomiary z pierwszych 7 dni";
 "week.report" = "Otwórz raport dla lekarza";
 "week.spoken" = "Ostatnie 7 dni: pomiar rano w %1$d z 7 dni, wieczorem w %2$d z 7.";
 "week.title" = "Ostatnie 7 dni";
@@ -298,7 +298,6 @@
 "report.inTarget.value" = "%1$d z %2$d (%3$@)";
 "report.mark" = "%@ w tabeli";
 "report.mark.text" = "Ten pomiar jest poza celem.";
-"report.pdf.free" = "PDF jest bezpłatny.";
 "report.person" = "Imię, data urodzenia";
 "report.person.note" = "Obie dane są dobrowolne, widnieją u góry pliku PDF i są zapisywane tylko na tym iPhonie. Bez nich TensiNote drukuje tam linię do wypełnienia odręcznie.";
 "report.today" = "dzisiaj";
@@ -306,3 +305,8 @@
 "week.mean.few" = "Średnia tygodnia z %d pomiarów, mmHg";
 "week.mean.one" = "Średnia tygodnia z %d pomiaru, mmHg";
 "week.mean.other" = "Średnia tygodnia z %d pomiarów, mmHg";
+"week.days.morning" = "%1$d z %2$d poranków w celu";
+"week.days.evening" = "%1$d z %2$d wieczorów w celu";
+"week.of" = "z %d";
+"week.of.readings" = "z %d pomiarów";
+"paywall.short" = "Premium pokazuje oba okresy obok siebie.";

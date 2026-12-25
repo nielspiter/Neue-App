@@ -278,7 +278,7 @@
 "week.done.one" = "Só falta uma: %1$@, %2$@.";
 "week.done.text" = "Uma semana assim é o ideal para levar à consulta.";
 "week.done.title" = "Sete dias concluídos";
-"week.first" = "Os seus primeiros 7 dias";
+"week.first" = "Medições dos seus primeiros 7 dias";
 "week.report" = "Abrir o relatório para o consultório";
 "week.spoken" = "Últimos 7 dias: medido de manhã em %1$d de 7 dias, à noite em %2$d de 7.";
 "week.title" = "Os seus últimos 7 dias";
@@ -298,7 +298,6 @@
 "report.inTarget.value" = "%1$d de %2$d (%3$@)";
 "report.mark" = "%@ na tabela";
 "report.mark.text" = "Esta medição está fora do objetivo.";
-"report.pdf.free" = "O PDF é grátis.";
 "report.person" = "Nome, data de nascimento";
 "report.person.note" = "Ambos são opcionais, aparecem no topo do PDF e são guardados apenas neste iPhone. Se não os indicar, o TensiNote imprime aí uma linha para preencher à mão.";
 "report.today" = "hoje";
@@ -306,3 +305,8 @@
 "week.mean.few" = "Média da semana de %d medições, mmHg";
 "week.mean.one" = "Média da semana de %d medição, mmHg";
 "week.mean.other" = "Média da semana de %d medições, mmHg";
+"week.days.morning" = "%1$d de %2$d manhãs no objetivo";
+"week.days.evening" = "%1$d de %2$d noites no objetivo";
+"week.of" = "de %d";
+"week.of.readings" = "de %d medições";
+"paywall.short" = "O Premium mostra os dois períodos lado a lado.";

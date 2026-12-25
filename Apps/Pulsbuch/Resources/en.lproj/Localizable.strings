@@ -278,7 +278,7 @@
 "week.done.one" = "Only one is missing: %1$@, %2$@.";
 "week.done.text" = "A week like this is best taken along to your doctor’s appointment.";
 "week.done.title" = "Seven days done";
-"week.first" = "Your first 7 days";
+"week.first" = "Readings in your first 7 days";
 "week.report" = "Open the report for your doctor";
 "week.spoken" = "Last 7 days: measured in the morning on %1$d of 7 days, in the evening on %2$d of 7.";
 "week.title" = "Your last 7 days";
@@ -298,7 +298,6 @@
 "report.inTarget.value" = "%1$d of %2$d (%3$@)";
 "report.mark" = "%@ in the table";
 "report.mark.text" = "This reading is not in target.";
-"report.pdf.free" = "The PDF is free.";
 "report.person" = "Name, date of birth";
 "report.person.note" = "Both are optional. They appear at the top of the PDF and are saved only on this iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
 "report.today" = "today";
@@ -306,3 +305,8 @@
 "week.mean.few" = "Average for the week from %d readings, mmHg";
 "week.mean.one" = "Average for the week from %d reading, mmHg";
 "week.mean.other" = "Average for the week from %d readings, mmHg";
+"week.days.morning" = "%1$d of %2$d mornings in target";
+"week.days.evening" = "%1$d of %2$d evenings in target";
+"week.of" = "of %d";
+"week.of.readings" = "of %d readings";
+"paywall.short" = "Premium shows both periods side by side.";

@@ -28,7 +28,7 @@ struct ReportView: View {
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
             FittingPage(sizes: isLarge ? [110] : [74, 60, 46]) { height in
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 20) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
@@ -84,15 +84,10 @@ struct ReportView: View {
         .padding(.top, 8)
     }
 
-    /// Was gratis ist, steht direkt am Knopf und wörtlich so auf der Premium-Seite.
+    /// Was gratis ist, steht auf der Premium-Seite; hier trägt der Knopf kein Schloss.
     private var notes: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
-        return VStack(alignment: isLarge ? .leading : .center, spacing: 0) {
-            Text(T("report.pdf.free")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            NotADoctorLine(alignment: isLarge ? .leading : .center)
-        }
-        .multilineTextAlignment(isLarge ? .leading : .center)
+        return NotADoctorLine(alignment: isLarge ? .leading : .center).multilineTextAlignment(isLarge ? .leading : .center)
     }
 
     // MARK: Ein Band je Tageszeit
@@ -113,7 +108,7 @@ struct ReportView: View {
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 6) {
                 head(part, mean, values: values)
                 if !isLocked { strokes(part, all: all, values: values, height: height) }
             }
@@ -134,7 +129,7 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 7) {
                     Capsule().fill(part.color).frame(width: 6, height: 16)
-                    Text(name(part)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    Text(name(part) + ", mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 InkNumber(mean.shown(target), size: isLarge ? 84 : 48, check: target?.check(mean) ?? TargetCheck())
@@ -166,20 +161,15 @@ struct ReportView: View {
                         height: height, target: target, showsDates: part == all.last)
     }
 
-    /// „Nicht im Ziel: ab 135 oder ab 85“, nur wenn ein solcher Strich im Bild ist, und die Einheit.
+    /// „Nicht im Ziel: oben ab 135 oder unten ab 85“, nur wenn ein solcher Strich im Bild ist.
+    @ViewBuilder
     private func key(_ values: [ReadingValue], _ shown: [Daypart]) -> some View {
-        let missed = target.flatMap { goal -> TargetRange? in
-            let isMissed = shown.contains { part in
-                let found = Insights.daysInTarget(values, part, target: goal)
-                return found.hits < found.days
-            }
-            return isMissed ? goal : nil
-        }
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            if let missed { OverKey(target: missed) }
-            Spacer(minLength: 0)
-            Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-        }
+        if let target, shown.contains(where: { misses($0, values, target) }) { OverKey(target: target) }
+    }
+
+    private func misses(_ part: Daypart, _ values: [ReadingValue], _ target: TargetRange) -> Bool {
+        let found = Insights.daysInTarget(values, part, target: target)
+        return found.hits < found.days
     }
 
     // MARK: Vergleich und Premium

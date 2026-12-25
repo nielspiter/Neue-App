@@ -102,9 +102,9 @@ Funktionen und Menüführung wie SmartBP in den Kernfunktionen, eigenes Aussehen
 **Stand der Gestaltung 25.12.2026 („Der Strich trägt die Seite“, ersetzt oben Menü und Startseite):** Menü Heute · Verlauf · Bericht,
 Eintragen als ein Knopf auf Heute, Einstellungen oben rechts. Verglichen wird nur mit dem eigenen Ziel, zwei Obergrenzen („Im Ziel“ /
 „Nicht im Ziel“), ohne Stufen, Ampel, Lob oder Tadel. Puls ist freiwillig. Leitlinien-Farben und Foto-Ablesen sind nicht gebaut.
-Eine Zeichnung für alles: ein Strich je Tageszeit, auf Heute, beim Eintragen (mit Skala), im Bericht und im PDF. Himbeere ist nur der Abstand zum Ziel:
-oben das Stück über der Linie, unten das Strichende. Heute zeigt den neuesten Strich groß neben seinen zwei Zahlen, die Woche flach darunter. Die Messwoche ist ein Kreis aus denselben Strichen (`WeekRing`), der sich ab dem ersten Tag auf Heute füllt. Das PDF ist für
-jeden Zeitraum gratis; Bericht und Bezahlseite sagen das mit denselben Worten.
+Eine Zeichnung für alles: ein Strich je Tageszeit, auf Heute, beim Eintragen (mit Skala), im Bericht und im PDF. Himbeere ist genau die Strecke zwischen Wert und Ziel-Linie:
+oben das Stück über der Linie, unten das Stück vom Strichende bis zur Linie, maßstäblich. Heute zeigt den neuesten Strich groß neben seinen zwei Zahlen, die Woche flach darunter. Die Messwoche ist ein Kreis aus denselben Strichen (`WeekRing`), der leer auf Heute beginnt und sich ab dem ersten Tag füllt; seine Mitte ist das Gehäuse des Messgeräts aus der Begrüßung. Das PDF ist für
+jeden Zeitraum gratis; die Bezahlseite sagt es.
 
 ## 4. Nie ähnlich (Apple 4.1)
 Name, Symbol, Farben (Leitbild: Blau/Rot), Texte, Bildschirmfotos und Tarifnamen des Leitbilds werden nicht verwendet.

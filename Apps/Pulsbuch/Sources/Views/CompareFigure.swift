@@ -104,11 +104,10 @@ struct CompareFigure: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
-                // Das Urteil steht als Wort da, nicht nur als Farbe.
-                if let target = comparison.target {
+                // Normale Schrift: Jede Zahl steht auf ihrer Seite der Linie, das sagt es ohne Wort. Größte Schrift: Das Urteil steht dabei.
+                if isLarge, let target = comparison.target {
                     Text(verdict(mean)).font(Praxis.text(15, .semibold, relativeTo: .footnote))
                         .foregroundStyle(target.check(mean).isUnder ? Praxis.ink : Praxis.over)
-                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                 }
             }
             .padding(.trailing, 6)

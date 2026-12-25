@@ -121,10 +121,10 @@ struct MeView: View {
 
     private func state(_ text: String) -> some View { Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.mute) }
 
-    /// Gefüllter Strich = an, leerer Umriss = aus. Dasselbe Zeichen wie bei gemessen und noch leer.
+    /// Gefüllter Strich = an. „Aus“ hat kein Zeichen: Der leere Umriss heißt überall nur „hier kommt noch etwas“.
     private func status(_ isOn: Bool, on: String, off: String) -> some View {
         HStack(spacing: 8) {
-            StrokeGlyph(kind: isOn ? .single : .empty, color: isOn ? Praxis.data : Praxis.dusk)
+            if isOn { StrokeGlyph(kind: .single, color: Praxis.data) }
             state(isOn ? on : off)
         }
     }
@@ -320,7 +320,11 @@ struct MeView: View {
         let latest = Dictionary(grouping: readings, by: \.person).compactMapValues { all in
             all.max { first, second in first.date < second.date }?.value
         }
-        let span = latest.values.map(\.pulsePressure).max() ?? 48
+        // Ist der untere Wert nicht im Ziel, reicht der Strich bis zur Ziel-Linie hinab.
+        let spans = people.list.compactMap { person in
+            latest[person.id].map { $0.systolic - min($0.diastolic, person.target?.diastolicBelow ?? $0.diastolic) }
+        }
+        let span = spans.max() ?? 48
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(people.list) { person in
