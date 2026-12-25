@@ -273,24 +273,36 @@ struct ZonePhoto: View {
     }
 }
 
-/// Schild im Foto: Nummer im Kreis und Name. Nummer 1 ist gelb.
+/// Schild im Foto: Nummer im Kreis und Name. Nummer 1 ist gelb. Es wächst mit der Schrift, solange die Zone dafür Platz hat.
 struct ZoneSign: View {
     let number: Int
     let name: String
 
     var body: some View {
+        ViewThatFits {
+            ZoneSignFace(number: number, name: name).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            ZoneSignFace(number: number, name: name).dynamicTypeSize(...DynamicTypeSize.xLarge)
+        }
+    }
+}
+
+private struct ZoneSignFace: View {
+    let number: Int
+    let name: String
+    /// Wächst langsamer als der Text und bleibt so etwa eine Zeile hoch.
+    @ScaledMetric(relativeTo: .largeTitle) private var circle: CGFloat = 28
+
+    var body: some View {
         HStack(spacing: 8) {
             Text("\(number)")
                 .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
+                .frame(width: circle, height: circle)
                 .background(Style.onYellow, in: Circle())
             Text(name).foregroundStyle(Style.onYellow).lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.trailing, 12)
         }
         .font(.subheadline.weight(.semibold))
         .background(number == 1 ? Style.yellow : .white, in: Capsule())
-        // Im Bild bleibt das Schild klein; die Namen stehen darunter noch einmal in voller Größe.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
@@ -348,12 +360,14 @@ struct BeforeAfterSlider: View {
     let before: UIImage?
     let after: UIImage?
     let kind: String
+    /// Höhe bei 393 Punkt Breite. Auf der Seite des Raums flacher, damit die erste Aufgabe samt Zeit über der Leiste steht.
+    var proportion: CGFloat = 446
     @State private var split: CGFloat = 0.33
 
     var body: some View {
         Color.clear
             // Etwas flacher als das Foto, damit der ganze Satz darunter über dem Knopf steht.
-            .aspectRatio(CGFloat(393.0 / 446.0), contentMode: .fit)
+            .aspectRatio(393 / proportion, contentMode: .fit)
             .frame(maxWidth: .infinity)
             .overlay {
                 GeometryReader { geo in

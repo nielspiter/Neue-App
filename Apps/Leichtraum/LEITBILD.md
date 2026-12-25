@@ -8,7 +8,7 @@ ein leeres Fach: helle Fläche, Haken, Name und „wieder Platz“. Leer heißt 
 
 **Dinge** sind Ausschnitte aus demselben Foto: auf „Losgelassen“, bei „Noch offen“ und im Ablauf. Jedes füllt sein Bild, alles daneben ist aufgehellt.
 
-**Blasse Fächer** zeigen, was kommt: unter den Fragen, auf leeren Seiten und auf „Ich“. Jedes trägt eine Angabe, keins ist Schmuck; der Haken steht
+**Blasse Fächer** zeigen, was kommt: auf leeren Seiten und auf „Ich“. Jedes trägt eine Angabe, keins ist Schmuck; der Haken steht
 nur an Erledigtem.
 
 **Runde Knöpfe** sind überall gleich: 44 Punkt, flach, grau, ohne Rand. Unterseiten haben darum einen eigenen Kopf.

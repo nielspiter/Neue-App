@@ -40,39 +40,6 @@ struct WelcomePage: View {
     }
 }
 
-/// Unter den Fragen: der Weg zum ersten Plan als drei blasse Fächer. Beantwortetes trägt Haken und die eigene Antwort.
-struct QuestionShelves: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// Stand des Kerns: bei welcher Frage der Mensch ist und was er geantwortet hat.
-    @AppStorage("core.onboarding.index") private var index = 0
-    @AppStorage("core.onboarding.answers") private var stored = Data()
-
-    /// Auf kleinen iPhones und in größter Schrift gehört der Platz den Antworten.
-    private var fits: Bool { !typeSize.isAccessibilitySize && UIScreen.main.bounds.height >= 800 }
-
-    var body: some View {
-        let goal = answeredGoal
-        if fits {
-            VStack(spacing: 2) {
-                PaleShelf(name: T("me.why"), value: goal, isDone: goal != nil)
-                PaleShelf(name: T("profile.session"))
-                PaleShelf(name: T("progress.j.photo"))
-            }
-            .padding(.bottom, 8)
-            .background(Style.page, ignoresSafeAreaEdges: .bottom)
-        }
-    }
-
-    private var answeredGoal: String? {
-        #if DEBUG
-        // Nur für Bildschirmfotos: `-shotQuestion 1` überspringt die erste Antwort.
-        if UserDefaults.standard.integer(forKey: "shotQuestion") > 0 { return AppRecipe.goalText("space") }
-        #endif
-        guard index > 0, !stored.isEmpty, let goal = OnboardingStore.load()["goal"] else { return nil }
-        return AppRecipe.goalText(goal)
-    }
-}
-
 /// Nach den Fragen: so läuft es ab, dazu der Satz, was übertragen wird.
 struct PlanIntroView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
