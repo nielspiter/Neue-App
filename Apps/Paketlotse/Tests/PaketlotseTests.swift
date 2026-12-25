@@ -2411,6 +2411,12 @@ final class RundeZwoelfTests: XCTestCase {
                 guard let z = FristZeile.make(day(n))?.gebunden else { return XCTFail(code) }
                 XCTAssertLessThanOrEqual(gemessen(z), 327, "\(code) \(z.text)")
                 XCTAssertEqual(z.text.filter { $0 == " " }.count, 1, "\(code) \(z.text)")
+                // Sehr große Schrift: Der Tag beginnt eine neue Zeile, kein Wort ist breiter als das kleine iPhone.
+                let gross = FristZeile.make(day(n))?.untereinander.text ?? ""
+                XCTAssertEqual(gross.components(separatedBy: "\n").count, 2, "\(code) \(gross)")
+                for wort in gross.components(separatedBy: CharacterSet(charactersIn: " \n")) {
+                    XCTAssertLessThanOrEqual(Stil.nebenStark.breite(wort, .accessibility5), 327, "\(code) \(wort)")
+                }
                 let spalte = 327 - Mass.spalte
                 XCTAssertLessThanOrEqual(Stil.nebenStark.breite(z.stark, .large) + 6, spalte, code)
                 XCTAssertLessThanOrEqual(Stil.neben.breite(z.rest, .large), spalte, code)

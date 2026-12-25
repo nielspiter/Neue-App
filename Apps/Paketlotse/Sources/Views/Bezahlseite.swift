@@ -130,7 +130,9 @@ struct Bezahlseite: View {
     }
 
     private var gross: Bool { stufe.isAccessibilitySize }
-    private var luecke: CGFloat { Mass.niedrig && !gross ? 16 : Mass.luecke }
+    private var luecke: CGFloat { Mass.niedrig ? 16 : Mass.luecke }
+    /// So weit wachsen die Preise. Auf dem kleinen iPhone eine Stufe weniger: Sonst schneidet der Fuß die Zeile „Erste Abbuchung“ an.
+    private var tarifGrenze: DynamicTypeSize { Mass.niedrig ? .accessibility1 : .accessibility2 }
 
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
@@ -144,9 +146,9 @@ struct Bezahlseite: View {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf.padding(.top, Mass.titelUnterKopf)
                     Spacer(minLength: luecke)
-                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...tarifGrenze)
                     // Sehr große Schrift: Was beim Kauf gilt, steht direkt unter den Preisen, damit unten nur der Knopf Platz braucht.
-                    if gross, let wahl { bedingungen(wahl).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12) }
+                    if gross, let wahl { bedingungen(wahl).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 8) }
                     Spacer(minLength: luecke)
                     vergleich
                     // Was ohne Plus geht, in einem Satz statt in Zeilen mit „ja“ auf beiden Seiten.
@@ -194,7 +196,8 @@ struct Bezahlseite: View {
     private func bedingungen(_ tarif: Tarif) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(tarif.abbuchung()).schrift(.nebenStark).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
-            hinweis(T("pay.renews"))
+            // Bei sehr großer Schrift ist auch die kleine Stufe größer als sonst 15; so steht alles über dem Knopf.
+            if gross { klein(T("pay.renews")) } else { hinweis(T("pay.renews")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -268,7 +271,7 @@ struct Bezahlseite: View {
     /// Sehr große Schrift: Name, darunter Preis und Zeitraum in einer Zeile; der Kreis steht auf Höhe des Namens.
     private func tarifZeileGross(_ tarif: Tarif, an: Bool) -> some View {
         let versal = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(
-            preferredContentSizeCategory: min(stufe, .accessibility2).kategorie)).capHeight
+            preferredContentSizeCategory: min(stufe, tarifGrenze).kategorie)).capHeight
         return HStack(alignment: .firstTextBaseline, spacing: 14) {
             Wahlkreis(an: an, groesse: 24)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + versal / 2 }
@@ -283,7 +286,7 @@ struct Bezahlseite: View {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 14)
+        .padding(.vertical, Mass.niedrig ? 10 : 12)
         .overlay(alignment: .top) { Linie() }
         .contentShape(Rectangle())
     }

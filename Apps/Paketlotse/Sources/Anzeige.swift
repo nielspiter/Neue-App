@@ -123,6 +123,11 @@ struct FristZeile: Equatable {
         return FristZeile(stark: fest(stark), rest: ", " + fest(String(rest.dropFirst(2))), ton: ton)
     }
 
+    /// Bei sehr großer Schrift: der Tag in einer eigenen Zeile. Weiter darf jede Lücke umbrechen, sonst passt „jusqu’au jeu. 31 déc.“ nicht.
+    var untereinander: FristZeile {
+        rest.hasPrefix(", ") ? FristZeile(stark: stark, rest: ",\n" + rest.dropFirst(2), ton: ton) : self
+    }
+
     /// `nil` ohne Tag und nach Ablauf: Dann sagt jede Seite selbst, was gilt.
     static func make(_ tag: Date?, now: Date = .now) -> FristZeile? {
         guard let tag else { return nil }
