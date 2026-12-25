@@ -10,7 +10,8 @@ def mask(e):
 apps, _ = get_all("/v1/apps?limit=200&fields[apps]=name,bundleId")
 ref = next(a for a in apps if a["attributes"]["bundleId"] == "com.nielspiter.gainplate")
 g0 = [g for g in get_all(f"/v1/betaGroups?filter[app]={ref['id']}")[0] if g["attributes"].get("isInternalGroup")][0]
-testers = [t["id"] for t in get_all(f"/v1/betaGroups/{g0['id']}/betaTesters?limit=50")[0]]
+ref_tester = get_all(f"/v1/betaGroups/{g0['id']}/betaTesters?limit=50")[0]
+testers = [t["id"] for t in ref_tester]
 print(f"Apps gesamt: {len(apps)}")
 for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     n, bid, aid = a["attributes"]["name"], a["attributes"]["bundleId"], a["id"]
@@ -40,12 +41,18 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
             s, _ = call("PATCH", f"/v1/betaGroups/{g['id']}", {"data": {"type": "betaGroups", "id": g["id"], "attributes": {"hasAccessToAllBuilds": True}}})
             notiz.append(f"alle Builds {s}")
     ts, _ = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
-    miss = [t for t in testers if t not in {x["id"] for x in ts}]
+    da = {(x["attributes"].get("email") or "").lower() for x in ts}
+    miss = [t["id"] for t in ref_tester if (t["attributes"].get("email") or "").lower() not in da]
     if miss:
         # Einzeln eintragen: Ein nicht zuweisbarer Tester würde sonst alle verhindern.
         for t in miss:
             s, d = call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t}]})
-            notiz.append(f"Tester eingetragen {s}")
+            if s >= 300:  # Bei Apple ist ein Tester je App neu anzulegen, wenn sich der vorhandene nicht zuordnen lässt.
+                ta = next(x["attributes"] for x in ref_tester if x["id"] == t)
+                s, d = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters",
+                    "attributes": {k: ta[k] for k in ("email", "firstName", "lastName") if ta.get(k)},
+                    "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
+            notiz.append(f"Tester eingetragen {s} " + (err(d)[:300] if s >= 300 else ""))
         ts, _ = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
     tz = []
     for t in ts:
