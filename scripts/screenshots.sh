@@ -64,7 +64,7 @@ BANNER_CHECK="$RUNNER_TEMP/banner_check"
 RUHIG_TMP=$(mktemp -t ruhig).png
 ruhig() {
   local max=$1 prev="" same=0 start=$SECONDS h
-  sleep 2
+  sleep 5
   while [ $((SECONDS - start)) -lt "$max" ]; do
     if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge "$LEER_UNTER" ]; then
       h=$(md5 -q "$RUHIG_TMP" 2>/dev/null || md5sum "$RUHIG_TMP" | cut -d' ' -f1)
@@ -83,7 +83,7 @@ shot() {
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
-  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
+  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 14 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.
@@ -154,6 +154,17 @@ shot() {
       xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
     done
     if "$BANNER_CHECK" "$OUT/$APP-$name.png"; then echo "::warning::Systemmeldung liegt weiter auf $APP-$name"; fi
+  fi
+  # Nur Prüfstand: schwarze Kacheln auf dem kleinen Gerät, dann frisch starten und neu aufnehmen.
+  if [ -n "${KLEIN:-}" ]; then
+    for _ in 1 2 3; do
+      python3 "$ROOT/scripts/schwarz.py" "$OUT/$APP-$name.png" || break
+      echo "Schwarze Kacheln auf $APP-$name, nehme neu auf"
+      xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+      xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null || true
+      sleep 14
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null || true
+    done
   fi
   echo "Foto: $APP-$name"
 }
