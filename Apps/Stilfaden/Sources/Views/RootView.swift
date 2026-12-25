@@ -30,15 +30,19 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             TodayView(start: start, openCloset: { tab = "closet" })
-                .tabItem { Label(T("tab.today"), systemImage: "sun.horizon") }.tag("today")
+                .quietTabBar()
+                .tabItem { Label(T("tab.today"), systemImage: "tshirt") }.tag("today")
             ClosetView(filter: $closetFilter, start: start)
+                .quietTabBar()
                 .tabItem { Label(T("tab.closet"), systemImage: "hanger") }.tag("closet")
             BalanceView(start: start, openToday: { tab = "today" }, openResting: {
                 closetFilter = .resting
                 tab = "closet"
             })
+                .quietTabBar()
                 .tabItem { Label(T("tab.balance"), systemImage: "calendar") }.tag("balance")
             ProfileView(onDeleted: { tab = "today" })
+                .quietTabBar()
                 .tabItem { Label(T("tab.profile"), systemImage: "person") }.tag("profile")
         }
         .tint(Tone.ink)

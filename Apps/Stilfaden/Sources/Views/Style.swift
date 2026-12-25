@@ -59,6 +59,25 @@ extension View {
         }
     }
 
+    /// Über einer festen Fläche läuft der Inhalt weich aus, statt mitten in einer Zeile oder einem Bild zu enden.
+    func softEdge(_ height: CGFloat = 24) -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [Tone.page.opacity(0), Tone.page], startPoint: .top, endPoint: .bottom)
+                .frame(height: height)
+                .offset(y: -height)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Hinter der schwebenden Tab-Leiste liegt die Seitenfarbe, damit nichts durch sie hindurchscheint.
+    func quietTabBar() -> some View {
+        overlay(alignment: .bottom) {
+            Color.clear.frame(height: 1).background(Tone.page, ignoresSafeAreaEdges: .bottom).softEdge(14)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+
     /// Seitenfarbe bis an alle Ränder.
     func pageGround() -> some View { background(Tone.page.ignoresSafeArea()) }
 }

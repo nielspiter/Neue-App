@@ -117,6 +117,21 @@ struct Needle: View {
     }
 }
 
+/// Noch nichts da: der Faden wartet in der Nadel.
+struct WaitingThread: View {
+    var body: some View {
+        Color.clear.frame(height: 150)
+            .overlay {
+                ThreadLine(points: [CGPoint(x: -0.1, y: 0.7), CGPoint(x: 0.2, y: 0.42), CGPoint(x: 0.42, y: 0.72), CGPoint(x: 0.62, y: 0.55)],
+                           endsUpright: false, width: 3.4)
+            }
+            .overlay(alignment: .topLeading) {
+                GeometryReader { geo in Needle(x: geo.size.width * 0.62, y: geo.size.height * 0.55) }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Stiche
 
 /// Rechnet, wie viele Stiche in eine Reihe passen und welche gezeigt werden.

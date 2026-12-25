@@ -403,10 +403,12 @@ struct StyleThreadView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("plan.title")).font(Face.hero).tracking(-0.6).foregroundStyle(Tone.ink)
+                // Wer alle Fragen überspringt, hat noch keinen Faden: Dann steht hier der erste Schritt statt einer leeren Seite.
+                Text(lines.isEmpty ? T("today.empty.title") : T("plan.title")).font(Face.hero).tracking(-0.6).foregroundStyle(Tone.ink)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                Text(T("plan.sub")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                VStack(alignment: .leading, spacing: 34) {
+                Text(lines.isEmpty ? T("today.empty.body") : T("plan.sub")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                if lines.isEmpty { WaitingThread().padding(.vertical, 24) }
+                if !lines.isEmpty { VStack(alignment: .leading, spacing: 34) {
                     ForEach(lines, id: \.self) { line in
                         Text(line).font(.system(.title2, weight: .medium)).foregroundStyle(Tone.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -416,10 +418,10 @@ struct StyleThreadView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(alignment: .leading) {
                     ThreadLine(points: [CGPoint(x: 0.4, y: -0.02), CGPoint(x: 0.55, y: 0.14), CGPoint(x: 0.35, y: 0.38),
-                                        CGPoint(x: 0.6, y: 0.64), CGPoint(x: 0.4, y: 0.86), CGPoint(x: 0.5, y: 1.02)])
+                                        CGPoint(x: 0.6, y: 0.64), CGPoint(x: 0.4, y: 0.86), CGPoint(x: 0.5, y: 0.97)])
                         .frame(width: 34)
                 }
-                .padding(.top, 16)
+                .padding(.top, 16) }
                 Text(T("plan.privacy")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 24).padding(.top, 40).padding(.bottom, 20)
@@ -428,7 +430,7 @@ struct StyleThreadView: View {
         .underClock()
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta"), action: onContinue).buttonStyle(.ink)
-                .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+                .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
         }
         .onAppear { Haptics.success() }
     }

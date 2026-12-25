@@ -42,7 +42,7 @@ struct WeekPlanView: View {
             .safeAreaInset(edge: .bottom) {
                 Button(plans.count >= 7 ? T("week.full") : T("week.fill")) { fill(all: true, day: nil) }
                     .buttonStyle(.ink).disabled(garments.count < 3 || plans.count >= 7)
-                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
             .pageGround()
             .navigationTitle(T("week.title"))
@@ -319,7 +319,7 @@ struct BuildOutfitView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 Button(T("build.save"), action: save).buttonStyle(.ink).disabled(chosen.count < 2)
-                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
             .pageGround()
             .navigationTitle(T("build.title"))

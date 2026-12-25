@@ -40,7 +40,7 @@ struct WornView: View {
                     .buttonStyle(TextButtonStyle())
             }
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 4)
-            .background(Tone.page)
+            .background(Tone.page).softEdge()
         }
         .pageGround()
         .underClock()

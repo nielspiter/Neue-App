@@ -225,9 +225,14 @@ struct MonthCalendar: View {
                     .frame(width: column, height: Self.rowHeight, alignment: .top)
                     .offset(x: CGFloat(plan.column(day)) * column, y: CGFloat(plan.row(day)) * Self.rowHeight)
             }
-            if let today {
-                // Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links.
+            if let today, !plan.worn.isEmpty {
+                // Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
                 let right = plan.column(today) >= 5
+                let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
+                Twine(line: ThreadPath(line: Path { path in
+                    path.move(to: CGPoint(x: middle, y: top + (plan.worn.contains(today) ? 53 : 61)))
+                    path.addLine(to: CGPoint(x: middle + (right ? -24 : 24), y: top + 55))
+                }), width: 2.6)
                 Needle(x: (CGFloat(plan.column(today)) + 0.5) * column + (right ? -20 : 20),
                        y: CGFloat(plan.row(today)) * Self.rowHeight + 55, angle: right ? 186 : -6, length: 58, width: 3.8)
             }

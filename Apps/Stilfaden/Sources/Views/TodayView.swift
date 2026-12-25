@@ -158,7 +158,8 @@ struct TodayView: View {
             .buttonStyle(.plain)
             .accessibilityHint(T("day.title"))
             .padding(.vertical, big ? 0 : -9)
-            if list.indices.contains(page) {
+            // Bei größter Schrift steht der Grund unter den Teilen, sonst wäre von der Kombi kaum etwas zu sehen.
+            if list.indices.contains(page), !big || note != nil {
                 Text(note ?? captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,6 +191,7 @@ struct TodayView: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .padding(.top, 10)
     }
 
     /// Wie viele Teile jeder Art im Schrank sind: Ist es das einzige, gibt es nichts zu tauschen.
@@ -204,6 +206,10 @@ struct TodayView: View {
             OutfitRow(pieces: pieces(list[page]), owned: owned) { sheet = .swap($0.uid) }
             if list.count > 1 {
                 Button(T("today.next"), action: next).buttonStyle(.quietInk).padding(.horizontal, 20).padding(.top, 12)
+            }
+            if note == nil {
+                Text(captionText(list[page])).font(.subheadline).foregroundStyle(Tone.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 20)
             }
         }
     }
@@ -222,6 +228,7 @@ struct TodayView: View {
         }
         .padding(.horizontal, big ? 16 : 24).padding(.top, 8).padding(.bottom, 16)
         .background(Tone.page)
+        .softEdge()
     }
 
     @ViewBuilder
@@ -365,15 +372,7 @@ struct TodayView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Noch nichts da: der Faden wartet in der Nadel.
-            Color.clear.frame(height: 150)
-                .overlay {
-                    ThreadLine(points: [CGPoint(x: -0.1, y: 0.7), CGPoint(x: 0.2, y: 0.42), CGPoint(x: 0.42, y: 0.72), CGPoint(x: 0.62, y: 0.55)],
-                               endsUpright: false, width: 3.4)
-                }
-                .overlay(alignment: .topLeading) {
-                    GeometryReader { geo in Needle(x: geo.size.width * 0.62, y: geo.size.height * 0.55) }
-                }
-                .accessibilityHidden(true)
+            WaitingThread()
             Text(T("today.empty.title")).font(Face.title).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
             Text(garments.isEmpty ? T("today.empty.body") : T("today.empty.missing")).font(Face.body).foregroundStyle(Tone.muted)
             Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
@@ -589,12 +588,19 @@ struct OutfitRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .center, spacing: 2) {
-                ForEach(shown.prefix(StagePlan.maxPieces), id: \.uid) { garment in
-                    GarmentPiece(garment: garment).frame(maxWidth: .infinity, maxHeight: 250)
+            // Dieselben Verhältnisse wie an der Figur, damit die Hose nicht doppelt so groß wirkt wie das Oberteil.
+            GeometryReader { geo in
+                let items = Array(shown.prefix(StagePlan.maxPieces))
+                let sizes = items.map { StagePlan.frame($0.category, among: [])?.size ?? CGSize(width: 110, height: 110) }
+                let factor = min(geo.size.width / max(sizes.reduce(0) { $0 + $1.width }, 1), geo.size.height / max(sizes.map(\.height).max() ?? 1, 1))
+                HStack(alignment: .center, spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
+                        GarmentPiece(garment: garment).frame(width: sizes[index].width * factor, height: sizes[index].height * factor)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(height: 260)
+            .frame(height: 204)
             .padding(.horizontal, 12)
             .background {
                 ThreadLine(points: [CGPoint(x: -0.03, y: 0.35), CGPoint(x: 0.35, y: 0.3), CGPoint(x: 0.6, y: 0.62), CGPoint(x: 1.03, y: 0.78)],

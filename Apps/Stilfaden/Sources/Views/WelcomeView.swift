@@ -52,7 +52,7 @@ struct WelcomeView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("q.welcome.next"), action: onContinue).buttonStyle(.ink)
-                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16).background(Tone.page)
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16).background(Tone.page).softEdge()
                 .accessibilityIdentifier("welcome.continue")
         }
         .pageGround()

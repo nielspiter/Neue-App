@@ -634,7 +634,7 @@ struct ManualGarmentView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 Button(T("manual.save"), action: save).buttonStyle(.ink)
-                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+                    .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
             }
             .pageGround()
             .navigationTitle(T("add.manual"))

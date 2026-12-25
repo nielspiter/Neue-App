@@ -90,7 +90,7 @@ struct OutfitResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("result.retake"), action: onRetake).buttonStyle(.ink)
-                .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page)
+                .padding(.horizontal, 24).padding(.vertical, 10).background(Tone.page).softEdge()
         }
     }
 
@@ -263,7 +263,7 @@ struct OutfitResultView: View {
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
-        .background(Tone.page)
+        .background(Tone.page).softEdge()
     }
 
     private var saveTitle: String {
