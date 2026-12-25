@@ -9,10 +9,10 @@ struct Z2PlateDayView: View {
     var onOpenDay: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    static let standardSide: CGFloat = 232
+    static let standardSide: CGFloat = 280
     static let largeSide: CGFloat = 286
 
-    /// 232 pt, links davon ist Platz für den Zielbereich; bei Bedienungshilfen-Schriftgrößen 286.
+    /// 280 pt, in der Ecke links oben steht der Zielbereich; bei Bedienungshilfen-Schriftgrößen 286.
     static func side(isAccessibilitySize: Bool, screen: CGFloat = UIScreen.main.bounds.width) -> CGFloat {
         let room: CGFloat = max(screen - 40, 200)
         return min(isAccessibilitySize ? largeSide : standardSide, room)
@@ -31,9 +31,6 @@ struct Z2PlateDayView: View {
                 }
             })
     }
-
-    /// So weit steht der Teller rechts der Mitte, damit links der Zielbereich Platz hat.
-    static let shift: CGFloat = 12.5
 
     /// Ende der feinen Linie am Zielbogen, bezogen auf den Teller: die Außenkante der Kapsel in ihrer Mitte. `nil` ohne
     /// Zielbereich, über ihm (dann zeigt kein Bogen mehr auf ihn) oder wenn er nicht oben links liegt.

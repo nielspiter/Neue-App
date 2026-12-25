@@ -186,7 +186,7 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
     }
 
     /// Ursache des Fehlers aus Video 10: Knöpfe mit der Standard-Form in einer Listenzeile. Alle Knöpfe des offenen
-    /// Kalenders haben eine eigene Form; Wischen blättert; „OK“ und „Heute“ stehen darunter.
+    /// Kalenders haben eine eigene Form; Wischen blättert. GP-0377: „Fertig“ und „Heute“ stehen auf dem Blatt des Kalenders.
     func testCalendarButtonsWorkInsideTheList() throws {
         let sheet = try source("Sources/Views/Z2CalendarSheet.swift")
         let row = try block(sheet, from: "private var navigationRow: some View {", to: "private func move(")
@@ -197,10 +197,13 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         XCTAssertTrue(sheet.contains("Z2TodayCalendar.swipeStep(dx: value.translation.width, dy: value.translation.height)"))
         let today = try source("Sources/Views/NewTodayView.swift")
         let actions = try block(today, from: "@ViewBuilder private var calendarActions: some View {", to: "private var topBar: some View {")
-        XCTAssertTrue(actions.contains("Text(T(\"gp355.calendar.ok\"))"))
+        let header = try block(sheet, from: "private func sheetHeader(", to: "private var title: String {")
+        XCTAssertTrue(header.contains("Text(T(\"gp355.calendar.ok\"))"))
+        XCTAssertEqual(header.components(separatedBy: ".buttonStyle(.borderless)").count - 1, 2, "„Fertig“ und die Pfeile")
+        XCTAssertEqual(header.components(separatedBy: ".frame(minWidth: 44, minHeight: 44)").count - 1, 2, "44 pt")
         XCTAssertTrue(actions.contains("Label(T(\"gp355.today\"), systemImage: \"arrow.uturn.backward\")"))
-        XCTAssertEqual(actions.components(separatedBy: ".buttonStyle(.borderless)").count - 1, 2)
-        XCTAssertEqual(actions.components(separatedBy: ".frame(minWidth: 44, minHeight: 44)").count - 1, 2, "44 pt")
+        XCTAssertEqual(actions.components(separatedBy: ".buttonStyle(.borderless)").count - 1, 1)
+        XCTAssertEqual(actions.components(separatedBy: ".frame(minWidth: 44, minHeight: 44)").count - 1, 1, "44 pt")
         let toggle = try block(today, from: "private var calendarToggle: some View {", to: "/// Serie sichtbar")
         XCTAssertTrue(toggle.contains(".buttonStyle(.borderless)"))
     }
@@ -246,7 +249,7 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         let today = try source("Sources/Views/NewTodayView.swift")
         let intake = try block(today, from: "private var intakeCard: some View {", to: "@ViewBuilder private var balanceCard: some View {")
         let cardAt = try XCTUnwrap(intake.range(of: "Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate")).lowerBound
-        let macrosAt = try XCTUnwrap(intake.range(of: "Z2MacroInfoCard(summary: summary)")).lowerBound
+        let macrosAt = try XCTUnwrap(intake.range(of: "Z2MacroInfoCard(summary: summary, isBrief: true)")).lowerBound
         XCTAssertLessThan(cardAt, macrosAt, "Nährwerte als eigene Anzeige darunter")
         XCTAssertFalse(intake.contains("Z2BalanceCard("))
     }

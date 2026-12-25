@@ -5382,7 +5382,7 @@
 "gp294.search" = "Rechercher dans les anciens repas";
 "gp294.saved" = "Favoris";
 "gp294.recent" = "Mangé récemment";
-"gp294.times" = "%d ×";
+"gp294.times" = "Ajouté %d fois";
 "gp294.logAgain" = "Noter à nouveau";
 "gp294.logAgain.a11y" = "Noter à nouveau %@ pour aujourd’hui";
 "gp294.logged" = "%@ ajouté au journal d’aujourd’hui";
@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Objectif du jour, calories consommées et dépensées (variantes A à F), ou carte de la plage cible, à la place de « Consommées » et « Restantes ».";
 "gp355.archive.dayStatus" = "État de la saisie";
 "gp355.archive.dayStatus.note" = "La ligne « État de la saisie » (par exemple « Non renseigné ») pour les jours passés.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Replie le calendrier.";
+"gp355.calendar.ok" = "Terminé";
+"gp355.calendar.ok.hint" = "Ferme le calendrier.";
 "gp355.today" = "Aujourd’hui";
 "gp355.today.hint" = "Revient à aujourd’hui.";
 "gp355.calendar.prevMonth" = "Mois précédent";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "En moyenne, dans ta fourchette cible.";
 "gp355.archive.progressTen" = "Suivi de la vidéo 10";
 "gp355.archive.progressTen.note" = "Objectif, historique du poids et des calories, et bilan énergétique hebdomadaire (comme dans la version de test 139), à la place de la sélection du 13 déc.";
-"gp356.profile.group.frequent" = "Souvent utilisés";
-"gp356.profile.group.rare" = "Rarement utilisés";
+"gp356.profile.group.frequent" = "Objectif et quotidien";
+"gp356.profile.group.rare" = "Profil, données et aide";
 "gp356.profile.group.legal" = "Informations légales et suppression";
 "gp356.profile.goal" = "Objectif et fourchette cible";
 "gp356.profile.goal.d" = "Ton objectif, tes quantités quotidiennes et l’option « Recalculer l’objectif ».";
@@ -5831,7 +5831,7 @@
 "gp370.plate.left" = "kcal restantes";
 "gp370.plate.over" = "kcal au-dessus de l’objectif";
 "gp370.plate.open" = "Ouvrir %@";
-"gp370.planned.eat" = "Mangé";
+"gp370.planned.eat" = "Ajouter";
 "gp370.planned.eat.a11y" = "Ajouter %@ comme mangé";
 "gp370.planned.edit" = "Modifier";
 "gp370.plan.title" = "Planifier";
@@ -5935,7 +5935,6 @@
 "gp375.weight.down" = "%@ de moins";
 "gp375.weight.same" = "Poids inchangé";
 "gp375.weight.left" = "encore %1$@ avant %2$@";
-"gp375.found.more" = "%1$@ et %2$d de plus";
 "gp375.fat.unknown" = "Je ne sais pas";
 "gp375.shot.chicken" = "Poulet grillé";
 "gp375.camera.barcode" = "Code-barres";
@@ -5984,10 +5983,6 @@
 "gp376.items.total" = "Total";
 "gp376.items.apply" = "Appliquer";
 "gp376.items.none" = "Aucun ingrédient compté";
-"gp376.eaten.all" = "Tout mangé";
-"gp376.eaten.threeQuarters" = "Trois quarts mangés";
-"gp376.eaten.half" = "Environ la moitié mangée";
-"gp376.eaten.custom" = "Autre quantité mangée";
 "gp376.weight.goal" = "Objectif %@";
 "gp376.weight.month" = "D’après ton plan, tu atteins ton objectif en %@.";
 "gp376.weeks.two" = "il y a 2 semaines";
@@ -6002,8 +5997,8 @@
 "gp376.bmi.line" = "%@, pas un diagnostic";
 "gp376.range.title" = "Plage cible";
 "gp376.range.limits" = "%1$@ à %2$@ kcal";
-"gp376.pay.sub" = "Chaque photo devient une part de ton assiette.";
-"gp376.pay.free" = "Recherche, code-barres et journal restent gratuits. Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
+"gp376.pay.sub" = "Recherche, code-barres et journal restent gratuits.";
+"gp376.pay.free" = "Estimations par jour : %1$d pendant l’essai, %2$d avec l’abonnement.";
 "gp376.scan.tip" = "Toute l’assiette dans le cercle";
 "gp376.camera.search" = "Chercher un aliment";
 "gp376.shot.chickpeas" = "Curry de pois chiches";
@@ -6015,3 +6010,6 @@
 "gp374.planned.reaches.lunch.protein" = "Le déjeuner prévu suffit, y compris pour les protéines.";
 "gp374.planned.reaches.dinner.protein" = "Le dîner prévu suffit, y compris pour les protéines.";
 "gp374.planned.reaches.snack.protein" = "Le repas prévu suffit, y compris pour les protéines.";
+"gp377.over.sentence" = "Un seul jour ne dit pas grand-chose, c’est la semaine qui compte.";
+"gp377.items.check" = "Vérifier %d ingrédients";
+"gp377.items.check.one" = "Vérifier 1 ingrédient";

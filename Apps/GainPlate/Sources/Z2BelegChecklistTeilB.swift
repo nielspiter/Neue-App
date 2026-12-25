@@ -7,7 +7,7 @@ import Foundation
 enum Z2BelegChecklistTeilB {
     static let mussZeigen: [String: [String]] = [
         // B1.1 (GP-0246): Beispiel im Fotolauf (`DemoMeal.json`) führt zur Fett-Frage; dazu die Mengen-Zeile.
-        "privat-s2-foto-ergebnis-s2-hell": ["fat.question", "gp376.eaten.all"],
+        "privat-s2-foto-ergebnis-s2-hell": ["fat.question", "astra1.result.eatenTitle"],
         // B1.1 (GP-0246): Korrektur-Blatt mit Gericht und Posten (wie Pflichtfoto 4).
         "privat-s2-beleg-4-korrigieren": ["correct.title", "correct.items"],
         // B1.2 (GP-0233): Name des Beispielgerichts und der Hinweis „gemischtes Gericht, Schätzung grober“.

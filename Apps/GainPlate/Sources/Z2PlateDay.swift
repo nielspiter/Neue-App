@@ -45,18 +45,6 @@ struct Z2PlateDay: Equatable {
     /// kcal über dem Ende des Zielbereichs, aus derselben gezeigten Summe wie die Zahl über dem Teller; `nil` = nichts darüber.
     var overKcal: Double? = nil
 
-    /// Was der große Teller zeichnet: über dem Zielbereich enden die Mahlzeiten an dessen Ende, der Überschuss dahinter ist ein
-    /// eigenes Stück (`excess`). Antippen und Vorlesen gehen weiter über alle `segments`.
-    var drawnSegments: [Segment] {
-        guard let cut = excess?.start else { return segments }
-        return segments.filter { $0.start < cut }.map { segment in
-            var out: Segment = segment
-            out.end = min(segment.end, cut)
-            out.proteinEnd = min(segment.proteinEnd, out.end)
-            return out
-        }
-    }
-
     /// GP-0376: Was der kleine Teller zeichnet: höchstens die drei größten Mahlzeiten in ihrer Reihenfolge, zusammen so groß
     /// wie alles Gegessene. Mehr Stücke wären auf 46 pt nur Splitter.
     var miniSegments: [Segment] {
@@ -79,10 +67,16 @@ struct Z2PlateDay: Equatable {
 
     static let miniLimit = 3
 
-    /// Das Stück hinter dem Zielbereich.
+    /// Was hinter dem Zielbereich liegt. Gezeichnet wird es als zweiter Bogen außen (`excessShare`), nie als Stück auf dem Teller.
     var excess: Segment? {
         guard level == .over, overKcal != nil, let bandEnd, eatenEnd > bandEnd else { return nil }
         return Segment(id: Self.excessID, name: "", start: bandEnd, end: eatenEnd, proteinEnd: bandEnd)
+    }
+
+    /// Länge des zweiten Bogens: der Überschuss als Anteil des Zielbereichs-Endes, höchstens einmal herum.
+    var excessShare: Double? {
+        guard let excess, excess.start > 0 else { return nil }
+        return min(excess.length / excess.start, 1)
     }
 
     private static let excessID = UUID()

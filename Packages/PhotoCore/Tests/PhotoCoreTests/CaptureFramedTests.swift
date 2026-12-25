@@ -14,6 +14,12 @@ final class CaptureFramedTests: XCTestCase {
         XCTAssertFalse(PaywallContent(headline: "x", benefits: []).calmTiles)
     }
 
+    func testOtherAppsKeepTheRaisedScanButton() {
+        let bar = TabShell(tabs: [], selection: .constant("a"), scanLabel: "Foto") {}
+        XCTAssertTrue(bar.liftsScanButton)
+        XCTAssertFalse(TabShell(tabs: [], selection: .constant("a"), scanLabel: "Foto", liftsScanButton: false) {}.liftsScanButton)
+    }
+
     /// Weiße Schrift auf der halb durchsichtigen Fläche, dahinter im schlimmsten Fall ein weißes Foto.
     func testGlassKeepsWhiteTextReadableOverAWhitePhoto() {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0

@@ -930,9 +930,9 @@ light
 09d-groesste-schrift-naehrwerte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo intake -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 14-heute-liste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo eaten
 15-im-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside
-16-ueber-dem-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over
+02b-heute-darueber -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over
 17-eintragen-ohne-premium -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotEntryChoice YES -shotFree YES
-18-kalender-monat -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom month
+02c-kalender -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom month
 19-kalender-jahr -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom year
 20-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals
 21-fortschritt-schnitt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo strips

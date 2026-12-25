@@ -5382,7 +5382,7 @@
 "gp294.search" = "Eerdere maaltijden zoeken";
 "gp294.saved" = "Opgeslagen";
 "gp294.recent" = "Onlangs gegeten";
-"gp294.times" = "%d ×";
+"gp294.times" = "%d keer toegevoegd";
 "gp294.logAgain" = "Opnieuw invoeren";
 "gp294.logAgain.a11y" = "%@ opnieuw invoeren voor vandaag";
 "gp294.logged" = "%@ ingevoerd voor vandaag";
@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Dagdoel, gegeten en verbrand (varianten A tot en met F) of de kaart met je doelbereik, in plaats van ‘Gegeten’ en ‘Over’.";
 "gp355.archive.dayStatus" = "Dagboekstatus";
 "gp355.archive.dayStatus.note" = "De regel ‘Dagboekstatus’ (bijvoorbeeld ‘Niet bijgehouden’) bij eerdere dagen.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Klap de kalender weer in.";
+"gp355.calendar.ok" = "Gereed";
+"gp355.calendar.ok.hint" = "Sluit de kalender.";
 "gp355.today" = "Vandaag";
 "gp355.today.hint" = "Ga terug naar vandaag.";
 "gp355.calendar.prevMonth" = "Vorige maand";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "Gemiddeld binnen je streefbereik.";
 "gp355.archive.progressTen" = "Voortgang uit video 10";
 "gp355.archive.progressTen.note" = "Doel, gewichtsverloop, calorieverloop en energiebalans per week (zoals in testversie 139) in plaats van de selectie van 13 december.";
-"gp356.profile.group.frequent" = "Vaak gebruikt";
-"gp356.profile.group.rare" = "Zelden gebruikt";
+"gp356.profile.group.frequent" = "Doel en dagelijks gebruik";
+"gp356.profile.group.rare" = "Gegevens, back-up en hulp";
 "gp356.profile.group.legal" = "Juridische info en verwijderen";
 "gp356.profile.goal" = "Doel en streefbereik";
 "gp356.profile.goal.d" = "Je doel, dagelijkse hoeveelheden en ‘Doel opnieuw berekenen’.";
@@ -5831,7 +5831,7 @@
 "gp370.plate.left" = "kcal over";
 "gp370.plate.over" = "kcal boven je dagdoel";
 "gp370.plate.open" = "%@ openen";
-"gp370.planned.eat" = "Gegeten";
+"gp370.planned.eat" = "Toevoegen";
 "gp370.planned.eat.a11y" = "%@ als gegeten toevoegen";
 "gp370.planned.edit" = "Wijzigen";
 "gp370.plan.title" = "Plannen";
@@ -5935,7 +5935,6 @@
 "gp375.weight.down" = "%@ afgevallen";
 "gp375.weight.same" = "Gewicht gelijk gebleven";
 "gp375.weight.left" = "nog %1$@ tot %2$@";
-"gp375.found.more" = "%1$@ en nog %2$d";
 "gp375.fat.unknown" = "Weet ik niet";
 "gp375.shot.chicken" = "Gegrilde kip";
 "gp375.camera.barcode" = "Barcode";
@@ -5984,10 +5983,6 @@
 "gp376.items.total" = "Totaal";
 "gp376.items.apply" = "Overnemen";
 "gp376.items.none" = "Geen ingrediënt meegeteld";
-"gp376.eaten.all" = "Alles gegeten";
-"gp376.eaten.threeQuarters" = "Driekwart gegeten";
-"gp376.eaten.half" = "Ongeveer de helft gegeten";
-"gp376.eaten.custom" = "Andere hoeveelheid gegeten";
 "gp376.weight.goal" = "Doel %@";
 "gp376.weight.month" = "Volgens je plan ben je in %@ bij je doel.";
 "gp376.weeks.two" = "twee weken geleden";
@@ -6002,8 +5997,8 @@
 "gp376.bmi.line" = "%@, geen diagnose";
 "gp376.range.title" = "Streefbereik";
 "gp376.range.limits" = "%1$@ tot %2$@ kcal";
-"gp376.pay.sub" = "Elke foto wordt een stuk op je bord.";
-"gp376.pay.free" = "Zoeken, barcode en dagboek blijven gratis. Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
+"gp376.pay.sub" = "Zoeken, barcode en dagboek blijven gratis.";
+"gp376.pay.free" = "Schattingen per dag: %1$d in de proef, %2$d met abonnement.";
 "gp376.scan.tip" = "Hele bord in de cirkel";
 "gp376.camera.search" = "Voedingsmiddel zoeken";
 "gp376.shot.chickpeas" = "Kikkererwtencurry";
@@ -6015,3 +6010,6 @@
 "gp374.planned.reaches.lunch.protein" = "Je geplande lunch is genoeg, ook voor eiwit.";
 "gp374.planned.reaches.dinner.protein" = "Je geplande avondeten is genoeg, ook voor eiwit.";
 "gp374.planned.reaches.snack.protein" = "Je geplande maaltijd is genoeg, ook voor eiwit.";
+"gp377.over.sentence" = "Eén dag zegt weinig, de week telt.";
+"gp377.items.check" = "%d ingrediënten controleren";
+"gp377.items.check.one" = "1 ingrediënt controleren";

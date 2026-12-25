@@ -40,7 +40,8 @@ final class Z2Gp0376NeunTests: XCTestCase {
     func testCountAndEatenAreWholeSentences() {
         XCTAssertEqual(Z2ItemsPage.countText(1), T("gp376.items.count.one"))
         XCTAssertTrue(Z2ItemsPage.countText(8).contains("8"))
-        XCTAssertEqual(Set(EatenShare.allCases.map { MealResultView.eatenText($0) }).count, 4)
+        XCTAssertEqual(Set(EatenShare.allCases.map { $0.short }).count, 4)
+        XCTAssertEqual(Set(EatenShare.allCases.map { $0.spoken }).count, 4)
     }
 
     // MARK: Heute
@@ -56,6 +57,8 @@ final class Z2Gp0376NeunTests: XCTestCase {
                        .reached("gp374.planned.reaches.dinner.protein"))
         XCTAssertEqual(Z2Intake.sentence(values, planned: [(kcal: 300, kind: .dinner)], reachesProtein: true),
                        .band(low: 2_740, high: 3_000), "kein Versprechen, wenn die Kalorien nicht reichen")
+        let over = Z2Intake.values(Z2Intake.values(goal: 2_840, eaten: 3_400, hasEstimates: false), range: range)
+        XCTAssertEqual(Z2Intake.sentence(over, planned: [(kcal: 300, kind: .dinner)]), .over, "GP-0377: ein ruhiger Satz statt der Grenzen")
     }
 
     func testRangeLineEndsAtTheBandAndVanishesAboveIt() throws {
@@ -67,6 +70,15 @@ final class Z2Gp0376NeunTests: XCTestCase {
         var over = open
         over.countedLevel = .over
         XCTAssertNil(Z2PlateDayView.bandPoint(plate: over, side: 232))
+    }
+
+    /// GP-0377: Der Monat öffnet sich als eigenes Blatt, die Woche bleibt auf der Seite; der Fotoknopf ragt nicht mehr heraus.
+    func testCalendarIsASheetAndTheCameraStaysInTheBar() throws {
+        let today = try String(contentsOf: root.appendingPathComponent("Sources/Views/NewTodayView.swift"), encoding: .utf8)
+        XCTAssertTrue(today.contains(".sheet(isPresented: showsCalendarSheet) { calendarSheet }"))
+        XCTAssertTrue(today.contains("onDone: { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) }"))
+        let shell = try String(contentsOf: root.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
+        XCTAssertTrue(shell.contains("liftsScanButton: !NewSurface.isOn"))
     }
 
     /// Kleine Teller: höchstens drei Stücke, zusammen so groß wie alles Gegessene.

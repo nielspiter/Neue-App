@@ -54,8 +54,8 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertNil(unrated.level, "Schutzfall und unvollständige Tage werden nicht gewertet")
     }
 
-    /// Über dem Zielbereich endet das Gegessene am Bereich; der Überschuss ist ein eigenes Stück mit derselben Zahl wie der Satz.
-    func testWhatIsOverTheBandIsItsOwnPiece() throws {
+    /// GP-0377: Der Überschuss läuft als zweiter Bogen außen um den Teller, so lang wie sein Anteil am Ende des Zielbereichs.
+    func testWhatIsOverTheBandIsASecondRound() throws {
         let day = try XCTUnwrap(Z2PlateDay.make(portions: [portion(1_500), portion(1_300), portion(600)], shownEaten: 3_400,
                                                 goal: 2_840, low: 2_740, high: 3_000))
         let bandEnd = try XCTUnwrap(day.bandEnd)
@@ -64,15 +64,18 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(day.overKcal), 400, accuracy: 0.001)
         XCTAssertEqual(excess.start, bandEnd, accuracy: 0.0001)
         XCTAssertEqual(excess.end, day.eatenEnd, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(day.drawnSegments.last).end, bandEnd, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(day.excessShare), 400 / 3_000, accuracy: 0.0001)
+        let feast = try XCTUnwrap(Z2PlateDay.make(portions: [portion(9_000)], shownEaten: 9_000, goal: 2_840, low: 2_740, high: 3_000))
+        XCTAssertEqual(try XCTUnwrap(feast.excessShare), 1, accuracy: 0.0001, "höchstens einmal herum")
         XCTAssertEqual(day.segments.count, 3, "antippen und vorlesen: weiter alle Mahlzeiten")
 
         let inside = try XCTUnwrap(Z2PlateDay.make(portions: [portion(2_900)], shownEaten: 2_900, goal: 2_840, low: 2_740, high: 3_000))
         XCTAssertNil(inside.excess)
         XCTAssertNil(inside.overKcal)
-        XCTAssertEqual(inside.drawnSegments, inside.segments)
+        XCTAssertNil(inside.excessShare)
         var unrated: Z2PlateDay = day
         unrated.isRated = false
+        XCTAssertNil(unrated.excessShare)
         XCTAssertNil(unrated.excess, "nicht gewertete Tage zeigen keinen Überschuss")
     }
 

@@ -330,6 +330,7 @@ struct NewTodayView: View {
             .sheet(item: $planTarget) { route in
                 PlanMealEditor(route: route, existing: planned.first { $0.id == route.existingID })
             }
+            .sheet(isPresented: showsCalendarSheet) { calendarSheet }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
@@ -393,8 +394,11 @@ struct NewTodayView: View {
                          planned: plannedForPlate, reachesProtein: reachesProtein, isFirstDay: isFirstDay,
                          onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera) { showsDaySheet = true }
             // GP-0374: am ersten Tag gibt es noch nichts zu vergleichen; die Richtwerte stehen in der Tagesübersicht.
-            // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste.
-            if !isFirstDay { Z2MacroInfoCard(summary: summary) }
+            // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste. GP-0377: nur Eiweiß; antippen zeigt alles.
+            if !isFirstDay {
+                Button { showsDaySheet = true } label: { Z2MacroInfoCard(summary: summary, isBrief: true) }
+                    .buttonStyle(.plain)
+            }
         }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
         .onAppear {
@@ -712,19 +716,18 @@ struct NewTodayView: View {
     // MARK: GP-0298 Kopf: Wortmarke, Kalender-Symbol, Wochenleiste
 
     /// Wochenleiste oder aufgeklappter Monat/Jahr an Ort und Stelle (GP-0292/0298).
-    /// GP-0355 (Video 10.12., B5–B7): mit dem neuen Kopf darunter eine Zeile „Heute“ (zurück zum heutigen Tag) und, wenn
-    /// der Monat offen ist, ein deutliches „OK“, das ihn wieder zuklappt (Regeln `Z2TodayCalendar`).
+    /// GP-0355 (Video 10.12., B5–B7): mit dem neuen Kopf darunter eine Zeile „Heute“ (zurück zum heutigen Tag).
+    /// GP-0377: Monat und Jahr stehen dann auf einem eigenen Blatt (`calendarSheet`), die Woche bleibt hier.
     @ViewBuilder private var calendarRow: some View {
-        if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
+        if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom), !Z2TodayHead.isOn() {
             // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
             VStack(spacing: style.spacing.s) {
                 Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
-                                anchor: $calendarAnchor, inline: Z2TodayHead.isOn(),
+                                anchor: $calendarAnchor,
                                 marks: isStage2 ? calendarMarks : nil) { picked in
                     applyCalendar(Z2TodayCalendar.picked(picked, in: calendarState, today: .now,
                                                          calendar: Z2CalendarZoom.calendar()))
                 }
-                if Z2TodayHead.isOn() { calendarActions }
             }
         } else if calendarOn, Z2TodayHead.isOn() {
             VStack(spacing: style.spacing.xs) {
@@ -735,6 +738,31 @@ struct NewTodayView: View {
         } else {
             weekStrip
         }
+    }
+
+    private var showsCalendarSheet: Binding<Bool> {
+        Binding(get: { calendarOn && Z2TodayHead.isOn() && Z2CalendarZoom.isExpanded(calendarZoom) },
+                set: { if !$0 { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) } })
+    }
+
+    /// GP-0377: Titel ist der Monat, rechts „Fertig“. Ein Tag angetippt: gewählt, und das Blatt geht zu.
+    private var calendarSheet: some View {
+        let cal: Calendar = Z2CalendarZoom.calendar()
+        let isAlreadyThere: Bool = isToday && cal.isDate(calendarAnchor, equalTo: .now, toGranularity: .month)
+        return ScrollView {
+            Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom, anchor: $calendarAnchor,
+                            inline: true, marks: isStage2 ? calendarMarks : nil,
+                            onDone: { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) },
+                            onToday: isAlreadyThere ? nil : {
+                                applyCalendar(Z2TodayCalendar.backToToday(calendarState, today: .now, calendar: cal))
+                            }) { picked in
+                applyCalendar(Z2TodayCalendar.confirmed(Z2TodayCalendar.picked(picked, in: calendarState, today: .now, calendar: cal)))
+            }
+            .padding(.horizontal, Self.margin)
+            .padding(.vertical, style.spacing.l)
+        }
+        .background(style.background.color.ignoresSafeArea())
+        .presentationDragIndicator(.visible)
     }
 
     /// GP-0355: heutiger Stand des aufklappbaren Kalenders als Modell (`Z2TodayCalendar`).
@@ -755,7 +783,7 @@ struct NewTodayView: View {
         }
     }
 
-    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt oder der Monat offen ist) und „OK“ (nur offen).
+    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt ist). „Fertig“ steht auf dem Blatt des Kalenders.
     /// Eigene Knopf-Form `.borderless`: in einer Listenzeile machen Knöpfe mit der Standard-Form sonst die ganze Zeile zu
     /// einer Tippfläche (Ursache des Kalender-Fehlers aus Video 10, siehe `Z2CalendarPanel`).
     @ViewBuilder private var calendarActions: some View {
@@ -764,45 +792,28 @@ struct NewTodayView: View {
         // „Heute“ steht schon als Titel da, wenn der heutige Tag gewählt und sein Monat zu sehen ist: dann kein Knopf dazu.
         let isAlreadyThere: Bool = isToday && cal.isDate(calendarAnchor, equalTo: .now, toGranularity: .month)
         let showsToday: Bool = !isAlreadyThere && Z2TodayCalendar.showsTodayButton(state, today: .now, calendar: cal)
-        if showsToday || state.isOpen {
+        if showsToday, !state.isOpen {
             HStack(spacing: style.spacing.s) {
-                if showsToday {
-                    Button {
-                        applyCalendar(Z2TodayCalendar.backToToday(state, today: .now, calendar: cal))
-                    } label: {
-                        Label(T("gp355.today"), systemImage: "arrow.uturn.backward")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(style.primaryText.color)
-                            .padding(.horizontal, style.spacing.m)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .background(style.card.color, in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityHint(T("gp355.today.hint"))
+                Button {
+                    applyCalendar(Z2TodayCalendar.backToToday(state, today: .now, calendar: cal))
+                } label: {
+                    Label(T("gp355.today"), systemImage: "arrow.uturn.backward")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .padding(.horizontal, style.spacing.m)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .background(style.card.color, in: Capsule())
+                        .contentShape(Capsule())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityHint(T("gp355.today.hint"))
                 Spacer(minLength: 0)
-                if state.isOpen {
-                    Button {
-                        applyCalendar(Z2TodayCalendar.confirmed(state))
-                    } label: {
-                        Text(T("gp355.calendar.ok"))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(style.accentTint.color)
-                            .padding(.horizontal, style.spacing.l)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .background(Z2PlateTone.accentSoft.color, in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityHint(T("gp355.calendar.ok.hint"))
-                }
             }
         }
     }
 
     /// GP-0355 (Video 10.12., B2/B3), GP-0375: eine Kopfzeile. Links der Titel, ganz rechts das Kalender-Symbol als runder
-    /// Knopf (klappt den Monat auf und wieder zu). Die Serie (Blatt) steht nur noch mit dem Archiv-Schalter neben dem Titel.
+    /// Knopf (öffnet den Monat als Blatt). Die Serie (Blatt) steht nur noch mit dem Archiv-Schalter neben dem Titel.
     /// Zeichen und Name der App stehen auf „Willkommen“, nicht mehr hier.
     private var topBar: some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
@@ -820,7 +831,7 @@ struct NewTodayView: View {
     }
 
     /// Kalender-Symbol (GP-0356, Auswahl 13.12., Punkt 2): zyklisch Woche → Monat → Jahr → Woche
-    /// (`Z2TodayCalendar.nextZoom`). Der Inhalt darunter rutscht nach unten.
+    /// (`Z2TodayCalendar.nextZoom`). GP-0377: Der Monat öffnet sich als Blatt; Jahr und zurück wählt man dort.
     private var calendarToggle: some View {
         Button {
             let cal: Calendar = Z2CalendarZoom.calendar()

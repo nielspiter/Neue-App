@@ -4,7 +4,7 @@ import UIKit
 /// GP-0374 („Dein Tag auf einem Teller“): ein weißer Teller von oben, überall gleich. Jede Mahlzeit ist ein Stück bis zur Mitte,
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
 /// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel; liegt der Tag darin,
-/// ist der ganze Rand grün; darüber ist er bernsteinfarben und der Überschuss ein eigenes Stück. Geplantes ist nur eine
+/// ist der ganze Rand grün; darüber läuft der Überschuss als zweiter Bogen außen um den Teller. Geplantes ist nur eine
 /// Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
 /// Pfeil); der laufende Tag hat dort weder Rand noch Wertung, nur einen blauen Punkt.
 struct Z2PlateRing: View {
@@ -38,6 +38,9 @@ struct Z2PlateRing: View {
     static func foodRadius(side: CGFloat) -> CGFloat {
         isSmall(side) ? side / 2 - rimWidth(side: side) - 1.8 : side / 2 * 0.83
     }
+    /// Abstand und Breite des Bogens außen am großen Teller; er ragt um beides zusammen über das Außenmaß hinaus.
+    static func excessGap(side: CGFloat) -> CGFloat { side * 0.036 }
+    static func excessWidth(side: CGFloat) -> CGFloat { side * 0.028 }
     /// Halbe Fuge zwischen zwei Stücken.
     static func inset(side: CGFloat) -> CGFloat { isSmall(side) ? 0.55 : max(1, side / 200) }
 
@@ -45,15 +48,14 @@ struct Z2PlateRing: View {
         ZStack {
             ground
             if !isFuture {
-                ForEach(isSmall ? plate.miniSegments : plate.drawnSegments) { segment in
+                ForEach(isSmall ? plate.miniSegments : plate.segments) { segment in
                     if segment.id != pulled { piece(segment) }
                 }
-                if !isSmall, let excess = plate.excess { excessPiece(excess) }
                 ForEach(plate.planned) { plannedPiece($0) }
             }
             band
             if showsGoal, !isSmall { goalWord }
-            if let segment = plate.drawnSegments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
+            if let segment = plate.segments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
             if isSmall, !isFuture { smallMark }
         }
         .frame(width: side, height: side)
@@ -130,25 +132,6 @@ struct Z2PlateRing: View {
         .allowsHitTesting(false)
     }
 
-    /// Was über dem Zielbereich liegt: ein eigenes Stück in der Farbe des Rands, darauf „+300“.
-    private func excessPiece(_ segment: Z2PlateDay.Segment) -> some View {
-        var named: Z2PlateDay.Segment = segment
-        named.name = plate.overKcal.map { "+" + Z2Units.energyNumber($0) } ?? ""
-        return ZStack {
-            shape(segment).fill(Z2PlateTone.over.color)
-            if showsWords, let word = Self.word(for: named, side: side) {
-                Text(verbatim: word.text)
-                    .font(.footnote.weight(.semibold))
-                    .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
-                    .foregroundColor(Z2PlateTone.onOver.color)
-                    .fixedSize()
-                    .position(word.center)
-            }
-        }
-        .frame(width: food * 2, height: food * 2)
-        .allowsHitTesting(false)
-    }
-
     /// Quadratischer Ausschnitt, nicht gedreht, Mitte auf der Winkelhalbierenden des Stücks (`Z2PlateDay.fit`).
     private func picture(_ image: UIImage, of segment: Z2PlateDay.Segment) -> some View {
         let fit = Z2PlateDay.fit(degrees: segment.length * 360)
@@ -209,8 +192,14 @@ struct Z2PlateRing: View {
             }
         } else if plate.level == .inside {
             Z2ReachedRing(start: plate.bandStart ?? 0, inset: side / 2 * 0.085, width: width)
+        } else if plate.level == .over, let share = plate.excessShare {
+            // Alle Mahlzeiten füllen den Teller; was über dem Zielbereich liegt, läuft außen als zweite Runde von oben los.
+            Circle()
+                .inset(by: -Self.excessGap(side: side))
+                .trim(from: 0, to: share)
+                .stroke(Z2PlateTone.over.color, style: StrokeStyle(lineWidth: Self.excessWidth(side: side), lineCap: .round))
+                .rotationEffect(.degrees(-90))
         } else if plate.level == .over {
-            // Derselbe Rand wie auf dem kleinen Teller dieses Tages; eine verschobene Kapsel hieße „noch nicht da“.
             Circle().inset(by: side / 2 * 0.085).stroke(Z2PlateTone.over.color, lineWidth: width)
         } else if let start = plate.bandStart, let end = plate.bandEnd {
             let form = Z2GoalCapsule(start: start, end: end)

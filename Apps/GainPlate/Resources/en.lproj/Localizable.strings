@@ -5381,7 +5381,7 @@
 "gp294.search" = "Search earlier meals";
 "gp294.saved" = "Saved";
 "gp294.recent" = "Recently eaten";
-"gp294.times" = "%d ×";
+"gp294.times" = "Logged %d times";
 "gp294.logAgain" = "Log again";
 "gp294.logAgain.a11y" = "Log %@ again for today";
 "gp294.logged" = "%@ logged for today";
@@ -5657,8 +5657,8 @@
 "gp355.archive.balanceCard.note" = "Daily target, eaten and burned (styles A to F) or the target range card instead of “Eaten” and “Remaining”.";
 "gp355.archive.dayStatus" = "Logging status";
 "gp355.archive.dayStatus.note" = "The “Logging status” row (for example “Not logged”) on past days.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Collapses the calendar again.";
+"gp355.calendar.ok" = "Done";
+"gp355.calendar.ok.hint" = "Closes the calendar.";
 "gp355.today" = "Today";
 "gp355.today.hint" = "Shows today again.";
 "gp355.calendar.prevMonth" = "Previous month";
@@ -5813,8 +5813,8 @@
 "gp356.strip.kcal.inside" = "On average within your target range.";
 "gp355.archive.progressTen" = "Progress from video 10";
 "gp355.archive.progressTen.note" = "Goal, weight history, calorie history and weekly energy balance (as in test build 139) instead of the 13 Dec selection.";
-"gp356.profile.group.frequent" = "Used often";
-"gp356.profile.group.rare" = "Used rarely";
+"gp356.profile.group.frequent" = "Goal and daily use";
+"gp356.profile.group.rare" = "Details, data and help";
 "gp356.profile.group.legal" = "Legal and deletion";
 "gp356.profile.goal" = "Goal and target range";
 "gp356.profile.goal.d" = "Your goal, daily amounts and “Recalculate goal”.";
@@ -5830,7 +5830,7 @@
 "gp370.plate.left" = "kcal remaining";
 "gp370.plate.over" = "kcal over your daily target";
 "gp370.plate.open" = "Open %@";
-"gp370.planned.eat" = "Eaten";
+"gp370.planned.eat" = "Log";
 "gp370.planned.eat.a11y" = "Log %@ as eaten";
 "gp370.planned.edit" = "Edit";
 "gp370.plan.title" = "Plan ahead";
@@ -5934,7 +5934,6 @@
 "gp375.weight.down" = "%@ lost";
 "gp375.weight.same" = "Weight unchanged";
 "gp375.weight.left" = "%1$@ to go to %2$@";
-"gp375.found.more" = "%1$@ and %2$d more";
 "gp375.fat.unknown" = "Not sure";
 "gp375.shot.chicken" = "Grilled chicken";
 "gp375.camera.barcode" = "Barcode";
@@ -5983,10 +5982,6 @@
 "gp376.items.total" = "Total";
 "gp376.items.apply" = "Apply";
 "gp376.items.none" = "No ingredient counted";
-"gp376.eaten.all" = "Ate all of it";
-"gp376.eaten.threeQuarters" = "Ate three quarters";
-"gp376.eaten.half" = "Ate about half";
-"gp376.eaten.custom" = "Ate a different amount";
 "gp376.weight.goal" = "Goal %@";
 "gp376.weight.month" = "Your plan gets you to your goal in %@.";
 "gp376.weeks.two" = "two weeks ago";
@@ -6001,8 +5996,8 @@
 "gp376.bmi.line" = "%@, not a diagnosis";
 "gp376.range.title" = "Target range";
 "gp376.range.limits" = "%1$@ to %2$@ kcal";
-"gp376.pay.sub" = "Every photo becomes a slice on your plate.";
-"gp376.pay.free" = "Search, barcode and diary stay free. Estimates a day: %1$d in the trial, %2$d with the subscription.";
+"gp376.pay.sub" = "Search, barcode and diary stay free.";
+"gp376.pay.free" = "Estimates a day: %1$d in the trial, %2$d with the subscription.";
 "gp376.scan.tip" = "Fit the whole plate in the circle";
 "gp376.camera.search" = "Search for food";
 "gp376.shot.chickpeas" = "Chickpea curry";
@@ -6014,3 +6009,6 @@
 "gp374.planned.reaches.lunch.protein" = "Your planned lunch covers it, protein too.";
 "gp374.planned.reaches.dinner.protein" = "Your planned dinner covers it, protein too.";
 "gp374.planned.reaches.snack.protein" = "Your planned meal covers it, protein too.";
+"gp377.over.sentence" = "One day says little; it’s the week that counts.";
+"gp377.items.check" = "Check %d ingredients";
+"gp377.items.check.one" = "Check 1 ingredient";

@@ -493,3 +493,21 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenre
 - **Bezahlseite:** Tagesgrenzen für Test und Abo stehen beim Gratis-Satz (`gp376.pay.free`).
 - **Größte Schrift:** Teller ohne Worte, Zielbereich, Satz und Nährwerte darunter; die Woche als Zeilen mit Zeichen.
 - **Bildschirmfotos:** Namen `01-` bis `61-` am Ende von `screenshots.txt`; `-shotScrollTo items` öffnet die Zutaten-Seite.
+
+## GP-0377 (25.12.2026): Heute, Ergebnis und Bezahlseite neu aufgeteilt (gültiger Stand)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenregeln und Zustimmung sind unverändert.
+
+- **Kalender:** eigenes Blatt mit dem Monat als Titel und „Fertig“ rechts; Monat oder Jahr, Pfeile, Wischen, „Heute“. Ein Tag
+  angetippt: gewählt, das Blatt schließt. Auf „Heute“ bleibt nur die Wochenleiste.
+- **Über dem Zielbereich:** Der Überschuss läuft als zweiter Bogen außen um den Teller (`Z2PlateDay.excessShare`), darunter ein
+  ruhiger Satz ohne Wertung. Balken über dem Richtwert zeigen ihn als Kerbe (`Z2MacroInfoCard.notch`).
+- **Heute:** Teller 280 pt, daneben nur das Wort „Zielbereich“, die Grenzen im Satz. Von den Nährwerten nur Eiweiß; antippen
+  öffnet die Tagesübersicht mit allen. Der Fotoknopf steht in der Leiste.
+- **Ergebnis:** Kalorien und Eiweiß gleich groß nebeneinander, die gegessene Menge direkt wählbar, „8 Zutaten prüfen“ unter dem Namen.
+- **Bezahlseite:** ein großer Teller mit herausgezogenem Stück, das Foto nur einmal. „Suche, Strichcode und Tagebuch bleiben
+  gratis“ steht oben (`gp376.pay.sub`), die Tagesgrenzen unten (`gp376.pay.free`).
+- **Wörter:** „98-mal eingetragen“ statt „98 ×“, „Eintragen“ statt „Gegessen“ am Geplanten, Profil „Ziel und Alltag“ und
+  „Angaben, Daten und Hilfe“.
+- **Kern, rückwärts verträglich:** `TabShell.liftsScanButton` (ab Werk `true`); im Fotolauf ist der Auslöser weiß wie im Gebrauch.
+- **Bildschirmfotos:** `02b-heute-darueber`, `02c-kalender`.

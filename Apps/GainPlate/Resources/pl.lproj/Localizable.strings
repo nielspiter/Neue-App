@@ -5382,7 +5382,7 @@
 "gp294.search" = "Szukaj wcześniejszych posiłków";
 "gp294.saved" = "Zapisane";
 "gp294.recent" = "Ostatnio zjedzone";
-"gp294.times" = "%d ×";
+"gp294.times" = "Dodano %d razy";
 "gp294.logAgain" = "Dodaj ponownie";
 "gp294.logAgain.a11y" = "Dodaj ponownie na dziś: %@";
 "gp294.logged" = "Dodano na dziś: %@";
@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Dzienny cel oraz spożyte i spalone kalorie (warianty od A do F) lub karta zakresu docelowego zamiast pól „Spożyto” i „Pozostało”.";
 "gp355.archive.dayStatus" = "Status wpisów";
 "gp355.archive.dayStatus.note" = "Wiersz „Status wpisów” (np. „Brak wpisów”) w minionych dniach.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Z powrotem zwija kalendarz.";
+"gp355.calendar.ok" = "Gotowe";
+"gp355.calendar.ok.hint" = "Zamyka kalendarz.";
 "gp355.today" = "Dziś";
 "gp355.today.hint" = "Wraca do dzisiejszego dnia.";
 "gp355.calendar.prevMonth" = "Poprzedni miesiąc";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "Średnio w Twoim zakresie docelowym.";
 "gp355.archive.progressTen" = "Postępy z filmu 10";
 "gp355.archive.progressTen.note" = "Cel, historia wagi, historia kalorii i tygodniowy bilans energetyczny (jak w wersji testowej 139) zamiast wyboru z 13 grudnia.";
-"gp356.profile.group.frequent" = "Często używane";
-"gp356.profile.group.rare" = "Rzadko używane";
+"gp356.profile.group.frequent" = "Cel i codzienność";
+"gp356.profile.group.rare" = "Profil, dane i pomoc";
 "gp356.profile.group.legal" = "Informacje prawne i usuwanie";
 "gp356.profile.goal" = "Cel i zakres docelowy";
 "gp356.profile.goal.d" = "Twój cel, dzienne ilości i opcja „Oblicz cel ponownie”.";
@@ -5831,7 +5831,7 @@
 "gp370.plate.left" = "kcal pozostało";
 "gp370.plate.over" = "kcal powyżej celu";
 "gp370.plate.open" = "Otwórz: %@";
-"gp370.planned.eat" = "Zjedzone";
+"gp370.planned.eat" = "Dodaj";
 "gp370.planned.eat.a11y" = "Zapisz jako zjedzone: %@";
 "gp370.planned.edit" = "Edytuj";
 "gp370.plan.title" = "Planowanie";
@@ -5935,7 +5935,6 @@
 "gp375.weight.down" = "%@ mniej";
 "gp375.weight.same" = "Waga bez zmian";
 "gp375.weight.left" = "jeszcze %1$@ do %2$@";
-"gp375.found.more" = "%1$@ i jeszcze %2$d";
 "gp375.fat.unknown" = "Nie wiem";
 "gp375.shot.chicken" = "Grillowany kurczak";
 "gp375.camera.barcode" = "Kod kreskowy";
@@ -5984,10 +5983,6 @@
 "gp376.items.total" = "Razem";
 "gp376.items.apply" = "Zastosuj";
 "gp376.items.none" = "Nie liczymy żadnego składnika";
-"gp376.eaten.all" = "Zjedzone w całości";
-"gp376.eaten.threeQuarters" = "Zjedzone trzy czwarte";
-"gp376.eaten.half" = "Zjedzona mniej więcej połowa";
-"gp376.eaten.custom" = "Zjedzona inna ilość";
 "gp376.weight.goal" = "Cel %@";
 "gp376.weight.month" = "Cel według planu: %@.";
 "gp376.weeks.two" = "2 tygodnie temu";
@@ -6002,8 +5997,8 @@
 "gp376.bmi.line" = "%@, to nie diagnoza";
 "gp376.range.title" = "Zakres docelowy";
 "gp376.range.limits" = "%1$@ do %2$@ kcal";
-"gp376.pay.sub" = "Każde zdjęcie to kawałek na twoim talerzu.";
-"gp376.pay.free" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe. Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
+"gp376.pay.sub" = "Wyszukiwanie, kod kreskowy i dziennik pozostają darmowe.";
+"gp376.pay.free" = "Oszacowania dziennie: %1$d w okresie próbnym, %2$d z subskrypcją.";
 "gp376.scan.tip" = "Cały talerz w okręgu";
 "gp376.camera.search" = "Szukaj produktu";
 "gp376.shot.chickpeas" = "Curry z ciecierzycą";
@@ -6015,3 +6010,6 @@
 "gp374.planned.reaches.lunch.protein" = "Zaplanowany obiad wystarczy, także na białko.";
 "gp374.planned.reaches.dinner.protein" = "Zaplanowana kolacja wystarczy, także na białko.";
 "gp374.planned.reaches.snack.protein" = "Zaplanowany posiłek wystarczy, także na białko.";
+"gp377.over.sentence" = "Jeden dzień mówi niewiele, liczy się tydzień.";
+"gp377.items.check" = "Sprawdź składniki: %d";
+"gp377.items.check.one" = "Sprawdź 1 składnik";

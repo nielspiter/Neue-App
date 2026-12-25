@@ -669,7 +669,8 @@ struct CaptureView: View {
                     .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .disabled(camera.status != .ready || isCapturing)
+                // Im Beispielbild (nur Fotolauf) läuft keine Kamera; der Knopf steht dort weiß wie im Gebrauch.
+                .disabled((camera.status != .ready && !isShotPreview) || isCapturing)
                 .opacity(showsCameraTools ? 1 : 0.35)
                 .accessibilityLabel(L("capture.shutter"))
                 framedRightControl

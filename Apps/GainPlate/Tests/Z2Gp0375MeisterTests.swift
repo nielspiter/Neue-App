@@ -101,6 +101,16 @@ final class Z2Gp0375MeisterTests: XCTestCase {
         XCTAssertEqual(Z2MacroInfoCard.share(50, of: 0), 0)
     }
 
+    /// GP-0377: 182 von 119 sieht anders aus als 398 von 393; bis zum Richtwert gibt es keine Kerbe.
+    func testNotchShowsTheGuideOnlyAboveIt() throws {
+        XCTAssertNil(Z2MacroInfoCard.notch(91, of: 119))
+        XCTAssertNil(Z2MacroInfoCard.notch(119, of: 119))
+        XCTAssertNil(Z2MacroInfoCard.notch(50, of: nil))
+        XCTAssertNil(Z2MacroInfoCard.notch(50, of: 0))
+        XCTAssertEqual(try XCTUnwrap(Z2MacroInfoCard.notch(182, of: 119)), 119.0 / 182, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(Z2MacroInfoCard.notch(398, of: 393)), 393.0 / 398, accuracy: 0.0001)
+    }
+
     // MARK: Fortschritt
 
     func testWeightTitleNamesTheDirection() {
@@ -128,9 +138,11 @@ final class Z2Gp0375MeisterTests: XCTestCase {
 
     // MARK: Ergebnis
 
-    func testLongFindingsAreCutToThree() {
-        XCTAssertEqual(MealResultView.found(["Tofu", "Reis"]), "Tofu, Reis")
-        XCTAssertEqual(MealResultView.found(["A", "B", "C", "D"]), "A, B, C, D", "„1 mehr“ gibt es nicht")
-        XCTAssertEqual(MealResultView.found(["A", "B", "C", "D", "E"]), T("gp375.found.more", "A, B, C", 2))
+    /// GP-0377: statt der gekürzten Liste ein Weg zu allen Zutaten.
+    func testIngredientsLinkNamesTheirNumber() {
+        XCTAssertEqual(MealResultView.itemsText(0), T("gp376.items.none"))
+        XCTAssertEqual(MealResultView.itemsText(1), T("gp377.items.check.one"))
+        XCTAssertEqual(MealResultView.itemsText(8), T("gp377.items.check", 8))
+        XCTAssertTrue(MealResultView.itemsText(8).contains("8"))
     }
 }

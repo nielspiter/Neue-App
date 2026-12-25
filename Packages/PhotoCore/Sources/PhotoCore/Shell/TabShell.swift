@@ -28,6 +28,7 @@ public struct TabShell: View {
     let labelsAllTabs: Bool
     let rimsScanButton: Bool
     let alignsLabels: Bool
+    let liftsScanButton: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
@@ -43,9 +44,12 @@ public struct TabShell: View {
     /// sich von gleichfarbigem Inhalt abhebt, der hinter ihm durchrollt. Standard: `false`, wie bisher.
     /// `alignsLabels`: Alle Zeichen der Leiste `.dock` belegen dieselbe Höhe, damit die Wörter darunter auf einer Linie stehen.
     /// Standard: `false`, wie bisher.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, rimsScanButton: Bool = false, alignsLabels: Bool = false, onScan: @escaping () -> Void) {
+    /// `liftsScanButton`: `false` = der Mittelknopf der Leiste `.dock` (ohne Wort) steht ganz in der Leiste und verdeckt nichts vom
+    /// Inhalt darüber; dann etwas kleiner und ohne Schein. Standard: `true`, wie bisher.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, rimsScanButton: Bool = false, alignsLabels: Bool = false, liftsScanButton: Bool = true, onScan: @escaping () -> Void) {
         self.rimsScanButton = rimsScanButton
         self.alignsLabels = alignsLabels
+        self.liftsScanButton = liftsScanButton
         self.scanTitle = scanTitle
         self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
@@ -132,6 +136,12 @@ public struct TabShell: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .offset(y: -12)
+                } else if !liftsScanButton {
+                    Image(systemName: theme.scanSymbol)
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: 52, height: 52)
+                        .background(theme.actionFill, in: Circle())
                 } else {
                 Image(systemName: theme.scanSymbol)
                     .font(.system(size: 24, weight: .bold))

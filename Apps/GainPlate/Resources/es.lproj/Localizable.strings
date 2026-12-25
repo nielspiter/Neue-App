@@ -5382,7 +5382,7 @@
 "gp294.search" = "Buscar comidas anteriores";
 "gp294.saved" = "Guardados";
 "gp294.recent" = "Comidas recientes";
-"gp294.times" = "%d ×";
+"gp294.times" = "Añadido %d veces";
 "gp294.logAgain" = "Volver a registrar";
 "gp294.logAgain.a11y" = "Volver a registrar %@ para hoy";
 "gp294.logged" = "%@: registro añadido para hoy";
@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "El objetivo diario y las calorías consumidas y quemadas (diseños de la A a la F), o la tarjeta del intervalo recomendado, en lugar de «Consumidas» y «Restantes».";
 "gp355.archive.dayStatus" = "Estado del registro";
 "gp355.archive.dayStatus.note" = "La fila «Estado del registro» (por ejemplo, «Sin registrar») en días anteriores.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Vuelve a plegar el calendario.";
+"gp355.calendar.ok" = "Listo";
+"gp355.calendar.ok.hint" = "Cierra el calendario.";
 "gp355.today" = "Hoy";
 "gp355.today.hint" = "Vuelve a mostrar el día de hoy.";
 "gp355.calendar.prevMonth" = "Mes anterior";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "De media, dentro de tu rango objetivo.";
 "gp355.archive.progressTen" = "Progreso del vídeo 10";
 "gp355.archive.progressTen.note" = "Objetivo, historial de peso y de calorías y balance energético semanal (como en la versión de prueba 139) en lugar de la selección del 13 de diciembre.";
-"gp356.profile.group.frequent" = "De uso frecuente";
-"gp356.profile.group.rare" = "De uso poco frecuente";
+"gp356.profile.group.frequent" = "Meta y día a día";
+"gp356.profile.group.rare" = "Datos personales, copias y ayuda";
 "gp356.profile.group.legal" = "Información legal y eliminación";
 "gp356.profile.goal" = "Objetivo y rango objetivo";
 "gp356.profile.goal.d" = "Tu objetivo, las cantidades diarias y «Recalcular objetivo».";
@@ -5831,7 +5831,7 @@
 "gp370.plate.left" = "kcal restantes";
 "gp370.plate.over" = "kcal por encima del objetivo";
 "gp370.plate.open" = "Abrir %@";
-"gp370.planned.eat" = "Comido";
+"gp370.planned.eat" = "Añadir";
 "gp370.planned.eat.a11y" = "Registrar %@ como comido";
 "gp370.planned.edit" = "Editar";
 "gp370.plan.title" = "Planificar";
@@ -5935,7 +5935,6 @@
 "gp375.weight.down" = "%@ menos";
 "gp375.weight.same" = "Peso sin cambios";
 "gp375.weight.left" = "faltan %1$@ para %2$@";
-"gp375.found.more" = "%1$@ y %2$d más";
 "gp375.fat.unknown" = "No lo sé";
 "gp375.shot.chicken" = "Pollo a la parrilla";
 "gp375.camera.barcode" = "Código";
@@ -5984,10 +5983,6 @@
 "gp376.items.total" = "Total";
 "gp376.items.apply" = "Aplicar";
 "gp376.items.none" = "Ningún ingrediente contado";
-"gp376.eaten.all" = "Todo comido";
-"gp376.eaten.threeQuarters" = "Tres cuartos comidos";
-"gp376.eaten.half" = "Más o menos la mitad";
-"gp376.eaten.custom" = "Otra cantidad";
 "gp376.weight.goal" = "Objetivo %@";
 "gp376.weight.month" = "Según tu plan, llegas a tu objetivo en %@.";
 "gp376.weeks.two" = "hace dos semanas";
@@ -6002,8 +5997,8 @@
 "gp376.bmi.line" = "%@, no es un diagnóstico";
 "gp376.range.title" = "Intervalo objetivo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Cada foto es una porción de tu plato.";
-"gp376.pay.free" = "La búsqueda, el código de barras y el diario siguen siendo gratis. Estimaciones al día: %1$d en la prueba, %2$d con la suscripción.";
+"gp376.pay.sub" = "La búsqueda, el código de barras y el diario siguen siendo gratis.";
+"gp376.pay.free" = "Estimaciones al día: %1$d en la prueba, %2$d con la suscripción.";
 "gp376.scan.tip" = "Todo el plato dentro del círculo";
 "gp376.camera.search" = "Buscar alimentos";
 "gp376.shot.chickpeas" = "Curry de garbanzos";
@@ -6015,3 +6010,6 @@
 "gp374.planned.reaches.lunch.protein" = "Con la comida prevista basta, también para las proteínas.";
 "gp374.planned.reaches.dinner.protein" = "Con la cena prevista basta, también para las proteínas.";
 "gp374.planned.reaches.snack.protein" = "Con lo previsto entre horas basta, también para las proteínas.";
+"gp377.over.sentence" = "Un solo día dice poco: cuenta la semana.";
+"gp377.items.check" = "Revisar %d ingredientes";
+"gp377.items.check.one" = "Revisar 1 ingrediente";

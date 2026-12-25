@@ -57,6 +57,10 @@ struct Z2CalendarPanel: View {
     var inline: Bool = false
     /// GP-0374: Wertung und kleine Teller je Tag (`NewTodayView`); `nil` = nur Punkte für „eingetragen“ wie bisher.
     var marks: (([Date], Bool) -> [Date: Z2DayMark])? = nil
+    /// GP-0377: auf dem eigenen Blatt von „Heute“: der Zeitraum ist der Titel, rechts „Fertig“, die Pfeile neben „Monat | Jahr“.
+    var onDone: (() -> Void)? = nil
+    /// „Heute“ unter dem Kalender; `nil`, wenn der heutige Tag schon gewählt und zu sehen ist.
+    var onToday: (() -> Void)? = nil
     let onPick: (Date) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -64,7 +68,9 @@ struct Z2CalendarPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
-            if marks != nil {
+            if let onDone {
+                sheetHeader(onDone)
+            } else if marks != nil {
                 // GP-0374: zeigt die Stufe, durch die das Kalender-Symbol schaltet, und lässt sie direkt wählen.
                 Z2Segments(items: Z2CalendarZoom.Zoom.allCases.map { .init(value: $0, title: T($0.titleKey)) },
                            selection: zoom) { new in Z2Motion.change { zoom = new } }
@@ -74,13 +80,25 @@ struct Z2CalendarPanel: View {
                 }
                 .pickerStyle(.segmented)
             }
-            navigationRow
+            if onDone == nil { navigationRow }
             switch zoom {
             case .week: weekView
             case .month:
                 if let marks { platesMonth(marks) } else { monthGrid(anchor, compact: false) }
             case .year:
                 if let marks { dotsYear(marks) } else if inline { numberedYearView } else { yearView }
+            }
+            if let onToday {
+                Button(action: onToday) {
+                    Text(T("gp355.today"))
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.accentTint.color)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Z2PlateTone.accentSoft.color, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityHint(T("gp355.today.hint"))
             }
         }
         // GP-0355 (Video 10.12., B7): Monate (bzw. Woche, Jahr) auch per Wischen blättern. Nur eine deutlich waagrechte
@@ -92,6 +110,52 @@ struct Z2CalendarPanel: View {
         })
         .accessibilityAction(named: Text(T(zoom == .month ? "gp355.calendar.prevMonth" : "gp181.prev"))) { move(-1) }
         .accessibilityAction(named: Text(T(zoom == .month ? "gp355.calendar.nextMonth" : "gp181.next"))) { move(1) }
+    }
+
+    /// „Dezember 2026“ und „Fertig“, darunter die Wahl Monat oder Jahr zwischen den beiden Pfeilen.
+    private func sheetHeader(_ onDone: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(title)
+                    .font(.title.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                Button(action: onDone) {
+                    Text(T("gp355.calendar.ok"))
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.accentTint.color)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityHint(T("gp355.calendar.ok.hint"))
+            }
+            HStack(spacing: style.spacing.xs) {
+                sheetArrow("chevron.left", step: -1)
+                Z2Segments(items: [Z2CalendarZoom.Zoom.month, .year].map { .init(value: $0, title: T($0.titleKey)) },
+                           selection: zoom) { new in Z2Motion.change { zoom = new } }
+                sheetArrow("chevron.right", step: 1)
+                    .disabled(!Z2CalendarZoom.canGoForward(anchor, zoom: zoom, today: .now, calendar: cal))
+            }
+        }
+    }
+
+    private func sheetArrow(_ symbol: String, step: Int) -> some View {
+        let isBack: Bool = step < 0
+        let key: String = zoom == .month ? (isBack ? "gp355.calendar.prevMonth" : "gp355.calendar.nextMonth")
+            : (isBack ? "gp181.prev" : "gp181.next")
+        return Button { move(step) } label: {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .tint(style.primaryText.color)
+        .accessibilityLabel(T(key))
     }
 
     private var title: String {

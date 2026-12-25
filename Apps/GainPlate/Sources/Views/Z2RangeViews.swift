@@ -173,16 +173,53 @@ struct Z2RangeCard: View {
 /// Feld 2: Eiweiß, Kohlenhydrate, Fett nur zur Orientierung (keine Wertung „im Ziel“), Balken bis zum Richtwert.
 struct Z2MacroInfoCard: View {
     let summary: NewTodaySummary
+    /// Auf „Heute“ nur Eiweiß in einer Zeile; Kohlenhydrate und Fett stehen einen Tipp tiefer in der Tagesübersicht.
+    var isBrief: Bool = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
-    /// Volle Spur = Richtwert; mehr sagt die Zahl darüber, nicht der Balken.
+    /// Volle Spur = Richtwert oder, wenn mehr gegessen ist, das Gegessene (`notch` zeigt dann den Richtwert).
     static func share(_ eaten: Double, of guide: Double?) -> Double {
         guard let guide, guide > 0, eaten.isFinite else { return 0 }
         return min(max(eaten / guide, 0), 1)
     }
 
+    /// Lage des Richtwerts im vollen Balken, wenn mehr gegessen ist: 182 von 119 sieht anders aus als 398 von 393.
+    static func notch(_ eaten: Double, of guide: Double?) -> Double? {
+        guard let guide, guide > 0, eaten.isFinite, eaten > guide else { return nil }
+        return guide / eaten
+    }
+
     var body: some View {
+        if isBrief { brief } else { full }
+    }
+
+    /// „Eiweiß“ links, „91 g von 119“ rechts, darunter ein Balken über die ganze Breite.
+    private var brief: some View {
+        let eaten: Double = summary.eatenAmount(.protein)
+        let guide: Double? = summary.targetAmount(.protein).flatMap { $0 > 0 ? $0 : nil }
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(title(.protein))
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+            } trailing: {
+                HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                    amount(eaten, guide: guide, isBrief: true)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+            if guide != nil { bar(eaten, guide: guide) }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var full: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             // GP-0370 (D1): drei schmale Spalten nebeneinander; bei Bedienungshilfen-Schriftgrößen untereinander.
             Z2XxlStack(alignment: .top, spacing: typeSize.isAccessibilitySize ? style.spacing.l : style.spacing.m) {
@@ -236,7 +273,7 @@ struct Z2MacroInfoCard: View {
             amount(eaten, guide: guide)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.7)
-            bar(Self.share(eaten, of: guide))
+            bar(eaten, guide: guide)
                 .padding(.top, 2)
                 .accessibilityHidden(true)
         }
@@ -244,24 +281,41 @@ struct Z2MacroInfoCard: View {
     }
 
     /// „104 g von 119“ als ein Text: So geht in keiner Schriftgröße der Abstand vor „von“ verloren.
-    private func amount(_ eaten: Double, guide: Double?) -> Text {
+    private func amount(_ eaten: Double, guide: Double?, isBrief: Bool = false) -> Text {
+        let small: Font = isBrief ? .body : .footnote
         let number: Text = Text(T("gp291.grams", Int(eaten.rounded())))
-            .font(.title3.weight(.medium))
+            .font(isBrief ? .body.weight(.semibold) : .title3.weight(.medium))
             .foregroundColor(style.primaryText.color)
         guard let guide else { return number }
-        return number + Text(verbatim: " ").font(.footnote)
-            + Text(T("gp374.macro.of", Int(guide.rounded()))).font(.footnote).foregroundColor(style.secondaryText.color)
+        return number + Text(verbatim: " ").font(small)
+            + Text(T("gp374.macro.of", Int(guide.rounded()))).font(small).foregroundColor(style.secondaryText.color)
     }
 
     /// Spur 4 hoch (größte Schrift 8), eine ruhige Farbe für alle drei; keine Wertung.
-    private func bar(_ share: Double) -> some View {
+    private func bar(_ eaten: Double, guide: Double?) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Z2PlateTone.bar.color)
-                Capsule().fill(style.primaryText.color).frame(width: geo.size.width * CGFloat(share))
+                Capsule().fill(style.primaryText.color)
+                    .frame(width: geo.size.width * CGFloat(Self.share(eaten, of: guide)))
+                if let notch = Self.notch(eaten, of: guide) { Z2GuideNotch(share: notch, width: geo.size.width) }
             }
         }
-        .frame(height: typeSize.isAccessibilitySize ? 8 : 4)
+        .frame(height: typeSize.isAccessibilitySize ? 8 : (isBrief ? 6 : 4))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kerbe im vollen Balken an der Stelle des Richtwerts.
+struct Z2GuideNotch: View {
+    let share: Double
+    let width: CGFloat
+
+    var body: some View {
+        Rectangle()
+            .fill(SurfaceStyle.current.background.color)
+            .frame(width: 3)
+            .offset(x: min(max(width * CGFloat(share) - 1.5, 0), max(width - 6, 0)))
     }
 }
 

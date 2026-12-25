@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// GP-0374 („Dein Tag auf einem Teller“): die eine große Zahl, darunter ein Satz und der Teller. GP-0376: Der Zielbereich steht
-/// mit seinen Grenzen links vom Teller, eine feine Linie führt zum Bogen. Bei Bedienungshilfen-Schriftgrößen stehen
+/// GP-0374 („Dein Tag auf einem Teller“): die eine große Zahl, darunter ein Satz und der Teller. Das Wort „Zielbereich“ steht
+/// links oben am Teller, eine feine Linie führt zum Bogen; die Grenzen nennt der Satz. Bei Bedienungshilfen-Schriftgrößen stehen
 /// Zielbereich und Satz groß unter dem Teller, der dann keine Worte trägt. Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
 /// Antippen öffnet die Tagesübersicht, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt
 /// (nie im Schutzfall).
@@ -39,9 +39,8 @@ struct Z2IntakeCard: View {
                     if isFirstDay, let onCamera { firstPlate(plate, action: onCamera) } else { dayPlate(plate) }
                 }
                 .frame(maxWidth: .infinity)
-                .offset(x: typeSize.isAccessibilitySize ? 0 : Z2PlateDayView.shift)
                 .overlay(alignment: .topLeading) { if !typeSize.isAccessibilitySize { rangeLabel(plate) } }
-                .padding(.top, style.spacing.xs)
+                .padding(.top, plate.excessShare == nil ? style.spacing.xs : style.spacing.m)
             }
             // Größte Schrift: Zahl und Teller stehen im ersten Bild, Zielbereich und Satz darunter.
             if typeSize.isAccessibilitySize {
@@ -64,29 +63,21 @@ struct Z2IntakeCard: View {
 
     // MARK: Zielbereich neben dem Teller
 
-    /// „Zielbereich“ mit den Grenzen links oben, daneben die Linie bis an den Bogen. Ist das Wort in einer Sprache zu breit
+    /// „Zielbereich“ links oben, daneben die Linie bis an den Bogen. Ist das Wort in einer Sprache zu breit
     /// für ein sichtbares Stück Linie, entfällt sie.
     @ViewBuilder private func rangeLabel(_ plate: Z2PlateDay) -> some View {
         let side: CGFloat = Z2PlateDayView.side(isAccessibilitySize: false)
-        if let low = shown.rangeLow, let high = shown.rangeHigh, let point = Z2PlateDayView.bandPoint(plate: plate, side: side) {
+        if let point = Z2PlateDayView.bandPoint(plate: plate, side: side) {
             GeometryReader { geo in
-                let left: CGFloat = (geo.size.width - side) / 2 + Z2PlateDayView.shift
-                VStack(alignment: .leading, spacing: 2) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: style.spacing.s) {
-                            rangeWord.fixedSize()
-                            Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 12, maxWidth: .infinity).frame(height: 1.2)
-                        }
+                let left: CGFloat = (geo.size.width - side) / 2
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: style.spacing.s) {
                         rangeWord.fixedSize()
+                        Rectangle().fill(Z2PlateTone.range.color).frame(minWidth: 12, maxWidth: .infinity).frame(height: 1.2)
                     }
-                    .frame(width: max(left + point.x, 0), alignment: .leading)
-                    Text(Self.limitsText(low, high))
-                        .font(.footnote)
-                        .foregroundColor(style.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // Schmal genug für die Lücke links vom Teller: „2.740 bis“ und darunter „3.000 kcal“.
-                        .frame(width: max(left + 14, 72), alignment: .leading)
+                    rangeWord.fixedSize()
                 }
+                .frame(width: max(left + point.x, 0), alignment: .leading)
                 // Die Linie trifft den Bogen: halbe Zeilenhöhe des Worts über dem Punkt beginnen.
                 .offset(y: point.y - 10)
             }
@@ -168,8 +159,10 @@ struct Z2IntakeCard: View {
                 line(Z2Units.sentence("gp374.range.inside", Z2Units.energyNumber(low), Z2Units.energyNumber(high)),
                      isGood: true)
             case .band(let low, let high)?:
-                // Mit Teller stehen die Grenzen schon daneben (größte Schrift: darunter).
-                if plate == nil { line(Self.bandText(low, high)) }
+                // Größte Schrift: die Grenzen stehen schon als eigene Zeilen unter dem Teller.
+                if plate == nil || !typeSize.isAccessibilitySize { line(Self.bandText(low, high)) }
+            case .over?:
+                line(T(Z2Intake.overSentenceKey))
             case nil: EmptyView()
             }
         }
@@ -196,6 +189,7 @@ struct Z2IntakeCard: View {
             let band: String = shown.rangeLow.flatMap { low in shown.rangeHigh.map { Self.bandText(low, $0) + " " } } ?? ""
             return base + ". " + band + T(key)
         case .band(let low, let high)?: return base + ". " + Self.bandText(low, high)
+        case .over?: return base + ". " + T(Z2Intake.overSentenceKey)
         default: return base
         }
     }

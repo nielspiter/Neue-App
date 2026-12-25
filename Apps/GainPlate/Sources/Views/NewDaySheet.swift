@@ -159,6 +159,8 @@ struct NewDaySheet: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(style.cardBorder.color)
                     Capsule().fill(color).frame(width: geo.size.width * share)
+                    // Mehr als der Richtwert: die Kerbe zeigt, wo er liegt.
+                    if let notch = Z2MacroInfoCard.notch(eaten, of: target) { Z2GuideNotch(share: notch, width: geo.size.width) }
                 }
             }
             .frame(height: 8)

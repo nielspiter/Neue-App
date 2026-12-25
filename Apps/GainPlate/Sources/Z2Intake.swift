@@ -97,6 +97,8 @@ enum Z2Intake {
         case reached(String)
         case inside(low: Double, high: Double)
         case band(low: Double, high: Double)
+        /// Über dem Zielbereich: ein ruhiger Satz ohne Wertung.
+        case over
     }
 
     /// `reachesProtein`: Das Geplante bringt auch das Eiweiß ans Ziel (`plannedReachesProtein`); dann sagt der Satz das mit.
@@ -104,8 +106,9 @@ enum Z2Intake {
                          reachesProtein: Bool = false) -> Sentence? {
         guard values.hasGoal, let low = values.rangeLow, let high = values.rangeHigh else { return nil }
         if values.isInRange { return .inside(low: low, high: high) }
+        if values.isOver { return .over }
         let more: Double = planned.reduce(0) { $0 + max($1.kcal, 0) }
-        if !values.isOver, more > 0, values.eaten + more >= low, values.eaten + more <= high {
+        if more > 0, values.eaten + more >= low, values.eaten + more <= high {
             let kinds: [TodayTimeGroups.Kind] = planned.filter { $0.kcal > 0 }.map { $0.kind }
             let key: String = kinds.count == 1 ? plannedKey(kinds[0]) : "gp374.planned.reaches"
             return .reached(reachesProtein ? key + proteinSuffix : key)
@@ -114,6 +117,7 @@ enum Z2Intake {
     }
 
     static let proteinSuffix = ".protein"
+    static let overSentenceKey = "gp377.over.sentence"
 
     /// Nur wenn Gegessenes und Geplantes zusammen das Eiweißziel erreichen und das Gegessene allein noch nicht.
     static func plannedReachesProtein(eaten: Double, planned: Double, goal: Double?) -> Bool {
@@ -126,7 +130,7 @@ enum Z2Intake {
     static let keys: [String] = [eatenKey, remainingKey, overKey, "gp355.intake.ax", "gp355.intake.ax.over",
                                  "gp355.intake.ax.noGoal", "gp370.plate.left", "gp370.plate.over",
                                  "gp370.plate.open", insideKey,
-                                 overRangeKey, "gp374.plate.eaten", "gp374.plate.toRange", "gp374.intake.ax", "gp374.planned.reaches", "gp371.plate.over", "gp371.intake.ax.over"]
+                                 overRangeKey, "gp374.plate.eaten", "gp374.plate.toRange", "gp374.intake.ax", "gp374.planned.reaches", "gp371.plate.over", "gp371.intake.ax.over", overSentenceKey]
         + ["gp374.planned.reaches" + proteinSuffix]
         + TodayTimeGroups.Kind.allCases.flatMap { [plannedKey($0), plannedKey($0) + proteinSuffix] }
 }

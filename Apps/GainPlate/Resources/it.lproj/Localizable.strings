@@ -5382,7 +5382,7 @@
 "gp294.search" = "Cerca nei pasti precedenti";
 "gp294.saved" = "Preferiti";
 "gp294.recent" = "Mangiati di recente";
-"gp294.times" = "%d ×";
+"gp294.times" = "Aggiunto %d volte";
 "gp294.logAgain" = "Registra di nuovo";
 "gp294.logAgain.a11y" = "Registra di nuovo %@ per oggi";
 "gp294.logged" = "Hai registrato %@ per oggi";
@@ -5658,8 +5658,8 @@
 "gp355.archive.balanceCard.note" = "Obiettivo giornaliero, calorie assunte e bruciate (varianti da A a F) oppure il riquadro dell’intervallo di riferimento, al posto di «Assunte» e «Rimanenti».";
 "gp355.archive.dayStatus" = "Stato della registrazione";
 "gp355.archive.dayStatus.note" = "La riga «Stato della registrazione» (per esempio «Non registrato») nei giorni passati.";
-"gp355.calendar.ok" = "OK";
-"gp355.calendar.ok.hint" = "Richiude il calendario.";
+"gp355.calendar.ok" = "Fine";
+"gp355.calendar.ok.hint" = "Chiude il calendario.";
 "gp355.today" = "Oggi";
 "gp355.today.hint" = "Torna a mostrare la giornata di oggi.";
 "gp355.calendar.prevMonth" = "Mese precedente";
@@ -5814,8 +5814,8 @@
 "gp356.strip.kcal.inside" = "In media entro l’intervallo obiettivo.";
 "gp355.archive.progressTen" = "Progressi del video 10";
 "gp355.archive.progressTen.note" = "Obiettivo, andamento del peso e delle calorie e bilancio energetico settimanale (come nella build di test 139) al posto della selezione del 13 dicembre.";
-"gp356.profile.group.frequent" = "Usati spesso";
-"gp356.profile.group.rare" = "Usati di rado";
+"gp356.profile.group.frequent" = "Obiettivo e quotidiano";
+"gp356.profile.group.rare" = "Profilo, dati e aiuto";
 "gp356.profile.group.legal" = "Note legali ed eliminazione";
 "gp356.profile.goal" = "Obiettivo e intervallo di riferimento";
 "gp356.profile.goal.d" = "Il tuo obiettivo, le quantità giornaliere e «Ricalcola obiettivo».";
@@ -5831,7 +5831,7 @@
 "gp370.plate.left" = "kcal rimanenti";
 "gp370.plate.over" = "kcal oltre l’obiettivo";
 "gp370.plate.open" = "Apri %@";
-"gp370.planned.eat" = "Mangiato";
+"gp370.planned.eat" = "Aggiungi";
 "gp370.planned.eat.a11y" = "Registra %@ come mangiato";
 "gp370.planned.edit" = "Modifica";
 "gp370.plan.title" = "Pianifica";
@@ -5935,7 +5935,6 @@
 "gp375.weight.down" = "%@ in meno";
 "gp375.weight.same" = "Peso invariato";
 "gp375.weight.left" = "ancora %1$@ per %2$@";
-"gp375.found.more" = "%1$@ e altri %2$d";
 "gp375.fat.unknown" = "Non lo so";
 "gp375.shot.chicken" = "Pollo alla griglia";
 "gp375.camera.barcode" = "Codice a barre";
@@ -5984,10 +5983,6 @@
 "gp376.items.total" = "Totale";
 "gp376.items.apply" = "Applica";
 "gp376.items.none" = "Nessun ingrediente contato";
-"gp376.eaten.all" = "Mangiato tutto";
-"gp376.eaten.threeQuarters" = "Mangiati tre quarti";
-"gp376.eaten.half" = "Mangiata circa metà";
-"gp376.eaten.custom" = "Mangiata un’altra quantità";
 "gp376.weight.goal" = "Obiettivo %@";
 "gp376.weight.month" = "Secondo il tuo piano raggiungi l’obiettivo a %@.";
 "gp376.weeks.two" = "due settimane fa";
@@ -6002,8 +5997,8 @@
 "gp376.bmi.line" = "%@, non è una diagnosi";
 "gp376.range.title" = "Intervallo";
 "gp376.range.limits" = "%1$@ a %2$@ kcal";
-"gp376.pay.sub" = "Ogni foto diventa uno spicchio del tuo piatto.";
-"gp376.pay.free" = "Ricerca, codice a barre e diario restano gratis. Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
+"gp376.pay.sub" = "Ricerca, codice a barre e diario restano gratis.";
+"gp376.pay.free" = "Stime al giorno: %1$d nella prova, %2$d con l’abbonamento.";
 "gp376.scan.tip" = "Tutto il piatto nel cerchio";
 "gp376.camera.search" = "Cerca un alimento";
 "gp376.shot.chickpeas" = "Curry di ceci";
@@ -6015,3 +6010,6 @@
 "gp374.planned.reaches.lunch.protein" = "Il pranzo previsto basta, anche per le proteine.";
 "gp374.planned.reaches.dinner.protein" = "La cena prevista basta, anche per le proteine.";
 "gp374.planned.reaches.snack.protein" = "Lo spuntino previsto basta, anche per le proteine.";
+"gp377.over.sentence" = "Un solo giorno dice poco: conta la settimana.";
+"gp377.items.check" = "Controlla %d ingredienti";
+"gp377.items.check.one" = "Controlla 1 ingrediente";
