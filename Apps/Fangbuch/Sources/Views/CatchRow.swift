@@ -7,6 +7,9 @@ struct CatchRow: View {
     /// Zweite Zeile, z. B. „Heute, 05:48“.
     let detail: String
     var minHeight: CGFloat = 70
+    /// Der längste Fisch der Liste: Dann zeigt jede Zeile die Zeichnung ihrer Art und unten ihre Länge als Linie im selben Maßstab, der
+    /// längste über die ganze Breite. `nil` = eigenes Foto und nur die Trennlinie.
+    var longest: Double? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -14,7 +17,9 @@ struct CatchRow: View {
         let label = item.lengthLabel
         let guessed = label.origin == .estimated ? T("length.estimated.word") : ""
         HStack(spacing: 12) {
-            if !large { CatchThumb(item: item) }
+            if !large {
+                if longest == nil { CatchThumb(item: item) } else { FishThumb(picture: .of(item)).frame(width: 60) }
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.displaySpecies)
                     .font(FangStyle.font(17))
@@ -49,8 +54,31 @@ struct CatchRow: View {
         .overlay(alignment: .bottomLeading) {
             Rectangle().fill(FangStyle.hairline).frame(height: 1)
         }
+        .overlay(alignment: .bottomLeading) { lengthLine }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension CatchRow {
+    /// Die Länge auf der Trennlinie: gemessen in Schriftfarbe, geschätzt leiser.
+    @ViewBuilder private var lengthLine: some View {
+        let share = Self.share(item.lengthCm, of: longest)
+        if share > 0 {
+            GeometryReader { geo in
+                Rectangle()
+                    .fill(item.lengthLabel.origin == .measured ? FangStyle.ink : FangStyle.tick)
+                    .frame(width: geo.size.width * share, height: 2)
+            }
+            .frame(height: 2)
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// Anteil der Zeilenbreite (reine Logik, getestet).
+    static func share(_ length: Double, of longest: Double?) -> CGFloat {
+        guard let longest, longest > 0, length > 0 else { return 0 }
+        return CGFloat(min(length / longest, 1))
     }
 }
 

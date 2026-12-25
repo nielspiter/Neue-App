@@ -395,6 +395,20 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(TapeMath.isBelow(.measured(10), minSize: 0))
     }
 
+    /// Unter jeder Rekordlinie bleiben 16 Punkte Luft, zwischen zwei Spalten auch.
+    func testColumnsLeaveAir() {
+        XCTAssertEqual(HangMath.air, 16)
+        XCTAssertEqual(HangMath.gap, 16)
+        let two = HangMath.columns([119, 132], room: 301)
+        XCTAssertFalse(two.scrolls)
+        XCTAssertEqual(two.widths.reduce(0, +) + HangMath.gap, 301, accuracy: 0.01)
+        XCTAssertTrue(two.widths.allSatisfy { $0 >= 128 })
+        let three = HangMath.columns([119, 132, 60], room: 301)
+        XCTAssertTrue(three.scrolls)
+        XCTAssertEqual(three.widths, [128, 132, 128])
+        XCTAssertTrue(HangMath.columns([], room: 301).widths.isEmpty)
+    }
+
     /// „Heute“: Der große Fisch lässt Platz für weitere Fänge und den Weg ohne Foto, wird aber nie zu klein.
     func testTodayLeavesRoomForTheRest() {
         XCTAssertEqual(HangMath.air, 16)
@@ -404,6 +418,26 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(TodayMath.height(room: 625, others: 5), 275, "weitere Fänge rollen")
         XCTAssertEqual(TodayMath.height(room: 440, others: 1), 200)
         XCTAssertEqual(TodayMath.height(room: 900, others: 0), 460)
+        // Mehrere hängen am selben Lineal; unter dem längsten bleibt Platz für seine Worte.
+        XCTAssertEqual(TodayMath.columns(room: 625, others: 0, share: 0.87), 400, accuracy: 0.01)
+        XCTAssertLessThan(TodayMath.columns(room: 625, others: 1, share: 0.87), 400)
+        XCTAssertEqual(TodayMath.columns(room: 300, others: 0, share: 0.87), 200)
+        XCTAssertEqual(TodayMath.columns(room: 900, others: 0, share: 0.87), 460)
+    }
+
+    /// Heute: Worte stehen nur neben dem Fisch, wenn sie über seiner Zahl Platz haben.
+    func testWordsBesideTheFishNeedRoom() {
+        XCTAssertGreaterThanOrEqual(TodayMath.free(entry(.perch, 38), height: 400), TodayMath.photo)
+        XCTAssertLessThan(TodayMath.free(entry(.perch, 9), height: 400), TodayMath.head)
+    }
+
+    /// Fangbuch: Die Linie jeder Zeile ist im selben Maßstab, ohne Länge steht keine da.
+    func testLogLineIsToScale() {
+        XCTAssertEqual(CatchRow.share(78, of: 78), 1)
+        XCTAssertEqual(CatchRow.share(39, of: 78), 0.5)
+        XCTAssertEqual(CatchRow.share(0, of: 78), 0)
+        XCTAssertEqual(CatchRow.share(39, of: nil), 0)
+        XCTAssertEqual(CatchRow.share(0, of: 0), 0)
     }
 
     /// Rekorde: höchstens drei je Anschlag, keiner fehlt, die Reihenfolge bleibt; auch ein zu breiter bekommt seine Reihe.
@@ -562,16 +596,6 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(loose, [0, 74], "Platz genug: Sie stehen nebeneinander mit 14 Punkten Luft")
         XCTAssertEqual(ShoalMath.starts([60], room: 313), [0])
         XCTAssertTrue(ShoalMath.starts([], room: 313).isEmpty)
-        // Zu viele für eine Reihe: Sie hängen in mehreren, jede ohne Überdeckung.
-        XCTAssertTrue(ShoalMath.fits([60, 50], room: 313))
-        XCTAssertFalse(ShoalMath.fits(wide, room: 313))
-        let rows = HangMath.shelves(wide, room: 313, least: 0, spacing: ShoalMath.least, most: ShoalMath.most)
-        XCTAssertEqual(rows, [0..<4, 4..<7])
-        for row in rows {
-            let widths = Array(wide[row])
-            let starts = ShoalMath.starts(widths, room: 313)
-            for index in 1..<widths.count { XCTAssertGreaterThanOrEqual(starts[index], starts[index - 1] + widths[index - 1] + ShoalMath.least) }
-        }
         // Fänge ohne Länge haben an der Latte keinen Platz, der längste hängt links.
         let shown = OwnShoal(catches: [entry(.perch, 31), entry(.roach, 0), entry(.pike, 78)]).fish
         XCTAssertEqual(shown.map(\.lengthCm), [78, 31])

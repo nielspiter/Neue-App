@@ -124,7 +124,8 @@ private struct WaterRow: View {
         }
     }
 
-    /// Das eigene Foto über die ganze Zeile. Darunter, was es zeigt, und der längste Fisch von hier, wenn das ein anderer ist.
+    /// Das eigene Foto über die ganze Zeile, darunter der längste Fisch von hier. Als Bildunterschrift steht der Fang nicht da: Oft zeigt das
+    /// Foto nur das Wasser.
     @ViewBuilder private func photo(_ item: Catch) -> some View {
         if let image = FangPhoto.image(item.photo) {
             Color.clear
@@ -134,22 +135,8 @@ private struct WaterRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
                 .accessibilityHidden(true)
         }
-        let shown = Text(Self.words(item)).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
-        if let longest = row.longest, longest.persistentModelID != item.persistentModelID {
-            let other = Text(T("waters.longest", Self.words(longest))).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    shown.lineLimit(1)
-                    Spacer(minLength: 0)
-                    other.lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    shown
-                    other
-                }
-            }
-        } else {
-            shown
+        if let longest = row.longest {
+            Text(T("waters.longest", Self.words(longest))).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
         }
     }
 

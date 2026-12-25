@@ -581,6 +581,5 @@
 "verdict.by.table" = "Segundo a tabela";
 "verdict.by.guess" = "Estimativa";
 "verdict.fold" = "Defeso e fonte";
-"verdict.fold.all" = "Defeso, local e isco";
 "verdict.fold.open" = "Mostra o defeso e a fonte oficial";
 "verdict.fold.close" = "Oculta os detalhes";

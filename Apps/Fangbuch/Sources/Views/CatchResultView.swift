@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Ergebnis „Fangkarte“: oben das eigene Foto, darunter gleich die Antwort. Der Fisch am Lineal ist der Beleg dazu, neben ihm Art und Länge.
 /// Danach Schonzeit und Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
-/// Jede Aktion heißt beim Namen: „Nachmessen“ an der Zahl, bei einer Schätzung direkt unter der Warnung, „Art ändern“ unter der Art (`SpeciesSheet`).
+/// Antippen des Namens ändert die Art (`SpeciesSheet`), Antippen der Zahl misst nach; bei einer Schätzung steht „Nachmessen“ als Knopf da.
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
@@ -140,15 +140,11 @@ struct CatchResultView: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    /// Das Foto beginnt unter der Uhr: Ein heller Schleier für die Uhr sähe auf einem dunklen Foto wie grauer Nebel aus.
+    /// Das Foto reicht bis unter die Uhr, das Kreuz liegt darauf.
     private var card: some View {
-        GeometryReader { geo in page(inset: geo.safeAreaInsets.top) }
-    }
-
-    private func page(inset: CGFloat) -> some View {
-        FangActionPage(holds: true) {
+        FangActionPage(bleeds: true, holds: true) {
             VStack(alignment: .leading, spacing: 0) {
-                photo(height: photoHeight - inset)
+                photo
                 if large { largeTop } else { top }
                 facts.padding(.horizontal, FangStyle.gutter)
             }
@@ -161,7 +157,6 @@ struct CatchResultView: View {
         .overlay(alignment: .topTrailing) {
             FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(false) }
                 .padding(.trailing, 14)
-                .padding(.top, 8)
         }
     }
 
@@ -180,27 +175,29 @@ struct CatchResultView: View {
     private var isBelow: Bool { TapeMath.isBelow(lengthInfo, minSize: minSize) }
     private var tapeHeight: CGFloat { isBelow || UIScreen.main.bounds.height < 700 ? 200 : 240 }
 
-    /// Höhe des Fotos samt dem Streifen hinter der Uhr.
     private var photoHeight: CGFloat {
         if large { return 150 }
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 300 }
         // Bei einer Schätzung steht „Nachmessen“ dabei, dort bleibt es bei der kleineren Höhe.
-        var usual: CGFloat = isBelow ? 208 : (lengthInfo.span == nil ? 232 : 164)
-        // Gewässer und Köder sind eingeklappt, die Höhe ihrer Zeile bekommt das Foto.
-        if foldsEntry { usual += 36 }
+        let usual: CGFloat = isBelow ? 194 : (lengthInfo.span == nil ? 218 : 150)
         let screen = UIScreen.main.bounds.height
         if screen >= 900 { return usual + 44 }
         // Auf kleinen iPhones gibt das Foto nach, damit „Ins Fangbuch“ seinen festen Platz behält.
         return max(usual - max(852 - screen, 0), 110)
     }
 
-    private func photo(height: CGFloat) -> some View {
+    private var photo: some View {
         Color.clear
-            .frame(height: max(height, 80))
+            .frame(height: photoHeight)
             .frame(maxWidth: .infinity)
             .overlay { Image(uiImage: image).resizable().scaledToFill() }
             .clipped()
+            .overlay(alignment: .top) {
+                // Uhr und Netzanzeige bleiben über dem Foto lesbar, hell wie dunkel.
+                LinearGradient(colors: [FangStyle.paper.opacity(0.85), FangStyle.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 90)
+            }
             .accessibilityHidden(true)
             .overlay(alignment: .bottomTrailing) {
                 if isDemo, !large { demoNote.padding(.trailing, 12).padding(.bottom, 8) }
@@ -225,7 +222,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
+                        action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
         }
     }
 
@@ -272,6 +269,9 @@ struct CatchResultView: View {
     /// Steht die Warnung „nachmessen“ in der Antwort und ist es nicht schon der volle Knopf unten?
     private var warnsOfGuess: Bool { verdictText.caveat != nil && offersMeasure }
 
+    /// Nachmessen durch Tippen auf die Zahl. Nur eine Schätzung ohne Warnung und ohne vollen Knopf hat den Knopf unter der Zahl.
+    private var tapsNumber: Bool { lengthInfo.span == nil || warnsOfGuess || !offersMeasure }
+
     private var measurePill: some View {
         Button(action: openMeasure) {
             Text(T("result.measure.action"))
@@ -314,14 +314,10 @@ struct CatchResultView: View {
     /// Schonzeit mit Datum und die Quelle, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, extra: foldsEntry ? AnyView(entryRow) : nil) { showsRule = true }
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
                 .padding(.top, large ? 0 : 6)
-            if foldsEntry {
-                Color.clear.frame(height: 8)
-            } else {
-                Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
-                entryRow
-            }
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
+            entryRow
             FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
                 .padding(.top, large ? 14 : 0)
             if !released, !clear {
@@ -337,36 +333,29 @@ struct CatchResultView: View {
         }
     }
 
-    /// Spricht nichts gegen den Fang, steht alles Weitere hinter einer Zeile: Schonzeit, Gewässer und Köder. Bei einem Verbot, einer Warnung
-    /// und bei großer Schrift bleibt es offen.
-    private var foldsEntry: Bool { !large && verdictText.folds }
-
     private var place: String { CatchTable.list(water, bait == .other ? "" : bait.title) }
 
-    /// Die Art, darunter „Art ändern“: öffnet alles zur Art. Woher sie kommt, steht nur da, solange die Bestimmung nicht sicher ist; sonst auf dem Blatt.
+    /// Die Art; Antippen öffnet alles zu ihr, der kleine Stift zeigt es. Woher sie kommt, steht nur da, solange die Bestimmung nicht sicher
+    /// ist; sonst auf dem Blatt.
     private var speciesHead: some View {
         Button { checksSpecies = true } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(speciesName)
-                    .font(FangStyle.font(24, .semibold))
-                    .foregroundStyle(FangStyle.ink)
-                    // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
-                    .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(speciesName)
+                        .font(FangStyle.font(24, .semibold))
+                        .foregroundStyle(FangStyle.ink)
+                        // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
+                        .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                    EditMark()
+                }
                 if chosenSpecies == nil, analysis.species.confidence != "high" { quiet(speciesOrigin, 13) }
-                // Eingeklappt geändert wird es unten, zu sehen bleibt es hier: Sonst käme ein Fang unbemerkt an ein falsches Gewässer.
-                if foldsEntry, !place.isEmpty { quiet(place, 13).lineLimit(1) }
-                Text(T("result.species.change"))
-                    .font(FangStyle.font(15, .semibold))
-                    .foregroundStyle(FangStyle.chartreuse)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin, foldsEntry ? place : ""))
+        .accessibilityLabel(CatchTable.list(T("result.species.change"), speciesName, speciesOrigin))
     }
 
     private func quiet(_ text: String, _ size: CGFloat) -> some View {

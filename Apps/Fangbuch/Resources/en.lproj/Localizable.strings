@@ -581,6 +581,5 @@
 "verdict.by.table" = "Per the table";
 "verdict.by.guess" = "Estimated";
 "verdict.fold" = "Closed season and source";
-"verdict.fold.all" = "Closed season, water and bait";
 "verdict.fold.open" = "Shows the closed season and official source";
 "verdict.fold.close" = "Hides the details";

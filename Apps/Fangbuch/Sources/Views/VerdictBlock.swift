@@ -235,8 +235,6 @@ struct VerdictBlock: View {
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
     var part = Part.all
-    /// Was auf der Fangkarte mit eingeklappt ist: Gewässer und Köder.
-    var extra: AnyView? = nil
     let onOpen: () -> Void
     /// Schonzeit und der Weg zum Amt sind aufgeklappt.
     @State private var isOpen = false
@@ -346,13 +344,12 @@ struct VerdictBlock: View {
             Button(action: toggle) { foldRow }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(CatchTable.list(foldTitle, text.source))
+                .accessibilityLabel(CatchTable.list(T("verdict.fold"), text.source))
                 .accessibilityHint(foldHint)
                 .accessibilityAddTraits(.isButton)
-            if isOpen {
-                if let season = text.season { line(season, 15) }
+            if isOpen, let season = text.season {
+                line(season, 15)
                 FangLink(title: T("verdict.rule"), action: onOpen)
-                if let extra { extra }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -372,49 +369,27 @@ struct VerdictBlock: View {
         .contentShape(Rectangle())
     }
 
-    /// „Schonzeit“ und rechts die Quelle in einer Zeile. Passt beides nicht, bleibt der Vorbehalt: Er darf nie fehlen.
-    @ViewBuilder private var foldWords: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 0) {
-                line(foldTitle, 17)
-                source
-            }
-        } else if extra != nil {
-            VStack(alignment: .leading, spacing: 0) {
-                line(foldTitle, 17)
-                source
-            }
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    line(T("result.rules.season"), 17).lineLimit(1)
-                    Spacer(minLength: 0)
-                    source.lineLimit(1)
-                }
-                line(text.source, 15).lineLimit(1)
-                line(text.source, 15)
-            }
+    /// Überschrift, darunter die Quelle: Der Vorbehalt darf nie fehlen.
+    private var foldWords: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line(T("verdict.fold"), 17)
+            source
         }
     }
 
-    private var foldTitle: String { T(extra == nil ? "verdict.fold" : "verdict.fold.all") }
-
-    /// Gibt es etwas aufzuklappen?
-    private var opens: Bool { text.season != nil || extra != nil }
-
     /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.
     private var foldSymbol: String {
-        guard opens else { return "chevron.right" }
+        guard text.season != nil else { return "chevron.right" }
         return isOpen ? "chevron.up" : "chevron.down"
     }
 
     private var foldHint: String {
-        guard opens else { return T("verdict.rule") }
+        guard text.season != nil else { return T("verdict.rule") }
         return T(isOpen ? "verdict.fold.close" : "verdict.fold.open")
     }
 
     private func toggle() {
-        guard opens else {
+        guard text.season != nil else {
             onOpen()
             return
         }
@@ -458,7 +433,8 @@ struct VerdictBlock: View {
         }
     }
 
-    private var source: some View { line(text.source, 13, FangStyle.sub) }
+    /// Der Vorbehalt ist kein leiser Hinweis: Schriftfarbe und Textgröße.
+    private var source: some View { line(text.source, 15) }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink, weight: Font.Weight = .regular) -> some View {
         Text(words)

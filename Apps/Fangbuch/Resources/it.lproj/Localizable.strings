@@ -581,6 +581,5 @@
 "verdict.by.table" = "Secondo la tabella";
 "verdict.by.guess" = "Stima";
 "verdict.fold" = "Divieto e fonte";
-"verdict.fold.all" = "Divieto, luogo ed esca";
 "verdict.fold.open" = "Mostra il divieto e la fonte ufficiale";
 "verdict.fold.close" = "Nasconde i dettagli";

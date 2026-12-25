@@ -581,6 +581,5 @@
 "verdict.by.table" = "Según la tabla";
 "verdict.by.guess" = "Estimación";
 "verdict.fold" = "Veda y fuente";
-"verdict.fold.all" = "Veda, lugar y cebo";
 "verdict.fold.open" = "Muestra la veda y la fuente oficial";
 "verdict.fold.close" = "Oculta los detalles";

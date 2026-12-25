@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter die Fänge nach Monat, rechts die Länge. Wischen löscht.
+/// Das Fangbuch: Suche, Arten als Textreiter („Alle 12, Rotauge 3 …“), darunter die Fänge nach Monat: je Zeile die Zeichnung der Art, rechts die Länge und unten dieselbe als Linie im gemeinsamen Maßstab. Wischen löscht.
 struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
@@ -22,6 +22,9 @@ struct LogView: View {
         let bySpecies = speciesFilter.map { key in catches.filter { CatchInsights.groupKey($0) == key } } ?? catches
         return CatchInsights.search(bySpecies, for: search)
     }
+
+    /// Maßstab der Längenlinien: der längste Fisch der Liste.
+    private var longest: Double { filtered.map(\.lengthCm).max() ?? 0 }
 
     private var days: [LogPage.Day] { LogPage.days(filtered) }
 
@@ -105,7 +108,7 @@ struct LogView: View {
                     }
                     ForEach(day.items) { item in
                         Button { opened = item } label: {
-                            CatchRow(item: item, detail: CatchTable.whenText(item.date))
+                            CatchRow(item: item, detail: CatchTable.whenText(item.date), longest: longest)
                         }
                             .buttonStyle(.plain)
                             .fangRow()

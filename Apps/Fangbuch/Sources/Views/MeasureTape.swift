@@ -63,6 +63,8 @@ enum HangMath {
     static let zero: CGFloat = 1
     /// Luft zwischen einer Längenlinie und den Worten darunter.
     static let air: CGFloat = 16
+    /// Luft zwischen zwei Fischen. Eine Längenlinie endet mit ihrer Spalte und läuft nie durch die Worte des Nachbarn.
+    static let gap: CGFloat = 16
 
     /// Höhe des Lineals, bei der ein Fisch höchstens `widest` Punkte breit wird. `ratio` = Höhe durch Länge des Fischs,
     /// `share` = Anteil des Lineals, den er füllt.
@@ -73,6 +75,16 @@ enum HangMath {
 
     /// Rechte Kante des Fischs.
     static func edge(length: Double, scale: CGFloat, ratio: CGFloat) -> CGFloat { fish + CGFloat(length) * scale * ratio }
+
+    /// Breite je Spalte. Passen alle nebeneinander, teilen sie den Platz auf, sonst rollt die Reihe seitlich.
+    static func columns(_ widths: [CGFloat], room: CGFloat, least: CGFloat = 128) -> (widths: [CGFloat], scrolls: Bool) {
+        guard !widths.isEmpty else { return ([], false) }
+        let base = widths.map { max($0, least) }
+        let used = base.reduce(0, +) + gap * CGFloat(base.count - 1)
+        guard used <= room else { return (base, true) }
+        let extra = (room - used) / CGFloat(base.count)
+        return (base.map { $0 + extra }, false)
+    }
 
     /// Verteilt Fische der Reihe nach auf Anschläge: höchstens drei je Reihe und nur, was in `room` passt.
     static func shelves(_ widths: [CGFloat], room: CGFloat, least: CGFloat = 84, spacing: CGFloat = 10, most: Int = 3) -> [Range<Int>] {
@@ -396,7 +408,7 @@ struct HangingCard<Head: View>: View {
     let note: String
     /// Weg zum Nachmessen, `nil` = keiner.
     var action: (() -> Void)? = nil
-    /// Zahl und Herkunft führen zum Nachmessen, das Wort steht als Verweis daneben; sonst steht darunter ein Knopf.
+    /// Die Zahl führt zum Nachmessen; sonst steht darunter ein Knopf.
     var tapsNumber = false
     @ViewBuilder let head: Head
 
@@ -445,7 +457,7 @@ struct HangingCard<Head: View>: View {
         if let top = layout.plan.numberTop {
             VStack(alignment: .leading, spacing: 0) {
                 number(layout)
-                under(layout)
+                originAndButton
             }
             .padding(.top, top)
         } else {
@@ -454,7 +466,7 @@ struct HangingCard<Head: View>: View {
                 // Unter der Grundlinie lässt die Schrift Platz, die Zahl soll aber auf ihrer Linie stehen.
                 .offset(y: layout.numberSize * 0.14)
                 .frame(height: max(layout.low - 2, 1), alignment: .bottomLeading)
-            under(layout).padding(.top, layout.high + 5)
+            originAndButton.padding(.top, layout.high + 5)
         }
     }
 
@@ -462,7 +474,12 @@ struct HangingCard<Head: View>: View {
         let big = BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize)
         if tapsNumber, let action {
             Button(action: action) {
-                big.frame(minHeight: 44).contentShape(Rectangle())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    big
+                    EditMark()
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(CatchTable.list(T("result.measure.action"), LengthLabel(info).text, note))
@@ -473,37 +490,6 @@ struct HangingCard<Head: View>: View {
 
     /// Steht „Nachmessen“ als eigener Knopf unter der Zahl?
     private var showsButton: Bool { action != nil && !tapsNumber }
-
-    @ViewBuilder private func under(_ layout: CardLayout) -> some View {
-        if tapsNumber, let action {
-            Button(action: action) {
-                measureWord.padding(.bottom, 8).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            // Steht schon in der Ansage der Zahl.
-            .accessibilityHidden(true)
-        } else {
-            originAndButton
-        }
-    }
-
-    /// „Selbst gemessen“ und rechts „Nachmessen“, in langen Sprachen untereinander.
-    private var measureWord: some View {
-        let origin = Text(note).font(FangStyle.font(13)).foregroundStyle(FangStyle.sub)
-        let word = Text(T("result.measure.action")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                origin.lineLimit(1)
-                Spacer(minLength: 0)
-                word.lineLimit(1)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                origin.fixedSize(horizontal: false, vertical: true)
-                word
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 
     /// Herkunft und Knopf nebeneinander, sonst untereinander.
     private var originAndButton: some View {
@@ -538,6 +524,16 @@ struct HangingCard<Head: View>: View {
             }
             .buttonStyle(.plain)
         }
+    }
+}
+
+/// Ein kleiner Stift neben Name oder Zahl: Antippen ändert sie. Die Ansage sagt es in Worten.
+struct EditMark: View {
+    var body: some View {
+        Image(systemName: "pencil")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(FangStyle.chartreuse)
+            .accessibilityHidden(true)
     }
 }
 

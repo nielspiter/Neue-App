@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“: Der neueste Fang des Tages hängt groß am Lineal, darunter das eigene Foto klein neben Art und Zeit; weitere Fänge stehen
-/// als Zeile. Jeder Fang ist also nur einmal da. Ohne Fang von heute steht dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
+/// Start „Heute“: Die Fänge des Tages hängen vergleichbar am selben Lineal, unter jedem Schwanzende Art, Rekord, Länge, eigenes Foto und
+/// Zeit; ein einzelner Fang hat seine Worte neben sich. Fänge ohne Länge stehen als Zeile. Jeder Fang ist nur einmal da. Ohne Fang von heute steht dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
@@ -112,13 +112,45 @@ struct WaterView: View {
                 }
             }
             more(measured.isEmpty ? Array(shown.dropFirst()) : shown.filter { $0.lengthCm <= 0 })
-        } else if let first = measured.first ?? shown.first {
-            single(first, height: TodayMath.height(room: room.height, others: shown.count - 1))
+        } else if measured.count > 1 {
+            let others = shown.filter { $0.lengthCm <= 0 }
+            let longest = measured.map { $0.shownLength.span?.upperBound ?? $0.lengthCm }.max() ?? 0
+            CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
+                         now: now, height: TodayMath.columns(room: room.height, others: others.count, share: longest / TapeMath.top(length: longest)),
+                         width: room.width) { opened = $0 }
+            more(others)
+        } else if let first = measured.first {
+            let height = TodayMath.height(room: room.height, others: shown.count - 1)
+            let free = TodayMath.free(first, height: height)
+            // Ein kurzer Fisch hängt zu hoch für Worte neben sich, dann stehen sie darunter.
+            if free >= TodayMath.head {
+                beside(first, height: height, showsPhoto: free >= TodayMath.photo)
+            } else {
+                single(first, height: height)
+            }
             more(shown.filter { $0.persistentModelID != first.persistentModelID })
+        } else if let first = shown.first {
+            single(first, height: 0)
+            more(Array(shown.dropFirst()))
         }
     }
 
-    /// Ein Fang allein am Lineal, darunter das eigene Foto neben Art und Zeit. Ohne Länge steht das Foto groß da.
+    /// Ein Fang allein: Art, Rekord, Zeit und eigenes Foto stehen neben dem hängenden Fisch, über seiner Länge.
+    private func beside(_ item: Catch, height: CGFloat, showsPhoto: Bool) -> some View {
+        Button { opened = item } label: {
+            HangingCard(picture: .of(item), info: item.shownLength, height: height,
+                        note: item.lengthLabel.origin == .measured ? "" : item.lengthLabel.word, action: nil) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsOrigin: false, size: 22)
+                    if showsPhoto { CatchPhoto(item.photo, width: 60) }
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Bei großer Schrift, kurzem Fisch und ohne Länge: Lineal oder Foto, darunter Art und Zeit.
     private func single(_ item: Catch, height: CGFloat) -> some View {
         Button { opened = item } label: {
             VStack(alignment: .leading, spacing: 0) {
@@ -226,6 +258,83 @@ enum FreePhotos {
     }
 }
 
+/// Mehrere Fänge eines Tages nebeneinander am selben Lineal. Jede Längenlinie endet mit ihrer Spalte, darunter stehen mit 16 Punkten Luft
+/// Art und Rekord, Länge und eigenes Foto, dann die Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
+struct CatchColumns: View {
+    let items: [Catch]
+    let records: Set<PersistentIdentifier>
+    let now: Date
+    let height: CGFloat
+    let width: CGFloat
+    let onOpen: (Catch) -> Void
+
+    var body: some View {
+        let ends = items.map { $0.shownLength.span?.upperBound ?? $0.lengthCm }
+        let top = TapeMath.top(length: ends.max() ?? 0)
+        let scale = height / CGFloat(top)
+        let fish = items.map { CGFloat($0.lengthCm) * scale * FishPicture.of($0).ratio }
+        let columns = HangMath.columns(fish, room: width - HangMath.fish - FangStyle.gutter)
+        ZStack(alignment: .topLeading) {
+            HangingScale(top: top, scale: scale, marks: items.map(\.lengthCm))
+            if columns.scrolls {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    row(columns.widths, scale: scale).padding(.trailing, FangStyle.gutter)
+                }
+                // Die Latte bleibt stehen, die Fische rollen neben ihr.
+                .padding(.leading, HangMath.fish)
+            } else {
+                row(columns.widths, scale: scale).padding(.leading, HangMath.fish)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private func row(_ widths: [CGFloat], scale: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: HangMath.gap) {
+            ForEach(Array(items.enumerated()), id: \.element.persistentModelID) { index, item in
+                Button { onOpen(item) } label: { column(item, width: widths[index], scale: scale) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, HangMath.zero)
+    }
+
+    private func column(_ item: Catch, width: CGFloat, scale: CGFloat) -> some View {
+        let label = item.lengthLabel
+        let span = item.shownLength.span
+        let end = CGFloat(span?.upperBound ?? item.lengthCm) * scale
+        return VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                if let span {
+                    Rectangle().fill(FangStyle.band)
+                        .frame(height: CGFloat(span.upperBound - span.lowerBound) * scale)
+                        .offset(y: CGFloat(span.lowerBound) * scale)
+                }
+                HungFish(picture: .of(item), length: CGFloat(item.lengthCm) * scale)
+            }
+            .frame(width: width, height: end, alignment: .topLeading)
+            .overlay(alignment: .bottom) {
+                if span == nil { Rectangle().fill(FangStyle.ink).frame(height: 1) }
+            }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID), part: .name)
+                HStack(alignment: .center, spacing: 10) {
+                    BigNumber(number: label.number, unit: T("table.cm"), size: 48)
+                    // Das Foto zeigt, was die Zeichnung nicht kann: den eigenen Fisch.
+                    CatchPhoto(item.photo)
+                    Spacer(minLength: 0)
+                }
+                CatchHeadline(item: item, now: now, showsMeasured: false, part: .origin)
+            }
+            .padding(.top, HangMath.air)
+        }
+        .frame(width: width, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Höhe des Lineals auf „Heute“: Titel, Fisch, seine Worte, bis zu zwei weitere Fänge und die leisen Wege stehen zusammen über dem Knopf.
 /// Reine Rechnung, getestet.
 enum TodayMath {
@@ -236,6 +345,25 @@ enum TodayMath {
     /// Eine Zeile „weiterer Fang“ und die Luft darüber.
     static let row: CGFloat = 68
     static let rowsTop: CGFloat = 15
+
+    /// So viel Platz über der Zahl brauchen Art (bis zwei Zeilen), Rekord und Zeit neben dem Fisch, und so viel mit dem Foto.
+    static let head: CGFloat = 122
+    static let photo: CGFloat = 180
+
+    /// Platz zwischen Anschlag und Zahl neben einem einzelnen Fisch.
+    static func free(_ item: Catch, height: CGFloat) -> CGFloat {
+        let layout = CardLayout(picture: .of(item), info: item.shownLength, minSize: 0, height: height)
+        return layout.low - layout.numberSize
+    }
+
+    /// Mehrere Fische nebeneinander: Titel 62, Luft 16, Worte unter dem längsten 139, leise Wege 52, Luft 8.
+    static let words: CGFloat = 277
+
+    /// Höhe des gemeinsamen Lineals; `share` = Anteil, den der längste Fisch davon füllt.
+    static func columns(room: CGFloat, others: Int, share: Double) -> CGFloat {
+        let rows = others > 0 ? rowsTop + row * CGFloat(min(others, 2)) : 0
+        return min(most, max((room - words - rows) / CGFloat(max(share, 0.1)), least))
+    }
 
     /// `room` = sichtbare Höhe der Seite, `others` = weitere Fänge des Tages.
     static func height(room: CGFloat, others: Int) -> CGFloat {
@@ -283,6 +411,8 @@ struct CatchPhotoStrip: View {
 
 /// Worte zu einem Fang, unter seiner Zahl: woher die Länge kommt, Art, Rekord, wann und wo.
 struct CatchHeadline: View {
+    enum Part { case all, name, origin }
+
     let item: Catch
     let now: Date
     var isRecord = false
@@ -290,32 +420,38 @@ struct CatchHeadline: View {
     var showsMeasured = true
     /// Aus, wo die Herkunft der Länge schon an der Zahl steht.
     var showsOrigin = true
+    /// `name`: nur Art und Rekord, `origin`: nur Herkunft der Länge, wann und wo.
+    var part = Part.all
     /// Schriftgröße der Art.
     var size: CGFloat = 17
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsOrigin, item.lengthCm > 0, showsMeasured || item.lengthLabel.origin != .measured {
+            if part != .name, showsOrigin, item.lengthCm > 0, showsMeasured || item.lengthLabel.origin != .measured {
                 Text(item.lengthLabel.word)
                     .font(FangStyle.font(13))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 4)
             }
-            Text(item.displaySpecies)
-                .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : size, .semibold))
-                .foregroundStyle(FangStyle.ink)
-                .wholeWords(item.displaySpecies)
-                .fixedSize(horizontal: false, vertical: true)
+            if part != .origin {
+                Text(item.displaySpecies)
+                    .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : size, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .wholeWords(item.displaySpecies)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if isRecord {
                 // Eine Auszeichnung, kein Verweis: darum in Schriftfarbe.
                 Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.ink)
             }
-            Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
+            if part != .name {
+                Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)

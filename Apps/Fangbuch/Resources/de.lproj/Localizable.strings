@@ -581,6 +581,5 @@
 "verdict.by.table" = "Laut Tabelle";
 "verdict.by.guess" = "Geschätzt";
 "verdict.fold" = "Schonzeit und Quelle";
-"verdict.fold.all" = "Schonzeit, Gewässer und Köder";
 "verdict.fold.open" = "Klappt Schonzeit und amtliche Stelle auf";
 "verdict.fold.close" = "Klappt die Angaben zu";

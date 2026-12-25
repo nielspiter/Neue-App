@@ -581,6 +581,5 @@
 "verdict.by.table" = "Volgens de tabel";
 "verdict.by.guess" = "Geschat";
 "verdict.fold" = "Gesloten tijd en bron";
-"verdict.fold.all" = "Gesloten tijd, water en aas";
 "verdict.fold.open" = "Toont de gesloten tijd en de officiële bron";
 "verdict.fold.close" = "Verbergt de details";

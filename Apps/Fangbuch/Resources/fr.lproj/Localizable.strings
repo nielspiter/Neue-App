@@ -581,6 +581,5 @@
 "verdict.by.table" = "Selon le tableau";
 "verdict.by.guess" = "Estimation";
 "verdict.fold" = "Fermeture et source";
-"verdict.fold.all" = "Fermeture, lieu et appât";
 "verdict.fold.open" = "Affiche la fermeture et la source officielle";
 "verdict.fold.close" = "Masque les détails";
