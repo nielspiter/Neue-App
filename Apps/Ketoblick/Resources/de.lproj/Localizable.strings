@@ -41,7 +41,7 @@
 "q.goal.bloodSugar" = "Weniger Zucker, ruhigerer Tag";
 "q.goal.explore" = "Low-Carb einfach ausprobieren";
 "q.style.title" = "Wie groß soll deine Dose sein?";
-"q.style.sub" = "So viele Netto-Kohlenhydrate passen in einen Tag, später änderbar. In jeder Dose liegt dieselbe Tofu-Pfanne mit 11 g.";
+"q.style.sub" = "So viele Netto-Kohlenhydrate passen in einen Tag, später änderbar. In jeder Dose liegt derselbe Halloumi-Salat mit 11 g.";
 "q.style.strict" = "Streng: 20 g";
 "q.style.strict.sub" = "Klassisches Keto, kaum Brot, Obst und Süßes";
 "q.style.standard" = "Keto: 30 g";
@@ -264,11 +264,11 @@
 "welcome.sample" = "Beispieltag mit 30 g netto";
 "welcome.next" = "Weiter";
 "welcome.privacy" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
-"welcome.tofu" = "Tofu-Pfanne";
+"welcome.tofu" = "Halloumi";
 "welcome.salad" = "Salat";
 "welcome.chicken" = "Huhn";
 "welcome.egg" = "Ei";
-"welcome.box.a11y" = "Beispiel einer Dose für einen Tag: Tofu-Pfanne 11 Gramm, Salat 9 Gramm, Huhn 4 Gramm, Ei 3 Gramm, 3 Gramm frei";
+"welcome.box.a11y" = "Beispiel einer Dose für einen Tag: Halloumi-Salat 11 Gramm, Grünkohlsalat 9 Gramm, Huhn 4 Gramm, Ei 3 Gramm, 3 Gramm frei";
 
 /* Fotografieren oder ohne Foto */
 "scan.food" = "Essen fotografieren";
@@ -437,7 +437,7 @@
 "seed.eggs" = "Spiegeleier mit Paprikapulver";
 "seed.chicken" = "Hähnchen mit Grünkohl";
 "seed.salad" = "Grünkohlsalat mit Ei";
-"seed.tofu" = "Tofu-Pfanne";
+"seed.tofu" = "Halloumi-Salat";
 "seed.pasta" = "Spaghetti Bolognese";
 "seed.coffee" = "Kaffee mit Sahne";
 "seed.bowl" = "Bowl, mit Halloumi";

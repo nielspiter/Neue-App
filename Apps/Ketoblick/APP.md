@@ -61,9 +61,8 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
 
 ## Fotos vor dem Store
-Herkunft und Lizenz: `Resources/DemoPhotos/LIZENZEN.md`. Ein Foto steht überall für dieselbe Zahl: Spaghetti 46 g, Tofu-Pfanne 11 g,
+Herkunft und Lizenz: `Resources/DemoPhotos/LIZENZEN.md`. Ein Foto steht überall für dieselbe Zahl: Spaghetti 46 g, Halloumi-Salat 11 g (Datei `demo-tofu.jpg`),
 Grünkohlsalat mit Ei 9 g, Hähnchen mit Grünkohl 4 g, Spiegeleier 3 g. Das Beispiel zum Tausch ist Spaghetti gegen Grünkohlsalat.
-Noch klein (760 px): die Tofu-Pfanne.
 
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Ketoblick“ ist ein Arbeitsname.

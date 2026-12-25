@@ -41,7 +41,7 @@
 "q.goal.bloodSugar" = "Less sugar, steadier days";
 "q.goal.explore" = "Just try low carb";
 "q.style.title" = "How big should your box be?";
-"q.style.sub" = "This is how many net carbs fit in a day; you can change it later. Every box holds the same tofu stir-fry with 11 g.";
+"q.style.sub" = "This is how many net carbs fit in a day; you can change it later. Every box holds the same halloumi salad with 11 g.";
 "q.style.strict" = "Strict: 20 g";
 "q.style.strict.sub" = "Classic keto, hardly any bread, fruit or sweets";
 "q.style.standard" = "Keto: 30 g";
@@ -264,11 +264,11 @@
 "welcome.sample" = "Sample day with 30 g net";
 "welcome.next" = "Continue";
 "welcome.privacy" = "Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
-"welcome.tofu" = "Tofu stir-fry";
+"welcome.tofu" = "Halloumi";
 "welcome.salad" = "Salad";
 "welcome.chicken" = "Chicken";
 "welcome.egg" = "Egg";
-"welcome.box.a11y" = "Example box for one day: tofu stir-fry 11 grams, salad 9 grams, chicken 4 grams, egg 3 grams, 3 grams left";
+"welcome.box.a11y" = "Example box for one day: halloumi salad 11 grams, kale salad 9 grams, chicken 4 grams, egg 3 grams, 3 grams left";
 
 /* Fotografieren oder ohne Foto */
 "scan.food" = "Photograph food";
@@ -437,7 +437,7 @@
 "seed.eggs" = "Fried eggs with paprika";
 "seed.chicken" = "Chicken with kale";
 "seed.salad" = "Kale salad with egg";
-"seed.tofu" = "Tofu stir-fry";
+"seed.tofu" = "Halloumi salad";
 "seed.pasta" = "Spaghetti bolognese";
 "seed.coffee" = "Coffee with cream";
 "seed.bowl" = "Bowl, with halloumi";
