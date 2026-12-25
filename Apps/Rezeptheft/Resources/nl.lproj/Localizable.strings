@@ -291,7 +291,6 @@
 "detail.ingredients.for" = "Ingrediënten · voor %d";
 "cook.after" = "Daarna";
 "plan.week.title" = "Week %d";
-"shop.sort.a11y" = "Ordenen: %@";
 "add.sheet.title" = "Nieuw recept ophalen";
 "add.link.found" = "Link gevonden";
 
@@ -479,9 +478,10 @@
 "photo.add" = "Foto toevoegen";
 "photo.change" = "Foto wijzigen";
 "photo.remove" = "Foto verwijderen";
-"review.minutes.ask" = "Duur?";
-"review.ask.go" = "%d vragen beantwoorden";
-"review.ask.go.one" = "Vraag beantwoorden";
+"review.minutes" = "Duur";
+"review.minutes.none" = "onbekend";
+"review.ask.go" = "Nog %d vragen";
+"review.ask.go.one" = "Nog %d vraag";
 "settings.household.title" = "Huishouden";
 "settings.people" = "%d personen";
 "settings.people.one" = "%d persoon";

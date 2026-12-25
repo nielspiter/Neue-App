@@ -80,17 +80,17 @@ struct ReviewRecipeView: View {
                 stepsSection
                 bookSection
             }
+            .rollEnde()
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
         .scrollDismissesKeyboard(.interactively)
         .screenBg()
-        .safeAreaInset(edge: .bottom) {
+        .festerFuss {
             mainButton(proxy)
-            .padding(.horizontal, 20)
-            .padding(.top, 6)
-            .padding(.bottom, 10)
-            .softFooter()
+                .padding(.horizontal, 20)
+                .padding(.top, 6)
+                .padding(.bottom, 10)
         }
         .navigationTitle(isNew ? T("review.title") : T("review.edit"))
         .navigationBarTitleDisplayMode(.inline)
@@ -132,7 +132,7 @@ struct ReviewRecipeView: View {
         }
     }
 
-    /// Offene Rückfrage: Der Knopf springt zur ersten. Sonst speichert er.
+    /// „Rezept speichern“. Ist noch etwas offen, steht darunter „Noch 1 Frage“ und der Knopf führt dorthin.
     private func mainButton(_ proxy: ScrollViewProxy) -> some View {
         let open = isNew ? openUnsure : []
         return Button {
@@ -144,9 +144,12 @@ struct ReviewRecipeView: View {
                 onSave()
             }
         } label: {
-            Text(open.isEmpty ? (isNew ? T("add.title") : T("common.save")) : TN("review.ask.go", open.count))
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+            VStack(spacing: 1) {
+                Text(isNew ? T("add.title") : T("common.save"))
+                if !open.isEmpty { Text(TN("review.ask.go", open.count)).font(Typo.small()) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
         .buttonStyle(FilledButtonStyle())
         .disabled(open.isEmpty ? !canSave : isSaving)
@@ -167,7 +170,7 @@ struct ReviewRecipeView: View {
         draft.dishMotif = DishArt.style(key: dishKey, title: draft.title, ingredients: draft.ingredients).motif.rawValue
     }
 
-    /// Kopf: Titel links, rechts das Zeichen (oder Foto); darunter „Von wem?“, Portionen und Minuten.
+    /// Kopf: Titel links, rechts das Zeichen (oder Foto); darunter „Von wem?“, Portionen und Dauer.
     private var head: some View {
         VStack(alignment: .leading, spacing: 14) {
             Adaptive(spacing: 14) {
@@ -176,7 +179,7 @@ struct ReviewRecipeView: View {
             }
             if let duplicateTitle { notice(T("review.duplicate", duplicateTitle)) }
             personField
-            pills
+            amounts
             if !draft.servingsKnown { notice(T("review.servings.unknown")) }
         }
     }
@@ -326,18 +329,40 @@ struct ReviewRecipeView: View {
         .buttonStyle(.plain)
     }
 
-    /// Portionen und Minuten mit − und +.
-    private var pills: some View {
-        Adaptive(spacing: 8) {
-            MengenWahl(TN("common.servings", draft.servings), less: T("detail.servings.less"), more: T("detail.servings.more"),
-                       canLess: draft.servings > 1, canMore: draft.servings < 50, stretch: true,
-                       onLess: { changeServings(-1) }, onMore: { changeServings(1) })
-            MengenWahl(draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.ask"),
-                       less: T("review.minutes.less"), more: T("review.minutes.more"),
-                       canLess: draft.minutes != nil, canMore: (draft.minutes ?? 0) < 600, stretch: true,
-                       onLess: { if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil } },
-                       onMore: { draft.minutes = min(600, (draft.minutes ?? 0) + 5) })
+    /// Portionen und Dauer, je eine Zeile: links der Name, rechts − Wert +.
+    private var amounts: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            amountRow(T("detail.servings.label")) {
+                MengenWahl("\(draft.servings)", less: T("detail.servings.less"), more: T("detail.servings.more"),
+                           canLess: draft.servings > 1, canMore: draft.servings < 50, stretch: typeSize.isAccessibilitySize,
+                           valueWidth: 108, spoken: TN("common.servings", draft.servings),
+                           onLess: { changeServings(-1) }, onMore: { changeServings(1) })
+            }
+            Hairline()
+            amountRow(T("review.minutes")) {
+                MengenWahl(draft.minutes.map { T("common.minutes", $0) } ?? T("review.minutes.none"),
+                           less: T("review.minutes.less"), more: T("review.minutes.more"),
+                           canLess: draft.minutes != nil, canMore: (draft.minutes ?? 0) < 600, stretch: typeSize.isAccessibilitySize,
+                           valueWidth: 108,
+                           onLess: { if let m = draft.minutes { draft.minutes = m > 5 ? m - 5 : nil } },
+                           onMore: { draft.minutes = min(600, (draft.minutes ?? 0) + 5) })
+            }
+            Hairline()
         }
+    }
+
+    private func amountRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
+        Adaptive(spacing: 8) {
+            Text(title)
+                .font(Typo.body())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
+            control()
+        }
+        .padding(.vertical, typeSize.isAccessibilitySize ? 12 : 4)
     }
 
     private func changeServings(_ step: Int) {

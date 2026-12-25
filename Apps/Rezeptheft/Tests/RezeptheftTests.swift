@@ -975,17 +975,64 @@ final class AuslageTests: XCTestCase {
         }
     }
 
-    /// Eine Zeile Fortschritt: nie breiter als der Platz, und die Formen bleiben größer als die Punkte.
-    func testProgressFitsOneLine() {
-        for count in 1..<36 {
-            for done in 0...count {
-                let step = FortschrittZeile.measure(count: count, done: done, width: 353, size: 24)
-                XCTAssertLessThanOrEqual(CGFloat(done) * step.form + CGFloat(count - done) * step.dot, 353.5, "\(done) von \(count)")
-                XCTAssertLessThanOrEqual(step.side, 24)
-                if done > 0 { XCTAssertGreaterThan(step.side, 8, "\(done) von \(count)") }
+    /// Der Balken über der Einkaufsliste: leer, anteilig, voll, nie darüber hinaus.
+    func testProgressShare() {
+        XCTAssertEqual(FortschrittBalken.share(done: 0, total: 0), 0)
+        XCTAssertEqual(FortschrittBalken.share(done: 0, total: 8), 0)
+        XCTAssertEqual(FortschrittBalken.share(done: 6, total: 8), 0.75, accuracy: 0.001)
+        XCTAssertEqual(FortschrittBalken.share(done: 9, total: 8), 1)
+    }
+
+    /// Großes Bild: Die Hauptzutat ist an genau einer Seite angeschnitten, alles andere steht ganz im Bild und ist deutlich kleiner.
+    @MainActor
+    func testCompositionStaysInTheFrame() throws {
+        for key in ["risotto", "shakshuka", "veg", "apple", "bolognese"] {
+            for language in AppLanguage.codes {
+                let forms = Stillleben.forms(try demo(key, language))
+                XCTAssertTrue((2...7).contains(forms.count), key + " " + language)
+                let picture = Stillleben.place(forms, outline: { ZutatCache.outline($0) })
+                XCTAssertEqual(picture.pieces.count, forms.count)
+                func box(_ piece: Stillleben.Stueck) -> CGRect {
+                    let outline = ZutatCache.outline(piece.form), scale = piece.field.width / 100
+                    return CGRect(x: piece.field.minX + outline.minX * scale, y: piece.field.minY + outline.minY * scale,
+                                  width: outline.width * scale, height: outline.height * scale)
+                }
+                let main = box(picture.pieces[0])
+                let outside = (picture.isLeft ? -main.minX : main.maxX - 1) / main.width
+                XCTAssertTrue((0.19...0.29).contains(outside), "\(key) \(language) \(outside)")
+                XCTAssertGreaterThanOrEqual(main.minY, -0.001)
+                for piece in picture.pieces.dropFirst() {
+                    let area = box(piece)
+                    XCTAssertGreaterThan(area.minX, 0.04, "\(piece.form)")
+                    XCTAssertLessThan(area.maxX, 0.98, "\(piece.form)")
+                    XCTAssertLessThanOrEqual(area.maxY, Stillleben.ratio)
+                    XCTAssertLessThan(max(area.width, area.height), max(main.width, main.height) * 0.6)
+                }
             }
         }
-        XCTAssertEqual(FortschrittZeile.measure(count: 0, done: 0, width: 353, size: 24).side, 0)
+    }
+
+    /// Fest je Rezept (kein Zufall je App-Start), klein dieselbe Anordnung wie groß, verschiedene Rezepte verschieden.
+    @MainActor
+    func testCompositionIsStable() throws {
+        let forms = Stillleben.forms(make("Zitronen-Risotto", risotto))
+        XCTAssertEqual(forms.prefix(3), [.zitrone, .zitroneGanz, .reis])
+        let large = Stillleben.place(forms, outline: { ZutatCache.outline($0) })
+        let small = Stillleben.place(forms, companions: 4, outline: { ZutatCache.outline($0) })
+        XCTAssertEqual(small.isLeft, large.isLeft)
+        XCTAssertEqual(small.pieces.count, 5)
+        XCTAssertTrue(small.pieces.allSatisfy { large.pieces.contains($0) })
+        XCTAssertGreaterThan(Set(try ["risotto", "shakshuka", "veg", "apple"].map { Stillleben.variant(Stillleben.forms(try demo($0, "de"))) }).count, 2)
+        XCTAssertTrue(Stillleben.place([], outline: { _ in .zero }).pieces.isEmpty)
+        XCTAssertEqual(Stillleben.forms(make("", ["300 g Reis"])), [.reis])
+    }
+
+    /// Kein Wort steht allein in der letzten Zeile.
+    func testLastWordsStayTogether() {
+        XCTAssertEqual("Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.".ohneWaise,
+                       "Jederzeit kündbar, spätestens 24 Stunden\u{00A0}vor\u{00A0}Ablauf.")
+        XCTAssertEqual("Kurz".ohneWaise, "Kurz")
+        XCTAssertEqual("".ohneWaise, "")
     }
 
     /// Das Beispielrezept mit Foto bringt sein Bild mit.

@@ -87,10 +87,30 @@ extension View {
         background(Palette.bg.ignoresSafeArea())
     }
 
-    /// Feste Fußleiste: deckender Grund mit klarer Oberkante. Kein Verlauf, sonst steht darüber eine halb ausgeblendete Textzeile.
-    func softFooter(_ color: Color = Palette.bg) -> some View {
-        overlay(alignment: .top) { Hairline() }
-            .background(color.ignoresSafeArea(edges: .bottom))
+    /// Fester Fuß einer rollenden Seite: deckender Grund, kein Verlauf. Die Oberkante erscheint nur, solange Inhalt darunter
+    /// durchrollt; dafür kennzeichnet `rollEnde()` das Ende des Inhalts.
+    func festerFuss<Foot: View>(@ViewBuilder _ foot: () -> Foot) -> some View {
+        modifier(FesterFuss(foot: foot()))
+    }
+
+    /// Kennzeichnet den gerollten Inhalt einer Seite mit festem Fuß, vor seinem unteren Abstand.
+    func rollEnde() -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: RollEnde.self, value: proxy.frame(in: .global).maxY)
+            }
+        }
+    }
+
+    /// Deckender Grund eines Fußes; `contentEnd` = Unterkante des Inhalts auf dem Bildschirm.
+    func softFooter(contentEnd: CGFloat) -> some View {
+        overlay {
+            GeometryReader { proxy in
+                Hairline().opacity(contentEnd > proxy.frame(in: .global).minY + 1 ? 1 : 0)
+            }
+            .allowsHitTesting(false)
+        }
+        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
     }
 
     /// Beim Rollen läuft nichts unter die Uhr (Seiten ohne Navigationsleiste).
@@ -109,6 +129,23 @@ extension View {
             .font(font)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Unterkante des gerollten Inhalts auf dem Bildschirm.
+private struct RollEnde: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct FesterFuss<Foot: View>: ViewModifier {
+    let foot: Foot
+    @State private var end: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) { foot.softFooter(contentEnd: end) }
+            .onPreferenceChange(RollEnde.self) { end = $0 }
     }
 }
 
@@ -149,11 +186,17 @@ struct ZutatZeile: View {
     var source: IngredientLine?
     var faded = false
     var iconSize: CGFloat = 32
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let origin = source ?? line
-        HStack(alignment: .center, spacing: 12) {
-            ZutatIcon(origin.name.isEmpty ? origin.raw : origin.name, unit: origin.unit, size: iconSize, faded: faded)
+        let large = typeSize.isAccessibilitySize
+        HStack(alignment: large ? .top : .center, spacing: 12) {
+            ZStack {
+                // Sehr große Schrift: Der Name steht unter der Menge. Die Form bleibt auf Höhe der ersten Zeile.
+                if large { Text(verbatim: "0").font(Typo.amount()).hidden().accessibilityHidden(true) }
+                ZutatIcon(origin.name.isEmpty ? origin.raw : origin.name, unit: origin.unit, size: iconSize, faded: faded)
+            }
             AmountColumn(amount: IngredientFormat.amount(line)) {
                 Text(IngredientFormat.name(line))
                     .font(Typo.body())
@@ -435,19 +478,22 @@ struct MengenWahl: View {
     let canMore: Bool
     /// Knöpfe außen, Wert in der Mitte der verfügbaren Breite.
     let stretch: Bool
+    /// Mindestbreite des Werts, damit Knöpfe in Zeilen untereinander fluchten.
+    let valueWidth: CGFloat?
     let spoken: String?
     let onLess: () -> Void
     let onMore: () -> Void
     @ScaledMetric private var scaled: CGFloat
 
     init(_ value: String, less: String, more: String, canLess: Bool = true, canMore: Bool = true, stretch: Bool = false,
-         spoken: String? = nil, onLess: @escaping () -> Void, onMore: @escaping () -> Void) {
+         valueWidth: CGFloat? = nil, spoken: String? = nil, onLess: @escaping () -> Void, onMore: @escaping () -> Void) {
         self.value = value
         self.less = less
         self.more = more
         self.canLess = canLess
         self.canMore = canMore
         self.stretch = stretch
+        self.valueWidth = valueWidth
         self.spoken = spoken
         self.onLess = onLess
         self.onMore = onMore
@@ -456,20 +502,21 @@ struct MengenWahl: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            knob("minus", label: less, enabled: canLess, action: onLess)
+            knob("minus", edge: .leading, label: less, enabled: canLess, action: onLess)
             Text(value)
                 .font(Typo.bodyBold().monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(maxWidth: stretch ? .infinity : nil)
+                .frame(minWidth: valueWidth, maxWidth: stretch ? .infinity : nil)
                 .accessibilityLabel(spoken ?? value)
-            knob("plus", label: more, enabled: canMore, action: onMore)
+            knob("plus", edge: .trailing, label: more, enabled: canMore, action: onMore)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    private func knob(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    /// Der Kreis schließt außen mit dem Rand der Zeile ab, die Tippfläche von 44 pt ragt nur nach innen darüber hinaus.
+    private func knob(_ symbol: String, edge: Alignment, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         let side = min(max(scaled, 38), 60)
         return Button {
             Haptics.tick()
@@ -480,7 +527,7 @@ struct MengenWahl: View {
                 .foregroundStyle(Palette.ink)
                 .frame(width: side, height: side)
                 .background(Circle().fill(Palette.soft))
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44, alignment: edge)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

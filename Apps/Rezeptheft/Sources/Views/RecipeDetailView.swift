@@ -85,8 +85,9 @@ struct RecipeDetailView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, photo == nil ? 4 : 18)
-                .padding(.bottom, 32)
             }
+            .rollEnde()
+            .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
         .screenBg()
@@ -100,7 +101,7 @@ struct RecipeDetailView: View {
                 menu
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .festerFuss {
             if !large { actionBar }
         }
         .fotoWahl(for: recipe, isPresented: $pickPhoto)
@@ -281,6 +282,8 @@ struct RecipeDetailView: View {
                 servingsControl
             }
             .frame(minHeight: 48)
+            // Untereinander brauchen die Knöpfe Luft zur Linie.
+            .padding(.vertical, large ? 12 : 0)
             if lines.isEmpty {
                 Hairline()
                 Text(T("detail.ingredients.none"))
@@ -384,7 +387,6 @@ struct RecipeDetailView: View {
             .padding(.horizontal, 20)
             .padding(.top, 6)
             .padding(.bottom, 10)
-            .softFooter()
     }
 
     private var actionButtons: some View {

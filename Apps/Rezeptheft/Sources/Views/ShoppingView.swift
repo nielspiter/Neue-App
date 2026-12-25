@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Einkaufsliste: aus dem Plan der gewählten Woche berechnet, gleiche Zutaten zusammengezählt, nach Gang oder Rezept.
-/// Oben zeigt eine Reihe, was schon besorgt ist (Form) und was noch fehlt (Punkt); jede Zeile ist ganz tippbar.
-/// Oben neben dem Titel „Im Laden“: eine Zutat riesig in echter Stückzahl, Knöpfe unten fest.
+/// Oben zeigt ein Balken, wie viel besorgt ist; jede Zeile ist ganz tippbar. Ordnen und Teilen stehen im Menü „…“.
+/// Unten fest „Im Laden“: eine Zutat riesig in echter Stückzahl, Knöpfe unten fest.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -148,7 +148,6 @@ struct ShoppingView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
                             header(open: open, done: done, share: shareBody)
-                            toolLine(sortable: !open.isEmpty)
                             if all.isEmpty && hidden == 0 {
                                 emptyState
                             } else {
@@ -160,15 +159,14 @@ struct ShoppingView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 4)
+                        .rollEnde()
                         .padding(.bottom, 28)
                     }
+                    .festerFuss { listFooter(open: open, all: all) }
                 }
             }
             .clearStatusBar()
             .screenBg()
-            .safeAreaInset(edge: .bottom) {
-                if !inStore, let undo { undoFooter(undo, all: all) }
-            }
             .navigationTitle(T("tab.shopping"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { ShoppingAddSheet() }
@@ -178,9 +176,10 @@ struct ShoppingView: View {
         }
     }
 
-    /// Kopf: Woche mit ‹ › und Teilen, Titel, „8 offen, 15 besorgt“ und die Reihe dazu.
+    /// Kopf: Woche mit ‹ › und „…“, Titel, darunter „8 offen, 15 besorgt“ mit „+ Eintrag“ und dem Balken.
     private func header(open: [Item], done: [Item], share: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let total = open.count + done.count
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
                 Text(WeekLabel.range(weekStart))
                     .font(Typo.note())
@@ -196,65 +195,57 @@ struct ShoppingView: View {
                     nav.weekStart = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
                 }
                 if !open.isEmpty {
-                    ShareLink(item: share) {
-                        RoundIcon(symbol: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("shop.share"))
-                    .padding(.trailing, -10)
+                    menu(share: share)
+                        .padding(.trailing, -10)
                 }
             }
-            Adaptive(spacing: 12) {
-                FittedTitle(T("tab.shopping"))
-                    .accessibilityAddTraits(.isHeader)
-                if !open.isEmpty { storeButton }
+            FittedTitle(T("tab.shopping"))
+                .accessibilityAddTraits(.isHeader)
+            Adaptive(spacing: 8) {
+                if total > 0 {
+                    Text(T("shop.progress", open.count, done.count))
+                        .font(Typo.note().monospacedDigit())
+                        .foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if total > 0, !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                addButton
             }
-            if !open.isEmpty || !done.isEmpty {
-                Text(T("shop.progress", open.count, done.count))
-                    .font(Typo.note().monospacedDigit())
-                    .foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+            if total > 0 {
+                FortschrittBalken(done: done.count, total: total)
                     .padding(.top, 4)
-                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count)
-                    .padding(.top, 10)
             }
         }
     }
 
-    /// „+ Eintrag“ links, die Ordnung („nach Gang“) rechts.
-    private func toolLine(sortable: Bool) -> some View {
-        let byRecipe = grouping == Grouping.recipe.rawValue
-        let current = byRecipe ? T("shop.byRecipe") : T("shop.byAisle")
-        return Adaptive(spacing: 8) {
-            Button { showAdd = true } label: {
-                toolLabel(T("shop.add"), symbol: "plus", leading: true)
+    /// „…“: Ordnung der Liste und Teilen.
+    private func menu(share: String) -> some View {
+        Menu {
+            Picker(T("sort.menu"), selection: $grouping) {
+                Text(T("shop.byAisle")).tag(Grouping.aisle.rawValue)
+                Text(T("shop.byRecipe")).tag(Grouping.recipe.rawValue)
             }
-            .buttonStyle(.plain)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            if sortable {
-                Button {
-                    Haptics.tick()
-                    grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
-                } label: {
-                    toolLabel(current, symbol: "arrow.up.arrow.down", leading: false)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("shop.sort.a11y", current))
+            ShareLink(item: share) {
+                Label(T("shop.share"), systemImage: "square.and.arrow.up")
             }
+        } label: {
+            RoundIcon(symbol: "ellipsis")
         }
-        .padding(.bottom, -12)
+        .accessibilityLabel(T("detail.menu"))
     }
 
-    private func toolLabel(_ title: String, symbol: String, leading: Bool) -> some View {
-        HStack(spacing: 6) {
-            if leading { Image(systemName: symbol) }
-            Text(title).lineLimit(1).minimumScaleFactor(0.8)
-            if !leading { Image(systemName: symbol).font(.system(.footnote, design: .default, weight: .semibold)) }
+    private var addButton: some View {
+        Button { showAdd = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "plus")
+                Text(T("shop.add")).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .font(Typo.bodyBold())
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .font(Typo.bodyBold())
-        .foregroundStyle(Palette.ink)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
+        .buttonStyle(.plain)
     }
 
     private var emptyState: some View {
@@ -265,7 +256,21 @@ struct ShoppingView: View {
         .padding(.top, 20)
     }
 
-    /// „Im Laden“: kompakt neben dem Titel, damit die Liste den ganzen Platz bis zur Menüleiste hat.
+    /// Fest am Daumen: „Im Laden“, direkt nach dem Abhaken darüber „Rückgängig“.
+    @ViewBuilder
+    private func listFooter(open: [Item], all: [Item]) -> some View {
+        if undo != nil || !open.isEmpty {
+            VStack(spacing: 2) {
+                if let undo { undoBar(undo, all: all) }
+                if !open.isEmpty { storeButton }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
+            .padding(.bottom, 8)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
     private var storeButton: some View {
         Button {
             Haptics.tap()
@@ -273,18 +278,8 @@ struct ShoppingView: View {
         } label: {
             Text(T("shop.store")).lineLimit(1)
         }
-        .buttonStyle(FilledButtonStyle(height: typeSize.isAccessibilitySize ? Look.buttonHeight : 44))
-        .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
+        .buttonStyle(FilledButtonStyle())
         .accessibilityHint(T("shop.store.hint"))
-    }
-
-    /// Direkt nach dem Abhaken unten: „Rückgängig“.
-    private func undoFooter(_ undo: UndoItem, all: [Item]) -> some View {
-        undoBar(undo, all: all)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
-            .softFooter()
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// „3 erledigte Zeilen ausgeblendet · Wieder zeigen“
@@ -678,7 +673,7 @@ struct ShoppingView: View {
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                FortschrittZeile(forms: (done + queue).map { $0.form }, done: done.count)
+                FortschrittBalken(done: done.count, total: all.count)
                     .padding(.top, 8)
                 if let current = queue.first {
                     storeItem(current)
@@ -694,9 +689,10 @@ struct ShoppingView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 4)
+            .rollEnde()
             .padding(.bottom, 28)
         }
-        .safeAreaInset(edge: .bottom) { storeBar(queue, all: all) }
+        .festerFuss { storeBar(queue, all: all) }
     }
 
     private func leaveStore() {
@@ -796,7 +792,6 @@ struct ShoppingView: View {
         .padding(.horizontal, 20)
         .padding(.top, 6)
         .padding(.bottom, 4)
-        .softFooter()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

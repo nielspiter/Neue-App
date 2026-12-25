@@ -17,6 +17,7 @@ enum ZutatCache {
     }
 
     private static var drawings: [ZutatForm: [Layer]] = [:]
+    private static var outlines: [ZutatForm: CGRect] = [:]
     private static var forms: [String: ZutatForm] = [:]
     private static var recipes: [Int: [RezeptZutat]] = [:]
 
@@ -26,6 +27,16 @@ enum ZutatCache {
             Layer(path: ZutatPfad.path(part.path), color: color(part.hex), line: CGFloat(part.line))
         }
         drawings[form] = made
+        return made
+    }
+
+    /// Sichtbarer Umriss einer Zeichnung in ihrem Feld 100 × 100.
+    static func outline(_ form: ZutatForm) -> CGRect {
+        if let known = outlines[form] { return known }
+        let made = drawing(form).reduce(CGRect.null) { box, layer in
+            box.union(layer.path.boundingRect.insetBy(dx: -layer.line / 2, dy: -layer.line / 2))
+        }
+        outlines[form] = made
         return made
     }
 
@@ -126,9 +137,16 @@ enum ZutatMaler {
         }
     }
 
-    static func dot(center: CGPoint, radius: CGFloat, context: GraphicsContext) {
-        let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-        context.fill(Path(ellipseIn: area), with: .color(Palette.dot))
+    /// Schmaler Rand in der Farbe des Grundes, damit sich Zutaten voreinander klar trennen.
+    static func cut(_ layers: [ZutatCache.Layer], in rect: CGRect, width: CGFloat, color: Color, context: GraphicsContext) {
+        var inner = context
+        inner.translateBy(x: rect.minX, y: rect.minY)
+        inner.scaleBy(x: rect.width / 100, y: rect.height / 100)
+        let edge = width * 2 / rect.width * 100
+        for layer in layers {
+            inner.stroke(layer.path, with: .color(color), style: StrokeStyle(lineWidth: layer.line + edge, lineCap: .round, lineJoin: .round))
+            if layer.line == 0 { inner.fill(layer.path, with: .color(color)) }
+        }
     }
 }
 
@@ -478,23 +496,56 @@ struct FotoKachel: View {
     }
 }
 
-/// Großes Bild eines Rezepts: eigenes Foto über die ganze Breite, sonst die Auslage.
+/// Großes Bild eines Rezepts: eigenes Foto, sonst die Komposition aus seinen Zutaten bis an den Bildschirmrand.
 struct RezeptBuehne: View {
     let recipe: SavedRecipe
-    var servings: Int
-    var ratio: CGFloat = 0.66
-    var minColumns = 5
-    var entrance = false
+    /// Höhe zu Breite; bei sehr großer Schrift flacher.
+    var ratio: CGFloat = Stillleben.ratio
 
     var body: some View {
         if let photo = recipe.photo {
             FotoBild(image: photo)
                 .frame(maxWidth: .infinity)
-                .aspectRatio(1 / max(0.3, min(ratio, 0.75)), contentMode: .fit)
-        } else {
-            Auslage(recipe.zutaten, factor: Double(servings) / Double(max(1, recipe.servings)), ratio: ratio,
-                    minColumns: minColumns, entrance: entrance)
+                .aspectRatio(1 / ratio, contentMode: .fit)
+        } else if !recipe.zutaten.isEmpty {
+            StilllebenBild(recipe.zutaten, ratio: ratio)
+                .padding(.horizontal, -20)
         }
+    }
+}
+
+/// Zeichnet `Stillleben`: Hauptzutat groß und angeschnitten, die übrigen davor.
+struct StilllebenBild: View {
+    let forms: [ZutatForm]
+    var ratio: CGFloat
+    /// Farbe des Grundes, für den schmalen Rand zwischen den Zutaten.
+    var ground: Color
+    var companions: Int
+
+    init(_ zutaten: [RezeptZutat], ratio: CGFloat = Stillleben.ratio, ground: Color = Palette.bg, companions: Int = Stillleben.companions) {
+        forms = Stillleben.forms(zutaten)
+        self.companions = companions
+        self.ratio = ratio
+        self.ground = ground
+    }
+
+    var body: some View {
+        let picture = Stillleben.place(forms, companions: companions, outline: { ZutatCache.outline($0) })
+        let drawings = picture.pieces.map { ZutatCache.drawing($0.form) }
+        Canvas { context, size in
+            // Ist das Bild flacher als die Komposition, bleibt sie ganz und hält sich an den Rand mit der Hauptzutat.
+            let width = min(size.width, size.height / Stillleben.ratio)
+            let left = picture.isLeft ? 0 : size.width - width
+            for (index, piece) in picture.pieces.enumerated() {
+                let area = CGRect(x: left + piece.field.minX * width, y: piece.field.minY * width,
+                                  width: piece.field.width * width, height: piece.field.height * width)
+                if index > 0 { ZutatMaler.cut(drawings[index], in: area, width: width * 0.008, color: ground, context: context) }
+                ZutatMaler.draw(drawings[index], in: area, context: context)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .aspectRatio(1 / ratio, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 
@@ -612,42 +663,32 @@ struct WochenZeile: View {
 
 // MARK: - Fortschritt
 
-/// Besorgtes als Form, Offenes als Punkt, immer in einer Zeile. Punkte sind schmal, so bleibt den Formen mehr Platz.
-/// Ab 36 Posten sagt es nur noch die Zahl daneben.
-struct FortschrittZeile: View {
-    let forms: [ZutatForm]
+/// Schlichter Balken: wie viel vom Einkauf besorgt ist. Die Zahlen stehen als Text daneben.
+struct FortschrittBalken: View {
     let done: Int
-    /// Größte Kantenlänge einer Form.
-    var size: CGFloat = 24
+    let total: Int
 
-    /// Abstand der Formen, Abstand der Punkte und Kantenlänge einer Form; zusammen nie breiter als `width`.
-    nonisolated static func measure(count: Int, done: Int, width: CGFloat, size: CGFloat) -> (form: CGFloat, dot: CGFloat, side: CGFloat) {
-        guard count > 0 else { return (0, 0, 0) }
-        let dot = min(11, width / CGFloat(count))
-        guard done > 0 else { return (0, dot, 0) }
-        let form = min(size * 1.15, (width - CGFloat(count - done) * dot) / CGFloat(done))
-        return (form, dot, min(size, form * 0.94))
+    nonisolated static func share(done: Int, total: Int) -> CGFloat {
+        guard total > 0 else { return 0 }
+        return min(1, max(0, CGFloat(done) / CGFloat(total)))
     }
 
     var body: some View {
-        let drawings = forms.prefix(done).map { ZutatCache.drawing($0) }
-        let count = forms.count
-        if count > 0, count < 36 {
-            Canvas { context, area in
-                let step = Self.measure(count: count, done: drawings.count, width: area.width, size: size)
-                for index in drawings.indices {
-                    let box = CGRect(x: CGFloat(index) * step.form, y: (area.height - step.side) / 2, width: step.side, height: step.side)
-                    ZutatMaler.draw(drawings[index], in: box, context: context)
-                }
-                let start = CGFloat(drawings.count) * step.form
-                for index in 0..<(count - drawings.count) {
-                    let x = start + (CGFloat(index) + 0.5) * step.dot
-                    ZutatMaler.dot(center: CGPoint(x: x, y: area.height / 2), radius: 2.5, context: context)
+        let share = Self.share(done: done, total: total)
+        Capsule()
+            .fill(Palette.soft)
+            .frame(height: 8)
+            .overlay {
+                GeometryReader { proxy in
+                    if share > 0 {
+                        Capsule()
+                            .fill(Palette.ink)
+                            .frame(width: max(8, proxy.size.width * share))
+                    }
                 }
             }
-            .frame(height: size)
+            .animation(.easeInOut(duration: 0.25), value: done)
             .accessibilityHidden(true)
-        }
     }
 }
 
@@ -707,14 +748,14 @@ enum Beispiele {
     }
 }
 
-/// Aufgeschnittenes Beispielrezept mit Namen (Begrüßung und leerer Start).
+/// Bild des Beispielrezepts mit Namen (leerer Start).
 struct BeispielBild: View {
-    var ratio: CGFloat = 0.66
-    var minColumns = 5
+    var ratio: CGFloat = Stillleben.ratio
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Auslage(Beispiele.zutaten("risotto"), ratio: ratio, minColumns: minColumns)
+            StilllebenBild(Beispiele.zutaten("risotto"), ratio: ratio)
+                .padding(.horizontal, -20)
             Text(T("home.example", T("demo.risotto.title")))
                 .font(Typo.note())
                 .foregroundStyle(Palette.sub)

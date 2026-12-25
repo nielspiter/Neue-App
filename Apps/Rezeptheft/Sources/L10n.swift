@@ -82,6 +82,16 @@ func TN(_ key: String, _ count: Int) -> String {
     return T(key, count)
 }
 
+extension String {
+    /// Kein Wort steht allein in der letzten Zeile: Die letzten Wörter (zusammen mindestens 14 Zeichen) bleiben beieinander.
+    var ohneWaise: String {
+        var words = components(separatedBy: " ")
+        var tail = words.popLast() ?? ""
+        while tail.count < 14, let word = words.popLast() { tail = word + "\u{00A0}" + tail }
+        return (words + [tail]).joined(separator: " ")
+    }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }

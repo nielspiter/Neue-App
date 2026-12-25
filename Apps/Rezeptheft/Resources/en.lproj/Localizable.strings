@@ -291,7 +291,6 @@
 "detail.ingredients.for" = "Ingredients · for %d";
 "cook.after" = "Next up";
 "plan.week.title" = "Week %d";
-"shop.sort.a11y" = "Sort: %@";
 "add.sheet.title" = "Get a new recipe";
 "add.link.found" = "Link found";
 
@@ -479,9 +478,10 @@
 "photo.add" = "Add photo";
 "photo.change" = "Change photo";
 "photo.remove" = "Remove photo";
-"review.minutes.ask" = "Time?";
-"review.ask.go" = "Answer %d questions";
-"review.ask.go.one" = "Answer the question";
+"review.minutes" = "Time";
+"review.minutes.none" = "not set";
+"review.ask.go" = "%d questions left";
+"review.ask.go.one" = "%d question left";
 "settings.household.title" = "Household";
 "settings.people" = "%d people";
 "settings.people.one" = "%d person";

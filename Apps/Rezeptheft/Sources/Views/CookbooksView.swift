@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher: je Buch die drei neuesten Rezepte als Kacheln mit Zeichen oder Foto, der Name öffnet das ganze Buch.
+/// Kochbücher: je Buch die drei neuesten Rezepte als Kacheln mit Bild oder Foto, der Name öffnet das ganze Buch.
 /// Suche über Titel und Zutaten; „…“ neben dem Namen zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
@@ -256,7 +256,7 @@ struct CookbooksView: View {
         }
     }
 
-    /// Kachel: Zeichen auf ruhiger Fläche (oder das Foto randvoll), darunter Minuten und Titel.
+    /// Kachel: dieselbe Komposition wie auf der Startseite (oder das Foto randvoll), darunter Minuten und Titel.
     private func tile(_ recipe: SavedRecipe) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
@@ -265,10 +265,13 @@ struct CookbooksView: View {
                 } else {
                     RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
                         .fill(Palette.tile)
-                        .overlay { Zeichen(recipe.zutaten, width: 88) }
+                        .overlay(alignment: .bottom) {
+                            StilllebenBild(recipe.zutaten, ground: Palette.tile, companions: 4).padding(.bottom, 4)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
                 }
             }
-            .frame(height: 110)
+            .frame(height: 92)
             Text(recipe.minutes.map { T("common.minutes", $0) } ?? " ")
                 .font(Typo.small().monospacedDigit())
                 .foregroundStyle(Palette.sub)

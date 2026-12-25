@@ -76,6 +76,7 @@ struct PlusView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 52)
+            .rollEnde()
             .padding(.bottom, 32)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -86,7 +87,7 @@ struct PlusView: View {
                 .padding(.trailing, 10)
                 .padding(.top, 2)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .festerFuss {
             if !scrollsAll { footer(plans, selected: selected) }
         }
         .screenBg()
@@ -141,12 +142,12 @@ struct PlusView: View {
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach([T("plus.b.imports"), T("plus.b.photo"), T("plus.b.aisles")], id: \.self) { line in
-                Text(line)
+                Text(line.ohneWaise)
                     .font(Typo.body())
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("plus.free", ImportAllowance.freePerWeek))
+            Text(T("plus.free", ImportAllowance.freePerWeek).ohneWaise)
                 .font(Typo.note())
                 .foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
@@ -245,7 +246,6 @@ struct PlusView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
-        .softFooter()
     }
 
     private func buyButton(_ selected: PlusPlan?) -> some View {
@@ -273,7 +273,7 @@ struct PlusView: View {
         if let plan {
             VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 2) {
                 if showsSamples { Text(kern("paywall.fine.sample")) }
-                Text(fineText(plan))
+                Text(fineText(plan).ohneWaise)
             }
             .font(Typo.small())
             .foregroundStyle(Palette.sub)
@@ -288,13 +288,14 @@ struct PlusView: View {
         guard plan.trialDays > 0 else { return kern("paywall.fine.plain", plan.price, period) }
         let day = PlusPlan.chargeDay(after: plan.trialDays)
             .formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale))
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
         return kern("paywall.fine.trialDate", plan.trialDays, day, plan.price, period)
     }
 
     @ViewBuilder
     private func reminder(_ plan: PlusPlan?) -> some View {
         if let line = reminderLine(plan) {
-            Text(line)
+            Text(line.ohneWaise)
                 .font(Typo.small())
                 .foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)

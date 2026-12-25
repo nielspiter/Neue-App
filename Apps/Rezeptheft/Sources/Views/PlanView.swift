@@ -83,11 +83,12 @@ struct PlanView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
+                .rollEnde()
                 .padding(.bottom, 24)
             }
             .clearStatusBar()
             .screenBg()
-            .safeAreaInset(edge: .bottom) {
+            .festerFuss {
                 if let summary { shoppingBar(open: summary.open, done: summary.done) }
             }
             .navigationTitle(T("tab.plan"))
@@ -187,7 +188,6 @@ struct PlanView: View {
         .padding(.horizontal, 20)
         .padding(.top, 4)
         .padding(.bottom, 10)
-        .softFooter()
     }
 
     /// Ein Tag: links Kürzel und Datum (heute mit Safran-Strich), rechts die Mahlzeiten oder „Gericht planen“ mit Plus.

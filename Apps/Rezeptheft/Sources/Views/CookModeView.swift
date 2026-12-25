@@ -17,6 +17,8 @@ struct CookModeView: View {
     /// Beim Öffnen fortgesetzt bei diesem Schritt (Hinweis mit „Von vorn“), bis weitergeblättert wird.
     @State private var resumedAt: Int?
     @State private var showIngredients = false
+    /// Unterkante der Schritt-Texte auf dem Bildschirm: Die Linie über „Weiter“ steht nur, wenn Text darunter durchrollt.
+    @State private var pageEnds: [Int: CGFloat] = [:]
     @State private var timers = CookTimers.shared
     /// Fertig gekocht: die Abschluss-Seite.
     @State private var finished: Bool
@@ -85,6 +87,12 @@ struct CookModeView: View {
                         stepPage(index)
                             .padding(.horizontal, 20)
                             .padding(.top, 12)
+                            .background {
+                                GeometryReader { proxy in
+                                    let end = proxy.frame(in: .global).maxY
+                                    Color.clear.onChange(of: end, initial: true) { _, value in pageEnds[index] = value }
+                                }
+                            }
                             .padding(.bottom, 32)
                     }
                     .tag(index)
@@ -485,7 +493,7 @@ struct CookModeView: View {
         .padding(.leading, 8)
         .padding(.trailing, 20)
         .padding(.vertical, 8)
-        .softFooter()
+        .softFooter(contentEnd: pageEnds[step] ?? 0)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -507,7 +515,7 @@ struct CookModeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if recipe.photo != nil {
-                    RezeptBuehne(recipe: recipe, servings: servings)
+                    RezeptBuehne(recipe: recipe)
                 } else {
                     FertigTeller(recipe.zutaten, factor: Double(servings) / Double(max(1, recipe.servings)))
                         .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 330)
@@ -526,12 +534,13 @@ struct CookModeView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 24)
+            .rollEnde()
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .clearStatusBar()
         .fotoWahl(for: recipe, isPresented: $pickPhoto)
-        .safeAreaInset(edge: .bottom) {
+        .festerFuss {
             Button(T("common.done")) {
                 try? context.save()
                 dismiss()
@@ -539,7 +548,6 @@ struct CookModeView: View {
             .buttonStyle(FilledButtonStyle())
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .softFooter()
         }
     }
 

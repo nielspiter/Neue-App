@@ -119,21 +119,23 @@ enum Zutaten {
         return out
     }
 
-    /// Kleines Zeichen: eine große Hauptzutat und bis zu zwei kleine. Zuerst zählt der Titel, dann das Gewicht;
-    /// Brühe, Wein und Öl wiegen nur ein Zehntel, sonst sähe jede Suppe gleich aus.
-    static func zeichen(_ list: [RezeptZutat]) -> [ZutatForm] {
+    /// Zutaten nach Bedeutung für das Bild, jede Form einmal. Zuerst zählt der Titel, dann das Gewicht;
+    /// Brühe, Wein, Öl, Salz und Pfeffer wiegen nur ein Zehntel, sonst sähe jede Suppe gleich aus.
+    static func rangfolge(_ list: [RezeptZutat]) -> [RezeptZutat] {
         func rank(_ zutat: RezeptZutat) -> Double {
-            let liquid: Set<ZutatForm> = [.bruehe, .weissweinGlas, .rotweinGlas, .oel, .milch, .wasser, .essig, .sojasosse]
-            return (zutat.inTitle ? 1_000_000 : 0) + zutat.grams * (liquid.contains(zutat.form) ? 0.1 : 1)
+            let quiet: Set<ZutatForm> = [.bruehe, .weissweinGlas, .rotweinGlas, .oel, .milch, .wasser, .essig, .sojasosse, .salz, .pfeffer]
+            return (zutat.inTitle ? 1_000_000 : 0) + zutat.grams * (quiet.contains(zutat.form) ? 0.1 : 1)
         }
         let sorted = list.enumerated().sorted { a, b in
             let left = rank(a.element), right = rank(b.element)
             return left == right ? a.offset < b.offset : left > right
         }
-        var forms: [ZutatForm] = []
-        for (_, zutat) in sorted where !forms.contains(zutat.form) { forms.append(zutat.form) }
-        return Array(forms.prefix(3))
+        var seen = Set<ZutatForm>()
+        return sorted.map(\.element).filter { seen.insert($0.form).inserted }
     }
+
+    /// Kleines Zeichen: eine große Hauptzutat und bis zu zwei kleine.
+    static func zeichen(_ list: [RezeptZutat]) -> [ZutatForm] { rangfolge(list).prefix(3).map(\.form) }
 
     /// Was am Ende auf dem Teller liegt: jedes Stück, bei mehr als zwölf nur noch je Zutat eines.
     static func angerichtet(_ list: [RezeptZutat], factor: Double = 1) -> [Teil] {

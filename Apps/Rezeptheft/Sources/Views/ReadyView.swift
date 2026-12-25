@@ -57,10 +57,11 @@ struct ReadyView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, typeSize.isAccessibilitySize ? 24 : 72)
+            .rollEnde()
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom) {
+        .festerFuss {
             Button {
                 guard !tapped else { return }
                 tapped = true
@@ -72,7 +73,6 @@ struct ReadyView: View {
             .buttonStyle(FilledButtonStyle())
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .softFooter()
         }
         .clearStatusBar()
         .screenBg()

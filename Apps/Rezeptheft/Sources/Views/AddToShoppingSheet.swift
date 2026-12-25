@@ -125,10 +125,11 @@ struct AddToShoppingSheet: View {
                         .disabled(saved)
                     }
                 }
+                .rollEnde()
                 .padding(20)
             }
             .screenBg()
-            .safeAreaInset(edge: .bottom) {
+            .festerFuss {
                 Button {
                     save()
                 } label: {
@@ -141,7 +142,6 @@ struct AddToShoppingSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 6)
                 .padding(.bottom, 10)
-                .softFooter()
             }
             .navigationTitle(T("tolist.title"))
             .navigationBarTitleDisplayMode(.inline)

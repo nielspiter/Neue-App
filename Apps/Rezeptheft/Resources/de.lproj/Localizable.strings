@@ -291,7 +291,6 @@
 "detail.ingredients.for" = "Zutaten · für %d";
 "cook.after" = "Danach";
 "plan.week.title" = "KW %d";
-"shop.sort.a11y" = "Ordnen: %@";
 "add.sheet.title" = "Neues Rezept holen";
 "add.link.found" = "Link gefunden";
 
@@ -479,9 +478,10 @@
 "photo.add" = "Foto hinzufügen";
 "photo.change" = "Foto ändern";
 "photo.remove" = "Foto entfernen";
-"review.minutes.ask" = "Dauer?";
-"review.ask.go" = "%d Rückfragen beantworten";
-"review.ask.go.one" = "Rückfrage beantworten";
+"review.minutes" = "Dauer";
+"review.minutes.none" = "unbekannt";
+"review.ask.go" = "Noch %d Fragen";
+"review.ask.go.one" = "Noch %d Frage";
 "settings.household.title" = "Haushalt";
 "settings.people" = "%d Personen";
 "settings.people.one" = "%d Person";

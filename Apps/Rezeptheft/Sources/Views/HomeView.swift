@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Start: oben die Woche in sieben Zeichen, darunter das Rezept von heute aufgeschnitten (oder sein Foto),
+/// Start: oben die Woche in sieben Zeichen, darunter das Rezept von heute als große Komposition (oder sein Foto),
 /// „Jetzt kochen“ und eine Zeile zum Einkauf der Woche.
 struct HomeView: View {
     @Environment(AppNav.self) private var nav
@@ -72,16 +72,19 @@ struct HomeView: View {
                     } else {
                         WochenZeile(days: weekDays) { _ in openPlan() }
                         todaySection(rows)
-                            .padding(.top, 6)
+                            .padding(.top, -4)
                         shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
+                            // Der Textlink darüber bringt schon Luft mit: So passt die Zeile ganz auf den ersten Blick.
+                            .padding(.top, -10)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
+                .rollEnde()
                 .padding(.bottom, 20)
             }
             .clearStatusBar()
-            .safeAreaInset(edge: .bottom, spacing: 0) { cookBar }
+            .festerFuss { cookBar }
             .screenBg()
             .navigationTitle(T("tab.home"))
             .toolbar(.hidden, for: .navigationBar)
@@ -225,8 +228,8 @@ struct HomeView: View {
         .padding(.top, 12)
     }
 
-    /// Höhe der Auslage im Verhältnis zur Breite; bei sehr großer Schrift flacher, damit Titel und Knopf im Bild bleiben.
-    private var stageRatio: CGFloat { typeSize.isAccessibilitySize ? 0.32 : 0.66 }
+    /// Höhe des Bildes im Verhältnis zur Breite; bei sehr großer Schrift flacher, damit Titel und Knopf im Bild bleiben.
+    private var stageRatio: CGFloat { typeSize.isAccessibilitySize ? 0.36 : Stillleben.ratio }
 
     // MARK: Heute
 
@@ -268,9 +271,9 @@ struct HomeView: View {
 
     private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool, missing: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RezeptBuehne(recipe: recipe, servings: servings, ratio: stageRatio)
+            RezeptBuehne(recipe: recipe, ratio: stageRatio)
             Kicker(kicker)
-                .padding(.top, 22)
+                .padding(.top, 14)
             FittedTitle(recipe.title)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 2)
@@ -285,7 +288,7 @@ struct HomeView: View {
             // Bei sehr großer Schrift steht der Knopf fest unten (`cookBar`), sonst schnitte ihn die Menüleiste an.
             if !typeSize.isAccessibilitySize {
                 cookButton(CookTarget(recipe: recipe, servings: servings), height: Look.buttonHeight)
-                    .padding(.top, 18)
+                    .padding(.top, 14)
             }
             Adaptive(spacing: 0) {
                 NavigationLink {
@@ -328,7 +331,6 @@ struct HomeView: View {
             cookButton(target, height: Look.bigButton)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
-                .softFooter()
         }
     }
 
@@ -362,7 +364,7 @@ struct HomeView: View {
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
     }
 
@@ -397,7 +399,7 @@ struct HomeView: View {
                     .foregroundStyle(Palette.sub)
                 }
                 .padding(.vertical, 8)
-                .frame(minHeight: 56)
+                .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
