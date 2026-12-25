@@ -70,6 +70,20 @@ struct ZKRoundLabel: View {
     }
 }
 
+/// Runder Knopf in der Kopfleiste. Ab iOS 26 legt das System eine eigene Kapsel um jeden Eintrag; hier bleibt nur der eigene Kreis.
+struct ZKBarItem<Content: View>: ToolbarContent {
+    let placement: ToolbarItemPlacement
+    @ViewBuilder let content: Content
+
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: placement) { content }.sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: placement) { content }
+        }
+    }
+}
+
 /// Zeile mit Pfeil (Text berichtigen, Fehler melden).
 struct ZKArrowRow: View {
     let title: String
@@ -107,6 +121,7 @@ struct ZKFilterRow<Value: Hashable>: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 20) { words(size: 17) }
                     HStack(spacing: 13) { words(size: 15) }
+                    HStack(spacing: 10) { words(size: 14) }
                     FlowLayout(spacing: 0) { words(size: 17, trailing: 20) }
                 }
             }

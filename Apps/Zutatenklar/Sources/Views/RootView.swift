@@ -63,7 +63,7 @@ struct RootView: View {
             NavigationStack {
                 CheckDetailView(check: check, onScan: {}, onRest: { _ in })
                     .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
+                        ZKBarItem(placement: .topBarLeading) {
                             Button { shotCheck = nil } label: { ZKRoundLabel(symbol: "xmark") }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(T("common.close"))

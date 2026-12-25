@@ -98,7 +98,7 @@ struct ProfileScreen: View {
     }
 
     private static let head = EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4)
-    private static let foot = EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4)
+    private static let foot = EdgeInsets(top: 8, leading: 4, bottom: 24, trailing: 4)
 
     /// Dieselben zwei Zutaten in beiden Einstellungen: so sieht ein Ergebnis dann aus.
     static func example(_ strictness: Strictness) -> [MarkedWord] {

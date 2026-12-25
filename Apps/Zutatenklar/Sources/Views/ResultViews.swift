@@ -38,7 +38,7 @@ struct ScanResultScreen: View {
             }
             .background(ZKStyle.page.ignoresSafeArea())
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ZKBarItem(placement: .topBarLeading) {
                     Button(action: onDone) { ZKRoundLabel(symbol: "xmark") }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("common.close"))
@@ -193,9 +193,11 @@ struct CheckResultContent: View {
             }
         }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                shareMenu
-                keepButton
+            ZKBarItem(placement: .topBarTrailing) {
+                HStack(spacing: 8) {
+                    shareMenu
+                    keepButton
+                }
             }
         }
         // Bild zum Teilen neu zeichnen, wenn sich Profil, eigene Angaben oder der gelesene Text ändern.
