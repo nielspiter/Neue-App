@@ -406,7 +406,7 @@ private struct ExampleParking: View {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(bays) { bay in
                     VStack(spacing: 1) {
-                        ParkedCar(paint: bay.paint, form: bay.form, items: bay.items, height: 164, lens: 40).padding(.bottom, 8)
+                        ParkedCar(paint: bay.paint, form: bay.form, items: bay.items, height: 120, lens: 36).padding(.bottom, 4)
                         Text(bay.name).font(.subheadline)
                         Text(bay.sums.rangeText).font(.callout.weight(.semibold).monospacedDigit())
                     }
@@ -419,7 +419,6 @@ private struct ExampleParking: View {
                     }
                 }
             }
-            .padding(.horizontal, 8 - Lupe.margin)
             Text(T("paywall.sample")).font(.footnote).foregroundStyle(Lupe.mute)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1296,12 +1296,53 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(items[0].price, Fmt.euroRange(200, 400))
     }
 
-    func testGuidesHaveLines() {
+    /// Das Auto ist kleiner als die Fläche: Kein Foto verdeckt eine Fundstelle, kein Foto liegt auf der Linie des anderen.
+    func testExampleLensesKeepTheirSpotsVisible() {
+        for width: CGFloat in [375, 393, 440] {
+            let area = CGSize(width: width, height: 398)
+            for example in DemoData.examples(now: fixedNow) {
+                let items = LensItem.items(example.inspection(started: fixedNow)) { _ in nil }
+                let lens: CGFloat = items.count == 1 ? 128 : 104
+                let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 23, edge: 26, car: 350,
+                                             carTop: 48)
+                XCTAssertEqual(slots.count, items.count)
+                for slot in slots {
+                    XCTAssertEqual(slot.isLeft, slot.center.x < width / 2)
+                    XCTAssertGreaterThanOrEqual(min(slot.center.x, width - slot.center.x) - lens / 2, 25.9, "innerhalb des Seitenrands")
+                    for other in slots {
+                        let gap = hypot(slot.center.x - other.target.x, slot.center.y - other.target.y)
+                        XCTAssertGreaterThan(gap, lens / 2 + 7, example.car.name)
+                    }
+                }
+            }
+        }
+    }
+
+    func testGuidesHavePictures() {
         for guide in PhotoGuide.allCases {
-            let bounds = GuideShape(guide: guide).path(in: CGRect(x: 0, y: 0, width: 100, height: 64)).boundingRect
-            XCTAssertGreaterThan(bounds.width, 50, "\(guide)")
-            XCTAssertGreaterThan(bounds.height, 35, "\(guide)")
-            XCTAssertTrue(CGRect(x: -1, y: -1, width: 102, height: 66).contains(bounds), "\(guide)")
+            for form in CarForm.allCases {
+                let layers = guide.layers(form)
+                XCTAssertGreaterThan(layers.count, 8, "\(guide)")
+                XCTAssertFalse(layers.contains { $0.path.isEmpty }, "\(guide)")
+                let drawn = layers.filter { $0.role != .floor && $0.role != .shadow }
+                let bounds = drawn.reduce(CGRect.null) { $0.union($1.path.boundingRect) }
+                XCTAssertGreaterThan(bounds.width, 100, "\(guide)")
+                XCTAssertGreaterThan(bounds.height, 70, "\(guide)")
+                XCTAssertTrue(CGRect(x: -10, y: -10, width: 220, height: 220).contains(bounds), "\(guide)")
+            }
+        }
+        XCTAssertEqual(StationLayer.layers("body fine M 0 0 L 1 1\nfalsch fine M 0 0").count, 1, "unbekannte Zeilen fallen weg")
+    }
+
+    /// Satter Lack, aber die Umrisse bleiben auf jeder Farbe zu sehen.
+    func testLacquerDiffersFromTheOutline() {
+        func light(_ hex: UInt32) -> Double {
+            0.3 * Double((hex >> 16) & 0xFF) + 0.6 * Double((hex >> 8) & 0xFF) + 0.1 * Double(hex & 0xFF)
+        }
+        let paints: [CarPaint?] = CarPaint.allCases.map { $0 } + [nil]
+        for paint in paints {
+            XCTAssertGreaterThan(light(CarColors.lacquer(paint, isDark: false)) - light(0x25323A), 25, paint?.rawValue ?? "ohne")
+            XCTAssertGreaterThan(light(0xDFE7EA) - light(CarColors.lacquer(paint, isDark: true)), 25, paint?.rawValue ?? "ohne")
         }
     }
 

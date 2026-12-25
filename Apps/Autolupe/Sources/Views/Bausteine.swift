@@ -311,6 +311,7 @@ struct SpotPhoto: View {
         let price: String?
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     let image: UIImage
     var marks: [Mark] = []
     var selected: UUID?
@@ -358,7 +359,8 @@ struct SpotPhoto: View {
             }
             .frame(width: Self.ring, height: Self.ring)
             .overlay(alignment: .bottom) {
-                if let price = mark.price {
+                // Bei sehr großer Schrift trägt nur der gewählte Fund sein Schild, sonst lägen zwei übereinander.
+                if let price = mark.price, isOn || !typeSize.isAccessibilitySize {
                     // Auf dem Foto immer dunkel auf Weiß.
                     PriceTag(text: price).environment(\.colorScheme, .light).offset(y: 15)
                 }
@@ -367,7 +369,6 @@ struct SpotPhoto: View {
         }
         .buttonStyle(.plain)
         .allowsHitTesting(onSelect != nil)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityLabel([mark.title, mark.price].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Garage (Start): das Auto groß in seiner Lackfarbe mit den Fotos seiner Funde, darüber das Urteil, darunter der Spielraum
+/// Garage (Start): das Auto groß in seiner Lackfarbe mit den Fotos seiner Funde, darunter das Urteil, direkt daran der Spielraum
 /// und eine Hauptaktion. Bei sehr großer Schrift stehen erst Urteil, Beträge und Knopf da, dann die Funde als Liste.
 struct GarageView: View {
     @Environment(GarageStore.self) private var store
@@ -108,15 +108,7 @@ struct GarageView: View {
     private func carFile(_ car: Car) -> some View {
         let inspection = store.latestInspection(for: car.id).flatMap { $0.doneCount > 0 ? $0 : nil }
         name(car)
-        if let inspection {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T(Rules.verdict(inspection, listedKm: car.mileageKm).key)).lupe(.head).foregroundStyle(Lupe.fg)
-                if !isLarge { Text(countLine(inspection)).lupe(.body).foregroundStyle(Lupe.mute) }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 6)
-            .accessibilityElement(children: .combine)
-        } else {
+        if inspection == nil {
             Text(T("garage.noWalk.text")).lupe(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -127,7 +119,8 @@ struct GarageView: View {
             picture(car, inspection)
             if let inspection {
                 issues(inspection)
-                sums(CarSums(inspection, car))
+                verdict(inspection, car).padding(.top, 8)
+                sums(CarSums(inspection, car), isSample: inspection.hasSample)
             }
             mainButton(car, inspection)
                 .padding(.top, 14)
@@ -137,6 +130,14 @@ struct GarageView: View {
         InspectionTimeline(car: car)
             .padding(.top, Lupe.groupGap)
     }
+
+    private func verdict(_ inspection: Inspection, _ car: Car) -> some View {
+        Text(T(Rules.verdict(inspection, listedKm: car.mileageKm).key)).lupe(.head).foregroundStyle(Lupe.fg)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Bei Beispielen sagt schon die Zeile am Betrag, dass es eines ist.
+    private func rangeCaption(_ isSample: Bool) -> String { T(isSample ? "paywall.sample" : "report.range") }
 
     private func name(_ car: Car) -> some View {
         Button { sheet = .editCar(car) } label: {
@@ -161,12 +162,6 @@ struct GarageView: View {
          car.place.trimmed.isEmpty ? nil : car.place.trimmed].compactMap { $0 }
     }
 
-    /// „3 Funde · 10 Stellen ohne Fund“, bei Beispielen mit „Beispiel“ davor.
-    private func countLine(_ inspection: Inspection) -> String {
-        [inspection.hasSample ? T("demo.tag") : nil, inspection.remarkCount > 0 ? Fmt.findings(inspection.remarkCount) : nil,
-         Fmt.clear(inspection.clearCount)].compactMap { $0 }.joined(separator: " · ")
-    }
-
     private func items(_ inspection: Inspection) -> [LensItem] {
         LensItem.items(inspection) { store.image(of: $0, in: inspection) }
     }
@@ -176,9 +171,9 @@ struct GarageView: View {
         if let inspection {
             FindingsCar(paint: car.paint, form: car.form, items: items(inspection)) { _ in openReport(inspection.id) }
                 .padding(.horizontal, -Lupe.margin)
-                .padding(.top, 10)
+                .padding(.top, 6)
         } else {
-            CarPicture(paint: car.paint, form: car.form, height: 330)
+            CarPicture(paint: car.paint, form: car.form, height: 350)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
         }
@@ -195,7 +190,7 @@ struct GarageView: View {
     }
 
     @ViewBuilder
-    private func sums(_ sums: CarSums) -> some View {
+    private func sums(_ sums: CarSums, isSample: Bool) -> some View {
         if sums.hasRange {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -207,13 +202,12 @@ struct GarageView: View {
                     Spacer(minLength: 0)
                     if let asking = sums.askingText { askingLine(asking).fixedSize() }
                 }
-                Text(T("report.range")).font(.body).foregroundStyle(Lupe.mute)
+                Text(rangeCaption(isSample)).font(.body).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 10)
             .accessibilityElement(children: .combine)
         } else if let asking = sums.askingText {
-            askingLine(asking).padding(.top, 12)
+            askingLine(asking).padding(.top, 6)
         }
     }
 
@@ -231,8 +225,9 @@ struct GarageView: View {
     private func largeFile(_ car: Car, _ inspection: Inspection?) -> some View {
         if let inspection {
             let sums = CarSums(inspection, car)
+            verdict(inspection, car).padding(.top, 6)
             if sums.hasRange {
-                AmountBlock(text: sums.rangeText, caption: T("report.range")).padding(.top, 14)
+                AmountBlock(text: sums.rangeText, caption: rangeCaption(inspection.hasSample)).padding(.top, 14)
             }
             if let asking = sums.askingText {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)

@@ -38,6 +38,10 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   Seit 25.12. abends eine Vektorzeichnung (`Sources/Style/CarShape.swift`) statt des gerechneten 3D-Bildes, in drei Formen:
   Kompaktwagen, Kombi, SUV. Die Form kommt aus dem Namen im Inserat (`CarForm.detect`), sonst Kompaktwagen.
 - **Zustimmung:** eigene Seite ohne Symbolkreise (`ConsentView`), Wortlaut aus dem Kern; dieser fragt weiter selbst, falls etwas offen bleibt.
+- **Garage (Runde „auf 8“):** Auto und Fotos größer, nur Beträge am Bild; das Urteil steht direkt über der Spanne. „3 Funde · 10 Stellen ohne Fund“
+  und der Hinweis „Beispiel mit nachgestelltem Bild“ stehen im Bericht gleich unter dem Urteil.
+- **Rundgang:** großes gezeichnetes Beispielbild je Station in der Lackfarbe (`StationPicture`, Pfade in `Sources/Style/StationShape.swift`).
+- **Vergleich und Bezahlseite:** am Auto nur rote Punkte, die Fotos als Reihe darunter.
 - **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.
 - **Beträge:** eine Rechnung (`Sources/Model/Sums.swift`) für Garage, Bericht, Vergleich, Bezahlseite und PDF, mit Tests.
 - **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.

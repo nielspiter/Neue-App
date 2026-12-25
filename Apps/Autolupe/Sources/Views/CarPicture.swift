@@ -5,15 +5,13 @@ import PhotoCore
 enum CarPlace {
     /// Breite des Bildes samt Spiegeln im Verhältnis zur Höhe.
     static let aspect: CGFloat = 616.0 / 1200.0
-    /// Halbe Breite der Karosserie ohne Spiegel im Verhältnis zur Höhe.
-    static let halfBody: CGFloat = 0.216
 
     static func point(_ map: CGPoint, center: CGPoint, height: CGFloat) -> CGPoint {
         CGPoint(x: center.x + (map.x - 50) * height / 231.6, y: center.y + (map.y - 110) * height / 220)
     }
 }
 
-/// Das Auto von oben als ruhige Zeichnung: feine Linien, Flächen im aufgehellten Lackton des geprüften Wagens.
+/// Das Auto von oben als ruhige Zeichnung: feine Linien, Flächen im satten Lackton des geprüften Wagens.
 /// Ohne Farbe neutral. Die Striche werden mit dem Auto feiner, aber nie zu dünn oder klobig.
 struct CarPicture: View {
     let paint: CarPaint?
@@ -63,24 +61,39 @@ struct CarColors {
     let ink: Color
     let body: Color
     let roof: Color
+    let shade: Color
     let glass: Color
     let lamp: Color
     let taillight: Color
 
     init(paint: CarPaint?, isDark: Bool) {
         let inkHex: UInt32 = isDark ? 0xDFE7EA : 0x25323A
-        let bodyHex: UInt32
-        if let paint {
-            bodyHex = isDark ? Self.mix(paint.hex, 0x0C1214, 0.38) : Self.mix(paint.hex, 0xFFFFFF, 0.26)
-        } else {
-            bodyHex = isDark ? 0x2A363B : 0xE9EEF0
-        }
+        let bodyHex = Self.lacquer(paint, isDark: isDark)
         ink = LupeHex(inkHex).color
         body = LupeHex(bodyHex).color
-        roof = LupeHex(Self.mix(bodyHex, 0xFFFFFF, isDark ? 0.10 : 0.24)).color
+        roof = LupeHex(Self.mix(bodyHex, 0xFFFFFF, isDark ? 0.10 : 0.18)).color
+        shade = LupeHex(Self.mix(bodyHex, 0x0C1214, 0.22)).color
         glass = LupeHex(isDark ? 0x0F171A : 0x5C6E79).color
         lamp = LupeHex(isDark ? 0xC9D5DA : 0xFFFFFF).color
         taillight = LupeHex(Self.mix(bodyHex, inkHex, 0.45)).color
+    }
+
+    /// Satter Lack der Zeichnung. Schwarz bleibt heller als die Umrisse, damit Türen und Kanten zu sehen sind.
+    static func lacquer(_ paint: CarPaint?, isDark: Bool) -> UInt32 {
+        guard let paint else { return isDark ? 0x2A363B : 0xE9EEF0 }
+        switch paint {
+        case .white: return isDark ? 0xC3CBCF : 0xFAFBFB
+        case .silver: return isDark ? 0x7F8B92 : 0xC6CED3
+        case .grey: return isDark ? 0x56616A : 0x7D8890
+        case .black: return isDark ? 0x333D43 : 0x4B555C
+        case .blue: return isDark ? 0x2B5C87 : 0x2F6799
+        case .red: return isDark ? 0xA32C26 : 0xBE2F28
+        case .green: return isDark ? 0x29694D : 0x2E7A58
+        case .brown: return isDark ? 0x754C34 : 0x8B5A3D
+        case .beige: return isDark ? 0xA8977A : 0xDDC8A2
+        case .yellow: return isDark ? 0xC2982A : 0xF1BD2B
+        case .orange: return isDark ? 0xB95A21 : 0xE36C22
+        }
     }
 
     /// Mischt zwei Farben; 0 = nur die erste, 1 = nur die zweite.
@@ -125,30 +138,33 @@ struct LensItem: Identifiable {
 }
 
 /// Verteilt die runden Fotos links und rechts neben dem Auto: höchstens zwei je Seite, nie übereinander, nie außerhalb.
-/// Reine Rechnung (getestet).
+/// Die Fotos dürfen das Auto überdecken, aber möglichst keine Fundstelle und keine fremde Linie. Reine Rechnung (getestet).
 enum LensLayout {
     struct Slot: Equatable {
         let id: UUID
         let center: CGPoint
         /// Stelle am Auto, zu der die Linie führt.
         let target: CGPoint
+        let isLeft: Bool
     }
 
     static let perSide = 2
 
     /// - Parameters:
-    ///   - area: Fläche; das Auto steht waagerecht in der Mitte und füllt die Höhe.
+    ///   - area: Fläche; das Auto steht waagerecht in der Mitte.
     ///   - lens: Durchmesser eines Fotos.
-    ///   - below: Platz unter dem Foto für Preis und Namen.
+    ///   - below: Platz unter dem Foto für den Preis.
     ///   - edge: Abstand vom Rand der Fläche bis zum Foto.
-    ///   - reach: größter Abstand der Fotomitte von der Automitte (`nil` = bis an den Rand).
+    ///   - car: Höhe des Autos (`nil` = es füllt die Fläche).
+    ///   - carTop: Abstand des Autos von oben.
     static func slots(_ items: [(id: UUID, map: CGPoint)], area: CGSize, lens: CGFloat, below: CGFloat, edge: CGFloat,
-                      reach: CGFloat? = nil) -> [Slot] {
-        let middle = CGPoint(x: area.width / 2, y: area.height / 2)
+                      car: CGFloat? = nil, carTop: CGFloat = 0) -> [Slot] {
+        let carHeight: CGFloat = car ?? area.height
+        let middle = CGPoint(x: area.width / 2, y: carTop + carHeight / 2)
         var left: [(id: UUID, target: CGPoint)] = []
         var right: [(id: UUID, target: CGPoint)] = []
         for item in items {
-            let target = CarPlace.point(item.map, center: middle, height: area.height)
+            let target = CarPlace.point(item.map, center: middle, height: carHeight)
             var goesLeft = item.map.x < 50
             if item.map.x == 50 { goesLeft = left.count < right.count }
             if goesLeft ? left.count >= perSide : right.count >= perSide { goesLeft.toggle() }
@@ -158,25 +174,71 @@ enum LensLayout {
                 right.append((id: item.id, target: target))
             }
         }
-        let offset = min(area.width / 2 - edge - lens / 2, reach ?? .infinity)
-        return column(left, x: middle.x - offset, area: area, lens: lens, below: below)
-            + column(right, x: middle.x + offset, area: area, lens: lens, below: below)
+        let offset: CGFloat = area.width / 2 - edge - lens / 2
+        let spots: [CGPoint] = (left + right).map { $0.target }
+        return column(left, x: middle.x - offset, isLeft: true, spots: spots, area: area, lens: lens, below: below)
+            + column(right, x: middle.x + offset, isLeft: false, spots: spots, area: area, lens: lens, below: below)
     }
 
-    /// Eine Seite von oben nach unten: so nah wie möglich an der Stelle, mit Abstand zum nächsten Foto.
-    private static func column(_ list: [(id: UUID, target: CGPoint)], x: CGFloat, area: CGSize, lens: CGFloat,
-                               below: CGFloat) -> [Slot] {
+    /// Eine Seite von oben nach unten: alle Lagen im Raster von 4 pt durchgehen, die beste nehmen.
+    private static func column(_ list: [(id: UUID, target: CGPoint)], x: CGFloat, isLeft: Bool, spots: [CGPoint], area: CGSize,
+                               lens: CGFloat, below: CGFloat) -> [Slot] {
         let sorted = list.sorted { $0.target.y < $1.target.y }
-        let top = lens / 2 + 6
-        let bottom = max(top, area.height - lens / 2 - below)
-        let step = lens + below
-        var ys = sorted.map { min(max($0.target.y, top), bottom) }
-        for index in ys.indices.dropFirst() { ys[index] = max(ys[index], ys[index - 1] + step) }
-        if let last = ys.last, last > bottom {
-            let shift = min(last - bottom, max(0, ys[0] - top))
-            ys = ys.map { $0 - shift }
+        guard let first = sorted.first else { return [] }
+        let top: CGFloat = lens / 2 + 6
+        let bottom: CGFloat = max(top, area.height - lens / 2 - below)
+        let step: CGFloat = lens + below
+        let rows: [CGFloat] = Array(stride(from: top, through: bottom, by: 4))
+        func own(_ y: CGFloat, _ target: CGPoint) -> CGFloat {
+            abs(y - target.y) + covering(CGPoint(x: x, y: y), spots: spots, lens: lens)
         }
-        return zip(sorted, ys).map { Slot(id: $0.id, center: CGPoint(x: x, y: $1), target: $0.target) }
+        let firstCosts: [CGFloat] = rows.map { own($0, first.target) }
+        guard sorted.count > 1 else {
+            let best = rows.indices.min { firstCosts[$0] < firstCosts[$1] } ?? 0
+            return [Slot(id: first.id, center: CGPoint(x: x, y: rows[best]), target: first.target, isLeft: isLeft)]
+        }
+        let second = sorted[1]
+        let secondCosts: [CGFloat] = rows.map { own($0, second.target) }
+        var upper: CGFloat = top
+        var lower: CGFloat = max(bottom, top + step)
+        var bestCost: CGFloat = .infinity
+        for a in rows.indices {
+            for b in rows.indices where rows[b] - rows[a] >= step {
+                let one = CGPoint(x: x, y: rows[a])
+                let two = CGPoint(x: x, y: rows[b])
+                var cost: CGFloat = firstCosts[a] + secondCosts[b]
+                if distance(from: two, toLine: one, first.target) < lens / 2 + 6 { cost += 300 }
+                if distance(from: one, toLine: two, second.target) < lens / 2 + 6 { cost += 300 }
+                if cost < bestCost {
+                    bestCost = cost
+                    upper = rows[a]
+                    lower = rows[b]
+                }
+            }
+        }
+        return [Slot(id: first.id, center: CGPoint(x: x, y: upper), target: first.target, isLeft: isLeft),
+                Slot(id: second.id, center: CGPoint(x: x, y: lower), target: second.target, isLeft: isLeft)]
+    }
+
+    /// Wie sehr ein Foto Fundstellen verdeckt; 0 = alle Punkte und ein Stück ihrer Linie sind frei.
+    private static func covering(_ center: CGPoint, spots: [CGPoint], lens: CGFloat) -> CGFloat {
+        var cost: CGFloat = 0
+        for spot in spots {
+            let gap: CGFloat = hypot(center.x - spot.x, center.y - spot.y)
+            cost += max(0, lens / 2 + 15 - gap) * 8
+        }
+        return cost
+    }
+
+    /// Abstand eines Punkts von der Strecke zwischen zwei anderen.
+    private static func distance(from point: CGPoint, toLine a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let dx: CGFloat = b.x - a.x
+        let dy: CGFloat = b.y - a.y
+        let square: CGFloat = dx * dx + dy * dy
+        guard square > 0 else { return hypot(point.x - a.x, point.y - a.y) }
+        let along: CGFloat = ((point.x - a.x) * dx + (point.y - a.y) * dy) / square
+        let t: CGFloat = min(1, max(0, along))
+        return hypot(point.x - a.x - t * dx, point.y - a.y - t * dy)
     }
 }
 
@@ -225,79 +287,90 @@ struct LensView: View {
     }
 }
 
-/// Preisschild auf dem Rand eines Fotos.
+/// Preisschild auf dem Rand eines Fotos; wächst mit der Schriftgröße, so weit das Bild es zulässt.
 struct PriceTag: View {
     let text: String
     var isLarge = false
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     var body: some View {
+        let k: CGFloat = min(scale, 1.8)
         Text(text)
-            .font(.system(size: isLarge ? 22 : 16, weight: .semibold).monospacedDigit())
+            .font(.system(size: (isLarge ? 22 : 16) * k, weight: .semibold).monospacedDigit())
             .foregroundStyle(Lupe.fg)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, isLarge ? 15 : 11)
-            .frame(height: isLarge ? 38 : 30)
+            .frame(height: (isLarge ? 38 : 30) * k)
             .background(Capsule().fill(Lupe.tag).shadow(color: .black.opacity(0.2), radius: 5, y: 2))
     }
 }
 
-/// Das Auto mit seinen Funden: Fotos daneben, eine Linie zur Stelle, Preis am Foto. Antippen führt zum Fund.
+/// Das Auto mit seinen Funden: große Fotos daneben, eine Linie zur Stelle, Preis am Foto. Antippen führt zum Fund.
 struct FindingsCar: View {
     let paint: CarPaint?
     var form: CarForm = .compact
     let items: [LensItem]
-    var height: CGFloat = 330
     let onTap: (UUID) -> Void
 
-    static let lens: CGFloat = 84
-    /// Preisschild und Name unter dem Foto.
-    static let below: CGFloat = 48
+    private static let car: CGFloat = 350
+    /// Luft über (oder unter) dem Auto, damit ein Foto über seiner Fundstelle Platz hat.
+    private static let space: CGFloat = 48
+    /// Preisschild unter dem Foto samt Rand des nächsten.
+    private static let below: CGFloat = 23
+    private var height: CGFloat { Self.car + Self.space }
+    /// Ein einzelner Fund bekommt das größte Foto.
+    private var lens: CGFloat { items.count == 1 ? 128 : 104 }
+    /// Liegen die Funde eher vorn, ist oben Luft, sonst unten.
+    private var carTop: CGFloat {
+        let front = items.filter { $0.map.y < 110 }.count
+        return front * 2 >= items.count ? Self.space : 0
+    }
 
     var body: some View {
         VStack(spacing: 6) {
             GeometryReader { proxy in
-                let area = CGSize(width: proxy.size.width, height: height)
-                let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: Self.lens, below: Self.below,
-                                             edge: Lupe.margin + 6)
-                ZStack(alignment: .topLeading) {
-                    CarPicture(paint: paint, form: form, height: height)
-                        .position(x: area.width / 2, y: height / 2)
-                    ForEach(slots, id: \.id) { slot in
-                        if let item = items.first(where: { $0.id == slot.id }) {
-                            Pointer(from: slot.center, to: slot.target, radius: Self.lens / 2 + 6)
-                            lens(item).position(slot.center)
-                        }
-                    }
-                }
-                .frame(width: area.width, height: height, alignment: .topLeading)
+                picture(CGSize(width: proxy.size.width, height: height))
             }
             .frame(height: height)
             // Die Schrift am Bild bleibt klein; bei großer Schrift zeigt die Garage stattdessen eine Liste.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .dynamicTypeSize(...DynamicTypeSize.large)
             if hidden > 0 {
                 Text(T("garage.more", hidden)).lupe(.note).foregroundStyle(Lupe.mute)
             }
         }
     }
 
-    private var hidden: Int {
-        items.count - LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: CGSize(width: 393, height: height), lens: Self.lens,
-                                       below: Self.below, edge: Lupe.margin + 6).count
+    private var hidden: Int { max(0, items.count - 2 * LensLayout.perSide) }
+
+    private func picture(_ area: CGSize) -> some View {
+        let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: Self.below,
+                                     edge: Lupe.margin + 6, car: Self.car, carTop: carTop)
+        return ZStack(alignment: .topLeading) {
+            CarPicture(paint: paint, form: form, height: Self.car)
+                .position(x: area.width / 2, y: carTop + Self.car / 2)
+            // Erst alle Linien, dann alle Fotos: So läuft keine Linie über ein Foto.
+            ForEach(slots, id: \.id) { slot in
+                Pointer(from: slot.center, to: slot.target, radius: lens / 2 + 6)
+            }
+            ForEach(slots, id: \.id) { slot in
+                if let item = items.first(where: { $0.id == slot.id }) {
+                    button(item, isLeft: slot.isLeft).position(slot.center)
+                }
+            }
+        }
+        .frame(width: area.width, height: area.height, alignment: .topLeading)
     }
 
-    private func lens(_ item: LensItem) -> some View {
+    private func button(_ item: LensItem, isLeft: Bool) -> some View {
         Button {
             Haptics.tick()
             onTap(item.id)
         } label: {
-            LensView(image: item.image, spot: item.spot, size: Self.lens, zoom: item.zoom)
-                .overlay(alignment: .bottom) {
-                    VStack(spacing: 2) {
-                        if let price = item.price { PriceTag(text: price) }
-                        Text(item.name).lupe(.note).foregroundStyle(Lupe.mute).lineLimit(1).fixedSize()
-                    }
-                    .alignmentGuide(.bottom) { _ in item.price == nil ? -4 : 17 }
+            LensView(image: item.image, spot: item.spot, size: lens, zoom: item.zoom)
+                // Das Schild schließt außen mit dem Seitenrand ab; lange Beträge wachsen zum Auto hin.
+                .overlay(alignment: isLeft ? .bottomLeading : .bottomTrailing) {
+                    if let price = item.price { PriceTag(text: price).offset(y: 11) }
                 }
                 .contentShape(Circle())
         }
@@ -339,7 +412,7 @@ struct Pointer: View {
     }
 }
 
-/// Ein Auto auf seinem Stellplatz im Vergleich: kleine Fotos direkt am Blech, ohne Linien.
+/// Ein Auto auf seinem Stellplatz im Vergleich: rote Punkte an den Fundstellen, die Fotos als Reihe darunter.
 struct ParkedCar: View {
     let paint: CarPaint?
     var form: CarForm = .compact
@@ -347,23 +420,46 @@ struct ParkedCar: View {
     let height: CGFloat
     let lens: CGFloat
 
+    /// Mehr Fotos passen nicht nebeneinander; die Zahl der Funde steht darunter in Worten.
+    private static let photos = 3
+    private static let gap: CGFloat = 8
+    /// Foto samt Rand.
+    private var outer: CGFloat { lens + 8 }
+
     var body: some View {
         GeometryReader { proxy in
-            let area = CGSize(width: proxy.size.width, height: height)
-            let slots = LensLayout.slots(items.map { (id: $0.id, map: $0.map) }, area: area, lens: lens, below: 12, edge: 11,
-                                         reach: height * CarPlace.halfBody + lens * 0.2)
+            let width: CGFloat = proxy.size.width
             ZStack(alignment: .topLeading) {
-                CarPicture(paint: paint, form: form, height: height).position(x: area.width / 2, y: height / 2)
-                ForEach(slots, id: \.id) { slot in
-                    if let item = items.first(where: { $0.id == slot.id }) {
-                        LensView(image: item.image, spot: item.spot, size: lens, isSmall: true, zoom: item.zoom).position(slot.center)
-                    }
+                CarPicture(paint: paint, form: form, height: height).position(x: width / 2, y: height / 2)
+                ForEach(items) { item in
+                    dot.position(CarPlace.point(item.map, center: CGPoint(x: width / 2, y: height / 2), height: height))
                 }
+                row(width)
+                    .frame(width: width, height: outer)
+                    .offset(y: height + Self.gap)
             }
-            .frame(width: area.width, height: height, alignment: .topLeading)
+            .frame(width: width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(height: height)
+        .frame(height: height + Self.gap + outer)
         .accessibilityHidden(true)
+    }
+
+    private var dot: some View {
+        let size: CGFloat = max(11, height * 0.062)
+        return Circle().fill(Lupe.pin).padding(2).background(Lupe.bg, in: Circle()).frame(width: size, height: size)
+    }
+
+    /// Reichen die Fotos nicht nebeneinander, liegen sie wie Karten; der wichtigste Fund liegt vorn.
+    private func row(_ width: CGFloat) -> some View {
+        let shown = Array(items.prefix(Self.photos).enumerated())
+        let count = CGFloat(max(shown.count - 1, 1))
+        let spacing: CGFloat = min(4, (width - 10 - outer) / count - outer)
+        return HStack(spacing: spacing) {
+            ForEach(shown, id: \.element.id) { index, item in
+                LensView(image: item.image, spot: item.spot, size: lens, isSmall: true, zoom: item.zoom)
+                    .zIndex(Double(Self.photos - index))
+            }
+        }
     }
 }
 

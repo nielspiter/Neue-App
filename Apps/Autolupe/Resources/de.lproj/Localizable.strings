@@ -356,8 +356,6 @@
 "amount.covers" = "Betrag: %@.";
 "clear.one" = "1 Stelle ohne Fund";
 "clear.many" = "%ld Stellen ohne Fund";
-"report.skipped.one" = "1 übersprungen";
-"report.skipped.many" = "%ld übersprungen";
 "report.ask.one" = "1 Frage an den Verkäufer";
 "report.ask.many" = "%ld Fragen an den Verkäufer";
 "report.after" = "Angebot %1$@, danach %2$@";

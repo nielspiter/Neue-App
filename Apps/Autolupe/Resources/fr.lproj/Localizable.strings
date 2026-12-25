@@ -356,8 +356,6 @@
 "amount.covers" = "Montant : %@.";
 "clear.one" = "1 poste sans constat";
 "clear.many" = "%ld postes sans constat";
-"report.skipped.one" = "1 passé";
-"report.skipped.many" = "%ld passés";
 "report.ask.one" = "1 question au vendeur";
 "report.ask.many" = "%ld questions au vendeur";
 "report.after" = "Prix demandé %1$@, ensuite %2$@";

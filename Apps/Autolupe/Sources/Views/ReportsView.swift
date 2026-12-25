@@ -116,7 +116,7 @@ struct ReportsView: View {
             }
             HStack(spacing: 0) {
                 ForEach(cols) { col in
-                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226, lens: 46)
+                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 212, lens: 44)
                         .contentShape(Rectangle())
                         .onTapGesture { open(col) }
                 }
@@ -149,7 +149,6 @@ struct ReportsView: View {
             }
         }
         .background { bays(cols.count) }
-        .padding(.horizontal, 8 - Lupe.margin)
     }
 
     /// Senkrechte Linien zwischen den Stellplätzen über die ganze Höhe.
@@ -169,7 +168,7 @@ struct ReportsView: View {
     private func cell<Content: View>(_ col: Column, @ViewBuilder _ content: () -> Content) -> some View {
         content()
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 5)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { open(col) }

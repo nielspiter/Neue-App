@@ -6,6 +6,7 @@ ohne fremde Vorlagen, frei nutzbar. Fremde oder lizenzpflichtige Bilder sind nic
 | Datei | Was es zeigt | Quelle, Lizenz |
 |---|---|---|
 | `Sources/Style/CarShape.swift` | Auto von oben als Vektorzeichnung: Kompaktwagen, Kombi, SUV | selbst gezeichnet, eigenes Werk |
+| `Sources/Style/StationShape.swift` | Beispielbilder der Stationen im Rundgang als Vektorzeichnung | selbst gezeichnet, eigenes Werk |
 | `Resources/DemoPhotos/demo-scan.jpg` | Kotflügel vorn rechts, blau, mit Delle und Kratzer | selbst gerechnet, eigenes Bild |
 | `Resources/DemoPhotos/demo-reifen.jpg` | Vorderreifen mit flachen Rillen | selbst gerechnet, eigenes Bild |
 | `Resources/DemoPhotos/demo-astra.jpg` | Kratzer am roten Kotflügel | selbst gerechnet, eigenes Bild |

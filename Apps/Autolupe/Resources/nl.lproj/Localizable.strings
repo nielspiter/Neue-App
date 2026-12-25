@@ -356,8 +356,6 @@
 "amount.covers" = "Bedrag: %@.";
 "clear.one" = "1 punt zonder bevinding";
 "clear.many" = "%ld punten zonder bevinding";
-"report.skipped.one" = "1 overgeslagen";
-"report.skipped.many" = "%ld overgeslagen";
 "report.ask.one" = "1 vraag aan de verkoper";
 "report.ask.many" = "%ld vragen aan de verkoper";
 "report.after" = "Vraagprijs %1$@, daarna %2$@";

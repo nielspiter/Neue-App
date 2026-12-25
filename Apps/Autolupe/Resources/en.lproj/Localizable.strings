@@ -356,8 +356,6 @@
 "amount.covers" = "Amount: %@.";
 "clear.one" = "1 spot clear";
 "clear.many" = "%ld spots clear";
-"report.skipped.one" = "1 skipped";
-"report.skipped.many" = "%ld skipped";
 "report.ask.one" = "1 question for the seller";
 "report.ask.many" = "%ld questions for the seller";
 "report.after" = "Asking %1$@, then %2$@";

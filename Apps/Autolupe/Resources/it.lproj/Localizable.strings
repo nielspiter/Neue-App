@@ -356,8 +356,6 @@
 "amount.covers" = "Importo: %@.";
 "clear.one" = "1 punto senza rilievi";
 "clear.many" = "%ld punti senza rilievi";
-"report.skipped.one" = "1 saltato";
-"report.skipped.many" = "%ld saltati";
 "report.ask.one" = "1 domanda al venditore";
 "report.ask.many" = "%ld domande al venditore";
 "report.after" = "Richiesti %1$@, poi %2$@";

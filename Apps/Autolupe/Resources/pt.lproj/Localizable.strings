@@ -356,8 +356,6 @@
 "amount.covers" = "Valor: %@.";
 "clear.one" = "1 ponto sem constatações";
 "clear.many" = "%ld pontos sem constatações";
-"report.skipped.one" = "1 saltado";
-"report.skipped.many" = "%ld saltados";
 "report.ask.one" = "1 pergunta ao vendedor";
 "report.ask.many" = "%ld perguntas ao vendedor";
 "report.after" = "Pedido %1$@, depois %2$@";

@@ -356,8 +356,6 @@
 "amount.covers" = "Kwota: %@.";
 "clear.one" = "Bez uwag: 1";
 "clear.many" = "Bez uwag: %ld";
-"report.skipped.one" = "pominięte: 1";
-"report.skipped.many" = "pominięte: %ld";
 "report.ask.one" = "1 pytanie do sprzedawcy";
 "report.ask.many" = "Pytania do sprzedawcy: %ld";
 "report.after" = "Cena %1$@, potem %2$@";

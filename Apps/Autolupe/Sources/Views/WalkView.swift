@@ -19,6 +19,8 @@ struct WalkView: View {
     @State private var prepared = false
     /// Ganzes Auto statt des Ausschnitts.
     @State private var showsAll = false
+    /// Kamerazeichen im Knopf, wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var cameraSize: CGFloat = 24
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -59,12 +61,15 @@ struct WalkView: View {
         VStack(spacing: 0) {
             header(inspection)
             if typeSize.isAccessibilitySize {
-                // Sehr große Schrift: Der Knopf rollt mit, das ganze Auto steht am Ende.
+                // Sehr große Schrift: Der Knopf rollt mit, Beispielbild und ganzes Auto stehen am Ende.
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         words(inspection)
                         controls(inspection).padding(.top, 18)
                         tips.padding(.top, 20)
+                        StationPicture(station: current, paint: car?.paint, form: car?.form ?? .compact, size: 260)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 24)
                         overview(inspection).padding(.top, 12)
                     }
                     .padding(.horizontal, Lupe.margin)
@@ -198,7 +203,7 @@ struct WalkView: View {
     private func controls(_ inspection: Inspection) -> some View {
         let done = inspection.record(current).done
         let next = inspection.nextOpen(after: current)
-        VStack(spacing: 4) {
+        VStack(spacing: typeSize.isAccessibilitySize ? 16 : 4) {
             if done {
                 if let next {
                     primary(T("result.next", next.title)) { select(next) }
@@ -213,7 +218,8 @@ struct WalkView: View {
             } else {
                 Button { open(current) } label: {
                     HStack(spacing: 10) {
-                        Glyph(kind: .camera, size: 24)
+                        // Die Knopfschrift wächst nur bis zur zweitgrößten Stufe, das Zeichen auch.
+                        Glyph(kind: .camera, size: min(cameraSize, 50))
                         Text(T("walk.shoot"))
                     }
                 }
@@ -299,7 +305,7 @@ struct WalkView: View {
     }
 }
 
-/// Das große Auto im Ausschnitt: Es fährt so, dass die aktuelle Station auf Höhe des Fotokreises steht.
+/// Großes Beispielbild der Station, dahinter das Auto von oben: Eine Linie führt vom Bild zu der Stelle, an der du stehst.
 struct WalkScene: View {
     let inspection: Inspection
     let paint: CarPaint?
@@ -309,66 +315,98 @@ struct WalkScene: View {
 
     /// Mindesthöhe; auf hohen Bildschirmen mehr.
     static let height: CGFloat = 400
-    private static let car: CGFloat = 600
-    private static let circle: CGFloat = 132
+    private static let carHeight: CGFloat = 600
+
+    /// Maße für eine Fläche. Vordere Stationen stehen oben und das Bild darunter, hintere umgekehrt; so bleibt das Auto zu sehen.
+    private struct Plan {
+        let circle: CGFloat
+        /// Mitte des Beispielbilds.
+        let focus: CGPoint
+        /// Mitte des Autos.
+        let car: CGPoint
+        let isUp: Bool
+
+        init(_ station: StationID, _ size: CGSize) {
+            let map = station.mapPoint
+            // Stationen rechts am Auto: Das Auto steht links, das Bild rechts. Sonst umgekehrt.
+            let isRight = map.x > 50
+            let isUp = map.y <= 110
+            let circle: CGFloat = max(120, min(280, size.height - 132, size.width - 100))
+            let air: CGFloat = max(0, (size.height - circle - 110) / 2)
+            let row: CGFloat = isUp ? 56 + air : size.height - 56 - air
+            let side: CGFloat = Lupe.margin + circle / 2
+            let reach: CGFloat = 38 + circle / 2
+            self.circle = circle
+            self.isUp = isUp
+            focus = CGPoint(x: isRight ? size.width - side : side, y: isUp ? row + reach : row - reach)
+            car = CGPoint(x: size.width * (isRight ? 0.206 : 0.794), y: row - (map.y - 110) * WalkScene.carHeight / 220)
+        }
+    }
 
     var body: some View {
         GeometryReader { proxy in
-            let width: CGFloat = proxy.size.width
-            let height: CGFloat = proxy.size.height
-            // Stationen rechts am Auto: Das Auto steht links, der Kreis rechts. Sonst umgekehrt.
-            let isRight = station.mapPoint.x > 50
-            let focus = CGPoint(x: isRight ? width - 92 : 92, y: height * 0.46)
-            let center = CGPoint(x: isRight ? width * 0.206 : width * 0.794,
-                                 y: focus.y - (station.mapPoint.y - 110) * Self.car / 220)
+            let plan = Plan(station, proxy.size)
+            let here = CarPlace.point(station.mapPoint, center: plan.car, height: Self.carHeight)
             ZStack(alignment: .topLeading) {
-                CarPicture(paint: paint, form: form, height: Self.car).position(center)
-                    .mask(alignment: .topLeading) {
-                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
-                                               .init(color: .black, location: 0.84), .init(color: .clear, location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                    }
-                ForEach(StationID.allCases.filter { $0 != station }) { other in
-                    let place = CarPlace.point(other.mapPoint, center: center, height: Self.car)
-                    // Unter dem Schild „Vorn“ wäre ein Punkt nur halb zu sehen.
-                    let top: CGFloat = abs(place.x - center.x) < 64 ? 56 : 30
-                    if place.y >= top, place.y <= height - 30, place.x >= 18, place.x <= width - 18 {
-                        Button {
-                            Haptics.tick()
-                            onTap(other)
-                        } label: { StationPin(station: other, state: inspection.state(other)) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("a11y.station", other.number, other.title, inspection.state(other).title))
-                            .position(place)
-                    }
-                }
-                Pointer(from: focus, to: CarPlace.point(station.mapPoint, center: center, height: Self.car), radius: Self.circle / 2 + 4,
-                        color: Lupe.btn, width: 3)
-                guide.position(focus)
-                Text(T("walk.guide")).lupe(.note).foregroundStyle(Lupe.mute)
-                    .multilineTextAlignment(.center)
-                    .frame(width: Self.circle + 20)
-                    .position(x: focus.x, y: focus.y + Self.circle / 2 + 26)
-                front.position(x: center.x, y: 24)
+                backdrop(plan)
+                ForEach(others(plan, proxy.size)) { other in pin(other, plan) }
+                front.position(x: plan.car.x, y: 24)
+                Pointer(from: plan.focus, to: here, radius: plan.circle / 2, color: Lupe.btn, width: 3)
+                StationPicture(station: station, paint: paint, form: form, size: plan.circle - 12).position(plan.focus)
+                StationPin(station: station, state: .open, isCurrent: true).position(here)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                caption(plan)
             }
-            .frame(width: width, height: height, alignment: .topLeading)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .clipped()
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// Gestrichelter Kreis mit blasser Zeichnung: So soll das Foto aussehen.
-    private var guide: some View {
-        ZStack {
-            Circle().fill(Lupe.bg)
-            Circle().strokeBorder(Lupe.btn, style: StrokeStyle(lineWidth: 3, dash: [8, 6]))
-            GuideShape(guide: station.guide)
-                .stroke(Lupe.ac, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-                .frame(width: 98, height: 63)
-                .scaleEffect(x: station.isGuideMirrored ? -1 : 1, y: 1)
+    private func backdrop(_ plan: Plan) -> some View {
+        CarPicture(paint: paint, form: form, height: Self.carHeight).position(plan.car)
+            .mask(alignment: .topLeading) {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
+                                       .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+    }
+
+    /// Andere Stationen, die im Ausschnitt ganz frei liegen.
+    private func others(_ plan: Plan, _ size: CGSize) -> [StationID] {
+        StationID.allCases.filter { other in
+            guard other != station else { return false }
+            let place = CarPlace.point(other.mapPoint, center: plan.car, height: Self.carHeight)
+            // Unter dem Schild „Vorn“ wäre ein Punkt nur halb zu sehen.
+            let top: CGFloat = abs(place.x - plan.car.x) < 64 ? 56 : 30
+            let gap: CGFloat = hypot(place.x - plan.focus.x, place.y - plan.focus.y)
+            guard place.y >= top, place.y <= size.height - 30, place.x >= 18, place.x <= size.width - 18 else { return false }
+            return gap >= plan.circle / 2 + 20
         }
-        .frame(width: Self.circle, height: Self.circle)
-        .accessibilityHidden(true)
+    }
+
+    private func pin(_ other: StationID, _ plan: Plan) -> some View {
+        Button {
+            Haptics.tick()
+            onTap(other)
+        } label: { StationPin(station: other, state: inspection.state(other)) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("a11y.station", other.number, other.title, inspection.state(other).title))
+            .position(CarPlace.point(other.mapPoint, center: plan.car, height: Self.carHeight))
+    }
+
+    /// Schild auf dem Rand des Bilds, auf der Seite gegenüber der Linie.
+    private func caption(_ plan: Plan) -> some View {
+        Text(T("walk.guide")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 12)
+            .frame(height: 28)
+            .background(Capsule().fill(Lupe.tag).shadow(color: .black.opacity(0.2), radius: 5, y: 2))
+            .frame(maxWidth: plan.circle - 20)
+            .position(x: plan.focus.x, y: plan.focus.y + (plan.isUp ? 1 : -1) * plan.circle / 2)
+            .allowsHitTesting(false)
     }
 
     /// Schild „Vorn“: Es sagt, wo beim gezeichneten Auto vorn ist.

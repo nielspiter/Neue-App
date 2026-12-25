@@ -105,6 +105,9 @@ struct ReportView: View {
                 amounts(sums).padding(.top, 14)
                 questionsButton(inspection).padding(.top, 18)
                 basis.padding(.top, 10)
+                counts(inspection).padding(.top, 14)
+            } else {
+                counts(inspection).padding(.top, 4)
             }
             issues(inspection, car)
             if inspection.counted.isEmpty {
@@ -133,6 +136,17 @@ struct ReportView: View {
             footer(inspection, car)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „3 Funde · 10 Stellen ohne Fund“; bei Beispielen gleich darunter, dass die Bilder nachgestellt sind.
+    private func counts(_ inspection: Inspection) -> some View {
+        let parts = [inspection.remarkCount > 0 ? Fmt.findings(inspection.remarkCount) : nil, Fmt.clear(inspection.clearCount)]
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(parts.compactMap { $0 }.joined(separator: " · ")).lupe(.body)
+            if inspection.hasSample { Text(T("demo.note")).lupe(.note) }
+        }
+        .foregroundStyle(Lupe.mute)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func questionsButton(_ inspection: Inspection) -> some View {
@@ -210,7 +224,7 @@ struct ReportView: View {
 
     // MARK: Stationen
 
-    /// „10 Stellen ohne Fund, 0 übersprungen“. Ein Tipp zeigt alle zwölf; von dort lässt sich jede neu fotografieren.
+    /// „Rundgang, 12 von 12 fertig“. Ein Tipp zeigt alle zwölf; von dort lässt sich jede neu fotografieren.
     private func stations(_ inspection: Inspection) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             LupeRule()
@@ -219,10 +233,13 @@ struct ReportView: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsStations.toggle() }
             } label: {
                 HStack(spacing: 10) {
-                    Text(stationsTitle(inspection)).font(.body).foregroundStyle(Lupe.fg)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+                    LupeStack(spacing: 4) {
+                        Text(T("ms.walk")).font(.body).foregroundStyle(Lupe.fg)
+                        LupeSpacer()
+                        Text(T("walk.done", inspection.doneCount)).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
                         .rotationEffect(.degrees(showsStations ? -90 : 90))
                 }
@@ -245,13 +262,6 @@ struct ReportView: View {
             }
             LupeRule()
         }
-    }
-
-    private func stationsTitle(_ inspection: Inspection) -> String {
-        let open = StationID.allCases.count - inspection.doneCount
-        // Solange der Rundgang läuft, sind die übrigen Stationen offen und nicht übersprungen; das steht darunter.
-        if open > 0, inspection.finished == nil, inspection.nextOpen(after: nil) != nil { return Fmt.clear(inspection.clearCount) }
-        return Fmt.clear(inspection.clearCount) + ", " + (open == 1 ? T("report.skipped.one") : T("report.skipped.many", open))
     }
 
     @ViewBuilder
@@ -329,7 +339,7 @@ struct ReportView: View {
                     store.deleteInspection(inspection.id)
                 }
             }
-            Text(T(inspection.hasSample ? "demo.note" : "report.noExpertise")).lupe(.note).foregroundStyle(Lupe.mute)
+            Text(T("report.noExpertise")).lupe(.note).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         }

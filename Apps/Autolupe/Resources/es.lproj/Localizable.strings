@@ -356,8 +356,6 @@
 "amount.covers" = "Importe: %@.";
 "clear.one" = "1 punto sin hallazgos";
 "clear.many" = "%ld puntos sin hallazgos";
-"report.skipped.one" = "1 saltado";
-"report.skipped.many" = "%ld saltados";
 "report.ask.one" = "1 pregunta al vendedor";
 "report.ask.many" = "%ld preguntas al vendedor";
 "report.after" = "Precio %1$@, después %2$@";
