@@ -102,7 +102,7 @@ struct ClosetView: View {
         }
     }
 
-    /// Die ersten vier zu zweit, alle weiteren zu dritt; bei großer Schrift gleich breit.
+    /// Bis sechs Teile alle gleich groß zu zweit; sonst die ersten vier zu zweit, alle weiteren zu dritt; bei großer Schrift gleich breit.
     @ViewBuilder
     private var grid: some View {
         let items = shown
@@ -111,11 +111,12 @@ struct ClosetView: View {
                 ForEach(items) { cell($0, height: 150) }
             }
         } else {
+            let small = items.count <= 6
             VStack(spacing: 26) {
                 LazyVGrid(columns: ClosetGrid.equal(2, spacing: 17), alignment: .leading, spacing: 24) {
-                    ForEach(items.prefix(4)) { cell($0, height: 124) }
+                    ForEach(items.prefix(small ? 6 : 4)) { cell($0, height: small ? 108 : 124) }
                 }
-                if items.count > 4 {
+                if !small {
                     LazyVGrid(columns: ClosetGrid.equal(3, spacing: 15), alignment: .leading, spacing: 24) {
                         ForEach(items.dropFirst(4)) { cell($0, height: 92) }
                     }
@@ -190,9 +191,10 @@ struct ClosetItem: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GarmentPiece(garment: garment).frame(maxWidth: .infinity).frame(height: height, alignment: .bottom)
+            // Bild, Name und Naht stehen auf einer Kante.
+            GarmentPiece(garment: garment).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).frame(height: height)
             Text(garment.name).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
-                .lineLimit(2).multilineTextAlignment(.leading).padding(.top, 8)
+                .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 8)
             if garment.needsCheck {
                 Text(T("unsure.badge")).font(Face.small).foregroundStyle(Tone.warn).fixedSize(horizontal: false, vertical: true)
             }

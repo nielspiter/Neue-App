@@ -136,12 +136,11 @@
 "day.weather" = "Hoe is het weer?";
 "demo.bag" = "Handtas";
 "demo.beanie" = "Wollen muts";
+"demo.blackjeans" = "Zwarte jeans";
 "demo.blouse" = "Witte oxfordblouse";
 "demo.darkjeans" = "Donkere jeans";
-"demo.leathershoes" = "Bruine leren schoenen";
 "demo.lightjeans" = "Lichte skinny jeans";
 "demo.pullover" = "Gebreide trui";
-"demo.sneakers" = "Witte sneakers";
 "demo.stripes" = "Gestreept shirt";
 "demo.yellowdress" = "Gele jurk";
 "detail.category" = "Soort";
@@ -245,7 +244,7 @@
 "paywall.cta.trial" = "%d dagen gratis proberen";
 "paywall.cta.trial.one" = "%d dag gratis proberen";
 "paywall.cta.year" = "Jaarlijks abonneren";
-"paywall.example" = "Voorbeeld: deze schoenen geven %d nieuwe outfits. En zo vaak je wilt: outfits laten checken en nieuwe kleding herkennen via een foto.";
+"paywall.example" = "Voorbeeld: deze tas geeft %d nieuwe outfits. En zo vaak je wilt: outfits laten checken en nieuwe kleding herkennen via een foto.";
 "paywall.free" = "Kast, outfits en planning blijven gratis zonder abonnement.";
 "paywall.headline" = "Zie in de winkel wat er thuis bij past";
 "paywall.home" = "Thuis";
@@ -258,7 +257,7 @@
 "paywall.renew" = "Wordt verlengd tot je opzegt in de iPhone-instellingen, uiterlijk 24 uur voor het einde.";
 "paywall.restore" = "Herstellen";
 "paywall.shop" = "In de winkel";
-"paywall.shop.sub" = "Foto van de schoenen";
+"paywall.shop.sub" = "Foto van de tas";
 "paywall.terms.today" = "Vanaf vandaag: %@.";
 "paywall.terms.trial" = "Vanaf %@: %@.";
 "paywall.trial" = "%d dagen gratis";

@@ -12,5 +12,4 @@ Nur gemeinfreie Fotos (CC0) aus Wikimedia Commons (ursprünglich Unsplash), kein
 
 ## Bilder in der App (`Apps/Stilfaden/Resources/Demo`)
 
-`teil-jeans.png` stammt aus `demo-jeans-hell.jpg`, `teil-lederschuhe.png` aus `demo-stoffhose-grau.jpg`, `teil-sneaker.png` aus
-`demo-outfit-flatlay.jpg`, alle CC0 und bearbeitet. Die übrigen Teile sind selbst gerechnet. Einzelheiten: `Apps/Stilfaden/BILDNACHWEISE.md`.
+`teil-jeans.png` und `teil-jeans-schwarz.png` stammen aus `demo-jeans-hell.jpg`, CC0 und bearbeitet. Die übrigen Teile sind selbst gerechnet. Einzelheiten: `Apps/Stilfaden/BILDNACHWEISE.md`.

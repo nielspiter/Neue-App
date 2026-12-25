@@ -547,6 +547,22 @@ struct ClosetMatch: Equatable {
         }
     }
 
+    /// Auswahl zum Zeigen: möglichst verschiedene Kombis, bei Gleichstand in der gegebenen Reihenfolge.
+    static func varied(_ outfits: [[UUID]], count: Int) -> [[UUID]] {
+        var left = outfits, out: [[UUID]] = []
+        var seen = Set<UUID>()
+        while out.count < count, !left.isEmpty {
+            // Anteil der noch nicht gezeigten Teile: So kommt auch ein Kleid vor der zweiten Kombi mit derselben Hose.
+            func fresh(_ ids: [UUID]) -> Double { Double(ids.filter { !seen.contains($0) }.count) / Double(max(ids.count, 1)) }
+            var best = 0
+            for index in left.indices where fresh(left[index]) > fresh(left[best]) { best = index }
+            let next = left.remove(at: best)
+            seen.formUnion(next)
+            out.append(next)
+        }
+        return out
+    }
+
     /// Abstand zweier Farben (0 gleich, etwa 1,7 schwarz zu weiß).
     static func colorDistance(_ a: String, _ b: String) -> Double? {
         guard let x = SeriesColor.rgb(a), let y = SeriesColor.rgb(b) else { return nil }

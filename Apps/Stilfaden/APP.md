@@ -55,7 +55,7 @@ Behalten und Tragen, nicht beim Verkaufen.
 - Name und Anschrift in `docs/stilfaden/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 - Vermittler neu veröffentlichen, sonst antwortet die KI auf Niederländisch und Polnisch womöglich in einer anderen Sprache.
 - Stand 25.12.2026 noch nie übersetzt: Bau, Tests und Fotos in der CI stehen aus.
-- Beispiel-Schrank für Bildschirmfotos (nur Testfassung): sieben Teile aus `Resources/Demo/`; Herkunft in `BILDNACHWEISE.md`.
+- Beispiel-Schrank für Bildschirmfotos (nur Testfassung): sechs Teile aus `Resources/Demo/`, dazu die Handtasche als Kauf-Beispiel; Herkunft in `BILDNACHWEISE.md`.
 - Später möglich: Wetter automatisch über WeatherKit.
 
 ## Fotos vor dem Store
@@ -66,7 +66,10 @@ Diese Bilder sind gerechnet und sollen echten Fotos weichen (ausgebreitet, von v
 4. dunkle Mütze
 5. schwarze Tasche
 
-Besser neu fotografieren: Jeans und braune Lederschuhe, sie sind aus getragenen Fotos ergänzt. Danach nur die Dateien in `Resources/Demo` ersetzen.
+6. weiße Sneaker, als Paar gerade von oben: fehlen seit 25.12.2026 ganz, die Beispiel-Kombis kommen ohne Schuhe aus
+
+Besser neu fotografieren: Jeans, sie ist aus einem getragenen Foto ergänzt. Neue Bilder mit `python3 tools/bilder.py <Bild> <Name>` in dieselbe Form
+bringen (freistellen, Licht, Zuschnitt), Herkunft in `BILDNACHWEISE.md`. Kommen Schuhe dazu, `Wardrobe.seedDemo`, `WelcomeView` und den Test ergänzen.
 
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` legt den Beispiel-Schrank neu an und ersetzt alles Vorhandene; `-seedWorn YES` trägt dazu die Kombi von heute ein.

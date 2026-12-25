@@ -5,13 +5,14 @@ der Testfassung. Keine Personen, keine lesbaren Marken. Die Fotos der Wiederwert
 
 | Datei | Was es zeigt | Quelle, Lizenz |
 |---|---|---|
-| `teil-jeans.png` | Dunkle Jeans | aus einem Foto von Pete Bellis, [Skinny Jeans (Unsplash)](https://commons.wikimedia.org/wiki/File:Skinny_Jeans_(Unsplash).jpg), CC0; gespiegelt, dunkel gefärbt, Hosenschlitz und Saum ergänzt |
-| `teil-lederschuhe.png` | Braune Lederschuhe | aus einem Foto von Clem Onojeghuo, [Baggy trousers (Unsplash)](https://commons.wikimedia.org/wiki/File:Baggy_trousers_(Unsplash).jpg), CC0; ergänzt, umgefärbt |
-| `teil-sneaker.png` | Weiße Sneaker | aus einem Foto von Toa Heftiba, [Outfit (Unsplash)](https://commons.wikimedia.org/wiki/File:Outfit_(Unsplash).jpg), CC0; freigestellt |
+| `teil-jeans.png`, `teil-jeans-schwarz.png` | Dunkle und schwarze Jeans | aus einem Foto von Pete Bellis, [Skinny Jeans (Unsplash)](https://commons.wikimedia.org/wiki/File:Skinny_Jeans_(Unsplash).jpg), CC0; gespiegelt, gefärbt, Beine begradigt, Hosenschlitz und Saum ergänzt |
 | `teil-shirt.png` | Ringelshirt | selbst gerechnet, kein Foto |
 | `teil-pullover.png` | Heller Pullover | selbst gerechnet, kein Foto |
 | `teil-kleid.png` | Gelbes Kleid | selbst gerechnet, kein Foto |
 | `teil-muetze.png` | Dunkle Mütze | selbst gerechnet, kein Foto |
 | `teil-tasche.png` | Schwarze Tasche | selbst gerechnet, kein Foto |
+
+Alle Teile sind ein Satz: gerade von oben, gleiches flaches Licht, ohne Rand freigestellt, längste Seite 700. `tools/bilder.py` bringt neue Bilder
+in dieselbe Form. Weiße Sneaker und braune Lederschuhe sind seit 25.12.2026 nicht mehr dabei: andere Blickrichtung, unsaubere Kanten.
 
 Vor dem Store sollen echte Fotos die gerechneten Bilder ersetzen: siehe `APP.md`, „Fotos vor dem Store“.

@@ -514,7 +514,7 @@ struct BuyReport: View {
         } else if match.verdict == .tooFewPieces {
             lists = []
         } else {
-            lists = Array(match.outfits.prefix(3))
+            lists = ClosetMatch.varied(match.outfits, count: 3)
         }
         return lists.enumerated().map { Branch(id: $0.offset, pieces: owned($0.element)) }.filter { !$0.pieces.isEmpty }
     }

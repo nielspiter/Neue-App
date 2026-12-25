@@ -136,12 +136,11 @@
 "day.weather" = "Jaka jest pogoda?";
 "demo.bag" = "Torebka";
 "demo.beanie" = "Wełniana czapka";
+"demo.blackjeans" = "Czarne dżinsy";
 "demo.blouse" = "Biała koszula Oxford";
 "demo.darkjeans" = "Ciemne dżinsy";
-"demo.leathershoes" = "Brązowe skórzane buty";
 "demo.lightjeans" = "Jasne wąskie dżinsy";
 "demo.pullover" = "Sweter z dzianiny";
-"demo.sneakers" = "Białe sneakersy";
 "demo.stripes" = "Koszulka w paski";
 "demo.yellowdress" = "Żółta sukienka";
 "detail.category" = "Rodzaj";
@@ -245,7 +244,7 @@
 "paywall.cta.trial" = "Wypróbuj %d dni za darmo";
 "paywall.cta.trial.one" = "Wypróbuj %d dzień za darmo";
 "paywall.cta.year" = "Subskrybuj rocznie";
-"paywall.example" = "Przykład: te buty dają nowe zestawy: %d. Do tego bez limitu: ocena strojów i rozpoznawanie nowych rzeczy ze zdjęcia.";
+"paywall.example" = "Przykład: ta torebka daje nowe zestawy: %d. Do tego bez limitu: ocena strojów i rozpoznawanie nowych rzeczy ze zdjęcia.";
 "paywall.free" = "Szafa, zestawy i planowanie pozostają bezpłatne bez subskrypcji.";
 "paywall.headline" = "Zobacz w sklepie, co pasuje w domu";
 "paywall.home" = "W domu";
@@ -258,7 +257,7 @@
 "paywall.renew" = "Odnawia się do czasu anulowania w ustawieniach iPhone’a, najpóźniej 24 godziny przed końcem.";
 "paywall.restore" = "Przywróć";
 "paywall.shop" = "W sklepie";
-"paywall.shop.sub" = "Zdjęcie butów";
+"paywall.shop.sub" = "Zdjęcie torebki";
 "paywall.terms.today" = "Od dziś: %@.";
 "paywall.terms.trial" = "Od %@: %@.";
 "paywall.trial" = "%d dni za darmo";

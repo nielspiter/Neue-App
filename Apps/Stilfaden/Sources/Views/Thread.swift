@@ -278,8 +278,7 @@ struct OutfitFigure: View {
         let frame: CGRect
     }
 
-    /// Ohne Schuhe endet die Figur am Hosensaum.
-    private var tall: CGFloat { showsShoes ? StagePlan.size.height : 504 }
+    private var tall: CGFloat { showsShoes ? StagePlan.tall(pieces.map(\.category)) : StagePlan.hem }
 
     private var placed: [Placed] {
         let scale = height / StagePlan.size.height
@@ -317,6 +316,11 @@ struct OutfitFigure: View {
 enum StagePlan {
     static let size = CGSize(width: 207, height: 552)
     static let maxPieces = 6
+    /// Unterkante der Hose; ohne Schuhe endet die Figur hier.
+    static let hem: CGFloat = 504
+
+    /// Höhe samt Faden und Nadel. Ohne Schuhe rückt beides an den Saum, sonst hinge der Faden in der Luft.
+    static func tall(_ kinds: [GarmentCategory]) -> CGFloat { kinds.contains(.shoes) ? size.height : 530 }
 
     /// `nil`: Tasche und Zubehör liegen neben der Figur bei ihrem Namen.
     static func frame(_ category: GarmentCategory, among kinds: [GarmentCategory]) -> CGRect? {
@@ -348,7 +352,7 @@ enum StagePlan {
 
     /// Oberkanten der Namen: jeder auf Höhe seines Teils, keiner über einem anderen, alle in der Fläche.
     static func labels(_ kinds: [GarmentCategory], height: CGFloat) -> [CGFloat] {
-        let scale = height / size.height, compact = isCompact(kinds)
+        let scale = height / tall(kinds), compact = isCompact(kinds)
         let blocks = kinds.map { block($0, compact: compact) }
         var tops: [CGFloat] = []
         var free: CGFloat = 0
@@ -376,26 +380,43 @@ enum StagePlan {
     }
 
     /// Fadenbögen hinter der Figur.
-    static func arcs() -> Path {
+    static func arcs(_ kinds: [GarmentCategory]) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: -52, y: 108))
         path.addCurve(to: CGPoint(x: 32, y: 108), control1: CGPoint(x: -15, y: 89), control2: CGPoint(x: 2, y: 95))
         path.move(to: CGPoint(x: 175, y: 115))
-        path.addCurve(to: CGPoint(x: 164, y: 227), control1: CGPoint(x: 245, y: 108), control2: CGPoint(x: 253, y: 210))
+        path.addCurve(to: CGPoint(x: 156, y: 227), control1: CGPoint(x: 245, y: 108), control2: CGPoint(x: 253, y: 210))
         path.move(to: CGPoint(x: 160, y: 333))
-        path.addCurve(to: CGPoint(x: 160, y: 470), control1: CGPoint(x: 236, y: 333), control2: CGPoint(x: 247, y: 431))
+        if isDressOnly(kinds) {
+            path.addCurve(to: CGPoint(x: 150, y: 412), control1: CGPoint(x: 232, y: 326), control2: CGPoint(x: 240, y: 396))
+        } else {
+            path.addCurve(to: CGPoint(x: 148, y: 470), control1: CGPoint(x: 236, y: 333), control2: CGPoint(x: 247, y: 431))
+        }
         return path
     }
 
-    /// Letzter Bogen über den Schuhen bis zum Öhr der Nadel.
-    static func tail() -> Path {
+    /// Kleid ohne Schuhe: Der Saum liegt höher als der einer Hose.
+    private static func isDressOnly(_ kinds: [GarmentCategory]) -> Bool { kinds.contains(.dress) && !kinds.contains(.shoes) }
+
+    /// Letzter Bogen über den Schuhen bis zum Öhr der Nadel, ohne Schuhe aus dem Saum heraus.
+    static func tail(_ kinds: [GarmentCategory]) -> Path {
         var path = Path()
+        let needle = self.needle(kinds)
+        guard kinds.contains(.shoes) else {
+            let start = isDressOnly(kinds) ? CGPoint(x: 140, y: 414) : CGPoint(x: 137, y: 478)
+            path.move(to: start)
+            path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: CGPoint(x: 212, y: needle.y + 24))
+            return path
+        }
         path.move(to: CGPoint(x: 141, y: 526))
         path.addCurve(to: needle, control1: CGPoint(x: 171, y: 548), control2: CGPoint(x: 221, y: 556))
         return path
     }
 
-    static let needle = CGPoint(x: 261, y: 532)
+    static func needle(_ kinds: [GarmentCategory]) -> CGPoint {
+        if kinds.contains(.shoes) { return CGPoint(x: 261, y: 532) }
+        return CGPoint(x: 261, y: isDressOnly(kinds) ? 444 : 506)
+    }
 }
 
 extension CGRect {

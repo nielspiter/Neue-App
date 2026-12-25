@@ -136,12 +136,11 @@
 "day.weather" = "What is the weather like?";
 "demo.bag" = "Handbag";
 "demo.beanie" = "Wool beanie";
+"demo.blackjeans" = "Black jeans";
 "demo.blouse" = "White Oxford shirt";
 "demo.darkjeans" = "Dark jeans";
-"demo.leathershoes" = "Brown leather shoes";
 "demo.lightjeans" = "Light skinny jeans";
 "demo.pullover" = "Knit jumper";
-"demo.sneakers" = "White trainers";
 "demo.stripes" = "Striped top";
 "demo.yellowdress" = "Yellow dress";
 "detail.category" = "Type";
@@ -245,11 +244,11 @@
 "paywall.cta.trial" = "Try %d days free";
 "paywall.cta.trial.one" = "Try %d day free";
 "paywall.cta.year" = "Subscribe yearly";
-"paywall.example" = "Example: these shoes make %d new outfits. Plus, as often as you like: outfit checks and recognising new items from a photo.";
+"paywall.example" = "Example: this bag makes %d new outfits. Plus, as often as you like: outfit checks and recognising new items from a photo.";
 "paywall.free" = "Closet, outfits and planning stay free without a subscription.";
 "paywall.headline" = "See in the shop what goes with it at home";
 "paywall.home" = "At home";
-"paywall.home.sub" = "Dress, goes with them";
+"paywall.home.sub" = "Dress, goes with it";
 "paywall.legal" = "Terms";
 "paywall.month" = "Monthly";
 "paywall.perMonth" = "%@ per month";
@@ -258,7 +257,7 @@
 "paywall.renew" = "Renews until you cancel in iPhone Settings, at least 24 hours before the period ends.";
 "paywall.restore" = "Restore";
 "paywall.shop" = "In the shop";
-"paywall.shop.sub" = "Photo of the shoes";
+"paywall.shop.sub" = "Photo of the bag";
 "paywall.terms.today" = "From today: %@.";
 "paywall.terms.trial" = "From %@: %@.";
 "paywall.trial" = "%d days free";

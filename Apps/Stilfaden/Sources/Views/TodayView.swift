@@ -298,8 +298,9 @@ struct TodayView: View {
         let kinds = item.pieces.map(\.category)
         if let open = pieces(item).first(where: \.needsCheck) { return T("today.check.piece", open.name) }
         if weather == .cold && !kinds.contains(.outerwear) { return T("today.gap.coat") }
-        if !kinds.contains(.shoes) { return T("today.gap.shoes") }
+        // Selbst vorgemerkt: Das war Absicht, dann mahnt hier nichts mehr zu Schuhen.
         if !planned.isEmpty, Set(planned) == Set(item.pieces.map(\.id)) { return T("today.plan.today") }
+        if !kinds.contains(.shoes) { return T("today.gap.shoes") }
         if let sleeper = pieces(item).first(where: { OutfitPlanner.restedDays($0.piece, now: .now) != nil }) {
             return sleeper.lastWorn == nil ? T("reason.never", sleeper.name) : T("reason.rested", sleeper.name)
         }
@@ -444,9 +445,9 @@ struct OutfitStage: View {
         let labelX: CGFloat
         let labelWidth: CGFloat
 
-        init(_ size: CGSize) {
+        init(_ size: CGSize, tall: CGFloat) {
             // Rechts bleiben mindestens 118 Punkte für die Namen.
-            factor = max(min((size.height - 10) / StagePlan.size.height, (size.width - 201) / StagePlan.size.width), 0.3)
+            factor = max(min((size.height - 10) / tall, (size.width - 201) / StagePlan.size.width), 0.3)
             x = 28
             labelX = x + StagePlan.size.width * factor + 43
             labelWidth = max(size.width - labelX - 12, 60)
@@ -458,19 +459,20 @@ struct OutfitStage: View {
         let kinds = items.map(\.category)
         let ids = items.map(\.uid)
         GeometryReader { geo in
-            let scale = Scale(geo.size)
-            let tops = StagePlan.labels(kinds, height: StagePlan.size.height * scale.factor)
+            let tall = StagePlan.tall(kinds), needle = StagePlan.needle(kinds)
+            let scale = Scale(geo.size, tall: tall)
+            let tops = StagePlan.labels(kinds, height: tall * scale.factor)
             ZStack(alignment: .topLeading) {
                 Color.clear
-                Twine(line: ThreadPath(line: StagePlan.arcs().fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
+                Twine(line: ThreadPath(line: StagePlan.arcs(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
                 ForEach(items, id: \.uid) { garment in
                     if let frame = StagePlan.frame(garment.category, among: kinds)?.scaled(scale.factor) {
                         figure(garment, frame: frame, x: scale.x)
                             .zIndex(Double(1 + StagePlan.depth(garment.category)))
                     }
                 }
-                Twine(line: ThreadPath(line: StagePlan.tail().fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
-                Needle(x: scale.x + StagePlan.needle.x * scale.factor, y: StagePlan.needle.y * scale.factor, length: 92 * scale.factor / 0.924)
+                Twine(line: ThreadPath(line: StagePlan.tail(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
+                Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                     PieceLabel(garment: garment, owned: owned, compact: StagePlan.isCompact(kinds)) { onTap(garment) }

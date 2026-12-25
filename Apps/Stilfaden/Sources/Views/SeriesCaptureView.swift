@@ -154,7 +154,7 @@ struct SeriesCaptureView: View {
     /// Nur für automatische Bildschirmfotos (`-shotOpen series`): zwei Beispielfotos wie aufgenommen.
     private func fillForShot() {
         guard UserDefaults.standard.string(forKey: "shotOpen") == "series", added == 0, working == 0 else { return }
-        for name in ["teil-shirt", "teil-sneaker"] {
+        for name in ["teil-shirt", "teil-pullover"] {
             if let url = Bundle.main.url(forResource: name, withExtension: "png"),
                let data = try? Data(contentsOf: url), let image = UIImage(data: data) { handle(image) }
         }

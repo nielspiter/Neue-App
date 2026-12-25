@@ -91,6 +91,14 @@ struct StilPaywall: View {
             .padding(.horizontal, 24).padding(.top, 3).padding(.bottom, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if big, selected != nil {
+                // Etwas kleiner als die Seite, damit Satz und Preis darüber stehen bleiben.
+                buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                    .background(Tone.page).softEdge()
+            }
+        }
         .pageGround()
         .underClock()
         .task {
@@ -127,13 +135,12 @@ struct StilPaywall: View {
         .padding(.top, 2)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+    /// Größte Schrift: ein Satz, dann die Preise; der Knopf steht fest unten, das Bild folgt beim Rollen.
     @ViewBuilder
     private var bigPage: some View {
         HStack { Spacer(); closeButton }
         headline
         plans.padding(.top, 12)
-        buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
         ShopAndHome().padding(.top, 24)
         example.padding(.top, 14)
@@ -148,6 +155,7 @@ struct StilPaywall: View {
     private var headline: some View {
         Text(T("paywall.headline")).font(.system(big ? .title2 : .title, weight: .semibold)).tracking(-0.6).foregroundStyle(Tone.ink)
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var closeButton: some View {
@@ -158,7 +166,7 @@ struct StilPaywall: View {
     }
 
     private var example: some View {
-        Text(T("paywall.example", 3)).font(big ? .body : .subheadline).foregroundStyle(Tone.ink)
+        Text(T("paywall.example", 5)).font(big ? .body : .subheadline).foregroundStyle(Tone.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -351,7 +359,7 @@ extension View {
     }
 }
 
-/// Beispiel: links die Schuhe aus dem Laden, rechts das Kleid von zu Hause, dazwischen der Faden.
+/// Beispiel: links die Tasche aus dem Laden, rechts das Kleid von zu Hause, dazwischen der Faden.
 private struct ShopAndHome: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -361,7 +369,7 @@ private struct ShopAndHome: View {
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
                     Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
-                    picture("teil-lederschuhe").frame(width: 208, height: 96).offset(x: -4, y: 80)
+                    picture("teil-tasche").frame(width: 131, height: 180).offset(x: 0, y: 18)
                     picture("teil-kleid").frame(width: 98, height: 198).offset(x: w * 0.66, y: 0)
                 }
             }
@@ -394,11 +402,11 @@ private struct ShopAndHome: View {
         if let image = UIImage(named: name) { Image(uiImage: image).resizable().scaledToFit().accessibilityHidden(true) }
     }
 
-    /// Vom Schuh unten herum zum Saum des Kleids.
+    /// Von der Tasche unten herum zum Saum des Kleids.
     private static func thread(in width: CGFloat) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: 126, y: 164))
-        path.addCurve(to: CGPoint(x: width * 0.76, y: 142), control1: CGPoint(x: 166, y: 226), control2: CGPoint(x: width * 0.64, y: 214))
+        path.move(to: CGPoint(x: 116, y: 172))
+        path.addCurve(to: CGPoint(x: width * 0.76, y: 142), control1: CGPoint(x: 156, y: 234), control2: CGPoint(x: width * 0.64, y: 222))
         return path
     }
 }

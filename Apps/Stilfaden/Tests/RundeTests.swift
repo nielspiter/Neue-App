@@ -288,22 +288,25 @@ final class RundeTests: XCTestCase {
         let context = box.mainContext, defaults = try store("seed")
         for _ in 0..<2 { Wardrobe.seedDemo(context: context, badges: badges(), defaults: defaults) }
         let garments = try context.fetch(FetchDescriptor<Garment>())
-        XCTAssertEqual(garments.count, 7)
-        XCTAssertEqual(garments.reduce(0) { $0 + $1.wearCount }, 177)
+        XCTAssertEqual(garments.count, 6)
+        XCTAssertEqual(garments.reduce(0) { $0 + $1.wearCount }, 118)
         XCTAssertTrue(garments.allSatisfy { $0.photo != nil }, "jedes Beispielteil hat sein Bild")
-        XCTAssertEqual(BalanceMath.used(garments.map(\.piece)), 5)
-        XCTAssertEqual(PlanStore.ids(for: .now, defaults: defaults).count, 3)
+        XCTAssertEqual(BalanceMath.used(garments.map(\.piece)), 4)
+        XCTAssertEqual(PlanStore.ids(for: .now, defaults: defaults).count, 2)
         Wardrobe.seedDemo(context: context, badges: badges(), wornToday: true, defaults: defaults)
         let after = try context.fetch(FetchDescriptor<Garment>())
-        XCTAssertEqual(after.reduce(0) { $0 + $1.wearCount }, 180)
-        XCTAssertEqual(try XCTUnwrap(BalanceMath.averageCost(after.map { ($0.price, $0.wearCount) })), 500.0 / 180, accuracy: 0.001)
-        // Vor dem Kauf: Die braunen Lederschuhe ergeben genau die drei gezeichneten Kombis.
+        XCTAssertEqual(after.reduce(0) { $0 + $1.wearCount }, 120)
+        XCTAssertEqual(try XCTUnwrap(BalanceMath.averageCost(after.map { ($0.price, $0.wearCount) })), 374.0 / 120, accuracy: 0.001)
+        // Vor dem Kauf: Die Handtasche ergibt fünf Kombis (so steht es auch auf der Bezahlseite), gezeigt werden drei verschiedene.
         let output = try JSONDecoder().decode(OutfitAnalysis.self, from: XCTUnwrap(Wardrobe.demoAnalysis()))
-        let shoes = try XCTUnwrap(DemoPurchase.shown(output)?.analysis.items.first)
-        let match = ClosetMatch.check(shoes.piece, closet: after.map(\.piece))
+        let bag = try XCTUnwrap(DemoPurchase.shown(output)?.analysis.items.first)
+        let match = ClosetMatch.check(bag.piece, closet: after.map(\.piece))
         XCTAssertEqual(match.verdict, .worthIt)
-        XCTAssertEqual(match.newOutfits, 3)
-        XCTAssertEqual(match.outfits.map(\.count).sorted(), [1, 2, 2])
+        XCTAssertEqual(match.newOutfits, 5)
+        XCTAssertEqual(match.outfits.map(\.count).sorted(), [1, 2, 2, 2, 2])
+        let shown = ClosetMatch.varied(match.outfits, count: 3)
+        XCTAssertEqual(shown.map(\.count).sorted(), [1, 2, 2])
+        XCTAssertEqual(Set(shown.flatMap { $0 }).count, 5, "jedes Teil kommt nur einmal vor")
     }
 
     func testWornPageKnowsWhichPiecesGotAStitch() throws {
@@ -360,6 +363,7 @@ final class RundeTests: XCTestCase {
         let sets: [[GarmentCategory]] = [[.top, .bottom, .shoes], [.dress, .shoes], [.outerwear, .top, .bottom, .shoes, .bag, .accessory], [.top]]
         for kinds in sets {
             let compact = StagePlan.isCompact(kinds), height: CGFloat = 500
+            XCTAssertLessThan(StagePlan.needle(kinds).y, StagePlan.tall(kinds), "die Nadel liegt in der Fläche")
             let tops = StagePlan.labels(kinds, height: height)
             XCTAssertEqual(tops.count, kinds.count)
             for index in kinds.indices {
@@ -425,14 +429,14 @@ final class RundeTests: XCTestCase {
             XCTAssertEqual(demo.items[0].name, T("demo.blouse"), code)
             XCTAssertEqual(demo.items[1].name, T("demo.lightjeans"), code)
             XCTAssertEqual(demo.improvements[0].swapTo, T("demo.darkjeans"), code)
-            XCTAssertEqual(demo.pairings.map(\.ownedPiece), [T("demo.pullover"), T("demo.sneakers")], code)
+            XCTAssertEqual(demo.pairings.map(\.ownedPiece), [T("demo.pullover"), T("demo.beanie")], code)
         }
     }
 
     func testCutsMatchNamesInEveryLanguage() throws {
         let expected: [(String, GarmentCategory, GarmentCut)] = [
-            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.sneakers", .shoes, .sneaker),
-            ("demo.leathershoes", .shoes, .loafer), ("demo.lightjeans", .bottom, .trousers),
+            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.blackjeans", .bottom, .trousers),
+            ("demo.lightjeans", .bottom, .trousers),
             ("starter.white.tee", .top, .tee), ("starter.shirt", .top, .shirt), ("starter.knit", .top, .knit),
             ("starter.leather.shoes", .shoes, .loafer), ("starter.sneakers", .shoes, .sneaker)
         ]
