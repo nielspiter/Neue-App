@@ -3,199 +3,68 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Messrahmen, das Zeichen dieser App: vier Winkel um die Karte, oben und links ein Lineal. Er trägt Angaben: Je besser die
-/// Ecken, desto länger die Winkel; die blaue Marke auf dem Lineal zeigt, wie weit das Bild aus der Mitte gerückt ist
-/// (nur, wenn der Nutzer nachgemessen hat).
-struct MeasureFrame<Content: View>: View {
-    var pad: CGFloat = 14
-    var corners: Int?
+/// Das Zeichen dieser App: an jeder Seite der Karte ein kurzer Strich, dahinter die Zahl, wie der Rand verteilt ist
+/// (links 56, rechts 44). Zahlen gibt es nur, wenn der Nutzer selbst gemessen hat.
+struct EdgeMeasure<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var guides: CenteringGuides?
-    var highlight: InspectionPart?
-    var isQuiet = false
     @ViewBuilder let content: Content
+    @State private var showsNumbers = true
 
     var body: some View {
         content
-            .padding(pad)
-            .background {
-                Canvas { context, size in draw(context, size) }
-                    .accessibilityHidden(true)
+            .overlay(alignment: .leading) {
+                HStack(spacing: 4) { number(.left, 0); tick(isUpright: false) }
+                    .fixedSize()
+                    .alignmentGuide(.leading) { $0[.trailing] + 4 }
+            }
+            .overlay(alignment: .trailing) {
+                HStack(spacing: 4) { tick(isUpright: false); number(.right, 1) }
+                    .fixedSize()
+                    .alignmentGuide(.trailing) { $0[.leading] - 4 }
+            }
+            .overlay(alignment: .top) {
+                VStack(spacing: 2) { number(.top, 2); tick(isUpright: true) }
+                    .fixedSize()
+                    .alignmentGuide(.top) { $0[.bottom] + 4 }
+            }
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 2) { tick(isUpright: true); number(.bottom, 3) }
+                    .fixedSize()
+                    .alignmentGuide(.bottom) { $0[.top] - 4 }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(guides.map { T("center.result", CenteringGuides.text($0.horizontal), CenteringGuides.text($0.vertical)) } ?? "")
+            .onChange(of: guides) { old, new in
+                // Frisch gemessen: Die Zahlen erscheinen nacheinander.
+                guard old == nil, new != nil, !reduceMotion else { return }
+                showsNumbers = false
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    showsNumbers = true
+                }
             }
     }
 
-    private func draw(_ context: GraphicsContext, _ size: CGSize) {
-        let line = max(pad * 0.17, 1.5)
-        let inset = line / 2
-        let width = size.width - 2 * pad
-        let reach = pad + width * (0.05 + 0.012 * CGFloat(corners ?? 8))
-        let bend = pad * 0.65
-        let ink = isQuiet ? KWStyle.pocket : KWStyle.fg
-        let cornerColor = highlight == .corners ? KWStyle.ac : ink
-        let right = size.width - inset, bottom = size.height - inset
-        let places: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(inset, inset, 1, 1), (right, inset, -1, 1), (inset, bottom, 1, -1), (right, bottom, -1, -1)]
-        for (x, y, dx, dy) in places {
-            var path = Path()
-            path.move(to: CGPoint(x: x, y: y + dy * reach))
-            path.addLine(to: CGPoint(x: x, y: y + dy * bend))
-            path.addQuadCurve(to: CGPoint(x: x + dx * bend, y: y), control: CGPoint(x: x, y: y))
-            path.addLine(to: CGPoint(x: x + dx * reach, y: y))
-            context.stroke(path, with: .color(cornerColor), style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
-        }
-        drawRulers(context, size, width: width)
-        if highlight == .edges { drawEdges(context, size, reach: reach, line: line) }
-    }
-
-    private func drawRulers(_ context: GraphicsContext, _ size: CGSize, width: CGFloat) {
-        let step = width * 0.045
-        var ticks = Path()
-        for index in -6...6 {
-            let length = index % 6 == 0 ? pad * 0.6 : pad * 0.32
-            let x = size.width / 2 + CGFloat(index) * step
-            let y = size.height / 2 + CGFloat(index) * step
-            ticks.move(to: CGPoint(x: x, y: 1))
-            ticks.addLine(to: CGPoint(x: x, y: 1 + length))
-            ticks.move(to: CGPoint(x: 1, y: y))
-            ticks.addLine(to: CGPoint(x: 1 + length, y: y))
-        }
-        context.stroke(ticks, with: .color(KWStyle.tick), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
-        guard let guides else { return }
-        let x = size.width / 2 + CGFloat(CenteringGuides.offset(guides.horizontal)) * 6 * step
-        let y = size.height / 2 + CGFloat(CenteringGuides.offset(guides.vertical)) * 6 * step
-        var marks = Path()
-        marks.move(to: CGPoint(x: x, y: 1))
-        marks.addLine(to: CGPoint(x: x, y: pad * 0.8))
-        marks.move(to: CGPoint(x: 1, y: y))
-        marks.addLine(to: CGPoint(x: pad * 0.8, y: y))
-        context.stroke(marks, with: .color(KWStyle.ac), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-    }
-
-    /// Kanten hervorgehoben: rechts und unten eine Linie, oben und links steht das Lineal.
-    private func drawEdges(_ context: GraphicsContext, _ size: CGSize, reach: CGFloat, line: CGFloat) {
-        let gap = reach + 10
-        var path = Path()
-        for y in [line / 2, size.height - line / 2] {
-            path.move(to: CGPoint(x: gap, y: y))
-            path.addLine(to: CGPoint(x: size.width - gap, y: y))
-        }
-        for x in [line / 2, size.width - line / 2] {
-            path.move(to: CGPoint(x: x, y: gap))
-            path.addLine(to: CGPoint(x: x, y: size.height - gap))
-        }
-        context.stroke(path, with: .color(KWStyle.ac), style: StrokeStyle(lineWidth: line, lineCap: .round))
-    }
-}
-
-/// Die Karte unter der Lupe: Karte im Messrahmen, darunter die vier Prüfpunkte. Ein Tipp zeigt die Ecken, die Kanten oder den
-/// Rand des eigenen Fotos ganz nah.
-struct InspectionStage: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// Foto der Karte; `nil` = keins gespeichert.
-    let image: UIImage?
-    let name: String
-    /// Die Karte ist sauber ausgeschnitten. Nur dann stimmen Nahansicht und Messung.
-    let isCut: Bool
-    let condition: CardCondition
-    let guides: CenteringGuides?
-    var width: CGFloat = 200
-    /// Stufe und Erklärung zeigen, solange kein Punkt gewählt ist.
-    var explains = false
-    let onMeasure: (CenteringGuides) -> Void
-
-    @State private var part: InspectionPart?
-    @State private var showMeasure = false
-    @State private var zoom: CGFloat = 1
-    @State private var zoomAnchor: UnitPoint = .center
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            picture.frame(maxWidth: .infinity)
-            InspectionScores(condition: condition, guides: guides, selection: part) { tapped in
-                Haptics.tick()
-                withAnimation(.easeOut(duration: 0.2)) { part = part == tapped ? nil : tapped }
-            }
-            if part != nil || explains { caption }
-        }
-        .foregroundStyle(KWStyle.fg)
-        .sheet(isPresented: $showMeasure) {
-            if let image { CenteringSheet(image: image, guides: guides ?? .start, onSave: onMeasure) }
-        }
-        .onAppear {
-            if let shot = ScreenshotSupport.inspectionPart { part = shot }
-            if ScreenshotSupport.showsMeasure { showMeasure = true }
-        }
+    private func tick(isUpright: Bool) -> some View {
+        Capsule().fill(KWStyle.ac).frame(width: isUpright ? 2 : 8, height: isUpright ? 8 : 2)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder
-    private var picture: some View {
-        if part == .corners, isCut, let image {
-            CornerLoupes(image: image)
-        } else if part == .edges, isCut, let image {
-            EdgeStrips(image: image)
-        } else {
-            let shown = typeSize.isAccessibilitySize ? min(width, 150) : width
-            MeasureFrame(corners: InspectionPart.corners.score(condition), guides: guides, highlight: part) {
-                CardFace(image: image, name: name, width: shown)
-                    .scaleEffect(zoom, anchor: zoomAnchor)
-            }
-            .zIndex(1)
-            .gesture(
-                MagnifyGesture()
-                    .onChanged { value in
-                        zoomAnchor = value.startAnchor
-                        zoom = min(max(value.magnification, 1), 4)
-                    }
-                    .onEnded { _ in withAnimation(.easeOut(duration: 0.25)) { zoom = 1 } }
-            )
-        }
-    }
-
-    private var caption: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let part {
-                Text(T("inspect.score", part.title, part.score(condition)))
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                note(hint(part))
-                if part == .centering, isCut, image != nil {
-                    Button { showMeasure = true } label: {
-                        Text(guides == nil ? T("center.measure") : T("center.again"))
-                            .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
-                            .foregroundStyle(KWStyle.ac)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            } else {
-                Text(condition.title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                note(T("grade.\(condition.safeGrade).help"))
-                ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
-                    Text(flaw).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.warn)
-                }
-                Text(T("cond.photoNote")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func note(_ text: String) -> some View {
-        Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-    }
-
-    private func hint(_ part: InspectionPart) -> String {
-        if part != .surface, !isCut { return T("inspect.notCut") }
-        switch part {
-        case .centering:
-            guard let guides else { return T("center.none") }
-            return T("center.result", CenteringGuides.text(guides.horizontal), CenteringGuides.text(guides.vertical))
-        case .corners: return T("inspect.corners")
-        case .edges: return T("inspect.edges")
-        case .surface: return T("inspect.surface")
+    private func number(_ side: CenteringGuides.Side, _ index: Int) -> some View {
+        if let guides {
+            Text(verbatim: "\(guides.value(side))")
+                .font(.system(size: 13, weight: .medium)).monospacedDigit()
+                .foregroundStyle(KWStyle.ac)
+                .opacity(showsNumbers ? 1 : 0)
+                .animation(showsNumbers ? .easeOut(duration: 0.2).delay(Double(index) * 0.08) : nil, value: showsNumbers)
+                .accessibilityHidden(true)
         }
     }
 }
 
-/// Vier Prüfpunkte nebeneinander; in sehr großer Schrift untereinander. Ohne `onTap` nur zum Ansehen.
+/// Vier Prüfpunkte nebeneinander; in sehr großer Schrift als Zeilen. Ohne `onTap` nur zum Ansehen.
 struct InspectionScores: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
@@ -208,54 +77,51 @@ struct InspectionScores: View {
             VStack(spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
                     button(part) {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                title(part).fixedSize()
-                                Spacer(minLength: 0)
-                                value(part).fixedSize()
-                            }
-                            VStack(alignment: .leading, spacing: 2) {
-                                title(part)
-                                value(part)
-                            }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(part.title)
+                                .font(KWStyle.body(17))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            Spacer(minLength: 0)
+                            Text(shown(part)).font(KWStyle.figure(17, relativeTo: .body)).layoutPriority(1)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                        .foregroundStyle(selection == part ? KWStyle.ac : KWStyle.fg)
+                        .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
                     }
                     KWHairline()
                 }
             }
         } else {
-            HStack(alignment: .bottom, spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(InspectionPart.allCases) { part in
-                    button(part) {
-                        VStack(spacing: 2) {
-                            value(part)
-                            title(part).lineLimit(1).minimumScaleFactor(0.65)
-                        }
-                        .padding(.horizontal, 3)
-                        .padding(.bottom, 8)
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .bottom)
-                        .overlay(alignment: .bottom) {
-                            Rectangle().fill(selection == part ? KWStyle.ac : KWStyle.line).frame(height: 2)
-                        }
-                    }
+                    button(part) { tab(part) }
                 }
             }
+            .padding(.horizontal, -6)
         }
     }
 
-    private func title(_ part: InspectionPart) -> some View {
-        Text(part.title)
-            .font(KWStyle.body(12, relativeTo: .caption))
-            .foregroundStyle(KWStyle.mute)
-    }
-
-    private func value(_ part: InspectionPart) -> some View {
-        Text(shown(part))
-            .font(KWStyle.figure(20, relativeTo: .title3))
-            .foregroundStyle(selection == part ? KWStyle.ac : KWStyle.fg)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+    private func tab(_ part: InspectionPart) -> some View {
+        let isOn = selection == part
+        return VStack(spacing: 0) {
+            Text(shown(part))
+                .font(KWStyle.figure(22, relativeTo: .title3))
+                .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(part.title)
+                .font(KWStyle.body(13, weight: isOn ? .medium : .regular, relativeTo: .footnote))
+                .foregroundStyle(isOn ? KWStyle.ac : KWStyle.mute)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, 2)
+        .padding(.top, 4)
+        .padding(.bottom, 11)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .top)
+        .overlay(alignment: .bottom) {
+            if isOn { Capsule().fill(KWStyle.ac).frame(width: 28, height: 2.5).padding(.bottom, 2) }
+        }
     }
 
     private func shown(_ part: InspectionPart) -> String {
@@ -267,7 +133,10 @@ struct InspectionScores: View {
     private func button<Label: View>(_ part: InspectionPart, @ViewBuilder label: () -> Label) -> some View {
         let spoken = part == .centering && guides != nil ? shown(part) : T("cond.score", part.score(condition))
         if let onTap {
-            Button { onTap(part) } label: { label().contentShape(Rectangle()) }
+            Button {
+                Haptics.tick()
+                onTap(part)
+            } label: { label().contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(part.title)
                 .accessibilityValue(spoken)
@@ -281,67 +150,209 @@ struct InspectionScores: View {
     }
 }
 
-/// Kartenbild in Kartenform mit feiner Kante.
-struct CardFace: View {
-    let image: UIImage?
-    let name: String
-    let width: CGFloat
+/// Zustand in Worten, gefundene Spuren und woher das Urteil kommt.
+struct ConditionNotes: View {
+    let condition: CardCondition
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
-        Group {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                CardPlaceholder(name: name, width: width)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("grade.\(condition.safeGrade).help"))
+            ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
+                Text(ConditionText.sentence(flaw)).foregroundStyle(KWStyle.fg)
             }
+            Text(T("cond.photoNote"))
         }
-        .frame(width: width, height: width / cardAspect)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(KWStyle.pocket, lineWidth: 0.5) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(.isImage)
+        .font(KWStyle.body(15, relativeTo: .subheadline))
+        .foregroundStyle(KWStyle.mute)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Die vier Ecken des Fotos, stark vergrößert.
-struct CornerLoupes: View {
-    let image: UIImage
+enum ConditionText {
+    /// Freier Satz mit Punkt am Ende und großem Anfang.
+    static func sentence(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let last = trimmed.last else { return "" }
+        let capital = trimmed.prefix(1).uppercased() + trimmed.dropFirst()
+        return ".!?…".contains(last) ? capital : capital + "."
+    }
+}
+
+/// Die Karte unter der Lupe: oben die vier Prüfpunkte als Reiter, darunter das eigene Foto ganz nah.
+struct InspectionPage<Tools: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Foto der Karte; `nil` = keins gespeichert.
+    let image: UIImage?
+    let name: String
+    /// Die Karte ist sauber ausgeschnitten. Nur dann stimmen Nahansicht und Messung.
+    let isCut: Bool
+    /// Vier Eckausschnitte mit Tisch; leer = Ausschnitte aus dem Kartenfoto.
+    let corners: [UIImage]
+    let condition: CardCondition
+    let guides: CenteringGuides?
+    @State var part: InspectionPart
+    let onMeasure: (CenteringGuides) -> Void
+    @ViewBuilder var tools: Tools
+
+    @State private var showMeasure = false
+    @State private var zoom: CGFloat = 1
+    @State private var zoomAnchor: UnitPoint = .center
 
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                loupe(.topLeading, "inspect.corner.tl")
-                loupe(.topTrailing, "inspect.corner.tr")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // In großer Schrift zuerst das Bild; die Prüfpunkte folgen als Zeilen.
+                if !typeSize.isAccessibilitySize { scores.padding(.bottom, 14) }
+                picture.frame(maxWidth: .infinity)
+                caption.padding(.top, 22)
+                if typeSize.isAccessibilitySize { scores.padding(.top, 20) }
             }
-            HStack(spacing: 10) {
-                loupe(.bottomLeading, "inspect.corner.bl")
-                loupe(.bottomTrailing, "inspect.corner.br")
-            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
         }
-        .frame(maxWidth: 380)
+        .kwScreen()
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if Tools.self != EmptyView.self { ToolbarItem(placement: .topBarTrailing) { tools } }
+        }
+        .onAppear {
+            if ScreenshotSupport.showsMeasure { showMeasure = true }
+        }
+        .fullScreenCover(isPresented: $showMeasure) {
+            if let image { CenteringSheet(image: image, guides: guides ?? .start, onSave: onMeasure) }
+        }
     }
 
-    private func loupe(_ corner: Alignment, _ label: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return Color.clear
-            .aspectRatio(1.2, contentMode: .fit)
-            .overlay {
-                GeometryReader { proxy in
-                    let zoomed = proxy.size.width * 4
-                    Image(uiImage: image)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: zoomed, height: zoomed / cardAspect)
-                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: corner)
+    private var scores: some View {
+        InspectionScores(condition: condition, guides: guides, selection: part) { tapped in
+            withAnimation(.easeOut(duration: 0.2)) { part = tapped }
+        }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        switch part {
+        case .corners where isCut && image != nil:
+            CornerLoupe(images: corners.count == 4 ? corners : image?.cgImage.map { CardCutout.corners($0) } ?? [])
+        case .edges where isCut && image != nil:
+            if let image { EdgeStrips(image: image) }
+        case .centering:
+            EdgeMeasure(guides: guides) { CardFace(image: image, name: name, width: typeSize.isAccessibilitySize ? 170 : 230) }
+                .padding(.vertical, 32)
+        default:
+            CardFace(image: image, name: name, width: 270)
+                .scaleEffect(zoom, anchor: zoomAnchor)
+                .zIndex(1)
+                .gesture(
+                    MagnifyGesture()
+                        .onChanged { value in
+                            zoomAnchor = value.startAnchor
+                            zoom = min(max(value.magnification, 1), 4)
+                        }
+                        .onEnded { _ in withAnimation(.easeOut(duration: 0.25)) { zoom = 1 } }
+                )
+        }
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("inspect.score", part.title, part.score(condition)))
+                .font(KWStyle.head(22, relativeTo: .title2))
+                .accessibilityAddTraits(.isHeader)
+            if part == InspectionPart.weakest(condition) {
+                ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
+                    Text(ConditionText.sentence(flaw)).font(KWStyle.body(17)).padding(.top, 6)
                 }
             }
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(KWStyle.pocket, lineWidth: 0.5) }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T(label))
-            .accessibilityAddTraits(.isImage)
+            Text(hint)
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                .padding(.top, 12)
+            if part == .centering, isCut, image != nil {
+                Button(guides == nil ? T("center.measure") : T("center.again")) { showMeasure = true }
+                    .buttonStyle(.kwLink)
+                    .padding(.top, 4)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var hint: String {
+        if part != .surface, !isCut { return T("inspect.notCut") }
+        switch part {
+        case .centering:
+            guard let guides else { return T("center.none") }
+            return T("center.result", CenteringGuides.text(guides.horizontal), CenteringGuides.text(guides.vertical))
+        case .corners: return T("inspect.corners")
+        case .edges: return T("inspect.edges")
+        case .surface: return T("inspect.surface")
+        }
+    }
+}
+
+/// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten.
+struct CornerLoupe: View {
+    let images: [UIImage]
+    @State private var selected: Int?
+
+    private static let keys = ["inspect.corner.tl", "inspect.corner.tr", "inspect.corner.bl", "inspect.corner.br"]
+    private static let places: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
+
+    var body: some View {
+        if images.count == 4 {
+            let current = selected ?? CornerPick.first(images)
+            VStack(spacing: 11) {
+                crop(current, zoom: 1)
+                    .aspectRatio(353.0 / 350, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T(Self.keys[current]))
+                    .accessibilityAddTraits(.isImage)
+                HStack(spacing: 11) {
+                    ForEach(0..<4, id: \.self) { index in thumb(index, isOn: index == current) }
+                }
+            }
+            .frame(maxWidth: 420)
+        }
+    }
+
+    private func thumb(_ index: Int, isOn: Bool) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.easeOut(duration: 0.15)) { selected = index }
+        } label: {
+            crop(index, zoom: 1.4)
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .padding(3)
+                .overlay {
+                    if isOn { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KWStyle.ac, lineWidth: 2) }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 68)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T(Self.keys[index]))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Füllt die Fläche und bleibt an der Kartenecke angelegt.
+    private func crop(_ index: Int, zoom: CGFloat) -> some View {
+        Color.clear.overlay {
+            GeometryReader { proxy in
+                let image = images[index]
+                let ratio = image.size.width / max(image.size.height, 1)
+                let width = max(proxy.size.width, proxy.size.height * ratio) * zoom
+                Image(uiImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: width, height: width / max(ratio, 0.01))
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: Self.places[index])
+            }
+        }
     }
 }
 
@@ -351,22 +362,23 @@ struct EdgeStrips: View {
 
     var body: some View {
         let strips = Self.strips(image)
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(strips) { strip in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text(T("inspect.edge.\(strip.id)"))
-                        .font(KWStyle.body(12, relativeTo: .caption))
+                        .font(KWStyle.body(13, relativeTo: .footnote))
                         .foregroundStyle(KWStyle.mute)
                     Image(uiImage: strip.image)
                         .resizable()
+                        .interpolation(.high)
                         .scaledToFit()
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .accessibilityHidden(true)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: 380)
+        .frame(maxWidth: 420)
     }
 
     struct Strip: Identifiable {
@@ -391,10 +403,11 @@ struct EdgeStrips: View {
     }
 }
 
-/// Zentrierung selbst messen: vier Linien auf den inneren Rand ziehen, das Verhältnis steht sofort darunter.
+/// Zentrierung selbst messen: vier Linien auf den inneren Rand ziehen. Der Rand ist getönt, die Zahlen laufen mit.
 struct CenteringSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
     let image: UIImage
     let onSave: (CenteringGuides) -> Void
     @State private var guides: CenteringGuides
@@ -408,46 +421,53 @@ struct CenteringSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 28) {
-                    board(width: 250).padding(.vertical, 26)
-                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-                    layout {
-                        ratio(guides.horizontal, T("center.leftRight"))
-                        ratio(guides.vertical, T("center.topBottom"))
-                    }
-                    Text(T("center.help"))
-                        .font(KWStyle.body(15, relativeTo: .subheadline))
-                        .foregroundStyle(KWStyle.mute)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+            KWPage(top: 0) {
+                board(width: typeSize.isAccessibilitySize ? 200 : 250)
+                    .padding(.vertical, 56)
+                    .frame(maxWidth: .infinity)
+                Text(T("center.help"))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 24)
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+                layout {
+                    ratio(guides.horizontal, T("center.leftRight"))
+                    ratio(guides.vertical, T("center.topBottom"))
                 }
-                .foregroundStyle(KWStyle.fg)
-                .padding(20)
+                .padding(.top, 24)
+            } dock: {
+                Button(T("common.save")) {
+                    Haptics.success()
+                    onSave(guides)
+                    dismiss()
+                }
+                .buttonStyle(.kwFilled)
             }
             // Beim Ziehen einer Linie soll die Seite nicht mitrollen.
             .scrollDisabled(dragStart != nil)
-            .kwScreen()
-            .navigationTitle(T("cond.centering"))
+            .navigationTitle(T("center.measure"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.done")) {
-                        Haptics.success()
-                        onSave(guides)
-                        dismiss()
-                    }
+                ToolbarItem(placement: .cancellationAction) {
+                    KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() }
                 }
             }
-            .tint(KWStyle.fg)
         }
-        .interactiveDismissDisabled(dragStart != nil)
+        .onChange(of: guides.horizontal) { _, share in celebrate(share) }
+        .onChange(of: guides.vertical) { _, share in celebrate(share) }
+    }
+
+    /// Genau mittig fühlt man.
+    private func celebrate(_ share: Int) {
+        if share == 50, dragStart != nil { Haptics.success() }
     }
 
     private func ratio(_ share: Int, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(CenteringGuides.text(share)).font(KWStyle.number(36)).lineLimit(1).minimumScaleFactor(0.6)
+        VStack(spacing: 0) {
+            Text(CenteringGuides.text(share)).font(KWStyle.number(40)).tracking(-1.2).lineLimit(1).minimumScaleFactor(0.6)
             Text(label).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
         }
         .multilineTextAlignment(.center)
@@ -456,32 +476,78 @@ struct CenteringSheet: View {
     }
 
     private func board(width: CGFloat) -> some View {
-        let size = CGSize(width: width, height: width / cardAspect)
+        let size = CGSize(width: width, height: (width / cardAspect).rounded())
         return CardFace(image: image, name: T("choose.photo"), width: width)
+            .overlay { tint(size) }
+            .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
+            .background { RoundedRectangle(cornerRadius: width * 0.05, style: .continuous).fill(KWStyle.bg).kwShade() }
             .overlay {
                 ZStack {
+                    ForEach(CenteringGuides.Side.allCases) { side in sideNumber(side, size) }
                     ForEach(CenteringGuides.Side.allCases) { side in guideLine(side, size) }
                 }
                 .frame(width: size.width, height: size.height)
             }
     }
 
+    /// Lage einer Linie, auf ganze Bildpunkte gerundet, damit alle vier gleich stark aussehen.
+    private func position(_ side: CenteringGuides.Side, _ size: CGSize) -> CGFloat {
+        let span = side.isVertical ? size.width : size.height
+        let near = side == .left || side == .top
+        let raw = near ? guides[side] * span : span - guides[side] * span
+        return (raw * displayScale).rounded() / max(displayScale, 1)
+    }
+
+    private func tint(_ size: CGSize) -> some View {
+        let left = position(.left, size), right = position(.right, size), top = position(.top, size), bottom = position(.bottom, size)
+        return Path { path in
+            path.addRect(CGRect(origin: .zero, size: size))
+            path.addRect(CGRect(x: left, y: top, width: max(right - left, 0), height: max(bottom - top, 0)))
+        }
+        .fill(KWStyle.margin, style: FillStyle(eoFill: true))
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func sideNumber(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
+        let place: CGPoint
+        switch side {
+        case .left: place = CGPoint(x: -26, y: size.height / 2)
+        case .right: place = CGPoint(x: size.width + 26, y: size.height / 2)
+        case .top: place = CGPoint(x: size.width / 2, y: -26)
+        case .bottom: place = CGPoint(x: size.width / 2, y: size.height + 26)
+        }
+        return Text(verbatim: "\(guides.value(side))")
+            .font(.system(size: 17, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(KWStyle.ac)
+            .fixedSize()
+            .position(place)
+            .accessibilityHidden(true)
+    }
+
     private func guideLine(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
         let vertical = side.isVertical
-        let length = (vertical ? size.height : size.width) + 44
+        // 10 vor der Karte bis zum Griff 34 dahinter.
         let span = vertical ? size.width : size.height
+        let along = vertical ? size.height : size.width
+        let length = along + 44
         let near = side == .left || side == .top
-        let position = near ? guides[side] * span : span - guides[side] * span
+        let place = position(side, size)
         return ZStack {
             Color.clear
-            Rectangle().fill(KWStyle.ac).frame(width: vertical ? 1.5 : length, height: vertical ? length : 1.5)
+            Rectangle().fill(KWStyle.ac)
+                .frame(width: vertical ? 2 : length, height: vertical ? length : 2)
+                .shadow(color: .white.opacity(0.6), radius: 0.5)
             // Griff außerhalb der Karte, damit der Finger den Rand nicht verdeckt.
-            Circle().fill(KWStyle.ac).frame(width: 14, height: 14)
+            Circle().fill(.white)
+                .overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2) }
+                .frame(width: 24, height: 24)
+                .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
                 .offset(x: vertical ? 0 : length / 2, y: vertical ? length / 2 : 0)
         }
-        .frame(width: vertical ? 30 : length + 30, height: vertical ? length + 30 : 30)
+        .frame(width: vertical ? 44 : length + 44, height: vertical ? length + 44 : 44)
         .contentShape(Rectangle())
-        .position(x: vertical ? position : size.width / 2, y: vertical ? size.height / 2 : position)
+        .position(x: vertical ? place : size.width / 2 + 12, y: vertical ? size.height / 2 + 12 : place)
         .gesture(
             DragGesture(minimumDistance: 1)
                 .onChanged { value in
@@ -503,192 +569,5 @@ struct CenteringSheet: View {
             @unknown default: break
             }
         }
-    }
-}
-
-/// Das Set als Lineal: ein Strich je eigener Nummer, die offene Seite in Blau.
-struct SetRuler: View {
-    let owned: [Int]
-    let total: Int
-    var page: ClosedRange<Int>?
-
-    var body: some View {
-        Canvas { context, size in
-            var scale = Path()
-            for index in 0...36 {
-                let x = 1 + CGFloat(index) / 36 * (size.width - 2)
-                scale.move(to: CGPoint(x: x, y: size.height))
-                scale.addLine(to: CGPoint(x: x, y: size.height - (index % 9 == 0 ? 9 : 5)))
-            }
-            context.stroke(scale, with: .color(KWStyle.tick), lineWidth: 1.2)
-            for number in owned where total > 0 && number <= total {
-                let x = 1 + (CGFloat(number) - 0.5) / CGFloat(total) * (size.width - 2)
-                var mark = Path()
-                mark.move(to: CGPoint(x: x, y: size.height))
-                mark.addLine(to: CGPoint(x: x, y: 2))
-                let isHere = page?.contains(number) == true
-                context.stroke(mark, with: .color(isHere ? KWStyle.ac : KWStyle.fg), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-            }
-        }
-        .frame(height: 22)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Spanne einer Quelle: links der niedrigste, rechts der höchste Durchschnitt, dazwischen der heutige Wert.
-struct PriceBand: View {
-    let low: Double
-    let high: Double
-    let now: Double
-
-    var body: some View {
-        Canvas { context, size in
-            let y = size.height / 2
-            var scale = Path()
-            for index in 0...36 {
-                let x = 1 + CGFloat(index) / 36 * (size.width - 2)
-                scale.move(to: CGPoint(x: x, y: y - 3))
-                scale.addLine(to: CGPoint(x: x, y: y + 3))
-            }
-            context.stroke(scale, with: .color(KWStyle.tick), lineWidth: 1.2)
-            // Die Spanne nimmt die mittleren vier Fünftel ein.
-            let start = size.width * 0.1, length = size.width * 0.8
-            var range = Path()
-            range.move(to: CGPoint(x: start, y: y))
-            range.addLine(to: CGPoint(x: start + length, y: y))
-            context.stroke(range, with: .color(KWStyle.fg), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-            let x = start + length * CGFloat(Self.position(low: low, high: high, now: now))
-            let dot = CGRect(x: x - 9, y: y - 9, width: 18, height: 18)
-            context.fill(Path(ellipseIn: dot.insetBy(dx: -3, dy: -3)), with: .color(KWStyle.bg))
-            context.fill(Path(ellipseIn: dot), with: .color(KWStyle.ac))
-        }
-        .frame(height: 26)
-        .accessibilityHidden(true)
-    }
-
-    static func position(low: Double, high: Double, now: Double) -> Double {
-        guard high > low else { return 0.5 }
-        return min(max((now - low) / (high - low), 0), 1)
-    }
-}
-
-/// Der schöne Moment: Die neue Karte rutscht in ihre Tasche, ringsum die eigenen Nachbarn und die Lücken.
-struct FiledMoment: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let card: CollectedCard
-    let cards: [CollectedCard]
-    @State private var isIn = false
-
-    private let pocket: CGFloat = 88
-
-    var body: some View {
-        let entries = cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) }
-        let sheet = BinderPages.sheets(entries).first { $0.pockets.contains(.card(card.id)) }
-        VStack(spacing: 20) {
-            VStack(spacing: 4) {
-                Text(T("result.added")).font(KWStyle.head(26, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-                Text(line(sheet)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-            }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            if let sheet {
-                PocketGrid(width: pocket) { slot in pocketView(sheet.pockets[slot]) }
-                    .accessibilityHidden(true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .onAppear {
-            if reduceMotion {
-                isIn = true
-            } else {
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.15)) { isIn = true }
-            }
-        }
-    }
-
-    private func line(_ sheet: BinderSheet?) -> String {
-        guard let sheet, !sheet.set.isEmpty else { return card.name }
-        guard let total = sheet.total else { return "\(card.name) · \(sheet.set)" }
-        return "\(sheet.set) · " + T("binder.progress", sheet.owned, total)
-    }
-
-    @ViewBuilder
-    private func pocketView(_ content: BinderPocket) -> some View {
-        switch content {
-        case .card(let id):
-            if let found = cards.first(where: { $0.id == id }) {
-                let isNew = id == card.id
-                CardThumb(data: found.photo, name: found.name, width: pocket)
-                    .opacity(isNew ? (isIn ? 1 : 0) : 0.45)
-                    .scaleEffect(isNew && !isIn ? 1.7 : 1)
-                    .background { PocketFrame() }
-                    .zIndex(isNew ? 1 : 0)
-            } else {
-                PocketFrame()
-            }
-        case .missing(let number): PocketFrame(number: number, width: pocket)
-        case .free: PocketFrame()
-        }
-    }
-}
-
-/// Bild oben auf der Bezahlseite: die eigenen Karten im Messrahmen; ohne eigene ein klar benanntes Beispiel.
-struct PaywallCards: View {
-    let photos: [Data]
-
-    /// Eigene Karten mit Foto, sonst drei erfundene.
-    static func pictures(_ own: [Data]) -> (images: [Data], isExample: Bool) {
-        if !own.isEmpty { return (Array(own.prefix(3)), false) }
-        return ([1, 6, 5].compactMap { ScreenshotSupport.photo("sample-\($0)") }, true)
-    }
-
-    var body: some View {
-        let shown = Self.pictures(photos)
-        VStack(spacing: 6) {
-            ZStack {
-                ForEach(Array(shown.images.enumerated()).reversed(), id: \.offset) { index, data in
-                    if index == 0 {
-                        MeasureFrame(pad: 10) { CardThumb(data: data, name: "", width: 104) }
-                            .background(KWStyle.bg, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    } else {
-                        let side: Double = index == 1 ? -1 : 1
-                        CardThumb(data: data, name: "", width: 92)
-                            .rotationEffect(.degrees(side * 7), anchor: .bottom)
-                            .offset(x: side * 92, y: 4)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            if shown.isExample {
-                Text(T("example.tag")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-}
-
-/// Liest die eigenen Karten für das Bild auf der Bezahlseite.
-struct PaywallHero: View {
-    @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
-
-    var body: some View {
-        PaywallCards(photos: Array(cards.lazy.compactMap(\.photo).prefix(3)))
-    }
-}
-
-/// Bild der Begrüßung: ein echtes Ergebnis der App an einer erfundenen Karte.
-struct WelcomeHero: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let condition = CardCondition(grade: "near_mint", centering: 8, corners: 9, edges: 8, surface: 9, flaws: [], summary: "")
-        VStack(spacing: 16) {
-            MeasureFrame(corners: 9, guides: ScreenshotSupport.demoGuides) {
-                CardThumb(data: ScreenshotSupport.photo("sample-1"), name: "", width: typeSize.isAccessibilitySize ? 120 : 184)
-            }
-            InspectionScores(condition: condition, guides: ScreenshotSupport.demoGuides)
-            Text(T("example.tag")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-        }
-        .frame(maxWidth: .infinity)
     }
 }

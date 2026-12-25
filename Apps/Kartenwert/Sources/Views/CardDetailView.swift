@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: unter der Lupe, Ausgabe, Preis, dann eigenes Exemplar und Grading.
+/// Eine Karte der Sammlung: groß mit gemessenem Rand, Ausgabe, Preis, Zustand; beim Rollen das eigene Exemplar und Grading.
+/// Die Prüfpunkte öffnen die Nahansicht.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -13,6 +14,8 @@ struct CardDetailView: View {
 
     @State private var loadingLive = false
     @State private var image: UIImage?
+    @State private var corners: [UIImage] = []
+    @State private var inspected: InspectionPart?
     @State private var confirmDelete = false
     @State private var showListing = false
     @State private var showEdit = false
@@ -22,36 +25,26 @@ struct CardDetailView: View {
     var body: some View {
         Group {
             if let analysis = card.analysis {
-                content(analysis)
+                if card.identityConfirmed {
+                    content(analysis)
+                } else {
+                    EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
+                                photo: image, onFix: { showEdit = true })
+                        .navigationTitle(T("choose.navTitle"))
+                }
             } else {
-                EmptyStateView(systemImage: "questionmark.circle", title: T("detail.broken.title"), message: T("detail.broken.body"))
+                EmptyStateView(systemImage: "questionmark.circle", title: T("detail.broken.title"), message: T("detail.broken.body")).kwScreen()
             }
         }
-        .kwScreen()
-        .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Haptics.tick()
-                    card.isFavorite.toggle()
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { tools } }
+        .navigationDestination(item: $inspected) { part in
+            if let analysis = card.analysis {
+                InspectionPage(image: image, name: card.name, isCut: card.largePhoto != nil, corners: corners, condition: analysis.condition,
+                               guides: card.centering, part: part, onMeasure: { measured in
+                    card.centering = measured
                     save()
-                } label: {
-                    Image(systemName: card.isFavorite ? "star.fill" : "star")
-                        .foregroundStyle(card.isFavorite ? KWStyle.gold : KWStyle.fg)
-                }
-                .accessibilityLabel(card.isFavorite ? T("detail.unfavorite") : T("detail.favorite"))
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if card.analysis != nil {
-                        Button { showEdit = true } label: { Label(T("fix.title"), systemImage: "pencil") }
-                    }
-                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-                .accessibilityLabel(T("detail.more"))
+                }) { tools }
             }
         }
         .confirmationDialog(T("detail.delete.confirm", card.name), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -74,75 +67,96 @@ struct CardDetailView: View {
         }
         .task {
             image = (card.largePhoto ?? card.photo).flatMap { UIImage(data: $0) }
+            corners = card.cornerPhotos.compactMap { UIImage(data: $0) }
+            if inspected == nil, let part = ScreenshotSupport.inspectionPart { inspected = part }
             if Valuation.isStale(card.marketTriedAt ?? card.marketCheckedAt) { await refresh() }
         }
     }
 
-    private func content(_ analysis: CardAnalysis) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if card.identityConfirmed {
-                    InspectionStage(image: image, name: card.name, isCut: card.largePhoto != nil, condition: analysis.condition,
-                                    guides: card.centering, width: 208, explains: true) { measured in
-                        card.centering = measured
-                        save()
-                    }
-                } else {
-                    CardFace(image: image, name: card.name, width: 170).frame(maxWidth: .infinity)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(card.name).font(KWStyle.head(26, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-                    Text(([card.gameKind.title] + [analysis.card.line]).filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-
-                if card.identityConfirmed {
-                    confirmed(analysis)
-                } else {
-                    EditionPicker(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) })) { showEdit = true }
-                }
-                Text(T("detail.added", dateText(card.createdAt)))
-                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+    /// Stern und Menü, auf der Karte und in der Nahansicht gleich.
+    private var tools: some View {
+        HStack(spacing: 0) {
+            KWIconButton(symbol: card.isFavorite ? "star.fill" : "star", label: card.isFavorite ? T("detail.unfavorite") : T("detail.favorite")) {
+                Haptics.tick()
+                card.isFavorite.toggle()
+                save()
             }
-            .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
+            Menu {
+                if card.analysis != nil {
+                    Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
+                }
+                Button(role: .destructive) { fromHere { confirmDelete = true } } label: { Label(T("detail.delete"), systemImage: "trash") }
+            } label: {
+                KWMenuDots()
+            }
+            .accessibilityLabel(T("detail.more"))
         }
-        .scrollDismissesKeyboard(.interactively)
     }
 
-    @ViewBuilder
-    private func confirmed(_ analysis: CardAnalysis) -> some View {
-        PriceBlock(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity, isLoading: loadingLive,
-                   soldURL: Valuation.soldItemsURL(analysis),
-                   caveat: Valuation.marketCaveat(card: analysis.card, condition: analysis.condition),
-                   unknownText: UnknownPrice.text(analysis), alsoMarket: card.liveQuote)
-        if let tier = Valuation.tier(of: card.priceBasis) {
-            Text(tier.tip)
-                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+    /// Blätter gehören zu dieser Seite: Ist die Nahansicht offen, schließt sie sich zuerst.
+    private func fromHere(_ action: @escaping () -> Void) {
+        guard inspected != nil else {
+            action()
+            return
+        }
+        inspected = nil
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            action()
+        }
+    }
+
+    private func content(_ analysis: CardAnalysis) -> some View {
+        KWPage(top: 0) {
+            CardHeader(image: image, name: card.name, parts: analysis.card.parts, guides: card.centering, width: 190,
+                       onPicture: { inspected = .surface })
+            PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
+                       unknownText: UnknownPrice.text(analysis))
+                .padding(.top, 10)
+            if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
+            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
+            KWHairline().padding(.top, 8).padding(.bottom, 12)
+            InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+            more(analysis)
+        } dock: {
+            Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+        }
+    }
+
+    /// Alles Weitere folgt beim Rollen.
+    private func more(_ analysis: CardAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ConditionNotes(condition: analysis.condition)
+            PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
+                       languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,
+                       tip: Valuation.tier(of: card.priceBasis)?.tip)
+            VStack(alignment: .leading, spacing: 8) {
+                KWSectionTitle(T("detail.mine"))
+                myCopy
+            }
+            .padding(.top, 10)
+            if card.storage != "graded" {
+                VStack(alignment: .leading, spacing: 8) {
+                    KWSectionTitle(T("grading.title"))
+                    GradingSection(card: card, analysis: analysis, onChange: save)
+                }
+                .padding(.top, 10)
+            }
+            Text([card.gameKind.title, T("detail.added", dateText(card.createdAt))].joined(separator: " · "))
+                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        Button(T("listing.button")) { showListing = true }.buttonStyle(.kwOutline)
-
-        KWSectionTitle(T("detail.mine"))
-        KWPanel { myCopy }
-        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity) }
-        if card.storage != "graded" {
-            KWSectionTitle(T("grading.title"))
-            GradingSection(card: card, analysis: analysis, onChange: save)
-        }
+        .padding(.top, 18)
     }
 
     /// Anzahl, Kaufpreis, Aufbewahrung, zum Verkaufen vorgemerkt.
     private var myCopy: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Stepper(value: Binding(get: { card.quantity }, set: { card.quantity = $0; save() }), in: 1...999) {
                 Text(T("result.quantity", card.quantity)).monospacedDigit()
             }
             KWHairline()
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 AmountField(label: T("own.label"), currency: card.currencyCode, value: card.ownPrice) { value in
                     card.setOwnPrice(value)
                     save()
@@ -156,7 +170,7 @@ struct CardDetailView: View {
                 save()
             }
             if card.purchasePrice > 0, let unit = card.priceBasis.unit {
-                let gain = unit - card.purchasePrice
+                let gain = shownAmount(unit) - shownAmount(card.purchasePrice)
                 Text(T(gain >= 0 ? "detail.gain" : "detail.loss", valueText(abs(gain), currency: card.currencyCode)))
                     .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
                     .foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
@@ -171,7 +185,7 @@ struct CardDetailView: View {
             Toggle(T("detail.forTrade"), isOn: Binding(get: { card.forTrade }, set: { card.forTrade = $0; save() }))
                 .tint(KWStyle.ac)
         }
-        .font(KWStyle.body(16, relativeTo: .body))
+        .font(KWStyle.body(17))
     }
 
     private func confirm(_ candidate: CardCandidate?) {
@@ -227,6 +241,17 @@ struct KWMenuRow<Content: View>: View {
         .pickerStyle(.menu)
         .tint(KWStyle.ac)
         .frame(minHeight: 44)
+    }
+}
+
+/// Drei Punkte für das Menü einer Seite.
+struct KWMenuDots: View {
+    var body: some View {
+        Image(systemName: "ellipsis")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(KWStyle.fg)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }
 

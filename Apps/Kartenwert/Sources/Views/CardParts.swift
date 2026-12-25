@@ -6,24 +6,47 @@ import PhotoCore
 /// Seitenverhältnis einer Sammelkarte (63 × 88 mm).
 let cardAspect: CGFloat = 63.0 / 88.0
 
-/// Kartenbild in Kartenform, überall gleich; ohne Foto eine ruhige Fläche mit Namen.
+/// Kartenbild in Kartenform, überall gleich, ohne Kontur; ohne Foto eine ruhige Fläche mit Namen.
 struct CardThumb: View {
     let data: Data?
     let name: String
     var width: CGFloat = 52
 
     var body: some View {
+        CardShape(image: data.flatMap { UIImage(data: $0) }, name: name, width: width)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kartenbild, das VoiceOver beim Namen nennt.
+struct CardFace: View {
+    let image: UIImage?
+    let name: String
+    let width: CGFloat
+
+    var body: some View {
+        CardShape(image: image, name: name, width: width)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(.isImage)
+    }
+}
+
+private struct CardShape: View {
+    let image: UIImage?
+    let name: String
+    let width: CGFloat
+
+    var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+            if let image {
+                Image(uiImage: image).resizable().interpolation(.high).scaledToFill()
             } else {
                 CardPlaceholder(name: name, width: width)
             }
         }
         .frame(width: width, height: width / cardAspect)
-        .clipShape(RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous).strokeBorder(KWStyle.pocket, lineWidth: 0.5) }
-        .accessibilityHidden(true)
+        .clipShape(RoundedRectangle(cornerRadius: max(width * 0.05, 2), style: .continuous))
     }
 }
 
@@ -35,17 +58,23 @@ struct CardPlaceholder: View {
     var body: some View {
         ZStack {
             KWStyle.soft
-            RoundedRectangle(cornerRadius: width * 0.03, style: .continuous)
-                .strokeBorder(KWStyle.pocket, lineWidth: 1)
-                .padding(width * 0.06)
             Text(width >= 80 ? name : String(name.prefix(1)))
                 .font(.system(size: max(width * 0.11, 12), weight: .medium))
                 .foregroundStyle(KWStyle.mute)
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
                 .minimumScaleFactor(0.7)
-                .padding(width * 0.12)
+                .padding(width * 0.1)
         }
+    }
+}
+
+/// Rückseite der erfundenen Beispielkarten: die Karte, die noch niemand umgedreht hat.
+struct CardBack: View {
+    let width: CGFloat
+
+    var body: some View {
+        CardThumb(data: ScreenshotSupport.photo("sample-back"), name: "", width: width)
     }
 }
 
@@ -140,13 +169,14 @@ struct PieceRow: View {
     let price: String
     let hasPrice: Bool
 
-    init(card: CollectedCard) {
+    /// `asLot`: alle Stücke zusammen („4 Stück“, „8,80 €“) statt Ausgabe und Preis je Stück.
+    init(card: CollectedCard, asLot: Bool = false) {
         let basis = card.priceBasis
         photo = card.photo
         isCoin = false
         title = card.name
-        detail = [card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " · ")
-        price = Valuation.priceText(basis, currency: card.currencyCode)
+        detail = asLot ? TN("count.pieces", card.pieces) : [card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " · ")
+        price = Valuation.priceText(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
         hasPrice = basis.isProven
     }
 
@@ -163,21 +193,21 @@ struct PieceRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             if isCoin {
-                CoinPicture(data: photo, size: 48).frame(width: 48)
+                CoinPicture(data: photo, size: 41)
             } else {
-                CardThumb(data: photo, name: title, width: 48)
+                CardThumb(data: photo, name: title, width: 41)
             }
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { texts; priceView }
                 Spacer(minLength: 0)
             } else {
-                VStack(alignment: .leading, spacing: 3) { texts }
+                VStack(alignment: .leading, spacing: 1) { texts }
                 Spacer(minLength: 8)
                 priceView
             }
         }
         .foregroundStyle(KWStyle.fg)
-        .padding(.vertical, 8)
+        .padding(.vertical, 9)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -185,12 +215,12 @@ struct PieceRow: View {
     @ViewBuilder
     private var texts: some View {
         Text(title)
-            .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
+            .font(KWStyle.body(17, weight: .medium, relativeTo: .headline))
             .lineLimit(2)
             .multilineTextAlignment(.leading)
         if !detail.isEmpty {
             Text(detail)
-                .font(KWStyle.body(13, relativeTo: .footnote))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
                 .foregroundStyle(KWStyle.mute)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
@@ -199,50 +229,38 @@ struct PieceRow: View {
 
     private var priceView: some View {
         Text(price)
-            .font(hasPrice ? KWStyle.price(16, relativeTo: .headline) : KWStyle.body(14, relativeTo: .subheadline))
+            .font(hasPrice ? KWStyle.price(17, relativeTo: .headline) : KWStyle.body(15, relativeTo: .subheadline))
             .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.mute)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .layoutPriority(1)
     }
 }
 
-/// Münzfoto rund; ohne Foto ein schlichter Rand.
+/// Münzfoto rund und freigestellt; ohne Foto eine ruhige Scheibe.
 struct CoinPicture: View {
     let data: Data?
     let size: CGFloat
 
     var body: some View {
+        CoinFace(image: data.flatMap { UIImage(data: $0) }, size: size)
+            .accessibilityHidden(true)
+    }
+}
+
+struct CoinFace: View {
+    let image: UIImage?
+    let size: CGFloat
+
+    var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+            if let image {
+                Image(uiImage: image).resizable().interpolation(.high).scaledToFill()
             } else {
                 KWStyle.soft
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay { Circle().strokeBorder(KWStyle.pocket, lineWidth: 1) }
-        .accessibilityHidden(true)
-    }
-}
-
-extension View {
-    /// Messring um eine Münze, das runde Gegenstück zum Messrahmen der Karten.
-    func coinRing() -> some View {
-        padding(16).background {
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let outer = min(size.width, size.height) / 2 - 1
-                var ticks = Path()
-                for index in 0..<72 {
-                    let angle = CGFloat(index) * 5 * .pi / 180
-                    let inner = outer - (index % 9 == 0 ? 9 : 4)
-                    ticks.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
-                    ticks.addLine(to: CGPoint(x: center.x + cos(angle) * outer, y: center.y + sin(angle) * outer))
-                }
-                context.stroke(ticks, with: .color(KWStyle.tick), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
-            }
-            .accessibilityHidden(true)
-        }
     }
 }

@@ -31,18 +31,16 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(CenteringGuides.share(1, 1), 50)
         XCTAssertEqual(CenteringGuides.share(6, 4), 60)
         XCTAssertEqual(CenteringGuides.share(0, 0), 50, "Ohne Rand keine Behauptung")
-        XCTAssertEqual(CenteringGuides.text(56), "56\u{00A0}:\u{00A0}44")
+        XCTAssertEqual(CenteringGuides.text(56), "56:44")
         let guides = ScreenshotSupport.demoGuides
         XCTAssertEqual(guides.horizontal, 56)
         XCTAssertEqual(guides.vertical, 48)
         XCTAssertEqual(guides.worst, 56)
+        XCTAssertEqual(CenteringGuides.Side.allCases.map { guides.value($0) }, [56, 44, 48, 52], "Links, rechts, oben, unten")
         XCTAssertEqual(CenteringGuides(left: 0.1, right: 0.1, top: 0.03, bottom: 0.07).worst, 30)
     }
 
-    func testCenteringMarkAndLimits() {
-        XCTAssertEqual(CenteringGuides.offset(50), 0)
-        XCTAssertEqual(CenteringGuides.offset(95), 1)
-        XCTAssertEqual(CenteringGuides.offset(5), -1)
+    func testCenteringLimits() {
         var guides = CenteringGuides.start
         guides[.left] = -3
         guides[.bottom] = 9
@@ -81,13 +79,51 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(EdgeStrips.strips(UIImage()).isEmpty)
     }
 
-    func testPaywallShowsOwnCardsOrANamedExample() {
-        let own = PaywallCards.pictures((0..<5).map { Data(repeating: UInt8($0), count: 1) })
-        XCTAssertEqual(own.images.count, 3)
-        XCTAssertFalse(own.isExample)
-        let example = PaywallCards.pictures([])
-        XCTAssertEqual(example.images.count, 3)
-        XCTAssertTrue(example.isExample)
+    /// Gezeigt wird zuerst die Ecke mit hellen Punkten; ohne Auffälligkeit oben links.
+    func testFirstCornerToLookAt() {
+        XCTAssertEqual(CornerPick.first(contrast: [10, 12, 80, 9]), 2)
+        XCTAssertEqual(CornerPick.first(contrast: [78, 80, 75, 79]), 0, "Überall gleich hell heißt: Motiv, keine Spur")
+        XCTAssertEqual(CornerPick.first(contrast: [5, 6, 30, 4]), 0)
+        XCTAssertEqual(CornerPick.first(contrast: []), 0)
+        XCTAssertEqual(CornerPick.first([UIImage()]), 0)
+    }
+
+    func testCornersKeepAStripOfTable() {
+        let quad = [CGPoint(x: 0, y: 100), CGPoint(x: 100, y: 100), CGPoint(x: 0, y: 0), CGPoint(x: 100, y: 0)]
+        let outer = CardCutout.widened(quad)
+        XCTAssertEqual(outer[0].x, -4, accuracy: 0.001)
+        XCTAssertEqual(outer[0].y, 104, accuracy: 0.001)
+        XCTAssertEqual(outer[3].x, 104, accuracy: 0.001)
+        XCTAssertTrue(CardCutout.widened([]).isEmpty)
+    }
+
+    // MARK: Eigene Bilder statt Balken
+
+    func testPaywallFanUsesOnlyOwnCards() {
+        XCTAssertEqual(PieceFan.pictures((0..<5).map { Data(repeating: UInt8($0), count: 1) }).count, 4)
+        XCTAssertTrue(PieceFan.pictures([]).isEmpty, "Ohne eigene Karten keine fremden als eigene ausgeben")
+        XCTAssertEqual((0..<4).map { PieceFan.angle($0, of: 4) }, [-19.5, -6.5, 6.5, 19.5])
+        XCTAssertEqual(PieceFan.angle(0, of: 1), 0)
+    }
+
+    func testPictureSizeShowsTheValue() {
+        let shares = ValueShares.make(values: [96, 43, 34, 9, 8.8, 7, 4.2, 1], available: 353)
+        XCTAssertEqual(shares.lead.map(\.index), [0, 1, 2])
+        XCTAssertEqual(shares.rest.map(\.index), [3, 4, 5, 6], "Höchstens sieben Bilder")
+        let widths = (shares.lead + shares.rest).map(\.width)
+        XCTAssertEqual(widths, widths.sorted(by: >))
+        let gaps = ValueShares.leadGap * 2 + ValueShares.groupGap + ValueShares.restGap * 3
+        XCTAssertLessThanOrEqual(widths.reduce(0, +) + gaps, 353)
+        // Viermal so viel wert: doppelt so breit, also viermal so viel Fläche.
+        let pair = ValueShares.make(values: [100, 25], available: 353).lead
+        XCTAssertEqual(pair[0].width / pair[1].width, 2, accuracy: 0.02)
+        XCTAssertTrue(ValueShares.make(values: [], available: 353).lead.isEmpty)
+    }
+
+    func testMostValuableCardSitsInTheMiddle() {
+        XCTAssertEqual(Valuation.fromMiddle([1, 2, 3, 4, 5]), [5, 3, 1, 2, 4])
+        XCTAssertEqual(Valuation.fromMiddle([1]), [1])
+        XCTAssertTrue(Valuation.fromMiddle([Int]()).isEmpty)
     }
 
     // MARK: Spanne
@@ -106,10 +142,13 @@ final class InspectionTests: XCTestCase {
         XCTAssertFalse(dateText(.now).contains(" "))
     }
 
-    func testPriceBandPosition() {
-        XCTAssertEqual(PriceBand.position(low: 90, high: 110, now: 100), 0.5, accuracy: 0.001)
-        XCTAssertEqual(PriceBand.position(low: 90, high: 110, now: 300), 1)
-        XCTAssertEqual(PriceBand.position(low: 90, high: 90, now: 90), 0.5)
+    /// Die Erklärung der Spanne steht nur da, wo es eine Spanne gibt.
+    func testRangeIsExplainedOnlyWhenShown() {
+        func lines(_ quote: LiveQuote) -> [String] {
+            PriceNotes.lines(basis: .market(unit: quote.trend, quote: quote), currency: "EUR", quantity: 1, languageCaveat: nil, alsoMarket: nil, tip: nil)
+        }
+        XCTAssertEqual(lines(quote(96, low: 91, high: 102)), [T("price.range.note")])
+        XCTAssertTrue(lines(quote(96)).isEmpty)
     }
 
     func testAveragesOfTheDatabaseGiveTheRange() {

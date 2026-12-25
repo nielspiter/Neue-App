@@ -54,7 +54,7 @@ struct BinderView: View {
             .kwScreen()
             .navigationTitle(T("tab.binder"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { tools }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { tools } }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .sheet(item: $exportFile, onDismiss: CollectionExport.removeFiles) { ShareSheet(items: [$0.url]) }
@@ -65,11 +65,10 @@ struct BinderView: View {
 
     // MARK: Leiste
 
-    @ToolbarContentBuilder
-    private var tools: some ToolbarContent {
-        if !cards.isEmpty {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
+    private var tools: some View {
+        HStack(spacing: 0) {
+            if !cards.isEmpty {
+                KWIconButton(symbol: "magnifyingglass", label: T("binder.search")) {
                     Haptics.tick()
                     layoutRaw = Layout.list.rawValue
                     // Das Feld gibt es erst nach dem Wechsel zur Liste.
@@ -77,43 +76,38 @@ struct BinderView: View {
                         try? await Task.sleep(nanoseconds: 150_000_000)
                         searchFocused = true
                     }
-                } label: {
-                    Image(systemName: "magnifyingglass")
                 }
-                .accessibilityLabel(T("binder.search"))
             }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "text.magnifyingglass") }
-                if !cards.isEmpty {
-                    Button { Task { await refreshPrices() } } label: { Label(T("binder.refresh"), systemImage: "arrow.clockwise") }
-                        .disabled(refreshing)
-                    Button { showBundle = true } label: { Label(T("bundle.export"), systemImage: "shippingbox") }
-                        .disabled(Valuation.bundleCards(cards).isEmpty)
-                }
-                if !(cards.isEmpty && coins.isEmpty) {
-                    Button {
-                        exportFile = CollectionExport.file(cards: cards, coins: coins).map { ExportFile(url: $0) }
-                        if exportFile == nil { show(T("csv.failed")) }
-                    } label: { Label(T("csv.export"), systemImage: "tablecells") }
-                }
-            } label: {
-                if refreshing { ProgressView() } else { Image(systemName: "ellipsis.circle") }
-            }
-            .accessibilityLabel(T("detail.more"))
+            menu
         }
     }
 
-    private var layoutPicker: some View {
-        Picker(T("binder.layout"), selection: Binding(get: { layout.rawValue }, set: { layoutRaw = $0 })) {
-            Text(T("binder.layout.pages")).tag(Layout.pages.rawValue)
-            Text(T("binder.layout.list")).tag(Layout.list.rawValue)
-            if !coins.isEmpty { Text(T("kind.coins")).tag(Layout.coins.rawValue) }
+    private var menu: some View {
+        Menu {
+            Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "text.magnifyingglass") }
+            if !cards.isEmpty {
+                Button { Task { await refreshPrices() } } label: { Label(T("binder.refresh"), systemImage: "arrow.clockwise") }
+                    .disabled(refreshing)
+                Button { showBundle = true } label: { Label(T("bundle.export"), systemImage: "shippingbox") }
+                    .disabled(Valuation.bundleCards(cards).isEmpty)
+            }
+            if !(cards.isEmpty && coins.isEmpty) {
+                Button {
+                    exportFile = CollectionExport.file(cards: cards, coins: coins).map { ExportFile(url: $0) }
+                    if exportFile == nil { show(T("csv.failed")) }
+                } label: { Label(T("csv.export"), systemImage: "tablecells") }
+            }
+        } label: {
+            if refreshing { ProgressView().frame(width: 44, height: 44) } else { KWMenuDots() }
         }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
+        .accessibilityLabel(T("detail.more"))
+    }
+
+    private var layoutPicker: some View {
+        var options: [(value: Layout, title: String)] = [(.pages, T("binder.layout.pages")), (.list, T("binder.layout.list"))]
+        if !coins.isEmpty { options.append((.coins, T("kind.coins"))) }
+        return KWSwitch(label: T("binder.layout"), options: options, selection: Binding(get: { layout }, set: { layoutRaw = $0.rawValue }))
+            .padding(.horizontal, KWStyle.side)
     }
 
     @ViewBuilder
@@ -157,7 +151,7 @@ struct BinderView: View {
                 let found = shown
                 if found.isEmpty {
                     Text(T("binder.noMatch"))
-                        .font(KWStyle.body(16, relativeTo: .body)).foregroundStyle(KWStyle.mute)
+                        .font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
                         .frame(maxWidth: .infinity).padding(.vertical, 40)
                 }
                 ForEach(found) { card in
@@ -166,7 +160,7 @@ struct BinderView: View {
                 }
             }
             .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, KWStyle.side)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
@@ -177,7 +171,7 @@ struct BinderView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").foregroundStyle(KWStyle.mute).accessibilityHidden(true)
             TextField(T("binder.search"), text: $search)
-                .font(KWStyle.body(17, relativeTo: .body))
+                .font(KWStyle.body(17))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -192,7 +186,7 @@ struct BinderView: View {
         }
         .padding(.leading, 12)
         .frame(minHeight: 44)
-        .background(KWStyle.track, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .kwSurface(14)
     }
 
     // MARK: Münzen
@@ -200,21 +194,24 @@ struct BinderView: View {
     private var coinTray: some View {
         let summary = Valuation.summary(of: coins)
         return ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice"))
-                        .font(KWStyle.head(30, relativeTo: .title))
-                    Text(T("start.priced", summary.pricedCount, summary.pieceCount))
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if summary.pricedCount > 0 {
+                        BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency))
+                    } else {
+                        Text(T("start.noPrice")).font(KWStyle.head(30))
+                    }
+                    Text(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
                         .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 16, alignment: .top)], alignment: .leading, spacing: 22) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 13, alignment: .top)], alignment: .leading, spacing: 24) {
                     ForEach(coins) { coin in
                         NavigationLink { CoinDetailView(coin: coin) } label: { CoinCell(coin: coin) }.buttonStyle(.plain)
                     }
                 }
             }
             .foregroundStyle(KWStyle.fg)
-            .padding(20)
+            .padding(KWStyle.side)
         }
     }
 
@@ -222,16 +219,18 @@ struct BinderView: View {
 
     private var empty: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: 0) {
                 PocketGrid(width: 74) { _ in PocketFrame() }
                     .accessibilityHidden(true)
-                Text(T("binder.empty.title")).font(KWStyle.head(24, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
-                Text(T("binder.empty.body")).font(KWStyle.body(16, relativeTo: .body)).foregroundStyle(KWStyle.mute)
-                Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled)
+                Text(T("binder.empty.title")).font(KWStyle.head(30)).tracking(-0.6).accessibilityAddTraits(.isHeader).padding(.top, 32)
+                Text(T("binder.empty.body")).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute).padding(.top, 10)
+                Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled).padding(.top, 24)
             }
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(KWStyle.fg)
-            .padding(24)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.vertical, 24)
         }
     }
 
@@ -265,11 +264,10 @@ struct BinderView: View {
 /// Ordner zum Umblättern, je Seite neun Taschen.
 struct BinderBook: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     let cards: [CollectedCard]
     @Binding var sheetID: String?
 
-    private static let gap: CGFloat = 10
+    private static let gap: CGFloat = 13
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
@@ -278,16 +276,12 @@ struct BinderBook: View {
         GeometryReader { proxy in
             let pocket = Self.pocketWidth(in: proxy.size)
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    header(sheets: sheets, index: index)
+                VStack(alignment: .leading, spacing: 0) {
+                    if sheets.indices.contains(index) { header(sheets[index]).padding(.top, 14).padding(.bottom, 14) }
                     book(sheets, byID: byID, pocket: pocket)
-                    if sheets.count > 1 {
-                        Text(T("binder.page", index + 1, sheets.count))
-                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
-                            .frame(maxWidth: .infinity)
-                    }
+                    if sheets.count > 1 || sheets.first?.pageInSet != nil { pager(sheets, index: index).padding(.top, 8) }
                 }
-                .padding(.bottom, 12)
+                .padding(.bottom, 8)
             }
         }
         .foregroundStyle(KWStyle.fg)
@@ -295,60 +289,63 @@ struct BinderBook: View {
 
     /// So groß, dass neun Taschen ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize) -> CGFloat {
-        let byWidth = (size.width - 40 - 2 * gap) / 3
-        let byHeight = (size.height - 130 - 2 * gap) / 3 * cardAspect
+        let byWidth = (size.width - 2 * KWStyle.side - 2 * gap) / 3
+        let byHeight = (size.height - 116 - 2 * gap) / 3 * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
 
-    @ViewBuilder
-    private func header(sheets: [BinderSheet], index: Int) -> some View {
-        if sheets.indices.contains(index) {
-            let sheet = sheets[index]
-            VStack(alignment: .leading, spacing: 6) {
-                line(Text(sheet.set.isEmpty ? T("binder.noSet") : sheet.set).font(KWStyle.head(28, relativeTo: .title)),
-                     Text(progress(sheet)).font(KWStyle.body(15, relativeTo: .subheadline)))
-                if let total = sheet.total { SetRuler(owned: owned(sheet), total: total, page: pageRange(sheet)) }
+    private func header(_ sheet: BinderSheet) -> some View {
+        let title = Text(sheet.set.isEmpty ? T("binder.noSet") : sheet.set).font(KWStyle.head(22, relativeTo: .title2))
+        let count = Text(progress(sheet)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).monospacedDigit()
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                title.fixedSize()
+                Spacer(minLength: 0)
+                count.fixedSize()
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 6)
-        }
-    }
-
-    /// Eigene Nummern des Sets.
-    private func owned(_ sheet: BinderSheet) -> [Int] {
-        let set = sheet.set.lowercased()
-        let same = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == set }
-        return Array(Set(same.compactMap { BinderPages.printed($0.number)?.value })).sorted()
-    }
-
-    /// Nummern der offenen Seite, aus der ersten Tasche mit Nummer.
-    private func pageRange(_ sheet: BinderSheet) -> ClosedRange<Int>? {
-        for (slot, pocket) in sheet.pockets.enumerated() {
-            var number: Int?
-            switch pocket {
-            case .missing(let text): number = Int(text)
-            case .card(let id): number = cards.first { $0.id == id }.flatMap { BinderPages.printed($0.number)?.value }
-            case .free: number = nil
+            VStack(alignment: .leading, spacing: 2) {
+                title.fixedSize(horizontal: false, vertical: true)
+                count
             }
-            if let number, number > slot { return (number - slot)...(number - slot + BinderPages.perPage - 1) }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        return nil
-    }
-
-    private func line(_ left: Text, _ right: Text) -> some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            left.lineLimit(stacked ? nil : 1).minimumScaleFactor(0.7)
-            if !stacked { Spacer(minLength: 0) }
-            right.foregroundStyle(KWStyle.mute).monospacedDigit()
-        }
+        .padding(.horizontal, KWStyle.side)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func progress(_ sheet: BinderSheet) -> String {
         if let total = sheet.total { return T("binder.progress", sheet.owned, total) }
-        let count = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == sheet.set.lowercased() }.count
-        return TN("count.cards", count)
+        let set = sheet.set.lowercased()
+        let same = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == set }
+        return TN("count.cards", same.count)
+    }
+
+    /// „Seite 13 von 20“ mit zwei Pfeilen; Wischen geht auch. Geblättert wird nur durch Seiten, auf denen Karten stecken.
+    private func pager(_ sheets: [BinderSheet], index: Int) -> some View {
+        let shown = sheets[index].pageInSet ?? (page: index + 1, count: sheets.count)
+        return HStack(spacing: 0) {
+            arrow("chevron.left", T("binder.previous"), to: index - 1, in: sheets)
+            Text(T("binder.page", shown.page, shown.count))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+            arrow("chevron.right", T("binder.next"), to: index + 1, in: sheets)
+        }
+        .padding(.horizontal, 8)
+    }
+
+    private func arrow(_ symbol: String, _ label: String, to target: Int, in sheets: [BinderSheet]) -> some View {
+        KWIconButton(symbol: symbol, label: label) {
+            guard sheets.indices.contains(target) else { return }
+            Haptics.tick()
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { sheetID = sheets[target].id }
+        }
+        .disabled(!sheets.indices.contains(target))
+        .opacity(sheets.indices.contains(target) ? 1 : 0.35)
     }
 
     private func book(_ sheets: [BinderSheet], byID: [UUID: CollectedCard], pocket: CGFloat) -> some View {
@@ -384,7 +381,7 @@ struct BinderBook: View {
                 PocketFrame()
             }
         case .missing(let number):
-            PocketFrame(number: number, width: width)
+            PocketFrame(number: number)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("binder.missing", number))
         case .free:
@@ -396,7 +393,7 @@ struct BinderBook: View {
 /// Drei mal drei Taschen.
 struct PocketGrid<Pocket: View>: View {
     let width: CGFloat
-    var gap: CGFloat = 10
+    var gap: CGFloat = 13
     @ViewBuilder let pocket: (Int) -> Pocket
 
     var body: some View {
@@ -412,39 +409,23 @@ struct PocketGrid<Pocket: View>: View {
     }
 }
 
-/// Leere Ordnertasche: nur die vier Winkel, in der Mitte die fehlende Nummer.
+/// Leere Tasche: eine ruhige Fläche, in der Mitte die fehlende Nummer.
 struct PocketFrame: View {
     var number: String?
-    var width: CGFloat = 100
 
     var body: some View {
-        PocketCorners()
-            .stroke(KWStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-            .padding(1)
+        RoundedRectangle(cornerRadius: 5, style: .continuous)
+            .fill(KWStyle.soft)
             .overlay {
                 if let number {
                     Text(number)
-                        .font(.system(size: max(width * 0.17, 12), weight: .medium)).monospacedDigit()
+                        .font(.system(size: 17)).monospacedDigit()
                         .foregroundStyle(KWStyle.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(4)
                 }
             }
-    }
-}
-
-struct PocketCorners: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let arm = rect.width * 0.17, bend = rect.width * 0.05
-        let corners: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
-            (rect.minX, rect.minY, 1, 1), (rect.maxX, rect.minY, -1, 1), (rect.minX, rect.maxY, 1, -1), (rect.maxX, rect.maxY, -1, -1)
-        ]
-        for (x, y, dx, dy) in corners {
-            path.move(to: CGPoint(x: x, y: y + dy * arm))
-            path.addLine(to: CGPoint(x: x, y: y + dy * bend))
-            path.addQuadCurve(to: CGPoint(x: x + dx * bend, y: y), control: CGPoint(x: x, y: y))
-            path.addLine(to: CGPoint(x: x + dx * arm, y: y))
-        }
-        return path
     }
 }
 
@@ -456,23 +437,27 @@ struct FilledPocket: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous)
+        let spoken = [card.name, card.number, card.quantity > 1 ? T("result.quantity", card.quantity) : "",
+                      Valuation.priceText(card.priceBasis, currency: card.currencyCode)]
         CardThumb(data: card.photo, name: card.name, width: width)
             .overlay {
                 if !reduceMotion, card.analysis?.card.isFoil == true { HoloShine().clipShape(shape) }
             }
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .topTrailing) {
                 if card.quantity > 1 {
-                    Text(verbatim: "×\(card.quantity)")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(KWStyle.fg)
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(KWStyle.card, in: Capsule())
-                        .padding(5)
+                    Text(verbatim: "\(card.quantity)×")
+                        .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                        // Liegt auf dem Kartenbild und bleibt darum auch im dunklen Modus weiß.
+                        .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
+                        .padding(.horizontal, 8)
+                        .frame(height: 22)
+                        .background(.white, in: Capsule())
+                        .padding(6)
                 }
             }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([card.name, card.number, Valuation.priceText(card.priceBasis, currency: card.currencyCode)].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityLabel(spoken.filter { !$0.isEmpty }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
     }
 }
@@ -483,11 +468,11 @@ struct CoinCell: View {
 
     var body: some View {
         let basis = coin.priceBasis
-        VStack(spacing: 6) {
-            CoinPicture(data: coin.photo, size: 88)
-            Text(coin.name).font(KWStyle.body(14, weight: .semibold, relativeTo: .subheadline)).lineLimit(2)
+        VStack(spacing: 0) {
+            CoinPicture(data: coin.photo, size: 96).padding(.bottom, 8)
+            Text(coin.name).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).lineLimit(2)
             Text(Valuation.priceText(basis, currency: coin.currencyCode))
-                .font(basis.isProven ? KWStyle.price(14) : KWStyle.body(14, relativeTo: .subheadline))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit()
                 .foregroundStyle(basis.isProven ? KWStyle.fg : KWStyle.mute)
         }
         .multilineTextAlignment(.center)

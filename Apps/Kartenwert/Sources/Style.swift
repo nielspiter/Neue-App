@@ -2,85 +2,86 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil von Valtago: ruhiger, kühler Grund, darauf die Karten als das Bunteste im Bild. Systemschrift, große Zahlen und Messwerte breit,
-/// fast schwarze Knöpfe, ein Blau nur für Auswahl, Links und die Verlaufslinie. Keine Farbverläufe auf Flächen.
+/// Grundstil von Valtago: Die Karte liegt frei auf Weiß und ist das einzig Bunte. Systemschrift, große Zahlen sehr leicht,
+/// fast schwarze Knöpfe, ein Blau nur für Randmaß, Auswahl, Links und die Verlaufslinie. Keine Kästen, keine Farbverläufe auf Flächen.
 /// Alle Farben, Schriften und Maße stehen nur hier und in `AppRecipe.theme`.
 enum KWStyle {
     // MARK: Farben (hell / dunkel)
 
     /// Bildschirmgrund.
-    static let bg = dynamic(0xF7F9FC, 0x0B0B0F)
-    /// Karten-Flächen und Listen.
-    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let bg = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Zeile auf Fläche, Umschalter, leere Tasche, zweiter Knopf.
+    static let soft = dynamic(0xF5F6F9, 0x17181D)
+    /// Gewählter Teil eines Umschalters.
+    static let lift = dynamic(0xFFFFFF, 0x2B2D36)
     /// Schrift und Hauptknöpfe.
-    static let fg = dynamic(0x14181F, 0xF2F3F5)
+    static let fg = dynamic(0x111317, 0xF3F4F7)
     /// Schrift auf `fg`.
-    static let onFg = dynamic(0xFFFFFF, 0x14181F)
+    static let onFg = dynamic(0xFFFFFF, 0x111317)
     /// Nebentext: Quelle, Abrufzeit, Kleinschrift.
-    static let mute = dynamic(0x5B6673, 0x9CA3AF)
+    static let mute = dynamic(0x5F6673, 0xA0A6B2)
     /// Trennlinien.
-    static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent: Auswahl, Links, Verlaufslinie.
-    static let ac = dynamic(0x4B5BE0, 0x8F98FF)
+    static let line = dynamic(0xE9EAEE, 0x26282F)
+    /// Akzent: Randmaß, Auswahl, Links, Verlaufslinie.
+    static let ac = dynamic(0x4F5BFF, 0x8F98FF)
     /// Helle Tönung des Akzents (gewählte Zeilen).
-    static let acTint = dynamic(0xEEF0FF, 0x1A1D3A)
-    /// Zuwachs (nur die Zahl); Verluste bleiben grau.
-    static let gain = dynamic(0x0B7A3B, 0x3CCB7F)
+    static let acTint = dynamic(0xEEF0FF, 0x1D2040)
     /// Schrift auf `ac`.
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Lieblingskarte und „Grading lohnt sich“.
-    static let gold = dynamic(0x9A6B00, 0xF5C431)
-    /// Hinweise, die man lesen sollte.
-    static let warn = dynamic(0x9A6400, 0xF2C14E)
-    /// Leere Teile von Balken und Umschaltern.
-    static let track = dynamic(0xE6EAF0, 0x2A2C33)
-    /// Neutrale Fläche für Bilder ohne Foto.
-    static let soft = dynamic(0xEEF1F5, 0x23252C)
-    /// Linie der Ordnertaschen.
-    static let pocket = dynamic(0xDDE3EA, 0x343843)
-    /// Teilstriche der Lineale und die Winkel leerer Taschen.
-    static let tick = dynamic(0xB4BECA, 0x4A5060)
+    /// Getönter Kartenrand beim Messen, auf jedem Foto gleich.
+    static let margin = Color(uiColor: uiColor(0x7C86FF)).opacity(0.62)
+    /// Zuwachs (nur die Zahl); Verluste bleiben grau.
+    static let gain = dynamic(0x0B7A3B, 0x45CF86)
+    /// Löschen.
+    static let red = dynamic(0xC8303A, 0xFF7A80)
     /// Gesperrter Knopf: deutlich blasser, die Schrift bleibt lesbar.
-    static let off = dynamic(0xDDE3EA, 0x2A2C33)
-    static let onOff = dynamic(0x4A5360, 0xB4BAC4)
-    /// Achsentext im Diagramm.
-    static let axis = dynamic(0x5B6673, 0x9CA3AF)
+    static let off = dynamic(0xE3E5EB, 0x2B2D36)
+    static let onOff = dynamic(0x4A5160, 0xB4BAC4)
+    /// Rand eines leeren Auswahlkreises.
+    static let ring = dynamic(0x8A909C, 0x7A808C)
+    /// Weicher Schatten unter der Hauptkarte.
+    static let shade = dynamic(0x111328, 0x000000)
 
     // MARK: Maße
 
+    static let side: CGFloat = 20
     static let radius: CGFloat = 20
     static let hairline: CGFloat = 1
 
-    // MARK: Schriften (Systemschrift SF Pro, Zahlen SF Pro Expanded)
+    // MARK: Schriften (Systemschrift SF Pro)
 
-    /// Titel: halbfett. Ab 36 pt eine große Zahl.
+    /// Titel: halbfett.
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        if size >= 36 { return number(size, relativeTo: style) }
-        return .system(size: scaled(size, style), weight: .semibold)
+        .system(size: scaled(size, style), weight: .semibold)
     }
 
-    /// Große Wertzahl. Sie ist schon groß und wächst darum nur um höchstens 30 %.
+    /// Große, sehr leichte Zahl. Sie ist schon groß und wächst darum nur um höchstens 27 % (52 → 66).
     static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        Font.system(size: min(scaled(size, style), size * 1.3), weight: .semibold).width(.expanded).monospacedDigit()
+        Font.system(size: min(scaled(size, style), size * 1.27), weight: .light).monospacedDigit()
     }
 
-    /// Messwerte und Noten: dieselbe breite Ziffernform wie der Preis.
+    /// Messwerte und Noten.
     static func figure(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        Font.system(size: scaled(size, style), weight: .semibold).width(.expanded).monospacedDigit()
+        Font.system(size: scaled(size, style), weight: .regular).monospacedDigit()
     }
 
     /// Preise in Listen und Zeilen.
     static func price(_ size: CGFloat, relativeTo style: Font.TextStyle = .subheadline) -> Font {
-        Font.system(size: scaled(size, style), weight: .semibold).monospacedDigit()
+        Font.system(size: scaled(size, style), weight: .medium).monospacedDigit()
     }
 
     static func body(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        .system(size: scaled(size, style), weight: weight == .bold ? .semibold : weight)
+        .system(size: scaled(size, style), weight: weight)
     }
 
-    /// Wächst mit der eingestellten Schriftgröße (wie `relativeTo` bei eigenen Schriften).
+    /// Größte Schrift der App. Darüber brächen Wörter wie „Zentrierung“ mitten im Wort.
+    static let largestText: DynamicTypeSize = .accessibility3
+    private static let largestTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraLarge)
+
+    /// Wächst mit der eingestellten Schriftgröße (wie `relativeTo` bei eigenen Schriften), höchstens bis `largestText`.
     static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
-        UIFontMetrics(forTextStyle: uiTextStyle(style)).scaledValue(for: size)
+        let metrics = UIFontMetrics(forTextStyle: uiTextStyle(style))
+        return min(metrics.scaledValue(for: size), metrics.scaledValue(for: size, compatibleWith: largestTraits))
     }
 
     static func uiTextStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
@@ -141,6 +142,7 @@ extension View {
     /// Bildschirmgrund.
     func kwScreen() -> some View {
         background(KWStyle.bg.ignoresSafeArea())
+            .toolbarBackground(KWStyle.bg, for: .navigationBar)
     }
 
     /// Für Bildschirme ohne Titelleiste: Beim Rollen verschwindet der Inhalt unter der Uhr, statt sich mit ihr zu mischen.
@@ -150,27 +152,65 @@ extension View {
         }
     }
 
-    /// Weiße Fläche mit feiner Linie, ohne Schatten.
-    func kwCard() -> some View {
-        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
-        return background(KWStyle.card, in: shape)
-            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+    /// Ruhige Fläche für Texte zum Kopieren.
+    func kwSurface(_ radius: CGFloat = 18) -> some View {
+        background(KWStyle.soft, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+
+    /// Weicher Schatten der Hauptkarte.
+    func kwShade(_ strength: Double = 1) -> some View {
+        shadow(color: KWStyle.shade.opacity(0.3 * strength), radius: 20 * strength, y: 16 * strength)
+    }
+
+    /// Fester Knopf am unteren Rand: Grund deckend, darüber läuft der Inhalt weich aus. Bei großer Schrift rollt der Knopf
+    /// stattdessen mit (`KWPage`).
+    func kwBottomBar() -> some View {
+        padding(.horizontal, KWStyle.side)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity)
+            .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                    .offset(y: -28)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }
 
-/// Inhalt auf weißer Fläche.
-struct KWPanel<Content: View>: View {
+/// Rollende Seite mit einem festen Knopf unten. Bei großer Schrift steht der Knopf am Ende des Inhalts und rollt mit,
+/// damit er nicht den halben Bildschirm verdeckt.
+struct KWPage<Content: View, Dock: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var top: CGFloat = 8
     @ViewBuilder var content: Content
+    @ViewBuilder var dock: Dock
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
-            .padding(18)
+        let rolls = typeSize.isAccessibilitySize
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                content
+                if rolls { dock.padding(.top, 28) }
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .kwCard()
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.top, top)
+            .padding(.bottom, 32)
+        }
+        .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !rolls { dock.kwBottomBar() }
+        }
+        .kwScreen()
     }
 }
 
-/// Abschnittstitel.
+/// Abschnittstitel, rechts auf Wunsch ein Betrag.
 struct KWSectionTitle: View {
     let text: String
     var trailing: String?
@@ -181,23 +221,31 @@ struct KWSectionTitle: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline) {
-                Text(text)
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                    .foregroundStyle(KWStyle.fg)
-                Spacer(minLength: 8)
-                if let trailing {
-                    Text(trailing)
-                        .font(KWStyle.body(13, relativeTo: .footnote))
-                        .foregroundStyle(KWStyle.mute)
-                        .multilineTextAlignment(.trailing)
-                }
+                title.fixedSize()
+                Spacer(minLength: 12)
+                amount.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                title.fixedSize(horizontal: false, vertical: true)
+                amount
             }
         }
-        .padding(.top, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    private var title: some View {
+        Text(text).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)).foregroundStyle(KWStyle.fg)
+    }
+
+    @ViewBuilder
+    private var amount: some View {
+        if let trailing {
+            Text(trailing).font(KWStyle.price(17, relativeTo: .headline)).foregroundStyle(KWStyle.fg)
+        }
     }
 }
 
@@ -211,41 +259,116 @@ struct KWHairline: View {
     }
 }
 
+/// Runder Knopf ohne Fläche für Zurück, Schließen und Ähnliches, 44 groß.
+struct KWIconButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(KWStyle.fg)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Umschalter mit zwei bis drei Wörtern: Pille 36 hoch, Tippfläche 44.
+struct KWSwitch<Value: Hashable>: View {
+    let label: String
+    let options: [(value: Value, title: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.value) { option in
+                let isOn = option.value == selection
+                Button {
+                    guard !isOn else { return }
+                    Haptics.tick()
+                    selection = option.value
+                } label: {
+                    Text(option.title)
+                        .font(KWStyle.body(15, weight: isOn ? .semibold : .medium, relativeTo: .subheadline))
+                        .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .background {
+                            if isOn { Capsule().fill(KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1) }
+                        }
+                        .padding(.vertical, 7)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 3)
+        .background { Capsule().fill(KWStyle.soft).padding(.vertical, 4) }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}
+
 // MARK: - Knöpfe
 
-/// Hauptknopf: fast schwarze Pille.
+/// Hauptknopf: fast schwarze Pille, 54 hoch.
 struct KWFilledButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(KWStyle.body(16, weight: .bold, relativeTo: .headline))
+            .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
             .foregroundStyle(isEnabled ? KWStyle.onFg : KWStyle.onOff)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 14)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(isEnabled ? KWStyle.fg : KWStyle.off, in: Capsule())
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(isEnabled ? KWStyle.fg : KWStyle.off, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
-/// Zweiter Knopf: weiße Pille mit feiner Linie.
-struct KWOutlineButtonStyle: ButtonStyle {
+/// Zweiter Knopf: ruhige Fläche ohne Kontur.
+struct KWSoftButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule()
-        return configuration.label
-            .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
+        configuration.label
+            .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
             .foregroundStyle(isEnabled ? KWStyle.fg : KWStyle.onOff)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 14)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(KWStyle.card, in: shape)
-            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline) }
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Textlink im Akzent, 44 hoch.
+struct KWLinkButtonStyle: ButtonStyle {
+    var size: CGFloat = 15
+    var isCentered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KWStyle.body(size, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.ac)
+            .multilineTextAlignment(isCentered ? .center : .leading)
+            .frame(maxWidth: isCentered ? .infinity : nil, minHeight: 44)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
@@ -253,26 +376,26 @@ extension ButtonStyle where Self == KWFilledButtonStyle {
     static var kwFilled: KWFilledButtonStyle { KWFilledButtonStyle() }
 }
 
-extension ButtonStyle where Self == KWOutlineButtonStyle {
-    static var kwOutline: KWOutlineButtonStyle { KWOutlineButtonStyle() }
+extension ButtonStyle where Self == KWSoftButtonStyle {
+    static var kwSoft: KWSoftButtonStyle { KWSoftButtonStyle() }
 }
 
-/// Zwei Knöpfe nebeneinander; bei großer Schrift rutschen sie untereinander.
+extension ButtonStyle where Self == KWLinkButtonStyle {
+    static var kwLink: KWLinkButtonStyle { KWLinkButtonStyle() }
+    static var kwCenteredLink: KWLinkButtonStyle { KWLinkButtonStyle(isCentered: true) }
+}
+
+/// Zwei gleich breite Knöpfe nebeneinander; bei großer Schrift untereinander.
 struct KWButtonPair<First: View, Second: View>: View {
-    var spacing: CGFloat = 10
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder var first: First
     @ViewBuilder var second: Second
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: spacing) {
-                first
-                second
-            }
-            VStack(spacing: spacing) {
-                first
-                second
-            }
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            first
+            second
         }
     }
 }

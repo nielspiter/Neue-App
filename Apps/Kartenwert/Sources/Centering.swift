@@ -48,13 +48,20 @@ struct CenteringGuides: Codable, Equatable {
     var horizontal: Int { Self.share(left, right) }
     var vertical: Int { Self.share(top, bottom) }
 
-    static func text(_ share: Int) -> String { "\(share)\u{00A0}:\u{00A0}\(100 - share)" }
+    /// Zahl an einer Seite der Karte: links 56, rechts 44.
+    func value(_ side: Side) -> Int {
+        switch side {
+        case .left: return horizontal
+        case .right: return 100 - horizontal
+        case .top: return vertical
+        case .bottom: return 100 - vertical
+        }
+    }
+
+    static func text(_ share: Int) -> String { "\(share):\(100 - share)" }
 
     /// Das ungünstigere der beiden Verhältnisse; bei Gleichstand links zu rechts.
     var worst: Int { abs(vertical - 50) > abs(horizontal - 50) ? vertical : horizontal }
-
-    /// Lage der Marke auf dem Lineal: −1 bis 1, die Enden stehen für 80 : 20.
-    static func offset(_ share: Int) -> Double { min(max(Double(share - 50) / 30, -1), 1) }
 }
 
 /// Die vier Dinge, nach denen man den Zustand einer Karte beurteilt.
@@ -65,5 +72,11 @@ enum InspectionPart: String, CaseIterable, Identifiable {
 
     func score(_ condition: CardCondition) -> Int {
         condition.parts.first { $0.key == rawValue }?.value ?? 0
+    }
+
+    /// Zu welchem Prüfpunkt die gefundenen Spuren stehen: dem mit der niedrigsten Note, die Zentrierung zählt nicht mit.
+    static func weakest(_ condition: CardCondition) -> InspectionPart {
+        let visible: [InspectionPart] = [.corners, .edges, .surface]
+        return visible.min { $0.score(condition) < $1.score(condition) } ?? .corners
     }
 }

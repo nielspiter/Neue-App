@@ -32,7 +32,7 @@
 "binder.noMatch" = "Keine Karte passt zur Suche.";
 "binder.noSet" = "Ohne Set";
 "binder.page" = "Seite %1$d von %2$d";
-"binder.progress" = "%1$d von %2$d";
+"binder.progress" = "%1$d von %2$d Karten";
 "binder.refresh" = "Marktpreise abrufen";
 "binder.refresh.none" = "Hier gibt es gerade nichts abzurufen. Marktpreise fragen wir je Karte höchstens einmal am Tag ab.";
 "binder.refresh.nothing" = "Keine neuen Marktpreise gefunden.";
@@ -45,6 +45,8 @@
 "binder.sort.name" = "Nach Name";
 "binder.sort.newest" = "Neueste zuerst";
 "binder.sort.value" = "Wertvollste zuerst";
+"binder.previous" = "Vorige Seite";
+"binder.next" = "Nächste Seite";
 
 /* bundle */
 "bundle.condition" = "Zustand gemischt, bitte die Fotos ansehen. Privatverkauf, keine Rücknahme.";
@@ -61,9 +63,9 @@
 
 /* center */
 "center.again" = "Neu messen";
-"center.help" = "Zieh die Linien auf den Rand des Bildes. Genau mittig wäre 50 : 50.";
+"center.help" = "Zieh die Linien auf den Rand des Bildes. Genau mittig wäre 50:50.";
 "center.leftRight" = "links zu rechts";
-"center.measure" = "Zentrierung selbst messen";
+"center.measure" = "Zentrierung messen";
 "center.none" = "Nach Foto geschätzt. Mit vier Linien misst du es genau nach.";
 "center.result" = "Von dir gemessen: %1$@ links zu rechts, %2$@ oben zu unten.";
 "center.topBottom" = "oben zu unten";
@@ -88,6 +90,7 @@
 "choose.take" = "Diese Ausgabe nehmen";
 "choose.unsure" = "Weiß nicht";
 "choose.yes" = "Ja";
+"choose.edge" = "Unterer Rand deiner Karte, vergrößert";
 
 /* coin */
 "coin.choose.navTitle" = "Münze prüfen";
@@ -104,7 +107,7 @@
 "coin.grade.uncirculated" = "Stempelglanz";
 "coin.grade.very_fine" = "Sehr schön";
 "coin.grams" = "%@ g";
-"coin.metal" = "Metall";
+"coin.metal" = "Metall und Gewicht";
 "coin.mintMark" = "Prägezeichen %@";
 "coin.next" = "Nächste Münze";
 "coin.none.body" = "Lege eine einzelne Münze flach hin und fotografiere sie von oben, ohne Spiegelung.";
@@ -119,10 +122,11 @@
 "coin.scan.step.1" = "Land und Jahr lesen";
 "coin.scan.step.2" = "Prägezeichen und Zustand ansehen";
 "coin.scan.step.3" = "Seltenheit einschätzen";
-"coin.scan.tip.1" = "Münze auf einen ruhigen, dunklen Untergrund legen";
-"coin.scan.tip.2" = "Von oben, das ganze Rund im Bild";
-"coin.scan.tip.3" = "Kein Blitz, kein Spiegeln";
 "coin.scan.title" = "Münze fotografieren";
+"coin.condition" = "Zustand nach dem Foto";
+"coin.price.change" = "Preis ändern";
+"coin.price.add" = "Preis eintragen";
+"coin.scan.tip" = "Ganze Münze im Kreis, ohne Spiegeln";
 
 /* common */
 "common.cancel" = "Abbrechen";
@@ -145,6 +149,12 @@
 "count.cards.few" = "%d Karten";
 "count.cards.one" = "%d Karte";
 "count.cards.other" = "%d Karten";
+"count.pieces.one" = "%d Stück";
+"count.pieces.few" = "%d Stück";
+"count.pieces.other" = "%d Stück";
+"count.coins.one" = "%d Münze";
+"count.coins.few" = "%d Münzen";
+"count.coins.other" = "%d Münzen";
 
 /* csv */
 "csv.asOf" = "Stand";
@@ -171,6 +181,7 @@
 "demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
 "demo.flaw" = "Kleine helle Stelle an der Ecke unten links";
 "demo.source" = "Beispiel-Datenbank";
+"demo.variant" = "Glanzkarte";
 
 /* detail */
 "detail.added" = "In der Sammlung seit %@";
@@ -195,7 +206,6 @@
 "example.tag" = "Beispiel mit erfundenen Karten";
 
 /* fix */
-"fix.button" = "Stimmt etwas nicht? Angaben ändern";
 "fix.condition" = "Zustand";
 "fix.footer" = "Die Änderung bleibt auf deinem iPhone. Wird es eine andere Ausgabe, gilt der alte Preis nicht mehr.";
 "fix.language" = "Sprache";
@@ -207,6 +217,7 @@
 "fix.title" = "Angaben ändern";
 "fix.variant" = "Variante";
 "fix.variant.ph" = "z. B. Holo, Reverse Holo, 1. Auflage";
+"fix.short" = "Ändern";
 
 /* game */
 "game.other" = "Sammelkarte";
@@ -234,6 +245,13 @@
 "grade.poor" = "Poor (stark bespielt)";
 "grade.poor.help" = "Stark bespielt: Knicke, Risse oder Flecken.";
 "grade.poor.short" = "PO";
+"grade.mint.word" = "wie neu";
+"grade.near_mint.word" = "fast neu";
+"grade.excellent.word" = "sehr gut";
+"grade.good.word" = "gut";
+"grade.light_played.word" = "leicht bespielt";
+"grade.played.word" = "bespielt";
+"grade.poor.word" = "stark bespielt";
 
 /* grading */
 "grading.expected" = "Mögliche Note nach dem Foto: %@";
@@ -251,18 +269,20 @@
 "history.a11y.few" = "Verlauf über %d Monate";
 "history.a11y.one" = "Verlauf über %d Monat";
 "history.a11y.other" = "Verlauf über %d Monate";
-"history.change" = "%1$@ seit %2$@ bei denselben Karten";
 "history.month" = "Monat";
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
 "history.title" = "Marktpreise über die Zeit";
 "history.value" = "Wert";
+"history.change.one" = "%1$@ seit %2$@ bei %3$d Karte";
+"history.change.few" = "%1$@ seit %2$@ bei denselben %3$d Karten";
+"history.change.other" = "%1$@ seit %2$@ bei denselben %3$d Karten";
 
 /* inspect */
 "inspect.corner.bl" = "Ecke unten links";
 "inspect.corner.br" = "Ecke unten rechts";
 "inspect.corner.tl" = "Ecke oben links";
 "inspect.corner.tr" = "Ecke oben rechts";
-"inspect.corners" = "Achte auf helle Punkte und runde Spitzen.";
+"inspect.corners" = "Achte auf helle Punkte und runde Spitzen. Kleine Kratzer sieht man oft erst unter Licht.";
 "inspect.edge.bottom" = "unten";
 "inspect.edge.left" = "links";
 "inspect.edge.right" = "rechts";
@@ -275,6 +295,7 @@
 /* kind */
 "kind.coin" = "Münze";
 "kind.coins" = "Münzen";
+"kind.card" = "Karte";
 
 /* listing */
 "listing.button" = "Karte verkaufen";
@@ -301,7 +322,6 @@
 
 /* lookup */
 "lookup.button" = "Preis ohne Foto nachsehen";
-"lookup.caveat" = "Gilt für gut erhaltene Karten. Die Sprache trennt die Datenbank nicht.";
 "lookup.foil" = "Glänzend (Foil/Holo)";
 "lookup.footer" = "Kostenlos und ohne Foto. Die Angaben gehen nur an die Karten-Datenbank (Scryfall, TCGdex oder YGOPRODeck), nicht an die KI. Preise in Euro.";
 "lookup.game" = "Spiel";
@@ -323,7 +343,7 @@
 "metal.silver" = "Silber";
 
 /* next */
-"next.confirm.body" = "Die Ausgabe ist noch nicht sicher. Schau kurz nach, dann kann sie einen Preis bekommen.";
+"next.confirm.body" = "Ausgabe kurz bestätigen";
 "next.confirm.title" = "Ist das „%@“?";
 "next.price.body" = "Sieh dir echte Verkäufe an und trag den Preis ein.";
 "next.price.title" = "Was ist „%@“ wert?";
@@ -339,10 +359,21 @@
 "own.label" = "Mein Preis je Karte";
 
 /* paywall */
-"paywall.free" = "Sammlung, Marktpreise und Tabelle bleiben ohne Abo frei.";
+"paywall.free" = "Sammlung und Marktpreise bleiben ohne Abo frei.";
 "paywall.headline" = "Den ganzen Karton durchsehen";
-"paywall.perMonth" = "%@ im Monat";
+"paywall.perMonth" = "das sind %@ im Monat";
 "paywall.sub" = "Unbegrenzt Karten und Münzen per Foto bestimmen.";
+"paywall.year" = "Jahr";
+"paywall.month" = "Monat";
+"paywall.inYear" = "im Jahr";
+"paywall.inMonth" = "im Monat";
+"paywall.terms.year" = "Ab %1$@: %2$@ im Jahr. Jederzeit kündbar.";
+"paywall.terms.month" = "Ab %1$@: %2$@ im Monat. Jederzeit kündbar.";
+"paywall.plain.year" = "%@ im Jahr. Verlängert sich automatisch, jederzeit kündbar.";
+"paywall.plain.month" = "%@ im Monat. Verlängert sich automatisch, jederzeit kündbar.";
+"paywall.used" = "Deine %d Gratis-Bestimmungen sind aufgebraucht. Mit Premium bestimmst du unbegrenzt.";
+"paywall.link.restore" = "Wiederherstellen";
+"paywall.link.terms" = "Bedingungen";
 
 /* pile */
 "pile.hint" = "Zum Ablegen jede einzeln fotografieren.";
@@ -354,14 +385,17 @@
 "price.alsoMarket" = "Marktpreis: %1$@ (%2$@)";
 "price.open.detail" = "Einen Preis gibt es erst, wenn die Ausgabe feststeht.";
 "price.open.title" = "Ausgabe noch offen";
-"price.own.detail" = "Von dir eingetragen am %@";
-"price.range.note" = "Marktpreis %@. Die Spanne zeigt die Durchschnitte von gestern, 7 und 30 Tagen.";
+"price.own.detail" = "Dein Preis, eingetragen am %@";
+"price.range.note" = "Die Spanne zeigt die Durchschnitte von gestern, 7 und 30 Tagen.";
 "price.unknown.coin" = "Für Münzen gibt es keine freie Preis-Datenbank.";
 "price.unknown.database" = "Zu genau dieser Ausgabe haben wir keinen Marktpreis gefunden.";
 "price.unknown.detail" = "Für diese Karte gibt es keine freie Preis-Datenbank.";
 "price.unknown.look" = "Ein Blick auf echte Verkäufe kann sich hier lohnen.";
 "price.unknown.title" = "Preis unbekannt";
 "price.unknown.yugioh" = "Von dieser Karte gibt es mehrere Ausgaben, die Datenbank nennt aber nur einen gemeinsamen Preis. Den zeigen wir nicht.";
+"price.market" = "Marktpreis %@, gilt für gut erhaltene Karten";
+"price.market.short" = "Marktpreis %@.";
+"price.market.single" = "Gilt für gut erhaltene Karten";
 
 /* profile */
 "profile.gradingCost" = "Kosten für Grading";
@@ -371,6 +405,10 @@
 "profile.language.system" = "Wie das iPhone";
 "profile.sources" = "Herkunft der Preise";
 "profile.sources.body" = "Welche Karte oder Münze es ist und wie gut sie erhalten ist, schätzt eine KI nach deinem Foto. Das Foto wird dafür übertragen und von uns nicht gespeichert; der KI-Dienst kann Anfragen kurz vorhalten. Preise stammen nie von der KI: Marktpreise kommen aus freien Karten-Datenbanken (Scryfall, TCGdex, YGOPRODeck). Dorthin gehen nur Name, Set, Nummer und Sprache der Karte, nie dein Foto. Alles andere trägst du selbst ein.";
+"profile.premium" = "Mehr auswerten mit Premium";
+"profile.export" = "Sammlung als Tabelle teilen";
+"profile.privacy" = "Datenschutz";
+"profile.support" = "Hilfeseite öffnen";
 
 /* q */
 "q.collects.game" = "Spielkarten";
@@ -397,19 +435,19 @@
 
 /* rarity */
 "rarity.title" = "Seltenheit";
-"rarity.word.1" = "sehr häufig";
-"rarity.word.2" = "häufig";
-"rarity.word.3" = "mittel";
-"rarity.word.4" = "selten";
-"rarity.word.5" = "sehr selten";
+"rarity.word.1" = "Sehr häufig";
+"rarity.word.2" = "Häufig";
+"rarity.word.3" = "Mittel";
+"rarity.word.4" = "Selten";
+"rarity.word.5" = "Sehr selten";
 
 /* receipt */
-"receipt.ends" = "Gekündigt, läuft bis %@";
-"receipt.firstPayment" = "Erste Abbuchung am %@";
+"receipt.ends" = "Premium, gekündigt, läuft bis %@";
+"receipt.firstPayment" = "Premium, erste Abbuchung am %@";
 "receipt.monthly" = "Monatsabo";
-"receipt.next" = "Nächste Abbuchung am %@";
+"receipt.next" = "Premium, nächste Abbuchung am %@";
 "receipt.premium" = "Premium";
-"receipt.until" = "Laufender Zeitraum bis %@";
+"receipt.until" = "Premium, laufender Zeitraum bis %@";
 "receipt.yearly" = "Jahresabo";
 
 /* result */
@@ -417,8 +455,7 @@
 "result.added" = "Liegt in deiner Sammlung";
 "result.authenticity" = "Echtheit prüfen";
 "result.authenticity.body" = "Etwas wirkt ungewöhnlich. Vergleiche die Karte mit einem sicheren Exemplar, bevor du sie kaufst oder verkaufst.";
-"result.condition" = "Zustand";
-"result.conditionLine" = "Zustand nach dem Foto: %@";
+"result.conditionLine" = "Zustand: %@";
 "result.demo" = "Das ist ein erfundenes Beispiel.";
 "result.discard" = "Verwerfen";
 "result.discard.title" = "Diese Karte ist noch nicht abgelegt.";
@@ -429,6 +466,7 @@
 "result.none.title" = "Keine Sammelkarte erkannt";
 "result.open" = "Ansehen";
 "result.quantity" = "Anzahl: %d";
+"result.conditionNote" = "nach dem Foto, bis 10";
 
 /* road */
 "road.fifty" = "50 verschiedene Karten";
@@ -454,19 +492,18 @@
 "scan.step.1" = "Lese Name und Set …";
 "scan.step.2" = "Prüfe Ecken, Kanten und Oberfläche …";
 "scan.step.3" = "Vergleiche Ausgaben …";
-"scan.tip.1" = "Karte flach auf einen dunklen, ruhigen Untergrund legen.";
-"scan.tip.2" = "Ohne Hülle fotografieren, wenn es geht: Hüllen spiegeln.";
-"scan.tip.3" = "Name und Nummer unten auf der Karte sollen scharf sein.";
 "scan.title" = "Karte fotografieren";
-"scan.toCard" = "Lieber eine Karte";
-"scan.toCoin" = "Lieber eine Münze";
+"scan.tip" = "Name und Nummer unten sollen scharf sein";
+"scan.freeWord" = "gratis";
+"scan.privacy" = "Dein Foto wird nur zur Auswertung übertragen.";
 
 /* shell */
 "shell.identify" = "Karte oder Münze bestimmen";
 
 /* sold */
-"sold.button" = "Echte Verkäufe ansehen";
 "sold.footnote" = "Öffnet eBay im Browser. Dabei gehen die Suchwörter, zum Beispiel Name und Nummer, an eBay.";
+"sold.cards" = "Verkaufte Karten ansehen";
+"sold.coins" = "Verkaufte Münzen ansehen";
 
 /* start */
 "start.empty" = "Fotografiere eine Karte oder Münze. Du siehst, welche Ausgabe es ist, und einen Preis nur mit Quelle.";
@@ -476,9 +513,12 @@
 "start.free.one" = "Noch %d Bestimmung gratis";
 "start.free.other" = "Noch %d Bestimmungen gratis";
 "start.noPrice" = "Noch kein Preis";
-"start.priced" = "%1$d von %2$d mit Preis";
 "start.recent" = "Zuletzt bestimmt";
 "start.scan" = "Karte oder Münze fotografieren";
+"start.total" = "Deine Sammlung";
+"start.priced.one" = "%1$d von %2$d Stück mit Preis";
+"start.priced.few" = "%1$d von %2$d Stück mit Preis";
+"start.priced.other" = "%1$d von %2$d Stück mit Preis";
 
 /* storage */
 "storage.binder" = "Ordner";
@@ -506,7 +546,6 @@
 "value.badge.open" = "Noch offen";
 "value.badges" = "Abzeichen";
 "value.badges.count" = "%1$d von %2$d";
-"value.byGame" = "Wert nach Art";
 "value.empty.body" = "Fotografiere deine Karten und Münzen. Hier siehst du dann, was sie zusammen wert sind.";
 "value.empty.title" = "Noch nichts zu zählen";
 "value.foreign.few" = "%d Stück in anderer Währung zählen nicht mit.";
@@ -514,3 +553,10 @@
 "value.foreign.other" = "%d Stück in anderer Währung zählen nicht mit.";
 "value.sources" = "%1$d aus Datenbanken, %2$d von dir eingetragen";
 "value.trade.title" = "Zum Verkaufen vorgemerkt";
+"value.more" = "Mehr wert als bezahlt";
+"value.less" = "Weniger wert als bezahlt";
+"value.paidLine.one" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
+"value.paidLine.few" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
+"value.paidLine.other" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
+"value.where" = "Wo der Wert steckt";
+"value.where.sub" = "Je größer das Bild, desto mehr wert";

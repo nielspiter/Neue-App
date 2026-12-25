@@ -26,7 +26,7 @@
   mit belegtem Preis. Fix „Kein belegter Preis“ doppelt gebaut (Prüflauf 49929276860 grün), Fotos neu.
 - **16.12. ca. 22:00 Wien – neuester Stand:** Blindtests R5 (73) und R6 (74) eingearbeitet (Commits 7c63ac03, c4854776: Foto als Held, Abzeichen,
   Linien-Verlauf „Karten mit Marktpreis“, Akzent **#4F5BFF**, Schriftstufen). Prüfläufe grün, **TestFlight 49896527713 grün**. Echte App-Bildschirmfotos
-  in 8 Sprachen (`screenshots.txt` Zeilen `L-<sprache>-…`, Ergebnis `docs/screenshots/Kartenwert-L-*.jpg`). Münz-Beispielfoto `DemoPhotos/demo-coin.jpg`
+  in 8 Sprachen (`screenshots.txt` Zeilen `L-<sprache>-…`, Ergebnis `docs/screenshots/Kartenwert-L-*.jpg`). Münz-Beispielfoto `DemoPhotos/demo-coin.png`
   (`-qaPhoto demo-coin`), Sicherheits-Stufen des Kerns per `AppConfig(texts:)` in 8 Sprachen (Commit 73e4afeb). Offen: „Kein belegter Preis“ steht im
   Ergebnis doppelt (kleiner Kopf + großer Titel), Store-Bildschirmfotos mit Rahmen/Überschrift (STORE.md), Astra-Runde, Frage Einreichen.
 - 16.12. abends: TestFlight 49819951905 grün (Stand 914451be). Nachbau `ist4`, Blindtest Runde 4 (`blindtest-claude-4.md`, 69/100, 1/8: Münze besteht).

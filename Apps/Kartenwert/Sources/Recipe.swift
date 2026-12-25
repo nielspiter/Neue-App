@@ -41,9 +41,6 @@ enum AppRecipe {
         return copy
     }
 
-    /// Lieblingskarten und „Grading lohnt sich“.
-    static let gold = KWStyle.gold
-
     static let config = AppConfig(
         id: appID,
         displayName: "Valtago",
@@ -52,7 +49,8 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "kartenwert.premium.yearly",
             monthlyID: "kartenwert.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/kartenwert/privacy.html")!,
@@ -71,32 +69,22 @@ enum AppRecipe {
         ["settings.language": T("core.settings.language")]
     }
 
+    /// Rückhalt des Kerns. Zu sehen ist überall die eigene Bezahlseite `CardPaywall`.
     static var paywall: PaywallContent {
-        var content = PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            // Das Abo bringt genau eine Sache, sie steht in der Überschrift. Alles andere ist frei und steht im Satz darunter.
-            benefits: [],
-            symbol: "",
-            freeNote: T("paywall.free")
-        )
-        content.monthlyPriceFormat = T("paywall.perMonth")
-        content.isBrief = true
-        return content
+        PaywallContent(headline: T("paywall.headline"), subheadline: T("paywall.sub"), benefits: [], symbol: "", freeNote: T("paywall.free"))
     }
 
-    /// Kamera für Karten. `alternateEntry`: Wechsel zur Münze.
-    static func scanConfig(answers: OnboardingAnswers, alternateEntry: AlternateEntry? = nil) -> ScanFlowConfig {
+    /// Kamera für Karten. `face`: Umriss mit Umschalter zur Münze.
+    static func scanConfig(answers: OnboardingAnswers, face: CaptureFace? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint")),
                 ExtraShot(title: T("scan.extra.corners"), hint: T("scan.extra.corners.hint"))
             ],
-            alternateEntry: alternateEntry,
             context: {
                 var context: [String: String] = [:]
                 let collects = answers.list("collects").filter { $0 != "mixed" }
@@ -107,16 +95,18 @@ enum AppRecipe {
                 default: context["goal"] = "knowing the value of the collection"
                 }
                 return context
-            }
+            },
+            capturePrivacyLine: T("scan.privacy"),
+            captureFace: face
         )
     }
 
     /// Kamera für Münzen (eigenes Proxy-Rezept `coins`): Vorderseite, dann Rückseite. Ohne Rückseite sagt die Auswertung
     /// nie „sicher“.
-    static func coinScanConfig(answers: OnboardingAnswers, alternateEntry: AlternateEntry? = nil) -> ScanFlowConfig {
+    static func coinScanConfig(answers: OnboardingAnswers, face: CaptureFace? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("coin.scan.title"),
-            tips: [T("coin.scan.tip.1"), T("coin.scan.tip.2"), T("coin.scan.tip.3")],
+            tips: [T("coin.scan.tip")],
             analyzingSteps: [T("coin.scan.step.1"), T("coin.scan.step.2"), T("coin.scan.step.3")],
             descriptionPrompt: T("coin.scan.describe"),
             extraShots: [
@@ -124,12 +114,13 @@ enum AppRecipe {
                 ExtraShot(title: T("coin.scan.edge"), hint: T("coin.scan.edge.hint"))
             ],
             recipeID: "coins",
-            alternateEntry: alternateEntry,
             context: {
                 var context: [String: String] = [:]
                 if answers["goal"] == "sell" { context["goal"] = "selling some coins" }
                 return context
-            }
+            },
+            capturePrivacyLine: T("scan.privacy"),
+            captureFace: face
         )
     }
 

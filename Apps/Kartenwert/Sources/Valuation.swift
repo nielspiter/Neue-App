@@ -127,12 +127,15 @@ enum Valuation {
         /// Bezahlt und heutiger Wert derselben Stücke (nur Stücke mit Preis und Kaufpreis).
         var invested: Double = 0
         var investedNow: Double = 0
+        var investedCount = 0
         var offeredCount = 0
         var offeredPricedCount = 0
         var offeredValue: Double = 0
 
-        var gain: Double { investedNow - invested }
-        var hasPurchases: Bool { invested > 0 }
+        /// Zuwachs aus den gerundeten Beträgen, damit „99 € bezahlt, heute 146 €“ auch +47 € ergibt.
+        var shownGain: Double { shownAmount(investedNow) - shownAmount(invested) }
+        /// Es gibt Kaufpreise, und heute steht ein anderer Betrag daneben.
+        var hasGain: Bool { invested > 0 && abs(shownGain) >= 0.005 }
     }
 
     /// Häufigste Währung der Stücke mit Preis, sonst aller Stücke; bei Gleichstand Euro.
@@ -171,6 +174,7 @@ enum Valuation {
             if item.paidPerPiece > 0 {
                 result.invested += item.paidPerPiece * Double(count)
                 result.investedNow += value
+                result.investedCount += count
             }
             if item.isOffered {
                 result.offeredPricedCount += count
@@ -180,37 +184,20 @@ enum Valuation {
         return result
     }
 
-    struct GameValue: Equatable, Identifiable {
-        var game: CardGame
-        var value: Double
-        var count: Int
-        var pricedCount: Int
-        var id: String { game.rawValue }
-    }
-
-    /// Wert je Karten-Art, größter zuerst.
-    static func valueByGame(_ cards: [CollectedCard]) -> [GameValue] {
-        let currency = mainCurrency(cards)
-        return CardGame.allCases.compactMap { game -> GameValue? in
-            let inGame = cards.filter { $0.gameKind == game }
-            guard !inGame.isEmpty else { return nil }
-            var entry = GameValue(game: game, value: 0, count: 0, pricedCount: 0)
-            for card in inGame {
-                entry.count += card.pieces
-                guard card.currencyCode == currency, let unit = card.priceBasis.unit else { continue }
-                entry.value += unit * Double(card.pieces)
-                entry.pricedCount += card.pieces
-            }
-            return entry
-        }
-        .sorted { ($0.value, $0.count) > ($1.value, $1.count) }
-    }
-
     /// Wertvollste Karten je Stück; Karten ohne Preis stehen nicht dabei.
     static func topCards(_ cards: [CollectedCard], limit: Int = 3) -> [CollectedCard] {
         let currency = mainCurrency(cards)
         let priced = cards.filter { $0.currencyCode == currency && $0.priceBasis.isProven }
         return Array(priced.sorted { ($0.priceBasis.unit ?? 0) > ($1.priceBasis.unit ?? 0) }.prefix(limit))
+    }
+
+    /// Reihenfolge im Karussell: das erste Stück in der Mitte, die nächsten abwechselnd rechts und links davon.
+    static func fromMiddle<Item>(_ items: [Item]) -> [Item] {
+        var result: [Item] = []
+        for (index, item) in items.enumerated() {
+            if index % 2 == 1 { result.append(item) } else { result.insert(item, at: 0) }
+        }
+        return result
     }
 
     /// Wertvolle Karte, die noch ungeschützt im Ordner steckt.
@@ -250,7 +237,7 @@ enum Valuation {
     /// für jeden Monat gilt der letzte bekannte Preis bis dahin. Karten ohne Marktpreis bleiben draußen.
     static func history(_ cards: [CollectedCard]) -> [MonthValue] {
         let series = marketSeries(cards)
-        let months = Set(series.flatMap { $0.points.map(\.month) }).sorted()
+        let months = Set(series.flatMap { $0.points.map(\.month) }).sorted().suffix(12)
         return months.map { month in
             MonthValue(month: month, value: series.reduce(0) { sum, entry in
                 guard let point = entry.points.last(where: { $0.month <= month }) else { return sum }
@@ -259,19 +246,15 @@ enum Valuation {
         }
     }
 
-    /// Veränderung genau derselben Karten zwischen erstem und letztem Monat (neu hinzugekommene zählen nicht mit).
-    static func sameCardsChange(_ cards: [CollectedCard]) -> (since: String, change: Double)? {
-        let series = marketSeries(cards)
-        let months = Set(series.flatMap { $0.points.map(\.month) }).sorted()
-        guard let first = months.first, let last = months.last, first != last else { return nil }
-        var change = 0.0
-        var found = false
-        for entry in series {
-            guard let start = entry.points.first(where: { $0.month == first }), let end = entry.points.last else { continue }
-            change += (end.trend - start.trend) * entry.count
-            found = true
+    /// Karten, die schon im ersten Monat einen Marktpreis hatten. Nur sie zeigt die Linie: Eine neue Karte soll nicht wie
+    /// ein gestiegener Preis aussehen. Der Blick reicht höchstens zwölf Monate zurück.
+    static func steadyCards(_ cards: [CollectedCard]) -> [CollectedCard] {
+        let months = Set(marketSeries(cards).flatMap { $0.points.map(\.month) }).sorted().suffix(12)
+        guard let first = months.first else { return [] }
+        return cards.filter { card in
+            guard let entry = marketSeries([card]).first else { return false }
+            return entry.points.contains { $0.month <= first }
         }
-        return found ? (first, change) : nil
     }
 
     private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], count: Double)] {
@@ -344,13 +327,10 @@ enum Valuation {
     /// Ohne Preis keine Einordnung: unbekannt heißt nicht wertlos.
     static func tier(of basis: PriceBasis) -> Tier? { basis.unit.map { tier($0) } }
 
-    /// Was am Marktpreis zu dieser Karte nicht genau passt, oder `nil`.
-    static func marketCaveat(card: CardFacts, condition: CardCondition) -> String? {
-        var parts: [String] = []
+    /// Die Datenbank trennt nicht nach Sprache; bei einer anderen als der englischen Ausgabe sagt die App das dazu.
+    static func languageCaveat(_ card: CardFacts) -> String? {
         let language = KWStyle.languageCode(card.language)
-        if !language.isEmpty, language != "EN" { parts.append(T("live.caveat.language")) }
-        if !condition.isLikeNew { parts.append(T("live.caveat.condition")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
+        return language.isEmpty || language == "EN" ? nil : T("live.caveat.language")
     }
 
     /// Weitere Karten auf demselben Foto (mit Namen).

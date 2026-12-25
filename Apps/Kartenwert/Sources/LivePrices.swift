@@ -20,11 +20,12 @@ struct LiveQuote: Equatable {
 
     /// Spanne zum Anzeigen, nur wenn sie von der Quelle stammt und wirklich etwas auseinanderliegt.
     var range: ClosedRange<Double>? {
-        guard let low, let high, low > 0, high > low, valueText(low, currency: currency) != valueText(high, currency: currency) else { return nil }
+        guard let low, let high, low > 0, high > low, high < 10 || low.rounded() < high.rounded(),
+              high - low >= 0.01 else { return nil }
         return low...high
     }
 
-    /// „TCGdex, Stand 24. Dez. 2026“ oder, ohne Stand der Quelle, „Scryfall, abgerufen am 24. Dez. 2026“.
+    /// „TCGdex, Stand 24.12.2026“ oder, ohne Stand der Quelle, „Scryfall, abgerufen am 24.12.2026“.
     var stamp: String {
         if let asOf { return T("quote.asOf", source, dateText(asOf)) }
         return T("quote.fetched", source, dateText(fetchedAt))

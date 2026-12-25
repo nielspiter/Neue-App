@@ -36,7 +36,10 @@ struct CardEditSheet: View {
                 } footer: {
                     Text(T("fix.footer"))
                 }
+                .listRowBackground(KWStyle.soft)
             }
+            .scrollContentBackground(.hidden)
+            .kwScreen()
             .navigationTitle(T("fix.title"))
             .navigationBarTitleDisplayMode(.inline)
             .editToolbar(canSave: !facts.name.trimmingCharacters(in: .whitespaces).isEmpty) {
@@ -79,7 +82,10 @@ struct CoinEditSheet: View {
                 } footer: {
                     Text(T("fix.footer"))
                 }
+                .listRowBackground(KWStyle.soft)
             }
+            .scrollContentBackground(.hidden)
+            .kwScreen()
             .navigationTitle(T("coin.fix.title"))
             .navigationBarTitleDisplayMode(.inline)
             .editToolbar(canSave: !coin.name.trimmingCharacters(in: .whitespaces).isEmpty) {
@@ -146,7 +152,7 @@ struct AmountField: View {
                 field
             }
         }
-        .font(KWStyle.body(16, relativeTo: .body))
+        .font(KWStyle.body(17))
         .onAppear { text = AmountText.string(value) }
         .onChange(of: value) { _, new in
             if !isEditing { text = AmountText.string(new) }

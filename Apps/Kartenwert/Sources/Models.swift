@@ -147,9 +147,9 @@ struct CardFacts: Codable, Equatable {
         return ["de", "fr", "es", "it", "pt", "nl", "pl"].contains(code) ? code : "en"
     }
 
-    /// „Glutküste · 112/180 · Holo · Deutsch“: alles zur Ausgabe in einer Zeile.
-    var line: String {
-        [setName, number, variant, language].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+    /// Set, Nummer, Variante, Sprache, soweit bekannt.
+    var parts: [String] {
+        [setName, number, variant, language].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 }
 
@@ -168,13 +168,6 @@ enum CardGame: String, CaseIterable, Identifiable {
         case .onePiece: return "One Piece"
         case .sports: return T("game.sports")
         case .other: return T("game.other")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .sports: return "sportscourt.fill"
-        default: return "sparkles"
         }
     }
 }
@@ -198,6 +191,8 @@ struct CardCondition: Codable, Equatable {
 
     /// Langer Name, z. B. "Near Mint".
     var title: String { T("grade.\(safeGrade)") }
+    /// Ein einfaches Wort, z. B. „fast neu“.
+    var word: String { T("grade.\(safeGrade).word") }
     /// Kürzel wie auf Cardmarket, z. B. "NM".
     var short: String { T("grade.\(safeGrade).short") }
 
@@ -265,6 +260,8 @@ final class CollectedCard {
     var marketHigh: Double = 0
     /// Ausgeschnittenes Foto in höherer Auflösung für die Nahansicht; `nil`, wenn die Ränder nicht sicher erkannt waren.
     @Attribute(.externalStorage) var largePhoto: Data?
+    /// Die vier Ecken nah, mit etwas Tisch ringsum (JSON aus vier JPEG-Bildern).
+    @Attribute(.externalStorage) var cornersData: Data?
     /// Selbst gemessene Zentrierung (JSON aus `CenteringGuides`).
     var centeringData: Data?
     /// Zur Verkaufsliste hinzugefügt.
@@ -313,6 +310,12 @@ final class CollectedCard {
     var centering: CenteringGuides? {
         get { centeringData.flatMap { try? JSONDecoder().decode(CenteringGuides.self, from: $0) } }
         set { centeringData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    /// Oben links, oben rechts, unten links, unten rechts; leer ohne gespeicherte Ecken.
+    var cornerPhotos: [Data] {
+        get { cornersData.flatMap { try? JSONDecoder().decode([Data].self, from: $0) } ?? [] }
+        set { cornersData = newValue.count == 4 ? (try? JSONEncoder().encode(newValue)) : nil }
     }
 
     /// Marktpreise je Monat (höchstens einer pro Monat, der neueste zählt).

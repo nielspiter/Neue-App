@@ -53,9 +53,18 @@ final class BinderAndTextTests: XCTestCase {
         // Freie Fläche auf iPhone 16 und SE (ohne Titelleiste, Menüleiste und Umschalter).
         for size in [CGSize(width: 393, height: 580), CGSize(width: 375, height: 470)] {
             let pocket = BinderBook.pocketWidth(in: size)
-            XCTAssertLessThanOrEqual(pocket * 3 + 20, size.width - 40 + 0.01)
+            XCTAssertLessThanOrEqual(pocket * 3 + 26, size.width - 40 + 0.01)
             XCTAssertGreaterThan(pocket, 70)
         }
+    }
+
+    /// 180 Nummern stecken auf 20 Seiten; Nummer 112 liegt auf Seite 13.
+    func testPageInTheSet() throws {
+        let page = try XCTUnwrap(BinderPages.sheets([entry("112/180")]).first?.pageInSet)
+        XCTAssertEqual(page.page, 13)
+        XCTAssertEqual(page.count, 20)
+        XCTAssertNil(BinderPages.sheets([entry("112")]).first?.pageInSet, "Ohne gedruckte Set-Größe keine Behauptung")
+        XCTAssertNil(BinderPages.sheets([entry("LOB-EN005")]).first?.pageInSet)
     }
 
     // MARK: Beträge
@@ -80,7 +89,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "count.cards", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.change", "value.paidLine", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -91,12 +100,18 @@ final class BinderAndTextTests: XCTestCase {
     // MARK: Aussehen
 
     func testHistoryAxis() {
-        let domain = ValueHistoryChart.yDomain([980, 1_120])
-        XCTAssertEqual(domain.lowerBound, 0)
-        XCTAssertEqual(domain.upperBound, 1_232, accuracy: 0.001)
+        let domain = ValueHistoryChart.yDomain([100, 101])
+        XCTAssertGreaterThan(domain.upperBound - domain.lowerBound, 20, "Ein Euro Unterschied sieht nicht nach einem Sprung aus")
+        XCTAssertTrue(domain.contains(100) && domain.contains(101))
+        let wide = ValueHistoryChart.yDomain([0, 1_120])
+        XCTAssertGreaterThanOrEqual(wide.lowerBound, 0)
+        XCTAssertTrue(wide.contains(1_120))
         XCTAssertGreaterThan(ValueHistoryChart.yDomain([]).upperBound, 0)
-        let days = (0..<6).map { Date(timeIntervalSince1970: Double($0) * 2_600_000) }
-        XCTAssertEqual(ValueHistoryChart.axisDates(days), [days[0], days[5]], "Nur Anfang und Ende, damit nichts zusammenstößt")
+        let days = (0..<7).map { Date(timeIntervalSince1970: Double($0) * 2_600_000) }
+        let six = Array(days.prefix(6))
+        XCTAssertEqual(ValueHistoryChart.axisDates(six), six)
+        XCTAssertEqual(ValueHistoryChart.axisDates(six, isLarge: true), [days[0], days[5]], "Große Schrift: nur Anfang und Ende")
+        XCTAssertEqual(ValueHistoryChart.axisDates(days), [days[0], days[6]], "Mehr als sechs Monate stoßen zusammen")
         XCTAssertEqual(ValueHistoryChart.axisDates([days[0]]), [days[0]])
     }
 
@@ -117,6 +132,23 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(key(true, trial: true), "receipt.firstPayment")
     }
 
+    /// Unter dem Kaufknopf stehen Tag und Betrag der ersten Abbuchung, passend zur gewählten Laufzeit.
+    func testPaywallTermsNameDayAndAmount() throws {
+        let old = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(old, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 12)))
+        let year = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        let text = year.terms(now: now)
+        XCTAssertTrue(text.contains("29,99 €") && text.contains("Januar") && text.contains("2027"), text)
+        let month = CardPaywall.Offer(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 7)
+        XCTAssertTrue(month.terms(now: now).contains("5,99 € im Monat"), month.terms(now: now))
+        // Ohne Gratis-Tage wird sofort abgebucht: kein späteres Datum versprechen.
+        let direct = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 0)
+        XCTAssertFalse(direct.terms(now: now).contains("2027"))
+        XCTAssertTrue(direct.terms(now: now).contains("29,99 €"))
+    }
+
     func testLanguageCodes() {
         XCTAssertEqual(KWStyle.languageCode("Deutsch"), "DE")
         XCTAssertEqual(KWStyle.languageCode("English"), "EN")
@@ -129,7 +161,8 @@ final class BinderAndTextTests: XCTestCase {
             ("Knopf", KWStyle.onFg, KWStyle.fg, 4.5), ("Akzentknopf", KWStyle.onAc, KWStyle.ac, 4.5),
             ("gesperrter Knopf", KWStyle.onOff, KWStyle.off, 4.5), ("Link", KWStyle.ac, KWStyle.bg, 4.5),
             ("Text", KWStyle.fg, KWStyle.bg, 7), ("Nebentext", KWStyle.mute, KWStyle.bg, 4.5),
-            ("Hinweis", KWStyle.warn, KWStyle.card, 4.5), ("Zuwachs", KWStyle.gain, KWStyle.bg, 4.5)
+            ("Nebentext auf Fläche", KWStyle.mute, KWStyle.soft, 4.5), ("Nebentext auf Auswahl", KWStyle.mute, KWStyle.acTint, 4.5),
+            ("Löschen", KWStyle.red, KWStyle.bg, 4.5), ("Zuwachs", KWStyle.gain, KWStyle.bg, 4.5)
         ]
         for style in [UIUserInterfaceStyle.light, .dark] {
             for (name, first, second, minimum) in pairs {

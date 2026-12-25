@@ -125,6 +125,7 @@ public struct CoreRoot<Plan: View, Main: View>: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(CoreRootStage.storageKey) private var stageRaw = CoreRootStage.questions.rawValue
     @State private var answers = OnboardingStore.load()
+    @Environment(\.paywallPage) private var paywallPage
 
     let questions: [OnboardingQuestion]
     let finishTitle: String?
@@ -190,9 +191,15 @@ public struct CoreRoot<Plan: View, Main: View>: View {
         .fullScreenCover(isPresented: $core.isPaywallPresented, onDismiss: {
             if stage == .plan { withAnimation { stageRaw = CoreRootStage.done.rawValue } }
         }) {
-            PaywallView(content: core.paywall) { core.isPaywallPresented = false }
-                .environment(\.theme, core.config.theme)
-                .environment(core)
+            Group {
+                if let paywallPage {
+                    paywallPage.make { core.isPaywallPresented = false }
+                } else {
+                    PaywallView(content: core.paywall) { core.isPaywallPresented = false }
+                }
+            }
+            .environment(\.theme, core.config.theme)
+            .environment(core)
         }
     }
 }

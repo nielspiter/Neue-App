@@ -53,6 +53,7 @@ struct PriceLookupView: View {
                 } footer: {
                     Text(T("lookup.footer"))
                 }
+                .listRowBackground(KWStyle.soft)
                 Section {
                     Button {
                         Task { await search() }
@@ -66,23 +67,30 @@ struct PriceLookupView: View {
                     .tint(KWStyle.ac)
                     .disabled(facts.name.isEmpty || isLoading)
                 }
+                .listRowBackground(KWStyle.soft)
                 if let outcome {
                     Section {
                         switch outcome {
                         case .found(let quote):
-                            PriceBlock(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency, soldURL: nil,
-                                       caveat: T("lookup.caveat"))
-                                .padding(.vertical, 6)
+                            VStack(alignment: .leading, spacing: 8) {
+                                PriceBlock(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency)
+                                PriceNotes(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency,
+                                           languageCaveat: T("live.caveat.language"))
+                            }
+                            .padding(.vertical, 6)
                         case .nothing:
                             Text(T("lookup.none")).font(.subheadline).foregroundStyle(KWStyle.mute)
                         }
                     }
+                    .listRowBackground(KWStyle.soft)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .kwScreen()
             .navigationTitle(T("lookup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() } }
             }
             // Ein Preis gilt nur für die Angaben, mit denen gefragt wurde.
             .onChange(of: facts) { _, _ in outcome = nil }

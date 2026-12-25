@@ -98,9 +98,11 @@ final class CoinAndEditionTests: XCTestCase {
     /// Karte und Münze lassen sich in der Kamera wechseln.
     func testCameraOffersTheOtherKind() {
         var switched = false
-        let entry = AlternateEntry(title: "Münze") { switched = true }
-        AppRecipe.scanConfig(answers: OnboardingAnswers(values: [:]), alternateEntry: entry).alternateEntry?.action()
+        let face = CaptureFace(outline: .card, modes: [CaptureFace.Mode(title: "Münze", isOn: false) { switched = true }], freeWord: "gratis")
+        let answers = OnboardingAnswers(values: [:])
+        AppRecipe.scanConfig(answers: answers, face: face).captureFace?.modes.first?.action()
         XCTAssertTrue(switched)
+        XCTAssertNil(AppRecipe.coinScanConfig(answers: answers).captureFace)
     }
 
     /// Texte der Abzeichen, der Bezahlseite und des Kerns folgen der gewählten Sprache sofort.

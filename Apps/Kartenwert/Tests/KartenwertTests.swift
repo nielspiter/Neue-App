@@ -208,12 +208,15 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(summary.uniqueCount, 2)
         XCTAssertEqual(summary.pricedCount, 2)
         XCTAssertEqual(summary.marketCount, 2)
-        XCTAssertEqual(summary.gain, 92, accuracy: 0.001)
+        XCTAssertEqual(summary.shownGain, 92, accuracy: 0.001)
+        XCTAssertTrue(summary.hasGain)
+        XCTAssertEqual(summary.investedCount, 2)
         XCTAssertEqual(summary.offeredCount, 2)
         XCTAssertEqual(summary.offeredValue, 192, accuracy: 0.001)
 
-        XCTAssertEqual(Valuation.valueByGame([first, unknown]).map(\.game), [.magic, .sports])
-        XCTAssertEqual(Valuation.valueByGame([first, unknown]).map(\.pricedCount), [2, 0])
+        let shown = ValueGallery.pieces(cards: [unknown, first], coins: [], currency: "EUR")
+        XCTAssertEqual(shown.map(\.id), [first.id], "Ein Stück ohne Preis hat keine Größe")
+        XCTAssertEqual(shown.first?.value ?? 0, 192, accuracy: 0.001, "Alle Stücke der Karte zusammen")
         XCTAssertEqual(Valuation.topCards([unknown, first]).map(\.name), [first.name])
         XCTAssertEqual(Valuation.unprotectedValuable([unknown, first])?.name, first.name)
         first.storage = "toploader"
@@ -249,7 +252,7 @@ final class KartenwertTests: XCTestCase {
         let card = try make(market: 40, at: october)
         card.quantity = 2
         XCTAssertEqual(Valuation.history([card]).count, 1, "Ein Monat: noch kein Verlauf")
-        XCTAssertNil(Valuation.sameCardsChange([card]))
+        XCTAssertEqual(Valuation.steadyCards([card]).count, 1)
 
         card.apply(LiveQuote(trend: 50, currency: "EUR", source: "Quelle A", fetchedAt: november))
         card.apply(LiveQuote(trend: 55, currency: "EUR", source: "Quelle A", fetchedAt: november.addingTimeInterval(86_400)))
@@ -257,12 +260,68 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(history.map(\.month), ["2026-10", "2026-11"])
         XCTAssertEqual(history[0].value, 80, accuracy: 0.001)
         XCTAssertEqual(history[1].value, 110, accuracy: 0.001, "Im selben Monat zählt der neueste Preis")
-        XCTAssertEqual(try XCTUnwrap(Valuation.sameCardsChange([card])).change, 30, accuracy: 0.001)
+        let late = try make("Später dazu", market: 500, at: november)
+        XCTAssertEqual(Valuation.steadyCards([card, late]).map(\.name), [card.name], "Eine neue Karte sieht nicht wie ein gestiegener Preis aus")
 
         card.apply(LiveQuote(trend: 70, currency: "EUR", source: "Quelle B", fetchedAt: november.addingTimeInterval(2 * 86_400)))
         XCTAssertEqual(Valuation.history([card]).count, 1, "Quellen werden nicht gemischt")
         card.identityConfirmed = false
         XCTAssertTrue(Valuation.history([card]).isEmpty)
+    }
+
+    /// Anfang plus Zuwachs ergibt den heutigen Betrag, auch nach dem Runden.
+    func testShownGainMatchesTheShownAmounts() {
+        XCTAssertEqual(shownAmount(45.6), 46)
+        XCTAssertEqual(shownAmount(7.456), 7.46, accuracy: 0.0001)
+        var summary = Valuation.Summary()
+        summary.invested = 98.6
+        summary.investedNow = 146.4
+        XCTAssertEqual(summary.shownGain, 47)
+        summary.investedNow = 98.7
+        XCTAssertFalse(summary.hasGain, "99 € bezahlt, heute 99 €: kein Zuwachs")
+        summary.invested = 0
+        summary.investedNow = 50
+        XCTAssertFalse(summary.hasGain, "Ohne Kaufpreis keine Aussage")
+    }
+
+    // MARK: Beispieldaten
+
+    /// Zweimal einsetzen darf nichts verdoppeln, und die Beträge auf den Bildschirmfotos passen zueinander.
+    func testSampleCollectionReplacesTheOldOneAndAddsUp() throws {
+        let context = container.mainContext
+        let badges = BadgeStore(badges: AppRecipe.badges, storageKey: "SeedTests")
+        defer { badges.reset() }
+        _ = try make("Alte Karte", own: 500)
+        ScreenshotSupport.seed(ScreenshotSupport.samples, context: context, badges: badges)
+        ScreenshotSupport.seed(ScreenshotSupport.samples, context: context, badges: badges)
+        let cards = try context.fetch(FetchDescriptor<CollectedCard>())
+        let coins = try context.fetch(FetchDescriptor<CollectedCoin>())
+        XCTAssertEqual(cards.count, 9)
+        XCTAssertEqual(coins.count, 1)
+        let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+        XCTAssertEqual(summary.value, 202, accuracy: 0.01)
+        XCTAssertEqual(summary.pieceCount, 16)
+        XCTAssertEqual(summary.pricedCount, 12)
+        XCTAssertEqual(summary.invested, 99, accuracy: 0.01)
+        XCTAssertEqual(summary.investedNow, 146, accuracy: 0.01)
+        XCTAssertEqual(summary.shownGain, 47)
+        let steady = Valuation.steadyCards(cards)
+        XCTAssertEqual(steady.reduce(0) { $0 + $1.pieces }, 9)
+        let history = Valuation.history(steady)
+        XCTAssertEqual(history.first?.value ?? 0, 48, accuracy: 0.01)
+        XCTAssertEqual(history.last?.value ?? 0, 54, accuracy: 0.01)
+
+        ScreenshotSupport.seed([], context: context, badges: badges)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCoin>()), 0)
+        XCTAssertTrue(badges.unlocked.isEmpty)
+    }
+
+    func testEverySampleHasItsPicture() {
+        for sample in ScreenshotSupport.samples { XCTAssertNotNil(ScreenshotSupport.photo("sample-\(sample.image)"), sample.name) }
+        for name in ["demo-coin", "demo-scan", "sample-back"] { XCTAssertNotNil(ScreenshotSupport.photo(name), name) }
+        XCTAssertEqual(ScreenshotSupport.demoCorners.count, 4)
+        XCTAssertEqual(ScreenshotSupport.freeSamples.count, 4)
     }
 
     // MARK: Grading und Einordnung
@@ -288,11 +347,12 @@ final class KartenwertTests: XCTestCase {
     func testMarketCaveatNamesLanguageAndCondition() throws {
         var analysis = try demo()
         analysis.card.language = "English"
-        XCTAssertNil(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition))
+        XCTAssertNil(Valuation.languageCaveat(analysis.card))
+        XCTAssertTrue(analysis.condition.isLikeNew)
         analysis.card.language = "Deutsch"
-        XCTAssertEqual(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition), T("live.caveat.language"))
+        XCTAssertEqual(Valuation.languageCaveat(analysis.card), T("live.caveat.language"))
         analysis.condition.grade = "played"
-        XCTAssertTrue(try XCTUnwrap(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition)).contains(T("live.caveat.condition")))
+        XCTAssertFalse(analysis.condition.isLikeNew, "Dann steht beim Preis, dass er für gut erhaltene Karten gilt")
     }
 
     func testOtherCardsOnThePhotoNeedAName() throws {

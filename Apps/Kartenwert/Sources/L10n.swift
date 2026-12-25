@@ -105,20 +105,35 @@ func valueText(_ value: Double, currency: String = "EUR") -> String {
     return money(value, currency: currency, cents: hasCents && abs(value) < 100)
 }
 
-/// „91 – 102 €“: das Währungszeichen steht nur einmal, wenn es hinten steht. Bricht nicht um.
-func rangeText(_ range: ClosedRange<Double>, currency: String = "EUR") -> String {
-    var low = valueText(range.lowerBound, currency: currency)
-    let high = valueText(range.upperBound, currency: currency)
-    if low.first?.isNumber == true {
-        while let last = low.last, !last.isNumber { low.removeLast() }
-    }
-    return low + "\u{00A0}–\u{00A0}" + high
+/// Betrag, wie er in einer Rechnung steht: ab 10 auf ganze Euro gerundet, damit Anfang plus Zuwachs das Ende ergibt.
+func shownAmount(_ value: Double) -> Double {
+    abs(value) >= 10 ? value.rounded() : (value * 100).rounded() / 100
 }
 
-/// Datum in der Sprache der App, z. B. „24. Dez. 2026“.
+/// „91–102 €“: ganze Euro (kleine Beträge mit Cent), das Währungszeichen steht nur einmal. Bricht nicht um.
+func rangeText(_ range: ClosedRange<Double>, currency: String = "EUR") -> String {
+    let isWhole = range.upperBound >= 10
+    var low = money(range.lowerBound, currency: currency, cents: !isWhole)
+    var high = money(range.upperBound, currency: currency, cents: !isWhole)
+    if low.first?.isNumber == true {
+        while let last = low.last, !last.isNumber { low.removeLast() }
+    } else {
+        while let first = high.first, !first.isNumber { high.removeFirst() }
+    }
+    return (low + "\u{2060}–\u{2060}" + high).replacingOccurrences(of: " ", with: "\u{00A0}")
+}
+
+/// Datum in der Sprache der App, z. B. „24.12.2026“.
 func dateText(_ date: Date) -> String {
-    // Geschützte Leerzeichen: „24. Dez. 2026“ bricht nicht mitten im Datum um.
-    date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+    // Geschützte Leerzeichen: Ein Datum bricht nie in der Mitte um.
+    let format = Date.FormatStyle().day(.twoDigits).month(.twoDigits).year().locale(AppLang.locale)
+    return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
+}
+
+/// Ausgeschriebenes Datum, z. B. „8. Juli 2027“, für den Tag einer Abbuchung.
+func longDateText(_ date: Date) -> String {
+    let format = Date.FormatStyle().day().month(.wide).year().locale(AppLang.locale)
+    return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
 /// Beträge in Eingabefeldern: Anzeigen und Lesen passen immer zusammen, ohne Tausenderpunkt. Früher wurde „1.250“

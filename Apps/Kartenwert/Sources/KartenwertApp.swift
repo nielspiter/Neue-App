@@ -35,7 +35,9 @@ struct KartenwertApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
-            .environment(\.paywallHero, AnyView(PaywallHero()))
+            .environment(\.paywallPage, PaywallPage { close in CardPaywall(onClose: close) })
+            // Darüber brächen lange Wörter mitten im Wort.
+            .dynamicTypeSize(...KWStyle.largestText)
             .onChange(of: languageRaw) { _, _ in
                 CoreText.apply(language: AppLang.choice(), overrides: AppRecipe.coreTexts)
                 core.paywall = AppRecipe.paywall

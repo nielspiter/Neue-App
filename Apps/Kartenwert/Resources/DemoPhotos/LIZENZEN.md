@@ -1,10 +1,12 @@
 # Beispielbilder Kartenwert: Herkunft
 
-Alle Bilder in diesem Ordner sind selbst erstellt (Skript `Apps/Kartenwert/demo_cards.mjs`, nur gezeichnete Formen und Text, 25.12.2026).
-Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen.
+Alle Bilder in diesem Ordner sind selbst erstellt (eigene 3D-Szenen, in Blender gerendert, 25.12.2026).
+Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 
 | Datei | Inhalt |
 | --- | --- |
-| demo-scan.jpg | Erfundene Karte „Pharos Ignis“ auf einem Tisch (Beispiel-Foto für Bildschirmfotos) |
-| sample-1.jpg … sample-9.jpg | Erfundene Beispielkarten für Begrüßung, Beispiel-Ordner (`-seedDemo YES`) und Bezahlseite ohne eigene Karten |
-| demo-coin.jpg | Selbst gezeichnete Münze „5 Mark“ für das Münz-Bildschirmfoto (`-qaPhoto demo-coin`) |
+| sample-1.jpg … sample-9.jpg | Erfundene Beispielkarten für Begrüßung und Beispielsammlung (`-seedDemo YES`) |
+| sample-back.jpg | Rückseite der erfundenen Karten (leerer Start, leerer Wert, Bezahlseite ohne eigene Stücke) |
+| demo-scan.jpg | Karte „Pharos Ignis“ auf einem Tisch (Kamerabild und Auswertung für Bildschirmfotos) |
+| corner-0.jpg … corner-3.jpg | Nahaufnahmen der vier Ecken derselben Karte: oben links, oben rechts, unten links, unten rechts |
+| demo-coin.png | Freigestellte Münze „5 Mark“ (`-qaPhoto demo-coin`) |

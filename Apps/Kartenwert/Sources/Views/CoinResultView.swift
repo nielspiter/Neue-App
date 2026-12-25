@@ -26,137 +26,105 @@ struct CoinResultView: View {
         self.onRetake = onRetake
         self.onDone = onDone
         _analysis = State(initialValue: isDemo ? ScreenshotSupport.localized(analysis) : analysis)
-        _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low && !ScreenshotSupport.showsChoice)
+        _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low)
     }
 
     private var currency: String { analysis.price.normalized.currency }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if analysis.isUsable { content } else { notRecognised }
-            }
-            .kwScreen()
-            .navigationTitle(analysis.isUsable && !confirmed ? T("coin.choose.navTitle") : "")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) {
-                        if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
-                    }
-                }
-            }
-            .tint(KWStyle.fg)
-            .confirmationDialog(T("coin.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("result.add")) {
-                    save()
-                    onDone(true)
-                }
-                Button(T("result.discard"), role: .destructive) { onDone(false) }
-            }
-            .navigationDestination(isPresented: $showDetail) {
-                if let saved {
-                    CoinDetailView(coin: saved) {
-                        self.saved = nil
-                        onDone(false)
-                    }
-                }
-            }
-            .sheet(isPresented: $showEdit) {
-                CoinEditSheet(analysis: analysis) { changed in
-                    withAnimation {
-                        analysis = changed
-                        confirmed = true
-                    }
-                }
-            }
-        }
-    }
-
-    private var notRecognised: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Text(T("coin.none.title")).font(KWStyle.head(24, relativeTo: .title2))
-            Text(analysis.note.isEmpty ? T("coin.none.body") : analysis.note)
-                .font(KWStyle.body(16, relativeTo: .body)).foregroundStyle(KWStyle.mute)
-            Text(T("result.none.free")).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-            Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.kwFilled)
-        }
-        .multilineTextAlignment(.center)
-        .foregroundStyle(KWStyle.fg)
-        .padding(28)
-    }
-
-    private var content: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: confirmed ? 210 : 150, height: confirmed ? 210 : 150)
-                    .clipShape(Circle())
-                    .overlay { Circle().strokeBorder(KWStyle.pocket, lineWidth: 1) }
-                    .coinRing()
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(T("choose.photo"))
-                if confirmed {
-                    PriceBlock(basis: .unknown, currency: currency, soldURL: CoinValuation.soldItemsURL(analysis), unknownText: UnknownPrice.text(analysis))
-                    VStack(alignment: .leading, spacing: 4) {
-                        CoinHeading(analysis: analysis)
-                        if saved == nil {
-                            Button { showEdit = true } label: {
-                                Text(T("fix.button"))
-                                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                                    .foregroundStyle(KWStyle.ac)
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
+            page
+                .navigationTitle(analysis.isUsable && !confirmed ? T("coin.choose.navTitle") : "")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        KWIconButton(symbol: "xmark", label: T("common.close")) {
+                            if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
                         }
                     }
-                    CoinFactsSection(analysis: analysis)
-                    if !Valuation.remark(analysis.note).isEmpty {
-                        Text(Valuation.remark(analysis.note)).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                            .fixedSize(horizontal: false, vertical: true)
+                }
+                .confirmationDialog(T("coin.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                    Button(T("result.add")) {
+                        save()
+                        onDone(true)
                     }
-                } else {
-                    Text(analysis.coin.name).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                    EditionPicker(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }), isCoin: true) { showEdit = true }
+                    Button(T("result.discard"), role: .destructive) { onDone(false) }
                 }
-                if isDemo {
-                    Text(T("result.demo")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                .navigationDestination(isPresented: $showDetail) {
+                    if let saved {
+                        CoinDetailView(coin: saved) {
+                            self.saved = nil
+                            onDone(false)
+                        }
+                    }
                 }
-            }
-            .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+                .sheet(isPresented: $showEdit) {
+                    CoinEditSheet(analysis: analysis) { changed in
+                        withAnimation {
+                            analysis = changed
+                            confirmed = true
+                        }
+                    }
+                }
         }
-        .safeAreaInset(edge: .bottom) {
-            if confirmed { actionBar }
+        .tint(KWStyle.fg)
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        if !analysis.isUsable {
+            NothingFound(title: T("coin.none.title"), message: analysis.note.isEmpty ? T("coin.none.body") : analysis.note, onRetake: onRetake)
+        } else if let saved {
+            filed(saved)
+        } else if confirmed {
+            result
+        } else {
+            EditionPage(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
+                        photo: image, isCoin: true, onFix: { showEdit = true })
         }
     }
 
-    private var actionBar: some View {
-        VStack(spacing: 10) {
-            if saved == nil {
+    private var result: some View {
+        KWPage(top: 0) {
+            CoinHeader(image: image, analysis: analysis) { showEdit = true }
+            PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 14)
+            if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
+            CoinFactsSection(analysis: analysis).padding(.top, 8)
+            VStack(alignment: .leading, spacing: 18) {
                 Stepper(value: $quantity, in: 1...99) {
-                    Text(T("result.quantity", quantity)).font(KWStyle.body(16, relativeTo: .body)).monospacedDigit()
+                    Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }
-                Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
-            } else {
-                Label(T("result.added"), systemImage: "checkmark")
-                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                KWButtonPair {
-                    Button(T("result.open")) { showDetail = true }.buttonStyle(.kwOutline)
-                } second: {
-                    Button(T("coin.next"), action: onRetake).buttonStyle(.kwFilled)
-                }
+                if !Valuation.remark(analysis.note).isEmpty { small(Valuation.remark(analysis.note)) }
+                if isDemo { small(T("result.demo")) }
+            }
+            .padding(.top, 18)
+        } dock: {
+            Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+        }
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func filed(_ coin: CollectedCoin) -> some View {
+        KWPage(top: 8) {
+            VStack(spacing: 0) {
+                Text(T("result.added")).font(KWStyle.head(30)).tracking(-0.6).accessibilityAddTraits(.isHeader)
+                CoinFace(image: image, size: 236).kwShade().padding(.vertical, 48).accessibilityHidden(true)
+                Text(coin.name).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(PriceWords.short(coin.priceBasis, currency: coin.currencyCode)).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+        } dock: {
+            KWButtonPair {
+                Button(T("result.open")) { showDetail = true }.buttonStyle(.kwSoft)
+            } second: {
+                Button(T("coin.next"), action: onRetake).buttonStyle(.kwFilled)
             }
         }
-        .foregroundStyle(KWStyle.fg)
-        .kwBottomBar()
     }
 
     private func confirm(_ candidate: CoinCandidate?) {

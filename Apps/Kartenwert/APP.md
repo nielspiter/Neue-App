@@ -13,9 +13,9 @@ Verkaufen oder Grading lohnt.
 | Proxy-IDs | `cards` und `coins` (`proxy/src/recipes/`) |
 | Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `kartenwert.premium.monthly` (Vorschlag 5,99 €), kein Wochenabo |
 | Gratis | 5 Auswertungen insgesamt; Sammlung, Marktpreise, „Preis ohne Foto nachsehen“ und Tabelle immer |
-| Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf in der Mitte, Begrüßung auf drei Seiten, direkt zur Kamera, ruhige Bezahlseite |
-| Aussehen | Grund `#F7F9FC`, Knöpfe `#14181F`, Auswahl und Links `#4B5BE0`, Systemschrift, keine Verläufe. Die Kartenbilder sind das Bunte |
-| Markenzeichen | Der **Messrahmen**: vier Winkel um die Karte (je besser die Ecken, desto länger), oben und links ein Lineal mit blauer Marke für die gemessene Zentrierung. Er kehrt in Begrüßung, Start, Ergebnis, Karte, Ordnertaschen, Kamera-Knopf und Bezahlseite wieder. Dazu die Ordnerseite mit 3 × 3 Taschen: fehlende Nummern als leere Tasche, Holo-Karten glänzen beim Kippen des iPhones |
+| Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf in der Mitte, Begrüßung auf drei Seiten, direkt zur Kamera, eigene Bezahlseite (`CardPaywall`): eigene Stücke als Fächer, der abgebuchte Betrag groß, der Monatswert klein |
+| Aussehen | Weißer Grund `#FFFFFF` (dunkel `#0B0B0F`), Knöpfe `#111317`, Randmaß, Auswahl und Links `#4F5BFF`, Systemschrift, große leichte Zahlen, keine Kästen und keine Verläufe auf Flächen. Bunt sind nur Karten und Münzen |
+| Markenzeichen | Das **Randmaß**: an jeder Seite der freiliegenden Karte ein kurzer Strich, dahinter die gemessene Zahl (56, 44, 48, 52). Zahlen stehen dort nur, wenn der Nutzer selbst gemessen hat. Dazu Bilder statt Balken: „Wo der Wert steckt“ zeigt die eigenen Stücke, je größer, desto mehr wert. Und die Ordnerseite mit 3 × 3 Taschen: fehlende Nummern als leere Tasche, Holo-Karten glänzen beim Kippen des iPhones |
 
 ## Preisregel (Kern der App)
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
@@ -33,9 +33,10 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
 - **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert; die Zentrierung misst der Nutzer mit vier Linien selbst
-  (z. B. 56 : 44). Gemessen wird nur auf dem iPhone.
+  (z. B. 56:44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
-- **Wert:** Summe, Verlauf je Monat aus derselben Quelle, Wert je Art, Verkaufsliste, Sammler-Weg, Abzeichen.
+- **Wert:** Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), eigene Bilder nach Wert, Verlauf derselben Karten aus derselben
+  Quelle, Verkaufsliste, Abzeichen mit dem nächsten Schritt.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
 - **Verkaufen:** Inserat für eine Karte oder ein Paket; einen Preis setzt der Nutzer oder er kommt aus einem belegten Preis.
 - **Tabelle** mit Herkunft, Datum und Beleg-Link je Stück, ohne Abo.

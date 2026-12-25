@@ -26,6 +26,15 @@ struct BinderSheet: Identifiable, Equatable {
     /// Verschiedene Nummern des Sets, die da sind, und die gedruckte Set-Größe (`nil` = nicht bekannt).
     var owned: Int
     var total: Int?
+    /// Seite im Set, ab 1 gezählt; `nil`, wenn die Karten keine Nummer haben.
+    var page: Int?
+
+    /// „Seite 13 von 20“: 180 Nummern brauchen 20 Seiten zu neun Taschen. Ohne gedruckte Set-Größe unbekannt.
+    var pageInSet: (page: Int, count: Int)? {
+        guard let page, let total, total > 0 else { return nil }
+        let count = (total + BinderPages.perPage - 1) / BinderPages.perPage
+        return page <= count ? (page, count) : nil
+    }
 }
 
 /// Sammelseiten wie im echten Ordner: Jedes Set steckt nach Nummern, fehlende Nummern bleiben als leere Tasche mit Nummer
@@ -86,7 +95,7 @@ enum BinderPages {
                 if let id = byNumber[number] { return .card(id) }
                 return number <= known ? .missing(pad(number, width)) : .free
             }
-            return BinderSheet(id: "\(key)#\(page)", game: first.game, set: title, pockets: pockets, owned: byNumber.count, total: total)
+            return BinderSheet(id: "\(key)#\(page)", game: first.game, set: title, pockets: pockets, owned: byNumber.count, total: total, page: page + 1)
         }
         for start in stride(from: 0, to: rest.count, by: perPage) {
             var pockets = rest[start..<min(start + perPage, rest.count)].map { BinderPocket.card($0) }
