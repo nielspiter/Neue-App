@@ -54,7 +54,7 @@ struct AlbumView: View {
                 .padding(.bottom, 26)
                 .chamber(seed: 3)
             }
-            Rooms(finds: finds)
+            Rooms(finds: finds, startsBelowMeadow: !finds.isEmpty)
         }
     }
 
@@ -188,6 +188,8 @@ struct RoomPlan: Equatable {
 struct Rooms: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let finds: [Find]
+    /// Liegt über der ersten Reihe die Wiese (sonst eine Kammer mit dem Hinweis)?
+    var startsBelowMeadow = true
 
     private static let gap: CGFloat = 20
 
@@ -201,7 +203,7 @@ struct Rooms: View {
                     ForEach(row.themes) { theme in
                         Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, hasFox: theme == plan.foxRoom,
                              seed: 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0))
-                            .overlay { tunnel(isFirst: index == 0, isWide: row.isWide) }
+                            .overlay { tunnel(isFirst: index == 0 && startsBelowMeadow, isWide: row.isWide) }
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)

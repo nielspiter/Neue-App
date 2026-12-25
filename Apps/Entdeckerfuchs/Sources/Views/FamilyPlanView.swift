@@ -181,7 +181,8 @@ struct FamilyPlanView: View {
     /// Gang von der Wiese in die oberste Kammer.
     private var entrance: some View {
         GeometryReader { place in
-            Tunnel(width: 46, gap: 37, mouthTop: false).position(x: place.size.width * 0.82, y: -14)
+            // Beginnt unter der Graslinie; darüber stünde er als Klotz in den Himmel.
+            Tunnel(width: 46, gap: 24, mouthTop: false).position(x: place.size.width * (typeSize.isAccessibilitySize ? 0.7 : 0.82), y: -7.5)
         }
         .allowsHitTesting(false)
     }

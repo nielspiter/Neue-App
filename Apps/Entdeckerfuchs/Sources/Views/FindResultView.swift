@@ -88,7 +88,7 @@ struct FindResultView: View {
         }
         .overlay(alignment: .topLeading) {
             // Im Test-Betrieb Pflicht: Das hier ist nicht das eigene Foto.
-            if isDemo { DemoPill().padding(.leading, 20).padding(.top, 8) }
+            if isDemo { DemoPill().dynamicTypeSize(...DynamicTypeSize.xxLarge).padding(.leading, 20).padding(.top, 8) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             EarthFooter {
@@ -410,11 +410,15 @@ struct WrongNameSheet: View {
 
 /// Der Schutzsatz, immer gleich gestaltet: Zeichen in der Aktionsfarbe, kräftige Schrift.
 struct SafetyLine: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let level: SafetyLevel
     let text: String
 
     var body: some View {
-        HStack(spacing: 12) {
+        // Bei sehr großer Schrift steht das Zeichen über dem Satz, damit er die ganze Breite hat.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             Image(systemName: level.symbol)
                 .font(.fox(.title3, .bold))
                 .foregroundStyle(Color.foxAccentText)

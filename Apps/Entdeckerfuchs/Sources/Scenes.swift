@@ -92,7 +92,8 @@ struct ChamberShape: Shape {
         var j: [CGFloat] = []
         for _ in 0..<7 { j.append((random.next() - 0.5) * wobble) }
         let x = rect.minX, y = rect.minY, w = rect.width, h = rect.height
-        let k = min(52, h * 0.46, w * 0.4)
+        // Niedrige Kammern brauchen kleinere Rundungen, sonst knicken die Seiten ein.
+        let k = min(52, h * 0.36, w * 0.4)
         func p(_ px: CGFloat, _ py: CGFloat) -> CGPoint { CGPoint(x: px, y: py) }
         var path = Path()
         path.move(to: p(x + k, y + h))

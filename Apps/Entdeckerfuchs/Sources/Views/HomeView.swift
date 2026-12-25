@@ -162,6 +162,7 @@ struct BurrowScene: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.leading, 6)
                 .frame(maxWidth: .infinity, maxHeight: 44 * k, alignment: .leading)
             HStack(spacing: 6) {
                 ForEach(finds) { find in
