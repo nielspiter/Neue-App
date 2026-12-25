@@ -57,55 +57,140 @@ enum FocusSetValues {
     }
 }
 
-/// Eingabe im Daumenbereich: Gewicht mit − und +, darunter fünf Wiederholungszahlen zum Antippen. Die Werte vom letzten
-/// Mal stehen schon da, meist reicht ein Tipp auf „Satz erledigt“.
-struct SetControls: View {
+/// Die Hauptsache des Satzes: große Zahl zwischen − und +, das letzte Mal darunter und die beladene Stange.
+/// Bei Übungen ohne Gewicht stehen hier Wiederholungen oder Sekunden.
+struct SetHero: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let set: LoggedSet
     /// Satz mit übernommenen Werten (`FocusSetValues.filled`).
     let ready: LoggedSet
     let lift: Lift
     let target: Int?
-    /// Vorschlag „70 kg probieren“, solange er noch nicht übernommen ist.
-    let offer: AdviceOffer?
-    let onApply: (AdviceOffer) -> Void
+    let previousKg: Double?
+    /// „zuletzt 65“ oder der Grund, warum heute nichts dazukommt.
+    let caption: String
+    let showsWeight: Bool
+    let onPlates: () -> Void
     let onChange: (LoggedSet) -> Void
 
-    /// Zusatzgewicht bei Übungen mit dem eigenen Körper erst auf Wunsch zeigen.
-    @State private var showsWeight = false
-    /// Mitte der Zahlenreihe; bleibt während des Satzes stehen.
-    @State private var anchor: Int?
-    @State private var typesAmount = false
-
-    private var hasWeight: Bool {
-        switch lift.measure {
-        case .weightReps: return true
-        case .time: return false
-        case .reps: return showsWeight || (ready.kg ?? 0) > 0
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 112, onChange: onChange) }
+            }
+            .padding(.horizontal, 20)
+            Text(caption)
+                .font(Brand.font(.body))
+                .monospacedDigit()
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 28)
+                .padding(.top, 2)
+            ArrivingBar(kg: ready.kg, previous: previousKg, equipment: lift.equipment, reps: ready.reps, target: target,
+                        style: typeSize.isAccessibilitySize ? .tile : .large)
+                .frame(height: typeSize.isAccessibilitySize ? 60 : 190)
+                .padding(.top, 8)
+            if let side = SideLoad.of(kg: ready.kg, previous: previousKg, equipment: lift.equipment) {
+                Button(action: onPlates) { sideText(side) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("plates.title"))
+            }
         }
     }
 
-    private var amountStep: Int { lift.measure == .time ? 5 : 1 }
+    private func sideText(_ side: SideLoad) -> some View {
+        let base = Text(T("load.side", side.base.joined(separator: " + "))).foregroundStyle(Brand.muted)
+        let start = side.base.isEmpty ? "" : " + "
+        let added = Text(start + side.added.joined(separator: " + ")).foregroundStyle(Brand.accent)
+        return (side.added.isEmpty ? base : base + added)
+            .font(Brand.font(.body))
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+    }
+
+    private var weight: some View {
+        // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
+        let unit = WeightUnit.current
+        return BigNumber(title: T("set.weight"), unit: unit.symbol, value: ready.kg.map(unit.value), step: unit.step(kgIncrement: lift.increment),
+                         decimals: true, size: 112, cap: typeSize.isAccessibilitySize ? 88 : 128, snap: unit == .lb, onCommit: { value in
+            var changed = set
+            changed.kg = unit.kilograms(from: value)
+            onChange(changed)
+        })
+    }
+}
+
+/// Wiederholungen, Sekunden oder Minuten als große Zahl mit − und +.
+struct AmountNumber: View {
+    let set: LoggedSet
+    let ready: LoggedSet
+    let lift: Lift
+    var size: CGFloat = 56
+    var cap: CGFloat = 128
+    var startsEditing = false
+    var onEndEditing: () -> Void = {}
+    let onChange: (LoggedSet) -> Void
+
+    /// Ausgeschrieben: „Wiederholungen“ steht bei großer Schrift unter der Zahl.
+    private var fullUnit: String {
+        if lift.countsMinutes { return T("set.col.min") }
+        return lift.measure == .time ? T("unit.seconds") : T("set.col.reps")
+    }
+
+    private var step: Double { lift.countsMinutes ? 1 : lift.measure == .time ? 5 : 1 }
 
     var body: some View {
-        VStack(spacing: 10) {
-            if hasWeight {
-                weight
-            } else if lift.measure == .reps {
-                linkButton(T("focus.addweight")) {
-                    withAnimation(.easeInOut(duration: 0.2)) { showsWeight = true }
-                }
-            }
-            if let offer {
-                linkButton(offer.title) {
-                    Haptics.tick()
-                    onApply(offer)
-                }
-            }
-            if lift.countsMinutes || typesAmount {
-                amountNumber
+        BigNumber(title: lift.amountTitle, unit: fullUnit,
+                  value: ready.reps.map { SetAmount.shown($0, inMinutes: lift.countsMinutes) },
+                  step: step, decimals: lift.countsMinutes, size: size, cap: cap,
+                  startsEditing: startsEditing, onEndEditing: onEndEditing, onCommit: { value in
+            var changed = set
+            changed.reps = SetAmount.stored(value, inMinutes: lift.countsMinutes)
+            onChange(changed)
+        })
+    }
+}
+
+/// Fünf Wiederholungszahlen zum Antippen; „Andere Zahl“ öffnet die Tastatur für alles dazwischen und darüber hinaus.
+struct RepsPicker: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let set: LoggedSet
+    let ready: LoggedSet
+    let lift: Lift
+    let target: Int?
+    let onChange: (LoggedSet) -> Void
+
+    /// Mitte der Zahlenreihe; bleibt während des Satzes stehen.
+    @State private var anchor: Int?
+    @State private var types = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if typeSize.isAccessibilitySize {
+                Text(T("set.reps")).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 88, onChange: onChange)
             } else {
-                amountRow
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("set.reps")).foregroundStyle(Brand.muted)
+                    Spacer(minLength: 8)
+                    Button(types ? T("common.done") : T("set.reps.other")) { types.toggle() }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Brand.ink)
+                        .contentShape(Rectangle().inset(by: -14))
+                }
+                .font(Brand.font(.subheadline))
+                if types {
+                    AmountNumber(set: set, ready: ready, lift: lift, size: 48, startsEditing: true,
+                                 onEndEditing: { types = false }, onChange: onChange)
+                        .frame(minHeight: 54)
+                } else {
+                    row
+                }
             }
         }
         .onAppear {
@@ -113,140 +198,59 @@ struct SetControls: View {
         }
     }
 
-    private var weight: some View {
-        // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
-        let unit = WeightUnit.current
-        return BigNumber(title: unit.symbol, value: ready.kg.map(unit.value), step: unit.step(kgIncrement: lift.increment),
-                         decimals: true, snap: unit == .lb, onCommit: { value in
-            var changed = set
-            changed.kg = unit.kilograms(from: value)
-            onChange(changed)
-        })
-    }
-
-    /// Minuten (Ausdauer) oder eine von Hand getippte Zahl.
-    private var amountNumber: some View {
-        BigNumber(title: lift.amountTitle, value: ready.reps.map { SetAmount.shown($0, inMinutes: lift.countsMinutes) },
-                  step: lift.countsMinutes ? 1 : Double(amountStep), decimals: lift.countsMinutes,
-                  startsEditing: typesAmount, onEndEditing: { typesAmount = false }, onCommit: { value in
-            store(SetAmount.stored(value, inMinutes: lift.countsMinutes))
-        })
-    }
-
-    @ViewBuilder
-    private var amountRow: some View {
+    private var row: some View {
         let middle = anchor ?? ready.reps ?? target ?? AmountRow.fallback(measure: lift.measure)
-        let numbers = AmountRow.shown(value: ready.reps, anchor: middle, step: amountStep)
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) {
-                amountLabel
-                HStack(spacing: 6) {
-                    ForEach(numbers, id: \.self) { number in amountButton(number) }
-                }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        } else {
-            HStack(spacing: 8) {
-                ForEach(numbers, id: \.self) { number in amountButton(number) }
-                amountLabel
-                    .minimumScaleFactor(0.7)
-                    .frame(width: 40, alignment: .trailing)
-            }
+        let numbers = AmountRow.shown(value: ready.reps, anchor: middle, step: 1)
+        return HStack(spacing: 8) {
+            ForEach(numbers, id: \.self) { number in capsule(number) }
         }
     }
 
-    private var amountLabel: some View {
-        Text(lift.amountTitle)
-            .font(Brand.font(.subheadline))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .accessibilityHidden(true)
-    }
-
-    private func amountButton(_ number: Int) -> some View {
+    private func capsule(_ number: Int) -> some View {
         let isOn = number == ready.reps
         return Button {
             Haptics.tick()
-            // Noch einmal auf dieselbe Zahl öffnet die Tastatur für jede andere Zahl.
-            if isOn, set.reps == number { typesAmount = true } else { store(number) }
+            var changed = set
+            changed.reps = number
+            onChange(changed)
         } label: {
             Text("\(number)")
-                .font(Brand.big(27))
+                .font(isOn ? Brand.font(.title2, weight: .medium) : Brand.big(24))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .foregroundStyle(isOn ? Brand.page : Brand.ink)
-                .frame(maxWidth: .infinity, minHeight: 58)
-                .background(isOn ? Brand.ink : Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .foregroundStyle(Brand.ink)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .choiceSurface(isOn)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(number) " + lift.amountTitle)
-        .accessibilityHint(isOn ? T("focus.type.hint") : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private func store(_ reps: Int) {
-        var changed = set
-        changed.reps = reps
-        onChange(changed)
-    }
-
-    private func linkButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Brand.font(.body, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(Brand.accentText)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.vertical, -6)
     }
 }
 
-/// Der eine große Knopf im Training. Darunter klein, was eingetragen wird.
-struct SetDoneButton: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let ready: LoggedSet
-    let measure: Measure
-    let onDone: (LoggedSet) -> Void
-
-    private var canFinish: Bool { (ready.reps ?? 0) > 0 }
-
-    var body: some View {
-        Button {
-            onDone(ready)
-        } label: {
-            // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
-            VStack(spacing: 1) {
-                Text(T("set.done"))
-                    .font(Brand.heading(.title3))
-                if canFinish, !typeSize.isAccessibilitySize {
-                    Text(SetText.short(ready, measure: measure))
-                        .font(Brand.font(.subheadline))
-                        .monospacedDigit()
-                }
-            }
-            .foregroundStyle(canFinish ? Brand.onAccent : Brand.ink.opacity(0.7))
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 66)
-            .background(canFinish ? Brand.accent : Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .disabled(!canFinish)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+extension View {
+    /// Auswahl überall gleich: graue Kapsel, gewählt weiß mit dunklem Rand.
+    func choiceSurface(_ isOn: Bool, radius: CGFloat = 36) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return self
+            .background(isOn ? Brand.page : Brand.surface2, in: shape)
+            .overlay { if isOn { shape.strokeBorder(Brand.ink, lineWidth: 2.5) } }
     }
 }
 
 /// Große Zahl zwischen − und +. Wischen nach oben oder unten ändert sie, Tippen öffnet die Tastatur.
 struct BigNumber: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Wofür die Zahl steht (VoiceOver).
     let title: String
+    let unit: String
     let value: Double?
     let step: Double
     let decimals: Bool
+    let size: CGFloat
+    var cap: CGFloat = 128
     var snap = false
     /// Gleich mit offener Tastatur erscheinen.
     var startsEditing = false
@@ -259,29 +263,32 @@ struct BigNumber: View {
     @State private var dragBase: Double?
     @State private var dragSteps = 0
     @FocusState private var fieldFocused: Bool
-    @ScaledMetric(relativeTo: .largeTitle) private var numberHeight: CGFloat = 66
 
     private var display: String { value.map { NumberCell.format($0, decimals: decimals) } ?? "0" }
 
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
-                VStack(spacing: 10) {
-                    number.frame(height: numberHeight)
-                    HStack(spacing: 12) {
-                        minus.frame(maxWidth: .infinity)
-                        plus.frame(maxWidth: .infinity)
+                VStack(spacing: 4) {
+                    HStack(spacing: 8) {
+                        minus
+                        number
+                        plus
                     }
+                    Text(unit)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .accessibilityHidden(true)
                 }
+                .frame(maxWidth: .infinity)
             } else {
-                HStack(spacing: 12) {
-                    minus.frame(width: 76)
-                    number.frame(height: numberHeight)
-                    plus.frame(width: 76)
+                HStack(spacing: 8) {
+                    minus
+                    number
+                    plus
                 }
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .onAppear { if startsEditing { startEditing() } }
     }
 
@@ -294,8 +301,11 @@ struct BigNumber: View {
             TextField(display, text: $text)
                 .keyboardType(decimals ? .decimalPad : .numberPad)
                 .multilineTextAlignment(.center)
-                .font(Brand.big(52))
+                .font(Brand.bigFixed(size))
+                .foregroundStyle(Brand.ink)
                 .monospacedDigit()
+                .minimumScaleFactor(0.45)
+                .frame(maxWidth: .infinity)
                 .focused($fieldFocused)
                 .onAppear { DispatchQueue.main.async { fieldFocused = true } }
                 .onChange(of: text) { _, new in
@@ -309,34 +319,24 @@ struct BigNumber: View {
                 }
                 .accessibilityLabel(title)
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(display)
-                    .font(Brand.big(62))
-                    .monospacedDigit()
-                    .foregroundStyle(value == nil ? Color.secondary : Brand.ink)
-                    .contentTransition(.numericText())
-                Text(title)
-                    .font(Brand.number(.title3))
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.45)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { startEditing() }
-            .highPriorityGesture(drag)
-            .accessibilityElement()
-            .accessibilityLabel(title)
-            .accessibilityValue(display)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { startEditing() }
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: change(1)
-                case .decrement: change(-1)
-                @unknown default: break
+            NumberUnit(value: display, unit: typeSize.isAccessibilitySize ? "" : unit, size: size, cap: cap, color: value == nil ? Brand.muted : Brand.ink)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { startEditing() }
+                .highPriorityGesture(drag)
+                .accessibilityElement()
+                .accessibilityLabel(title)
+                .accessibilityValue(display + " " + unit)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(T("focus.type.hint"))
+                .accessibilityAction { startEditing() }
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: change(1)
+                    case .decrement: change(-1)
+                    @unknown default: break
+                    }
                 }
-            }
         }
     }
 
@@ -368,12 +368,14 @@ struct BigNumber: View {
     }
 
     private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 76 : 56
+        return Button(action: action) {
             Image(systemName: symbol)
-                .font(.title2)
+                .font(.system(size: typeSize.isAccessibilitySize ? 28 : 19, weight: .regular))
                 .foregroundStyle(Brand.ink)
-                .frame(maxWidth: .infinity, minHeight: 64)
-                .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(width: side, height: side)
+                .background(Brand.surface2, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -386,6 +388,10 @@ struct AdviceOffer: Equatable {
     var reps: Int?
     let title: String
     let reason: String
+    /// Zurück auf das letzte Mal: „Bei 65 kg bleiben“.
+    let stayTitle: String
+    let stayKg: Double?
+    let stayReps: Int?
 
     init?(_ advice: LogMath.Advice, measure: Measure, previous: [LoggedSet], unit: WeightUnit = .current) {
         // Mehr geht vom schwächsten Arbeitssatz des letzten Mals aus, nicht vom besten.
@@ -396,14 +402,23 @@ struct AdviceOffer: Equatable {
             kg = next
             title = T("advice.try", unit.format(next))
             reason = T("advice.why.kg", sets, reps, unit.format(from))
+            stayTitle = T("advice.stay", unit.format(from))
+            stayKg = from
+            stayReps = nil
         case let .moreReps(more):
             reps = least + more
             title = T("advice.try", T("set.text.reps", least + more))
             reason = T("advice.why.reps", least)
+            stayTitle = T("advice.stay", T("set.text.reps", least))
+            stayKg = nil
+            stayReps = least
         case let .moreTime(seconds):
             reps = least + seconds
             title = T("advice.try", SetText.time(least + seconds))
             reason = T("advice.why.time", least)
+            stayTitle = T("advice.stay", SetText.time(least))
+            stayKg = nil
+            stayReps = least
         case .hold:
             return nil
         }
@@ -416,7 +431,7 @@ struct AdviceOffer: Equatable {
     }
 }
 
-/// Die eine Zeile über der Stange: warum heute mehr geht, warum nicht, oder einfach das letzte Mal.
+/// Die Zeile unter der großen Zahl: warum heute mehr geht, warum nicht, oder einfach das letzte Mal.
 enum AdviceText {
     static func line(advice: LogMath.Advice?, offer: AdviceOffer?, measure: Measure, last: LoggedSet?, easy: Bool) -> String {
         if let offer { return easy ? offer.reason + " " + T("advice.rpe.easy") : offer.reason }
@@ -425,5 +440,12 @@ enum AdviceText {
         }
         guard let last else { return T("focus.first") }
         return T("focus.last") + " " + SetText.short(last, measure: measure)
+    }
+    /// Liegt der Vorschlag schon auf der Stange, reicht „zuletzt 65“; sonst steht hier der Grund.
+    static func caption(advice: LogMath.Advice?, offer: AdviceOffer?, applied: Bool, measure: Measure, last: LoggedSet?, easy: Bool,
+                        unit: WeightUnit = .current) -> String {
+        guard applied, let last else { return line(advice: advice, offer: offer, measure: measure, last: last, easy: easy) }
+        if let kg = last.kg, kg > 0 { return T("set.last", unit.number(kg)) }
+        return T("set.last", SetText.short(last, measure: measure))
     }
 }

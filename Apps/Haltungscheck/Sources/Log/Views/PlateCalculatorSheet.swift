@@ -31,7 +31,7 @@ struct PlateCalculatorSheet: View {
                         Text(Self.format(target))
                             .font(Brand.number(.largeTitle))
                             .monospacedDigit()
-                        Text(unit.symbol).font(Brand.font(.headline)).foregroundStyle(.secondary)
+                        Text(unit.symbol).font(Brand.font(.headline)).foregroundStyle(Brand.muted)
                         Spacer()
                         Stepper("", value: $target, in: 0...unit.plateMax, step: unit.plateStep)
                             .labelsHidden()
@@ -50,7 +50,7 @@ struct PlateCalculatorSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plates.perside"))
                             .font(Brand.label())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                         if result.plates.isEmpty {
                             Text(T("plates.none")).font(Brand.font(.body))
                         } else {
@@ -104,8 +104,8 @@ struct PlateBarView: View {
     var body: some View {
         Canvas { context, size in
             let mid = size.height / 2
-            context.fill(Path(CGRect(x: 0, y: mid - 4, width: size.width, height: 8)), with: .color(Color.secondary.opacity(0.5)))
-            context.fill(Path(CGRect(x: 8, y: mid - 14, width: 8, height: 28)), with: .color(Color.secondary))
+            context.fill(Path(CGRect(x: 0, y: mid - 4, width: size.width, height: 8)), with: .color(Brand.steel))
+            context.fill(Path(CGRect(x: 8, y: mid - 14, width: 8, height: 28)), with: .color(Brand.muted))
             var x: CGFloat = 20
             for plate in plates {
                 let h = Self.height(plate) * size.height

@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Verlauf“: oben das Wochenziel als Stange, darunter die Zeitleiste je Monat. Jede Zeile zeigt die Stangen des
-/// Trainings, orange was mehr war als je zuvor. Über das Plus lässt sich ein vergessenes Training nachtragen.
+/// Reiter „Verlauf“: oben das Wochenziel als Stange, darunter je Monat die Trainings. Jede Zeile zeigt die Hauptübung des
+/// Tages mit Namen, Gewicht und Stange. Über das Plus lässt sich ein vergessenes Training nachtragen.
 struct HistoryScreen: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
@@ -11,89 +11,72 @@ struct HistoryScreen: View {
     @Query private var custom: [CustomLift]
     @AppStorage(WeeklyGoal.storageKey) private var storedGoal = 3
     @State private var adding = false
+    @State private var path: [UUID] = []
 
     let onStart: () -> Void
 
     var body: some View {
-        let recordCounts = LogMath.recordCounts(workouts, custom: custom)
-        let months = HistoryMonth.group(workouts)
-        let lifted = LiftLoad.byWorkout(workouts)
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if session.current != nil {
-                        ResumeCard()
-                    }
-                    if workouts.isEmpty {
-                        if session.current == nil { empty }
-                    } else {
-                        StreakBand(workouts: workouts, goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal))
-                        ForEach(months) { month in
-                            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
-                                Text(month.title)
-                                    .font(Brand.heading(.title3))
-                                    .foregroundStyle(Brand.ink)
-                                    .accessibilityAddTraits(.isHeader)
-                                Spacer(minLength: 0)
-                                Text(T("history.count.month", month.workouts.count))
-                                    .font(Brand.font(.subheadline))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                            .padding(.top, 8)
-                            VStack(spacing: 0) {
-                                ForEach(month.workouts) { workout in
-                                    NavigationLink(value: workout.id) {
-                                        TimelineRow(workout: workout, records: recordCounts[workout.id] ?? 0,
-                                                    lifted: lifted[workout.id] ?? [], custom: custom)
-                                    }
-                                    .buttonStyle(.plain)
-                                    Divider().overlay(Brand.line)
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.history"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { adding = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(T("edit.add.title"))
+        NavigationStack(path: $path) {
+            Group {
+                if workouts.isEmpty, session.current == nil {
+                    EmptyBarPage(title: T("tab.history"), headline: T("empty.title"), text: T("history.empty.msg"),
+                                 action: T("history.empty.cta"), run: onStart, second: T("edit.add.title")) { adding = true }
+                } else {
+                    list
                 }
             }
+            .tabPage()
             .sheet(isPresented: $adding) { WorkoutEditor(workout: nil) }
             .navigationDestination(for: UUID.self) { id in
                 if let workout = workouts.first(where: { $0.id == id }) {
                     WorkoutDetailView(workout: workout)
                 }
             }
+            .navigationDestination(for: LiftRoute.self) { LiftDetailView(liftID: $0.id) }
         }
     }
-}
 
-extension HistoryScreen {
-    /// Noch kein Training: die leere Stange, was hier entsteht, ein Knopf.
-    fileprivate var empty: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            LoadBar(plates: [], bend: 0, style: .large, colors: .app)
-                .frame(height: 150)
-            Text(T("workout.empty.title"))
-                .font(Brand.heading(.title))
-                .foregroundStyle(Brand.ink)
-            Text(T("history.empty.msg"))
-                .font(Brand.font(.body))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(T("history.empty.cta"), action: onStart)
-                .buttonStyle(AccentButtonStyle(fullWidth: true))
-                .padding(.top, 16)
+    private var list: some View {
+        let lifted = LiftLoad.byWorkout(workouts)
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center) {
+                    PageTitle(T("tab.history"))
+                    Spacer(minLength: 8)
+                    Button { adding = true } label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(Brand.ink)
+                            .frame(width: 44, height: 44, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("edit.add.title"))
+                }
+                .padding(.top, 14)
+                if session.current != nil {
+                    ResumeCard().padding(.top, 20)
+                }
+                if !workouts.isEmpty {
+                    StreakBand(workouts: workouts, goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal))
+                        .padding(.top, 12)
+                    ForEach(HistoryMonth.group(workouts)) { month in
+                        SectionTitle(month.title)
+                            .padding(.top, 32)
+                            .padding(.bottom, 10)
+                        ForEach(month.workouts) { workout in
+                            Hairline()
+                            NavigationLink(value: workout.id) {
+                                TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), custom: custom)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
-        .padding(.top, 40)
     }
 }
 
@@ -102,7 +85,12 @@ struct HistoryMonth: Identifiable {
     let id: Date
     let workouts: [Workout]
 
-    var title: String { id.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)) }
+    /// „Dezember“, in früheren Jahren „Dezember 2025“.
+    var title: String {
+        let thisYear = Calendar.current.isDate(id, equalTo: .now, toGranularity: .year)
+        let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLanguage.locale)
+        return id.formatted(thisYear ? style : style.year()).firstUppercased
+    }
 
     static func group(_ workouts: [Workout], calendar: Calendar = .current) -> [HistoryMonth] {
         let grouped = Dictionary(grouping: workouts) { workout -> Date in
@@ -114,101 +102,135 @@ struct HistoryMonth: Identifiable {
     }
 }
 
-/// Kopf des Verlaufs: „1 von 3 Trainings diese Woche“ und das Wochenziel als Stange, je Training eine Scheibe.
+extension String {
+    /// Erster Buchstabe groß, für Monate am Zeilenanfang („décembre“ → „Décembre“).
+    var firstUppercased: String { self.prefix(1).uppercased() + self.dropFirst() }
+}
+
+/// Kopf des Verlaufs: das Wochenziel als Stange, je Training eine Scheibe, und in einem Satz, was noch fehlt.
 struct StreakBand: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let workouts: [Workout]
     let goal: Int
 
     var body: some View {
-        let streak = LogMath.weekStreak(workouts)
-        let thisWeek = WeeklyGoal.doneThisWeek(workouts)
-        AdaptiveStack(spacing: 12, vertical: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("band.of", thisWeek, goal))
-                    .font(Brand.heading(.title))
-                    .monospacedDigit()
-                    .foregroundStyle(Brand.ink)
-                Text(T("band.thisweek"))
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if streak > 1 {
-                    Text(T("streak.many", streak))
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        let done = WeeklyGoal.doneThisWeek(workouts)
+        VStack(alignment: .leading, spacing: 2) {
+            BarbellGoal(done: done, goal: goal)
+                .frame(height: typeSize.isAccessibilitySize ? 60 : 104)
+                .padding(.bottom, 14)
+            Text(Self.left(done: done, goal: goal))
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.ink)
+            if let streak = Self.streak(LogMath.weekStreak(workouts)) {
+                Text(streak)
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 4)
-            BarbellGoal(done: thisWeek, goal: goal)
-                .frame(width: 172, height: 74)
         }
-        .padding(.top, 8)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// „Noch ein Training diese Woche“.
+    static func left(done: Int, goal: Int) -> String {
+        let open = goal - done
+        if open <= 0 { return T("me.goal.done") }
+        return open == 1 ? T("me.goal.left.one") : T("me.goal.left", open)
+    }
+
+    /// „Du bist die vierte Woche in Folge dabei.“; ausgeschrieben bis zehn, danach als Zahl. In der ersten Woche nichts.
+    static func streak(_ weeks: Int) -> String? {
+        guard weeks > 1 else { return nil }
+        return weeks <= 10 ? T("streak.nth", T("streak.nth.\(weeks)")) : T("streak.many", weeks)
     }
 }
 
-/// Zeile der Zeitleiste: Tag groß, Titel, Zahlen-Zeile und die Stangen des Trainings (orange = mehr als je zuvor).
+/// Zeile im Verlauf: Tag, Titel, bewegtes Gewicht; rechts die Hauptübung des Tages mit Namen, Gewicht und Stange.
 struct TimelineRow: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let workout: Workout
-    var records: Int = 0
-    var lifted: [LiftLoad.Lifted] = []
+    let main: LiftLoad.Lifted?
     var custom: [CustomLift] = []
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(workout.start.formatted(.dateTime.day().locale(AppLanguage.locale)))
-                    .font(theme.number(.title))
-                    .monospacedDigit()
-                    .foregroundStyle(Brand.ink)
-                Text(workout.start.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
-                    .font(Brand.font(.footnote))
-                    .foregroundStyle(.secondary)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(day + " " + weekday).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                    texts
+                    if let main { mainText(main) }
+                }
+                .padding(.vertical, 14)
+            } else {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(day).font(Brand.big(30)).monospacedDigit().foregroundStyle(Brand.ink)
+                        Text(weekday).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+                    }
                     .lineLimit(1)
-            }
-            .fixedSize()
-            .frame(minWidth: 40, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
-                    Text(workout.title)
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .lineLimit(2)
-                    Spacer(minLength: 0)
-                    if records > 0 {
-                        Text(records == 1 ? T("history.records.one") : T("history.records", records))
-                            .font(Brand.font(.subheadline, weight: .medium))
-                            .foregroundStyle(Brand.accentText)
-                            .lineLimit(1)
-                            .fixedSize()
+                    .fixedSize()
+                    .frame(minWidth: 40, alignment: .leading)
+                    texts
+                    Spacer(minLength: 4)
+                    if let main {
+                        VStack(alignment: .trailing, spacing: 4) {
+                            mainText(main)
+                            LiftBar(kg: main.kg, previous: main.before, equipment: lift(main).equipment)
+                                .frame(width: 124, height: 42)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .layoutPriority(1)
                     }
                 }
-                Text(T("history.line", LogMath.duration(workout.duration), LogMath.volume(workout.volume), workout.doneSetCount))
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                if !lifted.isEmpty { bars }
+                .frame(minHeight: 92)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
     }
 
-    private var bars: some View {
-        HStack(spacing: 8) {
-            ForEach(lifted.prefix(3)) { item in
-                LiftBar(kg: item.kg, previous: item.before, equipment: LiftLibrary.lift(item.liftID, custom: custom).equipment)
-                    .frame(maxWidth: 84)
-                    .frame(height: 36)
+    private var day: String { workout.start.formatted(.dateTime.day().locale(AppLanguage.locale)) }
+    private var weekday: String { workout.start.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)) }
+
+    private func lift(_ item: LiftLoad.Lifted) -> Lift { LiftLibrary.lift(item.liftID, custom: custom) }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(workout.title)
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            Text(detail)
+                .font(Brand.font(.subheadline))
+                .monospacedDigit()
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var detail: String {
+        let unit = WeightUnit.current
+        guard workout.volume > 0 else { return LogMath.duration(workout.duration) }
+        return T("history.moved", unit.movedText(unit.moved(workout.volume)))
+    }
+
+    /// „Kniebeuge 70 kg +5“: Ohne den Namen wäre unklar, welche Übung rechts steht.
+    private func mainText(_ item: LiftLoad.Lifted) -> some View {
+        let name = Text(lift(item).name).foregroundStyle(Brand.muted)
+        var line = name
+        if let kg = item.kg {
+            line = line + Text(" " + WeightUnit.current.format(kg)).foregroundStyle(Brand.ink)
+            if item.isMore, let before = item.before {
+                line = line + Text("\u{00A0}" + LoadText.plus(from: before, to: kg)).foregroundStyle(Brand.accent)
             }
         }
-        .padding(.top, 6)
+        return line
+            .font(typeSize.isAccessibilitySize ? Brand.font(.body) : Brand.font(.footnote, weight: .medium))
+            .monospacedDigit()
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? nil : 168, alignment: typeSize.isAccessibilitySize ? .leading : .trailing)
     }
 }
 
@@ -220,30 +242,24 @@ struct ResumeCard: View {
         if let current = session.current {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
+                    PageTitle(current.title.softHyphens)
                     Text(session.restEnd == nil ? T("resume.title") : T("rest.title"))
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                    Text(current.title)
-                        .font(Brand.heading(.title))
-                        .foregroundStyle(Brand.ink)
-                        .lineLimit(2)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let left = session.restRemaining(at: context.date)
-                        Text(LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)))
-                            .font(Brand.big(56))
-                            .monospacedDigit()
-                            .foregroundStyle(Brand.ink)
+                        NumberUnit(value: LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)), size: 84, cap: 110)
                     }
                     if !session.nextText.isEmpty {
                         Text(session.nextText)
                             .font(Brand.font(.body))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .accessibilityElement(children: .combine)
                 Button(T("resume.cta")) { session.isPresented = true }
-                    .buttonStyle(AccentButtonStyle(fullWidth: true))
+                    .buttonStyle(MainButtonStyle())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 8)
@@ -251,7 +267,7 @@ struct ResumeCard: View {
     }
 }
 
-/// Übungen eines gespeicherten Trainings als Zeilen: Stange, Name, bester Satz.
+/// Übungen eines gespeicherten Trainings als Zeilen: Name, bester Satz, orange was mehr war als je zuvor.
 struct WorkoutLifts: View {
     let workout: Workout
     let lifted: [LiftLoad.Lifted]
@@ -263,12 +279,26 @@ struct WorkoutLifts: View {
             ForEach(lifted) { item in
                 let lift = LiftLibrary.lift(item.liftID, custom: custom)
                 let best = LogMath.bestSet(LogMath.doneSets(of: item.liftID, in: entries))
-                PlannedRow(item: PlannedLift(id: UUID(), name: lift.name, equipment: lift.equipment, lastKg: item.before, todayKg: item.kg,
-                                             value: best.map { SetText.short($0, measure: lift.measure) } ?? "",
-                                             plus: plus(item)))
-                Divider().overlay(Brand.line)
+                Hairline()
+                AdaptiveStack(spacing: 8, vertical: .center) {
+                    Text(lift.name.softHyphens)
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    LoadValue(value: value(item, best: best, measure: lift.measure), plus: plus(item))
+                }
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    private func value(_ item: LiftLoad.Lifted, best: LoggedSet?, measure: Measure) -> String {
+        if let kg = item.kg { return WeightUnit.current.format(kg) }
+        return best.map { SetText.short($0, measure: measure) } ?? ""
     }
 
     private func plus(_ item: LiftLoad.Lifted) -> String? {
@@ -303,6 +333,7 @@ struct WorkoutDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var custom: [CustomLift]
+    @Query private var workouts: [Workout]
     let workout: Workout
     @State private var confirmDelete = false
     @State private var editing = false
@@ -318,65 +349,37 @@ struct WorkoutDetailView: View {
     }
 
     private var details: some View {
-        List {
-            Section {
-                LabeledContent(T("detail.date"), value: workout.start.text(date: .complete, time: .shortened))
-                LabeledContent(T("detail.duration"), value: LogMath.duration(workout.duration))
-                LabeledContent(T("detail.volume"), value: LogMath.volume(workout.volume))
-                LabeledContent(T("detail.sets"), value: "\(workout.doneSetCount)")
-                if workout.feeling > 0 {
-                    LabeledContent(T("detail.feeling"), value: Feeling.label(workout.feeling))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(workout.title.softHyphens)
+                Text(workout.start.text(date: .complete, time: .shortened))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if workout.volume > 0 {
+                    NumberUnit(value: WeightUnit.current.moved(workout.volume).whole, unit: WeightUnit.current.symbol, size: 84)
+                        .padding(.top, 20)
                 }
-                if !workout.note.isEmpty {
-                    Text(workout.note).foregroundStyle(.secondary)
+                facts.padding(.top, 8)
+                ForEach(workout.entries) { entry in
+                    exercise(entry).padding(.top, 28)
                 }
-            }
-            ForEach(workout.entries) { entry in
-                let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-                Section {
-                    ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
-                        HStack {
-                            Text(set.kind.short ?? "\(index + 1)")
-                                .font(Brand.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(set.kind == .normal ? Color.secondary : Brand.accentText)
-                                .frame(width: 28, alignment: .leading)
-                            Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
-                            if let rpe = set.rpe {
-                                Text(RPE.label(rpe))
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                            Spacer()
-                            if !set.done {
-                                Text(T("detail.notdone")).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    if !entry.note.isEmpty {
-                        Text(entry.note).font(.footnote).foregroundStyle(.secondary)
-                    }
-                } header: {
-                    NavigationLink(value: LiftRoute(id: entry.liftID)) {
-                        Text(lift.name)
-                    }
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Text(T("detail.delete")).frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .buttonStyle(QuietButtonStyle())
+                .padding(.top, 28)
             }
-            Section {
-                Button(T("detail.delete"), role: .destructive) { confirmDelete = true }
-            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
-        .navigationTitle(workout.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .subpage()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(T("edit.open")) { editing = true }
+                Button(T("edit.open")) { editing = true }.tint(Brand.ink)
             }
         }
         .sheet(isPresented: $editing) { WorkoutEditor(workout: workout) }
-        .navigationDestination(for: LiftRoute.self) { route in
-            LiftDetailView(liftID: route.id)
-        }
         .confirmationDialog(T("detail.delete.q", deleteName), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 removed = true
@@ -386,6 +389,69 @@ struct WorkoutDetailView: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
+    }
+
+    private var facts: some View {
+        let records = LogMath.recordCounts(workouts, custom: custom)[workout.id] ?? 0
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("detail.line", LogMath.duration(workout.duration), workout.doneSetCount))
+                .monospacedDigit()
+                .foregroundStyle(Brand.ink)
+            if records > 0 {
+                Text(records == 1 ? T("history.records.one") : T("history.records", records)).foregroundStyle(Brand.accent)
+            }
+            if workout.feeling > 0 {
+                Text(T("detail.felt", Feeling.label(workout.feeling))).foregroundStyle(Brand.muted)
+            }
+            if !workout.note.isEmpty {
+                Text(workout.note).foregroundStyle(Brand.muted).padding(.top, 6)
+            }
+        }
+        .font(Brand.font(.body))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func exercise(_ entry: LoggedExercise) -> some View {
+        let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+        return VStack(alignment: .leading, spacing: 0) {
+            NavigationLink { LiftDetailView(liftID: entry.liftID) } label: {
+                HStack(spacing: 8) {
+                    SectionTitle(lift.name.softHyphens)
+                    Spacer(minLength: 0)
+                    RowArrow()
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
+                Hairline()
+                setRow(set, number: index + 1, measure: lift.measure)
+            }
+            if !entry.note.isEmpty {
+                Text(entry.note)
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
+        }
+    }
+
+    private func setRow(_ set: LoggedSet, number: Int, measure: Measure) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(set.kind.short ?? "\(number)")
+                .foregroundStyle(Brand.muted)
+                .frame(minWidth: 20, alignment: .leading)
+            Text(SetText.short(set, measure: measure)).foregroundStyle(Brand.ink)
+            Spacer(minLength: 4)
+            if let rpe = set.rpe { Text(RPE.label(rpe)).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted) }
+            if !set.done { Text(T("detail.notdone")).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted) }
+        }
+        .font(Brand.font(.body))
+        .monospacedDigit()
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 
     /// Name und Tag, damit klar ist, welches Training gelöscht wird. Nach dem Löschen nichts mehr lesen.

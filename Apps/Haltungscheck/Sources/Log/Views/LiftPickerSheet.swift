@@ -28,74 +28,25 @@ struct LiftPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            filterChip(T("picker.all"), active: muscle == nil) { muscle = nil }
-                            ForEach(MuscleGroup.allCases, id: \.self) { m in
-                                filterChip(m.title, active: muscle == m) { muscle = m }
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            filterChip(T("picker.equipment.all"), active: equipment == nil) { equipment = nil }
-                            ForEach(Equipment.allCases, id: \.self) { e in
-                                filterChip(e.title, active: equipment == e) { equipment = e }
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(T("lift.custom.equipment"))
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("workout.add")).padding(.horizontal, 20)
+                    SearchField(text: $search).padding(.horizontal, 20).padding(.top, 12)
+                    ChoiceStrip(all: T("picker.all"), items: MuscleGroup.allCases, selection: $muscle) { $0.title }
+                        .padding(.top, 14)
+                    ChoiceStrip(all: T("picker.equipment.all"), items: Equipment.allCases, selection: $equipment) { $0.title }
+                        .padding(.top, 8)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(T("lift.custom.equipment"))
+                    rows
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
                 }
-                Section {
-                    Button {
-                        creating = true
-                    } label: {
-                        Text(T("lift.custom.new")).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.accentText)
-                    }
-                }
-                Section {
-                    ForEach(lifts) { lift in
-                        Button {
-                            Haptics.tick()
-                            if single {
-                                onAdd([lift.id])
-                                dismiss()
-                            } else if let index = selected.firstIndex(of: lift.id) {
-                                selected.remove(at: index)
-                            } else {
-                                selected.append(lift.id)
-                            }
-                        } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(lift.name).font(Brand.font(.body)).foregroundStyle(Brand.ink)
-                                    Text(lift.muscle.title + " · " + lift.equipment.title + (lift.technique != nil ? " · " + T("picker.hastechnique") : ""))
-                                        .font(Brand.font(.subheadline))
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if let index = selected.firstIndex(of: lift.id) {
-                                    Text("\(index + 1)")
-                                        .font(Brand.number(.title3))
-                                        .monospacedDigit()
-                                        .foregroundStyle(Brand.accentText)
-                                }
-                            }
-                        }
-                        .accessibilityAddTraits(selected.contains(lift.id) ? .isSelected : [])
-                    }
-                }
+                .padding(.bottom, 24)
             }
-            .listStyle(.plain)
-            .searchable(text: $search, prompt: T("picker.search"))
-            .navigationTitle(T("workout.add"))
+            .scrollDismissesKeyboard(.immediately)
+            .screenBackground()
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -108,7 +59,7 @@ struct LiftPickerSheet: View {
                         onAdd(selected)
                         dismiss()
                     }
-                    .buttonStyle(AccentButtonStyle(fullWidth: true))
+                    .buttonStyle(MainButtonStyle())
                     .thumbPanel()
                 }
             }
@@ -126,19 +77,60 @@ struct LiftPickerSheet: View {
         }
     }
 
-    private func filterChip(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            action()
-        } label: {
-            Text(title)
-                .font(Brand.font(.subheadline, weight: active ? .semibold : .regular))
-                .foregroundStyle(active ? Brand.page : Brand.ink)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(active ? Brand.ink : Brand.surface2, in: Capsule())
+    @ViewBuilder
+    private var rows: some View {
+        ForEach(lifts) { lift in
+            let place = selected.firstIndex(of: lift.id)
+            Button { choose(lift) } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(lift.name.softHyphens)
+                            .font(Brand.font(.body, weight: .medium))
+                            .foregroundStyle(Brand.ink)
+                        Text(detail(lift))
+                            .font(Brand.font(.subheadline))
+                            .foregroundStyle(Brand.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let place {
+                        Text("\(place + 1)")
+                            .font(Brand.font(.body, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Brand.onInk)
+                            .frame(minWidth: 30, minHeight: 30)
+                            .background(Brand.ink, in: Capsule())
+                    }
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: 64)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(place != nil ? .isSelected : [])
+            Hairline()
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        Button { creating = true } label: { RegisterRow(title: T("lift.custom.new"), strong: true).frame(minHeight: 56) }
+            .buttonStyle(.plain)
+    }
+
+    private func detail(_ lift: Lift) -> String {
+        var parts = [lift.muscle.title, lift.equipment.title]
+        if lift.technique != nil { parts.append(T("picker.hastechnique")) }
+        return parts.joined(separator: ", ")
+    }
+
+    private func choose(_ lift: Lift) {
+        Haptics.tick()
+        if single {
+            onAdd([lift.id])
+            dismiss()
+        } else if let index = selected.firstIndex(of: lift.id) {
+            selected.remove(at: index)
+        } else {
+            selected.append(lift.id)
+        }
     }
 }
 
@@ -171,7 +163,7 @@ struct CustomLiftEditor: View {
                         Text(T("lift.measure.time")).tag(Measure.time)
                     }
                 } else {
-                    Text(T("limit.lifts.msg", FreeLimits.customLifts)).foregroundStyle(.secondary)
+                    Text(T("limit.lifts.msg", FreeLimits.customLifts)).foregroundStyle(Brand.muted)
                 }
             }
             .navigationTitle(T("lift.custom.new"))

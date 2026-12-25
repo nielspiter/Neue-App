@@ -41,7 +41,7 @@ enum AppSettings {
     static let keys = [
         RPE.storageKey, WeightUnit.storageKey, WeeklyGoal.storageKey, "satzbuch.restDefault", "satzbuch.paywallAfterFirst",
         "setfolio.restHintHidden", TechniqueReminders.drillKey, TechniqueReminders.recheckKey,
-        "setfolio.welcomed", AppLanguage.storageKey, "AppleLanguages"
+        "setfolio.welcomed", "setfolio.question", AppLanguage.storageKey, "AppleLanguages"
     ]
 
     static func reset(defaults: UserDefaults = .standard) {

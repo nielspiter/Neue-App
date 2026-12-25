@@ -1,0 +1,253 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// „Übungen“: Suche, die zuletzt trainierten mit ihrem Gewicht auf der Stange und alle übrigen nach Muskelgruppe.
+struct LiftsListScreen: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \CustomLift.created) private var custom: [CustomLift]
+    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
+    @State private var search = ""
+    @State private var showsAll = false
+    @State private var creating = false
+
+    var body: some View {
+        let trimmed = search.trimmingCharacters(in: .whitespaces)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("me.lifts"))
+                SearchField(text: $search).padding(.top, 12)
+                if trimmed.isEmpty {
+                    trained
+                    groups
+                } else {
+                    LiftRows(lifts: LiftLibrary.filtered(own: own, query: trimmed, muscle: nil, equipment: nil))
+                        .padding(.top, 16)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .subpage()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { creating = true } label: { Image(systemName: "plus") }
+                    .tint(Brand.ink)
+                    .accessibilityLabel(T("lift.custom.new"))
+            }
+        }
+        .sheet(isPresented: $creating) {
+            CustomLiftEditor(canCreate: core.purchases.hasAccess || own.count < FreeLimits.customLifts) { _ in }
+        }
+    }
+
+    private var own: [Lift] { custom.filter { !$0.hidden }.map(\.lift) }
+
+    @ViewBuilder
+    private var trained: some View {
+        let all = LiftLoad.latest(workouts)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 17, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
+        if !all.isEmpty {
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                SectionTitle(T("lifts.trained"))
+                Spacer(minLength: 8)
+                if all.count > 4 {
+                    Button(showsAll ? T("lifts.less") : T("lifts.all", all.count)) { showsAll.toggle() }
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: 44)
+                }
+            }
+            .padding(.top, 24)
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 26) {
+                ForEach(showsAll ? all : Array(all.prefix(4))) { item in
+                    NavigationLink(value: LiftRoute(id: item.liftID)) {
+                        LiftTile(item: item, custom: custom, size: 36, barHeight: 58)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private var groups: some View {
+        let lifts = LiftLibrary.allLifts(custom: custom)
+        let counts = Dictionary(grouping: lifts, by: \.muscle).mapValues(\.count)
+        let muscles = MuscleGroup.allCases.filter { (counts[$0] ?? 0) > 0 }
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("lifts.everything"))
+                .padding(.top, 32)
+                .padding(.bottom, 4)
+            ForEach(muscles, id: \.self) { muscle in
+                NavigationLink { MuscleLiftsScreen(muscle: muscle) } label: {
+                    RegisterRow(title: muscle.title, value: "\(counts[muscle] ?? 0)")
+                        .frame(minHeight: 56)
+                }
+                .buttonStyle(.plain)
+                if muscle != muscles.last { Hairline() }
+            }
+        }
+    }
+}
+
+/// Alle Übungen einer Muskelgruppe mit Filter nach Gerät.
+struct MuscleLiftsScreen: View {
+    @Query(sort: \CustomLift.created) private var custom: [CustomLift]
+    let muscle: MuscleGroup
+    @State private var equipment: Equipment?
+
+    var body: some View {
+        let own = custom.filter { !$0.hidden }.map(\.lift)
+        let all = LiftLibrary.filtered(own: own, query: "", muscle: muscle, equipment: nil)
+        let kinds = Equipment.allCases.filter { kind in all.contains { $0.equipment == kind } }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                PageTitle(muscle.title)
+                if kinds.count > 1 {
+                    ChoiceStrip(all: T("picker.equipment.all"), items: kinds, selection: $equipment) { $0.title }
+                        .padding(.horizontal, -20)
+                        .padding(.top, 12)
+                }
+                LiftRows(lifts: all.filter { equipment == nil || $0.equipment == equipment })
+                    .padding(.top, 12)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .subpage()
+    }
+}
+
+/// Übungen als Zeilen mit dem Bestgewicht; eigene lassen sich über die drei Punkte löschen.
+struct LiftRows: View {
+    @Environment(WorkoutSession.self) private var session
+    @Environment(\.modelContext) private var context
+    @Query(sort: \CustomLift.created) private var custom: [CustomLift]
+    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
+    let lifts: [Lift]
+    @State private var deleting: CustomLift?
+
+    var body: some View {
+        let used = Set(workouts.flatMap { $0.entries.map(\.liftID) })
+        let best = Dictionary(LiftLoad.bests(workouts).map { ($0.liftID, $0.kg ?? 0) }, uniquingKeysWith: max)
+        VStack(alignment: .leading, spacing: 0) {
+            if lifts.isEmpty {
+                Text(T("lifts.none"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
+                    .padding(.top, 12)
+            }
+            ForEach(lifts) { lift in
+                HStack(spacing: 4) {
+                    NavigationLink(value: LiftRoute(id: lift.id)) {
+                        RegisterRow(title: lift.name.softHyphens,
+                                    value: best[lift.id].map { WeightUnit.current.format($0) } ?? (used.contains(lift.id) ? T("lifts.used") : ""))
+                            .frame(minHeight: 56)
+                    }
+                    .buttonStyle(.plain)
+                    if lift.isCustom, let own = custom.first(where: { $0.liftID == lift.id }) {
+                        Menu {
+                            Button(role: .destructive) { deleting = own } label: { Label(T("routine.delete"), systemImage: "trash") }
+                        } label: {
+                            Image(systemName: "ellipsis").foregroundStyle(Brand.ink).frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel(T("lifts.options", lift.name))
+                    }
+                }
+                Hairline()
+            }
+        }
+        .confirmationDialog(T("routine.delete.q", deleting?.name ?? ""), isPresented: Binding(
+            get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+        ), titleVisibility: .visible) {
+            Button(T("routine.delete"), role: .destructive) {
+                if let deleting { remove(deleting) }
+                deleting = nil
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("lift.delete.msg"))
+        }
+    }
+
+    /// Kommt die Übung in einem Training oder einer Routine vor, wird sie nur ausgeblendet, damit ihr Name dort bleibt.
+    private func remove(_ lift: CustomLift) {
+        let routines = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        let id = lift.liftID
+        let inHistory = workouts.contains { workout in workout.entries.contains { $0.liftID == id } }
+        let inRoutine = routines.contains { routine in routine.items.contains { $0.liftID == id } }
+        let inCurrent = (session.current?.entries ?? []).contains { $0.liftID == id }
+        if inHistory || inRoutine || inCurrent { lift.hidden = true } else { context.delete(lift) }
+        try? context.save()
+    }
+}
+
+/// Suchfeld als graue Kapsel.
+struct SearchField: View {
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.muted).accessibilityHidden(true)
+            TextField("", text: $text, prompt: Text(T("picker.search")).foregroundStyle(Brand.muted))
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityLabel(T("picker.search"))
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .medium)).foregroundStyle(Brand.muted).frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("lifts.clear"))
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, text.isEmpty ? 18 : 4)
+        .frame(minHeight: 48)
+        .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// Auswahl als Reihe von Kapseln zum Wischen, die erste steht für „alles“.
+struct ChoiceStrip<Item: Hashable>: View {
+    let all: String
+    let items: [Item]
+    @Binding var selection: Item?
+    let title: (Item) -> String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(all, isOn: selection == nil) { selection = nil }
+                ForEach(items, id: \.self) { item in
+                    chip(title(item), isOn: selection == item) { selection = item }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private func chip(_ text: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Text(text)
+                .font(Brand.font(.subheadline, weight: .medium))
+                .foregroundStyle(Brand.ink)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .choiceSurface(isOn)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}

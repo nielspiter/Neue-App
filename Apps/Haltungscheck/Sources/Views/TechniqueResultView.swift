@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Ergebnis eines Technik-Checks: Foto mit Skelett und Winkeln, Punkte, Merksatz, Winkel mit Zielbereich, Fehlerliste.
 struct TechniqueResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -63,8 +62,9 @@ struct TechniqueResultView: View {
             if startsWithFigureOnly { showsPhoto = false }
             previousFaults = previousPhoto?.faultCount
             if isDemo {
-                let pose = DemoArt.pose(for: exercise)
-                shownImage = DemoArt.image(pose: pose)
+                let figure = BodyFigure.standard(exercise)
+                let pose = DemoArt.pose(figure)
+                shownImage = DemoArt.image(figure: figure)
                 detection = PoseDetector.Detection(pose: pose, aspect: DemoArt.aspect)
             } else {
                 shownImage = images[0]
@@ -85,11 +85,11 @@ struct TechniqueResultView: View {
                         .frame(width: 96, height: 128)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     VStack(alignment: .leading, spacing: 6) {
-                        Label(T("notjudge.title"), systemImage: "questionmark.circle.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.orange)
+                        Text(T("notjudge.title"))
+                            .font(Brand.font(.footnote, weight: .medium))
+                            .foregroundStyle(Brand.muted)
                         Text(localized("notjudge.\(reason)")).font(Brand.heading(.title3))
-                        Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                     }
                 }
                 .padding(.top, 20)
@@ -98,20 +98,20 @@ struct TechniqueResultView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Spacer()
-                            PoseSketch(pose: DemoArt.pose(for: exercise)).frame(width: 96, height: 128)
+                            BodyFigureView(figure: .standard(exercise)).frame(width: 170, height: 180)
                             Spacer()
                         }
                         ForEach(Array(retakeTips(reason).enumerated()), id: \.offset) { index, tip in
                             Label {
                                 Text(tip).font(Brand.font(.subheadline))
                             } icon: {
-                                Image(systemName: "\(index + 1).circle.fill").foregroundStyle(Brand.accentText)
+                                Image(systemName: "\(index + 1).circle.fill").foregroundStyle(Brand.ink)
                             }
                         }
                     }
                 }
                 if !analysis.safetyNote.isEmpty {
-                    Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
                 PainLine()
             }
@@ -120,12 +120,10 @@ struct TechniqueResultView: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
-                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
-                Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+                Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
+                Button(T("common.close"), action: onDone).buttonStyle(QuietButtonStyle())
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.bar)
+            .thumbPanel()
         }
     }
 
@@ -148,16 +146,16 @@ struct TechniqueResultView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(issueTitle).font(Brand.heading(.title2)).multilineTextAlignment(.center)
             Text(analysis.issue == "looks_underage" ? T("issue.underage.d") : T("issue.generic.d"))
-                .font(Brand.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(Brand.font(.body)).foregroundStyle(Brand.muted).multilineTextAlignment(.center)
             if !analysis.safetyNote.isEmpty {
-                Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(analysis.safetyNote).font(Brand.font(.footnote)).foregroundStyle(Brand.muted).multilineTextAlignment(.center)
             }
-            Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("result.notCounted")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
             Spacer()
             if analysis.issue != "looks_underage" {
-                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+                Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
             }
-            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+            Button(T("common.close"), action: onDone).buttonStyle(QuietButtonStyle())
         }
         .padding(28)
     }
@@ -190,8 +188,8 @@ struct TechniqueResultView: View {
                 }
                 if !results.isEmpty {
                     Label(T("angle.origin"), systemImage: "iphone")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(Brand.font(.caption))
+                        .foregroundStyle(Brand.muted)
                 }
                 if !isDemo, images.count > 1 { extraPhotos }
                 if analysis.painFlag {
@@ -206,13 +204,13 @@ struct TechniqueResultView: View {
                     SectionHeader(T("result.angles"), trailing: hitsText)
                     Card {
                         VStack(alignment: .leading, spacing: 18) {
-                            ForEach(results) { AngleRow(result: $0) }
+                            ForEach(results) { AngleSpanScale(result: $0) }
                         }
                     }
                 } else if !detecting {
                     // Keine sichere Messung: keine Gradzahlen, nur die Einschätzung in Worten (Bauvorgabe F3).
                     Label(analysis.view == "side" ? T("result.noPose") : T("result.notSide"), systemImage: "angle")
-                        .font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                        .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
                 if !analysis.sortedFaults.isEmpty, !analysis.painFlag {
                     SectionHeader(T("result.faults"), trailing: T("result.faults.kind"))
@@ -223,7 +221,7 @@ struct TechniqueResultView: View {
                     Card {
                         Label(T("result.noFaults"), systemImage: "eye")
                             .font(Brand.font(.subheadline))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                     }
                 }
                 askCard
@@ -237,16 +235,16 @@ struct TechniqueResultView: View {
                     Card {
                         Label {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(T("result.change")).font(.caption.weight(.semibold)).foregroundStyle(Brand.accentText)
+                                Text(T("result.change")).font(Brand.font(.caption, weight: .semibold)).foregroundStyle(Brand.ink)
                                 Text(analysis.changeVsPrevious).font(Brand.font(.subheadline))
                             }
                         } icon: {
-                            Image(systemName: "arrow.left.arrow.right").foregroundStyle(Brand.accentText)
+                            Image(systemName: "arrow.left.arrow.right").foregroundStyle(Brand.ink)
                         }
                     }
                 }
                 if isDemo { DemoPill() }
-                Text(T("result.estimate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.estimate")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 MedicalDisclaimer(text: T("disclaimer"))
                 // Bei sehr großer Schrift stehen die Knöpfe am Ende statt fest unten, damit sie nicht ein Drittel verdecken.
                 if typeSize.isAccessibilitySize { actions }
@@ -255,7 +253,7 @@ struct TechniqueResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            if !typeSize.isAccessibilitySize { actions }
+            if !typeSize.isAccessibilitySize { actions.thumbPanel() }
         }
     }
 
@@ -269,7 +267,7 @@ struct TechniqueResultView: View {
         HStack {
             Label(exercise.title, systemImage: exercise.symbol)
                 .font(Brand.font(.headline))
-                .foregroundStyle(Brand.accentText)
+                .foregroundStyle(Brand.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Spacer()
@@ -295,8 +293,8 @@ struct TechniqueResultView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .font(.title2)
-                    .foregroundStyle(Brand.accentText)
+                    .font(Brand.font(.title2))
+                    .foregroundStyle(Brand.ink)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("result.more.menu"))
@@ -326,7 +324,7 @@ struct TechniqueResultView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 210)
                 .padding(4)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Brand.page, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .padding(12)
             }
         }
@@ -338,7 +336,7 @@ struct TechniqueResultView: View {
             Card {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(question, systemImage: "questionmark.bubble.fill")
-                        .font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.accentText)
+                        .font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.ink)
                     Text(answer).font(Brand.font(.subheadline))
                 }
             }
@@ -350,7 +348,7 @@ struct TechniqueResultView: View {
                     .submitLabel(.send)
                     .onSubmit { send(onAsk) }
                 Button { send(onAsk) } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundStyle(Brand.accentText)
+                    Image(systemName: "arrow.up.circle.fill").font(Brand.font(.title2)).foregroundStyle(Brand.ink)
                 }
                 .disabled(draftQuestion.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityLabel(T("result.ask.send"))
@@ -374,7 +372,7 @@ struct TechniqueResultView: View {
                         .frame(width: 96, height: 128)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Text(index == 0 ? T("scan.extra.start") : T("scan.extra.front"))
-                        .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                        .font(Brand.font(.caption2, weight: .semibold)).foregroundStyle(Brand.muted)
                 }
             }
             Spacer(minLength: 0)
@@ -390,10 +388,10 @@ struct TechniqueResultView: View {
                     Text(analysis.sortedFaults.isEmpty ? T("result.clean") : T("result.toImprove", analysis.sortedFaults.count))
                         .font(Brand.heading(.title2))
                     if analysis.sortedFaults.isEmpty {
-                        Text(T("result.clean.d")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("result.clean.d")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                     }
                     if !analysis.summary.isEmpty {
-                        Text(analysis.summary).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(analysis.summary).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                     }
                     FlowLayout(spacing: 6) {
                         InfoPill(T("result.judged", phaseText), systemImage: "camera.metering.spot")
@@ -407,7 +405,7 @@ struct TechniqueResultView: View {
                             if fewer != 0 {
                                 InfoPill(fewer > 0 ? T("result.fewer", fewer) : T("result.more", -fewer),
                                          systemImage: fewer > 0 ? "arrow.down.right" : "arrow.up.right",
-                                         tint: fewer > 0 ? .green : .orange)
+                                         tint: Brand.ink)
                             }
                         }
                     }
@@ -436,16 +434,16 @@ struct TechniqueResultView: View {
 
     private var cueCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("result.cue")).font(.caption.weight(.bold)).foregroundStyle(theme.onAccent.opacity(0.85))
+            Text(T("result.cue")).font(Brand.font(.caption, weight: .bold)).foregroundStyle(Brand.onInk.opacity(0.85))
             HStack(alignment: .top) {
-                Text(analysis.mainCue).font(Brand.heading(.title3)).foregroundStyle(theme.onAccent)
+                Text(analysis.mainCue).font(Brand.heading(.title3)).foregroundStyle(Brand.onInk)
                 Spacer(minLength: 8)
                 Button {
                     CueSpeaker.shared.speak(analysis.mainCue)
                 } label: {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(theme.onAccent)
+                        .font(Brand.font(.body, weight: .semibold))
+                        .foregroundStyle(Brand.onInk)
                         .frame(width: 36, height: 36)
                         .background(.white.opacity(0.2), in: Circle())
                 }
@@ -454,22 +452,20 @@ struct TechniqueResultView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(Brand.ink, in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
     }
 
     /// Zwei Aktionen: Speichern (danach Fertig) und Neues Foto. Alles Weitere steht im Menü oben.
     private var actions: some View {
         VStack(spacing: 8) {
             if saved {
-                Button(T("common.done"), action: onDone).buttonStyle(.primary)
+                Button(T("common.done"), action: onDone).buttonStyle(MainButtonStyle())
             } else {
-                Button(T("result.save"), action: save).buttonStyle(.primary)
+                Button(T("result.save"), action: save).buttonStyle(MainButtonStyle())
             }
-            Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+            Button(T("result.retake"), action: onRetake).buttonStyle(QuietButtonStyle())
         }
-        .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 20)
-        .padding(.vertical, 10)
-        .background(typeSize.isAccessibilitySize ? AnyShapeStyle(Color.clear) : AnyShapeStyle(.bar))
+
     }
 
     private func save() {

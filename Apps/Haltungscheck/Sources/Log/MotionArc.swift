@@ -27,136 +27,159 @@ enum MotionArc {
     }
 }
 
-/// Die große Stange im Training: das Gewicht des nächsten Satzes, orange was gegenüber dem letzten Mal dazukommt.
-/// In der Pause ist sie grau und füllt sich von links nach rechts: Ist sie voll, geht es weiter.
-struct SetStage: View {
-    @Environment(WorkoutSession.self) private var session
+/// Die Pause hat eine eigene ruhige Seite: die Zeit groß, die Stange für den nächsten Satz füllt sich von links nach rechts,
+/// darunter, was danach kommt.
+struct RestPage<Extra: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let set: LoggedSet?
-    /// Gewicht vom letzten Mal.
-    let previousKg: Double?
-    let equipment: Equipment
-    let target: Int?
-
-    @ScaledMetric(relativeTo: .largeTitle) private var stageHeight: CGFloat = 170
-
-    var body: some View {
-        Group {
-            if let end = session.restEnd {
-                TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.1)) { context in
-                    bar(progress: MotionArc.progress(end: end, total: session.restTotal, now: context.date))
-                }
-            } else {
-                bar(progress: 1)
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: set?.kg)
-            }
-        }
-        .frame(height: min(stageHeight, 210))
-        .frame(maxWidth: .infinity)
-    }
-
-    private func bar(progress: Double) -> some View {
-        LiftBar(kg: set?.kg, previous: previousKg, equipment: equipment, reps: set?.reps, target: target,
-                progress: progress, style: .large)
-    }
-}
-
-/// Pausen-Uhr als große Zahl mit den drei Griffen daneben: 15 Sekunden weniger, 15 Sekunden mehr, weiter.
-struct RestClock: View {
     @Environment(WorkoutSession.self) private var session
 
+    let done: String
+    let next: RestNext?
+    let onLook: () -> Void
+    @ViewBuilder let extra: () -> Extra
+
     var body: some View {
-        AdaptiveStack(spacing: 4, vertical: .center) {
-            TimelineView(.periodic(from: .now, by: 0.25)) { context in
-                Text(LogMath.clock(TimeInterval(session.restRemaining(at: context.date) ?? 0)))
-                    .font(Brand.big(56))
-                    .monospacedDigit()
-                    .foregroundStyle(Brand.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Text(done)
+                        .font(Brand.font(.body))
+                        .monospacedDigit()
+                        .foregroundStyle(Brand.muted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 12)
+                    Spacer(minLength: 16)
+                    RestTime(size: 184, cap: 184)
+                        .padding(.horizontal, 16)
+                    bar
+                    Spacer(minLength: 16)
+                    upcoming
+                    Spacer(minLength: 20)
+                    VStack(spacing: 14) {
+                        extra()
+                        keys
+                        Button(T("rest.skip")) { session.stopRest() }
+                            .buttonStyle(MainButtonStyle())
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 16)
+                }
+                .frame(minHeight: geo.size.height)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(T("rest.title"))
-            .accessibilityAddTraits(.updatesFrequently)
-            Spacer(minLength: 4)
-            HStack(spacing: 0) {
-                action("−15\u{00A0}s", label: T("rest.minus")) { session.adjustRest(by: -15) }
-                action("+15\u{00A0}s", label: T("rest.plus")) { session.adjustRest(by: 15) }
-                action(T("rest.go"), label: T("rest.skip")) { session.stopRest() }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(Brand.calm.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var bar: some View {
+        if let end = session.restEnd {
+            TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.1)) { context in
+                LiftBar(kg: next?.kg, previous: next?.previousKg, equipment: next?.equipment ?? .barbell, reps: next?.reps,
+                        target: next?.target, progress: MotionArc.progress(end: end, total: session.restTotal, now: context.date),
+                        style: typeSize.isAccessibilitySize ? .tile : .large)
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(height: typeSize.isAccessibilitySize ? 60 : 202)
         }
     }
 
-    private func action(_ title: String, label: String, run: @escaping () -> Void) -> some View {
+    /// „Danach: Satz 2“ mit Gewicht; Tippen zeigt den Satz schon jetzt, damit sich in der Pause umladen lässt.
+    @ViewBuilder
+    private var upcoming: some View {
+        if let next {
+            Button(action: onLook) {
+                VStack(spacing: 2) {
+                    Text(next.title)
+                        .font(Brand.font(.title2, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                    Text(next.detail)
+                        .font(Brand.font(.body))
+                        .monospacedDigit()
+                        .foregroundStyle(Brand.muted)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 20)
+            .accessibilityHint(T("rest.look"))
+        }
+    }
+
+    private var keys: some View {
+        HStack(spacing: 10) {
+            key("\u{2212}15\u{00A0}" + T("unit.seconds"), label: T("rest.minus")) { session.adjustRest(by: -15) }
+            key("+15\u{00A0}" + T("unit.seconds"), label: T("rest.plus")) { session.adjustRest(by: 15) }
+        }
+    }
+
+    private func key(_ title: String, label: String, run: @escaping () -> Void) -> some View {
         Button {
             Haptics.tick()
             run()
         } label: {
             Text(title)
-                .font(Brand.font(.body, weight: .medium))
+                .font(Brand.font(.body))
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .foregroundStyle(Brand.accentText)
-                .padding(.horizontal, 10)
-                .frame(minWidth: 44, minHeight: 48)
-                .contentShape(Rectangle())
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(Brand.ink)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(Brand.calmKey, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
 }
 
-/// Alle Sätze der Übung als Leiste: erledigt mit Wert, der jetzige orange, die kommenden grau.
-struct SetTrack: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let sets: [LoggedSet]
-    let currentIndex: Int?
-    let measure: Measure
-    /// Zeile, wenn für die einzelnen Werte kein Platz ist („Satz 2 von 5“).
-    let summary: String
+/// Was nach der Pause kommt.
+struct RestNext: Equatable {
+    let title: String
+    let detail: String
+    let kg: Double?
+    let previousKg: Double?
+    let equipment: Equipment
+    let reps: Int?
+    let target: Int?
+}
 
-    private var showsLabels: Bool { sets.count <= 3 && !typeSize.isAccessibilitySize }
+/// Die laufende Zeit der Pause, Ziffern gleich breit.
+struct RestTime: View {
+    @Environment(WorkoutSession.self) private var session
+    let size: CGFloat
+    let cap: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .top, spacing: sets.count > 8 ? 3 : 8) {
-                ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
-                    VStack(alignment: .leading, spacing: 7) {
-                        Capsule()
-                            .fill(color(index, set))
-                            .frame(height: 3)
-                        if showsLabels {
-                            Text(label(index, set))
-                                .font(Brand.font(.subheadline, weight: set.done ? .medium : .regular))
-                                .monospacedDigit()
-                                .foregroundStyle(set.done || index == currentIndex ? Brand.ink : Color.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            if !showsLabels {
-                Text(summary)
-                    .font(Brand.font(.subheadline))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
+        TimelineView(.periodic(from: .now, by: 0.25)) { context in
+            NumberUnit(value: LogMath.clock(TimeInterval(session.restRemaining(at: context.date) ?? 0)), size: size, cap: cap)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(summary)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("rest.title"))
+        .accessibilityAddTraits(.updatesFrequently)
     }
+}
 
-    private func color(_ index: Int, _ set: LoggedSet) -> Color {
-        if set.done { return Brand.ink }
-        return index == currentIndex ? Brand.accent : Brand.line
-    }
+/// Kleine Uhr über dem nächsten Satz, solange die Pause noch läuft; Tippen führt zurück zur Pause.
+struct RestStrip: View {
+    let onBack: () -> Void
 
-    private func label(_ index: Int, _ set: LoggedSet) -> String {
-        if set.done { return SetText.short(set, measure: measure) }
-        return index == currentIndex ? T("focus.now", index + 1) : T("focus.later", index + 1)
+    var body: some View {
+        Button(action: onBack) {
+            HStack(spacing: 10) {
+                Text(T("rest.title")).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                Spacer(minLength: 0)
+                RestTime(size: 28, cap: 44)
+                RowArrow()
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

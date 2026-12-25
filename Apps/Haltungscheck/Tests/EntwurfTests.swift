@@ -1,0 +1,156 @@
+import XCTest
+import PhotoCore
+@testable import Haltungscheck
+
+/// Neue Fassung 12/2026: Zahlen, Sätze und Zeichnungen, die auf mehreren Seiten dasselbe sagen müssen.
+@MainActor
+final class EntwurfTests: XCTestCase {
+    private func workout(_ start: Date, _ lines: [(String, Double?, Int)]) -> Workout {
+        let entries = lines.map { LoggedExercise(liftID: $0.0, sets: [LoggedSet(kg: $0.1, reps: $0.2, done: true)]) }
+        return Workout(start: start, end: start.addingTimeInterval(3_000), title: "T", entries: entries)
+    }
+
+    private func day(_ days: Double) -> Date { Date.now.addingTimeInterval(-days * 86_400) }
+
+    private func angle(_ joint: Joint, _ degrees: Double, _ exercise: Exercise = .squat) -> AngleResult {
+        AngleResult(joint: joint, degrees: degrees, measured: true, check: exercise.check(for: joint), comment: "")
+    }
+
+    // MARK: Summen
+
+    func testMovedWeightAddsUpEverywhere() {
+        // Je Training gerundet: 487,5 + 487,5 ergibt überall 976, nie einmal 975.
+        let all = [workout(day(1), [("squat", 48.75, 10)]), workout(day(3), [("squat", 48.75, 10)])]
+        XCTAssertEqual(WeightUnit.kg.moved(all), 976)
+        let weeks = LogMath.weeklyMetric(all, metric: .volume, weeks: 3, unit: .kg)
+        XCTAssertEqual(weeks.reduce(0.0) { $0 + $1.value }, 976)
+    }
+
+    func testDemoNumbersMatchOnEveryPage() {
+        let all = DemoLog.workouts(withToday: true)
+        XCTAssertEqual(WeightUnit.kg.moved(all), 25_659)
+        XCTAssertEqual(all.map { WeightUnit.kg.moved($0.volume) }.suffix(2), [3_640, 4_140])
+        XCTAssertNil(MeScreen.total([], unit: .kg))
+        XCTAssertTrue(MeScreen.total(all, unit: .kg)?.contains("7") ?? false)
+    }
+
+    func testBestsAndLatest() {
+        let all = [workout(day(9), [("squat", 60, 8), ("bench_press", 50, 8)]), workout(day(5), [("squat", 65, 8)]), workout(day(1), [("squat", 62.5, 8), ("plank", nil, 30)])]
+        let best = LiftLoad.bests(all)
+        XCTAssertEqual(best.map(\.liftID), ["squat", "bench_press"])
+        XCTAssertEqual(best.first?.kg, 65)
+        XCTAssertEqual(best.first?.before, 60)
+        XCTAssertEqual(LiftLoad.latest(all).map(\.liftID), ["squat", "bench_press"], "ohne Gewicht keine Stange")
+        XCTAssertEqual(LiftLoad.latest(all).first?.kg, 62.5)
+    }
+
+    func testRecordsOfThisWeekCountEveryHeavierLift() throws {
+        let calendar = Calendar.current
+        let week = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: .now))
+        let before = workout(week.start.addingTimeInterval(-3 * 86_400), [("squat", 60, 8), ("bench_press", 50, 8), ("deadlift", 80, 5)])
+        let now = workout(week.start.addingTimeInterval(3_600), [("squat", 65, 8), ("bench_press", 52.5, 8), ("deadlift", 80, 5)])
+        XCTAssertEqual(LiftLoad.bestsThisWeek([now, before]), 2)
+        XCTAssertEqual(LiftLoad.main(LiftLoad.byWorkout([now, before])[now.id] ?? [])?.liftID, "squat")
+    }
+
+    func testOrangeOnlyWhenThisWeekIsMore() {
+        XCTAssertEqual(WeekDiscs.gain([6_000, 7_500]), 0.2, accuracy: 0.0001)
+        XCTAssertEqual(WeekDiscs.gain([7_500, 6_000]), 0)
+        XCTAssertEqual(WeekDiscs.gain([0, 6_000]), 0)
+        XCTAssertEqual(WeekDiscs.gain([]), 0)
+        XCTAssertEqual(StatsPeriod.months3.weeks(first: nil), 13)
+        XCTAssertEqual(StatsPeriod.all.weeks(first: day(100)), 15)
+    }
+
+    // MARK: Training
+
+    func testSideLoadNamesRealPlates() {
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg)?.base, [LogMath.kg(20), LogMath.kg(2.5)])
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg)?.added, [LogMath.kg(2.5)])
+        XCTAssertNil(SideLoad.of(kg: 71, previous: nil, equipment: .barbell, unit: .kg), "geht nicht auf, also keine falsche Angabe")
+        XCTAssertNil(SideLoad.of(kg: 20, previous: nil, equipment: .barbell, unit: .kg))
+        XCTAssertNil(SideLoad.of(kg: 24, previous: nil, equipment: .dumbbell, unit: .kg))
+    }
+
+    func testAdviceOffersTheWayBack() {
+        let last = [LoggedSet(kg: 65, reps: 8, done: true)]
+        let offer = AdviceOffer(.increase(from: 65, step: 5, sets: 1, reps: 8), measure: .weightReps, previous: last, unit: .kg)
+        XCTAssertEqual(offer?.kg, 70)
+        XCTAssertEqual(offer?.stayKg, 65)
+        XCTAssertTrue(offer?.stayTitle.contains("65") ?? false)
+    }
+
+    func testStreakIsASentence() {
+        XCTAssertNil(StreakBand.streak(1))
+        XCTAssertTrue(StreakBand.streak(4)?.contains(T("streak.nth.4")) ?? false)
+        XCTAssertTrue(StreakBand.streak(12)?.contains("12") ?? false)
+        XCTAssertEqual(StreakBand.left(done: 2, goal: 3), T("me.goal.left.one"))
+        XCTAssertEqual(StreakBand.left(done: 3, goal: 3), T("me.goal.done"))
+        for week in 2...10 { XCTAssertNotEqual(T("streak.nth.\(week)"), "streak.nth.\(week)") }
+    }
+
+    // MARK: Fragebogen
+
+    func testBarShowsExactlyTheChosenNumber() {
+        XCTAssertTrue(QuestionsView.plates(OnboardingAnswers()).isEmpty)
+        XCTAssertEqual(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "3"])).count, 3)
+        XCTAssertTrue(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "5"])).allSatisfy { $0.tone == .base })
+    }
+
+    func testAgeLimitCannotBePassed() throws {
+        let birth = try XCTUnwrap(AppRecipe.questions.first { $0.id == "birthYear" })
+        let year = Calendar.current.component(.year, from: .now)
+        XCTAssertFalse(QuestionsView.canContinue(birth, answers: OnboardingAnswers()))
+        let young = OnboardingAnswers(values: ["birthYear": String(year - 14)])
+        XCTAssertTrue(QuestionsView.isTooYoung(birth, answers: young, minimumAge: 16))
+        let adult = OnboardingAnswers(values: ["birthYear": String(year - 30)])
+        XCTAssertFalse(QuestionsView.isTooYoung(birth, answers: adult, minimumAge: 16))
+        XCTAssertTrue(QuestionsView.years(including: 1_900).contains(1_900))
+        XCTAssertTrue(AppSettings.keys.contains(QuestionsView.indexKey))
+        XCTAssertEqual(AppRecipe.config.minimumAge, 16)
+    }
+
+    // MARK: Technik
+
+    func testShownAngleNeverSlipsIntoTheTarget() {
+        XCTAssertEqual(AngleText.shown(angle(.knee, 102)), 105)
+        XCTAssertEqual(AngleText.missing(angle(.knee, 110)), 10)
+        XCTAssertEqual(AngleText.missing(angle(.knee, 80)), 0)
+    }
+
+    /// Text, Zahl und Zeichnung reden vom selben Gelenk.
+    func testSquatVerdictAndPictureAgree() {
+        let results = [angle(.knee, 110), angle(.hip, 95), angle(.trunkLean, 40)]
+        XCTAssertEqual(AngleVerdict.title(exercise: .squat, results: results), T("verdict.depth.almost"))
+        XCTAssertEqual(AngleVerdict.advice(exercise: .squat, results: results), T("verdict.deeper", 10))
+        XCTAssertEqual(AngleVerdict.mostImportant(results)?.joint, .knee)
+        XCTAssertEqual(AngleVerdict.goalLabel(exercise: .squat, result: results[0]), T("verdict.goal.deeper", 10))
+        XCTAssertNil(AngleVerdict.advice(exercise: .squat, results: [angle(.knee, 90)]))
+    }
+
+    func testDottedLimbReachesTheTarget() throws {
+        let pose = DemoArt.pose(BodyFigure.squat(kneeAngle: 110))
+        let measured = AngleMath.measure(pose, aspect: DemoArt.aspect)
+        XCTAssertEqual(try XCTUnwrap(measured[.knee]), 110, accuracy: 1)
+        let limb = try XCTUnwrap(TargetLimb.points(for: angle(.knee, 110), pose: pose, aspect: DemoArt.aspect))
+        let ankle = try XCTUnwrap(pose.ankle)
+        XCTAssertEqual(AngleMath.angle(at: limb.pivot, limb.end, ankle, aspect: DemoArt.aspect), 100, accuracy: 0.5)
+        XCTAssertGreaterThan(limb.end.y, try XCTUnwrap(pose.hip).y, "tiefer heißt im Bild weiter unten")
+        XCTAssertNil(TargetLimb.points(for: angle(.knee, 90), pose: pose, aspect: DemoArt.aspect))
+    }
+
+    /// Die Hände liegen in jeder Übung an der Stange, an der Hantel oder am Boden.
+    func testHandsHoldTheLoad() {
+        for exercise in Exercise.allCases {
+            let figure = BodyFigure.standard(exercise)
+            let hand = figure.hand ?? figure.wrist
+            if figure.load == .none {
+                XCTAssertLessThan(hand.y, 0.05, "\(exercise): Hand am Boden")
+            } else {
+                XCTAssertLessThan(hand.distance(figure.grip), 0.04, "\(exercise): Hand an der Stange")
+            }
+            XCTAssertEqual(figure.hip.distance(figure.shoulder), BodyFigure.trunk, accuracy: 0.001)
+            XCTAssertEqual(figure.knee.distance(figure.hip), BodyFigure.thigh, accuracy: 0.001)
+        }
+    }
+}

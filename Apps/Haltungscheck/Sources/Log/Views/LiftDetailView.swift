@@ -17,11 +17,45 @@ final class TechniqueLauncher {
     }
 }
 
-/// Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde. Die Übersicht zeigt das beste Gewicht und die letzten
-/// Trainings als Treppe aus Stangen.
+/// Wörter als Umschalter, das gewählte mit einem Strich darunter; passt es nicht, rollt die Reihe zur Seite.
+struct WordTabs<Item: Hashable & Identifiable>: View {
+    let items: [Item]
+    @Binding var selection: Item
+    let title: (Item) -> String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 22) {
+                ForEach(items) { item in
+                    let isOn = item == selection
+                    Button {
+                        Haptics.tick()
+                        selection = item
+                    } label: {
+                        Text(title(item))
+                            .font(Brand.font(.body, weight: isOn ? .medium : .regular))
+                            .foregroundStyle(isOn ? Brand.ink : Brand.muted)
+                            .padding(.bottom, 6)
+                            .overlay(alignment: .bottom) {
+                                Rectangle().fill(isOn ? Brand.ink : Color.clear).frame(height: 2)
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+}
+
+/// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
+/// mit seiner Stange und darunter die Trainings davor.
 struct LiftDetailView: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
@@ -47,10 +81,8 @@ struct LiftDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Picker(T("liftpage.title"), selection: $page) {
-                    ForEach(Page.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                PageTitle(lift.name.softHyphens)
+                WordTabs(items: Page.allCases, selection: $page) { $0.title }
                 switch page {
                 case .overview: overview
                 case .history: history
@@ -61,103 +93,111 @@ struct LiftDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .screenBackground()
-        .navigationTitle(lift.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .subpage()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if page == .overview, !typeSize.isAccessibilitySize, let exercise = lift.technique {
+                checkButton(exercise).thumbPanel()
+            }
+        }
         .onAppear { if let startPage { page = startPage } }
+    }
+
+    private func checkButton(_ exercise: Exercise) -> some View {
+        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(MainButtonStyle())
     }
 
     // MARK: Übersicht
 
-    /// Bestes Gewicht groß, darunter die letzten Trainings als Treppe aus Stangen, dann „So geht's“.
+    /// Bestes Gewicht groß mit seiner Stange, darunter die letzten Trainings davor, dann „So geht's“.
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
-        let steps = LiftLoad.steps(points.map { (date: $0.date, kg: $0.kg) })
         if points.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                LoadBar(plates: [], bend: 0, style: .large, colors: .app)
-                    .frame(height: 130)
-                Text(T("workout.empty.title"))
+            VStack(alignment: .leading, spacing: 4) {
+                LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
+                    .frame(height: typeSize.isAccessibilitySize ? 60 : 110)
+                    .padding(.horizontal, -20)
+                Text(T("empty.title"))
                     .font(Brand.heading(.title2))
                     .foregroundStyle(Brand.ink)
                 Text(T("liftpage.empty.msg"))
                     .font(Brand.font(.body))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Brand.muted)
             }
+            .fixedSize(horizontal: false, vertical: true)
+        } else if lift.measure == .weightReps, points.contains(where: { $0.kg > 0 }) {
+            weights(LiftLoad.steps(points.map { (date: $0.date, kg: $0.kg) }, last: 4))
         } else {
             VStack(alignment: .leading, spacing: 2) {
-                Text(bestText(points))
-                    .font(Brand.big(64))
-                    .monospacedDigit()
-                    .foregroundStyle(Brand.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                Text(gainText(steps) ?? chartTitle)
-                    .font(Brand.font(.body, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(gainText(steps) == nil ? Color.secondary : Brand.accentText)
-                    .fixedSize(horizontal: false, vertical: true)
+                NumberUnit(value: bestReps(points), unit: lift.measure == .time ? "" : T("set.col.reps"), size: 84)
+                Text(chartTitle).font(Brand.font(.body)).foregroundStyle(Brand.muted)
             }
-            .padding(.top, 8)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
-            if lift.measure == .weightReps, steps.count > 1 {
-                VStack(spacing: 8) {
-                    LoadLadder(steps: steps, equipment: lift.equipment)
-                    HStack {
-                        Text(steps[0].date.dayMonthShort)
-                        Spacer()
-                        Text(steps[steps.count - 1].date.dayMonthShort)
-                    }
-                    .font(Brand.font(.footnote))
-                    .foregroundStyle(.secondary)
-                }
-                .padding(.top, 12)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("liftpage.chart.a11y", steps.count))
-            } else if lift.measure == .weightReps, let only = steps.last {
-                LiftBar(kg: only.kg, equipment: lift.equipment, style: .large)
-                    .frame(height: 150)
-            } else if points.count > 1 {
-                chart(points)
-            }
-            if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
-                Text(T("liftpage.last", last.start.text(date: .abbreviated, time: .omitted), SetText.short(best, measure: lift.measure)))
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(.secondary)
-            }
+            if points.count > 1 { chart(points) }
         }
+        if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
+            Text(T("liftpage.last", last.start.dayMonth, SetText.short(best, measure: lift.measure)))
+                .font(Brand.font(.subheadline))
+                .monospacedDigit()
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if typeSize.isAccessibilitySize, let exercise = lift.technique { checkButton(exercise) }
         if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
             howToCard(howTo)
         }
-        Text(lift.muscle.title + " · " + lift.equipment.title)
+        Text(lift.muscle.title + ", " + lift.equipment.title)
             .font(Brand.font(.subheadline))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Brand.muted)
             .padding(.top, 4)
-        if lift.technique != nil {
-            Button { page = .technique } label: {
-                Text(T("liftpage.technique.hint"))
-                    .font(Brand.font(.body, weight: .medium))
-                    .foregroundStyle(Brand.accentText)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .contentShape(Rectangle())
+    }
+
+    /// Das letzte Training groß, darüber hinaus höchstens drei Trainings davor in Grau, alle links auf einer Kante.
+    @ViewBuilder
+    private func weights(_ steps: [LiftLoad.Step]) -> some View {
+        if let last = steps.last {
+            let unit = WeightUnit.current
+            AdaptiveStack(spacing: 12, vertical: .center) {
+                VStack(alignment: .leading, spacing: 0) {
+                    NumberUnit(value: unit.number(last.kg), unit: unit.symbol, size: 84)
+                    if let before = last.before, last.kg > before + 0.01 {
+                        Text(T("more.by", LoadText.difference(from: before, to: last.kg)))
+                            .font(Brand.font(.body, weight: .medium))
+                            .foregroundStyle(Brand.accent)
+                    } else {
+                        Text(last.date.dayMonth).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                ArrivingBar(kg: last.kg, previous: last.before, equipment: lift.equipment, style: .tile)
+                    .frame(maxWidth: 204)
+                    .frame(height: typeSize.isAccessibilitySize ? 60 : 92)
             }
-            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(steps.dropLast().reversed()) { step in
+                    AdaptiveStack(spacing: 20, vertical: .center) {
+                        LiftBar(kg: step.kg, equipment: lift.equipment, style: .tile, colors: .past)
+                            .frame(width: 150, height: 52)
+                        HStack(spacing: 8) {
+                            Text(unit.format(step.kg))
+                                .font(Brand.font(.body, weight: .medium))
+                                .foregroundStyle(Brand.ink)
+                                .frame(minWidth: 62, alignment: .leading)
+                            Text(step.date.dayMonthShort).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                        }
+                        .monospacedDigit()
+                    }
+                    .frame(minHeight: 64)
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
     }
 
-    private func bestText(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)]) -> String {
-        let kg = points.map(\.kg).max() ?? 0
+    private func bestReps(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)]) -> String {
         let reps = points.map(\.reps).max() ?? 0
-        if kg > 0 { return WeightUnit.current.format(kg) }
-        return lift.measure == .time ? SetText.time(reps) : T("set.text.reps", reps)
-    }
-
-    /// „5 kg mehr als am 5. Dezember“, nur wenn es seit der ersten gezeigten Stufe mehr geworden ist.
-    private func gainText(_ steps: [LiftLoad.Step]) -> String? {
-        guard let first = steps.first, let top = steps.map(\.kg).max(), top > first.kg + 0.01 else { return nil }
-        return T("lift.gain", LoadText.difference(from: first.kg, to: top), first.date.dayMonth)
+        return lift.measure == .time ? SetText.time(reps) : "\(reps)"
     }
 
     /// Linie über alle Trainings; für lange Zeiträume und für Übungen ohne Gewicht.
@@ -166,7 +206,7 @@ struct LiftDetailView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(chartTitle)
                 .font(Brand.font(.subheadline))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
             Chart(Array(points.enumerated()), id: \.offset) { _, point in
                 let y = lift.measure == .weightReps ? unit.value(point.kg) : SetAmount.shown(point.reps, inMinutes: lift.countsMinutes)
                 LineMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
@@ -191,12 +231,7 @@ struct LiftDetailView: View {
     /// „So geht’s“: nummerierte Schritte, häufiger Fehler, Sicherheitshinweis nur wo vorhanden (SOLL.md 6b).
     private func howToCard(_ howTo: ExerciseHowTo) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Divider().overlay(Brand.line)
-            Text(T("liftpage.howto.title"))
-                .font(Brand.heading(.title3))
-                .foregroundStyle(Brand.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 8)
+            SectionTitle(T("liftpage.howto.title"))
             ForEach(Array(howTo.steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "\(index + 1)")
@@ -225,7 +260,7 @@ struct LiftDetailView: View {
             Text(title).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.ink)
             Text(text)
                 .font(Brand.font(.body))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 4)
@@ -238,7 +273,7 @@ struct LiftDetailView: View {
     private var history: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
         if mine.isEmpty {
-            Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
+            Text(T("liftpage.empty.msg")).foregroundStyle(Brand.muted)
         } else if points.count > 1 {
             chart(points)
         }
@@ -247,12 +282,12 @@ struct LiftDetailView: View {
             let sets = LogMath.doneSets(of: liftID, in: workout)
             if !sets.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Divider().overlay(Brand.line)
+                    Hairline()
                     AdaptiveStack(spacing: 2, vertical: .firstTextBaseline) {
                         Text(workout.title).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.ink)
                         Spacer(minLength: 4)
                         Text(workout.start.text(date: .abbreviated, time: .omitted))
-                            .font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                            .font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                     }
                     .padding(.top, 10)
                     ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
@@ -265,12 +300,12 @@ struct LiftDetailView: View {
 
     private func setRow(_ set: LoggedSet, number: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(set.kind.short ?? "\(number)").foregroundStyle(.secondary).frame(minWidth: 24, alignment: .leading)
+            Text(set.kind.short ?? "\(number)").foregroundStyle(Brand.muted).frame(minWidth: 24, alignment: .leading)
             Text(SetText.short(set, measure: lift.measure)).monospacedDigit().foregroundStyle(Brand.ink)
             Spacer(minLength: 4)
             if set.kind.isWorking, (set.kg ?? 0) > 0, (set.reps ?? 0) > 1 {
                 Text(T("liftpage.orm", WeightUnit.current.formatWhole(LogMath.oneRepMax(kg: set.kg ?? 0, reps: set.reps ?? 0))))
-                    .font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
             }
         }
         .font(Brand.font(.body))
@@ -287,27 +322,27 @@ struct LiftDetailView: View {
             if let last = mineChecks.first {
                 lastCheck(last, exercise: exercise)
                 if mineChecks.count > 1 {
-                    Text(T("liftpage.tech.count", mineChecks.count)).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("liftpage.tech.count", mineChecks.count)).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
             } else {
                 Group {
                     VStack(alignment: .leading, spacing: 10) {
-                        PoseSketch(pose: DemoArt.pose(for: exercise))
-                            .frame(width: 120, height: 160)
+                        BodyFigureView(figure: .standard(exercise))
+                            .frame(height: 220)
                             .frame(maxWidth: .infinity)
                         Text(T("liftpage.tech.title"))
                             .font(Brand.heading(.title2))
                             .foregroundStyle(Brand.ink)
                         // Version 1.0 ohne KI-Foto-Prüfung (`Features`): nur der Video-Weg wird beschrieben.
                         Text(Features.aiPhotoCheck ? T("liftpage.tech.d", exercise.checkpoint) : T("liftpage.tech.d.video"))
-                            .font(Brand.font(.body)).foregroundStyle(.secondary)
-                        Text(T("liftpage.tech.video")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                            .font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                        Text(T("liftpage.tech.video")).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                         Button {
                             checkAgain(exercise)
                         } label: {
-                            Label(T("liftpage.tech.cta"), systemImage: Features.aiPhotoCheck ? "camera.fill" : "video.fill")
+                            Text(T("liftpage.tech.cta"))
                         }
-                        .buttonStyle(.primary)
+                        .buttonStyle(MainButtonStyle())
                     }
                 }
             }
@@ -316,7 +351,7 @@ struct LiftDetailView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("liftpage.tech.unavailable")).font(Brand.heading(.title3)).foregroundStyle(Brand.ink)
                 Text(T("liftpage.tech.available", Exercise.allCases.map(\.title).joined(separator: ", ")))
-                    .font(Brand.font(.body)).foregroundStyle(.secondary)
+                    .font(Brand.font(.body)).foregroundStyle(Brand.muted)
             }
             .padding(.top, 8)
         }
@@ -331,23 +366,20 @@ struct LiftDetailView: View {
             PoseOverlayImage(image: image, pose: last.pose, results: results)
                 .frame(maxWidth: .infinity)
                 .frame(height: 260)
-                .background(Brand.surface2)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                .background(Brand.calm)
             Text(last.source == "video" ? T("liftpage.tech.source.video") : T("liftpage.tech.source.photo"))
                 .font(Brand.font(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
         }
         if last.source == VideoHonesty.videoSource {
             // Grenze der Video-Prüfung direkt unter dem Bild, vor den Winkeln (Freigabe vierte Runde, Foto `7d`).
             Text(T("video.limits"))
                 .font(Brand.font(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         ForEach(results) { result in
-            Card {
-                AngleSpanScale(result: result)
-            }
+            AngleSpanScale(result: result).padding(.vertical, 6)
         }
         let faults = Array((analysis?.sortedFaults ?? []).prefix(3))
         if faults.isEmpty {
@@ -361,18 +393,13 @@ struct LiftDetailView: View {
         } else {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(T("liftpage.tech.faults", last.faultCount)).font(Brand.font(.headline))
+                    Text(last.faultCount == 1 ? T("me.tech.open.one") : T("me.tech.open", last.faultCount)).font(Brand.font(.headline, weight: .medium))
                     ForEach(faults) { fault in
                         HStack(alignment: .top, spacing: 10) {
-                            Circle()
-                                .fill(signal(fault.severity))
-                                .frame(width: 12, height: 12)
-                                .padding(.top, 4)
-                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(fault.title).font(Brand.font(.subheadline, weight: .bold))
+                                Text(fault.title).font(Brand.font(.subheadline, weight: .medium))
                                 if !fault.cue.isEmpty {
-                                    Text(fault.cue).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                                    Text(fault.cue).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                                 }
                             }
                         }
@@ -390,20 +417,19 @@ struct LiftDetailView: View {
             Button {
                 checkAgain(exercise)
             } label: {
-                Label(T("liftpage.tech.again"), systemImage: Features.aiPhotoCheck ? "camera.fill" : "video.fill")
+                Text(T("liftpage.tech.again"))
             }
-            .buttonStyle(.primary)
+            .buttonStyle(MainButtonStyle())
             Button {
                 Task { await remind(exercise) }
             } label: {
-                Label(reminderSet ? T("liftpage.tech.reminded") : T("liftpage.tech.remind"),
-                      systemImage: reminderSet ? "bell.fill" : "bell")
+                Text(reminderSet ? T("liftpage.tech.reminded") : T("liftpage.tech.remind"))
             }
-            .buttonStyle(.secondary)
+            .buttonStyle(QuietButtonStyle())
             .disabled(reminderSet)
         }
         if reminderBlocked {
-            Text(T("profile.rem.blocked")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("profile.rem.blocked")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 Link(T("rest.denied.open"), destination: url).font(Brand.font(.footnote, weight: .medium))
             }
@@ -417,15 +443,7 @@ struct LiftDetailView: View {
     }
 
     private func quiet(_ text: String) -> some View {
-        Text(text).font(Brand.font(.footnote)).foregroundStyle(.secondary)
-    }
-
-    private func signal(_ severity: String) -> Color {
-        switch severity {
-        case "high": return .red
-        case "medium": return .orange
-        default: return theme.accent
-        }
+        Text(text).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
     }
 
     private func confidenceText(_ confidence: String) -> String {
@@ -458,25 +476,25 @@ struct LiftDetailView: View {
     private var records: some View {
         let r = LogMath.records(liftID: liftID, in: workouts)
         if r.isEmpty {
-            Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
+            Text(T("liftpage.empty.msg")).foregroundStyle(Brand.muted)
         } else {
             Group {
                 VStack(spacing: 0) {
                     if lift.measure == .weightReps || r.heaviest > 0 {
                         recordRow(T("record.kind.heaviest"), WeightUnit.current.format(r.heaviest), r.heaviestDate)
-                        Divider()
+                        Hairline()
                         recordRow(T("record.kind.orm"), WeightUnit.current.formatWhole(r.bestOneRepMax), r.bestOneRepMaxDate)
-                        Divider()
+                        Hairline()
                     }
                     recordRow(lift.measure == .time ? T("record.kind.time") : T("record.kind.reps"),
                               lift.measure == .time ? SetText.time(r.mostReps) : "\(r.mostReps)", r.mostRepsDate)
                     if r.bestSetVolume > 0 {
-                        Divider()
+                        Hairline()
                         recordRow(T("record.kind.setvolume"), LogMath.volume(r.bestSetVolume), nil)
                     }
                 }
             }
-            Text(T("record.orm.note")).font(.caption).foregroundStyle(.secondary)
+            Text(T("record.orm.note")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
         }
     }
 
@@ -485,7 +503,7 @@ struct LiftDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Brand.font(.body)).foregroundStyle(Brand.ink)
                 if let date {
-                    Text(date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Text(date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
             }
             Spacer()
@@ -498,61 +516,53 @@ struct LiftDetailView: View {
     }
 }
 
-/// Winkel als Spanne auf einer Skala von 0 bis 180°: grauer Balken, helle Zielzone, Messbereich in Akzentfarbe (Entwurf Uebung-2).
+/// Winkel auf einer Skala von 0 bis 180°: grau der Zielbereich, ein Punkt für den geschätzten Wert. Außerhalb des
+/// Zielbereichs stehen Punkt und Wert orange da („110°, Ziel bis 100°“).
 struct AngleSpanScale: View {
-    @Environment(\.theme) private var theme
     let result: AngleResult
 
-    private var maxValue: Double { max(180, (result.check?.target.upperBound ?? 0)) }
+    private var maxValue: Double { max(180, result.check?.target.upperBound ?? 0) }
+    private var isOutside: Bool { result.status.map { $0 != .ok } ?? false }
 
     var body: some View {
-        let range = TechniqueMath.displayRange(result.degrees)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(result.joint.title).font(Brand.font(.subheadline, weight: .bold))
-                Spacer()
-                Text(T("angle.about", result.rangeText))
-                    .font(theme.number(.title2))
+        VStack(alignment: .leading, spacing: 10) {
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                Text(result.joint.title)
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                Spacer(minLength: 4)
+                Text(isOutside ? AngleText.outside(result) : AngleText.about(result.degrees))
+                    .font(Brand.font(.body))
                     .monospacedDigit()
-                if let status = result.status {
-                    Image(systemName: status.symbol).foregroundStyle(status.color).font(.title3)
-                }
+                    .foregroundStyle(isOutside ? Brand.accent : Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             GeometryReader { geo in
                 let width = geo.size.width
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Color.secondary.opacity(0.18))
+                    Capsule().fill(Brand.surface2).frame(height: 4)
                     if let check = result.check {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(Color.secondary.opacity(0.4))
-                            .frame(width: max(span(check.target.lowerBound, check.target.upperBound) * width, 6))
-                            .offset(x: position(check.target.lowerBound) * width)
+                        let low = position(check.target.lowerBound)
+                        let high = position(check.target.upperBound)
+                        Capsule()
+                            .fill(Brand.steel)
+                            .frame(width: max((high - low) * width, 6), height: 4)
+                            .offset(x: low * width)
                     }
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(theme.accent)
-                        .frame(width: max(span(Double(range.low), Double(range.high)) * width, 6), height: 10)
-                        .offset(x: position(Double(range.low)) * width)
+                    Circle()
+                        .fill(isOutside ? Brand.accent : Brand.ink)
+                        .frame(width: 12, height: 12)
+                        .offset(x: position(result.degrees) * width - 6)
                 }
+                .frame(maxHeight: .infinity)
             }
-            .frame(height: 18)
-            HStack {
-                Text(verbatim: "0°")
-                Spacer()
-                Text(verbatim: "\(Int(maxValue / 2))°")
-                Spacer()
-                Text(verbatim: "\(Int(maxValue))°")
-            }
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-            if let check = result.check {
-                Text(T("angle.target", Int(check.target.lowerBound), Int(min(check.target.upperBound, 180))))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            .frame(height: 12)
+            .accessibilityHidden(true)
             if !result.comment.isEmpty {
-                Text(result.comment).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                Text(result.comment)
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -561,8 +571,37 @@ struct AngleSpanScale: View {
     private func position(_ value: Double) -> Double {
         min(max(value / maxValue, 0), 1)
     }
+}
 
-    private func span(_ low: Double, _ high: Double) -> Double {
-        max(position(high) - position(low), 0)
+/// Winkel in Worten. Alle Werte sind geschätzt und auf 5 Grad gerundet.
+enum AngleText {
+    static func rounded(_ degrees: Double) -> Int { Int((degrees / 5).rounded()) * 5 }
+
+    static func about(_ degrees: Double) -> String { T("angle.short", rounded(degrees)) }
+
+    /// Wert für die Anzeige: auf 5 Grad gerundet, aber nie in den Zielbereich hinein, wenn er in Wahrheit daneben liegt.
+    static func shown(_ result: AngleResult) -> Int {
+        let value = rounded(result.degrees)
+        guard let target = result.check?.target else { return value }
+        if result.degrees > target.upperBound { return max(value, Int(target.upperBound) + 5) }
+        if result.degrees < target.lowerBound { return min(value, max(Int(target.lowerBound) - 5, 0)) }
+        return value
+    }
+
+    /// „etwa 110°, Ziel bis 100°“ oder „etwa 40°, Ziel ab 50°“.
+    static func outside(_ result: AngleResult) -> String {
+        let value = T("angle.short", shown(result))
+        guard let target = result.check?.target else { return value }
+        let above = result.degrees > target.upperBound
+        let bound = Int(min(above ? target.upperBound : target.lowerBound, 180))
+        return value + ", " + (above ? T("angle.upto", bound) : T("angle.from", bound))
+    }
+
+    /// Wie viele Grad bis zum Zielbereich fehlen, passend zum angezeigten Wert; 0 im Zielbereich.
+    static func missing(_ result: AngleResult) -> Int {
+        guard let target = result.check?.target else { return 0 }
+        if result.degrees > target.upperBound { return shown(result) - Int(target.upperBound) }
+        if result.degrees < target.lowerBound { return Int(target.lowerBound) - shown(result) }
+        return 0
     }
 }

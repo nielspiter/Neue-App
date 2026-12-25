@@ -13,6 +13,8 @@ struct ProfileScreen: View {
     /// Anstrengung (RPE) je Satz erfassen, Standard aus (Soll 6b).
     @AppStorage(RPE.storageKey) private var rpeOn = false
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
+    /// Gewichts-Einheit für Anzeige und Eingabe; gespeichert bleibt kg.
+    @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
     @State private var exportURL: URL?
     @State private var remindersBlocked = false
     @Environment(\.scenePhase) private var scenePhase
@@ -20,6 +22,7 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
+                displaySection
                 RestSettingsSection()
                 rpeSection
                 planSection
@@ -30,6 +33,22 @@ struct ProfileScreen: View {
             // Heißt so wie der Weg dorthin („Ich → Einstellungen“), Freigabe vierte Runde.
             .navigationTitle(T("me.settings"))
         }
+    }
+
+    /// Sprache und Einheit; beides wirkt sofort überall.
+    private var displaySection: some View {
+        Section {
+            NavigationLink { LanguageScreen() } label: { LabeledContent(T("me.language"), value: languageName) }
+            Picker(T("me.unit"), selection: $unitRaw) {
+                ForEach(WeightUnit.allCases) { unit in
+                    Text(unit.symbol).tag(unit.rawValue)
+                }
+            }
+        }
+    }
+
+    private var languageName: String {
+        AppLanguage.all.first { $0.code == AppLanguage.effective }?.name ?? ""
     }
 
     @ViewBuilder
@@ -90,9 +109,9 @@ struct ProfileScreen: View {
                 }
             if remindersBlocked {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("profile.rem.blocked")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("profile.rem.blocked")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                     if let url = URL(string: UIApplication.openSettingsURLString) {
-                        Link(T("rest.denied.open"), destination: url).font(.footnote)
+                        Link(T("rest.denied.open"), destination: url).font(Brand.font(.footnote))
                     }
                 }
             }
@@ -111,7 +130,7 @@ struct ProfileScreen: View {
                     Text(T("profile.export"))
                 }
             } else {
-                Text(T("profile.export.empty")).foregroundStyle(.secondary)
+                Text(T("profile.export.empty")).foregroundStyle(Brand.muted)
             }
         } header: {
             Text(T("profile.export.header"))
@@ -129,7 +148,7 @@ struct ProfileScreen: View {
         } header: {
             Text(T("profile.safety"))
         }
-        .font(.footnote)
+        .font(Brand.font(.footnote))
     }
 
     /// Schalter nie auf „an“ lassen, wenn iOS die Mitteilungen inzwischen gesperrt hat.

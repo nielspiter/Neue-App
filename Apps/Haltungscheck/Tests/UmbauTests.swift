@@ -158,11 +158,12 @@ final class UmbauTests: XCTestCase {
         let end = Date(timeIntervalSinceReferenceDate: 100)
         XCTAssertEqual(MotionArc.progress(end: end, total: 100, now: Date(timeIntervalSinceReferenceDate: 25)), 0.25, accuracy: 0.001)
         XCTAssertEqual(MotionArc.progress(end: end, total: 100, now: Date(timeIntervalSinceReferenceDate: 200)), 1)
-        // Der Bogen beginnt und endet auf der Grundlinie und bleibt im Rahmen.
-        let rect = CGRect(x: 0, y: 0, width: 300, height: 140)
-        let box = MotionArcShape(height: 1).path(in: rect).boundingRect
-        XCTAssertTrue(rect.contains(box))
-        XCTAssertEqual(box.minY, 5, accuracy: 1)
+        // Die Stange ist spiegelbildlich: beide Enden auf der Grundlinie, die Mitte um `rise` höher.
+        let curve = LoadBarCurve(left: 0, right: 300, base: 100, rise: 40)
+        XCTAssertEqual(curve.point(0).y, 100, accuracy: 0.001)
+        XCTAssertEqual(curve.point(300).y, 100, accuracy: 0.001)
+        XCTAssertEqual(curve.point(150).y, 60, accuracy: 0.001)
+        XCTAssertEqual(curve.slope(100), -curve.slope(200), accuracy: 0.001)
     }
 
     func testStepMath() {
@@ -377,7 +378,7 @@ final class UmbauTests: XCTestCase {
             AngleResult(joint: joint, degrees: degrees, measured: true, check: Exercise.squat.check(for: joint), comment: "")
         }
         XCTAssertEqual(AngleVerdict.text(exercise: .squat, results: [result(.knee, 85), result(.hip, 80), result(.trunkLean, 70)]),
-                       T("verdict.depth.yes") + " " + T("verdict.trunk_lean.high"))
+                       T("verdict.depth.yes") + ". " + T("verdict.trunk_lean.high"))
         XCTAssertEqual(AngleVerdict.text(exercise: .squat, results: [result(.knee, 140), result(.hip, 80), result(.trunkLean, 30)]),
                        T("verdict.depth.no"))
         XCTAssertNil(AngleVerdict.text(exercise: .plank, results: []))

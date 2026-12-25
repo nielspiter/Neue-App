@@ -1,12 +1,16 @@
 import SwiftUI
 import StoreKit
+import SwiftData
 import PhotoCore
 
-/// Bezahlseite: auf der Stange liegen dunkel die Routinen, die gratis sind, orange die weiteren. Zwei Preise als Zeilen, ein
-/// Satz zu Probezeit, Abbuchung und Kündigung, ein Knopf. Preise kommen immer von Apple; ohne Antwort stehen keine da.
+/// Bezahlseite: auf der Stange stecken Routinen mit Namen, gefüllt so viele, wie gratis sind, die weiteren als Umriss.
+/// Zwei Preise als Felder, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise kommen immer von Apple; ohne Antwort stehen
+/// keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \Routine.created) private var routines: [Routine]
     let onClose: () -> Void
 
     /// Was in einer Preiszeile steht.
@@ -79,47 +83,54 @@ struct SetPaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
-    /// Scheiben im Bild: so viele dunkle wie Gratis-Routinen, dahinter orange für alles Weitere.
-    static func plates(free: Int = FreeLimits.routines) -> [LoadPlate] {
-        Array(repeating: LoadPlate(kg: 20), count: free) + Array(repeating: LoadPlate(kg: 20, tone: .added), count: 3)
+    /// Eine Routine auf der Stange.
+    struct Plate: Equatable {
+        let name: String
+        let isFree: Bool
+    }
+
+    /// Sechs Scheiben: zuerst die eigenen Routinen, dann Einsteiger-Pläne. So viele gefüllt, wie gratis sind.
+    static func plates(own: [String], free: Int = FreeLimits.routines) -> [Plate] {
+        let suggestions = StarterPlan.all.map(\.title).filter { !own.contains($0) }
+        return (own + suggestions).prefix(6).enumerated().map { Plate(name: $0.element, isFree: $0.offset < free) }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(core.paywall.headline)
-                    .font(Brand.headingBig(36))
-                    .foregroundStyle(Brand.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 60)
-                LoadBar(plates: Self.plates(), bend: 0.9, style: .large, colors: .app)
-                    .frame(height: 170)
-                    .padding(.top, 8)
-                AdaptiveStack(spacing: 12, vertical: .firstTextBaseline) {
-                    Text(T("paywall.bar.free", FreeLimits.routines)).foregroundStyle(Brand.ink)
-                    Spacer(minLength: 0)
-                    Text(T("paywall.bar.more")).foregroundStyle(Brand.accentText)
+                PageTitle(core.paywall.headline.softHyphens)
+                    .padding(.trailing, typeSize.isAccessibilitySize ? 44 : 0)
+                    .padding(.horizontal, 20)
+                    .padding(.top, typeSize.isAccessibilitySize ? 12 : 52)
+                if typeSize.isAccessibilitySize {
+                    // Größte Schrift: Preis und Knopf stehen vor der Erklärung und rollen mit.
+                    VStack(alignment: .leading, spacing: 0) {
+                        plans
+                        footer.padding(.top, 16)
+                        explanation.padding(.top, 28)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                } else {
+                    RoutineShelf(plates: Self.plates(own: routines.map(\.name)))
+                        .frame(height: 232)
+                        .padding(.top, 10)
+                    VStack(alignment: .leading, spacing: 0) {
+                        explanation.padding(.top, 8)
+                        plans.padding(.top, 20)
+                    }
+                    .padding(.horizontal, 20)
                 }
-                .font(Brand.font(.subheadline, weight: .medium))
-                .padding(.top, 10)
-                Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " "))
-                    .font(Brand.font(.body))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 18)
-                    .padding(.bottom, 14)
-                plans
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
         .screenBackground()
         .statusBarGuard()
         .overlay(alignment: .topTrailing) { closeButton }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !typeSize.isAccessibilitySize { footer.thumbPanel() }
+        }
         .task { await core.purchases.loadProducts() }
         .onChange(of: core.purchases.hasAccess) { _, active in
             if active { onClose() }
@@ -131,6 +142,22 @@ struct SetPaywall: View {
                presenting: restoreNotice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
+    }
+
+    private var explanation: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                Text(T("paywall.bar.free", FreeLimits.routines))
+                Spacer(minLength: 8)
+                Text(T("paywall.bar.more")).multilineTextAlignment(.trailing)
+            }
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+            Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " "))
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {
@@ -159,53 +186,46 @@ struct SetPaywall: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Button(coreText("common.retry")) { Task { await core.purchases.reloadProducts() } }
                         .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.accentText)
+                        .foregroundStyle(Brand.ink)
                         .frame(minHeight: 44)
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(spacing: 0) {
-                ForEach(offers) { offer in
-                    Divider().overlay(Brand.line)
-                    planRow(offer)
-                }
-                Divider().overlay(Brand.line)
+            VStack(spacing: 10) {
+                ForEach(offers) { planRow($0) }
             }
             if isSample {
-                Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(.secondary).padding(.top, 8)
+                Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).padding(.top, 8)
             }
         }
     }
 
-    /// Ein Preis als Zeile. Die Scheibe links ist die Auswahl: gefüllt heißt gewählt.
+    /// Ein Preis als Feld, gewählt mit dunklem Rand und Haken.
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
+        let shape = RoundedRectangle(cornerRadius: Brand.corner, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
             HStack(spacing: 14) {
-                ZStack {
-                    Circle().strokeBorder(isOn ? Brand.accent : Brand.oldArc, lineWidth: isOn ? 8 : 2)
-                }
-                .frame(width: 26, height: 26)
-                .accessibilityHidden(true)
-                AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
+                mark(isOn)
+                AdaptiveStack(spacing: 4) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(offer.isYearly ? T("paywall.row.year") : T("paywall.row.month"))
                             .font(Brand.font(.body, weight: .medium))
                             .foregroundStyle(Brand.ink)
                         if let perMonth = offer.perMonth {
                             Text(T("paywall.row.permonth", Self.keepTogether(perMonth)))
                                 .font(Brand.font(.subheadline))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Brand.muted)
                         }
                     }
                     Spacer(minLength: 8)
                     Text(Self.keepTogether(offer.price))
-                        .font(Brand.number(.title))
+                        .font(Brand.big(28))
                         .monospacedDigit()
                         .foregroundStyle(Brand.ink)
                         .lineLimit(1)
@@ -214,12 +234,28 @@ struct SetPaywall: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 10)
+            .padding(.horizontal, 18)
             .frame(minHeight: 72)
-            .contentShape(Rectangle())
+            .overlay { shape.strokeBorder(isOn ? Brand.ink : Brand.line, lineWidth: 1.5) }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func mark(_ isOn: Bool) -> some View {
+        ZStack {
+            if isOn {
+                Circle().fill(Brand.ink)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Brand.onInk)
+            } else {
+                Circle().strokeBorder(Brand.steel, lineWidth: 1.5)
+            }
+        }
+        .frame(width: 26, height: 26)
+        .accessibilityHidden(true)
     }
 
     /// Betrag und Währung brechen nie um.
@@ -230,39 +266,40 @@ struct SetPaywall: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if let offer = selected {
-                Text(terms(offer))
-                    .font(Brand.font(.footnote))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
                 Button { buy(offer) } label: {
                     if isBuying {
-                        ProgressView().tint(Brand.onAccent)
+                        ProgressView().tint(Brand.onInk)
                     } else {
                         Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
                     }
                 }
-                .buttonStyle(AccentButtonStyle(fullWidth: true))
+                .buttonStyle(MainButtonStyle())
                 .disabled(isBuying)
+                Text(terms(offer))
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             links
         }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .thumbPanel()
+        .frame(maxWidth: .infinity)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.bottom, 8)
     }
 
-    /// Ein Satz: Probezeit, erster Abbuchungstag, Preis und Kündigung.
+    /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung.
     private func terms(_ offer: Offer) -> String {
-        let price = Self.keepTogether(offer.price)
-        guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", price, offer.period) }
+        let price = T(offer.isYearly ? "paywall.price.year" : "paywall.price.month", Self.keepTogether(offer.price))
+        guard offer.trialDays > 0 else { return T("paywall.terms", price) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        return coreText("paywall.fine.trialDate", offer.trialDays, charge.dayMonth, price, offer.period)
+        return T("paywall.terms.trial", charge.dayMonth, price)
     }
 
     /// Drei Verweise in einer Zeile; passt es nicht, untereinander.
     private var links: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { linkButtons }
+            HStack(spacing: 18) { linkButtons }.frame(maxWidth: .infinity)
             VStack(spacing: 0) { linkButtons }
         }
     }
@@ -278,10 +315,10 @@ struct SetPaywall: View {
         Button(action: action) {
             Text(title)
                 .font(Brand.font(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .lineLimit(1)
                 .fixedSize()
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -317,6 +354,74 @@ struct SetPaywall: View {
                 notice = .failed(error.localizedDescription)
             }
         }
+    }
+}
+
+/// Routinen als beschriftete Scheiben auf dem rechten Ende einer gebogenen Stange.
+struct RoutineShelf: View {
+    let plates: [SetPaywall.Plate]
+
+    /// Die Stange fällt nach rechts ab, die Scheiben stehen senkrecht darauf.
+    private static let drop: CGFloat = 26
+    private static let top: CGFloat = 104
+
+    private static func height(_ x: CGFloat, width: CGFloat) -> CGFloat {
+        let u = (x - 20) / max(width - 20, 1)
+        return top + u * u * drop
+    }
+
+    private static func angle(_ x: CGFloat, width: CGFloat) -> Angle {
+        let run = max(width - 20, 1)
+        return .radians(Double(atan(2 * (x - 20) / run / run * drop)))
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let step = (width - 54) / CGFloat(max(plates.count, 1))
+            ZStack(alignment: .topLeading) {
+                bar(width: width)
+                ForEach(Array(plates.enumerated()), id: \.offset) { index, item in
+                    let x = 34 + (CGFloat(index) + 0.5) * step
+                    plate(item, width: step - 6)
+                        .rotationEffect(Self.angle(x, width: width))
+                        .position(x: x, y: Self.height(x, width: width))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(width: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            Path { path in
+                path.move(to: CGPoint(x: -10, y: Self.top))
+                path.addLine(to: CGPoint(x: 20, y: Self.top))
+                for part in 1...20 {
+                    let x = 20 + (width - 10) * CGFloat(part) / 20
+                    path.addLine(to: CGPoint(x: x, y: Self.height(x, width: width)))
+                }
+            }
+            .stroke(Brand.ink, style: StrokeStyle(lineWidth: 11, lineJoin: .round))
+            RoundedRectangle(cornerRadius: 3)
+                .fill(Brand.ink)
+                .frame(width: 9, height: 44)
+                .position(x: 22, y: Self.top)
+        }
+    }
+
+    private func plate(_ item: SetPaywall.Plate, width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Text(item.name)
+            .font(Brand.fixed(18, medium: true))
+            .foregroundStyle(item.isFree ? Brand.onInk : Brand.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: 172)
+            .rotationEffect(.degrees(-90))
+            .frame(width: width, height: 196)
+            .background { shape.fill(item.isFree ? Brand.ink : Brand.page) }
+            .overlay { if !item.isFree { shape.strokeBorder(Brand.ink, lineWidth: 2) } }
     }
 }
 

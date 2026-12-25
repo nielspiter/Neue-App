@@ -86,6 +86,13 @@ final class LoadBarTests: XCTestCase {
     }
 
     func testPaywallBarShowsTheFreeRoutines() {
-        XCTAssertEqual(SetPaywall.plates().filter { $0.tone == .base }.count, FreeLimits.routines)
+        let fresh = SetPaywall.plates(own: [])
+        XCTAssertEqual(fresh.count, 6)
+        XCTAssertEqual(fresh.filter(\.isFree).count, FreeLimits.routines)
+        // Eigene Routinen stehen vorn und kommen nicht doppelt vor.
+        let own = SetPaywall.plates(own: ["Drücken", StarterPlan.all[0].title])
+        XCTAssertEqual(own.first?.name, "Drücken")
+        XCTAssertEqual(Set(own.map(\.name)).count, own.count)
+        XCTAssertEqual(SetPaywall.plates(own: (1...9).map { "R\($0)" }).count, 6)
     }
 }

@@ -1,0 +1,142 @@
+import SwiftUI
+import PhotoCore
+
+// Gemeinsame Bausteine aller Seiten: Hauptknopf, Zweitknopf, große Zahl mit Einheit, Seitentitel, Unterseite.
+
+/// Der eine dunkle Hauptknopf einer Seite: Kapsel, 58 hoch.
+struct MainButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Brand.action)
+            // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
+            .foregroundStyle(isEnabled ? Brand.onInk : Brand.muted)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .background(isEnabled ? Brand.ink : Brand.surface2, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+    }
+}
+
+/// Zweitknopf ohne Fläche, mindestens 48 hoch.
+struct QuietButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(isEnabled ? Brand.ink : Brand.muted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Große dünne Zahl mit kleiner Einheit daneben („70 kg“). Wächst mit der Schriftgröße bis `cap`, danach nicht weiter,
+/// damit sie in eine Zeile passt.
+struct NumberUnit: View {
+    let value: String
+    var unit: String = ""
+    let size: CGFloat
+    var cap: CGFloat = 128
+    var color: Color = Brand.ink
+
+    @ScaledMetric(relativeTo: .largeTitle) private var grown: CGFloat = 100
+
+    private var points: CGFloat { min(size * grown / 100, cap) }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: points * 0.07) {
+            Text(value)
+                .font(Brand.bigFixed(points))
+                .kerning(-0.03 * points)
+                .monospacedDigit()
+                .foregroundStyle(color)
+                .contentTransition(.numericText())
+            if !unit.isEmpty {
+                Text(unit)
+                    .font(Brand.bigFixed(max(points * 0.36, 13)))
+                    .foregroundStyle(Brand.muted)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.45)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Seitentitel: 34, kräftig, links.
+struct PageTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Brand.heading(.largeTitle))
+            .kerning(-0.6)
+            .foregroundStyle(Brand.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Abschnitt: 22, kräftig.
+struct SectionTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Brand.heading(.title2))
+            .foregroundStyle(Brand.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Haarlinie zwischen Zeilen.
+struct Hairline: View {
+    var body: some View {
+        Rectangle().fill(Brand.line).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// Kleiner Pfeil am Ende einer Zeile.
+struct RowArrow: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Brand.steel)
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Unterseite: nur der Pfeil zurück in der Leiste, der Titel steht groß im Inhalt.
+    func subpage() -> some View {
+        self
+            .screenBackground()
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarRole(.editor)
+    }
+
+    /// Reiter: keine Leiste, der Titel steht im Inhalt; beim Rollen läuft nichts unter die Uhr.
+    func tabPage() -> some View {
+        self
+            .screenBackground()
+            .toolbar(.hidden, for: .navigationBar)
+            .statusBarGuard()
+    }
+}

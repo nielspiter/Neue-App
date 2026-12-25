@@ -1,11 +1,11 @@
 # Setfolio (Name entschieden 15.12.2026; Ordner, Bundle und interne Schlüssel `satzbuch.*` bleiben)
 
-Stand: 16.12.2026. Früher „Haltungscheck“ (Technik-App bis 30.11.), dann Arbeitsname „Satzbuch“ (14.12.).
+Stand: 25.12.2026. Früher „Haltungscheck“ (Technik-App bis 30.11.), dann Arbeitsname „Satzbuch“ (14.12.).
 
 **Zweck (ab 14.12.2026, Soll `SOLL.md`):** Trainings-Tagebuch ohne Trainer und ohne Konto: Sätze, kg, Wiederholungen schnell eintragen,
 Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 120 Übungen + eigene, Statistik (Volumen, Dauer, Wiederholungen, Trainings je Woche), Kalender, Körpermaße (Gewicht, Körperfett, Umfänge),
 Rekorde, Hinweis „Jetzt steigern?“, CSV-Export; Tagebuch liegt nur auf dem iPhone (SwiftData) und wird nie übertragen. 8 Sprachen mit
-Sprachauswahl (Ich → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen; Verlauf und Diagramme immer gratis. KI-Foto-Checks gibt es in Version 1.0 nicht
+Sprachauswahl (Ich → Einstellungen → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen; Verlauf und Diagramme immer gratis. KI-Foto-Checks gibt es in Version 1.0 nicht
 (`Sources/Features.swift`, Schalter aus); ab 1.1 wieder 3 KI-Foto-Checks gratis.
 Bezahlseite einmal nach dem ersten gespeicherten Training.
 
@@ -23,7 +23,7 @@ Fortschritt je Übung. Keine Note für die Person.
 | Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | Version 1.0: keine KI-Checks (Foto-Prüfung aus), Video-Auswertung auf dem iPhone immer gratis. Ab 1.1: 3 Technik-Checks mit KI-Fehlerliste |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „ruhig“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Haarlinien ohne Schatten, Knöpfe einfarbig, schlichter Hintergrund, Schrift normal/fett |
-| Aussehen | Motiv „Die Stange“ (25.12.2026): geladene Stange mit echten Scheiben, dunkel das letzte Mal, orange was dazugekommen ist, sie biegt sich mit der Last; leer = leere Seite; in der Pause füllt sie sich. Weißer Grund ohne Karten, Haarlinien, Tinte `#19212D`, ein Orange `#C2410C` (dunkel `#FF9562`), Ecken 16 pt; Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen). Zeichnung `Shared/LoadBar.swift`, Rechnung `Sources/Log/LoadViews.swift`, Farben `Sources/Log/Brand.swift` |
+| Aussehen | Motiv „Die Stange“ (neue Fassung 25.12.2026): geladene, gebogene Stange mit echten Scheiben, dunkel das letzte Mal, orange was dazugekommen ist; in der Pause füllt sie sich, im Fragebogen zeigt sie die gewählte Zahl, in der Statistik sind die Wochen die Scheiben. Orange heißt überall nur „mehr als letztes Mal“ (Ausnahme: Weg zum Ziel im Technik-Bild), Premium ist ein dunkler Umriss. Weißer Grund ohne Karten, Tinte `#19212D`, Orange `#BE450F` (dunkel `#FF9562`), Felder 24 pt, Knöpfe als Kapsel; einzige Schrift Outfit. Zeichnungen `Shared/LoadBar.swift` (Stange) und `Sources/Views/BodyFigure.swift` (Figur für alle sechs Übungen), Farben und Schriften `Sources/Log/Brand.swift`, Bausteine `Sources/Log/Views/Blocks.swift` |
 | Symbol | Die geladene, gebogene Stange, äußere Scheibe orange, auf Weiß (`icon_motif.py`) |
 
 ## Eigener Nutzen
@@ -46,7 +46,7 @@ Fortschritt je Übung. Keine Note für die Person.
 - **Vorher/Nachher** je Übung nebeneinander mit gespeichertem Skelett.
 - **Startseite zeigt beide Wege** (Foto und Aus Video) gleich groß.
 - **Übung wählen vor der Kamera** mit Aufbau-Hilfe und Linien-Skizze je Übung (seitlich, Hüfthöhe, 2–3 m) und der genauen Position.
-- **Fragebogen kurz:** Alter, Übungen, Erfahrung, Schmerzen. Die Erfahrung steuert die Erklärung der KI und steht im Ergebnis.
+- **Fragebogen kurz** (`QuestionsView`, eigene Seiten statt des Kern-Fragebogens): Alter, Ort, Trainings je Woche, Erfahrung, Schmerzen. Die Erfahrung steuert die Erklärung der KI und steht im Ergebnis.
 - 4-Wochen-Technikplan als Zeitleiste: Ausgangs-Aufnahme → Korrekturen üben → Nach-Aufnahme → Fehler behoben → Block geschafft.
 - Erinnerungen: täglich Korrektur üben, samstags neu prüfen.
 

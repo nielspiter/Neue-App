@@ -2,65 +2,66 @@ import Foundation
 import SwiftData
 
 /// Beispiel-Trainings für Bildschirmfotos (`-seedDemo YES`). Nur in diesem Modus, nie im normalen Betrieb.
+/// Jeder Start ersetzt alles Vorherige: Fotos laufen nacheinander in derselben Installation, je Sprache und Zustand.
 enum DemoLog {
-    static func seed(context: ModelContext, now: Date = .now) {
-        // Bildschirmfotos laufen nacheinander in derselben Installation, je Sprache: Beispiel-Daten in einer anderen
-        // Sprache werden ersetzt, damit Trainings- und Routinen-Namen zur gewählten Sprache passen.
-        let languageKey = "demoSeedLanguage"
-        let language = AppLanguage.effective
-        let existing = (try? context.fetchCount(FetchDescriptor<Workout>())) ?? 0
-        if existing > 0 {
-            guard UserDefaults.standard.string(forKey: languageKey) != language else { return }
-            try? context.delete(model: Workout.self)
-            try? context.delete(model: Routine.self)
-            try? context.delete(model: BodyMeasure.self)
+    /// Übung, Gewicht, Wiederholungen je Satz.
+    typealias Line = (lift: String, kg: Double, reps: [Int])
+
+    /// Drei Wochen Ganzkörper A und B im Wechsel (Tage vor heute), Gewichte steigen leicht. Ohne Aufwärmsätze, damit
+    /// die bewegten Kilo auf jeder Seite nachzurechnen sind.
+    static let past: [(days: Int, plan: Int, lines: [Line])] = [
+        (20, 0, [("squat", 60, [8, 8, 7]), ("bench_press", 50, [8, 8, 8]), ("barbell_row", 45, [8, 8, 8])]),
+        (17, 1, [("deadlift", 80, [5, 5, 5]), ("overhead_press", 30, [8, 8, 7]), ("lat_pulldown", 45, [10, 10, 10])]),
+        (13, 0, [("squat", 60, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 7]), ("barbell_row", 47.5, [8, 7, 7])]),
+        (9, 1, [("deadlift", 85, [5, 5, 5]), ("overhead_press", 30, [8, 8, 8]), ("lat_pulldown", 47.5, [10, 10, 9])]),
+        (6, 0, [("squat", 65, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 7])]),
+        (2, 1, [("deadlift", 90, [5, 5, 4]), ("overhead_press", 32.5, [8, 7, 7]), ("lat_pulldown", 47.5, [10, 10, 10]),
+                ("lunge", 12, [10, 10])])
+    ]
+
+    /// Das Training von heute, nur für Verlauf, Statistik und Abschluss (`-shotToday YES`).
+    static let today: (days: Int, plan: Int, lines: [Line]) =
+        (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8])])
+
+    static func workouts(now: Date = .now, withToday: Bool, calendar: Calendar = .current) -> [Workout] {
+        let days = withToday ? past + [today] : past
+        return days.map { item in
+            let plan = StarterPlan.all[item.plan]
+            let entries = item.lines.map { line -> LoggedExercise in
+                let sets = line.reps.map { LoggedSet(kind: .normal, kg: line.kg, reps: $0, done: true) }
+                return LoggedExercise(liftID: line.lift, sets: sets, targetReps: plan.items.first { $0.liftID == line.lift }?.reps)
+            }
+            let start = startTime(daysAgo: item.days, now: now, calendar: calendar)
+            return Workout(start: start, end: start.addingTimeInterval(52 * 60), title: plan.title, feeling: 4, entries: entries)
         }
-        UserDefaults.standard.set(language, forKey: languageKey)
-        func sets(_ kg: Double?, _ reps: [Int], warmup: Double? = nil) -> [LoggedSet] {
-            var list: [LoggedSet] = []
-            if let warmup { list.append(LoggedSet(kind: .warmup, kg: warmup, reps: 10, done: true)) }
-            list += reps.map { LoggedSet(kind: .normal, kg: kg, reps: $0, done: true) }
-            return list
-        }
-        // Drei Wochen Ganzkörper A/B im Wechsel, Gewichte steigen leicht.
-        let plan: [(days: Int, title: String, entries: [LoggedExercise])] = [
-            (-20, StarterPlan.all[0].title, [LoggedExercise(liftID: "squat", sets: sets(60, [8, 8, 7], warmup: 40), targetReps: 8),
-                                   LoggedExercise(liftID: "bench_press", sets: sets(50, [8, 8, 8]), targetReps: 8),
-                                   LoggedExercise(liftID: "barbell_row", sets: sets(45, [8, 8, 8]), targetReps: 8)]),
-            (-17, StarterPlan.all[1].title, [LoggedExercise(liftID: "deadlift", sets: sets(80, [5, 5, 5], warmup: 50), targetReps: 5),
-                                   LoggedExercise(liftID: "overhead_press", sets: sets(30, [8, 8, 7]), targetReps: 8),
-                                   LoggedExercise(liftID: "lat_pulldown", sets: sets(45, [10, 10, 10]), targetReps: 10)]),
-            (-13, StarterPlan.all[0].title, [LoggedExercise(liftID: "squat", sets: sets(60, [8, 8, 8], warmup: 40), targetReps: 8),
-                                   LoggedExercise(liftID: "bench_press", sets: sets(52.5, [8, 8, 7]), targetReps: 8),
-                                   LoggedExercise(liftID: "barbell_row", sets: sets(47.5, [8, 8, 8]), targetReps: 8),
-                                   LoggedExercise(liftID: "plank", sets: sets(nil, [40, 40]), targetReps: 30)]),
-            (-9, StarterPlan.all[1].title, [LoggedExercise(liftID: "deadlift", sets: sets(85, [5, 5, 5], warmup: 50), targetReps: 5),
-                                  LoggedExercise(liftID: "overhead_press", sets: sets(30, [8, 8, 8]), targetReps: 8),
-                                  LoggedExercise(liftID: "lat_pulldown", sets: sets(47.5, [10, 10, 9]), targetReps: 10)]),
-            (-6, StarterPlan.all[0].title, [LoggedExercise(liftID: "squat", sets: sets(65, [8, 8, 8], warmup: 40), targetReps: 8),
-                                  LoggedExercise(liftID: "bench_press", sets: sets(52.5, [8, 8, 8]), targetReps: 8),
-                                  LoggedExercise(liftID: "barbell_row", sets: sets(47.5, [8, 8, 8]), targetReps: 8)]),
-            (-2, StarterPlan.all[1].title, [LoggedExercise(liftID: "deadlift", sets: sets(90, [5, 5, 4], warmup: 50), targetReps: 5),
-                                  LoggedExercise(liftID: "overhead_press", sets: sets(32.5, [8, 7, 7]), targetReps: 8),
-                                  LoggedExercise(liftID: "lat_pulldown", sets: sets(47.5, [10, 10, 10]), targetReps: 10),
-                                  LoggedExercise(liftID: "lunge", sets: sets(12, [10, 10]), targetReps: 10)])
-        ]
-        let calendar = Calendar.current
-        for item in plan {
-            let day = calendar.date(byAdding: .day, value: item.days, to: now) ?? now
-            let start = calendar.date(bySettingHour: 18, minute: 5, second: 0, of: day) ?? day
-            context.insert(Workout(start: start, end: start.addingTimeInterval(52 * 60), title: item.title,
-                                   feeling: 4, entries: item.entries))
-        }
-        context.insert(Routine(name: StarterPlan.all[0].title, folder: "Plan 3×", items: StarterPlan.all[0].items))
-        context.insert(Routine(name: StarterPlan.all[1].title, folder: "Plan 3×", items: StarterPlan.all[1].items))
-        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -14, to: now) ?? now, weightKg: 78.4))
-        context.insert(BodyMeasure(date: now, weightKg: 77.9))
-        // Einige weitere Maße (Soll 6b), damit die Liste je Art mit Diagramm im Bildschirmfoto zu sehen ist.
-        for (days, waist, arm) in [(-21, 86.5, 34.0), (-7, 85.5, 34.5), (0, 85.0, 35.0)] {
-            let day = calendar.date(byAdding: .day, value: days, to: now) ?? now
-            context.insert(BodyMeasure(date: day, kind: .waist, value: waist))
-            context.insert(BodyMeasure(date: day, kind: .upperArm, value: arm))
+    }
+
+    /// Frühere Tage abends um 18:02; heute endet das Training gerade eben.
+    private static func startTime(daysAgo: Int, now: Date, calendar: Calendar) -> Date {
+        guard daysAgo > 0 else { return max(now.addingTimeInterval(-52 * 60), calendar.startOfDay(for: now)) }
+        let day = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+        return calendar.date(bySettingHour: 18, minute: 2, second: 0, of: day) ?? day
+    }
+
+    /// Leert das Tagebuch und legt die Beispiele an; `empty` lässt es leer (Fotos der leeren Seiten).
+    static func seed(context: ModelContext, now: Date = .now, withToday: Bool = false, empty: Bool = false) {
+        try? context.delete(model: Workout.self)
+        try? context.delete(model: Routine.self)
+        try? context.delete(model: BodyMeasure.self)
+        try? context.delete(model: CustomLift.self)
+        if !empty {
+            for workout in workouts(now: now, withToday: withToday) { context.insert(workout) }
+            for plan in StarterPlan.all.prefix(2) {
+                context.insert(Routine(name: plan.title, items: plan.items))
+            }
+            let calendar = Calendar.current
+            // Einige Maße (Soll 6b), damit die Liste je Art mit Diagramm im Bildschirmfoto zu sehen ist.
+            for (days, weight, waist, arm) in [(21, 78.4, 86.5, 34.0), (7, 78.1, 85.5, 34.5), (0, 77.9, 85.0, 35.0)] {
+                let day = calendar.date(byAdding: .day, value: -days, to: now) ?? now
+                context.insert(BodyMeasure(date: day, weightKg: weight))
+                context.insert(BodyMeasure(date: day, kind: .waist, value: waist))
+                context.insert(BodyMeasure(date: day, kind: .upperArm, value: arm))
+            }
         }
         try? context.save()
     }

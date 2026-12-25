@@ -138,3 +138,29 @@ extension Date {
         formatted(Date.RelativeFormatStyle(presentation: .named, locale: AppLanguage.locale))
     }
 }
+
+extension String {
+    /// Weiche Trennzeichen nach den Regeln der App-Sprache, damit lange Wörter bei großer Schrift richtig umbrechen
+    /// („Schulter-drücken“) statt mitten in der Silbe. Unsichtbar, solange das Wort in die Zeile passt.
+    var softHyphens: String {
+        let locale = AppLanguage.locale as CFLocale
+        guard count > 9, CFStringIsHyphenationAvailableForLocale(locale) else { return self }
+        return split(separator: " ", omittingEmptySubsequences: false)
+            .map { Self.hyphenated(String($0), locale: locale) }
+            .joined(separator: " ")
+    }
+
+    private static func hyphenated(_ word: String, locale: CFLocale) -> String {
+        let text = word as NSString
+        guard text.length > 9, !word.contains("-"), !word.contains("\u{00AD}") else { return word }
+        let result = NSMutableString(string: text)
+        var limit = text.length - 2
+        while limit > 3 {
+            let spot = CFStringGetHyphenationLocationBeforeIndex(text as CFString, limit, CFRange(location: 0, length: text.length), 0, locale, nil)
+            guard spot != kCFNotFound, spot > 2, spot < limit else { break }
+            result.insert("\u{00AD}", at: spot)
+            limit = spot
+        }
+        return result as String
+    }
+}

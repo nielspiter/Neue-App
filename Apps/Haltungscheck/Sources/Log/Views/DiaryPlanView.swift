@@ -28,37 +28,38 @@ struct DiaryPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 // Vor dem ersten Training ist die Stange leer.
-                LoadBar(plates: [], bend: 0, style: .large, colors: .app)
+                LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
                     .frame(height: 110)
+                    .padding(.horizontal, -20)
                     .padding(.top, 20)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("dplan.title")).font(Brand.headingBig(34)).foregroundStyle(Brand.ink)
-                    Text(T("dplan.sub", plan?.sessionsPerWeek ?? 3)).font(Brand.font(.title3)).foregroundStyle(.secondary)
+                    PageTitle(T("dplan.title"))
+                    Text(T("dplan.sub", plan?.sessionsPerWeek ?? 3)).font(Brand.font(.body)).foregroundStyle(Brand.muted)
                 }
 
                 ForEach(plans) { starter in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(starter.title).font(Brand.heading(.title3)).foregroundStyle(Brand.ink)
-                        Text(starter.items.map { LiftLibrary.lift($0.liftID).name }.joined(separator: " · "))
+                        Text(starter.items.map { LiftLibrary.lift($0.liftID).name }.joined(separator: ", "))
                             .font(Brand.font(.body))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 6)
-                    Divider().overlay(Brand.line)
+                    Hairline()
                 }
                 if plans.count > 1 {
-                    Text(T("dplan.alternate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("dplan.alternate")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
-                Toggle(T("dplan.save"), isOn: $saveRoutines).tint(Brand.accent)
+                Toggle(T("dplan.save"), isOn: $saveRoutines).tint(Brand.ink)
 
                 if plan?.painCaution == true {
                     PainCard(text: T("pain.onboarding"))
                 }
                 MedicalDisclaimer(text: T("disclaimer"))
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .screenBackground()
@@ -73,7 +74,7 @@ struct DiaryPlanView: View {
                 }
                 onContinue()
             }
-            .buttonStyle(AccentButtonStyle(fullWidth: true))
+            .buttonStyle(MainButtonStyle())
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .thumbPanel()
         }

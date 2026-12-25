@@ -116,6 +116,10 @@ struct RootView: View {
             if scanAfterPicker {
                 scanAfterPicker = false
                 showScan = true
+            } else if reopenPicker {
+                // „Noch mal aufnehmen“: zurück zur Aufnahme, dieselbe Übung ist noch gewählt.
+                reopenPicker = false
+                showPicker = true
             }
         }) { movie in
             VideoReportView(movie: movie.url, exercise: exercise, onClose: { pickedVideo = nil }, onPhoto: { picked in
@@ -127,6 +131,9 @@ struct RootView: View {
                 exercise = picked
                 stillImages = [still]
                 scanAfterPicker = true
+                pickedVideo = nil
+            }, onRetake: {
+                reopenPicker = true
                 pickedVideo = nil
             })
         }
@@ -162,7 +169,7 @@ struct RootView: View {
                 ZStack {
                     Color(uiColor: .systemBackground).ignoresSafeArea()
                     VideoReportView(movie: FileManager.default.temporaryDirectory.appendingPathComponent("setfolio-shot.mov"),
-                                    exercise: .squat, onClose: {}, onPhoto: { _ in }, preset: DemoVideo.phase(kind))
+                                    exercise: .squat, onClose: {}, onPhoto: { _ in }, onRetake: {}, preset: DemoVideo.phase(kind))
                 }
             } else if let kind = ScreenshotSupport.shotScreen {
                 ScreenshotScreen(kind: kind)
@@ -179,8 +186,6 @@ struct RootView: View {
         }
         .onAppear {
             if let start = ScreenshotSupport.startTab.flatMap(DiaryTab.init(rawValue:)) { tab = start }
-            // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).
-            FirstCheck.pending = false
         }
         .task {
             await prepareScreenshotRun()
@@ -207,29 +212,39 @@ struct RootView: View {
         ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
         if screen == "faults" { ScreenshotSupport.addDemoVideoCheck(context: context) }
         if wantsWorkout {
-            // Laufendes Training (`-shotWorkout YES`): Einsteiger-Plan A mit Vorwerten starten. Vorwerte direkt aus dem
-            // Speicher lesen, weil die Liste `workouts` frisch angelegte Beispiel-Trainings noch nicht enthält.
-            let plan = StarterPlan.all[0]
+            // Laufendes Training (`-shotWorkout YES`): die fällige Routine, so gestartet wie über „Training starten“. Direkt aus
+            // dem Speicher gelesen, weil die Listen der Ansicht frisch angelegte Beispieldaten noch nicht enthalten.
             let stored = (try? context.fetch(FetchDescriptor<Workout>())) ?? workouts
+            let routines = (try? context.fetch(FetchDescriptor<Routine>(sortBy: [SortDescriptor(\.created)]))) ?? []
             // Laufendes Training aus einem früheren Foto (andere Sprache) verwerfen und neu beginnen.
             if session.current != nil { session.discard() }
-            session.start(title: plan.title, routineID: nil, items: plan.items) { liftID in
-                LogMath.previousSets(liftID: liftID, before: .now, in: stored)
+            if let next = NextUp.find(routines: routines, workouts: stored) {
+                NextUp.start(title: next.routine.name, routineID: next.routine.id, items: shotItems(next.routine.items), session: session,
+                             workouts: stored, custom: customLifts)
             }
             if screen == "finish" {
-                // Speichern-Seite: einige Sätze erledigt, das Training läuft seit 48 Minuten, Fenster zu.
-                session.current?.start = Date.now.addingTimeInterval(-48 * 60)
-                completeShotSets(6, restAfterLast: false)
+                // Speichern-Seite: alle zwölf Sätze erledigt, das Training läuft seit 52 Minuten, Fenster zu.
+                session.current?.start = Date.now.addingTimeInterval(-52 * 60 - 20)
+                completeShotSets(12, restAfterLast: false)
                 session.isPresented = false
             } else if ScreenshotSupport.shotRest {
                 // Pausen-Uhr: erster Satz abgehakt, die Pause läuft.
                 completeShotSets(1, restAfterLast: true)
+                // 48 von 120 Sekunden sind schon vorbei.
+                session.startRest(seconds: 120)
+                session.adjustShotRest(left: 72)
             }
         } else if defaults.bool(forKey: "seedDemo"), session.current != nil {
             // Andere Bildschirmfotos ohne übrig gebliebenes Training aus einem früheren Foto.
             session.discard()
         }
         if defaults.bool(forKey: "showPicker") { showPicker = true }
+    }
+
+    /// `-shotLift overheadpress`: Training beginnt mit dieser Übung (Foto mit langem Namen bei größter Schrift).
+    private func shotItems(_ items: [RoutineItem]) -> [RoutineItem] {
+        guard let first = UserDefaults.standard.string(forKey: "shotLift") else { return items }
+        return [RoutineItem(liftID: first, sets: 3, reps: 8)] + items.filter { $0.liftID != first }
     }
 
     /// Hakt für Bildschirmfotos die ersten `count` Sätze ab (Gewicht vom letzten Mal, Ziel-Wiederholungen).
@@ -304,49 +319,54 @@ struct ExercisePickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(videoOnly ? T("picker.sub.video") : T("picker.sub")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        PageTitle(T("picker.title"))
+                        Text(videoOnly ? T("picker.sub.video") : T("picker.sub"))
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     VStack(spacing: 0) {
                         ForEach(ordered) { exercise in
                             row(exercise)
-                            Divider().overlay(Brand.line)
+                            Hairline()
                         }
                     }
-                    Text(T("picker.setup"))
-                        .font(Brand.heading(.title3))
-                        .foregroundStyle(Brand.ink)
-                        .accessibilityAddTraits(.isHeader)
+                    SectionTitle(T("picker.setup"))
                         .padding(.top, 12)
                     SetupGuide(exercise: selected, videoMode: videoOnly)
                     if !videoOnly {
                         Text(T("privacy.photo"))
                             .font(Brand.font(.footnote))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
             .screenBackground()
-            .navigationTitle(T("picker.title"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .tint(Brand.ink)
+                        .accessibilityLabel(T("common.close"))
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 8) {
                     if videoOnly {
                         // Ohne KI-Foto-Prüfung ist das Video der Hauptweg (Aufnahme oder Auswahl aus Fotos).
                         videoMenu(T("picker.primary.video"))
-                            .buttonStyle(AccentButtonStyle(fullWidth: true))
+                            .buttonStyle(MainButtonStyle())
                     } else {
                         Button {
                             if let selected { onStart(selected) }
                         } label: {
-                            Label(T("picker.start"), systemImage: "camera.fill")
+                            Text(T("picker.start"))
                         }
-                        .buttonStyle(AccentButtonStyle(fullWidth: true))
+                        .buttonStyle(MainButtonStyle())
                         HStack(spacing: 10) {
                             if TimerCamera.isAvailable {
                                 Button {
@@ -354,13 +374,13 @@ struct ExercisePickerSheet: View {
                                 } label: {
                                     Label(T("picker.timer"), systemImage: "timer")
                                 }
-                                .buttonStyle(.secondary)
+                                .buttonStyle(QuietButtonStyle())
                             }
                             videoMenu(T("picker.video"))
-                                .buttonStyle(.secondary)
+                                .buttonStyle(QuietButtonStyle())
                         }
                     }
-                    Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Text(T("picker.video.d")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).multilineTextAlignment(.center)
                 }
                 .disabled(selected == nil)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -412,13 +432,13 @@ struct ExercisePickerSheet: View {
                 Label(T("picker.video.library"), systemImage: "photo.on.rectangle")
             }
         } label: {
-            Label(loadingVideo ? T("picker.video.loading") : title, systemImage: "video.fill")
+            Text(loadingVideo ? T("picker.video.loading") : title)
         }
         .menuStyle(.button)
         .disabled(loadingVideo)
     }
 
-    /// Eine Übung als Zeile: die gezeichnete Haltung, der Name, die letzte Prüfung. Orange heißt gewählt.
+    /// Eine Übung als Zeile: die gezeichnete Haltung, der Name, die letzte Prüfung. Gewählt ist die Figur dunkel und mit Haken.
     private func row(_ exercise: Exercise) -> some View {
         let last = checks.first { $0.exercise == exercise.rawValue }
         let isSelected = selected == exercise
@@ -427,23 +447,23 @@ struct ExercisePickerSheet: View {
             selected = exercise
         } label: {
             HStack(spacing: 16) {
-                PoseSketch(pose: DemoArt.pose(for: exercise), color: isSelected ? Brand.accent : Brand.ink)
-                    .frame(width: 48, height: 60)
+                BodyFigureView(figure: .standard(exercise), quiet: !isSelected, showsFloor: false)
+                    .frame(width: 64, height: 64)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(exercise.title)
                         .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(isSelected ? Brand.accentText : Brand.ink)
+                        .foregroundStyle(Brand.ink)
                     Text(last.map { T("picker.last", $0.date.relativeNamed) } ?? T("picker.new"))
                         .font(Brand.font(.subheadline))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Brand.muted)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 4)
                 if isSelected {
                     Image(systemName: "checkmark")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Brand.accentText)
+                        .font(Brand.font(.body, weight: .semibold))
+                        .foregroundStyle(Brand.ink)
                         .accessibilityHidden(true)
                 }
             }

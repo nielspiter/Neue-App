@@ -4,9 +4,8 @@ import PhotoCore
 extension AngleStatus {
     var color: Color {
         switch self {
-        case .ok: return .gray
-        case .watch: return .orange
-        case .fix: return .red
+        case .ok: return Brand.ink
+        case .watch, .fix: return Brand.accent
         }
     }
 }
@@ -14,55 +13,31 @@ extension AngleStatus {
 /// Eigenes Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
 /// `showsPhoto = false`: nur die Figur auf ruhigem Grund (gleiche Größe, damit nichts springt).
 struct PoseOverlayImage: View {
-    @Environment(\.theme) private var theme
     let image: UIImage
     let pose: BodyPose?
     let results: [AngleResult]
     var showsPhoto = true
-    /// Weg der Hüfte über das ganze Video (Bildkoordinaten 0–1), im Akzent gezeichnet; das Strichbild tritt dann zurück.
-    var hipPath: [PosePoint] = []
 
     var body: some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
             .opacity(showsPhoto ? 1 : 0)
-            .background(Color(white: 0.12))
+            .background(Brand.calm)
             .overlay {
                 GeometryReader { geo in
                     if let pose {
                         let size = geo.size
-                        Path { path in
-                            for (a, b) in pose.bones {
-                                path.move(to: CGPoint(x: a.x * size.width, y: a.y * size.height))
-                                path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
-                            }
-                        }
-                        .stroke(hipPath.count > 1 ? Color.white : theme.accent,
-                                style: StrokeStyle(lineWidth: hipPath.count > 1 ? 2.5 : 4, lineCap: .round))
-                        .shadow(color: .black.opacity(0.4), radius: 2)
-                        if hipPath.count > 1 {
-                            Path { path in
-                                path.addLines(hipPath.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) })
-                            }
-                            .stroke(theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
-                        }
+                        Skeleton(lines: pose.bones.map { [$0.0, $0.1] }, joints: pose.joints)
                         let marks: [(result: AngleResult, spot: CGPoint)] = results.compactMap { (result: AngleResult) -> (result: AngleResult, spot: CGPoint)? in
                             guard let anchor = pose.anchor(for: result.joint) else { return nil }
-                            return (result: result, spot: CGPoint(x: CGFloat(anchor.x) * size.width + 34, y: CGFloat(anchor.y) * size.height - 18))
+                            return (result: result, spot: CGPoint(x: CGFloat(anchor.x) * size.width + 44, y: CGFloat(anchor.y) * size.height - 18))
                         }
                         // Marken nahe beieinander liegender Gelenke (z. B. Hüfte und Knie) nicht übereinander (Foto `7d`).
                         let spots = AngleLabelLayout.spread(marks.map { $0.spot }, bounds: size)
                         ForEach(Array(marks.enumerated()), id: \.offset) { index, mark in
                             label(mark.result)
                                 .position(spots[index])
-                        }
-                        ForEach(Array([pose.shoulder, pose.elbow, pose.wrist, pose.hip, pose.knee, pose.ankle].compactMap { $0 }.enumerated()), id: \.offset) { _, point in
-                            Circle()
-                                .fill(.white)
-                                .overlay(Circle().stroke(theme.accent, lineWidth: 3))
-                                .frame(width: 12, height: 12)
-                                .position(x: point.x * size.width, y: point.y * size.height)
                         }
                     }
                 }
@@ -72,19 +47,47 @@ struct PoseOverlayImage: View {
     }
 
     private func label(_ result: AngleResult) -> some View {
-        HStack(spacing: 3) {
-            if let status = result.status {
-                Image(systemName: status.symbol).foregroundStyle(.white, status.color)
+        Text(T("angle.short", AngleText.shown(result)))
+            .font(Brand.fixed(14, medium: true))
+            .monospacedDigit()
+            .foregroundStyle((result.status ?? .ok) == .ok ? Brand.ink : Brand.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Brand.page.opacity(0.9), in: Capsule())
+            .fixedSize()
+    }
+}
+
+extension BodyPose {
+    /// Gelenke, die als Punkt gezeichnet werden (der Kopf nicht).
+    var joints: [PosePoint] { [shoulder, elbow, wrist, hip, knee, ankle].compactMap { $0 } }
+}
+
+/// Gelenklinien über einem Bild: dunkel mit hellem Saum, damit sie auf jedem Foto zu sehen sind.
+struct Skeleton: View {
+    /// Streckenzüge in Bildkoordinaten 0 bis 1.
+    let lines: [[PosePoint]]
+    let joints: [PosePoint]
+    /// Heller Saum unter den Linien; auf der gezeichneten Figur unnötig.
+    var halo = true
+
+    var body: some View {
+        Canvas { context, size in
+            func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
+            var path = Path()
+            for line in lines where line.count > 1 { path.addLines(line.map(point)) }
+            if halo {
+                context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
             }
-            Text(result.rangeText)
+            context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            for joint in joints {
+                let c = point(joint)
+                let dot = Path(ellipseIn: CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10))
+                context.fill(dot, with: .color(Brand.page))
+                context.stroke(dot, with: .color(Brand.ink), lineWidth: 2.5)
+            }
         }
-        .font(.caption.weight(.bold).monospacedDigit())
-        // Beschriftungen im Bild wachsen nur begrenzt mit, sonst überdecken sie sich und die Figur.
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .foregroundStyle(.white)
-        .padding(.horizontal, 7)
-        .padding(.vertical, 4)
-        .background(.black.opacity(0.62), in: Capsule())
+        .accessibilityHidden(true)
     }
 }
 
@@ -105,61 +108,6 @@ enum AngleLabelLayout {
             placed.append(spot)
         }
         return placed
-    }
-}
-
-/// Ein Winkel mit Zielbereich auf einer Skala von 0 bis 180 Grad.
-struct AngleRow: View {
-    @Environment(\.theme) private var theme
-    let result: AngleResult
-
-    private let maxValue: Double = 190
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(result.joint.title).font(Brand.font(.subheadline, weight: .semibold))
-                    Text(result.measured ? T("angle.measured") : T("angle.estimated"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(result.measured ? Brand.accentText : .secondary)
-                }
-                Spacer()
-                Text(T("angle.about", result.rangeText)).font(Brand.heading(.title3).monospacedDigit())
-                if let status = result.status {
-                    Image(systemName: status.symbol).foregroundStyle(status.color).font(.title3)
-                }
-            }
-            if let check = result.check {
-                GeometryReader { geo in
-                    let width = geo.size.width
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.secondary.opacity(0.15))
-                        Capsule()
-                            .fill(Color.secondary.opacity(0.3))
-                            .frame(width: max((position(check.target.upperBound) - position(check.target.lowerBound)) * width, 8))
-                            .offset(x: position(check.target.lowerBound) * width)
-                        Circle()
-                            .fill(result.status?.color ?? theme.accent)
-                            .overlay(Circle().stroke(.white, lineWidth: 2))
-                            .frame(width: 16, height: 16)
-                            .offset(x: position(result.degrees) * width - 8)
-                    }
-                }
-                .frame(height: 16)
-                Text(T("angle.target", Int(check.target.lowerBound), Int(min(check.target.upperBound, 180))))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            if !result.comment.isEmpty {
-                Text(result.comment).font(Brand.font(.footnote)).foregroundStyle(.secondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func position(_ value: Double) -> Double {
-        min(max(value / maxValue, 0), 1)
     }
 }
 
@@ -190,18 +138,18 @@ struct FaultCard: View {
                 if index == 1 {
                     Text(T("result.first"))
                         .font(Brand.font(.footnote, weight: .medium))
-                        .foregroundStyle(Brand.accentText)
+                        .foregroundStyle(Brand.ink)
                 }
                 HStack(alignment: .top, spacing: 10) {
                     if let index {
                         Text("\(index)")
                             .font(Brand.number(.title3))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(fault.title).font(Brand.heading(.headline))
                         if !fault.why.isEmpty {
-                            Text(fault.why).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(fault.why).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                         }
                     }
                     Spacer(minLength: 0)
@@ -209,13 +157,13 @@ struct FaultCard: View {
                         SeverityTag(severity: fault.severity)
                         Text(certaintyText)
                             .font(Brand.font(.caption))
-                            .foregroundStyle(certainty == .check ? Color.orange : Color.secondary)
+                            .foregroundStyle(certainty == .check ? Brand.ink : Brand.muted)
                     }
                 }
                 if !fault.cue.isEmpty {
                     Text(fault.cue)
                         .font(Brand.heading(.headline))
-                        .foregroundStyle(Brand.accentText)
+                        .foregroundStyle(Brand.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !fault.drill.isEmpty {
@@ -229,10 +177,9 @@ struct FaultCard: View {
                         Haptics.success()
                         onDrill()
                     } label: {
-                        Label(drilledToday ? T("faults.drilled") : T("faults.drill"),
-                              systemImage: drilledToday ? "checkmark.circle.fill" : "plus.circle")
+                        Text(drilledToday ? T("faults.drilled") : T("faults.drill"))
                     }
-                    .buttonStyle(.secondary)
+                    .buttonStyle(QuietButtonStyle())
                     .disabled(drilledToday)
                 }
             }
@@ -246,11 +193,8 @@ struct SeverityTag: View {
 
     var body: some View {
         Text(title)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(color.opacity(0.14), in: Capsule())
+            .font(Brand.font(.footnote, weight: .medium))
+            .foregroundStyle(severity == "high" ? Brand.ink : Brand.muted)
     }
 
     private var title: String {
@@ -258,14 +202,6 @@ struct SeverityTag: View {
         case "high": return T("severity.high")
         case "medium": return T("severity.medium")
         default: return T("severity.low")
-        }
-    }
-
-    private var color: Color {
-        switch severity {
-        case "high": return .red
-        case "medium": return .orange
-        default: return .blue
         }
     }
 }
@@ -280,7 +216,7 @@ struct FaultCountBadge: View {
             .font(size >= 44 ? Brand.number(.title) : Brand.number(.title2))
             .monospacedDigit()
             // Null Fehlerbilder ist kein grünes „alles gut“: nur eine ruhige Null.
-            .foregroundStyle(count == 0 ? Color.secondary : Brand.ink)
+            .foregroundStyle(count == 0 ? Brand.muted : Brand.ink)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("faultcount.a11y", count))
     }
@@ -288,13 +224,12 @@ struct FaultCountBadge: View {
 
 /// Deutlicher Hinweis bei Schmerzen: abbrechen und abklären lassen.
 struct PainCard: View {
-    @Environment(\.theme) private var theme
     let text: String
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "hand.raised.fill")
-                .font(.title2)
+                .font(Brand.font(.title2))
                 .foregroundStyle(.red)
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("pain.title")).font(Brand.heading(.headline))
@@ -303,7 +238,7 @@ struct PainCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: Brand.corner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -313,7 +248,7 @@ struct PainLine: View {
 
     var body: some View {
         Label(T("pain.line"), systemImage: "hand.raised.fill")
-            .font(Brand.font(.footnote, weight: .semibold))
+            .font(Brand.font(.footnote, weight: .medium))
             .foregroundStyle(.red)
     }
 }
@@ -333,12 +268,12 @@ struct SetupGuide: View {
                     .frame(width: 22, height: 42)
                     .padding(.bottom, 34)
                 VStack(spacing: 6) {
-                    Text(T("setup.distance")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("setup.distance")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                     Rectangle().fill(Brand.oldArc).frame(height: 1.5)
                 }
                 .padding(.bottom, 54)
-                PoseSketch(pose: DemoArt.pose(for: exercise ?? .squat))
-                    .frame(width: 96, height: 128)
+                BodyFigureView(figure: .standard(exercise ?? .squat), showsFloor: false)
+                    .frame(width: 130, height: 150)
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -353,7 +288,7 @@ struct SetupGuide: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text("\(number)")
                 .font(Brand.number(.title3))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .frame(minWidth: 18, alignment: .leading)
             Text(text)
                 .font(Brand.font(.body))
@@ -361,32 +296,6 @@ struct SetupGuide: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Kleine Linien-Skizze der Position, die fotografiert wird (Aufbau-Hilfe je Übung).
-struct PoseSketch: View {
-    let pose: BodyPose
-    var color: Color = Brand.ink
-
-    var body: some View {
-        Canvas { context, size in
-            func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
-            var limbs = Path()
-            for (a, b) in pose.bones where a != pose.head {
-                limbs.move(to: point(a))
-                limbs.addLine(to: point(b))
-            }
-            context.stroke(limbs, with: .color(color), style: StrokeStyle(lineWidth: size.width / 17, lineCap: .round, lineJoin: .round))
-            if let head = pose.head {
-                let c = point(head)
-                let r = size.width / 12
-                context.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
-            }
-            let floorY = (max(pose.ankle?.y ?? 0.86, pose.wrist?.y ?? 0) * size.height) + 4
-            context.fill(Path(CGRect(x: 0, y: floorY, width: size.width, height: 2)), with: .color(.secondary.opacity(0.4)))
-        }
-        .accessibilityHidden(true)
     }
 }
 

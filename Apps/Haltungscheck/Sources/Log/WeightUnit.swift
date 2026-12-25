@@ -86,20 +86,29 @@ enum WeightUnit: String, CaseIterable, Identifiable {
     func volume(_ kg: Double) -> String {
         switch self {
         case .kg:
-            return kg >= 10_000 ? T("volume.t", (kg / 1000).oneDecimal) : T("volume.kg", kg.whole)
+            return kg >= 10_000 ? T("volume.t", (kg / 1000).oneDecimal) : T("volume.kg", kg.rounded().whole)
         case .lb:
             let pounds = kg / Self.kgPerPound
-            return pounds >= 20_000 ? T("volume.klb", (pounds / 1000).oneDecimal) : T("volume.lb", pounds.whole)
+            return pounds >= 20_000 ? T("volume.klb", (pounds / 1000).oneDecimal) : T("volume.lb", pounds.rounded().whole)
         }
     }
 
-    /// Volumen in Tausend (Tonnen bzw. Tausend Pfund) für Diagramme.
-    func thousands(_ kg: Double) -> Double {
+    /// Bewegtes Gewicht eines Trainings, in dieser Einheit auf ganze Zahlen gerundet. Alle Summen zählen diese Werte
+    /// zusammen, damit Tage, Wochen und das Ganze auf jeder Seite zusammenpassen.
+    func moved(_ kg: Double) -> Double {
         switch self {
-        case .kg: return kg / 1000
-        case .lb: return kg / Self.kgPerPound / 1000
+        case .kg: return kg.rounded()
+        case .lb: return (kg / Self.kgPerPound).rounded()
         }
     }
+
+    /// Summe über mehrere Trainings, in dieser Einheit.
+    func moved(_ workouts: [Workout]) -> Double {
+        workouts.reduce(0.0) { $0 + moved($1.volume) }
+    }
+
+    /// „25.658 kg“ aus einem schon gerundeten Wert, immer ausgeschrieben.
+    func movedText(_ value: Double) -> String { label(value.whole) }
 
     // MARK: Eingabe
 

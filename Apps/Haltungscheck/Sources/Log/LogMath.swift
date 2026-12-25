@@ -265,9 +265,10 @@ enum LogMath {
     }
 
     /// Wert eines Trainings für eine Kennzahl: Volumen in kg, Dauer in Minuten, Wiederholungen, Trainings (je 1).
-    static func metricValue(_ workout: Workout, metric: WeeklyMetric, custom: [CustomLift] = []) -> Double {
+    /// Mit `unit` steht das Volumen in dieser Einheit, je Training gerundet wie im Verlauf.
+    static func metricValue(_ workout: Workout, metric: WeeklyMetric, custom: [CustomLift] = [], unit: WeightUnit? = nil) -> Double {
         switch metric {
-        case .volume: return workout.volume
+        case .volume: return unit?.moved(workout.volume) ?? workout.volume
         case .duration: return workout.duration / 60
         case .reps: return Double(repCount(workout, custom: custom))
         case .workouts: return 1
@@ -276,13 +277,13 @@ enum LogMath {
 
     /// Summe einer Kennzahl je Woche für die letzten `weeks` Wochen (älteste zuerst), dieselben Wochen wie `weeklyVolume`.
     static func weeklyMetric(_ workouts: [Workout], metric: WeeklyMetric, custom: [CustomLift] = [], weeks: Int = 12,
-                             now: Date = .now, calendar: Calendar = .current) -> [(week: Date, value: Double)] {
+                             now: Date = .now, calendar: Calendar = .current, unit: WeightUnit? = nil) -> [(week: Date, value: Double)] {
         guard weeks > 0, let current = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
         return (0..<weeks).reversed().compactMap { back in
             guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: current),
                   let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
             let inWeek = workouts.filter { $0.start >= start && $0.start < end }
-            let sum = inWeek.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom) }
+            let sum = inWeek.reduce(0.0) { $0 + metricValue($1, metric: metric, custom: custom, unit: unit) }
             return (week: start, value: sum)
         }
     }
@@ -435,6 +436,11 @@ enum LogMath {
             if let found = open(index) { return found }
         }
         return nil
+    }
+
+    /// Nummer eines normalen Satzes (Aufwärmsätze zählen nicht mit).
+    static func workingNumber(_ sets: [LoggedSet], _ index: Int) -> Int {
+        sets.prefix(index + 1).filter { $0.kind != .warmup }.count
     }
 
     // MARK: Pause je Übung

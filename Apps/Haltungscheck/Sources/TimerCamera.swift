@@ -8,36 +8,33 @@ import UniformTypeIdentifiers
 enum OutlineArt {
     static func image(for exercise: Exercise) -> UIImage {
         let size = DemoArt.size
-        let pose = DemoArt.pose(for: exercise)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             let w = size.width, h = size.height
-            func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * w, y: p.y * h) }
             // Rahmen: Kopf und Füße müssen darin Platz haben.
             cg.setStrokeColor(UIColor.white.cgColor)
             cg.setLineWidth(8)
             cg.setLineDash(phase: 0, lengths: [28, 18])
             cg.stroke(CGRect(x: w * 0.05, y: h * 0.06, width: w * 0.9, height: h * 0.86))
             cg.setLineDash(phase: 0, lengths: [])
-            // Boden
+            // Figur als weißer Umriss, darunter der Boden. Dieselbe Haltung wie in der Aufbau-Hilfe.
+            let area = CGRect(x: w * 0.1, y: h * 0.12, width: w * 0.8, height: h * 0.74)
             UIColor.white.setFill()
-            let floorY = max(pose.ankle?.y ?? 0.86, pose.wrist?.y ?? 0) * h + 14
-            cg.fill(CGRect(x: w * 0.08, y: floorY, width: w * 0.84, height: 8))
-            // Figur
-            cg.setLineWidth(30)
-            cg.setLineCap(.round)
-            cg.setLineJoin(.round)
-            for (a, b) in pose.bones where a != pose.head {
-                cg.move(to: point(a))
-                cg.addLine(to: point(b))
-            }
-            cg.strokePath()
-            if let head = pose.head {
-                let c = point(head)
-                cg.fillEllipse(in: CGRect(x: c.x - 34, y: c.y - 34, width: 68, height: 68))
+            cg.fill(CGRect(x: w * 0.08, y: area.maxY, width: w * 0.84, height: 8))
+            let figure = BodyFigure.standard(exercise)
+            for part in figure.parts(figure.frame(in: area)) where part.tone != .back {
+                cg.addPath(part.path.cgPath)
+                if let line = part.line {
+                    cg.setLineWidth(line)
+                    cg.strokePath()
+                } else if part.opacity == 1 {
+                    cg.fillPath()
+                } else {
+                    cg.beginPath()
+                }
             }
         }
     }

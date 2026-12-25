@@ -10,7 +10,7 @@ struct Card<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Divider().overlay(Brand.line)
+            Hairline()
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 14)
@@ -34,7 +34,7 @@ struct StatTile: View {
                 .minimumScaleFactor(0.6)
             Text(label)
                 .font(Brand.font(.subheadline))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

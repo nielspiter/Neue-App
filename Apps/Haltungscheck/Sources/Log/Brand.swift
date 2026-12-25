@@ -2,32 +2,39 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Bogen“ (v3, gemeinsamer Platz 1 von Claude und Astra nach blinder Abstimmung, entwuerfe/bewertung.md, abstimmung.md):
-/// alle Stil-Werte an einer Stelle, damit ein späterer Wechsel nur diese Datei und `AppRecipe.theme` betrifft.
-/// Weißer Grund ohne Karten, ein Orange als einziger Akzent. Das eigene Bild ist die geladene Stange (`LoadBar`): dunkel das letzte Mal,
-/// orange was dazugekommen ist (Start, Training, Verlauf, Abschluss, Bezahlseite, Symbol, Widget). Titel Plus Jakarta Sans, Text und Zahlen Outfit (Zahlen dünn und groß); Lizenzen Resources/Fonts/OFL-*.txt.
+/// Grundstil „Die Stange ist die Anzeige“: alle Stil-Werte an einer Stelle.
+/// Weißer Grund ohne Karten, alles in Tinte und Grau. Orange heißt immer „mehr als letztes Mal“ und sonst nichts; Knöpfe sind dunkel.
+/// Das eigene Bild ist die geladene Stange (`LoadBar`). Einzige Schrift ist Outfit (Zahlen dünn und groß, Titel SemiBold);
+/// Lizenz Resources/Fonts/OFL-Outfit.txt.
 enum Brand {
     // MARK: Farben
-    /// Akzent (Hauptknopf, aktueller Satz, Wochenziel); weiße Schrift darauf (5,2:1).
-    static let accent = adaptive(light: 0xC2410C, dark: 0xFF9562)
-    /// Akzent als Textfarbe (gleich wie Akzent, im Dunkelmodus hell).
-    static let accentText = adaptive(light: 0xC2410C, dark: 0xFF9562)
-    /// Rekorde und Hinweise (Petrol).
-    static let record = adaptive(light: 0x087467, dark: 0x65D7C5)
-    /// Schrift auf dem Akzent: Weiß, im Dunkeln fast Schwarz, weil Weiß auf dem hellen Orange nicht lesbar wäre.
-    static let onAccent = adaptive(light: 0xFFFFFF, dark: 0x1A0E07)
-    /// Frühere Stufen und noch nicht gefüllte Stange (feines Grau).
-    static let oldArc = adaptive(light: 0xCBD2DA, dark: 0x46515F)
+    /// Nur für „mehr“: neue Scheiben, „+5“, „5 kg mehr“ und im Technik-Bild der Weg zum Ziel.
+    static let accent = adaptive(light: 0xBE450F, dark: 0xFF9562)
+    /// Schrift, Linien, Stange und Hauptknopf.
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
-    /// Grundfläche (kühles Hellgrau) hinter weißen Karten.
-    static let background = adaptive(light: 0xF3F6FA, dark: 0x101419)
-    /// Seitengrund: Weiß, im Dunkeln dasselbe Blauschwarz wie die übrigen Flächen (kein hartes Schwarz daneben).
+    /// Schrift auf dem Hauptknopf (gleich wie der Seitengrund).
+    static let onInk = adaptive(light: 0xFFFFFF, dark: 0x101419)
+    /// Nebentext.
+    static let muted = adaptive(light: 0x5A6472, dark: 0xA5AFBC)
+    /// Pfeile, Zielbereiche, Umriss offener Scheiben.
+    static let steel = adaptive(light: 0x8D97A5, dark: 0x7A8594)
+    /// Frühere Stangen und der noch nicht gefüllte Teil der Pause.
+    static let oldArc = adaptive(light: 0xCBD2DA, dark: 0x3C4653)
+    /// Seitengrund.
     static let page = adaptive(light: 0xFFFFFF, dark: 0x101419)
+    /// Ruhegrund (Pause, Technik-Bild).
+    static let calm = adaptive(light: 0xF3F6FA, dark: 0x101419)
     /// Haarlinien und Ränder.
-    static let line = adaptive(light: 0xE3E8EF, dark: 0x303945)
-    /// Zweite Fläche (Felder, Stepper; „Eisgrau“).
-    static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x26303D)
-    static let corner: CGFloat = 16
+    static let line = adaptive(light: 0xE3E8EF, dark: 0x2A323D)
+    /// Felder, runde Tasten, Antworten.
+    static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
+    /// Tasten auf dem Ruhegrund.
+    static let calmKey = adaptive(light: 0xE6EBF2, dark: 0x222A35)
+    /// Figur im Technik-Bild: Glieder vorn, Körper, Glieder hinten.
+    static let figureFront = adaptive(light: 0x8F9BAB, dark: 0x758294)
+    static let figureBody = adaptive(light: 0xA9B3C1, dark: 0x5E6A7A)
+    static let figureBack = adaptive(light: 0xCDD4DD, dark: 0x3C4653)
+    static let corner: CGFloat = 24
 
     // Scheibenfarben im Scheibenrechner (Wettkampf-Farbcode, keine Markenfarben).
     static let plateRed = Color(hex: 0xE0262B)
@@ -43,11 +50,10 @@ enum Brand {
 
     // MARK: Schriften
     /// Dieselben Schriften für die Seiten des Kerns (Fragebogen, Bezahlseite, Einstellungen).
-    static let typeface = Theme.Typeface(regular: Face.outfitRegular.rawValue, strong: Face.jakartaSemiBold.rawValue)
+    static let typeface = Theme.Typeface(regular: Face.outfitRegular.rawValue, strong: Face.outfitSemiBold.rawValue)
 
     /// Postscript-Namen der eingebetteten Schnitte (project.yml → UIAppFonts).
     private enum Face: String {
-        case jakartaSemiBold = "PlusJakartaSans-SemiBold"
         case outfitLight = "Outfit-Light"
         case outfitRegular = "Outfit-Regular"
         case outfitMedium = "Outfit-Medium"
@@ -93,26 +99,45 @@ enum Brand {
         return custom(face, style, scale: 1, fallback: .system(style, weight: weight))
     }
 
-    /// Überschriften (Plus Jakarta Sans SemiBold).
+    /// Überschriften (Outfit SemiBold).
     static func heading(_ style: Font.TextStyle) -> Font {
-        custom(.jakartaSemiBold, style, scale: 1, fallback: .system(style, design: .rounded, weight: .semibold))
+        custom(.outfitSemiBold, style, scale: 1, fallback: .system(style, weight: .semibold))
     }
 
     /// Große Überschrift in fester Grundgröße (Name der nächsten Routine).
     static func headingBig(_ size: CGFloat) -> Font {
-        guard Face.jakartaSemiBold.isAvailable else { return .system(size: size, weight: .semibold) }
-        return .custom(Face.jakartaSemiBold.rawValue, size: size, relativeTo: .largeTitle)
+        guard Face.outfitSemiBold.isAvailable else { return .system(size: size, weight: .semibold) }
+        return .custom(Face.outfitSemiBold.rawValue, size: size, relativeTo: .largeTitle)
     }
 
     /// Alle Zahlen (Gewicht, Wiederholungen, Volumen, Uhr): groß und dünn (Outfit Light, etwas größer als der Textstil).
     static func number(_ style: Font.TextStyle) -> Font {
-        custom(.outfitLight, style, scale: 1.15, fallback: .system(style, design: .rounded, weight: .light))
+        custom(.outfitLight, style, scale: 1.15, fallback: .system(style, weight: .light))
     }
 
     /// Sehr große Zahl in fester Grundgröße (Gewicht, Wiederholungen, Pausen-Uhr); wächst mit der Schriftgröße mit.
     static func big(_ size: CGFloat) -> Font {
         guard Face.outfitLight.isAvailable else { return .system(size: size, weight: .light) }
         return .custom(Face.outfitLight.rawValue, size: size, relativeTo: .largeTitle)
+    }
+
+    /// Zahl in fester Größe (schon mit der Schriftgröße gerechnet, siehe `NumberUnit`).
+    static func bigFixed(_ size: CGFloat) -> Font {
+        guard Face.outfitLight.isAvailable else { return .system(size: size, weight: .light) }
+        return .custom(Face.outfitLight.rawValue, fixedSize: size)
+    }
+
+    /// Beschriftung in fester Größe (Scheiben der Bezahlseite, Menüleiste).
+    static func fixed(_ size: CGFloat, medium: Bool = false) -> Font {
+        let face: Face = medium ? .outfitMedium : .outfitRegular
+        guard face.isAvailable else { return .system(size: size, weight: medium ? .medium : .regular) }
+        return .custom(face.rawValue, fixedSize: size)
+    }
+
+    /// Schrift des Hauptknopfs: 19 Medium.
+    static var action: Font {
+        guard Face.outfitMedium.isAvailable else { return .system(size: 19, weight: .medium) }
+        return .custom(Face.outfitMedium.rawValue, size: 19, relativeTo: .headline)
     }
 
     /// Kleine Etiketten (z. B. „Woche“).

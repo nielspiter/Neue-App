@@ -23,8 +23,8 @@ enum LiftLoad {
     /// Biegung: mit Gewicht nach der Last, sonst nach den Wiederholungen gegenüber dem Ziel.
     static func bend(kg: Double?, reps: Int? = nil, target: Int? = nil) -> Double {
         if let kg, kg > 0 { return LoadBarMath.bend(kg: kg) }
-        guard reps != nil, target != nil else { return 0.12 }
-        return 0.6 * MotionArc.height(reps: reps, target: target)
+        guard reps != nil, target != nil else { return 0.10 }
+        return 0.5 * MotionArc.height(reps: reps, target: target)
     }
 
     /// Was in einem Training je Übung auf der Stange lag, mit dem Bestwert davor als dunklem Teil.
@@ -59,6 +59,49 @@ enum LiftLoad {
         return result
     }
 
+    /// Hauptübung eines Trainings: die erste mit Gewicht, wie sie in der Routine steht. Nicht die größte Steigerung,
+    /// sonst stünde derselbe Trainingstag jedes Mal für eine andere Übung.
+    static func main(_ lifted: [Lifted]) -> Lifted? {
+        lifted.first { ($0.kg ?? 0) > 0 } ?? lifted.first
+    }
+
+    /// Neue Bestgewichte in der laufenden Kalenderwoche, für Statistik und Rekorde dieselbe Zählung.
+    static func bestsThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
+        let lifted = byWorkout(workouts)
+        return workouts.filter { week.contains($0.start) }.reduce(0) { sum, workout in
+            sum + (lifted[workout.id] ?? []).filter(\.isMore).count
+        }
+    }
+
+    /// Bestes Gewicht je Übung mit dem Bestwert davor, schwerste zuerst.
+    static func bests(_ workouts: [Workout]) -> [Lifted] {
+        var best: [String: Lifted] = [:]
+        let lifted = byWorkout(workouts)
+        for workout in workouts.sorted(by: { $0.start < $1.start }) {
+            for item in lifted[workout.id] ?? [] {
+                guard let kg = item.kg, kg > (best[item.liftID]?.kg ?? 0) else { continue }
+                best[item.liftID] = item
+            }
+        }
+        return best.values.sorted { a, b in
+            (a.kg ?? 0) == (b.kg ?? 0) ? a.liftID < b.liftID : (a.kg ?? 0) > (b.kg ?? 0)
+        }
+    }
+
+    /// Jede trainierte Übung mit Gewicht einmal, zuletzt trainierte zuerst, so wie sie beim letzten Mal auf der Stange lag.
+    static func latest(_ workouts: [Workout]) -> [Lifted] {
+        let lifted = byWorkout(workouts)
+        var seen = Set<String>()
+        var result: [Lifted] = []
+        for workout in workouts.sorted(by: { $0.start > $1.start }) {
+            for item in lifted[workout.id] ?? [] where item.kg != nil && seen.insert(item.liftID).inserted {
+                result.append(item)
+            }
+        }
+        return result
+    }
+
     /// Stufen der Übungs-Seite: letzte Trainings mit Gewicht, jede Stufe mit dem Bestwert davor.
     struct Step: Identifiable, Equatable {
         let id: Int
@@ -79,7 +122,7 @@ enum LiftLoad {
 }
 
 extension LoadBarColors {
-    static let app = LoadBarColors(ink: Brand.ink, added: Brand.accent, open: Brand.oldArc)
+    static let app = LoadBarColors(ink: Brand.ink, added: Brand.accent, open: Brand.steel, idle: Brand.oldArc)
     /// Frühere Stufen: ganz in Grau.
     static let past = LoadBarColors(ink: Brand.oldArc, added: Brand.oldArc, open: Brand.oldArc)
 }
@@ -102,6 +145,42 @@ struct LiftBar: View {
     }
 }
 
+/// Die große Stange einer Seite: Beim Erscheinen schieben sich die neuen Scheiben von außen auf, und die Stange biegt sich
+/// unter dem Gewicht. Bei reduzierter Bewegung liegt alles sofort da.
+struct ArrivingBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let kg: Double?
+    var previous: Double?
+    let equipment: Equipment
+    var reps: Int?
+    var target: Int?
+    var style: LoadBarStyle = .large
+
+    @State private var arrived = false
+
+    private var spring: Animation? { reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.55) }
+
+    var body: some View {
+        let settled = arrived || reduceMotion
+        LoadBar(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: equipment),
+                bend: LiftLoad.bend(kg: settled ? kg : previous ?? kg, reps: reps, target: target),
+                seated: settled ? 1 : 0, style: style, colors: .app)
+            .animation(spring, value: kg)
+            .onAppear {
+                guard !arrived else { return }
+                withAnimation(spring?.delay(0.25)) { arrived = true }
+            }
+            .onChange(of: kg) { old, new in
+                // Nur wenn gerade erst etwas dazukommt, schiebt es sich neu auf; weitere Schritte federn nur.
+                guard !reduceMotion, let previous, (old ?? 0) <= previous + 0.01, (new ?? 0) > previous + 0.01 else { return }
+                arrived = false
+                DispatchQueue.main.async {
+                    withAnimation(spring) { arrived = true }
+                }
+            }
+    }
+}
+
 /// Wochenziel als Stange: je Training eine Scheibe auf jeder Seite, offene Trainings als Umriss.
 struct BarbellGoal: View {
     let done: Int
@@ -113,8 +192,7 @@ struct BarbellGoal: View {
     }
 
     var body: some View {
-        let share = Double(min(max(done, 0), max(goal, 1))) / Double(max(goal, 1))
-        LoadBar(plates: Self.plates(done: done, goal: goal), bend: 0.15 + 0.55 * share, style: .goal, colors: .app)
+        LoadBar(plates: Self.plates(done: done, goal: goal), bend: 1, style: .goal, colors: .app)
             .accessibilityElement(children: .ignore)
             .accessibilityHidden(false)
             .accessibilityLabel(T("me.goal.a11y", done, goal))
@@ -122,9 +200,10 @@ struct BarbellGoal: View {
 }
 
 extension LoadBarStyle {
-    static let goal = LoadBarStyle(unitHeight: 110, plateShare: 0.78, tail: 12, bar: 5, sag: 0.22)
+    /// Wochenziel und Fragebogen: breite Stange, immer gleich gebogen.
+    static let goal = LoadBarStyle(plateShare: 0.84, units: 132, sag: 0.2, tail: 16, bar: 5, margin: 3)
     /// Stufen der Leiter: etwas kräftiger als eine Zeile, ohne viel Stange außen.
-    static let step = LoadBarStyle(unitHeight: 92, plateShare: 0.84, tail: 6, bar: 5, sag: 0.24)
+    static let step = LoadBarStyle(plateShare: 0.84, units: 100, sag: 0.34, tail: 7, bar: 5, margin: 3)
 }
 
 /// Fortschritt als Treppe: jede Stange liegt so hoch wie ihr Gewicht, die letzte in voller Farbe.
@@ -163,6 +242,25 @@ struct LoadLadder: View {
     private func barWidth(total: CGFloat) -> CGFloat {
         let count = CGFloat(max(steps.count, 1))
         return min(max(total / count - 4, 72), total * 0.46)
+    }
+}
+
+/// „Je Seite 20 + 2,5 + 2,5“: die echten Scheiben einer Seite, getrennt nach „lag schon“ und „kommt dazu“.
+struct SideLoad: Equatable {
+    var base: [String]
+    var added: [String]
+
+    /// `nil`, wenn die Zahl nicht mit den üblichen Scheiben aufgeht, damit nie eine falsche Beladung dasteht.
+    static func of(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> SideLoad? {
+        let bar = LiftLoad.bar(equipment, unit: unit)
+        guard bar > 0, let kg else { return nil }
+        let load = unit.value(kg)
+        guard load > bar + 0.01 else { return nil }
+        let plates = LoadBarMath.plates(load: load, previous: previous.map(unit.value), bar: bar, sizes: unit.plates)
+        let sum = plates.reduce(0.0) { $0 + $1.kg }
+        guard abs(bar + 2 * sum - load) < 0.02 else { return nil }
+        return SideLoad(base: plates.filter { $0.tone == .base }.map { LogMath.kg($0.kg) },
+                        added: plates.filter { $0.tone == .added }.map { LogMath.kg($0.kg) })
     }
 }
 

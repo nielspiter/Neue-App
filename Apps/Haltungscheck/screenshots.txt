@@ -1,28 +1,29 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
-1-begruessung -shotStage 0 -shotQuestion 0
-1b-fragebogen -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1 -seedDemo YES
-3-training -shotStage 2 -seedDemo YES
-3b-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
-3c-pause -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
-5-verlauf -shotStage 2 -seedDemo YES -startTab history
-6-ich -shotStage 2 -seedDemo YES -startTab me
-6b-statistik -shotStage 2 -seedDemo YES -shotScreen stats
-7-uebung -shotStage 2 -seedDemo YES -shotScreen liftpage:bench_press
-7b-uebungsliste -shotStage 2 -seedDemo YES -shotScreen lifts -shotFilter chest:barbell
-7c-technik-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
-8-speichern -shotStage 2 -seedDemo YES -shotScreen finish
-8b-zusammenfassung -shotStage 2 -seedDemo YES -shotScreen summary
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-11-gross-training -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11b-gross-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11c-gross-zusammenfassung -shotStage 2 -seedDemo YES -shotScreen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-polnisch-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
-12b-franzoesisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
-12c-englisch-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language en -AppleLanguages (en)
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos. Leere Seiten zuerst.
+light
+10-verlauf-leer -shotStage 2 -seedDemo YES -shotEmpty YES -startTab history
+19-start-leer -shotStage 2 -seedDemo YES -shotEmpty YES
+24-begruessung -shotStage 0 -shotQuestion 0
+13-frage -shotStage 0 -shotQuestion 2 -shotAnswer 3
+01-start -shotStage 2 -seedDemo YES
+02-satz -shotStage 2 -seedDemo YES -shotWorkout YES
+03-pause -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
+04-speichern -shotStage 2 -seedDemo YES -shotScreen finish
+05-geschafft -shotStage 2 -seedDemo YES -shotToday YES -shotScreen summary
+06-uebung -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftpage:squat
+07-technik-check -shotStage 2 -seedDemo YES -shotVideo deviation
+08-uebungen -shotStage 2 -seedDemo YES -shotToday YES -shotScreen liftlist
+09-verlauf -shotStage 2 -seedDemo YES -shotToday YES -startTab history
+11-statistik -shotStage 2 -seedDemo YES -shotToday YES -shotScreen stats
+12-ich -shotStage 2 -seedDemo YES -shotToday YES -startTab me
+14-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+17-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-satz-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift overhead_press -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-ich-groesste-schrift -shotStage 2 -seedDemo YES -shotToday YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
+23-satz-polnisch -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
 dark
-10-dunkel-training -shotStage 2 -seedDemo YES
-10b-dunkel-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
-10c-dunkel-verlauf -shotStage 2 -seedDemo YES -startTab history
-10d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+15-start-dunkel -shotStage 2 -seedDemo YES
+16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
+25-technik-check-dunkel -shotStage 2 -seedDemo YES -shotVideo deviation
+26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

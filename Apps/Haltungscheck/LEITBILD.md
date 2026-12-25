@@ -73,11 +73,9 @@ Strom stört, fehlende Erklärung, wann man steigern soll, Pausen-Uhr unzuverlä
 
 ## 3. Soll für das Trainings-Tagebuch (Schritt 3)
 
-Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Grundstil „Bogen“, gebaut
-in `Sources/Log/Brand.swift`: Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, ein Akzent Orange `#BE450F`,
-Rekorde in Petrol `#087467`, Schriften Plus Jakarta Sans und Outfit, ein Bogen je Satz bzw. Training als Markenzeichen;
-Aufbau-Zeile „Haltungscheck“ in `docs/VARIANTEN.md`: Menü klassisch mit Wörtern, Kacheln, linksbündig, Karten mit Schatten,
-Kapsel-Knöpfe einfarbig, gruppierter Hintergrund), eigener Name **Setfolio** und eigene Texte.
+Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Motiv „Die Stange“, neue
+Fassung 25.12.2026, Einzelheiten in `APP.md`: weißer Grund ohne Karten, große dünne Zahlen in Outfit, Orange nur für „mehr
+als letztes Mal“), eigener Name **Setfolio** und eigene Texte.
 Die bisherige Technik-Prüfung (Gelenkwinkel, Fehlerliste) wird Baustein auf der Übungs-Seite; Version 1.0 enthält nur
 die Video-Prüfung auf dem iPhone, die KI-Foto-Prüfung kommt mit 1.1 (`Sources/Features.swift`).
 

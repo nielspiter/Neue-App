@@ -46,13 +46,13 @@ struct FaultsView: View {
                                        action: T("train.first.cta"), onAction: { onCheck(nil) })
                     } else {
                         filterBar
-                        Text(T("faults.intro")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("faults.intro")).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
                         SectionHeader(T("faults.open"), trailing: "\(open.count)")
                         if showsVideoLimits {
                             // Grenze der Video-Prüfung immer sichtbar, sobald Video-Ergebnisse gezeigt werden (A12).
                             Text(T("video.limits"))
                                 .font(Brand.font(.footnote))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Brand.muted)
                         }
                         switch openState {
                         case .photoNothingOpen:
@@ -66,7 +66,7 @@ struct FaultsView: View {
                             Card {
                                 Text(T("video.noDeviation"))
                                     .font(Brand.font(.subheadline))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Brand.muted)
                             }
                         case .hasOpenFaults:
                             EmptyView()
@@ -82,11 +82,11 @@ struct FaultsView: View {
                                     Spacer()
                                     Button(T("faults.recheck")) { onCheck(Exercise(rawValue: status.exercise)) }
                                         .font(Brand.font(.subheadline, weight: .medium))
-                                        .foregroundStyle(Brand.accentText)
+                                        .foregroundStyle(Brand.ink)
                                         .frame(minHeight: 44)
                                 }
                                 .font(Brand.font(.subheadline))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Brand.muted)
                                 FaultCard(fault: status.fault,
                                           estimated: status.fromVideo,
                                           drilledToday: ProgressMath.drilledToday(drills, exercise: status.exercise, code: status.fault.code),
@@ -97,12 +97,12 @@ struct FaultsView: View {
                             SectionHeader(T("faults.fixed.video"), trailing: "\(fixedVideo.count)")
                             Card {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Text(T("faults.fixed.video.d")).font(.caption).foregroundStyle(.secondary)
+                                    Text(T("faults.fixed.video.d")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                                     ForEach(fixedVideo) { status in
                                         HStack(spacing: 12) {
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
-                                                Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
+                                                Text(Exercise.title(for: status.exercise)).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                                             }
                                         }
                                     }
@@ -117,7 +117,7 @@ struct FaultsView: View {
                                         HStack(spacing: 12) {
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
-                                                Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
+                                                Text(Exercise.title(for: status.exercise)).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                                             }
                                         }
                                     }
@@ -179,7 +179,7 @@ struct TechniqueEmpty: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PoseSketch(pose: DemoArt.pose(for: exercise))
+            BodyFigureView(figure: .standard(exercise))
                 .frame(width: 180, height: 240)
                 .frame(maxWidth: .infinity)
             Text(title)
@@ -188,10 +188,10 @@ struct TechniqueEmpty: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(message)
                 .font(Brand.font(.body))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action, action: onAction)
-                .buttonStyle(AccentButtonStyle(fullWidth: true))
+                .buttonStyle(MainButtonStyle())
                 .padding(.top, 8)
         }
         .padding(.top, 12)

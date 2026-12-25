@@ -6,6 +6,7 @@ import PhotoCore
 /// Wiederholungen. Nichts davon verlässt das Gerät.
 struct VideoReportView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
 
@@ -15,6 +16,8 @@ struct VideoReportView: View {
     let onPhoto: (Exercise) -> Void
     /// Das Standbild des entscheidenden Moments an die KI geben (nur dieses eine Bild verlässt das iPhone).
     var onAnalyzeStill: ((Exercise, UIImage) -> Void)?
+    /// „Noch mal aufnehmen“: schließt den Bericht und öffnet die Aufnahme derselben Übung wieder.
+    var onRetake: (() -> Void)?
     /// Nur für Bildschirmfotos (`-shotVideo`): fertiges Beispiel-Ergebnis statt der Auswertung eines echten Videos.
     var preset: Phase? = nil
 
@@ -37,11 +40,20 @@ struct VideoReportView: View {
                 }
             }
             .screenBackground()
-            .navigationTitle(exercise.title)
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close"), action: close)
+                    Button(action: close) { Image(systemName: "xmark") }
+                        .tint(Brand.ink)
+                        .accessibilityLabel(T("common.close"))
+                }
+                ToolbarItem(placement: .principal) {
+                    Text(exercise.title)
+                        .font(Brand.font(.headline, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
         }
@@ -68,29 +80,46 @@ struct VideoReportView: View {
     private var working: some View {
         VStack(spacing: 18) {
             ProgressView().controlSize(.large)
-            Text(T("video.working")).font(Brand.heading(.title3))
-            Text(T("video.working.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(T("video.working")).font(Brand.heading(.title2)).foregroundStyle(Brand.ink)
+            Text(T("video.working.d")).font(Brand.font(.body)).foregroundStyle(Brand.muted).multilineTextAlignment(.center)
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func failed(_ failure: VideoAnalyzer.Failure) -> some View {
-        VStack(spacing: 18) {
-            PoseSketch(pose: DemoArt.pose(for: exercise), color: Brand.oldArc).frame(width: 150, height: 200)
-            Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(Brand.heading(.title3))
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 8) {
+                    BodyFigureView(figure: .standard(exercise), quiet: true)
+                        .frame(height: 220)
+                        .padding(.bottom, 16)
+                    Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read"))
+                        .font(Brand.heading(.title2))
+                        .foregroundStyle(Brand.ink)
+                    Text(T("video.fail.tip"))
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                    Spacer(minLength: 24)
+                    if onRetake != nil {
+                        Button(T("video.retake"), action: retake).buttonStyle(MainButtonStyle())
+                    }
+                    if Features.aiPhotoCheck {
+                        Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(QuietButtonStyle())
+                    }
+                    Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle())
+                }
                 .multilineTextAlignment(.center)
-            Text(T("video.fail.tip")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if Features.aiPhotoCheck {
-                Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.primary)
-                Button(T("common.close"), action: close).buttonStyle(.secondary)
-            } else {
-                // Version 1.0 ohne KI-Foto-Prüfung: kein Foto als Ausweg, nur neu filmen (über Schließen).
-                Button(T("common.close"), action: close).buttonStyle(.primary)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+                .frame(minHeight: geo.size.height)
             }
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func retake() {
+        try? FileManager.default.removeItem(at: movie)
+        onRetake?()
     }
 
     // MARK: Bericht
@@ -106,117 +135,145 @@ struct VideoReportView: View {
     private func report(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = MotionRules.findings(exercise: exercise, key: output.keySample, samples: output.samples)
-        let key = MotionRules.key(for: exercise)
-        let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
-        var facts: [String] = [T("video.keyframe", output.keySample.time.oneDecimal), T("video.frames", output.samples.count)]
-        if reps > 0 { facts.append(T("video.reps", reps)) }
         return ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                PhotoBand(image: output.keyImage) {
-                    PoseOverlayImage(image: output.keyImage, pose: output.keySample.pose,
-                                     results: AngleVerdict.mostImportant(results).map { [$0] } ?? [],
-                                     hipPath: output.samples.compactMap(\.pose.hip))
-                }
-                .padding(.horizontal, -20)
-
-                // Ergebnis, Vorbehalt und Grenze der Video-Prüfung stehen direkt unter dem Bild und über dem festen Knopf
-                // „Im Verlauf speichern“ (Freigabe-Befund A12). Kein grünes Gesamturteil, keine Entwarnung.
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(AngleVerdict.text(exercise: exercise, results: results)
-                         ?? (findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count)))
-                        .font(Brand.heading(.title2))
-                        .foregroundStyle(Brand.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
-                        Text(T(key))
-                            .font(Brand.font(.footnote))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                TechniqueStage(image: output.keyImage, pose: output.keySample.pose, exercise: exercise, results: results,
+                               drawn: preset != nil)
+                VStack(alignment: .leading, spacing: 0) {
+                    verdict(results: results, findings: findings)
+                    if typeSize.isAccessibilitySize {
+                        buttons(output, findings: findings, results: results).padding(.top, 20)
                     }
-                    Text(facts.joined(separator: " · "))
-                        .font(Brand.font(.footnote))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                    if output.samples.compactMap(\.pose.hip).count > 1 {
-                        Text(T("video.hippath")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
-                    }
-                }
-
-                if let startImage = output.startImage, let start = output.startSample {
-                    HStack(alignment: .top, spacing: 12) {
-                        PoseOverlayImage(image: startImage, pose: start.pose, results: [])
-                            .frame(width: 110)
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("video.start")).font(Brand.font(.subheadline, weight: .semibold))
-                            Text(T("video.start.d", start.time.oneDecimal)).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
-
-                if !findings.isEmpty {
-                    SectionHeader(T("video.findings"), trailing: "\(findings.count)")
-                    ForEach(findings) { finding in
-                        Card {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: finding.status.symbol).foregroundStyle(finding.status.color).font(.title3)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(findingTitle(finding)).font(Brand.font(.headline))
-                                    Text(findingDetail(finding)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                SectionHeader(T("video.angles"), trailing: T("angle.measured"))
-                Card {
                     VStack(alignment: .leading, spacing: 18) {
-                        ForEach(results) { AngleRow(result: $0) }
+                        ForEach(results) { AngleSpanScale(result: $0) }
                     }
-                }
-
-                SectionHeader(T("video.range"))
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(exercise.checks, id: \.joint) { check in
-                            if let range = MotionRules.range(output.samples, joint: check.joint) {
-                                KeyValueRow(check.joint.title, value: T("video.range.value", Int(range.lowerBound.rounded()), Int(range.upperBound.rounded())))
-                            }
+                    .padding(.top, 20)
+                    // Die Grenze der Video-Prüfung steht auf der ersten Seite, über den Einzelheiten (Freigabe-Befund A12).
+                    // Kein grünes Gesamturteil, keine Entwarnung.
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
+                            Text(T(key))
                         }
                     }
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 18)
+                    details(output)
                 }
-
-                // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.
-                // Version 1.0 ohne KI-Foto-Prüfung (`Features`): Karte samt Knöpfen ausgeblendet.
-                if Features.aiPhotoCheck {
-                    Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("video.ai.title")).font(Brand.heading(.headline))
-                            Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                            if let onAnalyzeStill {
-                                Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
-                                Text(T("privacy.photo")).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.secondary)
-                        }
-                    }
-                }
-                Text(T("video.privacy")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
-                MedicalDisclaimer(text: T("disclaimer"))
+                .padding(.horizontal, 20)
             }
-            .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !typeSize.isAccessibilitySize {
+                buttons(output, findings: findings, results: results).thumbPanel()
+            }
+        }
+    }
+
+    private func verdict(results: [AngleResult], findings: [MotionFinding]) -> some View {
+        let head = findings.count == 1 ? T("video.head.count.one") : T("video.head.count", findings.count)
+        return VStack(alignment: .leading, spacing: 4) {
+            PageTitle(AngleVerdict.title(exercise: exercise, results: results)
+                      ?? (findings.isEmpty ? T("video.head.noDeviation") : head))
+            if let advice = AngleVerdict.advice(exercise: exercise, results: results) {
+                Text(advice)
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 20)
+    }
+
+    private func buttons(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) -> some View {
+        VStack(spacing: 0) {
             Button(saved ? T("result.saved") : T("result.save")) {
                 save(output, findings: findings, results: results)
             }
-            .buttonStyle(.primary)
+            .buttonStyle(MainButtonStyle())
             .disabled(saved)
-            .thumbPanel()
+            Button(T("video.retake"), action: retake)
+                .buttonStyle(QuietButtonStyle())
         }
+    }
+
+    /// Alles Weitere unter dem Urteil: Standbild, Startposition, Spannen, Datenschutz, medizinischer Hinweis.
+    @ViewBuilder
+    private func details(_ output: VideoAnalyzer.Output) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle(T("video.more"))
+            Text(facts(output))
+                .font(Brand.font(.body))
+                .monospacedDigit()
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let startImage = output.startImage, let start = output.startSample {
+                AdaptiveStack(spacing: 14, vertical: .center) {
+                    PoseOverlayImage(image: startImage, pose: start.pose, results: [])
+                        .frame(width: 110)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("video.start")).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.ink)
+                        Text(T("video.start.d", start.time.oneDecimal)).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.top, 32)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("video.range")).padding(.bottom, 4)
+            ForEach(exercise.checks, id: \.joint) { check in
+                if let range = MotionRules.range(output.samples, joint: check.joint) {
+                    rangeRow(check.joint.title, low: range.lowerBound, high: range.upperBound)
+                    Hairline()
+                }
+            }
+        }
+        .padding(.top, 28)
+        // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.
+        // Version 1.0 ohne KI-Foto-Prüfung (`Features`): samt Knöpfen ausgeblendet.
+        if Features.aiPhotoCheck { aiPart(output) }
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("video.privacy")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            MedicalDisclaimer(text: T("disclaimer"))
+        }
+        .padding(.top, 24)
+    }
+
+    private func facts(_ output: VideoAnalyzer.Output) -> String {
+        let key = MotionRules.key(for: exercise)
+        let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
+        var facts: [String] = [T("video.keyframe", output.keySample.time.oneDecimal), T("video.frames", output.samples.count)]
+        if reps > 0 { facts.append(reps == 1 ? T("video.reps.one") : T("video.reps", reps)) }
+        return facts.joined(separator: ", ")
+    }
+
+    private func rangeRow(_ name: String, low: Double, high: Double) -> some View {
+        AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+            Text(name).foregroundStyle(Brand.ink)
+            Spacer(minLength: 4)
+            Text(T("video.range.value", AngleText.rounded(low), AngleText.rounded(high))).foregroundStyle(Brand.muted)
+        }
+        .font(Brand.font(.body))
+        .monospacedDigit()
+        .frame(minHeight: 48)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func aiPart(_ output: VideoAnalyzer.Output) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(T("video.ai.title"))
+            Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+            if let onAnalyzeStill {
+                Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(QuietButtonStyle())
+                Text(T("privacy.photo")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+            }
+            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(QuietButtonStyle())
+        }
+        .padding(.top, 28)
     }
 
     private func findingTitle(_ finding: MotionFinding) -> String {

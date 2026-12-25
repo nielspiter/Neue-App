@@ -43,7 +43,7 @@ struct HaltungscheckApp: App {
             .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguage.locale)
-            .tint(Brand.accentText)
+            .tint(Brand.ink)
             .id(language)
             .onChange(of: language) { _, _ in followLanguage() }
         }

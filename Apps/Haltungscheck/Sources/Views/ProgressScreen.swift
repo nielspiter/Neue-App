@@ -45,6 +45,7 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
@@ -64,7 +65,7 @@ struct ProgressScreen: View {
                         Text(estimated ? T("faults.fixed.video") : T("progress.fixed.big")).font(Brand.heading(.title3))
                         Text(fixed.isEmpty ? (estimated ? T("progress.fixed.none.video") : T("progress.fixed.none")) : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
                             .font(Brand.font(.footnote))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     }
                     Spacer(minLength: 0)
@@ -106,10 +107,10 @@ struct FaultBars: View {
     var body: some View {
         Chart(Array(checks.enumerated()), id: \.offset) { index, check in
             BarMark(x: .value(T("chart.date"), String(index)), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
-                .foregroundStyle(check.faultCount == 0 ? Color.secondary.opacity(0.35) : Brand.accentText)
+                .foregroundStyle(check.faultCount == 0 ? Brand.oldArc : Brand.ink)
                 .cornerRadius(6)
                 .annotation(position: .top, spacing: 2) {
-                    Text("\(check.faultCount)").font(.caption2.weight(.bold).monospacedDigit()).foregroundStyle(.secondary)
+                    Text("\(check.faultCount)").font(Brand.font(.caption, weight: .medium)).monospacedDigit().foregroundStyle(Brand.muted)
                 }
         }
         .chartYScale(domain: 0...4)
@@ -147,28 +148,28 @@ struct ExerciseProgressCard: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    PoseSketch(pose: DemoArt.pose(for: exercise)).frame(width: 36, height: 46)
+                    BodyFigureView(figure: .standard(exercise), showsFloor: false).frame(width: 60, height: 60)
                     Text(exercise.title).font(Brand.font(.headline))
                     Spacer()
                     if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
                         if stats.count > 1 {
                             if stats.fewerThanStart != 0 {
                                 Text(stats.fewerThanStart > 0 ? T("progress.fewer", stats.fewerThanStart) : T("progress.more", -stats.fewerThanStart))
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(stats.fewerThanStart > 0 ? Brand.record : Color.secondary)
+                                    .font(Brand.font(.caption, weight: .bold))
+                                    .foregroundStyle(stats.fewerThanStart > 0 ? Brand.ink : Brand.muted)
                             }
                         }
                         FaultCountBadge(count: stats.last, size: 34)
                     }
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").font(Brand.font(.caption, weight: .bold)).foregroundStyle(Brand.steel)
                 }
                 if checks.count >= 2 {
                     FaultBars(checks: checks, height: 70, showsAxis: false)
-                    Text(T("chart.caption")).font(.caption2).foregroundStyle(.secondary)
+                    Text(T("chart.caption")).font(Brand.font(.caption2)).foregroundStyle(Brand.muted)
                 } else if checks.isEmpty {
-                    Text(T("progress.notYet")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("progress.notYet")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                 } else {
-                    Text(T("progress.oneMore")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("progress.oneMore")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                 }
             }
         }
@@ -217,7 +218,7 @@ struct ExerciseDetailView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("chart.title")).font(Brand.font(.subheadline, weight: .semibold))
                                 FaultBars(checks: Array(checks.reversed()), height: 180, showsAxis: true)
-                                Text(T("chart.caption")).font(.caption2).foregroundStyle(.secondary)
+                                Text(T("chart.caption")).font(Brand.font(.caption2)).foregroundStyle(Brand.muted)
                             }
                         }
                     }
@@ -236,7 +237,7 @@ struct ExerciseDetailView: View {
                                     HStack {
                                         Text(item.title).font(Brand.font(.subheadline))
                                         Spacer()
-                                        Text(T("detail.times", item.count)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                        Text(T("detail.times", item.count)).font(Brand.font(.caption, weight: .semibold)).foregroundStyle(Brand.muted)
                                     }
                                 }
                             }
@@ -277,8 +278,8 @@ struct ExerciseDetailView: View {
             }
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(label).font(.caption.weight(.bold)).foregroundStyle(Brand.accentText)
-                    Text(check.date.text(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
+                    Text(label).font(Brand.font(.caption, weight: .bold)).foregroundStyle(Brand.ink)
+                    Text(check.date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.caption2)).foregroundStyle(Brand.muted)
                 }
                 Spacer()
                 FaultCountBadge(count: check.faultCount, size: 38)
@@ -298,25 +299,25 @@ struct ExerciseDetailView: View {
                 HStack(spacing: 6) {
                     Text(check.date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.subheadline, weight: .semibold))
                     if check.source == "video" {
-                        Text(T("detail.video")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("detail.video")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                     }
                 }
                 Text(check.analysis?.sortedFaults.first?.title ?? T(check.source == VideoHonesty.videoSource ? "video.noDeviation" : "result.noFaults"))
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(Brand.font(.caption)).foregroundStyle(Brand.muted).fixedSize(horizontal: false, vertical: true)
                 if check.anglesTotal > 0 {
                     // Herkunft auch im Verlauf: Winkel stammen aus der Messung auf dem iPhone (Nr. 37).
-                    Text(T("history.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)
+                    Text(T("history.hits", check.anglesInside, check.anglesTotal)).font(Brand.font(.caption2)).foregroundStyle(Brand.muted)
                 }
                 if !check.load.isEmpty || !check.note.isEmpty {
-                    Text([check.load, check.note].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.caption2).foregroundStyle(Brand.accentText).lineLimit(2)
+                    Text([check.load, check.note].filter { !$0.isEmpty }.joined(separator: ", "))
+                        .font(Brand.font(.caption2)).foregroundStyle(Brand.ink).lineLimit(2)
                 }
             }
             Spacer()
             FaultCountBadge(count: check.faultCount, size: 44)
         }
         .padding(.vertical, 10)
-        .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 0.5) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
         .contentShape(Rectangle())
         .onTapGesture { editing = check }
         .accessibilityAction(named: T("diary.edit")) { editing = check }
@@ -383,20 +384,20 @@ struct BadgeRows: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(badge.title)
                             .font(Brand.font(.body, weight: .medium))
-                            .foregroundStyle(done ? Brand.ink : Color.secondary)
+                            .foregroundStyle(done ? Brand.ink : Brand.muted)
                         Text(badge.detail)
                             .font(Brand.font(.subheadline))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Brand.muted)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if done {
-                        Image(systemName: "checkmark").foregroundStyle(Brand.accentText).accessibilityHidden(true)
+                        Image(systemName: "checkmark").foregroundStyle(Brand.ink).accessibilityHidden(true)
                     }
                 }
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 0.5) }
+                .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(done ? .isSelected : [])
             }

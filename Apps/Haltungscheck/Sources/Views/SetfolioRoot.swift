@@ -18,6 +18,12 @@ struct SetfolioRoot: View {
         !welcomed && shotQuestion == 0
     }
 
+    /// Von der ersten Frage zurück zur Begrüßung; schon Beantwortetes bleibt.
+    private func goBack() {
+        answers = OnboardingStore.load()
+        withAnimation { welcomed = false }
+    }
+
     var body: some View {
         @Bindable var core = core
         Group {
@@ -30,8 +36,8 @@ struct SetfolioRoot: View {
                 if Self.showsWelcome(welcomed: welcomed, shotQuestion: UserDefaults.standard.integer(forKey: "shotQuestion")) {
                     WelcomeView { withAnimation { welcomed = true } }
                 } else {
-                    OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge,
-                                   initial: answers, finishTitle: T("q.finish")) { result in
+                    QuestionsView(questions: AppRecipe.questions, minimumAge: core.config.minimumAge, initial: answers,
+                                  onBack: goBack) { result in
                         answers = result
                         OnboardingStore.save(result)
                         planStore.plan = TechniquePlan.make(from: result)
@@ -46,6 +52,7 @@ struct SetfolioRoot: View {
         .onChange(of: stage) { _, new in
             // „Fragebogen neu starten“ und „Alle Daten löschen“ beginnen wieder ganz vorn.
             guard new == 0 else { return }
+            UserDefaults.standard.removeObject(forKey: QuestionsView.indexKey)
             answers = OnboardingStore.load()
             welcomed = false
         }
@@ -54,7 +61,7 @@ struct SetfolioRoot: View {
                 .environment(core)
                 .environment(\.theme, core.config.theme)
                 .environment(\.locale, AppLanguage.locale)
-                .tint(Brand.accentText)
+                .tint(Brand.ink)
         }
     }
 }
@@ -84,11 +91,11 @@ struct WelcomeView: View {
                 LoadLadder(steps: steps, equipment: .barbell, height: 250, barHeight: 78)
                 HStack(alignment: .firstTextBaseline) {
                     if let first = steps.first {
-                        Text(WeightUnit.current.format(first.kg)).foregroundStyle(.secondary)
+                        Text(WeightUnit.current.format(first.kg)).foregroundStyle(Brand.muted)
                     }
                     Spacer(minLength: 8)
                     if let last = steps.last {
-                        Text(WeightUnit.current.format(last.kg)).foregroundStyle(Brand.accentText)
+                        Text(WeightUnit.current.format(last.kg)).foregroundStyle(Brand.ink)
                     }
                 }
                 .font(Brand.number(.title2))
@@ -98,18 +105,18 @@ struct WelcomeView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 32)
                 Text(T("welcome.title"))
-                    .font(Brand.headingBig(38))
+                    .font(Brand.headingBig(34))
                     .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("welcome.sub"))
                     .font(Brand.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.bottom, 32)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -118,10 +125,10 @@ struct WelcomeView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
                 Button(T("welcome.start"), action: onStart)
-                    .buttonStyle(AccentButtonStyle(fullWidth: true))
+                    .buttonStyle(MainButtonStyle())
                 Text(T("welcome.free"))
                     .font(Brand.font(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Brand.muted)
                     .multilineTextAlignment(.center)
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -146,7 +153,7 @@ enum DiaryTab: String, CaseIterable, Identifiable {
     var title: String { T("tab.\(rawValue)") }
 }
 
-/// Menüleiste mit eigenen Zeichen: Stufen, Stange, Scheibe.
+/// Menüleiste mit eigenen Zeichen: Trainings als Zeilen, Stange, Person.
 struct DiaryTabBar: View {
     @Binding var selection: DiaryTab
 
@@ -160,10 +167,10 @@ struct DiaryTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         TabGlyph(tab: tab, isOn: isOn)
-                            .frame(width: 42, height: 26)
+                            .frame(width: 28, height: 24)
                         Text(tab.title)
-                            .font(.custom(Brand.typeface.regular, fixedSize: 13))
-                            .foregroundStyle(isOn ? Brand.ink : Color.secondary)
+                            .font(Brand.fixed(13, medium: isOn))
+                            .foregroundStyle(isOn ? Brand.ink : Brand.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -176,45 +183,65 @@ struct DiaryTabBar: View {
                 .accessibilityShowsLargeContentViewer { Text(tab.title) }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 4)
+        .padding(.horizontal, 8)
+        .padding(.top, 2)
         .background(Brand.page, ignoresSafeAreaEdges: .bottom)
-        .overlay(alignment: .top) { Rectangle().fill(Brand.line).frame(height: 0.5) }
+        .overlay(alignment: .top) { Hairline() }
     }
 }
 
-/// Zeichen eines Reiters. Offen: Tinte mit einem orangen Teil; sonst grau.
+/// Zeichen eines Reiters (28 × 24). Offen: Tinte mit einem orangen Teil; sonst grau.
 struct TabGlyph: View {
     let tab: DiaryTab
     let isOn: Bool
 
     var body: some View {
-        let ink = isOn ? Brand.ink : Color.secondary
-        let mark = isOn ? Brand.accent : Color.secondary
-        Group {
+        let ink = isOn ? Brand.ink : Brand.muted
+        let mark = isOn ? Brand.accent : Brand.muted
+        Canvas { context, _ in
             switch tab {
-            case .history:
-                Canvas { context, size in
-                    // Drei Trainings, jedes eine Stufe höher.
-                    let width: CGFloat = 9
-                    for index in 0..<3 {
-                        let x = size.width / 2 - 17 + CGFloat(index) * 12.5
-                        let y = size.height - 6 - CGFloat(index) * 7
-                        let rung = Path(roundedRect: CGRect(x: x, y: y, width: width, height: 3.5), cornerRadius: 1.75)
-                        context.fill(rung, with: .color(index == 2 ? mark : ink))
-                    }
-                }
-            case .training:
-                LoadBar(plates: [LoadPlate(kg: 20), LoadPlate(kg: 10, tone: .added)], bend: 0.7, style: .tiny,
-                        colors: LoadBarColors(ink: ink, added: mark, open: ink))
-            case .me:
-                ZStack {
-                    Circle().strokeBorder(ink, lineWidth: 3)
-                    Circle().fill(mark).frame(width: 6, height: 6)
-                }
-                .frame(width: 24, height: 24)
+            case .history: Self.history(context, ink: ink, mark: mark)
+            case .training: Self.training(context, ink: ink, mark: mark)
+            case .me: Self.person(context, ink: ink, mark: mark)
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private static func line(_ context: GraphicsContext, _ points: [(CGFloat, CGFloat)], width: CGFloat, color: Color) {
+        var path = Path()
+        for (index, point) in points.enumerated() {
+            let place = CGPoint(x: point.0, y: point.1)
+            if index == 0 { path.move(to: place) } else { path.addLine(to: place) }
+        }
+        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
+    }
+
+    /// Drei Trainings, jedes ein Stück weiter.
+    private static func history(_ context: GraphicsContext, ink: Color, mark: Color) {
+        line(context, [(3, 20), (14, 20)], width: 3.2, color: ink)
+        line(context, [(9, 12), (20, 12)], width: 3.2, color: ink)
+        line(context, [(15, 4), (26, 4)], width: 3.2, color: mark)
+    }
+
+    private static func training(_ context: GraphicsContext, ink: Color, mark: Color) {
+        var bar = Path()
+        bar.move(to: CGPoint(x: 1.5, y: 14))
+        bar.addQuadCurve(to: CGPoint(x: 26.5, y: 14), control: CGPoint(x: 14, y: 8))
+        context.stroke(bar, with: .color(ink), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+        line(context, [(8, 4.5), (6.5, 18.5)], width: 4, color: ink)
+        line(context, [(20, 4.5), (21.5, 18.5)], width: 4, color: ink)
+        line(context, [(3.3, 9), (2.4, 16.5)], width: 3, color: mark)
+        line(context, [(24.7, 9), (25.6, 16.5)], width: 3, color: mark)
+    }
+
+    private static func person(_ context: GraphicsContext, ink: Color, mark: Color) {
+        let style = StrokeStyle(lineWidth: 2.3, lineCap: .round)
+        context.stroke(Path(ellipseIn: CGRect(x: 9.3, y: 2.8, width: 9.4, height: 9.4)), with: .color(ink), style: style)
+        var shoulders = Path()
+        shoulders.move(to: CGPoint(x: 4.5, y: 21.5))
+        shoulders.addCurve(to: CGPoint(x: 14, y: 15.2), control1: CGPoint(x: 5.7, y: 17.2), control2: CGPoint(x: 9.5, y: 15.2))
+        shoulders.addCurve(to: CGPoint(x: 23.5, y: 21.5), control1: CGPoint(x: 18.5, y: 15.2), control2: CGPoint(x: 22.3, y: 17.2))
+        context.stroke(shoulders, with: .color(mark), style: style)
     }
 }

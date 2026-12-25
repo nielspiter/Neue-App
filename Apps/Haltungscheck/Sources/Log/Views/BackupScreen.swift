@@ -26,7 +26,7 @@ struct BackupScreen: View {
                 if let backupURL {
                     ShareLink(item: backupURL) { row(T("backup.save")) }
                 } else {
-                    Text(T("backup.empty")).foregroundStyle(.secondary)
+                    Text(T("backup.empty")).foregroundStyle(Brand.muted)
                 }
                 Button { importing = true } label: { row(T("backup.load")) }
             } footer: {
@@ -54,7 +54,7 @@ struct BackupScreen: View {
     private func row(_ title: String) -> some View {
         Text(title)
             .font(Brand.font(.body, weight: .medium))
-            .foregroundStyle(Brand.accentText)
+            .foregroundStyle(Brand.ink)
             .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
     }
 

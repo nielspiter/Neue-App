@@ -2,11 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Speichern-Seite: Titel, Notiz, Gefühl 1–5. Keine Sichtbarkeit: das Tagebuch ist privat.
+/// Speichern-Seite: Gefühl als fünf wachsende Scheiben, Titel, Notiz und die Zahlen des Trainings.
+/// Keine Sichtbarkeit: Das Tagebuch ist privat.
 struct FinishWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
     let onSave: (String, String, Int) -> Void
+    /// Schon gewähltes Gefühl (nur Bildschirmfotos); sonst ohne Vorauswahl.
+    var startFeeling = 0
 
     @State private var title = ""
     @State private var note = ""
@@ -14,78 +18,201 @@ struct FinishWorkoutSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let current = session.current {
-                    Section {
-                        LabeledContent(T("detail.duration"), value: LogMath.duration(current.endForSaving().timeIntervalSince(current.start)))
-                        LabeledContent(T("detail.volume"), value: LogMath.volume(current.volume))
-                        LabeledContent(T("detail.sets"), value: "\(current.doneSetCount)")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("finish.feeling"))
+                        .padding(.horizontal, 20)
+                    FeelingPicker(feeling: $feeling)
+                        .padding(.top, 24)
+                    fields
+                        .padding(.horizontal, 20)
+                        .padding(.top, 28)
+                    if let current = session.current {
+                        numbers(current)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 36)
+                        hints(current)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 20)
                     }
-                    if let last = current.forgottenEnd() {
-                        Section {
-                            Text(T("finish.forgotten", last.text(date: .omitted, time: .shortened))).foregroundStyle(.secondary)
-                        }
-                    }
-                    let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
-                    if open > 0 {
-                        Section {
-                            Text(T("finish.open", open)).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                // Ohne Abschnitts-Überschrift: „Titel“ steht nur einmal, als Platzhalter im Feld (Freigabe vierte Runde, Foto `8`).
-                Section {
-                    TextField(T("finish.title"), text: $title)
-                    TextField(T("finish.note"), text: $note, axis: .vertical).lineLimit(2...6)
-                }
-                Section(T("finish.feeling")) {
-                    AdaptiveStack(spacing: 6) {
-                        ForEach(1...5, id: \.self) { value in
-                            Button {
-                                feeling = feeling == value ? 0 : value
-                                Haptics.tick()
-                            } label: {
-                                Text(Feeling.label(value))
-                                    .font(Brand.font(.subheadline, weight: feeling == value ? .medium : .regular))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
-                                    .padding(.horizontal, 4)
-                                    .foregroundStyle(feeling == value ? Brand.page : Brand.ink)
-                                    .frame(maxWidth: .infinity, minHeight: 48)
-                                    .background(feeling == value ? Brand.ink : Brand.surface2,
-                                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(feeling == value ? .isSelected : [])
-                        }
+                    if typeSize.isAccessibilitySize {
+                        saveButton
+                            .padding(.horizontal, 20)
+                            .padding(.top, 24)
                     }
                 }
+                .padding(.bottom, 24)
             }
-            .scrollContentBackground(.hidden)
-            .background(Brand.page)
-            .navigationTitle(T("finish.nav"))
+            .scrollDismissesKeyboard(.interactively)
+            .screenBackground()
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
-            .safeAreaInset(edge: .bottom) {
-                Button(T("finish.save")) {
-                    let clean = title.trimmingCharacters(in: .whitespaces)
-                    onSave(clean.isEmpty ? (session.current?.title ?? WorkoutSession.defaultTitle()) : clean, note, feeling)
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: { Image(systemName: "chevron.left") }
+                        .tint(Brand.ink)
+                        .accessibilityLabel(T("common.back"))
                 }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Brand.page, ignoresSafeAreaEdges: .bottom)
             }
-            .onAppear { if title.isEmpty { title = session.current?.title ?? "" } }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !typeSize.isAccessibilitySize { saveButton.thumbPanel() }
+            }
+            .onAppear {
+                if title.isEmpty { title = session.current?.title ?? "" }
+                if feeling == 0 { feeling = startFeeling }
+            }
         }
+    }
+
+    private var saveButton: some View {
+        Button(T("finish.save")) {
+            let clean = title.trimmingCharacters(in: .whitespaces)
+            onSave(clean.isEmpty ? (session.current?.title ?? WorkoutSession.defaultTitle()) : clean, note, feeling)
+        }
+        .buttonStyle(MainButtonStyle())
+    }
+
+    private var fields: some View {
+        VStack(spacing: 0) {
+            field(T("finish.title"), placeholder: T("finish.title"), text: $title)
+            Hairline()
+            field(T("workout.note"), placeholder: T("finish.optional"), text: $note)
+        }
+    }
+
+    private func field(_ name: String, placeholder: String, text: Binding<String>) -> some View {
+        AdaptiveStack(spacing: 12, vertical: .firstTextBaseline) {
+            Text(name)
+                .foregroundStyle(Brand.muted)
+                .accessibilityHidden(true)
+            TextField(name, text: text, prompt: Text(placeholder).foregroundStyle(Brand.muted), axis: .vertical)
+                .lineLimit(1...5)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .foregroundStyle(Brand.ink)
+                .tint(Brand.ink)
+        }
+        .font(Brand.font(.body))
+        .padding(.vertical, 12)
+        .frame(minHeight: 56)
+    }
+
+    private func numbers(_ current: ActiveWorkout) -> some View {
+        let minutes = max(Int(current.endForSaving().timeIntervalSince(current.start) / 60), 1)
+        let unit = WeightUnit.current
+        let sets = current.doneSetCount
+        return AdaptiveStack(spacing: 16, vertical: .top) {
+            fact("\(minutes)", minutes == 1 ? T("finish.minutes.one") : T("finish.minutes"))
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            fact("\(sets)", sets == 1 ? T("finish.sets.one") : T("workout.sets"))
+            if current.volume > 0 {
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                fact(unit.moved(current.volume).whole, T("finish.moved", unit.symbol))
+            }
+        }
+    }
+
+    private func fact(_ value: String, _ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NumberUnit(value: value, size: 36, cap: 72)
+            Text(name)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.muted)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func hints(_ current: ActiveWorkout) -> some View {
+        let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
+        VStack(alignment: .leading, spacing: 8) {
+            if let last = current.forgottenEnd() {
+                Text(T("finish.forgotten", last.text(date: .omitted, time: .shortened)))
+            }
+            if open > 0 {
+                Text(open == 1 ? T("finish.open.one") : T("finish.open", open))
+            }
+        }
+        .font(Brand.font(.subheadline))
+        .foregroundStyle(Brand.muted)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Nach dem Speichern: was heute bewegt wurde, groß und ruhig. Darunter die Stange der besten Steigerung, dann alle Übungen.
+/// „Wie war es?“ als fünf wachsende Scheiben auf einer Stange. Tippfläche ist die ganze Spalte samt Wort.
+struct FeelingPicker: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var feeling: Int
+
+    private static let heights: [CGFloat] = [70, 92, 114, 138, 162]
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                ForEach(1...5, id: \.self) { value in
+                    button(value) {
+                        Text(Feeling.label(value))
+                            .font(Brand.font(.body, weight: feeling == value ? .medium : .regular))
+                            .foregroundStyle(Brand.ink)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+                            .choiceSurface(feeling == value)
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+        } else {
+            HStack(spacing: 0) {
+                ForEach(1...5, id: \.self) { value in
+                    button(value) { column(value) }
+                }
+            }
+            .frame(maxWidth: 400)
+            .padding(.horizontal, 11)
+            .frame(maxWidth: .infinity)
+            .background(alignment: .top) {
+                Rectangle()
+                    .fill(Brand.oldArc)
+                    .frame(height: 9)
+                    .padding(.top, (162 - 9) / 2)
+            }
+        }
+    }
+
+    private func column(_ value: Int) -> some View {
+        let isOn = feeling == value
+        return VStack(spacing: 14) {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(isOn ? Brand.ink : Brand.oldArc)
+                .frame(width: 44, height: Self.heights[value - 1])
+                .frame(height: 162)
+            Text(Feeling.label(value))
+                .font(Brand.font(.body, weight: isOn ? .medium : .regular))
+                .foregroundStyle(isOn ? Brand.ink : Brand.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+
+    private func button<Content: View>(_ value: Int, @ViewBuilder label: () -> Content) -> some View {
+        Button {
+            feeling = feeling == value ? 0 : value
+            Haptics.tick()
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Feeling.label(value))
+        .accessibilityAddTraits(feeling == value ? .isSelected : [])
+    }
+}
+
+/// Nach dem Speichern: das Gewicht, das heute so hoch war wie nie, die Stange dazu und darunter blass die Male davor.
+/// Ohne Steigerung steht groß, was heute bewegt wurde.
 struct WorkoutSummaryView: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
     @Query private var routines: [Routine]
@@ -93,25 +220,37 @@ struct WorkoutSummaryView: View {
     @Environment(CoreServices.self) private var core
     @State private var savedAsRoutine = false
     @State private var limitAlert = false
-    /// Die Stange biegt sich beim Erscheinen einmal unter dem Gewicht.
-    @State private var loaded = false
     let workoutID: UUID
     let onClose: () -> Void
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let workout = workouts.first(where: { $0.id == workoutID }) {
-                    content(workout)
-                }
-            }
-            .screenBackground()
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button(T("common.done"), action: onClose)
-                    .buttonStyle(AccentButtonStyle(fullWidth: true))
-                    .thumbPanel()
+        ScrollView {
+            if let workout = workouts.first(where: { $0.id == workoutID }) {
+                content(workout)
             }
         }
+        .screenBackground()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !typeSize.isAccessibilitySize { doneButton.thumbPanel() }
+        }
+        .alert(T("limit.routines.title"), isPresented: $limitAlert) {
+            Button(T("limit.show")) {
+                onClose()
+                // Erst wenn dieses Blatt zu ist, sonst lässt iOS die Bezahlseite nicht zu.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    core.isPaywallPresented = true
+                }
+            }
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("limit.routines.msg", FreeLimits.routines))
+        }
+        .onAppear { Haptics.success() }
+    }
+
+    private var doneButton: some View {
+        Button(T("common.done"), action: onClose).buttonStyle(MainButtonStyle())
     }
 
     /// Übung für das große Bild: die mit der größten Steigerung, sonst die schwerste.
@@ -129,85 +268,116 @@ struct WorkoutSummaryView: View {
         let records = LogMath.newRecords(in: workout, all: workouts, custom: custom)
         let lifted = LiftLoad.byWorkout(workouts)[workout.id] ?? []
         let top = Self.highlight(lifted)
-        return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("summary.number", number))
-                    .font(Brand.font(.body))
-                    .foregroundStyle(.secondary)
-                Text(workout.volume > 0 ? LogMath.volume(workout.volume) : LogMath.duration(workout.duration))
-                    .font(Brand.big(76))
-                    .monospacedDigit()
-                    .foregroundStyle(Brand.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                Text(workout.volume > 0 ? T("summary.moved") : T("summary.trained"))
-                    .font(Brand.font(.title3))
-                    .foregroundStyle(Brand.ink)
+        let gained = top?.isMore == true
+        return VStack(spacing: 0) {
+            Text(T("summary.number", number))
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20)
+                .padding(.top, 32)
+            if let top, gained { gain(top, before: workout.start) } else { moved(workout, top: top) }
+            VStack(alignment: .leading, spacing: 0) {
+                otherRecords(records)
+                WorkoutLifts(workout: workout, lifted: gained ? lifted.filter { $0.liftID != top?.liftID } : lifted, custom: custom)
+                if workout.routineID == nil, !LogMath.routineItems(from: workout.entries).isEmpty { keepAsRoutine(workout) }
+                if typeSize.isAccessibilitySize { doneButton.padding(.top, 24) }
             }
-            .padding(.top, 28)
-            .accessibilityElement(children: .combine)
-
-            if let top { hero(top) }
-            otherRecords(records)
-
-            Text(T("summary.line", LogMath.duration(workout.duration), workout.doneSetCount))
-                .font(Brand.font(.subheadline))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .padding(.top, 24)
-                .padding(.bottom, 6)
-            WorkoutLifts(workout: workout, lifted: lifted, custom: custom)
-
-            // Freies Training als Vorlage behalten (wie im Video-Katalog bei Strong: „Save as Template?“).
-            if workout.routineID == nil, !LogMath.routineItems(from: workout.entries).isEmpty {
-                Button {
-                    saveAsRoutine(workout)
-                } label: {
-                    Text(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save"))
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(savedAsRoutine ? Color.secondary : Brand.accentText)
-                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(savedAsRoutine)
-                .alert(T("limit.routines.title"), isPresented: $limitAlert) {
-                    Button(T("limit.show")) { core.isPaywallPresented = true }
-                    Button(T("common.close"), role: .cancel) {}
-                } message: {
-                    Text(T("limit.routines.msg", FreeLimits.routines))
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
         }
-        .padding(.horizontal, 20)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .padding(.bottom, 24)
     }
 }
 
 extension WorkoutSummaryView {
-    fileprivate func hero(_ item: LiftLoad.Lifted) -> some View {
+    /// Mehr als je zuvor: Gewicht, Satz, Stange, darunter die beiden Trainings davor.
+    fileprivate func gain(_ item: LiftLoad.Lifted, before start: Date) -> some View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
+        let unit = WeightUnit.current
         let kg = item.kg ?? 0
-        return VStack(alignment: .leading, spacing: 4) {
-            LoadBar(plates: LiftLoad.plates(kg: item.kg, previous: item.before, equipment: lift.equipment),
-                    bend: loaded || reduceMotion ? LiftLoad.bend(kg: item.kg) : 0, style: .large, colors: .app)
-                .frame(height: 170)
-                .onAppear {
-                    withAnimation(.spring(response: 0.7, dampingFraction: 0.55).delay(0.25)) { loaded = true }
-                }
-            Text(lift.name + ": " + WeightUnit.current.format(kg))
-                .font(Brand.heading(.title2))
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if item.isMore, let before = item.before {
-                Text(T("summary.more", LoadText.difference(from: before, to: kg)))
-                    .font(Brand.font(.body, weight: .medium))
-                    .foregroundStyle(Brand.accentText)
+        let points = LogMath.bestPerWorkout(liftID: item.liftID, in: workouts.filter { $0.start < start }).filter { $0.kg > 0 }
+        let past = Array(points.suffix(2).reversed())
+        return VStack(spacing: 0) {
+            VStack(spacing: 4) {
+                NumberUnit(value: unit.number(kg), unit: unit.symbol, size: 120)
+                Text(T("summary.never", lift.name))
+                    .font(Brand.heading(.title2))
+                    .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 28)
+            .padding(.top, 16)
+            .accessibilityElement(children: .combine)
+            if typeSize.isAccessibilitySize {
+                ArrivingBar(kg: item.kg, previous: item.before, equipment: lift.equipment, style: .tile)
+                    .frame(height: 60)
+                    .padding(.top, 12)
+                moreText(item).padding(.horizontal, 20)
+            } else {
+                ArrivingBar(kg: item.kg, previous: item.before, equipment: lift.equipment)
+                    .frame(height: 163)
+                    .overlay(alignment: .bottom) { moreText(item).padding(.bottom, 30) }
+                    .padding(.top, 12)
+                ForEach(Array(past.enumerated()), id: \.offset) { index, point in
+                    LiftBar(kg: point.kg, equipment: lift.equipment, style: .large, colors: .past)
+                        .opacity(index == 0 ? 0.85 : 0.5)
+                        .frame(height: 104)
+                        .padding(.horizontal, 8)
+                        .overlay(alignment: .bottom) {
+                            pastText(point.date, kg: point.kg).padding(.bottom, 16)
+                        }
+                }
+            }
         }
-        .padding(.top, 12)
+    }
+
+    private func moreText(_ item: LiftLoad.Lifted) -> some View {
+        Text(T("summary.today", LoadText.difference(from: item.before ?? 0, to: item.kg ?? 0)))
+            .font(Brand.font(.body, weight: .medium))
+            .monospacedDigit()
+            .foregroundStyle(Brand.accent)
+    }
+
+    private func pastText(_ date: Date, kg: Double) -> some View {
+        HStack(spacing: 8) {
+            Text(date.dayMonthShort).foregroundStyle(Brand.muted)
+            Text(WeightUnit.current.format(kg)).foregroundStyle(Brand.ink)
+        }
+        .font(Brand.font(.body))
+        .monospacedDigit()
         .accessibilityElement(children: .combine)
+    }
+
+    /// Ohne Steigerung: was heute insgesamt bewegt wurde, dazu die schwerste Stange ohne Orange.
+    fileprivate func moved(_ workout: Workout, top: LiftLoad.Lifted?) -> some View {
+        let unit = WeightUnit.current
+        return VStack(spacing: 0) {
+            VStack(spacing: 4) {
+                if workout.volume > 0 {
+                    NumberUnit(value: unit.moved(workout.volume).whole, unit: unit.symbol, size: 96)
+                    Text(T("summary.moved"))
+                        .font(Brand.heading(.title2))
+                        .foregroundStyle(Brand.ink)
+                } else {
+                    NumberUnit(value: "\(max(Int(workout.duration / 60), 1))", unit: T("set.col.min"), size: 96)
+                    Text(T("summary.trained"))
+                        .font(Brand.heading(.title2))
+                        .foregroundStyle(Brand.ink)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .accessibilityElement(children: .combine)
+            if let top {
+                ArrivingBar(kg: top.kg, equipment: LiftLibrary.lift(top.liftID, custom: custom).equipment,
+                            style: typeSize.isAccessibilitySize ? .tile : .large)
+                    .frame(height: typeSize.isAccessibilitySize ? 60 : 163)
+                    .padding(.top, 12)
+            }
+        }
     }
 
     /// Weitere Rekorde ohne mehr Gewicht (Wiederholungen, Zeit, geschätztes Maximum) als ruhige Zeilen.
@@ -216,11 +386,20 @@ extension WorkoutSummaryView {
         let rest = records.filter { $0.kind != "heaviest" }
         ForEach(Array(rest.enumerated()), id: \.offset) { _, record in
             Text(LiftLibrary.lift(record.liftID, custom: custom).name + ": " + T("record.kind.\(record.kind)"))
-                .font(Brand.font(.subheadline, weight: .medium))
-                .foregroundStyle(Brand.accentText)
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.ink)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.bottom, 12)
         }
+    }
+
+    /// Freies Training als Vorlage behalten.
+    fileprivate func keepAsRoutine(_ workout: Workout) -> some View {
+        Button(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save")) { saveAsRoutine(workout) }
+            .buttonStyle(QuietButtonStyle())
+            .disabled(savedAsRoutine)
+            .padding(.top, 8)
     }
 
     fileprivate func saveAsRoutine(_ workout: Workout) {
@@ -254,9 +433,9 @@ struct RestSettingsSection: View {
             // Immer der echte Stand: nie „an“, wenn iOS die Mitteilungen gesperrt hat.
             switch permission {
             case .allowed:
-                Text(T("rest.notify.on")).foregroundStyle(.secondary)
+                Text(T("rest.notify.on")).foregroundStyle(Brand.muted)
             case .denied:
-                Text(T("rest.denied")).foregroundStyle(.secondary)
+                Text(T("rest.denied")).foregroundStyle(Brand.muted)
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     Link(T("rest.denied.open"), destination: url)
                 }

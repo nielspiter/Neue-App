@@ -5,8 +5,8 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Weiß, ein Orange als einziger Akzent, Haarlinien statt Schatten, keine Verläufe (Design-Vorgabe Stand 12/2026);
-    /// Schriften Plus Jakarta Sans/Outfit (Brand.swift). Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
+    /// Weiß, dunkle Knöpfe, Orange nur für „mehr als letztes Mal“ (`Brand.accent`, nie über das Thema), Haarlinien statt
+    /// Schatten, keine Verläufe; Schrift Outfit (Brand.swift). Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme: Theme = {
         var theme = baseTheme
         theme.typeface = Brand.typeface
@@ -15,14 +15,14 @@ enum AppRecipe {
     }()
 
     private static let baseTheme = Theme(
-        accent: Brand.accent,
-        accentSecondary: Brand.accent,
-        onAccent: Brand.onAccent,
+        accent: Brand.ink,
+        accentSecondary: Brand.ink,
+        onAccent: Brand.onInk,
         fontDesign: .default,
         cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",
         surface: .outlined,
-        buttonShape: .rounded,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .semibold,

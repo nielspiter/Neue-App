@@ -63,6 +63,7 @@ final class WorkoutSession {
     @ObservationIgnored private var restTask: Task<Void, Never>?
     /// Zuletzt abgehakte Übung, für „als Nächstes“ auf dem Sperrbildschirm.
     @ObservationIgnored private var lastEntry: UUID?
+    var lastEntryID: UUID? { lastEntry }
     /// Namen eigener Übungen (Kennung → Name), damit sie auch auf dem Sperrbildschirm stimmen.
     @ObservationIgnored var customNames: [String: String] = [:]
 
@@ -390,6 +391,12 @@ final class WorkoutSession {
         if newEnd <= .now { stopRest(); return }
         restTotal = max(restTotal + seconds, 1)
         setRestEnd(newEnd)
+    }
+
+    /// Nur für Bildschirmfotos: So viele Sekunden der laufenden Pause sind noch übrig, die Gesamtdauer bleibt.
+    func adjustShotRest(left: Int) {
+        guard restEnd != nil else { return }
+        setRestEnd(Date.now.addingTimeInterval(TimeInterval(left)))
     }
 
     /// Pause von Hand beendet: Uhr und geplante Mitteilung weg.

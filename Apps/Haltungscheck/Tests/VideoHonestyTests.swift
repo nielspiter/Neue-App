@@ -99,7 +99,7 @@ final class VideoHonestyTests: XCTestCase {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), "fehlt: \(code).lproj")
             let bundle = try XCTUnwrap(Bundle(path: path))
             for key in ["video.limits", "video.noDeviation", "video.head.noDeviation", "fault.conf.estimate", "faults.fixed.video",
-                        "depth.title.video", "depth.video.yes", "depth.video.almost", "depth.video.no"] {
+                        "verdict.depth.yes", "verdict.depth.almost", "verdict.depth.no", "video.retake"] {
                 let text = bundle.localizedString(forKey: key, value: "#fehlt#", table: nil)
                 XCTAssertNotEqual(text, "#fehlt#", "\(code): \(key)")
             }
@@ -109,8 +109,7 @@ final class VideoHonestyTests: XCTestCase {
         let de = try XCTUnwrap(Bundle(path: path))
         XCTAssertTrue(de.localizedString(forKey: "video.noDeviation", value: nil, table: nil).contains("keine Bestätigung"))
         XCTAssertTrue(de.localizedString(forKey: "video.limits", value: nil, table: nil).contains("runden Rücken"))
-        // Im Video-Bericht kein „Foto“, und die Tiefe ist eine Schätzung.
-        XCTAssertFalse(de.localizedString(forKey: "depth.title.video", value: nil, table: nil).contains("Foto"))
-        XCTAssertTrue(de.localizedString(forKey: "depth.video.yes", value: nil, table: nil).contains("geschätzt"))
+        // Der Satz unter jedem Video-Ergebnis sagt, dass alles geschätzt ist.
+        XCTAssertTrue(de.localizedString(forKey: "video.limits", value: nil, table: nil).contains("geschätzt"))
     }
 }
