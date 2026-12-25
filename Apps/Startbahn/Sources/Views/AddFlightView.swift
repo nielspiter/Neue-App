@@ -72,7 +72,10 @@ struct AddFlightView: View {
             }
             .sheet(item: $current, onDismiss: next) { draft in
                 ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
-                    .onAppear { nav.sheetSeen = true }
+                    .onAppear {
+                        // Für das Foto der Flughafensuche zählt erst die Suche.
+                        if !ShotTime.isShot || UserDefaults.standard.string(forKey: "shotQuery") == nil { nav.sheetSeen = true }
+                    }
             }
             .fullScreenCover(isPresented: $showScanner, onDismiss: {
                 // Erst wenn die Kamera zu ist, das erste Eingabeblatt öffnen.
@@ -118,11 +121,12 @@ struct AddFlightView: View {
         total = state == "pass" ? 2 : 1
         queue = state == "pass" ? [filled] : []
         Task { @MainActor in
-            for _ in 0..<8 where !nav.sheetSeen {
+            let once = defaults.string(forKey: "shotQuery") != nil
+            for i in 1..<9 where !nav.sheetSeen {
                 try? await Task.sleep(for: .milliseconds(700))
-                current = filled
-                try? await Task.sleep(for: .milliseconds(1200))
-                if !nav.sheetSeen { current = nil }
+                if current == nil { current = filled }
+                try? await Task.sleep(for: .milliseconds(1200 * i))
+                if !nav.sheetSeen, !once { current = nil }
             }
         }
     }

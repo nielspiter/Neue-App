@@ -619,6 +619,8 @@ struct BigAmount: View {
     var body: some View {
         let s = min(72 * percent / 100, 88)
         Text(text).font(.custom("Outfit-Light", fixedSize: s)).foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.5).frame(height: s + 4).padding(.leading, -3)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            // Volle Zeilenhöhe vor dem festen Maß, sonst verkleinert der Text sich, um in die Höhe zu passen.
+            .fixedSize(horizontal: false, vertical: true).frame(height: s + 4).padding(.leading, -3)
     }
 }

@@ -84,7 +84,7 @@ struct FlightsView: View {
     /// Eine leere Bordkarte, ein Satz, zwei Wege.
     private var empty: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TitleBlock(title: T("flights.empty.title"), sub: T("flights.empty.text"))
+            TitleBlock(title: T("flights.empty.title"), sub: T("flights.empty.text"), schrift: .t17)
             EmptyPass().padding(.top, 24)
             Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
                 .buttonStyle(BlockButtonStyle()).padding(.top, 24)
@@ -420,13 +420,14 @@ struct FlightsView: View {
     private func openShot() async {
         guard ShotTime.isShot else { return }
         let d = UserDefaults.standard
-        for _ in 0..<14 where !nav.sheetSeen {
+        for i in 1..<12 where !nav.sheetSeen {
             try? await Task.sleep(for: .milliseconds(500))
             if let number = d.string(forKey: "shotFlight"), path.isEmpty, let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
             if let place = d.string(forKey: "shotEdit"), let f = d.object(forKey: "shotArrived") == nil ? upcoming.first : flights.first(where: { $0.number == "OS111" }) { editing = Edit(flight: f, start: FlightEditView.Start(rawValue: place) ?? .top) }
             if d.bool(forKey: "shotSteps") { openShotSteps() }
             guard d.string(forKey: "shotEdit") != nil || d.bool(forKey: "shotSteps") else { continue }
-            try? await Task.sleep(for: .milliseconds(1200))
+            // Auf langsamen Macs braucht das Blatt länger: jedes Mal mehr Geduld.
+            try? await Task.sleep(for: .milliseconds(1200 * i))
             // Ein Blatt, das zu früh aufgehen soll, verschluckt iOS manchmal: noch einmal.
             if !nav.sheetSeen { editing = nil; steps = nil }
         }

@@ -22,6 +22,10 @@ struct ManualFlightView: View {
         var id: String { rawValue }
     }
 
+    #if DEBUG
+    @Environment(AppNav.self) private var nav
+    #endif
+
     enum TimeSlot: String, CaseIterable { case departure, arrival, leave, boarding }
 
     /// Wischen darf nichts Getipptes und nichts Gescanntes verwerfen; dafür gibt es „Abbrechen“.
@@ -44,7 +48,7 @@ struct ManualFlightView: View {
                 route.padding(.top, 16)
                 travelDay
             }
-            .rand().padding(.bottom, 24)
+            .rand().padding(.bottom, 24).underHead()
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -70,14 +74,21 @@ struct ManualFlightView: View {
         #if DEBUG
         .task {
             guard ShotTime.isShot, UserDefaults.standard.string(forKey: "shotQuery") != nil else { return }
-            try? await Task.sleep(for: .milliseconds(700))
-            picking = .to
+            for i in 1..<9 where !nav.sheetSeen {
+                try? await Task.sleep(for: .milliseconds(700))
+                picking = .to
+                try? await Task.sleep(for: .milliseconds(1200 * i))
+                if !nav.sheetSeen { picking = nil }
+            }
         }
         #endif
         .onChange(of: time) { old, _ in if let old { settle(old) } }
         .interactiveDismissDisabled(Self.holdsInput(draft, opened: opened))
         .sheet(item: $picking) { side in
             AirportPicker(title: T(side == .from ? "manual.from" : "manual.to"), code: side == .from ? $draft.from : $draft.to)
+                #if DEBUG
+                .onAppear { nav.sheetSeen = true }
+                #endif
         }
     }
 

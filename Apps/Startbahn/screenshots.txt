@@ -24,7 +24,7 @@
 22-flug-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotFlight OS111
 23-flug-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -shotFlight OS111
 24-flug-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotFlight OS111 -shotDay 1 -shotClock 11:20
-25-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDay 0 -shotClock 9:41
+25-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top
 26-aendern-neue-abflugzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20
 27-aendern-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotEdit what -shotArrived 195 -shotDay 1 -shotClock 11:40
 28-flug-eintragen -shotStage 2 -seedDemo YES -startTab add

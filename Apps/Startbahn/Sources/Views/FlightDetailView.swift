@@ -239,7 +239,7 @@ struct FlightEditView: View {
             afterwards
             remove
         }
-        .rand().padding(.bottom, 24)
+        .rand().padding(.bottom, 24).underHead()
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 

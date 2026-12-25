@@ -273,7 +273,7 @@ struct RightsInfo: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .rand().padding(.bottom, 24)
+            .rand().padding(.bottom, 24).underHead()
         }
         .pinnedHead(head)
         .sheetLook()
@@ -391,8 +391,12 @@ struct RightsDetailView: View {
         let late = typeSize.isAccessibilitySize ? c.delay.map { T("rights.later", $0.hoursMinutes) } ?? "" : ""
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: c.title)
-            DotText([flight.displayNumber.unbroken, flight.townRoute, flight.scheduledDeparture.shortDay(in: zone), late, flight.sampleMark])
+            let number = flight.displayNumber.unbroken, day = flight.scheduledDeparture.shortDay(in: zone)
+            // Dort fehlt für die Strecke der Platz: Man hört sie, zu sehen ist sie in der Liste und unter „Ändern“.
+            DotText(typeSize.isAccessibilitySize ? [number + ", " + day, late, flight.sampleMark] : [number, flight.townRoute, day, flight.sampleMark])
                 .schrift(.t15).foregroundStyle(Palette.muted).padding(.top, 2)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([number, flight.townRoute, day, late, flight.sampleMark].filter { !$0.isEmpty }.joined(separator: ", "))
             if c.amount > 0 {
                 VStack(alignment: .leading, spacing: 2) {
                     BigAmount(Double(c.amount).money())
@@ -512,10 +516,10 @@ struct RightsDetailView: View {
     private func openShot() async {
         guard ShotTime.isShot else { return }
         guard UserDefaults.standard.string(forKey: "shotLetter") != nil else { nav.sheetSeen = true; return }
-        for _ in 0..<8 where !nav.sheetSeen {
+        for i in 1..<9 where !nav.sheetSeen {
             try? await Task.sleep(for: .milliseconds(800))
             writing = true
-            try? await Task.sleep(for: .milliseconds(1500))
+            try? await Task.sleep(for: .milliseconds(1500 * i))
             if !nav.sheetSeen { writing = false }
         }
     }

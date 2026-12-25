@@ -175,11 +175,12 @@ struct PageTitle: View {
 struct TitleBlock: View {
     let title: String
     var sub: String = ""
+    var schrift = Schrift.t15
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             PageTitle(text: title)
-            if !sub.isEmpty { Text(sub).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
+            if !sub.isEmpty { Text(sub).schrift(schrift).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
         }
     }
 }
@@ -283,13 +284,20 @@ struct SheetHead: View {
 /// Der Kopf eines Blatts bleibt beim Rollen stehen. Bei größter Schrift rollt er mit (`HeadInScroll`), sonst bliebe zu wenig Platz.
 private struct PinnedHead: ViewModifier {
     let head: SheetHead
+    /// Luft unter dem Kopf, damit gerollter Text nicht an der Unterzeile klebt. Der Inhalt beginnt um so viel höher (`underHead`).
+    static let gap: CGFloat = 12
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .top, spacing: 0) {
-            if !typeSize.isAccessibilitySize { head.rand().frame(maxWidth: .infinity).background(Palette.sheet) }
+            if !typeSize.isAccessibilitySize { head.rand().padding(.bottom, Self.gap).frame(maxWidth: .infinity).background(Palette.sheet) }
         }
     }
+}
+
+private struct UnderHead: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    func body(content: Content) -> some View { content.padding(.top, typeSize.isAccessibilitySize ? 0 : -PinnedHead.gap) }
 }
 
 struct HeadInScroll: View {
@@ -299,6 +307,8 @@ struct HeadInScroll: View {
 }
 
 extension View {
+    /// Für den Inhalt unter einem festen Kopf.
+    func underHead() -> some View { modifier(UnderHead()) }
     func pinnedHead(_ head: SheetHead) -> some View { modifier(PinnedHead(head: head)) }
 }
 

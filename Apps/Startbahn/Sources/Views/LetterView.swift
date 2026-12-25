@@ -35,7 +35,7 @@ struct LetterView: View {
                     if gap != nil { Note(text: T("letter.onlyHere")).id("note") }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .rand().padding(.bottom, 16)
+                .rand().padding(.bottom, 16).underHead()
                 // Tippen neben ein Feld schließt es.
                 .background(Color.clear.contentShape(Rectangle()).onTapGesture { gap = nil })
             }
