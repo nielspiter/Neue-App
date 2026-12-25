@@ -57,7 +57,8 @@ struct ThreadCanvas: View {
             guard let marker = ConversationBand.marker(at: ring, in: band, lane: lane, showsFlags: showsFlags, width: size.width) else { return }
             let color = ConversationBand.ringColor(marker.voice)
             // Er beginnt an der Unterkante: Der Punkt darüber bleibt frei.
-            let start = CGPoint(x: marker.dot.x, y: marker.rect.maxY - 1)
+            // In ein Stück, das zu schmal für den Punkt ist, läuft er ganz hinein: Sonst stünde seine Kante unten über.
+            let start = CGPoint(x: marker.dot.x, y: marker.radius > 0 ? marker.rect.maxY - 1 : min(marker.rect.minY + 1.5, marker.rect.maxY - 1))
             let path = ThreadPath.path(from: start, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         }
@@ -95,8 +96,14 @@ enum ThreadPath {
     static func path(from dot: CGPoint, turn: CGFloat, to bottom: CGFloat, box: CGPoint? = nil) -> Path {
         var path = Path()
         path.move(to: dot)
-        // Steht der Punkt schon am linken Rand, läuft der Faden fast gerade hinunter.
-        let arc = min(14, max(0, (dot.x - left) / 2))
+        let arc: CGFloat = 14
+        // Steht der Punkt schon fast am linken Rand, ist für zwei Bögen kein Platz: Der Faden schwingt weich hinüber.
+        if dot.x - left < 2 * arc {
+            path.addLine(to: CGPoint(x: dot.x, y: max(dot.y, turn - arc)))
+            path.addCurve(to: CGPoint(x: left, y: turn + arc), control1: CGPoint(x: dot.x, y: turn), control2: CGPoint(x: left, y: turn))
+            finish(&path, from: turn + arc, to: bottom, box: box)
+            return path
+        }
         path.addLine(to: CGPoint(x: dot.x, y: turn - arc))
         path.addQuadCurve(to: CGPoint(x: dot.x - arc, y: turn), control: CGPoint(x: dot.x, y: turn))
         path.addLine(to: CGPoint(x: left + arc, y: turn))
