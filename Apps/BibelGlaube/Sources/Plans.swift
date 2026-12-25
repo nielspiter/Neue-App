@@ -137,11 +137,57 @@ struct PlanProgress: Sendable {
         return day <= scheduledDay(now: now, calendar: calendar)
     }
 
+    /// Ist der nächste offene Tag wirklich morgen dran? (Wer vorausgelesen hat oder nachholt, bekommt kein falsches „Morgen“.)
+    func isNextTomorrow(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
+        currentDay == scheduledDay(now: now, calendar: calendar) + 1
+    }
+
     /// Neues Startdatum für „Aufholen“: Der nächste offene Tag wird der heutige Tag.
     func caughtUpStart(now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
         let day = currentDay ?? max(0, length - 1)
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -day, to: today) ?? today
+    }
+}
+
+/// Eine Zeile unter dem Planbuch: was heute und was danach dran ist. Reine Rechnung, getestet.
+struct PlanRow: Hashable {
+    enum Name: Hashable {
+        case today, tomorrow
+        /// „Tag 5“ (0-basiert), für offene Tage von früher und für Vorausgelesenes.
+        case day(Int)
+    }
+    let name: Name
+    /// Tag des Plans, 0-basiert; `nil` = für heute ist alles gelesen.
+    let day: Int?
+    /// Trägt den Knopf „Lesen“: immer der nächste offene Tag.
+    var isNext = false
+
+    var title: String {
+        switch name {
+        case .today: return T("tab.today")
+        case .tomorrow: return T("common.tomorrow")
+        case .day(let index): return T("plan.day", index + 1)
+        }
+    }
+
+    static func rows(_ progress: PlanProgress, now: Date = CoreClock.now, calendar: Calendar = .current) -> [PlanRow] {
+        guard let current = progress.currentDay else { return [] }
+        let today = progress.scheduledDay(now: now, calendar: calendar)
+        let open = progress.openDays(now: now, calendar: calendar)
+        if !open.isEmpty {
+            // Höchstens zwei offene Tage stehen einzeln da, sonst nur der erste: Die Zeile darüber nennt alle.
+            var rows = open.prefix(open.count > 2 ? 1 : 2).map { PlanRow(name: .day($0), day: $0, isNext: $0 == current) }
+            rows.append(PlanRow(name: .today, day: progress.completed.contains(today) ? nil : today))
+            return rows
+        }
+        if current == today {
+            var rows = [PlanRow(name: .today, day: current, isNext: true)]
+            if current + 1 < progress.length { rows.append(PlanRow(name: .tomorrow, day: current + 1)) }
+            return rows
+        }
+        let next: Name = progress.isNextTomorrow(now: now, calendar: calendar) ? .tomorrow : .day(current)
+        return [PlanRow(name: .today, day: nil), PlanRow(name: next, day: current)]
     }
 }
 
@@ -182,6 +228,17 @@ enum Shelf {
     /// Kapitel, bei dem es im Buch weitergeht: das erste ungelesene, sonst das erste.
     static func nextChapter(in code: String, read: Set<ChapterRef>) -> ChapterRef {
         Bible.chapters(of: code).first { !read.contains($0) } ?? ChapterRef(book: code, chapter: 1)
+    }
+
+    /// Die zuletzt gelesenen Bücher, die angefangen, aber noch nicht fertig sind; das neueste zuerst.
+    static func recent(_ dates: [String: Date], read: Set<ChapterRef>, most: Int = 2) -> [BookInfo] {
+        let shares = fractions(read: read)
+        let started = Bible.books.enumerated().filter { (shares[safe: $0.offset] ?? 0) > 0 && (shares[safe: $0.offset] ?? 0) < 1 }
+        let sorted = started.sorted { a, b in
+            let first = dates[a.element.code] ?? .distantPast, second = dates[b.element.code] ?? .distantPast
+            return first == second ? a.offset < b.offset : first > second
+        }
+        return sorted.prefix(most).map(\.element)
     }
 
     /// Gelesener Anteil je Buch (0 bis 1), Reihenfolge wie `Bible.books`.

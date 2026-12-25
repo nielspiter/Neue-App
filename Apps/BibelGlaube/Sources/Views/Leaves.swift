@@ -59,7 +59,7 @@ struct LeafStrip: View {
     }
 
     /// Gelesenes als zusammenhängende Stücke.
-    static func runs(_ filled: Set<Int>, count: Int) -> [Range<Int>] {
+    nonisolated static func runs(_ filled: Set<Int>, count: Int) -> [Range<Int>] {
         var result: [Range<Int>] = []
         for i in filled.sorted() where i >= 0 && i < count {
             if let last = result.last, last.upperBound == i {
@@ -118,14 +118,15 @@ struct ColorTab: View {
 }
 
 /// Ein Blatt mit Zahl (Tag eines Plans, Kapitel eines Tages oder Buchs). Überall dieselbe Sprache: Gold = gelesen, Blau = jetzt dran,
-/// hell = offen, blauer Rand = hätte schon gelesen sein sollen.
+/// hell = offen.
 struct LeafCell: View {
     let text: String
     let isDone: Bool
     let isCurrent: Bool
-    var isOverdue = false
     var height: CGFloat = 50
     var size: CGFloat = 17
+    /// Haken neben der Zahl, wo das Blatt breit genug ist: Gelesenes ist dann nicht nur an der Farbe zu erkennen.
+    var showsCheck = false
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 5, style: .continuous) }
@@ -137,23 +138,34 @@ struct LeafCell: View {
 
     private var ink: Color {
         if isCurrent { return Palette.onAccent }
-        if isDone { return Palette.onGold }
-        return isOverdue ? Palette.ink : Palette.muted
+        return isDone ? Palette.onGold : Palette.muted
     }
 
     var body: some View {
-        Text(text)
+        label
             .font(.system(size: min(size * scale, size * 1.5), weight: isCurrent ? .bold : .medium))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.55)
             .foregroundStyle(ink)
             .padding(.horizontal, 2)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(ground, in: shape)
-            .overlay {
-                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.accent, lineWidth: 2) }
-            }
             .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        if showsCheck && isDone && !isCurrent {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    Text(text)
+                    Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
+                }
+                .fixedSize()
+                Text(text).minimumScaleFactor(0.55)
+            }
+        } else {
+            Text(text).minimumScaleFactor(0.55)
+        }
     }
 }

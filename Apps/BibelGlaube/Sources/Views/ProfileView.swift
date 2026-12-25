@@ -2,11 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“: alle 66 Bücher der Bibel auf einen Blick (golden = gelesener Anteil, Punkte = eigene Markierungen; Tipp öffnet das Buch),
-/// darunter Markierungen und Notizen, Gebete, Lesetage und Abzeichen und die Herkunft der Texte. Die Einstellungen stehen oben rechts.
+/// Profil „Ich“: die ganze Bibel als geschlossenes Buch, dessen Schnitt an den gelesenen Stellen golden ist, der Stand in Zahlen und die
+/// zuletzt gelesenen Bücher. Darunter alle 66 Bücher, Markierungen und Notizen, Gebete, Lesetage und Abzeichen und die Herkunft der Texte.
+/// Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
     @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var marks: [VerseMark]
     @Query private var prayers: [Prayer]
     @Query private var enrollments: [PlanEnrollment]
@@ -22,8 +22,10 @@ struct ProfileView: View {
                         RoundButton(symbol: "slider.horizontal.3", label: T("me.settings")) { nav.mePath = [.settings] }
                             .padding(.trailing, -8)
                     }
+                    // Das Bild beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
+                    .zIndex(1)
                     books
-                    links.padding(.top, 14)
+                    links
                     Text(T("me.local"))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
@@ -40,8 +42,9 @@ struct ProfileView: View {
         }
         .tint(Palette.accent)
         .onAppear {
-            // Bildschirmfotos: `-showSettings YES`, `-showDays YES`, `-showMarks YES`, `-showMyBook YES` (Johannes).
+            // Bildschirmfotos: `-showSettings YES`, `-showDays YES`, `-showShelf YES`, `-showMarks YES`, `-showMyBook YES` (Johannes).
             if ShotArgs.once("showSettings") { nav.mePath = [.settings] }
+            if ShotArgs.once("showShelf") { nav.mePath = [.shelf] }
             if ShotArgs.once("showDays") { nav.mePath = [.days] }
             if ShotArgs.once("showMarks") { nav.mePath = [.marks] }
             if ShotArgs.once("showMyBook") { nav.mePath = [.book("JHN")] }
@@ -53,6 +56,7 @@ struct ProfileView: View {
         switch route {
         case .settings: SettingsPage()
         case .prayers: PrayersPage()
+        case .shelf: ShelfPage()
         case .marks: MarksPage()
         case .bookmarks: MarkList(kind: .bookmarks)
         case .highlights: MarkList(kind: .highlights)
@@ -65,21 +69,81 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Die 66 Bücher
+    // MARK: Die ganze Bibel
 
     private var books: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        let shares = Shelf.fractions(read: read)
-        let tabs = Dictionary(grouping: BookTab.make(marks), by: \.book).mapValues { $0.map(\.color) }
+        let recent = Shelf.recent(ReadingLog.lastRead(chapters: readChapters, enrollments: enrollments), read: read)
         return VStack(alignment: .leading, spacing: 0) {
+            Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .padding(.horizontal, -24)
+                .padding(.top, -14)
+                // Dasselbe sagt und tut die Zeile „Alle 66 Bücher“.
+                .accessibilityHidden(true)
+            Text(T("book.chapters", read.count, Bible.totalChapters))
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .titleSize()
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 14)
             Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
                 .font(.body)
                 .foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            legend(tabs).padding(.top, 8)
-            shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs).padding(.top, 12)
-            shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, 13)
+                .padding(.top, 2)
+            if !recent.isEmpty { SectionLabel(T("picker.recent")).padding(.top, 18) }
+            VStack(spacing: 0) {
+                ForEach(recent, id: \.code) { info in
+                    link(.book(info.code), info.name, value: T("me.of", read.filter { $0.book == info.code }.count, info.chapters))
+                }
+            }
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .padding(.top, recent.isEmpty ? 18 : 6)
         }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Weitere Bereiche
+
+    private var links: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            link(.shelf, T("me.allBooks"))
+            link(.marks, T("me.searchAll"), value: "\(marks.count)")
+            link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
+            link(.days, T("me.days"), value: "\(Set(readingDays.map(\.dayKey)).count)")
+            link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
+        }
+    }
+
+    private func link(_ route: MeRoute, _ title: String, value: String? = nil) -> some View {
+        NavigationLink(value: route) { LineRow(title: title, value: value) }
+            .buttonStyle(.plain)
+            .hairlineBelow()
+    }
+}
+
+/// „Alle 66 Bücher“: jedes Buch der Bibel auf einen Blick (golden = gelesener Anteil, Punkte = eigene Markierungen). Tipp öffnet das Buch.
+private struct ShelfPage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query private var marks: [VerseMark]
+    @Query private var enrollments: [PlanEnrollment]
+    @Query private var readChapters: [ReadChapter]
+
+    var body: some View {
+        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        let shares = Shelf.fractions(read: read)
+        let tabs = Dictionary(grouping: BookTab.make(marks), by: \.book).mapValues { $0.map(\.color) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                legend(tabs).padding(.top, 8)
+                shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs).padding(.top, 14)
+                shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, 20)
+            }
+            .scrollEdges()
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
+        }
+        .subPage(T("me.allBooks"))
     }
 
     /// Was Gold und Punkte heißen. Die Punkte zeigen Farben, die es im Raster wirklich gibt.
@@ -132,23 +196,6 @@ struct ProfileView: View {
         if share > 0 { parts.append("\(Int((share * 100).rounded())) % \(T("week.read"))") }
         if isMarked { parts.append(T("legend.marked")) }
         return parts.joined(separator: ", ")
-    }
-
-    // MARK: Weitere Bereiche
-
-    private var links: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            link(.marks, T("me.searchAll"), value: "\(marks.count)")
-            link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
-            link(.days, T("me.days"), value: "\(Set(readingDays.map(\.dayKey)).count)")
-            link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
-        }
-    }
-
-    private func link(_ route: MeRoute, _ title: String, value: String) -> some View {
-        NavigationLink(value: route) { LineRow(title: title, value: value) }
-            .buttonStyle(.plain)
-            .hairlineBelow()
     }
 }
 

@@ -60,20 +60,83 @@ enum BookImage {
         return cache
     }()
 
-    static func load(_ name: String) -> UIImage? {
-        let key = name as NSString
+    /// `night`: Fassung für das dunkle Aussehen, aus derselben Datei gerechnet (`BookPixels.toNight`).
+    static func load(_ name: String, night: Bool = false) -> UIImage? {
+        let key = (night ? name + "-dunkel" : name) as NSString
         if let known = cache.object(forKey: key) { return known }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let data = try? Data(contentsOf: url),
-              let image = UIImage(data: data, scale: 3) else { return nil }
-        let ready = image.preparingForDisplay() ?? image
+        guard let image = file(name) else { return nil }
+        let toned = night ? BookPixels.night(name) : nil
+        let ready = toned ?? image.preparingForDisplay() ?? image
         cache.setObject(ready, forKey: key)
         return ready
+    }
+
+    /// Die Datei, wie sie im App-Paket liegt.
+    static func file(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data, scale: 3)
     }
 
     /// Bild mit lesbarer Schrift auf den Seiten: je Sprache eine Fassung mit deren Bibeltext.
     static func scene(_ name: String, language: String = AppLang.current) -> String { "buch-\(name)-\(language)" }
     static func ground(_ total: Int) -> String { "buch-\(total)-grund" }
     static func leaf(_ slot: Int, of total: Int, _ state: BookLeaf.State) -> String { "buch-\(total)-\(slot)-\(state.rawValue)" }
+}
+
+/// Rechnet auf den Bildpunkten der Buchbilder (RGBA, Farben schon mit der Deckung malgenommen).
+enum BookPixels {
+    static func context(_ name: String) -> CGContext? {
+        guard let image = BookImage.file(name)?.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let canvas = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        canvas.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return canvas
+    }
+
+    static func bytes(_ context: CGContext) -> UnsafeMutablePointer<UInt8>? {
+        context.data?.bindMemory(to: UInt8.self, capacity: context.bytesPerRow * context.height)
+    }
+
+    static func night(_ name: String) -> UIImage? {
+        guard let canvas = context(name) else { return nil }
+        toNight(canvas)
+        return canvas.makeImage().map { UIImage(cgImage: $0, scale: 3, orientation: .up) }
+    }
+
+    static func toNight(_ context: CGContext) {
+        guard let p = bytes(context) else { return }
+        for y in 0..<context.height {
+            var i = y * context.bytesPerRow
+            for _ in 0..<context.width {
+                let alpha = Int(p[i + 3])
+                if alpha > 0 {
+                    let c = nightColor(Int(p[i]), Int(p[i + 1]), Int(p[i + 2]), alpha: alpha)
+                    p[i] = UInt8(c.red)
+                    p[i + 1] = UInt8(c.green)
+                    p[i + 2] = UInt8(c.blue)
+                }
+                i += 4
+            }
+        }
+    }
+
+    /// Einband, Bändchen und das Blatt „jetzt dran“ werden heller (mindestens 3:1 auf dem dunklen Grund), weiße Seiten zehn Prozent
+    /// ruhiger, Gold bleibt, wie es ist.
+    static func nightColor(_ r: Int, _ g: Int, _ b: Int, alpha: Int = 255) -> (red: Int, green: Int, blue: Int) {
+        // Wie blau und wie golden der Bildpunkt ist, 0 bis 256, unabhängig von seiner Deckung.
+        let toBlue: Int = (b - max(r, g)) * 255 / alpha
+        let toGold: Int = (r - b) * 255 / alpha
+        let blueness: Int = min(256, max(0, (toBlue - 16) * 256 / 36))
+        let goldness: Int = min(256, max(0, (toGold - 20) * 256 / 40))
+        // 230/256 sind 90 Prozent.
+        let keep: Int = 230 + 26 * max(blueness, goldness) / 256
+        func tone(_ value: Int, _ lift: Int) -> Int {
+            let base: Int = value * keep / 256
+            let plus: Int = lift * blueness * alpha / 65280
+            return min(alpha, base + plus)
+        }
+        return (red: tone(r, 46), green: tone(g, 45), blue: tone(b, 58))
+    }
 }
 
 /// Wo die Spitzen der stehenden Blätter im Bild liegen (393 × 330 pt, aus derselben Rechnung wie die Bilder), und wo ihre Zahlen stehen.
@@ -137,6 +200,7 @@ struct BookPicture: View {
     var isLarge = false
     /// Auswahl beim Tippen auf ein Blatt (lesen, abhaken).
     var menu: ((BookLeaf) -> AnyView)?
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Color.clear
@@ -183,7 +247,7 @@ struct BookPicture: View {
 
     @ViewBuilder
     private func layer(_ name: String) -> some View {
-        if let image = BookImage.load(name) { Image(uiImage: image).resizable() }
+        if let image = BookImage.load(name, night: colorScheme == .dark) { Image(uiImage: image).resizable() }
     }
 
     private func labels(_ scale: CGFloat) -> some View {
@@ -200,7 +264,7 @@ struct BookPicture: View {
         let spot = BookTips.label(slot, of: leaves.count, isNow: isNow)
         let color: Color = isNow ? Palette.accent : (leaf.state == .read ? Palette.ink : Palette.muted)
         return Text(leaf.label)
-            .font(.system(size: isNow || isLarge ? 24 : 18, weight: isNow ? .bold : .medium))
+            .font(.system(size: isLarge ? 30 : (isNow ? 24 : 18), weight: isNow ? .bold : .medium))
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -228,9 +292,10 @@ struct BookPicture: View {
 /// Ein fertiges Buchbild über die volle Breite (Begrüßung, Tag geschafft, Plus). Reine Zierde, der Text daneben sagt dasselbe.
 struct BookScene: View {
     let name: String
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        if let image = BookImage.load(name) {
+        if let image = BookImage.load(name, night: colorScheme == .dark) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()

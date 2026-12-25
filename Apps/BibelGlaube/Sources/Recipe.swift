@@ -208,7 +208,7 @@ enum Palette {
     /// Ungelesenes Blatt als Fläche.
     static let leaf = dynamic(0xF1F2F6, 0x24262E)
     /// Gold: heißt überall „gelesen“, nie etwas anderes und nie für Text.
-    static let gold = dynamic(0xE6B647, 0xE0AC4E)
+    static let gold = dynamic(0xFFD05A, 0xF2C04F)
     /// Schrift und Haken auf Gold (10:1).
     static let onGold = dynamic(0x111318, 0x0B0B0F)
     /// Gewählter Vers: grau, damit er nie wie die blaue Markierung aussieht.

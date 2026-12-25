@@ -104,7 +104,7 @@ enum DiscoverRoute: Hashable {
 
 /// Seiten unter „Ich“.
 enum MeRoute: Hashable {
-    case settings, prayers, marks, bookmarks, highlights, notes, days, about, privacy
+    case settings, prayers, shelf, marks, bookmarks, highlights, notes, days, about, privacy
     case book(String)
     case color(Int)
 }
@@ -166,7 +166,36 @@ struct AdaptiveStack<Content: View>: View {
     }
 }
 
+/// Sehr große Schrift: Ein langes Wort („Barmherzigkeit“) macht die Schrift nur so klein, dass es ganz in eine Zeile passt, statt mitten
+/// im Wort umzubrechen.
+@MainActor
+enum WordFit {
+    static func size(_ text: String, wanted: CGFloat, weight: UIFont.Weight = .regular, room: CGFloat? = nil) -> CGFloat {
+        let space = room ?? UIScreen.main.bounds.width - 48
+        let font = UIFont.systemFont(ofSize: wanted, weight: weight)
+        // Das geschützte Leerzeichen trennt keine Zeile.
+        let words = text.split { $0 == " " || $0 == "\n" || $0 == "-" }
+        let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard widest > space, widest > 0 else { return wanted }
+        return (wanted * space / widest).rounded(.down)
+    }
+}
+
+/// Schriftgröße für ganzseitige Ansichten, die über einer Seite mit begrenzter Größe erscheinen (Bezahlseite, Tag geschafft): die Größe,
+/// die auf dem iPhone wirklich eingestellt ist.
+private struct FullTypeSize: ViewModifier {
+    func body(content: Content) -> some View {
+        content.environment(\.dynamicTypeSize, DynamicTypeSize(UIApplication.shared.preferredContentSizeCategory) ?? .large)
+    }
+}
+
 extension View {
+    func fullTypeSize() -> some View { modifier(FullTypeSize()) }
+
+    /// Die Leser- und Listenseiten wachsen bis „Bedienungshilfen 3“: Darüber brächen lange Buchnamen mitten im Wort. Der Bibeltext
+    /// lässt sich im Leser über „Aa“ noch weiter vergrößern.
+    func listTypeSize() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility3) }
+
     /// Grund für ganze Bildschirme.
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
@@ -517,7 +546,7 @@ struct LineRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let value { Text(value).font(.subheadline).foregroundStyle(Palette.muted) }
+                if let value { Text(value).font(.body).foregroundStyle(Palette.muted) }
             }
             if chevron { RowArrow() }
         }
@@ -545,7 +574,33 @@ private struct InkButtonBody: View {
             .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
             .padding(.horizontal, 24)
             .frame(minHeight: 44)
-            .background(fill, in: Capsule())
+            // Eine Zeile ergibt eine Pille, zwei Zeilen bei sehr großer Schrift eine Fläche mit gleich runden Ecken.
+            .background(fill, in: RoundedRectangle(cornerRadius: 44))
+    }
+}
+
+/// Beschriftung eines Hauptknopfs: eine Zeile; in den Bedienungshilfen-Größen wächst sie voll mit und bricht zwischen Wörtern um.
+struct InkTitle: View {
+    let text: String
+    var lines = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 18
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            let room = UIScreen.main.bounds.width - 100
+            Text(text)
+                .font(.system(size: WordFit.size(text, wanted: min(size, 53), weight: .semibold, room: room), weight: .semibold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 18)
+                .frame(maxWidth: .infinity, minHeight: 56)
+        } else {
+            Text(text)
+                .lineLimit(lines)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 56)
+        }
     }
 }
 

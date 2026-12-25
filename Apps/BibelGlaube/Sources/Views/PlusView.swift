@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import StoreKit
+import UIKit
 import PhotoCore
 
 /// Ein Abo, wie es auf der Bezahlseite steht: von Apple (`product`) oder, nur für automatische Bildschirmfotos, ein Beispiel.
@@ -11,6 +12,8 @@ struct PlusOffer: Identifiable {
     let price: String
     /// „Jahr“, „Monat“.
     let period: String
+    /// „pro Jahr“, „pro Monat“, unter dem Betrag.
+    let per: String
     let trialDays: Int
     /// Jahrespreis geteilt durch zwölf („2,08 €“), nur wenn das wirklich unter dem Monatspreis liegt.
     var perMonth: String?
@@ -37,7 +40,7 @@ enum PlusText {
         T("plus.first", day(chargeDay(trialDays: trialDays, now: now)).unbroken, price.unbroken)
     }
 
-    /// Ein Plan neben seinem Lesebändchen: Name und die Stelle von heute.
+    /// Ein Plan unter seinem Lesebändchen.
     struct PlanLine: Hashable {
         let plan: ReadingPlan
         /// Tag des Plans, 0-basiert.
@@ -47,7 +50,7 @@ enum PlusText {
 
     /// Drei Pläne für das Bild der Bezahlseite: zuerst die eigenen laufenden, dann Beispiele.
     static func lines(own: [PlanLine]) -> (lines: [PlanLine], isExample: Bool) {
-        let samples: [PlanLine] = [("psalmen30", 4), ("johannes21", 4), ("trost7", 2), ("markus16", 3)].compactMap { id, day in
+        let samples: [PlanLine] = [("psalmen30", 4), ("trost7", 2), ("johannes21", 4), ("markus16", 3)].compactMap { id, day in
             PlanCatalog.plan(id).map { PlanLine(plan: $0, day: day) }
         }
         let mine = Array(own.prefix(3))
@@ -78,7 +81,7 @@ enum PlusText {
     }
 }
 
-/// Bezahlseite „Lucevia Plus“: Ein Buch mit drei Lesebändchen zeigt, was Plus bringt, nämlich mehrere Pläne nebeneinander (die eigenen,
+/// Bezahlseite „Lucevia Plus“: Eine Bibel mit drei Lesebändchen zeigt, was Plus bringt, nämlich mehrere Pläne nebeneinander (die eigenen,
 /// sonst als Beispiel benannt). Darunter zwei Sätze, beide Preise und ein Knopf. Eigene Seite der App statt der des Kerns, weil dort Datum
 /// und Anrede der iPhone-Sprache folgen (Wünsche an den Kern in APP.md). Gekauft wird über `Purchases` des Kerns, mit denselben Regeln:
 /// Der große Preis ist der abgebuchte Betrag, Jahr ist vorausgewählt, Schließen geht immer, kein zweites Angebot.
@@ -88,7 +91,7 @@ struct PlusPage: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var enrollments: [PlanEnrollment]
-    @ScaledMetric(relativeTo: .title2) private var headlineSize: CGFloat = 25
+    @ScaledMetric(relativeTo: .title2) private var headlineSize: CGFloat = 32
     @State private var selectedID: String?
     @State private var isBusy = false
     @State private var notice: Notice?
@@ -130,9 +133,17 @@ struct PlusPage: View {
     /// Standardschrift: Bild, Nutzen und Preise ohne Rollen; der Rest folgt darunter.
     @ViewBuilder
     private var content: some View {
+        headline.padding(.top, 3)
         planBook.padding(.horizontal, -24)
-        headline.padding(.top, 8)
-        offerRows.padding(.top, 14)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(T("plus.unlimited"))
+            Text(T("plus.sub"))
+        }
+        .font(.subheadline)
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 16)
+        offerRows.padding(.top, 18)
         // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
         facts.padding(.top, 72)
     }
@@ -152,22 +163,28 @@ struct PlusPage: View {
     }
 
     private var headline: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(T("plus.headline"))
-                .font(.system(size: min(headlineSize, 40), weight: .bold))
-                .tracking(-0.7)
+                .font(.system(size: headlineFit, weight: .bold))
+                .tracking(-0.9)
                 .foregroundStyle(Palette.ink)
+                .lineLimit(isLargeType ? nil : 2)
                 .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
-                // Neben dem Titel steht bei großer Schrift das Kreuz.
-                .padding(.trailing, isLargeType ? 44 : 0)
-            if !isLargeType { benefit }
+                // Neben dem Titel steht das Kreuz.
+                .padding(.trailing, isLargeType ? 44 : 60)
+            // Auch ohne Beispiele bleibt die Zeile frei, damit das Buch nicht springt.
+            if !isLargeType { Text(planLines.isExample ? T("plus.exampleThese") : " ").font(.body).foregroundStyle(Palette.muted) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    private var headlineFit: CGFloat {
+        WordFit.size(T("plus.headline"), wanted: min(headlineSize, 56), weight: .bold, room: UIScreen.main.bounds.width - (isLargeType ? 92 : 108))
+    }
+
     private var benefit: some View {
-        Text(T("plus.text") + " " + T("plus.sub"))
+        Text(T("plus.unlimited") + " " + T("plus.sub"))
             .font(.body)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -192,31 +209,26 @@ struct PlusPage: View {
         })
     }
 
-    /// Bild über die volle Breite, die Namen stehen rechts neben den Enden der drei Bändchen (Maße aus dem Bild, 393 pt breit).
+    /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans (Spalten aus dem Bild: 24 bis 336 von 393 pt).
     private var planBook: some View {
-        let shown = planLines
-        return Color.clear
-            .aspectRatio(393.0 / 322.0, contentMode: .fit)
-            .overlay(alignment: .top) { BookScene(name: "buch-plus") }
-            .overlay {
-                GeometryReader { geo in
-                    let scale = geo.size.width / 393
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(shown.isExample ? T("plus.example") : " ")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.muted)
-                            .frame(height: 24 * scale, alignment: .top)
-                        ForEach(shown.lines, id: \.self) { line in
-                            planLine(line).frame(height: 51 * scale, alignment: .top)
-                        }
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .dynamicTypeSize(...DynamicTypeSize.large)
-                    .frame(width: 189 * scale, alignment: .leading)
-                    .offset(x: 180 * scale, y: 140 * scale)
+        VStack(spacing: 2) {
+            BookScene(name: "buch-plus")
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(planLines.lines, id: \.self) { line in
+                    Text(line.plan.title)
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.large)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 21)
+            .padding(.trailing, 54)
+        }
     }
 
     /// Große Schrift: das Bild und darunter dieselben Pläne als Liste.
@@ -224,18 +236,12 @@ struct PlusPage: View {
         let shown = planLines
         return VStack(alignment: .leading, spacing: 14) {
             BookScene(name: "buch-plus").padding(.horizontal, -24)
-            if shown.isExample { Text(T("plus.example")).font(.footnote).foregroundStyle(Palette.muted) }
-            ForEach(shown.lines, id: \.self) { planLine($0) }
+            if shown.isExample { Text(T("plus.exampleThese")).font(.body).foregroundStyle(Palette.muted) }
+            ForEach(shown.lines, id: \.self) { line in
+                Text(line.plan.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func planLine(_ line: PlusText.PlanLine) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(line.plan.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(T("plus.today", line.passage)).font(.subheadline).foregroundStyle(Palette.muted)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Preise
@@ -257,12 +263,13 @@ struct PlusPage: View {
             let config = purchases.config
             func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
             var list = [PlusOffer(id: config.yearlyID, title: year, price: money(config.sampleYearlyPrice),
-                                  period: CoreText.current("period.year"), trialDays: config.trialDays,
+                                  period: CoreText.current("period.year"), per: T("plus.perYear"), trialDays: config.trialDays,
                                   perMonth: config.sampleYearlyPrice / 12 < config.sampleMonthlyPrice ? money(config.sampleYearlyPrice / 12) : nil,
                                   product: nil)]
             if let id = config.monthlyID {
                 list.append(PlusOffer(id: id, title: month, price: money(config.sampleMonthlyPrice),
-                                      period: CoreText.current("period.month"), trialDays: 0, product: nil))
+                                      period: CoreText.current("period.month"), per: T("plus.perMonthShort"), trialDays: 0,
+                                      product: nil))
             }
             return list
         }
@@ -271,11 +278,11 @@ struct PlusPage: View {
             let cheaper = purchases.monthly.map { p.price > 0 && p.price / 12 < $0.price } ?? false
             let share: Decimal = p.price / 12
             let perMonth: String? = cheaper ? share.formatted(p.priceFormatStyle) : nil
-            list.append(PlusOffer(id: p.id, title: year, price: p.displayPrice, period: CoreText.current("period.year"),
+            list.append(PlusOffer(id: p.id, title: year, price: p.displayPrice, period: CoreText.current("period.year"), per: T("plus.perYear"),
                                   trialDays: purchases.trialDays(for: p), perMonth: perMonth, product: p))
         }
         if let p = purchases.monthly {
-            list.append(PlusOffer(id: p.id, title: month, price: p.displayPrice, period: CoreText.current("period.month"),
+            list.append(PlusOffer(id: p.id, title: month, price: p.displayPrice, period: CoreText.current("period.month"), per: T("plus.perMonthShort"),
                                   trialDays: purchases.trialDays(for: p), product: p))
         }
         return list
@@ -308,7 +315,8 @@ struct PlusPage: View {
     /// Eine Zeile je Abo, das gewählte trägt den blauen Punkt.
     private func offerRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let layout: AnyLayout = typeSize.isAccessibilitySize
+        let stacked = typeSize.isAccessibilitySize
+        let layout: AnyLayout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return Button {
             Haptics.tick()
@@ -321,7 +329,7 @@ struct PlusPage: View {
                     .accessibilityHidden(true)
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(offer.title).fontWeight(.semibold)
+                        Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
                         if let perMonth = offer.perMonth {
                             Text(T("plus.perMonth", perMonth.unbroken))
                                 .font(.footnote)
@@ -330,13 +338,16 @@ struct PlusPage: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(offer.price.unbroken).font(.title2.weight(.medium))
+                    VStack(alignment: stacked ? .leading : .trailing, spacing: 1) {
+                        Text(offer.price.unbroken).font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                        Text(offer.per).font(.footnote).foregroundStyle(Palette.muted)
+                    }
                 }
             }
             .font(.body)
             .foregroundStyle(Palette.ink)
             .padding(.vertical, isLargeType ? 12 : 5)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 60)
             .hairlineBelow()
             .contentShape(Rectangle())
         }
@@ -357,6 +368,7 @@ struct PlusPage: View {
             if let days = selected?.trialDays, PlusText.canRemind(trialDays: days), promise != .none {
                 factRow(T(promise == .sure ? "plus.remind" : "plus.remindAsk"))
             }
+            factRow(T("plus.text"))
             factRow(T("paywall.free"))
         }
     }
@@ -449,8 +461,10 @@ struct PlusPage: View {
             Text(title)
                 .font(.footnote)
                 .foregroundStyle(Palette.muted)
-                .lineLimit(1)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -501,6 +515,6 @@ extension View {
     /// Öffnet die Bezahlseite über dieser Ansicht. Jede Stelle bringt ihre eigene mit, damit sie auch über einer schon
     /// geöffneten Vollbildseite („Tag geschafft“) erscheint.
     func plusPage(_ isPresented: Binding<Bool>) -> some View {
-        fullScreenCover(isPresented: isPresented) { PlusPage { isPresented.wrappedValue = false } }
+        fullScreenCover(isPresented: isPresented) { PlusPage { isPresented.wrappedValue = false }.fullTypeSize() }
     }
 }

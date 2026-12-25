@@ -22,7 +22,7 @@ struct BibelGlaubeApp: App {
             Group {
                 // `-shotQuestions YES` (nur Bildschirmfotos): gleich der Fragebogen.
                 if stage == 0 && !welcomed && !UserDefaults.standard.bool(forKey: "shotQuestions") {
-                    WelcomeView { withAnimation { welcomed = true } }.transition(.opacity)
+                    WelcomeView { withAnimation { welcomed = true } }.listTypeSize().transition(.opacity)
                 } else {
                     root
                 }
@@ -31,9 +31,6 @@ struct BibelGlaubeApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
-            // Größer als „Bedienungshilfen 3“ brächen lange Buchnamen mitten im Wort; der Bibeltext lässt sich im Leser
-            // über „Aa“ noch weiter vergrößern.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .id(textVersion)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: Achievements.badges)
@@ -61,7 +58,7 @@ struct BibelGlaubeApp: App {
                 if time == nil { Task { await ReminderPlanner.refresh() } }
             },
             plan: { answers, next in
-                FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next)
+                FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next).listTypeSize()
             },
             main: { RootView() }
         )

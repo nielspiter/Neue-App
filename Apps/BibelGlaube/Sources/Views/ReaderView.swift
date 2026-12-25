@@ -58,7 +58,7 @@ struct ReaderView: View {
             .plusPage($showPlus)
             .sheet(item: $compareTarget) { target in CompareView(ref: target) }
             .fullScreenCover(item: $finished) { done in
-                DayDoneView(planID: done.planID, day: done.day) { finished = nil }
+                DayDoneView(planID: done.planID, day: done.day) { finished = nil }.fullTypeSize()
             }
             .onAppear {
                 audio.onChapterEnd = { heard($0) }
@@ -357,7 +357,7 @@ struct ReaderView: View {
             nextButton(isRead: isRead).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .animation(.easeOut(duration: 0.4), value: isRead)
-        .padding(.top, 28)
+        .padding(.top, 40)
     }
 
     @ViewBuilder
@@ -598,7 +598,8 @@ struct ReaderView: View {
         return HStack(spacing: 9) {
             ForEach(leaves, id: \.ref) { leaf in
                 Button { nav.open(leaf.ref, plan: step.context) } label: {
-                    LeafCell(text: leaf.label, isDone: leaf.state == .read, isCurrent: leaf.ref == ref, height: 46)
+                    LeafCell(text: leaf.label, isDone: leaf.state == .read, isCurrent: leaf.ref == ref, height: 46,
+                             showsCheck: leaves.count <= 5)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(leaf.ref.label)

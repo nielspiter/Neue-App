@@ -424,7 +424,8 @@ final class BibelGlaubeTests: XCTestCase {
 
     /// Alle Buchbilder liegen im App-Paket und lassen sich laden: je Anzahl der Kapitel Grund und Blätter, je Sprache die beiden großen.
     func testBookImagesExist() throws {
-        var names = ["buch-plus"]
+        var names = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
+        for count in PlanBook.sets { names += ["weiss", "gold", "blau"].map { "mappe-\(count)-\($0)" } }
         for total in 1...BookLeaf.most {
             names.append(BookImage.ground(total))
             for slot in 0..<total {
@@ -435,13 +436,150 @@ final class BibelGlaubeTests: XCTestCase {
             names.append(BookImage.scene("einstieg", language: language))
             names.append(BookImage.scene("geschafft", language: language))
         }
-        XCTAssertEqual(Set(names).count, 1 + 7 + 28 * 3 + 16)
+        XCTAssertEqual(Set(names).count, 3 + 7 * 3 + 7 + 28 * 3 + 16)
         for name in names {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
         }
         let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(BookImage.load("buch-schnitt-gold")).size.height, GiltEdge.size.height, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(BookImage.load("mappe-30-weiss")).size.height, PlanBook.size.height, accuracy: 1)
+    }
+
+    /// Goldschnitt: Streifen stehen an der Stelle der gelesenen Kapitel und sind nie unsichtbar dünn.
+    func testGiltEdge() {
+        let total = Bible.totalChapters
+        XCTAssertTrue(GiltEdge.path([], total: total).isEmpty)
+        XCTAssertTrue(GiltEdge.path([0..<3], total: 0).isEmpty)
+        XCTAssertTrue(GiltEdge.runs(read: []).isEmpty)
+        XCTAssertEqual(GiltEdge.runs(read: Set(Bible.allChapters)), [0..<total])
+        XCTAssertEqual(GiltEdge.runs(read: [ChapterRef(book: "GEN", chapter: 1), ChapterRef(book: "REV", chapter: 22)]), [0..<1, (total - 1)..<total])
+        // Die ganze Bibel reicht von 5,5 bis 98 Prozent der Kante.
+        let left = GiltEdge.edges[0]
+        let whole = GiltEdge.path([0..<total], total: total).boundingRect
+        XCTAssertEqual(whole.minX, left[0].x, accuracy: 0.5)
+        XCTAssertEqual(GiltEdge.point(left, 0).y, left[0].y + (left[1].y - left[0].y) * 0.22, accuracy: 0.1)
+        XCTAssertEqual(GiltEdge.point(left, 1).y, left[3].y + (left[4].y - left[3].y) * 0.92, accuracy: 0.1)
+        // Ein einzelnes Kapitel, auch das letzte.
+        for run in [0..<1, 600..<601, (total - 1)..<total] {
+            let band = GiltEdge.band(run, total: total)
+            XCTAssertEqual(band.to - band.from, GiltEdge.least, accuracy: 0.0001)
+            XCTAssertGreaterThanOrEqual(band.from, 0)
+            XCTAssertLessThanOrEqual(band.to, 1.0001)
+        }
+    }
+
+    /// Planbuch: Jeder Plan hat ein Bild, und die Karte nennt genau so viele Blätter.
+    func testPlanBookMaps() throws {
+        for plan in PlanCatalog.all where plan.length <= 40 && plan.length > BookLeaf.most {
+            XCTAssertTrue(PlanBook.sets.contains(plan.length), plan.id)
+        }
+        for count in PlanBook.sets {
+            let map = try XCTUnwrap(PlanBook.map(count), "\(count)")
+            var seen = [Bool](repeating: false, count: 256)
+            for number in map { seen[Int(number)] = true }
+            XCTAssertEqual(seen.lastIndex(of: true), count)
+            // Bei ungerader Anzahl steht das mittlere Blatt genau auf der Kante und darf fehlen.
+            let missing = (1...count).filter { !seen[$0] }
+            XCTAssertTrue(missing.allSatisfy { count % 2 == 1 && $0 == (count + 1) / 2 }, "\(count): \(missing)")
+        }
+    }
+
+    func testPlanBookLeaves() {
+        let first = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
+        XCTAssertEqual(first.count, 30)
+        XCTAssertEqual(Array(first.prefix(6)), [.read, .read, .read, .read, .now, .open])
+        for length in [90, 365] {
+            let spans = (0..<30).map { PlanBook.span($0, of: 30, length: length) }
+            XCTAssertEqual(spans.reduce(0) { $0 + $1.count }, length)
+            XCTAssertEqual(spans.first?.lowerBound, 0)
+            XCTAssertEqual(spans.last?.upperBound, length)
+        }
+        // Golden erst, wenn alle Tage des Blatts gelesen sind.
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1], current: 2)[0], .now)
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[0], .read)
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[1], .now)
+        XCTAssertEqual(PlanBook.leaves(length: 365, done: [], current: nil), Array(repeating: .open, count: 30))
+        XCTAssertEqual(PlanBook.leaves(length: 365, done: Set(0..<365), current: nil), Array(repeating: .read, count: 30))
+    }
+
+    /// Die Kante zwischen zwei Farben ist gemischt, nicht treppig: Mitte vierfach, Nachbarn doppelt, Ecken einfach.
+    func testPlanBookSoftEdge() throws {
+        func shares(_ s: [UInt8]) -> [Int] {
+            s.withUnsafeBufferPointer { buffer in
+                let share = PlanBook.shares(buffer, at: 4, width: 3)
+                return [share.gold, share.blue]
+            }
+        }
+        XCTAssertEqual(shares([1, 1, 1, 1, 1, 1, 1, 1, 1]), [16, 0])
+        XCTAssertEqual(shares([0, 0, 2, 0, 0, 2, 0, 0, 2]), [0, 4])
+        XCTAssertEqual(shares([1, 1, 2, 1, 2, 2, 2, 2, 2]), [5, 11])
+        let leaves = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
+        let image = try XCTUnwrap(PlanBook.image(leaves, night: false))
+        XCTAssertEqual(image.size.width, PlanBook.size.width, accuracy: 0.5)
+        XCTAssertNotNil(PlanBook.known(leaves, night: false))
+        XCTAssertNil(PlanBook.known(PlanBook.leaves(length: 30, done: [], current: 7), night: true))
+    }
+
+    /// Dunkles Aussehen: das blaue Blatt hebt sich mit mindestens 3:1 vom Grund ab, Gold bleibt, Weiß wird ruhiger.
+    func testNightColors() {
+        func light(_ c: (red: Int, green: Int, blue: Int)) -> Double {
+            func part(_ value: Int) -> Double {
+                let x = Double(value) / 255
+                return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * part(c.red) + 0.7152 * part(c.green) + 0.0722 * part(c.blue)
+        }
+        let ground = light((red: 0x0B, green: 0x0B, blue: 0x0F)) + 0.05
+        XCTAssertGreaterThan((light(BookPixels.nightColor(0x2D, 0x3A, 0x9E)) + 0.05) / ground, 3)
+        XCTAssertGreaterThan((light(BookPixels.nightColor(0x25, 0x30, 0x80)) + 0.05) / ground, 3)
+        let gold = BookPixels.nightColor(0xFF, 0xD0, 0x5A)
+        XCTAssertEqual([gold.red, gold.green, gold.blue], [0xFF, 0xD0, 0x5A])
+        XCTAssertLessThan(BookPixels.nightColor(250, 250, 250).red, 235)
+        // Halb durchsichtige Kanten bleiben gültig (Farbe nie größer als Deckung).
+        let edge = BookPixels.nightColor(20, 25, 118, alpha: 120)
+        XCTAssertLessThanOrEqual(max(edge.red, edge.green, edge.blue), 120)
+    }
+
+    /// Zeilen unter dem Planbuch: heute und morgen, bei Rückstand die offenen Tage; „Lesen“ steht immer beim nächsten offenen Tag.
+    func testPlanRows() throws {
+        let cal = Calendar(identifier: .gregorian)
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 10)))
+        func rows(_ day: Int, _ completed: Set<Int>, length: Int = 30) -> [PlanRow] {
+            let start = cal.date(byAdding: .day, value: -day, to: now) ?? now
+            return PlanRow.rows(PlanProgress(length: length, startDate: start, completed: completed), now: now, calendar: cal)
+        }
+        XCTAssertEqual(rows(4, [0, 1, 2, 3]), [PlanRow(name: .today, day: 4, isNext: true), PlanRow(name: .tomorrow, day: 5)])
+        // Letzter Tag: kein Morgen.
+        XCTAssertEqual(rows(2, [0, 1], length: 3), [PlanRow(name: .today, day: 2, isNext: true)])
+        // Heute schon gelesen, und einen Tag vorausgelesen.
+        XCTAssertEqual(rows(4, [0, 1, 2, 3, 4]), [PlanRow(name: .today, day: nil), PlanRow(name: .tomorrow, day: 5)])
+        XCTAssertEqual(rows(4, [0, 1, 2, 3, 4, 5]), [PlanRow(name: .today, day: nil), PlanRow(name: .day(6), day: 6)])
+        // Zwei offene Tage einzeln, mehr nur mit dem ersten.
+        XCTAssertEqual(rows(6, [0, 1, 2, 3]), [PlanRow(name: .day(4), day: 4, isNext: true), PlanRow(name: .day(5), day: 5), PlanRow(name: .today, day: 6)])
+        XCTAssertEqual(rows(6, [0]), [PlanRow(name: .day(1), day: 1, isNext: true), PlanRow(name: .today, day: 6)])
+        XCTAssertEqual(rows(6, [0, 1, 2, 3, 6]).last, PlanRow(name: .today, day: nil))
+        XCTAssertTrue(rows(6, [0, 1, 2], length: 3).isEmpty)
+    }
+
+    /// „Zuletzt gelesen“: nur angefangene, nicht fertige Bücher, das neueste zuerst.
+    func testRecentBooks() throws {
+        let old = Date(timeIntervalSince1970: 1_000), new = Date(timeIntervalSince1970: 2_000)
+        let read = Set(Bible.chapters(of: "RUT")).union([ChapterRef(book: "GEN", chapter: 1), ChapterRef(book: "PSA", chapter: 1),
+                                                         ChapterRef(book: "JHN", chapter: 1)])
+        XCTAssertEqual(Shelf.recent(["RUT": new, "JHN": new, "GEN": old, "PSA": old], read: read).map(\.code), ["JHN", "GEN"])
+        XCTAssertTrue(Shelf.recent([:], read: []).isEmpty)
+    }
+
+    /// Sehr große Schrift: Ein langes Wort bestimmt die Größe, kurze Texte behalten sie.
+    @MainActor
+    func testWordFit() {
+        XCTAssertEqual(WordFit.size("Psalm 23", wanted: 53, room: 345), 53)
+        let small = WordFit.size("1. Thessalonicher lesen", wanted: 53, weight: .semibold, room: 297)
+        XCTAssertLessThan(small, 53)
+        XCTAssertGreaterThan(small, 30)
+        XCTAssertEqual(WordFit.size("", wanted: 20, room: 345), 20)
     }
 
     /// Die Zahlen am Buch stehen von links nach rechts, im Bild und mit Abstand zueinander.
@@ -563,7 +701,7 @@ final class BibelGlaubeTests: XCTestCase {
             PlusText.PlanLine(plan: try XCTUnwrap(PlanCatalog.plan(id)), day: day)
         }
         let none = PlusText.lines(own: [])
-        XCTAssertEqual(none.lines.map(\.plan.id), ["psalmen30", "johannes21", "trost7"])
+        XCTAssertEqual(none.lines.map(\.plan.id), ["psalmen30", "trost7", "johannes21"])
         XCTAssertTrue(none.isExample)
         XCTAssertFalse(none.lines.contains { $0.passage.isEmpty })
         let one = PlusText.lines(own: [try own("johannes21", 9)])
@@ -931,6 +1069,9 @@ final class StorageTests: XCTestCase {
         let read = ReadingLog.allRead(chapters: try c.fetch(FetchDescriptor<ReadChapter>()), enrollments: plans)
         XCTAssertEqual(Shelf.started(read: read), 8)
         XCTAssertEqual(Shelf.finished(read: read), 3)
+        XCTAssertEqual(read.count, 67)
+        let dates = ReadingLog.lastRead(chapters: try c.fetch(FetchDescriptor<ReadChapter>()), enrollments: plans)
+        XCTAssertEqual(Shelf.recent(dates, read: read).map(\.code), ["PSA", "JHN"])
         XCTAssertEqual(d.string(forKey: Prefs.lastBookKey), "PSA")
         XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>())), 3)
     }
@@ -1329,7 +1470,7 @@ final class CoreTextTests: XCTestCase {
         let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12)))
         d.set("fr", forKey: AppLang.key)
         XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 jours gratuits. Premier prélèvement le 29 décembre.")
-        for key in ["plus.text", "plus.sub", "book.noMarks", "days.none", "plans.freeNote", "prayer.freeNote", "plus.fine", "plus.remind", "plus.remindAsk", "plus.cancel", "plus.reminderBody", "paywall.free",
+        for key in ["plus.text", "plus.unlimited", "plus.sub", "plus.exampleThese", "book.noMarks", "days.none", "plans.freeNote", "prayer.freeNote", "plus.fine", "plus.remind", "plus.remindAsk", "plus.cancel", "plus.reminderBody", "paywall.free",
                     "core.paywall.unavailable", "core.settings.cancel.help", "core.settings.cancel.helpFree"] {
             XCTAssertNil(T(key).range(of: #"\b(vous|votre|vos)\b"#, options: [.regularExpression, .caseInsensitive]), key)
         }

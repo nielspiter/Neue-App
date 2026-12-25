@@ -1185,11 +1185,6 @@
   "en": "The whole Bible always stays free."
  },
  {
-  "key": "plus.example",
-  "de": "Beispiel mit drei Plänen",
-  "en": "Example with three plans"
- },
- {
   "key": "plus.first",
   "de": "Erste Abbuchung am %1$@: %2$@.",
   "en": "First charge on %1$@: %2$@."
@@ -1258,11 +1253,6 @@
   "key": "plans.openMany",
   "de": "%1$d Tage offen, ab Tag %2$d",
   "en": "%1$d days open, from day %2$d"
- },
- {
-  "key": "plans.readCount",
-  "de": "%d gelesen",
-  "en": "%d read"
  },
  {
   "key": "plans.freeNote",
@@ -1365,26 +1355,6 @@
   "en": "Day %1$d of %2$d, %3$d of %4$d chapters read"
  },
  {
-  "key": "plans.left",
-  "de": "Tag %1$d: noch %2$@",
-  "en": "Day %1$d, left to read: %2$@"
- },
- {
-  "key": "plans.passage",
-  "de": "Tag %1$d: %2$@",
-  "en": "Day %1$d: %2$@"
- },
- {
-  "key": "plans.todayIs",
-  "de": "Heute ist Tag %d.",
-  "en": "Today is day %d."
- },
- {
-  "key": "plans.span",
-  "de": "Tag %1$d bis %2$d",
-  "en": "Days %1$d to %2$d"
- },
- {
   "key": "me.days",
   "de": "Lesetage und Abzeichen",
   "en": "Reading days and badges"
@@ -1413,16 +1383,6 @@
   "key": "book.noMarks",
   "de": "In diesem Buch hast du noch nichts markiert oder notiert.",
   "en": "You have not highlighted or noted anything in this book yet."
- },
- {
-  "key": "plus.text",
-  "de": "Dazu beliebig viele Notizen und Gebete, und deine Notizen teilst du als Text.",
-  "en": "Plus unlimited notes and prayers, and you can share your notes as text."
- },
- {
-  "key": "plus.today",
-  "de": "heute %@",
-  "en": "today %@"
  },
  {
   "key": "short.GEN",
@@ -1753,6 +1713,56 @@
   "key": "short.REV",
   "de": "Offb",
   "en": "Rev"
+ },
+ {
+  "key": "me.allBooks",
+  "de": "Alle 66 Bücher",
+  "en": "All 66 books"
+ },
+ {
+  "key": "me.of",
+  "de": "%1$d von %2$d",
+  "en": "%1$d of %2$d"
+ },
+ {
+  "key": "plans.daysRead",
+  "de": "%1$d von %2$d Tagen gelesen",
+  "en": "%1$d of %2$d days read"
+ },
+ {
+  "key": "common.tomorrow",
+  "de": "Morgen",
+  "en": "Tomorrow"
+ },
+ {
+  "key": "plans.shiftShort",
+  "de": "Verschieben",
+  "en": "Move"
+ },
+ {
+  "key": "plus.exampleThese",
+  "de": "Zum Beispiel diese drei",
+  "en": "For example, these three"
+ },
+ {
+  "key": "plus.unlimited",
+  "de": "Dazu Notizen und Gebete ohne Grenze.",
+  "en": "Plus unlimited notes and prayers."
+ },
+ {
+  "key": "plus.perYear",
+  "de": "pro Jahr",
+  "en": "per year"
+ },
+ {
+  "key": "plus.perMonthShort",
+  "de": "pro Monat",
+  "en": "per month"
+ },
+ {
+  "key": "plus.text",
+  "de": "Mit Plus teilst du deine Notizen auch als Text.",
+  "en": "With Plus, you can also share your notes as text."
  },
  {
   "key": "book.GEN",

@@ -3,9 +3,9 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) mit allen Tagen als Blättern (golden = gelesen, blau = als Nächstes
-/// dran, blauer Rand = offen von früher) und demselben Hauptknopf wie auf „Heute“. Rückstand ohne Druck: welcher Tag heute ist und welche
-/// offen sind. Darunter alle Tage, weitere laufende Pläne und „Neuer Plan“ als eigene Seite.
+/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
+/// blau = als Nächstes dran). Darunter, was heute und morgen dran ist, mit „Lesen“ gleich in der Zeile. Rückstand ohne Druck: die offenen
+/// Tage und „Verschieben“. Darunter alle Tage, weitere laufende Pläne und „Neuer Plan“ als eigene Seite.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
@@ -36,23 +36,18 @@ struct PlansView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     TabTitle(title: T("tab.plans")) { EmptyView() }
                     if let e = selected, let plan = e.plan {
-                        planSection(e, plan: plan).padding(.top, 4)
+                        planSection(e, plan: plan)
                     } else {
                         Text(T("plans.none")).font(.body).foregroundStyle(Palette.muted).padding(.top, 8)
                     }
+                    if selected != nil { newPlanRow }
                     if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
                         ForEach(others) { e in
                             if let plan = e.plan { otherRow(e, plan: plan) }
                         }
                     }
-                    if selected == nil {
-                        PlanCatalogList().padding(.top, 20)
-                    } else {
-                        Button { nav.plansPath.append(AppNav.newPlans) } label: { LineRow(title: T("plans.new")) }
-                            .buttonStyle(.plain)
-                            .hairlineBelow()
-                    }
+                    if selected == nil { PlanCatalogList().padding(.top, 20) }
                     if !finished.isEmpty { finishedList.padding(.top, 26) }
                 }
                 .scrollEdges()
@@ -60,7 +55,6 @@ struct PlansView: View {
                 .padding(.bottom, 28)
             }
             .statusBarCover()
-            .bottomAction(isFixed: selected != nil && !isLarge, gap: 20) { NextChapterButton(enrollment: selected) }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: String.self) { id in
@@ -120,96 +114,146 @@ struct PlansView: View {
         }
     }
 
-    private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
-        let progress = e.progress
-        return VStack(alignment: .leading, spacing: 0) {
-            planTitle(plan)
-            Text(passage(e, plan: plan))
-                .font(.body)
-                .foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            if isLarge {
-                NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
-            }
-            days(e, plan: plan).padding(.top, 16)
-            if progress.behind(now: nav.today) > 0 { backlog(e, plan: plan).padding(.top, 14) }
-            Button { nav.plansPath.append(plan.id) } label: {
-                LineRow(title: T("plan.days"), value: T("plans.readCount", progress.doneCount))
-            }
+    private var newPlanRow: some View {
+        Button { nav.plansPath.append(AppNav.newPlans) } label: { LineRow(title: T("plans.new")) }
             .buttonStyle(.plain)
             .hairlineBelow()
-            .padding(.top, 4)
-        }
     }
 
-    /// „Tag 5: noch Psalm 23 bis 25“, ohne Angefangenes „Tag 5: Psalm 21 bis 25“, sonst „Heute schon gelesen“.
-    private func passage(_ e: PlanEnrollment, plan: ReadingPlan) -> String {
-        guard e.progress.isDue(now: nav.today), let index = e.progress.currentDay, let day = plan.days[safe: index] else {
-            return T("plans.doneToday")
-        }
-        let left = day.left { e.isPartDone(day: index, $0) }
-        if left.chapters.isEmpty || left.chapters.count == day.chapters.count { return T("plans.passage", index + 1, day.label) }
-        return T("plans.left", index + 1, left.label)
-    }
-
-    // MARK: Alle Tage als Blätter
-
-    @ViewBuilder
-    private func days(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
-        if plan.length <= 40 {
-            grid(e, plan: plan, columns: 6, gap: 7, height: 50, size: 17)
-        } else if plan.length <= 120 {
-            grid(e, plan: plan, columns: 10, gap: 5, height: 36, size: 13)
-        } else {
-            spans(e, plan: plan)
-        }
-    }
-
-    /// Je Tag ein Blatt. Tipp öffnet die Kapitel dieses Tages.
-    private func grid(_ e: PlanEnrollment, plan: ReadingPlan, columns: Int, gap: CGFloat, height: CGFloat, size: CGFloat) -> some View {
-        let current = e.progress.currentDay
-        let done = Set(e.completedDays)
-        let overdue = Set(e.progress.openDays(now: nav.today))
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns), spacing: gap) {
-            ForEach(plan.days, id: \.index) { day in
-                let isDone = done.contains(day.index)
-                Button { open(plan, day: day.index) } label: {
-                    LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == current, isOverdue: overdue.contains(day.index),
-                             height: height, size: size)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(T("plan.day", day.index + 1)), \(day.label)")
-                .accessibilityValue(isDone ? T("week.read") : (overdue.contains(day.index) ? T("plan.open") : ""))
-                .accessibilityAddTraits(day.index == current ? .isSelected : [])
+    private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let isBehind = e.progress.behind(now: nav.today) > 0
+        return VStack(alignment: .leading, spacing: 0) {
+            planBook(e, plan: plan)
+            planTitle(plan)
+            if isBehind {
+                backlog(e, plan: plan)
+            } else {
+                Text(T("plans.daysRead", e.progress.doneCount, plan.length))
+                    .font(.body)
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 16)
             }
+            rows(e, plan: plan)
+            Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
+                .buttonStyle(.plain)
+                .hairlineBelow()
         }
     }
 
-    /// Lange Pläne: je 30 Tage eine Zeile. Tipp öffnet „Alle Tage“.
-    private func spans(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+    // MARK: Planbuch
+
+    /// Alle Tage des Plans als stehende Blätter. Kurze Pläne (bis sieben Tage) nehmen das Buch von „Heute“. Tipp öffnet „Alle Tage“.
+    private func planBook(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let done = Set(e.completedDays)
         let current = e.progress.currentDay
         return Button { nav.plansPath.append(plan.id) } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(Array(stride(from: 0, to: plan.length, by: 30)), id: \.self) { from in
-                    let count = min(30, plan.length - from)
-                    let filled = Set(done.filter { $0 >= from && $0 < from + count }.map { $0 - from })
-                    let here = current.flatMap { $0 >= from && $0 < from + count ? $0 - from : nil }
-                    AdaptiveStack(spacing: 12) {
-                        Text(T("plans.span", from + 1, from + count))
-                            .font(.footnote)
-                            .monospacedDigit()
-                            .foregroundStyle(here == nil ? Palette.muted : Palette.ink)
-                            .frame(minWidth: 118, alignment: .leading)
-                        LeafStrip(count: count, filled: filled, current: here, height: 14, spacing: 2)
-                    }
+            Group {
+                if plan.length <= BookLeaf.most {
+                    BookPicture(leaves: shortLeaves(plan, done: done, current: current), showsLabels: false)
+                        .frame(maxWidth: 320)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 8)
+                } else {
+                    PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current))
+                        .frame(maxWidth: 520)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, -8)
+                        .padding(.bottom, 6)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, -24)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel(T("plan.days"))
-        .accessibilityValue(T("plans.readCount", e.progress.doneCount))
+        .accessibilityValue(T("plans.daysRead", e.progress.doneCount, plan.length))
+    }
+
+    private func shortLeaves(_ plan: ReadingPlan, done: Set<Int>, current: Int?) -> [BookLeaf] {
+        plan.days.compactMap { day -> BookLeaf? in
+            guard let ref = day.chapters.first else { return nil }
+            let state: BookLeaf.State = day.index == current ? .now : (done.contains(day.index) ? .read : .open)
+            return BookLeaf(ref: ref, label: "", state: state)
+        }
+    }
+
+    // MARK: Heute und morgen
+
+    private func rows(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let rows = PlanRow.rows(e.progress, now: nav.today)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(rows, id: \.self) { row in
+                if row.isNext, let day = row.day {
+                    Button { open(plan, day: day) } label: { dayRow(row, titles: rows.map(\.title), e: e, plan: plan) }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel("\(row.title), \(passage(row, e: e, plan: plan))")
+                        .accessibilityHint(T("action.read"))
+                } else {
+                    dayRow(row, titles: rows.map(\.title), e: e, plan: plan).accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    /// Bei der nächsten Stelle nur, was dort noch offen ist („Psalm 23 bis 25“).
+    private func passage(_ row: PlanRow, e: PlanEnrollment, plan: ReadingPlan) -> String {
+        guard let index = row.day, let day = plan.days[safe: index] else { return T("plans.doneToday") }
+        let left = day.left { e.isPartDone(day: index, $0) }
+        return left.chapters.isEmpty ? day.label : left.label
+    }
+
+    @ViewBuilder
+    private func dayRow(_ row: PlanRow, titles: [String], e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let text = passage(row, e: e, plan: plan)
+        if isLarge {
+            VStack(alignment: .leading, spacing: 4) {
+                rowTitle(row)
+                Text(text).fontWeight(row.isNext ? .semibold : .regular).foregroundStyle(Palette.ink)
+                if row.isNext { ReadPill(isWide: true).padding(.top, 6) }
+            }
+            .font(.body)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+            .hairlineBelow()
+        } else {
+            HStack(spacing: 16) {
+                // Alle Zeilen gleich breit eingerückt, so weit wie ihr längstes Wort.
+                ZStack(alignment: .leading) {
+                    ForEach(titles, id: \.self) { Text($0).fontWeight(.semibold).hidden() }
+                    rowTitle(row)
+                }
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 64, alignment: .leading)
+                Text(text)
+                    .fontWeight(row.isNext ? .semibold : .regular)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if row.isNext { ReadPill(isWide: false) }
+            }
+            .font(.body)
+            .padding(.vertical, 8)
+            .frame(minHeight: 58)
+            .contentShape(Rectangle())
+            .hairlineBelow()
+        }
+    }
+
+    private func rowTitle(_ row: PlanRow) -> some View {
+        Text(row.title)
+            .fontWeight(row.isNext ? .semibold : .regular)
+            .foregroundStyle(row.isNext ? Palette.accent : Palette.muted)
     }
 
     /// Weiterer laufender Plan: Name, Tag und Abschnitt, darunter seine Blätter, rechts „Lesen“. Tipp auf den Namen holt ihn nach oben.
@@ -243,20 +287,22 @@ struct PlansView: View {
         .hairlineBelow()
     }
 
-    /// Rückstand ohne Druck: welcher Tag heute wäre, welche Tage offen sind. „Plan verschieben“ fragt, ob der Plan nachrückt.
+    /// Rückstand ohne Druck: welche Tage offen sind. „Verschieben“ fragt, ob der Plan nachrückt.
     private func backlog(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
         let openDays = progress.openDays(now: nav.today)
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(T("plans.todayIs", progress.scheduledDay(now: nav.today) + 1) + " " + OpenDays.text(openDays) + ".")
+        return AdaptiveStack(spacing: 12) {
+            Text(OpenDays.text(openDays))
                 .font(.body)
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { showCatchUp = true } label: { LinkLabel(T("plans.shift")) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { showCatchUp = true } label: { LinkLabel(T("plans.shiftShort")) }
                 .buttonStyle(.plain)
+                .accessibilityLabel(T("plans.shift"))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .hairlineBelow()
+        .padding(.top, isLarge ? 0 : -8)
+        .padding(.bottom, 5)
         .confirmationDialog(T("plans.shift"), isPresented: $showCatchUp, titleVisibility: .visible) {
             Button(T("plans.shift")) {
                 e.catchUp(now: nav.today)
@@ -293,6 +339,24 @@ struct PlansView: View {
         let running = active.first { $0.planID == plan.id }
         guard let next = chapters.first(where: { running?.isPartDone(day: day, $0) != true }) ?? chapters.first else { return }
         nav.open(next, plan: .init(planID: plan.id, day: day))
+    }
+}
+
+/// „Lesen“ in der Zeile des nächsten Tages. Getippt wird die ganze Zeile.
+private struct ReadPill: View {
+    /// Sehr große Schrift: über die ganze Breite unter dem Text.
+    let isWide: Bool
+
+    var body: some View {
+        Text(T("action.read"))
+            .font(isWide ? .body.weight(.semibold) : .callout.weight(.semibold))
+            .foregroundStyle(Palette.onAccent)
+            .lineLimit(1)
+            .fixedSize(horizontal: !isWide, vertical: false)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 17)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 56 : 36)
+            .background(Palette.accent, in: Capsule())
     }
 }
 
@@ -526,6 +590,7 @@ struct DayDoneView: View {
     @State private var showPlus = false
     @ScaledMetric(relativeTo: .largeTitle) private var headlineSize: CGFloat = 44
     @ScaledMetric(relativeTo: .title3) private var verseSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
     /// Platz für Schlagzeile, Vers und Verweis unter dem Bild.
     @ScaledMetric(relativeTo: .body) private var textRoom: CGFloat = 206
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -553,9 +618,7 @@ struct DayDoneView: View {
                     headline.padding(.top, isLarge ? 20 : 4)
                     verse
                     if isLarge {
-                        doneButton
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                            .padding(.top, 16)
+                        doneButton.padding(.top, 16)
                     }
                     if showThought { thoughtField.padding(.vertical, 18) }
                     next.padding(.top, 12)
@@ -591,17 +654,21 @@ struct DayDoneView: View {
         }
     }
 
+    private var readRange: String { T("done.readRange", plan?.days[safe: day]?.label ?? "") }
+    private var headlineText: String {
+        enrollment?.progress.isFinished == true ? T("done.planHeadline") : T("done.headline", day + 1)
+    }
+
     private var headline: some View {
-        let isFinished = enrollment?.progress.isFinished == true
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(isFinished ? T("done.planHeadline") : T("done.headline", day + 1))
-                .font(.system(size: min(headlineSize, 56), weight: .bold))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(headlineText)
+                .font(.system(size: WordFit.size(headlineText, wanted: min(headlineSize, 56), weight: .bold), weight: .bold))
                 .tracking(-1.3)
                 .foregroundStyle(Palette.ink)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("done.readRange", plan?.days[safe: day]?.label ?? ""))
-                .font(.body)
+            Text(readRange)
+                .font(.system(size: WordFit.size(readRange, wanted: bodySize)))
                 .foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -610,8 +677,8 @@ struct DayDoneView: View {
     @ViewBuilder
     private var verse: some View {
         if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
-            Text(Bible.quoted(AppRecipe.keepLastWordsTogether(Bible.quote(text))))
-                .font(.system(size: min(verseSize, 32)))
+            Text(Bible.quoted(isLarge ? Bible.quote(text) : AppRecipe.keepLastWordsTogether(Bible.quote(text))))
+                .font(.system(size: WordFit.size(text, wanted: min(verseSize, 53))))
                 .lineSpacing(3)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -637,9 +704,11 @@ struct DayDoneView: View {
     private var next: some View {
         if let index = enrollment?.progress.currentDay, let nextDay = plan?.days[safe: index] {
             AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("done.next")).font(.body).foregroundStyle(Palette.muted)
+                Text(T(enrollment?.progress.isNextTomorrow() == true ? "common.tomorrow" : "done.next")).font(.body).foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(nextDay.label).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(nextDay.label)
+                    .font(.system(size: WordFit.size(nextDay.label, wanted: bodySize, weight: .semibold), weight: .semibold))
+                    .foregroundStyle(Palette.ink)
             }
             .padding(.vertical, 6)
             .frame(minHeight: 54)
@@ -664,10 +733,7 @@ struct DayDoneView: View {
 
     private var doneButton: some View {
         Button(action: finish) {
-            Text(hasThought ? T("done.saveClose") : T("common.done"))
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 56)
+            InkTitle(text: hasThought ? T("done.saveClose") : T("common.done"), lines: 2)
         }
         .buttonStyle(.ink)
     }

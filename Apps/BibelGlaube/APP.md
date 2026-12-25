@@ -15,13 +15,13 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
   Mit Abo: mehrere Lesepläne gleichzeitig, Notizen und Gebetsanliegen ohne Grenze, Notizen als Text teilen.
 - Texte: acht vollständige, gemeinfreie Übersetzungen, je Sprache eine (`LIZENZ.md`).
 - Markenzeichen: das aufgeschlagene Buch als gerechnetes Bild (`BookPicture`, `BookScene`, Dateien `Resources/Buch/*.webp`, selbst mit Blender gerechnet, keine fremden Bilder). Oben stehen die Kapitel des Tages (`BookLeaf`): golden = gelesen, blau = jetzt dran, weiß = offen. Tipp auf ein Blatt liest oder hakt ab, Tipp auf das Buch öffnet „Ich“. Aufbau: ein Grundbild je Anzahl (1 bis 7) und ein durchsichtiges Bild je Blatt und Zustand; die Lage der Zahlen steht in `BookTips` (aus derselben Rechnung).
-- Auf den Buchseiten steht je App-Sprache der gemeinfreie Bibeltext dieser Sprache (`buch-einstieg-<Sprache>`, `buch-geschafft-<Sprache>`); die übrigen Bilder zeigen nur angedeutete Zeilen und Kapitelzahlen.
-- Dieselbe Sprache im Kleinen: `LeafCell` (Tage, Kapitel), `LeafStrip`, `LeafMark`. Blauer Rand = offen von früher.
-- „Ich“: alle 66 Bücher als Raster mit gelesenem Anteil und Farbpunkten, Tipp öffnet das Buch. Datum, Serie, Lesetage und Abzeichen stehen unter „Lesetage und Abzeichen“, nicht mehr auf „Heute“ und „Tag geschafft“.
+- Auf den Buchseiten steht je App-Sprache der gemeinfreie Bibeltext dieser Sprache (`buch-einstieg-<Sprache>`, `buch-geschafft-<Sprache>`); die übrigen Bilder zeigen nur angedeutete Zeilen.
+- Dieselbe Sprache im Kleinen: `LeafCell` (Tage, Kapitel), `LeafStrip`, `LeafMark`.
+- „Ich“: die ganze Bibel als geschlossenes Buch (`GiltEdge`, `buch-schnitt-weiss/-gold`): Ihr Schnitt ist golden, wo Kapitel gelesen sind, an deren Stelle in der Bibel. Darunter der Stand, die zwei zuletzt gelesenen Bücher und die Listen. „Alle 66 Bücher“ (Raster mit Anteil und Farbpunkten) ist eine eigene Seite. Datum, Serie, Lesetage und Abzeichen stehen unter „Lesetage und Abzeichen“.
 - Haarlinie an Kopf und Fuß nur, solange Inhalt darunter durchrollt (`scrollEdges`, `bottomAction`, `bottomBar`, `subPage`).
 - Die Bezahlseite des Kerns ist nirgends erreichbar: Er öffnet sie nur aus Foto-Ablauf und Kern-Einstellungen, beides nutzt die App nicht; `-showPaywall` zeigt die eigene.
 - Lesen: große Stelle als Titel, Versnummern in der Randspalte, Markierung als eine runde Fläche (`MarkerGround`), im Plan-Tag unten dessen Kapitel, am Ende des Kapitels „Gelesen, weiter mit …“.
-- Pläne: alle Tage als Blätter (bis 40 groß, bis 120 klein, darüber je 30 Tage eine Zeile), „Neuer Plan“ als eigene Seite. Rückstand: „Heute ist Tag 7. Tag 5 und 6 offen.“ und „Plan verschieben“. Gratis-Grenzen (ein Plan, fünf Notizen, ein Gebet) stehen als „Plus“ da, bevor jemand tippt.
+- Pläne: ein Buch, dessen stehende Blätter die Tage sind (`PlanBook`, je Planlänge vier Dateien `mappe-N-*`, zur Laufzeit zusammengesetzt, Kanten weich gemischt; bis sieben Tage `BookPicture`, ab 41 Tagen stehen 30 Blätter für mehrere Tage). Darunter „Heute“ mit „Lesen“, „Morgen“, „Alle Tage“, „Neuer Plan“. Rückstand: „Tag 5 und 6 offen“ und „Verschieben“. Gratis-Grenzen (ein Plan, fünf Notizen, ein Gebet) stehen als „Plus“ da, bevor jemand tippt.
 - Entdecken: Suche, Thema des Tages, alle Themen. Gebete liegen unter „Ich“.
 - Unterseiten: eigener Kopf (`subPage`), Wischen vom Rand bleibt über `SwipeBack` erhalten, im Leser über eine eigene Geste.
 - Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
@@ -36,20 +36,21 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Markierungen aus der alten Zählung (FR, ES, NL, PL, je ein Vers DE und IT) rechnet `Upgrade` beim ersten Start einmal um (`umrechnung.txt`); fallen zwei auf
   einen Vers, werden Notizen aneinandergehängt. Vorsorge: Alle bisherigen Uploads zu TestFlight sind gescheitert, die alte Fassung lief auf keinem Gerät.
 - Der Start eines Leseplans zählt ebenso als Kalendertag (`PlanEnrollment.startKey`).
-- Schriftgröße: Die App wächst bis „Bedienungshilfen 3“; darüber brächen lange Buchnamen mitten im Wort. Der Bibeltext wächst im Leser über „Aa“ weiter.
+- Schriftgröße: „Heute“, „Tag geschafft“ und die Bezahlseite wachsen bis zur größten Stufe (`WordFit` hält lange Wörter in einer Zeile), alle anderen Seiten bis „Bedienungshilfen 3“ (`listTypeSize`). Der Bibeltext wächst im Leser über „Aa“ weiter.
+- Dunkel: Die Buchbilder werden beim Laden umgerechnet (`BookPixels.toNight`): Einband und blaues Blatt heller, Seiten ruhiger, Gold gleich. Keine zweiten Dateien.
 - Lesetage zählen als Kalendertag („2026-12-22“), nicht als Zeitpunkt: Reisen über Zeitzonen unterbrechen die Serie nicht.
 - Texte: nur `werkzeuge/texte.py` und `werkzeuge/sprachen/*.json` ändern, dann `python3 werkzeuge/texte.py`. Französisch und Portugiesisch duzen.
 
 ## Eigene Seiten statt der des Kerns
 - `WelcomeView` (Begrüßung): großes Buchbild; die Erklärseite des Kerns kann nur ein Symbol zeigen.
-- `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, ein Buch mit drei Lesebändchen für drei Pläne statt Funkelsymbol, alles bis zum Knopf auf einem Blick. Gekauft wird
+- `PlusView` (Bezahlseite): Datum und Anrede in der Sprache der App, eine geschlossene Bibel mit drei Lesebändchen für drei Pläne statt Funkelsymbol (drei Blautöne, weil Gold nur „gelesen“ heißt), alles bis zum Knopf auf einem Blick. Gekauft wird
   über `Purchases` des Kerns; dieselben Regeln (abgebuchter Betrag groß, Jahr vorausgewählt, Schließen immer möglich, kein zweites Angebot).
 - `SettingsView`: Zeilen mit Haarlinien ohne Kästen, Abo nach „Lesen“ mit drei gleichen Zeilen statt farbigem Band, „Alle Daten löschen“ ganz unten; alle Pflichtteile des Kerns sind enthalten.
 - Folge: Ändert der Kern diese drei Seiten, muss diese App von Hand nachziehen.
 
 ## Startargumente nur für Bildschirmfotos (mit `-seedDemo YES`)
 `-showPlus YES` (eigene Bezahlseite, Beispielpreise nur im Entwicklungsbau), `-shotScrollTo subscription`, `-shotReminderBlocked YES`,
-`-shotMorePlans YES` (zwei weitere laufende Pläne), `-shotBacklog YES` (zwei Tage Rückstand), `-showDayDone`, `-showMyBook`, `-showMarks`, `-showDays`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>` (`new` = Neuer Plan),
+`-shotMorePlans YES` (zwei weitere laufende Pläne), `-shotBacklog YES` (zwei Tage Rückstand), `-showDayDone`, `-showMyBook`, `-showShelf`, `-showMarks`, `-showDays`, `-showTools`, `-showCompare`, `-showEnd`, `-showPicker`, `-showPrayers`, `-showSettings` (je `YES`), `-showPlan <Kennung>` (`new` = Neuer Plan),
 `-shotDeleted YES` (alles gelöscht); ohne Beispieldaten: `-shotQuestions YES` (Begrüßung überspringen).
 Beispieldaten ersetzen vorhandene; die Uhr der App steht damit auf dem 27. Dezember 2026 (`DemoData.freezeClock`).
 

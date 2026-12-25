@@ -254,6 +254,23 @@ enum ReadingLog {
     static func allRead(chapters: [ReadChapter], enrollments: [PlanEnrollment]) -> Set<ChapterRef> {
         enrollments.reduce(into: Set(chapters.map(\.ref))) { $0.formUnion($1.readChapters) }
     }
+
+    /// Je Buch der Tag, an dem zuletzt darin gelesen wurde. Kapitel aus Plänen ohne eigenen Eintrag zählen am Kalendertag ihres Plan-Tags.
+    static func lastRead(chapters: [ReadChapter], enrollments: [PlanEnrollment], calendar: Calendar = .current) -> [String: Date] {
+        var result: [String: Date] = [:]
+        func note(_ book: String, _ date: Date) { result[book] = max(result[book] ?? .distantPast, date) }
+        for item in chapters { note(item.book, item.readAt) }
+        for enrollment in enrollments {
+            guard let plan = enrollment.plan else { continue }
+            let parts = enrollment.doneParts.compactMap { part in part.split(separator: ":").first.flatMap { Int($0) } }
+            let days = Set(enrollment.completedDays + parts)
+            for day in days {
+                let date = calendar.date(byAdding: .day, value: day, to: enrollment.progress.startDate) ?? enrollment.progress.startDate
+                for ref in plan.days[safe: day]?.chapters ?? [] { note(ref.book, min(date, CoreClock.now)) }
+            }
+        }
+        return result
+    }
 }
 
 /// Einmalige Umstellungen alter Daten beim ersten Start einer neuen Fassung. Nichts geht verloren.

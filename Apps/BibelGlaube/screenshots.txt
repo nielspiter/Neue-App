@@ -13,8 +13,10 @@ ich-leer -shotStage 2 -seedDemo YES -shotDeleted YES -startTab me
 03b-kapitelende -shotStage 2 -seedDemo YES -startTab bible -showEnd YES
 04-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
 05-ich -shotStage 2 -seedDemo YES -startTab me
+05b-alle-buecher -shotStage 2 -seedDemo YES -startTab me -showShelf YES
 06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES
-08-plaene -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES
+08-plaene -shotStage 2 -seedDemo YES -startTab plans
+08b-plaene-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES
 09-vers -shotStage 2 -seedDemo YES -startTab bible -showTools YES
 10-plaene-mehrere -shotStage 2 -seedDemo YES -startTab plans -shotMorePlans YES
 11-alle-tage -shotStage 2 -seedDemo YES -startTab plans -showPlan psalmen30
@@ -31,9 +33,13 @@ dunkel-01-einstieg -shotStage 0
 dunkel-02-heute -shotStage 2 -seedDemo YES -startTab today
 dunkel-03-lesen -shotStage 2 -seedDemo YES -startTab bible
 dunkel-05-ich -shotStage 2 -seedDemo YES -startTab me
+dunkel-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES
+dunkel-08-plaene -shotStage 2 -seedDemo YES -startTab plans
 light
 # Größte Schrift
 07-heute-gross -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-04-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-05-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-09-vers -shotStage 2 -seedDemo YES -startTab bible -showTools YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-08-plaene -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -42,3 +48,5 @@ fr-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -app.language fr -App
 fr-03b-kapitelende -shotStage 2 -seedDemo YES -startTab bible -showEnd YES -app.language fr -AppleLanguages (fr)
 pl-02-heute -shotStage 2 -seedDemo YES -startTab today -app.language pl -AppleLanguages (pl)
 pl-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -app.language pl -AppleLanguages (pl)
+nl-05-ich -shotStage 2 -seedDemo YES -startTab me -app.language nl -AppleLanguages (nl)
+pl-08-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pl -AppleLanguages (pl)

@@ -34,10 +34,11 @@ struct RootView: View {
         VStack(spacing: 0) {
             ZStack {
                 switch nav.tab {
-                case "bible": ReaderView()
-                case "plans": PlansView()
-                case "discover": DiscoverView()
-                case "me": ProfileView()
+                // „Heute“, „Tag geschafft“ und die Bezahlseite wachsen bis zur größten Stufe.
+                case "bible": ReaderView().listTypeSize()
+                case "plans": PlansView().listTypeSize()
+                case "discover": DiscoverView().listTypeSize()
+                case "me": ProfileView().listTypeSize()
                 default: TodayView()
                 }
             }
@@ -223,7 +224,9 @@ enum DemoData {
         context.insert(mark)
 
         for (book, chapters) in [("GEN", 1...9), ("RUT", 1...4), ("JON", 1...4), ("LUK", 1...3), ("JHN", 1...4), ("ROM", 7...8)] {
-            for chapter in chapters { context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: daysAgo(20))) }
+            // Johannes zuletzt, damit unter „Zuletzt gelesen“ immer dieselben Bücher stehen.
+            let date = daysAgo(book == "JHN" ? 6 : 20)
+            for chapter in chapters { context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: date)) }
         }
         for n in 0..<3 { context.insert(ReadingDay(day: daysAgo(n))) }
 
