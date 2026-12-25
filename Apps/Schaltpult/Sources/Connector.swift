@@ -49,7 +49,7 @@ final class Connector {
 
     // MARK: Suchen
 
-    /// Startet die Suche sofort neu, auch wenn gerade eine läuft („Jetzt ist er an“).
+    /// Startet die Suche sofort neu, auch wenn gerade eine läuft („Nochmal suchen“).
     func search() {
         searching?.cancel()
         phase = .searching; found = []; refound = nil

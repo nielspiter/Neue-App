@@ -708,7 +708,9 @@ final class DemoClient: TVClient {
     private var level = 18
     private var muted: Bool
     private var on = true
-    init(device: TVDevice, muted: Bool = false) { self.device = device; self.muted = muted }
+    /// `false`: verrät die Lautstärke nicht, wie viele echte Fernseher.
+    private let tells: Bool
+    init(device: TVDevice, muted: Bool = false, tells: Bool = true) { self.device = device; self.muted = muted; self.tells = tells }
     func connect(anew: Bool) async throws {}
     func send(_ key: TVKey) async throws {
         log.append(key)
@@ -720,7 +722,7 @@ final class DemoClient: TVClient {
     func type(_ text: String) async throws { typed += text }
     func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
     func launch(_ id: String) async throws {}
-    func volume() async throws -> TVVolume? { TVVolume(level: level, max: 100, muted: muted) }
+    func volume() async throws -> TVVolume? { tells ? TVVolume(level: level, max: 100, muted: muted) : nil }
     func isOn() async throws -> Bool? { on }
     func disconnect() {}
 

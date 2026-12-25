@@ -93,7 +93,6 @@ private struct Dialogs: ViewModifier {
 /// Blatt für Sätze, die beim Fernseher keinen Platz haben.
 private struct SentenceSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var size
     let sheet: TVStore.Sheet
 
     private var title: String? {
@@ -108,6 +107,16 @@ private struct SentenceSheet: View {
         }
     }
 
+    var body: some View { SentencePage(title: title, text: text) { dismiss() } }
+}
+
+/// Titel, Text, „Verstanden“: als Blatt von unten.
+struct SentencePage: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let title: String?
+    let text: String
+    let onDone: () -> Void
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -120,11 +129,11 @@ private struct SentenceSheet: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
-            MainButton(title: T("common.gotIt"), height: 56) { dismiss() }
+            MainButton(title: T("common.gotIt"), height: 56, action: onDone)
                 .padding(.horizontal, 24).padding(.vertical, 8).background(Palette.bg)
         }
         .pageBackground()
-        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(320)])
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(text.count > 150 ? 360 : 320)])
         .presentationCornerRadius(38)
         .presentationDragIndicator(.visible)
     }

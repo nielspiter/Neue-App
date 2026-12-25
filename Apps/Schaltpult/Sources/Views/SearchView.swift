@@ -25,12 +25,6 @@ struct SearchView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
-            if connector.phase == .searching || connector.phase == .idle {
-                MainButton(title: T("devices.on.now")) { connector.search() }
-                    .frame(maxWidth: 480)
-                    .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 28)
-                    .frame(maxWidth: .infinity)
-            }
         }
         .pageBackground()
         .onAppear(perform: begin)
@@ -39,6 +33,8 @@ struct SearchView: View {
             announce(now)
             // Treffer beim Hinzufügen stehen in „Geräte“ unter „Gefunden“.
             if isAdding && now == .found { nav.drop(.search) }
+            // Die Seite ohne laufende Suche hätte keinen Weg weiter: Wer sie sieht, bei dem wird gesucht.
+            if now == .idle { begin() }
         }
     }
 
@@ -69,15 +65,16 @@ struct SearchView: View {
         let tight = Screen.size.height < 700 && !large
         let tv = large ? CGSize(width: 130, height: 80) : (tight ? CGSize(width: 112, height: 70) : (low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)))
         let below: CGFloat = tight ? 22 : (low ? 28 : 44)
+        // In allen drei Zuständen steht der Fernseher an derselben Stelle.
+        let above: CGFloat = large ? 4 : (tight ? 8 : (Screen.size.height >= 800 ? 56 : 20))
         switch connector.phase {
         case .idle, .searching:
-            SearchingTV(size: tv).padding(.top, large ? 4 : (tight ? 8 : 20)).padding(.bottom, large ? 20 : below)
-            headline(T("devices.on.title"),
-                     nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("devices.on.sub"), Palette.sub, tight)
-            // Niemand muss die Suche abwarten: ruhige Zeilen, der blaue Knopf bleibt der eine.
+            SearchingTV(size: tv).padding(.top, above).padding(.bottom, large ? 20 : below)
+            headline(T("search.title"), nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("search.sub"), Palette.sub, tight)
+            // Kein Knopf, solange gesucht wird: Danach steht hier der Treffer oder „Nochmal suchen“. Abwarten muss es niemand.
             VStack(spacing: 0) { OtherWays(symbols: true, height: tight ? 48 : 56) }.padding(.top, large || tight ? 12 : (low ? 24 : 36))
         case .found:
-            picture(tv, still: false, below: below)
+            picture(tv, still: false, above: above, below: below)
             headline(T("devices.found"), nil, Palette.sub, tight)
             VStack(spacing: 0) {
                 FoundList()
@@ -87,22 +84,25 @@ struct SearchView: View {
             }
             .padding(.top, 24)
         case .nothing:
-            picture(tv, still: true, below: below)
+            picture(tv, still: true, above: above, below: below)
             headline(T("devices.none.title"), T("devices.none"), Palette.ink, tight)
             MainButton(title: T("devices.search.again")) { connector.search() }.padding(.vertical, 24)
             OtherWays(symbols: true)
         }
     }
 
-    private func picture(_ size: CGSize, still: Bool, below: CGFloat) -> some View {
+    private func picture(_ size: CGSize, still: Bool, above: CGFloat, below: CGFloat) -> some View {
         TVDrawing(size: size, line: 3, color: still ? Palette.sub : Palette.ink) { RestMark(height: size.height * 0.455, still: still) }
-            .padding(.top, 20).padding(.bottom, below)
+            .padding(.top, above).padding(.bottom, below)
             .accessibilityHidden(true)
     }
 
     private func headline(_ title: String, _ sub: String?, _ color: Color, _ tight: Bool) -> some View {
-        VStack(spacing: 8) {
-            Text(title).font(StyleFont.title(tight ? 26 : 32)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        // Bei normaler Schrift bleibt der Titel in einer Zeile.
+        let base = StyleFont.titlePoints(tight ? 26 : 32), room = min(Screen.size.width, 480) - 50
+        let points = textSize.isAccessibilitySize ? base : Fit.size([title], in: room, base)
+        return VStack(spacing: 8) {
+            Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             if let sub { Text(sub).font(StyleFont.text(17, .medium)).foregroundStyle(color) }
         }
         .multilineTextAlignment(.center)

@@ -96,8 +96,8 @@ private struct EntryPage: View {
     @State private var text = ShotArgs.has("typed") ? LocalNet.typed("192,168,178,40") : ""
     @FocusState private var focused: Bool
 
-    /// Zahlentastaturen mit Komma statt Punkt (Deutsch, Französisch …).
-    private var hasComma: Bool { Locale.current.decimalSeparator == "," }
+    /// Adresse: hat ihr eigenes Feld (`AddressField`), weil ihre Tastatur einen Punkt braucht.
+    @State private var isTyping = true
 
     private var isReady: Bool {
         switch kind {
@@ -117,8 +117,7 @@ private struct EntryPage: View {
                 if kind != .address { note(17).padding(.top, 8) }
                 if kind == .code { CodeField(text: $text, focused: $focused).padding(.top, 24) } else { field.padding(.top, 20) }
                 if kind == .address {
-                    if hasComma { Text(T("devices.manual.comma")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 14) }
-                    note(15).padding(.top, hasComma ? 6 : 14)
+                    note(15).padding(.top, 12)
                 }
                 MainButton(title: T(kind == .address ? "devices.manual.check" : "devices.connect"), action: go)
                     .disabled(!isReady || connector.isChecking)
@@ -131,12 +130,11 @@ private struct EntryPage: View {
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .onAppear { focused = true }
+        .onAppear { if kind != .address { focused = true } }
         // Falsch: Felder leeren, gleich noch einmal eingeben. Die Adresse bleibt stehen, dort fehlt oft nur eine Ziffer.
         .onChange(of: connector.fault) { _, new in
             guard let new else { return }
-            if kind != .address { text = "" }
-            focused = true
+            if kind == .address { isTyping = true } else { text = ""; focused = true }
             if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(new).post() }
         }
     }
@@ -165,20 +163,24 @@ private struct EntryPage: View {
     }
 
     private var field: some View {
-        TextField(T(title), text: $text, prompt: Text(verbatim: kind == .address ? T("devices.manual.example", "192.168.178.40") : "0000").foregroundColor(Palette.hint))
-            .keyboardType(kind == .address ? .decimalPad : .asciiCapable)
-            .textInputAutocapitalization(.never).autocorrectionDisabled()
-            .focused($focused)
-            .onSubmit(go)
-            .onChange(of: text) { _, new in
-                // Die deutsche Zahlentastatur hat ein Komma, die Adresse Punkte.
-                if kind == .address, LocalNet.typed(new) != new { text = LocalNet.typed(new) }
+        let active = kind == .address ? isTyping : focused
+        return Group {
+            if kind == .address {
+                AddressField(text: $text, isActive: $isTyping, points: StyleFont.points(22), label: T(title),
+                             example: T("devices.manual.example", "192.168.178.40"), onSubmit: go)
+            } else {
+                TextField(T(title), text: $text, prompt: Text(verbatim: "0000").foregroundColor(Palette.hint))
+                    .keyboardType(.asciiCapable)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .focused($focused)
+                    .onSubmit(go)
+                    .font(StyleFont.text(22, .medium)).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityLabel(T(title))
             }
-            .font(StyleFont.text(22, .medium)).monospacedDigit()
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 26).frame(minHeight: 60)
-            .overlay(RoundedRectangle(cornerRadius: 30, style: .circular).strokeBorder(focused ? Palette.blue : Palette.rim, lineWidth: focused ? 2.5 : 1.5))
-            .accessibilityLabel(T(title))
+        }
+        .padding(.horizontal, 26).frame(minHeight: 60)
+        .overlay(RoundedRectangle(cornerRadius: 30, style: .circular).strokeBorder(active ? Palette.blue : Palette.rim, lineWidth: active ? 2.5 : 1.5))
     }
 
     private func go() {

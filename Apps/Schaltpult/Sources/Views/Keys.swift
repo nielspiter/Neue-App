@@ -227,12 +227,21 @@ struct CloseButton: View {
 
 /// Seitentitel links, Schließen rechts.
 struct PageHead: View {
+    @Environment(\.dynamicTypeSize) private var size
     let title: String
     let onClose: () -> Void
 
+    /// Bei normaler Schrift bleibt der Titel in einer Zeile; nur wo er auch in 24 pt nicht passt, bricht er um.
+    private var points: CGFloat {
+        let base = StyleFont.titlePoints()
+        guard !size.isAccessibilitySize else { return base }
+        let one = Fit.size([title], in: Screen.size.width - 48 - 44 + 10 - 8, base, least: 0.1)
+        return one >= 23 ? one : base
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Text(title).font(StyleFont.title()).foregroundStyle(Palette.ink)
+            Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

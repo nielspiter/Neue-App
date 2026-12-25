@@ -44,12 +44,13 @@ private func warte(_ s: Double = 8, _ bedingung: @escaping () async -> Bool, fil
 /// Wie `warte`, aber ohne diesen Schritt ist der Rest des Tests sinnlos: Der Fehler beendet ihn.
 private struct Hängt: Error, CustomStringConvertible { let description: String }
 
-private func brauche(_ was: String, _ bedingung: @escaping () async -> Bool) async throws {
+private func brauche(_ was: String, lage: () async -> String = { "" }, _ bedingung: @escaping () async -> Bool) async throws {
     for _ in 0..<160 {
         if await bedingung() { return }
         try await Task.sleep(nanoseconds: 50_000_000)
     }
-    throw Hängt(description: "Nach 8 s nicht eingetreten: \(was)")
+    let stand = await lage()
+    throw Hängt(description: "Nach 8 s nicht eingetreten: \(was). \(stand)")
 }
 
 /// Alle Geräte und Schriftstufen: nichts überlappt, alles liegt auf dem Schirm, jede Tippfläche hat mindestens 44 pt.
@@ -152,6 +153,48 @@ final class MasseTests: XCTestCase {
         } }
     }
 
+    /// Runde 10, 1: Im Fernseher der Kamera steht nie ein Wort und liegt nie eine Taste, auf keinem iPhone und in keiner Schrift.
+    func testKameraRahmen() {
+        for (w, h, top) in schirme where w < 500 { for satz in [CGFloat(26), 40, 70] {
+            let l = CameraLayout(size: CGSize(width: w, height: h), safeTop: top, safeBottom: h > 700 || (w == 320 && h > 600) ? 34 : 0, sentence: satz), was = "\(w)x\(h) \(satz)"
+            XCTAssertEqual(l.frame.width / l.frame.height, 1.6, accuracy: 0.001, was)
+            XCTAssertEqual(l.frame.midX, w / 2, accuracy: 0.01, was)
+            let tv = CGRect(x: l.frame.minX, y: l.frame.minY, width: l.frame.width, height: l.frame.height * 1.1)
+            let rest = [("Kopf", l.top), ("Knopf darunter", l.hint), ("Auslöser", l.shutter), ("Datenhinweis", l.data)]
+            pruefe([("Rahmen", tv)] + rest, breite: w, hoehe: h, oben: top, was)
+            XCTAssertLessThan(l.sentence.maxY, l.frame.minY, was)
+            XCTAssertGreaterThan(l.sentence.minY, l.top.maxY, was)
+        } }
+    }
+
+    /// Runde 10, 3: Große Tasten: über und unter dem Fernseher gleich viel Luft.
+    func testTafelFernseherSitztMittig() {
+        for (w, h, top) in schirme where h >= 750 { for large in [false, true] {
+            let l = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(w)x\(h) \(large)"
+            let oben = l.tv.minY - (l.headY + (large ? 20 : 18)), unten = l.volume.minY - l.tv.maxY - 0.1 * l.tv.height
+            XCTAssertEqual(oben, unten, accuracy: 0.5, was)
+            XCTAssertGreaterThanOrEqual(oben, 11, was)
+        } }
+    }
+
+    /// Runde 10, 6: Die Ton-Säule füllt sich genau bis zur gemeldeten Lautstärke; stumm, aus oder nichts gemeldet: leer.
+    func testTonSaeuleIstDerPegel() {
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 18, max: 100), lit: true), 0.18, accuracy: 0.0001)
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 7, max: 50), lit: true), 0.14, accuracy: 0.0001)
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 100, max: 100), lit: true), 1)
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 0, max: 100), lit: true), 0)
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 18, max: 100, muted: true), lit: true), 0)
+        XCTAssertEqual(VolumePillar.level(TVVolume(level: 18, max: 100), lit: false), 0)
+        XCTAssertEqual(VolumePillar.level(nil, lit: true), 0, "nie erfunden")
+        // Die Zeichen bleiben in der Säule und lassen der Zahl in der Mitte Platz.
+        for (w, h, top) in schirme { for large in [false, true] {
+            let hoch = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large).pillarHeight
+            let rand = hoch / 4 - PillarMetrics.shift(hoch)
+            XCTAssertGreaterThanOrEqual(rand, 34, "\(hoch)")
+            XCTAssertGreaterThanOrEqual(hoch / 2 - rand - PillarMetrics.symbol(large) / 2, large && hoch >= 250 ? 40 : 36, "\(hoch)")
+        } }
+    }
+
     func testVorgabeBei393() {
         let l = PultLayout(size: CGSize(width: 393, height: 852), safeTop: 59, large: false)
         XCTAssertEqual(l.channel, CGRect(x: 16, y: 112, width: 108, height: 300))
@@ -188,13 +231,15 @@ final class WortTests: XCTestCase {
             let saeule = 108 - PillarMetrics.air
             for k in ["pult.channel", "pult.volume.short"] { passt([k], saeule, 17, .semibold, 0.85); passt([k], saeule, 26, .semibold, 0.5) }
             passt(["key.mute"], 62, 16, .semibold, 0.7)
-            // „Ton einschalten“: zwei Zeilen in der Kapsel, nie drei, nie abgeschnitten.
-            let einschalten = EchoText(t("key.unmute"), size: 15).lines
-            XCTAssertEqual(einschalten.count, 2, "\(code) \(einschalten)")
-            for (breite, groesse) in [(108, 15), (108, 19), (107, 15), (107, 19)] as [(CGFloat, CGFloat)] {
-                let s = Fit.size(einschalten, in: breite - MuteKey.air, groesse, least: 0.6)
-                XCTAssertGreaterThanOrEqual(s, 12, code)
-                for w in einschalten { XCTAssertLessThanOrEqual(Fit.width(w, s), breite - MuteKey.air + 0.5, "\(code) „\(w)“") }
+            // „Ton einschalten“ und „Ton ein / aus“: zwei Zeilen in der Kapsel, nie drei, nie abgeschnitten.
+            for k in ["key.unmute", "key.sound"] {
+                let zeilen = EchoText(t(k), size: 15).lines
+                XCTAssertEqual(zeilen.count, 2, "\(code) \(zeilen)")
+                for (breite, groesse) in [(108, 15), (108, 19), (107, 15), (107, 19)] as [(CGFloat, CGFloat)] {
+                    let s = Fit.size(zeilen, in: breite - MuteKey.air, groesse, least: 0.6)
+                    XCTAssertGreaterThanOrEqual(s, 12, code)
+                    for w in zeilen { XCTAssertLessThanOrEqual(Fit.width(w, s), breite - MuteKey.air + 0.5, "\(code) „\(w)“") }
+                }
             }
             // Farbtasten: Wort unter dem Punkt, mit Luft an beiden Seiten.
             for w in [CGFloat(361), 343, 288] { passt(["key.red", "key.green", "key.yellow", "key.blue"], ColorKeys.room(w), 19, .semibold, 0.55) }
@@ -240,7 +285,7 @@ final class WortTests: XCTestCase {
     func testAlleSaetzeSindDa() {
         let fehler: [TVError] = [.noTV, .notReachable, .denied, .needsPairing, .unsupportedKey, .unsupportedModel, .noField, .powerOff, .timeout, .protocolError("")]
         let keys = fehler.map(\.messageKey) + AppNav.shortcuts(for: .lg).map(\.titleKey) + TVBrand.allCases.flatMap(Guide.steps)
-            + ["check.wifi.off", "check.wifi.other", "check.reach.fail", "check.allow.fail", "check.allow.try", "check.try", "devices.manual.comma", "check.allow.pending", "check.speed.slow",
+            + ["check.wifi.off", "check.wifi.other", "check.reach.fail", "check.allow.fail", "check.allow.try", "check.try", "check.unsure", "key.sound", "check.allow.pending", "check.speed.slow",
                "a11y.ok", "a11y.warn", "a11y.fail", "a11y.pending", "ds.device.3", "me.free", "ds.device.4", "ds.device.5", "q.brand.google", "conf.high", "conf.mid", "conf.low"]
         for k in keys { XCTAssertNotEqual(T(k), k) }
     }
@@ -283,18 +328,99 @@ final class WortTests: XCTestCase {
         XCTAssertEqual(AppRecipe.labelScan.capturePrivacyLine, T("label.privacy"))
     }
 
-    /// D1: „Am Fernseher einschalten“ steht in zwei Zeilen unter dem Fernseher, auf kleinen iPhones in höchstens dreien darin.
+    /// Runde 10, 5: Ausgeschaltet gehört der Platz von „Stumm“ dem Satz. Er passt in jeder Sprache und auf jedem iPhone ganz zwischen
+    /// Füßchen und Unterkante der Säulen, höchstens dreizeilig, ohne ein Wort zu trennen.
     func testEinschaltSatzPasst() throws {
         for code in AppLang.codes {
             let s = try texte(code).localizedString(forKey: "tv.turnOn", value: "FEHLT", table: nil)
             XCTAssertNotEqual(s, "FEHLT", code)
-            for (breite, groesse, least, zeilen) in [(131, 16, 0.8, 2), (123, 19, 0.72, 2), (85, 15, 0.7, 3)] as [(CGFloat, CGFloat, CGFloat, Int)] {
-                let font = UIFont.systemFont(ofSize: groesse * least, weight: .semibold)
-                let h = (s as NSString).boundingRect(with: CGSize(width: breite, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
-                XCTAssertLessThanOrEqual(h, CGFloat(zeilen) * font.lineHeight + 1, "\(code) „\(s)“ in \(breite)")
-                for w in s.split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(w, groesse * least), breite, "\(code) „\(w)“") }
+            for (w, h, top) in Self.schirme { for large in [false, true] {
+                let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(code) \(w)x\(h) \(large)"
+                let punkte = PultMiddle.turnOnSize(s, l), font = UIFont.systemFont(ofSize: punkte, weight: .semibold)
+                XCTAssertGreaterThanOrEqual(punkte, 13, was)
+                XCTAssertGreaterThanOrEqual(l.say.minY, l.tv.maxY + 0.1 * l.tv.height + 12, was)
+                XCTAssertEqual(l.say.maxY, l.volume.maxY, accuracy: 0.01, was)
+                XCTAssertTrue(l.say.minX > l.channel.maxX && l.say.maxX < l.volume.minX, was)
+                let box = CGSize(width: l.say.width - 4, height: 500)
+                let hoch = (s as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                XCTAssertLessThanOrEqual(hoch, min(l.say.height, 3 * font.lineHeight) + 1, was)
+                for wort in s.split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, punkte), l.say.width - 3.5, "\(was) „\(wort)“") }
+            } }
+        }
+    }
+
+    private static let schirme: [(CGFloat, CGFloat, CGFloat)] = [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (402, 874, 62), (440, 956, 62)]
+
+    /// Runde 10, 1: Über dem Rahmen steht ein kurzer Satz, darunter und unten je eine Zeile, die ganz zu lesen ist.
+    func testKameraSaetzePassen() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            let gesendet = String(format: t("cam.sent"), "Anthropic")
+            for (w, h, top) in Self.schirme { for large in [false, true] {
+                let was = "\(code) \(w)x\(h) \(large)", satz = LabelCameraView.sentence(t("label.title"), in: w - 48, large: large)
+                XCTAssertLessThanOrEqual(satz.lines.count, 2, was)
+                XCTAssertGreaterThanOrEqual(satz.size, large ? 22 : 17, was)
+                for z in satz.lines { XCTAssertLessThanOrEqual(Fit.width(z, satz.size), w - 48, "\(was) „\(z)“") }
+                let l = CameraLayout(size: CGSize(width: w, height: h), safeTop: top, safeBottom: h > 700 ? 34 : 0, sentence: satz.height)
+                XCTAssertGreaterThanOrEqual(l.frame.width, 0.8 * w, "\(was): groß genug, um das Schild zu treffen")
+                XCTAssertLessThanOrEqual(Fit.width(t("cam.far"), (large ? 21 : 16) * 0.7), l.hint.width - 8, was)
+                XCTAssertLessThanOrEqual(Fit.width(gesendet, (large ? 20 : 15) * 0.7, .medium), l.data.width - 8, was)
+            } }
+        }
+    }
+
+    /// Runde 10, 1: Der Datenhinweis ist kurz zu sehen und mit einem Tipp im vollen Wortlaut da, der Tipp zur alten Fernbedienung ebenso.
+    func testKameraBlaetterSagenAlles() {
+        XCTAssertEqual(LabelCameraView.text(.data), T("label.privacy"))
+        XCTAssertTrue(LabelCameraView.text(.far).contains(T("label.tip")))
+        XCTAssertTrue(LabelCameraView.text(.far).contains(T("cam.tilt")))
+        XCTAssertTrue(T("cam.sent", "OpenAI").contains("OpenAI"))
+        XCTAssertFalse(AppRecipe.labelScan.checksPhotoQuality, "prüft die App selbst, sonst öffnete der Kern seine Kamera")
+    }
+
+    /// Runde 10, 4: Titel und Vorgabetext sind in jeder Sprache ganz zu lesen, auch in 320 pt und bei größter Schrift.
+    func testTippenUndWischenPasst() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            for w in [CGFloat(320), 375, 393, 440] {
+                XCTAssertLessThanOrEqual(Fit.width(t("kb.title"), 23), w - 90, "\(code) \(w)")
+                for wort in t("kb.title").split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, 44), w - 90, "\(code) „\(wort)“") }
+                for large in [false, true] {
+                    let look = KeyboardView.placeholder(t("kb.placeholder"), screen: w, large: large), was = "\(code) \(w) \(large) \(look)"
+                    let platz = w - 48 - 72 - 36 - 26 - 8, font = UIFont.systemFont(ofSize: look.size, weight: .medium)
+                    XCTAssertGreaterThanOrEqual(look.size, 15, was)
+                    XCTAssertLessThanOrEqual(look.size, 28, was)
+                    let hoch = (t("kb.placeholder") as NSString).boundingRect(with: CGSize(width: platz, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+                    XCTAssertLessThanOrEqual(hoch, CGFloat(look.lines) * font.lineHeight + 1, was)
+                }
             }
         }
+    }
+
+    /// Runde 10, 2: Solange gesucht wird, sagt der Titel genau das, in einer Zeile.
+    func testSuchTitelPasst() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            for (k, platz, groesse) in [("search.title", 270, 26), ("search.title", 325, 32), ("devices.found", 270, 26)] as [(String, CGFloat, CGFloat)] {
+                let s = b.localizedString(forKey: k, value: "FEHLT", table: nil)
+                XCTAssertNotEqual(s, "FEHLT", "\(code) \(k)")
+                XCTAssertLessThanOrEqual(Fit.width(s, Fit.size([s], in: platz, groesse)), platz + 0.5, "\(code) „\(s)“")
+            }
+        }
+    }
+
+    /// Runde 10, 7: Die Tastatur der Adresse hat einen Punkt und kein Komma; ein eingefügtes Komma wird still zum Punkt.
+    func testAdresseMitPunkttaste() {
+        XCTAssertEqual(Set(AddressPad.rows.flatMap { $0 }), Set((0...9).map(String.init) + [".", ""]))
+        var text = "", an = true
+        let feld = AddressField(text: Binding(get: { text }, set: { text = $0 }), isActive: Binding(get: { an }, set: { an = $0 }), points: 22, label: "", example: "", onSubmit: {})
+        let c = feld.makeCoordinator(), f = PadTextField()
+        f.text = "192,168,178,40"
+        c.changed(f)
+        XCTAssertEqual(f.text, "192.168.178.40")
+        XCTAssertEqual(text, "192.168.178.40")
     }
 
     /// D1: Auf der Tafel steht der Satz frei an der Stelle der Taste, höchstens zweizeilig, auf jedem iPhone.
@@ -323,7 +449,7 @@ final class WortTests: XCTestCase {
                 let platz = l.band?.width ?? l.width - 24 - l.tv.maxX - 20
                 XCTAssertGreaterThanOrEqual(l.band?.height ?? 56, 44, was)
                 // `StageSide`: links und rechts 12 pt, höchstens auf 70 % verkleinert.
-                XCTAssertLessThanOrEqual(Fit.width(t("key.unmute"), (large ? 24 : 18) * 0.7), platz - 24, was)
+                for k in ["key.unmute", "key.sound"] { XCTAssertLessThanOrEqual(Fit.width(t(k), (large ? 24 : 18) * 0.7), platz - 24, was) }
                 for k in ["tafel.emptyHint", "tafel.lock.why", "tafel.unlocked"] {
                     XCTAssertNotEqual(t(k), "FEHLT", code)
                     let zeilen: CGFloat = l.band == nil ? (large ? 4 : 3) : 2
@@ -756,7 +882,7 @@ final class SucheTests: XCTestCase {
         c.search()
         try await Task.sleep(nanoseconds: 400_000_000)
         XCTAssertEqual(c.phase, .searching)
-        // „Jetzt ist er an“: Die Suche beginnt sofort neu und die Zeit auch.
+        // „Nochmal suchen“: Die Suche beginnt sofort neu und die Zeit auch.
         c.search()
         try await Task.sleep(nanoseconds: 700_000_000)
         XCTAssertEqual(c.phase, .searching)
@@ -1207,7 +1333,11 @@ final class EinAusAblaufTests: XCTestCase {
         s.search = { _ in [] }
         s.add(d)
         s.press(.power)
-        try await brauche("der Abriss kommt als Fehler an") { await s.lastError != nil }
+        let lage: () async -> String = {
+            let fehler = await s.lastError, gesagt = await s.said
+            return "lastError: \(String(describing: fehler)), said: \(gesagt ?? "nichts"), empfangen: \(tv.received)"
+        }
+        try await brauche("der Abriss kommt als Fehler an", lage: lage) { await s.lastError != nil }
         try await pause(0.2)
         let vorher = zahl(tv, "/keypress/Power")
         XCTAssertEqual(vorher, 1, "auch iOS schickt sie nicht von selbst noch einmal")
@@ -1218,7 +1348,7 @@ final class EinAusAblaufTests: XCTestCase {
         XCTAssertEqual(zahl(tv, "/keypress/Power"), vorher, "gesperrt: Die erste kam vielleicht an")
         try await pause(3)
         s.press(.power)
-        try await brauche("nach 3 s geht wieder eine hinaus") { zahl(tv, "/keypress/Power") == vorher + 1 }
+        try await brauche("nach 3 s geht wieder eine hinaus", lage: lage) { zahl(tv, "/keypress/Power") == vorher + 1 }
         // Kam nie eine Verbindung zustande, sperrt nichts.
         tv.stop()
         let zu = TVStore(defaults: eigene()) { RokuClient(device: $0, base: "http://127.0.0.1:1") }
@@ -1320,6 +1450,66 @@ final class EinAusAblaufTests: XCTestCase {
         XCTAssertNil(offen.whileOff().lines.first { $0.detailKey != nil })
     }
 
+    /// T2: Er galt als aus und beantwortet die Nachfrage nicht: Die Prüfung sagt weder „bereit“ noch „aus“, auch beim zweiten Mal.
+    func testPruefenOhneAuskunftBehauptetNichts() async throws {
+        let (s, c) = pult(.philips)
+        s.offHold = 60
+        s.ownAddress = { "192.0.2.50" }
+        s.isOpen = { _ in true }
+        s.press(.up)
+        try await warte { c.keys == [.up] }
+        s.press(.power)
+        try await warte { await s.needsTurnOn }
+        for _ in 0..<2 {
+            let r = await s.check()
+            XCTAssertTrue(r.isUnsure)
+            XCTAssertFalse(r.allGood)
+            XCTAssertFalse(r.isOff)
+            XCTAssertEqual(r.nextStepKey, "check.unsure")
+        }
+        c.an = true
+        let gut = await s.check()
+        XCTAssertTrue(gut.allGood)
+        XCTAssertFalse(gut.isUnsure)
+        // Hängt es woanders, geht dieser Schritt vor.
+        let kaputt = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .denied, ms: 5)
+        XCTAssertFalse(kaputt.whileUnsure().isUnsure)
+    }
+
+    /// T4: Eine Taste am ausgeschalteten Beispiel bleibt nicht ohne Wort.
+    func testTasteAmAusgeschaltetenBeispiel() async throws {
+        let d = TVDevice(name: "Beispiel", brand: .demo, host: "demo"), s = TVStore(defaults: eigene()) { DemoClient(device: $0) }
+        s.add(d)
+        s.press(.power)
+        try await warte { await s.turnsOn }
+        s.press(.up)
+        try await warte { await s.said == T("key.power") }
+        XCTAssertTrue(s.turnsOn)
+    }
+
+    /// T5: Zweimal angetippt steht der Hinweis nach dem zweiten Mal die volle Zeit.
+    func testSchlossHinweisZaehltAbDemLetztenTipp() async throws {
+        let h = LockHint()
+        XCTAssertFalse(h.isShown)
+        h.show(for: 0.8)
+        try await pause(0.5)
+        h.show(for: 5)
+        try await pause(0.6)
+        XCTAssertTrue(h.isShown, "die erste Uhr löscht ihn nicht mehr")
+        h.show(for: 0.2)
+        try await warte { await !h.isShown }
+    }
+
+    /// Runde 10, 1: Still wiederholt wird nur, was der Wechsel in eine andere App abgebrochen hat, und nur einmal.
+    func testAuswertungNachDemHintergrund() {
+        XCTAssertTrue(LabelRun.repeats(.offline, left: true, retried: false))
+        XCTAssertTrue(LabelRun.repeats(.server(retryable: true), left: true, retried: false))
+        XCTAssertFalse(LabelRun.repeats(.server(retryable: false), left: true, retried: false))
+        XCTAssertFalse(LabelRun.repeats(.rateLimited, left: true, retried: false))
+        XCTAssertFalse(LabelRun.repeats(.offline, left: false, retried: false))
+        XCTAssertFalse(LabelRun.repeats(.offline, left: true, retried: true))
+    }
+
     /// Marken, die es nicht verraten, werden nicht gefragt: keine Wartezeit, keine Behauptung.
     func testPruefenFragtUmschalterNicht() async throws {
         let (s, c) = pult(.roku)
@@ -1402,6 +1592,9 @@ final class EinAusAblaufTests: XCTestCase {
         r.press(.mute)
         try await warte { await r.offersUnmute }
         XCTAssertFalse(r.isMuted, "gemeldet hat er es nicht")
+        // T1: Vielleicht war er schon stumm und ist jetzt laut. „Ton ein / aus“ stimmt in beiden Fällen.
+        XCTAssertEqual(r.unmuteKey, "key.sound")
+        XCTAssertEqual(s.unmuteKey, "key.unmute")
         r.press(.mute)
         try await warte { await !r.offersUnmute }
         r.press(.mute)
@@ -1700,7 +1893,10 @@ final class KontrastTests: XCTestCase {
             ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
             ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle),
             ("OK ausgeschaltet", Palette.onOkOff, Palette.okOff), ("Ton einschalten auf der Tafel", Palette.onSound, Palette.sound),
-            ("Einschalt-Satz", Palette.say, Palette.bg)
+            ("Einschalt-Satz", Palette.say, Palette.bg), ("Ton auf der Füllung", Palette.onTone, Palette.toneLevel),
+            // Kamera: weiß auf der Abdunklung, im ungünstigsten Fall vor einer weißen Wand.
+            ("Kamera", Color.white, Color(red: 0.4 + 0.6 * 10 / 255, green: 0.4 + 0.6 * 12 / 255, blue: 0.4 + 0.6 * 20 / 255)),
+            ("Ziffern der Adresse", Palette.ink, Palette.padKey)
         ]
         for stil in [UIUserInterfaceStyle.light, .dark] {
             for (was, a, b) in paare {
@@ -1709,7 +1905,7 @@ final class KontrastTests: XCTestCase {
             }
         }
         // Dunkel ist OK die einzige kräftige Taste; daneben leuchtet nur der Fernseher, beim Sender und bei „Stumm“.
-        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoTone, Palette.echoSteer] {
+        for f in [Palette.channel, Palette.tone, Palette.toneLevel, Palette.pad, Palette.echoTone, Palette.echoSteer] {
             XCTAssertLessThan(hell(f, .dark), hell(Palette.blue, .dark) / 4)
         }
         for f in [Palette.echoChannel, Palette.mute] { XCTAssertGreaterThan(hell(f, .dark), hell(Palette.blue, .dark)) }

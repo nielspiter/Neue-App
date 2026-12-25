@@ -25,6 +25,8 @@
 20b-ankunft-70 -shotStage 2 -seedDemo YES -shotState arrive70
 21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
 21a-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted
+21b-pult-ohne-meldung -shotStage 2 -seedDemo YES -shotState unsaid
+21c-tafel-ohne-meldung -shotStage 2 -seedDemo YES -startPage tafel -shotState unsaid
 22a-pult-ausgehen-linie -shotStage 2 -seedDemo YES -shotState line
 22b-pult-ausgehen-punkt -shotStage 2 -seedDemo YES -shotState dot
 22c-pult-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
@@ -48,6 +50,14 @@
 30a-kamera -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES
 30b-kamera-gross -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30c-kamera-320 -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotFrame 320x568
+30d-kamera-320-gross -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30e-kamera-schild-fern -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState far
+30f-kamera-einzelheiten -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState sent
+30g-kamera-verboten -shotStage 2 -seedDemo YES -startPage label -shotCamera denied
+30h-typenschild-liest -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState reading
+30i-foto-zu-dunkel -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState weak
+30j-ohne-internet -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState offline
+30k-kamera-fr -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
 31-typenschild-ergebnis-offen -shotStage 2 -seedDemo YES -startPage label -shotScan YES -shotState open
 32-pruefung-gut -shotStage 2 -seedDemo YES -startPage check
 32a-pruefung-ausgeschaltet -shotStage 2 -seedDemo YES -startPage check -shotState dark
@@ -126,6 +136,7 @@
 82-320-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotFrame 320x568
 82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82b-320-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568
+82j-320-ausgeschaltet-gross -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82c-320-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568
 82d-320-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two,ard -shotFrame 320x568
 82e-320-marke -shotStage 0 -shotQuestion 1 -shotFrame 320x568
@@ -141,6 +152,8 @@
 85-320-suche -shotStage 2 -shotFrame 320x568
 85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 86-320-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568
+86c-320-tastatur-gross -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+86d-320-suche-pl -shotStage 2 -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL
 86a-320-apps -shotStage 2 -seedDemo YES -startPage apps -shotFrame 320x568
 86b-320-ich-gross -shotStage 2 -seedDemo YES -startPage me -shotFrame 320x568 -AppleLanguages (fr) -AppleLocale fr_FR -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 87-320-bezahlseite-gross -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

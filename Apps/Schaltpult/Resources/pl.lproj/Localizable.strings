@@ -60,7 +60,7 @@
 "guide.sony.3" = "Tam ustaw klucz wstępny, np. 0000.";
 "guide.sony.4" = "Przy łączeniu wpisz ten sam klucz w Zapuno.";
 "kb.pad" = "Gładzik";
-"kb.placeholder" = "Szukany tekst";
+"kb.placeholder" = "Wpisz szukane słowo";
 "kb.send" = "Wyślij";
 "kb.sent" = "Wysłano.";
 "key.back" = "Wstecz";
@@ -89,7 +89,7 @@
 "label.step1" = "Odczyt tekstu";
 "label.step2" = "Szukanie modelu i roku";
 "label.step3" = "Sprawdzanie sterowania przez Wi-Fi";
-"label.title" = "Tabliczka w ramce,\ntelefon lekko pod kątem";
+"label.title" = "Tabliczka w ramce";
 "label.unknown" = "nieczytelne";
 "label.verdict.no" = "Nie zadziała";
 "label.verdict.notYet" = "Jeszcze nie";
@@ -141,9 +141,8 @@
 "tv.waiting" = "Łączenie …";
 "err.field" = "Na telewizorze nie jest otwarte żadne pole tekstowe. Proszę najpierw otworzyć tam wyszukiwanie i wysłać ponownie.";
 "apps.order" = "Zmień kolejność";
-"devices.on.title" = "Czy telewizor jest włączony?";
 "devices.on.sub" = "Szukamy w sieci Wi-Fi …";
-"devices.on.brand" = "Szukamy w sieci Wi-Fi, najpierw %@ …";
+"devices.on.brand" = "Proszę go włączyć. Najpierw szukamy %@.";
 "devices.none.title" = "Nic nie znaleziono";
 "devices.found" = "Znaleziono";
 "devices.refound" = "„%@” ma nowy adres i znów jest połączony.";
@@ -219,7 +218,6 @@
 "tafel.back" = "Wróć do pilota";
 "tafel.back.short" = "Do pilota";
 "apps.last" = "ostatnio otwarta";
-"devices.on.now" = "Już jest włączony";
 "devices.failed" = "Nie udało się";
 "devices.pin.wrong" = "Kod jest nieprawidłowy. Proszę odczytać go z telewizora jeszcze raz.";
 "devices.psk.wrong" = "Telewizor nie zna tego klucza. Proszę go tam sprawdzić.";
@@ -275,7 +273,6 @@
 "key.power.short" = "Wł. / Wył.";
 "check.try" = "Przetestuj „Start”";
 "check.allow.try" = "Jeszcze nie sprawdzono. Proszę przetestować „Start”: telewizor otworzy ekran główny.";
-"devices.manual.comma" = "Przecinek zmienia się w kropkę.";
 "devices.manual.example" = "np. %@";
 "ds.device.4" = "To, co odczytano z naklejek, bez zdjęcia.";
 "ds.device.5" = "Również w pęku kluczy: losowy identyfikator przeciw nadużyciom i liczba wykorzystanych bezpłatnych sprawdzeń. „Usuń wszystkie dane” usuwa identyfikator. Liczba pozostaje, nawet po usunięciu aplikacji.";
@@ -286,3 +283,19 @@
 "tafel.emptyHint" = "Dotknij kółka, aby dodać kanał";
 "tafel.lock.why" = "Przytrzymaj kłódkę 2 sekundy, aby zmienić kanały";
 "label.tip" = "Tabliczka jest z tyłu telewizora; jeśli nie da się do niej dostać, sfotografuj starego pilota.";
+"search.title" = "Szukamy telewizora";
+"search.sub" = "Proszę go włączyć.";
+"kb.title" = "Pisanie i gesty";
+"key.sound" = "Dźwięk wł. / wył.";
+"check.unsure" = "Połączenie działa. Telewizor nie podaje, czy jest włączony.";
+"cam.far" = "Nie widać tabliczki?";
+"cam.tilt" = "Jeśli się odbija światło, proszę lekko przechylić iPhone’a.";
+"cam.sent" = "Zdjęcie do %@ · Szczegóły";
+"cam.sent.title" = "Co jest wysyłane";
+"pad.delete" = "Usuń";
+"core.error.offline" = "Brak połączenia z internetem. Proszę sprawdzić Wi-Fi lub dane komórkowe i spróbować ponownie.";
+"core.error.rateLimited" = "Teraz jest bardzo dużo zapytań. Proszę odczekać minutę i spróbować ponownie.";
+"core.error.unreadable" = "Nie udało się odczytać wyniku. Proszę spróbować ponownie lub zrobić nowe zdjęcie.";
+"core.error.paused" = "Analiza robi krótką przerwę, bo coś ulepszamy. Proszę spróbować później.";
+"core.quality.dark.tip" = "Proszę włączyć lampę błyskową u góry po prawej lub doświetlić.";
+"core.quality.blurry.tip" = "Proszę trzymać iPhone’a nieruchomo i stuknąć tabliczkę, aby ustawić ostrość.";

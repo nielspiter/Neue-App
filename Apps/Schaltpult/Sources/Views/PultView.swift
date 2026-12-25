@@ -136,14 +136,13 @@ struct PowerKey: View {
     }
 }
 
-/// Zwischen den Säulen: Fernseher, höchstens ein Satz, Stumm.
-private struct PultMiddle: View {
+/// Zwischen den Säulen: Fernseher, höchstens ein Satz, Stumm. Kann nur der Fernseher selbst sich einschalten, gehört der Platz diesem Satz.
+struct PultMiddle: View {
     @Environment(TVStore.self) private var store
     let layout: PultLayout
 
     private var line: String? {
         if store.isWaiting { return nil }
-        if store.needsTurnOn { return T("tv.turnOn") }
         switch store.link {
         case .silent: return T("tv.silent.sub")
         case .unpaired: return T("tv.repair.sub")
@@ -152,26 +151,43 @@ private struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsTurnOn: layout.small, saysTurnOn: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsLevel: false, saysTurnOn: true)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
-        if let line, !layout.small {
-            // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
-            let step = store.needsTurnOn, room = layout.mute.minY - layout.tv.maxY - 13
-            Text(line).font(.system(size: step ? (layout.large ? 19 : 16) : 15, weight: step ? .semibold : .medium))
-                .foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
-                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(step ? 0.65 : 0.8)
-                .frame(width: layout.gap - 6, height: step ? min(52, max(40, room)) : 40)
-                .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
-                .accessibilityHidden(true)
+        if store.needsTurnOn { turnOn.transition(.opacity) } else {
+            if let line, !layout.small {
+                // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
+                Text(line).font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    .frame(width: layout.gap - 6, height: 40)
+                    .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
+                    .accessibilityHidden(true)
+            }
+            MuteKey(size: layout.mute.size, large: layout.large)
+                .position(x: layout.mute.midX, y: layout.mute.midY)
+                .accessibilitySortPriority(15)
+                .transition(.opacity)
         }
-        MuteKey(size: layout.mute.size, large: layout.large)
-            .position(x: layout.mute.midX, y: layout.mute.midY)
-            .accessibilitySortPriority(15)
+    }
+
+    static func turnOnSize(_ text: String, _ layout: PultLayout) -> CGFloat {
+        let room = CGSize(width: layout.say.width - 4, height: layout.say.height)
+        return Fit.block(text, in: room, layout.large ? 21 : 17, lines: 3)
+    }
+
+    /// VoiceOver hört ihn schon beim Fernseher.
+    private var turnOn: some View {
+        let text = T("tv.turnOn"), box = layout.say
+        return Text(text).font(.system(size: Self.turnOnSize(text, layout), weight: .semibold)).foregroundStyle(Palette.say)
+            .multilineTextAlignment(.center).minimumScaleFactor(0.8)
+            .frame(width: box.width, height: box.height, alignment: .top)
+            .position(x: box.midX, y: box.midY)
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
-/// Stumm. „Ton einschalten“ steht dort nur, wenn der Fernseher „stumm“ gemeldet hat oder, wo er nichts meldet, Zapuno es gesendet hat.
+/// Stumm. „Ton einschalten“ steht dort nur, wenn der Fernseher „stumm“ gemeldet hat; wo er nichts meldet, nach dem Senden „Ton ein / aus“.
 struct MuteKey: View {
     @Environment(TVStore.self) private var store
     let size: CGSize
@@ -179,7 +195,7 @@ struct MuteKey: View {
 
     var body: some View {
         let muted = store.offersUnmute
-        let word = T(muted ? "key.unmute" : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
+        let word = T(muted ? store.unmuteKey : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
         Button { store.press(.mute) } label: {
             Group { if muted { unmute(word) } else { mute(word) } }
                 .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
@@ -188,9 +204,10 @@ struct MuteKey: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
-        .accessibilityLabel(T("key.mute"))
-        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? (muted ? T("a11y.on") : ""))
-        .accessibilityAddTraits(.isToggle)
+        // „Ein“ oder „aus“ sagt VoiceOver nur, wenn der Fernseher es meldet; sonst liest es die Aufschrift.
+        .accessibilityLabel(store.volume == nil ? word : T("key.mute"))
+        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? "")
+        .accessibilityAddTraits(store.volume == nil ? [] : .isToggle)
         .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
     }
 

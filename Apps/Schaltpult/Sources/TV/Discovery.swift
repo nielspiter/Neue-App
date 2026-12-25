@@ -262,6 +262,15 @@ struct ConnectionCheck: Equatable {
     var needsKey = false
     /// Die Verbindung steht, aber der Fernseher sagt selbst, dass er aus ist.
     private(set) var isOff = false
+    /// Die Verbindung steht. Er galt als aus und sagt nicht, ob er inzwischen an ist.
+    private(set) var isUnsure = false
+
+    /// Nur, wo sonst „bereit“ stünde: Ein anderer nächster Schritt geht vor.
+    func whileUnsure() -> ConnectionCheck {
+        var c = self
+        c.isUnsure = allGood
+        return c
+    }
 
     /// Aus: nie „bereit“ und keine Testtaste, der nächste Schritt ist das Einschalten.
     func whileOff() -> ConnectionCheck {
@@ -304,6 +313,6 @@ struct ConnectionCheck: Equatable {
     }
 
     /// Der nächste Schritt für den Nutzer: Detail-Text der ersten nicht-grünen Zeile.
-    var nextStepKey: String? { isOff ? "tafel.turnOn" : lines.first { $0.status != .ok && $0.detailKey != nil }?.detailKey }
-    var allGood: Bool { !isOff && lines.allSatisfy { $0.status == .ok } }
+    var nextStepKey: String? { isOff ? "tafel.turnOn" : isUnsure ? "check.unsure" : lines.first { $0.status != .ok && $0.detailKey != nil }?.detailKey }
+    var allGood: Bool { !isOff && !isUnsure && lines.allSatisfy { $0.status == .ok } }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 import Accessibility
 
-/// Tastatur: Schreibzeile oben, darunter die Wischfläche in Steuern-Blau und die Ton-Säule an ihrem gewohnten Rand.
+/// Tippen und Wischen (Taste „Tastatur“): Schreibzeile oben, darunter die Wischfläche in Steuern-Blau und die Ton-Säule an ihrem gewohnten Rand.
 struct KeyboardView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -17,7 +17,7 @@ struct KeyboardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHead(title: T("key.keyboard")) { nav.close(.keyboard) }
+            PageHead(title: T("kb.title")) { nav.close(.keyboard) }
             VStack(alignment: .leading, spacing: 10) {
                 if canType { line } else { Text(T("kb.notSupported")).foregroundStyle(Palette.ink) }
                 message
@@ -48,15 +48,24 @@ struct KeyboardView: View {
     }
 
     private var line: some View {
-        HStack(spacing: 12) {
-            TextField(T("kb.placeholder"), text: $text, prompt: Text(T("kb.placeholder")).foregroundColor(Palette.hint))
-                .focused($focused)
-                .submitLabel(.send)
-                .onSubmit(send)
-                .onChange(of: text) { _, new in if !new.isEmpty { sent = false } }
-                .font(StyleFont.text(20, .medium)).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 24).frame(minHeight: 60)
-                .overlay(RoundedRectangle(cornerRadius: 30, style: .circular).strokeBorder(focused ? Palette.blue : Palette.rim, lineWidth: 1.5))
+        let look = Self.placeholder(T("kb.placeholder"), screen: Screen.size.width, large: size.isAccessibilitySize)
+        return HStack(spacing: 12) {
+            HStack(spacing: Self.gap) {
+                Image(systemName: "keyboard").font(.system(size: 20)).foregroundStyle(Palette.sub).frame(width: Self.icon).accessibilityHidden(true)
+                ZStack(alignment: .leading) {
+                    // Eigener Vorgabetext: Der von iOS bliebe einzeilig und würde bei großer Schrift abgeschnitten.
+                    if text.isEmpty {
+                        Text(T("kb.placeholder")).font(.system(size: look.size, weight: .medium)).foregroundStyle(Palette.hint)
+                            .lineLimit(look.lines).fixedSize(horizontal: false, vertical: true)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                    field
+                }
+            }
+            .padding(.horizontal, Self.edge).padding(.vertical, 6).frame(minHeight: 60)
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            .overlay(RoundedRectangle(cornerRadius: 30, style: .circular).strokeBorder(focused ? Palette.blue : Palette.rim, lineWidth: 1.5))
             Button(action: send) {
                 Image(systemName: "arrow.up").font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(text.isEmpty ? Palette.sub : Palette.onBlue)
@@ -68,6 +77,26 @@ struct KeyboardView: View {
             .disabled(sending || text.isEmpty)
             .accessibilityLabel(T("kb.send"))
         }
+    }
+
+    private static let edge: CGFloat = 18, icon: CGFloat = 26, gap: CGFloat = 8
+
+    /// Vorgabetext im Feld: eine Zeile, wo sie in 16 pt passt; sonst zwei. Bei größter Schrift 24 pt, nie abgeschnitten.
+    static func placeholder(_ text: String, screen: CGFloat, large: Bool) -> (size: CGFloat, lines: Int) {
+        let room = min(screen, 480) - 48 - 72 - 2 * edge - icon - gap - 2, base: CGFloat = large ? 24 : 20
+        let one = Fit.size([text], in: room, base, least: 0.1, weight: .medium)
+        if one >= (large ? 24 : 16) { return (one, 1) }
+        return (Fit.block(text, in: CGSize(width: room, height: 200), large ? 24 : 17, lines: 2, weight: .medium), 2)
+    }
+
+    private var field: some View {
+        TextField("", text: $text)
+            .focused($focused)
+            .submitLabel(.send)
+            .onSubmit(send)
+            .onChange(of: text) { _, new in if !new.isEmpty { sent = false } }
+            .font(StyleFont.text(20, .medium)).foregroundStyle(Palette.ink)
+            .accessibilityLabel(T("kb.placeholder"))
     }
 
     @ViewBuilder private var message: some View {
@@ -147,7 +176,7 @@ private struct SwipePad: View {
         let edge: CGFloat = size.height < 220 ? 30 : 44
         return Button { store.press(key) } label: {
             Image(systemName: symbol).font(.system(size: 25, weight: .semibold))
-                .foregroundStyle(store.isLit ? Palette.blue : Palette.sub)
+                .foregroundStyle(store.isLit ? Palette.onPad : Palette.sub)
                 .frame(width: 56, height: 56).contentShape(Rectangle())
         }
         .buttonStyle(PressShrink())

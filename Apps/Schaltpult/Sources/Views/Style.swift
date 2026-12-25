@@ -21,6 +21,8 @@ enum Palette {
     static let onBlue = dyn(0xFFFFFF, 0x0A0C16)
     static let tone = dyn(0xFFEFB0, 0x3D3500)
     static let onTone = dyn(0x151A33, 0xFFDC4A)
+    /// Füllung der Ton-Säule bis zur gemeldeten Lautstärke.
+    static let toneLevel = dyn(0xFFD95A, 0x5E5100)
     static let channel = dyn(0xFFE0DA, 0x4A2233)
     static let onChannel = dyn(0x151A33, 0xFFB3A8)
     /// Flächen ohne Verbindung.
@@ -39,7 +41,7 @@ enum Palette {
     /// leere Teil über dem Pegel, darum bleibt der Pegel dort tief: Die Zahl muss auf beidem zu lesen sein.
     static let echoChannel = dyn(0xFFB3A6, 0xFF9F93)
     static let onEchoChannel = dyn(0x0F1430, 0x14172E)
-    static let echoTone = dyn(0xFFD95A, 0x3D3500)
+    static let echoTone = dyn(0xFFD95A, 0x5E5100)
     static let echoRest = dyn(0xFFFFFF, 0x0A0C16)
     static let onEchoTone = dyn(0x0F1430, 0xFFDC4A)
     static let echoSteer = dyn(0x2B55EE, 0x1E2850)
@@ -62,6 +64,9 @@ enum Palette {
     static let green = dyn(0x2E9E4B, 0x43C766)
     static let yellow = dyn(0xF2BE1A, 0xFFD23F)
     static let deepBlue = dyn(0x2F63C9, 0x6C9BFF)
+    /// Abdunklung um den Rahmen der Kamera und die Tasten der Ziffern-Tastatur.
+    static let camera = Color(uiColor: ui(0x0A0C14))
+    static let padKey = dyn(0xFFFFFF, 0x3A3E58)
     /// Rahmen auf dem Foto: hell und dunkel gleich.
     static let photoFrame = Color(uiColor: ui(0x2F55F0))
 
@@ -112,6 +117,21 @@ enum Fit {
     static func name(_ text: String, _ size: CGFloat, in width: CGFloat) -> String {
         let tooWide = text.split(separator: " ").contains { $0.contains("\u{A0}") && self.width(String($0), size) > width }
         return tooWide ? text.replacingOccurrences(of: "\u{A0}", with: " ") : text
+    }
+
+    /// Ein Satz, der von selbst umbricht: größte Schrift bis `size`, in der er mit höchstens `lines` Zeilen in den Platz passt.
+    static func block(_ text: String, in room: CGSize, _ size: CGFloat, lines: Int, least: CGFloat = 0.6, weight: UIFont.Weight = .semibold) -> CGFloat {
+        let words = text.split(separator: " ").map(String.init)
+        func fits(_ now: CGFloat) -> Bool {
+            let font = UIFont.systemFont(ofSize: now, weight: weight)
+            guard !words.contains(where: { self.width($0, now, weight) > room.width }) else { return false }
+            let box = CGSize(width: room.width, height: 1000)
+            let high = (text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
+            return high <= min(room.height, CGFloat(lines) * font.lineHeight) + 1
+        }
+        var now = size
+        while now > size * least, !fits(now) { now -= 0.5 }
+        return max(size * least, now)
     }
 
     /// Bricht eines der Wörter um?

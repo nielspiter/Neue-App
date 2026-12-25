@@ -60,7 +60,7 @@
 "guide.sony.3" = "Définissez-y une clé pré-partagée, p. ex. 0000.";
 "guide.sony.4" = "Saisissez la même clé dans Zapuno lors de la connexion.";
 "kb.pad" = "Pavé tactile";
-"kb.placeholder" = "Texte à chercher";
+"kb.placeholder" = "Saisir un mot-clé";
 "kb.send" = "Envoyer";
 "kb.sent" = "Envoyé.";
 "key.back" = "Retour";
@@ -89,7 +89,7 @@
 "label.step1" = "Lecture du texte";
 "label.step2" = "Recherche du modèle et de l'année";
 "label.step3" = "Vérification de la commande par Wi-Fi";
-"label.title" = "L’étiquette dans le cadre,\ntéléphone légèrement incliné";
+"label.title" = "L’étiquette dans le cadre";
 "label.unknown" = "illisible";
 "label.verdict.no" = "Incompatible";
 "label.verdict.notYet" = "Pas encore";
@@ -141,9 +141,8 @@
 "tv.waiting" = "Connexion …";
 "err.field" = "Aucun champ de texte n’est ouvert sur le téléviseur. Ouvrez d’abord le champ de recherche, puis renvoyez.";
 "apps.order" = "Modifier l’ordre";
-"devices.on.title" = "Votre téléviseur est-il allumé ?";
 "devices.on.sub" = "Recherche sur le Wi-Fi …";
-"devices.on.brand" = "Recherche sur le Wi-Fi, d’abord %@ …";
+"devices.on.brand" = "Veuillez l’allumer. Nous cherchons d’abord %@.";
 "devices.none.title" = "Rien trouvé";
 "devices.found" = "Trouvé";
 "devices.refound" = "« %@ » a une nouvelle adresse et est de nouveau connecté.";
@@ -219,7 +218,6 @@
 "tafel.back" = "Retour à la télécommande";
 "tafel.back.short" = "Télécommande";
 "apps.last" = "dernière ouverte";
-"devices.on.now" = "Il est allumé";
 "devices.failed" = "Cela n’a pas fonctionné";
 "devices.pin.wrong" = "Ce code n’est pas correct. Veuillez le relire sur le téléviseur.";
 "devices.psk.wrong" = "Le téléviseur ne connaît pas cette clé. Veuillez la vérifier sur l’appareil.";
@@ -275,7 +273,6 @@
 "key.power.short" = "On / Off";
 "check.try" = "Tester « Accueil »";
 "check.allow.try" = "Pas encore vérifié. Testez « Accueil » : le téléviseur ouvre alors son écran d’accueil.";
-"devices.manual.comma" = "La virgule devient un point.";
 "devices.manual.example" = "p. ex. %@";
 "ds.device.4" = "Ce qui a été lu sur vos étiquettes, sans la photo.";
 "ds.device.5" = "Également dans le trousseau : un identifiant aléatoire contre les abus et le nombre de vérifications gratuites utilisées. « Supprimer toutes les données » efface l’identifiant. Le nombre reste, même si vous supprimez l’app.";
@@ -286,3 +283,19 @@
 "tafel.emptyHint" = "Touchez un cercle pour ajouter une chaîne";
 "tafel.lock.why" = "Maintenez le cadenas 2 secondes pour modifier vos chaînes";
 "label.tip" = "L’étiquette est au dos du téléviseur ; si elle est inaccessible, photographiez l’ancienne télécommande.";
+"search.title" = "Recherche du téléviseur";
+"search.sub" = "Veuillez l’allumer.";
+"kb.title" = "Écrire et glisser";
+"key.sound" = "Son on / off";
+"check.unsure" = "La connexion fonctionne. Le téléviseur n’indique pas s’il est allumé.";
+"cam.far" = "Étiquette inaccessible ?";
+"cam.tilt" = "En cas de reflets, inclinez légèrement l’iPhone.";
+"cam.sent" = "Photo envoyée à %@ · Détails";
+"cam.sent.title" = "Ce qui est envoyé";
+"pad.delete" = "Effacer";
+"core.error.offline" = "Pas de connexion Internet. Vérifiez le Wi-Fi ou les données mobiles, puis réessayez.";
+"core.error.rateLimited" = "Il y a beaucoup de demandes en ce moment. Patientez une minute, puis réessayez.";
+"core.error.unreadable" = "Le résultat n’a pas pu être lu. Réessayez ou prenez une nouvelle photo.";
+"core.error.paused" = "L’analyse est brièvement en pause, car nous améliorons quelque chose. Réessayez plus tard.";
+"core.quality.dark.tip" = "Activez le flash en haut à droite ou éclairez davantage.";
+"core.quality.blurry.tip" = "Tenez bien votre iPhone et touchez l’étiquette pour faire la mise au point.";

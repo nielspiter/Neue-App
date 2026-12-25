@@ -72,6 +72,7 @@ enum AppRecipe {
     /// Sätze des Kerns, die in Zapuno anders lauten: durchgehend „Sie“, und der Kauf heißt überall „Zapuno Voll“.
     static let coreTexts = [
         "capture.denied", "capture.unavailable", "capture.loadFailed", "error.server", "error.consentMissing",
+        "error.offline", "error.rateLimited", "error.unreadable", "error.paused", "quality.dark.tip", "quality.blurry.tip",
         "paywall.unavailable", "paywall.pending.message", "paywall.calm.free", "paywall.calm.cancel", "paywall.col.premium",
         "settings.cancel.help"
     ]
@@ -97,6 +98,8 @@ enum AppRecipe {
             // Genau ein Satz: wo das Schild ist und was hilft, wenn der Fernseher an der Wand hängt.
             tips: [T("label.tip")],
             analyzingSteps: [T("label.step1"), T("label.step2"), T("label.step3")],
+            // Das prüft `LabelScanView` selbst, bevor der Kern das Foto bekommt: Sonst öffnete „Neues Foto“ die Kamera des Kerns.
+            checksPhotoQuality: false,
             capturePrivacyLine: T("label.privacy")
         )
     }

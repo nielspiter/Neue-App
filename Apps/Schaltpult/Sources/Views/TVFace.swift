@@ -13,8 +13,8 @@ struct TVFace: View {
     var busy = false
     /// Kurze Fehler stehen hier, wenn daneben kein Platz ist (kleines iPhone).
     var showsNote = false
-    /// Ebenso „Am Fernseher einschalten“: Auf dem kleinen iPhone ist unter dem Fernseher kein Platz dafür.
-    var showsTurnOn = false
+    /// Auf dem Pult steht die Lautstärke schon groß auf der Ton-Säule daneben: Hier genügen Füllung und Zeichen.
+    var showsLevel = true
     /// VoiceOver: Der Fernseher sagt „Am Fernseher einschalten“ mit. Nur wo der Satz nicht daneben schon vorgelesen wird.
     var saysTurnOn = false
     /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
@@ -91,7 +91,7 @@ struct TVFace: View {
     }
 
     @ViewBuilder private var answer: some View {
-        if isDark && store.echo == nil { rest } else if let e = store.echo {
+        if isDark && store.echo == nil { word(T("key.power")) } else if let e = store.echo {
             view(for: e).id(store.echoes)
                 .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity))
         } else if showsNote, let n = store.note {
@@ -104,19 +104,11 @@ struct TVFace: View {
         }
     }
 
-    /// Ausgeschaltet, in Ruhe.
-    @ViewBuilder private var rest: some View {
-        if showsTurnOn && store.needsTurnOn {
-            Text(T("tv.turnOn")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.65)
-        } else { word(T("key.power")) }
-    }
-
     @ViewBuilder private func view(for e: TVStore.Echo) -> some View {
         switch e {
         case .volume(let v):
-            if v.muted {
-                Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink)
+            if v.muted || !showsLevel {
+                Image(systemName: v.muted ? "speaker.slash" : "speaker.wave.2").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink)
             } else { word("\(v.level)") }
         case .text(let s): word(s).opacity(incoming ? 0 : 1)
         case .arrow(let key): arrow(key)

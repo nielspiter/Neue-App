@@ -60,7 +60,7 @@
 "guide.sony.3" = "Dort einen Vorab-Schlüssel festlegen, z. B. 0000.";
 "guide.sony.4" = "Beim Verbinden in Zapuno denselben Schlüssel eingeben.";
 "kb.pad" = "Wischfläche";
-"kb.placeholder" = "Suchwort";
+"kb.placeholder" = "Suchwort eintippen";
 "kb.send" = "Senden";
 "kb.sent" = "Gesendet.";
 "key.back" = "Zurück";
@@ -89,7 +89,7 @@
 "label.step1" = "Schrift lesen";
 "label.step2" = "Modell und Jahr bestimmen";
 "label.step3" = "Steuerung im WLAN prüfen";
-"label.title" = "Typenschild in den Rahmen,\nleicht schräg halten";
+"label.title" = "Typenschild in den Rahmen";
 "label.unknown" = "nicht lesbar";
 "label.verdict.no" = "Geht nicht";
 "label.verdict.notYet" = "Noch nicht";
@@ -141,9 +141,8 @@
 "tv.waiting" = "Verbinden …";
 "err.field" = "Am Fernseher ist kein Textfeld offen. Öffnen Sie dort zuerst das Suchfeld und senden Sie dann noch einmal.";
 "apps.order" = "Reihenfolge ändern";
-"devices.on.title" = "Ist Ihr Fernseher an?";
 "devices.on.sub" = "Wir suchen im WLAN …";
-"devices.on.brand" = "Wir suchen im WLAN, zuerst nach %@ …";
+"devices.on.brand" = "Bitte schalten Sie ihn ein. Zuerst suchen wir nach %@.";
 "devices.none.title" = "Nichts gefunden";
 "devices.found" = "Gefunden";
 "devices.refound" = "„%@“ hat eine neue Adresse und ist wieder verbunden.";
@@ -219,7 +218,6 @@
 "tafel.back" = "Zurück zum Pult";
 "tafel.back.short" = "Zum Pult";
 "apps.last" = "zuletzt geöffnet";
-"devices.on.now" = "Jetzt ist er an";
 "devices.failed" = "Das hat nicht geklappt";
 "devices.pin.wrong" = "Der Code stimmt nicht. Bitte noch einmal vom Fernseher ablesen.";
 "devices.psk.wrong" = "Der Fernseher kennt diesen Schlüssel nicht. Bitte dort nachsehen.";
@@ -275,7 +273,6 @@
 "key.power.short" = "Ein / Aus";
 "check.try" = "„Start“ testen";
 "check.allow.try" = "Noch nicht geprüft. „Start“ testen: Dann öffnet der Fernseher seine Startseite.";
-"devices.manual.comma" = "Komma wird zum Punkt.";
 "devices.manual.example" = "z. B. %@";
 "ds.device.4" = "Was auf Ihren Typenschildern zu lesen war, ohne das Foto.";
 "ds.device.5" = "Ebenfalls im Schlüsselbund: eine zufällige Kennung gegen Missbrauch und die Zahl Ihrer benutzten Gratis-Prüfungen. „Alle Daten löschen“ entfernt die Kennung. Die Zahl bleibt, auch wenn Sie die App löschen.";
@@ -286,3 +283,19 @@
 "tafel.emptyHint" = "Kreis antippen und Sender eintragen";
 "tafel.lock.why" = "Schloss 2 Sekunden halten, um Sender zu ändern";
 "label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";
+"search.title" = "Fernseher wird gesucht";
+"search.sub" = "Bitte schalten Sie ihn ein.";
+"kb.title" = "Tippen und Wischen";
+"key.sound" = "Ton ein / aus";
+"check.unsure" = "Die Verbindung steht. Ob der Fernseher an ist, verrät er nicht.";
+"cam.far" = "Schild nicht erreichbar?";
+"cam.tilt" = "Spiegelt es, halten Sie das iPhone leicht schräg.";
+"cam.sent" = "Foto geht an %@ · Einzelheiten";
+"cam.sent.title" = "Das wird gesendet";
+"pad.delete" = "Löschen";
+"core.error.offline" = "Keine Internetverbindung. Bitte prüfen Sie WLAN oder mobile Daten und versuchen Sie es erneut.";
+"core.error.rateLimited" = "Gerade kamen sehr viele Anfragen. Bitte warten Sie eine Minute und versuchen Sie es dann erneut.";
+"core.error.unreadable" = "Das Ergebnis war nicht lesbar. Bitte versuchen Sie es erneut oder machen Sie ein neues Foto.";
+"core.error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Bitte versuchen Sie es später noch einmal.";
+"core.quality.dark.tip" = "Schalten Sie oben rechts den Blitz ein oder machen Sie mehr Licht.";
+"core.quality.blurry.tip" = "Halten Sie das iPhone ruhig und tippen Sie zum Scharfstellen auf das Schild.";

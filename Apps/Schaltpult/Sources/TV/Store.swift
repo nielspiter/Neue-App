@@ -100,7 +100,7 @@ final class TVStore {
             defaults.removeObject(forKey: Self.lastAppKey(d))
             defaults.removeObject(forKey: Self.appOrderKey(d))
         }
-        clients[id]?.disconnect(); clients[id] = nil; powers[id] = nil; tookKey[id] = nil; wentOff.remove(id)
+        clients[id]?.disconnect(); clients[id] = nil; powers[id] = nil; tookKey[id] = nil; wentOff.remove(id); unsure.remove(id)
         devices.removeAll { $0.id == id }
         if currentID == id {
             forget()
@@ -193,14 +193,21 @@ final class TVStore {
     private(set) var sentMute = false
     /// Steht statt „Stumm“ die Taste „Ton einschalten“ da? Was der Fernseher meldet, geht vor.
     var offersUnmute: Bool { isLit && (volume?.muted ?? sentMute) }
+    /// Was dann darauf steht. Wo der Fernseher nichts meldet, schaltet derselbe Druck vielleicht stumm (jemand hat den Ton inzwischen mit
+    /// der alten Fernbedienung zurückgeholt): „Ton ein / aus“ stimmt immer.
+    var unmuteKey: String { volume == nil ? "key.sound" : "key.unmute" }
 
-    /// Fragt ihn, ob er an ist. Sagt er nichts dazu, gilt „Aus“ nicht länger als behauptet.
+    /// Fragt ihn, ob er an ist. Sagt er nichts dazu, gilt „Aus“ nicht länger als behauptet; ob er an ist, bleibt dann offen (`unsure`).
     private func askPower(_ d: TVDevice) async {
-        let p = power(of: d)
+        let p = power(of: d), wasOff = p.isOff
         guard p.kind != .toggles else { return }
         let on = try? await client(for: d).isOn()
+        if on != nil { unsure.remove(d.id) } else if wasOff { unsure.insert(d.id) }
         hear(d, isOn: on, version: p.version)
     }
+
+    /// Galt als aus und hat die Nachfrage nicht beantwortet: Die Prüfung darf dann nicht „bereit“ sagen.
+    @ObservationIgnored private var unsure: Set<UUID> = []
 
     private func hear(_ d: TVDevice, isOn: Bool?, version: Int) {
         let cameOn = change(d) { $0.heard(isOn: isOn, version: version) }
@@ -228,6 +235,9 @@ final class TVStore {
         guard ShotArgs.isActive, let d = current else { return }
         change(d) { $0.heard(isOn: false, version: $0.version) }
     }
+
+    /// Nur für Bildschirmfotos: „Stumm“ gesendet an einen, der nichts meldet.
+    func shotMute() { if ShotArgs.isActive { sentMute = true } }
 
     /// Was der gezeichnete Fernseher gerade zurückgibt: jede gesendete Taste, kurz. Danach wieder Ruhe; gemerkt wird nichts.
     enum Echo: Equatable {
@@ -382,7 +392,8 @@ final class TVStore {
                 guard d.id == current?.id else { return }
                 // Er ist weiter aus: Dann steht im Fernseher auch kein „ARD“, das niemand sieht.
                 if isOff {
-                    if needsTurnOn { announce(T("tv.turnOn")) }
+                    // Das Beispiel schaltet Zapuno selbst ein: Dort genügt, dass er aus ist.
+                    announce(T(needsTurnOn ? "tv.turnOn" : "key.power"))
                     return
                 }
             }
@@ -709,6 +720,8 @@ final class TVStore {
             let good = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 12)
             return power(of: d).isOff ? good.whileOff() : good
         }
+        // Vor der Nachfrage merken: Ohne Verbindung wird „aus“ gleich vergessen.
+        if power(of: d).isOff { unsure.insert(d.id) }
         var start = Date(), open = await isOpen(d)
         // Vielleicht hat ihm der Router nur eine neue Adresse gegeben: einmal nachsehen, dann dort noch einmal fragen.
         if !open, await lookAgain(d, asked: true), let moved = devices.first(where: { $0.id == d.id }) {
@@ -729,7 +742,8 @@ final class TVStore {
         // LG und Philips antworten auch ausgeschaltet. Nur sie werden gefragt (`askPower`), die anderen Marken kostet das keine Zeit.
         guard answer == .ok || answer == .untested else { return result }
         await askPower(d)
-        return power(of: d).isOff ? result.whileOff() : result
+        if power(of: d).isOff { return result.whileOff() }
+        return unsure.contains(d.id) ? result.whileUnsure() : result
     }
 
     /// Fragt den Fernseher wirklich, ob er Befehle annimmt. Schweigt er nur, ist das kein Grund zum Koppeln.

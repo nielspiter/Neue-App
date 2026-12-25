@@ -48,6 +48,7 @@ struct VolumePillar: View {
     @State private var timer: Timer?
     @GestureState private var down = false
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var still
 
     private var ready: Bool { store.isLit }
     /// Stumm: Die letzte Zahl bleibt durchgestrichen stehen.
@@ -55,7 +56,7 @@ struct VolumePillar: View {
 
     var body: some View {
         ZStack {
-            Pillar(side: .right).fill(ready ? Palette.tone : Palette.idle)
+            column(filled: Self.level(store.volume, lit: ready))
             if outlined { Pillar(side: .right).stroke(Palette.rim, lineWidth: 1.5) }
             NudgeSymbol(name: "plus", size: PillarMetrics.symbol(large), pressed: slide?.start == 1, dy: -1)
                 .offset(y: -size.height / 4 - PillarMetrics.shift(size.height))
@@ -74,6 +75,21 @@ struct VolumePillar: View {
         .accessibilityLabel(T("pult.volume"))
         .accessibilityValue(store.volume.map { $0.muted ? T("key.mute") : "\($0.level)" } ?? "")
         .accessibilityAdjustableAction { store.press($0 == .increment ? .volumeUp : .volumeDown) }
+    }
+
+    /// So weit ist die Säule gefüllt, 0…1: genau die gemeldete Lautstärke. Stumm, ausgeschaltet oder nichts gemeldet: leer.
+    nonisolated static func level(_ volume: TVVolume?, lit: Bool) -> CGFloat {
+        guard lit, let volume, !volume.muted else { return 0 }
+        return CGFloat(volume.share)
+    }
+
+    /// Die Säule ist der Pegel: von unten kräftiger bis zur Lautstärke, mit gerader Oberkante.
+    private func column(filled level: CGFloat) -> some View {
+        let shape = Pillar(side: .right)
+        return shape.fill(ready ? Palette.tone : Palette.idle)
+            .overlay(alignment: .bottom) { Palette.toneLevel.frame(height: size.height * level) }
+            .clipShape(shape)
+            .animation(still ? nil : .easeOut(duration: level == 0 ? 0.25 : 0.2), value: level)
     }
 
     private var middle: some View {
@@ -153,6 +169,7 @@ enum PillarMetrics {
     /// Zahl und Wort passen zwischen Plus und Minus; nur bei offener iPhone-Tastatur ist die Säule niedriger.
     static func holdsNumberAndWord(_ height: CGFloat) -> Bool { height >= 185 }
     static func symbol(_ large: Bool) -> CGFloat { large ? 32 : 28 }
-    /// Abstand des Zeichens von der Mitte seiner Hälfte, nach außen: Es sitzt 54 pt vom Rand (niedrige Säule: 42 pt).
-    static func shift(_ height: CGFloat) -> CGFloat { height / 4 - (height < 200 ? 34 : (height < 250 ? 42 : 54)) }
+    /// Abstand des Zeichens von der Mitte seiner Hälfte, nach außen: Es sitzt 66 pt vom Rand (niedrige Säule: 50 oder 44 pt, bei offener
+    /// iPhone-Tastatur 34). So liegt „Minus“ bei üblicher Lautstärke frei über der Kante der Füllung statt auf ihr.
+    static func shift(_ height: CGFloat) -> CGFloat { height / 4 - (height < 185 ? 34 : (height < 200 ? 44 : (height < 250 ? 50 : 66))) }
 }

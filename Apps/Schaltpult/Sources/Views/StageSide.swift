@@ -28,7 +28,7 @@ struct StageSide: View {
     @ViewBuilder private func ready(_ large: Bool) -> some View {
         // Unter dem Fernseher (kleines iPhone) steht ein Fehler schon in ihm: Die Taste bleibt.
         if let note = store.note, !(offersSound && centered) { line(T(note.messageKey), large) } else if offersSound {
-            button("key.unmute", large, look: (Palette.sound, Palette.onSound, 18)) { store.press(.mute) }
+            button(store.unmuteKey, large, look: (Palette.sound, Palette.onSound, 18)) { store.press(.mute) }
         } else if let hint { line(hint, large, 17) } else {
             Text(store.current?.name ?? "").font(.system(size: large ? 26 : (centered ? 17 : 20), weight: .semibold)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(centered ? .center : .leading).lineLimit(2).minimumScaleFactor(0.75)

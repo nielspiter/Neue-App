@@ -2,37 +2,250 @@ import SwiftUI
 import PhotoCore
 import Vision
 
-/// Typenschild fotografieren: Zustimmung, Kamera (Kern), Ergebnis in einem Wort mit dem nächsten Schritt.
+/// Typenschild fotografieren: Zustimmung, eigene Kamera, Auswertung im Kern, Ergebnis in einem Wort mit dem nächsten Schritt.
+/// Der Kern bekommt das fertige Foto (`presetImages`) und gibt die laufende Auswertung zurück (`handOff`): Zustimmung, Versand und
+/// Gratis-Zählung bleiben ganz bei ihm.
 struct LabelScanView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
-    @Environment(\.dynamicTypeSize) private var size
     /// Einmal in der Kamera: Das Ergebnis der letzten Gratis-Prüfung bleibt stehen, statt der Bezahlseite zu weichen.
     @State private var isInside = false
 
+    enum Step {
+        case camera
+        /// Zu dunkel oder unscharf: erst fragen, dann vielleicht trotzdem auswerten.
+        case weak(UIImage, PhotoIssue)
+        case sending(UIImage)
+        case reading(PendingScan<Guide.LabelResult>)
+    }
+    @State private var step: Step = .camera
+
     var body: some View {
-        if !core.hasAIConsent && !["shotScan", "shotCameraPreview"].contains(where: UserDefaults.standard.bool(forKey:)) {
+        let shots = UserDefaults.standard, isShot = shots.bool(forKey: "shotScan") || shots.bool(forKey: "shotCameraPreview") || shots.string(forKey: "shotCamera") != nil
+        if !core.hasAIConsent && !isShot {
             LabelConsentView(service: core.config.aiService, privacy: core.config.legal.privacy,
                              onAgree: core.giveAIConsent) { nav.close(.label) }
         } else if !isInside && !core.gate.canScan {
             // Gratis-Prüfungen verbraucht: dieselbe Bezahlseite wie überall. Nach dem Kauf geht es hier mit der Kamera weiter.
             FullView { nav.close(.label) }
         } else {
-            scan.onAppear { isInside = true }
+            inside.onAppear { isInside = true }
         }
     }
 
-    private var scan: some View {
+    @ViewBuilder private var inside: some View {
+        if UserDefaults.standard.bool(forKey: "shotScan") { kernel(nil) } else if let shot = ShotArgs.labelPage {
+            ShotLabelPage(page: shot, close: close)
+        } else {
+            switch step {
+            case .camera: LabelCameraView(onImage: take, onClose: close)
+            case .weak(let image, let issue):
+                LabelProblemView(image: image, title: issue.title, text: issue.tip, main: ("failure.retake", retake), other: ("quality.anyway", { step = .sending(image) }), onClose: close)
+            case .sending(let image):
+                // Der Kern meldet sich sofort mit der laufenden Auswertung; bis dahin steht das Bild schon da.
+                LabelReadingView(image: image, onCancel: retake)
+                    .background { kernel(image).opacity(0).allowsHitTesting(false).accessibilityHidden(true) }
+            case .reading(let scan):
+                LabelRun(scan: scan, onRetake: retake, onClose: close).id(scan.id)
+            }
+        }
+    }
+
+    /// Ablauf des Kerns. Mit Foto wertet er nur aus; ohne (`-shotScan YES`) zeigt er das Beispiel-Ergebnis für die Bildschirmfotos.
+    private func kernel(_ image: UIImage?) -> some View {
         ScanFlowView<Guide.LabelResult, LabelResultView>(
             config: AppRecipe.labelScan,
+            presetImages: image.map { [$0] } ?? [],
             countsAsScan: { $0.found != "other" },
-            onClose: { nav.close(.label) }
+            handOff: { step = .reading($0) },
+            onClose: {}
         ) { scan in
-            LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo,
-                            onRetake: { if core.gate.canScan { scan.retake() } else { nav.open(.full) } }, onDone: scan.close, size: size)
+            LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo, onRetake: retake, onDone: close)
         }
-        // Titel und Satz liegen über dem Kamerabild: Noch größer verdeckten sie das Schild. Das Ergebnis behält die volle Größe.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func close() { nav.close(.label) }
+
+    /// Neues Foto; sind die Gratis-Prüfungen verbraucht, erst die Bezahlseite.
+    private func retake() {
+        if core.gate.canScan { step = .camera } else { nav.open(.full) }
+    }
+
+    private func take(_ image: UIImage) {
+        if let issue = PhotoQuality.issue(in: image) {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            step = .weak(image, issue)
+        } else { step = .sending(image) }
+    }
+}
+
+/// Eine laufende Auswertung: Warten, Ergebnis oder was schiefging.
+struct LabelRun: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.scenePhase) private var phase
+    let scan: PendingScan<Guide.LabelResult>
+    let onRetake: () -> Void
+    let onClose: () -> Void
+    /// Die App lag währenddessen im Hintergrund, und ob deswegen schon einmal still neu begonnen wurde.
+    @State private var left = false
+    @State private var retried = false
+
+    var body: some View {
+        Group {
+            switch scan.state {
+            case .running: LabelReadingView(image: scan.images[0]) { scan.cancel(); onRetake() }
+            case .done(let result):
+                LabelResultView(image: scan.images.first, result: result, isDemo: core.analysis.isDemo, onRetake: onRetake, onDone: onClose)
+            case .failed(let error): failed(error)
+            // Zapuno weist im Kern nichts ab; käme es doch, hilft ein neues Foto.
+            case .rejected(let why):
+                LabelProblemView(image: scan.images[0], title: why.title ?? CoreText.current("failure.title"), text: why.tip,
+                                 main: ("failure.retake", onRetake), other: nil, onClose: onClose)
+            }
+        }
+        .onChange(of: phase) { _, now in
+            if now != .active { if scan.isRunning { left = true } } else { resume() }
+        }
+        .onChange(of: scan.isRunning) { _, running in if !running { resume() } }
+        .onDisappear { if scan.isRunning { scan.cancel() } }
+    }
+
+    private func failed(_ error: AnalysisError) -> some View {
+        let again: (String, () -> Void) = ("common.retry", { left = false; retried = false; scan.retry() }), new: (String, () -> Void) = ("failure.retake", onRetake)
+        let canRepeat = error != .notConfigured
+        return LabelProblemView(image: scan.images[0], title: CoreText.current("failure.title"), text: error.errorDescription ?? "",
+                                main: canRepeat ? again : new, other: canRepeat ? new : nil, onClose: onClose)
+    }
+
+    /// Brach die Leitung nur ab, weil die App im Hintergrund lag: einmal still mit demselben Foto weiter.
+    private func resume() {
+        guard phase == .active, case .failed(let error) = scan.state, Self.repeats(error, left: left, retried: retried) else { return }
+        retried = true
+        scan.retry()
+    }
+
+    nonisolated static func repeats(_ error: AnalysisError, left: Bool, retried: Bool) -> Bool {
+        left && !retried && (error == .offline || error == .server(retryable: true))
+    }
+}
+
+/// Das Foto steht im Fernseher, darunter, was gerade geschieht.
+struct LabelReadingView: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    let image: UIImage
+    let onCancel: () -> Void
+    @State private var done = ShotArgs.isActive ? 1 : 0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PhotoTV(image: image).frame(maxWidth: .infinity).padding(.top, Screen.isLow ? 32 : 88).padding(.bottom, Screen.isLow ? 44 : 64)
+                    ForEach(Array(AppRecipe.labelScan.analyzingSteps.enumerated()), id: \.offset) { i, step in row(step, i) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(CoreText.current("discovery.accessibility"))
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
+            TextButton(title: CoreText.current("discovery.cancel"), action: onCancel).padding(.horizontal, 24).padding(.bottom, 24)
+        }
+        .pageBackground()
+        .task {
+            guard !ShotArgs.isActive else { return }
+            // Der letzte Schritt bleibt offen, bis die Antwort da ist: Niemand weiß, wie lange sie braucht.
+            for i in 1..<max(2, AppRecipe.labelScan.analyzingSteps.count) {
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+                withAnimation(still ? nil : .easeInOut(duration: 0.2)) { done = i }
+            }
+        }
+    }
+
+    private func row(_ text: String, _ i: Int) -> some View {
+        HStack(spacing: 14) {
+            Group {
+                if i < done { Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue) }
+                else if i == done { ProgressView() }
+                else { Image(systemName: "circle").font(.system(size: 20)).foregroundStyle(Palette.rim) }
+            }
+            .frame(width: 28)
+            Text(text).font(StyleFont.text(20, .semibold)).foregroundStyle(i <= done ? Palette.ink : Palette.sub)
+        }
+        .padding(.vertical, 12)
+    }
+}
+
+/// Das Foto auf dem Bildschirm des gezeichneten Fernsehers.
+struct PhotoTV: View {
+    let image: UIImage
+    var size = CGSize(width: 240, height: 150)
+    var color = Palette.ink
+
+    var body: some View {
+        TVDrawing(size: size, line: 3, color: color) {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .clipShape(RoundedRectangle(cornerRadius: size.height * 0.19, style: .continuous))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Foto zu dunkel oder unscharf, oder die Auswertung ging nicht: was los ist und der nächste Schritt. Kostet nie eine Gratis-Prüfung.
+struct LabelProblemView: View {
+    let image: UIImage
+    let title: String
+    let text: String
+    /// Schlüssel der Kern-Texte und was der Knopf tut.
+    let main: (String, () -> Void)
+    let other: (String, () -> Void)?
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 14) {
+                    HStack { CloseButton(action: onClose).padding(.leading, -10); Spacer(minLength: 0) }
+                    PhotoTV(image: image, size: CGSize(width: 200, height: 125), color: Palette.sub).padding(.top, Screen.isLow ? 8 : 32).padding(.bottom, Screen.isLow ? 24 : 40)
+                    Text(title).font(StyleFont.title(28)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    Text(text).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+                    Text(CoreText.current("failure.notCounted")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                }
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.top, 4).padding(.bottom, SoftBottom.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
+            VStack(spacing: 4) {
+                MainButton(title: CoreText.current(main.0), action: main.1)
+                if let other { TextButton(title: CoreText.current(other.0), action: other.1) }
+            }
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+        }
+        .pageBackground()
+        .onAppear {
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            let words = title + ". " + text
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { UIAccessibility.post(notification: .screenChanged, argument: words) }
+        }
+    }
+}
+
+/// Warten, schwaches Foto und Fehler, nur für Bildschirmfotos.
+private struct ShotLabelPage: View {
+    let page: String
+    let close: () -> Void
+
+    var body: some View {
+        let image = Bundle.main.path(forResource: "demo-photo", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) } ?? UIImage()
+        switch page {
+        case "reading": LabelReadingView(image: image, onCancel: close)
+        case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: ("failure.retake", close), other: ("quality.anyway", close), onClose: close)
+        default: LabelProblemView(image: image, title: CoreText.current("failure.title"), text: AnalysisError.offline.errorDescription ?? "", main: ("common.retry", close), other: ("failure.retake", close), onClose: close)
+        }
     }
 }
 
@@ -148,8 +361,7 @@ struct LabelResultView: View {
     let isDemo: Bool
     let onRetake: () -> Void
     let onDone: () -> Void
-    /// Schriftgröße des iPhones; die Kamera davor ist begrenzt.
-    let size: DynamicTypeSize
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
@@ -188,7 +400,6 @@ struct LabelResultView: View {
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
         }
         .pageBackground()
-        .environment(\.dynamicTypeSize, size)
     }
 
     /// „LG OLED65C36LC · 2023“; was nicht zu lesen war, steht auch so da.

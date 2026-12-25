@@ -106,6 +106,11 @@ struct PultLayout: Equatable {
         let w = min(gap - 20, 150), h = small ? w * 0.71 : w * 0.768
         return CGRect(x: (width - w) / 2, y: pillarTop + (pillarHeight - mute.height - h - 10) / 2, width: w, height: h)
     }
+    /// Ausgeschaltet, statt „Stumm“: der Satz, was hilft, unter den Füßchen bis zur Unterkante der Säulen.
+    var say: CGRect {
+        let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
+        return CGRect(x: (width - gap + 6) / 2, y: top, width: gap - 6, height: pillarTop + pillarHeight - top)
+    }
     var rowHeight: CGFloat { large ? 64 : 56 }
     static let colorHeight: CGFloat = 44
 }
@@ -153,12 +158,13 @@ struct TafelLayout: Equatable {
             backY = size.height - (tiny ? 28 : 35)
         } else {
             let drop = size.height - 852
-            let box = CGRect(x: 24, y: safeTop + 53, width: 112, height: 72)
             let first: CGFloat = (large ? 210 : 214) + drop
-            let down = drop + min(max(0, box.maxY + 18 - first), large ? 26 : 36)
+            // Der Fernseher (72 pt und seine Füßchen) steht mitten zwischen Titel und erster Taste, mit mindestens 16 pt Luft auf jeder Seite.
+            let title = safeTop + 24 + (large ? 20 : 18), high: CGFloat = 72 * 1.1
+            let down = drop + min(max(0, title + high + 32 - first), large ? 26 : 36)
             let h: CGFloat = large ? 148 : 132
             headY = safeTop + 24
-            tv = box
+            tv = CGRect(x: 24, y: title + (first - drop + down - title - high) / 2, width: 112, height: 72)
             band = nil
             volume = CGRect(x: 16, y: (large ? 210 : 214) + down, width: w, height: h)
             channel = CGRect(x: 16, y: (large ? 366 : 356) + down, width: w, height: h)

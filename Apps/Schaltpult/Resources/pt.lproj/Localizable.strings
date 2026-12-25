@@ -60,7 +60,7 @@
 "guide.sony.3" = "Defina aí uma chave pré-partilhada, p. ex., 0000.";
 "guide.sony.4" = "Introduza a mesma chave no Zapuno ao conectar.";
 "kb.pad" = "Touchpad";
-"kb.placeholder" = "Texto de pesquisa";
+"kb.placeholder" = "Escreva o que procura";
 "kb.send" = "Enviar";
 "kb.sent" = "Enviado.";
 "key.back" = "Voltar";
@@ -89,7 +89,7 @@
 "label.step1" = "A ler o texto";
 "label.step2" = "A procurar modelo e ano";
 "label.step3" = "A verificar o controlo por Wi-Fi";
-"label.title" = "A etiqueta na moldura,\ntelemóvel ligeiramente inclinado";
+"label.title" = "A etiqueta na moldura";
 "label.unknown" = "ilegível";
 "label.verdict.no" = "Não funciona";
 "label.verdict.notYet" = "Ainda não";
@@ -141,9 +141,8 @@
 "tv.waiting" = "A ligar …";
 "err.field" = "Não há nenhum campo de texto aberto no televisor. Abra primeiro a pesquisa e volte a enviar.";
 "apps.order" = "Alterar a ordem";
-"devices.on.title" = "O televisor está ligado?";
 "devices.on.sub" = "A procurar na Wi-Fi …";
-"devices.on.brand" = "A procurar na Wi-Fi, primeiro %@ …";
+"devices.on.brand" = "Ligue-o, por favor. Procuramos primeiro %@.";
 "devices.none.title" = "Nada encontrado";
 "devices.found" = "Encontrado";
 "devices.refound" = "«%@» tem um novo endereço e está ligado de novo.";
@@ -219,7 +218,6 @@
 "tafel.back" = "Voltar ao comando";
 "tafel.back.short" = "Comando";
 "apps.last" = "última aberta";
-"devices.on.now" = "Já está ligado";
 "devices.failed" = "Não funcionou";
 "devices.pin.wrong" = "O código não está certo. Volte a lê-lo no televisor.";
 "devices.psk.wrong" = "O televisor não reconhece esta chave. Verifique-a lá.";
@@ -275,7 +273,6 @@
 "key.power.short" = "On / Off";
 "check.try" = "Testar «Início»";
 "check.allow.try" = "Ainda não verificado. Teste «Início»: o televisor abre então o ecrã inicial.";
-"devices.manual.comma" = "A vírgula passa a ponto.";
 "devices.manual.example" = "p. ex., %@";
 "ds.device.4" = "O que foi lido nas suas etiquetas, sem a foto.";
 "ds.device.5" = "Também no porta-chaves: um identificador aleatório contra abusos e o número de verificações grátis usadas. «Apagar todos os dados» remove o identificador. O número mantém-se, mesmo que apague a app.";
@@ -286,3 +283,19 @@
 "tafel.emptyHint" = "Toque num círculo para adicionar um canal";
 "tafel.lock.why" = "Mantenha o cadeado 2 segundos para alterar os seus canais";
 "label.tip" = "A etiqueta está na parte de trás do televisor; se não lhe chegar, fotografe o comando antigo.";
+"search.title" = "A procurar o televisor";
+"search.sub" = "Ligue-o, por favor.";
+"kb.title" = "Escrever e deslizar";
+"key.sound" = "Som on / off";
+"check.unsure" = "A ligação funciona. O televisor não diz se está ligado.";
+"cam.far" = "Não chega à etiqueta?";
+"cam.tilt" = "Se houver reflexos, incline ligeiramente o iPhone.";
+"cam.sent" = "A foto vai para %@ · Detalhes";
+"cam.sent.title" = "O que é enviado";
+"pad.delete" = "Apagar";
+"core.error.offline" = "Sem ligação à internet. Verifique o Wi-Fi ou os dados móveis e tente novamente.";
+"core.error.rateLimited" = "Há muitos pedidos neste momento. Aguarde um minuto e tente novamente.";
+"core.error.unreadable" = "Não foi possível ler o resultado. Tente novamente ou tire uma nova foto.";
+"core.error.paused" = "A análise está em pausa por breves instantes, porque estamos a melhorar algo. Tente novamente mais tarde.";
+"core.quality.dark.tip" = "Ative o flash, em cima à direita, ou ponha mais luz.";
+"core.quality.blurry.tip" = "Mantenha o iPhone firme e toque na etiqueta para focar.";

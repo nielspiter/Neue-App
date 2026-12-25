@@ -10,7 +10,7 @@ struct TafelView: View {
     @AppStorage(Prefs.favouritesKey) private var favouritesRaw = ""
     @State private var unlocked = ShotArgs.has("unlocked")
     /// Gesperrt angetippt: 4 s lang steht da, wie es geht.
-    @State private var askedHow = ShotArgs.has("asked")
+    @State private var howTo = LockHint()
     @State private var editing: Int?
     @State private var draft = ""
     @State private var draftName = ""
@@ -44,7 +44,7 @@ struct TafelView: View {
 
     private func canvas(_ layout: TafelLayout) -> some View {
         ZStack {
-            TafelHead(layout: layout, unlocked: $unlocked, askedHow: $askedHow, isEmpty: isEmpty)
+            TafelHead(layout: layout, unlocked: $unlocked, howTo: howTo, isEmpty: isEmpty)
             TafelKeys(layout: layout)
             ForEach(layout.circles.indices, id: \.self) { i in
                 // Ein einzelnes leeres Feld bleibt gesperrt unsichtbar.
@@ -77,7 +77,7 @@ private struct TafelHead: View {
     @Environment(TVStore.self) private var store
     let layout: TafelLayout
     @Binding var unlocked: Bool
-    @Binding var askedHow: Bool
+    let howTo: LockHint
     let isEmpty: Bool
 
     private var lockSize: CGFloat { layout.large ? 19 : 17 }
@@ -86,6 +86,7 @@ private struct TafelHead: View {
     private var symbolOnly: Bool {
         layout.small && TafelLock.words.contains { Fit.width($0, lockSize * 0.8) > lockWidth - 30 }
     }
+    private var askedHow: Bool { howTo.isShown }
     private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
     private var offersSound: Bool { store.offersUnmute && !askedHow }
 
@@ -99,7 +100,7 @@ private struct TafelHead: View {
     var body: some View {
         title
         if hasLock {
-            TafelLock(size: lockSize, width: lockWidth, symbolOnly: symbolOnly, unlocked: $unlocked, askedHow: $askedHow)
+            TafelLock(size: lockSize, width: lockWidth, symbolOnly: symbolOnly, unlocked: $unlocked, howTo: howTo)
                 .position(x: layout.width - 24 - lockWidth / 2, y: layout.headY)
         }
         TVFace(size: layout.tv.size, echo: layout.small ? 24 : 30, mark: layout.small ? 22 : 28, showsNote: layout.small)
@@ -129,6 +130,24 @@ private struct TafelHead: View {
         if store.link != .ready || offersSound { StageSide(offersSound: offersSound, centered: true) } else if let hint {
             Text(hint).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+        // Sonst der Name wie auf großen iPhones, damit unter dem Kopf kein Loch bleibt. Ein Fehler steht schon im Fernseher.
+        } else if store.note == nil { StageSide(centered: true, saysTurnOn: false) }
+    }
+}
+
+/// „Schloss 2 Sekunden halten …“: steht nach dem letzten Antippen volle 4 s da, auch wenn jemand mehrmals tippt.
+@MainActor
+@Observable
+final class LockHint {
+    private(set) var isShown = ShotArgs.has("asked")
+    @ObservationIgnored private var clock: Task<Void, Never>?
+
+    func show(for seconds: Double = 4) {
+        clock?.cancel()
+        isShown = true
+        clock = Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            if !Task.isCancelled { isShown = false }
         }
     }
 }
@@ -139,34 +158,29 @@ private struct TafelLock: View {
     let width: CGFloat
     let symbolOnly: Bool
     @Binding var unlocked: Bool
-    @Binding var askedHow: Bool
+    let howTo: LockHint
     @State private var holding = false
 
     static var words: [String] { ["tafel.lock.open", "tafel.lock.how", "tafel.lock.closed"].map { T($0) } }
-
-    static func explain(_ asked: Binding<Bool>) {
-        asked.wrappedValue = true
-        Task { @MainActor in try? await Task.sleep(for: .seconds(4)); asked.wrappedValue = false }
-    }
 
     var body: some View {
         let words = Self.words
         HStack(spacing: 6) {
             Image(systemName: unlocked ? "lock.open" : "lock").font(.system(size: symbolOnly ? 24 : size, weight: .medium))
             if !symbolOnly {
-                Text(unlocked ? words[0] : (holding || askedHow ? words[1] : words[2]))
+                Text(unlocked ? words[0] : (holding || howTo.isShown ? words[1] : words[2]))
                     .font(.system(size: Fit.size(words, in: width - 30, size, least: 0.65), weight: size > 17 ? .semibold : .medium)).lineLimit(1)
             }
         }
         .foregroundStyle(unlocked ? Palette.blue : Palette.ink)
         .frame(width: width, height: 44, alignment: .trailing)
         .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0; if symbolOnly && $0 && !unlocked { Self.explain($askedHow) } }) {
+        .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0; if symbolOnly && $0 && !unlocked { howTo.show() } }) {
             guard !unlocked else { return }
             unlocked = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
-        .onTapGesture { if unlocked { unlocked = false } else { Self.explain($askedHow) } }
+        .onTapGesture { if unlocked { unlocked = false } else { howTo.show() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(unlocked ? words[0] : words[2])
         .accessibilityAddTraits(.isButton)

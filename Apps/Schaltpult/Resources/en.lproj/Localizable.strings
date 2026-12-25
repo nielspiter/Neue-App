@@ -60,7 +60,7 @@
 "guide.sony.3" = "Set a pre-shared key there, e.g. 0000.";
 "guide.sony.4" = "Enter the same key in Zapuno when connecting.";
 "kb.pad" = "Touchpad";
-"kb.placeholder" = "Search text";
+"kb.placeholder" = "Type a search word";
 "kb.send" = "Send";
 "kb.sent" = "Sent.";
 "key.back" = "Back";
@@ -89,7 +89,7 @@
 "label.step1" = "Reading the text";
 "label.step2" = "Finding model and year";
 "label.step3" = "Checking Wi-Fi control";
-"label.title" = "Fit the label in the frame,\nphone tilted slightly";
+"label.title" = "Fit the label in the frame";
 "label.unknown" = "not readable";
 "label.verdict.no" = "Won't work";
 "label.verdict.notYet" = "Not yet";
@@ -141,9 +141,8 @@
 "tv.waiting" = "Connecting …";
 "err.field" = "No text field is open on the TV. Open the search field there first, then send again.";
 "apps.order" = "Change order";
-"devices.on.title" = "Is your TV on?";
 "devices.on.sub" = "Searching your Wi-Fi …";
-"devices.on.brand" = "Searching your Wi-Fi, %@ first …";
+"devices.on.brand" = "Please turn it on. We look for %@ first.";
 "devices.none.title" = "Nothing found";
 "devices.found" = "Found";
 "devices.refound" = "“%@” has a new address and is connected again.";
@@ -219,7 +218,6 @@
 "tafel.back" = "Back to remote";
 "tafel.back.short" = "Remote";
 "apps.last" = "last opened";
-"devices.on.now" = "It’s on now";
 "devices.failed" = "That didn’t work";
 "devices.pin.wrong" = "That code is not right. Please read it from the TV again.";
 "devices.psk.wrong" = "The TV does not know this key. Please check it there.";
@@ -275,7 +273,6 @@
 "key.power.short" = "On / Off";
 "check.try" = "Test “Home”";
 "check.allow.try" = "Not checked yet. Test “Home”: the TV then opens its home screen.";
-"devices.manual.comma" = "A comma becomes a dot.";
 "devices.manual.example" = "e.g. %@";
 "ds.device.4" = "What was read from your labels, without the photo.";
 "ds.device.5" = "Also in the keychain: a random ID to prevent abuse and the number of free checks you have used. “Delete all data” removes the ID. The number stays, even if you delete the app.";
@@ -286,3 +283,19 @@
 "tafel.emptyHint" = "Tap a circle to add a channel";
 "tafel.lock.why" = "Hold the lock for 2 seconds to edit your channels";
 "label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";
+"search.title" = "Looking for your TV";
+"search.sub" = "Please turn it on.";
+"kb.title" = "Type and swipe";
+"key.sound" = "Sound on / off";
+"check.unsure" = "The connection works. The TV does not say whether it is on.";
+"cam.far" = "Can’t reach the label?";
+"cam.tilt" = "If it reflects, tilt the iPhone slightly.";
+"cam.sent" = "Photo goes to %@ · Details";
+"cam.sent.title" = "What is sent";
+"pad.delete" = "Delete";
+"core.error.offline" = "No internet connection. Check Wi-Fi or mobile data and try again.";
+"core.error.rateLimited" = "Lots of requests right now. Wait a minute and try again.";
+"core.error.unreadable" = "The result couldn’t be read. Try again or take a new photo.";
+"core.error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later.";
+"core.quality.dark.tip" = "Switch on the flash at the top right or add more light.";
+"core.quality.blurry.tip" = "Hold your iPhone steady and tap the label to focus.";

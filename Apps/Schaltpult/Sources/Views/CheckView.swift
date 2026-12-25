@@ -41,8 +41,8 @@ struct CheckView: View {
                         }
                         .padding(.top, 8)
                     }
-                    if result?.allGood == true {
-                        Text(T("check.allGood")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+                    if let result, result.allGood || result.isUnsure {
+                        Text(T(result.isUnsure ? "check.unsure" : "check.allGood")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                     } else if isOff && !store.turnsOn {
                         Text(T("tafel.turnOn")).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.say)
@@ -78,6 +78,9 @@ struct CheckView: View {
     @ViewBuilder private var buttons: some View {
         if result?.allGood == true {
             MainButton(title: T("check.done")) { nav.home() }
+        } else if result?.isUnsure == true {
+            MainButton(title: T("check.done")) { nav.home() }
+            TextButton(title: T("check.again")) { Task { await run() } }
         } else if isOff && store.turnsOn {
             // Beispiel-Fernseher: Zapuno schaltet ihn selbst ein.
             MainButton(title: T("power.on.title")) { store.press(.power); Task { await run() } }
@@ -99,7 +102,7 @@ struct CheckView: View {
         let new = await store.check()
         result = new
         if UIAccessibility.isVoiceOverRunning {
-            AccessibilityNotification.Announcement(T(new.nextStepKey ?? "check.allGood")).post()
+            AccessibilityNotification.Announcement(T(new.isOff && store.turnsOn ? "key.power" : new.nextStepKey ?? "check.allGood")).post()
         }
     }
 }
