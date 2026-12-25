@@ -412,6 +412,17 @@ final class PlanBadgeTests: XCTestCase {
         let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
         XCTAssertNil(yearlyOnly.first?.badge)
     }
+
+    /// Monatspreis in Zahlen nur, wenn die App einen Satz dafür mitgibt; sonst bleibt der bisherige Text.
+    func testYearlyBadgeCanNameTheMonthlyPrice() {
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "%@ im Monat"), "2,58 € im Monat")
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: nil), L("plan.cheaperPerMonth"))
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "ohne Platz"), L("plan.cheaperPerMonth"))
+        let config = SubscriptionConfig(yearlyID: "y", monthlyID: "m")
+        let named = PlanOffer.samples(for: config, monthlyPriceFormat: "%@ im Monat").first { $0.isYearly }?.badge ?? ""
+        XCTAssertTrue(named.hasSuffix(" im Monat"), named)
+        XCTAssertNil(PaywallContent(headline: "H", benefits: []).monthlyPriceFormat)
+    }
 }
 
 final class ProceedsTests: XCTestCase {
@@ -830,6 +841,52 @@ final class SealedChainTests: XCTestCase {
         XCTAssertNil(reopened.verify())
         XCTAssertEqual(reopened.headHash, book.headHash)
         XCTAssertEqual(reopened.current(Trip.self), [0: Trip(km: 21)])
+    }
+
+    /// Eine beschädigte Datei wird aufgehoben, nicht überschrieben.
+    @MainActor
+    func testDamagedBookIsSetAside() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("kaputt".utf8).write(to: folder.appendingPathComponent("test.json"))
+        let book = SealedBook(name: "test", directory: folder)
+        XCTAssertEqual(book.fileState, .damaged)
+        try book.append("neu")
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        XCTAssertEqual(files.count, 2)
+        XCTAssertTrue(files.contains { $0.contains("beschaedigt") })
+    }
+
+    /// Nicht lesbar (hier: ein Ordner an der Stelle der Datei) heißt: nichts schreiben, später neu lesen.
+    @MainActor
+    func testUnreadableBookRefusesToWrite() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("test.json")
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        let book = SealedBook(name: "test", directory: folder)
+        XCTAssertEqual(book.fileState, .locked)
+        XCTAssertThrowsError(try book.append("x")) { XCTAssertEqual($0 as? SealedBookError, .locked) }
+        try FileManager.default.removeItem(at: file)
+        XCTAssertNoThrow(try book.append("x"))
+        XCTAssertEqual(book.chain.entries.count, 1)
+    }
+
+    @MainActor
+    func testRestoreTakesOnlyIntactChains() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = SealedBook(name: "a", directory: folder)
+        try source.append("eins")
+        let target = SealedBook(name: "b", directory: folder)
+        try target.restore(source.chain)
+        XCTAssertEqual(target.headHash, source.headHash)
+        let old = source.chain.entries[0]
+        let forged = SealedEntry(index: 0, date: old.date, kind: .entry, payload: Data("x".utf8), corrects: nil, reason: nil,
+                                 previousHash: old.previousHash, hash: old.hash)
+        XCTAssertThrowsError(try target.restore(SealedChain(entries: [forged])))
+        XCTAssertEqual(target.headHash, source.headHash)
     }
 }
 
