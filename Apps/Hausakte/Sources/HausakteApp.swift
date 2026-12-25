@@ -127,6 +127,16 @@ final class AppNav {
     /// Scannen oder Einlesen von überall starten.
     enum Request { case scan, photos, files }
     var request: Request?
+    /// Das Papier, das in einer Mappe fehlt und gerade gescannt wird. Hilft beim Ablegen, wenn der Text nichts verrät.
+    var expected: DocKind?
+    /// Eine Mappe ist aufgeschlagen: Hinter der Uhr steht dann die Farbe der Mappe.
+    var isFolderOpen = false
+
+    /// „Scannen“ an der Lücke in einer Mappe.
+    func scanMissing(_ kind: DocKind) {
+        expected = kind
+        request = .scan
+    }
     /// Heute, 0 Uhr. Ansichten mit Resttagen lesen diesen Wert, damit sie sich nach Mitternacht neu zeichnen.
     private(set) var today = Calendar.current.startOfDay(for: .now)
 

@@ -35,7 +35,7 @@ enum Classifier {
                     "energy supply", "gas supply", "contrat d'electricite", "fourniture d'electricite", "contrato de luz",
                     "suministro electrico", "contratto luce", "fornitura di energia", "contrato de eletricidade",
                     "energiecontract", "leveringsovereenkomst", "umowa kompleksowa", "sprzedaz energii"]),
-        (.carInsurance, ["kfz-versicherung", "kfz versicherung", "autoversicherung", "kfz-haftpflicht", "kraftfahrtversicherung",
+        (.carInsurance, ["kfz-versicherung", "kfz versicherung", "autoversicherung", "kfz-haftpflicht", "kfz-haftpflichtversicherung", "kraftfahrtversicherung",
                          "car insurance", "motor insurance", "vehicle insurance", "assurance auto", "seguro de coche",
                          "seguro del automovil", "assicurazione auto", "rc auto", "seguro automovel", "autoverzekering",
                          "ubezpieczenie samochodu", "oc pojazdu", "ubezpieczenie oc/ac"]),
@@ -96,24 +96,41 @@ enum Classifier {
         return (entry.0, compiled)
     }
 
+    /// Genaue Versicherungsarten. „Versicherungsschein“ und „Versicherungsnehmer“ stehen auf jeder Police; nennt sie auch eine
+    /// dieser Arten, zählt die genaue. Sonst hieße es „Hausrat fehlt“, obwohl die Hausratversicherung in der Mappe liegt.
+    static let insuranceKinds: [DocKind] = [.contents, .liability, .carInsurance, .healthInsurance]
+
+    /// Wie oft jedes Schlüsselwort vorkommt, gewichtet: Lange, eindeutige Wörter zählen doppelt, Wiederholungen begrenzt.
+    private static func score(_ list: [(String, NSRegularExpression)], in folded: String) -> (score: Int, words: [String]) {
+        let range = NSRange(folded.startIndex..., in: folded)
+        var score = 0
+        var words: [String] = []
+        for (word, regex) in list {
+            let n = regex.numberOfMatches(in: folded, range: range)
+            guard n > 0 else { continue }
+            score += (word.count >= 9 ? 2 : 1) * min(n, 3)
+            words.append(word)
+        }
+        return (score, words)
+    }
+
+    /// Alle Arten aus `kinds`, die der Text nennt (eine Police kann Haftpflicht und Hausrat zugleich sein).
+    static func named(in text: String, among kinds: [DocKind]) -> Set<DocKind> {
+        let folded = TextFold.fold(text)
+        return Set(patterns.filter { kinds.contains($0.0) && score($0.1, in: folded).score > 0 }.map { $0.0 })
+    }
+
     /// Vorschlag für Art und Mappe. Ohne Treffer: Art „Sonstiges“, Mappe Wohnen, Sicherheit „bitte prüfen“.
     static func suggest(text: String) -> Suggestion {
         let folded = TextFold.fold(text)
-        let range = NSRange(folded.startIndex..., in: folded)
         var best: (kind: DocKind, score: Int, words: [String])?
+        var insurance: (kind: DocKind, score: Int, words: [String])?
         for (kind, list) in patterns {
-            var score = 0
-            var words: [String] = []
-            for (word, regex) in list {
-                let n = regex.numberOfMatches(in: folded, range: range)
-                if n > 0 {
-                    // Lange, eindeutige Wörter zählen doppelt; Wiederholungen zählen nur begrenzt.
-                    score += (word.count >= 9 ? 2 : 1) * min(n, 3)
-                    words.append(word)
-                }
-            }
-            if score > (best?.score ?? 0) { best = (kind, score, words) }
+            let hit = score(list, in: folded)
+            if hit.score > (best?.score ?? 0) { best = (kind, hit.score, hit.words) }
+            if insuranceKinds.contains(kind), hit.score > (insurance?.score ?? 0) { insurance = (kind, hit.score, hit.words) }
         }
+        if best?.kind == .policy, let insurance { best = insurance }
         guard let best, let folder = best.kind.folder else {
             return Suggestion(kind: .other, folder: .home, certainty: .likely, matched: [])
         }
@@ -121,8 +138,9 @@ enum Classifier {
     }
 
     /// Titel-Vorschlag: erste sinnvolle Zeile mit einem Aussteller-Wort, sonst die Art.
-    static func title(for text: String, kind: DocKind) -> String {
-        kind == .other ? (firstLine(of: text) ?? kind.title) : kind.title
+    static func title(for text: String, kind: DocKind, unsure: Set<String> = []) -> String {
+        guard kind == .other, let line = firstLine(of: text), !unsure.contains(line) else { return kind.title }
+        return line
     }
 
     /// Wörter, an denen man einen Aussteller erkennt (Firmenform, Behörde, Versicherer, Bank) – 8 Sprachen.
@@ -150,18 +168,42 @@ enum Classifier {
         return nil
     }
 
-    /// Bausteine für den Titel (zum Antippen auf dem Laufzettel): Art, Aussteller, erstes Datum im Text.
-    static func titleParts(text: String, kind: DocKind) -> [String] {
+    /// Rechtsformen und kurze Schlusswörter, die am Ende eines Namens stehen dürfen.
+    private static let shortEndings: Set<String> = ["ag", "se", "kg", "ug", "eg", "ev", "ek", "gbr", "ltd", "inc", "plc", "llc", "llp", "sa", "sas", "sl",
+                                                    "spa", "srl", "snc", "lda", "bv", "nv", "ab", "oy", "zoo", "oo", "sp", "amt"]
+
+    /// Sieht ein Name verlesen aus? Kurzes Schlusswort, das keine Rechtsform ist („… Versicherung Af“), oder Ziffern mitten im
+    /// Wort („N0rdstern“).
+    static func looksMisread(_ name: String) -> Bool {
+        let words = name.split { $0.isWhitespace }.map(String.init)
+        for word in words {
+            let core = word.trimmingCharacters(in: .punctuationCharacters)
+            if core.first?.isLetter == true, core.last?.isLetter == true, core.contains(where: { $0.isNumber }) { return true }
+        }
+        guard words.count > 1, let last = words.last else { return false }
+        let end = TextFold.fold(last).filter { $0.isLetter }
+        return (1...3).contains(end.count) && !shortEndings.contains(end)
+    }
+
+    /// Aussteller, den die Texterkennung nicht sicher gelesen hat: Er kommt nie von selbst in den Titel.
+    /// `unsure`: Zeilen, bei denen die Erkennung selbst unsicher war.
+    static func unsureIssuer(in text: String, unsure: Set<String> = []) -> String? {
+        guard let name = issuer(in: text) else { return nil }
+        return looksMisread(name) || unsure.contains(where: { $0.contains(name) }) ? name : nil
+    }
+
+    /// Bausteine für den Titel (zum Antippen auf dem Laufzettel): Art, sicher gelesener Aussteller, erstes Datum im Text.
+    static func titleParts(text: String, kind: DocKind, unsure: Set<String> = []) -> [String] {
         var parts: [String] = []
         if kind != .other { parts.append(kind.title) }
-        if let issuer = issuer(in: text) { parts.append(issuer) }
+        if let issuer = issuer(in: text), unsureIssuer(in: text, unsure: unsure) == nil { parts.append(issuer) }
         for line in text.components(separatedBy: .newlines) {
             if let first = DateScan.scan(TextFold.fold(line)).first(where: { $0.hasYear }) {
                 parts.append(first.date.numeric)
                 break
             }
         }
-        if parts.isEmpty, let line = firstLine(of: text) { parts.append(line) }
+        if parts.isEmpty, let line = firstLine(of: text), !unsure.contains(line) { parts.append(line) }
         var seen = Set<String>()
         return parts.filter { seen.insert($0).inserted }
     }

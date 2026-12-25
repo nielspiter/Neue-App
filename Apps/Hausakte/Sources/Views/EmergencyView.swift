@@ -7,7 +7,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// „Notfallmappe“: oben das Titelblatt der Mappe, wie es im PDF aussieht, daneben Seitenzahl, Inhalt und Kontaktblatt.
+/// „Notfallmappe“: oben die Mappe mit dem Titelblatt, wie es im PDF aussieht, vorn Seitenzahl und Kontaktblatt.
 /// „Für die Familie“ ist vorgewählt (design/Hausakte.md D5); geteilt wird trotzdem erst, wenn der Nutzer das PDF
 /// erstellt und selbst wählt, wohin. Gratis: die Mappe „Für die Familie“; weitere mit „Voll“ (kleines Schloss).
 struct EmergencyView: View {
@@ -61,12 +61,12 @@ struct EmergencyView: View {
                         choice = .custom
                     }
                 }
-                .surfaceBox()
-                .padding(.horizontal, 20).padding(.top, 10)
+                .openRows()
+                .padding(.top, 2)
 
                 if choice == .custom {
                     SectionLabel(title: T("emergency.whatInside")).padding(.top, 22)
-                    customPicker.padding(.horizontal, 20).padding(.top, 10)
+                    customPicker.padding(.top, 2)
                 }
 
                 Text(T("emergency.note")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -90,63 +90,59 @@ struct EmergencyView: View {
         .alert(T("emergency.failed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
     }
 
-    /// Links das Titelblatt, rechts Seitenzahl, Mappen mit Inhalt und das Kontaktblatt.
+    /// Die Mappe selbst: Das Titelblatt schaut heraus, vorn stehen Seitenzahl und Kontaktblatt.
     private func overview(_ plan: EmergencyBinder.Plan) -> some View {
-        HStack(alignment: .top, spacing: 20) {
-            if !typeSize.isAccessibilitySize { titlePage(plan) }
-            VStack(alignment: .leading, spacing: 4) {
+        FolderStage(visible: typeSize.isAccessibilitySize ? 26 : 152, backTop: typeSize.isAccessibilitySize ? 8 : 36) {
+            if !typeSize.isAccessibilitySize { titlePage(plan).padding(.leading, 24) }
+        } front: {
+            VStack(alignment: .leading, spacing: 2) {
                 if sections.isEmpty {
-                    Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                    Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.folderInk)
                 } else {
-                    Text(T("emergency.pages", plan.totalPages)).font(Typo.hero(38)).foregroundStyle(Palette.ink)
+                    Text(T("emergency.pages", plan.totalPages)).font(Typo.hero(32)).foregroundStyle(Palette.folderInk)
                         .lineLimit(1).minimumScaleFactor(0.5)
-                    Text(sections.map(\.folder.title).joined(separator: ", "))
-                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
                 }
-                Spacer(minLength: 4)
                 Button { editContacts = true } label: {
                     HStack(spacing: 6) {
                         Text(store.index.contacts.isEmpty ? T("emergency.addContacts") : T("emergency.editContacts", store.index.contacts.count))
                             .multilineTextAlignment(.leading)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
                     }
-                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
+                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.folderSub)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 6)
         }
-        .frame(minHeight: typeSize.isAccessibilitySize ? nil : 156)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Titelblatt der Mappe, 156 pt hoch: Name, Stand und Inhalt mit den echten Seitenzahlen.
+    /// Titelblatt der Mappe: Name, Stand und Inhalt mit den echten Seitenzahlen.
     private func titlePage(_ plan: EmergencyBinder.Plan) -> some View {
         let entries = Array(plan.entries.filter(\.isSection).prefix(5))
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(binderTitle).font(Typo.fixed(12, .semibold)).foregroundStyle(Color.black).lineLimit(2)
-            Text(T("emergency.pdf.asof", Date.now.numeric)).font(Typo.fixed(8)).foregroundStyle(Color(white: 0.4))
-            Rectangle().fill(Color.black).frame(height: 1).padding(.vertical, 3)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(binderTitle).font(Typo.fixed(19, .semibold)).foregroundStyle(Palette.sheetInk).lineLimit(2).minimumScaleFactor(0.7)
+            Text(T("emergency.pdf.asof", Date.now.numeric)).font(Typo.fixed(12)).foregroundStyle(Palette.sheetSub).padding(.top, 3)
+            Rectangle().fill(Palette.sheetInk).frame(height: 1.5).padding(.top, 9).padding(.bottom, 6)
             ForEach(Array(entries.enumerated()), id: \.offset) { _, e in
-                HStack(spacing: 4) {
+                HStack(spacing: 6) {
                     Text(e.title).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 2)
                     Text("\(e.page)").monospacedDigit()
                 }
-                .font(Typo.fixed(9))
-                .foregroundStyle(Color(white: 0.15))
+                .font(Typo.fixed(13))
+                .foregroundStyle(Palette.sheetInk)
+                .padding(.vertical, 2)
             }
             Spacer(minLength: 0)
         }
-        .padding(11)
-        .frame(width: 114, height: 156, alignment: .topLeading)
-        .clipped()
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 5)
+        .padding(16)
+        .frame(width: 214, height: 206, alignment: .topLeading)
+        .background(Palette.sheet)
+        .paperSheet()
         .accessibilityHidden(true)
     }
 
@@ -219,7 +215,7 @@ struct EmergencyView: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .surfaceBox()
+        .openRows()
     }
 
     private var binderTitle: String {

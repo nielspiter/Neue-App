@@ -119,13 +119,22 @@ final class DocStore {
     struct Completeness: Equatable {
         var present: [DocKind]
         var missing: [DocKind]
+        /// Vorhanden, aber in einer anderen Mappe (z. B. die Hausratversicherung unter „Wohnen“).
+        var elsewhere: [DocKind: Folder] = [:]
         var isComplete: Bool { missing.isEmpty }
     }
 
+    /// Was von den üblichen Papieren einer Mappe da ist. Gezählt wird nach dem Inhalt, nicht nach dem Etikett: Eine
+    /// Hausratversicherung ist auch dann da, wenn sie als „Versicherungsschein“ oder in einer anderen Mappe abgelegt wurde.
     func completeness(of folder: Folder) -> Completeness {
-        let kinds = Set(index.docs.filter { $0.folder == folder }.map(\.kind))
         let expected = folder.expectedKinds.filter { !index.dismissedKinds.contains($0) }
-        return Completeness(present: expected.filter { kinds.contains($0) }, missing: expected.filter { !kinds.contains($0) })
+        guard !expected.isEmpty else { return Completeness(present: [], missing: []) }
+        var home: [DocKind: Folder] = [:]
+        for doc in index.docs {
+            for kind in doc.covers where home[kind] != folder { home[kind] = doc.folder }
+        }
+        return Completeness(present: expected.filter { home[$0] != nil }, missing: expected.filter { home[$0] == nil },
+                            elsewhere: home.filter { expected.contains($0.key) && $0.value != folder })
     }
 
     // MARK: Schreiben

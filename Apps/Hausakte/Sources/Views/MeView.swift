@@ -13,10 +13,10 @@ struct MeView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLang.key) private var language = ""
-    @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.lockKey) private var lock = false
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
-    @State private var status: ReminderStatus = .off
+    /// `nil` = noch nicht bekannt.
+    @State private var status: ReminderStatus?
     @State private var household = ""
     @State private var newPerson = ""
     @State private var addingPerson = false
@@ -79,7 +79,7 @@ struct MeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHeader(meta: "", title: T("tab.me")).padding(.horizontal, -20)
                 usageHero.padding(.top, 16)
-                location.padding(.top, 12)
+                location
                 householdCard
                 settingsCard
                 dataCard
@@ -138,9 +138,7 @@ struct MeView: View {
             .buttonStyle(.plain)
             .disabled(full)
         }
-        .padding(.horizontal, 18).padding(.top, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBox()
     }
 
     /// Wo die Papiere liegen, auch das iPhone-Backup.
@@ -150,9 +148,9 @@ struct MeView: View {
             Text(T("me.stamp.body")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 18).padding(.vertical, 16)
+        .padding(.top, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBox()
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 
@@ -198,27 +196,21 @@ struct MeView: View {
                 }
                 .padding(.horizontal, 18).frame(minHeight: 52)
             line
-            Toggle(isOn: $reminders) {
+            Toggle(isOn: Binding(get: { status == .on }, set: { setReminders($0) })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("me.reminders")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    // Schalter an, aber das iPhone lässt keine Mitteilungen durch: nicht so tun, als kämen welche.
-                    if status == .notAsked || status == .denied {
+                    // Der Schalter ist nur an, wenn das iPhone Mitteilungen auch durchlässt.
+                    if status == .denied {
                         Text(T("me.reminders.blocked")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.missing)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .onChange(of: reminders) { _, on in
-                Task {
-                    if on { await ReminderPlanner.askAndPlan(store: store) } else { await ReminderPlanner.refresh(store: store) }
-                    status = await ReminderStatus.current()
-                }
-            }
+            .disabled(status == nil)
+            .accessibilityIdentifier("reminderSwitch")
             .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 52)
-            if status == .notAsked || status == .denied {
-                Button(action: allowReminders) {
-                    row(status == .denied ? T("camera.settings") : T("deadlines.allow"), symbol: status == .denied ? "arrow.up.right" : "chevron.right")
-                }
+            if status == .denied {
+                Button { setReminders(true) } label: { row(T("camera.settings"), symbol: "arrow.up.right") }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("allowReminders")
             }
@@ -341,12 +333,12 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(title).font(Typo.fitting(title, 19, .semibold, .title3, inset: 40)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 28).padding(.bottom, 10)
-            VStack(spacing: 0) { content() }.surfaceBox()
+                .padding(.top, 34).padding(.bottom, 2)
+            VStack(spacing: 0) { content() }.padding(.horizontal, -18)
             if let note {
                 Text(note).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 18).padding(.top, 8)
+                    .padding(.top, 4)
             }
         }
     }
@@ -386,15 +378,19 @@ struct MeView: View {
 
     // MARK: Handlungen
 
-    /// Erlaubnis gleich hier einholen; hat iOS sie schon abgelehnt, hilft nur der Weg in die iPhone-Einstellungen.
-    private func allowReminders() {
-        if status == .denied {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            return
-        }
+    /// Einschalten holt gleich die Erlaubnis ein; hat iOS sie schon abgelehnt, führt es in die iPhone-Einstellungen. Der
+    /// Schalter springt erst um, wenn Erinnerungen wirklich kommen.
+    private func setReminders(_ on: Bool) {
         Task {
-            await ReminderPlanner.askAndPlan(store: store)
-            status = await ReminderStatus.current()
+            if on {
+                status = await ReminderPlanner.enable(status ?? .notAsked, store: store) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            } else {
+                UserDefaults.standard.set(false, forKey: Prefs.remindersKey)
+                status = .off
+                await ReminderPlanner.refresh(store: store)
+            }
         }
     }
 

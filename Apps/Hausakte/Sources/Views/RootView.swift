@@ -42,6 +42,8 @@ struct RootView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var scanned: ScannedPages?
     @State private var notice: ScanNotice?
+    /// Lücke in einer Mappe, für die gerade gescannt wird; `nil` beim gewöhnlichen Scannen.
+    @State private var expected: DocKind?
     @State private var wasInBackground = false
     /// Zeitzone beim letzten Lesen: Fristen sind Kalendertage und werden für die neue Zone neu gelesen.
     @State private var zone = TimeZone.current.identifier
@@ -88,7 +90,7 @@ struct RootView: View {
                 if case .success(let url) = result { importFile(url) }
             }
             .fullScreenCover(item: $scanned) { pages in
-                FilingView(source: pages.source) {
+                FilingView(source: pages.source, expected: expected) {
                     ScanInbox.queue.async { ScanInbox.clear() }
                     scanned = nil
                 }
@@ -118,7 +120,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
-            .coversStatusBar()
+            .coversStatusBar(nav.tab == .archive && nav.isFolderOpen ? Palette.folderFront : Palette.paper)
 
             bar
         }
@@ -146,6 +148,8 @@ struct RootView: View {
     private func handle(_ request: AppNav.Request?) {
         guard let request else { return }
         nav.request = nil
+        expected = nav.expected
+        nav.expected = nil
         switch request {
         case .scan: startScan()
         case .photos: pickPhotos()
@@ -159,9 +163,9 @@ struct RootView: View {
             tabButton(.archive, T("tab.archive"), .shelf)
             tabButton(.deadlines, T("tab.deadlines"), .deadlines)
             Menu {
-                Button(action: startScan) { Label(T("import.camera"), systemImage: "camera") }
-                Button(action: pickPhotos) { Label(T("import.photos"), systemImage: "photo") }
-                Button(action: pickFile) { Label(T("import.files"), systemImage: "folder") }
+                Button { nav.request = .scan } label: { Label(T("import.camera"), systemImage: "camera") }
+                Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
+                Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
             } label: {
                 GlyphView(glyph: .scan, size: 24, weight: 2)
                     .foregroundStyle(Palette.onTab)
@@ -170,7 +174,7 @@ struct RootView: View {
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
             } primaryAction: {
-                startScan()
+                nav.request = .scan
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("tab.scan"))
@@ -292,6 +296,9 @@ struct RootView: View {
     /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|sperre|leer` (weitere in den Ansichten) mit der Beispiel-Akte.
     private func showForPhoto(_ name: String?) {
         switch name {
+        case "name":
+            // Ein Scan mit verlesenem Firmennamen: Er darf nicht von selbst im Titel stehen.
+            scanned = ScannedPages(source: .images([DemoPaper.scan(issuer: "Nordsem Versicherung Af")]))
         case "papier": nav.openDoc = store.upcoming().first
         case "ablegen": scanned = ScannedPages(source: .images([DemoPaper.scan()]))
         case "sperre":
@@ -348,7 +355,13 @@ struct LockView: View {
     var body: some View {
         VStack(spacing: 18) {
             Spacer()
-            BrandMark(size: 44)
+            FolderStage(visible: 22, backTop: 0) { EmptyView() } front: {
+                BrandMark(size: 46).frame(maxWidth: .infinity, minHeight: 138)
+            }
+            .frame(width: 216)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 14)
+            .accessibilityHidden(true)
             Text(AppBrand.displayName).font(Typo.title).foregroundStyle(Palette.ink)
             Text(T("lock.title")).font(Typo.text(17)).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
             Spacer()

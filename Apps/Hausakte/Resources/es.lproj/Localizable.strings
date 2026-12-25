@@ -65,10 +65,7 @@
 "folder.complete" = "completa";
 "folder.gaps" = "faltan %d";
 "folder.meta" = "Carpeta %@ · %d documentos";
-"folder.check" = "Estado de la carpeta";
-"folder.papers" = "Documentos";
 "folder.emptyHint" = "Aún no hay nada. Toque «Escanear» abajo.";
-"check.present" = "en la carpeta";
 "check.missing" = "falta";
 "check.notNeeded" = "no es necesario";
 "check.markNotNeeded" = "No es necesario";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Todo su archivo, sin límite";
 "paywall.free" = "Gratis: %d documentos y una carpeta de emergencia para la familia.";
 "q.welcome.title" = "%@ encuentra los plazos en sus papeles";
-"q.welcome.b1" = "Escanear y archivar el PDF en la carpeta correcta";
-"q.welcome.b2" = "Recordatorios de caducidad y plazos de preaviso";
-"q.welcome.b3" = "Carpeta de emergencia para sus familiares en un PDF";
 "q.first.title" = "¿Qué desea archivar primero?";
 "q.first.ids" = "DNI o pasaporte";
 "q.first.insurance" = "Un seguro";
@@ -271,15 +265,6 @@
 "me.privacy" = "Política de privacidad";
 "sheet.backup.title" = "En su copia de seguridad";
 "sheet.backup.1" = "Si su iPhone hace copias en iCloud o en un ordenador, el archivo forma parte de esa copia. Folenda no tiene acceso a ella.";
-"access.papers" = "Documentos";
-"access.unlimited" = "sin límite";
-"access.binders" = "Carpeta de emergencia";
-"access.family" = "familia";
-"access.all" = "todas y a medida";
-"access.basics" = "Plazos, búsqueda, exportación, bloqueo";
-"access.clean" = "Sin anuncios ni marca de agua";
-"access.free" = "Gratis";
-"access.included" = "incluido";
 "access.yearly" = "Suscripción anual";
 "access.yearly.detail" = "cancelable cuando quiera";
 "access.lifetime" = "Compra única";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Por eso aún no se sabe si hay una compra. Compruebe su conexión a internet e inténtelo de nuevo.";
 "access.error.body" = "Compruebe en «Yo» si «Completo» ya está activo. Si no, inténtelo de nuevo.";
 "filing.remindLead" = "Cuándo";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "Falta: %@";
+"check.elsewhere" = "%@ está en «%@».";
+"name.check" = "Revise el nombre";
+"name.open" = "Revisar";
+"name.title" = "¿Es correcto el nombre?";
+"name.use" = "Usar este nombre";
+"name.skip" = "Archivar sin nombre";
+"remind.asks" = "Al guardar, el iPhone pregunta si Folenda puede enviarle avisos.";
+"q.welcome.body" = "Usted escanea un documento. Folenda propone la carpeta y le avisa antes de que venza el plazo.";
+"access.sheet.full" = "Documentos sin límite. Todas las carpetas de emergencia, también las suyas.";
+"access.sheet.free" = "Siguen siendo gratis: %d documentos, plazos, búsqueda, exportación, bloqueo y la carpeta de emergencia para la familia. Sin anuncios ni marca de agua.";

@@ -6,6 +6,24 @@ import PDFKit
 struct TextLine: Equatable, Sendable {
     var text: String
     var box: CGRect
+    /// Wie sicher die Erkennung ist (0…1). Text aus der Textebene einer PDF ist immer sicher.
+    var confidence: Float = 1
+
+    /// Darunter gilt eine Zeile als unsicher gelesen.
+    static let sureFrom: Float = 0.8
+}
+
+/// Gelesener Text je Seite und die Zeilen, bei denen die Erkennung unsicher war.
+struct Reading: Equatable, Sendable {
+    var texts: [String] = []
+    var unsure: Set<String> = []
+
+    mutating func add(_ lines: [TextLine]) {
+        texts.append(lines.map(\.text).joined(separator: "\n"))
+        for line in lines where line.confidence < TextLine.sureFrom {
+            unsure.insert(line.text.trimmingCharacters(in: .whitespaces))
+        }
+    }
 }
 
 /// Texterkennung auf dem Gerät (Vision, SOLL.md P4). Die Bilder verlassen das iPhone nicht.
@@ -29,9 +47,10 @@ enum TextRecognizer {
                 let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
                 try? handler.perform([request])
                 let found: [TextLine] = (request.results ?? []).compactMap { r in
-                    guard let text = r.topCandidates(1).first?.string else { return nil }
+                    guard let top = r.topCandidates(1).first else { return nil }
                     let b = r.boundingBox
-                    return TextLine(text: text, box: CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height))
+                    return TextLine(text: top.string, box: CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height),
+                                    confidence: top.confidence)
                 }
                 continuation.resume(returning: found)
             }
@@ -43,23 +62,23 @@ enum TextRecognizer {
         await lines(in: image).map(\.text).joined(separator: "\n")
     }
 
-    static func recognize(pages: [UIImage]) async -> [String] {
-        var out: [String] = []
-        for page in pages { out.append(await recognize(page)) }
+    static func read(pages: [UIImage]) async -> Reading {
+        var out = Reading()
+        for page in pages { out.add(await lines(in: page)) }
         return out
     }
 
     /// Text aller Seiten einer PDF: Hat eine Seite schon eine Textebene (eingelesenes PDF), wird sie genommen, sonst
     /// wird das Seitenbild gelesen. Seite für Seite, damit auch lange PDFs wenig Speicher brauchen.
-    static func recognize(pdf: PDFDocument) async -> [String] {
-        var out: [String] = []
+    static func read(pdf: PDFDocument) async -> Reading {
+        var out = Reading()
         for i in 0..<pdf.pageCount {
-            guard let page = pdf.page(at: i) else { out.append(""); continue }
+            guard let page = pdf.page(at: i) else { out.texts.append(""); continue }
             let layer = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if layer.count >= 20 {
-                out.append(layer)
+                out.texts.append(layer)
             } else {
-                out.append(await recognize(PDFMaker.image(of: page, width: 1700)))
+                out.add(await lines(in: PDFMaker.image(of: page, width: 1700)))
             }
         }
         return out
@@ -149,24 +168,26 @@ enum PageSource {
         }
     }
 
-    /// Bis zu drei Seiten als Vorschau.
+    /// Erste Seite als Vorschau.
     func previews() -> [UIImage] {
         switch self {
-        case .images(let images): return Array(images.prefix(3))
+        case .images(let images): return Array(images.prefix(1))
         case .pdf(let data):
             guard let pdf = PDFDocument(data: data) else { return [] }
-            return (0..<min(3, pdf.pageCount)).compactMap { pdf.page(at: $0) }.map { PDFMaker.image(of: $0, width: 320) }
+            return pdf.page(at: 0).map { [PDFMaker.image(of: $0, width: 1060)] } ?? []
         }
     }
 
-    func texts() async -> [String] {
+    func read() async -> Reading {
         switch self {
-        case .images(let images): return await TextRecognizer.recognize(pages: images)
+        case .images(let images): return await TextRecognizer.read(pages: images)
         case .pdf(let data):
-            guard let pdf = PDFDocument(data: data) else { return [] }
-            return await TextRecognizer.recognize(pdf: pdf)
+            guard let pdf = PDFDocument(data: data) else { return Reading() }
+            return await TextRecognizer.read(pdf: pdf)
         }
     }
+
+    func texts() async -> [String] { await read().texts }
 
     enum ReadError: Error { case unreadable, locked }
 
@@ -242,12 +263,13 @@ extension DocStore {
     /// Text eines Papiers aus seiner PDF lesen und eintragen.
     func readText(of id: UUID) async {
         guard let doc = docs.first(where: { $0.id == id }), let pdf = PDFDocument(url: pdfURL(for: doc)) else { return }
-        let texts = await TextRecognizer.recognize(pdf: pdf)
-        applyText(texts, to: id)
+        let reading = await TextRecognizer.read(pdf: pdf)
+        applyText(reading.texts, unsure: reading.unsure, to: id)
     }
 
-    /// Trägt erkannten Text ein und füllt nur Felder, die der Nutzer nicht selbst gesetzt hat.
-    func applyText(_ texts: [String], to id: UUID, now: Date = .now) {
+    /// Trägt erkannten Text ein und füllt nur Felder, die der Nutzer nicht selbst gesetzt hat. Unsicher gelesene Namen kommen
+    /// nicht in den Titel.
+    func applyText(_ texts: [String], unsure: Set<String> = [], to id: UUID, now: Date = .now) {
         guard var doc = docs.first(where: { $0.id == id }) else { return }
         // Papiere aus früheren Fassungen ohne Vermerk: „Sonstiges“ war dort nie eine bewusste Wahl.
         let again = doc.openFields == nil
@@ -258,7 +280,7 @@ extension DocStore {
         if open.contains(.kind), draft.kind != .other { doc.kind = draft.kind }
         if open.contains(.folder), draft.kind != .other { doc.folder = draft.folder }
         if open.contains(.title) {
-            let parts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: doc.kind)
+            let parts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: doc.kind, unsure: unsure)
             let title = parts.prefix(2).joined(separator: " · ")
             if !title.isEmpty { doc.title = title }
         }

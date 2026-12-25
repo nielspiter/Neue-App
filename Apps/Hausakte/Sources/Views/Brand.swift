@@ -68,6 +68,14 @@ enum Typo {
         fixed(fittingSize(text, scaled(size, style), weight, width: max(pageWidth - inset, 80)), weight)
     }
 
+    /// Wie `fitting`, für Text in einer von mehreren gleich breiten Spalten.
+    @MainActor
+    static func inColumn(_ text: String, _ size: CGFloat, _ weight: Font.Weight = .semibold, columns: Int, pad: CGFloat = 0) -> Font {
+        let count = CGFloat(max(columns, 1))
+        let width = (pageWidth - 40 - (count - 1) * 17) / count - pad
+        return fixed(fittingSize(text, scaled(size, .body), weight, width: max(width, 60)), weight)
+    }
+
     static func fittingSize(_ text: String, _ size: CGFloat, _ weight: Font.Weight, width: CGFloat) -> CGFloat {
         let font = uiFont(size, weight)
         let words = text.split { $0.isWhitespace }.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
@@ -374,23 +382,6 @@ struct QuoteBracket: View {
     }
 }
 
-/// Zitat einer Textstelle aus dem Papier mit Herkunft (Seite, Zeile, Sicherheit) – Pflicht bei jeder erkannten Frist.
-struct QuoteBox: View {
-    let quote: String
-    let source: String
-    var fill: Color? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            QuoteBracket(text: quote, accent: true, fill: fill)
-            Text(source).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// Kleines Etikett in einer Kapsel (z. B. „sicher erkannt“, „noch 3 Tage“).
 struct TagChip: View {
     let text: String
@@ -439,7 +430,25 @@ enum PageThumbs {
     static let headPart: CGFloat = 0.42
     static let aspect: CGFloat = 64.0 / 80.0
 
-    static func clear() { cache.removeAllObjects() }
+    static func clear() {
+        cache.removeAllObjects()
+        sheets.removeAllObjects()
+    }
+
+    private static let sheets = NSCache<NSURL, HeadShot>()
+
+    /// Ganze erste Seite; liegt darauf nur eine Karte (Ausweis), nur die Karte.
+    static func sheet(for url: URL) async -> HeadShot? {
+        if let hit = sheets.object(forKey: url as NSURL) { return hit }
+        let made = await Task.detached(priority: .utility) { () -> HeadShot? in
+            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
+            let image = PDFMaker.image(of: page, width: 640)
+            guard let card = cut(image), card.isLandscape else { return HeadShot(image: image, isLandscape: false) }
+            return card
+        }.value
+        if let made { sheets.setObject(made, forKey: url as NSURL) }
+        return made
+    }
 
     static func head(for url: URL) async -> HeadShot? {
         if let hit = cache.object(forKey: url as NSURL) { return hit }
@@ -553,12 +562,26 @@ struct PageThumb: View {
     }
 }
 
-/// Markenzeichen (design/Hausakte.md D1): der echte Ausschnitt des Papiers, 96 pt hoch, die Fundstelle von der
+/// Markenzeichen (design/Hausakte.md D1): der echte Ausschnitt des Papiers, die Fundstelle von der
 /// violetten Klammer umfasst, die beim Öffnen einrastet. Lässt sich die Stelle nicht finden, steht der Text da.
 struct QuoteSnippet: View {
-    let url: URL
+    enum Source {
+        case file(URL)
+        /// Noch nicht abgelegt.
+        case draft(Data)
+
+        var name: String {
+            switch self {
+            case .file(let url): return url.lastPathComponent
+            case .draft(let data): return String(data.count)
+            }
+        }
+    }
+
+    let source: Source
     let quote: String
     let page: Int
+    var height: CGFloat = 118
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var snippet: QuoteLocator.Snippet?
     @State private var missing = false
@@ -579,11 +602,10 @@ struct QuoteSnippet: View {
                             bracket(snippet.box, in: geo.size)
                         }
                     }
-                    .task(id: "\(url.lastPathComponent)\(quote)\(Int(geo.size.width))") { await load(geo.size) }
+                    .task(id: "\(source.name)\(quote)\(Int(geo.size.width))") { await load(geo.size) }
                 }
-                .frame(height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+                .frame(height: height)
+                .paperSheet()
             }
         }
         .accessibilityElement(children: .ignore)
@@ -592,14 +614,12 @@ struct QuoteSnippet: View {
 
     private func bracket(_ box: CGRect, in size: CGSize) -> some View {
         let r = CGRect(x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width,
-                       height: box.height * size.height).insetBy(dx: -10, dy: -7)
+                       height: box.height * size.height).insetBy(dx: -14, dy: -8)
             .intersection(CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3))
-        // Immer das helle Violett: Das Papier ist auch im Dunkelmodus weiß.
-        let violet = Color(red: 0x7A / 255.0, green: 0x2B / 255.0, blue: 0xC4 / 255.0)
         return HStack {
-            BracketShape(leading: true).stroke(violet, lineWidth: 3).frame(width: 9)
+            BracketShape(leading: true).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
             Spacer(minLength: 0)
-            BracketShape(leading: false).stroke(violet, lineWidth: 3).frame(width: 9)
+            BracketShape(leading: false).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
         }
         .frame(width: max(r.width, 20), height: max(r.height, 14))
         .scaleEffect(x: closed ? 1 : 1.35, y: closed ? 1 : 1.2)
@@ -609,7 +629,11 @@ struct QuoteSnippet: View {
 
     private func load(_ size: CGSize) async {
         guard size.width > 40 else { return }
-        let found = await QuoteLocator.snippet(url: url, quote: quote, page: page, size: size)
+        let found: QuoteLocator.Snippet?
+        switch source {
+        case .file(let url): found = await QuoteLocator.snippet(url: url, quote: quote, page: page, size: size)
+        case .draft(let data): found = await QuoteLocator.snippet(data: data, quote: quote, page: page, size: size)
+        }
         guard !Task.isCancelled else { return }
         snippet = found
         missing = found == nil
@@ -656,8 +680,8 @@ extension View {
     }
 
     /// Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
-    func coversStatusBar() -> some View {
-        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top) }
+    func coversStatusBar(_ color: Color = Palette.paper) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
     }
 
     /// Fester Knopf unten: Haarlinie darüber, damit Text, der darunter hindurchscrollt, nicht abgeschnitten wirkt.

@@ -286,6 +286,20 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     /// Aktenzeichen, z. B. „03-07“ (Mappe 03, Papier 7).
     var reference: String { folder.number + "-" + String(format: "%02d", serial) }
 
+    /// Was dieses Papier abdeckt: seine Art, dazu die Versicherungen, die sein Titel nennt. Heißt es nur allgemein
+    /// „Versicherungsschein“, zählt auch der Text.
+    var covers: Set<DocKind> {
+        guard [.policy, .other, .contents, .liability].contains(kind) else { return [kind] }
+        let source = kind == .policy ? title + "\n" + fullText : title
+        var found = Classifier.named(in: source, among: Classifier.insuranceKinds)
+        if found.isEmpty {
+            // Selbst geschriebener Titel mit genau den Worten der App, z. B. „Haftpflicht“.
+            let words = TextFold.fold(title)
+            found = Set(Classifier.insuranceKinds.filter { words.contains(TextFold.fold($0.title)) })
+        }
+        return found.union([kind])
+    }
+
     /// Braucht dieses Papier eine Frist, die nicht erkannt wurde? (Fristen-Bildschirm: „nicht erkannt – bitte eintragen“)
     var missingDeadline: Bool {
         guard deadline == nil, noDeadline != true else { return false }

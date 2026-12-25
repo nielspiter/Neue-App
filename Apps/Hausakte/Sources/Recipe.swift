@@ -74,8 +74,8 @@ enum AppRecipe {
     static var paywall: PaywallContent { PaywallContent(headline: T("paywall.headline"), benefits: []) }
 }
 
-/// Grundstil „Klammer“ (überarbeitet 22.12.2026, design/Hausakte.md D3): kühler heller Grund, weiße Karten mit feinem
-/// Rand. Violett steht nur für Klammer, Hauptknopf und aktiven Reiter, damit der Blick auf der Fundstelle landet.
+/// Grundstil „Klammer“ (überarbeitet 22.12.2026, design/Hausakte.md D3): kühler heller Grund, darauf echtes Papier und
+/// Mappen aus Karton statt weißer Karten. Violett steht nur für Klammer, Hauptknopf und aktiven Reiter, damit der Blick auf der Fundstelle landet.
 /// Rot nur für dringende Fristen, Bernstein für Fehlendes. Alle Farben nur hier.
 enum Palette {
     /// Grund jedes Bildschirms.
@@ -100,6 +100,22 @@ enum Palette {
     static let ok = dynamic(0x1E8A5A, 0x5BD69B)
     /// Ausgeschalteter Knopf.
     static let off = dynamic(0xE4E6EC, 0x24252B)
+
+    /// Mappen aus Karton: Rückseite, Vorderseite, Kante und Schrift darauf.
+    static let folderBack = dynamic(0xDDD3BF, 0x3A342A)
+    static let folderFront = dynamic(0xEDE5D5, 0x4A4336)
+    static let folderEdge = dynamic(0xCFC4AD, 0x5A5142)
+    static let folderInk = dynamic(0x2B2620, 0xF4EEE2)
+    static let folderSub = dynamic(0x6A6152, 0xC4B9A3)
+    static let folderMissing = dynamic(0x8F4A00, 0xF5B469)
+
+    /// Gezeichnetes Papier bleibt auch im Dunkeln hell; Schrift darauf ist deshalb immer dunkel.
+    static let sheet = dynamic(0xFFFFFF, 0xECECEF)
+    static let sheetInk = dynamic(0x16171C, 0x16171C)
+    static let sheetSub = dynamic(0x59606D, 0x4F5561)
+    static let sheetLine = dynamic(0xE3E6EC, 0xD2D4DB)
+    /// Violett der Klammer auf Papier, hell wie dunkel gleich.
+    static let mark = dynamic(0x7A2BC4, 0x7A2BC4)
 
     static let radius: CGFloat = 20
     static let rule: CGFloat = 1

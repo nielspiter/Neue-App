@@ -11,6 +11,7 @@
 6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 11-papier -shotStage 2 -seedDemo YES -shotScreen papier
 12-ablegen -shotStage 2 -seedDemo YES -shotScreen ablegen
+37-name-pruefen -shotStage 2 -seedDemo YES -shotScreen name
 13-sperre -shotStage 2 -seedDemo YES -shotScreen sperre
 14-mappen -shotStage 2 -seedDemo YES -shotScreen mappen
 15-export -shotStage 2 -seedDemo YES -startTab me -shotScreen export
@@ -30,10 +31,15 @@
 33-papier-grosse-schrift -shotStage 2 -seedDemo YES -shotScreen papier -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 34-mappe-grosse-schrift -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 35-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+38-pl-akte -shotStage 2 -seedDemo YES -startTab archive -app.language pl
+39-pl-mappe -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance -app.language pl
+40-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 7-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive
 27-begruessung-dunkel -shotStage 0
 28-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 36-papier-dunkel -shotStage 2 -seedDemo YES -shotScreen papier
+41-mappe-dunkel -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance
+42-notfallmappe-dunkel -shotStage 2 -seedDemo YES -startTab emergency
 light
 19-leere-akte -shotStage 2 -seedDemo YES -startTab archive -shotScreen leer

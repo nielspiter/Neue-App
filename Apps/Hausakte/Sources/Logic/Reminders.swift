@@ -166,6 +166,18 @@ enum ReminderPlanner {
     }
 }
 
+extension ReminderPlanner {
+    /// Der eine Schritt, damit Erinnerungen wirklich kommen: Schalter an, um Erlaubnis bitten oder in die iPhone-Einstellungen.
+    /// Zurück kommt der Stand danach; Schalter in der App zeigen nur ihn.
+    @MainActor
+    static func enable(_ status: ReminderStatus, store: DocStore, center: ReminderCenter = SystemReminderCenter(),
+                       defaults: UserDefaults = .standard, openSettings: () -> Void) async -> ReminderStatus {
+        defaults.set(true, forKey: Prefs.remindersKey)
+        if status == .denied { openSettings() } else { await askAndPlan(store: store, center: center, defaults: defaults) }
+        return await ReminderStatus.current(defaults: defaults)
+    }
+}
+
 /// Zeile zur Erinnerung einer Frist: das Datum, an dem wirklich erinnert wird, sonst ehrlich „keine“ oder „zu spät“.
 /// Ohne Erlaubnis oder bei ausgeschaltetem Schalter nennt sie nie ein Datum.
 func reminderText(_ d: Deadline, docID: UUID, status: ReminderStatus, _ key: String) -> String {

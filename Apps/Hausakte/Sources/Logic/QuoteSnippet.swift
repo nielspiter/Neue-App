@@ -20,30 +20,44 @@ enum QuoteLocator {
         if let hit = cache.object(forKey: key) { return hit }
         guard size.width > 40, size.height > 20 else { return nil }
         let made = await Task.detached(priority: .userInitiated) { () -> Snippet? in
-            guard let pdf = PDFDocument(url: url), let p = pdf.page(at: max(0, page - 1)) else { return nil }
-            var lines = textLayer(p)
-            let full = PDFMaker.image(of: p, width: 2000)
-            if box(of: quote, in: lines) == nil { lines = await TextRecognizer.lines(in: full) }
-            guard let found = box(of: quote, in: lines), let cg = full.cgImage else { return nil }
-            let area = crop(around: found, page: full.size, view: size)
-            guard area.width > 1, area.height > 1, let cut = cg.cropping(to: area.integral) else { return nil }
-            // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            format.opaque = true
-            let out = CGSize(width: CGFloat(cut.width), height: CGFloat(cut.height))
-            let image = UIGraphicsImageRenderer(size: out, format: format).image { _ in
-                UIImage(cgImage: cut).draw(in: CGRect(origin: .zero, size: out))
-            }
-            let r = area.integral
-            let inside = CGRect(x: (found.minX * full.size.width - r.minX) / r.width,
-                                y: (found.minY * full.size.height - r.minY) / r.height,
-                                width: found.width * full.size.width / r.width,
-                                height: found.height * full.size.height / r.height)
-            return Snippet(image: image, box: inside.intersection(CGRect(x: 0, y: 0, width: 1, height: 1)))
+            guard let pdf = PDFDocument(url: url) else { return nil }
+            return await cut(pdf, quote: quote, page: page, size: size)
         }.value
         if let made { cache.setObject(made, forKey: key) }
         return made
+    }
+
+    /// Dasselbe für ein Papier, das noch nicht abgelegt ist.
+    static func snippet(data: Data, quote: String, page: Int, size: CGSize) async -> Snippet? {
+        guard size.width > 40, size.height > 20 else { return nil }
+        return await Task.detached(priority: .userInitiated) { () -> Snippet? in
+            guard let pdf = PDFDocument(data: data) else { return nil }
+            return await cut(pdf, quote: quote, page: page, size: size)
+        }.value
+    }
+
+    private static func cut(_ pdf: PDFDocument, quote: String, page: Int, size: CGSize) async -> Snippet? {
+        guard let p = pdf.page(at: max(0, page - 1)) else { return nil }
+        var lines = textLayer(p)
+        let full = PDFMaker.image(of: p, width: 2000)
+        if box(of: quote, in: lines) == nil { lines = await TextRecognizer.lines(in: full) }
+        guard let found = box(of: quote, in: lines), let cg = full.cgImage else { return nil }
+        let area = crop(around: found, page: full.size, view: size)
+        guard area.width > 1, area.height > 1, let cut = cg.cropping(to: area.integral) else { return nil }
+        // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let out = CGSize(width: CGFloat(cut.width), height: CGFloat(cut.height))
+        let image = UIGraphicsImageRenderer(size: out, format: format).image { _ in
+            UIImage(cgImage: cut).draw(in: CGRect(origin: .zero, size: out))
+        }
+        let r = area.integral
+        let inside = CGRect(x: (found.minX * full.size.width - r.minX) / r.width,
+                            y: (found.minY * full.size.height - r.minY) / r.height,
+                            width: found.width * full.size.width / r.width,
+                            height: found.height * full.size.height / r.height)
+        return Snippet(image: image, box: inside.intersection(CGRect(x: 0, y: 0, width: 1, height: 1)))
     }
 
     /// Zeilen der Textebene einer Seite (eingelesene PDFs); leer bei reinen Scans und gedrehten Seiten.

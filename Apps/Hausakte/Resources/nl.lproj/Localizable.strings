@@ -65,10 +65,7 @@
 "folder.complete" = "compleet";
 "folder.gaps" = "%d ontbreken";
 "folder.meta" = "Map %@ · %d documenten";
-"folder.check" = "Volledigheid";
-"folder.papers" = "Documenten";
 "folder.emptyHint" = "Hier ligt nog niets. Tik onderaan op ‘Scannen’.";
-"check.present" = "in de map";
 "check.missing" = "ontbreekt";
 "check.notNeeded" = "niet nodig";
 "check.markNotNeeded" = "Niet nodig";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Uw archief zonder documentlimiet";
 "paywall.free" = "Gratis: %d documenten en één noodmap voor de familie.";
 "q.welcome.title" = "%@ vindt de termijnen in uw papieren";
-"q.welcome.b1" = "Scannen en de pdf in de juiste map archiveren";
-"q.welcome.b2" = "Vervaldata en opzegtermijnen met herinnering";
-"q.welcome.b3" = "Noodmap voor uw naasten als één pdf";
 "q.first.title" = "Wat wilt u als eerste archiveren?";
 "q.first.ids" = "Identiteitskaart of paspoort";
 "q.first.insurance" = "Een verzekering";
@@ -271,15 +265,6 @@
 "me.privacy" = "Privacyverklaring";
 "sheet.backup.title" = "In uw back-up";
 "sheet.backup.1" = "Maakt uw iPhone een back-up in iCloud of op een computer, dan zit het archief in die back-up. Folenda heeft daar geen toegang toe.";
-"access.papers" = "Documenten";
-"access.unlimited" = "geen limiet";
-"access.binders" = "Noodmap";
-"access.family" = "familie";
-"access.all" = "alle, ook eigen";
-"access.basics" = "Termijnen, zoeken, export, vergrendeling";
-"access.clean" = "Geen reclame, geen watermerk";
-"access.free" = "Gratis";
-"access.included" = "inbegrepen";
 "access.yearly" = "Jaarabonnement";
 "access.yearly.detail" = "altijd opzegbaar";
 "access.lifetime" = "Eenmalige aankoop";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Daarom is nog niet duidelijk of er een aankoop is. Controleer uw internetverbinding en probeer het opnieuw.";
 "access.error.body" = "Kijk onder ‘Ik’ of ‘Volledig’ al actief is. Zo niet, probeer het dan opnieuw.";
 "filing.remindLead" = "Wanneer";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "%@ ontbreekt";
+"check.elsewhere" = "%@ zit in ‘%@’.";
+"name.check" = "Controleer de naam";
+"name.open" = "Controleren";
+"name.title" = "Klopt de naam?";
+"name.use" = "Deze naam gebruiken";
+"name.skip" = "Zonder naam opslaan";
+"remind.asks" = "Bij het opslaan vraagt de iPhone of Folenda u mag herinneren.";
+"q.welcome.body" = "U scant een document. Folenda stelt de map voor en herinnert u voordat de termijn verloopt.";
+"access.sheet.full" = "Documenten zonder limiet. Alle noodmappen, ook uw eigen.";
+"access.sheet.free" = "Gratis blijven: %d documenten, termijnen, zoeken, export, vergrendeling en de noodmap voor de familie. Geen reclame, geen watermerk.";

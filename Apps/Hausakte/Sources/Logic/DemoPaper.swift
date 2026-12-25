@@ -16,7 +16,7 @@ enum DemoPaper {
     }
 
     /// Ein „Scan“ (Bild ohne Textebene) für das Foto des Laufzettels: Hier liest die echte Texterkennung.
-    static func scan() -> UIImage {
+    static func scan(issuer: String = "Nordstern Versicherung AG") -> UIImage {
         let scale: CGFloat = 3
         let size = CGSize(width: PDFMaker.a4.width * scale, height: PDFMaker.a4.height * scale)
         let format = UIGraphicsImageRendererFormat()
@@ -26,7 +26,7 @@ enum DemoPaper {
             UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             ctx.cgContext.scaleBy(x: scale, y: scale)
-            draw(.insurance, ["Nordstern Versicherung AG", "Privathaftpflichtversicherung", "Versicherungsschein Nr. PH-2210-846",
+            draw(.insurance, [issuer, "Privathaftpflichtversicherung", "Versicherungsschein Nr. PH-2210-846",
                               "Versicherungsnehmerin Jana Berger, Lindenstraße 12", "Der Vertrag beginnt am 01.03.2025.",
                               "Kündigungsfrist 3 Monate zum 28.02.2028"], ctx.cgContext)
         }

@@ -65,10 +65,7 @@
 "folder.complete" = "kompletna";
 "folder.gaps" = "brakuje: %d";
 "folder.meta" = "Teczka %@ · dokumenty: %d";
-"folder.check" = "Kompletność";
-"folder.papers" = "Dokumenty";
 "folder.emptyHint" = "Teczka jest pusta. Aby dodać dokument, wystarczy wybrać „Skanuj” na dole.";
-"check.present" = "w teczce";
 "check.missing" = "brak";
 "check.notNeeded" = "niepotrzebne";
 "check.markNotNeeded" = "Niepotrzebne";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Akta bez limitu dokumentów";
 "paywall.free" = "Bezpłatnie: limit dokumentów: %d i jedna teczka awaryjna dla rodziny.";
 "q.welcome.title" = "%@ znajduje terminy w dokumentach";
-"q.welcome.b1" = "Skanowanie i zapis PDF w odpowiedniej teczce";
-"q.welcome.b2" = "Daty ważności i okresy wypowiedzenia z przypomnieniem";
-"q.welcome.b3" = "Teczka awaryjna dla bliskich w jednym PDF";
 "q.first.title" = "Który dokument zapisać najpierw?";
 "q.first.ids" = "Dowód lub paszport";
 "q.first.insurance" = "Ubezpieczenie";
@@ -271,15 +265,6 @@
 "me.privacy" = "Polityka prywatności";
 "sheet.backup.title" = "W kopii zapasowej";
 "sheet.backup.1" = "Jeśli iPhone tworzy kopię zapasową w iCloud lub na komputerze, akta są jej częścią. Folenda nie ma do niej dostępu.";
-"access.papers" = "Dokumenty";
-"access.unlimited" = "bez limitu";
-"access.binders" = "Teczka awaryjna";
-"access.family" = "rodzina";
-"access.all" = "wszystkie i własne";
-"access.basics" = "Terminy, wyszukiwanie, eksport, blokada";
-"access.clean" = "Bez reklam i znaku wodnego";
-"access.free" = "Za darmo";
-"access.included" = "w cenie";
 "access.yearly" = "Subskrypcja roczna";
 "access.yearly.detail" = "można anulować w każdej chwili";
 "access.lifetime" = "Zakup jednorazowy";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Nie wiadomo więc jeszcze, czy zakup istnieje. Proszę sprawdzić połączenie z internetem i spróbować ponownie.";
 "access.error.body" = "Proszę sprawdzić w zakładce „Ja”, czy „Pełna” jest już aktywna. Jeśli nie, proszę spróbować ponownie.";
 "filing.remindLead" = "Kiedy";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "Brakuje: %@";
+"check.elsewhere" = "%@ – w teczce „%@”.";
+"name.check" = "Sprawdź nazwę";
+"name.open" = "Sprawdź";
+"name.title" = "Czy nazwa się zgadza?";
+"name.use" = "Użyj tej nazwy";
+"name.skip" = "Zapisz bez nazwy";
+"remind.asks" = "Przy zapisywaniu iPhone zapyta, czy Folenda może wysyłać przypomnienia.";
+"q.welcome.body" = "Skanujesz dokument. Folenda proponuje teczkę i przypomina, zanim minie termin.";
+"access.sheet.full" = "Dokumenty bez limitu. Wszystkie teczki awaryjne, także własne.";
+"access.sheet.free" = "Bezpłatnie zostają: limit dokumentów: %d, terminy, wyszukiwanie, eksport, blokada i teczka awaryjna dla rodziny. Bez reklam i znaku wodnego.";

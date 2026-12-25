@@ -2,7 +2,7 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Ein Papier im Stil „Klammer“: Titel und Angaben, die Seiten in einer grauen Fläche (Umschalter „Original“ /
+/// Ein Papier: Titel und Angaben, die Seiten in voller Breite (Umschalter „Original“ /
 /// „Text“), darunter die Frist mit großer Zahl und die Textstelle in der Klammer; Teilen als Pille; Angaben zum Ändern.
 /// Kein Wasserzeichen.
 struct DocumentView: View {
@@ -74,17 +74,14 @@ struct DocumentView: View {
                     } else {
                         PDFKitView(url: store.pdfURL(for: doc))
                             .frame(height: 400)
-                            .background(Palette.card)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+                            .background(Palette.sheet)
+                            .paperSheet()
                             .accessibilityLabel(T("doc.original"))
                     }
                 }
-                .padding(14)
-                .surfaceBox()
-                .padding(.horizontal, 20).padding(.top, 16)
+                .padding(.horizontal, 20).padding(.top, 18)
 
-                deadlineBlock(doc).padding(.horizontal, 20).padding(.top, 18)
+                deadlineBlock(doc).padding(.horizontal, 20).padding(.top, 24)
 
                 ShareLink(item: store.pdfURL(for: doc), preview: SharePreview(doc.title)) {
                     HStack(spacing: 10) {
@@ -95,7 +92,7 @@ struct DocumentView: View {
                 .buttonStyle(.slab)
                 .padding(.horizontal, 20).padding(.top, 22)
 
-                details(doc).padding(.horizontal, 20).padding(.top, 18)
+                details(doc).padding(.top, 18)
 
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Text(T("doc.delete")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.warn).tapArea()
@@ -160,7 +157,7 @@ struct DocumentView: View {
                 .disabled(reading)
         }
         .buttonStyle(.plain)
-        .surfaceBox()
+        .openRows()
     }
 
     private func detailRow(_ label: String, _ value: String, divider: Bool = true) -> some View {
@@ -233,7 +230,9 @@ struct DocumentView: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 if let q = d.quote {
-                    QuoteBox(quote: q, source: sourceLine(d))
+                    QuoteSnippet(source: .file(store.pdfURL(for: doc)), quote: q, page: d.page ?? 1).padding(.top, 2)
+                    Text(sourceLine(d)).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                 }
@@ -300,9 +299,8 @@ struct DocumentView: View {
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
             }
-            .padding(.horizontal, 16).padding(.vertical, 14)
+            .padding(.vertical, 14)
             .contentShape(Rectangle())
-            .surfaceBox()
         }
         .buttonStyle(.plain)
     }
@@ -341,9 +339,10 @@ struct DocumentView: View {
                 }
             }
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Palette.card)
+        .paperSheet()
     }
 }
 

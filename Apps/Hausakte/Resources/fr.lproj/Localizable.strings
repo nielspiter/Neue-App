@@ -65,10 +65,7 @@
 "folder.complete" = "complet";
 "folder.gaps" = "%d manquants";
 "folder.meta" = "Dossier %@ · %d documents";
-"folder.check" = "État du dossier";
-"folder.papers" = "Documents";
 "folder.emptyHint" = "Rien ici pour l'instant. Touchez « Scanner » en bas.";
-"check.present" = "dans le dossier";
 "check.missing" = "à ajouter";
 "check.notNeeded" = "pas nécessaire";
 "check.markNotNeeded" = "Pas nécessaire";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Vos archives, sans limite de documents";
 "paywall.free" = "Gratuit : %d documents et un dossier d'urgence pour la famille.";
 "q.welcome.title" = "%@ repère les échéances dans vos papiers";
-"q.welcome.b1" = "Scanner et classer le PDF dans le bon dossier";
-"q.welcome.b2" = "Dates d'expiration et préavis avec rappel";
-"q.welcome.b3" = "Dossier d'urgence pour vos proches en un PDF";
 "q.first.title" = "Que classez-vous en premier ?";
 "q.first.ids" = "Carte d'identité ou passeport";
 "q.first.insurance" = "Une assurance";
@@ -271,15 +265,6 @@
 "me.privacy" = "Politique de confidentialité";
 "sheet.backup.title" = "Dans votre sauvegarde";
 "sheet.backup.1" = "Si votre iPhone est sauvegardé sur iCloud ou un ordinateur, vos archives font partie de cette sauvegarde. Folenda n’y a pas accès.";
-"access.papers" = "Documents";
-"access.unlimited" = "sans limite";
-"access.binders" = "Dossier d’urgence";
-"access.family" = "famille";
-"access.all" = "tous, et sur mesure";
-"access.basics" = "Échéances, recherche, export, verrouillage";
-"access.clean" = "Sans publicité ni filigrane";
-"access.free" = "Gratuit";
-"access.included" = "inclus";
 "access.yearly" = "Abonnement annuel";
 "access.yearly.detail" = "résiliable à tout moment";
 "access.lifetime" = "Achat unique";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Nous ne savons donc pas encore s’il existe un achat. Vérifiez votre connexion Internet et réessayez.";
 "access.error.body" = "Vérifiez sous « Moi » si « Complet » est déjà actif. Sinon, réessayez.";
 "filing.remindLead" = "Quand";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "À ajouter : %@";
+"check.elsewhere" = "%@ se trouve dans « %@ ».";
+"name.check" = "Nom à vérifier";
+"name.open" = "Vérifier";
+"name.title" = "Le nom est-il juste ?";
+"name.use" = "Garder ce nom";
+"name.skip" = "Classer sans nom";
+"remind.asks" = "À l’enregistrement, l’iPhone demande si Folenda peut vous envoyer des rappels.";
+"q.welcome.body" = "Vous scannez un document. Folenda propose le dossier et vous prévient avant l’échéance.";
+"access.sheet.full" = "Documents sans limite. Tous les dossiers d’urgence, y compris les vôtres.";
+"access.sheet.free" = "Restent gratuits : %d documents, échéances, recherche, export, verrouillage et le dossier d’urgence pour la famille. Sans publicité ni filigrane.";

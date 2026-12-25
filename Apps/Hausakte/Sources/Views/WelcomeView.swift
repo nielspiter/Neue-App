@@ -27,10 +27,12 @@ struct WelcomeView: View {
     @State private var page = min(UserDefaults.standard.integer(forKey: "shotQuestion"), 1)
     @State private var closed = false
 
-    private static let choices: [(folder: Folder, key: String, symbol: String)] = [
-        (.ids, "q.first.ids", "person.text.rectangle"), (.insurance, "q.first.insurance", "umbrella"),
-        (.home, "q.first.home", "house"), (.warranty, "q.first.receipt", "cart")
+    private static let choices: [(folder: Folder, key: String, sketch: PaperSketch.Style)] = [
+        (.ids, "q.first.ids", .card), (.insurance, "q.first.insurance", .policy),
+        (.home, "q.first.home", .lease), (.warranty, "q.first.receipt", .receipt)
     ]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var columns: Int { typeSize.isAccessibilitySize ? 1 : 2 }
 
     var body: some View {
         Group {
@@ -45,31 +47,15 @@ struct WelcomeView: View {
     private var intro: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let sample = WelcomeSample.make() {
-                    paper(sample.quote)
-                    Text(sample.hit.date.dayMonthShort)
-                        .font(Typo.hero(56)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .padding(.top, 14)
-                    Text(sample.hit.kind.label.capitalizedFirst + " · " + T("q.sample.remind"))
-                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                if let sample = WelcomeSample.make() { stage(sample) }
                 Text(T("q.welcome.title", AppBrand.displayName))
                     .font(Typo.title(for: T("q.welcome.title", AppBrand.displayName))).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 30)
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(["q.welcome.b1", "q.welcome.b2", "q.welcome.b3"], id: \.self) { key in
-                        HStack(alignment: .top, spacing: 12) {
-                            GlyphView(glyph: .check, size: 20, weight: 2).foregroundStyle(Palette.quiet)
-                            Text(T(key)).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                .padding(.top, 18)
+                    .padding(.top, 34)
+                Text(T("q.welcome.body")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 10)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 20)
@@ -95,40 +81,24 @@ struct WelcomeView: View {
         }
     }
 
-    /// Ausschnitt eines Vertrags: graue Zeilen, dazwischen die eine Stelle, um die es geht. Papier bleibt auch im
-    /// Dunkelmodus weiß.
-    private func paper(_ quote: String) -> some View {
-        let gray = Color(red: 0xE3 / 255.0, green: 0xE6 / 255.0, blue: 0xEC / 255.0)
-        let violet = Color(red: 0x7A / 255.0, green: 0x2B / 255.0, blue: 0xC4 / 255.0)
-        func bar(_ width: CGFloat) -> some View {
-            Capsule().fill(gray).frame(maxWidth: .infinity).frame(height: 6)
-                .scaleEffect(x: width, y: 1, anchor: .leading)
+    /// Die Idee in einem Bild: Das Papier steckt in der Mappe, die Klammer hält die Stelle, vorn steht die Frist.
+    private func stage(_ sample: WelcomeSample) -> some View {
+        FolderStage(visible: 190, backTop: 48) {
+            SamplePaper(quote: sample.quote, closed: closed)
+                .frame(height: 250)
+                .padding(.leading, 26).padding(.trailing, 48)
+        } front: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(sample.hit.date.dayMonthShort)
+                    .font(Typo.hero(56)).foregroundStyle(Palette.folderInk)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(sample.hit.kind.label.capitalizedFirst + " · " + T("q.sample.remind"))
+                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.folderSub)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
         }
-        return VStack(alignment: .leading, spacing: 11) {
-            bar(0.92)
-            bar(0.64)
-            Text(quote)
-                .font(Typo.text(17, .semibold)).foregroundStyle(Color.black)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .overlay {
-                    HStack {
-                        BracketShape(leading: true).stroke(violet, lineWidth: 3).frame(width: 9)
-                        Spacer(minLength: 0)
-                        BracketShape(leading: false).stroke(violet, lineWidth: 3).frame(width: 9)
-                    }
-                    .scaleEffect(x: closed ? 1 : 1.12, y: closed ? 1 : 1.25)
-                    .opacity(closed ? 1 : 0)
-                }
-            bar(0.88)
-            bar(0.4)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(quote)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Seite 2
@@ -150,33 +120,26 @@ struct WelcomeView: View {
                 Text(T("q.first.sub")).font(Typo.text(17)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
-                VStack(spacing: 0) {
-                    ForEach(Array(Self.choices.enumerated()), id: \.offset) { i, choice in
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 17, alignment: .top), count: columns),
+                          alignment: .leading, spacing: 24) {
+                    ForEach(Self.choices, id: \.key) { choice in
                         Button {
                             Haptics.tick()
                             UserDefaults.standard.set(choice.folder.rawValue, forKey: Prefs.firstFolderKey)
                             onFinish(true)
                         } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: choice.symbol).font(.system(size: 20, weight: .regular))
-                                    .foregroundStyle(Palette.quiet).frame(width: 30)
-                                    .accessibilityHidden(true)
-                                Text(T(choice.key)).font(Typo.fitting(T(choice.key), 17, .medium, inset: 136)).foregroundStyle(Palette.ink)
+                            VStack(alignment: .leading, spacing: 11) {
+                                if columns > 1 { PaperSketch(style: choice.sketch).frame(height: 140) }
+                                Text(T(choice.key)).font(Typo.inColumn(T(choice.key), 16, columns: columns)).foregroundStyle(Palette.ink)
+                                    .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 8)
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
-                                    .accessibilityHidden(true)
                             }
-                            .padding(.horizontal, 16).padding(.vertical, 20)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
-                            .overlay(alignment: .top) {
-                                if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
-                            }
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .surfaceBox()
                 .padding(.top, 26)
                 Text(freeLine).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)

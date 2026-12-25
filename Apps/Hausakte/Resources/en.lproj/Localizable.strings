@@ -65,10 +65,7 @@
 "folder.complete" = "complete";
 "folder.gaps" = "%d missing";
 "folder.meta" = "Folder %@ · %d documents";
-"folder.check" = "Completeness";
-"folder.papers" = "Documents";
 "folder.emptyHint" = "Nothing here yet. Tap “Scan” below.";
-"check.present" = "in the folder";
 "check.missing" = "missing";
 "check.notNeeded" = "not needed";
 "check.markNotNeeded" = "Not needed";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Your archive, unlimited documents";
 "paywall.free" = "Free: %d documents and one emergency file for your family.";
 "q.welcome.title" = "%@ finds the deadlines in your papers";
-"q.welcome.b1" = "Scan and file as a PDF in the right folder";
-"q.welcome.b2" = "Expiry dates and notice periods with reminders";
-"q.welcome.b3" = "Emergency file for your family as one PDF";
 "q.first.title" = "What will you file first?";
 "q.first.ids" = "ID or passport";
 "q.first.insurance" = "An insurance policy";
@@ -271,15 +265,6 @@
 "me.privacy" = "Privacy policy";
 "sheet.backup.title" = "In your backup";
 "sheet.backup.1" = "If your iPhone backs up to iCloud or a computer, the archive is part of that backup. Folenda has no access to it.";
-"access.papers" = "Documents";
-"access.unlimited" = "no limit";
-"access.binders" = "Emergency file";
-"access.family" = "family";
-"access.all" = "all, plus custom";
-"access.basics" = "Deadlines, search, export, lock";
-"access.clean" = "No ads, no watermark";
-"access.free" = "Free";
-"access.included" = "included";
 "access.yearly" = "Yearly subscription";
 "access.yearly.detail" = "cancel anytime";
 "access.lifetime" = "One-time purchase";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "So it is still open whether there is a purchase. Check your internet connection and try again.";
 "access.error.body" = "Check under “Me” whether “Full” is already active. If not, please try again.";
 "filing.remindLead" = "When";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "%@ missing";
+"check.elsewhere" = "%@ is in “%@”.";
+"name.check" = "Please check the name";
+"name.open" = "Check";
+"name.title" = "Is the name right?";
+"name.use" = "Use this name";
+"name.skip" = "File without a name";
+"remind.asks" = "When you save, your iPhone asks whether Folenda may remind you.";
+"q.welcome.body" = "You scan a document. Folenda suggests the folder and reminds you before the deadline passes.";
+"access.sheet.full" = "Documents without a limit. Every emergency file, including your own.";
+"access.sheet.free" = "Still free: %d documents, deadlines, search, export, lock and the emergency file for your family. No ads, no watermark.";

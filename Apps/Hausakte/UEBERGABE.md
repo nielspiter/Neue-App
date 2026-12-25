@@ -2,7 +2,14 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
-## Stand 24.12.2026, dritter Durchgang – ZUERST LESEN (noch nicht gebaut, nicht getestet)
+## Stand 24.12.2026, vierter Durchgang (Papier und Mappen) – ZUERST LESEN (noch nicht gebaut, nicht getestet)
+- Bildwelt in `Views/Paper.swift`: `FolderStage` (Mappe aus Karton), `PageSheet`/`PaperPeek` (echte Seiten), `bracketed()` (Klammer). Keine weißen Karten mehr;
+  Zeilen stehen mit `openRows()` direkt auf dem Grund. Die Bezahlseite ist selbst ein Papier, die Bedingung des Kaufs steht in der Klammer.
+- Vollständigkeit zählt über `Doc.covers` nach Inhalt, auch in anderen Mappen. „Scannen“ an der Lücke: `nav.scanMissing(kind)`.
+- Unsicher gelesene Aussteller (`Classifier.unsureIssuer`, `Reading.unsure`) kommen nie von selbst in den Titel, sondern über `NameSheet`.
+- Erinnerungs-Schalter zeigen nur `ReminderStatus`; einschalten immer über `ReminderPlanner.enable`.
+
+## Stand 24.12.2026, dritter Durchgang
 - Schrift Hanken Grotesk liegt in `Resources/Fonts` (OFL) und wird nur über `Typo` benutzt. Titel und lange Namen über `Typo.fitting(…, inset:)`,
   sonst brechen deutsche Wörter bei großer Schrift mitten im Wort um. Größte Schrift: `Typo.largest`.
 - Fristen werden als Kalendertag gespeichert (`day`, „2027-09-30“); alte Verzeichnisse mit `date` bleiben lesbar. Ältere App-Fassungen lesen das neue

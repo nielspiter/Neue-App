@@ -65,10 +65,7 @@
 "folder.complete" = "vollständig";
 "folder.gaps" = "%d fehlen";
 "folder.meta" = "Mappe %@ · %d Papiere";
-"folder.check" = "Vollständigkeit";
-"folder.papers" = "Papiere";
 "folder.emptyHint" = "Hier liegt noch nichts. Tippen Sie unten auf „Scannen“.";
-"check.present" = "liegt in der Mappe";
 "check.missing" = "fehlt";
 "check.notNeeded" = "brauche ich nicht";
 "check.markNotNeeded" = "Brauche ich nicht";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Ihre Akte ohne Papierlimit";
 "paywall.free" = "Gratis: %d Papiere und die Notfallmappe für die Familie.";
 "q.welcome.title" = "%@ findet Fristen in Ihren Papieren";
-"q.welcome.b1" = "Scannen und als PDF in der richtigen Mappe ablegen";
-"q.welcome.b2" = "Ablaufdaten und Kündigungsfristen mit Erinnerung";
-"q.welcome.b3" = "Notfallmappe für Angehörige als ein PDF";
 "q.first.title" = "Was legen Sie zuerst ab?";
 "q.first.ids" = "Ausweis oder Pass";
 "q.first.insurance" = "Eine Versicherung";
@@ -271,15 +265,6 @@
 "me.privacy" = "Datenschutzerklärung";
 "sheet.backup.title" = "In Ihrem Backup";
 "sheet.backup.1" = "Sichert Ihr iPhone auf iCloud oder einem Computer, ist die Akte in diesem Backup enthalten. Folenda hat darauf keinen Zugriff.";
-"access.papers" = "Papiere";
-"access.unlimited" = "ohne Limit";
-"access.binders" = "Notfallmappe";
-"access.family" = "Familie";
-"access.all" = "alle, auch eigene";
-"access.basics" = "Fristen, Suche, Export, Sperre";
-"access.clean" = "Ohne Werbung und Wasserzeichen";
-"access.free" = "Gratis";
-"access.included" = "enthalten";
 "access.yearly" = "Jahresabo";
 "access.yearly.detail" = "jederzeit kündbar";
 "access.lifetime" = "Einmalkauf";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Ob es einen Kauf gibt, ist deshalb noch offen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.";
 "access.error.body" = "Sehen Sie unter „Ich“ nach, ob „Voll“ schon aktiv ist. Wenn nicht, versuchen Sie es noch einmal.";
 "filing.remindLead" = "Zeitpunkt";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "%@ fehlt";
+"check.elsewhere" = "%@ liegt in „%@“.";
+"name.check" = "Name bitte prüfen";
+"name.open" = "Prüfen";
+"name.title" = "Stimmt der Name?";
+"name.use" = "Name übernehmen";
+"name.skip" = "Ohne Namen ablegen";
+"remind.asks" = "Beim Ablegen fragt das iPhone, ob Folenda Sie erinnern darf.";
+"q.welcome.body" = "Sie scannen ein Papier. Folenda schlägt die Mappe vor und erinnert Sie, bevor die Frist abläuft.";
+"access.sheet.full" = "Papiere ohne Limit. Alle Notfallmappen, auch eigene.";
+"access.sheet.free" = "Gratis bleiben %d Papiere, Fristen, Suche, Export, Sperre und die Notfallmappe für die Familie. Ohne Werbung, ohne Wasserzeichen.";

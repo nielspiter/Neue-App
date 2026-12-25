@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“ im Stil „Klammer“: oben die eine Hauptkarte mit der nächsten Frist (Tage, Datum groß, Ausschnitt aus dem
+/// „Fristen“: oben die nächste Frist (Tage, Datum groß, Ausschnitt aus dem
 /// Papier mit der Fundstelle in der Klammer, Knöpfe; ein Tipp auf den Ausschnitt öffnet das Papier), darunter ein Filter nach Fristart und alle weiteren Fristen mit Datum, Art, Erinnerung und
 /// Textstelle; nicht Erkanntes ehrlich darunter (SOLL.md P6, Freigabetest „Fristen nie geraten“).
 struct DeadlinesView: View {
@@ -40,14 +40,13 @@ struct DeadlinesView: View {
                 if !overdue.isEmpty { overdueList(overdue) }
 
                 if let next = upcoming.first {
-                    hero(next).padding(.horizontal, 20).padding(.top, 16)
+                    hero(next).padding(.horizontal, 20).padding(.top, 20)
                 } else {
                     Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("deadlines.empty") : T("deadlines.noneUpcoming"))
                         .font(Typo.text(15)).foregroundStyle(Palette.sub)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16).surfaceBox()
-                        .padding(.horizontal, 20).padding(.top, 16)
+                        .padding(.horizontal, 20).padding(.top, 20)
                 }
 
                 if kinds.count > 1 {
@@ -86,8 +85,8 @@ struct DeadlinesView: View {
                                 .accessibilityAction(named: T("deadline.markDone")) { markDone(doc) }
                         }
                     }
-                    .surfaceBox()
-                    .padding(.horizontal, 20).padding(.top, kinds.count > 1 ? 4 : 12)
+                    .openRows()
+                    .padding(.top, kinds.count > 1 ? 4 : 12)
                 }
 
                 missingList
@@ -142,8 +141,8 @@ struct DeadlinesView: View {
                     .accessibilityAction(named: T("deadline.none")) { noDeadline(doc) }
                 }
             }
-            .surfaceBox()
-            .padding(.horizontal, 20).padding(.top, 10)
+            .openRows()
+            .padding(.top, 4)
         }
     }
 
@@ -187,8 +186,8 @@ struct DeadlinesView: View {
                         }
                     }
                 }
-                .surfaceBox()
-                .padding(.horizontal, 20).padding(.top, 10)
+                .openRows()
+                .padding(.top, 6)
             }
         }
     }
@@ -230,8 +229,8 @@ struct DeadlinesView: View {
                 }
             }
         }
-        .surfaceBox()
-        .padding(.horizontal, 20).padding(.top, 10)
+        .openRows()
+        .padding(.top, 4)
     }
 
     private func noDeadline(_ doc: Doc) {
@@ -253,16 +252,9 @@ struct DeadlinesView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 Task {
-                    switch status {
-                    case .denied:
+                    self.status = await ReminderPlanner.enable(status, store: store) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    case .off:
-                        UserDefaults.standard.set(true, forKey: Prefs.remindersKey)
-                        await ReminderPlanner.askAndPlan(store: store)
-                    default:
-                        await ReminderPlanner.askAndPlan(store: store)
                     }
-                    self.status = await ReminderStatus.current()
                 }
             } label: {
                 Text(status == .denied ? T("camera.settings") : status == .off ? T("deadlines.turnOn") : T("deadlines.allow"))
@@ -275,28 +267,25 @@ struct DeadlinesView: View {
             .buttonStyle(.plain)
             .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
         }
-        .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 8)
-        .surfaceBox(16)
+        .padding(.vertical, 6)
     }
 
-    /// Hauptkarte: „noch 3 Tage“ (dringend in Fristrot), Art rechts, Datum groß, Titel · Person, Textstelle, Knöpfe.
+    /// Die nächste Frist: Art und „noch 3 Tage“ (dringend in Fristrot), Datum groß, Titel · Person, Textstelle, Knöpfe.
     private func hero(_ doc: Doc) -> some View {
         let d = doc.deadline
         let days = d.map { daysUntil($0.date, from: nav.today) } ?? 0
         let urgent = isSoon(doc)
         let person = store.person(doc.personID)?.name
-        return VStack(alignment: .leading, spacing: 8) {
-            pair {
-                TagChip(text: daysLeftText(days), color: urgent ? Palette.warn : Palette.quiet)
-                if !typeSize.isAccessibilitySize { Spacer() }
-                Text(capitalized(d?.kind.label ?? "")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-            }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(capitalized(d?.kind.label ?? "") + " · " + daysLeftText(days))
+                .font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(urgent ? Palette.warn : Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
             Text(d?.date.dayMonthShort ?? "")
-                .font(Typo.hero(56))
+                .font(Typo.hero(60))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.4)
             Text(person.map { doc.title + " · " + $0 } ?? doc.title)
-                .font(Typo.fitting(doc.title, 16, inset: 76)).foregroundStyle(Palette.ink)
+                .font(Typo.fitting(doc.title, 16, inset: 40)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d {
                 if let status {
@@ -308,7 +297,7 @@ struct DeadlinesView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("doc.original"))
-                .padding(.top, 4)
+                .padding(.top, 12)
                 if d.certainty == .likely { checkHint }
             }
             pair {
@@ -317,11 +306,9 @@ struct DeadlinesView: View {
             }
             .buttonStyle(.slabOutline)
             .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.top, 4)
+            .padding(.top, 16)
         }
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBox()
     }
 
     /// Unklar gelesen: Das steht auch in der Liste, nicht erst auf dem Papier.
@@ -390,7 +377,8 @@ struct DeadlinesView: View {
                             .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     }
                     if let q = d.quote {
-                        QuoteBracket(text: q).lineLimit(3).padding(.top, 4)
+                        Text("„" + q + "“").font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+                            .lineLimit(3).padding(.top, 3)
                         if d.certainty == .likely { checkHint }
                     } else {
                         Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)

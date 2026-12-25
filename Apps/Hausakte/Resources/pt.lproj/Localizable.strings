@@ -65,10 +65,7 @@
 "folder.complete" = "completa";
 "folder.gaps" = "faltam %d";
 "folder.meta" = "Pasta %@ · %d documentos";
-"folder.check" = "Estado da pasta";
-"folder.papers" = "Documentos";
 "folder.emptyHint" = "Ainda não há nada. Toque em «Digitalizar» em baixo.";
-"check.present" = "na pasta";
 "check.missing" = "falta";
 "check.notNeeded" = "não preciso";
 "check.markNotNeeded" = "Não preciso";
@@ -174,9 +171,6 @@
 "paywall.headline" = "Todo o arquivo, sem limite";
 "paywall.free" = "Grátis: %d documentos e uma pasta de emergência para a família.";
 "q.welcome.title" = "%@ encontra os prazos nos seus documentos";
-"q.welcome.b1" = "Digitalizar e arquivar o PDF na pasta certa";
-"q.welcome.b2" = "Lembretes de validade e de prazos de pré-aviso";
-"q.welcome.b3" = "Pasta de emergência para a família num PDF";
 "q.first.title" = "Qual é o primeiro documento a arquivar?";
 "q.first.ids" = "Cartão de Cidadão ou passaporte";
 "q.first.insurance" = "Um seguro";
@@ -271,15 +265,6 @@
 "me.privacy" = "Política de privacidade";
 "sheet.backup.title" = "Na sua cópia de segurança";
 "sheet.backup.1" = "Se o iPhone fizer cópias no iCloud ou num computador, o arquivo está incluído. A Folenda não tem acesso a elas.";
-"access.papers" = "Documentos";
-"access.unlimited" = "sem limite";
-"access.binders" = "Pasta de emergência";
-"access.family" = "família";
-"access.all" = "todas, também à medida";
-"access.basics" = "Prazos, pesquisa, exportação, bloqueio";
-"access.clean" = "Sem anúncios nem marca de água";
-"access.free" = "Grátis";
-"access.included" = "incluído";
 "access.yearly" = "Subscrição anual";
 "access.yearly.detail" = "cancelável a qualquer momento";
 "access.lifetime" = "Compra única";
@@ -322,3 +307,16 @@
 "access.unreachable.body" = "Por isso, ainda não se sabe se existe uma compra. Verifique a ligação à internet e tente novamente.";
 "access.error.body" = "Veja em «Eu» se «Completo» já está ativo. Se não, tente novamente.";
 "filing.remindLead" = "Quando";
+
+/* Papier und Mappen (24.12.2026) */
+"folder.gap.named" = "Falta: %@";
+"check.elsewhere" = "%@ está em “%@”.";
+"name.check" = "Verifique o nome";
+"name.open" = "Verificar";
+"name.title" = "O nome está certo?";
+"name.use" = "Usar este nome";
+"name.skip" = "Arquivar sem nome";
+"remind.asks" = "Ao guardar, o iPhone pergunta se o Folenda pode enviar-lhe lembretes.";
+"q.welcome.body" = "Digitaliza um documento. O Folenda sugere a pasta e avisa antes de o prazo terminar.";
+"access.sheet.full" = "Documentos sem limite. Todas as pastas de emergência, também as suas.";
+"access.sheet.free" = "Continuam grátis: %d documentos, prazos, pesquisa, exportação, bloqueio e a pasta de emergência para a família. Sem anúncios nem marca de água.";

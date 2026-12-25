@@ -14,28 +14,46 @@ struct FilingDraft {
     var pageCount: Int
 
     /// Alles aus den Seiten ableiten (ohne Oberfläche, testbar). `hint`: Mappe aus der Begrüßung; gilt nur, wenn der Text
-    /// nichts verrät.
-    static func make(pageTexts: [String], pdf: Data, pageCount: Int, now: Date = .now, hint: Folder? = nil) -> FilingDraft {
+    /// nichts verrät. `expected`: das Papier, das in einer Mappe fehlte und dafür gescannt wurde; auch das nur ohne Hinweis im
+    /// Text und mit „bitte prüfen“.
+    static func make(pageTexts: [String], unsure: Set<String> = [], pdf: Data, pageCount: Int, now: Date = .now, hint: Folder? = nil,
+                     expected: DocKind? = nil) -> FilingDraft {
         let text = pageTexts.joined(separator: "\n")
-        let suggestion = Classifier.suggest(text: text)
+        var suggestion = Classifier.suggest(text: text)
+        if suggestion.kind == .other, let expected, let folder = expected.folder {
+            suggestion = Classifier.Suggestion(kind: expected, folder: folder, certainty: .likely, matched: [])
+        }
         let hit = DeadlineFinder.find(pages: pageTexts, now: now)
-        return FilingDraft(title: pageTexts.isEmpty ? "" : Classifier.title(for: text, kind: suggestion.kind), kind: suggestion.kind,
+        return FilingDraft(title: pageTexts.isEmpty ? "" : Classifier.title(for: text, kind: suggestion.kind, unsure: unsure), kind: suggestion.kind,
                            folder: suggestion.kind == .other ? hint ?? suggestion.folder : suggestion.folder, folderCertainty: suggestion.certainty, personID: nil,
                            deadline: hit?.deadline, pageTexts: pageTexts, pdf: pdf, pageCount: pageCount)
     }
 }
 
-/// „Ablegen“ im Stil „Klammer“: oben Titel und Seiten, darunter groß das gefundene Datum (z. B. „18.12.2026“,
-/// leicht) und der Textauszug mit der gefundenen Stelle in der Klammer; dann die Angaben als Zeilen (Art,
-/// Mappe, Person, Frist mit Sicherheit, Erinnerung als eigene Zeile). Ein Tipp auf „In „Wohnen“ ablegen“
+extension FilingDraft {
+    /// Titel mit dem geprüften Namen. Besteht er nur aus den Bausteinen, kommt der Name an seinen Platz; einen selbst
+    /// geschriebenen Titel ändert das nicht, der Name steht dann dahinter.
+    static func title(_ title: String, adding name: String, parts: [String]) -> String {
+        let separator = " · "
+        let used = title.components(separatedBy: separator).filter { !$0.isEmpty }
+        if used.contains(name) { return title }
+        guard used.allSatisfy({ parts.contains($0) }) else { return title + separator + name }
+        return parts.filter { $0 == name || used.contains($0) }.joined(separator: separator)
+    }
+}
+
+/// „Ablegen“: oben der Ausschnitt des Papiers mit der gefundenen Stelle in der Klammer, darunter groß das Datum, dann
+/// Titel und Angaben als Zeilen (Art, Mappe, Person, Frist mit Sicherheit, Erinnerung). Ein Tipp auf „In „Wohnen“ ablegen“
 /// bestätigt alles (Tipp 4 von 4, SOLL.md P2).
 struct FilingView: View {
     let source: PageSource
+    var expected: DocKind?
     let onClose: () -> Void
 
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var draft: FilingDraft?
     @State private var previews: [UIImage] = []
     /// Texterkennung läuft noch; Ablegen geht trotzdem (die Erkennung läuft dann im Hintergrund weiter).
@@ -49,6 +67,11 @@ struct FilingView: View {
     /// Schon abgelegt: Ein zweiter Tipp, während sich die Seite schließt, legt das Papier nicht doppelt ab.
     @State private var isFiled = false
     @State private var status: ReminderStatus = .notAsked
+    /// Unsicher gelesener Name eines Ausstellers.
+    @State private var doubtful: String?
+    @State private var checkName = false
+    @State private var nameDone = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -67,7 +90,13 @@ struct FilingView: View {
             }
         }
         .task { await process() }
-        .task { status = await ReminderStatus.current() }
+        .task(id: scenePhase) { status = await ReminderStatus.current() }
+        .sheet(isPresented: $checkName) {
+            if let draft, let doubtful {
+                NameSheet(name: doubtful, pdf: draft.pdf, page: page(of: doubtful, in: draft), onDone: useName)
+                    .dynamicTypeSize(...Typo.largest)
+            }
+        }
         .sheet(isPresented: $editDeadline) {
             if let draft {
                 DeadlineEditor(deadline: draft.deadline, suggestedKind: draft.kind.usualDeadline) { new in
@@ -99,10 +128,11 @@ struct FilingView: View {
     private func form(_ d: FilingDraft) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header(d)
-                titleChips
+                paper(d)
                 hero(d)
-                excerpt(d)
+                header(d)
+                nameRow
+                titleChips
                 slip(d)
                 if [.idCard, .passport, .driverLicense].contains(d.kind) {
                     Text(T("filing.idNote")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
@@ -125,38 +155,78 @@ struct FilingView: View {
         }
     }
 
-    /// Titel (änderbar), Seitenzahl und Stand der Erkennung; links die echten Seiten als kleiner Stapel.
-    private func header(_ d: FilingDraft) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            ZStack(alignment: .topLeading) {
-                ForEach(Array(previews.enumerated().reversed()), id: \.offset) { i, image in
-                    PageThumb(image: image, width: 52, height: 70)
-                        .offset(x: CGFloat(i) * 5, y: CGFloat(i) * 5)
-                }
+    /// Oben das Papier selbst: der Ausschnitt mit der Fundstelle in der Klammer, sonst der Kopf der ersten Seite.
+    @ViewBuilder private func paper(_ d: FilingDraft) -> some View {
+        if let dl = d.deadline, let quote = dl.quote {
+            VStack(alignment: .leading, spacing: 9) {
+                QuoteSnippet(source: .draft(d.pdf), quote: quote, page: dl.page ?? 1, height: 150)
+                Text(sourceLine(dl)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(width: 52 + CGFloat(max(previews.count, 1) - 1) * 5, height: 82, alignment: .topLeading)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                TextField(T("filing.titlePlaceholder"), text: Binding(
-                    get: { draft?.title ?? "" }, set: { draft?.title = $0.replacingOccurrences(of: "\n", with: " "); touched.insert("title") }), axis: .vertical)
-                    .font(Typo.fitting(d.title.isEmpty ? T("filing.titlePlaceholder") : d.title, 24, .semibold, .title2, inset: 118))
-                    .lineLimit(1...4)
-                    .textInputAutocapitalization(.words)
-                    .foregroundStyle(Palette.ink)
-                if recognizing {
-                    HStack(spacing: 6) {
-                        ProgressView().controlSize(.small).tint(Palette.quiet)
-                        Text(T("filing.recognizing")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    Text(T("filing.pages", d.pageCount) + " · " + T("filing.recognizedHere"))
-                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            .padding(.horizontal, 20).padding(.top, 10)
+        } else if let first = previews.first {
+            Color.clear.frame(height: 190)
+                .overlay(alignment: .top) { Image(uiImage: first).resizable().scaledToFill() }
+                .background(Palette.sheet)
+                .paperSheet()
+                .padding(.horizontal, 20).padding(.top, 10)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Titel (änderbar), Seitenzahl und Stand der Erkennung.
+    private func header(_ d: FilingDraft) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            TextField(T("filing.titlePlaceholder"), text: Binding(
+                get: { draft?.title ?? "" }, set: { draft?.title = $0.replacingOccurrences(of: "\n", with: " "); touched.insert("title") }), axis: .vertical)
+                .font(Typo.fitting(d.title.isEmpty ? T("filing.titlePlaceholder") : d.title, 24, .semibold, .title2, inset: 40))
+                .lineLimit(1...4)
+                .textInputAutocapitalization(.words)
+                .foregroundStyle(Palette.ink)
+            HStack(spacing: 6) {
+                if recognizing { ProgressView().controlSize(.small).tint(Palette.quiet) }
+                Text(recognizing ? T("filing.recognizing") : T("filing.pages", d.pageCount) + " · " + T("filing.recognizedHere"))
+                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 20).padding(.top, 8)
+        .padding(.horizontal, 20).padding(.top, 22)
+    }
+
+    /// Ein Name, den die Erkennung nicht sicher gelesen hat: nicht angehakt, sondern zum Prüfen.
+    @ViewBuilder private var nameRow: some View {
+        if let doubtful, !nameDone {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("name.check")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
+                    Text(doubtful).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button { checkName = true } label: {
+                    Text(T("name.open")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).fixedSize()
+                        .padding(.horizontal, 16).frame(minHeight: 44)
+                        .background(Palette.card, in: Capsule())
+                        .overlay(Capsule().stroke(Palette.hair, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("checkName")
+            }
+            .padding(.horizontal, 20).padding(.top, 12)
+        }
+    }
+
+    /// Geprüfter Name kommt als Baustein nach der Art in den Titel; `nil` = ohne Namen ablegen.
+    private func useName(_ name: String?) {
+        nameDone = true
+        guard var d = draft, let name, !name.isEmpty else { return }
+        let at = titleParts.first == d.kind.title ? 1 : 0
+        if !titleParts.contains(name) { titleParts.insert(name, at: min(at, titleParts.count)) }
+        d.title = FilingDraft.title(d.title, adding: name, parts: titleParts)
+        draft = d
+        touched.insert("title")
     }
 
     /// Titel-Bausteine aus dem erkannten Text (Art, Aussteller, Datum) zum Antippen.
@@ -207,51 +277,18 @@ struct FilingView: View {
                     .font(Typo.text(16, .semibold))
                     .foregroundStyle(unsure ? Palette.warn : Palette.quiet)
             }
-            .padding(.horizontal, 20).padding(.top, 18)
+            .padding(.horizontal, 20).padding(.top, 8)
             .accessibilityElement(children: .combine)
         }
     }
 
-    /// Textauszug: Ort der Stelle, Zeilen davor, die gefundene Stelle in der Klammer, Zeile danach.
-    @ViewBuilder private func excerpt(_ d: FilingDraft) -> some View {
-        if let dl = d.deadline, let quote = dl.quote {
-            let ctx = context(d, dl)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(sourceLine(dl)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                ForEach(Array(ctx.before.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.sub).lineLimit(1)
-                }
-                QuoteBracket(text: quote, quoted: false, emphasized: true, accent: true)
-                ForEach(Array(ctx.after.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.sub).lineLimit(1)
-                }
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .surfaceBox()
-            .padding(.horizontal, 20).padding(.top, 14)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// Bis zu zwei Zeilen vor und eine Zeile nach der Stelle (aus dem erkannten Text derselben Seite).
-    private func context(_ d: FilingDraft, _ dl: Deadline) -> (before: [String], after: [String]) {
-        guard let page = dl.page, let line = dl.line, page >= 1, page <= d.pageTexts.count else { return ([], []) }
-        let lines = d.pageTexts[page - 1].components(separatedBy: .newlines)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-        let i = line - 1
-        guard i >= 0, i < lines.count else { return ([], []) }
-        let before = Array(lines[max(0, i - 2)..<i]).filter { !$0.isEmpty }
-        let quote = dl.quote ?? ""
-        var j = i + 1
-        if j < lines.count, !lines[j].isEmpty, quote.contains(lines[j]) { j += 1 }
-        let after: [String] = j < lines.count && !lines[j].isEmpty ? [lines[j]] : []
-        return (before, after)
+    private func page(of name: String, in d: FilingDraft) -> Int {
+        (d.pageTexts.firstIndex { $0.contains(name) } ?? 0) + 1
     }
 
     private func slip(_ d: FilingDraft) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            row(T("filing.kind"), divider: false) {
+            row(T("filing.kind")) {
                 Text(d.kind.title).lineLimit(1).minimumScaleFactor(0.7)
             } change: {
                 Menu {
@@ -315,19 +352,47 @@ struct FilingView: View {
             // Erinnerung als eigene Zeile.
             if let dl = d.deadline {
                 row(T("filing.remind")) {
-                    Text(remindLine(dl))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(remindLine(dl))
+                        if dl.remind, let hint = remindHint {
+                            Text(hint).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 } change: {
-                    Menu {
+                    if status == .off || status == .denied {
+                        Button {
+                            Task {
+                                status = await ReminderPlanner.enable(status, store: store) {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                }
+                            }
+                        } label: {
+                            Text(status == .off ? T("deadlines.turnOn") : T("deadlines.allow"))
+                                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+                                .lineLimit(1).fixedSize().tapArea()
+                        }
+                        .buttonStyle(.plain)
+                    } else { Menu {
                         ForEach(Deadline.leadChoices(including: dl.leadDays), id: \.self) { days in
                             Button(leadText(days)) { draft?.deadline?.leadDays = days; draft?.deadline?.remind = true }
                         }
                         Button(T("remind.off")) { draft?.deadline?.remind = false }
-                    } label: { changeLabel }
+                    } label: { changeLabel } }
                 }
             }
         }
-        .surfaceBox()
-        .padding(.horizontal, 20).padding(.top, 14)
+        .openRows()
+        .padding(.top, 14)
+    }
+
+    /// Warum (noch) keine Erinnerung kommt.
+    private var remindHint: String? {
+        switch status {
+        case .on, .off: return nil
+        case .notAsked: return T("remind.asks")
+        case .denied: return T("deadlines.notifDenied")
+        }
     }
 
     private var changeLabel: some View {
@@ -400,9 +465,10 @@ struct FilingView: View {
         previews = made.previews
         let pdf = made.pdf, count = made.count
         let hint = store.docs.isEmpty ? Prefs.firstFolder() : nil
-        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count, hint: hint)
-        let texts = await source.texts()
-        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: count, hint: hint)
+        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count, hint: hint, expected: expected)
+        let reading = await source.read()
+        let texts = reading.texts
+        let fresh = FilingDraft.make(pageTexts: texts, unsure: reading.unsure, pdf: pdf, pageCount: count, hint: hint, expected: expected)
         guard var d = draft else { return }
         d.pageTexts = texts
         if !touched.contains("kind") && !touched.contains("folder") {
@@ -411,7 +477,9 @@ struct FilingView: View {
             d.folderCertainty = fresh.folderCertainty
         }
         if !touched.contains("deadline") { d.deadline = fresh.deadline }
-        titleParts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: d.kind)
+        let whole = texts.joined(separator: "\n")
+        titleParts = Classifier.titleParts(text: whole, kind: d.kind, unsure: reading.unsure)
+        doubtful = Classifier.unsureIssuer(in: whole, unsure: reading.unsure)
         if !touched.contains("title") {
             d.title = titleParts.prefix(2).joined(separator: " · ")
             if d.title.isEmpty { d.title = fresh.title }
@@ -479,12 +547,78 @@ extension Deadline {
     }
 }
 
+/// Unsicher gelesenen Namen prüfen: oben die Stelle im Papier, darunter, was gelesen wurde, zum Verbessern.
+struct NameSheet: View {
+    let name: String
+    let pdf: Data
+    let page: Int
+    let onDone: (String?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+
+    init(name: String, pdf: Data, page: Int, onDone: @escaping (String?) -> Void) {
+        self.name = name
+        self.pdf = pdf
+        self.page = page
+        self.onDone = onDone
+        _text = State(initialValue: name)
+    }
+
+    private var clean: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("name.title")).font(Typo.fitting(T("name.title"), 24, .semibold, .title2, inset: 40)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                QuoteSnippet(source: .draft(pdf), quote: name, page: page).padding(.top, 18)
+                TextField(T("name.title"), text: $text)
+                    .font(Typo.text(20, .medium)).foregroundStyle(Palette.ink)
+                    .textInputAutocapitalization(.words).autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .padding(.vertical, 12)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
+                    .padding(.top, 20)
+                    .accessibilityIdentifier("nameField")
+                Button(T("name.use")) { finish(clean) }
+                    .buttonStyle(.slab).disabled(clean.isEmpty)
+                    .padding(.top, 24)
+                Button { finish(nil) } label: {
+                    Text(T("name.skip")).font(Typo.text(16, .medium)).foregroundStyle(Palette.quiet)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, 20).padding(.top, 30).padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(Palette.paper.ignoresSafeArea())
+        .presentationDetents([.height(440), .large])
+        .presentationBackground(Palette.paper)
+        .presentationDragIndicator(.visible)
+    }
+
+    private func finish(_ name: String?) {
+        onDone(name)
+        dismiss()
+    }
+}
+
 /// Frist eintragen, prüfen oder ändern.
 struct DeadlineEditor: View {
     let deadline: Deadline?
     let onSave: (Deadline?) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(DocStore.self) private var store
+    /// `nil` = noch nicht bekannt.
+    @State private var status: ReminderStatus?
     @State private var kind: Deadline.Kind
     @State private var date: Date
     @State private var leadDays: Int
@@ -509,14 +643,7 @@ struct DeadlineEditor: View {
                     }
                     DatePicker(T("deadline.date"), selection: $date, displayedComponents: .date)
                 }
-                Section {
-                    Toggle(T("filing.remind"), isOn: $remind)
-                    if remind {
-                        Picker(T("filing.remindLead"), selection: $leadDays) {
-                            ForEach(Deadline.leadChoices(including: leadDays), id: \.self) { Text(leadText($0)).tag($0) }
-                        }
-                    }
-                }
+                reminderSection
                 if deadline != nil {
                     Button(T("deadline.remove"), role: .destructive) {
                         onSave(nil)
@@ -545,5 +672,35 @@ struct DeadlineEditor: View {
             if leadDays == old.defaultLeadDays { leadDays = new.defaultLeadDays }
         }
         .presentationDetents([.medium, .large])
+        .task(id: scenePhase) { status = await ReminderStatus.current() }
+    }
+
+    /// Ein Schalter steht hier nur, wenn Erinnerungen auch kommen dürfen; sonst der eine Schritt dorthin.
+    @ViewBuilder private var reminderSection: some View {
+        if let status, status == .off || status == .denied {
+            Section {
+                Text(T("deadlines.off"))
+                Button(status == .off ? T("deadlines.turnOn") : T("camera.settings")) {
+                    Task {
+                        self.status = await ReminderPlanner.enable(status, store: store) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                    }
+                }
+            } footer: {
+                if status == .denied { Text(T("deadlines.notifDenied")) }
+            }
+        } else {
+            Section {
+                Toggle(T("filing.remind"), isOn: $remind)
+                if remind {
+                    Picker(T("filing.remindLead"), selection: $leadDays) {
+                        ForEach(Deadline.leadChoices(including: leadDays), id: \.self) { Text(leadText($0)).tag($0) }
+                    }
+                }
+            } footer: {
+                if remind, status == .notAsked { Text(T("remind.asks")) }
+            }
+        }
     }
 }

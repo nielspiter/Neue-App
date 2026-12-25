@@ -1081,3 +1081,119 @@ final class ThirdPassTests: XCTestCase {
         XCTAssertNotEqual(RestoreNotice.make(.unreachable), RestoreNotice.make(.notFound))
     }
 }
+
+/// Vierter Durchgang: Vollständigkeit nach Inhalt, unsicher gelesene Namen, Erinnerungen nur mit Erlaubnis, Lücken scannen.
+@MainActor
+final class FolderTruthTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private let policy = "Nordstern Versicherung AG\nHausratversicherung · Versicherungsschein Nr. HR-4471-208\nVersicherungsnehmer Tobias Berger"
+
+    private func add(_ store: DocStore, _ title: String, _ kind: DocKind, _ folder: Folder, _ text: String = "x") throws {
+        try store.add(Doc(title: title, kind: kind, folder: folder, pageCount: 1, pageTexts: [text]),
+                      pdf: DemoPaper.pdf(.letter, [title]))
+    }
+
+    /// Kritik des Prüfers: „Hausrat fehlt“, obwohl darunter eine Hausratversicherung liegt.
+    func testContentsPolicyIsNotMissing() throws {
+        XCTAssertEqual(Classifier.suggest(text: policy).kind, .contents, "die genaue Art schlägt den allgemeinen Versicherungsschein")
+        let store = DocStore(root: root)
+        XCTAssertEqual(store.completeness(of: .insurance).missing, [.liability, .contents])
+        // So wurden Policen bisher abgelegt: als „Versicherungsschein“.
+        try add(store, "Versicherungsschein", .policy, .insurance, policy)
+        XCTAssertEqual(store.completeness(of: .insurance).missing, [.liability])
+        XCTAssertEqual(store.completeness(of: .insurance).gapText, T("folder.gap.named", DocKind.liability.title))
+    }
+
+    func testTitleAndOtherFolderCount() throws {
+        let store = DocStore(root: root)
+        try add(store, "Hausratversicherung", .other, .home)
+        let check = store.completeness(of: .insurance)
+        XCTAssertEqual(check.missing, [.liability])
+        XCTAssertEqual(check.elsewhere, [.contents: .home])
+        try add(store, "Haftpflichtversicherung", .policy, .insurance)
+        XCTAssertTrue(store.completeness(of: .insurance).isComplete)
+        XCTAssertNil(store.completeness(of: .insurance).gapText)
+    }
+
+    func testUnknownPolicyCoversNothingElse() throws {
+        let store = DocStore(root: root)
+        try add(store, "Versicherungsschein", .policy, .insurance, "Versicherungsschein Nr. 1\nRechtsschutz")
+        XCTAssertEqual(store.completeness(of: .insurance).missing, [.liability, .contents])
+        XCTAssertEqual(Classifier.suggest(text: "Kfz-Haftpflichtversicherung\nVersicherungsschein").kind, .carInsurance)
+    }
+
+    /// Kritik des Prüfers: „Nordsem Versicherung Af“ war schon angehakt.
+    func testMisreadNameIsNeverPreselected() {
+        let text = "Nordsem Versicherung Af\nPrivathaftpflichtversicherung\nVersicherungsschein"
+        XCTAssertEqual(Classifier.unsureIssuer(in: text), "Nordsem Versicherung Af")
+        XCTAssertEqual(Classifier.titleParts(text: text, kind: .liability), [DocKind.liability.title])
+        for good in ["Nordstern Versicherung AG", "Muster Bank S.A.", "Umbrella Sp. z o.o.", "Stadtsparkasse"] {
+            XCTAssertFalse(Classifier.looksMisread(good), good)
+        }
+        XCTAssertTrue(Classifier.looksMisread("N0rdstern Versicherung AG"))
+        // Auch ein glatt aussehender Name bleibt offen, wenn die Erkennung selbst unsicher war.
+        let clean = "Nordstern Versicherung AG\nHausratversicherung"
+        XCTAssertNil(Classifier.unsureIssuer(in: clean))
+        XCTAssertEqual(Classifier.unsureIssuer(in: clean, unsure: ["Nordstern Versicherung AG"]), "Nordstern Versicherung AG")
+        XCTAssertFalse(Classifier.titleParts(text: clean, kind: .contents, unsure: ["Nordstern Versicherung AG"]).contains("Nordstern Versicherung AG"))
+    }
+
+    func testReadingMarksUnsureLines() {
+        var reading = Reading()
+        reading.add([TextLine(text: "Nordsem", box: .zero, confidence: 0.3), TextLine(text: "Berger", box: .zero, confidence: 1)])
+        XCTAssertEqual(reading.texts, ["Nordsem\nBerger"])
+        XCTAssertEqual(reading.unsure, ["Nordsem"])
+    }
+
+    func testCheckedNameKeepsOwnTitle() {
+        let parts = ["Haftpflicht", "Nordstern AG", "01.03.2025"]
+        XCTAssertEqual(FilingDraft.title("Haftpflicht", adding: "Nordstern AG", parts: parts), "Haftpflicht · Nordstern AG")
+        XCTAssertEqual(FilingDraft.title("Haftpflicht · 01.03.2025", adding: "Nordstern AG", parts: parts), "Haftpflicht · Nordstern AG · 01.03.2025")
+        XCTAssertEqual(FilingDraft.title("Haftpflicht von Oma", adding: "Nordstern AG", parts: parts), "Haftpflicht von Oma · Nordstern AG")
+        XCTAssertEqual(FilingDraft.title("", adding: "Nordstern AG", parts: parts), "Nordstern AG")
+    }
+
+    /// „Scannen“ an der Lücke: Die fehlende Art gilt nur, wenn der Text nichts anderes sagt.
+    func testScanFromGap() {
+        let nav = AppNav()
+        nav.scanMissing(.liability)
+        XCTAssertEqual(nav.expected, .liability)
+        XCTAssertEqual(nav.request, .scan)
+        let blank = FilingDraft.make(pageTexts: ["Sommerfest"], pdf: Data(), pageCount: 1, expected: .liability)
+        XCTAssertEqual(blank.kind, .liability)
+        XCTAssertEqual(blank.folder, .insurance)
+        XCTAssertEqual(blank.folderCertainty, .likely)
+        XCTAssertEqual(FilingDraft.make(pageTexts: ["REISEPASS"], pdf: Data(), pageCount: 1, expected: .liability).kind, .passport)
+    }
+
+    /// Bei abgelehnten Mitteilungen führt der Schalter in die iPhone-Einstellungen und fragt nicht noch einmal.
+    func testDeniedLeadsToSettings() async throws {
+        let suite = "akte-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: Prefs.remindersKey)
+        let center = FakeCenter()
+        var opened = 0
+        _ = await ReminderPlanner.enable(.denied, store: DocStore(root: root), center: center, defaults: defaults) { opened += 1 }
+        XCTAssertEqual(opened, 1)
+        XCTAssertTrue(ReminderPlanner.isWanted(defaults))
+    }
+
+    func testWholePageForTheFolder() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        try DemoPaper.pdf(.lease, ["Wohnraummietvertrag"]).write(to: url)
+        let page = await PageThumbs.sheet(for: url)
+        let size = try XCTUnwrap(page?.image.size)
+        XCTAssertEqual(size.width / size.height, 595.0 / 842.0, accuracy: 0.02)
+        XCTAssertEqual(page?.isLandscape, false)
+    }
+}
