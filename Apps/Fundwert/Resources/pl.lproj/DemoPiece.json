@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Komoda z drewna tekowego, styl duński, lata 60.",
-    "kind": "Komoda",
+    "title": "Krzesło bistro w stylu gięcia drewna, metal z plecionym siedziskiem",
+    "kind": "Krzesło",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "lata 60.",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "około 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "maszynowo frezowane czopy, wkręty krzyżakowe i cienki fornir tekowy na płycie wiórowej pasują do tej epoki",
-    "style": "Wzornictwo skandynawskie",
+    "era_reason": "spawana rura metalowa i plastikowe nakładki na nogach pasują do tego okresu",
+    "style": "Gięte drewno",
     "style_confidence": "high",
-    "origin": "prawdopodobnie Dania lub Niemcy",
+    "origin": "nieznane",
     "materials": [
-      "Fornir tekowy",
-      "Płyta wiórowa",
-      "Okucia mosiężne"
+      "Lakierowana rura metalowa",
+      "Plecionka"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Forma i uchwyty są typowo duńskie, ale nie widać ani etykiety, ani pieczęci wypalanej.",
+  "attribution_reason": "Kształt nawiązuje do krzeseł z giętego drewna z wiedeńskich kawiarni, ale stelaż jest metalowy i nie widać żadnego stempla.",
   "clues": [
     {
-      "clue": "Równe, wąskie zaczepy jaskółczego ogona w szufladzie",
+      "clue": "Spawane połączenie oparcia z obręczą siedziska",
       "place": "joints",
-      "points_to": "wykonane maszynowo, po około 1900",
+      "points_to": "produkcja seryjna, nie stare gięte drewno",
       "strength": "strong"
     },
     {
-      "clue": "Wkręty krzyżakowe w zawiasach",
-      "place": "hardware",
-      "points_to": "raczej po 1950",
-      "strength": "medium"
-    },
-    {
-      "clue": "Tylna ścianka z płyty pilśniowej, brak widocznej pieczęci",
+      "clue": "Plastikowe nakładki na nogach",
       "place": "underside",
-      "points_to": "meble seryjne, producent nieznany",
+      "points_to": "raczej po 1960 roku",
       "strength": "medium"
     },
     {
-      "clue": "Wpuszczone listwy uchwytów z tekowego drewna",
+      "clue": "Obręcz siedziska z góry, etykiety nie widać",
       "place": "overall",
-      "points_to": "typowe dla wzornictwa skandynawskiego lat 60.",
+      "points_to": "mebel seryjny, producent nieznany",
+      "strength": "medium"
+    },
+    {
+      "clue": "Podwójny łuk w oparciu",
+      "place": "overall",
+      "points_to": "typowy dla krzeseł kawiarnianych",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Sfotografuj wnętrze górnej szuflady",
-      "why": "Często znajdują się tam pieczęcie wypalane lub znaki kontrolne duńskich producentów."
+      "check": "Sfotografuj obręcz siedziska od spodu",
+      "why": "Tam często jest etykieta lub stempel producenta."
     },
     {
-      "check": "Obejrzyj nóżki od spodu",
-      "why": "Oryginalne nóżki i płytki z wkrętami pomagają rozpoznać podróbki."
+      "check": "Przyłóż magnes do stelaża",
+      "why": "To pokaże na pewno, czy to stal, a nie lakierowane drewno."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Ślady po wodzie na blacie",
-      "Rysy na lewych drzwiach",
-      "Fornir lekko wyszczerbiony na jednym rogu"
+      "Lakier na nogach przetarty",
+      "Plecionka lekko pożółkła",
+      "Jedna nakładka nogi zużyta"
     ],
     "original_finish": "intact",
-    "summary": "Używana z wyraźnymi śladami, ale stabilna; powierzchnia jest oryginalnie olejowana."
+    "summary": "Używane, z wyraźnymi śladami, ale stabilne; plecionka jest cała."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Porównywalne komody tekowe bez producenta osiągają prywatnie zwykle 200 do 450 euro, zależnie od stanu.",
+  "value_reason": "Pojedyncze krzesła bistro bez producenta sprzedają się prywatnie zwykle za 60 do 150 euro, zależnie od stanu.",
   "work": [
     {
-      "task": "Wyczyścić i odświeżyć olejem tekowym",
+      "task": "Wyczyść stelaż i uzupełnij lakier",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Ślady po wodzie potraktować drobną włókniną ścierną",
+      "task": "Wyczyść plecionkę wilgotną ściereczką i naciągnij ją",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Uzupełnić wyszczerbiony róg forniru",
+      "task": "Wymień plecionkę siedziska",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "Fornir tekowy jest cienki: nie szlifować maszynowo.",
+  "work_warning": "Plecionka jest delikatna: nie szoruj jej na mokro.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Tu większość kupujących szuka mebli vintage do odbioru osobistego."
+      "note": "Tu większość kupujących szuka pojedynczych krzeseł z odbiorem."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Sensowne tylko z odbiorem osobistym lub spedycją."
+      "note": "Wysyłka jest możliwa, ale paczka jest duża."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
-      "note": "Bez producenta dom aukcyjny prawie się nie opłaca."
+      "note": "Bez producenta dom aukcyjny raczej się nie opłaca."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Szybko i bez wysiłku, ale wyraźnie mniej."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Komoda tekowa lata 60., styl skandynawski",
-    "description": "Komoda z forniru tekowego w stylu skandynawskim, prawdopodobnie lata 60. Dwoje drzwi, trzy szuflady, wpuszczone listwy uchwytów. Ślady użytkowania: ślady po wodzie na blacie, rysy na lewych drzwiach, jeden róg forniru lekko wyszczerbiony. Stabilna, wszystkie szuflady chodzą dobrze.",
+    "title": "Krzesło bistro w stylu giętego drewna, czarne, plecione siedzisko",
+    "description": "Krzesło bistro w stylu giętego drewna, prawdopodobnie około 1970. Stelaż z metalu lakierowanego na czarno, okrągłe plecione siedzisko. Ślady używania: przetarty lakier na nogach, plecionka lekko pożółkła, jedna nakładka nogi zużyta. Stabilne, plecionka jest cała.",
     "keywords": [
-      "Teak",
-      "Komoda",
-      "Mid Century",
-      "Vintage",
-      "lata 60."
+      "Krzesło bistro",
+      "Kawiarnia",
+      "Gięte drewno",
+      "Plecionka",
+      "Lata 70."
     ]
   },
-  "search_query": "komoda teak lata 60",
+  "search_query": "krzesło bistro metal plecionka",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teak, fornirowany",
+    "name": "Brak drewna w stelażu, siedzisko z rattanu",
     "confidence": "medium",
-    "reason": "Ciepły, złotobrązowy rysunek słojów z drobnymi porami; na krawędzi widać cienką warstwę forniru."
+    "reason": "Stelaż równomiernie błyszczy i nie ma słojów; jasna plecionka w sześciokąty jest typowa dla rattanu."
   }
 }

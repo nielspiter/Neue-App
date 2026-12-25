@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Buffet bas en teck, style danois, années 1960",
-    "kind": "Buffet bas",
+    "title": "Chaise de bistrot façon bois courbé, métal avec assise tressée",
+    "kind": "Chaise",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "années 1960",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "vers 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "queues d'aronde taillées à la machine, vis cruciformes et fin placage de teck sur aggloméré correspondent à cette époque",
-    "style": "Design scandinave",
+    "era_reason": "le tube métallique soudé et les embouts en plastique des pieds correspondent à cette époque",
+    "style": "Bois courbé",
     "style_confidence": "high",
-    "origin": "probablement Danemark ou Allemagne",
+    "origin": "inconnue",
     "materials": [
-      "Placage de teck",
-      "Aggloméré",
-      "Ferrures en laiton"
+      "Tube métallique laqué",
+      "Cannage"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "La forme et les poignées sont typiquement danoises, mais aucune étiquette ni marque au fer n'est visible.",
+  "attribution_reason": "La forme suit les chaises en bois courbé des cafés viennois, mais la structure est en métal et aucun cachet n’est visible.",
   "clues": [
     {
-      "clue": "Queues d'aronde régulières et étroites sur le tiroir",
+      "clue": "Assemblage soudé entre le dossier et le cercle d’assise",
       "place": "joints",
-      "points_to": "fabriqué à la machine, après 1900 environ",
+      "points_to": "fabrication en série, pas du bois courbé ancien",
       "strength": "strong"
     },
     {
-      "clue": "Vis cruciformes sur les charnières",
-      "place": "hardware",
-      "points_to": "plutôt après 1950",
+      "clue": "Embouts en plastique aux pieds",
+      "place": "underside",
+      "points_to": "plutôt après 1960",
       "strength": "medium"
     },
     {
-      "clue": "Panneau arrière en panneau de fibres, aucun tampon visible",
-      "place": "underside",
+      "clue": "Cercle d’assise vu de dessus, aucune étiquette visible",
+      "place": "overall",
       "points_to": "meuble de série, fabricant inconnu",
       "strength": "medium"
     },
     {
-      "clue": "Poignées encastrées en teck",
+      "clue": "Double arc du dossier",
       "place": "overall",
-      "points_to": "typique du design scandinave des années 1960",
+      "points_to": "typique des chaises de café",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Photographier l'intérieur du tiroir du haut",
-      "why": "On y trouve souvent des marques au fer ou de contrôle de fabricants danois."
+      "check": "Photographier le cercle d’assise par-dessous",
+      "why": "L’étiquette ou le cachet du fabricant s’y trouve souvent."
     },
     {
-      "check": "Regarder les pieds par en dessous",
-      "why": "Les pieds d'origine et les platines à vis aident à repérer les copies."
+      "check": "Approcher un aimant de la structure",
+      "why": "On voit ainsi avec certitude si c’est de l’acier et non du bois laqué."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Auréoles d'eau sur le dessus",
-      "Rayures sur la porte de gauche",
-      "Placage légèrement écaillé à un angle"
+      "Laque frottée sur les pieds",
+      "Cannage légèrement jauni",
+      "Un embout de pied usé"
     ],
     "original_finish": "intact",
-    "summary": "Usagé avec des traces nettes, mais solide ; la surface est d'origine, huilée."
+    "summary": "Traces d’usage nettes, mais solide ; le cannage est intact."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Les buffets bas en teck comparables sans fabricant se vendent en général entre particuliers 200 à 450 euros, selon l'état.",
+  "value_reason": "Les chaises de bistrot seules, sans fabricant, se vendent entre particuliers en général 60 à 150 euros, selon l’état.",
   "work": [
     {
-      "task": "Nettoyer et raviver à l'huile de teck",
+      "task": "Nettoyer la structure et retoucher la laque",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Traiter les auréoles d'eau avec un tampon fin",
+      "task": "Nettoyer le cannage à l’éponge humide et le retendre",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Compléter l'angle de placage écaillé",
+      "task": "Refaire le cannage de l’assise",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "Le placage de teck est fin : ne pas poncer à la machine.",
+  "work_warning": "Le cannage est fragile : ne pas le frotter mouillé.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "C'est là que la plupart des acheteurs cherchent des meubles vintage à venir chercher."
+      "note": "La plupart des acheteurs de chaises seules à retirer cherchent ici."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Seulement judicieux avec enlèvement sur place ou transporteur."
+      "note": "L’envoi est possible, mais encombrant."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
       "note": "Sans fabricant, une maison de ventes ne vaut guère la peine."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Rapide et sans effort, mais nettement moins."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Buffet bas en teck années 60, style scandinave",
-    "description": "Buffet bas en placage de teck, style scandinave, probablement années 1960. Deux portes, trois tiroirs, poignées encastrées. Traces d'usage : auréoles d'eau sur le dessus, rayures sur la porte de gauche, un angle de placage légèrement écaillé. Solide, tous les tiroirs coulissent bien.",
+    "title": "Chaise de bistrot façon bois courbé, noire, assise cannée",
+    "description": "Chaise de bistrot façon bois courbé, probablement vers 1970. Structure en métal laqué noir, assise ronde cannée. Traces d’usage : laque frottée sur les pieds, cannage légèrement jauni, un embout de pied usé. Solide, le cannage est intact.",
     "keywords": [
-      "Teck",
-      "Buffet bas",
-      "Mid Century",
-      "Vintage",
-      "années 60"
+      "Chaise bistrot",
+      "Café",
+      "Bois courbé",
+      "Cannage",
+      "Années 70"
     ]
   },
-  "search_query": "buffet bas teck années 60",
+  "search_query": "chaise bistrot métal cannage",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teck, plaqué",
+    "name": "Pas de bois dans la structure, assise en rotin",
     "confidence": "medium",
-    "reason": "Veinage chaud brun doré avec de fins pores ; une fine couche de placage est visible sur la tranche."
+    "reason": "La structure brille uniformément et ne montre aucune veine ; le tressage clair à motif hexagonal est typique du rotin."
   }
 }

@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Teak sideboard, Danish style, 1960s",
-    "kind": "Sideboard",
+    "title": "Bistro chair in bentwood style, metal with woven seat",
+    "kind": "Chair",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "1960s",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "around 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "machine-cut dovetails, Phillips screws and thin teak veneer on chipboard fit this period",
-    "style": "Scandinavian design",
+    "era_reason": "welded metal tube and plastic caps on the legs fit this period",
+    "style": "Bentwood",
     "style_confidence": "high",
-    "origin": "probably Denmark or Germany",
+    "origin": "unknown",
     "materials": [
-      "Teak veneer",
-      "Chipboard",
-      "Brass fittings"
+      "Painted metal tube",
+      "Woven cane"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Form and handles are typical Danish, but no label and no brand stamp is visible.",
+  "attribution_reason": "The shape follows the bentwood chairs of Viennese coffee houses, but the frame is metal and no stamp is visible.",
   "clues": [
     {
-      "clue": "Even, narrow dovetails on the drawer",
+      "clue": "Welded joint between backrest and seat ring",
       "place": "joints",
-      "points_to": "machine-made, after about 1900",
+      "points_to": "mass-produced, not old bentwood",
       "strength": "strong"
     },
     {
-      "clue": "Phillips screws on the hinges",
-      "place": "hardware",
-      "points_to": "rather after 1950",
+      "clue": "Plastic caps on the legs",
+      "place": "underside",
+      "points_to": "rather after 1960",
       "strength": "medium"
     },
     {
-      "clue": "Back panel made of hardboard, no stamp visible",
-      "place": "underside",
+      "clue": "Seat ring seen from above, no label visible",
+      "place": "overall",
       "points_to": "mass-produced furniture, maker unknown",
       "strength": "medium"
     },
     {
-      "clue": "Recessed teak handle strips",
+      "clue": "Double arch in the backrest",
       "place": "overall",
-      "points_to": "typical of Scandinavian design of the 1960s",
+      "points_to": "typical of coffee house chairs",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Photograph the inside of the top drawer",
-      "why": "Brand stamps or control marks of Danish makers are often found there."
+      "check": "Photograph the seat ring from below",
+      "why": "The maker's label or stamp is often found there."
     },
     {
-      "check": "Look at the feet from below",
-      "why": "Original feet and screw plates help to spot copies."
+      "check": "Hold a magnet to the frame",
+      "why": "This shows for certain whether it is steel and not painted wood."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Water rings on the top",
-      "Scratches on the left door",
-      "Veneer slightly chipped at one corner"
+      "Paint rubbed on the legs",
+      "Cane slightly yellowed",
+      "One foot cap worn"
     ],
     "original_finish": "intact",
-    "summary": "Used with clear marks, but sturdy; the surface is original oiled finish."
+    "summary": "Used with clear marks, but sturdy; the cane is intact."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Comparable teak sideboards without a maker usually sell privately for 200 to 450 euros, depending on condition.",
+  "value_reason": "Single bistro chairs without a maker usually sell privately for 60 to 150 euros, depending on condition.",
   "work": [
     {
-      "task": "Clean and refresh with teak oil",
+      "task": "Clean the frame and touch up the paint",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Treat water rings with fine non-woven pad",
+      "task": "Clean the cane with a damp cloth and re-tension it",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Repair the chipped veneer corner",
+      "task": "Replace the woven seat",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "The teak veneer is thin: do not use a power sander.",
+  "work_warning": "The cane is delicate: do not scrub it wet.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Most buyers looking for vintage furniture to collect search here."
+      "note": "Most buyers looking for single chairs to collect search here."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Only worthwhile with pickup or freight forwarding."
+      "note": "Shipping is possible, but bulky."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
       "note": "Hardly worth an auction house without a maker."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Quick and effortless, but clearly less."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Teak sideboard 60s, Scandinavian style",
-    "description": "Sideboard in teak veneer in Scandinavian style, probably 1960s. Two doors, three drawers, recessed handle strips. Signs of use: water rings on top, scratches on the left door, one veneer corner slightly chipped. Sturdy, all drawers run well.",
+    "title": "Bistro chair in bentwood style, black, cane seat",
+    "description": "Bistro chair in bentwood style, probably around 1970. Black painted metal frame, round seat of woven cane. Signs of use: paint rubbed on the legs, cane slightly yellowed, one foot cap worn. Sturdy, the cane is intact.",
     "keywords": [
-      "Teak",
-      "Sideboard",
-      "Mid Century",
-      "Vintage",
-      "60s"
+      "Bistro chair",
+      "Coffee house",
+      "Bentwood style",
+      "Cane",
+      "70s"
     ]
   },
-  "search_query": "teak sideboard 60s",
+  "search_query": "bistro chair metal cane",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teak, veneered",
+    "name": "No wood in the frame, rattan seat",
     "confidence": "medium",
-    "reason": "Warm, golden-brown grain with fine pores; a thin veneer layer is visible at the edge."
+    "reason": "The frame has an even shine and shows no grain; the light weave with its hexagon pattern is typical of rattan."
   }
 }

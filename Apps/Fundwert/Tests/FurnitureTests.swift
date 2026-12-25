@@ -47,7 +47,7 @@ final class FurnitureTests: XCTestCase {
         XCTAssertFalse(a.isUsable)
     }
 
-    /// Demo: Auffrischen kostet selbst gemacht 20 bis 45, bringt 400 statt 260: Empfehlung Auffrischen.
+    /// Demo: Auffrischen kostet selbst gemacht 20 bis 45, bringt 160 statt 90: Empfehlung Auffrischen.
     func testRefreshRecommendedForDemo() throws {
         let a = try demo()
         let refresh = RestoreMath.outcome(a, plan: .refresh, diy: true, skill: .basic)
@@ -97,7 +97,7 @@ final class FurnitureTests: XCTestCase {
     func testConditionChangeRescalesValueNow() throws {
         let a = try demo()
         let better = ConditionAdjust.apply(a, ownGrade: "good")
-        XCTAssertEqual(better.value.asIs.typical, 260 / 0.8, accuracy: 0.01)
+        XCTAssertEqual(better.value.asIs.typical, 90 / 0.8, accuracy: 0.01)
         XCTAssertEqual(better.value.refreshed, a.value.refreshed)
         XCTAssertEqual(ConditionAdjust.apply(a, ownGrade: "").value, a.value)
     }

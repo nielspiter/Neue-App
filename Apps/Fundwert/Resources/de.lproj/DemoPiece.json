@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Teak-Sideboard, dänischer Stil, 1960er",
-    "kind": "Sideboard",
+    "title": "Bistrostuhl im Bugholz-Stil, Metall mit Geflecht-Sitz",
+    "kind": "Stuhl",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "1960er-Jahre",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "um 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "maschinell gefräste Zinken, Kreuzschlitzschrauben und dünnes Teakfurnier auf Spanplatte passen zu dieser Zeit",
-    "style": "Skandinavisches Design",
+    "era_reason": "geschweißtes Metallrohr und Kunststoffkappen an den Beinen passen zu dieser Zeit",
+    "style": "Bugholz",
     "style_confidence": "high",
-    "origin": "vermutlich Dänemark oder Deutschland",
+    "origin": "unbekannt",
     "materials": [
-      "Teakfurnier",
-      "Spanplatte",
-      "Messingbeschläge"
+      "Lackiertes Metallrohr",
+      "Rohrgeflecht"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Form und Griffe sind typisch dänisch, aber es ist kein Etikett und kein Brandstempel zu sehen.",
+  "attribution_reason": "Die Form folgt den Bugholz-Stühlen der Wiener Kaffeehäuser, aber das Gestell ist aus Metall und kein Stempel ist zu sehen.",
   "clues": [
     {
-      "clue": "Gleichmäßige, schmale Schwalbenschwanz-Zinken an der Schublade",
+      "clue": "Geschweißte Verbindung zwischen Lehne und Sitzring",
       "place": "joints",
-      "points_to": "maschinell gefertigt, nach etwa 1900",
+      "points_to": "in Serie gefertigt, kein altes Bugholz",
       "strength": "strong"
     },
     {
-      "clue": "Kreuzschlitzschrauben an den Scharnieren",
-      "place": "hardware",
-      "points_to": "eher nach 1950",
+      "clue": "Kunststoffkappen an den Beinen",
+      "place": "underside",
+      "points_to": "eher nach 1960",
       "strength": "medium"
     },
     {
-      "clue": "Rückwand aus Hartfaser, kein Stempel sichtbar",
-      "place": "underside",
+      "clue": "Sitzring von oben, kein Etikett sichtbar",
+      "place": "overall",
       "points_to": "Serienmöbel, Hersteller unbekannt",
       "strength": "medium"
     },
     {
-      "clue": "Eingelassene Griffleisten aus Teak",
+      "clue": "Doppelter Bogen in der Lehne",
       "place": "overall",
-      "points_to": "typisch für skandinavisches Design der 1960er",
+      "points_to": "typisch für Kaffeehaus-Stühle",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Innenseite der oberen Schublade fotografieren",
-      "why": "Dort sitzen oft Brandstempel oder Kontrollmarken dänischer Hersteller."
+      "check": "Sitzring von unten fotografieren",
+      "why": "Dort sitzen oft Etikett oder Prägung des Herstellers."
     },
     {
-      "check": "Füße von unten ansehen",
-      "why": "Original-Füße und Schraubplatten helfen, Nachbauten zu erkennen."
+      "check": "Magnet an das Gestell halten",
+      "why": "So zeigt sich sicher, ob es Stahl ist und kein lackiertes Holz."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Wasserränder auf der Oberseite",
-      "Kratzer an der linken Tür",
-      "Furnier an einer Ecke leicht abgestoßen"
+      "Lack an den Beinen berieben",
+      "Geflecht leicht vergilbt",
+      "Eine Fußkappe abgenutzt"
     ],
     "original_finish": "intact",
-    "summary": "Gebraucht mit deutlichen Spuren, aber stabil; die Oberfläche ist original geölt."
+    "summary": "Gebraucht mit deutlichen Spuren, aber stabil; das Geflecht ist ganz."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Vergleichbare Teak-Sideboards ohne Hersteller erzielen privat meist 200 bis 450 Euro, je nach Zustand.",
+  "value_reason": "Einzelne Bistrostühle ohne Hersteller bringen privat meist 60 bis 150 Euro, je nach Zustand.",
   "work": [
     {
-      "task": "Reinigen und mit Teaköl auffrischen",
+      "task": "Gestell reinigen und Lack ausbessern",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Wasserränder mit feinem Vlies behandeln",
+      "task": "Geflecht feucht reinigen und nachspannen",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Abgestoßene Furnierecke ergänzen",
+      "task": "Sitzgeflecht erneuern",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "Das Teakfurnier ist dünn: nicht maschinell schleifen.",
+  "work_warning": "Das Geflecht ist empfindlich: nicht nass schrubben.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Hier suchen die meisten Käufer nach Vintage-Möbeln zum Abholen."
+      "note": "Hier suchen die meisten Käufer nach einzelnen Stühlen zum Abholen."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Nur mit Abholung oder Spedition sinnvoll."
+      "note": "Versand möglich, aber sperrig."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
       "note": "Ohne Hersteller lohnt ein Auktionshaus kaum."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Schnell und ohne Aufwand, aber deutlich weniger."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Teak-Sideboard 60er Jahre, skandinavischer Stil",
-    "description": "Sideboard aus Teakfurnier im skandinavischen Stil, vermutlich 1960er-Jahre. Zwei Türen, drei Schubladen, eingelassene Griffleisten. Gebrauchsspuren: Wasserränder oben, Kratzer an der linken Tür, eine Furnierecke leicht abgestoßen. Stabil, alle Schubladen laufen gut.",
+    "title": "Bistrostuhl im Bugholz-Stil, schwarz, Geflecht-Sitz",
+    "description": "Bistrostuhl im Bugholz-Stil, vermutlich um 1970. Schwarz lackiertes Metallgestell, runder Sitz aus Rohrgeflecht. Gebrauchsspuren: Lack an den Beinen berieben, Geflecht leicht vergilbt, eine Fußkappe abgenutzt. Stabil, das Geflecht ist ganz.",
     "keywords": [
-      "Teak",
-      "Sideboard",
-      "Mid Century",
-      "Vintage",
-      "60er"
+      "Bistrostuhl",
+      "Kaffeehaus",
+      "Bugholz-Stil",
+      "Geflecht",
+      "70er"
     ]
   },
-  "search_query": "Teak Sideboard 60er",
+  "search_query": "Bistrostuhl Metall Geflecht",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teak, furniert",
+    "name": "Kein Holz im Gestell, Sitz aus Rattan",
     "confidence": "medium",
-    "reason": "Warme, goldbraune Maserung mit feinen Poren; an der Kante ist eine dünne Furnierschicht zu sehen."
+    "reason": "Das Gestell glänzt gleichmäßig und zeigt keine Maserung; das helle Geflecht mit Sechseck-Muster ist typisch für Rattan."
   }
 }

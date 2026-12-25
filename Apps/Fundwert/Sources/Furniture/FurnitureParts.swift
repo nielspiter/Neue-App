@@ -108,7 +108,7 @@ struct DecisionCard: View {
                 .padding(.top, 4)
                 Brettvergleich(foto: foto, stufen: stufen, eigene: WorkPlan.asIs.rawValue, skala: skala,
                                auswahl: Binding(get: { plan.rawValue }, set: { planID = $0 }), unklar: unklar, waechst: waechst)
-                    .padding(.top, 14)
+                    .padding(.top, 20)
             }
             if let outcome = outcomes.first(where: { $0.plan == plan }) { result(outcome) }
             if analysis.keepOriginalFinish {
@@ -117,6 +117,8 @@ struct DecisionCard: View {
             if !analysis.work.isEmpty {
                 Toggle(isOn: $diy) { Text(T("mw.decision.diy")).font(InvFont.text(17)).foregroundStyle(Inv.ink) }
                     .tint(Inv.stamp)
+                    // Der Schalter zeichnet etwas über seine Fläche hinaus.
+                    .padding(.trailing, 6)
                     .frame(minHeight: 44)
             }
         }

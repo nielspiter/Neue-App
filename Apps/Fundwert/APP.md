@@ -70,9 +70,9 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
 ## Umbau „Preisbrett“ (25.12.2026): bewusste Abweichungen vom Entwurf
-- Im Vergleich der Zustände bleibt das Stück auf dem Brett des Zustands, den das Foto zeigt („wie auf dem Foto“). Antippen eines anderen
-  Zustands ändert den großen Preis und färbt dessen Brett blau; das Foto zeigt ja keinen anderen Zustand.
-- Ist die Spanne zu schmal für das Stück oder stünde das Preisschild davor, steht das Stück frei über der Skala.
+- Im Vergleich steht das Stück auf dem gewählten Brett (Runde „auf 8“, 25.12.2026). „wie auf dem Foto“ steht links beim Zustand, den das Foto zeigt.
+  Reihenfolge von schlecht nach gut, links Name und Preis in fester Spalte. Schadstellen stehen als Satz darunter, nicht als Punkt im Bild.
+- Am Stand: Ist die Spanne zu schmal für das Stück oder stünde das Preisschild davor, steht das Stück frei über der Skala.
 - Kamera: Der Satz zum Datenschutz bleibt sichtbar; die Frontkamera entfällt auf dieser Seite.
 - Beispiele sind überall mit „Beispiel“ beschriftet. „Drei Funde geschätzt“ steht auf der Bezahlseite nur, wenn es stimmt.
 - Profil: unter den Zeilen des Entwurfs stehen Kündigen, Wiederherstellen und Fassung offen da.

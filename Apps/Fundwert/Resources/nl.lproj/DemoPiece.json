@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Teakhouten dressoir, Deense stijl, jaren 60",
-    "kind": "Dressoir",
+    "title": "Bistrostoel in gebogen-houtstijl, metaal met gevlochten zitting",
+    "kind": "Stoel",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "jaren 60",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "rond 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "machinaal gefreesde zwaluwstaarten, kruiskopschroeven en dun teakfineer op spaanplaat passen bij deze tijd",
-    "style": "Scandinavisch design",
+    "era_reason": "gelaste metalen buis en kunststof doppen onder de poten passen bij deze tijd",
+    "style": "Gebogen hout",
     "style_confidence": "high",
-    "origin": "waarschijnlijk Denemarken of Duitsland",
+    "origin": "onbekend",
     "materials": [
-      "Teakfineer",
-      "Spaanplaat",
-      "Messing beslag"
+      "Gelakte metalen buis",
+      "Vlechtwerk"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Vorm en grepen zijn typisch Deens, maar er is geen etiket en geen brandmerk te zien.",
+  "attribution_reason": "De vorm volgt de stoelen van gebogen hout uit Weense koffiehuizen, maar het frame is van metaal en er is geen stempel te zien.",
   "clues": [
     {
-      "clue": "Gelijkmatige, smalle zwaluwstaartverbindingen aan de lade",
+      "clue": "Gelaste verbinding tussen rugleuning en zitring",
       "place": "joints",
-      "points_to": "machinaal gemaakt, na ongeveer 1900",
+      "points_to": "in serie gemaakt, geen oud gebogen hout",
       "strength": "strong"
     },
     {
-      "clue": "Kruiskopschroeven aan de scharnieren",
-      "place": "hardware",
-      "points_to": "eerder na 1950",
-      "strength": "medium"
-    },
-    {
-      "clue": "Achterwand van hardboard, geen stempel zichtbaar",
+      "clue": "Kunststof doppen onder de poten",
       "place": "underside",
-      "points_to": "serie meubel, fabrikant onbekend",
+      "points_to": "eerder na 1960",
       "strength": "medium"
     },
     {
-      "clue": "Verzonken greeplijsten van teak",
+      "clue": "Zitring van boven, geen etiket zichtbaar",
       "place": "overall",
-      "points_to": "typisch voor Scandinavisch design uit de jaren 60",
+      "points_to": "seriemeubel, maker onbekend",
+      "strength": "medium"
+    },
+    {
+      "clue": "Dubbele boog in de rugleuning",
+      "place": "overall",
+      "points_to": "typisch voor koffiehuisstoelen",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Fotografeer de binnenkant van de bovenste lade",
-      "why": "Daar zitten vaak brandmerken of controlemerken van Deense fabrikanten."
+      "check": "De zitring van onderen fotograferen",
+      "why": "Daar zit vaak het etiket of stempel van de maker."
     },
     {
-      "check": "Bekijk de poten van onderen",
-      "why": "Originele poten en schroefplaten helpen om namaak te herkennen."
+      "check": "Een magneet tegen het frame houden",
+      "why": "Zo zie je zeker of het staal is en geen gelakt hout."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Waterringen op het blad",
-      "Krassen op de linkerdeur",
-      "Fineer aan een hoek licht beschadigd"
+      "Lak op de poten afgesleten",
+      "Vlechtwerk licht vergeeld",
+      "Eén pootdop versleten"
     ],
     "original_finish": "intact",
-    "summary": "Gebruikt met duidelijke sporen, maar stevig; het oppervlak is de originele geoliede afwerking."
+    "summary": "Gebruikt met duidelijke sporen, maar stevig; het vlechtwerk is heel."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Vergelijkbare teakhouten dressoirs zonder fabrikant brengen particulier meestal 200 tot 450 euro op, afhankelijk van de staat.",
+  "value_reason": "Losse bistrostoelen zonder maker brengen particulier meestal 60 tot 150 euro op, afhankelijk van de staat.",
   "work": [
     {
-      "task": "Reinigen en opfrissen met teakolie",
+      "task": "Frame schoonmaken en lak bijwerken",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Waterringen behandelen met fijn schuurvlies",
+      "task": "Vlechtwerk vochtig reinigen en opspannen",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Beschadigde fineerhoek bijwerken",
+      "task": "Vlechtwerk van de zitting vernieuwen",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "Het teakfineer is dun: niet machinaal schuren.",
+  "work_warning": "Het vlechtwerk is kwetsbaar: niet nat schrobben.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Hier zoeken de meeste kopers naar vintage meubels om op te halen."
+      "note": "Hier zoeken de meeste kopers naar losse stoelen om op te halen."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Alleen zinvol met ophalen of expeditie."
+      "note": "Verzenden kan, maar is onhandig groot."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
-      "note": "Zonder fabrikant loont een veilinghuis nauwelijks."
+      "note": "Zonder maker loont een veilinghuis nauwelijks."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Snel en zonder moeite, maar duidelijk minder."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Teakhouten dressoir jaren 60, Scandinavische stijl",
-    "description": "Dressoir van teakfineer in Scandinavische stijl, waarschijnlijk jaren 60. Twee deuren, drie lades, verzonken greeplijsten. Gebruikssporen: waterringen op het blad, krassen op de linkerdeur, een fineerhoek licht beschadigd. Stevig, alle lades lopen goed.",
+    "title": "Bistrostoel in gebogen-houtstijl, zwart, gevlochten zitting",
+    "description": "Bistrostoel in gebogen-houtstijl, waarschijnlijk rond 1970. Zwart gelakt metalen frame, ronde gevlochten zitting. Gebruikssporen: lak op de poten afgesleten, vlechtwerk licht vergeeld, één pootdop versleten. Stevig, het vlechtwerk is heel.",
     "keywords": [
-      "Teak",
-      "Dressoir",
-      "Mid Century",
-      "Vintage",
-      "jaren 60"
+      "Bistrostoel",
+      "Koffiehuis",
+      "Gebogen hout",
+      "Vlechtwerk",
+      "Jaren 70"
     ]
   },
-  "search_query": "teak dressoir jaren 60",
+  "search_query": "bistrostoel metaal vlechtwerk",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teak, gefineerd",
+    "name": "Geen hout in het frame, zitting van rotan",
     "confidence": "medium",
-    "reason": "Warme, goudbruine nerf met fijne poriën; aan de rand is een dunne fineerlaag te zien."
+    "reason": "Het frame glanst gelijkmatig en toont geen nerf; het lichte vlechtwerk met zeshoekpatroon is typisch voor rotan."
   }
 }

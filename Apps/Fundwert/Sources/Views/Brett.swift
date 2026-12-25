@@ -339,7 +339,7 @@ struct Preisskala: Equatable {
         return CGFloat(min(max(value / ende, 0), 1))
     }
 
-    /// Schmaler als das passt kein Stück mehr darauf: Dann steht es frei darüber.
+    /// Am Stand: Schmaler als das passt kein Stück neben das Schild, dann steht es frei darüber.
     static let schmal: CGFloat = 96
     /// Mindestbreite eines Bretts, damit es sichtbar bleibt.
     static let kleinste: CGFloat = 16
@@ -357,6 +357,8 @@ struct SkalaAchse: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let skala: Preisskala
     let currency: String
+    /// Achse neben einer Spalte: Für lange Zwischenzahlen ist dort kein Platz.
+    var schmal = false
 
     var body: some View {
         VStack(spacing: 4) {
@@ -373,7 +375,7 @@ struct SkalaAchse: View {
             .frame(height: 7)
             HStack(spacing: 0) {
                 // Zwischenzahlen nur, wenn alle nebeneinander passen. Erste und letzte Zahl sitzen bündig an den Enden.
-                let inner = typeSize.isAccessibilitySize || skala.ende >= 100_000 ? [] : Array(1..<skala.teile)
+                let inner = typeSize.isAccessibilitySize || skala.ende >= (schmal ? 10_000 : 100_000) ? [] : Array(1..<skala.teile)
                 ZStack {
                     HStack {
                         Text(Money.format(0, currency: currency))
@@ -405,12 +407,13 @@ struct Brettstufe: Identifiable, Equatable {
     let wert: PriceEstimate
 }
 
-/// Vergleich auf einer Skala: Das Stück steht auf dem Brett seines Zustands, die anderen Zustände liegen blass darunter.
-/// Antippen zeigt ihren Preis groß; das gewählte Brett wird blau.
+/// Vergleich auf einer Skala, von schlecht nach gut: links in fester Spalte Name und Preis, rechts die Bretter.
+/// Das Stück steht immer auf dem gewählten Brett; Antippen stellt es um und zeigt den Preis groß.
 struct Brettvergleich: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let foto: StueckFoto
+    /// In der Reihenfolge, in der sie untereinander stehen.
     let stufen: [Brettstufe]
     /// Stufe, die das Foto zeigt.
     let eigene: String
@@ -420,98 +423,53 @@ struct Brettvergleich: View {
     var waechst = false
 
     @State private var breite: CGFloat = 0
+    @State private var umgestellt = false
 
-    /// Die Stufe vom Foto oben, darunter die übrigen, die teuerste zuerst.
-    private var folge: [Brettstufe] {
-        stufen.filter { $0.id == eigene } + stufen.filter { $0.id != eigene }.sorted { $0.wert.normalized.high > $1.wert.normalized.high }
-    }
+    /// Höhe des Stücks auf dem gewählten Brett. Schmale Bretter tragen ein kleineres Stück, die Zeile bleibt gleich hoch.
+    private static let hoehe: CGFloat = 164
+    private static let wortbreite: CGFloat = 124
+    private static let luecke: CGFloat = 8
 
+    private var gross: Bool { typeSize.isAccessibilitySize }
+    /// Ohne Vergleich steht der Name schon über dem Brett.
+    private var mitSpalte: Bool { stufen.count > 1 && !gross }
+    /// Breite der gemeinsamen Skala rechts der Spalte.
+    private var feld: CGFloat { max(breite - (mitSpalte ? Self.wortbreite + Self.luecke : 0), 1) }
     private var currency: String { stufen.first?.wert.normalized.currency ?? "EUR" }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .trailing, spacing: 0) {
             Color.clear.frame(height: 0)
                 .background { GeometryReader { geo in Color.clear.onAppear { breite = geo.size.width }.onChange(of: geo.size.width) { _, new in breite = new } } }
             if breite > 0 {
-                ForEach(folge) { stufe in
-                    if stufe.id == eigene { eigeneZeile(stufe) } else { zeile(stufe) }
+                VStack(spacing: 14) {
+                    ForEach(stufen) { stufe in zeile(stufe) }
                 }
-                SkalaAchse(skala: skala, currency: currency).padding(.top, 14)
+                SkalaAchse(skala: skala, currency: currency, schmal: mitSpalte)
+                    .frame(width: feld)
+                    .padding(.top, 14)
             }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: auswahl)
     }
 
-    private func art(_ stufe: Brettstufe) -> Preisbrett.Art { stufe.id == auswahl && !unklar ? .glas : .blass }
-
-    @ViewBuilder
-    private func eigeneZeile(_ stufe: Brettstufe) -> some View {
-        let ort = skala.brett(stufe.wert, breite: breite)
-        if ort.w < Preisskala.schmal {
-            // Zu schmal für das Stück: Es steht frei darüber, sein Brett liegt als schmaler Streifen auf der Skala.
-            VStack(spacing: 8) {
-                StueckAufBrett(foto: foto, art: nil, hoehe: 150, breite: 180, tiefe: 0, kante: 0, waechst: waechst)
-                zeile(stufe)
-            }
-        } else {
-            let rechts = breite - ort.x - ort.w - 12, links = ort.x - 12
-            let daneben = !typeSize.isAccessibilitySize && max(rechts, links) >= 100 && stufen.count > 1
-            VStack(alignment: .leading, spacing: 8) {
-                ZStack(alignment: .bottomLeading) {
-                    StueckAufBrett(foto: foto, art: art(stufe), hoehe: 184, breite: ort.w * 0.92, tiefe: 32, kante: 10, waechst: waechst)
-                        .frame(width: ort.w)
-                        .offset(x: ort.x)
-                    if daneben {
-                        // Auf der freieren Seite, auf Höhe des Bretts.
-                        aufschrift(stufe, rechts >= links ? .leading : .trailing)
-                            .frame(width: max(rechts, links), alignment: rechts >= links ? .leading : .trailing)
-                            .offset(x: rechts >= links ? ort.x + ort.w + 12 : 0)
-                    }
-                }
-                .frame(width: breite, alignment: .bottomLeading)
-                if !daneben, stufen.count > 1 { aufschrift(stufe, .leading) }
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { waehle(stufe.id) }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(vorlesen(stufe))
-            .accessibilityAddTraits(auswahl == stufe.id ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction { waehle(stufe.id) }
-        }
-    }
-
-    private func aufschrift(_ stufe: Brettstufe, _ side: HorizontalAlignment) -> some View {
-        VStack(alignment: side, spacing: 1) {
-            Text(stufe.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-            Text(Money.span(stufe.wert)).font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(Inv.ink)
-            Text(T("vitrine.photo")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-        }
-        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-        .minimumScaleFactor(0.7)
-    }
-
-    /// Schmales Brett mit Wort und Spanne auf der freieren Seite; bei großer Schrift stehen die Wörter darüber.
     private func zeile(_ stufe: Brettstufe) -> some View {
-        let ort = skala.brett(stufe.wert, breite: breite)
-        let rechts = breite - ort.x - ort.w - 12, links = ort.x - 12
-        let platz = max(rechts, links)
-        let daneben = !typeSize.isAccessibilitySize && platz >= 150
-        return Button { waehle(stufe.id) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                if !daneben { wort(stufe) }
-                ZStack(alignment: .leading) {
-                    Preisbrett(art: art(stufe), tiefe: 12, kante: 8)
-                        .frame(width: ort.w)
-                        .offset(x: ort.x)
-                    if daneben {
-                        wort(stufe)
-                            .frame(width: platz, alignment: rechts >= links ? .leading : .trailing)
-                            .offset(x: rechts >= links ? ort.x + ort.w + 12 : 0)
+        Button { waehle(stufe.id) } label: {
+            Group {
+                if mitSpalte {
+                    HStack(alignment: .bottom, spacing: Self.luecke) {
+                        aufschrift(stufe).frame(width: Self.wortbreite, alignment: .leading)
+                        brett(stufe)
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if stufen.count > 1 { aufschrift(stufe) }
+                        brett(stufe)
                     }
                 }
-                .frame(width: breite, alignment: .leading)
             }
-            .frame(minHeight: 44)
+            .frame(width: breite, alignment: .leading)
+            .frame(minHeight: 44, alignment: .bottom)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -521,14 +479,40 @@ struct Brettvergleich: View {
         .accessibilityAction { waehle(stufe.id) }
     }
 
-    private func wort(_ stufe: Brettstufe) -> some View {
+    /// Brett an seinem Ort auf der Skala; auf dem gewählten steht das Stück.
+    @ViewBuilder
+    private func brett(_ stufe: Brettstufe) -> some View {
+        let ort = skala.brett(stufe.wert, breite: feld)
+        Group {
+            if stufe.id == auswahl {
+                let mitte = ort.x + ort.w / 2
+                StueckAufBrett(foto: foto, art: unklar ? .blass : .glas, hoehe: Self.hoehe,
+                               breite: max(2 * min(mitte, feld - mitte) + 24, 64),
+                               tiefe: min(28, max(14, ort.w / 2)), kante: 10, tragend: ort.w, waechst: waechst && !umgestellt)
+            } else {
+                Preisbrett(art: .blass, tiefe: 12, kante: 8)
+            }
+        }
+        .frame(width: ort.w)
+        .offset(x: ort.x)
+        .frame(width: feld, alignment: .leading)
+    }
+
+    private func aufschrift(_ stufe: Brettstufe) -> some View {
         let gewaehlt = stufe.id == auswahl
-        return (Text(stufe.titel).fontWeight(.semibold).foregroundStyle(gewaehlt ? Inv.ink : Inv.stamp)
-            + Text(verbatim: " ") + Text(Money.span(stufe.wert)).foregroundStyle(Inv.blue))
-            .font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit()
-            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-            .minimumScaleFactor(0.75)
-            .multilineTextAlignment(.leading)
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(stufe.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(gewaehlt ? Inv.ink : Inv.stamp)
+                .lineLimit(2)
+            Text(Money.span(stufe.wert)).font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit()
+                .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
+                .lineLimit(1)
+            if stufe.id == eigene {
+                Text(T("vitrine.photo")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .lineLimit(gross ? 2 : 1)
+            }
+        }
+        .minimumScaleFactor(0.7)
+        .multilineTextAlignment(.leading)
     }
 
     private func vorlesen(_ stufe: Brettstufe) -> String {
@@ -538,6 +522,7 @@ struct Brettvergleich: View {
     private func waehle(_ id: String) {
         guard id != auswahl else { return }
         Haptics.tick()
+        umgestellt = true
         auswahl = id
     }
 }

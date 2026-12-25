@@ -62,12 +62,11 @@ extension Valuation.PriceCall {
     }
 }
 
-/// Urteil zum Preis am Stand: „Lohnt sich bis …“, darunter die Bedingung mit Statuspunkt.
+/// Urteil zum Preis am Stand: „45 € verlangt, biete 35 €“, darunter die Bedingung mit Statuspunkt.
 struct FleaVerdict: View {
     let analysis: AntiqueAnalysis
     let asking: Double
     let call: Valuation.PriceCall
-    var checkedValue: Double = 0
 
     /// „Nur, wenn es echt ist: um 1870 bis 1900“
     private var bedingung: String {
@@ -77,7 +76,7 @@ struct FleaVerdict: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Valuation.fleaHeadline(for: analysis, asking: asking, call: call, checkedValue: checkedValue))
+            Text(Valuation.fleaDeal(for: analysis, asking: asking, call: call))
                 .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                 .lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

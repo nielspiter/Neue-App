@@ -22,11 +22,15 @@ struct FreiesFoto: @unchecked Sendable {
     /// `false` = das Freistellen ist nicht gelungen, `image` ist das ganze Foto.
     var frei = true
 
-    /// Ort im ursprünglichen Foto auf den Ausschnitt umrechnen; `nil`, wenn er außerhalb liegt.
-    func place(_ spot: DamageSpot) -> CGPoint? { Freisteller.place(spot, in: box) }
-
     /// Höhenunterschied zwischen vorderstem und hinterstem Fuß als Anteil der Höhe.
     var spreizung: CGFloat { (fuesse.map(\.y).max() ?? 1) - (fuesse.map(\.y).min() ?? 1) }
+
+    /// So breit steht das Stück auf, vom linken bis zum rechten Fuß, als Anteil der Breite.
+    var standbreite: CGFloat {
+        let links = fuesse.map { $0.x - $0.breite / 2 }.min() ?? 0
+        let rechts = fuesse.map { $0.x + $0.breite / 2 }.max() ?? 1
+        return min(max(rechts - links, 0.05), 1)
+    }
 }
 
 /// Stellt das Stück auf dem iPhone frei (Vision, iOS 17). Es wird nichts verschickt.
@@ -208,23 +212,16 @@ struct StueckFoto {
     let key: String
     /// Zeichen der Art, wenn es kein Foto gibt.
     var symbol = "shippingbox"
-    var spots: [DamageSpot] = []
-    /// Schadstellen leuchten, solange „beschädigt“ gewählt ist.
-    var showsSpots = false
 
-    init(image: UIImage, spots: [DamageSpot] = [], showsSpots: Bool = false) {
+    init(image: UIImage) {
         quelle = .bild(image)
         key = ""
-        self.spots = spots
-        self.showsSpots = showsSpots
     }
 
-    init(find: Find, showsSpots: Bool = false) {
+    init(find: Find) {
         quelle = find.photo.map(Quelle.daten) ?? .keins
         key = "\(find.id.uuidString)-\(find.photo?.count ?? 0)"
         symbol = find.analysis?.object.categorySymbol ?? "shippingbox"
-        spots = find.analysis?.visibleSpots ?? []
-        self.showsSpots = showsSpots
     }
 
     init(piece: Piece) {
@@ -279,6 +276,8 @@ struct StueckAufBrett: View {
     var breite: CGFloat = 330
     var tiefe: CGFloat = 44
     var kante: CGFloat = 13
+    /// Breite des Bretts, auf der alle Füße Platz haben müssen; ohne Angabe ist es immer breit genug.
+    var tragend: CGFloat?
     /// Brett wächst von der Mitte, danach setzt sich das Stück darauf (nur beim frischen Ergebnis).
     var waechst = false
 
@@ -305,9 +304,7 @@ struct StueckAufBrett: View {
         .frame(maxWidth: .infinity, alignment: .bottom)
         .frame(height: hoehe + (art == nil ? 6 : kante + tiefe * 0.36), alignment: .bottom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(foto.showsSpots && !foto.spots.isEmpty
-            ? T("vitrine.spot.a11y", foto.spots.map(\.label).joined(separator: ", ")) : T("vitrine.photo.a11y"))
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: foto.showsSpots)
+        .accessibilityLabel(T("vitrine.photo.a11y"))
         .task(id: foto.key) {
             let result = await foto.laden()
             guard !Task.isCancelled else { return }
@@ -329,6 +326,8 @@ struct StueckAufBrett: View {
         let size = bild.image.size
         var scale = min(hoehe / size.height, breite / size.width)
         if art != nil, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
+        // Nie kleiner als 64 Punkte hoch, sonst ist das Stück nicht mehr zu erkennen.
+        if let tragend { scale = min(scale, max(tragend * 0.9 / (bild.standbreite * size.width), 64 / size.height)) }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
@@ -357,7 +356,6 @@ struct StueckAufBrett: View {
                 .clipShape(RoundedRectangle(cornerRadius: bild.frei ? 0 : 12, style: .continuous))
                 // Heller Saum, damit schwarzes Holz auf Schwarz seinen Umriss behält.
                 .shadow(color: dunkel && bild.dunkel ? Color(hex: 0xC8DEFA).opacity(0.9) : .clear, radius: 0.7)
-                .overlay { marks(bild) }
                 .frame(width: size.width, height: size.height)
                 .background { if dunkel { licht(size, stark: bild.dunkel) } }
                 .background { schatten(bild, size) }
@@ -390,37 +388,5 @@ struct StueckAufBrett: View {
                               center: .center, startRadius: 0, endRadius: radius)
             .frame(width: radius * 2, height: radius * 2)
             .allowsHitTesting(false)
-    }
-
-    private func marks(_ bild: FreiesFoto) -> some View {
-        GeometryReader { geo in
-            if foto.showsSpots {
-                ForEach(foto.spots, id: \.self) { spot in
-                    if let point = bild.place(spot) {
-                        Leuchtpunkt().position(x: point.x * geo.size.width, y: point.y * geo.size.height)
-                    }
-                }
-            }
-        }
-        .allowsHitTesting(false)
-    }
-}
-
-/// Ring mit Kern, der ruhig aufleuchtet. Bei „Bewegung reduzieren“ steht er still.
-private struct Leuchtpunkt: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var grown = false
-
-    var body: some View {
-        ZStack {
-            Circle().fill(Inv.warn.opacity(0.28)).frame(width: 44, height: 44)
-                .scaleEffect(grown ? 1.25 : 0.9)
-            Circle().stroke(.white, lineWidth: 3).frame(width: 24, height: 24)
-            Circle().fill(Inv.warn).frame(width: 18, height: 18)
-        }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { grown = true }
-        }
     }
 }

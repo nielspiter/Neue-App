@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Aparador de teca, estilo dinamarquês, anos 60",
-    "kind": "Aparador",
+    "title": "Cadeira de bistrô em estilo madeira curvada, metal com assento entrançado",
+    "kind": "Cadeira",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "anos 60",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "por volta de 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "as cavilhas em cauda de andorinha fresadas à máquina, os parafusos de cruz e a folha fina de teca sobre aglomerado combinam com esta época",
-    "style": "Design escandinavo",
+    "era_reason": "o tubo de metal soldado e as pontas de plástico nas pernas condizem com esta época",
+    "style": "Madeira curvada",
     "style_confidence": "high",
-    "origin": "provavelmente Dinamarca ou Alemanha",
+    "origin": "desconhecida",
     "materials": [
-      "Folha de teca",
-      "Aglomerado",
-      "Ferragens de latão"
+      "Tubo de metal lacado",
+      "Palhinha"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "A forma e os puxadores são típicos dinamarqueses, mas não se vê etiqueta nem marca a fogo.",
+  "attribution_reason": "A forma segue as cadeiras de madeira curvada dos cafés vienenses, mas a estrutura é de metal e não se vê nenhum carimbo.",
   "clues": [
     {
-      "clue": "Cavilhas em cauda de andorinha regulares e estreitas na gaveta",
+      "clue": "União soldada entre o encosto e o aro do assento",
       "place": "joints",
-      "points_to": "fabrico à máquina, depois de cerca de 1900",
+      "points_to": "fabrico em série, não é madeira curvada antiga",
       "strength": "strong"
     },
     {
-      "clue": "Parafusos de cruz nas dobradiças",
-      "place": "hardware",
-      "points_to": "mais provavelmente depois de 1950",
+      "clue": "Pontas de plástico nas pernas",
+      "place": "underside",
+      "points_to": "mais provavelmente depois de 1960",
       "strength": "medium"
     },
     {
-      "clue": "Painel traseiro em aglomerado de fibras, sem carimbo visível",
-      "place": "underside",
+      "clue": "Aro do assento visto de cima, sem etiqueta visível",
+      "place": "overall",
       "points_to": "móvel de série, fabricante desconhecido",
       "strength": "medium"
     },
     {
-      "clue": "Puxadores embutidos em teca",
+      "clue": "Arco duplo no encosto",
       "place": "overall",
-      "points_to": "típico do design escandinavo dos anos 60",
+      "points_to": "típico das cadeiras de café",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Fotografar o interior da gaveta de cima",
-      "why": "Aí encontram-se muitas vezes marcas a fogo ou selos de controlo de fabricantes dinamarqueses."
+      "check": "Fotografar o aro do assento por baixo",
+      "why": "É aí que está muitas vezes a etiqueta ou o carimbo do fabricante."
     },
     {
-      "check": "Ver os pés por baixo",
-      "why": "Pés originais e placas aparafusadas ajudam a reconhecer imitações."
+      "check": "Encostar um íman à estrutura",
+      "why": "Assim vê-se com certeza se é aço e não madeira lacada."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Marcas de água no tampo",
-      "Riscos na porta esquerda",
-      "Folha ligeiramente lascada num canto"
+      "Laca gasta nas pernas",
+      "Palhinha ligeiramente amarelada",
+      "Uma ponta da perna gasta"
     ],
     "original_finish": "intact",
-    "summary": "Usado com marcas visíveis, mas estável; a superfície é o acabamento original a óleo."
+    "summary": "Usada, com marcas claras, mas firme; a palhinha está inteira."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Aparadores de teca comparáveis sem fabricante vendem-se geralmente entre particulares por 200 a 450 euros, consoante o estado.",
+  "value_reason": "Cadeiras de bistrô avulsas sem fabricante vendem-se entre particulares normalmente por 60 a 150 euros, conforme o estado.",
   "work": [
     {
-      "task": "Limpar e retocar com óleo de teca",
+      "task": "Limpar a estrutura e retocar a laca",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Tratar as marcas de água com uma esponja fina",
+      "task": "Limpar a palhinha com um pano húmido e esticá-la",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Completar o canto de folha lascado",
+      "task": "Substituir a palhinha do assento",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "A folha de teca é fina: não lixar à máquina.",
+  "work_warning": "A palhinha é delicada: não a esfregues molhada.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "É aqui que a maioria dos compradores procura móveis vintage para levantar pessoalmente."
+      "note": "É aqui que a maioria procura cadeiras avulsas para levantar."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Só faz sentido com levantamento pessoal ou transportadora."
+      "note": "O envio é possível, mas volumoso."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
-      "note": "Sem fabricante, uma casa de leilões quase não compensa."
+      "note": "Sem fabricante, uma leiloeira dificilmente compensa."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Rápido e sem esforço, mas bastante menos."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Aparador de teca anos 60, estilo escandinavo",
-    "description": "Aparador em folha de teca em estilo escandinavo, provavelmente anos 60. Duas portas, três gavetas, puxadores embutidos. Marcas de uso: marcas de água no tampo, riscos na porta esquerda, um canto da folha ligeiramente lascado. Estável, todas as gavetas correm bem.",
+    "title": "Cadeira de bistrô estilo madeira curvada, preta, assento de palhinha",
+    "description": "Cadeira de bistrô em estilo madeira curvada, provavelmente por volta de 1970. Estrutura de metal lacado a preto, assento redondo de palhinha. Marcas de uso: laca gasta nas pernas, palhinha ligeiramente amarelada, uma ponta da perna gasta. Firme, a palhinha está inteira.",
     "keywords": [
-      "Teca",
-      "Aparador",
-      "Mid Century",
-      "Vintage",
-      "anos 60"
+      "Cadeira de bistrô",
+      "Café",
+      "Madeira curvada",
+      "Palhinha",
+      "Anos 70"
     ]
   },
-  "search_query": "aparador teca anos 60",
+  "search_query": "cadeira bistrô metal palhinha",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teca, folheada",
+    "name": "Sem madeira na estrutura, assento de rotim",
     "confidence": "medium",
-    "reason": "Veio quente castanho-dourado com poros finos; na aresta vê-se uma camada fina de folha."
+    "reason": "A estrutura brilha de forma uniforme e não mostra veio; o entrançado claro com padrão hexagonal é típico do rotim."
   }
 }

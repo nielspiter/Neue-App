@@ -163,7 +163,7 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["vitrine.if", "vitrine.photo", "flea.sign", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.4.k",
+        let keys = ["vitrine.if", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.4.k",
                     "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "start.sub",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",
                     "paywall.day", "paywall.month.limit", "paywall.terms.trial", "paywall.terms.today", "paywall.cta.trial", "paywall.cta.start",

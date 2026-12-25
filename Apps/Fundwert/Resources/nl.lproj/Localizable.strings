@@ -114,7 +114,8 @@
 "check.photo.remove" = "Foto verwijderen";
 "check.photo.saved" = "Bewijsfoto";
 "flea.asking" = "Vraagprijs: %@";
-"flea.offer" = "Bied ongeveer %@";
+"flea.deal" = "%1$@ gevraagd, bied %2$@";
+"flea.offer.note" = "Het bod is een suggestie op basis van de schatting, geen garantie.";
 "flea.bought" = "Gekocht";
 "flea.skip" = "Niet gekocht, alleen onthouden";
 "flea.bought.title" = "Hoeveel heb je betaald?";
@@ -982,7 +983,7 @@
 "vitrine.used" = "goed";
 "vitrine.very_good" = "zeer goed";
 "vitrine.photo.a11y" = "Foto van het stuk";
-"vitrine.spot.a11y" = "Foto van het stuk, schade gemarkeerd: %@";
+"vitrine.spot" = "Op de foto: %@";
 "rarity.title" = "Zeldzaamheid";
 "rarity.common" = "vaak te vinden";
 "rarity.uncommon" = "niet alledaags";
@@ -1083,7 +1084,7 @@
 "welcome.title" = "Wat is jouw vondst waard?";
 "welcome.text" = "Eén foto is genoeg. Estimaro schat de laagste en de hoogste prijs.";
 "start.title" = "Je laatste vondsten";
-"start.sub" = "Geschat, van de laagste tot de hoogste prijs";
+"start.sub" = "Links de laagste, rechts de hoogste geschatte prijs";
 "start.capture" = "Fotograferen";
 "start.flea" = "Prijs checken";
 "collection.finds" = "Vondsten";

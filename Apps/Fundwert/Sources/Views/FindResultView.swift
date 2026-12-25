@@ -145,10 +145,12 @@ struct FindResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if isFlea { fleaBlock } else if undetermined { openBlock } else {
-                        Wertblock(analysis: analysis, foto: StueckFoto(image: image, spots: analysis.visibleSpots, showsSpots: stage == "damaged"),
-                                  titel: analysis.object.title, stage: $stage, waechst: true)
+                        Wertblock(analysis: analysis, foto: StueckFoto(image: image),
+                                  titel: analysis.object.title, stage: $stage, waechst: true) {
+                            if gross { actions.padding(.vertical, 12) }
+                        }
                     }
-                    if gross { VStack(spacing: 12) { actions }.padding(.top, 24) }
+                    if gross, isFlea || undetermined { VStack(spacing: 12) { actions }.padding(.top, 24) }
                     rows.padding(.top, 20).id("rows")
                     if isDemo {
                         Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
@@ -213,13 +215,12 @@ struct FindResultView: View {
         }
     }
 
-    /// Warum prüfen, was bieten; und dass ein neues Foto als Einschätzung zählt.
+    /// Warum prüfen, woher das Gebot kommt; und dass ein neues Foto als Einschätzung zählt.
     private var fleaText: String {
         var parts: [String] = []
         if let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
-        if priceCall != .unclear {
-            let offer = Valuation.offer(asking: askingPrice, value: analysis.value)
-            parts.append(T("flea.offer", Money.format(offer, currency: analysis.value.normalized.currency)) + ".")
+        if Valuation.fleaOffer(for: analysis, asking: askingPrice, call: priceCall) != nil {
+            parts.append(Valuation.fleaHeadline(for: analysis, asking: askingPrice, call: priceCall) + ". " + T("flea.offer.note"))
         }
         if pruefung != nil { parts.append(T("flea.task.hint")) }
         return parts.filter { !$0.isEmpty }.joined(separator: " ")
@@ -334,13 +335,15 @@ struct FindResultView: View {
 }
 
 /// Wert eines Fundstücks: große Spanne, Name, Zeit und Herkunft der Zahl, darunter der Vergleich der Zustände. Gleich im Ergebnis und im Stück.
-struct Wertblock: View {
+struct Wertblock<Knopf: View>: View {
     let analysis: AntiqueAnalysis
     let foto: StueckFoto
     let titel: String
     /// Gewählter Zustand: `damaged`, `used` oder `very_good`.
     @Binding var stage: String
     var waechst = false
+    /// Steht gleich unter dem Namen, damit der Hauptknopf bei größter Schrift im ersten Bild ist.
+    @ViewBuilder let knopf: () -> Knopf
 
     private var eigene: String { Valuation.conditionStage(analysis.condition) }
     private var unklar: Bool { Valuation.isValueUnclear(analysis) }
@@ -350,6 +353,7 @@ struct Wertblock: View {
             WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: 60, color: unklar ? Inv.blue : Inv.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
+                knopf()
                 if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.warn) }
                 Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
@@ -358,14 +362,26 @@ struct Wertblock: View {
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
                            skala: Preisskala(ende: Valuation.scaleMax(for: analysis)), auswahl: $stage, unklar: unklar, waechst: waechst)
-                .padding(.top, 14)
+                .padding(.top, 20)
+            if stage == "damaged", !schaeden.isEmpty {
+                StatusPunkt(text: T("vitrine.spot", schaeden), color: Inv.warn).padding(.top, 12)
+            }
         }
     }
+
+    /// Was auf dem Foto beschädigt ist, in Worten.
+    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: ", ") }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private var zeile: String {
         if stage != eigene { return T("vitrine.if", Valuation.stufentitel(stage, analysis.condition)) }
         return analysis.period.label.isEmpty ? T("era.unknown") : T("inv.result.period", analysis.period.label)
+    }
+}
+
+extension Wertblock where Knopf == EmptyView {
+    init(analysis: AntiqueAnalysis, foto: StueckFoto, titel: String, stage: Binding<String>) {
+        self.init(analysis: analysis, foto: foto, titel: titel, stage: stage) { EmptyView() }
     }
 }
 

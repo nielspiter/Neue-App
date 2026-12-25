@@ -114,7 +114,8 @@
 "check.photo.remove" = "Supprimer la photo";
 "check.photo.saved" = "Photo de preuve";
 "flea.asking" = "Prix demandé : %@";
-"flea.offer" = "Offre d'environ %@";
+"flea.deal" = "%1$@ demandés, propose %2$@";
+"flea.offer.note" = "L’offre est une suggestion tirée de l’estimation, pas une garantie.";
 "flea.bought" = "Acheté";
 "flea.skip" = "Pas acheté, juste garder en mémoire";
 "flea.bought.title" = "Combien as-tu payé ?";
@@ -982,7 +983,7 @@
 "vitrine.used" = "bon";
 "vitrine.very_good" = "très bon";
 "vitrine.photo.a11y" = "Photo de l’objet";
-"vitrine.spot.a11y" = "Photo de l’objet, défaut signalé : %@";
+"vitrine.spot" = "Sur la photo : %@";
 "rarity.title" = "Rareté";
 "rarity.common" = "courant";
 "rarity.uncommon" = "peu courant";
@@ -1083,7 +1084,7 @@
 "welcome.title" = "Que vaut ta trouvaille ?";
 "welcome.text" = "Une photo suffit. Estimaro estime le prix le plus bas et le plus haut.";
 "start.title" = "Tes dernières trouvailles";
-"start.sub" = "Estimés, du prix le plus bas au plus haut";
+"start.sub" = "À gauche l’estimation la plus basse, à droite la plus haute";
 "start.capture" = "Photographier";
 "start.flea" = "Vérifier un prix";
 "collection.finds" = "Trouvailles";

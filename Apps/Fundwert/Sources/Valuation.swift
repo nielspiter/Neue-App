@@ -281,6 +281,22 @@ enum Valuation {
         }
     }
 
+    /// Vorgeschlagenes Gebot, nur wenn der Preis im Rahmen liegt und das Gebot wirklich darunter bleibt.
+    static func fleaOffer(for analysis: AntiqueAnalysis, asking: Double, call: PriceCall) -> Double? {
+        guard call == .worth || call == .worthIfGenuine else { return nil }
+        let value = offer(asking: asking, value: analysis.value)
+        return value > 0 && value < asking ? value : nil
+    }
+
+    /// „45 € verlangt, biete 35 €“; ohne sinnvolles Gebot die Grenze.
+    static func fleaDeal(for analysis: AntiqueAnalysis, asking: Double, call: PriceCall) -> String {
+        guard let offer = fleaOffer(for: analysis, asking: asking, call: call) else {
+            return fleaHeadline(for: analysis, asking: asking, call: call)
+        }
+        let currency = analysis.value.normalized.currency
+        return T("flea.deal", Money.format(asking, currency: currency), Money.format(offer, currency: currency))
+    }
+
     // MARK: Kurze Texte
 
     /// Höchstens `count` Sätze, damit unter dem Preis nie ein Textblock steht. Der volle Text bleibt in der ganzen Einschätzung.

@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Aparador de teca, estilo danés, años 60",
-    "kind": "Aparador",
+    "title": "Silla de bistró al estilo de madera curvada, metal con asiento trenzado",
+    "kind": "Silla",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "años 60",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "hacia 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "las colas de milano fresadas a máquina, los tornillos de estrella y la chapa fina de teca sobre aglomerado encajan con esta época",
-    "style": "Diseño escandinavo",
+    "era_reason": "el tubo de metal soldado y las tapas de plástico en las patas encajan con esa época",
+    "style": "Madera curvada",
     "style_confidence": "high",
-    "origin": "probablemente Dinamarca o Alemania",
+    "origin": "desconocido",
     "materials": [
-      "Chapa de teca",
-      "Aglomerado",
-      "Herrajes de latón"
+      "Tubo de metal lacado",
+      "Rejilla trenzada"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "La forma y los tiradores son típicamente daneses, pero no se ve etiqueta ni sello a fuego.",
+  "attribution_reason": "La forma sigue las sillas de madera curvada de los cafés vieneses, pero la estructura es de metal y no se ve ningún sello.",
   "clues": [
     {
-      "clue": "Colas de milano regulares y estrechas en el cajón",
+      "clue": "Unión soldada entre el respaldo y el aro del asiento",
       "place": "joints",
-      "points_to": "fabricado a máquina, después de 1900 aproximadamente",
+      "points_to": "fabricada en serie, no es madera curvada antigua",
       "strength": "strong"
     },
     {
-      "clue": "Tornillos de estrella en las bisagras",
-      "place": "hardware",
-      "points_to": "más bien después de 1950",
+      "clue": "Tapas de plástico en las patas",
+      "place": "underside",
+      "points_to": "más bien después de 1960",
       "strength": "medium"
     },
     {
-      "clue": "Trasera de fibra dura, sin sello visible",
-      "place": "underside",
+      "clue": "Aro del asiento visto desde arriba, sin etiqueta visible",
+      "place": "overall",
       "points_to": "mueble de serie, fabricante desconocido",
       "strength": "medium"
     },
     {
-      "clue": "Tiradores empotrados de teca",
+      "clue": "Doble arco en el respaldo",
       "place": "overall",
-      "points_to": "típico del diseño escandinavo de los años 60",
+      "points_to": "típico de las sillas de café",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Fotografiar el interior del cajón superior",
-      "why": "Allí suelen estar los sellos a fuego o marcas de control de fabricantes daneses."
+      "check": "Fotografiar el aro del asiento por debajo",
+      "why": "Allí suele estar la etiqueta o el sello del fabricante."
     },
     {
-      "check": "Mirar las patas desde abajo",
-      "why": "Las patas originales y las placas atornilladas ayudan a reconocer imitaciones."
+      "check": "Acercar un imán a la estructura",
+      "why": "Así se ve con seguridad si es acero y no madera lacada."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Cercos de agua en la parte superior",
-      "Arañazos en la puerta izquierda",
-      "Chapa algo desportillada en una esquina"
+      "Laca rozada en las patas",
+      "Rejilla algo amarillenta",
+      "Una tapa de pata gastada"
     ],
     "original_finish": "intact",
-    "summary": "Usado con marcas claras, pero estable; la superficie es el acabado original al aceite."
+    "summary": "Usada con señales claras, pero firme; la rejilla está entera."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Aparadores de teca comparables sin fabricante suelen venderse entre particulares por 200 a 450 euros, según el estado.",
+  "value_reason": "Las sillas de bistró sueltas sin fabricante suelen venderse entre particulares por 60 a 150 euros, según el estado.",
   "work": [
     {
-      "task": "Limpiar y refrescar con aceite de teca",
+      "task": "Limpiar la estructura y retocar la laca",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Tratar los cercos de agua con un estropajo fino",
+      "task": "Limpiar la rejilla con un paño húmedo y tensarla",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Reponer la esquina de chapa desportillada",
+      "task": "Renovar la rejilla del asiento",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,37 +130,37 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "La chapa de teca es fina: no lijar a máquina.",
+  "work_warning": "La rejilla es delicada: no la frotes mojada.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Aquí buscan la mayoría de los compradores muebles vintage para recoger en persona."
+      "note": "Aquí busca la mayoría de compradores de sillas sueltas para recoger."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Solo tiene sentido con recogida o transporte por agencia."
+      "note": "El envío es posible, pero abulta."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
-      "note": "Sin fabricante apenas merece la pena una casa de subastas."
+      "note": "Sin fabricante apenas compensa una casa de subastas."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
       "note": "Rápido y sin esfuerzo, pero bastante menos."
     }
@@ -169,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Aparador de teca años 60, estilo escandinavo",
-    "description": "Aparador de chapa de teca en estilo escandinavo, probablemente años 60. Dos puertas, tres cajones, tiradores empotrados. Marcas de uso: cercos de agua arriba, arañazos en la puerta izquierda, una esquina de chapa algo desportillada. Estable, todos los cajones corren bien.",
+    "title": "Silla de bistró estilo madera curvada, negra, asiento de rejilla",
+    "description": "Silla de bistró al estilo de madera curvada, probablemente hacia 1970. Estructura de metal lacado en negro, asiento redondo de rejilla. Señales de uso: laca rozada en las patas, rejilla algo amarillenta, una tapa de pata gastada. Firme, la rejilla está entera.",
     "keywords": [
-      "Teca",
-      "Aparador",
-      "Mid Century",
-      "Vintage",
-      "años 60"
+      "Silla de bistró",
+      "Café",
+      "Madera curvada",
+      "Rejilla",
+      "Años 70"
     ]
   },
-  "search_query": "aparador teca años 60",
+  "search_query": "silla bistró metal rejilla",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teca, chapada",
+    "name": "Sin madera en la estructura, asiento de ratán",
     "confidence": "medium",
-    "reason": "Veta cálida marrón dorada con poros finos; en el canto se ve una fina capa de chapa."
+    "reason": "La estructura brilla de forma uniforme y no muestra veta; el trenzado claro con dibujo hexagonal es típico del ratán."
   }
 }

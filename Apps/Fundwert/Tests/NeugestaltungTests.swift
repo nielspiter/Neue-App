@@ -288,6 +288,28 @@ final class NeugestaltungTests: XCTestCase {
         XCTAssertEqual(Valuation.offer(asking: 45, value: analysis.value), 35)
     }
 
+    func testFleaDealNamesPriceAndOffer() throws {
+        let analysis = try demo()
+        let euro = { (value: Double) in Money.format(value, currency: "EUR") }
+        XCTAssertEqual(Valuation.fleaDeal(for: analysis, asking: 45, call: .worthIfGenuine), T("flea.deal", euro(45), euro(35)))
+        // Zu teuer, unklar oder so billig, dass Handeln nichts bringt: kein Gebot.
+        XCTAssertNil(Valuation.fleaOffer(for: analysis, asking: 900, call: .leave))
+        XCTAssertNil(Valuation.fleaOffer(for: analysis, asking: 45, call: .unclear))
+        XCTAssertNil(Valuation.fleaOffer(for: analysis, asking: 1, call: .worth))
+        XCTAssertEqual(Valuation.fleaDeal(for: analysis, asking: 900, call: .leave), T("flea.max", euro(250)))
+    }
+
+    /// Derselbe Stuhl kostet überall dasselbe, und sein Stil passt zum Namen.
+    func testSampleChairHasOnePrice() throws {
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            let url = try XCTUnwrap(FundLanguage.resource("DemoPiece", "json"), option.id)
+            let piece = try JSONDecoder().decode(FurnitureAppraisal.self, from: Data(contentsOf: url))
+            XCTAssertEqual(piece.value.asIs, Beispielstueck.stuhl.spanne, option.id)
+            XCTAssertEqual(piece.piece.title, T("mw.seed.chair"), option.id)
+        }
+    }
+
     func testCountNeverStandsAlone() {
         UserDefaults.standard.set("de", forKey: FundLanguage.key)
         XCTAssertEqual(Valuation.sumTitle(3), "Alle 3\u{00A0}zusammen")

@@ -2,105 +2,104 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Credenza in teak, stile danese, anni Sessanta",
-    "kind": "Credenza",
+    "title": "Sedia da bistrot in stile legno curvato, metallo con seduta intrecciata",
+    "kind": "Sedia",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "anni Sessanta",
-    "decade_from": 1960,
-    "decade_to": 1969,
+    "era": "intorno al 1970",
+    "decade_from": 1965,
+    "decade_to": 1980,
     "era_confidence": "medium",
-    "era_reason": "incastri a coda di rondine fresati a macchina, viti a croce e sottile impiallacciatura di teak su truciolare corrispondono a questa epoca",
-    "style": "Design scandinavo",
+    "era_reason": "il tubo di metallo saldato e i tappi di plastica alle gambe corrispondono a questo periodo",
+    "style": "Legno curvato",
     "style_confidence": "high",
-    "origin": "probabilmente Danimarca o Germania",
+    "origin": "sconosciuta",
     "materials": [
-      "Impiallacciatura di teak",
-      "Truciolare",
-      "Ferramenta in ottone"
+      "Tubo di metallo laccato",
+      "Paglia di Vienna"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Forma e maniglie sono tipicamente danesi, ma non si vede né etichetta né marchio a fuoco.",
+  "attribution_reason": "La forma segue le sedie in legno curvato dei caffè viennesi, ma la struttura è in metallo e non si vede alcun timbro.",
   "clues": [
     {
-      "clue": "Incastri a coda di rondine regolari e stretti sul cassetto",
+      "clue": "Giunto saldato tra schienale e anello della seduta",
       "place": "joints",
-      "points_to": "lavorazione a macchina, dopo il 1900 circa",
+      "points_to": "prodotta in serie, non è legno curvato antico",
       "strength": "strong"
     },
     {
-      "clue": "Viti a croce sulle cerniere",
-      "place": "hardware",
-      "points_to": "piuttosto dopo il 1950",
+      "clue": "Tappi di plastica alle gambe",
+      "place": "underside",
+      "points_to": "piuttosto dopo il 1960",
       "strength": "medium"
     },
     {
-      "clue": "Pannello posteriore in fibra dura, nessun timbro visibile",
-      "place": "underside",
+      "clue": "Anello della seduta visto dall’alto, nessuna etichetta visibile",
+      "place": "overall",
       "points_to": "mobile di serie, produttore sconosciuto",
       "strength": "medium"
     },
     {
-      "clue": "Listelli maniglia incassati in teak",
+      "clue": "Doppio arco nello schienale",
       "place": "overall",
-      "points_to": "tipico del design scandinavo degli anni Sessanta",
+      "points_to": "tipico delle sedie da caffè",
       "strength": "weak"
     }
   ],
   "missing_checks": [
     {
-      "check": "Fotografare l'interno del cassetto superiore",
-      "why": "Lì si trovano spesso marchi a fuoco o contrassegni di controllo di produttori danesi."
+      "check": "Fotografare l’anello della seduta da sotto",
+      "why": "Lì si trova spesso l’etichetta o il timbro del produttore."
     },
     {
-      "check": "Guardare i piedini da sotto",
-      "why": "Piedini originali e piastre con viti aiutano a riconoscere le imitazioni."
+      "check": "Avvicinare una calamita alla struttura",
+      "why": "Così si vede con certezza se è acciaio e non legno laccato."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Aloni d'acqua sul piano",
-      "Graffi sull'anta sinistra",
-      "Impiallacciatura leggermente sbeccata a un angolo"
+      "Lacca consumata sulle gambe",
+      "Intreccio leggermente ingiallito",
+      "Un tappo della gamba consumato"
     ],
     "original_finish": "intact",
-    "summary": "Usato con segni evidenti, ma stabile; la superficie è la finitura originale a olio."
+    "summary": "Usata con segni evidenti, ma stabile; l’intreccio è integro."
   },
   "value": {
     "as_is": {
-      "low": 180,
-      "typical": 260,
-      "high": 340,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "currency": "EUR"
     },
     "refreshed": {
-      "low": 300,
-      "typical": 400,
-      "high": 520,
+      "low": 100,
+      "typical": 160,
+      "high": 240,
       "currency": "EUR"
     },
     "restored": {
-      "low": 360,
-      "typical": 480,
-      "high": 620,
+      "low": 130,
+      "typical": 200,
+      "high": 300,
       "currency": "EUR"
     },
     "dealer_asking": {
-      "low": 690,
-      "typical": 890,
-      "high": 1190,
+      "low": 180,
+      "typical": 260,
+      "high": 380,
       "currency": "EUR"
     }
   },
   "value_confidence": "medium",
-  "value_reason": "Credenze in teak comparabili senza produttore si vendono di solito tra privati a 200-450 euro, a seconda delle condizioni.",
+  "value_reason": "Le sedie da bistrot singole senza produttore si vendono tra privati di solito a 60–150 euro, a seconda dello stato.",
   "work": [
     {
-      "task": "Pulire e rinfrescare con olio di teak",
+      "task": "Pulire la struttura e ritoccare la lacca",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -110,7 +109,7 @@
       "skill": "easy"
     },
     {
-      "task": "Trattare gli aloni d'acqua con un tampone fine",
+      "task": "Pulire l’intreccio con un panno umido e ritenderlo",
       "level": "refresh",
       "diy_cost_low": 5,
       "diy_cost_high": 15,
@@ -120,7 +119,7 @@
       "skill": "medium"
     },
     {
-      "task": "Integrare l'angolo di impiallacciatura sbeccato",
+      "task": "Rifare l’intreccio della seduta",
       "level": "restore",
       "diy_cost_low": 20,
       "diy_cost_high": 40,
@@ -131,60 +130,60 @@
     }
   ],
   "keep_original_finish": false,
-  "work_warning": "L'impiallacciatura di teak è sottile: non carteggiare a macchina.",
+  "work_warning": "L’intreccio è delicato: non strofinarlo bagnato.",
   "channels": [
     {
       "channel": "kleinanzeigen",
-      "low": 200,
-      "typical": 280,
-      "high": 360,
+      "low": 60,
+      "typical": 90,
+      "high": 150,
       "sell_days": 14,
-      "note": "Qui la maggior parte degli acquirenti cerca mobili vintage da ritirare di persona."
+      "note": "Qui cerca la maggior parte di chi compra sedie singole da ritirare."
     },
     {
       "channel": "ebay",
-      "low": 180,
-      "typical": 260,
-      "high": 380,
+      "low": 50,
+      "typical": 80,
+      "high": 140,
       "sell_days": 21,
-      "note": "Ha senso solo con ritiro o spedizione con corriere."
+      "note": "La spedizione è possibile, ma ingombrante."
     },
     {
       "channel": "auction",
-      "low": 150,
-      "typical": 250,
-      "high": 350,
+      "low": 40,
+      "typical": 60,
+      "high": 100,
       "sell_days": 60,
-      "note": "Senza produttore una casa d'aste non vale quasi la pena."
+      "note": "Senza produttore una casa d’aste conviene poco."
     },
     {
       "channel": "dealer",
-      "low": 100,
-      "typical": 150,
-      "high": 200,
+      "low": 25,
+      "typical": 40,
+      "high": 60,
       "sell_days": 2,
-      "note": "Veloce e senza fatica, ma decisamente meno."
+      "note": "Veloce e senza fatica, ma nettamente meno."
     }
   ],
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Credenza in teak anni 60, stile scandinavo",
-    "description": "Credenza in teak impiallacciato in stile scandinavo, probabilmente anni Sessanta. Due ante, tre cassetti, maniglie incassate. Segni d'uso: aloni d'acqua sul piano, graffi sull'anta sinistra, un angolo di impiallacciatura leggermente sbeccato. Stabile, tutti i cassetti scorrono bene.",
+    "title": "Sedia da bistrot in stile legno curvato, nera, seduta intrecciata",
+    "description": "Sedia da bistrot in stile legno curvato, probabilmente intorno al 1970. Struttura in metallo laccato nero, seduta rotonda intrecciata. Segni d’uso: lacca consumata sulle gambe, intreccio leggermente ingiallito, un tappo della gamba consumato. Stabile, l’intreccio è integro.",
     "keywords": [
-      "Teak",
-      "Credenza",
-      "Mid Century",
-      "Vintage",
-      "anni 60"
+      "Sedia da bistrot",
+      "Caffè",
+      "Legno curvato",
+      "Paglia di Vienna",
+      "Anni 70"
     ]
   },
-  "search_query": "credenza teak anni 60",
+  "search_query": "sedia bistrot metallo paglia di Vienna",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Teak, impiallacciato",
+    "name": "Niente legno nella struttura, seduta in rattan",
     "confidence": "medium",
-    "reason": "Venatura calda marrone dorato con pori fini; sul bordo si vede un sottile strato di impiallacciatura."
+    "reason": "La struttura ha una lucentezza uniforme e non mostra venature; l’intreccio chiaro a esagoni è tipico del rattan."
   }
 }

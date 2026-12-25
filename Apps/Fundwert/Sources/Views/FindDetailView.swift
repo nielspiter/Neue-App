@@ -187,7 +187,7 @@ struct FindDetailView: View {
     private var header: some View {
         let wert = Stueckwert.von(find)
         if let analysis = find.analysis, !wert.eigen, wert.betrag {
-            Wertblock(analysis: analysis, foto: StueckFoto(find: find, showsSpots: stage == "damaged"), titel: find.title, stage: Binding(
+            Wertblock(analysis: analysis, foto: StueckFoto(find: find), titel: find.title, stage: Binding(
                 get: { stage.isEmpty ? Valuation.conditionStage(analysis.condition) : stage },
                 set: { stage = $0 }
             ))
