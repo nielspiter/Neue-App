@@ -124,7 +124,8 @@ enum SheetCrop {
             return CGRect(x: from, y: 0, width: 1 - from, height: 0.5)
         }
         let gap = rowGap(marks)
-        let y0 = max(top - gap * 0.58, 0)
+        // Mindesthöhe 0,05 auch ganz unten auf der Seite: dann beginnt der Ausschnitt weiter oben.
+        let y0 = min(max(top - gap * 0.58, 0), 0.95)
         let y1 = min(max(bottom + gap * 0.5, y0 + 0.05), 1)
         let width = min(max(end + air, from + 0.4), 1) - from
         return CGRect(x: from, y: y0, width: width, height: y1 - y0)

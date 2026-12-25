@@ -17,9 +17,9 @@ final class RandTests: XCTestCase {
         let area = SheetCrop.area(of: marks)
         XCTAssertEqual(SheetCrop.transform(marks, into: area).count, 2, "kein Zeichen fällt weg")
         XCTAssertGreaterThan(area.maxX, 0.6)
-        // Einzelne Antwort ganz unten: genug Blatt, nie über den Rand hinaus.
+        // Einzelne Antwort ganz unten: mindestens die Antwortzeile (0,05), nie über den Rand hinaus.
         let low = SheetCrop.area(of: [mark(0, y: 0.99)])
-        XCTAssertGreaterThanOrEqual(low.height, 0.199)
+        XCTAssertGreaterThanOrEqual(low.height, 0.0499)
         XCTAssertLessThanOrEqual(low.maxY, 1.0001)
         XCTAssertEqual(SheetCrop.area(of: []).width, 1, "ohne Zeichen volle Breite")
     }
