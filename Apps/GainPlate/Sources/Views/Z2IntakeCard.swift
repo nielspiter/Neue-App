@@ -58,7 +58,7 @@ struct Z2IntakeCard: View {
         Button(action: action) {
             ZStack {
                 Z2PlateRing(plate: plate, side: Z2PlateDayView.side(isAccessibilitySize: false), showsWords: true)
-                VStack(spacing: 8) {
+                VStack(spacing: style.spacing.s) {
                     Image(systemName: "camera")
                         .font(.system(size: 40, weight: .light))
                         .frame(height: 44)

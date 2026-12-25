@@ -184,7 +184,7 @@ struct Z2CalendarPanel: View {
         let info: [Date: Z2DayMark] = marks(all, true)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
         let sum = counts(all, info)
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: style.spacing.m) {
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(NewTodayWeek.stripDays(containing: anchor, stage2: true), id: \.self) { d in
                     Text(NewTodayWeek.weekdayLabel(d))
@@ -215,7 +215,7 @@ struct Z2CalendarPanel: View {
                 Text(d.formatted(.dateTime.day()))
                     .font(.footnote.weight(isSelected ? .semibold : .regular))
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     .foregroundColor(isSelected ? style.accentTint.color
                                      : (selectable ? style.primaryText.color : style.secondaryText.color))
                 if selectable {

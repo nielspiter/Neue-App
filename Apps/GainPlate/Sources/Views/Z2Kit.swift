@@ -31,7 +31,7 @@ struct Z2BigNumber: View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 figure.fixedSize()
-                Text(words).lineLimit(1).fixedSize()
+                Text(words).fixedSize()
             }
             HStack(alignment: .lastTextBaseline, spacing: 10) {
                 figure.fixedSize()
@@ -76,8 +76,8 @@ struct Z2Segments<Value: Hashable>: View {
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
-                VStack(spacing: 4) { ForEach(items) { option($0) } }
-                    .padding(4)
+                VStack(spacing: style.spacing.xs) { ForEach(items) { option($0) } }
+                    .padding(style.spacing.xs)
                     .background(Z2PlateTone.track.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
             } else {
                 HStack(spacing: 0) { ForEach(items) { option($0) } }
@@ -163,7 +163,7 @@ struct Z2LevelLegend: View {
                 Spacer(minLength: 12)
                 item(.over, T("gp374.level.over", counts.over)).fixedSize()
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
                 item(.inside, T("gp374.level.inside", counts.inside))
                 item(.below, T("gp374.level.below", counts.below))
                 item(.over, T("gp374.level.over", counts.over))
@@ -174,7 +174,7 @@ struct Z2LevelLegend: View {
     }
 
     private func item(_ level: Z2PlateDay.Level, _ text: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: style.spacing.s) {
             Z2LevelDot(level: level, side: 12)
             Text(text)
                 .font(.subheadline)

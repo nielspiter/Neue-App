@@ -220,18 +220,18 @@ struct Z2MacroInfoCard: View {
         let eaten: Double = summary.eatenAmount(macro)
         let guide: Double? = summary.targetAmount(macro).flatMap { $0 > 0 ? $0 : nil }
         let ratio: Double = guide.map { max(eaten / $0, 0) } ?? 0
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(title(macro))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) { amount(eaten).fixedSize(); target(guide).fixedSize() }
+                HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) { amount(eaten).fixedSize(); target(guide).fixedSize() }
                 VStack(alignment: .leading, spacing: 0) { amount(eaten); target(guide) }
             }
             bar(macro, ratio: ratio, hasGuide: guide != nil)
-                .padding(.top, 4)
+                .padding(.top, style.spacing.xs)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -15,7 +15,7 @@ enum Z2BelegChecklistTeilB {
         // B1.3: Blatt „Eintragen“ mit den Wegen ohne Foto (Strichcode, Suchen) in der Wortwahl der Stufe 2.
         "privat-s2-eintragen-s2-hell": ["np45.sheet.title", "s2.np45.choice.barcode", "s2.np45.choice.search"],
         // B1.4: Heute im Schutzfall ohne Kalorienzahl, ruhiger Satz statt Zahl, Liste der Mahlzeiten bleibt.
-        "privat-schutz-heute-s2": ["prot4.today.calm.d", "nt3.list.title"]
+        "privat-schutz-heute-s2": ["prot4.today.calm.d", "gp374.list.eaten"]
     ]
 
     /// GP-0246 (Bewertung 18:15, Lücke 2): Was ein Schutzfall-Foto NICHT zeigen darf. Das Foto-Ergebnis im Schutzfall

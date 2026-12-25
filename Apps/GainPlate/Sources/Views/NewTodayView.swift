@@ -382,7 +382,7 @@ struct NewTodayView: View {
     }
 
     private var intakeCard: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: style.spacing.l) {
             // GP-0343 (H3): Meldung nach der Angleichung an den Sollbereich (nur mit eingeschaltetem Sollbereich).
             if rangeSyncNote {
                 Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
@@ -899,7 +899,7 @@ struct NewTodayView: View {
                 // GP-0374: große Teller zum waagrechten Rollen; der gewählte Tag ist gleich zu sehen.
                 ScrollViewReader { strip in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 16) {
+                        HStack(alignment: .top, spacing: style.spacing.m) {
                             ForEach(Array(days.enumerated()), id: \.element) { index, d in
                                 weekDay(d, mark: info[index]).id(index)
                             }
@@ -1592,7 +1592,7 @@ struct NewTodayView: View {
     private var eatenHeader: some View {
         HStack(alignment: .center, spacing: style.spacing.xs) {
             Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-                Text(T(isStage2 ? "gp374.list.eaten" : "nt3.list.title"))
+                Text(isStage2 ? T("gp374.list.eaten") : T("nt3.list.title"))
                     .font(.title3.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
             } trailing: {
@@ -1623,7 +1623,7 @@ struct NewTodayView: View {
                 .accessibilityLabel(T("ns.today.add"))
             }
         }
-        .padding(.top, 16)
+        .padding(.top, style.spacing.m)
     }
 
     private func mealRow(_ meal: Meal, isFirst: Bool, isLast: Bool) -> some View {

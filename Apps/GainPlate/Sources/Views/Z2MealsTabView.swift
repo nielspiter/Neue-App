@@ -265,7 +265,7 @@ struct Z2MealsTabView: View {
         }
         .font(.body)
         .padding(.leading, 18)
-        .padding(.trailing, 8)
+        .padding(.trailing, style.spacing.s)
         .frame(minHeight: 52)
         .background(style.card.color, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }

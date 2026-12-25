@@ -9,7 +9,7 @@ struct Z2HeaderMark: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: style.spacing.s) {
             Z2AppMark(side: side)
             Text(AppName.display)
                 .font(.callout.weight(.semibold))

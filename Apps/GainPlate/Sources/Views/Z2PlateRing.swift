@@ -89,7 +89,6 @@ struct Z2PlateRing: View {
         }
         .frame(width: food * 2, height: food * 2)
         .opacity(strength(segment.id))
-        .transition(.opacity)
         .allowsHitTesting(false)
     }
 

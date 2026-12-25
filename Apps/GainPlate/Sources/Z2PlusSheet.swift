@@ -252,7 +252,7 @@ struct Z2PlusSheetContent: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(style.kcalAccent.color)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, style.spacing.xs)
                         .background(Z2PlateTone.accentSoft.color, in: Capsule())
                         .fixedSize()
                 }
