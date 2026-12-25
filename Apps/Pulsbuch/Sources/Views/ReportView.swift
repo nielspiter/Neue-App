@@ -35,7 +35,7 @@ struct ReportView: View {
                         empty(isFirst: everything.isEmpty)
                     } else {
                         ForEach(shown, id: \.self) { band($0, all: shown, values: values, height: height) }
-                        if isLocked { locked } else { key(values, shown) }
+                        if isLocked { locked }
                         if period != .all, !isLocked { comparison(everything) }
                     }
                     if isLarge { notes }
@@ -161,17 +161,6 @@ struct ReportView: View {
         return PartBand(means: own, first: days.first, part: part,
                         layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
                         height: height, target: target, showsDates: part == all.last)
-    }
-
-    /// „Nicht im Ziel: oben ab 135 oder unten ab 85“, nur wenn ein solcher Strich im Bild ist.
-    @ViewBuilder
-    private func key(_ values: [ReadingValue], _ shown: [Daypart]) -> some View {
-        if let target, shown.contains(where: { misses($0, values, target) }) { OverKey(target: target) }
-    }
-
-    private func misses(_ part: Daypart, _ values: [ReadingValue], _ target: TargetRange) -> Bool {
-        let found = Insights.daysInTarget(values, part, target: target)
-        return found.hits < found.days
     }
 
     // MARK: Vergleich und Premium

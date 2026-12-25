@@ -310,3 +310,10 @@
 "week.of" = "van %d";
 "week.of.readings" = "van %d metingen";
 "paywall.short" = "Premium toont beide perioden naast elkaar.";
+"history.note.missed" = "Elk getal is het gemiddelde van dat dagdeel; de rode vallen buiten het doel.";
+"week.days.morning.one" = "%1$d van %2$d ochtend binnen doel";
+"week.days.evening.one" = "%1$d van %2$d avond binnen doel";
+"week.missed.morning" = "%1$d van %2$d ochtenden buiten doel";
+"week.missed.morning.one" = "%1$d van %2$d ochtend buiten doel";
+"week.missed.evening" = "%1$d van %2$d avonden buiten doel";
+"week.missed.evening.one" = "%1$d van %2$d avond buiten doel";

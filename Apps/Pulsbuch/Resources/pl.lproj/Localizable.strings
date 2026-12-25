@@ -310,3 +310,10 @@
 "week.of" = "z %d";
 "week.of.readings" = "z %d pomiarów";
 "paywall.short" = "Premium pokazuje oba okresy obok siebie.";
+"history.note.missed" = "Każda liczba to średnia z tej pory dnia; czerwone są poza celem.";
+"week.days.morning.one" = "%1$d z %2$d poranka w celu";
+"week.days.evening.one" = "%1$d z %2$d wieczoru w celu";
+"week.missed.morning" = "%1$d z %2$d poranków poza celem";
+"week.missed.morning.one" = "%1$d z %2$d poranka poza celem";
+"week.missed.evening" = "%1$d z %2$d wieczorów poza celem";
+"week.missed.evening.one" = "%1$d z %2$d wieczoru poza celem";

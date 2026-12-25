@@ -310,3 +310,10 @@
 "week.of" = "von %d";
 "week.of.readings" = "von %d Messungen";
 "paywall.short" = "Premium zeigt beide Zeiträume nebeneinander.";
+"history.note.missed" = "Jede Zahl ist das Mittel dieser Tageszeit, die roten sind nicht im Ziel.";
+"week.days.morning.one" = "%1$d von %2$d Morgen im Ziel";
+"week.days.evening.one" = "%1$d von %2$d Abend im Ziel";
+"week.missed.morning" = "%1$d von %2$d Morgen nicht im Ziel";
+"week.missed.morning.one" = "%1$d von %2$d Morgen nicht im Ziel";
+"week.missed.evening" = "%1$d von %2$d Abenden nicht im Ziel";
+"week.missed.evening.one" = "%1$d von %2$d Abend nicht im Ziel";

@@ -212,15 +212,16 @@ struct EntryView: View {
     private func numbers(_ sizes: Sizes) -> some View {
         GeometryReader { geo in
             let room = geo.size.width - ScaleStroke.width - 8
+            let column = nameColumn(sizes.digits, width: room)
             ZStack(alignment: .topLeading) {
                 ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.target, height: sizes.field,
                             progress: entered == nil ? 0 : 1)
                     .animation(.easeOut(duration: 0.3), value: entered)
                     .offset(x: geo.size.width - ScaleStroke.width, y: -ScaleStroke.headroom)
-                numberField(.systolic, sample: "000", size: sizes.digits, width: room)
-                numberField(.diastolic, sample: "00", size: sizes.digits, width: room)
+                numberField(.systolic, sample: "000", size: sizes.digits, width: room, column: column)
+                numberField(.diastolic, sample: "00", size: sizes.digits, width: room, column: column)
                     .offset(y: sizes.digit + sizes.gap)
-                numberField(.pulse, sample: "00", size: sizes.pulse, width: geo.size.width)
+                numberField(.pulse, sample: "00", size: sizes.pulse, width: geo.size.width, column: column)
                     .offset(y: sizes.field + sizes.gap)
             }
         }
@@ -289,7 +290,7 @@ struct EntryView: View {
         return isOver ? Praxis.over : Praxis.ink
     }
 
-    /// „Oben“ und „Unten“ beginnen auf derselben Höhe, hinter der breiteren der beiden Zahlen.
+    /// „Oben“, „Unten“ und „Puls“ beginnen auf derselben Höhe, hinter der breiteren der beiden oberen Zahlen.
     private func nameColumn(_ size: CGFloat, width: CGFloat) -> CGFloat {
         let widths = [Field.systolic, .diastolic].map { field -> CGFloat in
             let sample = field == .systolic ? "000" : "00", value = text(of: field)
@@ -300,7 +301,7 @@ struct EntryView: View {
 
     /// Eine Zahl, dahinter Name und Einheit. Aktiv: Marke hinter der Zahl, Linie darunter und Name in Violett. Noch leer: eine Linie, auf
     /// der die Zahl stehen wird.
-    private func numberField(_ field: Field, sample: String, size full: CGFloat, width: CGFloat) -> some View {
+    private func numberField(_ field: Field, sample: String, size full: CGFloat, width: CGFloat, column: CGFloat) -> some View {
         let value = text(of: field)
         let isActive = active == field
         let label = Praxis.size(17, max: 26)
@@ -310,7 +311,7 @@ struct EntryView: View {
         let ink = InkMetrics(value, size: size)
         let line = value.isEmpty ? InkMetrics(sample, size: size).width : ink.width
         let tint = isActive ? Praxis.accent : Praxis.mute
-        let names = field == .pulse ? line + 18 : max(nameColumn(full, width: width), line + 18)
+        let names = max(column, line + 18)
         return Button { select(field) } label: {
             ZStack(alignment: .topLeading) {
                 InkNumber(value, size: size, color: color(field)).offset(y: height - ink.height)

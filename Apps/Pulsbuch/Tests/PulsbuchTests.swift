@@ -533,9 +533,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(over.pieces.map(\.isOver), [true, false, true])
         // Stücke und Fugen zusammen reichen vom oberen Wert bis zur unteren Ziel-Linie.
         XCTAssertEqual(over.length, 108)
-        XCTAssertEqual(over.pieces.map(\.height).reduce(0, +) + BarSpan.gap(6), 108, accuracy: 0.01, "Eine Fuge, oben. Unten trennt der Umriss")
-        XCTAssertEqual(over.top + over.pieces[1].top + over.pieces[1].height, 106, accuracy: 0.01, "Der Strich endet genau am Wert 87")
-        XCTAssertEqual(over.pieces.map(\.isHollow), [false, false, true], "Nur der Abstand unten ist ein Umriss")
+        XCTAssertEqual(over.pieces.map(\.height).reduce(0, +) + 2 * BarSpan.gap(6), 108, accuracy: 0.01)
         XCTAssertEqual(over.top + (over.pieces.last.map { $0.top + $0.height } ?? 0), 110, accuracy: 0.01, "85 liegt bei 110: Das Stück endet an der Linie")
         XCTAssertEqual(over.pieces.first?.height, 8, "139 liegt 4 über 135: genau bis zur Ziel-Linie, nicht darunter")
         XCTAssertEqual(over.pieces.last?.height ?? 0, 4, accuracy: 0.01, "87 liegt 2 über 85: genau vom Wert bis zur Linie")
@@ -549,16 +547,6 @@ final class PulsbuchTests: XCTestCase {
             XCTAssertEqual(box.minY, over.top + piece.top, accuracy: 0.01)
             XCTAssertEqual(box.height, piece.height, accuracy: 0.01)
         }
-        // Der Umriss ist innen und oben offen, der Rand liegt am Strich und auf der Linie. Oben ist Himbeere gefüllt.
-        let foot = BarSpan(systolic: 139, diastolic: 87, width: 24, target: target) { CGFloat(140 - $0) * 4 }
-        let paths = foot.outlines(x: 0).map { $0.path }
-        XCTAssertTrue(paths[0].contains(CGPoint(x: 12, y: 12)))
-        XCTAssertFalse(paths[2].contains(CGPoint(x: 12, y: 214)))
-        XCTAssertTrue(paths[2].contains(CGPoint(x: 1, y: 212.5)))
-        XCTAssertTrue(paths[2].contains(CGPoint(x: 12, y: 219)))
-        // Auch am schmalsten Umriss bleibt innen etwas frei.
-        XCTAssertLessThan(2 * BarSpan.rim(CGSize(width: 4, height: 3)), 4)
-        XCTAssertLessThan(BarSpan.rim(CGSize(width: 4, height: 3)), 3)
         // Nur einer der zwei Werte zu hoch: nur dieses Zeichen.
         let lower = span(133, 85, target)
         XCTAssertEqual(lower.height, 96)
@@ -690,21 +678,47 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(Insights.firstWeekColumns(readings, now: date(15, 0), calendar: calendar))
     }
 
-    /// Nach der ersten Woche bleibt der Kreis: Er zeigt, wie voll die letzten sieben Tage sind. Nach einer langen Pause beginnt er neu.
-    func testMeasuringWeekStaysAndStartsAgain() throws {
-        let start = Insights.measuringWeek([], now: date(8, 9), calendar: calendar)
+    /// Der Kreis gilt für die laufende Messwoche. Danach stehen die letzten sieben Tage da; nach einer langen Pause beginnt er neu.
+    func testMeasuringWeekEndsAndStartsAgain() throws {
+        let start = try XCTUnwrap(Insights.measuringWeek([], now: date(8, 9), calendar: calendar))
         XCTAssertEqual(start.map(\.day), (8...14).map { date($0, 0) })
         let readings = (1...9).flatMap { [r($0, 7, 130, 80), r($0, 7, 131, 81), r($0, 13, 128, 79), r($0, 19, 129, 80)] }
-        let rolling = Insights.measuringWeek(readings, now: date(9, 21), calendar: calendar)
+        let running = try XCTUnwrap(Insights.measuringWeek(readings.filter { $0.date < date(8, 0) }, now: date(7, 21), calendar: calendar))
+        XCTAssertEqual(running.map(\.day), (1...7).map { date($0, 0) })
+        XCTAssertTrue(running.flatMap(\.readings).allSatisfy { $0.daypart != .daytime })
+        XCTAssertNil(Insights.measuringWeek(readings, now: date(9, 21), calendar: calendar), "Die erste Woche ist vorbei")
+        let rolling = Insights.weekColumns(readings, now: date(9, 21), calendar: calendar)
         XCTAssertEqual(rolling.map(\.day), (3...9).map { date($0, 0) })
         XCTAssertEqual(Insights.weekCount(rolling), 21, "Sieben Tage, je zwei morgens und eine abends")
-        XCTAssertTrue(rolling.flatMap(\.readings).allSatisfy { $0.daypart != .daytime })
-        XCTAssertEqual(Insights.measuringWeek(readings, now: date(15, 9), calendar: calendar).first?.day, date(9, 0))
+        XCTAssertNil(Insights.measuringWeek(readings, now: date(15, 9), calendar: calendar))
         // Sieben Tage ohne Messung: Die nächste Messwoche beginnt mit der nächsten Messung, vorher heute.
-        XCTAssertEqual(Insights.measuringWeek(readings, now: date(16, 9), calendar: calendar).first?.day, date(16, 0))
-        let again = Insights.measuringWeek(readings + [r(18, 7, 130, 80)], now: date(19, 9), calendar: calendar)
+        XCTAssertEqual(Insights.measuringWeek(readings, now: date(16, 9), calendar: calendar)?.first?.day, date(16, 0))
+        let again = try XCTUnwrap(Insights.measuringWeek(readings + [r(18, 7, 130, 80)], now: date(19, 9), calendar: calendar))
         XCTAssertEqual(again.first?.day, date(18, 0))
         XCTAssertEqual(Insights.weekCount(again), 1)
+    }
+
+    /// Der Klartext unter der Woche zählt wie der Bericht und wählt Einzahl und Mehrzahl.
+    @MainActor
+    func testWeekSentences() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let now = try XCTUnwrap(AppClock.parse("2026-12-10T09:41:00"))
+        let week = Insights.weekColumns(DemoData.samples(now: now, isFixed: true).map(\.value), now: now).flatMap(\.readings)
+        XCTAssertEqual(WeekSentences.text(week, .morning, target: target), T("week.missed.morning", 2, 7))
+        XCTAssertEqual(WeekSentences.text(week, .evening, target: target), T("week.days.evening", 5, 5))
+        XCTAssertEqual(WeekSentences.text([r(9, 7, 140, 80)], .morning, target: target), T("week.missed.morning.one", 1, 1))
+        XCTAssertEqual(WeekSentences.text([r(9, 7, 130, 80)], .morning, target: target), T("week.days.morning.one", 1, 1))
+        XCTAssertEqual(WeekSentences.text([r(9, 19, 130, 85)], .evening, target: target), T("week.missed.evening.one", 1, 1))
+        XCTAssertNil(WeekSentences.text([r(9, 7, 130, 80)], .evening, target: target), "Nicht gemessen: kein Satz")
+        XCTAssertEqual(WeekSentences.text([r(9, 7, 130, 80)], .morning, target: nil), Daypart.morning.title)
+    }
+
+    /// Größte Schrift: neuester Tag zuerst, Tage, die noch kommen, fehlen.
+    @MainActor
+    func testWeekListShowsNewestFirst() {
+        let days = Insights.firstWeek(now: date(8, 9), calendar: calendar)
+        XCTAssertEqual(WeekList.shown(days, now: date(10, 9)).map(\.day), [date(10, 0), date(9, 0), date(8, 0)])
+        XCTAssertEqual(WeekList.shown(days, now: date(14, 9)).count, 7)
     }
 
     /// „Mein Ziel“ öffnet mit jedem gespeicherten Ziel, auch mit einem ungewöhnlichen: Eine leere Spanne bräche die App ab.
@@ -746,8 +760,9 @@ final class PulsbuchTests: XCTestCase {
         for page in stride(from: CGFloat(300), through: 900, by: 20) {
             let plan = TodayView.heights(page)
             XCTAssertGreaterThan(plan.hero, plan.week)
-            if page >= 424 { XCTAssertLessThanOrEqual(plan.hero + plan.week + 248, page + 0.01) }
+            if page >= 430 { XCTAssertLessThanOrEqual(plan.hero + plan.week + TodayView.around, page + 0.01) }
         }
+        XCTAssertLessThanOrEqual(TodayView.around + TodayView.leastHero + TodayView.leastWeek, 431, "Auch auf dem iPhone SE ohne Rollen")
     }
 
     func testFullWeekEnd() throws {

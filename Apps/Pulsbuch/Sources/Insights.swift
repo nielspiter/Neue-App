@@ -296,8 +296,8 @@ enum Insights {
     }
 
     /// Die laufende Messwoche für den Kreis auf „Heute“, nur morgens und abends. Sie beginnt mit der ersten Messung, auch neu nach sieben
-    /// Tagen ohne eine; was noch kommt, ist offen. Danach sind es immer die letzten sieben Tage, dieselben wie für „Sieben Tage geschafft“.
-    static func measuringWeek(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn] {
+    /// Tagen ohne eine; was noch kommt, ist offen. `nil` = Sie ist vorbei, dann gelten die letzten sieben Tage (`weekColumns`).
+    static func measuringWeek(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn]? {
         let counted = readings.filter { $0.daypart == .morning || $0.daypart == .evening }.sorted { $0.date < $1.date }
         func days(_ from: Date, _ to: Date) -> Int {
             calendar.dateComponents([.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)).day ?? 0
@@ -308,7 +308,7 @@ enum Insights {
             current.append(item)
         }
         if let last = current.last, days(last.date, now) >= 7 { current.removeAll() }
-        return firstWeekColumns(current, now: now, calendar: calendar) ?? weekColumns(current, now: now, calendar: calendar)
+        return firstWeekColumns(current, now: now, calendar: calendar)
     }
 
     /// Letzter Tag einer vollen Messwoche (sieben Tage am Stück morgens und abends gemessen): heute, sonst gestern. `nil` = nicht voll.

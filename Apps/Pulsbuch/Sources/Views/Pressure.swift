@@ -4,9 +4,8 @@ import CoreText
 import PhotoCore
 
 // Das Zeichen der App: ein Strich vom oberen bis zum unteren Wert, seine Länge ist immer ein echter Wert. Jedes Zeichen heißt überall
-// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere = genau die Strecke zwischen Wert und Ziel-Linie (oben gefüllt das Stück über
-// der Linie, unten als offener Umriss, was vom gemessenen Wert bis zur Linie fehlt), gepunktet = Ziel, kleiner leerer Umriss in Blaugrau =
-// noch offen, kurzer Querstrich = keine Messung.
+// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere = genau die Strecke zwischen Wert und Ziel-Linie (oben das Stück über
+// der Linie, unten das Stück vom Strichende bis zur Linie), gepunktet = Ziel, kleiner leerer Umriss = noch offen, kurzer Querstrich = keine Messung.
 
 extension Daypart {
     var color: Color {
@@ -113,17 +112,14 @@ struct BaseText: View {
 }
 
 /// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er behält die Farbe seiner Tageszeit. Himbeere ist genau die Strecke
-/// zwischen Wert und Ziel-Linie, so breit wie der Strich. Oben ist es ein Stück des Strichs: gefüllt, die Fuge liegt im Strich. Unten endet
-/// der Strich gerade am gemessenen Wert; bis zur Linie steht nur ein Umriss, denn dort wurde nichts gemessen. Fuge und Umriss tragen das
-/// Zeichen auch auf einem Schwarzweiß-Ausdruck.
+/// zwischen Wert und Ziel-Linie: oben das Stück über der Linie, unten das Stück vom Strichende hinab bis zur Linie, beide so breit wie
+/// der Strich. Die Fuge liegt immer im Strich. Auf einem Schwarzweiß-Ausdruck trägt sie das Zeichen.
 struct BarSpan: Equatable {
     /// Ein Stück des Strichs, von seinem oberen Ende gemessen.
     struct Piece: Equatable {
         var top: CGFloat
         var height: CGFloat
         var isOver: Bool
-        /// Nur ein Umriss, oben offen: der Abstand vom unteren Wert bis zur Ziel-Linie.
-        var isHollow = false
     }
 
     /// So hoch ist ein Stück in Himbeere mindestens, damit auch ein Wert genau auf der Grenze zu sehen ist.
@@ -185,8 +181,8 @@ struct BarSpan: Equatable {
         guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let gap = Self.gap(width)
         let below: CGFloat = check.isLowerOver ? max(foot, minimum) : 0
-        // Der Strich endet am gemessenen Wert. Nur wo der Abstand kleiner ist als das Mindestmaß, gibt er den Rest ab.
-        let taken: CGFloat = below > 0 ? below - foot : 0
+        /// So viel nehmen das untere Stück und seine Fuge vom Strich selbst.
+        let taken: CGFloat = check.isLowerOver ? below - foot + gap : 0
         let excess = max((upperLine ?? top) - top, minimum)
         // Sehr kurzer Strich: Es bleibt immer eine Mitte stehen.
         let cap: CGFloat = check.isUpperOver ? max(min(excess, height * 5 / 6 - taken - gap), 0.5) : 0
@@ -194,7 +190,7 @@ struct BarSpan: Equatable {
         var result: [Piece] = []
         if check.isUpperOver { result.append(Piece(top: 0, height: cap, isOver: true)) }
         result.append(Piece(top: above, height: max(height - above - taken, 0), isOver: false))
-        if check.isLowerOver { result.append(Piece(top: length - below, height: below, isOver: true, isHollow: true)) }
+        if check.isLowerOver { result.append(Piece(top: length - below, height: below, isOver: true)) }
         return result
     }
 
@@ -203,50 +199,17 @@ struct BarSpan: Equatable {
         let all = pieces
         return all.enumerated().map { index, piece in
             let rect = CGRect(x: x, y: top + piece.top, width: width, height: piece.height)
-            if piece.isHollow { return (path: Self.hollow(rect), isOver: piece.isOver) }
             return (path: Self.outline(rect, isTopRound: index == 0, isBottomRound: index == all.count - 1), isOver: piece.isOver)
         }
     }
-
-    /// Wie dick der Umriss ist: feiner an schmalen Strichen, nie so dick, dass er innen zuläuft.
-    static func rim(_ size: CGSize) -> CGFloat { min(max(size.width * 0.12, 0.9), 2.6, size.height * 0.4) }
-
-    /// Der Umriss unter dem Strichende als Fläche zum Füllen: zwei Seiten und ein runder Boden, oben offen. Unter sehr dünnen Strichen
-    /// (90 Tage und mehr) bleibt eine halb so breite Linie.
-    private static func hollow(_ rect: CGRect) -> CGPath {
-        guard rect.width >= 4 else { return CGPath(rect: rect.insetBy(dx: rect.width / 4, dy: 0), transform: nil) }
-        let rim = Self.rim(rect.size)
-        let start = rect.maxY - min(rect.width / 2, rect.height)
-        let path = CGMutablePath()
-        /// Der Boden als halbe Ellipse von einer Seite zur anderen.
-        func floor(from: CGFloat, to: CGFloat, bottom: CGFloat) {
-            let half = (to - from) / 2
-            let depth = bottom - start
-            path.addCurve(to: CGPoint(x: from + half, y: bottom), control1: CGPoint(x: from, y: start + depth * bend),
-                          control2: CGPoint(x: from + half * (1 - bend), y: bottom))
-            path.addCurve(to: CGPoint(x: to, y: start), control1: CGPoint(x: to - half * (1 - bend), y: bottom),
-                          control2: CGPoint(x: to, y: start + depth * bend))
-        }
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: start))
-        floor(from: rect.minX, to: rect.maxX, bottom: rect.maxY)
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - rim, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - rim, y: start))
-        floor(from: rect.maxX - rim, to: rect.minX + rim, bottom: rect.maxY - rim)
-        path.addLine(to: CGPoint(x: rect.minX + rim, y: rect.minY))
-        path.closeSubpath()
-        return path
-    }
-
-    /// Anteil, mit dem eine Bézierkurve eine Viertelellipse nachzeichnet.
-    private static let bend: CGFloat = 0.5523
 
     private static func outline(_ rect: CGRect, isTopRound: Bool, isBottomRound: Bool) -> CGPath {
         let half = rect.width / 2
         let curve = min(half, isTopRound && isBottomRound ? rect.height / 2 : rect.height)
         let upper = isTopRound ? curve : 0
         let lower = isBottomRound ? curve : 0
+        // Anteil, mit dem eine Bézierkurve eine Viertelellipse nachzeichnet.
+        let bend: CGFloat = 0.5523
         let side = half * (1 - bend)
         let path = CGMutablePath()
         path.move(to: CGPoint(x: rect.minX, y: rect.minY + upper))
@@ -969,7 +932,7 @@ struct PartBand: View {
 
 // MARK: Legenden
 
-/// Kleiner Strich mit beiden Zeichen in Himbeere (oben gefüllt, unten Umriss) und die Grenzen in Worten: „Nicht im Ziel: oben ab 135 oder unten ab 85“.
+/// Kleiner Strich mit beiden Enden in Himbeere und die Grenzen in Worten: „Nicht im Ziel: oben ab 135 oder unten ab 85“.
 struct OverKey: View {
     let target: TargetRange
     /// Der Strich wächst mit dem Wort daneben.
@@ -1014,43 +977,158 @@ struct PartKey: View {
     }
 }
 
-/// Legende unter der Woche: die Tageszeiten in einer Zeile, darunter, was Himbeere heißt. Diese Zeile steht nur da, wenn ein
-/// solcher Strich im Bild ist.
-struct StrokeLegend: View {
-    /// Das Ziel, wenn ein Mittel im Bild es verfehlt.
-    var missed: TargetRange?
-    /// Auch Messungen tagsüber oder nachts im Bild.
-    var hasOther = false
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+/// Unter der Woche in Klartext, je Tageszeit eine Zeile mit ihrem Zeichen: „2 von 7 Morgen nicht im Ziel“, „5 von 5 Abenden im Ziel“.
+/// Die Sätze erklären damit auch die zwei Farben; eine Legende braucht das Bild nicht.
+struct WeekSentences: View {
+    let days: [WeekColumn]
+    let target: TargetRange?
 
-    init(_ days: [WeekColumn], target: TargetRange?) {
-        let sittings = days.flatMap { Insights.dayparts($0.readings) }
-        hasOther = sittings.contains { $0.part == .daytime || $0.part == .night }
-        guard let target else { return }
-        let means = sittings.compactMap { Insights.average($0.readings) }
-        missed = means.contains { !target.check($0).isUnder } ? target : nil
+    private struct Line: Identifiable {
+        let id: String
+        let color: Color
+        let text: String
+    }
+
+    private var lines: [Line] {
+        let readings = days.flatMap(\.readings)
+        var result: [Line] = []
+        for part in [Daypart.morning, .evening] {
+            guard let text = Self.text(readings, part, target: target) else { continue }
+            result.append(Line(id: part.rawValue, color: part.color, text: text))
+        }
+        if readings.contains(where: { $0.daypart == .daytime || $0.daypart == .night }) {
+            result.append(Line(id: "other", color: Praxis.faint, text: T("daypart.other")))
+        }
+        return result
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: dynamicTypeSize.isAccessibilitySize ? 12 : 3) {
-            if dynamicTypeSize.isAccessibilitySize { keys } else { FlowLayout(spacing: 20) { keys } }
-            if let missed { OverKey(target: missed) }
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(lines) { line in
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    mark(line.color)
+                    Text(line.text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
+    }
+
+    /// Steht auf der ersten Zeile, auch wenn der Satz umbricht.
+    private func mark(_ color: Color) -> some View {
+        let height = Praxis.size(15, relativeTo: .footnote)
+        return Capsule().fill(color).frame(width: height * 0.4, height: height)
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - height * 0.13 }
+    }
+
+    /// Gezählt wie im Bericht: das Mittel der Tageszeit je Tag. `nil` = in dieser Tageszeit nicht gemessen. Ohne Ziel nur ihr Name.
+    static func text(_ readings: [ReadingValue], _ part: Daypart, target: TargetRange?) -> String? {
+        guard readings.contains(where: { $0.daypart == part }) else { return nil }
+        guard let target else { return part.title }
+        let found = Insights.daysInTarget(readings, part, target: target)
+        let missed = found.days - found.hits
+        let isOne = Plural(found.days) == .one
+        if part == .morning {
+            if missed == 0 { return T(isOne ? "week.days.morning.one" : "week.days.morning", found.hits, found.days) }
+            return T(isOne ? "week.missed.morning.one" : "week.missed.morning", missed, found.days)
+        }
+        if missed == 0 { return T(isOne ? "week.days.evening.one" : "week.days.evening", found.hits, found.days) }
+        return T(isOne ? "week.missed.evening.one" : "week.missed.evening", missed, found.days)
+    }
+}
+
+/// Die Woche in größter Schrift: je Tag eine Zeile mit seinen Werten, neuester Tag zuerst. Ein Kreis oder sieben Doppelstriche wären dort
+/// nicht zu lesen. Tage, die noch kommen, fehlen.
+struct WeekList: View {
+    let days: [WeekColumn]
+    let target: TargetRange?
+    let now: Date
+
+    static func shown(_ days: [WeekColumn], now: Date) -> [WeekColumn] { days.filter { $0.day <= now }.reversed() }
+
+    /// Zwei Werte nebeneinander, so groß es der Bildschirm zulässt.
+    private var room: CGFloat {
+        let page = min(UIScreen.main.bounds.width, 600) - 2 * Praxis.gutter
+        return (page - Self.gap) / 2 - Self.lead
+    }
+    private static let gap: CGFloat = 14
+    /// Strich und Abstand vor der Zahl.
+    private static let lead: CGFloat = 19
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Self.shown(days, now: now)) { row($0) }
+        }
+    }
+
+    private func row(_ day: WeekColumn) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            name(day.day)
+            HStack(spacing: Self.gap) {
+                cell(day, .morning)
+                cell(day, .evening)
+            }
+            ForEach([Daypart.night, .daytime], id: \.self) { part in
+                if Insights.average(day.readings, part) != nil {
+                    Text(part.title).font(Praxis.text(15, relativeTo: .footnote, max: 34)).foregroundStyle(Praxis.mute)
+                        .accessibilityHidden(true)
+                    cell(day, part)
+                }
+            }
+        }
+        .padding(.top, 12)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
+    }
+
+    private func name(_ day: Date) -> some View {
+        // Die volle Messwoche kann gestern geendet haben, darum die echte Zeit und nicht `now`.
+        let isToday = Calendar.current.isDate(day, inSameDayAs: AppClock.now)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(isToday ? T("tab.today") : day.weekdayShort).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+            if !isToday {
+                Text(day.dayMonth(now: now)).font(Praxis.text(15, relativeTo: .footnote, max: 34)).foregroundStyle(Praxis.mute)
+            }
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func cell(_ day: WeekColumn, _ part: Daypart) -> some View {
+        let mean = Insights.average(day.readings, part)
+        let isOpen = Insights.isOpen(part, on: day.day, now: now)
+        let missing = isOpen ? T("today.open") : T("history.nothing")
+        let spoken = mean.map { Spoken.mean($0, target: target) } ?? missing
+        return HStack(spacing: 9) {
+            if let mean {
+                Capsule().fill(part.color).frame(width: 10, height: 36)
+                value(mean)
+            } else {
+                gap(isOpen: isOpen)
+                Text(missing).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(part.title), \(spoken)")
+    }
+
+    private func value(_ mean: Average) -> some View {
+        let shown = mean.shown(target)
+        let size = InkMetrics.fitting([shown.text], size: 46, width: room)
+        return InkNumber(shown, size: size, check: target?.check(mean) ?? TargetCheck())
     }
 
     @ViewBuilder
-    private var keys: some View {
-        PartKey(part: .morning)
-        PartKey(part: .evening)
-        if hasOther { other }
-    }
-
-    private var other: some View {
-        HStack(spacing: 7) {
-            Capsule().fill(Praxis.faint).frame(width: 6, height: 16)
-            Text(T("daypart.other")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+    private func gap(isOpen: Bool) -> some View {
+        if isOpen {
+            GhostBar(width: 10, height: GhostBar.open)
+        } else {
+            Capsule().fill(Praxis.rest).frame(width: 10, height: 2.5)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -43,14 +43,14 @@ struct HistoryView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period).padding(.top, isLarge ? 12 : 0)
                     if shown.isEmpty { emptyState } else { list(shown) }
-                    // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
-                    if !shown.isEmpty, isLarge { legend.padding(.top, 28) }
+                    // Größte Schrift: Der Satz rollt mit, sonst nähme er der Liste ein Drittel der Seite.
+                    if !shown.isEmpty, isLarge { note.padding(.top, 28) }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.bottom, 32)
             }
             if !shown.isEmpty, !isLarge {
-                legend.padding(.horizontal, Praxis.gutter).padding(.vertical, 8).modifier(FootEdge())
+                note.padding(.horizontal, Praxis.gutter).padding(.vertical, 8).modifier(FootEdge())
             }
         }
         .background(Praxis.paper)
@@ -63,13 +63,12 @@ struct HistoryView: View {
         }
     }
 
-    private var legend: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("history.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            if let target, HistoryDay.days(selected).contains(where: { $0.misses(target) }) { OverKey(target: target) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    /// Ein Satz: was jede Zahl ist und, wenn eine rot ist, was das heißt.
+    private var note: some View {
+        let hasMissed = target.map { goal in HistoryDay.days(selected).contains { $0.misses(goal) } } ?? false
+        return Text(T(hasMissed ? "history.note.missed" : "history.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Auswahl
