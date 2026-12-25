@@ -55,7 +55,7 @@ final class WW0057ReleaseProbeTests: XCTestCase {
         XCTAssertNotNil(ProfileSurface.titleFont(on: on))
         XCTAssertNil(ProfileSurface.titleFont(on: off))
         XCTAssertEqual(ProfileSurface.noteSpacing(on: off), 4)
-        XCTAssertEqual(ProfileSurface.noteSpacing(on: on), style.spacing.s)
+        XCTAssertEqual(ProfileSurface.noteSpacing(on: on), 0)   // Runde 6: Erklärzeile direkt unter dem Titel
     }
 
     func testResultFlowFlipsTogether() {

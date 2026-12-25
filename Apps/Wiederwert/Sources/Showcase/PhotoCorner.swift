@@ -80,8 +80,9 @@ struct PhotoCornerPlacement: Equatable {
 
 /// Reine Rechnung ohne Ansicht (testbar).
 enum PhotoCornerRule {
-    /// Mindestabstand der Ware zur Ecke.
+    /// Mindestabstand der Ware zur Ecke; an kleinen Kacheln entsprechend weniger.
     static let gap: CGFloat = 12
+    static func room(_ kind: PhotoCornerKind) -> CGFloat { kind == .tile || kind == .pay ? gap / 2 : gap }
     /// Beginn oben: Kragen und Etikett gehören ins Bild.
     static let standard = CGPoint(x: 0.5, y: 0.12)
 
@@ -127,9 +128,10 @@ enum PhotoCornerRule {
         guard let label, !label.isEmpty, !largeType, frame.width > 0, frame.height > 0,
               let fit = cut(label, kind: kind, frame: frame, note: note, editable: editable) else { return below }
         var placed = PhotoCornerPlacement(cut: fit.size, fontSize: fit.font, focus: standard, zoom: 1)
-        // Möbel und Geräte behalten die Ecke immer, Fotos ohne Karte bleiben beim üblichen Ausschnitt.
-        guard !whole, let photo, photo.width > 0, photo.height > 0, let map else { return placed }
+        // Möbel, Geräte und die kleinen Fotos der Bezahlseite behalten die Ecke immer, Fotos ohne Karte bleiben beim üblichen Ausschnitt.
+        guard !whole, kind != .pay, let photo, photo.width > 0, photo.height > 0, let map else { return placed }
 
+        let gap = Self.room(kind)
         struct Option { let focus: CGPoint; let zoom: CGFloat; let clear: Bool; let kept: Double }
         let known = map.ware != nil
         // Unruhiger Hintergrund: Wo die Ware liegt, ist unbekannt; dann nur wenig verschieben, damit nichts abgeschnitten wird.
@@ -331,8 +333,10 @@ struct PhotoCorner: View {
         )
         .background {
             if raised {
+                // Das Schild ragt rundum über die Zahl hinaus, sonst schneidet seine Kante die Ziffern an.
                 RoundedRectangle(cornerRadius: 18, style: .continuous).fill(SurfaceStyle.current.background.color)
                     .shadow(color: .black.opacity(0.2 * lift), radius: 14, y: 10)
+                    .padding(EdgeInsets(top: 0, leading: -8, bottom: -20, trailing: -6))
             }
         }
         .rotationEffect(.degrees(-7 * lift), anchor: .topTrailing)
@@ -373,7 +377,7 @@ struct PhotoCorner: View {
                     .font(.footnote)
                 }
             }
-            .frame(minHeight: 44, alignment: .leading)
+            .frame(minHeight: onLabel != nil || entry != nil ? 44 : nil, alignment: .leading)
         )
         .padding(.leading, 8)
     }

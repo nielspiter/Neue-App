@@ -32,7 +32,10 @@ final class PhotoCornerTests: XCTestCase {
     }
 
     func testLongPriceGoesBelowThePhoto() {
-        let place = PhotoCornerRule.place("12.499,50 €", kind: .tile, frame: tile, photo: nil, map: nil)
+        // Runde 6: Kleinere Ziffern lassen auch „12.499,50 €“ in die Ecke; was selbst dann nicht passt, steht darunter.
+        let small = PhotoCornerRule.place("12.499,50 €", kind: .tile, frame: tile, photo: nil, map: nil)
+        XCTAssertLessThanOrEqual(small.cut?.width ?? 0, tile.width * PhotoCornerKind.tile.limit.width)
+        let place = PhotoCornerRule.place("1.234.567,50 €", kind: .tile, frame: tile, photo: nil, map: nil)
         XCTAssertNil(place.cut)
         XCTAssertNotNil(PhotoCornerRule.place("30 €", kind: .tile, frame: tile, photo: nil, map: nil).cut)
     }

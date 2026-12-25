@@ -263,6 +263,8 @@ struct WareRow: View {
     let content: StackRowContent
     /// In der Gruppe „Begonnen“.
     var begun = false
+    /// Unter „Einnahmen“ sind alle Zeilen verkauft; dort bleibt der Betrag in Tinte, nur die Summe zählt.
+    var plainPrice = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -284,7 +286,7 @@ struct WareRow: View {
             .fixedSize(horizontal: false, vertical: true)
             if !large { Spacer(minLength: 4) }
             if let price {
-                Text(price).font(.title3).foregroundStyle(item.stage.isSold ? style.accentText.color : style.primaryText.color).lineLimit(1).layoutPriority(1)
+                Text(price).font(.title3).foregroundStyle(item.stage.isSold && !plainPrice ? style.accentText.color : style.primaryText.color).lineLimit(1).layoutPriority(1)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)

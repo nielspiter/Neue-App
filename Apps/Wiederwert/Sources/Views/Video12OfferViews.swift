@@ -539,7 +539,7 @@ struct OfferPublishSheet: View {
         let current = queue[position].boerse
         let part = (stage.cells.firstIndex(of: queue[position]) ?? 0) + 1
         let count = stage.cells.count > 1 ? " \(part)/\(stage.cells.count)" : ""
-        let named = PhoneSize.isNarrow || !count.isEmpty || stage.boersen.count > 3 ? [current] : stage.boersen
+        let named = !count.isEmpty || stage.boersen.count > 3 ? [current] : stage.boersen
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: BarNames.gap) {
                 ForEach(stage.boersen, id: \.self) { id in
@@ -573,7 +573,8 @@ struct OfferPublishSheet: View {
             .foregroundColor(current ? style.primaryText.color : style.secondaryText.color)
         let mark = Text(verbatim: " ") + Text(Image(systemName: "checkmark")).font(.caption2.weight(.bold)).foregroundColor(style.accentText.color)
         return (item.listing(on: id)?.status == .listed ? word + mark : word)
-            .font(.subheadline)
+            // 320 breit: etwas kleiner, damit „Kleinanzeigen“ unter seinen eigenen Balken passt.
+            .font(PhoneSize.isNarrow ? .footnote : .subheadline)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
     }
@@ -639,7 +640,7 @@ struct OfferPublishSheet: View {
         .navigationDestination(isPresented: $reviews) { AdReviewView(item: item, start: cell.boerse, only: true) }
         .sheet(isPresented: $showsFields) {
             DetailLines(title: T("ww277.publish.fields"),
-                        lines: way.steps.map { BoerseAssistant.fieldName($0.field) + ": " + AdFieldList.shownValue($0, boerse: boerse) }).solidSheet()
+                        lines: way.steps.map { BoerseAssistant.fieldName($0.field) + ": " + AdFieldList.shownValue($0, boerse: boerse, currency: item.analysis?.price.normalized.currency ?? "EUR") }).solidSheet()
         }
         .task { await onOpen(item, boerse: boerse, steps: way.steps) }
         .sheet(item: $consentFor) { boerse in

@@ -48,7 +48,7 @@ struct ShowcaseEarnings: View {
                     VStack(spacing: 0) {
                         ForEach(sales) { item in
                             NavigationLink { SellPlanView(item: item) } label: {
-                                WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice))
+                                WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice), plainPrice: true)
                             }
                             .buttonStyle(.plain)
                             .padding(.vertical, 6)

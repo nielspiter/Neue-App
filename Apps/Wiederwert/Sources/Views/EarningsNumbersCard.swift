@@ -55,7 +55,7 @@ struct SellableListView: View {
         .navigationTitle(T("earn3.sell"))
         .subpageBar(T("earn3.sell"))
         .navigationBarTitleDisplayMode(NewSurface.isOn ? .inline : .automatic)
-        .toolbar(.visible, for: .navigationBar)
+        .toolbar(NewSurface.isOn ? .hidden : .visible, for: .navigationBar)
     }
 
     private func list(_ sellable: [ClosetItem]) -> some View {

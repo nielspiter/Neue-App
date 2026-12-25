@@ -78,11 +78,11 @@ final class WW0277Video12Tests: XCTestCase {
         let de = try strings("de"), en = try strings("en")
         let expected: [(String, String, String)] = [
             ("ww277.search", "Teil suchen", "Search items"),
-            ("ww277.tile.prepare", "Angebot prüfen und einstellen", "Check and list"),
-            ("stack.filter.ready", "Übergeben", "Handed over"),
+            ("ww277.tile.prepare", "Inserat prüfen und einstellen", "Check and list"),
+            ("stack.filter.ready", "Begonnen", "Started"),
             ("stack.filter.online", "Online", "Online"),
             ("stack.filter.sold", "Verkauft", "Sold"),
-            ("ww277.create", "Angebot einstellen", "Create listing"),
+            ("ww277.create", "Inserat einstellen", "Create listing"),
             ("ww277.market.handOver", "Übergabe an die App", "Hand-over to the app"),
             ("ww277.shipMode", "Versandart", "Shipping method"),
             ("ww277.priceKind", "Festpreis oder VB", "Fixed price or negotiable"),
@@ -333,8 +333,8 @@ final class WW0277Video12Tests: XCTestCase {
             XCTAssertNotNil(de[key], "de: \(key)")
             XCTAssertNotNil(en[key], "en: \(key)")
         }
-        XCTAssertEqual(de["ww277.offer.create"], "Angebot erstellen")
-        XCTAssertEqual(en["ww277.offer.create"], "Create offer")
+        XCTAssertEqual(de["ww277.offer.create"], "Inserat erstellen")
+        XCTAssertEqual(en["ww277.offer.create"], "Create listing")
         XCTAssertEqual(de["ww277.offer.publish"], "Veröffentlichen (%d)")
         XCTAssertEqual(de["stack.keepScanning"], "Weiter fotografieren")
         // Ehrlich: übergeben, dort abschicken; nie Passwort, nichts von selbst.

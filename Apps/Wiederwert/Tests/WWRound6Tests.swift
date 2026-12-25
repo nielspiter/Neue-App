@@ -239,6 +239,22 @@ final class WWRound6Tests: XCTestCase {
         XCTAssertEqual(BarNames.width(of: 353, columns: 1), 353)
     }
 
+    /// Die Liste zeigt den Preis mit Währung, ins Formular kommt weiter die bloße Zahl.
+    func testPriceInTheFieldListHasItsCurrency() {
+        let step = BoerseStep(field: .price, value: "30,50", source: .appText, copies: true)
+        XCTAssertEqual(AdFieldList.shownValue(step, boerse: Boerse.find(.kleinanzeigen)), Money.exact(30.5, currency: "EUR"))
+        XCTAssertEqual(AdFieldList.shownValue(step, boerse: Boerse.find(.ricardo), currency: "CHF"), Money.exact(30.5, currency: "CHF"))
+        let title = BoerseStep(field: .title, value: "Hemd 30", source: .appText, copies: true)
+        XCTAssertEqual(AdFieldList.shownValue(title, boerse: Boerse.find(.kleinanzeigen)), "Hemd 30")
+    }
+
+    /// Kleine Fotos der Bezahlseite haben alle dieselbe Höhe: Die Ecke fällt dort nie unter das Foto.
+    func testPayPhotosAlwaysKeepTheirCorner() {
+        let ware = PhotoMap(luma: Array(repeating: 0.2, count: PhotoMap.side * PhotoMap.side), ware: Array(repeating: true, count: PhotoMap.side * PhotoMap.side))
+        let place = PhotoCornerRule.place("35 €", kind: .pay, frame: CGSize(width: 118, height: 90), photo: CGSize(width: 900, height: 600), map: ware)
+        XCTAssertNotNil(place.cut)
+    }
+
     func testPhotoFillsThePageButNeverPushesTheContent() {
         XCTAssertEqual(FoldLayout.photoHeight(available: 695, content: 323, range: 190...420), 372)
         XCTAssertEqual(FoldLayout.photoHeight(available: 900, content: 100, range: 190...420), 420)

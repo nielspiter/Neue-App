@@ -169,7 +169,7 @@ struct AdReviewView: View {
             : BoerseDrafts.missing(shown, boerse: Boerse.find(id))
         Group {
         if NewSurface.isOn, only, onConfirmed == nil {
-            AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing) { field, value in
+            AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing, currency: item.analysis?.price.normalized.currency ?? "EUR") { field, value in
                 editText = value
                 editAll = false
                 rememberAsDefault = true
@@ -334,6 +334,7 @@ struct AdFieldList: View {
     let boerse: Boerse
     let shown: [BoerseStep]
     let missing: [BoerseField]
+    var currency = "EUR"
     let onEdit: (BoerseField, String) -> Void
 
     var body: some View {
@@ -345,7 +346,7 @@ struct AdFieldList: View {
                     RowLine()
                 }
                 ForEach(shown) { step in
-                    row(BoerseAssistant.fieldName(step.field), value: Self.shownValue(step, boerse: boerse), open: false) { onEdit(step.field, step.value) }
+                    row(BoerseAssistant.fieldName(step.field), value: Self.shownValue(step, boerse: boerse, currency: currency), open: false) { onEdit(step.field, step.value) }
                         .accessibilityIdentifier("adField." + step.field.rawValue)
                     RowLine()
                 }
@@ -360,8 +361,10 @@ struct AdFieldList: View {
         .pageGround()
     }
 
-    /// Die Preisart heißt überall „Verhandelbar“; „VB“ steht nur im Formular der Börse.
-    static func shownValue(_ step: BoerseStep, boerse: Boerse) -> String {
+    /// Die Preisart heißt überall „Verhandelbar“; „VB“ steht nur im Formular der Börse. Der Preis steht mit Währung da, ins Formular
+    /// kommt weiter die bloße Zahl.
+    static func shownValue(_ step: BoerseStep, boerse: Boerse, currency: String = "EUR") -> String {
+        if step.field == .price, let amount = Selling.parsePrice(step.value, locale: Locale(identifier: "de_DE")) { return Money.exact(amount, currency: currency) }
         guard step.field == .priceKind else { return step.value }
         let same = step.value == PriceKind.negotiable.label || step.value == boerse.words.priceWord(.negotiable)
         return same ? PriceKind.negotiable.shownLabel : step.value

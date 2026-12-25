@@ -184,7 +184,7 @@ struct Bezahlseite: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 8)
+            .padding(.bottom, 16)
         } rest: {
             EmptyView()
         }

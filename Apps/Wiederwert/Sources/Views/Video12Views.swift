@@ -34,7 +34,7 @@ struct MarketStateSection: View {
             }
             .profileRow()
         } header: {
-            ProfileHeader(title: T("profile.boersen.section"))
+            ProfileHeader(title: T("profile.boersen.section"), first: true)
         } footer: {
             ProfileFooter(text: T("ww277.market.note"))
         }

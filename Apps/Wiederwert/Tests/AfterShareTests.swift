@@ -63,7 +63,9 @@ final class AfterSharePageTests: XCTestCase {
             XCTAssertEqual(AfterShare.titleKey(stage: stage), "afterShare.title.online")
         }
         XCTAssertFalse(AfterShare.canMarkOnline(stage: nil))
-        XCTAssertTrue(T("afterShare.title").localizedCaseInsensitiveContains("noch nicht online") || T("afterShare.title").localizedCaseInsensitiveContains("not online"))
+        // Runde 6: „Begonnen. Schon online?“ behauptet nicht, dass es online ist, sondern fragt.
+        XCTAssertTrue(T("afterShare.title").hasSuffix("?"))
+        XCTAssertNotEqual(T("afterShare.title"), T("afterShare.title.online"))
     }
 
     func testSeiteNurMitSchalterNachUebergabeUndBrauchbarerAuswertung() {

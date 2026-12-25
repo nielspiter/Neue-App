@@ -464,7 +464,7 @@
 "boerse.setup.lead" = "Einmal einrichten, danach fragt Etikami nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Etikami.";
 "boerse.country.de" = "Deutschland";
 "boerse.country.at" = "Österreich";
-"boerse.country.ch" = "die Schweiz";
+"boerse.country.ch" = "Schweiz";
 "boerse.setup.none" = "Wähle mindestens eine Börse.";
 "boerse.setup.once" = "Einmal fragen statt jedes Mal";
 "boerse.setup.zip" = "Postleitzahl";
