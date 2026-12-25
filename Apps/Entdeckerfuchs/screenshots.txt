@@ -1,36 +1,59 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Leere Ansichten zuerst: Danach legen die anderen Fotos Beispiele an.
-3-start-leer -shotStage 2
-5-album-leer -shotStage 2 -startTab album
-1-willkommen -shotStage 0
-1-vorlesen -shotStage 0 -shotQuestion 3
-2-elternsperre -shotStage 1
-2-zustimmung -shotStage 2 -shotScan YES -shotConsent YES
-3-start -shotStage 2 -seedDemo YES
-3-regeln -shotStage 2 -seedDemo YES -shotScan YES -shotCamera intro
-3-kamera-zu -shotStage 2 -seedDemo YES -shotScan YES -shotCamera denied
-3-schlaeft -shotStage 2 -seedDemo YES -shotSleeping YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-ergebnis-geklebt -shotStage 2 -seedDemo YES -shotScan YES -shotStick YES
-5-album -shotStage 2 -seedDemo YES -startTab album
-5-abzeichen -shotStage 2 -seedDemo YES -startTab album -albumMode badges
-6-quiz-farbe -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz color
-6-quiz-name -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name
-7-eltern -shotStage 2 -seedDemo YES -startTab parents
-7-eltern-unten -shotStage 2 -seedDemo YES -startTab parents -shotScrollTo bottom
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-a-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-5-verlauf -shotStage 2 -seedDemo YES -startTab album -albumMode timeline
-a-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language en -AppleLanguages (en) -AppleLocale en_GB
-a-fr-album -shotStage 2 -seedDemo YES -startTab album -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-b-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-b-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-b-gross-album -shotStage 2 -seedDemo YES -startTab album -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-b-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-b-gross-elternsperre -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Leere Ansichten zuerst: Danach legen die anderen Fotos Beispiele an (jedes Mal frisch).
+light
+12-start-leer -shotStage 2 -shotMission tiny
+13-bau-leer -shotStage 2 -startTab album
+14-quiz-leer -shotStage 2 -startTab quiz
+# Die Seiten des Entwurfs, gleiche Namen wie in der Tafel
+01-einstieg -shotStage 0
+02-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission tiny
+03-hinschauen -shotStage 2 -seedDemo YES -shotScan YES -shotThinking YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+05-bau -shotStage 2 -seedDemo YES -startTab album
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-eltern -shotStage 2 -seedDemo YES -startTab parents
+10-schlaeft -shotStage 2 -seedDemo YES -shotSleeping YES
+11-quiz -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name
+# Übrige Seiten
+20-fragen -shotStage 0 -shotQuestion 2
+21-elternsperre -shotStage 1
+22-zustimmung -shotStage 2 -shotScan YES -shotConsent YES
+23-start-geschafft -shotStage 2 -seedDemo YES -shotMission tiny
+24-regeln -shotStage 2 -seedDemo YES -shotScan YES -shotCamera intro
+25-kamera-zu -shotStage 2 -seedDemo YES -shotScan YES -shotCamera denied
+26-im-bau -shotStage 2 -seedDemo YES -shotScan YES -shotStick YES
+27-verlauf -shotStage 2 -seedDemo YES -startTab album -albumMode timeline
+28-abzeichen -shotStage 2 -seedDemo YES -startTab album -albumMode badges
+29-quiz-farbe -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz color
+30-eltern-unten -shotStage 2 -seedDemo YES -startTab parents -shotScrollTo bottom
+31-eltern-ki -shotStage 2 -seedDemo YES -startTab parents -shotParents ai
+32-eltern-abo -shotStage 2 -seedDemo YES -startTab parents -shotParents plan
+33-eltern-sprache -shotStage 2 -seedDemo YES -startTab parents -shotParents language
+# Lange Sprachen
+40-fr-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission tiny -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+41-fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+42-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+43-fr-bau -shotStage 2 -seedDemo YES -startTab album -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+44-pl-start -shotStage 2 -seedDemo YES -shotBefore YES -shotMission tiny -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+45-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+46-pl-eltern -shotStage 2 -seedDemo YES -startTab parents -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+47-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language en -AppleLanguages (en) -AppleLocale en_GB
+# Größte Schrift
+07-start-grosse-schrift -shotStage 2 -seedDemo YES -shotBefore YES -shotMission tiny -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+50-gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+51-gross-elternsperre -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+52-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+53-gross-bau -shotStage 2 -seedDemo YES -startTab album -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+54-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+55-gross-quiz -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+56-gross-eltern -shotStage 2 -seedDemo YES -startTab parents -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+57-gross-schlaeft -shotStage 2 -seedDemo YES -shotSleeping YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-c-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-c-dunkel-start -shotStage 2 -seedDemo YES
-c-dunkel-album -shotStage 2 -seedDemo YES -startTab album
-c-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-c-dunkel-quiz -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name
+08-start-dunkel -shotStage 2 -seedDemo YES -shotBefore YES -shotMission tiny
+60-dunkel-einstieg -shotStage 0
+61-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+62-dunkel-bau -shotStage 2 -seedDemo YES -startTab album
+63-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+64-dunkel-eltern -shotStage 2 -seedDemo YES -startTab parents
+65-dunkel-schlaeft -shotStage 2 -seedDemo YES -shotSleeping YES
+66-dunkel-quiz -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name

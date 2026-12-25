@@ -27,8 +27,8 @@ struct ParentGateView: View {
                 Spacer()
                 CloseButton(action: onCancel)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.horizontal, 20)
+            .padding(.top, 2)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(T("gate.title"))
@@ -44,8 +44,8 @@ struct ParentGateView: View {
                             .font(.fox(.title2, .bold))
                             .padding(.horizontal, 16)
                             .frame(minHeight: 56)
-                            .background(Color.foxPaper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
+                            .background(Color.room, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.foxOutline, lineWidth: 1.5))
                             .focused($focused)
                         if misses > 0 {
                             Text(T("gate.wrong")).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxAccentText)
@@ -59,9 +59,9 @@ struct ParentGateView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             Button(T("gate.confirm")) { check() }
-                .buttonStyle(FoxButtonStyle(height: 56))
+                .buttonStyle(FoxButtonStyle())
                 .disabled(paused || input.trimmingCharacters(in: .whitespaces).isEmpty)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 20)
                 .padding(.vertical, 12)
         }
         .foxBackground()

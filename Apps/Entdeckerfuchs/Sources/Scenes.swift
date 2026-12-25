@@ -1,368 +1,509 @@
 import SwiftUI
 
-// Bildmotiv der App: Alles spielt auf einem Hügel. Der Fuchs steht auf seiner Wiese, jedes Album-Thema ist eine kleine
-// Landschaft, auf die die Sticker geklebt werden, und jedes Bild geht unten mit einer Hügelkante in die Seite über.
+// Bildmotiv der App: der Fuchsbau im Querschnitt. Oben Himmel und Wiese, darunter Erde mit weichen Kammern, die durch Gänge
+// verbunden sind. Alles, was das Kind findet, liegt in einer Kammer.
 
 extension Color {
-    static let meadowSky = adaptive(light: 0xDDF0FF, dark: 0x14243A)
-    static let meadowFar = adaptive(light: 0xC4E6C3, dark: 0x1D3B3A)
-    static let meadowNear = adaptive(light: 0x9FD49A, dark: 0x24503F)
-    /// Sprechblase auf dem Himmel.
-    static let foxBubble = adaptive(light: 0xFFFFFF, dark: 0x25405F)
-    static let moonlight = Color(uiColor: UIColor(rgb: 0xFFE9A8))
-    /// Umriss eines freien Platzes auf einem Bild.
-    static let slotOnScene = adaptive(light: 0xFFFFFF, dark: 0x8FA3B8)
+    static let burrowSky = adaptive(light: 0xEFF5FD, dark: 0x0C0F1C)
+    static let earth = adaptive(light: 0xC2D0EC, dark: 0x1A2036)
+    static let stone = adaptive(light: 0xADBDDF, dark: 0x28304C)
+    /// Boden und Wände einer Kammer.
+    static let room = adaptive(light: 0xFFFFFF, dark: 0x2D3656)
+    /// Schmaler Schatten unter der Kammerdecke.
+    static let ceiling = adaptive(light: 0xDDE6F6, dark: 0x232B49)
+    static let tunnel = adaptive(light: 0xD7E1F4, dark: 0x222A46)
+    static let grass = adaptive(light: 0x4FAE5B, dark: 0x2F7D46)
+    static let grassDark = adaptive(light: 0x3C9449, dark: 0x24653A)
+    static let moonlight = Color(uiColor: UIColor(rgb: 0xF4E9B8))
 }
 
-/// Die Wiese: tagsüber Wolken, im Dunkeln Mond und Sterne.
-struct Meadow: View {
-    /// Höhe der vorderen Kuppe in der Mitte, gemessen von oben.
-    let horizon: CGFloat
-    @Environment(\.colorScheme) private var scheme
+/// Graslinie: Höhe links, am höchsten Punkt und rechts (in Punkten von oben).
+struct Hill {
+    var left: CGFloat
+    var top: CGFloat
+    var right: CGFloat
+    /// Lage des höchsten Punkts, 0 bis 1.
+    var peak: CGFloat = 0.5
 
-    var body: some View {
-        let night = scheme == .dark
-        Canvas { context, size in
-            if night { Self.drawNight(context, size, horizon) } else { Self.drawClouds(context, size) }
-            context.fill(Self.farHill(size, horizon), with: .color(.meadowFar))
-            context.fill(Self.nearHill(size, horizon), with: .color(.meadowNear))
-        }
-        .background(Color.meadowSky)
-        .accessibilityHidden(true)
-    }
-
-    private static func drawClouds(_ context: GraphicsContext, _ size: CGSize) {
-        let places: [(x: CGFloat, y: CGFloat, scale: CGFloat)] = [(0.2, 84, 1), (0.68, 106, 0.75)]
-        for place in places {
-            let x = size.width * place.x
-            let k = place.scale
-            var cloud = Path()
-            cloud.addRoundedRect(in: CGRect(x: x - 34 * k, y: place.y, width: 68 * k, height: 18 * k), cornerSize: CGSize(width: 9 * k, height: 9 * k))
-            context.fill(cloud, with: .color(.white))
-            context.fill(Path(ellipseIn: CGRect(x: x - 23 * k, y: place.y - 13 * k, width: 26 * k, height: 26 * k)), with: .color(.white))
-            context.fill(Path(ellipseIn: CGRect(x: x, y: place.y - 8 * k, width: 20 * k, height: 20 * k)), with: .color(.white))
-        }
-    }
-
-    private static func drawNight(_ context: GraphicsContext, _ size: CGSize, _ horizon: CGFloat) {
-        let x = size.width * 0.2
-        context.fill(Path(ellipseIn: CGRect(x: x - 24, y: 66, width: 48, height: 48)), with: .color(.moonlight))
-        context.fill(Path(ellipseIn: CGRect(x: x - 10, y: 62, width: 42, height: 42)), with: .color(.meadowSky))
-        let stars: [(x: CGFloat, y: CGFloat)] = [(0.1, 0.3), (0.36, 0.2), (0.52, 0.14), (0.66, 0.34), (0.16, 0.58), (0.92, 0.52), (0.8, 0.24)]
-        for star in stars {
-            let dot = CGRect(x: size.width * star.x, y: max(horizon * star.y, 60), width: 3.6, height: 3.6)
-            context.fill(Path(ellipseIn: dot), with: .color(.moonlight))
-        }
-    }
-
-    private static func farHill(_ size: CGSize, _ y: CGFloat) -> Path {
-        let w = size.width
+    func line(width: CGFloat) -> Path {
         var path = Path()
-        path.move(to: CGPoint(x: 0, y: y + 4))
-        path.addCurve(to: CGPoint(x: w * 0.62, y: y - 14), control1: CGPoint(x: w * 0.18, y: y - 48), control2: CGPoint(x: w * 0.42, y: y - 52))
-        path.addCurve(to: CGPoint(x: w, y: y - 34), control1: CGPoint(x: w * 0.82, y: y + 24), control2: CGPoint(x: w * 0.9, y: y - 46))
-        return closed(path, size)
+        let x = width * peak
+        let rest = width - x
+        path.move(to: CGPoint(x: 0, y: left))
+        path.addCurve(to: CGPoint(x: x, y: top),
+                      control1: CGPoint(x: x * 0.34, y: top + (left - top) * 0.45), control2: CGPoint(x: x * 0.66, y: top))
+        path.addCurve(to: CGPoint(x: width, y: right),
+                      control1: CGPoint(x: x + rest * 0.34, y: top), control2: CGPoint(x: x + rest * 0.66, y: top + (right - top) * 0.45))
+        return path
     }
 
-    private static func nearHill(_ size: CGSize, _ y: CGFloat) -> Path {
-        let w = size.width
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: y + 34))
-        path.addCurve(to: CGPoint(x: w, y: y + 26), control1: CGPoint(x: w * 0.3, y: y - 14), control2: CGPoint(x: w * 0.66, y: y - 8))
-        return closed(path, size)
-    }
-
-    private static func closed(_ start: Path, _ size: CGSize) -> Path {
-        var path = start
+    /// Fläche unter der Linie bis `height`.
+    func ground(in size: CGSize) -> Path {
+        var path = line(width: size.width)
         path.addLine(to: CGPoint(x: size.width, y: size.height))
         path.addLine(to: CGPoint(x: 0, y: size.height))
         path.closeSubpath()
         return path
     }
+
+    /// Fläche über der Linie.
+    func sky(in size: CGSize) -> Path {
+        var path = line(width: size.width)
+        path.addLine(to: CGPoint(x: size.width, y: 0))
+        path.addLine(to: .zero)
+        path.closeSubpath()
+        return path
+    }
+
+    /// Höhe der Wiese an der Stelle `x`.
+    func height(at x: CGFloat, width: CGFloat) -> CGFloat {
+        let u = width > 0 ? min(max(x / width, 0), 1) : 0
+        func curve(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat, _ t: CGFloat) -> CGFloat {
+            let s = 1 - t
+            let first = a * s * s * s + 3 * b * t * s * s
+            return first + 3 * c * t * t * s + d * t * t * t
+        }
+        if u < peak { return curve(left, top + (left - top) * 0.45, top, top, u / peak) }
+        return curve(top, top, top + (right - top) * 0.45, right, (u - peak) / (1 - peak))
+    }
+
+    func scaled(_ k: CGFloat) -> Hill { Hill(left: left * k, top: top * k, right: right * k, peak: peak) }
 }
 
-/// Untere Kante eines Bildes: Die Seite beginnt mit einer Kuppe.
-struct HillEdge: Shape {
+/// Fester, vorhersehbarer Zufall für die Zeichnungen: Jede Kammer sieht immer gleich aus.
+struct DrawingRandom {
+    private var state: Double
+
+    init(_ seed: Int) { state = Double(seed) * 9301 + 7 }
+
+    mutating func next() -> CGFloat {
+        state = (state * 9301 + 49297).truncatingRemainder(dividingBy: 233_280)
+        return CGFloat(state / 233_280)
+    }
+}
+
+/// Weicher, leicht unregelmäßiger Hohlraum mit flachem Boden.
+struct ChamberShape: Shape {
+    var seed = 4
+
     func path(in rect: CGRect) -> Path {
+        var random = DrawingRandom(seed)
+        let wobble = min(14, rect.height * 0.09)
+        var j: [CGFloat] = []
+        for _ in 0..<7 { j.append((random.next() - 0.5) * wobble) }
+        let x = rect.minX, y = rect.minY, w = rect.width, h = rect.height
+        let k = min(52, h * 0.46, w * 0.4)
+        func p(_ px: CGFloat, _ py: CGFloat) -> CGPoint { CGPoint(x: px, y: py) }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.75))
-        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.6),
-                      control1: CGPoint(x: rect.minX + rect.width * 0.28, y: rect.minY - rect.height * 0.15),
-                      control2: CGPoint(x: rect.minX + rect.width * 0.7, y: rect.minY - rect.height * 0.1))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY + 1))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY + 1))
+        path.move(to: p(x + k, y + h))
+        path.addCurve(to: p(x, y + h - k), control1: p(x + k * 0.35, y + h), control2: p(x + j[0] * 0.3, y + h - k * 0.4))
+        path.addCurve(to: p(x + k * 0.55, y + k * 0.32), control1: p(x - 3 + j[1] * 0.4, y + h * 0.45), control2: p(x + 2, y + k * 0.7))
+        path.addCurve(to: p(x + w * 0.52, y + j[4] * 0.8), control1: p(x + k, y + j[2] * 0.5), control2: p(x + w * 0.36, y - 3 + j[3] * 0.6))
+        path.addCurve(to: p(x + w - k * 0.5, y + k * 0.38), control1: p(x + w * 0.7, y + 4 + j[5] * 0.6), control2: p(x + w - k * 1.1, y - 2))
+        path.addCurve(to: p(x + w, y + h - k), control1: p(x + w, y + k * 0.75), control2: p(x + w + 3 + j[6] * 0.4, y + h * 0.5))
+        path.addCurve(to: p(x + w - k, y + h), control1: p(x + w, y + h - k * 0.4), control2: p(x + w - k * 0.35, y + h))
         path.closeSubpath()
         return path
     }
 }
 
-/// Farben der neun Album-Landschaften.
-extension FindCategory {
-    var sky: Color {
-        switch self {
-        case .animals: return .adaptive(light: 0xDDF0FF, dark: 0x17304A)
-        case .plants: return .adaptive(light: 0xFFF3C9, dark: 0x3A3420)
-        case .vehicles: return .adaptive(light: 0xE6EEF8, dark: 0x1D2B40)
-        case .nature: return .adaptive(light: 0xDCEBFA, dark: 0x182C48)
-        case .home: return .adaptive(light: 0xFFE9DC, dark: 0x3B2A26)
-        case .food: return .adaptive(light: 0xFFF1CC, dark: 0x3D331C)
-        case .tech: return .adaptive(light: 0xE4E6FA, dark: 0x262A4A)
-        case .buildings: return .adaptive(light: 0xFCE6D6, dark: 0x38272B)
-        case .toys: return .adaptive(light: 0xEEE3FC, dark: 0x30264A)
-        }
+/// Senkrechter Gang; die Mündung weitet sich weich in die Kammer. `mouthTop` = auch oben ist eine Kammer.
+struct TunnelShape: Shape {
+    /// Mitte oben und unten (in Punkten von links im Feld).
+    var from: CGFloat
+    var to: CGFloat
+    var width: CGFloat
+    var mouthTop = false
+    /// So weit ragt der Gang oben und unten in das, was er verbindet.
+    static let overlap: CGFloat = 12
+
+    func path(in rect: CGRect) -> Path {
+        let h = width / 2
+        let f = min(20, width * 0.4)
+        let a = rect.minY, e = rect.maxY
+        let y0 = a + Self.overlap, y1 = e - Self.overlap
+        let m = (y0 + y1) / 2
+        let top = mouthTop ? f : 0
+        let x0 = rect.minX + from, x1 = rect.minX + to
+        func p(_ px: CGFloat, _ py: CGFloat) -> CGPoint { CGPoint(x: px, y: py) }
+        var path = Path()
+        path.move(to: p(x0 - h - top, a))
+        path.addCurve(to: p(x0 - h, y0 + f * 0.6), control1: p(x0 - h, a), control2: p(x0 - h, y0 + 4))
+        path.addCurve(to: p(x1 - h, y1 - f * 0.8), control1: p(x0 - h, m), control2: p(x1 - h, m))
+        path.addCurve(to: p(x1 - h - f, e), control1: p(x1 - h, y1), control2: p(x1 - h - 4, e))
+        path.addLine(to: p(x1 + h + f, e))
+        path.addCurve(to: p(x1 + h, y1 - f * 0.8), control1: p(x1 + h + 4, e), control2: p(x1 + h, y1))
+        path.addCurve(to: p(x0 + h, y0 + f * 0.6), control1: p(x1 + h, m), control2: p(x0 + h, m))
+        path.addCurve(to: p(x0 + h + top, a), control1: p(x0 + h, y0 + 4), control2: p(x0 + h, a))
+        path.closeSubpath()
+        return path
     }
 
-    var ground: Color {
-        switch self {
-        case .animals: return .adaptive(light: 0xA9DBA2, dark: 0x2A5A47)
-        case .plants: return .adaptive(light: 0xB9DD93, dark: 0x45602F)
-        case .vehicles: return .adaptive(light: 0xBDC8DB, dark: 0x3A4B66)
-        case .nature: return .adaptive(light: 0xAFD8C9, dark: 0x275449)
-        case .home: return .adaptive(light: 0xEDBFA2, dark: 0x6B4838)
-        case .food: return .adaptive(light: 0xF7BBA8, dark: 0x74443A)
-        case .tech: return .adaptive(light: 0xBFC4EC, dark: 0x3B4176)
-        case .buildings: return .adaptive(light: 0xDDB9A6, dark: 0x65474A)
-        case .toys: return .adaptive(light: 0xCDB4F0, dark: 0x53407E)
-        }
-    }
-
-    /// Farbe von Berg, Fenster, Häusern und Wimpeln.
-    var backdrop: Color {
-        switch self {
-        case .animals: return .adaptive(light: 0xC9E9C4, dark: 0x214A40)
-        case .plants: return .adaptive(light: 0xD9EBB0, dark: 0x3B4A2A)
-        case .vehicles: return .adaptive(light: 0xFFFFFF, dark: 0x6E7F99)
-        case .nature: return .adaptive(light: 0xB9CBE6, dark: 0x2F4668)
-        case .home: return .adaptive(light: 0xF7D3BE, dark: 0x573B31)
-        case .food: return .adaptive(light: 0xFFFFFF, dark: 0x8A5D50)
-        case .tech: return .adaptive(light: 0xCDD1F3, dark: 0x363C6C)
-        case .buildings: return .adaptive(light: 0xF2CDB6, dark: 0x53383A)
-        case .toys: return .adaptive(light: 0xD9C4F6, dark: 0x4B3A72)
-        }
+    var shading: LinearGradient {
+        let first: Color = mouthTop ? .room : .tunnel
+        return LinearGradient(stops: [
+            .init(color: first, location: 0), .init(color: .tunnel, location: mouthTop ? 0.35 : 0.5),
+            .init(color: .tunnel, location: mouthTop ? 0.65 : 0.5), .init(color: .room, location: 1)
+        ], startPoint: .top, endPoint: .bottom)
     }
 }
 
-/// Landschaft eines Themas: Himmel oder Wand, ein ruhiges Motiv und der Hügel, auf dem die Sticker stehen.
-struct ThemeScene: View {
-    let theme: FindCategory
-    /// Höhe des Bodens in Punkten.
-    var groundHeight: CGFloat = 54
-    /// Weitere Reihen desselben Themas zeigen nur Himmel und Boden.
-    var showsMotif = true
+/// Hintergrund einer Kammer: heller Raum, unter der Decke ein schmaler Schatten.
+struct ChamberBackground: View {
+    var seed = 4
+
+    var body: some View {
+        ZStack {
+            ChamberShape(seed: seed).fill(Color.ceiling)
+            ChamberShape(seed: seed).fill(Color.room).offset(x: 2, y: 5)
+        }
+        .clipShape(ChamberShape(seed: seed))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Gang zwischen zwei Kammern oder von der Wiese in eine Kammer.
+struct Tunnel: View {
+    var width: CGFloat = 42
+    /// Abstand zwischen dem, was er verbindet.
+    let gap: CGFloat
+    var mouthTop = true
+    /// Verschiebt die obere Öffnung nach links (negativ) oder rechts.
+    var lean: CGFloat = 0
+
+    var body: some View {
+        let field = width + 48 + 2 * abs(lean)
+        let shape = TunnelShape(from: field / 2 + lean, to: field / 2, width: width, mouthTop: mouthTop)
+        shape.fill(shape.shading)
+            .frame(width: field, height: gap + 2 * TunnelShape.overlap)
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+    }
+}
+
+/// Wiese im Querschnitt: Graslinie, Halme, darunter Erde, auf Wunsch mit Steinen. Der Himmel bleibt durchsichtig.
+struct Meadow: View {
+    let hill: Hill
+    /// Halme an diesen Stellen (0 bis 1).
+    var tufts: [CGFloat] = [0.06, 0.12, 0.86, 0.93]
+    var stones = 0
+    /// Erde unter der Linie, Himmel darüber (als feste Kante, unter der eine Seite durchrollt).
+    enum Fill { case earth, sky }
+    var fill = Fill.earth
     /// Beim Wechsel zwischen hell und dunkel neu zeichnen.
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let _ = scheme
         Canvas { context, size in
-            let line = size.height - groundHeight
-            if showsMotif { drawMotif(context, size, line) }
-            if theme == .food { context.fill(Self.hill(size, line), with: .color(theme.backdrop)) }
-            context.fill(Self.hill(size, theme == .food ? line + 8 : line), with: .color(theme.ground))
-            if theme == .vehicles { drawRoad(context, size, line) }
+            switch fill {
+            case .sky:
+                context.fill(hill.sky(in: size), with: .color(.burrowSky))
+            case .earth:
+                context.fill(hill.ground(in: size), with: .color(.earth))
+                drawStones(context, size)
+            }
+            context.stroke(hill.line(width: size.width), with: .color(.grass), style: StrokeStyle(lineWidth: 7, lineCap: .square))
+            for (index, tuft) in tufts.enumerated() { drawTuft(context, x: size.width * tuft, width: size.width, seed: index + 3) }
         }
-        .background(theme.sky)
         .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 
-    private static func hill(_ size: CGSize, _ y: CGFloat) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: y + 4))
-        path.addCurve(to: CGPoint(x: size.width, y: y),
-                      control1: CGPoint(x: size.width * 0.3, y: y - 16), control2: CGPoint(x: size.width * 0.66, y: y - 14))
-        path.addLine(to: CGPoint(x: size.width, y: size.height))
-        path.addLine(to: CGPoint(x: 0, y: size.height))
-        path.closeSubpath()
-        return path
-    }
-
-    private func drawMotif(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        switch theme {
-        case .animals: drawFarHill(context, size, line)
-        case .plants: drawGarden(context, size, line)
-        case .nature: drawMountains(context, size, line)
-        case .home: drawWindow(context, size)
-        case .tech: drawPegboard(context, size, line)
-        case .buildings: drawHouses(context, size, line)
-        case .toys: drawBunting(context, size)
-        case .vehicles, .food: break
+    private func drawTuft(_ context: GraphicsContext, x: CGFloat, width: CGFloat, seed: Int) {
+        var random = DrawingRandom(seed)
+        let y = hill.height(at: x, width: width) - 1
+        for blade in 0..<5 {
+            let step = CGFloat(blade - 2)
+            let dx = step * 3.2 + random.next() * 2
+            let height = 12 * (0.6 + random.next() * 0.6)
+            let lean = step * 2.4 + (random.next() - 0.5) * 4
+            var path = Path()
+            path.move(to: CGPoint(x: x + dx - 1.5, y: y + 2))
+            path.addQuadCurve(to: CGPoint(x: x + dx + lean, y: y - height), control: CGPoint(x: x + dx + lean * 0.2, y: y - height * 0.5))
+            path.addQuadCurve(to: CGPoint(x: x + dx + 1.6, y: y + 2), control: CGPoint(x: x + dx + lean * 0.4 + 1.5, y: y - height * 0.4))
+            path.closeSubpath()
+            context.fill(path, with: .color(blade.isMultiple(of: 2) ? .grass : .grassDark))
         }
     }
 
-    private func drawFarHill(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        let w = size.width
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: line - 6))
-        path.addCurve(to: CGPoint(x: w * 0.6, y: line - 22), control1: CGPoint(x: w * 0.25, y: line - 60), control2: CGPoint(x: w * 0.42, y: line - 44))
-        path.addCurve(to: CGPoint(x: w, y: line - 38), control1: CGPoint(x: w * 0.78, y: line), control2: CGPoint(x: w * 0.9, y: line - 50))
-        path.addLine(to: CGPoint(x: w, y: size.height))
-        path.addLine(to: CGPoint(x: 0, y: size.height))
-        path.closeSubpath()
-        context.fill(path, with: .color(theme.backdrop))
-    }
-
-    private func drawGarden(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        let sun = CGRect(x: size.width - 78, y: 24, width: 44, height: 44)
-        context.fill(Path(ellipseIn: sun), with: .color(Color.adaptive(light: 0xFFD75E, dark: 0x8A7430)))
-        drawFarHill(context, size, line)
-    }
-
-    private func drawMountains(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        let snow = Color.adaptive(light: 0xFFFFFF, dark: 0x6F83A3)
-        let peaks: [(x: CGFloat, width: CGFloat, height: CGFloat)] = [(0.28, 150, 0.6), (0.72, 190, 0.76)]
-        for peak in peaks {
-            let x = size.width * peak.x
-            let half = peak.width / 2
-            let height = line * peak.height
-            let top = line - height
-            // Punkt auf der Bergflanke, `depth` Punkte unter dem Gipfel.
-            func flank(_ depth: CGFloat, _ side: CGFloat) -> CGPoint {
-                CGPoint(x: x + side * half * depth / height, y: top + depth)
-            }
-            var mountain = Path()
-            mountain.move(to: CGPoint(x: x - half, y: line + 10))
-            mountain.addLine(to: flank(10, -1))
-            mountain.addQuadCurve(to: flank(10, 1), control: CGPoint(x: x, y: top))
-            mountain.addLine(to: CGPoint(x: x + half, y: line + 10))
-            mountain.closeSubpath()
-            context.fill(mountain, with: .color(theme.backdrop))
-            var cap = Path()
-            let depth = height * 0.27
-            cap.move(to: flank(depth, -1))
-            cap.addLine(to: flank(10, -1))
-            cap.addQuadCurve(to: flank(10, 1), control: CGPoint(x: x, y: top))
-            cap.addLine(to: flank(depth, 1))
-            cap.addQuadCurve(to: CGPoint(x: x, y: top + depth), control: CGPoint(x: x + 8, y: top + depth + 12))
-            cap.addQuadCurve(to: flank(depth, -1), control: CGPoint(x: x - 8, y: top + depth + 12))
-            cap.closeSubpath()
-            context.fill(cap, with: .color(snow))
+    private func drawStones(_ context: GraphicsContext, _ size: CGSize) {
+        guard stones > 0 else { return }
+        let top = max(hill.left, hill.right) + 14
+        guard size.height > top + 20 else { return }
+        var random = DrawingRandom(5)
+        for _ in 0..<stones {
+            let x = random.next() * size.width
+            let y = top + random.next() * (size.height - top - 10)
+            let a = 3 + random.next() * 6
+            context.fill(Path(ellipseIn: CGRect(x: x - a, y: y - a * 0.66, width: 2 * a, height: 1.32 * a)), with: .color(.stone))
         }
-    }
-
-    private func drawWindow(_ context: GraphicsContext, _ size: CGSize) {
-        let origin = CGPoint(x: size.width - 96, y: 18)
-        let frame = CGRect(x: origin.x, y: origin.y, width: 72, height: 72)
-        context.fill(Path(roundedRect: frame, cornerRadius: 12), with: .color(theme.backdrop))
-        for column in 0..<2 {
-            for row in 0..<2 {
-                let pane = CGRect(x: origin.x + 7 + CGFloat(column) * 31, y: origin.y + 7 + CGFloat(row) * 31, width: 27, height: 27)
-                context.fill(Path(roundedRect: pane, cornerRadius: 5), with: .color(theme.sky))
-            }
-        }
-    }
-
-    private func drawPegboard(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        var dots = Path()
-        for x in stride(from: CGFloat(20), to: size.width - 8, by: 29) {
-            for y in stride(from: CGFloat(58), to: line - 8, by: 24) {
-                dots.addEllipse(in: CGRect(x: x - 2.5, y: y - 2.5, width: 5, height: 5))
-            }
-        }
-        context.fill(dots, with: .color(theme.backdrop))
-    }
-
-    private func drawHouses(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        let houses: [(x: CGFloat, width: CGFloat, height: CGFloat)] = [
-            (0.02, 0.14, 0.41), (0.17, 0.1, 0.63), (0.29, 0.155, 0.3), (0.5, 0.12, 0.71), (0.63, 0.165, 0.46), (0.82, 0.13, 0.6)
-        ]
-        for house in houses {
-            let height = line * house.height
-            let box = CGRect(x: size.width * house.x, y: line - height, width: size.width * house.width, height: height + 20)
-            context.fill(Path(roundedRect: box, cornerRadius: 6), with: .color(theme.backdrop))
-        }
-    }
-
-    private func drawBunting(_ context: GraphicsContext, _ size: CGSize) {
-        let start = CGPoint(x: 0, y: 38)
-        let end = CGPoint(x: size.width, y: 38)
-        let sag = CGPoint(x: size.width / 2, y: 76)
-        var string = Path()
-        string.move(to: start)
-        string.addQuadCurve(to: end, control: sag)
-        context.stroke(string, with: .color(theme.backdrop), lineWidth: 3)
-        for index in 1...8 {
-            let t = CGFloat(index) / 9
-            let x = size.width * t
-            let y = (1 - t) * (1 - t) * start.y + 2 * t * (1 - t) * sag.y + t * t * end.y
-            var flag = Path()
-            flag.move(to: CGPoint(x: x - 10, y: y))
-            flag.addLine(to: CGPoint(x: x + 10, y: y))
-            flag.addLine(to: CGPoint(x: x, y: y + 20))
-            flag.closeSubpath()
-            context.fill(flag, with: .color(theme.backdrop))
-        }
-    }
-
-    private func drawRoad(_ context: GraphicsContext, _ size: CGSize, _ line: CGFloat) {
-        var middle = Path()
-        middle.move(to: CGPoint(x: 0, y: line + 16))
-        middle.addCurve(to: CGPoint(x: size.width, y: line + 12),
-                        control1: CGPoint(x: size.width * 0.3, y: line - 4), control2: CGPoint(x: size.width * 0.66, y: line - 2))
-        context.stroke(middle, with: .color(theme.backdrop), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [18, 14]))
     }
 }
 
-/// Bild oben auf einer Seite: die Landschaft des Themas, ein Sticker darauf, unten die Hügelkante.
-struct StickerStage<Content: View>: View {
-    let theme: FindCategory
-    let height: CGFloat
+/// Der Mond über dem schlafenden Bau.
+struct Moon: View {
+    var size: CGFloat = 40
+
+    var body: some View {
+        Canvas { context, area in
+            let k = area.width / 44
+            var path = Path()
+            path.addArc(center: CGPoint(x: 23 * k, y: 22 * k), radius: 19 * k, startAngle: .degrees(0), endAngle: .degrees(360), clockwise: false)
+            context.clip(to: path)
+            var night = Path(CGRect(origin: .zero, size: area))
+            night.addEllipse(in: CGRect(x: 25 * k, y: 0, width: 31 * k, height: 31 * k))
+            context.fill(night, with: .color(.moonlight), style: FillStyle(eoFill: true))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Legt den Inhalt in eine Kammer.
+    func chamber(seed: Int = 4) -> some View {
+        background { ChamberBackground(seed: seed) }
+    }
+}
+
+/// Seite im Bau: Kopfzeile am Himmel, darunter die Wiese als feste Kante, unter der der Inhalt durch die Erde rollt.
+struct BurrowPage<Header: View, Content: View>: View {
+    /// Der Fuchs steht rechts auf der Wiese (nur wenn neben der Überschrift Platz ist).
+    var foxOnHill = false
+    /// Bildschirmfotos: ans Ende springen.
+    var showsEnd = false
+    @ViewBuilder var header: Header
+    @ViewBuilder var content: Content
+
+    static var hill: Hill { Hill(left: 26, top: 8, right: 26) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+                .frame(maxWidth: .infinity)
+                .zIndex(1)
+            ZStack(alignment: .top) {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        content
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 12)
+                            .padding(.top, 44)
+                            .padding(.bottom, 28)
+                            .id("page")
+                    }
+                    .scrollIndicators(.hidden)
+                    .onAppear { if showsEnd { jump(proxy) } }
+                }
+                .background(Color.earth)
+                Meadow(hill: Self.hill, fill: .sky).frame(height: 34)
+                if foxOnHill {
+                    FoxView(pose: .stand, width: 128, look: CGPoint(x: 1, y: 0.4), mirrored: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 66)
+                        .offset(y: 14 - 128 * 219 / 320)
+                }
+            }
+        }
+        .background { SkyAndEarth() }
+    }
+
+    private func jump(_ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            for _ in 0..<4 {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                proxy.scrollTo("page", anchor: .bottom)
+            }
+        }
+    }
+}
+
+/// Hintergrund hinter Uhr und unterem Rand: oben Himmel, unten Erde.
+struct SkyAndEarth: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Color.burrowSky
+            Color.earth
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// Knöpfe am unteren Rand: Der Inhalt läuft weich darunter aus, ohne harte Kante.
+struct EarthFooter<Content: View>: View {
+    var spacing: CGFloat = 4
     @ViewBuilder var content: Content
 
     var body: some View {
-        ThemeScene(theme: theme, groundHeight: 84)
-            .frame(height: height)
-            .overlay(alignment: .bottom) { HillEdge().fill(Color.foxPaper).frame(height: 36) }
-            .overlay { content.padding(.bottom, 34) }
+        VStack(spacing: spacing) { content }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity)
+            .background(Color.earth.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Color.earth.opacity(0), Color.earth], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .offset(y: -24)
+                    .allowsHitTesting(false)
+            }
     }
 }
 
-/// Ganze Seite auf der Wiese: der Fuchs steht auf dem Hügel, darunter Überschrift, Text und Knöpfe.
+/// Bühne auf der Wiese: `content` steht mit den Füßen auf dem Gras.
+struct HillStage<Content: View>: View {
+    let height: CGFloat
+    var tufts: [CGFloat] = [0.06, 0.12, 0.86, 0.93]
+    @ViewBuilder var content: Content
+
+    /// Abstand der höchsten Stelle der Wiese vom unteren Rand der Bühne.
+    static var depth: CGFloat { 40 }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Meadow(hill: Hill(left: height - Self.depth + 14, top: height - Self.depth, right: height - Self.depth + 16), tufts: tufts)
+            content
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, Self.depth - 5)
+        }
+        .frame(height: height)
+        .background(Color.burrowSky)
+    }
+}
+
+/// Nachricht des Fuchses: Er steht auf der Wiese, darunter die Kammer mit Überschrift und Text, unten die Knöpfe.
 struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     var message: String?
-    var sleeping = false
     /// Anteil der Höhe, auf dem der Fuchs steht.
-    var stand: CGFloat = 0.44
+    var stand: CGFloat = 0.4
+    /// Fund, den der Fuchs auf dem Kopf trägt.
+    var carries: UIImage?
     @ViewBuilder var top: Top
     @ViewBuilder var extra: Extra
     @ViewBuilder var buttons: Buttons
 
     var body: some View {
         GeometryReader { proxy in
-            let foot = proxy.size.height * (typeSize.isAccessibilitySize ? 0.26 : stand)
+            let stage = proxy.size.height * (typeSize.isAccessibilitySize ? 0.24 : stand) + HillStage<EmptyView>.depth
             VStack(spacing: 0) {
                 ScrollView {
-                    VStack(spacing: 16) {
-                        FoxView(size: min(205, foot * 0.62), sleeping: sleeping)
-                            .frame(height: foot, alignment: .bottom)
-                        Text(title)
-                            .font(.fox(.title, .heavy))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        if let message {
-                            Text(message)
-                                .font(.fox(.title3, .medium))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        extra
+                    VStack(spacing: 14) {
+                        HillStage(height: stage) { fox(stage) }
+                        words
+                            .padding(.horizontal, 12)
                     }
-                    .foregroundStyle(Color.foxInk)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, 28)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, 28)
+                    .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
                 }
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
-                VStack(spacing: 4) { buttons }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 12)
+                .background(Color.earth)
+                EarthFooter { buttons }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .topBar(.meadowSky)
+            .topBar(.burrowSky)
             .overlay(alignment: .top) { top }
-            .background { Meadow(horizon: foot + proxy.safeAreaInsets.top - 24).ignoresSafeArea() }
         }
+        .background { SkyAndEarth() }
+    }
+
+    private func fox(_ stage: CGFloat) -> some View {
+        let room = stage - HillStage<EmptyView>.depth - 8
+        let load: CGFloat = carries == nil ? 1.3 : 1.62
+        let width = min(338, max(90, room / load * 320 / 219))
+        return FoxView(pose: .stand, width: width, look: CGPoint(x: 0, y: carries == nil ? 0.3 : -1.4))
+            .padding(.bottom, width * -7 / 320)
+            .overlay(alignment: .topLeading) {
+                if let carries {
+                    StickerImage(image: carries, size: width * 0.26, tilt: -6)
+                        .position(x: width * 0.735, y: width * -0.055)
+                }
+            }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.fox(.largeTitle, .heavy))
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let message {
+                Text(message)
+                    .font(.fox(.title3, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            extra
+        }
+        .foregroundStyle(Color.foxInk)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 30)
+        .padding(.top, 34)
+        .padding(.bottom, 32)
+        .chamber(seed: 3)
+    }
+}
+
+/// Schluss für heute: Der Fuchs schläft eingerollt in seiner Kammer, draußen ist Nacht.
+struct SleepPage<Buttons: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let title: String
+    let message: String
+    @ViewBuilder var buttons: Buttons
+
+    var body: some View {
+        GeometryReader { proxy in
+            let big = typeSize.isAccessibilitySize
+            let sky = proxy.size.height * (big ? 0.12 : 0.2)
+            let chamber = min(214, proxy.size.height * 0.28)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        HillStage(height: sky + HillStage<EmptyView>.depth, tufts: [0.06, 0.84, 0.92]) {
+                            Moon(size: 54)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                                .padding(.trailing, 40)
+                                .padding(.top, 16)
+                        }
+                        FoxView(pose: .curl, width: chamber * 1.16)
+                            .padding(.bottom, 8)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: chamber, alignment: .bottom)
+                            .chamber(seed: 4)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 40)
+                            .overlay(alignment: .top) {
+                                // Reicht bis über die Graslinie und mündet weich in die Kammer.
+                                Tunnel(width: 54, gap: 40 + HillStage<EmptyView>.depth - 9, mouthTop: false, lean: -36)
+                                    .offset(y: -(HillStage<EmptyView>.depth + 3))
+                            }
+                        VStack(spacing: 10) {
+                            Text(title)
+                                .font(.fox(.largeTitle, .heavy))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                            Text(message)
+                                .font(.fox(.title3, .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundStyle(Color.foxInk)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 28)
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                .background(Color.earth)
+                EarthFooter { buttons }
+            }
+            .topBar(.burrowSky)
+        }
+        .background { SkyAndEarth() }
+        // Schläft der Fuchs, ist es immer Nacht.
+        .preferredColorScheme(.dark)
     }
 }

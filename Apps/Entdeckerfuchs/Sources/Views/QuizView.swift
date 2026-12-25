@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Quiz aus dem eigenen Album: läuft ganz ohne Internet. Kein Zeitdruck, keine Strafe für falsche Antworten.
+/// Quiz aus dem eigenen Bau: läuft ganz ohne Internet. Kein Zeitdruck, keine Strafe für falsche Antworten.
 /// Farbfragen und Vorlesen machen es auch für Kinder spielbar, die noch nicht lesen.
 struct QuizView: View {
     @Environment(\.modelContext) private var context
@@ -14,7 +14,7 @@ struct QuizView: View {
     @State private var index = 0
     @State private var pick: Int?
     @State private var stars = 0
-    @ScaledMetric(relativeTo: .title) private var questionSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .title) private var questionSize: CGFloat = 28
     private let profile = FamilyProfile(answers: OnboardingStore.load())
     let onDiscover: () -> Void
     let onParents: () -> Void
@@ -45,7 +45,7 @@ struct QuizView: View {
         let source = finds.map { find -> QuizSource in
             let analysis = find.analysis
             return QuizSource(name: find.name, quiz: analysis?.quiz ?? [], hasPicture: find.photo != nil, traits: find.traits,
-                              language: analysis?.textLanguage ?? AppLang.effective)
+                              language: analysis?.textLanguage ?? AppLang.effective, category: find.category)
         }
         // Jeden Tag und jede Runde eine andere, aber feste Reihenfolge.
         let day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
@@ -68,46 +68,85 @@ struct QuizView: View {
     private func question(_ item: AlbumQuizItem) -> some View {
         let find = finds.first { $0.name == item.findName }
         return GeometryReader { proxy in
-            // Auf kleinen iPhones wird der Sticker kleiner, damit alle drei Antworten zu sehen sind.
-            let side = min(210, max(120, proxy.size.height * 0.27))
+            // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
+            let room = min(262, max(140, proxy.size.height - 408))
             VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 14) {
-                        StickerStage(theme: find?.category ?? .home, height: side + 78) {
-                            if let find { FindSticker(find: find, size: side).padding(.top, 34) }
+                BurrowPage(header: { head }, content: {
+                    VStack(spacing: 16) {
+                        chamber(find, height: room)
+                        VStack(alignment: .leading, spacing: 12) {
+                            ask(item)
+                            AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
+                                answer(item, choice: choice)
+                            }
                         }
-                        HStack(alignment: .center, spacing: 8) {
-                            Text(item.question)
-                                .font(.system(size: questionSize, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Color.foxInk)
-                                .minimumScaleFactor(0.7)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityAddTraits(.isHeader)
-                            SpeakerButton { reader.toggle(parts(item)) }
-                        }
-                        .padding(.horizontal, 24)
-                        AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
-                            answer(item, choice: choice)
-                        }
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 8)
                     }
-                    .padding(.bottom, 12)
-                }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
+                    .padding(.top, -10)
+                })
                 if pick != nil { resultBar(item) }
             }
         }
-        .overlay(alignment: .top) {
-            PageHeader(onParents: onParents).overlay(alignment: .leading) { steps.padding(.leading, 24) }
+        .topBar(.burrowSky)
+    }
+
+    private var head: some View {
+        VStack(spacing: 0) {
+            PageHeader(title: T("tab.quiz"), onParents: onParents)
+            steps
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 6)
         }
-        .topBar((find?.category ?? .home).sky)
+    }
+
+    /// Der Fund in der Kammer, davor sitzt der Fuchs und rätselt mit. Nach der richtigen Antwort schaut er her.
+    private func chamber(_ find: Find?, height: CGFloat) -> some View {
+        let right = pick != nil && items.indices.contains(index) && pick == items[index].correct
+        return ZStack(alignment: .bottom) {
+            if let find {
+                FindSticker(find: find, size: height * 0.66)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 20)
+            }
+            HStack {
+                Spacer(minLength: 0)
+                if right {
+                    FoxView(pose: .stand, width: height * 0.5, look: CGPoint(x: 0, y: -0.4), mirrored: true)
+                } else {
+                    FoxView(pose: .back, width: height * 0.4)
+                }
+            }
+            .padding(.trailing, 26)
+            .padding(.bottom, 8)
+        }
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .chamber(seed: 5)
+    }
+
+    private func ask(_ item: AlbumQuizItem) -> some View {
+        let text = Text(item.question)
+            .font(.system(size: questionSize, weight: .heavy, design: .rounded))
+            .foregroundStyle(Color.foxInk)
+            .accessibilityAddTraits(.isHeader)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                text.lineLimit(1)
+                Spacer(minLength: 0)
+                ReadCapsule(reader: reader, parts: parts(item)).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                text.fixedSize(horizontal: false, vertical: true)
+                ReadCapsule(reader: reader, parts: parts(item))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Erst nach der Antwort: ob sie stimmt und der Knopf zur nächsten Frage.
     private func resultBar(_ item: AlbumQuizItem) -> some View {
-        VStack(spacing: 8) {
+        EarthFooter(spacing: 8) {
             Text(feedback(item) ?? " ")
                 .font(.fox(.headline, .bold))
                 .foregroundStyle(Color.foxInk)
@@ -116,19 +155,16 @@ struct QuizView: View {
             Button(T(index + 1 < items.count ? "quiz.next" : "quiz.finish"), action: next)
                 .buttonStyle(FoxButtonStyle(height: 60))
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 10)
-        .background(Color.foxPaper)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     /// Kleine Punkte: wie viele Fragen noch kommen.
     private var steps: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ForEach(items.indices, id: \.self) { step in
                 Circle()
-                    .fill(step <= index ? Color.foxOrange : Color.foxPaper)
-                    .frame(width: 12, height: 12)
+                    .fill(step <= index ? Color.foxOrange : Color.earth)
+                    .frame(width: 10, height: 10)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -170,7 +206,7 @@ struct QuizView: View {
                 ForEach(items.indices, id: \.self) { step in
                     Image(systemName: "star.fill")
                         .font(.fox(.title, .bold))
-                        .foregroundStyle(step < stars ? Color.foxOrange : Color.slotOnScene.opacity(0.6))
+                        .foregroundStyle(step < stars ? Color.foxOrange : Color.foxLine)
                 }
             }
             .accessibilityHidden(true)
@@ -191,6 +227,8 @@ struct AnswerArea: View {
     let correct: Int
     let language: String
     let pick: Int?
+    /// In einer hellen Kammer brauchen die Knöpfe eine eigene Farbe.
+    var inRoom = false
     let onPick: (Int) -> Void
 
     var body: some View {
@@ -255,17 +293,17 @@ struct AnswerArea: View {
     private func wide(_ title: String, index: Int) -> some View {
         HStack(spacing: 12) {
             Text(title)
-                .font(.fox(.title3, .bold))
-                .multilineTextAlignment(.leading)
+                .font(.fox(.title3, .heavy))
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity)
             if let mark = mark(index) { Image(systemName: mark).font(.fox(.title3, .heavy)) }
         }
         .foregroundStyle(Color.foxInk)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 64)
-        .background(Color.foxSky, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 58)
+        .background(inRoom ? Color.foxSky : Color.room, in: RoundedRectangle(cornerRadius: 29, style: .continuous))
         .opacity(isFaded(index) ? 0.45 : 1)
         .contentShape(Rectangle())
     }

@@ -2,11 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fund im Album: großer Sticker, Schutzsatz, Erklärung, „Wusstest du?“, Merkmale, Fragen, Rätsel, Aufgabe.
-/// Direkt nach dem Einkleben (`isNew`) ist das die nächste Seite, später öffnet man sie aus dem Album.
+/// Ein Fund im Bau: groß in seiner Kammer, darunter Schutzsatz, Erklärung, „Wusstest du?“, Merkmale, Fragen, Rätsel, Aufgabe.
+/// Direkt nach dem Heimtragen (`isNew`) fällt er durch den Gang herein, später öffnet man die Seite aus dem Bau.
 struct FindDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(BadgeStore.self) private var badges
     @State private var reader = ReadAloud()
     @State private var picks: [Int: Int] = [:]
@@ -18,8 +19,8 @@ struct FindDetailView: View {
     var onAgain: (() -> Void)?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
+        BurrowPage(header: { Color.clear.frame(height: 8) }, content: {
+            VStack(spacing: 20) {
                 stage
                 VStack(alignment: .leading, spacing: 28) {
                     head
@@ -28,30 +29,29 @@ struct FindDetailView: View {
                         Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
+                .padding(.horizontal, 30)
+                .padding(.top, 36)
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
-                .background(Color.foxPaper)
+                .chamber(seed: 8)
+                .overlay(alignment: .top) { Tunnel(gap: 28).offset(y: -34) }
             }
-        }
-        .scrollIndicators(.hidden)
-        .topBar(find.category.sky)
+        })
+        .topBar(.burrowSky)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isNew { newButtons }
         }
-        .background {
-            // Oben Himmel, falls die Seite über den Anfang hinaus gezogen wird, sonst Papier.
-            VStack(spacing: 0) {
-                find.category.sky.frame(height: 240)
-                Color.foxPaper
-            }
-            .ignoresSafeArea()
-        }
-        .toolbarBackground(find.category.sky, for: .navigationBar)
+        .toolbarBackground(Color.burrowSky, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(isNew ? 0.15 : 0)) { stuck = true }
+            guard isNew, !stuck else { return }
+            if reduceMotion {
+                withAnimation(.easeInOut(duration: 0.3)) { stuck = true }
+            } else {
+                withAnimation(.spring(response: 0.6, dampingFraction: 0.62).delay(0.15)) { stuck = true }
+                // Spürbar, wenn er unten ankommt.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Haptics.tap() }
+            }
         }
         .onDisappear { reader.stop() }
         .fullScreenCover(isPresented: $showDeleteGate) {
@@ -64,13 +64,19 @@ struct FindDetailView: View {
         }
     }
 
-    /// Der Sticker in der Landschaft seines Themas.
+    /// Der Fund in seiner Kammer, durch den Gang mit der Wiese verbunden.
     private var stage: some View {
-        StickerStage(theme: find.category, height: isNew ? 290 : 270) {
-            FindSticker(find: find, size: 210)
-                .scaleEffect(stuck || !isNew ? 1 : 1.5)
-                .opacity(stuck || !isNew ? 1 : 0)
-        }
+        let landed = stuck || !isNew
+        return FindSticker(find: find, size: 200)
+            .scaleEffect(landed || reduceMotion ? 1 : 0.4)
+            .offset(y: landed || reduceMotion ? 0 : -210)
+            .opacity(landed ? 1 : 0)
+            .padding(.top, 26)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity)
+            .chamber(seed: 4)
+            .overlay(alignment: .top) { Tunnel(width: 50, gap: 28, mouthTop: false).offset(y: -34) }
+            .zIndex(1)
     }
 
     private var head: some View {
@@ -96,14 +102,14 @@ struct FindDetailView: View {
 
     @ViewBuilder private func details(_ analysis: FindAnalysis) -> some View {
         let language = analysis.textLanguage
-        if let note = analysis.safetyText { WarningBand(level: analysis.effectiveSafety, text: note) }
+        if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
         if !analysis.explanation.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 Text(analysis.explanation.joined(separator: " "))
                     .font(.fox(.title3, .medium))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
-                ReadButton(reader: reader, parts: readParts(analysis))
+                ReadCapsule(reader: reader, parts: readParts(analysis))
             }
             .foregroundStyle(Color.foxInk)
         }
@@ -168,7 +174,7 @@ struct FindDetailView: View {
                 Spacer()
                 SpeakerButton { reader.toggle(([item.question] + item.options).map { .init($0, language: language) }) }
             }
-            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index]) { choice in
+            AnswerArea(options: item.options, correct: item.correct, language: language, pick: picks[index], inRoom: true) { choice in
                 picks[index] = choice
                 let right = choice == item.correct
                 find.quizAsked += 1
@@ -186,20 +192,19 @@ struct FindDetailView: View {
     }
 
     private var newButtons: some View {
-        HStack(spacing: 12) {
-            Button(T("result.again")) { onAgain?() }.buttonStyle(SkyButtonStyle(height: 60))
-            Button(T("result.done")) { onDone?() }.buttonStyle(FoxButtonStyle(height: 60))
+        EarthFooter {
+            HStack(spacing: 12) {
+                Button(T("result.again")) { onAgain?() }.buttonStyle(SkyButtonStyle(height: 60))
+                Button(T("result.done")) { onDone?() }.buttonStyle(FoxButtonStyle(height: 60))
+            }
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 10)
-        .background(Color.foxPaper.ignoresSafeArea())
     }
 
     private func remove() {
         reader.stop()
         let doomed = find
         Task { @MainActor in
-            // Erst schließt sich die Sperre, dann geht es zurück ins Album, und erst dann wird gelöscht:
+            // Erst schließt sich die Sperre, dann geht es zurück in den Bau, und erst dann wird gelöscht:
             // So greift keine offene Ansicht mehr auf den Fund zu.
             try? await Task.sleep(nanoseconds: 500_000_000)
             dismiss()
@@ -229,7 +234,7 @@ struct SpeakerButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "speaker.wave.2.fill")
+            Image(systemName: "speaker.wave.2")
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(Color.foxAccentText)
                 .frame(width: 44, height: 44)

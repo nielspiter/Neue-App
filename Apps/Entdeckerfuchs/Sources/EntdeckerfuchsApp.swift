@@ -9,6 +9,9 @@ struct EntdeckerfuchsApp: App {
     @AppStorage(AppLang.key) private var language = ""
     /// Zählt „Alle Daten löschen“: Danach baut sich die App neu auf und kennt keine alten Antworten mehr.
     @AppStorage(Prefs.resets) private var resets = 0
+    @AppStorage(Prefs.seenWelcome) private var seenWelcome = false
+    /// Stand der Einrichtung, gespeichert vom Kern (0 = Fragebogen noch offen).
+    @AppStorage("core.stage") private var coreStage = 0
 
     init() {
         ExplorerBook.removeOldFiles()
@@ -24,19 +27,29 @@ struct EntdeckerfuchsApp: App {
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.result())
         // Die Bezahlseite des Kerns bleibt immer zu: Diese App zeigt ihre eigene, nur hinter der Elternsperre.
         core.isPaywallPresented = false
+        // Bildschirmfotos: `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion` gleich die Fragen.
+        if ShotArgs.string("shotStage") == "0" {
+            UserDefaults.standard.set(ShotArgs.string("shotQuestion") != nil, forKey: Prefs.seenWelcome)
+        }
         return core
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                // Platz "persönlicher Plan": hier richten die Eltern die App ein (Elternsperre, Zustimmung).
-                plan: { _, next in ParentSetupView(onContinue: next) },
-                main: { RootView() }
-            )
+            Group {
+                if coreStage == 0, !seenWelcome {
+                    WelcomePage { withAnimation(.easeInOut) { seenWelcome = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        // Platz "persönlicher Plan": hier richten die Eltern die App ein (Elternsperre, Zustimmung).
+                        plan: { _, next in ParentSetupView(onContinue: next) },
+                        main: { RootView() }
+                    )
+                }
+            }
             // Neue Sprache oder alles gelöscht: alle Ansichten neu aufbauen.
             .id("\(language)-\(resets)")
             .environment(core)

@@ -81,10 +81,10 @@ struct DiscoverFlow: View {
                     .buttonStyle(QuietButtonStyle(onScene: true))
             })
         case .person:
-            RefusalView(title: T("person.title"), message: T("person.body"), sleeping: false,
+            RefusalView(title: T("person.title"), message: T("person.body"),
                         mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
         case .notChecked:
-            RefusalView(title: T("notchecked.title"), message: T("notchecked.body"), sleeping: false,
+            RefusalView(title: T("notchecked.title"), message: T("notchecked.body"),
                         mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
         case .thinking(let image):
             ThinkingView(image: image, onCancel: {
@@ -107,16 +107,16 @@ struct DiscoverFlow: View {
     private var closeRow: some View {
         HStack {
             Spacer()
-            CloseButton(onScene: true) { onClose(false) }
+            CloseButton { onClose(false) }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.horizontal, 20)
+        .padding(.top, 6)
     }
 
     // MARK: Vor der Kamera
 
     private var intro: some View {
-        MessagePage(title: T("intro.title"), stand: 0.36, top: { closeRow }, extra: {
+        MessagePage(title: T("intro.title"), stand: 0.32, top: { closeRow }, extra: {
             VStack(alignment: .leading, spacing: 14) {
                 rule("camera.fill", T("intro.rule.things"))
                 rule("person.fill.xmark", T("intro.rule.people"))
@@ -161,6 +161,9 @@ struct DiscoverFlow: View {
         guard case .intro = phase else { return }
         if let shot = ShotArgs.string("shotCamera") {
             if shot == "denied" { phase = .cameraDenied }
+        } else if ShotArgs.flag("shotThinking") {
+            // Bildschirmfoto: beim Hinschauen stehen bleiben, nichts wird gesendet.
+            if let photo = DemoData.photo("demo-kaefer") { phase = .thinking(photo) }
         } else if isScreenshot {
             if let photo = DemoData.photo("demo-kaefer") { send(photo) }
         } else if let waiting, let data = try? Data(contentsOf: waiting), let image = UIImage(data: data) {
@@ -287,8 +290,9 @@ struct DiscoverFlow: View {
     }
 }
 
-/// Der Fuchs denkt nach: Das Foto liegt als runder Sticker da, der Fuchs schaut es sich an.
+/// Der Fuchs denkt nach: Er sitzt vor dem Foto und schaut es sich an.
 struct ThinkingView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let image: UIImage
     let onCancel: () -> Void
     @State private var line = 0
@@ -298,56 +302,69 @@ struct ThinkingView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let foot = proxy.size.height * 0.6
-            VStack(spacing: 20) {
-                ZStack(alignment: .bottomTrailing) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 230, height: 230)
-                        .clipShape(Circle())
-                        .overlay(Circle().strokeBorder(.white, lineWidth: 9))
-                        .shadow(color: Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(0.18), radius: 6, x: 0, y: 3)
-                        .rotationEffect(.degrees(-4))
-                        .padding(.bottom, 60)
-                        .accessibilityHidden(true)
-                    FoxView(size: 140, thinking: true).offset(x: 44)
-                }
-                .frame(height: foot, alignment: .bottom)
-                Text(lines[line % lines.count])
-                    .font(.fox(.title2, .heavy))
-                    .foregroundStyle(Color.foxInk)
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle(onScene: true))
+            let height = proxy.size.height
+            let ground = height * (typeSize.isAccessibilitySize ? 0.5 : 0.69)
+            let fox = min(240, ground * 0.4)
+            ZStack(alignment: .top) {
+                // Breite fest: Ein Querformat-Foto darf die Seite nicht auseinanderziehen.
+                Color.earth
+                    .frame(width: proxy.size.width, height: ground + 40)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .overlay(alignment: .top) {
+                        // Die Uhr bleibt auf jedem Foto lesbar.
+                        LinearGradient(colors: [Color.black.opacity(0.5), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 120)
+                    }
+                    .clipped()
+                    .accessibilityHidden(true)
+                Meadow(hill: Hill(left: 34, top: 6, right: 36), tufts: [0.07, 0.13, 0.3, 0.64, 0.84, 0.93])
+                    .frame(height: height - ground)
+                    .offset(y: ground)
+                FoxView(pose: .back, width: fox, thinking: true)
+                    .offset(y: ground + 10 - fox * 220 / 250)
+                words
+                    .frame(height: height - ground - 46)
+                    .offset(y: ground + 46)
             }
-            .padding(.horizontal, 28)
-            .padding(.bottom, 12)
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .background { Meadow(horizon: foot + proxy.safeAreaInsets.top - 22).ignoresSafeArea() }
+            .frame(width: proxy.size.width, height: height, alignment: .top)
         }
+        .ignoresSafeArea()
+        .background(Color.earth.ignoresSafeArea())
         .onReceive(timer) { _ in line += 1 }
+    }
+
+    private var words: some View {
+        VStack(spacing: 12) {
+            Text(lines[line % lines.count])
+                .font(.fox(.title, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.5)
+                .frame(maxHeight: .infinity)
+            Button(T("common.cancel"), action: onCancel)
+                .buttonStyle(SkyButtonStyle(height: 52))
+                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 200)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 40)
     }
 }
 
-/// Freundliche Ablehnung (Mensch auf dem Foto, unklares Foto, ungeeignetes Motiv, heute keine Entdeckung mehr).
+/// Freundliche Ablehnung oder Hinweis mit einem Haupt- und einem Nebenknopf.
 struct RefusalView: View {
     let title: String
     let message: String
-    var sleeping = false
     let mainTitle: String
     let main: () -> Void
     let secondTitle: String
     let second: () -> Void
 
     var body: some View {
-        MessagePage(title: title, message: message, sleeping: sleeping, top: { EmptyView() }, extra: { EmptyView() }, buttons: {
+        MessagePage(title: title, message: message, top: { EmptyView() }, extra: { EmptyView() }, buttons: {
             Button(mainTitle, action: main).buttonStyle(FoxButtonStyle())
             Button(secondTitle, action: second).buttonStyle(QuietButtonStyle(onScene: true))
         })
-        // Schläft der Fuchs, ist es auf seiner Wiese immer Nacht.
-        .preferredColorScheme(sleeping ? .dark : nil)
     }
 }
 

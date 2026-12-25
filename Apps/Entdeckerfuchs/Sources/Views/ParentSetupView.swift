@@ -3,7 +3,7 @@ import StoreKit
 import PhotoCore
 
 /// Einrichtung durch die Eltern (Platz "persönlicher Plan" im Einstieg): immer erst die Elternsperre, dann die Zustimmung
-/// zur KI-Auswertung mit Namen der Dienste, der Preis-Hinweis und die Foto-Einstellung fürs Album.
+/// zur KI-Auswertung mit Namen der Dienste, der Preis-Hinweis und die Foto-Einstellung für den Bau.
 struct ParentSetupView: View {
     let onContinue: () -> Void
 
@@ -22,12 +22,20 @@ struct ConsentView: View {
     let onDone: () -> Void
 
     var body: some View {
-        ScrollView {
+        BurrowPage(header: {
+            Text(T("consent.title"))
+                .font(.fox(.largeTitle, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
+                .accessibilityAddTraits(.isHeader)
+        }, content: {
             VStack(alignment: .leading, spacing: 24) {
-                Text(T("consent.title"))
-                    .font(.fox(.largeTitle, .heavy))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
                 point(T("consent.photo.title"), T("consent.photo", AppRecipe.aiService.name))
                 point(T("consent.people.title"), T("consent.people"))
                 point(T("consent.ai.title"), T("consent.ai"))
@@ -36,24 +44,23 @@ struct ConsentView: View {
                 Text(T("consent.footer")).font(.fox(.footnote)).foregroundStyle(Color.foxQuiet)
             }
             .foregroundStyle(Color.foxInk)
-            .padding(24)
-            .padding(.top, 8)
-        }
+            .padding(.horizontal, 30)
+            .padding(.top, 36)
+            .padding(.bottom, 30)
+            .chamber(seed: 3)
+        })
+        .topBar(.burrowSky)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 0) {
+            EarthFooter {
                 Button(T("consent.agree")) {
                     ParentConsent.give(core: core)
                     Haptics.success()
                     onDone()
                 }
-                .buttonStyle(FoxButtonStyle(height: 56))
-                Button(T(showsLater ? "consent.later" : "common.cancel"), action: onDone).buttonStyle(QuietButtonStyle())
+                .buttonStyle(FoxButtonStyle())
+                Button(T(showsLater ? "consent.later" : "common.cancel"), action: onDone).buttonStyle(QuietButtonStyle(onScene: true))
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            .background(Color.foxPaper.ignoresSafeArea())
         }
-        .foxBackground()
         .task { await core.purchases.loadProducts() }
     }
 

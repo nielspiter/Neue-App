@@ -17,7 +17,8 @@ struct FamilyPlanView: View {
         let price: String
         let period: String
         let trialDays: Int
-        var isCheaper = false
+        /// Zweite Zeile: beim Jahresabo der Betrag je Monat, beim Monatsabo „jederzeit kündbar“.
+        let note: String
     }
 
     private struct Notice: Identifiable {
@@ -40,13 +41,13 @@ struct FamilyPlanView: View {
         if showsSamples { return Self.samples }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            let cheaper = purchases.monthly.map { yearly.price / 12 < $0.price } ?? false
+            let perMonth = (yearly.price / 12).formatted(yearly.priceFormatStyle)
             list.append(Offer(id: yearly.id, title: C("plan.yearly"), price: yearly.displayPrice, period: C("period.year"),
-                              trialDays: purchases.trialDays(for: yearly), isCheaper: cheaper))
+                              trialDays: purchases.trialDays(for: yearly), note: T("paywall.permonth", perMonth)))
         }
         if let monthly = purchases.monthly {
             list.append(Offer(id: monthly.id, title: C("plan.monthly"), price: monthly.displayPrice, period: C("period.month"),
-                              trialDays: purchases.trialDays(for: monthly)))
+                              trialDays: purchases.trialDays(for: monthly), note: T("paywall.anytime")))
         }
         return list
     }
@@ -57,58 +58,51 @@ struct FamilyPlanView: View {
         func money(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
         return [
             Offer(id: plan.yearlyID, title: C("plan.yearly"), price: money(plan.sampleYearlyPrice), period: C("period.year"),
-                  trialDays: plan.trialDays, isCheaper: true),
+                  trialDays: plan.trialDays, note: T("paywall.permonth", money(plan.sampleYearlyPrice / 12))),
             Offer(id: plan.monthlyID ?? "", title: C("plan.monthly"), price: money(plan.sampleMonthlyPrice), period: C("period.month"),
-                  trialDays: plan.trialDays)
+                  trialDays: plan.trialDays, note: T("paywall.anytime"))
         ]
     }
 
     var body: some View {
+        let big = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 0) {
-                    hero
+                    title
+                    scene(big: big)
                     VStack(spacing: 14) {
-                        Text(T("paywall.headline"))
-                            .font(.fox(.title, .heavy))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        VStack(alignment: .leading, spacing: 10) {
-                            comparison(["ladybird", "cat", "perch", "dandelion", "watch"], T("paywall.l1"), .bold)
-                            comparison(["ladybird", "cat", "perch"], T("paywall.l2", AppRecipe.freePerDay), .medium)
+                        // Bei großer Schrift steht der Preis zuerst, damit er ohne Rollen zu sehen ist.
+                        if big {
+                            plansRoom.overlay { entrance }
+                            fine
+                            gratisRoom
+                            linkRow
+                        } else {
+                            gratisRoom.overlay { entrance }
+                            plansRoom
+                            fine
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(T("paywall.l3"))
-                            .font(.fox(.subheadline, .medium))
-                            .foregroundStyle(Color.foxQuiet)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                        plans
-                        if typeSize.isAccessibilitySize { smallPrint }
                     }
-                    .foregroundStyle(Color.foxInk)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
-                    .background(Color.foxPaper)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 20)
+                    .background(Color.earth)
                 }
+                .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 6) {
+            .background(Color.earth)
+            EarthFooter(spacing: 0) {
                 buyButton
-                if !typeSize.isAccessibilitySize { smallPrint }
+                if !big { linkRow }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
-            .background(Color.foxPaper.ignoresSafeArea())
         }
-        .topBar(.meadowSky)
+        .topBar(.burrowSky)
         .overlay(alignment: .topTrailing) {
-            CloseButton(onScene: true, action: onClose).padding(.trailing, 16).padding(.top, 4)
+            CloseButton(action: onClose).padding(.trailing, 20).padding(.top, 2)
         }
-        .foxBackground()
+        .background { SkyAndEarth() }
         .task {
             guard !showsSamples else {
                 promise = .ifAllowed
@@ -124,56 +118,101 @@ struct FamilyPlanView: View {
         }
     }
 
-    /// Der Fuchs auf seiner Wiese mit zwei Stickern: dieselben, die jedes Kind sammelt.
-    private var hero: some View {
-        Meadow(horizon: 128)
-            .frame(height: 188)
-            .overlay(alignment: .bottom) { HillEdge().fill(Color.foxPaper).frame(height: 34) }
-            .overlay(alignment: .top) {
-                ZStack(alignment: .bottom) {
-                    HStack {
-                        heroSticker("ladybird", size: 76, tilt: -6)
-                        Spacer(minLength: 0)
-                        heroSticker("cat", size: 82, tilt: 5)
-                    }
-                    .padding(.horizontal, 34)
-                    FoxView(size: 142)
-                }
-                .padding(.top, 14)
-            }
-            .accessibilityHidden(true)
+    private var title: some View {
+        Text(T("paywall.headline"))
+            .font(.fox(.largeTitle, .heavy))
+            .foregroundStyle(Color.foxInk)
+            .minimumScaleFactor(0.6)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 20)
+            .padding(.trailing, 76)
+            .padding(.top, 4)
+            .background(Color.burrowSky)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    @ViewBuilder private func heroSticker(_ name: String, size: CGFloat, tilt: Double) -> some View {
-        if let image = HeroStickers.image(name) { StickerImage(image: image, size: size, tilt: tilt) }
-    }
-
-    /// Viele Sticker gegen drei: Der Unterschied ist zu sehen, bevor man ihn liest.
-    @ViewBuilder private func comparison(_ stickers: [String], _ text: String, _ weight: Font.Weight) -> some View {
-        let label = Text(text).font(.fox(.body, weight)).fixedSize(horizontal: false, vertical: true)
-        let pile = HStack(spacing: -25) {
-            ForEach(Array(stickers.enumerated()), id: \.offset) { index, name in
-                heroSticker(name, size: 42, tilt: StickerMaker.tilt(seed: index))
+    /// Der Fuchs auf der Wiese sagt, was das Abo bringt. Bei großer Schrift steht der Satz weiter unten.
+    private func scene(big: Bool) -> some View {
+        HillStage(height: big ? 104 : 142, tufts: [0.05, 0.13, 0.29, 0.95]) {
+            HStack(alignment: .bottom, spacing: 12) {
+                FoxView(pose: .stand, width: big ? 90 : 132, look: CGPoint(x: 1, y: 0.2))
+                    .padding(.bottom, -3)
+                if big { Spacer(minLength: 0) } else { unlimited.padding(.bottom, 30) }
             }
+            .padding(.leading, 18)
+            .padding(.trailing, 16)
         }
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 4) {
-                pile
-                label
+    }
+
+    private var unlimited: some View {
+        Text(T("paywall.unlimited"))
+            .font(.fox(.headline, .heavy))
+            .foregroundStyle(Color.foxInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Was ohne Abo bleibt: drei Funde am Tag, für immer gratis.
+    private var gratisRoom: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        return layout {
+            if typeSize.isAccessibilitySize { unlimited }
+            HStack(spacing: 8) {
+                ForEach(["ladybird", "cat", "dandelion"], id: \.self) { name in
+                    if let image = HeroStickers.image(name) {
+                        StickerImage(image: image, size: 66, tilt: name == "ladybird" ? -5 : name == "cat" ? 3 : -3)
+                    }
+                }
             }
-        } else {
-            HStack(spacing: 12) {
-                pile.frame(width: 112, alignment: .leading)
-                label
-            }
+            Text(T("paywall.inside", AppRecipe.freePerDay))
+                .font(.fox(.headline, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 26)
+        .padding(.bottom, 20)
+        .chamber(seed: 4)
+    }
+
+    /// Gang von der Wiese in die oberste Kammer.
+    private var entrance: some View {
+        GeometryReader { place in
+            Tunnel(width: 46, gap: 37, mouthTop: false).position(x: place.size.width * 0.82, y: -14)
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Abbuchung, Verlängerung, Kündigung und Erinnerung zum gewählten Abo.
+    @ViewBuilder private var fine: some View {
+        if let offer = selected {
+            Text(finePrint(offer))
+                .font(.fox(.footnote, .semibold))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
         }
     }
 
     // MARK: Auswahl
 
+    private var plansRoom: some View {
+        plans
+            .foregroundStyle(Color.foxInk)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 28)
+            .padding(.top, 20)
+            .padding(.bottom, 14)
+            .chamber(seed: 8)
+    }
+
     @ViewBuilder private var plans: some View {
         if purchases.hasAccess, !showsSamples {
-            Text(T("paywall.active")).font(.fox(.headline, .bold)).multilineTextAlignment(.center)
+            Text(T("paywall.active")).font(.fox(.headline, .bold)).multilineTextAlignment(.center).padding(.vertical, 16)
         } else if offers.isEmpty {
             if purchases.isLoading {
                 ProgressView().frame(minHeight: 80)
@@ -182,9 +221,15 @@ struct FamilyPlanView: View {
                     Text(C("paywall.unavailable")).font(.fox(.body)).foregroundStyle(Color.foxQuiet).multilineTextAlignment(.center)
                     Button(C("common.retry")) { Task { await purchases.reloadProducts() } }.buttonStyle(SkyButtonStyle())
                 }
+                .padding(.vertical, 8)
             }
         } else {
-            VStack(spacing: 10) { ForEach(offers) { planRow($0) } }
+            VStack(spacing: 0) {
+                ForEach(Array(offers.enumerated()), id: \.element.id) { index, offer in
+                    if index > 0 { Rectangle().fill(Color.foxLine).frame(height: 1).padding(.leading, typeSize.isAccessibilitySize ? 0 : 38) }
+                    planRow(offer)
+                }
+            }
         }
     }
 
@@ -199,31 +244,24 @@ struct FamilyPlanView: View {
             row {
                 Image(systemName: active ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(active ? Color.foxAccentText : Color.foxLine)
+                    .foregroundStyle(active ? Color.foxAccentText : Color.foxOutline)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(offer.title).font(.fox(.headline, .bold))
-                    if offer.trialDays > 0 || offer.isCheaper {
-                        Text(offer.trialDays > 0 ? C("plan.trialNote", offer.trialDays) : C("plan.cheaperPerMonth"))
-                            .font(.fox(.subheadline))
-                            .foregroundStyle(Color.foxQuiet)
-                            .multilineTextAlignment(.leading)
-                    }
+                    Text(offer.title).font(.fox(.headline, .heavy))
+                    Text(offer.note)
+                        .font(.fox(.subheadline, .semibold))
+                        .foregroundStyle(Color.foxQuiet)
+                        .multilineTextAlignment(.leading)
                 }
                 if !big { Spacer(minLength: 8) }
                 VStack(alignment: big ? .leading : .trailing, spacing: 2) {
-                    Text(offer.price).font(.fox(.headline, .bold))
-                    Text(C("plan.per", offer.period)).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
+                    Text(offer.price).font(.fox(.headline, .heavy))
+                    Text(C("plan.per", offer.period)).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxQuiet)
                 }
                 .fixedSize(horizontal: !big, vertical: false)
             }
             .foregroundStyle(Color.foxInk)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(active ? Color.foxOrange : Color.foxLine, lineWidth: active ? 2.5 : 1.5)
-            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -235,38 +273,23 @@ struct FamilyPlanView: View {
 
     private var buyButton: some View {
         Button(action: buy) {
-            VStack(spacing: 2) {
-                if let offer = selected {
-                    if offer.trialDays > 0 {
-                        Text(C("paywall.cta.trial", offer.trialDays))
-                        Text(C("paywall.cta.then", offer.price, offer.period)).font(.fox(.subheadline, .semibold))
-                    } else {
-                        Text(C("paywall.cta.price", offer.price, offer.period))
-                    }
-                } else {
-                    Text(C("paywall.cta.start"))
-                }
+            // Preis, Abbuchung und Kündigung stehen direkt darüber und wechseln mit der Auswahl.
+            if let offer = selected {
+                Text(offer.trialDays > 0 ? C("paywall.cta.trial", offer.trialDays) : C("paywall.cta.price", offer.price, offer.period))
+            } else {
+                Text(C("paywall.cta.start"))
             }
         }
-        .buttonStyle(FoxButtonStyle(height: 60))
+        .buttonStyle(FoxButtonStyle())
         // Der Knopf bleibt ein Knopf: Bei den größten Schriften füllt er nicht die halbe Seite und kürzt keinen Preis.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(busy || selected == nil || (purchases.hasAccess && !showsSamples))
     }
 
-    private var smallPrint: some View {
-        VStack(spacing: 4) {
-            if let offer = selected {
-                Text(finePrint(offer))
-                    .font(.fox(.caption))
-                    .foregroundStyle(Color.foxQuiet)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 18) { links }
-                VStack(spacing: 0) { links }
-            }
+    private var linkRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { links }
+            VStack(spacing: 0) { links }
         }
     }
 
@@ -279,8 +302,8 @@ struct FamilyPlanView: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.fox(.footnote, .semibold))
-                .foregroundStyle(Color.foxQuiet)
+                .font(.fox(.footnote, .bold))
+                .foregroundStyle(Color.foxInk)
                 .fixedSize()
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -353,7 +376,7 @@ struct FamilyPlanView: View {
     }
 }
 
-/// Die Beispiel-Sticker der Bezahlseite, einmal gezeichnet.
+/// Die Beispiel-Funde für Begrüßung und Bezahlseite, einmal geladen.
 @MainActor
 enum HeroStickers {
     private static var made: [String: UIImage] = [:]

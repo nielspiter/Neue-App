@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: Foto, Name, Schutzsatz, zwei Sätze vom Fuchs zum Vorlesen. Mehr nicht. Rätsel, Fragen und „Wusstest du?“
-/// kommen, sobald der Sticker im Album klebt.
+/// Ergebnis: Der ausgeschnittene Fund steht auf der Wiese, der Fuchs schnuppert daran. In der Kammer darunter: wie sicher,
+/// Name, Schutzsatz, zwei Sätze zum Vorlesen. Mehr nicht. Rätsel, Fragen und „Wusstest du?“ kommen, sobald der Fund im Bau liegt.
 struct FindResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -26,10 +26,8 @@ struct FindResultView: View {
     @State private var sticker: StickerMaker.Result?
     @State private var saving = false
     @State private var savedFind: Find?
-    /// Das Foto ist weggeblättert: Dann liegt hinter der Uhr Papier statt Bild.
-    @State private var photoGone = false
-    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 36
-    @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 19
 
     /// Bei einer unsicheren Vermutung fragt der Fuchs zuerst nach einem Merkmal.
     private var asksFirst: Bool { analysis.certainty == .guess && !analysis.lookCloser.isEmpty && lookAnswer != true }
@@ -58,48 +56,55 @@ struct FindResultView: View {
     }
 
     private var result: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                photo
-                VStack(alignment: .leading, spacing: 20) {
+        let big = typeSize.isAccessibilitySize
+        return ScrollView {
+            VStack(spacing: 0) {
+                stage(height: big ? 190 : 300)
+                VStack(alignment: .leading, spacing: 16) {
                     title
-                    if let line = analysis.safetyLine { WarningBand(level: analysis.effectiveSafety, text: line) }
+                    if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
                     if asksFirst { question } else { explanation }
-                    VStack(spacing: 0) {
-                        Button(T("result.wrong")) { showWrong = true }.buttonStyle(QuietButtonStyle())
-                        Text(T("result.ai"))
-                            .font(.fox(.footnote))
-                            .foregroundStyle(Color.foxQuiet)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                    }
+                    actions
+                    Text(T("result.ai"))
+                        .font(.fox(.footnote, .semibold))
+                        .foregroundStyle(Color.foxQuiet)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 32)
+                .padding(.top, 28)
+                .padding(.bottom, 26)
+                .chamber(seed: 6)
+                .padding(.horizontal, 12)
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, 24)
+            .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -400) }
         }
         .scrollIndicators(.hidden)
-        .ignoresSafeArea(edges: .top)
-        .topBar(photoGone ? .foxPaper : .clear)
+        .background(Color.earth)
+        .topBar(.burrowSky)
         .overlay(alignment: .topTrailing) {
-            CloseButton(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, 8)
+            CloseButton { onDone(false) }.padding(.trailing, 20).padding(.top, 2)
+        }
+        .overlay(alignment: .topLeading) {
+            // Im Test-Betrieb Pflicht: Das hier ist nicht das eigene Foto.
+            if isDemo { DemoPill().padding(.leading, 20).padding(.top, 8) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button(action: save) { Text(T("result.save")) }
-                .buttonStyle(FoxButtonStyle())
-                .disabled(saving)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 10)
-                .background(Color.foxPaper.ignoresSafeArea())
+            EarthFooter {
+                Button(action: save) { Text(T("result.save")) }
+                    .buttonStyle(FoxButtonStyle())
+                    .disabled(saving)
+            }
         }
-        .foxBackground()
+        .background { SkyAndEarth() }
         .onAppear {
             ShotArgs.markResult()
             if profile.autoRead { reader.speak(readParts) }
         }
         .onDisappear { reader.stop() }
         .task {
-            if keepPhoto, sticker == nil { sticker = await StickerMaker.make(from: image) }
+            if sticker == nil { sticker = await cutout() }
             if ShotArgs.flag("shotStick") { save() }
         }
         .sheet(isPresented: $showWrong) {
@@ -113,77 +118,110 @@ struct FindResultView: View {
     private var readParts: [ReadAloud.Part] {
         let language = analysis.textLanguage
         var parts = [ReadAloud.Part(analysis.name, language: language)]
-        if let line = analysis.safetyLine { parts.append(.init(line + ".")) }
+        if let note = analysis.safetyText { parts.append(.init(note)) }
         if asksFirst {
             parts.append(.init(analysis.lookCloser, language: language))
         } else {
-            parts += analysis.explanation.prefix(2).map { .init($0, language: language) }
+            parts += analysis.explanation.prefix(2).map { ReadAloud.Part($0, language: language) }
         }
         return parts
     }
 
     // MARK: Teile
 
-    private var photo: some View {
-        Color.foxSky
-            .frame(height: 350)
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
-            .clipped()
-            .overlay(alignment: .bottom) { HillEdge().fill(Color.foxPaper).frame(height: 40) }
-            .overlay(alignment: .bottomTrailing) { FoxView(size: 104).padding(.trailing, 16).offset(y: 10) }
-            .background {
-                GeometryReader { place in
-                    Color.clear.onChange(of: place.frame(in: .global).maxY < 90) { _, gone in photoGone = gone }
+    /// Bilder ausgeschaltet: Der Fund ist hier als runder Ausschnitt zu sehen, gespeichert wird er nicht.
+    private func cutout() async -> StickerMaker.Result {
+        // Der Simulator kann nicht freistellen: Bildschirmfotos zeigen dasselbe Motiv, von Hand ausgeschnitten.
+        if ShotArgs.flag("shotScan"), let ready = DemoData.sticker("ladybird") { return .init(image: ready, isCutout: true) }
+        guard keepPhoto else {
+            let photo = image
+            let circle = await Task.detached(priority: .userInitiated) { StickerMaker.round(photo) }.value
+            return .init(image: circle, isCutout: false)
+        }
+        return await StickerMaker.make(from: image)
+    }
+
+    /// Links schnuppert der Fuchs, rechts steht der Fund auf dem Gras.
+    private func stage(height: CGFloat) -> some View {
+        let fox = height * 0.87
+        let find = height * 0.67
+        return HillStage(height: height, tufts: [0.05, 0.93]) {
+            HStack(alignment: .bottom, spacing: -fox * 0.3) {
+                FoxView(pose: .sniff, width: fox, look: CGPoint(x: 1, y: -0.4))
+                    .padding(.bottom, fox * -8 / 330)
+                    .zIndex(1)
+                Group {
+                    if let sticker {
+                        StickerImage(image: sticker.image, size: find, tilt: 4, alignment: .bottom)
+                            .transition(.opacity)
+                    } else {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: find * 0.9, height: find * 0.9)
+                            .clipShape(Circle())
+                    }
                 }
+                .frame(width: find, height: find, alignment: .bottom)
+                .animation(.easeInOut(duration: 0.25), value: sticker != nil)
+                .accessibilityElement()
+                .accessibilityLabel(analysis.name)
+                .accessibilityAddTraits(.isImage)
             }
-            .accessibilityElement()
-            .accessibilityLabel(analysis.name)
-            .accessibilityAddTraits(.isImage)
+        }
     }
 
     private var title: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if isDemo { DemoPill() }
-            name
-            certainty
-        }
-    }
-
-    /// In einer Zeile, nie getrennt; nur bei den sehr großen Schriften darf der Name umbrechen.
-    private var name: some View {
-        Text(analysis.name)
-            .font(.system(size: nameSize, weight: .heavy, design: .rounded))
-            .foregroundStyle(Color.foxInk)
-            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-            .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.5 : 0.6)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var certainty: some View {
-        HStack(spacing: 5) {
-            ForEach(1...3, id: \.self) { step in
-                Image(systemName: "pawprint.fill")
-                    .foregroundStyle(step <= analysis.certainty.paws ? Color.foxAccentText : Color.foxLine)
-            }
-            Text(analysis.certainty.title)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(analysis.certainty.lead(name: analysis.name, displayName: analysis.displayName))
+                .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxQuiet)
-                .padding(.leading, 4)
+                .fixedSize(horizontal: false, vertical: true)
+            // Bricht nie mitten im Wort um: Erst wird der Name kleiner, dann nimmt er eine zweite Zeile.
+            Text(analysis.name)
+                .font(.system(size: nameSize, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.foxInk)
+                .lineLimit(analysis.name.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.4)
+                .accessibilityAddTraits(.isHeader)
         }
-        .font(.fox(.headline, .bold))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(analysis.certainty.title)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
-    private var explanation: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if !analysis.explanation.isEmpty {
-                Text(analysis.explanation.prefix(2).joined(separator: " "))
-                    .font(.system(size: textSize, weight: .medium, design: .rounded))
-                    .lineSpacing(3)
-                    .foregroundStyle(Color.foxInk)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// „Vorlesen“ und „Das stimmt nicht“ nebeneinander, bei großer Schrift untereinander.
+    private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                ReadCapsule(reader: reader, parts: readParts).fixedSize()
+                Spacer(minLength: 0)
+                wrongButton.fixedSize()
             }
-            ReadButton(reader: reader, parts: readParts)
+            VStack(alignment: .leading, spacing: 4) {
+                ReadCapsule(reader: reader, parts: readParts)
+                wrongButton
+            }
+        }
+    }
+
+    private var wrongButton: some View {
+        Button { showWrong = true } label: {
+            Text(T("result.wrong"))
+                .font(.fox(.callout, .heavy))
+                .foregroundStyle(Color.foxQuiet)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var explanation: some View {
+        if !analysis.explanation.isEmpty {
+            Text(analysis.explanation.prefix(2).joined(separator: " "))
+                .font(.system(size: textSize, weight: .semibold, design: .rounded))
+                .lineSpacing(2)
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -195,15 +233,15 @@ struct FindResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if lookAnswer == nil {
                 HStack(spacing: 12) {
-                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 64))
-                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 64))
+                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 60))
+                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 60))
                 }
             } else if let onReask, !analysis.alternative.isEmpty {
                 Button(T("result.look.again")) {
                     reader.stop()
                     onReask(analysis.alternative)
                 }
-                .buttonStyle(SkyButtonStyle(height: 64))
+                .buttonStyle(SkyButtonStyle(height: 60))
             }
         }
     }
@@ -234,7 +272,7 @@ struct FindResultView: View {
         Task { @MainActor in
             var picture: UIImage?
             if keepPhoto {
-                if let ready = sticker { picture = ready.image } else { picture = await StickerMaker.make(from: image).image }
+                if let sticker { picture = sticker.image } else { picture = await cutout().image }
             }
             let find = Self.stick(final, picture: picture?.pngData(), context: context)
             Achievements.evaluate(context: context, badges: badges)
@@ -244,7 +282,7 @@ struct FindResultView: View {
         }
     }
 
-    /// Gleiches Ding = gleicher Album-Eintrag: Er zählt mit, wie oft es gefunden wurde, und behält den ersten Tag.
+    /// Gleiches Ding = gleicher Eintrag im Bau: Er zählt mit, wie oft es gefunden wurde, und behält den ersten Tag.
     @MainActor
     static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now) -> Find {
         let name = analysis.name
@@ -326,7 +364,8 @@ struct WrongNameSheet: View {
                     .font(.fox(.title3, .semibold))
                     .padding(.horizontal, 16)
                     .frame(minHeight: 56)
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
+                    .background(Color.room, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.foxOutline, lineWidth: 1.5))
                 if canReask {
                     Button(T("result.wrong.reask")) { ask() }
                         .buttonStyle(FoxButtonStyle(height: 56))
@@ -369,33 +408,23 @@ struct WrongNameSheet: View {
     }
 }
 
-/// Eine Zeile Schutz, immer gleich gestaltet.
-struct WarningBand: View {
+/// Der Schutzsatz, immer gleich gestaltet: Zeichen in der Aktionsfarbe, kräftige Schrift.
+struct SafetyLine: View {
     let level: SafetyLevel
     let text: String
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: level.symbol).font(.fox(.headline, .bold))
-            Text(text).font(.fox(.headline, .bold)).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+            Image(systemName: level.symbol)
+                .font(.fox(.title3, .bold))
+                .foregroundStyle(Color.foxAccentText)
+                .frame(minWidth: 28)
+            Text(text)
+                .font(.fox(.headline, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(Color.foxWarnText)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.foxWarnFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-struct ReadButton: View {
-    let reader: ReadAloud
-    let parts: [ReadAloud.Part]
-
-    var body: some View {
-        Button { reader.toggle(parts) } label: {
-            Label(reader.isSpeaking ? T("read.stop") : T("read.start"), systemImage: reader.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
-        }
-        .buttonStyle(SkyButtonStyle())
     }
 }

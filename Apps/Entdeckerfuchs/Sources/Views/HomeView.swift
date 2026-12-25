@@ -2,21 +2,22 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Der Fuchs steht auf seiner Wiese und nennt die Aufgabe des Tages. Vor ihm ist ein Platz frei, dorthin kommt der
-/// Sticker, der sie erfüllt. Daneben die zwei neuesten Funde, darunter ein großer Knopf.
+/// Start: die Aufgabe des Tages, darunter der Fuchsbau. Der Fuchs streckt sich aus dem Eingang, in der Kammer neben ihm
+/// liegen die zwei neuesten Funde. Ein großer Knopf macht das Foto.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     @State private var reader = ReadAloud()
     @State private var waiting: [URL] = []
     @State private var today = Date()
-    @ScaledMetric(relativeTo: .title) private var taskSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .largeTitle) private var taskSize: CGFloat = 40
     /// Mit einem Foto, das ohne Internet gewartet hat, sonst `nil`.
     let onDiscover: (URL?) -> Void
     let onParents: () -> Void
 
-    private var mission: Mission { Mission.ofTheDay(today) }
-    /// Der Sticker, der die Aufgabe von heute erfüllt hat.
+    private var mission: Mission { Mission.today(today) }
+    /// Der Fund, der die Aufgabe von heute erfüllt hat.
     private var solution: Find? {
         finds.first { Calendar.current.isDate($0.date, inSameDayAs: today) && mission.isMet(by: $0) }
     }
@@ -24,87 +25,162 @@ struct HomeView: View {
 
     var body: some View {
         let solution = self.solution
+        let speech = solution == nil ? mission.title : T("home.mission.done")
         GeometryReader { proxy in
-            VStack(spacing: 0) {
-                PageHeader(onParents: onParents)
-                content(solution, foxSize: min(205, max(130, proxy.size.height * 0.29)))
-                    .fillsScreenOrScrolls()
-            }
-            .background {
-                Meadow(horizon: proxy.size.height + proxy.safeAreaInsets.top - (waiting.isEmpty ? 208 : 276))
-                    .ignoresSafeArea(edges: .top)
+            if typeSize.isAccessibilitySize {
+                bigPage(speech, solution, width: proxy.size.width)
+            } else {
+                page(speech, solution, size: proxy.size)
             }
         }
-        .topBar(.meadowSky)
+        .background { SkyAndEarth() }
+        .topBar(.burrowSky)
         .followsTheDay($today)
         .onAppear { waiting = PendingPhotos.all() }
         .onDisappear { reader.stop() }
     }
 
-    private func content(_ solution: Find?, foxSize: CGFloat) -> some View {
-        VStack(spacing: 16) {
+    private func page(_ speech: String, _ solution: Find?, size: CGSize) -> some View {
+        // Kopfzeile, Aufgabe, „Vorlesen“ und Knöpfe haben feste Plätze, der Bau bekommt den Rest.
+        let rest = size.height - 312 - (waiting.isEmpty ? 0 : 64)
+        let k = min(1.15, max(0.55, rest / BurrowScene.height))
+        return VStack(spacing: 0) {
+            PageHeader(onParents: onParents)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(speech)
+                    .font(.system(size: taskSize, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.foxInk)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .accessibilityAddTraits(.isHeader)
+                ReadCapsule(reader: reader, parts: [.init(speech)])
+            }
+            .frame(height: 158)
+            .padding(.horizontal, 20)
+            .zIndex(1)
             Spacer(minLength: 0)
-            bubble(solution == nil ? mission.title : T("home.mission.done"))
-            Spacer(minLength: 0)
-            hill(solution, foxSize: foxSize)
-            VStack(spacing: 12) {
-                Button(T("home.go")) { onDiscover(nil) }
-                    .buttonStyle(FoxButtonStyle(height: 68))
-                if let first = waiting.first {
-                    Button(T("home.waiting", waiting.count)) { onDiscover(first) }
-                        .buttonStyle(SkyButtonStyle())
+            BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: size.width, k: k)
+            VStack(spacing: 8) { buttons }
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
+                .padding(.bottom, 20)
+                .background(Color.earth)
+        }
+        .background(Color.burrowSky)
+    }
+
+    /// Sehr große Schrift: Alles rollt, nur der Knopf bleibt stehen.
+    private func bigPage(_ speech: String, _ solution: Find?, width: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            PageHeader(onParents: onParents)
+            ScrollView {
+                VStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(speech)
+                            .font(.fox(.largeTitle, .heavy))
+                            .foregroundStyle(Color.foxInk)
+                            .minimumScaleFactor(0.6)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        ReadCapsule(reader: reader, parts: [.init(speech)])
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 24)
+                    BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: width, k: 0.9)
+                    Color.earth.frame(height: 28)
+                }
+                .background(Color.burrowSky)
+            }
+            .scrollIndicators(.hidden)
+            EarthFooter(spacing: 8) { buttons }
+        }
+        .background(Color.burrowSky)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        let big = typeSize.isAccessibilitySize
+        Button { onDiscover(nil) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "camera")
+                Text(big ? T("home.go.short") : T("home.go")).lineLimit(2).minimumScaleFactor(0.7)
+            }
+        }
+        .buttonStyle(FoxButtonStyle())
+        .accessibilityLabel(T("home.go"))
+        if let first = waiting.first {
+            Button(T("home.waiting", waiting.count)) { onDiscover(first) }
+                .buttonStyle(SkyButtonStyle())
+        }
+    }
+
+    private func others(than solution: Find?) -> [Find] {
+        Array(finds.filter { $0.persistentModelID != solution?.persistentModelID }.prefix(2))
+    }
+}
+
+/// Der Bau auf der Startseite: Wiese mit Eingang, Gang und Kammer. Entwurfsmaß 393 × 400, `k` staucht ihn auf kleinen iPhones.
+struct BurrowScene: View {
+    static let height: CGFloat = 400
+
+    let finds: [Find]
+    let solution: Find?
+    let asleep: Bool
+    let width: CGFloat
+    let k: CGFloat
+
+    private var hill: Hill { Hill(left: 142, top: 102, right: 128, peak: 0.618).scaled(k) }
+    private var entrance: CGFloat { width * 0.618 }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Meadow(hill: hill, tufts: [0.036, 0.107, 0.234, 0.916, 0.967], stones: 12)
+            ChamberBackground(seed: 4)
+                .frame(width: width - 36, height: 192 * k)
+                .offset(x: 18, y: 208 * k)
+            Tunnel(width: 98 * k, gap: 124 * k - 2 * TunnelShape.overlap, mouthTop: false)
+                .offset(x: entrance - 49 * k - 24, y: 102 * k - 4)
+            chamberContent
+            if let solution { found(solution) }
+            if asleep {
+                FoxView(pose: .curl, width: 176 * k)
+                    .offset(x: width - 40 - 176 * k, y: 272 * k)
+            } else {
+                FoxPeek(scale: k)
+                    .offset(x: entrance - FoxPeek.rim.x * k, y: (112 - FoxPeek.rim.y) * k)
+            }
+        }
+        .frame(width: width, height: Self.height * k, alignment: .topLeading)
+    }
+
+    private var chamberContent: some View {
+        VStack(alignment: .leading, spacing: 8 * k) {
+            Text(finds.isEmpty ? T("home.empty") : T("home.recent"))
+                .font(.fox(.callout, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: .infinity, maxHeight: 44 * k, alignment: .leading)
+            HStack(spacing: 6) {
+                ForEach(finds) { find in
+                    FindSticker(find: find, size: 64 * k)
+                        .accessibilityElement()
+                        .accessibilityLabel(find.name)
                 }
             }
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 20)
+        .frame(width: max(60, entrance - 62 * k - 12 - 34), height: 150 * k, alignment: .topLeading)
+        .offset(x: 34, y: 232 * k)
     }
 
-    private func bubble(_ speech: String) -> some View {
-        Button { reader.toggle([.init(speech)]) } label: {
-            FoxBubble {
-                VStack(spacing: 8) {
-                    Text(speech)
-                        .font(.system(size: taskSize, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Color.foxInk)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: reader.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(Color.foxAccentText)
-                        .frame(height: 24)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(speech)
-        .accessibilityHint(T("read.start"))
-    }
-
-    /// Der Fuchs, links und rechts die zwei neuesten Funde, vorn der Platz für heute.
-    private func hill(_ solution: Find?, foxSize: CGFloat) -> some View {
-        let others = finds.filter { $0.persistentModelID != solution?.persistentModelID }
-        return ZStack(alignment: .bottom) {
-            FoxView(size: foxSize, sleeping: asleep)
-                .padding(.bottom, 78)
-            HStack(alignment: .bottom, spacing: 0) {
-                spot(others.first).offset(y: -34)
-                Spacer(minLength: 0)
-                if let solution { sticker(solution, size: 96) } else { EmptySlot(size: 104, color: .slotOnScene) }
-                Spacer(minLength: 0)
-                spot(others.dropFirst().first).offset(y: -48)
-            }
-        }
-    }
-
-    @ViewBuilder private func spot(_ find: Find?) -> some View {
-        if let find { sticker(find, size: 92) } else { Color.clear.frame(width: 92, height: 92) }
-    }
-
-    private func sticker(_ find: Find, size: CGFloat) -> some View {
-        FindSticker(find: find, size: size)
+    /// Die Lösung der Aufgabe liegt auf der Wiese neben dem Eingang.
+    private func found(_ find: Find) -> some View {
+        let x = width * 0.2
+        return FindSticker(find: find, size: 84 * k)
             .accessibilityElement()
             .accessibilityLabel(find.name)
+            .offset(x: x - 42 * k, y: hill.height(at: x, width: width) - 78 * k)
     }
 }

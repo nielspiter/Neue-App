@@ -360,7 +360,8 @@ final class EntdeckerfuchsTests: XCTestCase {
         let german = Set(try table("de").keys)
         XCTAssertGreaterThan(german.count, 300)
         // Schlüssel, die erst zur Laufzeit zusammengesetzt werden.
-        var needed: Set<String> = ["guard.refusal", "badge.done", "badge.open"]
+        var needed: Set<String> = ["guard.refusal", "badge.done", "badge.open",
+                                   "result.lead.sure", "result.lead.fairly_sure", "result.lead.guess"]
         for band in AgeBand.allCases { needed.formUnion(["age.\(band.word)", "q.age.\(band.word).sub"]) }
         needed.formUnion(Interest.allCases.map { "interest.\($0.rawValue)" })
         needed.formUnion(FindCategory.allCases.map { "cat.\($0.rawValue)" })
@@ -460,7 +461,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertEqual(renamed.effectiveSafety, .dontTouch)
     }
 
-    // MARK: Album und Quiz
+    // MARK: Bau und Quiz
 
     @MainActor
     func testSameThingIsCountedInsteadOfDoubled() throws {
@@ -479,11 +480,34 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertFalse(again.analysis?.explanation.isEmpty ?? true)
     }
 
-    func testFreeSlotsAlwaysFillTheRow() {
-        for count in 0...12 {
-            let free = StickerPage.freeSlots(for: count)
-            XCTAssertTrue((1...3).contains(free))
-            XCTAssertEqual((count + free) % 3, 0)
+    /// Jedes Thema hat genau eine Kammer; volle stehen oben, der Fuchs schläft in der ersten leeren.
+    func testRoomsShowEveryThemeOnce() {
+        let counts: [FindCategory: Int] = [.animals: 3, .plants: 1, .tech: 5, .toys: 2]
+        for single in [false, true] {
+            let plan = RoomPlan.make(counts: counts, singleColumn: single)
+            let themes = plan.rows.flatMap(\.themes)
+            XCTAssertEqual(themes.count, FindCategory.allCases.count)
+            XCTAssertEqual(Set(themes), Set(FindCategory.allCases))
+            XCTAssertEqual(Array(themes.prefix(4)), [.animals, .tech, .plants, .toys])
+            XCTAssertEqual(plan.foxRoom, .vehicles)
+            XCTAssertTrue(plan.rows.allSatisfy { $0.themes.count <= (single ? 1 : 2) })
+            XCTAssertTrue(plan.rows[0].isWide)
+        }
+        XCTAssertEqual(RoomPlan.make(counts: [:]).foxRoom, .animals)
+        let full = Dictionary(uniqueKeysWithValues: FindCategory.allCases.map { ($0, 1) })
+        XCTAssertNil(RoomPlan.make(counts: full).foxRoom)
+    }
+
+    /// Falsche Antworten kommen zuerst aus derselben Gruppe: Neben dem Hasen steht der Igel, nicht der Stuhl.
+    func testQuizPrefersAnswersFromTheSameTheme() throws {
+        func thing(_ name: String, _ theme: FindCategory, picture: Bool = false) -> QuizSource {
+            QuizSource(name: name, quiz: [], hasPicture: picture, traits: [], language: "de", category: theme)
+        }
+        let finds = [thing("Stuhl", .home), thing("Hase", .animals, picture: true), thing("Uhr", .tech), thing("Igel", .animals), thing("Fuchs", .animals)]
+        for seed in 0..<10 {
+            let item = try XCTUnwrap(AlbumQuiz.build(from: finds, count: 5, seed: UInt64(seed)).first { $0.kind == .name })
+            XCTAssertEqual(Set(item.options), ["Hase", "Igel", "Fuchs"])
+            XCTAssertEqual(item.options[item.correct], "Hase")
         }
     }
 
@@ -525,7 +549,7 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertTrue(QuizLog.load(defaults: defaults).isEmpty)
     }
 
-    // MARK: Sticker und wartende Fotos
+    // MARK: Ausschnitte und wartende Fotos
 
     func testStickerShapes() async throws {
         let photo = drawn { c in
@@ -535,14 +559,14 @@ final class EntdeckerfuchsTests: XCTestCase {
         let round = StickerMaker.round(photo)
         XCTAssertEqual(round.size, CGSize(width: StickerMaker.side, height: StickerMaker.side))
         XCTAssertEqual(alpha(of: round, x: 2, y: 2), 0, "Ecken sind durchsichtig")
-        XCTAssertEqual(alpha(of: round, x: 220, y: 220), 255)
+        XCTAssertEqual(alpha(of: round, x: 320, y: 320), 255)
         let subject = drawn(CGSize(width: 100, height: 50)) { c in
             c.setFillColor(UIColor.red.cgColor)
             c.fill(CGRect(x: 0, y: 0, width: 100, height: 50))
         }
-        let sticker = StickerMaker.outlined(subject)
+        let sticker = StickerMaker.fitted(subject)
         XCTAssertEqual(max(sticker.size.width, sticker.size.height), StickerMaker.side, accuracy: 1)
-        XCTAssertGreaterThan(sticker.size.width, sticker.size.height, "Form des Motivs bleibt")
+        XCTAssertEqual(sticker.size.width, sticker.size.height * 2, accuracy: 2, "Form des Motivs bleibt, kein Rand kommt dazu")
         XCTAssertTrue(StickerMaker.isClean(subject: CGSize(width: 300, height: 400), photo: CGSize(width: 900, height: 1200)))
         XCTAssertFalse(StickerMaker.isClean(subject: CGSize(width: 900, height: 1200), photo: CGSize(width: 900, height: 1200)))
         XCTAssertFalse(StickerMaker.isClean(subject: CGSize(width: 20, height: 20), photo: CGSize(width: 900, height: 1200)))
@@ -631,8 +655,24 @@ final class EntdeckerfuchsTests: XCTestCase {
         XCTAssertTrue(MissionLog.load(defaults: defaults).isEmpty)
     }
 
-    func testCertaintyIsShownInPaws() {
-        XCTAssertEqual([Certainty.guess, .fairlySure, .sure].map(\.paws), [1, 2, 3])
+    /// Die Sicherheit steht als Satzanfang über dem Namen; ohne bekannten Artikel nur die Sicherheit.
+    func testCertaintyLeadsIntoTheName() {
+        XCTAssertEqual(Certainty.article(name: "Marienkäfer", displayName: "ein Marienkäfer"), "ein")
+        XCTAssertEqual(Certainty.article(name: "beetle", displayName: "A beetle"), "a")
+        XCTAssertNil(Certainty.article(name: "Marienkäfer", displayName: "Marienkäfer"))
+        XCTAssertNil(Certainty.article(name: "Käfer", displayName: "ein roter Käfer"))
+        XCTAssertNil(Certainty.article(name: "Käfer", displayName: "Marienkäfer"))
+        for certainty in [Certainty.sure, .fairlySure, .guess] {
+            XCTAssertEqual(certainty.lead(name: "Bagger", displayName: "Bagger"), certainty.title)
+            XCTAssertTrue(certainty.lead(name: "Bagger", displayName: "ein Bagger").contains("ein"))
+        }
+    }
+
+    @MainActor
+    func testWeekTitleKnowsOneAndNone() {
+        XCTAssertEqual(ParentsView.weekTitle(0), T("parents.week.count.none"))
+        XCTAssertEqual(ParentsView.weekTitle(1), T("parents.week.count.one"))
+        XCTAssertTrue(ParentsView.weekTitle(5).contains("5"))
     }
 
     /// Die Mitteilung vor dem Testende kommt früh genug zum Kündigen und nennt keinen Preis: Auch ein Kind kann sie sehen.

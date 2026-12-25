@@ -5,14 +5,14 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "kids"
 
-    /// Eine Aktionsfarbe, weißer Grund, runde Schrift. Zweite Farbe gleich der ersten = nirgends ein Verlauf.
+    /// Eine Aktionsfarbe, heller Himmel, runde Schrift. Zweite Farbe gleich der ersten = nirgends ein Verlauf.
     static let theme: Theme = {
         var theme = Theme(
             accent: Color(hex: 0xD9480F),
             accentSecondary: Color(hex: 0xD9480F),
             onAccent: .white,
             fontDesign: .rounded,
-            cornerRadius: 22,
+            cornerRadius: 28,
             scanSymbol: "camera.fill",
             surface: .filled,
             buttonShape: .rounded,
@@ -27,7 +27,7 @@ enum AppRecipe {
                 paywall: .comparison
             )
         )
-        theme.page = .foxPaper
+        theme.page = .burrowSky
         theme.accentInk = .foxAccentText
         return theme
     }()
@@ -93,17 +93,9 @@ enum AppRecipe {
         return symbols.map { Badge(id: $0.0, title: T("badge.\($0.0)"), detail: T("badge.\($0.0).d"), systemImage: $0.1) }
     }
 
-    /// Fragebogen für die Eltern: drei kurze Seiten, jede ändert das Ergebnis.
+    /// Fragebogen für die Eltern: drei kurze Seiten, jede ändert das Ergebnis. Davor steht `WelcomePage`.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "Welcome", lines: [
-                    ShowcaseLine(T("q.welcome.b1"), systemImage: "camera.fill"),
-                    ShowcaseLine(T("q.welcome.b2"), systemImage: "speaker.wave.2.fill"),
-                    ShowcaseLine(T("q.welcome.b3"), systemImage: "lock.fill")
-                ], footnote: nil)
-            ),
             OnboardingQuestion(
                 id: "age", title: T("q.age.title"), subtitle: T("q.age.sub"),
                 kind: .choice(AgeBand.allCases.map {
@@ -133,6 +125,7 @@ enum Prefs {
     static let keepPhotos = "kids.keepPhotos"
     static let seenIntro = "kids.seenIntro"
     static let resets = "kids.resets"
+    static let seenWelcome = "kids.seenWelcome"
 }
 
 /// Gratis-Entdeckungen pro Tag. Unbrauchbare Fotos und abgelehnte Fotos zählen nicht.

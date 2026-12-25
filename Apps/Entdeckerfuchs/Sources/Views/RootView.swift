@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: drei Seiten für das Kind (Start, Album, Quiz), dazu oben rechts das Schloss für die Eltern.
+/// Hauptbereich: drei Seiten für das Kind (Start, Bau, Quiz), dazu oben rechts das Schloss für die Eltern.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -16,9 +16,9 @@ struct RootView: View {
         case home, album, quiz
         var symbol: String {
             switch self {
-            case .home: return "house.fill"
-            case .album: return "book.fill"
-            case .quiz: return "questionmark.circle.fill"
+            case .home: return "house"
+            case .album: return "triangle"
+            case .quiz: return "questionmark.circle"
             }
         }
     }
@@ -84,11 +84,10 @@ struct RootView: View {
                     }
                 }
             case .sleeping:
-                RefusalView(
-                    title: T("sleep.title"), message: T("sleep.body", AppRecipe.freePerDay), sleeping: true,
-                    mainTitle: T("common.ok"), main: { cover = nil },
-                    secondTitle: T("sleep.parents"), second: { cover = .plan }
-                )
+                SleepPage(title: T("sleep.title"), message: T("sleep.body", AppRecipe.freePerDay)) {
+                    Button(T("common.ok")) { cover = nil }.buttonStyle(FoxButtonStyle())
+                    Button(T("sleep.parents")) { cover = .plan }.buttonStyle(QuietButtonStyle(onScene: true))
+                }
             case .plan:
                 ParentGated(reason: T("gate.reason.paywall"), onCancel: { cover = nil }) {
                     FamilyPlanView { cover = nil }
@@ -142,8 +141,9 @@ enum ParentSession {
     }
 }
 
-/// Flache Leiste mit drei großen Zielen. Ausgewählt = Aktionsfarbe, sonst dunkel, nie nur an der Farbe erkennbar (Schriftstärke).
+/// Flache Leiste mit drei großen Zielen. Ausgewählt = Aktionsfarbe und kräftige Schrift, nie nur an der Farbe erkennbar.
 struct FoxTabBar: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var selection: RootView.Tab
 
     var body: some View {
@@ -155,14 +155,14 @@ struct FoxTabBar: View {
                     selection = tab
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: tab.symbol).font(.system(size: 28, weight: .semibold)).frame(height: 32)
+                        icon(tab, active: active).frame(height: 30)
                         Text(T("tab.\(tab.rawValue)"))
-                            .font(.system(size: 13, weight: active ? .bold : .medium, design: .rounded))
+                            .font(.system(size: typeSize.isAccessibilitySize ? 17 : 13, weight: active ? .heavy : .semibold, design: .rounded))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(active ? Color.foxAccentText : Color.foxQuiet)
-                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -172,40 +172,108 @@ struct FoxTabBar: View {
                 }
             }
         }
+        .padding(.horizontal, 24)
         .padding(.top, 6)
-        .background(Color.foxPaper.ignoresSafeArea())
-        .overlay(alignment: .top) { Rectangle().fill(Color.foxLine.opacity(0.6)).frame(height: 0.5) }
+        .background(Color.foxBar.ignoresSafeArea())
+    }
+
+    @ViewBuilder private func icon(_ tab: RootView.Tab, active: Bool) -> some View {
+        if tab == .album {
+            BurrowIcon(filled: active).frame(width: 28, height: 28)
+        } else {
+            Image(systemName: tab.symbol).font(.system(size: 25, weight: .semibold))
+        }
     }
 }
 
-/// Kopf jeder Seite: Titel links, Schloss für Eltern rechts.
+/// Zeichen für den Bau: ein Hügel mit Eingang. Ausgewählt ist der Hügel gefüllt.
+struct BurrowIcon: View {
+    let filled: Bool
+
+    var body: some View {
+        let line = StrokeStyle(lineWidth: 2.3, lineCap: .round, lineJoin: .round)
+        ZStack {
+            if filled {
+                BurrowIconShape().fill(style: FillStyle(eoFill: true))
+            } else {
+                BurrowIconShape().stroke(style: line)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct BurrowIconShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let k = rect.width / 28
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * k, y: rect.minY + y * k) }
+        var path = Path()
+        path.move(to: p(2.5, 24.5))
+        path.addCurve(to: p(14, 5.5), control1: p(4, 12), control2: p(9, 5.5))
+        path.addCurve(to: p(25.5, 24.5), control1: p(19, 5.5), control2: p(24, 12))
+        path.closeSubpath()
+        path.move(to: p(9.5, 24.5))
+        path.addLine(to: p(9.5, 20))
+        path.addCurve(to: p(14, 15.5), control1: p(9.5, 17.5), control2: p(11.5, 15.5))
+        path.addCurve(to: p(18.5, 20), control1: p(16.5, 15.5), control2: p(18.5, 17.5))
+        path.addLine(to: p(18.5, 24.5))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Kopf jeder Seite: Titel links, „Eltern“ mit Schloss rechts.
 struct PageHeader: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     var title: String?
     let onParents: () -> Void
 
     var body: some View {
-        HStack(alignment: .center) {
+        let layout = typeSize.isAccessibilitySize && title != nil
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             if let title {
                 Text(title)
-                    .font(.fox(.largeTitle, .heavy))
+                    .font(.system(.largeTitle, design: .rounded, weight: .heavy))
                     .foregroundStyle(Color.foxInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 12)
             Button(action: onParents) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Color.foxQuiet)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                HStack(spacing: 6) {
+                    Image(systemName: "lock")
+                    Text(T("tab.parents")).lineLimit(1)
+                }
+                .font(.fox(.callout, .bold))
+                .foregroundStyle(Color.foxQuiet)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("tab.parents"))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .frame(maxWidth: title == nil ? .infinity : nil, alignment: .trailing)
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
         .padding(.top, 6)
+    }
+}
+
+/// Erste Seite der App: Der Fuchs stellt sich vor, danach sind die Eltern dran.
+struct WelcomePage: View {
+    let onContinue: () -> Void
+
+    var body: some View {
+        MessagePage(title: T("q.welcome.title"), message: T("q.welcome.sub"), stand: 0.43, carries: HeroStickers.image("ladybird"),
+                    top: { EmptyView() }, extra: {
+            Text(T("q.welcome.b3"))
+                .font(.fox(.callout, .semibold))
+                .foregroundStyle(Color.foxQuiet)
+                .fixedSize(horizontal: false, vertical: true)
+        }, buttons: {
+            Button(T("q.welcome.next"), action: onContinue).buttonStyle(FoxButtonStyle())
+        })
     }
 }

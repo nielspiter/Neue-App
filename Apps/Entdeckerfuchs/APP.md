@@ -2,7 +2,7 @@
 
 **Zweck:** Ein Kind fotografiert zusammen mit einem Elternteil ein Ding, ein Tier oder eine Pflanze. Der Fuchs sagt,
 was es ist und wie sicher er sich ist. Dann liest er eine kurze, altersgerechte Erklärung vor, stellt ein Mini-Quiz und
-gibt eine kleine Entdecker-Aufgabe. Der Fund kommt als Sticker ins Sammelalbum.
+gibt eine kleine Entdecker-Aufgabe. Der Fuchs trägt den ausgeschnittenen Fund in seinen Bau.
 
 **Zielgruppe:** Familien mit Kindern von etwa 3 bis 11 Jahren. **Eingerichtet und freigegeben wird die App von den
 Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“).
@@ -12,11 +12,11 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 | Bundle-ID | `com.nielspiter.entdeckerfuchs` |
 | Proxy-ID | `kids` (`proxy/src/recipes/kids.ts`) |
 | Abos | `entdeckerfuchs.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `entdeckerfuchs.premium.monthly` (3,99 €). **Kein Wochenabo.** |
-| Gratis | 3 Entdeckungen pro Tag, für immer (die App zählt selbst). Album, Quiz, Vorlesen, Wochenbericht immer frei. Abgelehnte, unklare und wiederholte Fotos zählen nicht. |
-| Aufbau | Flache Leiste mit drei Zielen (Start, Album, Quiz), Schloss für Eltern oben rechts, eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre |
-| Farben | Eine Aktionsfarbe `#D9480F` (flach), Wiese und neun Themen-Landschaften in hellen Flächen (`Sources/Scenes.swift`), Text auf Papier; SF Rounded; dunkel = Nacht mit Mond |
-| Bildmotiv | Der Hügel: Der Fuchs steht auf seiner Wiese, jedes Album-Thema ist eine Landschaft, auf der die Sticker kleben, Bilder enden unten mit einer Hügelkante. Schläft der Fuchs, ist es Nacht |
-| Markenzeichen | Ausgeschnittene Sticker: Das iPhone schneidet das Motiv aus (Apple Vision), weißer Rand, leicht schief. Findet es kein sauberes Motiv: runder Ausschnitt mit gleichem Rand |
+| Gratis | 3 Entdeckungen pro Tag, für immer (die App zählt selbst). Bau, Quiz, Vorlesen, Wochenbericht immer frei. Abgelehnte, unklare und wiederholte Fotos zählen nicht. |
+| Aufbau | Leiste mit drei Zielen (Start, Bau, Quiz), „Eltern“ mit Schloss oben rechts, eigene Begrüßung vor dem Fragebogen (`WelcomePage`), eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre, Elternbereich mit vier Unterseiten |
+| Farben | Eine Aktionsfarbe `#D9480F` (flach). Himmel `#EFF5FD`, Erde `#C2D0EC`, Kammern weiß, Gras nur als Kante; dunkel = Nacht (`Sources/Scenes.swift`). SF Rounded |
+| Bildmotiv | Der Fuchsbau im Querschnitt: oben die Wiese, darunter Kammern mit Gängen. Jedes Thema ist eine Kammer, der Fuchs steht, schnüffelt, schaut heraus oder schläft (`Views/FoxView.swift`) |
+| Markenzeichen | Das iPhone schneidet den Fund aus (Apple Vision), ohne Rand, mit weichem Schatten, leicht schief. Findet es kein sauberes Motiv: runder Ausschnitt. Einzelheiten: `LEITBILD.md` |
 | Sprachen | Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch; Auswahl im Elternbereich (`entdeckerfuchs.language`), auch für Vorlesen und Antworten |
 
 ## Eigener Nutzen
@@ -26,14 +26,14 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 - **Vorlesen** mit der Stimme des iPhones in der Sprache des Textes (automatisch oder auf Knopfdruck), Satzlänge nach Altersstufe.
 - **Feste Schutzsätze**, unabhängig von der KI: Pilze, Pflanzen, Tiere und alles Gewachsene oder Lebendige bekommen immer den Satz
   der App. Die KI kann die Stufe nur verschärfen. Aussagen wie „essbar“ oder „harmlos“ streicht das iPhone in allen acht Sprachen.
-- **Sticker-Album** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt.
-- **Quiz aus dem eigenen Album** ohne Internet, mit Farbfeldern für Kinder, die noch nicht lesen.
+- **Der Bau** nach Themen, Verlauf, Abzeichen ohne Zeitdruck. Dasselbe Ding zählt als wiedergefunden, nicht doppelt.
+- **Quiz aus dem eigenen Bau** ohne Internet, mit Farbfeldern für Kinder, die noch nicht lesen. Falsche Antworten kommen zuerst aus derselben Kammer.
 - **Aufgabe des Tages** und Monats-Aufgabe, die das iPhone anhand der erkannten Merkmale selbst abhakt.
 - **Elternbereich hinter der Elternsperre:** Wochenbericht mit Gesprächsideen, Kind, Entdecker-Buch als PDF, Samstags-Erinnerung,
-  Bilder im Album, Erlaubnis geben/zurücknehmen, Abo, Sprache, Daten löschen, Hilfe.
+  Bilder im Bau, Erlaubnis geben/zurücknehmen, Abo, Sprache, Daten löschen, Hilfe.
 
 ## Datenblatt (was das iPhone verlässt)
-Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Album, Quiz und Einstellungen werden lokal gespeichert.
+Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Bau, Quiz und Einstellungen werden lokal gespeichert.
 
 | Feld | Wann | An wen | Zweck |
 |---|---|---|---|
@@ -44,16 +44,16 @@ Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Album, Qu
 | Sprache, Land (z. B. `de`, `DE`) | mit jedem Foto (Kern) | dito | Sprache der Antwort |
 | Zufällige Gerätekennung | mit jedem Foto (Kern) | nur Vermittler | Missbrauchsbremse |
 
-Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Datum.
+Nicht übertragen: Name, genaues Alter, Ort, Funde im Bau, Quizergebnisse, Erlaubnis-Datum.
 
 ## Schutz (in der App selbst gelöst)
 - **Elternsperre** (Rechenaufgabe mit Zahlwörtern, nach drei falschen Antworten eine Minute zu, im Hintergrund wieder zu, wird vorgelesen) vor: Zustimmung,
-  Bezahlseite, Elternbereich, Senden eines selbst getippten Namens, Löschen eines Stickers, iPhone-Einstellungen, allen Links nach außen. Ein Kind sieht nie einen Preis;
+  Bezahlseite, Elternbereich, Senden eines selbst getippten Namens, Löschen eines Fundes, iPhone-Einstellungen, allen Links nach außen. Ein Kind sieht nie einen Preis;
   sind die Gratis-Entdeckungen weg, „schläft der Fuchs“ bis morgen.
 - **Zustimmung vor dem ersten Foto** (Apple 5.1.2(i)) mit Namen der Dienste, jederzeit zurücknehmbar.
 - **Keine Menschen:** Das iPhone sucht vor dem Senden nach Gesichtern und Menschen (Apple Vision, ohne Internet) und hält solche Fotos
   zurück. Das klappt nicht immer; so steht es auch in der Zustimmung. Zusätzlich lehnt die KI Personen ab.
-- Im Album liegt nur der ausgeschnittene Sticker, nie das ganze Foto; Eltern können auch das ausschalten.
+- Im Bau liegt nur der ausgeschnittene Fund, nie das ganze Foto; Eltern können auch das ausschalten.
 - Ohne Internet lassen sich höchstens fünf Fotos aufheben; sie werden nach dem Anschauen oder beim Löschen entfernt.
 - Keine Werbung, keine Analyse-Werkzeuge, keine Mitteilungen an das Kind, keine Serien, die verfallen.
 
@@ -68,7 +68,12 @@ Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Da
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
-- Echtes Foto eines Baggers mit Rechten für das Beispiel-Album (bis dahin: Marienkäfer, Pusteblume, Katze, Taschenuhr, Stuhl, Barsch).
+
+## Fotos vor dem Store
+Alle Beispielfotos sind gemeinfrei (`Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
+- **Marienkäfer:** das Tier mindestens 1200 px breit und ganz scharf (jetzt nur rund 180 px, auf Hinschauen und Ergebnis sichtbar weich).
+- **Bagger oder Spielzeugauto:** seitlich, freigestellt; zeigt, dass die App nicht nur Natur kann.
+- **Pusteblume** mit Stiel und **Katze** als ganzes Tier (jetzt nur Kugel und Büste).
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit

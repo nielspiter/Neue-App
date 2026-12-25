@@ -4,23 +4,22 @@ import UIKit
 import Vision
 import PhotoCore
 
-/// Markenzeichen der App: Jeder Fund wird am Motiv ausgeschnitten, bekommt einen weißen Schnittrand und klebt leicht schief
-/// im Album. Alles geschieht auf dem iPhone (Apple Vision), nichts wird dafür verschickt.
+/// Markenzeichen der App: Jeder Fund wird am Motiv ausgeschnitten, und liegt leicht schief
+/// im Bau, mit weichem Schatten und ohne Rand. Alles geschieht auf dem iPhone (Apple Vision), nichts wird dafür verschickt.
 enum StickerMaker {
     struct Result {
         let image: UIImage
-        /// `false` = kein sauberes Motiv gefunden, dann runder Ausschnitt mit gleichem Rand.
+        /// `false` = kein sauberes Motiv gefunden, dann runder Ausschnitt.
         let isCutout: Bool
     }
 
-    /// Längste Seite des fertigen Stickers in Pixeln, darin der weiße Rand (bei 104 Punkt Anzeige etwa 5 Punkt).
-    static let side: CGFloat = 440
-    static let border: CGFloat = 21
+    /// Längste Seite des fertigen Ausschnitts in Pixeln.
+    static let side: CGFloat = 640
 
     static func make(from photo: UIImage) async -> Result {
         await Task.detached(priority: .userInitiated) { () -> Result in
             if let subject = StickerMaker.subject(of: photo) {
-                return Result(image: StickerMaker.outlined(subject), isCutout: true)
+                return Result(image: StickerMaker.fitted(subject), isCutout: true)
             }
             return Result(image: StickerMaker.round(photo), isCutout: false)
         }.value
@@ -77,66 +76,50 @@ enum StickerMaker {
         return candidates.filter { $0 < 256 }.max { weights[$0] < weights[$1] }
     }
 
-    /// Weißer Schnittrand rund um das Motiv.
-    static func outlined(_ subject: UIImage) -> UIImage {
+    /// Motiv auf die gemeinsame Größe gebracht, der Hintergrund bleibt durchsichtig.
+    static func fitted(_ subject: UIImage) -> UIImage {
         let longest = max(subject.size.width, subject.size.height, 1)
-        let scale = (side - 2 * border) / longest
-        let size = CGSize(width: (subject.size.width * scale).rounded(), height: (subject.size.height * scale).rounded())
+        let scale = side / longest
+        let size = CGSize(width: max(1, (subject.size.width * scale).rounded()), height: max(1, (subject.size.height * scale).rounded()))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
-        let silhouette = UIGraphicsImageRenderer(size: size, format: format).image { context in
-            let area = CGRect(origin: .zero, size: size)
-            subject.draw(in: area)
-            UIColor.white.setFill()
-            context.fill(area, blendMode: .sourceIn)
-        }
-        let canvas = CGSize(width: size.width + 2 * border, height: size.height + 2 * border)
-        return UIGraphicsImageRenderer(size: canvas, format: format).image { _ in
-            let place = CGRect(origin: CGPoint(x: border, y: border), size: size)
-            for (radius, steps) in [(border - 1, 48), (border * 0.5, 16)] {
-                for step in 0..<steps {
-                    let angle = CGFloat(step) / CGFloat(steps) * 2 * .pi
-                    silhouette.draw(in: place.offsetBy(dx: cos(angle) * radius, dy: sin(angle) * radius))
-                }
-            }
-            subject.draw(in: place)
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            subject.draw(in: CGRect(origin: .zero, size: size))
         }
     }
 
-    /// Runder Ausschnitt aus der Mitte mit demselben weißen Rand.
+    /// Runder Ausschnitt aus der Mitte, wenn sich kein Motiv freistellen lässt.
     static func round(_ photo: UIImage) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = false
         let area = CGRect(x: 0, y: 0, width: side, height: side)
         return UIGraphicsImageRenderer(size: area.size, format: format).image { _ in
-            UIColor.white.setFill()
-            UIBezierPath(ovalIn: area).fill()
-            UIBezierPath(ovalIn: area.insetBy(dx: border, dy: border)).addClip()
+            UIBezierPath(ovalIn: area).addClip()
             let factor = side / max(min(photo.size.width, photo.size.height), 1)
             let size = CGSize(width: photo.size.width * factor, height: photo.size.height * factor)
             photo.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2, width: size.width, height: size.height))
         }
     }
 
-    /// Gezeichneter Sticker, wenn die Eltern keine Bilder im Album möchten.
+    /// Gezeichnetes Zeichen, wenn die Eltern keine Bilder im Bau möchten.
     static func drawn(symbol: String, color: UIColor) -> UIImage {
         let setup = UIImage.SymbolConfiguration(pointSize: 220, weight: .heavy)
         guard let base = UIImage(systemName: symbol, withConfiguration: setup)?.withTintColor(color, renderingMode: .alwaysOriginal) else {
             return UIImage()
         }
-        return outlined(base)
+        return fitted(base)
     }
 
-    /// Fester kleiner Winkel je Sticker, zwischen -6 und +6 Grad, nie ganz gerade.
+    /// Fester kleiner Winkel je Fund, zwischen -6 und +6 Grad, nie ganz gerade.
     static func tilt(seed: Int) -> Double {
         let angles: [Double] = [-6, 4, -3, 5, -5, 2, 6, -2, 3, -4]
         return angles[abs(seed % angles.count)]
     }
 }
 
-/// Fertige Bilder im Speicher behalten, damit das Album beim Blättern nicht ruckelt.
+/// Fertige Bilder im Speicher behalten, damit der Bau beim Blättern nicht ruckelt.
 @MainActor
 enum StickerCache {
     private static let cache = NSCache<NSString, UIImage>()
@@ -166,19 +149,24 @@ enum StickerCache {
     }
 }
 
-/// Ein aufgeklebter Sticker: leicht gedreht, mit zartem Schatten.
+/// Ein Fund: leicht gedreht, mit weichem Schatten. Nachts ein zarter Schein, sonst verschwinden dunkle Dinge im Dunkeln.
 struct StickerImage: View {
     let image: UIImage
     var size: CGFloat = 104
     var tilt: Double = 0
+    /// Wo das Motiv in seinem quadratischen Feld liegt, z. B. unten auf dem Gras.
+    var alignment: Alignment = .center
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let night = scheme == .dark
+        let glow = Color(uiColor: UIColor(rgb: night ? 0xBECDFF : 0x1B1F3B)).opacity(night ? 0.34 : 0.24)
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .frame(width: size, height: size)
+            .frame(width: size, height: size, alignment: alignment)
             .rotationEffect(.degrees(tilt))
-            .shadow(color: Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(0.18), radius: 4, x: 0, y: 2)
+            .shadow(color: glow, radius: max(3, size * 0.05), x: 0, y: night ? 0 : max(2, size * 0.04))
             .accessibilityHidden(true)
     }
 }
@@ -189,19 +177,5 @@ struct FindSticker: View {
 
     var body: some View {
         StickerImage(image: StickerCache.image(for: find), size: size, tilt: StickerMaker.tilt(seed: find.stickerSeed))
-    }
-}
-
-/// Noch freier Platz: gestrichelter Umriss.
-struct EmptySlot: View {
-    var size: CGFloat = 104
-    var color = Color.foxLine
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .strokeBorder(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [7, 7]))
-            .frame(width: size * 0.86, height: size * 0.86)
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
     }
 }

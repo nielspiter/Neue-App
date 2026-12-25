@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Sticker-Album: Jedes Thema ist eine kleine Landschaft, auf der die Sticker kleben. Dazu der Verlauf nach Tagen und die
-/// Abzeichen.
+/// Der Bau: Jedes Thema ist eine Kammer, in der die Funde liegen. Dazu der Verlauf nach Tagen und die Abzeichen.
 struct AlbumView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
@@ -16,25 +15,20 @@ struct AlbumView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                PageHeader(title: T("tab.album"), onParents: onParents)
-                ModePicker(mode: $mode)
-                    .padding(.horizontal, 20)
-                ScrollView {
-                    Group {
-                        switch mode {
-                        case .stickers: stickers
-                        case .timeline: timeline
-                        case .badges: BadgePage(count: finds.count, badges: badges)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 32)
+            BurrowPage(header: {
+                VStack(spacing: 0) {
+                    PageHeader(title: T("album.title"), onParents: onParents)
+                    ModePicker(mode: $mode)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 8)
                 }
-                .scrollIndicators(.hidden)
-            }
-            .foxBackground()
+            }, content: {
+                switch mode {
+                case .stickers: rooms
+                case .timeline: timeline
+                case .badges: BadgePage(finds: finds, today: today, badges: badges)
+                }
+            })
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Find.self) { find in
                 FindDetailView(find: find).toolbar(.visible, for: .navigationBar).navigationBarTitleDisplayMode(.inline)
@@ -43,41 +37,43 @@ struct AlbumView: View {
         .followsTheDay($today)
     }
 
-    // MARK: Sticker
+    // MARK: Kammern
 
-    private var stickers: some View {
-        let filled = Set(finds.map(\.category))
-        let empty = FindCategory.allCases.filter { !filled.contains($0) }
-        return VStack(alignment: .leading, spacing: 14) {
+    private var rooms: some View {
+        VStack(spacing: 20) {
             if finds.isEmpty {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("album.empty")).font(.fox(.title3, .medium)).foregroundStyle(Color.foxInk)
+                    Text(T("album.empty"))
+                        .font(.fox(.title3, .bold))
+                        .foregroundStyle(Color.foxInk)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
                 }
-                .padding(.horizontal, 4)
-                .padding(.bottom, 10)
-            } else {
-                MonthTask(finds: finds, today: today)
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 6)
+                .padding(.horizontal, 24)
+                .padding(.top, 32)
+                .padding(.bottom, 26)
+                .chamber(seed: 3)
             }
-            ForEach(FindCategory.allCases.filter { filled.contains($0) }) { theme in
-                StickerPage(theme: theme, finds: finds.filter { $0.category == theme })
-            }
-            EmptyThemes(themes: empty)
+            Rooms(finds: finds)
         }
     }
 
     // MARK: Verlauf
 
-    /// Alle Funde nach Tagen, neueste oben (wie ein Entdecker-Tagebuch).
+    /// Alle Funde nach Tagen, neueste oben: je Tag eine Kammer.
     @ViewBuilder private var timeline: some View {
         if finds.isEmpty {
-            Text(T("album.empty")).font(.fox(.title3)).foregroundStyle(Color.foxQuiet).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("album.empty"))
+                .font(.fox(.title3, .bold))
+                .foregroundStyle(Color.foxInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 30)
+                .padding(.vertical, 34)
+                .chamber(seed: 3)
         } else {
             let days = Dictionary(grouping: finds) { Calendar.current.startOfDay(for: $0.date) }
-            LazyVStack(alignment: .leading, spacing: 24) {
-                ForEach(days.keys.sorted(by: >), id: \.self) { day in
+            LazyVStack(spacing: 16) {
+                ForEach(Array(days.keys.sorted(by: >).enumerated()), id: \.element) { index, day in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Self.dayTitle(day, today: today))
                             .font(.fox(.title3, .heavy))
@@ -87,6 +83,11 @@ struct AlbumView: View {
                             NavigationLink(value: find) { row(find) }.buttonStyle(.plain)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 30)
+                    .padding(.top, 26)
+                    .padding(.bottom, 16)
+                    .chamber(seed: 4 + index % 7)
                 }
             }
         }
@@ -101,7 +102,7 @@ struct AlbumView: View {
 
     private func row(_ find: Find) -> some View {
         HStack(spacing: 16) {
-            FindSticker(find: find, size: 72)
+            FindSticker(find: find, size: 68)
             VStack(alignment: .leading, spacing: 2) {
                 Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
                 Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
@@ -114,7 +115,7 @@ struct AlbumView: View {
     }
 }
 
-/// Umschalter des Albums: drei Wörter, das gewählte mit einem Strich wie vom Wachsstift.
+/// Umschalter: drei Wörter, das gewählte ist kräftig und unterstrichen.
 struct ModePicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var mode: AlbumView.Mode
@@ -137,9 +138,7 @@ struct ModePicker: View {
                         .padding(.vertical, 8)
                         .overlay(alignment: .bottom) {
                             if active {
-                                CrayonLine()
-                                    .stroke(Color.foxOrange, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                                    .frame(height: 6)
+                                Capsule().fill(Color.foxOrange).frame(height: 3)
                             }
                         }
                         .frame(minHeight: 44)
@@ -155,156 +154,174 @@ struct ModePicker: View {
     }
 }
 
-private struct CrayonLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 2, y: rect.midY + 1))
-        path.addCurve(to: CGPoint(x: rect.maxX - 2, y: rect.midY),
-                      control1: CGPoint(x: rect.minX + rect.width * 0.35, y: rect.minY - 2),
-                      control2: CGPoint(x: rect.minX + rect.width * 0.6, y: rect.maxY + 2))
-        return path
+/// Was in welcher Kammer liegt: volle Themen zuerst, dann die leeren. Drei oder mehr Funde bekommen die ganze Breite.
+struct RoomPlan: Equatable {
+    struct Row: Equatable, Identifiable {
+        let themes: [FindCategory]
+        /// Eine Kammer über die ganze Breite.
+        let isWide: Bool
+        var id: String { themes.map(\.rawValue).joined(separator: "-") }
+    }
+
+    let rows: [Row]
+    /// Hier schläft der Fuchs: in der ersten leeren Kammer.
+    let foxRoom: FindCategory?
+
+    /// - Parameter singleColumn: sehr große Schrift, eine Kammer je Zeile.
+    static func make(counts: [FindCategory: Int], singleColumn: Bool = false) -> RoomPlan {
+        let all = FindCategory.allCases
+        let wide = all.filter { (counts[$0] ?? 0) >= 3 }
+        let small = all.filter { (1...2).contains(counts[$0] ?? 0) }
+        let empty = all.filter { (counts[$0] ?? 0) == 0 }
+        var rows = wide.map { Row(themes: [$0], isWide: true) }
+        let rest = small + empty
+        let perRow = singleColumn ? 1 : 2
+        for start in stride(from: 0, to: rest.count, by: perRow) {
+            let themes = Array(rest[start..<min(start + perRow, rest.count)])
+            rows.append(Row(themes: themes, isWide: themes.count == 1))
+        }
+        return RoomPlan(rows: rows, foxRoom: empty.first)
     }
 }
 
-/// Ein Thema mit Funden: die Landschaft, darauf je Reihe drei Sticker, die Namen auf dem Boden.
-struct StickerPage: View {
+/// Alle Kammern untereinander, durch Gänge verbunden.
+struct Rooms: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let finds: [Find]
+
+    private static let gap: CGFloat = 20
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let grouped = Dictionary(grouping: finds, by: \.category)
+        let plan = RoomPlan.make(counts: grouped.mapValues(\.count), singleColumn: big)
+        VStack(spacing: Self.gap) {
+            ForEach(Array(plan.rows.enumerated()), id: \.element.id) { index, row in
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(row.themes) { theme in
+                        Room(theme: theme, finds: grouped[theme] ?? [], isWide: row.isWide, hasFox: theme == plan.foxRoom,
+                             seed: 4 + (FindCategory.allCases.firstIndex(of: theme) ?? 0))
+                            .overlay { tunnel(isFirst: index == 0, isWide: row.isWide) }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Der Gang nach oben; über einer breiten Kammer links, damit er nie zwischen zwei Kammern mündet.
+    private func tunnel(isFirst: Bool, isWide: Bool) -> some View {
+        GeometryReader { place in
+            Tunnel(width: isFirst ? 50 : 42, gap: Self.gap + 8, mouthTop: !isFirst)
+                .position(x: place.size.width * (isFirst ? 0.6 : isWide ? 0.25 : 0.5), y: -Self.gap / 2 + 2)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// Eine Kammer: Thema, darunter die Funde mit Namen. Leer wartet sie, in der ersten leeren schläft der Fuchs.
+struct Room: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let theme: FindCategory
     let finds: [Find]
-
-    /// Freie Plätze: Die Reihe wird voll, und nach einer vollen Reihe wartet die nächste.
-    static func freeSlots(for count: Int) -> Int { 3 - count % 3 }
+    let isWide: Bool
+    let hasFox: Bool
+    let seed: Int
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 8) {
+            Text(theme.title)
+                .font(.fox(.headline, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 24)
             if typeSize.isAccessibilitySize {
                 bigList
+            } else if finds.isEmpty {
+                empty
             } else {
-                ForEach(0..<(finds.count + 2) / 3, id: \.self) { row in
-                    stickerRow(row)
-                }
-                if finds.count % 3 == 0 { waitingRow }
+                grid
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(.top, 22)
+        .padding(.bottom, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(minHeight: finds.isEmpty && !hasFox ? 110 : 168)
+        .chamber(seed: seed)
     }
 
-    private var title: some View {
-        Text(theme.title)
-            .font(.fox(.title2, .heavy))
-            .foregroundStyle(Color.foxInk)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 18)
-            .accessibilityAddTraits(.isHeader)
+    @ViewBuilder private var empty: some View {
+        if hasFox {
+            FoxView(pose: .curl, width: 128).padding(.top, 6)
+        } else {
+            Color.clear.frame(height: 20)
+        }
     }
 
-    private func stickerRow(_ row: Int) -> some View {
-        VStack(spacing: 6) {
-            if row == 0 { title }
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(0..<3, id: \.self) { column in
-                    let index = row * 3 + column
-                    Group {
-                        if index < finds.count {
-                            NavigationLink(value: finds[index]) { cell(finds[index]) }
-                                .buttonStyle(.plain)
-                        } else {
-                            EmptySlot(size: 96, color: .slotOnScene).padding(.top, 4)
-                        }
+    /// Je Reihe bis zu drei Funde (schmale Kammer: zwei).
+    private var grid: some View {
+        let perRow = min(finds.count, isWide ? 3 : 2)
+        return VStack(spacing: 12) {
+            ForEach(Array(stride(from: 0, to: finds.count, by: perRow)), id: \.self) { start in
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(finds[start..<min(start + perRow, finds.count)]) { find in
+                        NavigationLink(value: find) { cell(find, perRow: perRow) }
+                            .buttonStyle(.plain)
                     }
-                    .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.horizontal, 6)
         }
-        .padding(.top, 14)
-        .padding(.bottom, 12)
-        .background { ThemeScene(theme: theme, showsMotif: row == 0) }
+        .padding(.horizontal, isWide ? 14 : 8)
     }
 
-    private func cell(_ find: Find) -> some View {
+    private func cell(_ find: Find, perRow: Int) -> some View {
         VStack(spacing: 6) {
-            FindSticker(find: find, size: 102)
+            FindSticker(find: find, size: isWide ? 96 : perRow == 1 ? 88 : 70)
             Text(find.name)
-                .font(.fox(.subheadline, .bold))
+                .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
         }
+        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Nach einer vollen Reihe: flach, damit das Album nicht vor lauter freien Plätzen gähnt.
-    private var waitingRow: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<Self.freeSlots(for: finds.count), id: \.self) { _ in
-                EmptySlot(size: 64, color: .slotOnScene).frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 12)
-        .background { ThemeScene(theme: theme, groundHeight: 30, showsMotif: false) }
-    }
-
     /// Sehr große Schrift: ein Fund je Zeile, der Name daneben.
-    private var bigList: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            title
-            ForEach(finds) { find in
-                NavigationLink(value: find) {
-                    HStack(spacing: 12) {
-                        FindSticker(find: find, size: 96)
-                        Text(find.name)
-                            .font(.fox(.title3, .bold))
-                            .foregroundStyle(Color.foxInk)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.5)
-                        Spacer(minLength: 0)
+    @ViewBuilder private var bigList: some View {
+        if finds.isEmpty {
+            empty
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(finds) { find in
+                    NavigationLink(value: find) {
+                        HStack(spacing: 12) {
+                            FindSticker(find: find, size: 96)
+                            Text(find.name)
+                                .font(.fox(.title3, .bold))
+                                .foregroundStyle(Color.foxInk)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.5)
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
                     }
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 24)
         }
-        .padding(.vertical, 16)
-        .background(theme.sky)
     }
 }
 
-/// Themen ohne Fund als kleine leere Landschaften, zwei nebeneinander.
-struct EmptyThemes: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let themes: [FindCategory]
-
-    var body: some View {
-        let perRow = typeSize.isAccessibilitySize ? 1 : 2
-        VStack(spacing: 14) {
-            ForEach(Array(stride(from: 0, to: themes.count, by: perRow)), id: \.self) { start in
-                HStack(spacing: 14) {
-                    ForEach(themes[start..<min(start + perRow, themes.count)]) { tile($0) }
-                }
-            }
-        }
-    }
-
-    private func tile(_ theme: FindCategory) -> some View {
-        Text(theme.title)
-            .font(.fox(.headline, .heavy))
-            .foregroundStyle(Color.foxInk)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
-            .background { ThemeScene(theme: theme, groundHeight: 34) }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-}
-
-/// Monats-Aufgabe: ein Satz und Pfoten zum Mitzählen.
+/// Monats-Aufgabe: ein Satz und Haken zum Mitzählen.
 struct MonthTask: View {
     let finds: [Find]
     let today: Date
@@ -312,65 +329,93 @@ struct MonthTask: View {
     var body: some View {
         let month = MonthChallenge.ofTheMonth(today)
         let done = month.progress(finds: finds, now: today)
-        VStack(alignment: .leading, spacing: 8) {
-            Text(month.title).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(month.title)
+                .font(.fox(.title3, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 ForEach(0..<month.target, id: \.self) { index in
-                    Image(systemName: index < done ? "pawprint.fill" : "pawprint")
-                        .font(.fox(.title2, .semibold))
-                        .foregroundStyle(index < done ? Color.foxAccentText : Color.foxLine)
+                    Image(systemName: index < done ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle(index < done ? Color.foxAccentText : Color.foxOutline)
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(month.title + ". " + T("home.month.progress", done, month.target))
     }
 }
 
-/// Rang und Abzeichen. Erreichte Abzeichen sind Sticker, die anderen gestrichelte Plätze mit dem, was zu tun ist.
+/// Rang, Monats-Aufgabe und Abzeichen. Erreichte Abzeichen sind farbig, die anderen blass mit dem, was zu tun ist.
 struct BadgePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    let count: Int
+    let finds: [Find]
+    let today: Date
     let badges: BadgeStore
 
     private static let colors: [UInt32] = [0xF0672A, 0x2F6BFF, 0x2E9E4F, 0x8A4FD8, 0xD6337C, 0x0E9BB8]
 
     var body: some View {
-        let rank = ExplorerRank.of(finds: count)
-        VStack(alignment: .leading, spacing: 32) {
-            HStack(spacing: 16) {
-                StickerImage(image: StickerCache.drawn(symbol: rank.symbol, color: UIColor(rgb: 0xF0672A)), size: 96, tilt: -4)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(rank.title).font(.fox(.title2, .heavy)).foregroundStyle(Color.foxInk)
-                    if let next = rank.nextAt {
-                        ProgressView(value: rank.progress(finds: count)).tint(Color.foxOrange)
-                        Text(T("rank.next", next - count, ExplorerRank.of(finds: next).title))
-                            .font(.fox(.subheadline, .medium)).foregroundStyle(Color.foxInk)
-                    } else {
-                        Text(T("rank.top")).font(.fox(.subheadline, .medium)).foregroundStyle(Color.foxInk)
-                    }
-                }
-            }
-            .padding(18)
-            .background { ThemeScene(theme: .animals, groundHeight: 40) }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .accessibilityElement(children: .combine)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 3), spacing: 24) {
+        VStack(spacing: 16) {
+            rank
+                .padding(.horizontal, 28)
+                .padding(.top, 30)
+                .padding(.bottom, 26)
+                .chamber(seed: 3)
+            MonthTask(finds: finds, today: today)
+                .padding(.horizontal, 30)
+                .padding(.top, 28)
+                .padding(.bottom, 24)
+                .chamber(seed: 7)
+            LazyVGrid(columns: columns, spacing: 24) {
                 ForEach(Array(badges.all.enumerated()), id: \.element.id) { index, badge in
                     cell(badge, unlocked: badges.isUnlocked(badge.id), color: Self.colors[index % Self.colors.count], tilt: StickerMaker.tilt(seed: index))
                 }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 36)
+            .padding(.bottom, 30)
+            .chamber(seed: 9)
         }
+    }
+
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 3)
+    }
+
+    private var rank: some View {
+        let count = finds.count
+        let rank = ExplorerRank.of(finds: count)
+        return HStack(spacing: 16) {
+            StickerImage(image: StickerCache.drawn(symbol: rank.symbol, color: UIColor(rgb: 0xF0672A)), size: 72, tilt: -4)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(rank.title).font(.fox(.title2, .heavy)).minimumScaleFactor(0.6)
+                if let next = rank.nextAt {
+                    ProgressView(value: rank.progress(finds: count)).tint(Color.foxOrange)
+                    Text(T("rank.next", next - count, ExplorerRank.of(finds: next).title)).font(.fox(.subheadline, .medium))
+                } else {
+                    Text(T("rank.top")).font(.fox(.subheadline, .medium))
+                }
+            }
+            .foregroundStyle(Color.foxInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func cell(_ badge: Badge, unlocked: Bool, color: UInt32, tilt: Double) -> some View {
         VStack(spacing: 4) {
             if unlocked {
-                StickerImage(image: StickerCache.drawn(symbol: badge.systemImage, color: UIColor(rgb: color)), size: 84, tilt: tilt)
+                StickerImage(image: StickerCache.drawn(symbol: badge.systemImage, color: UIColor(rgb: color)), size: 60, tilt: tilt)
+                    .padding(6)
             } else {
-                EmptySlot(size: 84).overlay {
-                    Image(systemName: badge.systemImage).font(.system(size: 26, weight: .semibold)).foregroundStyle(Color.foxLine)
-                }
+                Image(systemName: badge.systemImage)
+                    .font(.system(size: 28, weight: .semibold))
+                    .foregroundStyle(Color.foxOutline)
+                    .frame(width: 72, height: 72)
+                    .background(Color.foxLine.opacity(0.7), in: Circle())
             }
             Text(badge.title)
                 .font(.fox(.footnote, .bold))

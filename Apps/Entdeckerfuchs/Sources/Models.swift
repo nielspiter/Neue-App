@@ -147,8 +147,26 @@ enum Certainty: String, CaseIterable {
     case sure, fairlySure = "fairly_sure", guess
 
     var title: String { T("certainty.\(rawValue)") }
-    /// Pfoten auf der Ergebnisseite: So sieht auch ein Kind, das nicht liest, wie sicher der Fuchs ist.
-    var paws: Int { self == .sure ? 3 : self == .fairlySure ? 2 : 1 }
+
+    /// Zeile über dem Namen: „Ziemlich sicher ein“. Fehlt der Artikel (oder kennt ihn die Sprache nicht), steht nur die Sicherheit da.
+    func lead(name: String, displayName: String) -> String {
+        guard let article = Self.article(name: name, displayName: displayName) else { return title }
+        switch self {
+        case .sure: return T("result.lead.sure", article)
+        case .fairlySure: return T("result.lead.fairly_sure", article)
+        case .guess: return T("result.lead.guess", article)
+        }
+    }
+
+    /// „ein Marienkäfer“ und „Marienkäfer“ → „ein“. Nur kurze Wörter mit Leerzeichen, nie „l'“ oder ein Eigenschaftswort.
+    static func article(name: String, displayName: String) -> String? {
+        let full = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard full.count > name.count, full.lowercased().hasSuffix(" " + name.lowercased()) else { return nil }
+        let word = String(full.dropLast(name.count)).trimmingCharacters(in: .whitespaces)
+        let known = ["ein", "eine", "einen", "der", "die", "das", "a", "an", "the", "un", "une", "una", "uno", "um", "uma", "een", "le", "la", "les",
+                     "el", "il", "lo", "o", "de", "het"]
+        return known.contains(word.lowercased()) ? word.lowercased() : nil
+    }
 }
 
 enum FindCategory: String, CaseIterable, Identifiable {
@@ -350,7 +368,7 @@ enum ParentConsent {
     }
 }
 
-// MARK: - Gespeicherter Fund im Album
+// MARK: - Gespeicherter Fund im Bau
 
 @Model
 final class Find {
@@ -363,10 +381,10 @@ final class Find {
     var analysisData: Data?
     var quizCorrect: Int = 0
     var quizAsked: Int = 0
-    /// Wann das Ding zum ersten Mal ins Album kam (bleibt, auch wenn es wiedergefunden wird).
+    /// Wann das Ding zum ersten Mal in den Bau kam (bleibt, auch wenn es wiedergefunden wird).
     var firstDate: Date = Date()
     var timesFound: Int = 1
-    /// Der ausgeschnittene Sticker (PNG), nur wenn die Eltern Bilder im Album erlauben.
+    /// Der ausgeschnittene Fund (PNG), nur wenn die Eltern Bilder im Bau erlauben.
     @Attribute(.externalStorage) var photo: Data?
 
     init(analysis: FindAnalysis, photo: Data?) {
@@ -436,6 +454,11 @@ struct Mission: Identifiable, Hashable {
         return all[day % all.count]
     }
 
+    /// Die Aufgabe für die Startseite (Bildschirmfotos: `-shotMission tiny` zeigt eine bestimmte).
+    static func today(_ date: Date = .now) -> Mission {
+        ShotArgs.string("shotMission").flatMap { id in all.first { $0.id == id } } ?? ofTheDay(date)
+    }
+
     /// Wurde die Aufgabe heute schon erfüllt?
     static func isDone(_ mission: Mission, finds: [Find], on date: Date = .now, calendar: Calendar = .current) -> Bool {
         finds.contains { calendar.isDate($0.date, inSameDayAs: date) && mission.isMet(by: $0) }
@@ -490,7 +513,7 @@ enum KidColor: String, CaseIterable {
     }
 }
 
-// MARK: - Quiz aus dem Album (ohne KI)
+// MARK: - Quiz aus dem eigenen Bau (ohne KI)
 
 struct AlbumQuizItem: Identifiable, Hashable {
     enum Kind: Hashable { case knowledge, name, color }
@@ -499,7 +522,7 @@ struct AlbumQuizItem: Identifiable, Hashable {
     let question: String
     let options: [String]
     let correct: Int
-    /// Fund, zu dem die Frage gehört (für den Sticker).
+    /// Fund, zu dem die Frage gehört (für das Bild).
     let findName: String
     /// Sprache von Frage und Antworten (fürs Vorlesen).
     let language: String
@@ -513,6 +536,7 @@ struct QuizSource {
     var hasPicture = true
     var traits: Set<String> = []
     var language: String = AppLang.effective
+    var category: FindCategory?
 }
 
 enum AlbumQuiz {
@@ -537,6 +561,9 @@ enum AlbumQuiz {
             if others.count >= 2, !find.name.isEmpty {
                 var wrong = others
                 wrong.shuffle(using: &rng)
+                // Erst Verwandtes aus derselben Kammer: Eine Taschenuhr neben einem Fisch wäre zu leicht.
+                let near = Set(finds.filter { $0.category != nil && $0.category == find.category }.map(\.name))
+                wrong = wrong.filter { near.contains($0) } + wrong.filter { !near.contains($0) }
                 var options = [find.name] + wrong.prefix(2)
                 options.shuffle(using: &rng)
                 let correct = options.firstIndex(of: find.name) ?? 0
@@ -730,7 +757,7 @@ enum ContentGuard {
 
 struct MonthChallenge: Identifiable, Equatable {
     let id: String
-    /// `nil` = verschiedene Album-Seiten zählen.
+    /// `nil` = verschiedene Themen zählen.
     let category: FindCategory?
     let target: Int
 

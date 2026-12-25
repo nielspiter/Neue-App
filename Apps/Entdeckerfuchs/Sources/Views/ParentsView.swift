@@ -3,12 +3,14 @@ import SwiftData
 import SwiftUI
 import PhotoCore
 
-/// Elternbereich: nur hinter der Elternsperre. Wochenbericht, Kind, Buch, KI-Erlaubnis, Abo, Sprache und Löschen.
+/// Elternbereich: nur hinter der Elternsperre. Oben die Funde der Woche mit einer Gesprächsidee, darunter alle Einstellungen.
+/// KI und Datenschutz, Abo, Sprache und Lieblingsthemen haben eigene Unterseiten.
 /// Eigene Seite statt der des Kerns, weil diese App pro Tag zählt und Texte, die für Kinder-Apps gelten, braucht.
 struct ParentsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
@@ -22,7 +24,10 @@ struct ParentsView: View {
     @State private var confirmPhotos = false
     @State private var restored: Purchases.RestoreOutcome?
     @State private var versionTaps = 0
+    @State private var path: [Page] = ShotArgs.string("shotParents").flatMap(Page.init).map { [$0] } ?? []
     let onClose: () -> Void
+
+    enum Page: String, Hashable { case ai, plan, language, interests }
 
     private enum Cover: String, Identifiable {
         case consent, plan
@@ -30,26 +35,25 @@ struct ParentsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                List {
-                    weekSection
-                    childSection
-                    bookSection
-                    photoSection
-                    aiSection
-                    planSection
-                    appSection
-                    deleteSection
+        NavigationStack(path: $path) {
+            BurrowPage(foxOnHill: !typeSize.isAccessibilitySize, showsEnd: ShotArgs.string("shotScrollTo") == "bottom", header: { head }, content: {
+                VStack(spacing: 16) {
+                    weekRoom
+                    childRoom
+                    photoRoom
+                    appRoom
+                    versionNote
                 }
-                .font(.fox(.body))
-                .tint(Color.foxAccentText)
-                .onAppear { scrollForShot(proxy) }
-            }
-            .navigationTitle(T("tab.parents"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.ok"), action: onClose) }
+            })
+            .topBar(.burrowSky)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .ai: subpage(T("parents.ai")) { aiContent }
+                case .plan: subpage(T("parents.plan")) { planContent }
+                case .language: subpage(T("parents.language")) { languageContent }
+                case .interests: subpage(T("parents.interests")) { interestsContent }
+                }
             }
         }
         .onChange(of: profile) { _, new in
@@ -100,46 +104,152 @@ struct ParentsView: View {
         }
     }
 
-    // MARK: Diese Woche
-
-    private var weekSection: some View {
-        let report = WeekReport.make(finds: finds, quiz: QuizLog.load(), missions: MissionLog.load())
-        return Section {
-            HStack(alignment: .top) {
-                number("\(report.finds)", T("parents.week.finds"))
-                number("\(report.categories.count)", T("parents.week.pages"))
-                number(report.quizRate.map { $0.formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) } ?? "–", T("parents.week.quiz"))
+    private var head: some View {
+        HStack {
+            Text(T("tab.parents"))
+                .font(.fox(.largeTitle, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 12)
+            Button(action: onClose) {
+                Text(T("common.ok"))
+                    .font(.fox(.headline, .heavy))
+                    .foregroundStyle(Color.foxAccentText)
+                    .lineLimit(1)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
-            .padding(.vertical, 6)
-            Text(T("parents.week.missions", report.missionsDone))
-            ForEach(talkTips, id: \.self) { tip in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("parents.tip")).font(.fox(.subheadline, .bold)).foregroundStyle(Color.foxQuiet)
-                    Text(tip)
-                }
-            }
-        } header: {
-            header("parents.week")
-        } footer: {
-            Text(T("parents.week.footer"))
+            .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 6)
+        .padding(.bottom, typeSize.isAccessibilitySize ? 8 : 44)
     }
 
-    private func number(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.fox(.largeTitle, .heavy)).foregroundStyle(Color.foxInk).lineLimit(1).minimumScaleFactor(0.5)
-            Text(label).font(.fox(.footnote, .medium)).foregroundStyle(Color.foxQuiet).multilineTextAlignment(.center)
+    // MARK: Bausteine
+
+    private func room(seed: Int, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0) { content() }
+            .foregroundStyle(Color.foxInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 30)
+            .padding(.top, 24)
+            .padding(.bottom, 18)
+            .chamber(seed: seed)
+    }
+
+    private func subpage(_ title: String, @ViewBuilder content: @escaping () -> some View) -> some View {
+        BurrowPage(header: {
+            Text(title)
+                .font(.fox(.largeTitle, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+                .accessibilityAddTraits(.isHeader)
+        }, content: { room(seed: 3, content: content) })
+            .toolbar(.visible, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.burrowSky, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    private var line: some View { Rectangle().fill(Color.foxLine).frame(height: 1) }
+
+    /// Eine Zeile: links worum es geht, rechts der heutige Stand. Bei großer Schrift untereinander.
+    private func row(_ title: String, value: String = "", symbol: String? = "chevron.right", destructive: Bool = false) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text(title)
+                .font(.fox(.callout, .bold))
+                .foregroundStyle(destructive ? Color.foxAccentText : Color.foxInk)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 6) {
+                if !value.isEmpty { Text(value).font(.fox(.callout, .semibold)).multilineTextAlignment(big ? .leading : .trailing) }
+                if let symbol { Image(systemName: symbol).font(.fox(.footnote, .heavy)) }
+            }
+            .foregroundStyle(Color.foxQuiet)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Kleine, normal geschriebene Überschriften (nie in Großbuchstaben).
-    private func header(_ key: String) -> some View {
-        Text(T(key)).font(.fox(.headline, .bold)).foregroundStyle(Color.foxInk).textCase(nil)
+    private func button(_ title: String, destructive: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) { row(title, symbol: nil, destructive: destructive) }.buttonStyle(.plain)
     }
 
-    /// Gesprächsideen aus den Funden der letzten Tage (von der KI, je Fund eine).
+    private func link(_ page: Page, _ title: String, value: String = "") -> some View {
+        NavigationLink(value: page) { row(title, value: value) }.buttonStyle(.plain)
+    }
+
+    private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) { Text(title).font(.fox(.callout, .bold)) }
+            .tint(Color.foxOrange)
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+    }
+
+    private func small(_ text: String) -> some View {
+        Text(text)
+            .font(.fox(.footnote, .medium))
+            .foregroundStyle(Color.foxQuiet)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 8)
+    }
+
+    // MARK: Diese Woche
+
+    private var weekFinds: [Find] {
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        return finds.filter { $0.date >= start }
+    }
+
+    static func weekTitle(_ count: Int) -> String {
+        switch count {
+        case 0: return T("parents.week.count.none")
+        case 1: return T("parents.week.count.one")
+        default: return T("parents.week.count", count)
+        }
+    }
+
+    private var weekRoom: some View {
+        let report = WeekReport.make(finds: finds, quiz: QuizLog.load(), missions: MissionLog.load())
+        return room(seed: 4) {
+            Text(Self.weekTitle(report.finds))
+                .font(.fox(.title3, .heavy))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 4)
+            if !weekFinds.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(Array(weekFinds.prefix(5))) { find in
+                        FindSticker(find: find, size: 54)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityElement()
+                            .accessibilityLabel(find.name)
+                    }
+                }
+                .padding(.vertical, 12)
+            }
+            if let tip = talkTips.first {
+                Text(T("parents.tip")).font(.fox(.callout, .semibold)).foregroundStyle(Color.foxQuiet)
+                Text(tip)
+                    .font(.fox(.title3, .heavy))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                small(T("parents.week.footer"))
+            }
+        }
+    }
+
+    /// Gesprächsideen aus den Funden der letzten Tage (von der KI, je Fund eine). Gezeigt wird die neueste.
     private var talkTips: [String] {
         Self.uniqueTips(finds.prefix(12).compactMap { $0.analysis?.parentTip }, limit: 2)
     }
@@ -160,50 +270,89 @@ struct ParentsView: View {
 
     // MARK: Kind
 
-    private var childSection: some View {
-        Section {
-            Picker(T("parents.age"), selection: $profile.ageBand) {
-                ForEach(AgeBand.allCases) { Text($0.title).tag($0) }
-            }
-            Toggle(T("parents.autoread"), isOn: $profile.autoRead).tint(Color.foxOrange)
-            NavigationLink(T("parents.interests")) {
-                List(Interest.allCases) { interest in
-                    Toggle(interest.title, isOn: Binding(
-                        get: { profile.interests.contains(interest) },
-                        set: { on in
-                            profile.interests.removeAll { $0 == interest }
-                            if on { profile.interests.append(interest) }
-                        }
-                    ))
-                    .tint(Color.foxOrange)
+    private var childRoom: some View {
+        room(seed: 15) {
+            Menu {
+                Picker(T("parents.age"), selection: $profile.ageBand) {
+                    ForEach(AgeBand.allCases) { Text($0.title).tag($0) }
                 }
-                .font(.fox(.body))
-                .navigationTitle(T("parents.interests"))
+            } label: {
+                row(T("parents.age"), value: profile.ageBand.title)
             }
-        } header: {
-            header("parents.child")
-        }
-    }
-
-    // MARK: Buch und Erinnerung
-
-    private var bookSection: some View {
-        Section {
-            ShareLink(item: book, preview: SharePreview(T("book.file"))) { Text(T("parents.book")) }
-                .disabled(finds.isEmpty)
-            Toggle(T("parents.reminder"), isOn: Binding(
+            .buttonStyle(.plain)
+            line
+            toggle(T("parents.autoread"), isOn: $profile.autoRead)
+            line
+            toggle(T("parents.reminder"), isOn: Binding(
                 get: { reminder == .on },
                 set: { on in Task { reminder = await WeekendReminder.set(on) } }
             ))
-            .tint(Color.foxOrange)
             if reminder == .blocked {
-                Text(T("parents.reminder.blocked")).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
-                Button(T("parents.reminder.settings")) { openAddress(UIApplication.openSettingsURLString) }
+                small(T("parents.reminder.blocked"))
+                button(T("parents.reminder.settings")) { openAddress(UIApplication.openSettingsURLString) }
             }
-        } header: {
-            header("parents.share")
-        } footer: {
-            Text(T("parents.share.footer"))
+            line
+            ShareLink(item: book, preview: SharePreview(T("book.file"))) { row(T("parents.book"), symbol: "square.and.arrow.up") }
+                .buttonStyle(.plain)
+                .disabled(finds.isEmpty)
+                .opacity(finds.isEmpty ? 0.45 : 1)
+            pageLinks
+        }
+    }
+
+    /// Die Zeilen, die eine eigene Unterseite öffnen.
+    @ViewBuilder private var pageLinks: some View {
+        line
+        link(.ai, T("parents.ai"), value: core.hasAIConsent ? T("parents.allowed") : T("parents.notallowed"))
+        line
+        link(.plan, T("parents.plan"), value: core.purchases.isPremium ? T("parents.plan.on") : T("parents.plan.left", DailyAllowance.left()))
+        line
+        link(.language, T("parents.language"), value: languageName)
+    }
+
+    private var languageName: String {
+        AppLang.options.first { $0.id == language }?.name ?? T("parents.language.system")
+    }
+
+    // MARK: Zahlen, Themen und Bilder
+
+    private var photoRoom: some View {
+        let report = WeekReport.make(finds: finds, quiz: QuizLog.load(), missions: MissionLog.load())
+        let rate = report.quizRate.map { $0.formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) } ?? "–"
+        return room(seed: 7) {
+            row(T("parents.week.quiz"), value: rate, symbol: nil)
+            line
+            row(T("parents.week.pages"), value: report.categories.count.formatted(), symbol: nil)
+            line
+            row(T("parents.week.missions", report.missionsDone), symbol: nil)
+            line
+            link(.interests, T("parents.interests"))
+            pictureRows
+            line
+            small(T("parents.share.footer"))
+        }
+    }
+
+    @ViewBuilder private var pictureRows: some View {
+        line
+        toggle(T("consent.keep"), isOn: $keepPhotos)
+        small(T("consent.keep.sub"))
+        if finds.contains(where: { $0.photo != nil }) {
+            line
+            button(T("parents.photos.remove"), destructive: true) { confirmPhotos = true }
+        }
+    }
+
+    private var interestsContent: some View {
+        ForEach(Interest.allCases) { interest in
+            toggle(interest.title, isOn: Binding(
+                get: { profile.interests.contains(interest) },
+                set: { on in
+                    profile.interests.removeAll { $0 == interest }
+                    if on { profile.interests.append(interest) }
+                }
+            ))
+            if interest != Interest.allCases.last { line }
         }
     }
 
@@ -215,86 +364,87 @@ struct ParentsView: View {
         })
     }
 
-    private var photoSection: some View {
-        Section {
-            Toggle(T("consent.keep"), isOn: $keepPhotos).tint(Color.foxOrange)
-            if finds.contains(where: { $0.photo != nil }) {
-                Button(T("parents.photos.remove"), role: .destructive) { confirmPhotos = true }
-            }
-        } header: {
-            header("parents.photos")
-        } footer: {
-            Text(T("consent.keep.sub"))
-        }
-    }
-
     // MARK: KI
 
-    private var aiSection: some View {
-        Section {
-            if core.hasAIConsent {
-                Text(T("parents.consent.given", (ParentConsent.date ?? .now).shown(.long)))
-                Button(T("parents.consent.withdraw"), role: .destructive) { ParentConsent.withdraw(core: core) }
-            } else {
-                Text(T("parents.consent.missing"))
-                Button(T("parents.consent.give")) { cover = .consent }
-            }
-            Text(T("parents.ai.body")).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
-            Button(T("parents.privacy")) { openURL(AppRecipe.legal.privacy) }
-            Button(C("consent.privacyOf", AppRecipe.aiService.name)) { openURL(AppRecipe.aiService.privacy) }
-        } header: {
-            header("parents.ai")
-        } footer: {
-            Text(T("parents.ai.footer", AppRecipe.aiService.name))
+    @ViewBuilder private var aiContent: some View {
+        if core.hasAIConsent {
+            Text(T("parents.consent.given", (ParentConsent.date ?? .now).shown(.long))).font(.fox(.headline, .heavy))
+            button(T("parents.consent.withdraw"), destructive: true) { ParentConsent.withdraw(core: core) }
+        } else {
+            Text(T("parents.consent.missing")).font(.fox(.headline, .heavy)).fixedSize(horizontal: false, vertical: true)
+            Button(T("parents.consent.give")) { cover = .consent }.buttonStyle(SkyButtonStyle()).padding(.vertical, 12)
         }
+        line
+        Text(T("parents.ai.body")).font(.fox(.callout, .medium)).fixedSize(horizontal: false, vertical: true).padding(.vertical, 12)
+        line
+        button(T("parents.privacy")) { openURL(AppRecipe.legal.privacy) }
+        line
+        button(C("consent.privacyOf", AppRecipe.aiService.name)) { openURL(AppRecipe.aiService.privacy) }
+        line
+        small(T("parents.ai.footer", AppRecipe.aiService.name))
     }
 
     // MARK: Abo
 
-    private var planSection: some View {
-        Section {
-            if core.purchases.isPremium {
-                Text(T("paywall.active"))
-            } else {
-                Text(T("parents.plan.free", AppRecipe.freePerDay, DailyAllowance.left()))
-                Button(T("parents.plan.show")) { cover = .plan }
-            }
-            Button(T("parents.restore")) {
-                Task {
-                    let outcome = await core.purchases.restorePurchases()
-                    restored = outcome == .cancelled ? nil : outcome
-                }
-            }
-            Button(C("settings.cancel")) { showManage = true }
-        } header: {
-            header("parents.plan")
-        } footer: {
-            Text(C(core.purchases.isPremium ? "settings.cancel.help" : "settings.cancel.helpFree"))
+    @ViewBuilder private var planContent: some View {
+        let premium = core.purchases.isPremium
+        Text(premium ? T("paywall.active") : T("parents.plan.free", AppRecipe.freePerDay, DailyAllowance.left()))
+            .font(.fox(.headline, .heavy))
+            .fixedSize(horizontal: false, vertical: true)
+        small(T("paywall.l3"))
+        if !premium {
+            Button(T("parents.plan.show")) { cover = .plan }.buttonStyle(SkyButtonStyle()).padding(.bottom, 12)
         }
+        line
+        button(T("parents.restore")) {
+            Task {
+                let outcome = await core.purchases.restorePurchases()
+                restored = outcome == .cancelled ? nil : outcome
+            }
+        }
+        line
+        button(C("settings.cancel")) { showManage = true }
+        line
+        small(C(premium ? "settings.cancel.help" : "settings.cancel.helpFree"))
+    }
+
+    // MARK: Sprache
+
+    @ViewBuilder private var languageContent: some View {
+        languageRow("", T("parents.language.system"))
+        ForEach(AppLang.options, id: \.id) { option in
+            line
+            languageRow(option.id, option.name)
+        }
+        line
+        small(T("parents.language.footer"))
+    }
+
+    private func languageRow(_ code: String, _ name: String) -> some View {
+        Button { changeLanguage(code) } label: { row(name, symbol: language == code ? "checkmark" : nil) }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(language == code ? [.isSelected] : [])
     }
 
     // MARK: App
 
-    private var appSection: some View {
-        Section {
-            Picker(T("parents.language"), selection: Binding(get: { language }, set: changeLanguage)) {
-                Text(T("parents.language.system")).tag("")
-                ForEach(AppLang.options, id: \.id) { Text($0.name).tag($0.id) }
-            }
-            Button(T("parents.restart")) {
+    private var appRoom: some View {
+        room(seed: 5) {
+            button(T("parents.restart")) {
                 // Die Einrichtung fragt neu nach der Erlaubnis; bis dahin gilt keine alte.
                 ParentConsent.withdraw(core: core)
+                UserDefaults.standard.removeObject(forKey: Prefs.seenWelcome)
                 OnboardingStore.reset()
                 onClose()
             }
             if let support = AppRecipe.legal.support {
-                Button(T("parents.support")) { openURL(support) }
+                line
+                button(T("parents.support")) { openURL(support) }
             }
-            Button(T("parents.terms")) { openURL(AppRecipe.legal.terms) }
-        } header: {
-            header("parents.app")
-        } footer: {
-            Text(T("parents.language.footer"))
+            line
+            button(T("parents.terms")) { openURL(AppRecipe.legal.terms) }
+            line
+            button(T("parents.delete"), destructive: true) { confirmDelete = true }
         }
     }
 
@@ -305,30 +455,25 @@ struct ParentsView: View {
         language = code
     }
 
-    private var deleteSection: some View {
-        Section {
-            Button(T("parents.delete"), role: .destructive) { confirmDelete = true }
-            VStack(spacing: 4) {
-                Text(T("parents.version", Self.version))
-                if core.analysis.isDemo { Text(T("parents.demo")) }
-                if core.purchases.developerUnlock { Text(T("parents.testAccess")) }
-            }
-            .font(.fox(.footnote))
-            .frame(maxWidth: .infinity)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Color.foxQuiet)
-            .padding(.vertical, 16)
-            .contentShape(Rectangle())
-            // Testzugang für TestFlight: siebenmal tippen. In der Fassung aus dem App Store wirkungslos (Kern prüft das).
-            .onTapGesture {
-                versionTaps += 1
-                guard versionTaps >= 7, core.purchases.canUseDeveloperUnlock else { return }
-                versionTaps = 0
-                core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
-                Haptics.success()
-            }
-            .listRowBackground(Color.clear)
-            .id("bottom")
+    private var versionNote: some View {
+        VStack(spacing: 4) {
+            Text(T("parents.version", Self.version))
+            if core.analysis.isDemo { Text(T("parents.demo")) }
+            if core.purchases.developerUnlock { Text(T("parents.testAccess")) }
+        }
+        .font(.fox(.footnote))
+        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center)
+        .foregroundStyle(Color.foxInk)
+        .padding(.vertical, 16)
+        .contentShape(Rectangle())
+        // Testzugang für TestFlight: siebenmal tippen. In der Fassung aus dem App Store wirkungslos (Kern prüft das).
+        .onTapGesture {
+            versionTaps += 1
+            guard versionTaps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+            versionTaps = 0
+            core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+            Haptics.success()
         }
     }
 
@@ -355,22 +500,11 @@ struct ParentsView: View {
         ExplorerBook.removeOldFiles()
         ParentConsent.withdraw(core: core)
         let defaults = UserDefaults.standard
-        for key in [Prefs.keepPhotos, Prefs.seenIntro] { defaults.removeObject(forKey: key) }
+        for key in [Prefs.keepPhotos, Prefs.seenIntro, Prefs.seenWelcome] { defaults.removeObject(forKey: key) }
         // Angaben zum Kind, zwischengespeicherte Antworten der KI und der Stand der Einrichtung.
         core.resetOnboarding()
         Task { _ = await WeekendReminder.set(false) }
         onClose()
         defaults.set(defaults.integer(forKey: Prefs.resets) + 1, forKey: Prefs.resets)
-    }
-
-    /// Bildschirmfotos: `-shotScrollTo bottom` zeigt das Ende der Liste.
-    private func scrollForShot(_ proxy: ScrollViewProxy) {
-        guard ShotArgs.string("shotScrollTo") == "bottom" else { return }
-        Task {
-            for _ in 0..<4 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-                proxy.scrollTo("bottom", anchor: .bottom)
-            }
-        }
     }
 }

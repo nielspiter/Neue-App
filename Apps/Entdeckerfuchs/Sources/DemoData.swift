@@ -21,10 +21,10 @@ enum DemoData {
         Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
     }
 
-    /// Von Hand freigestelltes Motiv mit dem Rand der App.
+    /// Von Hand freigestelltes Motiv.
     static func sticker(_ name: String) -> UIImage? {
         Bundle.main.url(forResource: "cut-\(name)", withExtension: "png")
-            .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).map(StickerMaker.outlined)
+            .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).map(StickerMaker.fitted)
     }
 }
 
@@ -33,10 +33,10 @@ enum DemoData {
 enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         guard ShotArgs.flag("seedDemo"), let demo = DemoData.find() else { return }
-        // Beispiele einer anderen Sprache weichen denen der gezeigten.
-        let old = (try? context.fetch(FetchDescriptor<Find>())) ?? []
-        if let first = old.first, first.analysis?.language == demo.language { return }
-        for find in old { context.delete(find) }
+        // Immer frisch: Die Beispiele ersetzen alles, was vorher im Bau lag (auch das vorige Bildschirmfoto).
+        for find in (try? context.fetch(FetchDescriptor<Find>())) ?? [] { context.delete(find) }
+        PendingPhotos.clear()
+        DailyAllowance.clear()
         QuizLog.clear()
         MissionLog.clear()
         if !ParentConsent.isGiven, !ShotArgs.flag("shotConsent") { ParentConsent.give(core: nil) }
@@ -70,7 +70,11 @@ enum ScreenshotSupport {
             analysis.confidence = Certainty.fairlySure.rawValue
             insert(analysis, sticker: sample.id, daysAgo: sample.daysAgo)
         }
-        insert(demo, sticker: "ladybird", daysAgo: 0)
+        // `-shotBefore YES`: Der Käfer von heute fehlt noch, die Aufgabe ist offen.
+        if !ShotArgs.flag("shotBefore") {
+            insert(demo, sticker: "ladybird", daysAgo: 0)
+            DailyAllowance.record()
+        }
         for right in [true, true, false, true, true] { QuizLog.record(right: right) }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
