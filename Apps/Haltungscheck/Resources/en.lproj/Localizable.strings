@@ -403,9 +403,8 @@
 "finish.save" = "Save workout";
 "finish.title" = "Title";
 "history.empty.cta" = "Start your first workout";
-"history.empty.msg" = "Each workout puts a plate on the bar and then shows up here with your weights.";
+"history.empty.msg" = "Each workout gets its check mark here and is listed below with your weights.";
 "history.records" = "%d records";
-"history.sets" = "%d × %@";
 "lift.custom.equipment" = "Equipment";
 "lift.custom.measure" = "Log as";
 "lift.custom.muscle" = "Muscle group";
@@ -519,7 +518,7 @@
 "stats.sets.share" = "Sets: %d · %d %%";
 "streak.day.yes" = "trained";
 "streak.many" = "This is your week %d in a row.";
-"summary.number" = "Workout no. %d saved";
+"summary.number" = "Workout no. %d is saved.";
 "time.hours" = "%d:%02d h";
 "time.minutes" = "%d min";
 "train.empty" = "Start empty workout";
@@ -655,7 +654,7 @@
 "setup.timer.video" = "On your own? Video with self-timer: 10 seconds to get ready, then 12 seconds of recording.";
 "liftpage.tech.d.video" = "A short video from the side. Your iPhone estimates the joint angles across the whole movement and counts the reps.";
 "paywall.headline.diary" = "As many routines as you want";
-"paywall.sub.diary" = "Plus as many custom exercises as you like.";
+"paywall.sub.diary" = "With the subscription you create as many routines and custom exercises as you like.";
 "paywall.b.private.diary" = "No account: log, videos and history stay on your iPhone";
 "me.footer.video" = "Workouts, routines, videos and history stay on your iPhone, with no account. The app does not send any photos or videos.";
 "profile.safety.3.video" = "Videos are analysed only on your iPhone and are never sent anywhere. Videos, photos and history stay on your iPhone.";
@@ -710,7 +709,7 @@
 "rest.notify.on" = "Notification at the end of the rest is on";
 "focus.addweight" = "+ Weight";
 "advice.try" = "Try %@";
-"advice.why.kg" = "Last time you did all %d sets with at least %d reps at %@.";
+"advice.why.kg" = "Last time you did %d × %d at %@";
 "advice.why.reps" = "Last time you did at least %d reps in every set.";
 "advice.why.time" = "Last time you held at least %d seconds in every set.";
 "advice.hold.reps" = "Stay here for now: set %d had %d of %d reps last time.";
@@ -751,7 +750,7 @@
 "kern.link.restore" = "Restore purchases";
 "kern.link.terms" = "Terms";
 "kern.link.privacy" = "Privacy";
-"paywall.free.diary" = "Logging, history, video check and backup stay free.";
+"paywall.free.diary" = "Three routines, history and weight suggestions are free.";
 "q.equipment.both.sub" = "Sometimes here, sometimes there";
 "verdict.depth.yes" = "Depth is good";
 "verdict.depth.almost" = "Almost deep enough";
@@ -786,12 +785,10 @@
 "train.first.hint" = "One tap after each set. Next time your weight is already on the bar.";
 "summary.moved" = "moved in this workout.";
 "summary.trained" = "of training.";
-"paywall.bar.free" = "%d are free";
-"paywall.bar.more" = "All others with Premium";
 "paywall.row.year" = "Yearly";
 "paywall.row.month" = "Monthly";
 "paywall.row.permonth" = "%@ a month";
-"welcome.title" = "A little more every time.";
+"welcome.title" = "More weight when you’re ready";
 "welcome.sub" = "Setfolio remembers every set and shows you what goes on the bar today.";
 "welcome.start" = "Let’s go";
 "welcome.free" = "No account. Your log stays on your iPhone.";
@@ -814,7 +811,6 @@
 "finish.optional" = "optional";
 "focus.after" = "Then %@";
 "focus.next" = "Continue with %@";
-"history.moved" = "%@ moved";
 "lifts.all" = "All %d";
 "lifts.less" = "Less";
 "lifts.clear" = "Clear search";
@@ -822,7 +818,6 @@
 "lifts.none" = "No exercise found";
 "lifts.options" = "Options for %@";
 "lifts.trained" = "Already trained";
-"load.side" = "Each side %@";
 "me.count" = "%d workouts";
 "me.count.one" = "One workout";
 "me.lifts.used" = "%d trained";
@@ -838,15 +833,11 @@
 "paywall.terms" = "%@. Renews automatically, cancel anytime.";
 "paywall.terms.trial" = "From %1$@, %2$@. Renews automatically, cancel anytime.";
 "q.count" = "Question %1$d of %2$d";
-"rest.done" = "Set %1$d done, %2$@";
+"rest.done" = "Set %1$d logged, %2$@";
 "rest.look" = "Shows the next set";
 "rest.next.lift" = "Next: %@";
 "rest.next.set" = "Next: set %d";
 "routine.sets.one" = "1 set";
-"set.done.n" = "Set %d done";
-"set.done.short" = "Done";
-"set.done.warmup" = "Warm-up set done";
-"set.last" = "last time %@";
 "set.reps" = "Reps";
 "set.reps.other" = "Other number";
 "set.weight" = "Weight";
@@ -890,3 +881,21 @@
 "workout.open.q.one" = "One set not ticked";
 "me.group.progress" = "Your progress";
 "me.group.setup" = "Goal and settings";
+
+/* Meisterentwurf: eine Hantel in echt */
+"common.today" = "Today";
+"history.add" = "Add";
+"history.more" = "%d more exercises";
+"history.more.one" = "1 more exercise";
+"more.than.last" = "than last time";
+"paywall.next.fourth" = "And as your fourth, for example";
+"paywall.next.other" = "And next, for example";
+"paywall.next.more" = "%@ and more";
+"paywall.place.free" = "Still free";
+"paywall.row.notrial" = "no free trial";
+"set.log" = "Log set";
+"set.log.short" = "Log";
+"set.log.warmup" = "Log warm-up set";
+"summary.never.her" = "Your %@ has never been this heavy";
+"summary.never.his" = "Your %@ has never been this heavy";
+"welcome.today" = "Added today";

@@ -83,7 +83,8 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), !seeded else { return }
         // Je Start genau einmal, dann aber immer von vorn: Kein Foto zeigt Reste eines früheren.
         seeded = true
-        DemoLog.seed(context: context, withToday: shotToday, empty: shotEmpty)
+        DemoLog.seed(context: context, withToday: shotToday, empty: shotEmpty,
+                     plans: UserDefaults.standard.bool(forKey: "showPaywall") ? FreeLimits.routines : 2)
         try? context.delete(model: TechniqueCheck.self)
         try? context.delete(model: DrillLog.self)
         guard !shotEmpty else {
@@ -181,8 +182,8 @@ enum DemoData {
 enum DemoArt {
     static let size = CGSize(width: 600, height: 800)
     static var aspect: Double { Double(size.width / size.height) }
-    /// Platz der Figur im Bild; darunter bleibt Boden.
-    private static let area = CGRect(x: 24, y: 20, width: 552, height: 750)
+    /// Platz der Figur im Bild; darunter bleibt Boden, darüber genug Luft, damit der Kopf nicht am Rand klebt.
+    private static let area = CGRect(x: 46, y: 80, width: 508, height: 690)
     /// Höhe des Bodens als Anteil der Bildhöhe.
     static var floor: CGFloat { area.maxY / size.height }
 

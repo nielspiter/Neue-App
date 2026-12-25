@@ -70,7 +70,7 @@ struct SetHero: View {
 
     var body: some View {
         Group {
-            if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 112, onChange: onChange) }
+            if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 104, onChange: onChange) }
         }
         // Über und unter den Ziffern lässt die Schrift viel Luft; die braucht hier niemand.
         .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -12)
@@ -81,7 +81,7 @@ struct SetHero: View {
         // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
         let unit = WeightUnit.current
         return BigNumber(title: T("set.weight"), unit: unit.symbol, value: ready.kg.map(unit.value), step: unit.step(kgIncrement: lift.increment),
-                         decimals: true, size: 112, cap: typeSize.isAccessibilitySize ? 88 : 128, snap: unit == .lb, onCommit: { value in
+                         decimals: true, size: 104, cap: typeSize.isAccessibilitySize ? 88 : 128, snap: unit == .lb, onCommit: { value in
             var changed = set
             changed.kg = unit.kilograms(from: value)
             onChange(changed)
@@ -89,59 +89,79 @@ struct SetHero: View {
     }
 }
 
-/// Das Bild zum Satz: das letzte Mal, die beladene Stange und direkt darunter, was auf jede Seite kommt.
+/// Das Bild zum Satz: rechts die Scheiben von heute auseinandergezogen, links in Zahlen, was auf jede Seite kommt.
+/// Tippen öffnet den Scheibenrechner.
 struct SetLoad: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let ready: LoggedSet
     let lift: Lift
-    let target: Int?
     let previousKg: Double?
-    /// „zuletzt 65“ oder der Grund, warum heute nichts dazukommt.
-    let caption: String
     let onPlates: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(caption)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 28)
-            bar
-            if let side = SideLoad.of(kg: ready.kg, previous: previousKg, equipment: lift.equipment) {
-                Button(action: onPlates) { sideText(side) }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("plates.title"))
+        let side = SideLoad.of(kg: ready.kg, previous: previousKg, equipment: lift.equipment)
+        let image = ArrivingImage(lift: lift, kg: ready.kg, previous: previousKg, place: .set)
+        if let side {
+            Button(action: onPlates) {
+                ZStack(alignment: .leading) {
+                    image
+                    numbers(side)
+                }
+                .contentShape(Rectangle())
             }
-        }
-    }
-
-    @ViewBuilder
-    private var bar: some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let drawing = ArrivingBar(kg: ready.kg, previous: previousKg, equipment: lift.equipment, reps: ready.reps, target: target,
-                                  style: isLarge ? .tile : .large)
-        if isLarge {
-            drawing.frame(height: 60).padding(.top, 8)
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken(side))
+            .accessibilityHint(T("plates.title"))
+            .accessibilityAddTraits(.isButton)
         } else {
-            // So hoch, wie auf dem iPhone Platz ist; auf kleinen Geräten niedriger, damit „Je Seite“ immer ganz zu sehen ist.
-            drawing.frame(minHeight: 150, idealHeight: 150, maxHeight: 200).padding(.top, 4)
+            image
         }
     }
 
-    private func sideText(_ side: SideLoad) -> some View {
-        let base = Text(T("load.side", side.base.joined(separator: " + "))).foregroundStyle(Brand.muted)
-        let start = side.base.isEmpty ? "" : " + "
-        let added = Text(start + side.added.joined(separator: " + ")).foregroundStyle(Brand.accent)
-        return (side.added.isEmpty ? base : base + added)
-            .font(Brand.font(.body))
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
+    private func numbers(_ side: SideLoad) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                value(T("plates.perside"), side.side)
+                if side.plus > 0.001 {
+                    Text("+" + WeightUnit.current.label(LogMath.kg(side.plus)))
+                        .font(Brand.font(.subheadline, weight: .medium))
+                        .foregroundStyle(Brand.accent)
+                }
+            }
+            value(T("plates.bar"), side.bar)
+        }
+        // Neben dem Bild ist nur ein Drittel der Breite frei.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.leading, 20)
+    }
+
+    private func value(_ name: String, _ amount: Double) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(name).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+            SmallValue(number: LogMath.kg(amount), unit: WeightUnit.current.symbol)
+        }
+    }
+
+    private func spoken(_ side: SideLoad) -> String {
+        let unit = WeightUnit.current
+        let plates = side.plates.map { unit.label(LogMath.kg($0)) }.joined(separator: ", ")
+        return T("plates.a11y", plates) + ", " + T("plates.bar") + " " + unit.label(LogMath.kg(side.bar))
+    }
+}
+
+/// Kleinere Zahl mit Einheit: „25 kg“.
+struct SmallValue: View {
+    let number: String
+    let unit: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(number).font(Brand.big(26)).foregroundStyle(Brand.ink)
+            Text(unit).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -190,20 +210,22 @@ struct RepsPicker: View {
     @State private var types = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if typeSize.isAccessibilitySize {
                 // Das Wort steht unter der Zahl (`BigNumber`), nicht zweimal.
                 AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 88, onChange: onChange)
             } else {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("set.reps")).foregroundStyle(Brand.muted)
-                    Spacer(minLength: 8)
-                    Button(types ? T("common.done") : T("set.reps.other")) { types.toggle() }
-                        .buttonStyle(.plain)
+                HStack(spacing: 8) {
+                    Text(T("set.reps"))
+                        .font(Brand.font(.body, weight: .medium))
                         .foregroundStyle(Brand.ink)
-                        .contentShape(Rectangle().inset(by: -14))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
+                    Button(types ? T("common.done") : T("set.reps.other")) { types.toggle() }
+                        .buttonStyle(SoftButtonStyle())
+                        .fixedSize()
                 }
-                .font(Brand.font(.subheadline))
                 if types {
                     AmountNumber(set: set, ready: ready, lift: lift, size: 48, startsEditing: true,
                                  onEndEditing: { types = false }, onChange: onChange)
@@ -456,7 +478,7 @@ struct AdviceOffer: Equatable {
     }
 }
 
-/// Die Zeile unter der großen Zahl: warum heute mehr geht, warum nicht, oder einfach das letzte Mal.
+/// Die Zeile unter dem Namen der Übung: warum heute mehr geht, warum nicht, oder einfach das letzte Mal.
 enum AdviceText {
     static func line(advice: LogMath.Advice?, offer: AdviceOffer?, measure: Measure, last: LoggedSet?, easy: Bool) -> String {
         if let offer { return easy ? offer.reason + " " + T("advice.rpe.easy") : offer.reason }
@@ -465,12 +487,5 @@ enum AdviceText {
         }
         guard let last else { return T("focus.first") }
         return T("focus.last") + " " + SetText.short(last, measure: measure)
-    }
-    /// Liegt der Vorschlag schon auf der Stange, reicht „zuletzt 65“; sonst steht hier der Grund.
-    static func caption(advice: LogMath.Advice?, offer: AdviceOffer?, applied: Bool, measure: Measure, last: LoggedSet?, easy: Bool,
-                        unit: WeightUnit = .current) -> String {
-        guard applied, let last else { return line(advice: advice, offer: offer, measure: measure, last: last, easy: easy) }
-        if let kg = last.kg, kg > 0 { return T("set.last", unit.number(kg)) }
-        return T("set.last", SetText.short(last, measure: measure))
     }
 }

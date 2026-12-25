@@ -41,8 +41,8 @@ struct PlateCalculatorSheet: View {
                     }
                     .pickerStyle(.segmented)
 
-                    PlateBarView(plates: result.plates.map(unit.kgLookalike))
-                        .frame(height: 110)
+                    PlateBarView(plates: result.plates.map { LoadPlate($0, size: unit.kgLookalike($0)) }, unit: unit)
+                        .frame(height: 170)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(T("plates.a11y", result.plates.map { unit.label(Self.format($0)) }.joined(separator: ", ")))
 
@@ -64,7 +64,7 @@ struct PlateCalculatorSheet: View {
                         if result.rest > 0 {
                             Text(T("plates.rest", unit.label(Self.format(result.rest))))
                                 .font(Brand.font(.footnote))
-                                .foregroundStyle(Brand.plateRed)
+                                .foregroundStyle(Brand.muted)
                         }
                     }
                 }
@@ -96,43 +96,17 @@ struct PlateCalculatorSheet: View {
     }
 }
 
-/// Eine Seite der Stange mit Scheiben in Wettkampffarben (25 rot, 20 blau, 15 gelb, 10 grün, 5 weiß, klein grau).
+/// Eine Seite der Stange, gezeichnet wie überall in der App. Hier gibt es kein letztes Mal, also kein Orange.
 struct PlateBarView: View {
-    let plates: [Double]
+    @Environment(\.colorScheme) private var scheme
+    let plates: [LoadPlate]
+    let unit: WeightUnit
 
     var body: some View {
+        let colors = LoadColors.of(scheme)
+        let end = LoadEnd(plates: plates, place: .alone, unitText: unit.symbol.uppercased())
         Canvas { context, size in
-            let mid = size.height / 2
-            context.fill(Path(CGRect(x: 0, y: mid - 4, width: size.width, height: 8)), with: .color(Brand.steel))
-            context.fill(Path(CGRect(x: 8, y: mid - 14, width: 8, height: 28)), with: .color(Brand.muted))
-            var x: CGFloat = 20
-            for plate in plates {
-                let h = Self.height(plate) * size.height
-                let w = Self.width(plate)
-                let rect = CGRect(x: x, y: mid - h / 2, width: w, height: h)
-                context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(Self.color(plate)))
-                context.stroke(Path(roundedRect: rect, cornerRadius: 3), with: .color(Brand.ink.opacity(0.6)), lineWidth: 1)
-                x += w + 2
-            }
+            end.draw(in: context, size: size, colors: colors)
         }
-    }
-
-    static func color(_ plate: Double) -> Color {
-        switch plate {
-        case 25: return Brand.plateRed
-        case 20: return Color(hex: 0x1F5FBF)
-        case 15: return Brand.plateYellow
-        case 10: return Color(hex: 0x2E9B4A)
-        case 5: return Brand.chalk
-        default: return Color(hex: 0x9A9CA3)
-        }
-    }
-
-    static func height(_ plate: Double) -> CGFloat {
-        plate >= 10 ? 1.0 : (plate >= 5 ? 0.62 : (plate >= 2.5 ? 0.5 : 0.4))
-    }
-
-    static func width(_ plate: Double) -> CGFloat {
-        plate >= 20 ? 16 : (plate >= 10 ? 12 : 8)
     }
 }

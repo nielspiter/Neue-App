@@ -23,7 +23,7 @@ enum DemoLog {
     static let today: (days: Int, plan: Int, lines: [Line]) =
         (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8])])
 
-    static func workouts(now: Date = .now, withToday: Bool, calendar: Calendar = .current) -> [Workout] {
+    static func workouts(now: Date = .now, withToday: Bool, routines: [UUID] = [], calendar: Calendar = .current) -> [Workout] {
         let days = withToday ? past + [today] : past
         return days.map { item in
             let plan = StarterPlan.all[item.plan]
@@ -32,7 +32,8 @@ enum DemoLog {
                 return LoggedExercise(liftID: line.lift, sets: sets, targetReps: plan.items.first { $0.liftID == line.lift }?.reps)
             }
             let start = startTime(daysAgo: item.days, now: now, calendar: calendar)
-            return Workout(start: start, end: start.addingTimeInterval(52 * 60), title: plan.title, feeling: 2, entries: entries)
+            return Workout(start: start, end: start.addingTimeInterval(52 * 60), title: plan.title, feeling: 2,
+                           routineID: routines.indices.contains(item.plan) ? routines[item.plan] : nil, entries: entries)
         }
     }
 
@@ -43,17 +44,22 @@ enum DemoLog {
         return calendar.date(bySettingHour: 18, minute: 2, second: 0, of: day) ?? day
     }
 
-    /// Leert das Tagebuch und legt die Beispiele an; `empty` lässt es leer (Fotos der leeren Seiten).
-    static func seed(context: ModelContext, now: Date = .now, withToday: Bool = false, empty: Bool = false) {
+    /// Leert das Tagebuch und legt die Beispiele an; `empty` lässt es leer (Fotos der leeren Seiten). `plans` ist die Zahl der
+    /// Routinen: für die Bezahlseite alle drei gratis Plätze.
+    static func seed(context: ModelContext, now: Date = .now, withToday: Bool = false, empty: Bool = false, plans: Int = 2) {
         try? context.delete(model: Workout.self)
         try? context.delete(model: Routine.self)
         try? context.delete(model: BodyMeasure.self)
         try? context.delete(model: CustomLift.self)
         if !empty {
-            for workout in workouts(now: now, withToday: withToday) { context.insert(workout) }
-            for plan in StarterPlan.all.prefix(2) {
-                context.insert(Routine(name: plan.title, items: plan.items))
+            let routines = StarterPlan.all.prefix(plans).enumerated().map { index, plan -> Routine in
+                let routine = Routine(name: plan.title, items: plan.items)
+                // Feste Reihenfolge, wie nacheinander angelegt.
+                routine.created = now.addingTimeInterval(Double(index - 100))
+                return routine
             }
+            for routine in routines { context.insert(routine) }
+            for workout in workouts(now: now, withToday: withToday, routines: routines.map(\.id)) { context.insert(workout) }
             let calendar = Calendar.current
             // Einige Maße (Soll 6b), damit die Liste je Art mit Diagramm im Bildschirmfoto zu sehen ist.
             for (days, weight, waist, arm) in [(21, 78.4, 86.5, 34.0), (7, 78.1, 85.5, 34.5), (0, 77.9, 85.0, 35.0)] {

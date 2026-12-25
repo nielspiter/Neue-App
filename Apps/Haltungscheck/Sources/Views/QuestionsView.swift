@@ -2,13 +2,11 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Fragebogen: eine Frage je Seite. Die Stange zeigt die Antwort, bei „Wie oft trainierst du pro Woche?“ genau so viele
-/// Scheiben je Seite wie Trainings. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
+/// Fragebogen: eine Frage je Seite, darunter die Antworten als große Felder. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
 struct QuestionsView: View {
     static let indexKey = "setfolio.question"
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(CoreServices.self) private var core
     let questions: [OnboardingQuestion]
     let minimumAge: Int?
@@ -39,15 +37,6 @@ struct QuestionsView: View {
 
     private var question: OnboardingQuestion { questions[min(index, questions.count - 1)] }
 
-    /// Scheiben je Seite: so viele wie gewählte Trainings, ohne Antwort keine.
-    static func plates(_ answers: OnboardingAnswers) -> [LoadPlate] {
-        plates(answers.int("sessions") ?? 0)
-    }
-
-    static func plates(_ count: Int) -> [LoadPlate] {
-        Array(repeating: LoadPlate(kg: 20), count: min(max(count, 0), 7))
-    }
-
     /// Ob es weitergehen darf. Das Geburtsjahr ist nie vorbelegt und lässt sich nicht überspringen.
     static func canContinue(_ question: OnboardingQuestion, answers: OnboardingAnswers) -> Bool {
         if case .birthYear = question.kind { return answers.int(question.id) != nil }
@@ -62,15 +51,12 @@ struct QuestionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Button(action: back) {
-                    HeadIcon("chevron.left")
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("common.back"))
-                Spacer(minLength: 0)
+            PageBar {
+                Button(action: back) { HeadIcon("chevron.left") }
+                    .accessibilityLabel(T("common.back"))
+            } trailing: {
+                EmptyView()
             }
-            .padding(.horizontal, 16)
             if blockedByAge {
                 tooYoung
             } else {
@@ -87,7 +73,6 @@ struct QuestionsView: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                bar
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("q.count", index + 1, questions.count))
                         .font(Brand.font(.subheadline))
@@ -115,16 +100,6 @@ struct QuestionsView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize { footer.thumbPanel() }
         }
-    }
-
-    private var bar: some View {
-        let plates = Self.plates(answers)
-        let isSessions = question.id == "sessions"
-        let height: CGFloat = typeSize.isAccessibilitySize ? 60 : isSessions ? 136 : 96
-        return LoadBar(plates: plates, bend: plates.isEmpty ? 0.10 : 0.35 + 0.12 * Double(plates.count),
-                       style: plates.isEmpty ? .large : .goal, colors: .app)
-            .frame(height: height)
-            .animation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.6), value: plates.count)
     }
 
     @ViewBuilder
@@ -180,17 +155,11 @@ struct QuestionsView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if question.id == "sessions", !typeSize.isAccessibilitySize, let count = Int(option.id) {
-                    // Die Antwort als Stange: je Training eine Scheibe auf jeder Seite.
-                    LoadBar(plates: Self.plates(count), bend: 0.35 + 0.12 * Double(count), style: .goal, colors: isOn ? .app : .past)
-                        .frame(width: 128, height: 40)
-                } else {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .opacity(isOn ? 1 : 0)
-                        .accessibilityHidden(true)
-                }
+                Image(systemName: "checkmark")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                    .opacity(isOn ? 1 : 0)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 9)
@@ -223,9 +192,6 @@ struct QuestionsView: View {
     private var tooYoung: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
-                    .frame(height: 96)
-                    .padding(.horizontal, -20)
                 PageTitle(coreText("age.blocked.title", minimumAge ?? 16))
                 Text(coreText("age.blocked.body"))
                     .font(Brand.font(.body))

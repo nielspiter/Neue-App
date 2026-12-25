@@ -105,9 +105,9 @@ struct VideoReportView: View {
                         Button(T("video.retake"), action: retake).buttonStyle(MainButtonStyle())
                     }
                     if Features.aiPhotoCheck {
-                        Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(QuietButtonStyle())
+                        Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(SoftButtonStyle())
                     }
-                    Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle())
+                    Button(T("common.close"), action: close).buttonStyle(SoftButtonStyle())
                 }
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
@@ -148,7 +148,9 @@ struct VideoReportView: View {
                     .frame(minHeight: typeSize.isAccessibilitySize ? nil : geo.size.height, alignment: .top)
                     VStack(alignment: .leading, spacing: 0) {
                         if !typeSize.isAccessibilitySize {
-                            Button(T("video.retake"), action: retake).buttonStyle(QuietButtonStyle())
+                            Button(T("video.retake"), action: retake)
+                                .buttonStyle(SoftButtonStyle())
+                                .padding(.top, 20)
                         }
                         details(output)
                     }
@@ -169,7 +171,9 @@ struct VideoReportView: View {
             verdict(results: results, findings: findings)
             if typeSize.isAccessibilitySize {
                 saveButton(output, findings: findings, results: results).padding(.top, 20)
-                Button(T("video.retake"), action: retake).buttonStyle(QuietButtonStyle())
+                Button(T("video.retake"), action: retake)
+                    .buttonStyle(SoftButtonStyle())
+                    .padding(.top, 10)
             }
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(results) { AngleSpanScale(result: $0) }
@@ -275,10 +279,10 @@ struct VideoReportView: View {
             SectionTitle(T("video.ai.title"))
             Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.body)).foregroundStyle(Brand.muted)
             if let onAnalyzeStill {
-                Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(QuietButtonStyle())
+                Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(SoftButtonStyle())
                 Text(T("privacy.photo")).font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
             }
-            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(QuietButtonStyle())
+            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(SoftButtonStyle())
         }
         .padding(.top, 28)
     }

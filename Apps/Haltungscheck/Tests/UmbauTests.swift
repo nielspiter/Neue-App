@@ -148,13 +148,6 @@ final class UmbauTests: XCTestCase {
     // MARK: Bewegungsbogen
 
     func testMotionArcNumbers() {
-        XCTAssertEqual(MotionArc.height(reps: 8, target: 8), 1)
-        XCTAssertEqual(MotionArc.height(reps: 12, target: 8), 1)
-        XCTAssertLessThan(MotionArc.height(reps: 4, target: 8), 1)
-        XCTAssertGreaterThanOrEqual(MotionArc.height(reps: 1, target: 20), MotionArc.lowest)
-        XCTAssertEqual(MotionArc.lineWidth(kg: 100, heaviest: 100), 7)
-        XCTAssertEqual(MotionArc.lineWidth(kg: 40, heaviest: 100), 2)
-        XCTAssertEqual(MotionArc.lineWidth(kg: nil, heaviest: 0), 3)
         let end = Date(timeIntervalSinceReferenceDate: 100)
         XCTAssertEqual(MotionArc.progress(end: end, total: 100, now: Date(timeIntervalSinceReferenceDate: 25)), 0.25, accuracy: 0.001)
         XCTAssertEqual(MotionArc.progress(end: end, total: 100, now: Date(timeIntervalSinceReferenceDate: 200)), 1)

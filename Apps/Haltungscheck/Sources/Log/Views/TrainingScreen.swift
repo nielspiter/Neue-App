@@ -8,7 +8,7 @@ enum FreeLimits {
     static let customLifts = 7
 }
 
-/// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Stange (orange, was dazukommt) und dem
+/// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Hantel (orange, was dazukommt) und dem
 /// einen Knopf „Training starten“. Alle übrigen Wege stehen hinter „Andere Routine“ und „Leeres Training“.
 struct TrainingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,39 +48,59 @@ struct TrainingScreen: View {
         if typeSize.isAccessibilitySize {
             dueLarge(next, planned: planned)
         } else {
-            // Alles über dem Fuß soll ganz zu sehen sein: Passt es nicht, wird erst das Bild kleiner und die Zeilen enger.
-            // Nur bei sehr langen Routinen oder kleinen iPhones rollt die Seite.
+            // Alles soll ganz zu sehen sein: Passt es nicht, wird erst das Bild kleiner und die Zeilen enger.
+            // Nur bei sehr langen Routinen oder kleinen iPhones rollt die Seite unter dem festen Fuß.
             ViewThatFits(in: .vertical) {
-                duePage(next, planned: planned, bar: 178, number: 96, row: 64)
-                duePage(next, planned: planned, bar: 140, number: 84, row: 56)
-                duePage(next, planned: planned, bar: 112, number: 80, row: 52)
+                wholePage(next, planned: planned, image: 286, number: 92, row: 60)
+                wholePage(next, planned: planned, image: 244, number: 84, row: 56)
+                wholePage(next, planned: planned, image: 204, number: 76, row: 52)
                 ScrollView {
-                    duePage(next, planned: planned, bar: 140, number: 84, row: 56)
+                    duePage(next, planned: planned, image: 244, number: 84, row: 56)
                         .padding(.bottom, 16)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    footer(next)
+                        .background(Brand.page)
+                        .overlay(alignment: .top) { Hairline() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 4) {
-                    startButton(next)
-                    HStack {
-                        textButton(T("train.other"), alignment: .leading) { showsRoutines = true }
-                        textButton(T("train.tile.empty"), alignment: .trailing) { startEmpty() }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 4)
-                .background(Brand.page)
-                .overlay(alignment: .top) { Hairline() }
-            }
         }
     }
 
-    private func duePage(_ next: NextUp, planned: [PlannedLift], bar: CGFloat, number: CGFloat, row: CGFloat) -> some View {
+    private func wholePage(_ next: NextUp, planned: [PlannedLift], image: CGFloat, number: CGFloat, row: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            duePage(next, planned: planned, image: image, number: number, row: row)
+            Spacer(minLength: 8)
+            footer(next)
+        }
+    }
+
+    /// Der eine dunkle Knopf, darunter die beiden anderen Wege als helle Kapseln.
+    private func footer(_ next: NextUp) -> some View {
+        VStack(spacing: 10) {
+            startButton(next)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    otherButton
+                    Spacer(minLength: 0)
+                    emptyButton
+                }
+                VStack(spacing: 8) {
+                    otherButton
+                    emptyButton
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+    }
+
+    private func duePage(_ next: NextUp, planned: [PlannedLift], image: CGFloat, number: CGFloat, row: CGFloat) -> some View {
         let rest = Array(planned.dropFirst())
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 TabHead(next.routine.name.softHyphens)
                 Text(next.dueText)
                     .font(Brand.font(.body))
@@ -89,7 +109,9 @@ struct TrainingScreen: View {
             }
             .accessibilityElement(children: .combine)
             .padding(.horizontal, 20)
-            if let main = planned.first { hero(main, bar: bar, number: number) }
+            if let main = planned.first {
+                hero(main, image: image, number: number).padding(.top, 8)
+            }
             VStack(spacing: 0) {
                 ForEach(rest) { item in
                     PlannedRow(item: item, height: row)
@@ -97,39 +119,47 @@ struct TrainingScreen: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.top, 10)
         }
-        .padding(.bottom, 8)
     }
 
-    private func hero(_ item: PlannedLift, bar: CGFloat, number: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                NumberUnit(value: item.number, unit: item.unit, size: number)
-                    .layoutPriority(1)
+    /// Links Übung und Gewicht von heute, rechts dasselbe Gewicht als Bild.
+    private func hero(_ item: PlannedLift, image: CGFloat, number: CGFloat) -> some View {
+        ZStack {
+            HStack(spacing: 0) {
                 Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 1) {
+                ArrivingImage(lift: item.lift, kg: item.todayKg, previous: item.lastKg, place: .today)
+                    .frame(width: image * 250 / 286, height: image)
+            }
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(item.name.softHyphens)
-                        .font(Brand.action)
+                        .font(Brand.heading(.title2))
                         .foregroundStyle(Brand.ink)
+                        .minimumScaleFactor(0.85)
                     Text(item.sets)
-                        .font(Brand.font(.subheadline))
+                        .font(Brand.font(.body))
                         .foregroundStyle(Brand.muted)
+                    NumberUnit(value: item.number, unit: item.unit, size: number)
+                        .padding(.vertical, -4)
                     if let more = item.more {
                         Text(more)
-                            .font(Brand.font(.body, weight: .medium))
+                            .font(Brand.action)
                             .foregroundStyle(Brand.accent)
+                        Text(T("more.than.last"))
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
                     }
                 }
-                .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
+                // Die Zahl bleibt links von den Scheiben, auch „62,5 kg“ auf schmalen iPhones.
+                .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.455 }
+                .padding(.leading, 20)
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
             }
-            .accessibilityElement(children: .combine)
-            .padding(.horizontal, 20)
-            ArrivingBar(kg: item.todayKg, previous: item.lastKg, equipment: item.equipment)
-                .frame(height: bar)
         }
-        .padding(.top, 8)
+        .frame(height: image)
     }
 
     private func startButton(_ next: NextUp) -> some View {
@@ -142,16 +172,12 @@ struct TrainingScreen: View {
         .accessibilityLabel(T("next.start.a11y", next.routine.name))
     }
 
-    private func textButton(_ title: String, alignment: Alignment, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: alignment)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+    private var otherButton: some View {
+        Button(T("train.other")) { showsRoutines = true }.buttonStyle(SoftButtonStyle())
+    }
+
+    private var emptyButton: some View {
+        Button(T("train.tile.empty")) { startEmpty() }.buttonStyle(SoftButtonStyle())
     }
 
     private func startEmpty() {
@@ -168,26 +194,34 @@ struct TrainingScreen: View {
                     .font(Brand.font(.body))
                     .foregroundStyle(Brand.muted)
                 if let main = planned.first {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(main.name.softHyphens)
                             .font(Brand.font(.body, weight: .medium))
                             .foregroundStyle(Brand.ink)
-                        NumberUnit(value: main.number, unit: main.unit, size: 96)
-                        Text(main.sets)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
+                        HStack(spacing: 4) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(main.sets)
+                                    .font(Brand.font(.body))
+                                    .foregroundStyle(Brand.muted)
+                                NumberUnit(value: main.number, unit: main.unit, size: 92, cap: 108)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            LiftImage(lift: main.lift, kg: main.todayKg, previous: main.lastKg, place: .largeType)
+                                .frame(width: 124, height: 140)
+                                .padding(.trailing, -20)
+                        }
                         if let more = main.more {
                             Text(more)
                                 .font(Brand.font(.body, weight: .medium))
                                 .foregroundStyle(Brand.accent)
+                            Text(T("more.than.last"))
+                                .font(Brand.font(.body))
+                                .foregroundStyle(Brand.muted)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
-                    .padding(.top, 16)
-                    LiftBar(kg: main.todayKg, previous: main.lastKg, equipment: main.equipment, style: .tile)
-                        .frame(height: 60)
-                        .padding(.top, 4)
+                    .padding(.top, 14)
                 }
                 startButton(next)
                     .padding(.top, 20)
@@ -198,8 +232,11 @@ struct TrainingScreen: View {
                         .padding(.vertical, 10)
                 }
                 Hairline()
-                textButton(T("train.other"), alignment: .leading) { showsRoutines = true }
-                textButton(T("train.tile.empty"), alignment: .leading) { startEmpty() }
+                VStack(alignment: .leading, spacing: 10) {
+                    otherButton
+                    emptyButton
+                }
+                .padding(.top, 16)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -226,7 +263,7 @@ struct TrainingScreen: View {
     }
 }
 
-/// Leere Seite: die Stange ohne Scheiben (im Verlauf mit dem offenen Wochenziel), ein Satz, ein Knopf.
+/// Leere Seite: die Stange ohne Scheiben, im Verlauf stattdessen die Woche ohne Training, ein Satz, ein Knopf.
 struct EmptyBarPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
@@ -235,8 +272,8 @@ struct EmptyBarPage: View {
     let action: String
     let run: () -> Void
     var second: String?
-    /// Wochenziel als offene Scheiben statt der leeren Stange.
-    var goal: Int?
+    /// Die sieben Tage dieser Woche statt der leeren Stange.
+    var showsWeek = false
     var runSecond: () -> Void = {}
 
     var body: some View {
@@ -247,13 +284,12 @@ struct EmptyBarPage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 20)
                     Spacer(minLength: 24)
-                    if let goal {
-                        BarbellGoal(done: 0, goal: goal)
-                            .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
+                    if showsWeek {
+                        WeekRow(days: LogMath.weekDays([]))
                             .padding(.horizontal, 20)
                     } else {
-                        LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
-                            .frame(height: typeSize.isAccessibilitySize ? 60 : 120)
+                        EmptyBar()
+                            .frame(height: typeSize.isAccessibilitySize ? 90 : 150)
                     }
                     VStack(spacing: 6) {
                         Text(headline)
@@ -269,10 +305,10 @@ struct EmptyBarPage: View {
                     .padding(.horizontal, 36)
                     .padding(.top, 24)
                     Spacer(minLength: 32)
-                    VStack(spacing: 4) {
+                    VStack(spacing: 10) {
                         Button(action, action: run).buttonStyle(MainButtonStyle())
                         if let second {
-                            Button(second, action: runSecond).buttonStyle(QuietButtonStyle())
+                            Button(second, action: runSecond).buttonStyle(SoftButtonStyle())
                         }
                     }
                     .padding(.horizontal, 20)
@@ -506,11 +542,11 @@ struct StarterPlanSheet: View {
             .navigationTitle(plan.title)
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 8) {
+                VStack(spacing: 10) {
                     Button(T("routine.start"), action: onStart)
                         .buttonStyle(MainButtonStyle())
                         .disabled(session.current != nil)
-                    Button(T("starter.copy"), action: onCopy).buttonStyle(QuietButtonStyle())
+                    Button(T("starter.copy"), action: onCopy).buttonStyle(SoftButtonStyle())
                 }
                 .thumbPanel()
             }

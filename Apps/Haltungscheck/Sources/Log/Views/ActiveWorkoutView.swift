@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Laufendes Training: je Satz eine Seite mit dem Gewicht groß, der beladenen Stange und den Wiederholungen im Daumenbereich.
-/// Meist reicht ein Tipp auf „Satz 1 geschafft“; danach gehört die ganze Seite der Pause (`RestPage`). Die übrigen Übungen
-/// stehen unter der Stange, die Satz-Tabelle öffnet das Menü.
+/// Laufendes Training: je Satz eine Seite mit den Scheiben von heute, dem Gewicht groß und den Wiederholungen im Daumenbereich.
+/// Meist reicht ein Tipp auf „Satz eintragen“; danach gehört die ganze Seite der Pause (`RestPage`). Die übrigen Übungen
+/// stehen darunter, die Satz-Tabelle öffnet das Menü.
 struct ActiveWorkoutView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -44,6 +44,8 @@ struct ActiveWorkoutView: View {
     @State private var permission: RestAlert.Permission = .unknown
     @AppStorage("setfolio.restHintHidden") private var restHintHidden = false
     @State private var saveFailed = false
+    /// Der Satz ist nach oben gerollt, unter dem Fuß läuft also Inhalt durch.
+    @State private var isScrolled = false
     @Environment(\.scenePhase) private var scenePhase
 
     struct RPEPending: Equatable {
@@ -131,10 +133,14 @@ struct ActiveWorkoutView: View {
 
     private var guarded: some View {
         content
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(resting ? Brand.calm : Brand.page, for: .navigationBar)
-            .toolbar { toolbarItems }
+            .safeAreaInset(edge: .top, spacing: 0) { bar }
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(T("common.done")) { hideKeyboard() }
+                }
+            }
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
                 session.customNames = Dictionary(custom.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -171,46 +177,33 @@ struct ActiveWorkoutView: View {
 
     // MARK: Kopf
 
-    @ToolbarContentBuilder
-    private var toolbarItems: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button {
-                session.isPresented = false
-            } label: {
-                Image(systemName: "chevron.down")
-            }
-            .tint(Brand.ink)
-            .accessibilityLabel(T("workout.minimize"))
+    /// Links verkleinern, in der Mitte „Satz 1 von 3“, rechts das Menü mit allem, was seltener gebraucht wird.
+    private var bar: some View {
+        PageBar(title: barTitle) {
+            Button { session.isPresented = false } label: { HeadIcon("chevron.down") }
+                .accessibilityLabel(T("workout.minimize"))
+        } trailing: {
+            if !resting { menu }
         }
-        ToolbarItem(placement: .principal) {
-            Button {
-                if !resting { editingTitle = true }
-            } label: {
-                Text(resting ? T("rest.title") : session.current?.title ?? "")
-                    .font(Brand.font(.headline, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                    .lineLimit(1)
-                    // Die Leiste wächst nicht mit; so bleibt der Name auch bei größter Schrift in der Mitte.
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            }
-            .accessibilityHint(resting ? "" : T("workout.rename"))
+        .background(resting ? Brand.calm : Brand.page)
+    }
+
+    private var barTitle: String {
+        if resting { return T("rest.title") }
+        guard let current = session.current, let entry = focused(current) else { return "" }
+        return position(entry)
+    }
+
+    /// „Satz 1 von 3“, nach dem letzten „3 von 3 Sätzen“.
+    private func position(_ entry: LoggedExercise) -> String {
+        guard let index = entry.sets.firstIndex(where: { !$0.done }) else {
+            return T("focus.progress", entry.doneSets.count, entry.sets.count)
         }
-        if !resting {
-            // Immer tippbar: Ein grauer Knopf sagte nicht, warum. Ohne einen einzigen Satz fragt er, ob das Training weg kann.
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { finishTapped() } label: {
-                    Text(T("workout.finish"))
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                }
-                .tint(Brand.ink)
-            }
-        }
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button(T("common.done")) { hideKeyboard() }
-        }
+        return T("focus.set", index + 1, entry.sets.count)
+    }
+
+    private func focused(_ current: ActiveWorkout) -> LoggedExercise? {
+        current.entries.first { $0.id == focusEntryID(current) }
     }
 
     // MARK: Inhalt
@@ -237,14 +230,15 @@ struct ActiveWorkoutView: View {
     }
 
     private func workPage(_ current: ActiveWorkout) -> some View {
-        let focus = current.entries.first { $0.id == focusEntryID(current) }
+        let focus = focused(current)
         let step = focus.flatMap { currentStep($0) }
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        currentPart(current, focus: focus, step: step)
+                        currentPart(current, focus: focus, step: step, room: geo.size.height)
                     }
+                    .background { ScrollMark(isMoved: $isScrolled) }
                     // Der Satz füllt genau eine Seite; die übrigen Übungen beginnen darunter und werden nie vom Fuß angeschnitten.
                     .frame(minHeight: step != nil && !typeSize.isAccessibilitySize ? geo.size.height : nil, alignment: .top)
                     others(current, focus: focus?.id)
@@ -253,19 +247,20 @@ struct ActiveWorkoutView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .coordinateSpace(name: ScrollMark.space)
             .scrollDismissesKeyboard(.interactively)
         }
         .screenBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Bei sehr großer Schrift rollt der Knopf mit, damit er nichts verdeckt.
             if !typeSize.isAccessibilitySize {
-                actions(current, focus: focus, step: step).thumbPanel()
+                actions(current, focus: focus, step: step).thumbPanel(hasLine: isScrolled)
             }
         }
     }
 
     @ViewBuilder
-    private func currentPart(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
+    private func currentPart(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?, room: CGFloat) -> some View {
         if session.restEnd != nil {
             RestStrip { looksAhead = false }
                 .padding(.horizontal, 20)
@@ -273,7 +268,7 @@ struct ActiveWorkoutView: View {
         if current.entries.isEmpty {
             emptyWorkout
         } else if let focus {
-            focusBlock(focus, step: step, in: current)
+            focusBlock(focus, step: step, in: current, room: room)
         } else {
             allDone
         }
@@ -293,8 +288,8 @@ struct ActiveWorkoutView: View {
     /// Leeres Training: die leere Stange und ein Satz, was als Nächstes kommt.
     private var emptyWorkout: some View {
         VStack(spacing: 6) {
-            LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
-                .frame(height: typeSize.isAccessibilitySize ? 60 : 160)
+            EmptyBar()
+                .frame(height: typeSize.isAccessibilitySize ? 90 : 160)
             Text(T("empty.title"))
                 .font(Brand.heading(.title2))
                 .foregroundStyle(Brand.ink)
@@ -354,8 +349,8 @@ struct ActiveWorkoutView: View {
         var offer: AdviceOffer?
         if let advice { offer = AdviceOffer(advice, measure: lift.measure, previous: previous) }
         let applied = offer?.isApplied(to: set) ?? false
-        let caption = AdviceText.caption(advice: advice, offer: offer, applied: applied, measure: lift.measure, last: before,
-                                         easy: rpeOn && LogMath.allSetsEasy(previous))
+        let caption = AdviceText.line(advice: advice, offer: offer, measure: lift.measure, last: before,
+                                      easy: rpeOn && LogMath.allSetsEasy(previous))
         return CurrentStep(lift: lift, index: index, set: set, ready: ready, before: before, offer: offer, applied: applied, caption: caption)
     }
 
@@ -367,36 +362,36 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func focusBlock(_ entry: LoggedExercise, step: CurrentStep?, in current: ActiveWorkout) -> some View {
+    private func focusBlock(_ entry: LoggedExercise, step: CurrentStep?, in current: ActiveWorkout, room: CGFloat) -> some View {
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+        let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            focusTitle(entry, lift: lift)
+            heading(entry, lift: lift, step: step)
                 .padding(.horizontal, 20)
-            setLine(entry, step: step, in: current)
-                .padding(.horizontal, 20)
-            if !entry.note.isEmpty {
-                Text(entry.note)
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(Brand.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 4)
-            }
+                .padding(.top, 8)
             if let step {
+                // Größte Schrift: erst Gewicht, Wiederholungen und Knopf, dann das Bild dazu.
+                if !isLarge {
+                    SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
+                        .id(step.set.id)
+                        .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption))
+                        .padding(.top, 4)
+                }
                 SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: showsWeight(entry, step: step),
                         onChange: { session.update($0, in: entry.id) })
                     .id(step.set.id)
-                    .padding(.top, typeSize.isAccessibilitySize ? 8 : 4)
-                // Größte Schrift: erst Gewicht, Wiederholungen und Knopf, dann das Bild dazu.
-                if typeSize.isAccessibilitySize {
+                    .padding(.top, isLarge ? 8 : 0)
+                adviceButton(entry, step: step)
+                    .padding(.top, 6)
+                if isLarge {
                     actions(current, focus: entry, step: step)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
+                    SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
+                        .id(step.set.id)
+                        .frame(height: 210)
+                        .padding(.top, 20)
                 }
-                SetLoad(ready: step.ready, lift: step.lift, target: entry.targetReps, previousKg: step.before?.kg, caption: step.caption,
-                        onPlates: { platesFor = entry })
-                    .id(step.set.id)
-                    .padding(.top, typeSize.isAccessibilitySize ? 20 : 0)
             } else {
                 Text(T("focus.alldone.d"))
                     .font(Brand.font(.body))
@@ -404,7 +399,7 @@ struct ActiveWorkoutView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
-                if typeSize.isAccessibilitySize {
+                if isLarge {
                     actions(current, focus: entry, step: nil)
                         .padding(.horizontal, 20)
                         .padding(.top, 20)
@@ -413,39 +408,53 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    /// „Satz 1 von 3“ links, rechts der Weg zur nächsten Übung.
-    private func setLine(_ entry: LoggedExercise, step: CurrentStep?, in current: ActiveWorkout) -> some View {
-        AdaptiveStack(spacing: 12, vertical: .center) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(step.map { T("focus.set", $0.index + 1, entry.sets.count) } ?? T("focus.progress", entry.doneSets.count, entry.sets.count))
-                    .font(Brand.font(.body, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                if isInSuperset(entry) {
-                    Text(T("superset.chip"))
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(Brand.muted)
-                }
+    /// So hoch, wie auf dem iPhone Platz ist, damit „Bei 65 kg bleiben“ nie unter den Fuß rutscht.
+    private func imageHeight(room: CGFloat, title: String, caption: String) -> CGFloat {
+        var texts: CGFloat = 238
+        if title.count > 19 { texts += 40 }
+        if caption.count > 42 { texts += 22 }
+        if session.restEnd != nil { texts += 48 }
+        return min(max(room - texts, 150), 262)
+    }
+
+    /// Name der Übung, darunter das letzte Mal; bei Bedarf Supersatz und Notiz.
+    private func heading(_ entry: LoggedExercise, lift: Lift, step: CurrentStep?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            PageTitle(lift.name.softHyphens)
+            Group {
+                if typeSize.isAccessibilitySize { Text(position(entry)).foregroundStyle(Brand.ink) }
+                if let step { Text(step.caption) }
+                if isInSuperset(entry) { Text(T("superset.chip")) }
+                if !entry.note.isEmpty { Text(entry.note) }
             }
-            Spacer(minLength: 0)
-            // Bei größter Schrift stehen die übrigen Übungen ohnehin als Zeilen darunter.
-            if !typeSize.isAccessibilitySize, let after = following(entry, in: current) {
-                Button {
-                    hideKeyboard()
-                    withAnimation(.easeInOut(duration: 0.2)) { focusID = after.id }
-                } label: {
-                    Text(T("focus.after", LiftLibrary.lift(after.liftID, custom: custom).name))
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                        .multilineTextAlignment(.trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("focus.open.hint"))
-            }
+            .font(Brand.font(.body))
+            .foregroundStyle(Brand.muted)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Direkt unter der Zahl, die er ändert: zurück auf das letzte Gewicht, der Vorschlag oder ein Zusatzgewicht.
+    @ViewBuilder
+    private func adviceButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 20)
+            if let offer = step.offer {
+                Button(step.applied ? offer.stayTitle : offer.title) {
+                    Haptics.tick()
+                    if step.applied {
+                        session.applyAdvice(kg: offer.stayKg, reps: offer.stayReps, to: entry.id)
+                    } else {
+                        session.applyAdvice(kg: offer.kg, reps: offer.reps, to: entry.id)
+                    }
+                }
+                .buttonStyle(SoftButtonStyle())
+            } else if step.lift.measure == .reps, !showsWeight(entry, step: step) {
+                Button(T("focus.addweight")) { weighted.insert(entry.id) }
+                    .buttonStyle(SoftButtonStyle())
+            }
+            Spacer(minLength: 20)
+        }
     }
 
     /// Die nächste Übung mit offenen Sätzen nach dieser.
@@ -454,7 +463,7 @@ struct ActiveWorkoutView: View {
         return current.entries.dropFirst(index + 1).first { other in other.sets.contains { !$0.done } }
     }
 
-    /// Daumenbereich: Wiederholungen, der eine dunkle Knopf und darunter leise der Weg zurück auf das letzte Gewicht.
+    /// Daumenbereich: Wiederholungen und der eine dunkle Knopf.
     @ViewBuilder
     private func actions(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
         if let entry = focus, let step {
@@ -468,25 +477,9 @@ struct ActiveWorkoutView: View {
                 Button(doneTitle(step)) { complete(step.ready, in: entry.id) }
                     .buttonStyle(MainButtonStyle())
                     .disabled((step.ready.reps ?? 0) <= 0)
-                if let offer = step.offer {
-                    Button(step.applied ? offer.stayTitle : offer.title) {
-                        Haptics.tick()
-                        if step.applied {
-                            session.applyAdvice(kg: offer.stayKg, reps: offer.stayReps, to: entry.id)
-                        } else {
-                            session.applyAdvice(kg: offer.kg, reps: offer.reps, to: entry.id)
-                        }
-                    }
-                    .buttonStyle(SoftButtonStyle())
-                    .padding(.top, 10)
-                } else if step.lift.measure == .reps, !showsWeight(entry, step: step) {
-                    Button(T("focus.addweight")) { weighted.insert(entry.id) }
-                        .buttonStyle(SoftButtonStyle())
-                        .padding(.top, 10)
-                }
             }
         } else if let entry = focus {
-            VStack(spacing: 0) {
+            VStack(spacing: 10) {
                 if let after = following(entry, in: current) ?? current.entries.first(where: { other in other.sets.contains { !$0.done } }) {
                     Button(T("focus.next", LiftLibrary.lift(after.liftID, custom: custom).name)) { focusID = after.id }
                         .buttonStyle(MainButtonStyle())
@@ -496,7 +489,7 @@ struct ActiveWorkoutView: View {
                         .disabled(current.doneSetCount == 0)
                 }
                 Button(T("workout.addset")) { session.addSet(to: entry.id) }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(SoftButtonStyle())
             }
         } else if current.entries.isEmpty {
             Button(T("workout.add")) { picking = true }
@@ -508,8 +501,8 @@ struct ActiveWorkoutView: View {
     }
 
     private func doneTitle(_ step: CurrentStep) -> String {
-        if typeSize.isAccessibilitySize { return T("set.done.short") }
-        return step.set.kind == .warmup ? T("set.done.warmup") : T("set.done.n", step.index + 1)
+        if typeSize.isAccessibilitySize { return T("set.log.short") }
+        return step.set.kind == .warmup ? T("set.log.warmup") : T("set.log")
     }
 
     // MARK: Übrige Übungen
@@ -523,27 +516,13 @@ struct ActiveWorkoutView: View {
                 Hairline()
             }
             if !current.entries.isEmpty {
-                Button {
-                    picking = true
-                } label: {
-                    Text(T("workout.add"))
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Button(T("workout.add")) { picking = true }
+                    .buttonStyle(SoftButtonStyle())
+                    .padding(.top, 18)
             }
-            Button(role: .destructive) {
-                confirmDiscard = true
-            } label: {
-                Text(T("workout.discard"))
-                    .font(Brand.font(.body))
-                    .foregroundStyle(Brand.muted)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            Button(T("workout.discard"), role: .destructive) { confirmDiscard = true }
+                .buttonStyle(SoftButtonStyle())
+                .padding(.top, 10)
         }
     }
 
@@ -617,7 +596,7 @@ struct ActiveWorkoutView: View {
         let same = entry.id == session.lastEntryID
         let title = same ? T("rest.next.set", spot.set + 1) : T("rest.next.lift", lift.name)
         return RestNext(title: title, detail: SetText.short(ready, measure: lift.measure), kg: ready.kg, previousKg: before?.kg,
-                             equipment: lift.equipment, reps: ready.reps, target: entry.targetReps)
+                        lift: lift)
     }
 
     /// Ehrlicher Hinweis, wenn Mitteilungen aus sind; wegtippbar, führt in die iPhone-Einstellungen.
@@ -671,45 +650,69 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    // MARK: Menü der Übung
+    // MARK: Menü
 
-    private func focusTitle(_ entry: LoggedExercise, lift: Lift) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            PageTitle(lift.name.softHyphens)
-            Spacer(minLength: 0)
-            Menu {
-                Button { tableFor = entry } label: { Label(T("focus.table.show"), systemImage: "list.bullet") }
-                warmupButton(entry, lift: lift)
-                Button { replacing = entry } label: { Label(T("workout.replace"), systemImage: "arrow.triangle.2.circlepath") }
-                if let entries = session.current?.entries, let index = entries.firstIndex(where: { $0.id == entry.id }), index < entries.count - 1 {
-                    Button { session.toggleSuperset(entry: entry.id) } label: {
-                        Label(entry.linkedNext == true ? T("superset.unlink") : T("superset.link"), systemImage: "link")
-                    }
-                }
-                Button { noteFor = entry } label: { Label(T("workout.note"), systemImage: "note.text") }
-                if let technique = lift.technique {
-                    Button {
-                        session.isPresented = false
-                        launcher.check(technique)
-                    } label: { Label(T("workout.technique"), systemImage: "figure.strengthtraining.functional") }
-                }
-                if lift.equipment == .barbell || lift.equipment == .ezBar {
-                    Button { platesFor = entry } label: { Label(T("plates.title"), systemImage: "circle.circle") }
-                }
-                restMenu(entry)
-                Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
-                Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
-                Button { picking = true } label: { Label(T("workout.add"), systemImage: "plus") }
+    /// Erst das Training, dann die Übung, die gerade offen ist.
+    private var menu: some View {
+        Menu {
+            Button { finishTapped() } label: { Label(T("workout.finish"), systemImage: "checkmark") }
+            Button { editingTitle = true } label: { Label(T("workout.rename"), systemImage: "pencil") }
+            Button { picking = true } label: { Label(T("workout.add"), systemImage: "plus") }
+            if let current = session.current, let entry = focused(current) {
                 Divider()
-                Button(role: .destructive) {
-                    if entry.doneSets.isEmpty { session.remove(entry: entry.id) } else { removing = entry }
-                } label: { Label(T("workout.remove"), systemImage: "trash") }
-                Button(role: .destructive) { confirmDiscard = true } label: { Label(T("workout.discard"), systemImage: "xmark") }
-            } label: {
-                HeadIcon("ellipsis")
+                liftMenu(entry, in: current)
             }
-            .accessibilityLabel(T("routine.more"))
+            Divider()
+            Button(role: .destructive) { confirmDiscard = true } label: { Label(T("workout.discard"), systemImage: "xmark") }
+        } label: {
+            HeadIcon("ellipsis")
         }
+        .accessibilityLabel(T("routine.more"))
+    }
+
+    @ViewBuilder
+    private func liftMenu(_ entry: LoggedExercise, in current: ActiveWorkout) -> some View {
+        let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+        if let after = following(entry, in: current) {
+            Button { open(after) } label: {
+                Label(T("focus.after", LiftLibrary.lift(after.liftID, custom: custom).name), systemImage: "arrow.right")
+            }
+        }
+        Button { tableFor = entry } label: { Label(T("focus.table.show"), systemImage: "list.bullet") }
+        warmupButton(entry, lift: lift)
+        if lift.equipment == .barbell || lift.equipment == .ezBar {
+            Button { platesFor = entry } label: { Label(T("plates.title"), systemImage: "circle.circle") }
+        }
+        Button { noteFor = entry } label: { Label(T("workout.note"), systemImage: "note.text") }
+        if let technique = lift.technique {
+            Button {
+                session.isPresented = false
+                launcher.check(technique)
+            } label: { Label(T("workout.technique"), systemImage: "figure.strengthtraining.functional") }
+        }
+        restMenu(entry)
+        orderMenu(entry, in: current)
+    }
+
+    /// Reihenfolge, Tauschen und Entfernen der Übung.
+    @ViewBuilder
+    private func orderMenu(_ entry: LoggedExercise, in current: ActiveWorkout) -> some View {
+        Button { replacing = entry } label: { Label(T("workout.replace"), systemImage: "arrow.triangle.2.circlepath") }
+        if let index = current.entries.firstIndex(where: { $0.id == entry.id }), index < current.entries.count - 1 {
+            Button { session.toggleSuperset(entry: entry.id) } label: {
+                Label(entry.linkedNext == true ? T("superset.unlink") : T("superset.link"), systemImage: "link")
+            }
+        }
+        Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
+        Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
+        Button(role: .destructive) {
+            if entry.doneSets.isEmpty { session.remove(entry: entry.id) } else { removing = entry }
+        } label: { Label(T("workout.remove"), systemImage: "trash") }
+    }
+
+    private func open(_ entry: LoggedExercise) {
+        hideKeyboard()
+        withAnimation(.easeInOut(duration: 0.2)) { focusID = entry.id }
     }
 
     @ViewBuilder
@@ -836,15 +839,28 @@ struct ActiveWorkoutView: View {
 }
 
 extension View {
-    /// Fester Bereich am unteren Rand: deckender Seitengrund mit Haarlinie als klarer Oberkante. Kein Verlauf über Text.
-    func thumbPanel() -> some View {
+    /// Fester Bereich am unteren Rand: deckender Seitengrund. Die Haarlinie steht nur, wo Inhalt darunter durchrollt.
+    func thumbPanel(hasLine: Bool = true) -> some View {
         self
             .padding(.horizontal, 20)
             .padding(.top, 14)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .background(Brand.page, ignoresSafeAreaEdges: .bottom)
-            .overlay(alignment: .top) { Hairline() }
+            .overlay(alignment: .top) { Hairline().opacity(hasLine ? 1 : 0) }
+    }
+}
+
+/// Merkt sich, ob eine Seite schon gerollt ist (iOS 17 hat dafür noch keine eigene Meldung).
+struct ScrollMark: View {
+    static let space = "setfolio.scroll"
+    @Binding var isMoved: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let moved = geo.frame(in: .named(Self.space)).minY < -4
+            Color.clear.onChange(of: moved, initial: true) { _, now in isMoved = now }
+        }
     }
 }
 
@@ -912,7 +928,7 @@ struct SetTableSheet: View {
                 row(set, index: index, entry: entry, lift: lift)
             }
             Button(T("workout.addset")) { session.addSet(to: entry.id) }
-                .buttonStyle(QuietButtonStyle())
+                .buttonStyle(SoftButtonStyle())
                 .padding(.top, 8)
         }
     }

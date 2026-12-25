@@ -73,8 +73,8 @@ Strom stört, fehlende Erklärung, wann man steigern soll, Pausen-Uhr unzuverlä
 
 ## 3. Soll für das Trainings-Tagebuch (Schritt 3)
 
-Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Motiv „Die Stange“, neue
-Fassung 25.12.2026, Einzelheiten in `APP.md`: weißer Grund ohne Karten, große dünne Zahlen in Outfit, Orange nur für „mehr
+Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Motiv „Die Stange“,
+Meisterfassung 25.12.2026 mit eigenem Bild je Gerät, Einzelheiten in `APP.md`: weißer Grund ohne Karten, große dünne Zahlen in Outfit, Orange nur für „mehr
 als letztes Mal“), eigener Name **Setfolio** und eigene Texte.
 Die bisherige Technik-Prüfung (Gelenkwinkel, Fehlerliste) wird Baustein auf der Übungs-Seite; Version 1.0 enthält nur
 die Video-Prüfung auf dem iPhone, die KI-Foto-Prüfung kommt mit 1.1 (`Sources/Features.swift`).

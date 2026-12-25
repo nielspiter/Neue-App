@@ -69,75 +69,118 @@ struct SetfolioRoot: View {
     }
 }
 
-/// Begrüßung: eine große Stange, auf die sich die Scheibe von heute schiebt, ein Satz, ein Knopf.
+/// Begrüßung: das Ende einer Hantel mit der Scheibe vom letzten Mal und der von heute, ein Satz, ein Knopf.
 struct WelcomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onStart: () -> Void
 
-    /// Beispiel in runden Zahlen der eigenen Einheit (Kreuzheben mit 20-kg- bzw. 45-lb-Stange).
-    static func steps(unit: WeightUnit = .current) -> [LiftLoad.Step] {
-        let loads: [Double] = unit == .kg ? [55, 60, 65, 70] : [115, 125, 135, 145]
-        return loads.enumerated().map { index, value in
-            LiftLoad.Step(id: index, date: .now, kg: unit.kilograms(from: value),
-                          before: index > 0 ? unit.kilograms(from: loads[index - 1]) : nil)
-        }
+    /// Beispiel in runden Zahlen der eigenen Einheit: genau eine Scheibe vom letzten Mal und eine neue, damit jede
+    /// Beschriftung eine Scheibe meint.
+    static func example(unit: WeightUnit = .current) -> (kg: Double, before: Double) {
+        let loads: (now: Double, before: Double) = unit == .kg ? (65, 60) : (145, 135)
+        return (kg: unit.kilograms(from: loads.now), before: unit.kilograms(from: loads.before))
     }
 
     var body: some View {
-        let steps = Self.steps()
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Setfolio")
-                    .font(Brand.heading(.headline))
-                    .foregroundStyle(Brand.ink)
-                    .padding(.top, 16)
-                    .padding(.bottom, 32)
-                if let last = steps.last {
-                    HStack(alignment: .firstTextBaseline, spacing: 14) {
-                        NumberUnit(value: WeightUnit.current.number(last.kg), unit: WeightUnit.current.symbol, size: 96)
-                        if let before = last.before {
-                            Text(LoadText.plus(from: before, to: last.kg))
-                                .font(Brand.font(.title2, weight: .medium))
-                                .foregroundStyle(Brand.accent)
-                                .fixedSize()
-                        }
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .accessibilityHidden(true)
-                    ArrivingBar(kg: last.kg, previous: last.before, equipment: .barbell)
-                        .frame(height: 210)
-                        .padding(.horizontal, -20)
-                        .padding(.bottom, 28)
-                }
+        GeometryReader { geo in
+            // Das Bild nimmt, was Titel, Text und Knopf übrig lassen.
+            let image = min(max(geo.size.height - 361, 220), 432)
+            FootedPage {
+                column(image: typeSize.isAccessibilitySize ? 220 : image)
+            } foot: {
+                footer
+            }
+        }
+        .screenBackground()
+        .statusBarGuard()
+    }
+
+    private func column(image: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: "Setfolio")
+                .font(Brand.font(.title3, weight: .semibold))
+                .foregroundStyle(Brand.ink)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+            WelcomeImage(showsLabels: !typeSize.isAccessibilitySize)
+                .frame(height: image)
+            VStack(alignment: .leading, spacing: 12) {
                 Text(T("welcome.title"))
-                    .font(Brand.headingBig(34))
+                    .font(Brand.headingBig(36))
+                    .kerning(-0.8)
                     .foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("welcome.sub"))
-                    .font(Brand.font(.body))
+                    .font(Brand.font(.title3))
                     .foregroundStyle(Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 32)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .screenBackground()
-        .statusBarGuard()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
-                Button(T("welcome.start"), action: onStart)
-                    .buttonStyle(MainButtonStyle())
-                Text(T("welcome.free"))
-                    .font(Brand.font(.footnote))
-                    .foregroundStyle(Brand.muted)
-                    .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 12) {
+            Button(T("welcome.start"), action: onStart)
+                .buttonStyle(MainButtonStyle())
+            Text(T("welcome.free"))
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Das Bild der Begrüßung mit seinen zwei Beschriftungen, jede mit einer Linie zu ihrer Scheibe.
+struct WelcomeImage: View {
+    var showsLabels = true
+
+    var body: some View {
+        let example = WelcomeView.example()
+        let lift = LiftLibrary.lift("squat")
+        GeometryReader { geo in
+            let spots = LiftDrawing(lift: lift, kg: example.kg, previous: example.before).end(place: .welcome).spots(in: geo.size)
+            ZStack(alignment: .topLeading) {
+                ArrivingImage(lift: lift, kg: example.kg, previous: example.before, place: .welcome)
+                if showsLabels, let old = spots.first, let new = spots.last, spots.count == 2 {
+                    label(T("focus.last"), color: Brand.ink, line: Brand.steel, to: Self.end(of: old, at: -0.78))
+                    label(T("welcome.today"), color: Brand.accent, line: Brand.accent, to: Self.end(of: new, at: 0.72))
+                }
             }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .thumbPanel()
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("focus.last") + " " + WeightUnit.current.format(example.before) + ", "
+                            + T("welcome.today") + " " + LoadText.difference(from: example.before, to: example.kg))
+    }
+
+    /// Punkt knapp innerhalb der linken Kante einer Scheibe, `height` in Radien über oder unter ihrer Mitte.
+    static func end(of spot: LoadEnd.Spot, at height: CGFloat) -> CGPoint {
+        let half = spot.radius * LoadEnd.lean * (1 - height * height).squareRoot()
+        return CGPoint(x: spot.front.x - half * 0.8, y: spot.front.y + spot.radius * height)
+    }
+
+    private func label(_ text: String, color: Color, line: Color, to end: CGPoint) -> some View {
+        HStack(spacing: 10) {
+            Text(text)
+                .font(Brand.font(.title3, weight: .medium))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            Rectangle().fill(line).frame(height: 1.5).frame(minWidth: 12)
+        }
+        .overlay(alignment: .trailing) {
+            Circle().fill(Color.white).frame(width: 7, height: 7).offset(x: 3.5)
+        }
+        // Die Linie trifft ihre Scheibe nur, wenn die Beschriftung nicht beliebig wächst.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .frame(width: max(end.x - 20, 40), height: 32)
+        .offset(x: 20, y: end.y - 16)
     }
 }
 
@@ -194,19 +237,18 @@ struct DiaryTabBar: View {
     }
 }
 
-/// Zeichen eines Reiters (28 × 24). Offen: Tinte mit einem orangen Teil; sonst grau.
+/// Zeichen eines Reiters (28 × 24). Offen in Tinte, sonst grau; Orange bleibt dem Zuwachs vorbehalten.
 struct TabGlyph: View {
     let tab: DiaryTab
     let isOn: Bool
 
     var body: some View {
         let ink = isOn ? Brand.ink : Brand.muted
-        let mark = isOn ? Brand.accent : Brand.muted
         Canvas { context, _ in
             switch tab {
-            case .history: Self.history(context, ink: ink, mark: mark)
-            case .training: Self.training(context, ink: ink, mark: mark)
-            case .me: Self.person(context, ink: ink, mark: mark)
+            case .history: Self.history(context, ink: ink)
+            case .training: Self.training(context, ink: ink)
+            case .me: Self.person(context, ink: ink)
             }
         }
         .accessibilityHidden(true)
@@ -222,30 +264,25 @@ struct TabGlyph: View {
     }
 
     /// Drei Trainings, jedes ein Stück weiter.
-    private static func history(_ context: GraphicsContext, ink: Color, mark: Color) {
+    private static func history(_ context: GraphicsContext, ink: Color) {
         line(context, [(3, 20), (14, 20)], width: 3.2, color: ink)
         line(context, [(9, 12), (20, 12)], width: 3.2, color: ink)
-        line(context, [(15, 4), (26, 4)], width: 3.2, color: mark)
+        line(context, [(15, 4), (26, 4)], width: 3.2, color: ink)
     }
 
-    private static func training(_ context: GraphicsContext, ink: Color, mark: Color) {
-        var bar = Path()
-        bar.move(to: CGPoint(x: 1.5, y: 14))
-        bar.addQuadCurve(to: CGPoint(x: 26.5, y: 14), control: CGPoint(x: 14, y: 8))
-        context.stroke(bar, with: .color(ink), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
-        line(context, [(8, 4.5), (6.5, 18.5)], width: 4, color: ink)
-        line(context, [(20, 4.5), (21.5, 18.5)], width: 4, color: ink)
-        line(context, [(3.3, 9), (2.4, 16.5)], width: 3, color: mark)
-        line(context, [(24.7, 9), (25.6, 16.5)], width: 3, color: mark)
+    private static func training(_ context: GraphicsContext, ink: Color) {
+        line(context, [(1.5, 12), (26.5, 12)], width: 2.4, color: ink)
+        line(context, [(8, 4.5), (8, 19.5)], width: 4.2, color: ink)
+        line(context, [(20, 4.5), (20, 19.5)], width: 4.2, color: ink)
     }
 
-    private static func person(_ context: GraphicsContext, ink: Color, mark: Color) {
+    private static func person(_ context: GraphicsContext, ink: Color) {
         let style = StrokeStyle(lineWidth: 2.3, lineCap: .round)
         context.stroke(Path(ellipseIn: CGRect(x: 9.3, y: 2.8, width: 9.4, height: 9.4)), with: .color(ink), style: style)
         var shoulders = Path()
         shoulders.move(to: CGPoint(x: 4.5, y: 21.5))
         shoulders.addCurve(to: CGPoint(x: 14, y: 15.2), control1: CGPoint(x: 5.7, y: 17.2), control2: CGPoint(x: 9.5, y: 15.2))
         shoulders.addCurve(to: CGPoint(x: 23.5, y: 21.5), control1: CGPoint(x: 18.5, y: 15.2), control2: CGPoint(x: 22.3, y: 17.2))
-        context.stroke(shoulders, with: .color(mark), style: style)
+        context.stroke(shoulders, with: .color(ink), style: style)
     }
 }

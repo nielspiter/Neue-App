@@ -52,20 +52,17 @@ struct LiftsListScreen: View {
         let others = all.filter { $0.liftID != lead?.liftID }
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 3)
         if !all.isEmpty {
-            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+            AdaptiveStack(spacing: 8, vertical: .center) {
                 SectionTitle(T("lifts.trained"))
                 Spacer(minLength: 8)
                 if all.count > 4 {
                     Button(showsAll ? T("lifts.less") : T("lifts.all", all.count)) { showsAll.toggle() }
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                        .buttonStyle(.plain)
-                        .frame(minHeight: 44)
+                        .buttonStyle(SoftButtonStyle())
                 }
             }
             .padding(.top, 24)
             if let lead {
-                NavigationLink(value: LiftRoute(id: lead.liftID)) { TrainedLift(item: lead, custom: custom, showsBar: true) }
+                NavigationLink(value: LiftRoute(id: lead.liftID)) { TrainedLift(item: lead, custom: custom, showsImage: true) }
                     .buttonStyle(.plain)
                     .padding(.top, 8)
             }
@@ -99,25 +96,24 @@ struct LiftsListScreen: View {
     }
 }
 
-/// Trainierte Übung: Gewicht groß, der Zuwachs orange, darunter der Name. Nur die erste zeigt dazu ihre Stange; vier kleine
+/// Trainierte Übung: Gewicht groß, der Zuwachs orange, darunter der Name. Nur die erste zeigt dazu ihr Bild; vier kleine
 /// nebeneinander wären kaum zu unterscheiden.
 struct TrainedLift: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     let item: LiftLoad.Lifted
     let custom: [CustomLift]
-    var showsBar = false
+    var showsImage = false
 
     var body: some View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
         let unit = WeightUnit.current
         AdaptiveStack(spacing: 12, vertical: .center) {
             VStack(alignment: .leading, spacing: 0) {
-                NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: showsBar ? 64 : 36, cap: showsBar ? 88 : 72)
+                NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: showsImage ? 64 : 36, cap: showsImage ? 88 : 72)
                 Text(lift.name.softHyphens)
-                    .font(showsBar ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
+                    .font(showsImage ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
                     .foregroundStyle(Brand.ink)
                 if item.isMore, let kg = item.kg, let before = item.before {
-                    Text(showsBar ? T("more.by", LoadText.difference(from: before, to: kg)) : LoadText.plus(from: before, to: kg))
+                    Text(showsImage ? T("more.by", LoadText.difference(from: before, to: kg)) : LoadText.plus(from: before, to: kg))
                         .font(Brand.font(.body, weight: .medium))
                         .foregroundStyle(Brand.accent)
                 }
@@ -125,10 +121,9 @@ struct TrainedLift: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            if showsBar {
-                LiftBar(kg: item.kg, previous: item.before, equipment: lift.equipment, style: .tile)
-                    .frame(maxWidth: 196)
-                    .frame(height: typeSize.isAccessibilitySize ? 60 : 88)
+            if showsImage {
+                LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .alone)
+                    .frame(width: 180, height: 140)
             }
         }
         .contentShape(Rectangle())

@@ -1,25 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Rechnung hinter der Biegung der Stange. Nur aus dem, was eingetragen ist: Ohne Gewicht zeigt sie die geschafften
-/// Wiederholungen gegenüber dem Ziel, in der Pause den Fortschritt der Uhr.
+/// Rechnung hinter der Pause: wie weit sich die Hantel schon gefüllt hat.
 enum MotionArc {
-    /// Schwächste Biegung, damit auch eine Wiederholung zu sehen ist.
-    static let lowest = 0.66
-
-    static func height(reps: Int?, target: Int?) -> Double {
-        guard let reps, reps > 0 else { return 1 }
-        guard let target, target > 0 else { return 1 }
-        return lowest + (1 - lowest) * min(Double(reps) / Double(target), 1)
-    }
-
-    /// Strichdicke 2 bis 7 pt: halbes Höchstgewicht oder weniger = dünn, Höchstgewicht = dick. Ohne Gewicht 3 pt.
-    static func lineWidth(kg: Double?, heaviest: Double) -> Double {
-        guard let kg, kg > 0, heaviest > 0 else { return 3 }
-        let share = min(max((kg / heaviest - 0.5) / 0.5, 0), 1)
-        return 2 + 5 * share
-    }
-
     /// Wie weit die Pause ist: 0 beim Start, 1 am Ende.
     static func progress(end: Date, total: Int, now: Date) -> Double {
         guard total > 0 else { return 1 }
@@ -27,7 +10,7 @@ enum MotionArc {
     }
 }
 
-/// Die Pause hat eine eigene ruhige Seite: die Zeit groß, die Stange für den nächsten Satz füllt sich von links nach rechts,
+/// Die Pause hat eine eigene ruhige Seite: die Zeit groß, die Hantel für den nächsten Satz füllt sich von links nach rechts,
 /// darunter, was danach kommt.
 struct RestPage<Extra: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -77,11 +60,14 @@ struct RestPage<Extra: View>: View {
     private var bar: some View {
         if let end = session.restEnd {
             TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.1)) { context in
-                LiftBar(kg: next?.kg, previous: next?.previousKg, equipment: next?.equipment ?? .barbell, reps: next?.reps,
-                        target: next?.target, progress: MotionArc.progress(end: end, total: session.restTotal, now: context.date),
-                        style: typeSize.isAccessibilitySize ? .tile : .large)
+                let progress = MotionArc.progress(end: end, total: session.restTotal, now: context.date)
+                if let next {
+                    RaisedImage(lift: next.lift, kg: next.kg, previous: next.previousKg, progress: progress)
+                } else {
+                    EmptyBar()
+                }
             }
-            .frame(height: typeSize.isAccessibilitySize ? 60 : 202)
+            .frame(height: typeSize.isAccessibilitySize ? 110 : 214)
         }
     }
 
@@ -141,9 +127,7 @@ struct RestNext: Equatable {
     let detail: String
     let kg: Double?
     let previousKg: Double?
-    let equipment: Equipment
-    let reps: Int?
-    let target: Int?
+    let lift: Lift
 }
 
 /// Die laufende Zeit der Pause, Ziffern gleich breit.

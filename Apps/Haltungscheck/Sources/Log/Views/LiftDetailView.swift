@@ -53,7 +53,7 @@ struct WordTabs<Item: Hashable & Identifiable>: View {
 }
 
 /// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
-/// mit seiner Stange und darunter die Trainings davor.
+/// mit seinem Bild und darunter die Linie über alle Trainings.
 struct LiftDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
@@ -103,13 +103,13 @@ struct LiftDetailView: View {
 
     // MARK: Übersicht
 
-    /// Bestes Gewicht groß mit seiner Stange, darunter die letzten Trainings davor, dann „So geht's“.
+    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings, dann „So geht’s“.
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
         if points.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
+                EmptyBar()
                     .frame(height: typeSize.isAccessibilitySize ? 60 : 110)
                     .padding(.horizontal, -20)
                 Text(T("empty.title"))
@@ -121,7 +121,7 @@ struct LiftDetailView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         } else if lift.measure == .weightReps, points.contains(where: { $0.kg > 0 }) {
-            weights(LiftLoad.steps(points.map { (date: $0.date, kg: $0.kg) }, last: 4))
+            weights(points.filter { $0.kg > 0 })
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 NumberUnit(value: bestReps(points), unit: lift.measure == .time ? "" : T("set.col.reps"), size: 84)
@@ -148,15 +148,17 @@ struct LiftDetailView: View {
             .padding(.top, 4)
     }
 
-    /// Das letzte Training groß, darüber hinaus höchstens drei Trainings davor in Grau, alle links auf einer Kante.
+    /// Das letzte Training groß neben seinem Bild. Orange ist nur der letzte Punkt der Linie, und nur wenn es mehr war als je zuvor.
     @ViewBuilder
-    private func weights(_ steps: [LiftLoad.Step]) -> some View {
-        if let last = steps.last {
+    private func weights(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)]) -> some View {
+        if let last = points.last {
             let unit = WeightUnit.current
-            AdaptiveStack(spacing: 12, vertical: .center) {
+            let before = points.dropLast().map(\.kg).max()
+            let isMore = before.map { last.kg > $0 + 0.01 } ?? false
+            AdaptiveStack(spacing: 8, vertical: .center) {
                 VStack(alignment: .leading, spacing: 0) {
                     NumberUnit(value: unit.number(last.kg), unit: unit.symbol, size: 84)
-                    if let before = last.before, last.kg > before + 0.01 {
+                    if isMore, let before {
                         Text(T("more.by", LoadText.difference(from: before, to: last.kg)))
                             .font(Brand.font(.body, weight: .medium))
                             .foregroundStyle(Brand.accent)
@@ -164,28 +166,12 @@ struct LiftDetailView: View {
                         Text(last.date.dayMonth).font(Brand.font(.body)).foregroundStyle(Brand.muted)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                ArrivingBar(kg: last.kg, previous: last.before, equipment: lift.equipment, style: .tile)
-                    .frame(maxWidth: 204)
-                    .frame(height: typeSize.isAccessibilitySize ? 60 : 92)
+                ArrivingImage(lift: lift, kg: last.kg, previous: before, place: .alone)
+                    .frame(width: 180, height: 140)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(steps.dropLast().reversed()) { step in
-                    AdaptiveStack(spacing: 20, vertical: .center) {
-                        LiftBar(kg: step.kg, equipment: lift.equipment, style: .tile, colors: .past)
-                            .frame(width: 150, height: 52)
-                        HStack(spacing: 8) {
-                            Text(unit.format(step.kg))
-                                .font(Brand.font(.body, weight: .medium))
-                                .foregroundStyle(Brand.ink)
-                                .frame(minWidth: 76, alignment: .leading)
-                            Text(step.date.dayMonthShort).font(Brand.font(.body)).foregroundStyle(Brand.muted)
-                        }
-                    }
-                    .frame(minHeight: 64)
-                    .accessibilityElement(children: .combine)
-                }
-            }
+            if points.count > 1 { chart(points, marksLast: isMore) }
         }
     }
 
@@ -195,18 +181,19 @@ struct LiftDetailView: View {
     }
 
     /// Linie über alle Trainings; für lange Zeiträume und für Übungen ohne Gewicht.
-    private func chart(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)]) -> some View {
+    private func chart(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)], marksLast: Bool = false) -> some View {
         let unit = WeightUnit.current
         return VStack(alignment: .leading, spacing: 10) {
             Text(chartTitle)
                 .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
-            Chart(Array(points.enumerated()), id: \.offset) { _, point in
+            Chart(Array(points.enumerated()), id: \.offset) { index, point in
                 let y = lift.measure == .weightReps ? unit.value(point.kg) : SetAmount.shown(point.reps, inMinutes: lift.countsMinutes)
                 LineMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
                     .foregroundStyle(Brand.ink)
                 PointMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
-                    .foregroundStyle(Brand.ink)
+                    .foregroundStyle(marksLast && index == points.count - 1 ? Brand.accent : Brand.ink)
+                    .symbolSize(marksLast && index == points.count - 1 ? 110 : 40)
             }
             .chartYScale(domain: .automatic(includesZero: false))
             .frame(height: 180)
@@ -419,7 +406,7 @@ struct LiftDetailView: View {
             } label: {
                 Text(reminderSet ? T("liftpage.tech.reminded") : T("liftpage.tech.remind"))
             }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(SoftButtonStyle())
             .disabled(reminderSet)
         }
         if reminderBlocked {
@@ -573,14 +560,12 @@ struct AngleSpanScale: View {
     }
 }
 
-/// Setzt eine Beschriftung mittig unter eine Stelle der Breite (0 bis 1), ohne über den Rand zu laufen; `overhang` erlaubt ihr,
-/// ein Stück in den Seitenrand zu ragen.
+/// Setzt eine Beschriftung mittig unter eine Stelle der Breite (0 bis 1), ohne über den Rand zu laufen.
 struct CenteredAt: Layout {
     let share: Double
-    var overhang: CGFloat = 0
 
-    static func start(share: Double, length: CGFloat, room: CGFloat, overhang: CGFloat = 0) -> CGFloat {
-        max(min(room * CGFloat(share) - length / 2, room - length + overhang), -overhang)
+    static func start(share: Double, length: CGFloat, room: CGFloat) -> CGFloat {
+        max(min(room * CGFloat(share) - length / 2, room - length), 0)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -591,7 +576,7 @@ struct CenteredAt: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let label = subviews.first else { return }
         let size = label.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
-        label.place(at: CGPoint(x: bounds.minX + Self.start(share: share, length: size.width, room: bounds.width, overhang: overhang),
+        label.place(at: CGPoint(x: bounds.minX + Self.start(share: share, length: size.width, room: bounds.width),
                                   y: bounds.minY),
                     proposal: ProposedViewSize(size))
     }

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Speichern-Seite: wie schwer es war als fünf wachsende Scheiben, Titel, Notiz und die Zahlen des Trainings.
+/// Speichern-Seite: wie schwer es war als fünf Felder, Titel, Notiz und die Zahlen des Trainings.
 /// Keine Sichtbarkeit: Das Tagebuch ist privat.
 struct FinishWorkoutSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -147,106 +147,50 @@ struct FinishWorkoutSheet: View {
     }
 }
 
-/// „Wie schwer war es?“ als fünf wachsende Scheiben auf einer Stange, links sehr leicht, rechts sehr schwer. Alle sitzen mittig
-/// auf der Stange; die gewählte ist voll, die übrigen sind Umriss. Nicht orange, denn das heißt überall „mehr als letztes Mal“.
-/// Das Wort der Wahl steht genau unter ihrer Scheibe und wandert mit, darunter leise die beiden Enden der Skala.
+/// „Wie schwer war es?“ als fünf gleich große Felder mit ihrem Wort, links sehr leicht, rechts sehr schwer. Bei großer Schrift
+/// stehen sie untereinander, damit kein Wort zerbricht.
 struct FeelingPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var feeling: Int
 
-    private static let heights: [CGFloat] = [62, 80, 98, 118, 138]
-    private static let tallest: CGFloat = 138
-
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 10) {
-                ForEach(Feeling.scale, id: \.self) { value in
-                    button(value) {
-                        Text(Feeling.label(value))
-                            .font(Brand.font(.body, weight: feeling == value ? .medium : .regular))
-                            .foregroundStyle(Brand.ink)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 8)
-                            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-                            .choiceSurface(feeling == value)
+        Group {
+            if typeSize >= .xxLarge {
+                VStack(spacing: 10) {
+                    ForEach(Feeling.scale, id: \.self) { value in
+                        button(value) {
+                            word(value, style: .body)
+                                .padding(.horizontal, 24)
+                                .padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+                                .choiceSurface(feeling == value, radius: 29)
+                        }
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(Feeling.scale, id: \.self) { value in
+                        button(value) {
+                            word(value, style: .subheadline)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .padding(.horizontal, 4)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 72)
+                                .choiceSurface(feeling == value, radius: 18)
+                        }
                     }
                 }
             }
-            .padding(.horizontal, 20)
-        } else {
-            VStack(spacing: 10) {
-                HStack(spacing: 0) {
-                    ForEach(Array(Feeling.scale.enumerated()), id: \.element) { index, value in
-                        button(value) { disc(value, height: Self.heights[index]) }
-                    }
-                }
-                .frame(maxWidth: Self.widest)
-                .padding(.horizontal, Self.inset)
-                .frame(maxWidth: .infinity)
-                .background { Rectangle().fill(Brand.oldArc).frame(height: 9) }
-                chosenWord
-                ends
-            }
         }
-    }
-
-    private static let widest: CGFloat = 400
-    /// Rand neben den Scheiben; das Wort darf in ihn hineinragen, damit es auch ganz außen unter seiner Scheibe steht.
-    private static let inset: CGFloat = 16
-
-    /// Mitte der gewählten Scheibe als Anteil der Skala (0 links, 1 rechts); ohne Wahl `nil`.
-    static func share(_ feeling: Int) -> Double? {
-        guard let index = Feeling.scale.firstIndex(of: feeling) else { return nil }
-        return (Double(index) + 0.5) / Double(Feeling.scale.count)
-    }
-
-    /// Ein Ende der Skala schweigt, solange dasselbe Wort schon unter seiner Scheibe steht.
-    static func showsEnd(_ value: Int, feeling: Int) -> Bool { value != feeling }
-
-    /// Der Platz bleibt auch ohne Wahl frei, damit beim Antippen nichts springt.
-    private var chosenWord: some View {
-        CenteredAt(share: Self.share(feeling) ?? 0.5, overhang: Self.inset - 4) {
-            Text(Self.share(feeling) == nil ? " " : Feeling.label(feeling))
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .frame(maxWidth: Self.widest)
-        .padding(.horizontal, Self.inset)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: feeling)
-        .accessibilityHidden(true)
-    }
-
-    private var ends: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            end(5)
-            Spacer(minLength: 8)
-            end(1)
-        }
-        .frame(maxWidth: Self.widest)
         .padding(.horizontal, 20)
-        .accessibilityHidden(true)
     }
 
-    private func end(_ value: Int) -> some View {
+    private func word(_ value: Int, style: Font.TextStyle) -> some View {
         Text(Feeling.label(value))
-            .font(Brand.font(.subheadline))
-            .foregroundStyle(Brand.muted)
-            .lineLimit(1)
-            .opacity(Self.showsEnd(value, feeling: feeling) ? 1 : 0)
-    }
-
-    private func disc(_ value: Int, height: CGFloat) -> some View {
-        let isOn = feeling == value
-        return RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(isOn ? Brand.ink : Brand.page)
-            .strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: 2)
-            .frame(width: 44, height: height)
-            .frame(height: Self.tallest)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            .font(Brand.font(style, weight: feeling == value ? .medium : .regular))
+            .foregroundStyle(Brand.ink)
     }
 
     private func button<Content: View>(_ value: Int, @ViewBuilder label: () -> Content) -> some View {
@@ -262,8 +206,8 @@ struct FeelingPicker: View {
     }
 }
 
-/// Nach dem Speichern. Bei einem Bestgewicht steht groß und orange, was heute dazugekommen ist, darunter die große Stange und der
-/// Weg dorthin („60 → 65 → 70 kg“). Ohne Steigerung steht groß, was heute bewegt wurde.
+/// Nach dem Speichern. Bei einem Bestgewicht die gehobene Hantel, groß und orange, was heute dazugekommen ist, und die Stufen
+/// dorthin. Ohne Steigerung steht groß, was heute bewegt wurde.
 struct WorkoutSummaryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -314,12 +258,52 @@ struct WorkoutSummaryView: View {
         return lifted.filter { $0.kg != nil }.max { ($0.kg ?? 0) < ($1.kg ?? 0) }
     }
 
-    /// Weg zum heutigen Gewicht: die letzten beiden Bestwerte davor und heute, immer steigend.
-    static func climb(_ earlier: [Double], today: Double) -> [Double] {
-        var bests: [Double] = []
-        for kg in earlier where kg > (bests.last ?? 0) + 0.01 && kg < today - 0.01 { bests.append(kg) }
-        return Array(bests.suffix(2)) + [today]
+    /// Eine Stufe auf dem Weg zum heutigen Gewicht.
+    struct Step: Equatable {
+        /// Tag, an dem dieses Gewicht zum ersten Mal geschafft war.
+        let date: Date
+        let kg: Double
+        /// Bestwert davor.
+        let before: Double?
     }
+
+    /// Die letzten drei Bestwerte bis heute, immer steigend, jeder mit dem Tag, an dem er zuerst fiel.
+    static func climb(_ points: [(date: Date, kg: Double)]) -> [Step] {
+        var steps: [Step] = []
+        for point in points where point.kg > (steps.last?.kg ?? 0) + 0.01 {
+            steps.append(Step(date: point.date, kg: point.kg, before: steps.last?.kg))
+        }
+        return Array(steps.suffix(3))
+    }
+
+    /// Als Routine behalten geht nur bei einem freien Training, zu dem es noch keine Routine mit denselben Übungen gibt.
+    static func canKeep(_ workout: Workout, routines: [Routine]) -> Bool {
+        let lifts = LogMath.routineItems(from: workout.entries).map(\.liftID)
+        guard workout.routineID == nil, !lifts.isEmpty else { return false }
+        return !routines.contains { $0.items.map(\.liftID) == lifts }
+    }
+
+    /// „So schwer war deine Kniebeuge noch nie“. Ob „dein“ oder „deine“, steht nur für die gängigen deutschen Namen fest,
+    /// alle anderen bekommen den Satz ohne Fürwort.
+    static func neverTitle(_ lift: Lift, language: String = AppLanguage.effective) -> String {
+        if language == "en", !lift.isCustom { return T("summary.never.his", lift.name) }
+        guard language == "de" else { return T("summary.never", lift.name) }
+        if feminine.contains(lift.id) { return T("summary.never.her", lift.name) }
+        if masculine.contains(lift.id) { return T("summary.never.his", lift.name) }
+        return T("summary.never", lift.name)
+    }
+
+    private static let feminine: Set<String> = [
+        "squat", "front_squat", "goblet_squat", "hack_squat", "bulgarian_split_squat", "leg_press", "machine_chest_press",
+        "machine_shoulder_press"
+    ]
+    private static let masculine: Set<String> = [
+        "bench_press", "incline_bench_press", "decline_bench_press", "db_bench_press", "incline_db_press", "close_grip_bench", "deadlift",
+        "romanian_deadlift", "db_romanian_deadlift", "trap_bar_deadlift", "kb_deadlift", "barbell_row", "db_row", "t_bar_row",
+        "seated_cable_row", "chest_supported_row", "lat_pulldown", "pull_up", "chin_up", "overhead_press", "db_shoulder_press",
+        "lateral_raise", "front_raise", "shrug", "barbell_curl", "db_curl", "hammer_curl", "preacher_curl", "ez_bar_curl", "cable_curl",
+        "triceps_pushdown", "leg_extension", "leg_curl", "lunge", "reverse_lunge", "hip_thrust", "standing_calf_raise", "seated_calf_raise"
+    ]
 
     /// Alles, was die Seite zeigt, einmal gerechnet.
     fileprivate struct Facts {
@@ -328,149 +312,145 @@ struct WorkoutSummaryView: View {
         let top: LiftLoad.Lifted?
         /// Heute lag bei `top` mehr auf der Stange als je zuvor.
         let gained: Bool
-        let climb: [Double]
+        let climb: [Step]
         let rows: [LiftLoad.Lifted]
         let records: [(liftID: String, kind: String)]
     }
 
     private func facts(_ workout: Workout) -> Facts {
         let number = workouts.filter { $0.start <= workout.start }.count
-        let lifted = LiftLoad.byWorkout(workouts)[workout.id] ?? []
+        let lifted = LiftLoad.byWorkout(workouts)
+        let today = lifted[workout.id] ?? []
         let records = LogMath.newRecords(in: workout, all: workouts, custom: custom).filter { $0.kind != "heaviest" }
-        let main = Self.highlight(lifted)
-        guard let top = main, top.isMore, let kg = top.kg else {
-            return Facts(workout: workout, number: number, top: main, gained: false, climb: [], rows: lifted, records: records)
+        let main = Self.highlight(today)
+        guard let top = main, top.isMore else {
+            return Facts(workout: workout, number: number, top: main, gained: false, climb: [], rows: today, records: records)
         }
-        let earlier = LogMath.bestPerWorkout(liftID: top.liftID, in: workouts.filter { $0.start < workout.start }).map(\.kg)
+        let points = workouts.sorted { $0.start < $1.start }.filter { $0.start <= workout.start }.compactMap { item -> (date: Date, kg: Double)? in
+            guard let kg = lifted[item.id]?.first(where: { $0.liftID == top.liftID })?.kg else { return nil }
+            return (date: item.start, kg: kg)
+        }
         // Der Rekord steht für sich: darunter höchstens zwei weitere Steigerungen, der Rest steht im Verlauf.
-        let more = Array(lifted.filter { $0.isMore && $0.liftID != top.liftID }.prefix(2))
-        return Facts(workout: workout, number: number, top: top, gained: true, climb: Self.climb(earlier, today: kg),
+        let more = Array(today.filter { $0.isMore && $0.liftID != top.liftID }.prefix(2))
+        return Facts(workout: workout, number: number, top: top, gained: true, climb: Self.climb(points),
                      rows: more, records: Array(records.prefix(2 - more.count)))
     }
 
-    /// Alles auf einer Seite: Passt es nicht, wird erst die Stange kleiner; reicht auch das nicht, rollt die Seite samt Knopf.
+    /// Alles auf einer Seite: Passt es nicht, wird erst das Bild kleiner; reicht auch das nicht, rollt der Inhalt über dem Knopf.
     @ViewBuilder
     private func pages(_ facts: Facts) -> some View {
         if typeSize.isAccessibilitySize {
-            ScrollView { page(facts, bar: 60) }
+            ScrollView {
+                VStack(spacing: 24) {
+                    content(facts, image: 130)
+                    foot(facts)
+                }
+                .padding(.bottom, 20)
+            }
         } else {
             ViewThatFits(in: .vertical) {
-                page(facts, bar: 210)
-                page(facts, bar: 170)
-                page(facts, bar: 130)
-                ScrollView { page(facts, bar: 170) }
+                page(facts, image: 236)
+                page(facts, image: 180)
+                page(facts, image: 130)
+                ScrollView { content(facts, image: 180).padding(.bottom, 20) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        foot(facts)
+                            .padding(.top, 14)
+                            .background(Brand.page, ignoresSafeAreaEdges: .bottom)
+                            .overlay(alignment: .top) { Hairline() }
+                    }
             }
         }
     }
 
-    private func page(_ facts: Facts, bar: CGFloat) -> some View {
+    private func page(_ facts: Facts, image: CGFloat) -> some View {
         VStack(spacing: 0) {
+            content(facts, image: image)
+            Spacer(minLength: 16)
+            foot(facts)
+        }
+    }
+
+    private func foot(_ facts: Facts) -> some View {
+        VStack(spacing: 12) {
+            doneButton
             Text(T("summary.number", facts.number))
-                .font(Brand.font(.body))
+                .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 32)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 10)
+    }
+
+    private func content(_ facts: Facts, image: CGFloat) -> some View {
+        VStack(spacing: 0) {
             if let top = facts.top, facts.gained {
-                gain(top, climb: facts.climb, bar: bar)
+                gain(top, climb: facts.climb, image: image)
             } else {
-                moved(facts.workout, top: facts.top, bar: bar)
+                moved(facts.workout, top: facts.top, image: image)
             }
             VStack(alignment: .leading, spacing: 0) {
                 otherRecords(facts.records)
                 WorkoutLifts(workout: facts.workout, lifted: facts.rows, custom: custom)
-                if facts.workout.routineID == nil, !LogMath.routineItems(from: facts.workout.entries).isEmpty {
-                    keepAsRoutine(facts.workout)
-                }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 20)
-            Spacer(minLength: 20)
-            doneButton
-                .padding(.horizontal, 20)
-                .padding(.bottom, 10)
+            .padding(.top, 14)
+            // Der Knopf bleibt nach dem Tippen stehen und sagt, dass es geklappt hat.
+            if savedAsRoutine || Self.canKeep(facts.workout, routines: routines) {
+                keepAsRoutine(facts.workout)
+            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        .padding(.top, 16)
     }
 }
 
 extension WorkoutSummaryView {
-    /// Mehr als je zuvor: das Plus groß in Orange, ein Satz, die Stange und der Weg bis heute.
-    fileprivate func gain(_ item: LiftLoad.Lifted, climb: [Double], bar: CGFloat) -> some View {
+    /// Mehr als je zuvor: die gehobene Hantel, das Plus groß in Orange, ein Satz und die Stufen bis heute.
+    fileprivate func gain(_ item: LiftLoad.Lifted, climb: [Step], image: CGFloat) -> some View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
         let unit = WeightUnit.current
         return VStack(spacing: 0) {
-            VStack(spacing: 4) {
-                NumberUnit(value: LoadText.plus(from: item.before ?? 0, to: item.kg ?? 0), unit: unit.symbol, size: 120,
+            RisingImage(lift: lift, kg: item.kg, previous: item.before)
+                .frame(height: image)
+            VStack(spacing: 8) {
+                NumberUnit(value: LoadText.plus(from: item.before ?? 0, to: item.kg ?? 0), unit: unit.symbol, size: 112,
                            color: Brand.accent)
-                Text(T("summary.never", lift.name))
-                    .font(Brand.heading(.title2))
-                    .foregroundStyle(Brand.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                PageTitle(Self.neverTitle(lift).softHyphens)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
-            ArrivingBar(kg: item.kg, previous: item.before, equipment: lift.equipment,
-                        style: typeSize.isAccessibilitySize ? .tile : .large)
-                .frame(height: bar)
-                .padding(.top, 8)
-            climbLine(climb)
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-        }
-    }
-
-    /// „60 → 65 → 70 kg“, heute in Tinte, die Male davor leiser.
-    private func climbLine(_ steps: [Double]) -> some View {
-        let unit = WeightUnit.current
-        return HStack(spacing: 10) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { index, kg in
-                let isToday = index == steps.count - 1
-                if index > 0 {
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(Brand.steel)
-                        .accessibilityHidden(true)
-                }
-                Text(isToday ? unit.format(kg) : unit.number(kg))
-                    .font(Brand.big(28))
-                    .foregroundStyle(isToday ? Brand.ink : Brand.muted)
+            if climb.count > 1 {
+                ClimbRow(steps: climb, lift: lift)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 22)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityElement(children: .combine)
     }
 
-    /// Ohne Steigerung: was heute insgesamt bewegt wurde, dazu die schwerste Stange ohne Orange.
-    fileprivate func moved(_ workout: Workout, top: LiftLoad.Lifted?, bar: CGFloat) -> some View {
+    /// Ohne Steigerung: was heute insgesamt bewegt wurde, dazu die schwerste Übung ohne Orange.
+    fileprivate func moved(_ workout: Workout, top: LiftLoad.Lifted?, image: CGFloat) -> some View {
         let unit = WeightUnit.current
         return VStack(spacing: 0) {
+            if let top {
+                RisingImage(lift: LiftLibrary.lift(top.liftID, custom: custom), kg: top.kg, previous: top.kg)
+                    .frame(height: image)
+            }
             VStack(spacing: 4) {
                 if workout.volume > 0 {
                     NumberUnit(value: unit.moved(workout.volume).whole, unit: unit.symbol, size: 96)
-                    Text(T("summary.moved"))
-                        .font(Brand.heading(.title2))
-                        .foregroundStyle(Brand.ink)
+                    PageTitle(T("summary.moved"))
                 } else {
                     NumberUnit(value: "\(max(Int(workout.duration / 60), 1))", unit: T("set.col.min"), size: 96)
-                    Text(T("summary.trained"))
-                        .font(Brand.heading(.title2))
-                        .foregroundStyle(Brand.ink)
+                    PageTitle(T("summary.trained"))
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.top, 8)
             .accessibilityElement(children: .combine)
-            if let top {
-                ArrivingBar(kg: top.kg, equipment: LiftLibrary.lift(top.liftID, custom: custom).equipment,
-                            style: typeSize.isAccessibilitySize ? .tile : .large)
-                    .frame(height: bar)
-                    .padding(.top, 12)
-            }
         }
     }
 
@@ -490,9 +470,9 @@ extension WorkoutSummaryView {
     /// Freies Training als Vorlage behalten.
     fileprivate func keepAsRoutine(_ workout: Workout) -> some View {
         Button(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save")) { saveAsRoutine(workout) }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(SoftButtonStyle())
             .disabled(savedAsRoutine)
-            .padding(.top, 8)
+            .padding(.top, 14)
     }
 
     fileprivate func saveAsRoutine(_ workout: Workout) {
@@ -504,6 +484,67 @@ extension WorkoutSummaryView {
         try? context.save()
         Haptics.tap()
         savedAsRoutine = true
+    }
+}
+
+/// Bis zu drei Stufen nebeneinander, eine nach der anderen: Bild, Gewicht und der Tag, an dem es zuerst geschafft war.
+struct ClimbRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let steps: [WorkoutSummaryView.Step]
+    let lift: Lift
+
+    @State private var arrived = false
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    VStack(spacing: 0) {
+                        weight(step)
+                        day(step, isLast: index == steps.count - 1)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    if index > 0 { Spacer(minLength: 4) }
+                    tile(step, index: index)
+                }
+            }
+            .frame(maxWidth: steps.count < 3 ? 260 : .infinity)
+            .onAppear { arrived = true }
+        }
+    }
+
+    private func tile(_ step: WorkoutSummaryView.Step, index: Int) -> some View {
+        let isShown = arrived || reduceMotion
+        return VStack(spacing: 0) {
+            LiftImage(lift: lift, kg: step.kg, previous: step.before, place: .step)
+                .frame(width: 104, height: 74)
+            weight(step).padding(.top, 8)
+            day(step, isLast: index == steps.count - 1).padding(.top, 2)
+        }
+        .frame(maxWidth: 112)
+        .opacity(isShown ? 1 : 0)
+        .offset(y: isShown ? 0 : 10)
+        .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.35).delay(0.45 + 0.08 * Double(index)), value: arrived)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func weight(_ step: WorkoutSummaryView.Step) -> some View {
+        NumberUnit(value: WeightUnit.current.number(step.kg), unit: WeightUnit.current.symbol, size: 28, cap: 56)
+    }
+
+    private func day(_ step: WorkoutSummaryView.Step, isLast: Bool) -> some View {
+        let isToday = isLast && Calendar.current.isDateInToday(step.date)
+        return Text(isToday ? T("common.today") : step.date.dayMonthShort)
+            .font(Brand.font(.subheadline, weight: isLast ? .medium : .regular))
+            .foregroundStyle(isLast ? Brand.ink : Brand.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 }
 

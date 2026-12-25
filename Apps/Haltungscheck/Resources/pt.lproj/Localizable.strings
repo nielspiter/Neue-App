@@ -403,9 +403,8 @@
 "finish.save" = "Guardar treino";
 "finish.title" = "Título";
 "history.empty.cta" = "Começar o primeiro treino";
-"history.empty.msg" = "Cada treino põe um disco na barra e depois aparece aqui com os teus pesos.";
+"history.empty.msg" = "Cada treino fica marcado aqui e aparece em baixo com os teus pesos.";
 "history.records" = "%d recordes";
-"history.sets" = "%d × %@";
 "lift.custom.equipment" = "Equipamento";
 "lift.custom.measure" = "Registar como";
 "lift.custom.muscle" = "Grupo muscular";
@@ -519,7 +518,7 @@
 "stats.sets.share" = "Séries: %d · %d %%";
 "streak.day.yes" = "treinado";
 "streak.many" = "Já vão %d semanas seguidas.";
-"summary.number" = "Treino n.º %d guardado";
+"summary.number" = "Treino n.º %d guardado.";
 "time.hours" = "%d:%02d h";
 "time.minutes" = "%d min";
 "train.empty" = "Começar treino livre";
@@ -655,7 +654,7 @@
 "setup.timer.video" = "Sozinho? Vídeo com temporizador: 10 segundos para te posicionares, depois 12 segundos de gravação.";
 "liftpage.tech.d.video" = "Um vídeo curto de lado. O teu iPhone estima os ângulos das articulações ao longo de todo o movimento e conta as repetições.";
 "paywall.headline.diary" = "Todas as rotinas que quiseres";
-"paywall.sub.diary" = "E todos os exercícios próprios que quiseres.";
+"paywall.sub.diary" = "Com a subscrição crias todas as rotinas e exercícios próprios que quiseres.";
 "paywall.b.private.diary" = "Sem conta: diário, vídeos e histórico ficam no teu iPhone";
 "me.footer.video" = "Treinos, rotinas, vídeos e histórico ficam no teu iPhone, sem conta. A app não envia fotos nem vídeos.";
 "profile.safety.3.video" = "Os vídeos só são analisados no teu iPhone e não são enviados para lado nenhum. Vídeos, fotos e histórico ficam no teu iPhone.";
@@ -710,7 +709,7 @@
 "rest.notify.on" = "A notificação no fim da pausa está ativada";
 "focus.addweight" = "+ Peso";
 "advice.try" = "Tentar %@";
-"advice.why.kg" = "Da última vez fizeste as %d séries com pelo menos %d repetições a %@.";
+"advice.why.kg" = "Da última vez fizeste %d × %d com %@";
 "advice.why.reps" = "Da última vez fizeste pelo menos %d repetições em cada série.";
 "advice.why.time" = "Da última vez aguentaste pelo menos %d segundos em cada série.";
 "advice.hold.reps" = "Mantém o nível: a série %d teve %d de %d repetições da última vez.";
@@ -751,7 +750,7 @@
 "kern.link.restore" = "Restaurar compras";
 "kern.link.terms" = "Termos";
 "kern.link.privacy" = "Privacidade";
-"paywall.free.diary" = "Registo, histórico, análise de vídeo e cópia continuam grátis.";
+"paywall.free.diary" = "Três rotinas, o histórico e as sugestões de peso são grátis.";
 "q.equipment.both.sub" = "Umas vezes aqui, outras ali";
 "verdict.depth.yes" = "A profundidade está boa";
 "verdict.depth.almost" = "Quase fundo o suficiente";
@@ -786,12 +785,10 @@
 "train.first.hint" = "Um toque depois de cada série. Da próxima vez, o teu peso já está na barra.";
 "summary.moved" = "levantados neste treino.";
 "summary.trained" = "de treino.";
-"paywall.bar.free" = "%d são grátis";
-"paywall.bar.more" = "As restantes com Premium";
 "paywall.row.year" = "Anual";
 "paywall.row.month" = "Mensal";
 "paywall.row.permonth" = "%@ por mês";
-"welcome.title" = "Cada vez um pouco mais.";
+"welcome.title" = "Mais peso, quando for a altura";
 "welcome.sub" = "O Setfolio lembra-se de cada série e mostra o que pôr hoje na barra.";
 "welcome.start" = "Começar";
 "welcome.free" = "Sem conta. O teu diário fica no iPhone.";
@@ -814,7 +811,6 @@
 "finish.optional" = "opcional";
 "focus.after" = "Depois, %@";
 "focus.next" = "Continuar com %@";
-"history.moved" = "%@ levantados";
 "lifts.all" = "Todos (%d)";
 "lifts.less" = "Menos";
 "lifts.clear" = "Limpar pesquisa";
@@ -822,7 +818,6 @@
 "lifts.none" = "Nenhum exercício encontrado";
 "lifts.options" = "Opções de %@";
 "lifts.trained" = "Já treinados";
-"load.side" = "Por lado %@";
 "me.count" = "%d treinos";
 "me.count.one" = "Um treino";
 "me.lifts.used" = "%d treinados";
@@ -838,15 +833,11 @@
 "paywall.terms" = "%@. Renova-se automaticamente, cancela quando quiseres.";
 "paywall.terms.trial" = "A partir de %1$@, %2$@. Renova-se automaticamente, cancela quando quiseres.";
 "q.count" = "Pergunta %1$d de %2$d";
-"rest.done" = "Série %1$d feita, %2$@";
+"rest.done" = "Série %1$d registada, %2$@";
 "rest.look" = "Mostra a próxima série";
 "rest.next.lift" = "A seguir: %@";
 "rest.next.set" = "A seguir: série %d";
 "routine.sets.one" = "1 série";
-"set.done.n" = "Série %d feita";
-"set.done.short" = "Feito";
-"set.done.warmup" = "Série de aquecimento feita";
-"set.last" = "da última vez %@";
 "set.reps" = "Repetições";
 "set.reps.other" = "Outro número";
 "set.weight" = "Peso";
@@ -890,3 +881,21 @@
 "workout.open.q.one" = "Uma série por marcar";
 "me.group.progress" = "O teu progresso";
 "me.group.setup" = "Objetivo e definições";
+
+/* Meisterentwurf: eine Hantel in echt */
+"common.today" = "Hoje";
+"history.add" = "Adicionar";
+"history.more" = "Mais %d exercícios";
+"history.more.one" = "Mais 1 exercício";
+"more.than.last" = "do que da última vez";
+"paywall.next.fourth" = "E como quarta, por exemplo";
+"paywall.next.other" = "E a seguir, por exemplo";
+"paywall.next.more" = "%@ e mais";
+"paywall.place.free" = "Ainda livre";
+"paywall.row.notrial" = "sem período experimental";
+"set.log" = "Registar série";
+"set.log.short" = "Registar";
+"set.log.warmup" = "Registar aquecimento";
+"summary.never.her" = "%@: mais peso do que nunca";
+"summary.never.his" = "%@: mais peso do que nunca";
+"welcome.today" = "Hoje a mais";

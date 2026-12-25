@@ -48,7 +48,7 @@ extension LogMath.WeeklyMetric {
     }
 }
 
-/// Statistik: eine große Zahl für diese Woche, die Wochen als Scheiben auf einer Stange und darunter die übrigen Kennzahlen
+/// Statistik: eine große Zahl für diese Woche, die Wochen als Balken und darunter die übrigen Kennzahlen
 /// als Zeilen. Dieselbe Seite zeigt auch jede einzelne Kennzahl. Ganzer Zeitraum gratis.
 struct StatsScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -77,7 +77,7 @@ struct StatsScreen: View {
                     now(shown).padding(.top, 26)
                 }
                 .padding(.horizontal, 20)
-                WeekDiscs(weeks: shown, title: metric.title) { metric.text($0) }
+                WeekBars(weeks: shown, title: metric.title) { metric.text($0) }
                     .padding(.top, 18)
                 VStack(alignment: .leading, spacing: 0) {
                     if comparable, let change = LogMath.fullWeeksChange(all, weeks: weeks, firstWorkout: workouts.last?.start) {
@@ -193,16 +193,35 @@ struct PeriodPicker: View {
     }
 }
 
-/// Wochen als Scheiben auf einer geraden Stange über die ganze Breite. Orange ist nur, was diese Woche mehr ist als letzte.
-/// Bis fünf Wochen steht die Zahl in der Scheibe, danach werden es schmale Scheiben ohne Zahl.
-struct WeekDiscs: View {
+/// Ein Wochenbalken; oben orange, was über der Vorwoche liegt.
+struct WeekBar: View {
+    /// Höhe als Anteil der größten Woche.
+    let share: CGFloat
+    let gain: Double
+    let tallest: CGFloat
+    let corner: CGFloat
+
+    var body: some View {
+        let tall = share > 0 ? max(share * tallest, 8) : 0
+        ZStack(alignment: .top) {
+            Brand.ink
+            Brand.accent.frame(height: tall * CGFloat(gain))
+        }
+        .frame(height: tall)
+        .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+    }
+}
+
+/// Wochen als schlichte Balken; Scheiben stehen nur für Gewicht auf der Stange. Orange ist nur, was diese Woche mehr ist als letzte.
+/// Bis fünf Wochen steht die Zahl über dem Balken, danach werden es schmale Balken ohne Zahl.
+struct WeekBars: View {
     let weeks: [(week: Date, value: Double)]
     let title: String
     let text: (Double) -> String
 
-    private static let tallest: CGFloat = 176
+    private static let tallest: CGFloat = 150
 
-    /// Anteil der aktuellen Scheibe, der über der Vorwoche liegt (0 ohne Vorwoche oder wenn es weniger ist).
+    /// Anteil des aktuellen Balkens, der über der Vorwoche liegt (0 ohne Vorwoche oder wenn es weniger ist).
     static func gain(_ values: [Double]) -> Double {
         guard values.count > 1, let now = values.last, now > 0 else { return 0 }
         let before = values[values.count - 2]
@@ -214,18 +233,25 @@ struct WeekDiscs: View {
         let top = max(values.max() ?? 0, 1)
         let hasNumbers = weeks.count <= 5
         VStack(spacing: 14) {
-            ZStack {
-                Rectangle().fill(Brand.ink).frame(height: 7)
-                HStack(spacing: 0) {
-                    ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                        disc(value, height: CGFloat(value / top) * Self.tallest, gain: index == values.count - 1 ? Self.gain(values) : 0,
-                             hasNumber: hasNumbers)
-                            .frame(maxWidth: .infinity)
+            HStack(alignment: .bottom, spacing: hasNumbers ? 14 : 1) {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    VStack(spacing: 6) {
+                        if hasNumbers, value > 0 {
+                            Text(value.whole)
+                                .font(Brand.fixed(17, medium: true))
+                                .foregroundStyle(Brand.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.55)
+                        }
+                        WeekBar(share: CGFloat(value / top), gain: index == values.count - 1 ? Self.gain(values) : 0,
+                                tallest: Self.tallest, corner: hasNumbers ? 10 : 2)
+                            .frame(maxWidth: 58)
                     }
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 17)
             }
-            .frame(height: Self.tallest)
+            .padding(.horizontal, 20)
+            .frame(height: Self.tallest + (hasNumbers ? 30 : 0), alignment: .bottom)
             labels(hasNumbers: hasNumbers)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -234,38 +260,8 @@ struct WeekDiscs: View {
         .accessibilityValue(spoken)
     }
 
-    @ViewBuilder
-    private func disc(_ value: Double, height: CGFloat, gain: Double, hasNumber: Bool) -> some View {
-        if value > 0 {
-            let tall = max(height, 9)
-            ZStack(alignment: .top) {
-                Brand.ink
-                Brand.accent.frame(height: tall * CGFloat(gain))
-            }
-            .frame(height: tall)
-            .frame(maxWidth: 58)
-            .clipShape(RoundedRectangle(cornerRadius: hasNumber ? 10 : 2, style: .continuous))
-            .padding(.horizontal, hasNumber ? 4 : 0.5)
-            .overlay {
-                if hasNumber {
-                    // In eine flache Scheibe passt keine Zahl, dann steht sie darüber.
-                    let fits = tall * CGFloat(1 - gain) >= 40
-                    Text(value.whole)
-                        .font(Brand.fixed(17, medium: true))
-                        .foregroundStyle(fits ? Brand.onInk : Brand.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
-                        .padding(.horizontal, 6)
-                        .offset(y: fits ? 0 : -(tall / 2 + 14))
-                }
-            }
-        } else {
-            Color.clear.frame(height: 1)
-        }
-    }
-
     private func labels(hasNumbers: Bool) -> some View {
-        HStack(spacing: 0) {
+        HStack(spacing: hasNumbers ? 14 : 0) {
             if hasNumbers {
                 ForEach(Array(weeks.enumerated()), id: \.offset) { index, item in
                     label(index == weeks.count - 1 ? T("stats.now") : item.week.dayMonthShort)
@@ -277,7 +273,7 @@ struct WeekDiscs: View {
                 label(T("stats.now"))
             }
         }
-        .padding(.horizontal, 17)
+        .padding(.horizontal, 20)
     }
 
     private func label(_ text: String) -> some View {
@@ -390,7 +386,8 @@ struct RecordsScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            LiftBar(kg: kg, equipment: lift.equipment).frame(width: 88, height: 36)
+            LiftImage(lift: lift, kg: kg, place: .slot)
+                .frame(width: 48, height: 40)
             Text(WeightUnit.current.format(kg))
                 .font(Brand.number(.title3))
                 .foregroundStyle(Brand.ink)

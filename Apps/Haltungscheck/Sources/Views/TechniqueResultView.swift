@@ -121,7 +121,7 @@ struct TechniqueResultView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
-                Button(T("common.close"), action: onDone).buttonStyle(QuietButtonStyle())
+                Button(T("common.close"), action: onDone).buttonStyle(SoftButtonStyle())
             }
             .thumbPanel()
         }
@@ -155,7 +155,7 @@ struct TechniqueResultView: View {
             if analysis.issue != "looks_underage" {
                 Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
             }
-            Button(T("common.close"), action: onDone).buttonStyle(QuietButtonStyle())
+            Button(T("common.close"), action: onDone).buttonStyle(SoftButtonStyle())
         }
         .padding(28)
     }
@@ -463,7 +463,7 @@ struct TechniqueResultView: View {
             } else {
                 Button(T("result.save"), action: save).buttonStyle(MainButtonStyle())
             }
-            Button(T("result.retake"), action: onRetake).buttonStyle(QuietButtonStyle())
+            Button(T("result.retake"), action: onRetake).buttonStyle(SoftButtonStyle())
         }
 
     }

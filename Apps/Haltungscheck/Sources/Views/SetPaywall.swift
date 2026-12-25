@@ -3,14 +3,16 @@ import StoreKit
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: auf der Stange stecken Routinen mit Namen, gefüllt so viele, wie gratis sind, die weiteren als Umriss.
-/// Zwei Preise als Felder, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise kommen immer von Apple; ohne Antwort stehen
-/// keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
+/// Bezahlseite: die eigenen Routinen als Zeilen und darunter eine weitere, die mit dem Abo dazukäme.
+/// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
+/// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Routine.created) private var routines: [Routine]
+    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
+    @Query private var custom: [CustomLift]
     let onClose: () -> Void
 
     /// Was in einer Preiszeile steht.
@@ -83,16 +85,26 @@ struct SetPaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
-    /// Eine Routine auf der Stange.
-    struct Plate: Equatable {
-        let name: String
-        let isFree: Bool
-    }
+    /// Was über den Preisen steht: die Plätze, die gratis sind, und ein Beispiel für eine Routine mehr.
+    struct Shelf {
+        /// So viele Plätze, wie gratis sind; `nil` ist noch frei.
+        let places: [Routine?]
+        /// Wie viele Routinen es schon gibt.
+        let count: Int
+        /// Erster Einsteiger-Plan, den es noch nicht gibt, möglichst einer mit der Langhantel.
+        let next: StarterPlan?
 
-    /// Sechs Scheiben: zuerst die eigenen Routinen, dann Einsteiger-Pläne. So viele gefüllt, wie gratis sind.
-    static func plates(own: [String], free: Int = FreeLimits.routines) -> [Plate] {
-        let suggestions = StarterPlan.all.map(\.title).filter { !own.contains($0) }
-        return (own + suggestions).prefix(6).enumerated().map { Plate(name: $0.element, isFree: $0.offset < free) }
+        init(own: [Routine], free: Int = FreeLimits.routines) {
+            let shown = own.prefix(free).map { Optional($0) }
+            places = shown + Array(repeating: nil, count: max(free - shown.count, 0))
+            count = own.count
+            let names = Set(own.map(\.name))
+            let open = StarterPlan.all.filter { !names.contains($0.title) }
+            next = open.first { $0.barbellLift != nil } ?? open.first
+        }
+
+        /// „Und als vierte zum Beispiel“ stimmt nur, solange die gratis Plätze noch reichen.
+        var isFourth: Bool { count <= places.count }
     }
 
     var body: some View {
@@ -100,12 +112,15 @@ struct SetPaywall: View {
             if typeSize.isAccessibilitySize {
                 ScrollView { largeColumn }
             } else {
-                // Alles auf einer Seite: Bild, beide Preise, Knopf und Bedingungen. Passt es nicht, wird erst das Bild kleiner;
-                // reicht auch das nicht, rollt die ganze Seite. So wird nie etwas vom Fuß angeschnitten.
+                // Alles auf einer Seite. Passt es nicht, wird erst das Beispiel kleiner; reicht auch das nicht, rollt der obere
+                // Teil, und Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(shelf: 172)
-                    column(shelf: 136)
-                    ScrollView { column(shelf: 136) }
+                    column(image: 146)
+                    column(image: 104)
+                    ScrollView {
+                        intro(image: 104).padding(.bottom, 16)
+                    }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
             }
         }
@@ -126,32 +141,38 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func column(shelf: CGFloat) -> some View {
+    private func column(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            title
-            RoutineShelf(plates: Self.plates(own: routines.map(\.name)), height: shelf)
-                .padding(.top, 12)
-            VStack(alignment: .leading, spacing: 0) {
-                explanation.padding(.top, 6)
-                plans.padding(.top, 14)
-                Spacer(minLength: 14)
-                footer
-            }
-            .padding(.horizontal, 20)
+            intro(image: image)
+            Spacer(minLength: 12)
+            offer.padding(.horizontal, 20)
         }
     }
 
-    /// Größte Schrift: Preis und Knopf stehen vor der Erklärung und rollen mit.
-    private var largeColumn: some View {
+    private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            VStack(alignment: .leading, spacing: 0) {
-                plans
-                footer.padding(.top, 16)
-                explanation.padding(.top, 28)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            shelf(image: image).padding(.top, 14)
+            explanation
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+        }
+    }
+
+    private var offer: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            plans
+            footer
+        }
+    }
+
+    /// Größte Schrift: Titel, was gratis bleibt, Preis und Knopf; die Routinen folgen darunter.
+    private var largeColumn: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            title
+            explanation.padding(.horizontal, 20)
+            offer.padding(.horizontal, 20)
+            shelf(image: 146)
         }
         .padding(.bottom, 20)
     }
@@ -160,24 +181,89 @@ struct SetPaywall: View {
     private var title: some View {
         PageTitle(core.paywall.headline.softHyphens)
             .padding(.leading, 20)
-            .padding(.trailing, 72)
+            .padding(.trailing, 76)
             .padding(.top, 6)
     }
 
-    private var explanation: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
-                Text(T("paywall.bar.free", FreeLimits.routines))
-                Spacer(minLength: 8)
-                Text(T("paywall.bar.more")).multilineTextAlignment(.trailing)
+    // MARK: Routinen
+
+    @ViewBuilder
+    private func shelf(image: CGFloat) -> some View {
+        let shelf = Shelf(own: routines)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(shelf.places.enumerated()), id: \.offset) { index, routine in
+                    if index > 0 { Hairline() }
+                    place(routine)
+                }
             }
-            .font(Brand.font(.body, weight: .medium))
-            .foregroundStyle(Brand.ink)
-            Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " "))
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.muted)
+            .padding(.horizontal, 20)
+            if let next = shelf.next {
+                example(next, isFourth: shelf.isFourth, image: image).padding(.top, 10)
+            }
         }
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Eine eigene Routine mit dem Bild ihrer ersten Übung, so wie sie zuletzt beladen war.
+    private func place(_ routine: Routine?) -> some View {
+        HStack(spacing: 14) {
+            if let routine, let first = routine.items.first {
+                LiftImage(lift: LiftLibrary.lift(first.liftID, custom: custom), kg: lastKg(first.liftID), place: .slot)
+                    .frame(width: 48, height: 40)
+            } else {
+                Color.clear.frame(width: 48, height: 40)
+            }
+            Text(routine?.name ?? T("paywall.place.free"))
+                .font(Brand.font(.body, weight: routine == nil ? .regular : .medium))
+                .foregroundStyle(routine == nil ? Brand.muted : Brand.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func lastKg(_ liftID: String) -> Double? {
+        LiftLoad.latest(workouts).first { $0.liftID == liftID }?.kg
+    }
+
+    /// Die nächste Routine als Beispiel. Kein Gewicht und kein Zuwachs, denn es gibt sie noch nicht.
+    private func example(_ plan: StarterPlan, isFourth: Bool, image: CGFloat) -> some View {
+        AdaptiveStack(spacing: 8, vertical: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isFourth ? T("paywall.next.fourth") : T("paywall.next.other"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.muted)
+                Text(plan.title.softHyphens)
+                    .font(Brand.headingBig(26))
+                    .foregroundStyle(Brand.ink)
+                Text(plan.liftNames())
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .padding(.top, 4)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let lift = plan.barbellLift {
+                LiftImage(lift: lift, kg: Self.onePlate(), place: .offer)
+                    .frame(width: image * 160 / 146, height: image)
+            }
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, typeSize.isAccessibilitySize ? 20 : 0)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Stange mit der größten Scheibe auf jeder Seite.
+    static func onePlate(unit: WeightUnit = .current) -> Double {
+        unit.kilograms(from: LiftLoad.bar(.barbell, unit: unit) + 2 * (unit.plates.max() ?? 20))
+    }
+
+    private var explanation: some View {
+        Text([core.paywall.freeNote, core.paywall.subheadline].compactMap { $0 }.joined(separator: " "))
+            .font(Brand.font(.body))
+            .foregroundStyle(Brand.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {
@@ -185,7 +271,7 @@ struct SetPaywall: View {
             HeadIcon("xmark")
         }
         .buttonStyle(.plain)
-        .padding(.trailing, 16)
+        .padding(.trailing, 20)
         .padding(.top, 4)
         .accessibilityLabel(T("common.close"))
     }
@@ -200,27 +286,25 @@ struct SetPaywall: View {
                         .foregroundStyle(Brand.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(coreText("common.retry")) { Task { await core.purchases.reloadProducts() } }
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .frame(minHeight: 44)
+                        .buttonStyle(SoftButtonStyle())
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(offers) { planRow($0) }
-            }
-            if isSample {
-                Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).padding(.top, 6)
+                if isSample {
+                    Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
+                }
             }
         }
     }
 
-    /// Ein Preis als Feld, gewählt mit dunklem Rand und Haken.
+    /// Ein Preis als Zeile; nur der gewählte hat einen Rand.
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
-        let shape = RoundedRectangle(cornerRadius: Brand.corner, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
@@ -232,8 +316,8 @@ struct SetPaywall: View {
                         Text(offer.isYearly ? T("paywall.row.year") : T("paywall.row.month"))
                             .font(Brand.font(.body, weight: .medium))
                             .foregroundStyle(Brand.ink)
-                        if let perMonth = offer.perMonth {
-                            Text(T("paywall.row.permonth", Self.keepTogether(perMonth)))
+                        if let detail = self.detail(offer) {
+                            Text(detail)
                                 .font(Brand.font(.subheadline))
                                 .foregroundStyle(Brand.muted)
                         }
@@ -247,16 +331,22 @@ struct SetPaywall: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 7)
             .padding(.horizontal, 18)
-            .frame(minHeight: 66)
-            .overlay { shape.strokeBorder(isOn ? Brand.ink : Brand.line, lineWidth: 1.5) }
+            .frame(minHeight: offer.isYearly ? 62 : 58)
+            .overlay { if isOn { shape.strokeBorder(Brand.ink, lineWidth: 2.5) } }
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Zweite Zeile: der Preis je Monat, oder dass es hier keine Probezeit gibt, wenn die andere Zeile eine hat.
+    private func detail(_ offer: Offer) -> String? {
+        if let perMonth = offer.perMonth { return T("paywall.row.permonth", Self.keepTogether(perMonth)) }
+        return offer.trialDays == 0 && offers.contains { $0.trialDays > 0 } ? T("paywall.row.notrial") : nil
     }
 
     private func mark(_ isOn: Bool) -> some View {
@@ -290,7 +380,7 @@ struct SetPaywall: View {
                 .buttonStyle(MainButtonStyle())
                 .disabled(isBuying)
                 Text(terms(offer))
-                    .font(Brand.font(.footnote))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(Brand.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -313,22 +403,25 @@ struct SetPaywall: View {
     /// Drei Verweise in einer Zeile; passt es nicht, untereinander.
     private var links: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { linkButtons }.frame(maxWidth: .infinity)
-            VStack(spacing: 0) { linkButtons }
+            HStack(spacing: 0) {
+                link(T("kern.link.restore")) { restore() }
+                Spacer(minLength: 10)
+                link(T("kern.link.terms")) { openURL(core.config.legal.terms) }
+                Spacer(minLength: 10)
+                link(T("kern.link.privacy")) { openURL(core.config.legal.privacy) }
+            }
+            VStack(spacing: 0) {
+                link(T("kern.link.restore")) { restore() }
+                link(T("kern.link.terms")) { openURL(core.config.legal.terms) }
+                link(T("kern.link.privacy")) { openURL(core.config.legal.privacy) }
+            }
         }
-    }
-
-    @ViewBuilder
-    private var linkButtons: some View {
-        link(T("kern.link.restore")) { restore() }
-        link(T("kern.link.terms")) { openURL(core.config.legal.terms) }
-        link(T("kern.link.privacy")) { openURL(core.config.legal.privacy) }
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(Brand.font(.footnote))
+                .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
                 .lineLimit(1)
                 .fixedSize()
@@ -368,60 +461,6 @@ struct SetPaywall: View {
                 notice = .failed(error.localizedDescription)
             }
         }
-    }
-}
-
-/// Routinen als beschriftete Scheiben auf dem rechten Ende der Stange. Stange und Scheiben stehen hier gerade, damit sich die
-/// Namen gut lesen lassen.
-struct RoutineShelf: View {
-    let plates: [SetPaywall.Plate]
-    let height: CGFloat
-
-    private var tall: CGFloat { height - 10 }
-
-    var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let step = (width - 54) / CGFloat(max(plates.count, 1))
-            ZStack(alignment: .topLeading) {
-                bar(width: width)
-                ForEach(Array(plates.enumerated()), id: \.offset) { index, item in
-                    let x = 34 + (CGFloat(index) + 0.5) * step
-                    plate(item, width: step - 6)
-                        .position(x: x, y: height / 2)
-                }
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-
-    private func bar(width: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            Rectangle()
-                .fill(Brand.ink)
-                .frame(width: width + 20, height: 11)
-                .position(x: width / 2, y: height / 2)
-            RoundedRectangle(cornerRadius: 3)
-                .fill(Brand.ink)
-                .frame(width: 9, height: 44)
-                .position(x: 22, y: height / 2)
-        }
-    }
-
-    private func plate(_ item: SetPaywall.Plate, width: CGFloat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        return Text(item.name)
-            .font(Brand.fixed(17, medium: true))
-            .foregroundStyle(item.isFree ? Brand.onInk : Brand.ink)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            .frame(width: max(tall - 16, 1), height: max(width - 6, 1))
-            .rotationEffect(.degrees(-90))
-            .frame(width: width, height: tall)
-            .background { shape.fill(item.isFree ? Brand.ink : Brand.page) }
-            .overlay { if !item.isFree { shape.strokeBorder(Brand.ink, lineWidth: 2) } }
     }
 }
 

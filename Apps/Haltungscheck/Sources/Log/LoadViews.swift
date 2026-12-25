@@ -13,18 +13,11 @@ enum LiftLoad {
         }
     }
 
-    /// Scheiben je Seite: dunkel das letzte Mal, orange was dazukommt. Ohne Gewicht bleibt die Stange leer.
+    /// Scheiben je Seite, so wie heute geladen wird; orange ist, was über dem letzten Mal liegt.
     static func plates(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> [LoadPlate] {
         guard let kg, kg > 0 else { return [] }
         return LoadBarMath.plates(load: unit.value(kg), previous: previous.map(unit.value), bar: bar(equipment, unit: unit),
                                   sizes: unit.plates, look: unit.kgLookalike)
-    }
-
-    /// Biegung: mit Gewicht nach der Last, sonst nach den Wiederholungen gegenüber dem Ziel.
-    static func bend(kg: Double?, reps: Int? = nil, target: Int? = nil) -> Double {
-        if let kg, kg > 0 { return LoadBarMath.bend(kg: kg) }
-        guard reps != nil, target != nil else { return 0.10 }
-        return 0.5 * MotionArc.height(reps: reps, target: target)
     }
 
     /// Was in einem Training je Übung auf der Stange lag, mit dem Bestwert davor als dunklem Teil.
@@ -59,12 +52,6 @@ enum LiftLoad {
         return result
     }
 
-    /// Hauptübung eines Trainings: die erste mit Gewicht, wie sie in der Routine steht. Nicht die größte Steigerung,
-    /// sonst stünde derselbe Trainingstag jedes Mal für eine andere Übung.
-    static func main(_ lifted: [Lifted]) -> Lifted? {
-        lifted.first { ($0.kg ?? 0) > 0 } ?? lifted.first
-    }
-
     /// Neue Bestgewichte in der laufenden Kalenderwoche, für Statistik und Rekorde dieselbe Zählung.
     static func bestsThisWeek(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
@@ -89,11 +76,6 @@ enum LiftLoad {
         }
     }
 
-    /// Hat dieses Training den Bestwert aufgestellt, der bis heute gilt? Nur dann steht im Verlauf eine Stange.
-    static func isStillBest(_ item: Lifted, in bests: [Lifted]) -> Bool {
-        item.isMore && bests.contains(item)
-    }
-
     /// Jede trainierte Übung mit Gewicht einmal, zuletzt trainierte zuerst, so wie sie beim letzten Mal auf der Stange lag.
     static func latest(_ workouts: [Workout]) -> [Lifted] {
         let lifted = byWorkout(workouts)
@@ -111,154 +93,213 @@ enum LiftLoad {
     static func lead(_ latest: [Lifted]) -> Lifted? {
         latest.first(where: \.isMore) ?? latest.first
     }
-
-    /// Stufen der Übungs-Seite: letzte Trainings mit Gewicht, jede Stufe mit dem Bestwert davor.
-    struct Step: Identifiable, Equatable {
-        let id: Int
-        let date: Date
-        let kg: Double
-        let before: Double?
-    }
-
-    static func steps(_ points: [(date: Date, kg: Double)], last count: Int = 6) -> [Step] {
-        var best: Double?
-        var all: [Step] = []
-        for (index, point) in points.enumerated() where point.kg > 0 {
-            all.append(Step(id: index, date: point.date, kg: point.kg, before: best))
-            best = max(best ?? 0, point.kg)
-        }
-        return Array(all.suffix(count))
-    }
 }
 
-extension LoadBarColors {
-    static let app = LoadBarColors(ink: Brand.ink, added: Brand.accent, open: Brand.steel, idle: Brand.oldArc)
-    /// Frühere Stufen: ganz in Grau.
-    static let past = LoadBarColors(ink: Brand.oldArc, added: Brand.oldArc, open: Brand.oldArc)
-}
-
-/// Die Stange einer Übung mit dem Gewicht eines Satzes.
-struct LiftBar: View {
+/// Ein Bild zum Gewicht einer Übung: bei Langhantel und SZ-Stange die Hantel mit ihren Scheiben, sonst ihr eigenes Gerät.
+struct LiftImage: View, Animatable {
+    @Environment(\.colorScheme) private var scheme
+    let lift: Lift
     let kg: Double?
     var previous: Double?
-    let equipment: Equipment
-    var reps: Int?
-    var target: Int?
-    var progress: Double = 1
-    var style: LoadBarStyle = .row
-    var colors: LoadBarColors = .app
+    let place: LoadPlace
+    /// 0 = die neuen Scheiben sind noch draußen, 1 = sie sitzen.
+    var seated: Double = 1
+
+    var animatableData: Double {
+        get { seated }
+        set { seated = newValue }
+    }
 
     var body: some View {
-        LoadBar(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: equipment),
-                bend: LiftLoad.bend(kg: kg, reps: reps, target: target),
-                progress: progress, style: style, colors: colors)
+        let drawing = LiftDrawing(lift: lift, kg: kg, previous: previous)
+        let colors = LoadColors.of(scheme)
+        Canvas { context, size in
+            drawing.drawEnd(in: context, size: size, place: place, colors: colors, seated: seated)
+        }
+        .accessibilityHidden(true)
     }
 }
 
-/// Die große Stange einer Seite: Beim Erscheinen schieben sich die neuen Scheiben von außen auf, und die Stange biegt sich
-/// unter dem Gewicht. Bei reduzierter Bewegung liegt alles sofort da.
-struct ArrivingBar: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// Dieselbe Übung angehoben: die ganze Hantel, unter dem Gewicht gebogen. In der Pause füllt sie sich von links nach rechts.
+/// Übungen ohne Langhantel zeigen auch hier ihr Gerät.
+struct RaisedImage: View, Animatable {
+    @Environment(\.colorScheme) private var scheme
+    let lift: Lift
     let kg: Double?
     var previous: Double?
-    let equipment: Equipment
-    var reps: Int?
-    var target: Int?
-    var style: LoadBarStyle = .large
+    var bend: Double
+    var progress: Double = 1
+
+    init(lift: Lift, kg: Double?, previous: Double? = nil, bend: Double? = nil, progress: Double = 1) {
+        self.lift = lift
+        self.kg = kg
+        self.previous = previous
+        self.bend = bend ?? LoadBarMath.bend(kg: kg ?? 0)
+        self.progress = progress
+    }
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(bend, progress) }
+        set {
+            bend = newValue.first
+            progress = newValue.second
+        }
+    }
+
+    var body: some View {
+        let drawing = LiftDrawing(lift: lift, kg: kg, previous: previous)
+        let colors = LoadColors.of(scheme)
+        Canvas { context, size in
+            guard progress < 1 else {
+                drawing.drawRaised(in: context, size: size, bend: bend, colors: colors)
+                return
+            }
+            // Was noch fehlt, steht blass da.
+            var faint = context
+            faint.opacity = 0.2
+            faint.drawLayer { drawing.drawRaised(in: $0, size: size, bend: bend, colors: colors) }
+            guard progress > 0 else { return }
+            var filled = context
+            filled.clip(to: Path(CGRect(x: 0, y: 0, width: size.width * CGFloat(progress), height: size.height)))
+            drawing.drawRaised(in: filled, size: size, bend: bend, colors: colors)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Die leere Stange, solange noch nichts eingetragen ist.
+struct EmptyBar: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let colors = LoadColors.of(scheme)
+        Canvas { context, size in
+            LoadArc(plates: [], bend: 0.16).draw(in: context, size: size, colors: colors)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+extension LoadColors {
+    static func of(_ scheme: ColorScheme) -> LoadColors { scheme == .dark ? .dark : .light }
+}
+
+/// Wählt zur Übung die passende Zeichnung.
+struct LiftDrawing {
+    let lift: Lift
+    let kg: Double?
+    let previous: Double?
+    var unit: WeightUnit = .current
+
+    private var gear: Gear { Gear.of(lift, kg: kg) }
+
+    func end(place: LoadPlace) -> LoadEnd {
+        let sign = unit.symbol.uppercased()
+        switch gear {
+        case .pin:
+            // Das ganze Zusatzgewicht hängt auf einer Seite.
+            let plates = LoadBarMath.plates(load: 2 * unit.value(kg ?? 0), previous: previous.map { 2 * unit.value($0) }, bar: 0,
+                                            sizes: unit.plates, look: unit.kgLookalike)
+            return LoadEnd(plates: plates, place: place, isPin: true, unitText: sign)
+        case .disc:
+            let share = LoadBarMath.share(load: kg ?? 0, previous: previous)
+            return LoadEnd(plates: [LoadPlate(20, fresh: share)], place: place, isMute: true)
+        default:
+            return LoadEnd(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), place: place, unitText: sign)
+        }
+    }
+
+    func drawEnd(in context: GraphicsContext, size: CGSize, place: LoadPlace, colors: LoadColors, seated: Double) {
+        switch gear {
+        case .barbell, .pin, .disc: end(place: place).draw(in: context, size: size, colors: colors, seated: seated)
+        default:
+            // Neben einer großen Zahl steht das Gerät ganz rechts, sonst mittig.
+            let free = place == .today ? size.width * place.clear : 0
+            var aside = context
+            aside.translateBy(x: free, y: 0)
+            drawGear(in: aside, size: CGSize(width: size.width - free - (free > 0 ? 8 : 0), height: size.height), colors: colors)
+        }
+    }
+
+    func drawRaised(in context: GraphicsContext, size: CGSize, bend: Double, colors: LoadColors) {
+        switch gear {
+        case .barbell:
+            LoadArc(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), bend: bend)
+                .draw(in: context, size: size, colors: colors)
+        case .pin, .disc:
+            let high = LoadPlace(size: LoadArc.size, diameter: 190, gap: 14, sleeve: 60)
+            end(place: high).draw(in: context, size: size, colors: colors)
+        default:
+            drawGear(in: context, size: size, colors: colors)
+        }
+    }
+
+    private func drawGear(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
+        let load = unit.value(kg ?? 0)
+        GearDrawing(gear: gear, number: load > 0 ? unit.number(kg ?? 0) : nil, load: load, previous: previous.map(unit.value))
+            .draw(in: context, size: size, colors: colors)
+    }
+}
+
+/// Das große Bild einer Seite: Beim Erscheinen gleitet auf die Hülse, was heute dazukommt. Bei reduzierter Bewegung liegt
+/// alles sofort da.
+struct ArrivingImage: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let lift: Lift
+    let kg: Double?
+    var previous: Double?
+    let place: LoadPlace
 
     @State private var arrived = false
 
-    private var spring: Animation? { reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.55) }
+    private var slide: Animation { .spring(response: 0.5, dampingFraction: 0.8) }
 
     var body: some View {
-        let settled = arrived || reduceMotion
-        LoadBar(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: equipment),
-                bend: LiftLoad.bend(kg: settled ? kg : previous ?? kg, reps: reps, target: target),
-                seated: settled ? 1 : 0, style: style, colors: .app)
-            .animation(spring, value: kg)
+        LiftImage(lift: lift, kg: kg, previous: previous, place: place, seated: arrived || reduceMotion ? 1 : 0)
             .onAppear {
                 guard !arrived else { return }
-                withAnimation(spring?.delay(0.25)) { arrived = true }
+                withAnimation(reduceMotion ? nil : slide.delay(0.25)) { arrived = true }
             }
             .onChange(of: kg) { old, new in
-                // Nur wenn gerade erst etwas dazukommt, schiebt es sich neu auf; weitere Schritte federn nur.
+                // Nur wenn gerade erst etwas dazukommt, gleitet es neu auf.
                 guard !reduceMotion, let previous, (old ?? 0) <= previous + 0.01, (new ?? 0) > previous + 0.01 else { return }
                 arrived = false
                 DispatchQueue.main.async {
-                    withAnimation(spring) { arrived = true }
+                    withAnimation(slide) { arrived = true }
                 }
             }
     }
 }
 
-/// Wochenziel als Stange: je Training eine Scheibe auf jeder Seite, offene Trainings als Umriss.
-struct BarbellGoal: View {
-    let done: Int
-    let goal: Int
+/// Die gehobene Hantel im Erfolg: Sie kommt von unten und federt einmal unter dem Gewicht.
+struct RisingImage: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let lift: Lift
+    let kg: Double?
+    var previous: Double?
 
-    static func plates(done: Int, goal: Int) -> [LoadPlate] {
-        let goal = max(goal, 1)
-        return (0..<goal).map { LoadPlate(kg: 20, tone: $0 < done ? .base : .open) }
-    }
-
-    var body: some View {
-        LoadBar(plates: Self.plates(done: done, goal: goal), bend: 1, style: .goal, colors: .app)
-            .accessibilityElement(children: .ignore)
-            .accessibilityHidden(false)
-            .accessibilityLabel(T("me.goal.a11y", done, goal))
-    }
-}
-
-extension LoadBarStyle {
-    /// Wochenziel und Fragebogen: breite Stange, immer gleich gebogen.
-    static let goal = LoadBarStyle(plateShare: 0.84, units: 132, sag: 0.2, tail: 16, bar: 5, margin: 3)
-    /// Stufen der Leiter: etwas kräftiger als eine Zeile, ohne viel Stange außen.
-    static let step = LoadBarStyle(plateShare: 0.76, units: 100, sag: 0.42, tail: 7, bar: 5, margin: 3, grows: true)
-}
-
-/// Fortschritt als Treppe: jede Stange liegt so hoch wie ihr Gewicht, die letzte in voller Farbe.
-struct LoadLadder: View {
-    let steps: [LiftLoad.Step]
-    let equipment: Equipment
-    var height: CGFloat = 170
-    var barHeight: CGFloat = 50
-
-    /// Höhe einer Stufe von unten (0) nach oben (1). Gleiche Gewichte liegen auf gleicher Höhe.
-    static func level(_ kg: Double, in all: [Double]) -> Double {
-        guard let low = all.min(), let high = all.max(), high > low else { return 1 }
-        return (kg - low) / (high - low)
-    }
+    @State private var arrived = false
 
     var body: some View {
-        GeometryReader { geo in
-            let count = steps.count
-            let width = barWidth(total: geo.size.width)
-            let all = steps.map(\.kg)
-            ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
-                let isLast = index == count - 1
-                let x = count > 1 ? (geo.size.width - width) * CGFloat(index) / CGFloat(count - 1) : 0
-                let y = (height - barHeight) * CGFloat(1 - Self.level(step.kg, in: all))
-                LiftBar(kg: step.kg, previous: isLast ? step.before : nil, equipment: equipment, style: .step,
-                        colors: isLast ? .app : .past)
-                    .frame(width: width, height: barHeight)
-                    .offset(x: x, y: y)
+        let settled = arrived || reduceMotion
+        RaisedImage(lift: lift, kg: kg, previous: previous, bend: LoadBarMath.bend(kg: settled ? kg ?? 0 : 0))
+            .offset(y: settled ? 0 : 36)
+            .opacity(settled ? 1 : 0)
+            .onAppear {
+                guard !arrived else { return }
+                withAnimation(reduceMotion ? nil : Animation.spring(response: 0.7, dampingFraction: 0.55).delay(0.1)) { arrived = true }
             }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-
-    /// Nebeneinander, solange Platz ist; sonst überlappen sich nur die Enden.
-    private func barWidth(total: CGFloat) -> CGFloat {
-        let count = CGFloat(max(steps.count, 1))
-        return min(max(total / count - 4, 72), total * 0.46)
     }
 }
 
-/// „Je Seite 20 + 2,5 + 2,5“: die echten Scheiben einer Seite, getrennt nach „lag schon“ und „kommt dazu“.
+/// Beladung einer Seite in Zahlen: „Je Seite 25 kg“, davon „+2,5 kg“ neu, „Stange 20 kg“.
 struct SideLoad: Equatable {
-    var base: [String]
-    var added: [String]
+    /// Gewicht je Seite, Zuwachs je Seite und Stange in der gewählten Einheit.
+    let side: Double
+    let plus: Double
+    let bar: Double
+    /// Die Scheiben einer Seite von innen nach außen, zum Vorlesen.
+    let plates: [Double]
 
     /// `nil`, wenn die Zahl nicht mit den üblichen Scheiben aufgeht, damit nie eine falsche Beladung dasteht.
     static func of(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> SideLoad? {
@@ -267,10 +308,9 @@ struct SideLoad: Equatable {
         let load = unit.value(kg)
         guard load > bar + 0.01 else { return nil }
         let plates = LoadBarMath.plates(load: load, previous: previous.map(unit.value), bar: bar, sizes: unit.plates)
-        let sum = plates.reduce(0.0) { $0 + $1.kg }
-        guard abs(bar + 2 * sum - load) < 0.02 else { return nil }
-        return SideLoad(base: plates.filter { $0.tone == .base }.map { LogMath.kg($0.kg) },
-                        added: plates.filter { $0.tone == .added }.map { LogMath.kg($0.kg) })
+        let side = plates.reduce(0.0) { $0 + $1.weight }
+        guard abs(bar + 2 * side - load) < 0.02 else { return nil }
+        return SideLoad(side: side, plus: plates.reduce(0.0) { $0 + $1.weight * $1.fresh }, bar: bar, plates: plates.map(\.weight))
     }
 }
 

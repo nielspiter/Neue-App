@@ -179,7 +179,7 @@ struct FaultCard: View {
                     } label: {
                         Text(drilledToday ? T("faults.drilled") : T("faults.drill"))
                     }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(SoftButtonStyle())
                     .disabled(drilledToday)
                 }
             }

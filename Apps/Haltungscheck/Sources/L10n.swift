@@ -140,27 +140,39 @@ extension Date {
 }
 
 extension String {
-    /// Weiche Trennzeichen nach den Regeln der App-Sprache, damit lange Wörter bei großer Schrift richtig umbrechen
-    /// („Schulter-drücken“) statt mitten in der Silbe. Unsichtbar, solange das Wort in die Zeile passt.
+    /// Unsichtbare Trennstellen für lange Wörter bei großer Schrift, nur dort, wo ein neues Wort beginnt
+    /// („Schulter-drücken“, nie „Schulterdrü-cken“). Ohne solche Stelle bleibt ein Wort ganz; nur sehr lange, die in keine
+    /// Zeile passen, trennt die Sprachregel des iPhones möglichst nah an der Mitte.
     var softHyphens: String {
-        let locale = AppLanguage.locale as CFLocale
-        guard count > 9, CFStringIsHyphenationAvailableForLocale(locale) else { return self }
-        return split(separator: " ", omittingEmptySubsequences: false)
-            .map { Self.hyphenated(String($0), locale: locale) }
+        split(separator: " ", omittingEmptySubsequences: false)
+            .map { Self.hyphenated(String($0)) }
             .joined(separator: " ")
     }
 
-    private static func hyphenated(_ word: String, locale: CFLocale) -> String {
-        let text = word as NSString
-        guard text.length > 9, !word.contains("-"), !word.contains("\u{00AD}") else { return word }
-        let result = NSMutableString(string: text)
-        var limit = text.length - 2
-        while limit > 3 {
-            let spot = CFStringGetHyphenationLocationBeforeIndex(text as CFString, limit, CFRange(location: 0, length: text.length), 0, locale, nil)
-            guard spot != kCFNotFound, spot > 2, spot < limit else { break }
-            result.insert("\u{00AD}", at: spot)
-            limit = spot
+    /// Zweite Hälften zusammengesetzter Wörter, wie sie in Übungen und Überschriften vorkommen.
+    /// Längere zuerst, damit „Frontkniebeuge“ vor „kniebeuge“ und nicht vor „beuge“ trennt.
+    private static let secondParts = ["kniebeugen", "kniebeuge", "liegestütz", "seitheben", "drücken", "strecken", "strecker", "maschine",
+                                      "training", "springen", "schritte", "schritt", "steiger", "hanteln", "drehung", "drehen",
+                                      "drukken", "presse", "körper", "beugen", "ziehen", "brücke", "heben", "heffen", "beuge", "stütz"]
+
+    private static func hyphenated(_ word: String) -> String {
+        guard word.count > 10, !word.contains("-"), !word.contains("\u{00AD}") else { return word }
+        for part in secondParts {
+            guard let found = word.range(of: part, options: [.caseInsensitive, .backwards]),
+                  word.distance(from: word.startIndex, to: found.lowerBound) >= 4 else { continue }
+            return word.replacingCharacters(in: found.lowerBound..<found.lowerBound, with: "\u{00AD}")
         }
-        return result as String
+        return word.count > 14 ? brokenNearMiddle(word) : word
+    }
+
+    /// Höchstens eine Trennstelle, auf beiden Seiten bleiben mindestens fünf Buchstaben.
+    private static func brokenNearMiddle(_ word: String) -> String {
+        let locale = AppLanguage.locale as CFLocale
+        let text = word as NSString
+        guard CFStringIsHyphenationAvailableForLocale(locale) else { return word }
+        let limit = text.length / 2 + 2
+        let spot = CFStringGetHyphenationLocationBeforeIndex(text as CFString, limit, CFRange(location: 0, length: text.length), 0, locale, nil)
+        guard spot != kCFNotFound, spot >= 5, text.length - spot >= 5 else { return word }
+        return text.substring(to: spot) + "\u{00AD}" + text.substring(from: spot)
     }
 }

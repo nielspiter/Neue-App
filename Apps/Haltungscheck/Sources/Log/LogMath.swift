@@ -381,7 +381,7 @@ enum LogMath {
     // MARK: Scheibenrechner
 
     /// Übliche Scheiben im Studio (kg), schwerste zuerst.
-    static let standardPlates: [Double] = [25, 20, 15, 10, 5, 2.5, 1.25]
+    static let standardPlates: [Double] = LoadBarMath.sizes
 
     /// Welche Scheiben je Seite auf die Stange gehören, damit `target` erreicht wird.
     /// Gierig von der schwersten Scheibe an; `rest` ist, was sich mit den Scheiben nicht legen lässt (je Seite).

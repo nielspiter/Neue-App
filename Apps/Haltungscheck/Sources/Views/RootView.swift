@@ -374,10 +374,10 @@ struct ExercisePickerSheet: View {
                                 } label: {
                                     Label(T("picker.timer"), systemImage: "timer")
                                 }
-                                .buttonStyle(QuietButtonStyle())
+                                .buttonStyle(SoftButtonStyle())
                             }
                             videoMenu(T("picker.video"))
-                                .buttonStyle(QuietButtonStyle())
+                                .buttonStyle(SoftButtonStyle())
                         }
                     }
                     Text(T("picker.video.d")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).multilineTextAlignment(.center)

@@ -4,7 +4,8 @@ import PhotoCore
 
 /// Grundstil „Die Stange ist die Anzeige“: alle Stil-Werte an einer Stelle.
 /// Weißer Grund ohne Karten, alles in Tinte und Grau. Orange heißt immer „mehr als letztes Mal“ und sonst nichts; Knöpfe sind dunkel.
-/// Das eigene Bild ist die geladene Stange (`LoadBar`). Einzige Schrift ist Outfit (Zahlen dünn und groß, Titel SemiBold);
+/// Das eigene Bild ist die geladene Hantel (`LoadDrawing.swift`); sie steht nur für ein echtes Gewicht, andere Geräte haben ihr
+/// eigenes Bild. Einzige Schrift ist Outfit (Zahlen dünn und groß, Titel SemiBold);
 /// Lizenz Resources/Fonts/OFL-Outfit.txt. In den Dateien ist die Tabellen-Eins (`one.tf`) angeglichen: Im Original trägt sie einen
 /// Fuß, die normale nicht, und beide Formen standen nebeneinander. Dazu verbinden
 /// die Dateien „ft“ und „fft“ zu je einem Zeichen, sonst klafft in „Geschafft“ eine Naht. Beim Tauschen der Schrift beides wiederholen.
@@ -18,9 +19,9 @@ enum Brand {
     static let onInk = adaptive(light: 0xFFFFFF, dark: 0x101419)
     /// Nebentext.
     static let muted = adaptive(light: 0x5A6472, dark: 0xA5AFBC)
-    /// Pfeile, Zielbereiche, Umriss offener Scheiben.
+    /// Pfeile, Zielbereiche, Ränder.
     static let steel = adaptive(light: 0x8D97A5, dark: 0x7A8594)
-    /// Frühere Stangen und der noch nicht gefüllte Teil der Pause.
+    /// Ruhige Flächen: liegende Platten, Figur, Bodenlinie.
     static let oldArc = adaptive(light: 0xCBD2DA, dark: 0x3C4653)
     /// Seitengrund.
     static let page = adaptive(light: 0xFFFFFF, dark: 0x101419)
@@ -39,11 +40,6 @@ enum Brand {
     static let figureCloth = adaptive(light: 0xB1BBC7, dark: 0x3F4A58)
     static let figureBack = adaptive(light: 0xE2E7EC, dark: 0x2A323D)
     static let corner: CGFloat = 24
-
-    // Scheibenfarben im Scheibenrechner (Wettkampf-Farbcode, keine Markenfarben).
-    static let plateRed = Color(hex: 0xE0262B)
-    static let plateYellow = Color(hex: 0xF5C400)
-    static let chalk = Color(hex: 0xF2F2EF)
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { trait in
@@ -131,11 +127,17 @@ enum Brand {
         return .custom(Face.outfitLight.rawValue, fixedSize: size)
     }
 
-    /// Beschriftung in fester Größe (Scheiben der Bezahlseite, Menüleiste).
+    /// Beschriftung in fester Größe (Menüleiste, Wochenbalken).
     static func fixed(_ size: CGFloat, medium: Bool = false) -> Font {
         let face: Face = medium ? .outfitMedium : .outfitRegular
         guard face.isAvailable else { return .system(size: size, weight: medium ? .medium : .regular) }
         return .custom(face.rawValue, fixedSize: size)
+    }
+
+    /// Zahl auf einer gezeichneten Scheibe.
+    static func plateNumber(_ size: CGFloat) -> Font {
+        guard Face.outfitSemiBold.isAvailable else { return .system(size: size, weight: .semibold) }
+        return .custom(Face.outfitSemiBold.rawValue, fixedSize: size)
     }
 
     /// Schrift des Hauptknopfs: 19 Medium.

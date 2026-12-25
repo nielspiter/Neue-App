@@ -28,7 +28,7 @@ struct DiaryPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 // Vor dem ersten Training ist die Stange leer.
-                LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
+                EmptyBar()
                     .frame(height: 110)
                     .padding(.horizontal, -20)
                     .padding(.top, 20)

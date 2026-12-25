@@ -403,9 +403,8 @@
 "finish.save" = "Workout opslaan";
 "finish.title" = "Titel";
 "history.empty.cta" = "Start je eerste training";
-"history.empty.msg" = "Elke training legt een schijf op de halter en staat daarna hier met je gewichten.";
+"history.empty.msg" = "Elke training krijgt hier een vinkje en staat eronder met je gewichten.";
 "history.records" = "%d records";
-"history.sets" = "%d × %@";
 "lift.custom.equipment" = "Materiaal";
 "lift.custom.measure" = "Loggen als";
 "lift.custom.muscle" = "Spiergroep";
@@ -519,7 +518,7 @@
 "stats.sets.share" = "Sets: %d · %d %%";
 "streak.day.yes" = "getraind";
 "streak.many" = "Je traint al %d weken op rij.";
-"summary.number" = "Workout nr. %d opgeslagen";
+"summary.number" = "Training nr. %d is opgeslagen.";
 "time.hours" = "%d:%02d u";
 "time.minutes" = "%d min";
 "train.empty" = "Lege workout starten";
@@ -655,7 +654,7 @@
 "setup.timer.video" = "Alleen? Video met zelfontspanner: 10 seconden om klaar te gaan staan, dan 12 seconden opname.";
 "liftpage.tech.d.video" = "Een korte video van opzij. Je iPhone schat de gewrichtshoeken over de hele beweging en telt de herhalingen.";
 "paywall.headline.diary" = "Zoveel routines als je wilt";
-"paywall.sub.diary" = "Plus zoveel eigen oefeningen als je wilt.";
+"paywall.sub.diary" = "Met het abonnement maak je zoveel routines en eigen oefeningen als je wilt.";
 "paywall.b.private.diary" = "Zonder account: logboek, video’s en geschiedenis blijven op je iPhone";
 "me.footer.video" = "Workouts, routines, video’s en geschiedenis blijven op je iPhone, zonder account. De app verstuurt geen foto’s of video’s.";
 "profile.safety.3.video" = "Video’s worden alleen op je iPhone geanalyseerd en nergens naartoe gestuurd. Video’s, foto’s en geschiedenis blijven op je iPhone.";
@@ -710,7 +709,7 @@
 "rest.notify.on" = "Melding aan het einde van de pauze staat aan";
 "focus.addweight" = "+ Gewicht";
 "advice.try" = "%@ proberen";
-"advice.why.kg" = "Vorige keer alle %d sets met minstens %d herhalingen op %@ gehaald.";
+"advice.why.kg" = "Vorige keer %d × %d met %@ gehaald";
 "advice.why.reps" = "Vorige keer in elke set minstens %d herhalingen gehaald.";
 "advice.why.time" = "Vorige keer in elke set minstens %d seconden volgehouden.";
 "advice.hold.reps" = "Nog niet verhogen: set %d had vorige keer %d van %d herhalingen.";
@@ -751,7 +750,7 @@
 "kern.link.restore" = "Aankopen herstellen";
 "kern.link.terms" = "Voorwaarden";
 "kern.link.privacy" = "Privacy";
-"paywall.free.diary" = "Loggen, geschiedenis, videocheck en back-up blijven gratis.";
+"paywall.free.diary" = "Drie routines, je geschiedenis en gewichtsvoorstellen zijn gratis.";
 "q.equipment.both.sub" = "Soms hier, soms daar";
 "verdict.depth.yes" = "Diepte is goed";
 "verdict.depth.almost" = "Bijna diep genoeg";
@@ -786,12 +785,10 @@
 "train.first.hint" = "Eén tik na elke set. De volgende keer ligt je gewicht al op de stang.";
 "summary.moved" = "verplaatst in deze training.";
 "summary.trained" = "getraind.";
-"paywall.bar.free" = "%d zijn gratis";
-"paywall.bar.more" = "Alle andere met Premium";
 "paywall.row.year" = "Jaarlijks";
 "paywall.row.month" = "Maandelijks";
 "paywall.row.permonth" = "%@ per maand";
-"welcome.title" = "Elke keer een beetje meer.";
+"welcome.title" = "Meer gewicht, als je zover bent";
 "welcome.sub" = "Setfolio onthoudt elke set en laat zien wat er vandaag op de stang komt.";
 "welcome.start" = "Aan de slag";
 "welcome.free" = "Zonder account. Je logboek blijft op je iPhone.";
@@ -814,7 +811,6 @@
 "finish.optional" = "niet verplicht";
 "focus.after" = "Daarna %@";
 "focus.next" = "Verder met %@";
-"history.moved" = "%@ verplaatst";
 "lifts.all" = "Alle %d";
 "lifts.less" = "Minder";
 "lifts.clear" = "Zoekopdracht wissen";
@@ -822,7 +818,6 @@
 "lifts.none" = "Geen oefening gevonden";
 "lifts.options" = "Opties voor %@";
 "lifts.trained" = "Al getraind";
-"load.side" = "Per kant %@";
 "me.count" = "%d trainingen";
 "me.count.one" = "Eén training";
 "me.lifts.used" = "%d getraind";
@@ -838,15 +833,11 @@
 "paywall.terms" = "%@. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.terms.trial" = "Vanaf %1$@ %2$@. Wordt automatisch verlengd, altijd opzegbaar.";
 "q.count" = "Vraag %1$d van %2$d";
-"rest.done" = "Set %1$d gedaan, %2$@";
+"rest.done" = "Set %1$d genoteerd, %2$@";
 "rest.look" = "Toont de volgende set";
 "rest.next.lift" = "Daarna: %@";
 "rest.next.set" = "Daarna: set %d";
 "routine.sets.one" = "1 set";
-"set.done.n" = "Set %d gedaan";
-"set.done.short" = "Gedaan";
-"set.done.warmup" = "Warming-upset gedaan";
-"set.last" = "vorige keer %@";
 "set.reps" = "Herhalingen";
 "set.reps.other" = "Ander getal";
 "set.weight" = "Gewicht";
@@ -890,3 +881,21 @@
 "workout.open.q.one" = "Eén set niet afgevinkt";
 "me.group.progress" = "Je voortgang";
 "me.group.setup" = "Doel en instellingen";
+
+/* Meisterentwurf: eine Hantel in echt */
+"common.today" = "Vandaag";
+"history.add" = "Toevoegen";
+"history.more" = "Nog %d oefeningen";
+"history.more.one" = "Nog 1 oefening";
+"more.than.last" = "dan vorige keer";
+"paywall.next.fourth" = "En als vierde bijvoorbeeld";
+"paywall.next.other" = "En daarna bijvoorbeeld";
+"paywall.next.more" = "%@ en meer";
+"paywall.place.free" = "Nog vrij";
+"paywall.row.notrial" = "zonder proefperiode";
+"set.log" = "Set noteren";
+"set.log.short" = "Noteren";
+"set.log.warmup" = "Warming-upset noteren";
+"summary.never.her" = "%@: zwaarder dan ooit";
+"summary.never.his" = "%@: zwaarder dan ooit";
+"welcome.today" = "Vandaag erbij";

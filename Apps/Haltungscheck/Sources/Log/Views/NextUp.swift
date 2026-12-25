@@ -75,7 +75,7 @@ struct NextUp {
 struct PlannedLift: Identifiable, Equatable {
     let id: UUID
     let name: String
-    let equipment: Equipment
+    let lift: Lift
     /// Gewicht vom letzten Mal, sonst aus der Routine.
     let lastKg: Double?
     /// Gewicht für heute; gleich wie `lastKg`, wenn nichts dazukommt.
@@ -83,7 +83,7 @@ struct PlannedLift: Identifiable, Equatable {
     /// Zahl und Einheit für heute: „70“ und „kg“, „12“ und „Wdh.“, „30“ und „s“.
     let number: String
     let unit: String
-    /// „3 × 8“ oder „3 × 30 s“.
+    /// „3 × 8“, beim Halten nur „3 Sätze“, denn die Sekunden stehen schon als Zahl da.
     let sets: String
     /// „+5“, wenn das letzte Mal alle Sätze geschafft sind, sonst `nil`.
     let plus: String?
@@ -125,7 +125,7 @@ struct PlannedLift: Identifiable, Equatable {
             }
         }
         let shown = amount(kg: today, reps: reps, lift: lift, unit: unit)
-        return PlannedLift(id: item.id, name: lift.name, equipment: lift.equipment, lastKg: last, todayKg: today,
+        return PlannedLift(id: item.id, name: lift.name, lift: lift, lastKg: last, todayKg: today,
                            number: shown.number, unit: shown.unit, sets: setsText(item, lift: lift), plus: plus, more: more)
     }
 
@@ -138,7 +138,7 @@ struct PlannedLift: Identifiable, Equatable {
     }
 
     private static func setsText(_ item: RoutineItem, lift: Lift) -> String {
-        if lift.measure == .time { return T("history.sets", item.sets, SetText.time(item.reps)) }
+        if lift.measure == .time { return item.sets == 1 ? T("routine.sets.one") : T("routine.sets", item.sets) }
         return T("routine.sets.reps", item.sets, item.reps)
     }
 }

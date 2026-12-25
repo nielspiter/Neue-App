@@ -50,14 +50,13 @@ final class EntwurfTests: XCTestCase {
         let before = workout(week.start.addingTimeInterval(-3 * 86_400), [("squat", 60, 8), ("bench_press", 50, 8), ("deadlift", 80, 5)])
         let now = workout(week.start.addingTimeInterval(3_600), [("squat", 65, 8), ("bench_press", 52.5, 8), ("deadlift", 80, 5)])
         XCTAssertEqual(LiftLoad.bestsThisWeek([now, before]), 2)
-        XCTAssertEqual(LiftLoad.main(LiftLoad.byWorkout([now, before])[now.id] ?? [])?.liftID, "squat")
     }
 
     func testOrangeOnlyWhenThisWeekIsMore() {
-        XCTAssertEqual(WeekDiscs.gain([6_000, 7_500]), 0.2, accuracy: 0.0001)
-        XCTAssertEqual(WeekDiscs.gain([7_500, 6_000]), 0)
-        XCTAssertEqual(WeekDiscs.gain([0, 6_000]), 0)
-        XCTAssertEqual(WeekDiscs.gain([]), 0)
+        XCTAssertEqual(WeekBars.gain([6_000, 7_500]), 0.2, accuracy: 0.0001)
+        XCTAssertEqual(WeekBars.gain([7_500, 6_000]), 0)
+        XCTAssertEqual(WeekBars.gain([0, 6_000]), 0)
+        XCTAssertEqual(WeekBars.gain([]), 0)
         XCTAssertEqual(StatsPeriod.months3.weeks(first: nil), 13)
         XCTAssertEqual(StatsPeriod.all.weeks(first: day(100)), 15)
     }
@@ -65,8 +64,8 @@ final class EntwurfTests: XCTestCase {
     // MARK: Training
 
     func testSideLoadNamesRealPlates() {
-        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg)?.base, [LogMath.kg(20), LogMath.kg(2.5)])
-        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg)?.added, [LogMath.kg(2.5)])
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg), SideLoad(side: 25, plus: 2.5, bar: 20, plates: [20, 5]))
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: nil, equipment: .barbell, unit: .kg)?.plus, 0)
         XCTAssertNil(SideLoad.of(kg: 71, previous: nil, equipment: .barbell, unit: .kg), "geht nicht auf, also keine falsche Angabe")
         XCTAssertNil(SideLoad.of(kg: 20, previous: nil, equipment: .barbell, unit: .kg))
         XCTAssertNil(SideLoad.of(kg: 24, previous: nil, equipment: .dumbbell, unit: .kg))
@@ -90,14 +89,6 @@ final class EntwurfTests: XCTestCase {
     }
 
     // MARK: Fragebogen
-
-    func testBarShowsExactlyTheChosenNumber() {
-        XCTAssertTrue(QuestionsView.plates(OnboardingAnswers()).isEmpty)
-        XCTAssertEqual(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "3"])).count, 3)
-        XCTAssertTrue(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "5"])).allSatisfy { $0.tone == .base })
-        XCTAssertEqual(QuestionsView.plates(4).count, 4)
-        XCTAssertEqual(QuestionsView.plates(12).count, 7)
-    }
 
     func testAgeLimitCannotBePassed() throws {
         let birth = try XCTUnwrap(AppRecipe.questions.first { $0.id == "birthYear" })
@@ -202,8 +193,6 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(CenteredAt.start(share: 0.5, length: 60, room: 300), 120, accuracy: 0.01)
         XCTAssertEqual(CenteredAt.start(share: 0.02, length: 60, room: 300), 0, accuracy: 0.01)
         XCTAssertEqual(CenteredAt.start(share: 0.98, length: 60, room: 300), 240, accuracy: 0.01)
-        XCTAssertEqual(CenteredAt.start(share: 0.1, length: 90, room: 360, overhang: 12), -9, accuracy: 0.01)
-        XCTAssertEqual(CenteredAt.start(share: 0.9, length: 130, room: 360, overhang: 12), 242, accuracy: 0.01)
     }
 
     /// Die Ziellinie behält ihre Richtung und bleibt im Bild.
@@ -214,36 +203,65 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(TargetLimb.beyond(PosePoint(x: 0.1, y: 0.5), from: PosePoint(x: 0.9, y: 0.5), by: 2).x, 0, accuracy: 0.001)
     }
 
-    /// Links sehr leicht, rechts sehr schwer; das Wort der Wahl steht unter ihrer Scheibe, dasselbe Wort nie zweimal.
-    func testEffortScaleRunsFromEasyToHard() throws {
+    /// Links sehr leicht, rechts sehr schwer, jedes Feld mit eigenem Wort.
+    func testEffortScaleRunsFromEasyToHard() {
         XCTAssertEqual(Feeling.scale, [5, 4, 3, 2, 1])
         XCTAssertEqual(Set(Feeling.scale.map(Feeling.label)).count, 5)
-        XCTAssertNil(FeelingPicker.share(0), "ohne Wahl kein Wort")
-        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(5)), 0.1, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(2)), 0.7, accuracy: 0.0001, "„Schwer“ ist die vierte Scheibe")
-        XCTAssertEqual(try XCTUnwrap(FeelingPicker.share(1)), 0.9, accuracy: 0.0001)
-        XCTAssertTrue(FeelingPicker.showsEnd(5, feeling: 2))
-        XCTAssertFalse(FeelingPicker.showsEnd(5, feeling: 5))
-        XCTAssertFalse(FeelingPicker.showsEnd(1, feeling: 1))
     }
 
     // MARK: Runde 3
 
-    /// Der Weg zum Rekord steigt immer und endet heute; schwächere Tage dazwischen fallen weg.
+    /// Der Weg zum Rekord steigt immer; jede Stufe trägt den Tag, an dem ihr Gewicht zuerst fiel.
     func testClimbOnlyRises() {
-        XCTAssertEqual(WorkoutSummaryView.climb([60, 60, 65], today: 70), [60, 65, 70])
-        XCTAssertEqual(WorkoutSummaryView.climb([50, 60, 65, 62.5], today: 70), [60, 65, 70])
-        XCTAssertEqual(WorkoutSummaryView.climb([0, 65], today: 70), [65, 70])
-        XCTAssertEqual(WorkoutSummaryView.climb([], today: 70), [70])
+        func climb(_ kg: [Double]) -> [WorkoutSummaryView.Step] {
+            WorkoutSummaryView.climb(kg.enumerated().map { (date: Date(timeIntervalSinceReferenceDate: Double($0.offset)), kg: $0.element) })
+        }
+        XCTAssertEqual(climb([60, 60, 65, 70]).map(\.kg), [60, 65, 70])
+        XCTAssertEqual(climb([60, 60, 65, 70]).map { $0.date.timeIntervalSinceReferenceDate }, [0, 2, 3])
+        XCTAssertEqual(climb([50, 60, 65, 62.5, 70]).map(\.kg), [60, 65, 70])
+        XCTAssertEqual(climb([50, 60, 65, 62.5, 70]).map(\.before), [50, 60, 65])
+        XCTAssertEqual(climb([70]).map(\.kg), [70])
     }
 
-    /// Im Verlauf steht die Stange nur beim Bestwert, der noch gilt, nicht bei jedem früheren.
-    func testBarOnlyForTheStandingBest() throws {
-        let all = [workout(day(9), [("squat", 60, 8)]), workout(day(5), [("squat", 65, 8)]), workout(day(1), [("squat", 70, 8)])]
+    /// „So schwer war deine Kniebeuge noch nie“, aber „dein Kreuzheben“; bei eigenen Übungen bleibt das Fürwort weg.
+    func testHeaviestSentenceUsesTheRightWord() {
+        let own = Lift(id: "custom.x", name: "Zirkel", muscle: .fullBody, equipment: .other, measure: .weightReps, technique: nil)
+        XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("squat"), language: "de"), T("summary.never.her", LiftLibrary.lift("squat").name))
+        XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("deadlift"), language: "de"), T("summary.never.his", LiftLibrary.lift("deadlift").name))
+        XCTAssertEqual(WorkoutSummaryView.neverTitle(own, language: "de"), T("summary.never", "Zirkel"))
+        XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("squat"), language: "fr"), T("summary.never", LiftLibrary.lift("squat").name))
+    }
+
+    /// Im Verlauf stehen immer die ersten zwei Übungen des Tages, der Rest als Zahl.
+    func testHistoryAlwaysShowsTheFirstTwoLifts() {
+        let all = DemoLog.workouts(withToday: true)
         let lifted = LiftLoad.byWorkout(all)
-        let bests = LiftLoad.bests(all)
-        let shown = try all.map { LiftLoad.isStillBest(try XCTUnwrap(lifted[$0.id]?.first), in: bests) }
-        XCTAssertEqual(shown, [false, false, true])
+        for item in all {
+            let list = lifted[item.id] ?? []
+            XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(2)))
+        }
+        let four = lifted[all[5].id] ?? []
+        XCTAssertEqual(four.count, 4)
+        XCTAssertEqual(TimelineRow.rest(four), T("history.more", 2))
+        XCTAssertEqual(TimelineRow.rest(Array(four.prefix(3))), T("history.more.one"))
+        XCTAssertNil(TimelineRow.rest(Array(four.prefix(2))))
+    }
+
+    /// „Als Routine speichern“ nur nach einem freien Training, zu dem es noch keine gleiche Routine gibt.
+    func testKeepAsRoutineOnlyWhenItIsNew() {
+        let free = workout(day(0), [("squat", 60, 8), ("plank", nil, 30)])
+        XCTAssertTrue(WorkoutSummaryView.canKeep(free, routines: []))
+        let same = Routine(name: "A", items: LogMath.routineItems(from: free.entries))
+        XCTAssertFalse(WorkoutSummaryView.canKeep(free, routines: [same]))
+        let planned = workout(day(0), [("squat", 60, 8)])
+        planned.routineID = UUID()
+        XCTAssertFalse(WorkoutSummaryView.canKeep(planned, routines: []))
+    }
+
+    /// Lange Wörter trennen nur zwischen ihren Teilen, kurze gar nicht.
+    func testWordsBreakBetweenTheirParts() {
+        XCTAssertEqual("Schulterdrücken".softHyphens, "Schulter\u{00AD}drücken")
+        XCTAssertEqual("Rudern vorgebeugt".softHyphens, "Rudern vorgebeugt")
     }
 
     func testLeadIsTheLatestGain() {

@@ -106,17 +106,17 @@ struct MeScreen: View {
     private var bests: some View {
         let shown = top
         if shown.isEmpty {
-            LoadBar(plates: [], bend: 0.10, style: .large, colors: .app)
+            EmptyBar()
                 .frame(height: 90)
                 .padding(.horizontal, -20)
         } else if typeSize.isAccessibilitySize {
             // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
             VStack(alignment: .leading, spacing: 40) {
-                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, barHeight: 58, alignment: .leading) }
+                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, alignment: .leading) }
             }
         } else {
             HStack(alignment: .top, spacing: 12) {
-                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 32, barHeight: 42) }
+                ForEach(shown) { LiftTile(item: $0, custom: custom, size: 32) }
             }
         }
     }
@@ -191,7 +191,7 @@ struct MeScreen: View {
     }
 }
 
-/// Statistik als Vorschau: was diese Woche bewegt wurde und die letzten vier Wochen als Scheiben, wie auf der eigenen Seite.
+/// Statistik als Vorschau: was diese Woche bewegt wurde und die letzten vier Wochen als Balken, wie auf der eigenen Seite.
 struct StatsPreview: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let workouts: [Workout]
@@ -215,7 +215,7 @@ struct StatsPreview: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize { discs(values) }
+            if !typeSize.isAccessibilitySize { bars(values) }
             RowArrow()
         }
         .padding(.vertical, 12)
@@ -227,21 +227,13 @@ struct StatsPreview: View {
     }
 
     /// Orange ist wieder nur, was diese Woche mehr ist als letzte.
-    private func discs(_ values: [Double]) -> some View {
+    private func bars(_ values: [Double]) -> some View {
         let top = max(values.max() ?? 0, 1)
-        return ZStack {
-            Rectangle().fill(Brand.ink).frame(height: 4)
-            HStack(spacing: 6) {
-                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                    let tall = value > 0 ? max(CGFloat(value / top) * Self.tallest, 8) : 0
-                    let gain = index == values.count - 1 ? WeekDiscs.gain(values) : 0
-                    ZStack(alignment: .top) {
-                        Brand.ink
-                        Brand.accent.frame(height: tall * CGFloat(gain))
-                    }
-                    .frame(width: 20, height: tall)
-                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                }
+        return HStack(alignment: .bottom, spacing: 8) {
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                let gain = index == values.count - 1 ? WeekBars.gain(values) : 0
+                WeekBar(share: CGFloat(value / top), gain: gain, tallest: Self.tallest, corner: 5)
+                    .frame(width: 22)
             }
         }
         .frame(width: 124, height: Self.tallest)
@@ -249,12 +241,11 @@ struct StatsPreview: View {
     }
 }
 
-/// Ein Gewicht über seiner Stange, darunter der Name („Ich“).
+/// Ein Gewicht über dem Bild seiner Übung, darunter der Name („Ich“).
 struct LiftTile: View {
     let item: LiftLoad.Lifted
     let custom: [CustomLift]
     let size: CGFloat
-    let barHeight: CGFloat
     var alignment: HorizontalAlignment = .center
 
     var body: some View {
@@ -262,10 +253,9 @@ struct LiftTile: View {
         let unit = WeightUnit.current
         VStack(alignment: alignment, spacing: 0) {
             NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: size, cap: 72)
-            LiftBar(kg: item.kg, previous: item.before, equipment: lift.equipment, style: .tile)
-                .frame(height: barHeight)
-                .frame(maxWidth: 200)
-                .padding(.top, 4)
+            LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .step)
+                .frame(width: 104, height: 74)
+                .padding(.top, 6)
             Text(lift.name.softHyphens)
                 .font(size > 34 ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
                 .foregroundStyle(Brand.ink)
@@ -322,7 +312,6 @@ struct CalendarScreen: View {
         let calendar = Calendar.current
         let inMonth = workouts.filter { calendar.isDate($0.start, equalTo: month, toGranularity: .month) }
         let lifted = LiftLoad.byWorkout(workouts)
-        let bests = LiftLoad.bests(workouts)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PageTitle(T("me.calendar"))
@@ -343,7 +332,7 @@ struct CalendarScreen: View {
                     NavigationLink {
                         WorkoutDetailView(workout: workout)
                     } label: {
-                        TimelineRow(workout: workout, main: LiftLoad.main(lifted[workout.id] ?? []), bests: bests, custom: custom)
+                        TimelineRow(workout: workout, lifted: lifted[workout.id] ?? [], custom: custom)
                     }
                     .buttonStyle(.plain)
                     Hairline()

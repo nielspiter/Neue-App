@@ -24,33 +24,22 @@ struct MainButtonStyle: ButtonStyle {
     }
 }
 
-/// Zweitknopf ohne Fläche, mindestens 48 hoch.
-struct QuietButtonStyle: ButtonStyle {
+/// Nebenhandlung als helle Kapsel, 44 hoch, so breit wie ihr Wort: auf den ersten Blick ein Knopf, aber leiser als der dunkle.
+struct SoftButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    /// Füllt die Breite, wenn mehrere gleich breit nebeneinander stehen.
+    var isWide = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Brand.font(.body, weight: .medium))
             .foregroundStyle(isEnabled ? Brand.ink : Brand.muted)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
-/// Zweitknopf mit heller Fläche, 48 hoch: eine echte Alternative zum Hauptknopf („Bei 65 kg bleiben“).
-struct SoftButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Brand.font(.body, weight: .medium))
-            .foregroundStyle(Brand.ink)
-            .multilineTextAlignment(.center)
             .padding(.vertical, 6)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .contentShape(Rectangle())
+            .padding(.horizontal, 18)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: 44)
+            .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -106,21 +95,14 @@ struct PageTitle: View {
     }
 }
 
-/// Kopf eines Reiters ohne Leiste: oben bleibt ihre Höhe frei, darunter der Titel. So steht er auf derselben Höhe wie auf den
-/// Seiten mit Leiste (Unterseiten und „Verlauf“ mit seinem Plus).
+/// Titel eines Reiters: Er steht ohne Leiste oben auf der Seite.
 struct TabHead: View {
     let title: String
 
     init(_ title: String) { self.title = title }
 
-    /// Höhe der Leiste, die iOS auf den Seiten mit Leiste zeichnet.
-    private var barHeight: CGFloat {
-        if #available(iOS 26.0, *) { return 54 }
-        return 44
-    }
-
     var body: some View {
-        PageTitle(title).padding(.top, barHeight)
+        PageTitle(title).padding(.top, 12)
     }
 }
 
@@ -157,26 +139,81 @@ struct RowArrow: View {
     }
 }
 
-/// Runder Kopfknopf (Zurück, Schließen, Plus, Mehr) für Seiten ohne Leiste. Er sieht aus wie die Knöpfe, die iOS selbst in
-/// die Leiste setzt: ab iOS 26 im runden Glas, davor nur das Zeichen. So gibt es in der ganzen App eine Form.
+/// Runder Kopfknopf (Zurück, Schließen, Mehr) auf heller Fläche, 44 groß. In der ganzen App dieselbe Form.
 struct HeadIcon: View {
     let symbol: String
 
     init(_ symbol: String) { self.symbol = symbol }
 
-    private var icon: some View {
+    var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .medium))
             .foregroundStyle(Brand.ink)
             .frame(width: 44, height: 44)
+            .background(Brand.surface2, in: Circle())
             .contentShape(Circle())
     }
+}
+
+/// Kopf einer Seite ohne Leiste von iOS: runde Knöpfe links und rechts, dazwischen ein kurzes Wort. 52 hoch.
+struct PageBar<Leading: View, Trailing: View>: View {
+    var title: String = ""
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
-        if #available(iOS 26.0, *) {
-            icon.glassEffect(.regular.interactive(), in: Circle())
+        ZStack {
+            HStack(spacing: 8) {
+                leading()
+                Spacer(minLength: 0)
+                trailing()
+            }
+            if !title.isEmpty {
+                Text(title)
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    // Die Leiste wächst nicht mit, damit das Wort zwischen den Knöpfen Platz hat.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .padding(.horizontal, 56)
+            }
+        }
+        .buttonStyle(.plain)
+        .frame(minHeight: 52)
+        .padding(.horizontal, 20)
+    }
+}
+
+/// Seite mit festem Fuß: Passt alles, steht der Fuß ohne Linie unter dem Inhalt. Sonst rollt der Inhalt unter ihm durch,
+/// und eine Haarlinie zeigt die Kante. Bei sehr großer Schrift rollt der Fuß mit.
+struct FootedPage<Content: View, Foot: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let foot: () -> Foot
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(spacing: 24) {
+                    content()
+                    foot().padding(.horizontal, 20)
+                }
+                .padding(.bottom, 24)
+            }
         } else {
-            icon.background(Brand.page, in: Circle())
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: 0) {
+                    content()
+                    Spacer(minLength: 12)
+                    foot().thumbPanel(hasLine: false)
+                }
+                ScrollView {
+                    content().padding(.bottom, 20)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) { foot().thumbPanel() }
+            }
         }
     }
 }

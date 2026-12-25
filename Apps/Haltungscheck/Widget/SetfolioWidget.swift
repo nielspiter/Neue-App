@@ -76,12 +76,23 @@ private enum LiveText {
     }
 }
 
-/// Die geladene Stange (Markenzeichen): weiß, die äußere Scheibe orange.
+/// Zeichen der App: eine Hantel mit zwei Scheiben, dieselbe Form wie in der Menüleiste.
 private struct MiniBar: View {
     var body: some View {
-        LoadBar(plates: [LoadPlate(kg: 20), LoadPlate(kg: 10, tone: .added)], bend: 0.7, style: .tiny,
-                colors: LoadBarColors(ink: .white, added: Live.accent, open: Live.sub))
-            .frame(width: 34, height: 22)
+        Canvas { context, _ in
+            var bar = Path()
+            bar.move(to: CGPoint(x: 3, y: 11))
+            bar.addLine(to: CGPoint(x: 31, y: 11))
+            var plates = Path()
+            for x in [CGFloat(10), 24] {
+                plates.move(to: CGPoint(x: x, y: 4))
+                plates.addLine(to: CGPoint(x: x, y: 18))
+            }
+            context.stroke(bar, with: .color(.white), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
+            context.stroke(plates, with: .color(.white), style: StrokeStyle(lineWidth: 4.6, lineCap: .round))
+        }
+        .frame(width: 34, height: 22)
+        .accessibilityHidden(true)
     }
 }
 

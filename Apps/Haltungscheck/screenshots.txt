@@ -24,6 +24,6 @@ light
 23-satz-polnisch -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
 dark
 15-start-dunkel -shotStage 2 -seedDemo YES
-16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
-25-technik-check-dunkel -shotStage 2 -seedDemo YES -shotVideo deviation
+16-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -shotLift lat_pulldown
+25-satz-kurzhantel-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotLift lunge
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
