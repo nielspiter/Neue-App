@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import PhotoCore
 
 /// Rechenlogik rund um Briefe: Datum lesen, Fristen, Reihenfolge, Erinnerungen.
@@ -71,19 +70,14 @@ enum Letters {
         ["respond", "pay", "appear", "submit_documents", "objection", "other"].contains(kind) ? T("deadline.kind.\(kind)") : T("deadline.kind.other")
     }
 
-    /// Nächste Frist eines Briefs als kurzer Text: „28. Dez.“ oder „28. Dez., geschätzt“.
-    static func deadlineText(_ item: LetterCase, now: Date = .now) -> String? {
-        guard let due = item.nextDue(now: now) else { return nil }
-        if let time = due.time { return "\(due.date.dayMonthShort), \(time.text)" }
-        return due.isOpen ? T("deadline.estimated.short", due.date.dayMonthShort) : due.date.dayMonthShort
-    }
-
-    /// Weniger als eine Woche (oder vorbei): dringend.
-    static func isUrgent(days: Int) -> Bool { days < 7 }
-
-    static func tint(days: Int?) -> Color {
-        guard let days else { return Palette.ink }
-        return isUrgent(days: days) ? Palette.urgent : Palette.ink
+    /// Erster Satz eines Erklärtextes, für Zeilen mit wenig Platz.
+    static func firstSentence(_ text: String) -> String {
+        var first = ""
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { part, _, _, stop in
+            first = (part ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            stop = !first.isEmpty
+        }
+        return first.isEmpty ? text : first
     }
 
     /// Was bis zur Frist zu tun ist, in wenigen Wörtern. Zahlen aus der Auswertung nur, wenn sie auch bei den Beträgen
@@ -165,6 +159,12 @@ enum Letters {
     static func money(_ amount: LetterAnalysis.Amount) -> String {
         let code = amount.currency.count == 3 ? amount.currency.uppercased() : "EUR"
         return amount.value.formatted(.currency(code: code).locale(AppLang.locale))
+    }
+
+    /// Betrag für Überschriften: „412 €“ ohne Cent, wenn er glatt ist.
+    static func shortMoney(_ value: Double, currency: String = "EUR") -> String {
+        let digits = value.rounded() == value ? 0 : 2
+        return value.formatted(.currency(code: currency).precision(.fractionLength(digits)).locale(AppLang.locale))
     }
 
     // MARK: Land und Erklärsprache

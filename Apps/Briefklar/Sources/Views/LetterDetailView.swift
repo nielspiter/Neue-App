@@ -2,16 +2,17 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein gespeicherter Brief: Frist, Fahrplan zum Abhaken, Erklärung, Antwort, Notizen, Originalseiten.
+/// Ein gespeicherter Brief mit Notizen und Abschluss. Unterseiten liegen auf dem Pfad der Seite, die ihn geöffnet hat.
 struct LetterDetailView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Bindable var item: LetterCase
+    @Binding var path: [Stop]
 
     @State private var images: [UIImage] = []
     @State private var loaded = false
+    @State private var reminder: ReminderState?
     @State private var confirmDelete = false
     /// Gelöscht wird erst, wenn die Seite zu ist: Sie darf den Brief beim Zugehen noch lesen.
     @State private var isDoomed = false
@@ -22,13 +23,21 @@ struct LetterDetailView: View {
 
     var body: some View {
         Group {
-            if isGone { Color.clear.onAppear { dismiss() } } else { letter }
+            if isGone {
+                Color.clear.onAppear { path = [] }
+            } else if loaded, let analysis = item.analysis {
+                letter(analysis)
+            } else {
+                Color.clear
+            }
         }
         .background(Palette.surface.ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Palette.surface, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
+        .task {
+            guard !loaded, !isGone else { return }
+            images = item.pages.compactMap { UIImage(data: $0) }
+            loaded = true
+        }
         .onDisappear {
             guard isDoomed, !isGone else { return }
             context.delete(item)
@@ -36,32 +45,36 @@ struct LetterDetailView: View {
         }
     }
 
-    private var letter: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                if loaded, let analysis = item.analysis {
-                    LetterPage(item: item, analysis: analysis, images: images,
-                               onCompleteStep: completeStep, onUndoStep: undoStep)
-                    notes
-                    closeButtons
-                    LegalNote()
+    private func letter(_ analysis: LetterAnalysis) -> some View {
+        LetterPage(
+            item: item, analysis: analysis, images: images, barTitle: item.sender.isEmpty ? Letters.senderLabel(item.senderKind) : item.sender,
+            barSubtitle: item.title == item.sender ? "" : item.title, barSymbol: "chevron.left", onBack: goBack,
+            reminder: reminder, onOpen: { path.append($0) }
+        ) {
+            notes.padding(.top, 24)
+            closing.padding(.top, 20)
+        } foot: {
+            if item.isClosed {
+                Button(T("detail.reopen")) {
+                    item.reopen()
+                    try? context.save()
                 }
+                .buttonStyle(.ink)
+            } else {
+                MainButton(item: item, analysis: analysis, reminder: $reminder, finishTitle: T("detail.close"),
+                           onOpen: { path.append($0) }, onFinish: close)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .task(id: "\(item.modelContext == nil ? "" : item.reminderKey)|\(path.count)") {
+            guard !isGone, !isDoomed else { return }
+            let state = await ReminderPlan.sync(item)
+            if !Task.isCancelled { reminder = state }
+        }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button(T("common.done")) { notesFocused = false }
             }
-        }
-        .task {
-            guard !loaded else { return }
-            images = item.pages.compactMap { UIImage(data: $0) }
-            loaded = true
         }
         .onChange(of: notesFocused) { _, focused in
             if !focused { try? context.save() }
@@ -72,67 +85,92 @@ struct LetterDetailView: View {
     }
 
     private var notes: some View {
-        PlainSection(title: T("detail.notes")) {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("detail.notes")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             TextField(T("detail.notes.placeholder"), text: $item.notes, axis: .vertical)
                 .font(.post(.body))
                 .lineLimit(2...10)
                 .focused($notesFocused)
-                .frame(minHeight: 44)
+                .padding(14)
+                .background(Palette.field, in: RoundedRectangle(cornerRadius: 14))
         }
     }
 
-    private var closeButtons: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if item.isClosed {
-                Button(T("detail.reopen")) {
-                    withAnimation(.easeInOut(duration: 0.4)) { item.reopen() }
-                    try? context.save()
-                }
-                .buttonStyle(.ink)
-            } else {
-                Button(T("detail.close"), action: close).buttonStyle(.ink)
+    private var closing: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Sagt der Hauptknopf schon „erledigt“, steht es hier nicht noch einmal.
+            if !item.isClosed, item.analysis.map({ NextMove.pick(for: item, $0, asksReminder: reminder == .ask) }) != .finish {
+                Button(T("detail.close"), action: close).buttonStyle(.textLink)
             }
-            Button(T("detail.delete"), role: .destructive) { confirmDelete = true }
-                .buttonStyle(.textLink)
+            Button(T("detail.delete"), role: .destructive) { confirmDelete = true }.buttonStyle(.textLink)
         }
-        .padding(.top, 20)
-        .overlay(alignment: .top) { Perforation() }
     }
 
-    private func completeStep() {
-        Haptics.success()
-        withAnimation(.easeIn(duration: 0.55)) { item.completeStep() }
-        saveClosing()
-    }
-
-    private func undoStep() {
-        withAnimation { item.undoStep() }
-        try? context.save()
+    private func goBack() {
+        if !path.isEmpty { path.removeLast() }
     }
 
     private func close() {
         Haptics.success()
-        withAnimation(.easeIn(duration: 0.55)) { item.close() }
-        saveClosing()
-    }
-
-    private func saveClosing() {
-        try? context.save()
-        guard item.isClosed else { return }
-        ReminderPlan.remove(item.id)
-        core.notePositiveMoment()
-        Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
+        item.close()
+        LetterClosing.save(item, context: context, core: core, badges: badges)
     }
 
     private func delete() {
         ReminderPlan.remove(item.id)
         item.remindersOn = false
         isDoomed = true
-        dismiss()
+        goBack()
     }
 }
 
-/// Frist oder Ankunftstag von Hand ändern.
+/// Ziele auf dem Pfad von Start und Liste: der Brief und seine Unterseiten.
+struct StopView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
+    let stop: Stop
+    @Binding var path: [Stop]
+
+    private var item: LetterCase? {
+        for case .letter(let found) in path { return found.modelContext == nil || found.isDeleted ? nil : found }
+        return nil
+    }
+
+    var body: some View {
+        if case .letter(let letter) = stop {
+            LetterDetailView(item: letter, path: $path)
+        } else if let item, let analysis = item.analysis {
+            LetterPartView(item: item, analysis: analysis, hasPhoto: item.pagesData != nil && !item.pages.isEmpty, stop: stop,
+                           onOpen: { path.append($0) }, onBack: { if !path.isEmpty { path.removeLast() } },
+                           onCompleteStep: {
+                               Haptics.success()
+                               withAnimation { item.completeStep() }
+                               LetterClosing.save(item, context: context, core: core, badges: badges)
+                           },
+                           onUndoStep: {
+                               withAnimation { item.undoStep() }
+                               try? context.save()
+                           })
+        } else {
+            Color.clear
+        }
+    }
+}
+
+/// Sichert und räumt auf, wenn ein Brief damit erledigt ist: Mitteilungen weg, Abzeichen prüfen.
+@MainActor
+enum LetterClosing {
+    static func save(_ item: LetterCase, context: ModelContext, core: CoreServices, badges: BadgeStore) {
+        try? context.save()
+        guard item.isClosed else { return }
+        ReminderPlan.remove(item.id)
+        core.notePositiveMoment()
+        Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
+    }
+}
+
+/// Frist von Hand ändern oder eintragen.
 struct DeadlineEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var item: LetterCase
@@ -145,18 +183,17 @@ struct DeadlineEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle(T("editor.has"), isOn: $hasDeadline).tint(Palette.blue)
+                    Toggle(T("editor.has"), isOn: $hasDeadline).tint(Palette.ring)
                     if hasDeadline {
                         DatePicker(T("editor.date"), selection: $date, displayedComponents: .date)
                             .datePickerStyle(.graphical)
-                            .tint(Palette.blue)
+                            .tint(Palette.ink)
                             .environment(\.locale, AppLang.locale)
                     }
                 } footer: {
                     Text(T("editor.footer"))
                 }
             }
-            .deskBackground()
             .navigationTitle(T("editor.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

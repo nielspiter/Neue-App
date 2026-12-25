@@ -2,37 +2,42 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Alle Briefe: offen (nach Frist) und erledigt, mit Suche.
+/// Alle Briefe auf einer Seite: oben die offenen nach Frist, darunter die erledigten.
 struct LettersView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.today) private var today
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
-    @State private var showClosed = false
+    @State private var path: [Stop] = []
+    @State private var isSearching = false
     @State private var search = ""
     @State private var doomed: LetterCase?
+    @FocusState private var searchFocused: Bool
 
-    private var shown: [LetterCase] {
-        let base = showClosed ? cases.filter(\.isClosed) : Letters.sortedOpen(cases, now: today)
-        let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return base }
-        return base.filter {
-            $0.title.localizedCaseInsensitiveContains(query) || $0.sender.localizedCaseInsensitiveContains(query)
-                || $0.notes.localizedCaseInsensitiveContains(query)
-        }
+    private var query: String { search.trimmingCharacters(in: .whitespaces) }
+
+    private func matches(_ item: LetterCase) -> Bool {
+        query.isEmpty || item.title.localizedCaseInsensitiveContains(query) || item.sender.localizedCaseInsensitiveContains(query)
+            || item.notes.localizedCaseInsensitiveContains(query)
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
+        let open = Letters.sortedOpen(cases, now: today).filter(matches)
+        let done = cases.filter { $0.isClosed && matches($0) }
+        NavigationStack(path: $path) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
                 if cases.isEmpty {
                     EmptyText(title: T("letters.empty.title"), message: T("letters.empty.body"))
+                } else if open.isEmpty, done.isEmpty {
+                    EmptyText(title: T("letters.search.empty"), message: T("letters.search.empty.body"))
                 } else {
-                    list
+                    list(open, done)
                 }
             }
-            .background(Palette.surface)
-            .navigationTitle(T("tab.letters"))
-            .navigationDestination(for: LetterCase.self) { LetterDetailView(item: $0) }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Palette.surface.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Stop.self) { StopView(stop: $0, path: $path) }
             .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { doomed != nil }, set: { if !$0 { doomed = nil } }),
                                 titleVisibility: .visible, presenting: doomed) { item in
                 Button(T("detail.delete"), role: .destructive) {
@@ -44,55 +49,115 @@ struct LettersView: View {
         }
     }
 
-    private var list: some View {
-        VStack(spacing: 0) {
-            Picker(T("tab.letters"), selection: $showClosed) {
-                Text(T("letters.open")).tag(false)
-                Text(T("letters.done")).tag(true)
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                PageTitle(T("tab.letters"))
+                Spacer(minLength: 0)
+                if !cases.isEmpty {
+                    RoundButton(symbol: isSearching ? "xmark" : "magnifyingglass", label: isSearching ? T("letters.search.close") : T("letters.search")) {
+                        isSearching.toggle()
+                        search = ""
+                        searchFocused = isSearching
+                    }
+                }
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            if shown.isEmpty {
-                if !search.isEmpty {
-                    EmptyText(title: T("letters.search.empty"), message: T("letters.search.empty.body"))
-                } else if showClosed {
-                    EmptyText(title: T("letters.done.empty"), message: T("letters.done.empty.body"))
-                } else {
-                    EmptyText(title: T("letters.open.empty"), message: T("letters.open.empty.body"))
-                }
-            } else {
-                List(shown) { item in
-                    NavigationLink(value: item) { LetterRow(item: item) }
-                        .listRowSeparator(.hidden)
-                        .overlay(alignment: .bottom) { Perforation() }
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 16))
-                        .swipeActions {
-                            Button(T("common.delete")) { doomed = item }.tint(.red)
-                        }
-                }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
+            if isSearching {
+                TextField(T("letters.search"), text: $search)
+                    .font(.post(.body))
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 48)
+                    .background(Palette.field, in: RoundedRectangle(cornerRadius: 14))
             }
         }
-        .searchable(text: $search, prompt: T("letters.search"))
+        .padding(.horizontal, Post.margin)
+        .padding(.top, 10)
+        .padding(.bottom, 14)
+    }
+
+    private func list(_ open: [LetterCase], _ done: [LetterCase]) -> some View {
+        List {
+            ForEach(open) { row($0) }
+            if open.isEmpty, query.isEmpty {
+                Text(T("letters.open.empty.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
+                    .padding(.vertical, 12)
+                    .plainRow()
+            }
+            if !done.isEmpty {
+                Text(T("letters.done")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 20)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .top) { Rule() }
+                    .padding(.top, open.isEmpty ? 0 : 8)
+                    .plainRow()
+                ForEach(done) { row($0) }
+            }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func row(_ item: LetterCase) -> some View {
+        Button {
+            searchFocused = false
+            path = [.letter(item)]
+        } label: {
+            LetterRow(item: item)
+        }
+        .buttonStyle(.plain)
+        .plainRow()
+        .swipeActions {
+            Button(T("common.delete")) { doomed = item }.tint(.red)
+        }
     }
 }
 
-/// Leerer Zustand: ein angedeuteter Brief mit Abriss, die Kamera liegt in der Leiste darunter.
+private extension View {
+    /// Zeile ohne Linie und Fläche, bündig am Seitenrand.
+    func plainRow() -> some View {
+        listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: Post.margin, bottom: 0, trailing: Post.margin))
+    }
+}
+
+/// Seitenname der vier Bereiche.
+struct PageTitle: View {
+    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 32
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.post(fixed: min(size, 48))).foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .frame(minHeight: 44)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Leerer Zustand: ein Satz, was hier stehen wird. „Foto“ liegt in der Leiste darunter.
 struct EmptyText: View {
     let title: String
     let message: String
 
     var body: some View {
         ScrollView {
-            SketchSheet {
-                Text(title).font(.post(.title2, strong: true)).foregroundStyle(Palette.ink)
-                Text(message).font(.post(.body)).foregroundStyle(Palette.soft)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title).font(.post(size: 24, strong: true, like: .title2)).foregroundStyle(Palette.ink)
+                Text(message).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Post.margin)
+            .padding(.vertical, 14)
         }
     }
 }
@@ -121,6 +186,7 @@ struct HelpView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("tab.help")).padding(.bottom, 14)
                     heading(T("help.situations"))
                     ForEach(Array(situations.enumerated()), id: \.offset) { _, item in
                         SituationRow(title: item.title, text: item.text)
@@ -133,11 +199,13 @@ struct HelpView: View {
                     }
                     .padding(.top, 20)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Post.margin)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
             }
+            .coversStatusBar()
             .background(Palette.surface)
-            .navigationTitle(T("tab.help"))
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
@@ -164,8 +232,8 @@ struct SituationRow: View {
                     Text(title).font(.post(.body)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
-                        .font(.post(.footnote, strong: true))
-                        .foregroundStyle(Palette.blue)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Palette.soft)
                         .rotationEffect(.degrees(isOpen ? 180 : 0))
                         .accessibilityHidden(true)
                 }
@@ -180,70 +248,7 @@ struct SituationRow: View {
                     .padding(.bottom, 16)
             }
         }
-        .overlay(alignment: .bottom) { Perforation() }
-    }
-}
-
-/// Profil mit den gemeinsamen Einstellungen, Sprache der App und der Erklärung.
-struct ProfileScreen: View {
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    @State private var language = OnboardingStore.load()["language"] ?? "app"
-    @State private var country = Letters.country
-
-    var body: some View {
-        NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
-                Section {
-                    LanguagePicker()
-                    Picker(T("profile.language"), selection: $language) {
-                        ForEach(Letters.languageOptions) { option in
-                            Text(Letters.languageTitle(option.id)).tag(option.id)
-                        }
-                    }
-                    Picker(T("profile.country"), selection: $country) {
-                        Text(T("country.DE")).tag("DE")
-                        Text(T("country.AT")).tag("AT")
-                        Text(T("country.CH")).tag("CH")
-                    }
-                } header: {
-                    Text(T("profile.letters"))
-                } footer: {
-                    Text(T("profile.language.footer"))
-                }
-                Section {
-                    NavigationLink {
-                        BadgeList(store: badges)
-                    } label: {
-                        HStack {
-                            Text(T("profile.badges"))
-                            Spacer()
-                            Text(verbatim: "\(badges.unlocked.count)/\(badges.all.count)").foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                } footer: {
-                    Text(T("profile.independent"))
-                }
-            }
-            .tint(Palette.blue)
-            .deskBackground()
-            .navigationTitle(T("tab.profile"))
-            .background(ShotScroller())
-            .onChange(of: language) { _, value in save("language", value) }
-            .onChange(of: country) { _, value in save("country", value) }
-        }
-    }
-
-    private func save(_ key: String, _ value: String) {
-        var answers = OnboardingStore.load()
-        answers[key] = value
-        OnboardingStore.save(answers)
-    }
-
-    private func deleteAll() {
-        AllData.delete(in: context)
-        badges.reset()
-        Task { await ReminderPlan.removeAll() }
+        .overlay(alignment: .bottom) { Rule() }
     }
 }
 
@@ -260,63 +265,62 @@ enum AllData {
         try? context.save()
         SenderProfile.delete()
         ReplyPDF.deleteAll()
-        UserDefaults.standard.removeObject(forKey: PlainWords.detailedKey)
+        UserDefaults.standard.removeObject(forKey: WordsPage.detailedKey)
         AppLang.choose("")
     }
 }
 
-/// Abzeichen als Liste mit Lochung, erreichte mit Datum.
+/// Abzeichen als Liste, erreichte mit Haken und Datum.
 struct BadgeList: View {
     let store: BadgeStore
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(store.all) { badge in
-                    let day = store.unlocked[badge.id]
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(T("badge.\(badge.id)"))
-                            .font(.post(.title3, strong: true))
-                            .foregroundStyle(day == nil ? Palette.soft : Palette.ink)
-                            .padding(.horizontal, day == nil ? 0 : 5)
-                            .background(day == nil ? Color.clear : Palette.markText)
-                        Text(T("badge.\(badge.id).d")).font(.post(.body)).foregroundStyle(Palette.soft)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(store.all) { badge in
+                let day = store.unlocked[badge.id]
+                HStack(alignment: .top, spacing: 14) {
+                    Image(systemName: day == nil ? "circle" : "checkmark.circle.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(day == nil ? Palette.ring : Palette.ink)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("badge.\(badge.id)")).font(.post(size: 17, strong: true)).foregroundStyle(day == nil ? Palette.soft : Palette.ink)
+                        Text(T("badge.\(badge.id).d")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                         if let day {
                             Text(T("badge.since", day.dayMonthYear)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityHint(day == nil ? T("badge.open") : "")
-                    Perforation()
                 }
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) { Rule() }
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(day == nil ? T("badge.open") : "")
             }
-            .padding(.horizontal, 20)
         }
-        .background(Palette.surface)
-        .navigationTitle(T("profile.badges"))
     }
 }
 
-/// Neues Abzeichen: ein Abriss, der oben kurz hereinschaut. Antippen räumt ihn weg.
+/// Neues Abzeichen: eine kleine Karte, die oben kurz hereinschaut. Antippen räumt sie weg.
 struct BadgeSlip: View {
     let badge: Badge
     let onDone: () -> Void
 
     var body: some View {
         Button(action: onDone) {
-            Stub(isTorn: false) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(T("badge.new")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                 Text(T("badge.\(badge.id)")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
             }
-            .clipShape(TornPaper(bottom: true))
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.16), radius: 10, y: 4)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.field, in: RoundedRectangle(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Palette.line, lineWidth: 1) }
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Post.margin)
         .padding(.top, 8)
         .transition(.move(edge: .top).combined(with: .opacity))
         .task(id: badge.id) {

@@ -202,13 +202,13 @@ final class Runde5Tests: XCTestCase {
 
     func testColorsAreReadableInBothModes() {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            for paper in [Palette.surface, Palette.sheet] {
-                for ink in [Palette.ink, Palette.soft, Palette.blue, Palette.urgent] {
+            for paper in [Palette.surface, Palette.field] {
+                for ink in [Palette.ink, Palette.soft] {
                     XCTAssertGreaterThanOrEqual(Theme.contrast(ink, paper, style: style), 4.5)
                 }
             }
             XCTAssertGreaterThanOrEqual(Theme.contrast(Palette.onInk, Palette.button, style: style), 4.5)
-            XCTAssertGreaterThanOrEqual(Theme.contrast(Palette.ink, Palette.markText, style: style), 4.5)
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Palette.markerInk, Palette.marker, style: style), 4.5)
         }
     }
 }

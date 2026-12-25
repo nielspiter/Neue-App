@@ -4,7 +4,7 @@ extension LetterAnalysis {
     /// Setzt die Erklärung des Beispielbriefs in die Sprache der App (so, wie es die Auswertung auch täte).
     /// Brief, Zitate, Fachwörter und Antwort bleiben deutsch.
     mutating func useAppLanguage() {
-        let amount = Letters.money(Amount(label: "", value: 412, currency: "EUR"))
+        let amount = Letters.shortMoney(412)
         subject = T("demo.subject")
         inOneSentenceRaw = T("demo.sentence", amount)
         ifIgnoredRaw = T("demo.ignored")
@@ -23,7 +23,7 @@ extension LetterAnalysis {
         }
         steps = [
             Step(title: T("demo.step.1"), detail: T("demo.step.1.d")),
-            Step(title: T("demo.step.2"), detail: T("demo.step.2.d")),
+            Step(title: T("demo.step.2", amount), detail: T("demo.step.2.d")),
             Step(title: T("demo.step.3"), detail: T("demo.step.3.d"))
         ]
         let meanings = [T("demo.term.1"), T("demo.term.2"), T("demo.term.3")]

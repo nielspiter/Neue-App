@@ -1,28 +1,30 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
-1-begruessung -shotStage 0
-1-sprache -shotStage 0 -shotQuestion 1
-2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto demo-scan.jpg
-3-start -shotStage 2 -seedDemo YES
-3-start-leer -shotStage 2
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-ergebnis-zahlen -shotStage 2 -seedDemo YES -shotScan YES -shotFocus facts
-4c-ergebnis-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotFocus ask
-4d-brief -shotStage 2 -seedDemo YES -shotOpen YES
-4e-brief-unten -shotStage 2 -seedDemo YES -shotOpen YES -shotBottom YES
-5-briefe -shotStage 2 -seedDemo YES -startTab letters
-5-briefe-leer -shotStage 2 -startTab letters
-6-hilfe -shotStage 2 -seedDemo YES -startTab help
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -briefklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-9-start-pl -shotStage 2 -seedDemo YES -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-9-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-10-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# 01 bis 10 heißen wie die Bilder des Meisterentwurfs. Leere Seiten zuerst: Danach liegen Beispielbriefe auf dem Gerät.
+light
+01-einstieg -shotStage 0
+01b-sprache -shotStage 0 -shotQuestion 0
+02b-start-leer -shotStage 2
+05b-briefe-leer -shotStage 2 -startTab letters
+02-start -shotStage 2 -seedDemo YES
+03-ankunftstag -shotStage 2 -seedDemo YES -shotOpen YES -shotPart receipt
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES
+05-briefe -shotStage 2 -seedDemo YES -startTab letters
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-profil -shotStage 2 -seedDemo YES -startTab profile
+10-ergebnis-worte -shotStage 2 -seedDemo YES -shotOpen YES -shotPart words
+11-frist -shotStage 2 -seedDemo YES -shotOpen YES -shotPart deadline
+12-hilfe -shotStage 2 -seedDemo YES -startTab help
+13-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+14-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto demo-scan.jpg
+15-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES -briefklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+15-einstieg-pl -shotStage 0 -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+15-start-pl -shotStage 2 -seedDemo YES -briefklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+15-bezahlseite-fr -shotStage 2 -seedDemo YES -showPaywall YES -briefklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+07-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-11-start-dunkel -shotStage 2 -seedDemo YES -startTab home
-11-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-11-briefe-dunkel -shotStage 2 -seedDemo YES -startTab letters
-11-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+17-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSaved YES
+17-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

@@ -3,69 +3,7 @@ import AVFoundation
 import NaturalLanguage
 import PhotoCore
 
-/// Kopf eines Briefs: Absender, Betreff, Datum.
-struct LetterHeader: View {
-    let analysis: LetterAnalysis
-
-    private var line: String {
-        let sender = analysis.sender.name.isEmpty ? Letters.senderLabel(analysis.sender.kind) : analysis.sender.name
-        guard let date = analysis.dateOfLetter else { return sender }
-        return "\(sender), \(T("letter.dated", date.dayMonthYear))"
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(analysis.subject.isEmpty ? Letters.letterTypeLabel(analysis.letterType) : analysis.subject)
-                .font(.post(.title, strong: true))
-                .foregroundStyle(Palette.ink)
-            Text(line).font(.post(.subheadline)).foregroundStyle(Palette.soft)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// „In einfachen Worten“: Zusammenfassung und das Wichtigste.
-struct PlainWords: View {
-    static let detailedKey = "briefklar.detailed"
-    @AppStorage(PlainWords.detailedKey) private var detailed = true
-    @State private var reader = ReadAloud()
-    let analysis: LetterAnalysis
-
-    var body: some View {
-        PlainSection(title: T("result.plain")) {
-            Text(analysis.summary).font(.post(.body)).readingDirection(of: analysis.summary)
-            if !analysis.ifIgnored.isEmpty {
-                Text(T("result.ifIgnored", analysis.ifIgnored)).font(.post(.body)).readingDirection(of: analysis.ifIgnored)
-            }
-            if detailed {
-                ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text("\(index + 1)").font(.post(.body, strong: true)).monospacedDigit().foregroundStyle(Palette.soft)
-                        Text(point).font(.post(.body)).readingDirection(of: point)
-                    }
-                }
-            }
-            HStack(spacing: 24) {
-                Button(reader.isSpeaking ? T("read.stop") : T("read.start")) { reader.toggle(spokenText) }
-                if !analysis.keyPoints.isEmpty {
-                    Button(detailed ? T("result.short") : T("result.detailed")) { detailed.toggle() }
-                }
-            }
-            .buttonStyle(.textLink)
-        }
-        .onDisappear { reader.stop() }
-    }
-
-    private var spokenText: String {
-        ([analysis.inOneSentence, analysis.summary, analysis.ifIgnored] + (detailed ? analysis.keyPoints : []))
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-    }
-}
-
-/// Fahrplan zum Abhaken: der aktuelle Schritt mit Text und Taste, die anderen als Zeile.
+/// Fahrplan zum Abhaken: ein Kästchen je Schritt, der aktuelle ist antippbar.
 struct StepsBlock: View {
     let steps: [LetterAnalysis.Step]
     let completed: Int
@@ -74,39 +12,56 @@ struct StepsBlock: View {
     let onUndo: () -> Void
 
     var body: some View {
-        PlainSection(title: T("detail.plan")) {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("detail.plan")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 10)
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    marker(index).frame(width: 24, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(step.title)
-                            .font(.post(.body, strong: index == completed))
-                            .foregroundStyle(index < completed ? Palette.soft : Palette.ink)
-                            .readingDirection(of: step.title)
-                        if index >= completed {
-                            Text(step.detail).font(.post(.subheadline)).foregroundStyle(Palette.soft).readingDirection(of: step.detail)
-                        }
-                        if canComplete, index == completed {
-                            Button(index == steps.count - 1 ? T("detail.step.finish") : T("detail.step.done"), action: onComplete)
-                                .buttonStyle(.textLink)
-                        }
-                    }
-                }
-                .accessibilityElement(children: .contain)
+                Button(action: onComplete) { row(index, step) }
+                    .buttonStyle(.plain)
+                    // Schritte werden der Reihe nach erledigt.
+                    .allowsHitTesting(canComplete && index == completed)
+                    .overlay(alignment: .top) { Rule() }
+                    .accessibilityLabel("\(step.title). \(step.detail)")
+                    .accessibilityValue(index < completed ? T("detail.step.done") : "")
+                    .accessibilityHint(canComplete && index == completed ? (index == steps.count - 1 ? T("detail.step.finish") : T("detail.step.hint")) : "")
+                    .accessibilityRemoveTraits(canComplete && index == completed ? [] : .isButton)
             }
+            Rule()
             if canComplete, completed > 0 {
-                Button(T("detail.undo"), action: onUndo).buttonStyle(.textLink)
+                Button(T("detail.undo"), action: onUndo).buttonStyle(.textLink).padding(.top, 4)
             }
         }
     }
 
-    @ViewBuilder
-    private func marker(_ index: Int) -> some View {
-        if index < completed {
-            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.ink).accessibilityLabel(T("detail.step.done"))
-        } else {
-            Text("\(index + 1)").font(.post(.body, strong: true)).monospacedDigit().foregroundStyle(index == completed ? Palette.ink : Palette.soft)
+    private func row(_ index: Int, _ step: LetterAnalysis.Step) -> some View {
+        let isDone = index < completed
+        return HStack(alignment: .top, spacing: 14) {
+            RoundedRectangle(cornerRadius: 7)
+                .fill(isDone ? Palette.button : Color.clear)
+                .overlay {
+                    if isDone {
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onInk)
+                    } else {
+                        RoundedRectangle(cornerRadius: 7).strokeBorder(index == completed && canComplete ? Palette.ink : Palette.ring, lineWidth: 1.6)
+                    }
+                }
+                .frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(step.title).font(.post(size: 17, strong: true)).foregroundStyle(isDone ? Palette.soft : Palette.ink)
+                    .readingDirection(of: step.title)
+                if !step.detail.isEmpty, !isDone {
+                    Text(step.detail).font(.post(.subheadline)).foregroundStyle(Palette.soft).readingDirection(of: step.detail)
+                }
+                if canComplete, index == completed, index == steps.count - 1 {
+                    Text(T("detail.step.finish")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
+        .contentShape(Rectangle())
     }
 }
 
@@ -120,15 +75,13 @@ struct FactsBlock: View {
 
     var body: some View {
         if !amounts.isEmpty || !references.isEmpty {
-            PlainSection(title: T("result.facts")) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(amounts.enumerated()), id: \.offset) { index, amount in
-                        row(key: "a\(index):\(amount.value)", label: amount.label, value: Letters.money(amount), copy: nil, uncertain: amount.isUncertain)
-                    }
-                    ForEach(Array(references.enumerated()), id: \.offset) { index, reference in
-                        row(key: "r\(index):\(reference.value)", label: reference.label, value: Letters.readable(reference.value),
-                            copy: reference.value, uncertain: reference.isUncertain || isBrokenIBAN(reference.value))
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(amounts.enumerated()), id: \.offset) { index, amount in
+                    row(key: "a\(index):\(amount.value)", label: amount.label, value: Letters.money(amount), copy: nil, uncertain: amount.isUncertain)
+                }
+                ForEach(Array(references.enumerated()), id: \.offset) { index, reference in
+                    row(key: "r\(index):\(reference.value)", label: reference.label, value: Letters.readable(reference.value),
+                        copy: reference.value, uncertain: reference.isUncertain || isBrokenIBAN(reference.value))
                 }
             }
         }
@@ -142,7 +95,7 @@ struct FactsBlock: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             Text(value)
-                .font(.post(.body, strong: true))
+                .font(.post(size: 20, strong: true, like: .title3))
                 .monospacedDigit()
                 .foregroundStyle(isOpen ? Palette.soft : Palette.ink)
                 .lineLimit(IBANCheck.looksLikeIBAN(value) ? 1 : nil)
@@ -150,7 +103,7 @@ struct FactsBlock: View {
                 .fixedSize(horizontal: false, vertical: true)
             if isOpen {
                 // Unsicher gelesen: nicht zum Kopieren anbieten, erst am Brief prüfen.
-                Text(T("facts.check")).font(.post(.subheadline)).foregroundStyle(Palette.urgent).fixedSize(horizontal: false, vertical: true)
+                Text(T("facts.check")).font(.post(.subheadline, strong: true)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 Button(T("facts.check.ok")) {
                     Haptics.tick()
                     item.checkedValues.insert(key)
@@ -169,16 +122,14 @@ struct FactsBlock: View {
         }
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Perforation() }
+        .overlay(alignment: .bottom) { Rule() }
     }
 }
 
-/// Antwort: Entwurf zum Lesen, dazu „Als Brief schreiben“ mit festen Vorlagen und PDF.
+/// Antwort: Entwurf zum Lesen.
 struct ReplyBlock: View {
-    @Bindable var item: LetterCase
+    let item: LetterCase
     let analysis: LetterAnalysis
-    var onUsed: () -> Void
-    @State private var showWriter = false
 
     private var text: String {
         if let draft = item.draft { return draft.body }
@@ -186,19 +137,33 @@ struct ReplyBlock: View {
     }
 
     var body: some View {
-        PlainSection(title: T("reply.title")) {
+        VStack(alignment: .leading, spacing: 12) {
             if text.isEmpty {
-                Text(T("reply.notNeeded")).font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(T("reply.notNeeded")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(item.draft == nil ? T("reply.draft") : T("reply.saved")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
-                Text(text).font(.post(.body)).lineLimit(5).readingDirection(of: text)
+                Text(text).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: text)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Button(item.draft == nil ? T("reply.write") : T("reply.continue")) { showWriter = true }
-                .buttonStyle(.textLink)
         }
-        .sheet(isPresented: $showWriter) {
-            ReplyWriterView(item: item, analysis: analysis, onUsed: onUsed)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Öffnet „Als Brief schreiben“ mit festen Vorlagen und PDF.
+struct ReplyButton: View {
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
+    var onUsed: () -> Void
+    @State private var showWriter = false
+
+    var body: some View {
+        Button(item.draft == nil ? T("reply.write") : T("reply.continue")) { showWriter = true }
+            .buttonStyle(.ink)
+            .sheet(isPresented: $showWriter) {
+                ReplyWriterView(item: item, analysis: analysis, onUsed: onUsed)
+            }
     }
 }
 
@@ -252,14 +217,14 @@ struct AdviceRow: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(center.name).font(.post(.body)).foregroundStyle(center.url == nil ? Palette.ink : Palette.blue)
+                    Text(center.name).font(.post(.body)).foregroundStyle(Palette.ink)
                     Text(center.detail).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if center.url != nil {
-                    Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.blue).accessibilityHidden(true)
+                    Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.soft).accessibilityHidden(true)
                 }
             }
             .padding(.vertical, 10)
@@ -268,7 +233,7 @@ struct AdviceRow: View {
         }
         .buttonStyle(.plain)
         .allowsHitTesting(center.url != nil)
-        .overlay(alignment: .bottom) { Perforation() }
+        .overlay(alignment: .bottom) { Rule() }
     }
 }
 
@@ -290,66 +255,81 @@ struct ScamBlock: View {
         if !signs.isEmpty {
             PlainSection(title: T("scam.title")) {
                 ForEach(Array(signs.enumerated()), id: \.offset) { _, sign in
-                    Text(sign).font(.post(.body, strong: true)).foregroundStyle(Palette.urgent).readingDirection(of: sign)
+                    WarningText(sign)
                 }
-                Text(T("scam.advice")).font(.post(.body)).fixedSize(horizontal: false, vertical: true)
+                Text(T("scam.advice")).font(.post(.body)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.bottom, 8)
         }
     }
 }
 
-/// Brief in einer Liste: links die Tage bis zur Frist, daneben Betreff und Absender.
+/// Brief in der Liste: links gelb, bis wann; daneben Betreff und Absender.
 struct LetterRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.today) private var today
+    @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 18
     let item: LetterCase
 
     private var due: DueDate? { item.isClosed ? nil : item.nextDue(now: today) }
-    private var days: Int? { due.map { Letters.daysLeft(until: $0.date, now: today) } }
-
-    private var dateLine: String {
-        if item.isClosed { return T("detail.closed.banner", (item.closedAt ?? .now).dayMonthShort) }
-        if let text = Letters.deadlineText(item, now: today) { return text }
-        return item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")
-    }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(days.map { "\($0)" } ?? "–")
-                    .font(.post(.title, strong: true))
-                    .monospacedDigit()
-                    .foregroundStyle(days == nil ? Palette.soft : Letters.tint(days: days))
-                if let days {
-                    Text(abs(days) == 1 ? T("unit.day") : T("unit.days")).font(.post(.footnote)).foregroundStyle(Palette.soft)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        HStack(spacing: 10) {
+            layout {
+                VStack(alignment: .leading, spacing: 9) { tag }
+                    .frame(width: isLarge ? nil : 128, alignment: .leading)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.title).font(.post(size: 17, strong: !item.isClosed)).foregroundStyle(Palette.ink)
+                    if item.title != item.sender {
+                        Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                    }
+                    if let line = statusLine { Text(line).font(.post(.subheadline, strong: isOverdue)).foregroundStyle(isOverdue ? Palette.ink : Palette.soft) }
                 }
+                .lineLimit(isLarge ? 3 : 2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: typeSize.isAccessibilitySize ? nil : 56, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(days.map { Letters.countdownText($0, isAppointment: due?.isAppointment == true) } ?? "")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.post(.body, strong: true)).foregroundStyle(Palette.ink).lineLimit(2)
-                if item.title != item.sender {
-                    Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                }
-                Text(dateLine)
-                    .font(.post(.subheadline, strong: isUrgent))
-                    .foregroundStyle(isUrgent ? Palette.urgent : Palette.soft)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
+            Chevron()
         }
         .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
-    private var isUrgent: Bool { days.map { Letters.isUrgent(days: $0) } ?? false }
+    @ViewBuilder
+    private var tag: some View {
+        let size: CGFloat = min(tagSize, 34)
+        if item.isClosed {
+            Image(systemName: "checkmark").font(.system(size: 19, weight: .medium)).foregroundStyle(Palette.ink)
+                .accessibilityLabel(T("letters.done"))
+        } else if let due {
+            Text(Headline.tag(due))
+                .font(.post(fixed: size))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .marked(tail: 13, extra: 6, seed: CGFloat(item.id.uuid.0 % 7) + 1)
+            if due.isOpen { Text(T("list.estimated")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft) }
+        } else {
+            Text(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))
+                .font(.post(fixed: min(tagSize, 34) - 1, strong: item.isUnclear)).foregroundStyle(item.isUnclear ? Palette.ink : Palette.soft)
+                .lineLimit(2).minimumScaleFactor(0.8)
+        }
+    }
+
+    private var isOverdue: Bool { due.map { Letters.daysLeft(until: $0.date, now: today) < 0 } ?? false }
+
+    /// Nur, was die linke Spalte nicht schon sagt: vorbei, heute, morgen oder wann erledigt.
+    private var statusLine: String? {
+        if item.isClosed { return T("detail.closed.banner", (item.closedAt ?? .now).dayMonthShort) }
+        guard let due else { return nil }
+        let days = Letters.daysLeft(until: due.date, now: today)
+        return days < 2 ? Letters.countdownText(days, isAppointment: due.isAppointment).sentenceStart : nil
+    }
 }
 
 /// Vorlesen auf dem iPhone (ohne Internet). Die Stimme passt sich der Sprache der Erklärung an.

@@ -1,0 +1,120 @@
+import Foundation
+
+/// Die Ansage eines Briefs: bis wann, was, von wem. Dieselben Worte auf Start, in der Liste und im Brief.
+struct Headline: Equatable {
+    /// „Am Freitag“, „Bis 24. Dezember“. `nil` = kein Tag, dann auch kein Marker.
+    var when: String?
+    /// „um 10:30 Uhr“
+    var time: String?
+    /// „zum Termin gehen.“, „412 € zahlen.“
+    var what: String
+    /// „Jobcenter Musterstadt, noch 4 Tage“
+    var note: String
+
+    init(_ item: LetterCase, now: Date, short: Bool = false) {
+        guard let due = item.nextDue(now: now) else {
+            what = Self.sentence(item.title.sentenceStart)
+            note = "\(item.sender), \(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))"
+            if item.sender.isEmpty { note = item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short") }
+            return
+        }
+        when = Self.when(due, now: now, short: short)
+        time = due.time.map { T("home.at", $0.text) }
+        what = Self.sentence(Self.what(due, item))
+        let days = Letters.daysLeft(until: due.date, now: now)
+        let left = Letters.countdownText(days, isAppointment: due.isAppointment)
+        let status = due.isOpen ? T("deadline.estimated.short", left) : left
+        note = item.sender.isEmpty ? status.sentenceStart : "\(item.sender), \(status)"
+    }
+
+    /// Was zu tun ist. Bei Zweifeln am Brief steht hier nie „zahlen“, sondern „erst prüfen“.
+    private static func what(_ due: DueDate, _ item: LetterCase) -> String {
+        guard let analysis = item.analysis else { return item.title }
+        if NextMove.isSuspicious(analysis, country: item.rulesCountry) { return T("action.check") }
+        // Die Handlung gehört zu genau der Frist, die gezeigt wird.
+        let deadline = analysis.allDeadlines.first { $0.kind == due.kind && $0.quote == due.quote } ?? analysis.deadline
+        return Letters.actionText(deadline, in: analysis)
+    }
+
+    static func sentence(_ text: String) -> String {
+        guard let last = text.last, !".!?…".contains(last) else { return text }
+        return text + "."
+    }
+
+    /// Termine in den nächsten sechs Tagen heißen nach dem Wochentag, alles andere nach dem Datum.
+    static func when(_ due: DueDate, now: Date, short: Bool = false, calendar: Calendar = .current) -> String {
+        let days = Letters.daysLeft(until: due.date, now: now, calendar: calendar)
+        let day = short ? due.date.dayMonthShort : due.date.dayMonth
+        guard due.isAppointment else { return T("hero.by", day) }
+        switch days {
+        case 0, 1: return Letters.countdownText(days, isAppointment: true).sentenceStart
+        case 2...6: return T("hero.weekday", due.date.weekdayName).sentenceStart
+        default: return T("hero.on", day)
+        }
+    }
+
+    /// Kurzform für die Liste: „bis 24. Dez.“, „am 4. Dez.“
+    static func tag(_ due: DueDate) -> String {
+        T(due.isAppointment ? "list.on" : "list.by", due.date.dayMonthShort)
+    }
+}
+
+/// Der eine Hauptknopf im Brief. Er bietet nur an, was zu diesem Brief passt und was die App wirklich kann.
+enum NextMove: Equatable {
+    case remindPayment, remindAppointment, remindDeadline
+    /// Betrag, Kontonummer und Verwendungszweck zeigen. Zahlen kann Briefklar nicht.
+    case paymentData
+    case calendar
+    case reply
+    case addDeadline
+    case finish
+
+    /// - Parameters:
+    ///   - kind: Art der wichtigsten Frist.
+    ///   - asksReminder: Der Nutzer wurde noch nicht nach Mitteilungen gefragt und eine Erinnerung ist noch möglich.
+    static func pick(kind: String, hasDate: Bool, isUnclear: Bool, asksReminder: Bool, needsReply: Bool, hasPaymentData: Bool,
+                     isSuspicious: Bool) -> NextMove {
+        // Wirkt der Brief verdächtig, lenkt kein Knopf zum Zahlen oder Antworten.
+        if isSuspicious { return .finish }
+        if isUnclear { return .addDeadline }
+        if hasDate, asksReminder {
+            switch kind {
+            case "pay": return .remindPayment
+            case "appear": return .remindAppointment
+            default: return .remindDeadline
+            }
+        }
+        switch kind {
+        case "pay": return hasPaymentData ? .paymentData : .finish
+        case "appear": return hasDate ? .calendar : .finish
+        case "respond", "submit_documents": return .reply
+        // Ein Einspruch ist freiwillig: kein Drängen über den Hauptknopf.
+        case "objection": return .finish
+        default: return needsReply ? .reply : .finish
+        }
+    }
+
+    static func pick(for item: LetterCase, _ analysis: LetterAnalysis, asksReminder: Bool) -> NextMove {
+        pick(kind: analysis.deadline.kind, hasDate: item.deadline != nil, isUnclear: item.isUnclear, asksReminder: asksReminder,
+             needsReply: analysis.reply.needed, hasPaymentData: !analysis.amounts.isEmpty || !analysis.references.isEmpty,
+             isSuspicious: isSuspicious(analysis, country: item.rulesCountry))
+    }
+
+    static func isSuspicious(_ analysis: LetterAnalysis, country: String) -> Bool {
+        !ScamCheck.signs(for: analysis, country: country).isEmpty
+    }
+
+    /// Beschriftung; bei `finish` entscheidet die Seite („Fertig“ oder „Brief ist erledigt“).
+    var title: String {
+        switch self {
+        case .remindPayment: return T("move.remind.pay")
+        case .remindAppointment: return T("move.remind.appear")
+        case .remindDeadline: return T("remind.ask")
+        case .paymentData: return T("move.payment")
+        case .calendar: return T("move.calendar")
+        case .reply: return T("move.reply")
+        case .addDeadline: return T("deadline.add")
+        case .finish: return T("result.done")
+        }
+    }
+}

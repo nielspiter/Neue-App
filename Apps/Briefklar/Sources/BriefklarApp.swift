@@ -44,21 +44,16 @@ struct BriefklarApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort der erste Brief.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            AppRoot()
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeLetter()))
-            .environment(\.paywallHero, AnyView(SlipPair()))
+            // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
+            .environment(\.paywallPage, { close in AnyView(BriefPaywall(onClose: close)) })
             .environment(\.font, Font.post(.body))
             .environment(\.locale, AppLang.locale)
+            // Bis gut zur doppelten Größe; darüber zerfielen auch kurze Wörter in Bruchstücke.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .modifier(DayWatcher())
             .onChange(of: language) { _, _ in
                 AppLang.applyToCore()
@@ -66,5 +61,36 @@ struct BriefklarApp: App {
             }
         }
         .modelContainer(for: LetterCase.self)
+    }
+}
+
+/// Einstieg, danach der Hauptbereich; darüber die Bezahlseite.
+struct AppRoot: View {
+    @Environment(CoreServices.self) private var core
+    @AppStorage(AppRoot.stageKey) private var stage = 0
+
+    /// Schlüssel und Werte wie im Kern (0 = Begrüßung, 2 = fertig), damit `core.resetOnboarding()` wirkt.
+    static let stageKey = "core.stage"
+
+    var body: some View {
+        @Bindable var core = core
+        Group {
+            if stage == 2 {
+                RootView().transition(.opacity)
+            } else {
+                WelcomeView {
+                    core.wantsImmediateScan = true
+                    withAnimation(.easeInOut) { stage = 2 }
+                }
+                .transition(.opacity)
+            }
+        }
+        .tint(Palette.ink)
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            BriefPaywall { core.isPaywallPresented = false }
+                .environment(core)
+                .environment(\.locale, AppLang.locale)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        }
     }
 }

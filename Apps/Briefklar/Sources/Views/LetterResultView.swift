@@ -39,17 +39,24 @@ struct LetterResultView: View {
     @State private var isSaved = false
     @State private var saveFailed = false
     @State private var reminder: ReminderState?
+    @State private var path: [Stop] = ScreenshotSupport.firstStops
 
     var body: some View {
         Group {
             if !output.isUsable {
                 notRecognised
             } else if let item, let analysis = item.analysis {
-                VStack(spacing: 0) {
-                    header
+                NavigationStack(path: $path) {
                     page(item, analysis)
-                    footer(item)
+                        .navigationDestination(for: Stop.self) { stop in
+                            LetterPartView(item: item, analysis: analysis, hasPhoto: !images.isEmpty, isSaved: isSaved, stop: stop,
+                                           asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0), onAsk: onAsk,
+                                           onOpen: { path.append($0) }, onBack: { if !path.isEmpty { path.removeLast() } },
+                                           onCompleteStep: { item.completeStep(); LetterClosing.save(item, context: context, core: core, badges: badges) },
+                                           onUndoStep: { item.undoStep(); try? context.save() })
+                        }
                 }
+                .task(id: "\(item.reminderKey)|\(isSaved)|\(path.count)") { await checkReminder(item) }
             } else {
                 Color.clear
             }
@@ -58,100 +65,67 @@ struct LetterResultView: View {
         .onAppear(perform: prepare)
     }
 
-    /// Deckende Kopfzeile: Text rollt darunter durch, nie hinter der Uhr.
-    private var header: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button(T("common.close"), action: onClose).buttonStyle(.textLink)
-                Spacer(minLength: 12)
-                Text(saveFailed ? T("result.notSaved") : isSaved ? T("result.saved") : T("result.example")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
-            }
-            .padding(.horizontal, 20)
-            .frame(minHeight: 52)
-            Perforation()
-        }
-    }
-
     private func page(_ item: LetterCase, _ analysis: LetterAnalysis) -> some View {
-        ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    if question != nil, output.answer.isEmpty {
-                        Text(T("ask.noAnswer")).font(.post(.body)).foregroundStyle(Palette.urgent)
-                    }
-                    LetterPage(item: item, analysis: analysis, images: images, isSaved: isSaved, onReminderState: { reminder = $0 },
-                               onCompleteStep: { item.completeStep(); try? context.save(); finishIfClosed(item) },
-                               onUndoStep: { item.undoStep(); try? context.save() })
-                    if !isDemo || ScreenshotSupport.showsAsk {
-                        AskBlock(asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0),
-                                 suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
-                            .id("ask")
-                    }
-                    LegalNote()
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .task {
-                // Nur für Bildschirmfotos (`-shotFocus ask|facts`).
-                guard let focus = ScreenshotSupport.focus else { return }
-                try? await Task.sleep(for: .milliseconds(900))
-                reader.scrollTo(focus, anchor: .top)
+        LetterPage(
+            item: item, analysis: analysis, images: images,
+            barTitle: analysis.sender.name.isEmpty ? Letters.senderLabel(analysis.sender.kind) : analysis.sender.name,
+            barSubtitle: saveFailed ? T("result.notSaved") : isSaved ? T("result.saved") : T("result.example"),
+            barSymbol: "xmark", onBack: onClose,
+            warning: question != nil && output.answer.isEmpty ? T("ask.noAnswer") : "",
+            showsAsk: !isDemo || ScreenshotSupport.showsAsk,
+            reminder: reminder, onOpen: { path.append($0) }
+        ) {
+            EmptyView()
+        } foot: {
+            foot(item, analysis)
+        }
+    }
+
+    /// Ein Hauptknopf: erst sichern, dann das, was zu diesem Brief passt.
+    private func foot(_ item: LetterCase, _ analysis: LetterAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if saveFailed {
+                WarningText(T("result.saveFailed"))
+                Button(T("result.retry")) { store(item) }.buttonStyle(.ink)
+            } else if !isSaved {
+                Button(T("result.save")) { store(item) }.buttonStyle(.ink)
+            } else {
+                MainButton(item: item, analysis: analysis, reminder: $reminder, onOpen: { path.append($0) }, onFinish: onClose)
             }
         }
     }
 
-    /// Ein Hauptknopf: Beispiel übernehmen, sonst erinnern lassen (solange noch nicht gefragt), sonst fertig.
-    private func footer(_ item: LetterCase) -> some View {
-        VStack(spacing: 0) {
-            Perforation()
-            if saveFailed {
-                Text(T("result.saveFailed"))
-                    .font(.post(.subheadline))
-                    .foregroundStyle(Palette.urgent)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 10)
-            }
-            Group {
-                if saveFailed {
-                    Button(T("result.retry")) { store(item) }
-                } else if !isSaved {
-                    Button(T("result.save")) { store(item) }
-                } else if reminder == .ask {
-                    Button(T("remind.ask")) { Task { reminder = await ReminderPlan.enable(item) } }
-                } else {
-                    Button(T("result.done"), action: onClose)
-                }
-            }
-            .buttonStyle(.ink)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-        }
+    private func checkReminder(_ item: LetterCase) async {
+        guard isSaved else { return }
+        let state = await ReminderPlan.sync(item)
+        if !Task.isCancelled { reminder = state }
     }
 
     private var notRecognised: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let first = images.first {
-                        Image(uiImage: first).resizable().scaledToFit().frame(maxHeight: 260)
-                            .clipShape(TornPaper(bottom: true))
-                            .accessibilityHidden(true)
-                    }
-                    Text(T("result.none.title")).font(.post(.title2, strong: true))
-                    Text(output.note.isEmpty ? T("result.none.body") : output.note).font(.post(.body)).readingDirection(of: output.note)
-                    Text(T("result.none.free")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if let first = images.first {
+                    Image(uiImage: first).resizable().scaledToFit().frame(maxHeight: 260)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Palette.line, lineWidth: 1) }
+                        .accessibilityHidden(true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("result.none.title")).font(.post(size: 32, strong: true, like: .title)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 8)
+                Text(output.note.isEmpty ? T("result.none.body") : output.note).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                    .readingDirection(of: output.note)
+                Text(T("result.none.free")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             }
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.ink).padding(.horizontal, 20)
-            Button(T("common.close"), action: onClose).buttonStyle(.textLink).padding(.vertical, 8)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(Post.margin)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            TopBar(symbol: "xmark", label: T("common.close"), action: onClose)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FootBar { Button(T("result.none.retake"), action: onRetake).buttonStyle(.ink) }
         }
     }
 
@@ -188,12 +162,5 @@ struct LetterResultView: View {
         }
         let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
         Achievements.evaluate(cases: all, badges: badges)
-    }
-
-    private func finishIfClosed(_ item: LetterCase) {
-        guard item.isClosed else { return }
-        ReminderPlan.remove(item.id)
-        core.notePositiveMoment()
-        Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
     }
 }

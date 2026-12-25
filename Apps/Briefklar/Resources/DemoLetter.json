@@ -8,7 +8,7 @@
   "letter_date": "2026-11-20",
   "letter_type": "decision",
   "in_one_sentence": "Du musst 412 € an das Finanzamt nachzahlen.",
-  "if_ignored": "Dann wird der Bescheid endgültig und es kommen Säumniszuschläge dazu.",
+  "if_ignored": "Es wird teurer: Das Finanzamt verlangt einen Zuschlag (Säumniszuschlag). Nach der Frist kannst du kaum noch widersprechen.",
   "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat 180 Arbeitstage für den Weg zur Arbeit anerkannt. Du musst noch 412 € zahlen.",
   "key_points": [
     "Anerkannt wurden 180 Arbeitstage.",
@@ -74,12 +74,12 @@
   ],
   "steps": [
     {
-      "title": "Bescheid prüfen",
-      "detail": "Vergleiche die 180 Arbeitstage mit deinem Kalender."
+      "title": "Brief prüfen",
+      "detail": "Vergleiche die 180 Tage mit deinem Kalender."
     },
     {
-      "title": "Betrag überweisen",
-      "detail": "Gib die Steuernummer als Verwendungszweck an."
+      "title": "412 € überweisen",
+      "detail": "Verwendungszweck: deine Steuernummer"
     },
     {
       "title": "Brief ablegen",
@@ -108,7 +108,7 @@
   "help": {
     "level": "advice_center",
     "topic": "tax",
-    "reason": "Wenn du unsicher bist, ob sich ein Einspruch lohnt, kann ein Lohnsteuerhilfeverein den Bescheid prüfen."
+    "reason": "Wenn du unsicher bist, ob sich ein Einspruch lohnt, kann ein Lohnsteuerhilfeverein den Brief prüfen."
   },
   "note": ""
 }

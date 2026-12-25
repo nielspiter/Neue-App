@@ -1,4 +1,4 @@
-# Erzeugt Resources/demo-scan.jpg: erfundener Beispielbrief (keine echte Behörde) für Begrüßung, Bildschirmfotos und Schwärzen-Test.
+# Erzeugt Resources/demo-scan.jpg: erfundener Beispielbrief (keine echte Behörde) für Bildschirmfotos und Schwärzen-Test.
 # Aufruf: python3 beispielbrief.py Resources/demo-scan.jpg
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys
@@ -20,7 +20,7 @@ d.text((90,y),"Geburtsdatum: 14.03.1985",font=f(28),fill=(30,30,30)); y+=80
 d.text((90,y),"Bescheid für 2025 über Einkommensteuer",font=f(38,True),fill=(20,20,25)); y+=80
 rows=[("Festgesetzte Einkommensteuer","3.865,00 €"),("Bereits gezahlt","3.453,00 €"),("Abschlusszahlung","412,00 €")]
 for a,b in rows:
-    d.text((90,y),a,font=f(30,a=="Abschlusszahlung"),fill=(30,30,30)); d.text((900,y),b,font=f(30,a=="Abschlusszahlung"),fill=(30,30,30)); y+=46
+    d.text((90,y),a,font=f(30,a=="Abschlusszahlung"),fill=(30,30,30)); d.text((1034,y),b,font=f(30,a=="Abschlusszahlung"),fill=(30,30,30),anchor="ra"); y+=46
 y+=40
 def para(text,size=28,bold=False,width=60):
     global y

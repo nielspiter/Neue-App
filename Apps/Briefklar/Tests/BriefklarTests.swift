@@ -64,16 +64,6 @@ final class BriefklarTests: XCTestCase {
         XCTAssertEqual(item.completedSteps, 2)
     }
 
-    /// Design D4: unter 7 Tagen oder vorbei dringend, sonst normale Schrift, nie Grün.
-    func testTint() {
-        XCTAssertTrue(Letters.isUrgent(days: 6))
-        XCTAssertTrue(Letters.isUrgent(days: -1))
-        XCTAssertFalse(Letters.isUrgent(days: 7))
-        XCTAssertEqual(Letters.tint(days: 2), Palette.urgent)
-        XCTAssertEqual(Letters.tint(days: 30), Palette.ink)
-        XCTAssertEqual(Letters.tint(days: nil), Palette.ink)
-    }
-
     func testUnusableWhenNoLetter() throws {
         var analysis = try demo()
         analysis.isLetter = false
@@ -209,10 +199,10 @@ final class BriefklarTests: XCTestCase {
         let item = LetterCase(analysis: analysis, pages: [])
         XCTAssertNotNil(item.deadline)
         XCTAssertTrue(item.deadlineIsOpen)
-        XCTAssertEqual(Letters.deadlineText(item), T("deadline.estimated.short", try XCTUnwrap(item.deadline).dayMonthShort))
+        XCTAssertTrue(Headline(item, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
         let confirmed = LetterCase(analysis: analysis, pages: [], receivedAt: day("2026-11-24"))
         XCTAssertFalse(confirmed.deadlineIsOpen)
-        XCTAssertEqual(Letters.deadlineText(confirmed), try XCTUnwrap(confirmed.deadline).dayMonthShort)
+        XCTAssertFalse(Headline(confirmed, now: .now).note.hasSuffix(T("deadline.estimated.short", "")))
     }
 
     /// Messlatte Nr. 38: Fehlt die wörtliche Stelle, rechnet die App keine Zahl.

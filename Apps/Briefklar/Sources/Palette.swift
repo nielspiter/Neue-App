@@ -1,26 +1,25 @@
 import SwiftUI
 import UIKit
 
-/// Farben von Briefklar: Postblau nur für Antippbares, Gelb nur für die markierte Stelle im Brief, Orange nur für „dringend“.
-/// Die Seite ist ein ruhiger Schreibtisch, darauf liegt weißes Papier.
+/// Farben von Briefklar: Weiß, Tinte und ein gelber Textmarker. Gelb heißt immer „bis wann“ und nichts anderes.
+/// Antippbares erkennt man an Pfeil, Knopf oder Unterstreichung, nie nur an einer Farbe.
 enum Palette {
-    static let blue = dynamic(0x1746D1, 0x9DB4FF)
-    static let ink = dynamic(0x14171C, 0xF2F3F1)
-    static let onInk = dynamic(0xFFFFFF, 0x14171C)
+    static let surface = dynamic(0xFFFFFF, 0x0E1013)
+    static let ink = dynamic(0x14171C, 0xF4F5F7)
+    /// Nebentext.
+    static let soft = dynamic(0x5A616B, 0xA6ADB8)
+    static let line = dynamic(0xE6E8EC, 0x262A31)
+    /// Ringe, Kästchen: deutlicher als eine Trennlinie.
+    static let ring = dynamic(0x8A919C, 0x7C8492)
+    /// Ruhige Fläche: Kopfknöpfe, Suchfeld.
+    static let field = dynamic(0xF3F4F6, 0x1D2026)
     /// Hauptknopf: dunkle Tinte, im dunklen Modus hell.
-    static let button = dynamic(0x14171C, 0xF2F3F1)
-    static let soft = dynamic(0x565D66, 0xA9AFB7)
-    /// Punkte der Lochung.
-    static let line = dynamic(0xB9BEB8, 0x565C66)
-    /// Schreibtisch: Hintergrund jeder Seite.
-    static let surface = dynamic(0xECEEEA, 0x121417)
-    /// Papier.
-    static let sheet = dynamic(0xFFFFFF, 0x262A31)
-    static let urgent = dynamic(0xB23A0A, 0xFF9D66)
-    /// Markierung im Text (im Foto immer hell, dort liegt sie auf Papier).
-    static let markText = dynamic(0xFFE266, 0x6A5A12)
-    static let markPhoto = UIColor(red: 1, green: 0.886, blue: 0.4, alpha: 1)
-    static let photoInk = Color(red: 0.078, green: 0.09, blue: 0.11)
+    static let button = dynamic(0x14171C, 0xF4F5F7)
+    static let onInk = dynamic(0xFFFFFF, 0x14171C)
+    /// Textmarker, hell und dunkel gleich.
+    static let marker = dynamic(0xFFE94A, 0xFFE94A)
+    /// Schrift auf dem Marker und auf weißem Papier.
+    static let markerInk = dynamic(0x14171C, 0x14171C)
 
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         func color(_ hex: UInt32) -> UIColor {
@@ -70,28 +69,31 @@ extension Font {
     static func post(fixed size: CGFloat, strong: Bool = true) -> Font {
         .custom(strong ? PostFont.bold : PostFont.regular, fixedSize: size)
     }
+
+    /// Größe aus dem Entwurf, wächst wie der angegebene Textstil mit.
+    static func post(size: CGFloat, strong: Bool = false, like style: Font.TextStyle = .body) -> Font {
+        .custom(strong ? PostFont.bold : PostFont.regular, size: size, relativeTo: style)
+    }
+
+    /// Wortlaut aus einem Brief: die Schrift der Ämter, damit klar ist, was nicht von Briefklar kommt.
+    static func letter(size: CGFloat, like style: Font.TextStyle = .body) -> Font {
+        .custom("Helvetica", size: size, relativeTo: style)
+    }
 }
 
-/// Lochung statt Trennlinie: hier ließe sich das Papier abreißen.
-struct Perforation: View {
+/// Seitenmaße aus dem Entwurf.
+enum Post {
+    static let margin: CGFloat = 20
+}
+
+/// Trennlinie zwischen Zeilen.
+struct Rule: View {
     var body: some View {
-        DotLine()
-            .stroke(Palette.line, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, dash: [0.01, 9]))
-            .frame(height: 3)
-            .accessibilityHidden(true)
+        Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true)
     }
 }
 
-private struct DotLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 2, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.maxX - 1, y: rect.midY))
-        return path
-    }
-}
-
-/// Abschnitt ohne Kasten: Überschrift und Inhalt, oben eine Lochung.
+/// Abschnitt ohne Kasten: Überschrift und Inhalt, oben eine Linie.
 struct PlainSection<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
@@ -106,21 +108,16 @@ struct PlainSection<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 20)
-        .overlay(alignment: .top) { Perforation() }
+        .overlay(alignment: .top) { Rule() }
     }
 }
 
 extension View {
     /// Deckt den Streifen hinter Uhr und Akku, damit rollender Text dort nie durchscheint.
     func coversStatusBar() -> some View {
-        overlay(alignment: .top) {
-            Color.clear.frame(height: 1).background(Palette.surface, ignoresSafeAreaEdges: .top)
+        safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Palette.surface, ignoresSafeAreaEdges: .top)
         }
-    }
-
-    /// Formular auf dem Schreibtisch statt auf dem Grau von iOS.
-    func deskBackground() -> some View {
-        scrollContentBackground(.hidden).background(Palette.surface.ignoresSafeArea())
     }
 
     /// Erklärtext in seiner eigenen Leserichtung (z. B. Arabisch von rechts nach links).
@@ -145,20 +142,21 @@ struct InkButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isEnabled ? Palette.button : Palette.line.opacity(0.35), in: Capsule())
+            .background(isEnabled ? Palette.button : Palette.line, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
-/// Alles andere Antippbare: blauer Text ohne Fläche, mindestens 44 Punkt hoch.
+/// Alles andere Antippbare ohne Pfeil: unterstrichener Text, mindestens 44 Punkt hoch.
 struct TextLinkStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.post(.body, strong: true))
+            .underline()
             .multilineTextAlignment(.leading)
-            .foregroundStyle(isEnabled ? Palette.blue : Palette.soft)
+            .foregroundStyle(isEnabled ? Palette.ink : Palette.soft)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.5 : 1)

@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import PhotoCore
 
 /// Sprache der App: „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, nur lokal gespeichert.
@@ -102,6 +101,8 @@ extension Date {
     var dayMonthShort: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated)) }
     /// „28. Dez. 2026“
     var dayMonthYear: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()) }
+    /// „Freitag“
+    var weekdayName: String { formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide)) }
     /// „28. Dez., 09:00“
     var dayAndTime: String { formatted(Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).hour().minute()) }
 }
@@ -110,25 +111,14 @@ extension String {
     /// Erster Buchstabe groß („noch 4 Tage“ → „Noch 4 Tage“).
     var sentenceStart: String { String(self.prefix(1)).uppercased(with: AppLang.locale) + String(self.dropFirst()) }
 
+    /// Erster Buchstabe klein, für die Mitte eines Satzes („Bis 24. Dezember“ → „bis 24. Dezember“).
+    var sentenceMiddle: String { String(self.prefix(1)).lowercased(with: AppLang.locale) + String(self.dropFirst()) }
+
     /// Arabisch, Persisch, Hebräisch: Text läuft von rechts nach links.
     var isRightToLeft: Bool {
         let letters = unicodeScalars.filter { $0.properties.isAlphabetic }.prefix(40)
         guard !letters.isEmpty else { return false }
         let rtl = letters.filter { (0x0590...0x08FF).contains(Int($0.value)) || (0xFB1D...0xFEFC).contains(Int($0.value)) }
         return rtl.count * 2 > letters.count
-    }
-}
-
-/// Zeile „Sprache“ im Profil.
-struct LanguagePicker: View {
-    @AppStorage(AppLang.key) private var language = ""
-
-    var body: some View {
-        Picker(T("profile.applanguage"), selection: Binding(get: { language }, set: { AppLang.choose($0); language = $0 })) {
-            Text(T("profile.applanguage.system")).tag("")
-            ForEach(AppLang.options, id: \.id) { option in
-                Text(option.name).tag(option.id)
-            }
-        }
     }
 }

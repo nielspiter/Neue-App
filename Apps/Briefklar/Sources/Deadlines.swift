@@ -87,6 +87,8 @@ enum DeadlineRules {
         var dateDiffers: Bool = false
         /// Der gemeldete Zeitraum ließ sich im zitierten Satz nicht bestätigen: das frühere Ende zeigen, als offen.
         var periodDiffers: Bool = false
+        /// Das Ende fiel auf ein Wochenende oder einen Feiertag und gilt am nächsten Werktag.
+        var wasMoved: Bool = false
     }
 
     /// Plan für die wichtigste Frist des Briefs.
@@ -133,14 +135,14 @@ enum DeadlineRules {
                 return Plan(date: end.date, isEstimated: receivedAt == nil || differs,
                             calculation: calculationText(startLabel: T("calc.received"), start: start, amount: period.amount,
                                                          unit: period.unit, end: end, calendar: calendar),
-                            asksForReceipt: true, periodDiffers: differs)
+                            asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend)
             }
         }
         if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate, let (end, period, differs) = checkedEnd(start) {
             return Plan(date: end.date, isEstimated: differs,
                         calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: period.amount,
                                                      unit: period.unit, end: end, calendar: calendar),
-                        asksForReceipt: false, periodDiffers: differs)
+                        asksForReceipt: false, periodDiffers: differs, wasMoved: end.movedFromWeekend)
         }
         // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
         guard d.basis == "fixed_date", let date = Letters.parseDay(d.date) else {

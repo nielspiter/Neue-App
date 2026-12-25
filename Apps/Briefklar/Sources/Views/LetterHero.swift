@@ -2,211 +2,102 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Papierkante mit Lochung, wie an einem Abreiß-Abschnitt.
-struct TornPaper: Shape {
-    var top = false
-    var bottom = false
-    private let radius: CGFloat = 3
-    private let pitch: CGFloat = 11
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let count = max(Int(rect.width / pitch), 1)
-        let start = rect.minX + (rect.width - CGFloat(count - 1) * pitch) / 2
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        if top {
-            for index in 0..<count {
-                let x = start + CGFloat(index) * pitch
-                path.addLine(to: CGPoint(x: x - radius, y: rect.minY))
-                path.addArc(center: CGPoint(x: x, y: rect.minY), radius: radius, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: true)
-            }
-        }
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        if bottom {
-            for index in (0..<count).reversed() {
-                let x = start + CGFloat(index) * pitch
-                path.addLine(to: CGPoint(x: x + radius, y: rect.maxY))
-                path.addArc(center: CGPoint(x: x, y: rect.maxY), radius: radius, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: true)
-            }
-        }
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Ausschnitt des Briefs: Der Fristsatz steht in der unteren Hälfte, nur leicht vergrößert, damit auch Beträge am Rand sichtbar bleiben.
-enum LetterCrop {
-    static func frame(image: CGSize, view: CGSize, spot: QuoteSpot?) -> CGRect {
-        guard image.width > 0, image.height > 0, view.width > 0 else { return CGRect(origin: .zero, size: view) }
-        let quads = spot?.quads ?? []
-        let left = quads.map(\.minX).min() ?? 0, right = quads.map(\.maxX).max() ?? 1
-        let zoom = quads.isEmpty ? 1 : min(max(0.88 / max(right - left, 0.1), 1), 1.2)
-        var width = view.width * zoom
-        var height = width * image.height / image.width
-        if height < view.height {
-            width *= view.height / height
-            height = view.height
-        }
-        let centerX = quads.isEmpty ? 0.5 : (left + right) / 2
-        let x = min(max(view.width / 2 - centerX * width, view.width - width), 0)
-        let y = quads.isEmpty ? 0 : min(max(view.height * 0.62 - (spot?.bottom ?? 0) * height, view.height - height), 0)
-        return CGRect(x: x, y: y, width: width, height: height)
-    }
-
-    static func point(_ point: CGPoint, in frame: CGRect) -> CGPoint {
-        CGPoint(x: frame.minX + point.x * frame.width, y: frame.minY + point.y * frame.height)
-    }
-}
-
-/// Markenzeichen von Briefklar: oben der Brief mit der markierten Stelle, darunter der Abriss mit dem Datum.
-/// Eine Linie führt vom Satz zum Datum. Ist der Brief erledigt, löst sich der Abriss und fällt.
+/// Kopf eines Briefs: der Satz mit der Frist, gelb markiert, und ein Strich, der ihn zum großen Datum führt.
 struct LetterHero: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var dateSize: CGFloat = 48
-    @ScaledMetric(relativeTo: .title2) private var actionSize: CGFloat = 22
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var dateSize: CGFloat = 40
+    /// Breite des iPhones; vor der ersten Messung die des Entwurfs.
+    @State private var width: CGFloat = 393
 
-    let image: UIImage?
-    let spot: QuoteSpot?
-    /// „Bis 28. Dezember“
+    let cutout: LetterCutout
+    /// „Bis 24. Dezember“
     let dateText: String
-    /// „412 € zahlen“
-    let action: String
-    /// „Noch 28 Tage, geschätzt“
-    let detail: String
-    let isUrgent: Bool
-    let isTorn: Bool
-    var letterHeight: CGFloat = 270
     let onOpenPages: () -> Void
 
-    private let inset: CGFloat = 20
-    private let dateTop: CGFloat = 28
+    private var size: CGFloat { min(dateSize, 44) }
+    private var photo: CGRect {
+        let wide: CGFloat = max(width - 24, 1)
+        return CGRect(x: 13, y: 0, width: wide, height: wide * cutout.ratio)
+    }
+    private var bandHeight: CGFloat { size * 1.7 }
+    private var dateY: CGFloat { photo.maxY + 36 + bandHeight / 2 }
+    private var isCard: Bool { colorScheme == .dark || !cutout.isEven }
+
+    private func box(_ line: CGRect) -> CGRect {
+        CGRect(x: photo.minX + line.minX * photo.width, y: line.minY * photo.height, width: line.width * photo.width, height: line.height * photo.height)
+    }
+
+    private func thickness(_ line: CGRect) -> CGFloat { min(max(box(line).height * 1.3, 10), 26) }
+
+    private var turn: MarkerPath.Turn? {
+        guard let last = cutout.lines.last else { return nil }
+        let line = box(last)
+        let thin = thickness(last)
+        let radius: CGFloat = (dateY + bandHeight / 2 - line.midY + thin / 2) / 2
+        let turnX: CGFloat = min(max(width * 0.795, line.maxX), width - radius - 14)
+        return MarkerPath.Turn(startX: line.minX - 3, y1: line.midY, turnX: turnX, y2: dateY, endX: -Post.margin, width1: thin, width2: bandHeight)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            if let image { letter(image) }
-            tearOff
-                .offset(y: isTorn && !reduceMotion ? 520 : 0)
-                .rotationEffect(.degrees(isTorn && !reduceMotion ? 9 : 0), anchor: .topLeading)
-                .opacity(isTorn ? 0 : 1)
-                .frame(maxHeight: isTorn ? 0 : nil, alignment: .top)
-                .accessibilityHidden(isTorn)
-        }
-        .overlay {
-            if let image, let spot, !isTorn { connector(image.size, spot) }
-        }
-        .animation(.easeInOut(duration: 0.45), value: spot)
-    }
-
-    private func letter(_ image: UIImage) -> some View {
-        Button(action: onOpenPages) {
-            GeometryReader { proxy in
-                let frame = LetterCrop.frame(image: image.size, view: proxy.size, spot: spot)
-                ZStack(alignment: .topLeading) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .frame(width: frame.width, height: frame.height)
-                        .offset(x: frame.minX, y: frame.minY)
-                    if let spot {
-                        marks(spot, frame)
-                            .fill(Color(uiColor: Palette.markPhoto))
-                            .blendMode(.multiply)
-                    }
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-                .clipped()
-            }
-            .frame(height: letterHeight)
-            .background(Color.white)
-            .compositingGroup()
-            .clipShape(TornPaper(bottom: true))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(spot == nil ? T("hero.photo") : T("hero.photo.marked"))
-        .accessibilityHint(T("hero.photo.hint"))
-    }
-
-    private var tearOff: some View {
-        Stub(isTorn: image != nil) {
+        ZStack(alignment: .topLeading) {
+            drawing
             Text(dateText)
-                .font(.post(fixed: min(dateSize, 64)))
-                .kerning(-1)
-                .foregroundStyle(isUrgent ? Palette.urgent : Palette.ink)
-                // Eine Zeile, notfalls kleiner; nur bei sehr großer Schrift umbrechen.
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                .minimumScaleFactor(0.55)
-                .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
-            if !action.isEmpty {
-                Text(action)
-                    .font(.post(fixed: min(actionSize, 36)))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                .font(.post(fixed: size))
+                .kerning(-0.4)
+                .foregroundStyle(Palette.markerInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: max(width - Post.margin - 34, 1), height: bandHeight, alignment: .leading)
+                .offset(x: Post.margin, y: dateY - bandHeight / 2)
+                .accessibilityAddTraits(.isHeader)
+            Button(action: onOpenPages) {
+                Color.clear.contentShape(Rectangle())
             }
-            if !detail.isEmpty {
-                Text(detail)
-                    .font(.post(.body))
-                    .foregroundStyle(isUrgent ? Palette.urgent : Palette.soft)
-                    .fixedSize(horizontal: false, vertical: true)
+            .buttonStyle(.plain)
+            .frame(width: photo.width, height: photo.height)
+            .offset(x: photo.minX)
+            .accessibilityLabel(T("hero.photo.marked"))
+            .accessibilityHint(T("hero.photo.hint"))
+            .accessibilitySortPriority(-1)
+        }
+        .frame(maxWidth: .infinity, minHeight: dateY + bandHeight / 2, maxHeight: dateY + bandHeight / 2, alignment: .topLeading)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { width = proxy.size.width }
+                    .onChange(of: proxy.size.width) { _, new in width = new }
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 
-    /// Umrisse der Zeilen, ein wenig größer als die Schrift, wie mit dem Textmarker.
-    private func marks(_ spot: QuoteSpot, _ frame: CGRect) -> Path {
-        var path = Path()
-        for quad in spot.quads {
-            let topLeft = LetterCrop.point(quad.topLeft, in: frame), topRight = LetterCrop.point(quad.topRight, in: frame)
-            let bottomRight = LetterCrop.point(quad.bottomRight, in: frame), bottomLeft = LetterCrop.point(quad.bottomLeft, in: frame)
-            path.move(to: CGPoint(x: topLeft.x - 3, y: topLeft.y - 2))
-            path.addLine(to: CGPoint(x: topRight.x + 3, y: topRight.y - 2))
-            path.addLine(to: CGPoint(x: bottomRight.x + 3, y: bottomRight.y + 2))
-            path.addLine(to: CGPoint(x: bottomLeft.x - 3, y: bottomLeft.y + 2))
-            path.closeSubpath()
+    /// Papier, darüber Gelb, darüber die Schrift des Fotos: So liegt der Marker unter den Buchstaben, hell wie dunkel.
+    private var drawing: some View {
+        let corner: CGFloat = isCard ? 16 : 0
+        return ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: corner)
+                .fill(isCard ? Color.white : Palette.surface)
+                .frame(width: photo.width, height: photo.height)
+                .offset(x: photo.minX)
+            ForEach(Array(cutout.lines.enumerated()), id: \.offset) { index, line in
+                let area = box(line)
+                MarkerPath.line(from: area.minX - 3, to: area.maxX + 4, midY: area.midY, width: thickness(line), seed: CGFloat(index + 3))
+                    .fill(Palette.marker)
+            }
+            if let turn { MarkerTurn(turn: turn, isAnimated: !ScreenshotSupport.isShot) }
+            Image(uiImage: cutout.image)
+                .resizable()
+                .frame(width: photo.width, height: photo.height)
+                .clipShape(RoundedRectangle(cornerRadius: corner))
+                .blendMode(.multiply)
+                .offset(x: photo.minX)
+            if isCard, colorScheme == .light {
+                RoundedRectangle(cornerRadius: corner)
+                    .strokeBorder(Palette.line, lineWidth: 1)
+                    .frame(width: photo.width, height: photo.height)
+                    .offset(x: photo.minX)
+            }
         }
-        return path
-    }
-
-    /// Linie vom Ende des markierten Satzes nach unten zum Datum.
-    private func connector(_ size: CGSize, _ spot: QuoteSpot) -> some View {
-        GeometryReader { proxy in
-            let frame = LetterCrop.frame(image: size, view: CGSize(width: proxy.size.width, height: letterHeight), spot: spot)
-            let last = spot.quads.max { $0.maxY < $1.maxY }
-            let from = LetterCrop.point(last?.bottomLeft ?? .zero, in: frame)
-            // An der linken Kante der Markierung entlang, nicht durch den Text darunter.
-            let startX = min(max(from.x - 3, 6), proxy.size.width - inset)
-            let endX = min(startX, proxy.size.width * 0.35)
-            let startY = LetterCrop.point(spot.quads.first?.topLeft ?? .zero, in: frame).y
-            let endY = letterHeight + dateTop - 9
-            let bendY = (startY + letterHeight) / 2
-            Path { path in
-                path.move(to: CGPoint(x: startX, y: startY))
-                if startX != endX {
-                    path.addLine(to: CGPoint(x: startX, y: bendY))
-                    path.addLine(to: CGPoint(x: endX, y: bendY))
-                }
-                path.addLine(to: CGPoint(x: endX, y: endY))
-            }
-            .stroke(Palette.photoInk, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
-            .mask {
-                // Auf dem Foto dunkel, auf dem Abriss in der Farbe der Schrift.
-                VStack(spacing: 0) {
-                    Color.black.frame(height: letterHeight)
-                    Color.clear
-                }
-            }
-            Path { path in
-                path.move(to: CGPoint(x: endX, y: letterHeight))
-                path.addLine(to: CGPoint(x: endX, y: endY))
-            }
-            .stroke(Palette.ink, lineWidth: 1.5)
-            Circle().fill(Palette.ink).frame(width: 6, height: 6).position(x: endX, y: endY)
-        }
-        .allowsHitTesting(false)
+        .compositingGroup()
         .accessibilityHidden(true)
     }
 }

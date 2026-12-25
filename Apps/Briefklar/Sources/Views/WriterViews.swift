@@ -53,7 +53,7 @@ struct ReplyWriterView: View {
                     Text(T("writer.body"))
                 } footer: {
                     if openPlaces > 0 {
-                        Text(T("writer.open", openPlaces)).foregroundStyle(Palette.urgent)
+                        Text(T("writer.open", openPlaces)).foregroundStyle(Palette.ink).bold()
                     } else {
                         Text(T("writer.check"))
                     }
@@ -61,7 +61,6 @@ struct ReplyWriterView: View {
                 outputSection
             }
             .scrollDismissesKeyboard(.interactively)
-            .deskBackground()
             .navigationTitle(T("writer.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -87,12 +86,12 @@ struct ReplyWriterView: View {
             Picker(T("writer.template"), selection: Binding(get: { kind }, set: { choose($0) })) {
                 ForEach(ReplyTemplates.kinds(for: analysis)) { Text($0.title).tag($0) }
             }
-            .tint(Palette.blue)
+            .tint(Palette.ink)
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
                 Text(kind == .ai ? T("writer.template.ai") : T("writer.template.fixed"))
                 if let caution = ReplyTemplates.caution(kind, analysis: analysis) {
-                    Text(caution).foregroundStyle(Palette.urgent)
+                    Text(caution).foregroundStyle(Palette.ink).bold()
                 }
             }
         }
@@ -131,12 +130,12 @@ struct ReplyWriterView: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if failed { Text(T("writer.failed")).foregroundStyle(Palette.urgent) }
-                if missingSender { Text(T("writer.sender.missing")).foregroundStyle(Palette.urgent) }
+                if failed { Text(T("writer.failed")).foregroundStyle(Palette.ink).bold() }
+                if missingSender { Text(T("writer.sender.missing")).foregroundStyle(Palette.ink).bold() }
                 Text(T("writer.footer"))
             }
         }
-        .tint(Palette.blue)
+        .tint(Palette.ink)
     }
 
     private func load() {

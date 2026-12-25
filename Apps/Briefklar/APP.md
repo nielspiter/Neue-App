@@ -13,15 +13,15 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 | Proxy-ID | `letter` (`proxy/src/recipes/letter.ts`) |
 | Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
-| Aufbau | Eigene Leiste mit bündiger Kamera in der Mitte, Fragebogen mit Zähler und linksbündig, direkt zur Kamera, ruhige Bezahlseite, Hochformat-Rahmen (A4), Lochung statt Linien und Kästen, ein dunkler Hauptknopf je Seite |
-| Farben | Schreibtisch `#ECEEEA`, Papier weiß, Postblau `#1746D1` nur für Antippbares, Hauptknopf `#14171C`, Orange `#B23A0A` nur unter 7 Tagen, Gelb `#FFE266` nur zum Anstreichen (Satz im Brief, offene Seite in der Leiste) |
-| Schrift | Overpass Regular und Bold (freie Lizenz OFL, liegt in `Resources/Fonts`) |
-| Markenzeichen | Der Brief mit gelochtem Abriss: Fristsatz im Foto gelb markiert, eine Linie führt zum großen Datum; erledigt löst sich der Abriss |
+| Aufbau | Leiste mit Zeichen und Wort, in der Mitte „Foto“ als dunkle Pille; Begrüßung, zwei Fragen, direkt zur Kamera; eigene Bezahlseite (`BriefPaywall`); offene Seiten ohne Kästen, nur 1-Punkt-Linien; ein dunkler Hauptknopf je Seite |
+| Farben | Weiß, Tinte `#14171C`, Nebentext `#5A616B`, Fläche `#F3F4F6`; dunkel `#0E1013`, `#F4F5F7`, `#A6ADB8`, `#1D2026`. Markergelb `#FFE94A` heißt nur „bis wann“, immer als Strich, nie für Knöpfe, Reiter oder Abzeichen |
+| Schrift | Overpass Regular und Bold (freie Lizenz OFL, liegt in `Resources/Fonts`); Wortlaut aus Briefen in Helvetica, damit man sieht, wer spricht |
+| Markenzeichen | Ein Strich mit dem Textmarker: Er beginnt auf dem Fristsatz im Foto, läuft um die Kurve und kommt als „Bis 24. Dezember“ wieder an (`Views/Marker.swift`) |
 | Sprachen | de en fr es it pt nl pl, im Profil umstellbar (`briefklar.language`) |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Brief.
-- Ergebnis: Absender und Betreff, **Frist groß** auf dem Abriss, darüber die markierte Stelle im Brief. Die Stelle sucht die
+- Ergebnis: Absender und Betreff, **Frist groß**, darüber die markierte Stelle im Brief; alles Weitere auf Unterseiten. Die Stelle sucht die
   Texterkennung auf dem iPhone; findet sie sie nicht sicher, steht nur der Wortlaut mit Hinweis da. Berechnete Fristen heißen
   „geschätzt“, bis der Ankunftstag bestätigt ist, Erklärung in einfachen Worten, das Wichtigste nummeriert, Beträge und Nummern zum Antippen
   und Kopieren (Aktenzeichen, Steuernummer, IBAN), schwierige Wörter erklärt.
@@ -31,7 +31,9 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Fahrplan je Brief zum Abhaken; Erinnerung 3 Tage vorher, am Vortag und am Tag selbst um 9 Uhr, für jede Frist des Briefs; am Tag eines Termins vor 11 Uhr schon um 7.
   Termine zeigen die Uhrzeit aus dem Brief, auch im Kalender. Gefragt wird erst beim
   Tippen auf „erinnern“; die Seite zeigt den wirklich geplanten nächsten Zeitpunkt.
-- Start wie ein Posteingang: „Als Nächstes“ mit dem dringendsten Brief, offene Briefe nach Frist sortiert.
+- Start in Klartext: „Am Freitag um 10:30 Uhr zum Termin gehen.“, darunter die weiteren Briefe nach Frist.
+- Der Hauptknopf im Brief passt zur Sache: erinnern, Zahlungsdaten ansehen, Kalender, Antwort schreiben oder fertig (`NextMove`).
+  Zahlen kann die App nicht; bei Betrugszeichen lenkt kein Knopf zum Zahlen.
 - Hilfe-Bereich: „Was tun, wenn …“ (Frist verpasst, kann nicht zahlen, nicht einverstanden, verstehe es nicht,
   Betrugsverdacht) und Beratungsstellen je Land (Verbraucherzentrale, Schuldnerberatung, Mieterbund, VdK,
   Beratungshilfe, Arbeiterkammer …).
@@ -57,6 +59,11 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 ## Datenschutz
 - Briefe, Seitenfotos, Fristen und Notizen liegen nur auf dem iPhone (SwiftData). Zur Auswertung werden die Fotos einmal
   über den Proxy an die KI geschickt und nirgends gespeichert. Datenschutzseite: `docs/briefklar/privacy.html`.
+
+## Fotos vor dem Store
+- `demo-scan.jpg` ist am Rechner erzeugt (`beispielbrief.py`), kein echtes Foto. Gebraucht: der Beispielbrief gedruckt, zweimal gefaltet,
+  auf hellem Holztisch, Tageslicht von links, iPhone senkrecht darüber, ganze Seite, 3024 × 4032. Danach Aufhellung und Strich daran
+  prüfen, besonders am Falz.
 
 ## Offene Punkte (für Niels)
 - Name „Briefklar“ ist ein Arbeitsname: vor dem Start im App Store und beim Markenamt prüfen.

@@ -1,0 +1,59 @@
+import Foundation
+
+/// Kalender für „Kam der Brief später an?“: ganze Wochen vom Briefdatum bis zum Ende der Frist.
+struct ArrivalDays: Equatable {
+    /// Mehr Wochen passen nicht auf die Seite; das Ende steht dann nur in der Legende.
+    static let maxWeeks = 7
+
+    let days: [Date]
+    let letterDate: Date?
+    let arrived: Date
+    let end: Date?
+    let today: Date
+
+    init(letterDate: Date?, arrived: Date, end: Date?, today: Date, calendar base: Calendar = .current) {
+        var calendar = base
+        calendar.firstWeekday = 2
+        calendar.minimumDaysInFirstWeek = 4
+        self.letterDate = letterDate.map { calendar.startOfDay(for: $0) }
+        self.arrived = calendar.startOfDay(for: arrived)
+        self.end = end.map { calendar.startOfDay(for: $0) }
+        self.today = calendar.startOfDay(for: today)
+        // Ohne Briefdatum zwei Wochen Rückblick, damit auch ein früherer Tag wählbar ist.
+        let back = calendar.date(byAdding: .day, value: -14, to: self.arrived) ?? self.arrived
+        let first = Self.monday(of: min(self.letterDate ?? back, self.arrived), calendar)
+        let toArrival = Self.weeks(from: first, to: self.arrived, calendar)
+        let toEnd = Self.weeks(from: first, to: max(self.end ?? self.arrived, self.arrived), calendar)
+        let count = toEnd <= Self.maxWeeks ? toEnd : max(toArrival + 1, 4)
+        days = (0..<(count * 7)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+    }
+
+    private static func monday(of day: Date, _ calendar: Calendar) -> Date {
+        let weekday = calendar.component(.weekday, from: day)
+        return calendar.date(byAdding: .day, value: -((weekday + 5) % 7), to: day) ?? day
+    }
+
+    private static func weeks(from first: Date, to day: Date, _ calendar: Calendar) -> Int {
+        (calendar.dateComponents([.day], from: first, to: day).day ?? 0) / 7 + 1
+    }
+
+    var weeks: Int { days.count / 7 }
+
+    func week(_ index: Int) -> [Date] { Array(days[(index * 7)..<(index * 7 + 7)]) }
+
+    /// Ankommen kann ein Brief nur zwischen dem Briefdatum und heute.
+    func isSelectable(_ day: Date) -> Bool { day <= today && day >= (letterDate ?? .distantPast) }
+
+    /// Die Tage der laufenden Frist: ab dem Tag nach der Ankunft bis zum Ende.
+    func isInPeriod(_ day: Date) -> Bool {
+        guard let end else { return false }
+        return day > arrived && day <= end
+    }
+
+    /// Erste und letzte Spalte (0 bis 6) des gelben Strichs in dieser Woche.
+    func band(inWeek index: Int) -> ClosedRange<Int>? {
+        let columns = week(index).enumerated().filter { isInPeriod($0.element) }.map(\.offset)
+        guard let first = columns.first, let last = columns.last else { return nil }
+        return first...last
+    }
+}

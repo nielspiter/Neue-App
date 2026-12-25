@@ -13,7 +13,7 @@ enum AppRecipe {
     }()
 
     private static let baseTheme = Theme(
-        // Hauptknöpfe überall in dunkler Tinte, auch auf den Seiten des Kerns. Blau bleibt den Textlinks der App.
+        // Hauptknöpfe überall in dunkler Tinte, auch auf den Seiten des Kerns.
         accent: Palette.button,
         accentSecondary: Palette.button,
         onAccent: Palette.onInk,
@@ -67,15 +67,12 @@ enum AppRecipe {
     /// Eigener Wortlaut für Texte des Kerns, in der gewählten Sprache.
     static var coreTexts: [String: String] { ["settings.delete.message": T("settings.delete.message")] }
 
+    /// Texte für den Kern; gezeigt wird die eigene Seite `BriefPaywall`.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "doc.text.magnifyingglass", text: T("paywall.b.letters")),
-                PaywallBenefit(systemImage: "square.and.pencil", text: T("paywall.b.reply")),
-                PaywallBenefit(systemImage: "iphone", text: T("paywall.b.private"))
-            ],
+            benefits: [],
             symbol: "",
             freeNote: T("paywall.free")
         )
@@ -117,14 +114,9 @@ enum AppRecipe {
         Badge(id: "replied", title: T("badge.replied"), detail: T("badge.replied.d"), systemImage: "paperplane.fill")
     ] }
 
-    /// Kurze Begrüßung: drei Seiten, dann direkt das erste Foto.
+    /// Nach der Begrüßung (`WelcomePage`): zwei Fragen, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
         [
-            // Begrüßung: Das Bild darunter ist `WelcomeLetter`, der erfundene Beispielbrief mit seinem Abriss.
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "envelope", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "language", title: T("q.language.title"), subtitle: T("q.language.sub"),
                 kind: .choice(Letters.languageOptions.map { option in

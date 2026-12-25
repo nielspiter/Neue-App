@@ -296,6 +296,15 @@ final class LetterCase {
                            receivedAt: receivedAt, country: rulesCountry, now: createdAt)
     }
 
+    /// Die Frist, die am Ankunftstag hängt (die wichtigste zuerst). `nil`, wenn keine davon abhängt oder der Nutzer den Tag selbst gesetzt hat.
+    func receiptDeadline(in analysis: LetterAnalysis) -> LetterAnalysis.Deadline? {
+        guard !isClosed, !deadlineManual else { return nil }
+        return analysis.allDeadlines.first { rule(for: $0, in: analysis).asksForReceipt }
+    }
+
+    /// Ändert sich dieser Text, müssen die Mitteilungen neu geplant werden.
+    var reminderKey: String { dueDates.map { "\(Letters.dayString($0.date))\($0.isOpen)" }.joined() + (isClosed ? "x" : "") }
+
     /// Uhrzeit des Haupttermins. Hat der Nutzer den Tag selbst gesetzt, gilt die Uhrzeit aus dem Brief nicht mehr sicher.
     var mainTime: ClockTime? { deadlineManual ? nil : analysis?.deadline.time }
 

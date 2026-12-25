@@ -1,0 +1,321 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Zeigt die gewählte Unterseite eines Briefs.
+struct LetterPartView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
+    let hasPhoto: Bool
+    var isSaved = true
+    let stop: Stop
+    var asksLeft = 0
+    var onAsk: (String) -> Void = { _ in }
+    let onOpen: (Stop) -> Void
+    let onBack: () -> Void
+    let onCompleteStep: () -> Void
+    let onUndoStep: () -> Void
+
+    var body: some View {
+        switch stop {
+        case .part(let part): page(part)
+        case .other(let index):
+            if analysis.otherDeadlines.indices.contains(index) { other(index) }
+        case .letter: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ part: LetterPart) -> some View {
+        switch part {
+        case .words:
+            WordsPage(item: item, analysis: analysis, isSaved: isSaved, onOpen: onOpen, onBack: onBack,
+                      onCompleteStep: onCompleteStep, onUndoStep: onUndoStep)
+        case .receipt:
+            if let deadline = item.receiptDeadline(in: analysis) {
+                ReceiptPage(item: item, analysis: analysis, deadline: deadline, onBack: onBack) {
+                    save()
+                    onBack()
+                }
+            } else {
+                // Inzwischen von Hand gesetzt oder erledigt: Es gibt nichts mehr zu fragen.
+                Color.clear.onAppear(perform: onBack)
+            }
+        case .deadline:
+            DeadlinePage(item: item, analysis: analysis, isFound: isFound(0), hasPhoto: hasPhoto, isSaved: isSaved, onOpen: onOpen, onBack: onBack, onSave: save)
+        case .facts:
+            SubPage(title: T("result.facts"), onBack: onBack) {
+                ScamBlock(signs: ScamCheck.signs(for: analysis, country: item.rulesCountry))
+                FactsBlock(amounts: analysis.amounts, references: analysis.references, item: item)
+            }
+        case .reply:
+            SubPage(title: T("reply.title"), onBack: onBack) {
+                ReplyBlock(item: item, analysis: analysis)
+            } foot: {
+                ReplyButton(item: item, analysis: analysis) { badges.evaluate("replied", when: isSaved) }
+            }
+        case .ask:
+            SubPage(title: T("ask.title"), onBack: onBack) {
+                AskBlock(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+            }
+        }
+    }
+
+    private func isFound(_ index: Int) -> Bool {
+        guard let spots = item.spots, spots.indices.contains(index) else { return false }
+        return spots[index] != nil
+    }
+
+    private func save() { try? context.save() }
+
+    private func other(_ index: Int) -> some View {
+        let deadline = analysis.otherDeadlines[index]
+        return SubPage(title: deadline.kind == "objection" ? T("row.disagree") : Letters.deadlineKindLabel(deadline.kind).sentenceStart, onBack: onBack) {
+            OtherDeadline(deadline: deadline, plan: item.rule(for: deadline, in: analysis), isFound: isFound(index + 1), hasPhoto: hasPhoto)
+            if item.receivedAt == nil, item.receiptDeadline(in: analysis) != nil, item.rule(for: deadline, in: analysis).asksForReceipt {
+                PostRow(title: T("row.estimated"), detail: T("receipt.title"), strong: true) { onOpen(.part(.receipt)) }.padding(.top, 20)
+            }
+            if deadline.kind == "objection" {
+                PostRow(title: T("move.reply"), detail: T("template.objection")) { onOpen(.part(.reply)) }
+                    .padding(.top, item.receivedAt == nil ? 0 : 20)
+                HelpBlock(help: analysis.help, country: item.rulesCountry).padding(.top, 20)
+            }
+        }
+    }
+}
+
+/// „In einfachen Worten“: Frist, Erklärung, was sonst passiert und die nächsten Schritte.
+struct WordsPage: View {
+    static let detailedKey = "briefklar.detailed"
+    @AppStorage(WordsPage.detailedKey) private var detailed = true
+    @ScaledMetric(relativeTo: .title) private var dateSize: CGFloat = 28
+    @State private var reader = ReadAloud()
+    @State private var reminder: ReminderState?
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
+    let isSaved: Bool
+    let onOpen: (Stop) -> Void
+    let onBack: () -> Void
+    let onCompleteStep: () -> Void
+    let onUndoStep: () -> Void
+
+    private var isSuspicious: Bool { NextMove.isSuspicious(analysis, country: item.rulesCountry) }
+    private var isAppointment: Bool { analysis.deadline.kind == "appear" }
+
+    var body: some View {
+        SubPage(title: T("result.plain"), accessory: AnyView(readButton), onBack: onBack) {
+            VStack(alignment: .leading, spacing: 0) {
+                if isSuspicious { WarningText(T("scam.title")).padding(.bottom, 16) }
+                headline
+                Text(analysis.summary).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).readingDirection(of: analysis.summary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+                if !analysis.ifIgnored.isEmpty {
+                    heading(T("result.ifIgnored")).padding(.top, 20)
+                    Text(analysis.ifIgnored.sentenceStart).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                        .readingDirection(of: analysis.ifIgnored)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
+                }
+                if !item.steps.isEmpty {
+                    StepsBlock(steps: item.steps, completed: item.isClosed ? item.steps.count : item.completedSteps,
+                               canComplete: isSaved && !item.isClosed, onComplete: onCompleteStep, onUndo: onUndoStep)
+                        .padding(.top, 24)
+                }
+                if let index = analysis.otherDeadlines.firstIndex(where: { $0.kind == "objection" }) {
+                    PostRow(title: T("row.disagree.write")) { onOpen(.other(index)) }
+                        .overlay(alignment: .bottom) { Rule() }
+                        .padding(.top, item.steps.isEmpty ? 24 : -1)
+                }
+                points
+                TermsBlock(terms: analysis.terms).padding(.top, 24)
+                HelpBlock(help: analysis.help, country: item.rulesCountry).padding(.top, 24)
+                if !analysis.note.isEmpty {
+                    Text(analysis.note).font(.post(.subheadline)).foregroundStyle(Palette.soft).readingDirection(of: analysis.note).padding(.top, 20)
+                }
+                LegalNote().padding(.top, 24)
+            }
+        } foot: {
+            MainButton(item: item, analysis: analysis, offersReminder: false, reminder: $reminder, onOpen: onOpen, onFinish: onBack)
+        }
+        .onDisappear { reader.stop() }
+    }
+
+    private var readButton: some View {
+        RoundButton(symbol: reader.isSpeaking ? "stop.fill" : "speaker.wave.2", label: reader.isSpeaking ? T("read.stop") : T("read.start")) {
+            reader.toggle(spokenText)
+        }
+    }
+
+    private func heading(_ text: String) -> some View {
+        Text(text).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var headline: some View {
+        let size: CGFloat = min(dateSize, 42)
+        if let date = item.deadline {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(isAppointment ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth))
+                    .font(.post(fixed: size)).lineLimit(1).minimumScaleFactor(0.5)
+                    .marked(tail: 22, extra: 5, seed: 4)
+                if !isSuspicious {
+                    Text(Letters.actionText(analysis.deadline, in: analysis).sentenceStart)
+                        .font(.post(fixed: size)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if item.deadlineIsOpen { Text(T("words.estimated")).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
+            }
+            .padding(.top, 8)
+            .accessibilityElement(children: .combine)
+        } else {
+            Text(item.isUnclear ? T("hero.unclear") : T("deadline.none.title")).font(.post(fixed: size)).foregroundStyle(Palette.ink)
+        }
+    }
+
+    /// Die Einzelheiten, wenn gewünscht.
+    @ViewBuilder
+    private var points: some View {
+        if !analysis.keyPoints.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if detailed {
+                    ForEach(Array(analysis.keyPoints.enumerated()), id: \.offset) { index, point in
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text("\(index + 1)").font(.post(size: 17, strong: true)).monospacedDigit().foregroundStyle(Palette.soft)
+                            Text(point).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: point)
+                        }
+                    }
+                }
+                Button(detailed ? T("result.short") : T("result.detailed")) { detailed.toggle() }.buttonStyle(.textLink)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 24)
+        }
+    }
+
+    private var spokenText: String {
+        let ignored = analysis.ifIgnored.isEmpty ? "" : "\(T("result.ifIgnored")): \(analysis.ifIgnored)"
+        return ([analysis.inOneSentence, analysis.summary, ignored] + (detailed ? analysis.keyPoints : []))
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+}
+
+/// Woher die Frist kommt und was man mit ihr tun kann: Wortlaut, Rechnung, Erinnerung, Kalender, ändern.
+struct DeadlinePage: View {
+    @Bindable var item: LetterCase
+    let analysis: LetterAnalysis
+    let isFound: Bool
+    let hasPhoto: Bool
+    let isSaved: Bool
+    let onOpen: (Stop) -> Void
+    let onBack: () -> Void
+    let onSave: () -> Void
+    @State private var showCalendar = false
+    @State private var editDeadline = false
+
+    private var plan: DeadlineRules.Plan { item.rule(for: analysis.deadline, in: analysis) }
+
+    var body: some View {
+        SubPage(title: item.deadline == nil ? T("row.deadline.none") : T("row.deadline"), onBack: onBack) {
+            VStack(alignment: .leading, spacing: 14) {
+                if let date = item.deadline {
+                    Text(analysis.deadline.kind == "appear" ? T("hero.on", date.dayMonthYear) : T("hero.by", date.dayMonthYear))
+                        .font(.post(.title2, strong: true)).lineLimit(1).minimumScaleFactor(0.6)
+                        .marked(extra: 5)
+                        .padding(.top, 8)
+                    if item.deadlineIsOpen { Text(T("words.estimated")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink) }
+                }
+                QuoteText(quote: analysis.deadline.quote, isFound: isFound, hasPhoto: hasPhoto)
+                reasons
+            }
+            .padding(.bottom, 20)
+            actions
+        }
+        .sheet(isPresented: $editDeadline) { DeadlineEditor(item: item, onSave: onSave) }
+        .sheet(isPresented: $showCalendar) { LetterCalendar(item: item, analysis: analysis) { showCalendar = false } }
+    }
+
+    @ViewBuilder
+    private var reasons: some View {
+        if item.deadline != nil {
+            if item.deadlineManual {
+                note(T("deadline.manual"))
+            } else {
+                if plan.dateDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs")) }
+                if plan.periodDiffers && item.deadlineIsOpen { WarningText(T("deadline.differs.period")) }
+                if !plan.calculation.isEmpty { note(plan.calculation) }
+                if !plan.calculation.isEmpty && analysis.deadline.basis != "fixed_date" { note(T("deadline.rule", DeadlineRules.asOf)) }
+                if analysis.deadline.basis != "fixed_date" && QuotePeriod.countsWorkdays(analysis.deadline.quote) { note(T("deadline.workdays")) }
+            }
+        } else if item.isUnclear {
+            note(item.mainDeadline == .missingQuote ? T("deadline.notFound.body") : T("deadline.noPeriod.body"))
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.post(size: 17)).foregroundStyle(Palette.soft).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if !item.isClosed {
+            VStack(alignment: .leading, spacing: 0) {
+                if isSaved, !item.dueDates.isEmpty { ReminderRow(item: item) }
+                if item.receiptDeadline(in: analysis) != nil { PostRow(title: T("receipt.title")) { onOpen(.part(.receipt)) } }
+                if item.deadline != nil { PostRow(title: T("deadline.calendar")) { showCalendar = true } }
+                // Bestätigen geht erst, wenn kein Ankunftstag mehr offen ist.
+                if item.deadlineIsOpen, item.receivedAt != nil || !plan.asksForReceipt {
+                    PostRow(title: T("deadline.confirm"), strong: true) {
+                        Haptics.success()
+                        item.setDeadline(item.deadline)
+                        onSave()
+                    }
+                }
+                PostRow(title: item.deadline == nil ? T("deadline.add") : T("deadline.edit")) { editDeadline = true }
+                Rule()
+            }
+        }
+    }
+}
+
+/// Weitere Frist im selben Brief, mit eigener Stelle und Rechnung.
+struct OtherDeadline: View {
+    @Environment(\.today) private var today
+    let deadline: LetterAnalysis.Deadline
+    let plan: DeadlineRules.Plan
+    let isFound: Bool
+    let hasPhoto: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let date = plan.date {
+                Text(deadline.kind == "appear" ? T("hero.on", date.dayMonth) : T("hero.by", date.dayMonth))
+                    .font(.post(.title, strong: true)).lineLimit(1).minimumScaleFactor(0.6)
+                    .marked(tail: 22, extra: 5, seed: 2)
+                    .padding(.top, 8)
+                Text(status(date)).font(.post(size: 17)).foregroundStyle(Palette.ink)
+            } else {
+                Text(T("hero.unclear")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink)
+                Text(plan.missingQuote ? T("deadline.notFound.body") : T("deadline.noPeriod.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
+            }
+            if !deadline.description.isEmpty {
+                Text(deadline.description).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).readingDirection(of: deadline.description)
+            }
+            QuoteText(quote: deadline.quote, isFound: isFound, hasPhoto: hasPhoto)
+            if !plan.calculation.isEmpty { Text(plan.calculation).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
+            if plan.periodDiffers { WarningText(T("deadline.differs.period")) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func status(_ date: Date) -> String {
+        let left = Letters.countdownText(Letters.daysLeft(until: date, now: today), isAppointment: deadline.kind == "appear").sentenceStart
+        let line = deadline.time.map { "\($0.text), \(left)" } ?? left
+        return plan.isEstimated ? T("deadline.estimated.short", line) : line
+    }
+}

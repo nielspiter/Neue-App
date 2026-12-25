@@ -25,34 +25,31 @@ struct AskBlock: View {
     private var question: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        PlainSection(title: T("ask.title")) {
+        VStack(alignment: .leading, spacing: 14) {
             if asksLeft > 0 {
-                Text(T("ask.body")).font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(T("ask.body")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
-                    Perforation()
                     ForEach(suggestions, id: \.self) { suggestion in
-                        ActionRow(title: suggestion) { onAsk(suggestion) }
-                        Perforation()
+                        PostRow(title: suggestion) { onAsk(suggestion) }
                     }
+                    Rule()
                 }
                 TextField(T("ask.placeholder"), text: $text, axis: .vertical)
                     .font(.post(.body))
                     .lineLimit(1...4)
                     .focused($focused)
+                    .padding(.horizontal, 16)
                     .frame(minHeight: 52)
-                    .overlay(alignment: .bottom) { Perforation() }
-                HStack(alignment: .firstTextBaseline) {
-                    Button(T("ask.send")) {
-                        focused = false
-                        onAsk(question)
-                    }
-                    .buttonStyle(.textLink)
-                    .disabled(question.isEmpty)
-                    Spacer(minLength: 12)
-                    Text(T("ask.left", asksLeft)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                    .background(Palette.field, in: RoundedRectangle(cornerRadius: 14))
+                Button(T("ask.send")) {
+                    focused = false
+                    onAsk(question)
                 }
+                .buttonStyle(.ink)
+                .disabled(question.isEmpty)
+                Text(T("ask.left", asksLeft)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
             } else {
-                Text(T("ask.none")).font(.post(.body)).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                Text(T("ask.none")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

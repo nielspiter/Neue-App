@@ -2,157 +2,210 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: der nächste Brief als Blatt mit Abriss, darunter die anderen nach Frist.
+/// Start: Der nächste Brief ist die Überschrift, die anderen folgen nach Frist.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.today) private var today
     @Query(sort: \LetterCase.createdAt, order: .reverse) private var cases: [LetterCase]
-    @State private var opened: [LetterCase] = []
+    @State private var path: [Stop] = []
     let onScan: () -> Void
     let onImport: () -> Void
     let onShowAll: () -> Void
 
+    /// So viele weitere Briefe stehen auf dem Start, der Rest in der Liste.
+    private static let limit = 5
+
     var body: some View {
         let open = Letters.sortedOpen(cases, now: today)
-        NavigationStack(path: $opened) {
+        NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    // Eigene Wortmarke statt der großen Titelleiste: Der Brief ist die Überschrift.
-                    Text(verbatim: "Briefklar")
-                        .font(.post(.title3, strong: true))
-                        .foregroundStyle(Palette.ink)
-                        .padding(.bottom, -12)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
                     if cases.isEmpty {
                         firstLetter
                     } else if let next = open.first {
-                        NextLetter(item: next) { opened = [next] }
-                        if open.count > 1 { others(Array(open.dropFirst().prefix(5))) }
+                        NextLetter(item: next) { path = [.letter(next)] }.padding(.top, 14)
+                        others(Array(open.dropFirst()))
                     } else {
                         allDone
                     }
                     if !core.purchases.hasAccess {
                         Text(T("home.free", core.gate.freeScansLeft)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 32)
                     }
                 }
-                .padding(.horizontal, 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Post.margin)
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
-            .background(Palette.surface)
             .coversStatusBar()
-            .navigationTitle(Text(verbatim: "Briefklar"))
+            .background(Palette.surface)
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: LetterCase.self) { LetterDetailView(item: $0) }
+            .navigationDestination(for: Stop.self) { StopView(stop: $0, path: $path) }
             .onAppear {
-                if ScreenshotSupport.opensLetter, opened.isEmpty, let tax = open.first(where: { $0.senderKind == "tax_office" }) { opened = [tax] }
+                if ScreenshotSupport.opensLetter, path.isEmpty, let tax = open.first(where: { $0.senderKind == "tax_office" }) {
+                    path = [.letter(tax)] + ScreenshotSupport.firstStops
+                }
             }
         }
     }
 
+    @ViewBuilder
     private func others(_ items: [LetterCase]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("home.open")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+        VStack(alignment: .leading, spacing: 24) {
+            ForEach(items.prefix(Self.limit)) { item in
+                LaterLetter(item: item) { path = [.letter(item)] }
+            }
+            if items.count > Self.limit {
                 Button(T("home.all"), action: onShowAll).buttonStyle(.textLink)
             }
-            ForEach(items) { item in
-                Perforation()
-                Button { opened = [item] } label: { LetterRow(item: item) }.buttonStyle(.plain)
-            }
         }
+        .padding(.top, items.isEmpty ? 0 : 44)
     }
 
     private var firstLetter: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            SketchSheet {
-                Text(T("home.empty.title")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                Text(T("home.empty.body")).font(.post(.body)).foregroundStyle(Palette.soft)
-                Button(T("scan.button"), action: onScan).buttonStyle(.ink).padding(.top, 14)
-                Button(T("pdf.open"), action: onImport).buttonStyle(.textLink).frame(maxWidth: .infinity)
-            }
-            Text(T("home.privacy")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
+        VStack(alignment: .leading, spacing: 0) {
+            BigText(T("home.empty.title"))
+            Text(T("home.empty.body")).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).padding(.top, 16)
+            Button(T("scan.button"), action: onScan).buttonStyle(.ink).padding(.top, 28)
+            Button(T("pdf.open"), action: onImport).buttonStyle(.textLink).frame(maxWidth: .infinity).padding(.top, 8)
+            Text(T("home.privacy")).font(.post(.subheadline)).foregroundStyle(Palette.soft).lineSpacing(3).padding(.top, 24)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
     }
 
     private var allDone: some View {
-        Stub(isTorn: true) {
-            Text(T("home.done.title")).font(.post(.title, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            Text(T("home.done.body")).font(.post(.body)).foregroundStyle(Palette.soft)
-            Button(T("home.all.done"), action: onShowAll).buttonStyle(.textLink).padding(.top, 6)
+        VStack(alignment: .leading, spacing: 0) {
+            BigText(T("home.done.title"))
+            Text(T("home.done.body")).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).padding(.top, 14)
+            Button(T("home.all.done"), action: onShowAll).buttonStyle(.textLink).padding(.top, 14)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
     }
 }
 
-/// Der nächste Brief: oben der angestrichene Satz, auf dem Abriss die verbleibende Zeit.
-struct NextLetter: View {
-    @Environment(\.today) private var today
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var daySize: CGFloat = 52
-    @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 22
-    let item: LetterCase
-    let onOpen: () -> Void
+/// Große Überschrift einer Seite ohne Frist.
+struct BigText: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 40
+    let text: String
+    let color: Color
 
-    private var due: DueDate? { item.nextDue(now: today) }
-    private var days: Int? { due.map { Letters.daysLeft(until: $0.date, now: today) } }
-
-    /// Der Satz, aus dem die gezeigte Frist kommt.
-    private var quote: String {
-        (due?.quote ?? item.analysis?.deadline.quote ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var headline: String {
-        if let days { return Letters.countdownText(days, isAppointment: due?.isAppointment == true).sentenceStart }
-        return item.isUnclear ? T("hero.unclear") : T("deadline.none.title")
-    }
-
-    private var dateLine: String? {
-        guard let due else { return nil }
-        let day = due.isAppointment ? T("hero.on", due.date.dayMonth) : T("hero.by", due.date.dayMonth)
-        if let time = due.time { return "\(day), \(time.text)" }
-        return due.isOpen ? T("deadline.estimated.short", day) : day
+    init(_ text: String, color: Color = Palette.ink) {
+        self.text = text
+        self.color = color
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            if !quote.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft)
-                    MarkedText(text: quote).lineLimit(typeSize.isAccessibilitySize ? 8 : 4)
+        Text(text).font(.post(fixed: min(size, 50))).foregroundStyle(color).lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Der nächste Brief als Satz über die ganze Breite: „Am Freitag um 10:30 Uhr zum Termin gehen.“
+struct NextLetter: View {
+    @Environment(\.today) private var today
+    @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var noteSize: CGFloat = 17
+    let item: LetterCase
+    let onOpen: () -> Void
+
+    var body: some View {
+        let headline = Headline(item, now: today)
+        let size: CGFloat = min(bigSize, 56)
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let when = headline.when {
+                        Text(when).lineLimit(1).minimumScaleFactor(0.5).marked(tail: 26).padding(.bottom, 2)
+                    }
+                    if let time = headline.time { Text(time).foregroundStyle(Palette.ink) }
+                    Text(headline.what).foregroundStyle(Palette.ink).lineLimit(4).minimumScaleFactor(0.7)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 26)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.sheet, in: TornPaper(bottom: true))
+                .font(.post(fixed: size))
+                HStack(spacing: 10) {
+                    Text(headline.note).font(.post(fixed: min(noteSize, 34), strong: false)).foregroundStyle(Palette.soft)
+                    Spacer(minLength: 0)
+                    Chevron()
+                }
+                .padding(.top, 8)
             }
-            Stub(isTorn: !quote.isEmpty) {
-                if quote.isEmpty {
-                    Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft).padding(.bottom, 4)
-                }
-                Text(headline)
-                    .font(.post(fixed: min(daySize, 68)))
-                    .kerning(-1)
-                    .foregroundStyle(Letters.tint(days: days))
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                    .minimumScaleFactor(0.5)
-                if item.title != item.sender {
-                    Text(item.title).font(.post(fixed: min(titleSize, 38))).foregroundStyle(Palette.ink)
-                }
-                if let dateLine {
-                    Text(dateLine).font(.post(.body)).foregroundStyle(Palette.soft)
-                }
-                Button(T("home.openLetter"), action: onOpen)
-                    .buttonStyle(.ink)
-                    .padding(.top, 14)
-            }
-            .overlay(alignment: .topLeading) {
-                if !quote.isEmpty { StubPointer() }
-            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(item.title)
+    }
+}
+
+/// Ein späterer Brief in zwei Zeilen: „Bis 24. Dez. 412 € zahlen.“, darunter Absender und Restzeit.
+struct LaterLetter: View {
+    @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title2) private var lineSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .body) private var noteSize: CGFloat = 17
+    let item: LetterCase
+    let onOpen: () -> Void
+
+    var body: some View {
+        let headline = Headline(item, now: today, short: true)
+        Button(action: onOpen) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    line(headline)
+                    Text(headline.note).font(.post(fixed: min(noteSize, 34), strong: false)).foregroundStyle(Palette.soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(item.title)
+    }
+
+    @ViewBuilder
+    private func line(_ headline: Headline) -> some View {
+        if let when = headline.when {
+            // Passt beides nicht nebeneinander, steht die Handlung darunter.
+            ViewThatFits(in: .horizontal) {
+                if !typeSize.isAccessibilitySize {
+                    HStack(alignment: .firstTextBaseline, spacing: 22) {
+                        date(when)
+                        action(headline).lineLimit(1).fixedSize()
+                    }
+                }
+                VStack(alignment: .leading, spacing: 7) {
+                    date(when)
+                    action(headline)
+                }
+            }
+        } else {
+            action(headline)
+        }
+    }
+
+    private func date(_ text: String) -> some View {
+        Text(text).font(.post(fixed: min(lineSize, 40), strong: false)).lineLimit(1).minimumScaleFactor(0.6).marked(tail: 12, extra: 1, seed: 5)
+    }
+
+    private func action(_ headline: Headline) -> some View {
+        Text([headline.time, headline.what].compactMap { $0 }.joined(separator: " "))
+            .font(.post(fixed: min(lineSize, 40), strong: false)).foregroundStyle(Palette.ink)
     }
 }

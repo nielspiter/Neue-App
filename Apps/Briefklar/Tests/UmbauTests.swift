@@ -298,17 +298,29 @@ final class UmbauTests: XCTestCase {
         XCTAssertGreaterThan(objection.quads[0].minY, payment.bottom)
     }
 
+    /// Der Ausschnitt zeigt den ganzen Satz, bleibt im Bild und endet kurz unter der letzten Fundzeile.
     func testCropKeepsMarkedSentenceVisible() throws {
-        let view = CGSize(width: 350, height: 280)
         let quad = QuoteSpot.Quad(topLeft: .init(x: 0.1, y: 0.95), topRight: .init(x: 0.7, y: 0.95),
                                   bottomRight: .init(x: 0.7, y: 0.97), bottomLeft: .init(x: 0.1, y: 0.97))
-        let frame = LetterCrop.frame(image: CGSize(width: 1320, height: 1840), view: view, spot: QuoteSpot(page: 0, quads: [quad]))
-        XCTAssertLessThanOrEqual(frame.minX, 0)
-        XCTAssertGreaterThanOrEqual(frame.maxX, view.width - 0.5)
-        XCTAssertGreaterThanOrEqual(frame.maxY, view.height - 0.5)
-        for point in [quad.topLeft, quad.bottomRight] {
-            XCTAssertTrue(CGRect(origin: .zero, size: view).contains(LetterCrop.point(point, in: frame)))
-        }
+        let size = CGSize(width: 1320, height: 1840)
+        let frame = try XCTUnwrap(LetterCrop.frame(image: size, spot: QuoteSpot(page: 0, quads: [quad])))
+        XCTAssertEqual(frame.angle, 0, accuracy: 0.0001)
+        XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5).contains(frame.rect))
+        let line = try XCTUnwrap(frame.lines.first)
+        XCTAssertGreaterThanOrEqual(line.minX, 0)
+        XCTAssertLessThanOrEqual(line.maxX, 1)
+        XCTAssertGreaterThan(line.minY, 0.5)
+        XCTAssertLessThanOrEqual(line.maxY, 1)
+        XCTAssertNil(LetterCrop.frame(image: size, spot: QuoteSpot(page: 0, quads: [])))
+    }
+
+    /// Schief fotografiert: Der Ausschnitt wird gedreht, die Zeile steht danach waagerecht.
+    func testCropStraightensTheLine() throws {
+        let quad = QuoteSpot.Quad(topLeft: .init(x: 0.1, y: 0.5), topRight: .init(x: 0.7, y: 0.53),
+                                  bottomRight: .init(x: 0.7, y: 0.55), bottomLeft: .init(x: 0.1, y: 0.52))
+        let frame = try XCTUnwrap(LetterCrop.frame(image: CGSize(width: 1000, height: 1000), spot: QuoteSpot(page: 0, quads: [quad])))
+        XCTAssertEqual(frame.angle, atan2(30, 600), accuracy: 0.0001)
+        XCTAssertLessThan(try XCTUnwrap(frame.lines.first).height * frame.rect.height, 25)
     }
 
     // MARK: P8 PDF
