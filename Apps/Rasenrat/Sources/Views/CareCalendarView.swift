@@ -2,303 +2,343 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Jahres-Pflegekalender: Monatsleiste, Aufgaben mit Zeitfenster und Menge für die eigene Fläche, abhaken,
-/// Erinnerungen, Mengenrechner (gratis) und der ganze Plan zum Teilen.
+/// Das Rasenjahr: zwölf Bahnen zum Antippen, die nächsten Monate, das Tagebuch, Mengenrechner und Erinnerungen.
 struct CareCalendarView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @Query private var marks: [CareMark]
+    @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
+    @AppStorage(Stand.key) private var stand = 0
+    let onScan: (CheckMode, String) -> Void
+
+    @State private var path: [Route] = []
+    @State private var calculatorMaterial: Material?
+    @State private var addingEntry = false
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        NavigationStack(path: $path) {
+            Group {
+                if isLarge { page(book) } else { page(book).bottomBar { addButton } }
+            }
+            .rasenPage()
+            .toolbar(.hidden, for: .navigationBar)
+            .rasenRoutes(onScan: onScan)
+        }
+        .sheet(item: $calculatorMaterial) { material in
+            CalculatorView(material: material).presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
+        .onAppear {
+            // Nur für Bildschirmfotos in der CI (`-shotCalc YES`).
+            if UserDefaults.standard.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
+        }
+    }
+
+    private func page(_ book: LawnBook) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header(book)
+                YearField(current: book.month, progress: CGFloat(book.agenda.progress), height: isLarge ? 150 : 212,
+                          wide: 72, deck: isLarge ? 48 : 58,
+                          onMonth: { path.append(.month($0, year: book.year)) },
+                          label: { laneLabel($0, book) })
+                    .padding(.top, 12)
+                if isLarge { addButton.padding(.top, 16) }
+                months(book).padding(.top, 8)
+                lastWork.padding(.top, 20)
+                links.padding(.top, 20)
+                calculator.padding(.top, 30)
+                ReminderToggle(tasks: book.tasks).padding(.top, 22)
+                notes.padding(.top, 14)
+            }
+            .padding(.horizontal, Rasen.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func header(_ book: LawnBook) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                TitleText(T("calendar.year", String(book.year)))
+                Text(T("calendar.year.d", book.doneCount, book.tasks.count)).font(.body).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            ShareLink(item: PlanText.make(tasks: book.tasks, profile: book.profile, year: book.year)) {
+                RoundIcon(symbol: "square.and.arrow.up")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("calendar.share"))
+        }
+    }
+
+    /// „Oktober: Herbstdünger, Laub entfernen“.
+    private func laneLabel(_ month: Int, _ book: LawnBook) -> String {
+        let titles = CareCalendar.tasks(in: month, of: book.tasks).map { T($0.titleKey) }
+        return "\(MonthName.long(month)): " + (titles.isEmpty ? T("calendar.pause") : titles.joined(separator: ", "))
+    }
+
+    private func months(_ book: LawnBook) -> some View {
+        let lines = book.upcoming(limit: 3)
+        return VStack(spacing: 0) {
+            ForEach(lines) { line in
+                if line.id != lines.first?.id { Hairline() }
+                NavigationLink(value: Route.month(line.month, year: line.year)) { MonthRow(line: line) }.buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var addButton: some View {
+        Button { addingEntry = true } label: { Label(T("diary.log"), systemImage: "plus") }
+            .buttonStyle(PillStyle())
+            .accessibilityIdentifier("calendar.log")
+    }
+
+    /// Der letzte Eintrag im Tagebuch.
+    private var lastWork: some View {
+        let last = DiaryItem.merge(marks: marks, entries: entries).first
+        return NavigationLink(value: Route.diary) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let last {
+                        Text(T("diary.last", last.title)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        Text(last.date.formatted(.dateTime.day().month(.wide))).font(.subheadline).foregroundStyle(Rasen.mute)
+                    } else {
+                        Text(T("home.diary")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        Text(T("diary.none")).font(.subheadline).foregroundStyle(Rasen.mute)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var links: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            NavigationLink(value: Route.year) { LinkRow(title: T("calendar.all")) }.buttonStyle(.plain)
+            if !checks.isEmpty {
+                Hairline()
+                NavigationLink(value: Route.findings) { LinkRow(title: T("findings.title"), value: "\(checks.count)") }.buttonStyle(.plain)
+            }
+            Hairline()
+        }
+    }
+
+    private var calculator: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("calc.title"))
+            Text(T("calc.sub")).font(.subheadline).foregroundStyle(Rasen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+            ForEach(Material.allCases) { material in
+                if material != Material.allCases.first { Hairline() }
+                Button { calculatorMaterial = material } label: { LinkRow(title: T("material.\(material.rawValue)")) }.buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if Hemisphere.isSouthern() { Text(T("calendar.southern")) }
+            Text(T("calendar.source", CareCalendar.tableVersion))
+        }
+        .font(.footnote)
+        .foregroundStyle(Rasen.mute)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Alle zwölf Monate untereinander, auch für alle, die schmale Bahnen schlecht treffen.
+struct YearListView: View {
+    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @Query private var marks: [CareMark]
+    @AppStorage(Stand.key) private var stand = 0
+
+    var body: some View {
+        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(1...12, id: \.self) { month in
+                    if month > 1 { Hairline() }
+                    NavigationLink(value: Route.month(month, year: book.year)) {
+                        MonthRow(line: MonthLine(month: month, year: book.year, tasks: CareCalendar.tasks(in: month, of: book.tasks)))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, Rasen.margin)
+            .padding(.vertical, 12)
+        }
+        .rasenSubpage(T("calendar.year", String(book.year)))
+    }
+}
+
+/// Ein Monat: seine Schritte mit Menge, zum Abhaken und zum Öffnen.
+struct MonthView: View {
+    let month: Int
+    let year: Int
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
-    @AppStorage(CareReminders.storageKey) private var remindersOn = false
-
-    @State private var selected = Calendar.current.component(.month, from: .now)
-    @State private var calculatorMaterial: Material?
-
-    private var currentMonth: Int { Calendar.current.component(.month, from: .now) }
-    private var year: Int { Calendar.current.component(.year, from: .now) }
-    private var southern: Bool { Hemisphere.isSouthern() }
-    private var profile: LawnProfile { LawnProfile(answers: OnboardingStore.load()) }
-    private var markKeys: Set<String> { Set(marks.map(\.key)) }
-
-    private var allTasks: [CareTask] {
-        let latest = checks.first { $0.countsForTraits }
-        let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
-        return CareCalendar.tasks(profile: profile, problems: problems, southern: southern)
-    }
+    @AppStorage(Stand.key) private var stand = 0
+    @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    yearProgress
-                    monthStrip
-                    tasksOfMonth
-                    calculatorCard
-                    reminderCard
-                    if southern {
-                        Label(T("calendar.southern"), systemImage: "globe.americas.fill")
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
-                    Text(T("calendar.source", CareCalendar.tableVersion)).font(theme.font(.caption)).foregroundStyle(.secondary)
+        let book = LawnBook(checks: checks, marks: marks, stand: stand)
+        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                StripView(height: 96, progress: progress(tasks, book)).padding(.horizontal, -Rasen.margin)
+                TitleText(MonthName.long(month)).padding(.top, 14)
+                if tasks.isEmpty {
+                    Text(T("calendar.rest")).font(.body).foregroundStyle(Rasen.mute).padding(.top, 6)
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 110)
-            }
-            .screenBackground()
-            .navigationTitle(T("calendar.title"))
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: PlanText.make(tasks: allTasks, profile: profile, year: year)) {
-                        Label(T("calendar.share"), systemImage: "square.and.arrow.up")
+                VStack(spacing: 0) {
+                    ForEach(tasks) { task in
+                        if task.id != tasks.first?.id { Hairline() }
+                        row(task, book)
                     }
                 }
+                .padding(.top, 8)
             }
-            .sheet(item: $calculatorMaterial) { material in
-                CalculatorView(material: material)
-                    .presentationDetents([.medium, .large])
-            }
-            .onAppear {
-                // Nur für Bildschirmfotos in der CI (`-shotCalc YES`).
-                if UserDefaults.standard.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.bottom, 24)
         }
+        .rasenSubpage(String(year))
     }
 
-    private var yearProgress: some View {
-        let done = allTasks.filter { CareCalendar.isDone($0, marks: markKeys, year: year) }.count
-        let total = max(allTasks.count, 1)
-        return Card {
-            HStack(spacing: 16) {
-                ProgressRing(progress: Double(done) / Double(total), lineWidth: 10)
-                    .frame(width: 62, height: 62)
-                    .overlay(Text("\(done)").font(.system(.title3, design: .serif, weight: .heavy)))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("calendar.year", String(year))).font(theme.heading(.headline))
-                    Text(T("calendar.year.d", done, allTasks.count)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-        }
+    private func isDone(_ task: CareTask, _ book: LawnBook) -> Bool {
+        CareCalendar.isDone(task, marks: book.markKeys, year: year, month: month)
     }
 
-    private var monthStrip: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
+    /// `nil` = nichts mehr offen, die Bahn ist ganz gemäht.
+    private func progress(_ tasks: [CareTask], _ book: LawnBook) -> CGFloat? {
+        let done = tasks.filter { isDone($0, book) }.count
+        return done == tasks.count ? nil : 0.25 + 0.5 * CGFloat(done) / CGFloat(tasks.count)
+    }
+
+    private func row(_ task: CareTask, _ book: LawnBook) -> some View {
+        let done = isDone(task, book)
+        return HStack(spacing: 8) {
+            Button {
+                CareMarks.set(task, done: !done, month: month, year: year, marks: marks, context: context, badges: badges)
+            } label: {
+                Image(systemName: done ? "checkmark" : "circle")
+                    .font(.title3.weight(done ? .semibold : .regular))
+                    .foregroundStyle(done ? Rasen.halm : Rasen.quiet)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.leading, -10)
+            .accessibilityLabel(done ? T("step.undo") : T("step.markDone", T(task.titleKey)))
+            NavigationLink(value: Route.step(task.id, month: month, year: year)) {
                 HStack(spacing: 8) {
-                    ForEach(1...12, id: \.self) { month in
-                        monthChip(month).id(month)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T(task.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        Text(detail(task, book)).font(.subheadline).foregroundStyle(Rasen.mute)
                     }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Chevron()
                 }
-                .padding(.vertical, 2)
+                .padding(.vertical, 10)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
             }
-            .onAppear { proxy.scrollTo(selected, anchor: .center) }
+            .buttonStyle(.plain)
         }
     }
 
-    private func monthChip(_ month: Int) -> some View {
-        let tasks = CareCalendar.tasks(in: month, of: allTasks)
-        let isSelected = month == selected
-        let focus = tasks.contains { $0.isFocus }
-        return Button {
-            Haptics.tick()
-            withAnimation(.snappy) { selected = month }
-        } label: {
-            VStack(spacing: 6) {
-                Text(MonthName.short(month)).font(theme.font(.subheadline, weight: .bold))
-                HStack(spacing: 3) {
-                    ForEach(0..<min(tasks.count, 4), id: \.self) { _ in
-                        Capsule().frame(width: 4, height: 10)
-                    }
-                }
-                .frame(height: 10)
-                .foregroundStyle(isSelected ? theme.onAccent : (focus ? theme.accentSecondary : theme.accent.opacity(0.6)))
-            }
-            .foregroundStyle(isSelected ? theme.onAccent : Color.primary)
-            .frame(width: 58, height: 64)
-            .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.cardBackground),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay {
-                if month == currentMonth && !isSelected {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(theme.accent, lineWidth: 2)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(MonthName.long(month)), \(tasks.count)")
-    }
-
-    @ViewBuilder private var tasksOfMonth: some View {
-        let tasks = CareCalendar.tasks(in: selected, of: allTasks)
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(MonthName.long(selected), trailing: selected == currentMonth ? T("calendar.now") : nil)
-            if tasks.isEmpty {
-                Card {
-                    Label(T("calendar.rest"), systemImage: "moon.zzz.fill")
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-            }
-            ForEach(tasks) { task in taskCard(task) }
-        }
-    }
-
-    private func taskCard(_ task: CareTask) -> some View {
-        let done = CareCalendar.isDone(task, marks: markKeys, year: year)
-        let months = task.months.map(MonthName.long)
-        let window = months.count > 1 ? "\(months.first ?? "") – \(months.last ?? "")" : (months.first ?? "")
-        return Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    Image(systemName: task.symbol)
-                        .font(.title3)
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 42, height: 42)
-                        .background(done ? Color.secondary.opacity(0.5) : theme.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T(task.titleKey)).font(theme.heading(.headline))
-                        Text(window).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if task.isFocus { FocusTag() }
-                }
-                Text(T(task.detailKey)).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                if let material = task.material {
-                    Button { calculatorMaterial = material } label: {
-                        Label(amountText(material, showTotal: task.id != "soil_test"), systemImage: "scalemass.fill")
-                            .font(theme.font(.footnote, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .buttonStyle(.plain)
-                }
-                Button { toggle(task, done: done) } label: {
-                    Label(done ? T("calendar.done") : T("calendar.markDone"),
-                          systemImage: done ? "checkmark.circle.fill" : "circle")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-            }
-        }
-        .opacity(done ? 0.75 : 1)
-    }
-
-    private func amountText(_ material: Material, showTotal: Bool) -> String {
-        guard showTotal else { return T("calendar.limeAfterTest") }
-        let result = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area)
-        let total = Calculator.format(material, total: result.total)
-        return material.isWater
-            ? T("amount.water", Int(PackValue.value(material)), total, Int(profile.area))
-            : T("amount.grams", Int(PackValue.value(material)), total, Int(profile.area))
-    }
-
-    private var calculatorCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("calc.title"), systemImage: "scalemass.fill").font(theme.heading(.headline))
-                Text(T("calc.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(Material.allCases) { material in
-                        Button { calculatorMaterial = material } label: {
-                            Label(T("material.\(material.rawValue)"), systemImage: material.symbol)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(10)
-                                .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
-
-    private var reminderCard: some View {
-        Card {
-            Toggle(isOn: $remindersOn) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Label(T("calendar.reminders"), systemImage: "bell.fill").font(theme.font(.headline, weight: .semibold))
-                    Text(T("calendar.reminders.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-            }
-            .tint(theme.accent)
-            .onChange(of: remindersOn) { _, on in
-                if on { CareReminders.schedule(allTasks) } else { CareReminders.cancelAll() }
-            }
-        }
-    }
-
-    private func toggle(_ task: CareTask, done: Bool) {
-        if done {
-            let key = CareMark.key(task.id, year)
-            for mark in marks where mark.key == key { context.delete(mark) }
+    /// Menge, wenn es eine gibt; dazu ob der Schritt zu diesem Rasen besonders passt.
+    private func detail(_ task: CareTask, _ book: LawnBook) -> String {
+        var parts: [String] = []
+        if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
+            parts.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
         } else {
-            context.insert(CareMark(taskID: task.id, year: year))
-            Haptics.success()
+            parts.append(MonthSpan.text(task.months))
         }
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges)
+        if task.isFocus { parts.append(T("calendar.focus")) }
+        return parts.joined(separator: "\n")
     }
 }
 
 /// Mengenrechner: Fläche bestätigen, Wert von der Packung einstellen, Gesamtmenge mit Warnung bei zu viel.
 struct CalculatorView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let material: Material
 
     @State private var area: Double = LawnProfile(answers: OnboardingStore.load()).area
-    @State private var perSquareMeter: Double = 0
+    @State private var perSquareMeter: Double
+
+    init(material: Material) {
+        self.material = material
+        _perSquareMeter = State(initialValue: PackValue.value(material))
+    }
 
     private var result: Calculator.Result { Calculator.compute(material, perSquareMeter: perSquareMeter, area: area) }
     private var unit: String { material.isWater ? T("calc.unit.water") : T("calc.unit.grams") }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Stepper(value: $area, in: 5...20_000, step: area >= 500 ? 50 : 5) {
-                        HStack {
-                            Text(T("calc.area"))
-                            Spacer()
-                            Text("\(Int(area)) m²").monospacedDigit().foregroundStyle(.secondary)
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    let parts = Calculator.parts(material, total: result.total)
+                    BigNumber(parts.value, parts.unit, size: 72)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(T("calc.total")) \(parts.value) \(parts.unit)")
+                    if result.warns { note(T("calc.warn.\(material.rawValue)"), color: Rasen.warn).padding(.bottom, 8) }
+                    stepper(T("calc.area"), "\(Int(area)) m²", value: $area, range: 5...20_000, step: area >= 500 ? 50 : 5)
+                    Hairline()
+                    stepper(T("calc.per"), "\(Int(perSquareMeter)) \(unit)", value: $perSquareMeter, range: material.range, step: material.step)
+                    Hairline()
+                    VStack(alignment: .leading, spacing: 8) {
+                        note(T("calc.hint.\(material.rawValue)"), color: Rasen.ink)
+                        note(T("calc.per.footer", Int(material.perSquareMeter), unit) + " " + T("calc.per.remember"), color: Rasen.mute)
+                        note(T("calendar.source", CareCalendar.tableVersion), color: Rasen.mute)
                     }
-                    Stepper(value: $perSquareMeter, in: material.range, step: material.step) {
-                        HStack {
-                            Text(T("calc.per"))
-                            Spacer()
-                            Text("\(Int(perSquareMeter)) \(unit)").monospacedDigit().foregroundStyle(.secondary)
-                        }
-                    }
-                } footer: {
-                    Text(T("calc.per.footer", Int(material.perSquareMeter), unit) + " " + T("calc.per.remember"))
+                    .padding(.top, 14)
                 }
-                Section {
-                    HStack {
-                        Text(T("calc.total")).font(theme.heading(.headline))
-                        Spacer()
-                        Text(Calculator.format(material, total: result.total))
-                            .font(.system(.title, design: .serif, weight: .heavy))
-                            .foregroundStyle(theme.accent)
-                            .monospacedDigit()
-                    }
-                    if result.warns {
-                        Label(T("calc.warn.\(material.rawValue)"), systemImage: "exclamationmark.triangle.fill")
-                            .font(theme.font(.footnote)).foregroundStyle(TraitLevel.weak.color)
-                    }
-                    Text(T("calc.hint.\(material.rawValue)")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                } footer: {
-                    Text(T("calendar.source", CareCalendar.tableVersion))
-                }
+                .padding(.horizontal, Rasen.margin)
+                .padding(.bottom, 24)
             }
-            .navigationTitle(T("material.\(material.rawValue)"))
-            .navigationBarTitleDisplayMode(.inline)
+            .rasenSubpage(T("material.\(material.rawValue)"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
-            .onAppear { if perSquareMeter == 0 { perSquareMeter = PackValue.value(material) } }
-            .onChange(of: perSquareMeter) { _, new in if new > 0 { PackValue.save(new, for: material) } }
+            .onChange(of: perSquareMeter) { _, new in
+                PackValue.save(new, for: material)
+                Stand.bump()
+            }
         }
+    }
+
+    private func note(_ text: String, color: Color) -> some View {
+        Text(text).font(.footnote).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func stepper(_ title: String, _ text: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
+        Stepper(value: value, in: range, step: step) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.subheadline).foregroundStyle(Rasen.mute)
+                Text(text).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Rasen.ink)
+            }
+        }
+        .padding(.vertical, 10)
     }
 }
 

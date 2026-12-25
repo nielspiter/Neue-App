@@ -19,9 +19,19 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(analysis.weeds.count, 2)
         XCTAssertEqual(analysis.problems.first?.problemKind, .moss)
         XCTAssertEqual(analysis.problems.first?.causes.count, 3)
+        XCTAssertEqual(analysis.problems.first?.causes.first?.kind, "light")
         XCTAssertEqual(analysis.traits.moss.level, .weak)
-        XCTAssertEqual(analysis.traits.weakest, "moss")
+        XCTAssertEqual(analysis.traits.weeds.level, .good)
         XCTAssertFalse(analysis.traits.allGood)
+    }
+
+    func testEnglishDemoMatchesGerman() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoLawnEN", withExtension: "json"))
+        let english = try JSONDecoder().decode(LawnAnalysis.self, from: Data(contentsOf: url))
+        let german = try demo()
+        XCTAssertEqual(english.problems.map(\.kind), german.problems.map(\.kind))
+        XCTAssertEqual(english.problems.flatMap(\.causes).map(\.kind), german.problems.flatMap(\.causes).map(\.kind))
+        XCTAssertEqual(english.weeds.map(\.botanical), german.weeds.map(\.botanical))
     }
 
     func testUnknownLevelIsNotVisible() throws {
@@ -45,7 +55,8 @@ final class RasenratTests: XCTestCase {
     func testNatureFirstOrdering() throws {
         let cleaned = try demo().cleaned
         XCTAssertEqual(cleaned.weeds[0].solutions.map(\.kind), [.natural, .byHand, .care])
-        XCTAssertEqual(cleaned.weeds[1].solutions.first?.kind, .natural)
+        let mixed = [WeedSolution(method: "care", step: "c"), WeedSolution(method: "by_hand", step: "b"), WeedSolution(method: "natural", step: "a")]
+        XCTAssertEqual(WeedMethod.ordered(mixed).map(\.kind), [.natural, .byHand, .care])
     }
 
     func testNotALawnIsNotUsable() throws {
@@ -116,12 +127,12 @@ final class RasenratTests: XCTestCase {
         let autumn = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family", "area": "100"]), month: 9, southern: false))
         XCTAssertEqual(autumn.task.id, "overseed")
         XCTAssertEqual(autumn.monthsAway, 0)
-        XCTAssertEqual(autumn.amount, Calculator.format(.seedRepair, total: 2000))
+        XCTAssertEqual(StepPlan.make(autumn.task, lawnArea: 100, spot: "", wholeLawn: false)?.text, Calculator.format(.seedRepair, total: 2000))
         // Im März: zuerst der Bodentest (Kalk nur danach, deshalb ohne Menge).
         let spring = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family"]), month: 3, southern: false))
         XCTAssertEqual(spring.task.id, "soil_test")
         XCTAssertEqual(spring.monthsAway, 0)
-        XCTAssertNil(spring.amount)
+        XCTAssertNil(StepPlan.make(spring.task, lawnArea: 100, spot: "", wholeLawn: false))
         // Im Juli: Vertikutieren erst im April, Nachsäen im September; der nähere Termin gewinnt.
         let summer = try XCTUnwrap(MainStep.make(analysis: analysis, profile: profile(["use": "family"]), month: 7, southern: false))
         XCTAssertEqual(summer.task.id, "overseed")
@@ -140,13 +151,13 @@ final class RasenratTests: XCTestCase {
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 28)))
         let spring = CareTask(id: "feed_spring", months: [4], symbol: "leaf", material: nil)
-        let date = try XCTUnwrap(CareCalendar.nextReminderDate(for: spring, after: now, calendar: calendar))
+        let date = try XCTUnwrap(CareCalendar.reminderDates(for: spring, after: now, calendar: calendar).first)
         XCTAssertEqual(calendar.component(.year, from: date), 2027)
         XCTAssertEqual(calendar.component(.month, from: date), 4)
         XCTAssertEqual(calendar.component(.day, from: date), 1)
         XCTAssertEqual(calendar.component(.hour, from: date), 9)
         let winter = CareTask(id: "winter_rest", months: [12, 1], symbol: "snowflake", material: nil)
-        let next = try XCTUnwrap(CareCalendar.nextReminderDate(for: winter, after: now, calendar: calendar))
+        let next = try XCTUnwrap(CareCalendar.reminderDates(for: winter, after: now, calendar: calendar).first)
         XCTAssertEqual(calendar.component(.month, from: next), 12)
         XCTAssertEqual(calendar.component(.year, from: next), 2026)
     }
@@ -160,13 +171,15 @@ final class RasenratTests: XCTestCase {
         for task in everything {
             XCTAssertNotEqual(T(task.titleKey), task.titleKey, "Text fehlt: \(task.titleKey)")
             XCTAssertNotEqual(T(task.detailKey), task.detailKey, "Text fehlt: \(task.detailKey)")
+            XCTAssertNotEqual(T(task.nowKey), task.nowKey, "Text fehlt: \(task.nowKey)")
         }
         var keys = ["method.natural", "method.by_hand", "method.care", "use.shade", "spread.many", "confidence.unsure",
                     "severity.high", "share.quarter", "likelihood.less_likely", "reject.snow", "compare.better", "compare.worse",
                     "compare.same", "climate.cold", "climate.mild.sub"]
-        keys += Material.allCases.flatMap { ["material.\($0.rawValue)", "calc.warn.\($0.rawValue)", "calc.hint.\($0.rawValue)"] }
+        keys += Material.allCases.flatMap { ["material.\($0.rawValue)", "calc.warn.\($0.rawValue)", "calc.hint.\($0.rawValue)", "step.source.\($0.rawValue)"] }
         keys += ["good", "fair", "weak", "not_visible"].map { "level.\($0)" }
         keys += ["density", "color", "moss", "weeds"].map { "trait.\($0)" }
+        keys += ["advice.rake", "advice.loosen", "advice.sun", "advice.cause", "advice.overseed.shade"]
         for key in keys {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
         }
@@ -201,12 +214,14 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(back.marks, backup.marks)
         XCTAssertEqual(back.entries, backup.entries)
         XCTAssertEqual(back.packValues, backup.packValues)
+        XCTAssertNil(back.spotAreas, "Ältere Sicherungen ohne Flächen der Stellen bleiben lesbar")
         XCTAssertThrowsError(try Backup.decode(Data(#"{"app":"andere","version":1,"created":"2026-01-01T00:00:00Z","answers":{},"checks":[],"marks":[],"entries":[],"packValues":{}}"#.utf8)))
     }
 
     func testTaskIDFromMarkKey() {
         XCTAssertEqual(CareMark.taskID(of: CareMark.key("feed_spring", 2026)), "feed_spring")
         XCTAssertEqual(CareMark.taskID(of: CareMark.key("last_mow", 2027)), "last_mow")
+        XCTAssertEqual(CareMark.taskID(of: CareMark.key("overseed", 2027, window: 1)), "overseed")
     }
 
     func testOwnPackValueIsRememberedAndReset() {

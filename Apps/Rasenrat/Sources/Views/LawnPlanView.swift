@@ -1,99 +1,113 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: der persönliche Rasenplan mit den nächsten Schritten.
+/// Nach dem Fragebogen: der eigene Rasenplan mit den nächsten Schritten.
 struct LawnPlanView: View {
-    @Environment(\.theme) private var theme
     let answers: OnboardingAnswers
     let onContinue: () -> Void
-
-    @State private var appeared = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var profile: LawnProfile { LawnProfile(answers: answers) }
-    private var southern: Bool { Hemisphere.isSouthern() }
-    private var month: Int { Calendar.current.component(.month, from: .now) }
-    private var tasks: [CareTask] { CareCalendar.tasks(profile: profile, problems: [], southern: southern) }
-
-    /// Die nächsten Aufgaben ab diesem Monat (höchstens drei).
-    private var upcoming: [CareTask] {
-        var result: [CareTask] = []
-        for offset in 0..<12 {
-            let m = ((month - 1 + offset) % 12) + 1
-            for task in CareCalendar.tasks(in: m, of: tasks) where !result.contains(where: { $0.id == task.id }) {
-                result.append(task)
-            }
-            if result.count >= 3 { break }
-        }
-        return Array(result.prefix(3))
-    }
+    private var tasks: [CareTask] { CareCalendar.tasks(profile: profile, problems: [], southern: Hemisphere.isSouthern()) }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        Group {
+            if isLarge { page } else { page.bottomBar { button } }
+        }
+        .rasenPage()
+        .onAppear { Haptics.success() }
+    }
+
+    private var page: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 92, height: 92)
-                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .scaleEffect(appeared ? 1 : 0.6)
-                    .padding(.top, 26)
-                VStack(spacing: 6) {
-                    Text(T("plan.title")).font(theme.heading(.title))
-                    Text(T("plan.sub", Int(profile.area), T("use.\(profile.use.rawValue)")))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.center)
-
-                HStack(spacing: 10) {
-                    StatTile(value: "\(Int(profile.area)) m²", label: T("plan.area"), systemImage: "square.dashed")
-                    StatTile(value: T("sun.\(profile.sun.rawValue)"), label: T("plan.sun"), systemImage: "sun.max")
-                    StatTile(value: "\(tasks.count)", label: T("plan.tasks"), systemImage: "calendar")
-                }
-                .rise(appeared, delay: 0.1)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(T("plan.next"))
-                    RoadmapView(steps: steps)
-                }
-                .rise(appeared, delay: 0.2)
-
-                if !profile.worries.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T("plan.focus")).font(theme.heading(.headline))
-                            ForEach(profile.worries, id: \.self) { worry in
-                                BulletRow(text: T("plan.focus.\(worry)"), symbol: "scope")
-                            }
-                        }
-                    }
-                    .rise(appeared, delay: 0.3)
-                }
-                Label(T("plan.nochem"), systemImage: "hand.raised.fill")
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: 0) {
+                TitleText(T("plan.title"))
+                Text(T("plan.sub", Int(profile.area), T("use.\(profile.use.rawValue)"), T("sun.\(profile.sun.rawValue)"), tasks.count))
+                    .font(.body).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                YearField(current: Heute.month, progress: 0.42, height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 48 : 58)
+                    .accessibilityHidden(true)
+                    .padding(.top, 14)
+                if isLarge { button.padding(.top, 16) }
+                SectionTitle(T("plan.next")).padding(.top, 22)
+                months
+                photoStep.padding(.top, 14)
+                if !profile.worries.isEmpty { focus.padding(.top, 26) }
+                Text(T("plan.nochem")).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
             }
-            .padding(.horizontal, 22)
-            .padding(.bottom, 20)
-        }
-        .screenBackground()
-        .safeAreaInset(edge: .bottom) {
-            Button(T("plan.cta"), action: onContinue)
-                .buttonStyle(.primary)
-                .padding(.horizontal, 22)
-                .padding(.vertical, 10)
-        }
-        .onAppear {
-            appeared = true
-            Haptics.success()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.vertical, 16)
         }
     }
 
-    private var steps: [RoadmapStep] {
-        var list = [RoadmapStep(id: "photo", title: T("plan.step.photo"), detail: T("plan.step.photo.d"), state: .current)]
-        for task in upcoming {
-            let months = task.months.map(MonthName.short).joined(separator: ", ")
-            list.append(RoadmapStep(id: task.id, title: T(task.titleKey), detail: months, state: .upcoming))
+    private var months: some View {
+        let lines = MonthLine.upcoming(from: Heute.month, year: Heute.year, tasks: tasks, marks: [], limit: 3)
+        return VStack(spacing: 0) {
+            ForEach(lines) { line in
+                if line.id != lines.first?.id { Hairline() }
+                MonthRow(line: line, showsChevron: false)
+            }
         }
-        return list
+    }
+
+    private var photoStep: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("plan.step.photo")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+            Text(T("plan.step.photo.d")).font(.subheadline).foregroundStyle(Rasen.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var focus: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("plan.focus"))
+            ForEach(profile.worries, id: \.self) { worry in
+                if worry != profile.worries.first { Hairline() }
+                Text(T("plan.focus.\(worry)")).font(.body).foregroundStyle(Rasen.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
+            }
+        }
+    }
+
+    private var button: some View {
+        Button(action: onContinue) { Text(T("plan.cta")) }.buttonStyle(PillStyle())
+    }
+}
+
+/// Monat links, seine offenen Schritte rechts untereinander.
+struct MonthRow: View {
+    let line: MonthLine
+    var showsChevron = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        HStack(spacing: 12) {
+            layout {
+                Text(MonthName.long(line.month)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 104, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(line.tasks) { task in Text(T(task.titleKey)).font(.body).foregroundStyle(Rasen.ink) }
+                    if line.tasks.isEmpty { Text(T("calendar.pause")).font(.body).foregroundStyle(Rasen.mute) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if showsChevron { Chevron() }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 10)
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

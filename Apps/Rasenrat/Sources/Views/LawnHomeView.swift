@@ -2,369 +2,329 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite: Merkmale des Rasens, der Hauptschritt, was diesen Monat ansteht, Stellen und Verlauf.
+/// Startseite: die Bahn dieses Monats, daneben was gemacht ist, was jetzt dran ist und was danach kommt.
 struct LawnHomeView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
-    @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
+    @AppStorage(Stand.key) private var stand = 0
+    @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
     let onScan: (CheckMode, String) -> Void
-    let onShowCalendar: () -> Void
 
-    @State private var appeared = false
-    @State private var path = NavigationPath()
-    @State private var addingEntry = false
-    @State private var showsAllDiary = false
+    @State private var path: [Route] = []
+    /// Lage des jetzigen Schritts in der Textspalte.
+    @State private var nowTop: CGFloat?
 
-    private var lawnChecks: [LawnCheck] { checks.filter(\.countsForTraits) }
-    private var latest: LawnCheck? { lawnChecks.first }
-    private var month: Int { Calendar.current.component(.month, from: .now) }
-    private var year: Int { Calendar.current.component(.year, from: .now) }
-    private var profile: LawnProfile { LawnProfile(answers: OnboardingStore.load()) }
+    /// So weit reicht die Bahn über den Seitenanfang hinaus, unter die Statusleiste.
+    private static let overhang: CGFloat = 160
 
-    private var monthTasks: [CareTask] {
-        let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
-        let all = CareCalendar.tasks(profile: profile, problems: problems, southern: Hemisphere.isSouthern())
-        return CareCalendar.tasks(in: month, of: all)
-    }
+    private var book: LawnBook { LawnBook(checks: checks, marks: marks, stand: stand) }
 
     var body: some View {
         NavigationStack(path: $path) {
+            Group {
+                if typeSize.isAccessibilitySize { largePage } else { page }
+            }
+            .rasenPage()
+            .toolbar(.hidden, for: .navigationBar)
+            .rasenRoutes(onScan: onScan)
+        }
+        .onAppear(perform: openForShots)
+    }
+
+    /// Nur für Bildschirmfotos (`-shotSpot YES`, `-shotStep overseed`).
+    private func openForShots() {
+        let defaults = UserDefaults.standard
+        guard path.isEmpty else { return }
+        if defaults.bool(forKey: "shotSpot") { path = [.spot(T("demo.spot"))] }
+        if let step = defaults.string(forKey: "shotStep") { path = [.step(step, month: Heute.month, year: Heute.year)] }
+    }
+
+    // MARK: Übliche Schrift
+
+    private var page: some View {
+        let book = book
+        return GeometryReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    stateCard.rise(appeared)
-                    if let analysis = latest?.analysis,
-                       let step = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern()) {
-                        MainStepCard(step: step, area: Int(profile.area)).rise(appeared, delay: 0.05)
-                    }
-                    if latest?.analysis?.traits.allGood == true {
-                        Label(T("step.rest"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.subheadline)).foregroundStyle(.primary)
-                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                            .cardSurface()
-                    }
-                    monthCard.rise(appeared, delay: 0.1)
-                    if lawnChecks.count >= 2 { historyCard.rise(appeared, delay: 0.15) }
-                    if !Spots.names(checks).isEmpty { spotsSection.rise(appeared, delay: 0.15) }
-                    if !checks.isEmpty { history.rise(appeared, delay: 0.2) }
-                    diary.rise(appeared, delay: 0.2)
-                    Label(T("home.neutral"), systemImage: "hand.thumbsup.fill")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 110)
-            }
-            .screenBackground()
-            .navigationTitle(T("home.title"))
-            .sheet(isPresented: $addingEntry) { DiaryEntrySheet() }
-            .navigationDestination(for: UUID.self) { id in
-                if let check = checks.first(where: { $0.id == id }) {
-                    CheckDetailView(check: check)
-                }
-            }
-            .navigationDestination(for: String.self) { spot in
-                SpotDetailView(spot: spot, onScan: { onScan(.lawn, spot) })
-            }
-            .onAppear {
-                appeared = true
-                // Nur für Bildschirmfotos in der CI (`-shotSpot YES`).
-                if UserDefaults.standard.bool(forKey: "shotSpot"), path.isEmpty, let spot = Spots.names(checks).first {
-                    path.append(spot)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var stateCard: some View {
-        if let latest, let analysis = latest.analysis {
-            NavigationLink(value: latest.id) {
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text(T("home.state")).font(theme.heading(.headline)).foregroundStyle(.primary)
-                            Spacer()
-                            Text(latest.date.formatted(.relative(presentation: .named)))
-                                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                        TraitBoard(traits: analysis.traits, showsReasons: false)
-                        HStack {
-                            Text(analysis.headline).font(theme.font(.subheadline)).foregroundStyle(.primary)
-                                .multilineTextAlignment(.leading)
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                        }
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-        } else {
-            Card {
-                VStack(spacing: 14) {
-                    Image(systemName: "leaf.circle.fill").font(.system(size: 52)).foregroundStyle(theme.accent)
-                    Text(T("home.empty.title")).font(theme.heading(.title3)).multilineTextAlignment(.center)
-                    Text(T("home.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-            }
-        }
-    }
-
-    private var monthCard: some View {
-        Button(action: onShowCalendar) {
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text(T("home.month", MonthName.long(month))).font(theme.heading(.headline)).foregroundStyle(.primary)
-                        Spacer()
-                        Text(T("home.calendar")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(theme.accent)
-                    }
-                    if monthTasks.isEmpty {
-                        Text(T("home.month.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    } else {
-                        ForEach(monthTasks) { task in
-                            let done = CareCalendar.isDone(task, marks: Set(marks.map(\.key)), year: year)
-                            HStack(spacing: 12) {
-                                Image(systemName: done ? "checkmark.circle.fill" : task.symbol)
-                                    .foregroundStyle(done ? TraitLevel.good.color : theme.accent)
-                                    .frame(width: 26)
-                                Text(T(task.titleKey)).font(theme.font(.subheadline))
-                                    .strikethrough(done).foregroundStyle(done ? Color.secondary : Color.primary)
-                                Spacer()
-                                if task.isFocus && !done {
-                                    FocusTag()
+                VStack(alignment: .leading, spacing: 40) {
+                    TitleText(MonthName.long(book.month)).lineLimit(1)
+                    ForEach(book.agenda.done) { task in doneBlock(task, book) }
+                    if let task = book.agenda.now {
+                        nowBlock(task, book)
+                            .background {
+                                GeometryReader { block in
+                                    Color.clear.preference(key: NowTopKey.self, value: block.frame(in: .named("column")).minY)
                                 }
                             }
-                        }
+                    } else {
+                        restBlock(book)
+                    }
+                    ForEach(book.agenda.later) { task in laterBlock(task, book) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 156)
+                .padding(.trailing, Rasen.margin)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
+                .frame(minHeight: proxy.size.height, alignment: .top)
+                .background(alignment: .topLeading) {
+                    GeometryReader { column in
+                        LaneView(height: column.size.height + Self.overhang, mower: mowerStop(book), isDarkLane: book.month % 2 == 0)
+                            .offset(y: -Self.overhang)
                     }
                 }
+                .coordinateSpace(name: "column")
+                .onPreferenceChange(NowTopKey.self) { nowTop = $0 }
             }
+        }
+        .bottomBar { scanButton }
+    }
+
+    private func mowerStop(_ book: LawnBook) -> CGFloat? {
+        guard book.agenda.now != nil else { return nil }
+        return (nowTop ?? 170) + 66 + Self.overhang
+    }
+
+    private var scanButton: some View {
+        Button { onScan(.lawn, "") } label: { Label(T(typeSize.isAccessibilitySize ? "scan.short" : "scan.lawn"), systemImage: "camera") }
+            .buttonStyle(PillStyle())
+            .accessibilityIdentifier("home.scan")
+    }
+
+    // MARK: Größte Schrift: Bahn liegend oben, alles untereinander, der Knopf rollt mit
+
+    private var largePage: some View {
+        let book = book
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                StripView(height: 112, progress: book.agenda.now == nil ? nil : 0.44)
+                    .padding(.horizontal, -Rasen.margin)
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(MonthName.long(book.month)).font(.title2).foregroundStyle(Rasen.mute)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if let task = book.agenda.now { nowBlock(task, book) } else { restBlock(book) }
+                }
+                ForEach(book.agenda.later) { task in
+                    Hairline()
+                    laterBlock(task, book)
+                }
+                ForEach(book.agenda.done) { task in
+                    Hairline()
+                    doneBlock(task, book)
+                }
+            }
+            .padding(.horizontal, Rasen.margin)
+            .padding(.bottom, 28)
+        }
+    }
+
+    // MARK: Bausteine
+
+    private func doneBlock(_ task: CareTask, _ book: LawnBook) -> some View {
+        NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Rasen.halm).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(task.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    if let date = book.doneDate(task) {
+                        Text(T("home.done", date.formatted(.dateTime.day().month(.abbreviated)))).font(.subheadline).foregroundStyle(Rasen.mute)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    private var historyCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("home.trend")).font(theme.heading(.headline))
-                TraitHistory(checks: Array(lawnChecks.prefix(6).reversed()))
-                Text(T("home.trend.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
+    private func nowBlock(_ task: CareTask, _ book: LawnBook) -> some View {
+        let plan = book.plan(task, wholeLawn: seedsWholeLawn)
+        return VStack(alignment: .leading, spacing: 16) {
+            NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .center, spacing: 6) {
+                        Text(T(task.nowKey)).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+                            .minimumScaleFactor(0.6)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Chevron()
+                    }
+                    if let plan {
+                        let parts = plan.parts
+                        BigNumber(parts.value, parts.unit)
+                        Text(planLine(plan)).font(.subheadline).foregroundStyle(Rasen.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(Sentences.split(T(task.detailKey)).first ?? "").font(.subheadline).foregroundStyle(Rasen.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 4)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            Button { complete(task, book) } label: { Text(T("home.markDone")) }
+                .buttonStyle(PillStyle(kind: .soft, height: 48))
+                .accessibilityLabel(T("step.markDone", T(task.titleKey)))
+            if typeSize.isAccessibilitySize { scanButton }
+            photoRow(book)
         }
     }
 
-    private var spotsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("home.spots"), trailing: "\(Spots.names(checks).count)")
-            ForEach(Spots.names(checks), id: \.self) { spot in
-                let spotChecks = Spots.checks(spot, in: checks)
-                NavigationLink(value: spot) {
-                    HStack(spacing: 12) {
-                        LawnThumb(data: spotChecks.last?.photo)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(spot).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                            Text(T("spot.count", spotChecks.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                    }
-                    .padding(12)
-                    .cardSurface()
-                }
-                .buttonStyle(.plain)
+    /// „Am Zaun: 10 m², 20 g je m²“ oder „150 m², 25 g je m²“.
+    private func planLine(_ plan: StepPlan) -> String {
+        let per = T(plan.material.isWater ? "plan.per.water" : "plan.per.grams", Int(plan.perSquareMeter))
+        if let spot = plan.spot { return T("plan.line.spot", spot, Int(plan.area), per) }
+        return T("plan.line.lawn", Int(plan.area), per)
+    }
+
+    /// Nichts (mehr) zu tun.
+    private func restBlock(_ book: LawnBook) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T(book.agenda.done.isEmpty ? "home.month.none" : "home.month.allDone"))
+                .font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+            if let next = book.upcoming(limit: 3).first(where: { $0.month != book.month }), let task = next.tasks.first {
+                Text(T("home.nextMonth", MonthName.long(next.month), T(task.titleKey))).font(.subheadline).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            if typeSize.isAccessibilitySize { scanButton }
+            photoRow(book)
         }
     }
 
-    /// Tagebuch: jede abgehakte Aufgabe mit Datum.
-    private var diaryItems: [DiaryItem] { DiaryItem.merge(marks: marks, entries: entries) }
-
-    private var diary: some View {
-        let items = diaryItems
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                SectionHeader(T("home.diary"), trailing: items.isEmpty ? nil : "\(items.count)")
-                Spacer()
-                Button { addingEntry = true } label: {
-                    Label(T("diary.add"), systemImage: "plus.circle.fill").font(theme.font(.subheadline, weight: .semibold))
-                }
-                .foregroundStyle(theme.accent)
-            }
-            if items.isEmpty {
-                Text(T("diary.empty")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .padding(12).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
-            }
-            ForEach(items.prefix(showsAllDiary ? items.count : 6)) { item in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: item.symbol).foregroundStyle(theme.accent).frame(width: 22)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title).font(theme.font(.subheadline))
-                        if !item.note.isEmpty {
-                            Text(item.note).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
+    /// Das letzte Rasenfoto mit Befund, führt zur Stelle.
+    @ViewBuilder private func photoRow(_ book: LawnBook) -> some View {
+        if let check = book.latest, let analysis = check.analysis {
+            NavigationLink(value: check.spot.isEmpty ? Route.check(check.id) : Route.spot(check.spot)) {
+                HStack(spacing: 12) {
+                    LawnThumb(data: check.photo, size: typeSize.isAccessibilitySize ? 72 : 48)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(check.spot.isEmpty ? T("spot.whole") : check.spot).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        Text(analysis.shortFinding).font(.subheadline).foregroundStyle(Rasen.mute).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                     }
-                    Spacer()
-                    Text(item.date.formatted(date: .abbreviated, time: .omitted))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Chevron()
                 }
-                .padding(12)
-                .cardSurface()
-                .contextMenu {
-                    if let id = item.entryID {
-                        Button(role: .destructive) { deleteEntry(id) } label: { Label(T("common.delete"), systemImage: "trash") }
-                    }
-                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            if items.count > 6 && !showsAllDiary {
-                Button(T("diary.more")) { showsAllDiary = true }
-                    .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
-            }
+            .buttonStyle(.plain)
         }
     }
 
-    private func deleteEntry(_ id: UUID) {
-        for entry in entries where entry.id == id { context.delete(entry) }
+    private func laterBlock(_ task: CareTask, _ book: LawnBook) -> some View {
+        NavigationLink(value: Route.step(task.id, month: book.month, year: book.year)) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("home.later", T(task.titleKey))).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    ForEach(laterLines(task, book), id: \.self) { line in
+                        Text(line).font(.subheadline).foregroundStyle(Rasen.mute)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func laterLines(_ task: CareTask, _ book: LawnBook) -> [String] {
+        var lines: [String] = []
+        if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
+            lines.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
+        }
+        if let end = CareCalendar.windowEnd(task, month: book.month), end != book.month { lines.append(T("home.until", MonthName.long(end))) }
+        return lines
+    }
+
+    private func complete(_ task: CareTask, _ book: LawnBook) {
+        CareMarks.set(task, done: true, month: book.month, year: book.year, marks: marks, context: context, badges: badges)
+    }
+}
+
+private struct NowTopKey: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+/// Alles, was mehrere Seiten aus Befunden, Haken und Angaben ableiten.
+struct LawnBook {
+    let checks: [LawnCheck]
+    let marks: [CareMark]
+    let month: Int
+    let year: Int
+    let profile: LawnProfile
+    let tasks: [CareTask]
+    let markKeys: Set<String>
+    /// Letztes Rasenfoto (kein Unkraut).
+    let latest: LawnCheck?
+
+    /// - Parameter stand: nur damit die Ansicht nach Änderungen an Mengen und Angaben neu rechnet.
+    init(checks: [LawnCheck], marks: [CareMark], stand: Int = 0) {
+        self.checks = checks
+        self.marks = marks
+        month = Heute.month
+        year = Heute.year
+        profile = LawnProfile(answers: OnboardingStore.load())
+        latest = checks.filter(\.countsForTraits).max { $0.date < $1.date }
+        let problems = Set(latest?.analysis?.problems.map(\.kind) ?? [])
+        tasks = CareCalendar.tasks(profile: profile, problems: problems, southern: Hemisphere.isSouthern())
+        markKeys = Set(marks.map(\.key))
+    }
+
+    var agenda: MonthAgenda { agenda(month) }
+
+    func agenda(_ wanted: Int) -> MonthAgenda {
+        var preferred: String?
+        if wanted == month, let analysis = latest?.analysis {
+            preferred = MainStep.make(analysis: analysis, profile: profile, month: month, southern: Hemisphere.isSouthern())?.task.id
+        }
+        return MonthAgenda.make(month: wanted, year: year, tasks: tasks, marks: markKeys, preferred: preferred)
+    }
+
+    /// Die Stelle, für die nachgesät wird; leer = ganzer Rasen.
+    var seedSpot: String { StepPlan.spot(of: latest) }
+
+    func plan(_ task: CareTask, wholeLawn: Bool) -> StepPlan? {
+        StepPlan.make(task, lawnArea: profile.area, spot: seedSpot, wholeLawn: wholeLawn)
+    }
+
+    func upcoming(limit: Int) -> [MonthLine] {
+        MonthLine.upcoming(from: month, year: year, tasks: tasks, marks: markKeys, limit: limit)
+    }
+
+    var doneCount: Int { tasks.filter { CareCalendar.isDone($0, marks: markKeys, year: year, month: month) }.count }
+
+    /// Wann ein Schritt in diesem Monat abgehakt wurde.
+    func doneDate(_ task: CareTask) -> Date? {
+        let key = CareCalendar.markKey(task, year: year, month: month)
+        return marks.first { $0.key == key }?.date
+    }
+}
+
+/// Haken setzen und wieder wegnehmen.
+@MainActor
+enum CareMarks {
+    static func set(_ task: CareTask, done: Bool, month: Int, year: Int, marks: [CareMark], context: ModelContext, badges: BadgeStore) {
+        let key = CareCalendar.markKey(task, year: year, month: month)
+        let known = marks.filter { $0.key == key }
+        if done, known.isEmpty {
+            context.insert(CareMark(key: key, date: Heute.now))
+            Haptics.success()
+        } else if !done {
+            for mark in known { context.delete(mark) }
+        }
         try? context.save()
-    }
-
-    private var history: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("home.history"), trailing: "\(checks.count)")
-            ForEach(checks.prefix(12)) { check in
-                NavigationLink(value: check.id) {
-                    HStack(spacing: 12) {
-                        LawnThumb(data: check.photo)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(check.headline.isEmpty ? T("home.history.untitled") : check.headline)
-                                .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                                .lineLimit(2).multilineTextAlignment(.leading)
-                            Text([check.date.formatted(date: .abbreviated, time: .omitted), check.spot].filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: check.mode == .weed ? "camera.macro" : "leaf")
-                            .foregroundStyle(check.mode == .weed ? theme.accentSecondary : theme.accent)
-                    }
-                    .padding(12)
-                    .cardSurface()
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    Button(role: .destructive) {
-                        context.delete(check)
-                        try? context.save()
-                    } label: { Label(T("common.delete"), systemImage: "trash") }
-                }
-            }
-        }
-    }
-}
-
-/// Kleines Schild „Wichtig für dich“.
-struct FocusTag: View {
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        Text(T("calendar.focus")).font(theme.font(.caption2, weight: .bold))
-            .foregroundStyle(theme.onAccent)
-            .padding(.horizontal, 6).padding(.vertical, 3)
-            .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 4))
-    }
-}
-
-/// Eine Stelle über die Zeit: erstes und letztes Foto nebeneinander, alle Befunde mit Datum.
-struct SpotDetailView: View {
-    @Environment(\.theme) private var theme
-    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
-    let spot: String
-    let onScan: () -> Void
-
-    private var spotChecks: [LawnCheck] { Spots.checks(spot, in: checks) }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let first = spotChecks.first, let last = spotChecks.last {
-                    HStack(spacing: 10) {
-                        photo(first, label: T("spot.before"))
-                        if spotChecks.count > 1 { photo(last, label: T("spot.now")) }
-                    }
-                }
-                Button(action: onScan) {
-                    Label(T("spot.followup"), systemImage: "camera.fill").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primary)
-                Text(T("spot.followup.free")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                if spotChecks.count >= 2 {
-                    Card { TraitHistory(checks: spotChecks.suffix(6).map { $0 }) }
-                }
-                ForEach(spotChecks.reversed()) { check in
-                    NavigationLink(value: check.id) {
-                        HStack {
-                            Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(theme.font(.subheadline, weight: .semibold))
-                            Text(check.headline).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                        }
-                        .padding(12)
-                        .cardSurface()
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 40)
-        }
-        .screenBackground()
-        .navigationTitle(spot)
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func photo(_ check: LawnCheck, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Group {
-                if let data = check.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    LawnThumb(data: nil, size: 160)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 200)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Text("\(label) · \(check.date.formatted(date: .abbreviated, time: .omitted))")
-                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-        }
-    }
-}
-
-/// Gespeicherten Befund ansehen.
-struct CheckDetailView: View {
-    let check: LawnCheck
-
-    var body: some View {
-        ScrollView {
-            if let analysis = check.analysis {
-                LawnReport(analysis: analysis, mode: check.mode, photo: check.photo.flatMap { UIImage(data: $0) }, previous: nil)
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 40)
-            }
-        }
-        .screenBackground()
-        .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let analysis = check.analysis {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot)) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel(T("share.finding.button"))
-                }
-            }
-        }
+        Achievements.evaluate(context: context, badges: badges)
     }
 }

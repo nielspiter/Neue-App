@@ -1,0 +1,114 @@
+{
+  "is_lawn": true,
+  "view": "spot",
+  "photo_quality": "good",
+  "reject_reason": "none",
+  "headline": "Moss and bare soil by the fence",
+  "traits": {
+    "density": {
+      "level": "weak",
+      "reason": "Open soil shows between the blades."
+    },
+    "color": {
+      "level": "fair",
+      "reason": "The grass is pale, the moss dark green."
+    },
+    "moss": {
+      "level": "weak",
+      "reason": "Moss cushions cover almost half the area."
+    },
+    "weeds": {
+      "level": "good",
+      "reason": "Hardly any other plants to see."
+    }
+  },
+  "share_affected": "half",
+  "problems": [
+    {
+      "kind": "moss",
+      "severity": "medium",
+      "title": "Moss",
+      "causes": [
+        {
+          "name": "too little light",
+          "likelihood": "likely",
+          "seen": "The moss grows only in the shade of the fence, hardly at all in the sun beside it.",
+          "check": "Count the hours of sun at this spot. Fewer than four a day is too little for normal lawn grass.",
+          "kind": "light"
+        },
+        {
+          "name": "compacted, damp soil",
+          "likelihood": "possible",
+          "seen": "The open soil looks smooth and trodden down.",
+          "check": "Push a spade in: if it goes in hard and water stands after rain, the soil is compacted.",
+          "kind": "compaction"
+        },
+        {
+          "name": "acid soil",
+          "likelihood": "less_likely",
+          "seen": "Cannot be seen in the photo.",
+          "check": "A soil test kit from the garden centre shows the pH. Only lime after that.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "bare soil",
+      "causes": [
+        {
+          "name": "too little light",
+          "likelihood": "likely",
+          "seen": "The gaps lie in the same strip of shade as the moss.",
+          "check": "Compare with a sunny spot: if the grass is dense there, light is the cause.",
+          "kind": "light"
+        }
+      ]
+    }
+  ],
+  "weeds": [
+    {
+      "name": "White clover",
+      "botanical": "Trifolium repens",
+      "confidence": "sure",
+      "spread": "some",
+      "indicator": "Clover often appears when the lawn lacks nitrogen.",
+      "solutions": [
+        {
+          "method": "care",
+          "step": "Mow higher, about 4 to 5 cm, so the grass gets denser"
+        },
+        {
+          "method": "natural",
+          "step": "Feed the lawn, then the grass crowds it out"
+        },
+        {
+          "method": "by_hand",
+          "step": "Tear up larger patches with a rake and overseed the gap"
+        }
+      ]
+    },
+    {
+      "name": "Dandelion",
+      "botanical": "Taraxacum officinale",
+      "confidence": "likely",
+      "spread": "single",
+      "indicator": "Dandelion likes rich, rather compacted soil.",
+      "solutions": [
+        {
+          "method": "by_hand",
+          "step": "Dig out with the whole root"
+        },
+        {
+          "method": "care",
+          "step": "Mow before it flowers so it doesn't seed itself"
+        }
+      ]
+    }
+  ],
+  "not_from_photo": [
+    "Only a soil test shows whether the soil is acid."
+  ],
+  "note": ""
+}

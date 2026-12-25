@@ -53,14 +53,6 @@ enum Material: String, CaseIterable, Identifiable {
 
     var step: Double { self == .lime ? 10 : 1 }
     var isWater: Bool { self == .water }
-    var symbol: String {
-        switch self {
-        case .fertilizer: return "leaf.fill"
-        case .seedRepair, .seedNew: return "circle.grid.cross.fill"
-        case .lime: return "testtube.2"
-        case .water: return "drop.fill"
-        }
-    }
 }
 
 /// Mengenrechner: rechnet nur auf dem Gerät, gleiche Eingabe ergibt immer dieselbe Zahl.
@@ -79,9 +71,15 @@ enum Calculator {
 
     /// Gesamtmenge lesbar: ab 1000 g in kg mit einer Nachkommastelle.
     static func format(_ material: Material, total: Double) -> String {
-        if material.isWater { return "\(Int(total)) l" }
-        if total >= 1000 { return (total / 1000).formatted(.number.precision(.fractionLength(1))) + " kg" }
-        return "\(Int(total)) g"
+        let parts = Self.parts(material, total: total)
+        return "\(parts.value) \(parts.unit)"
+    }
+
+    /// Zahl und Einheit getrennt, für die große Anzeige.
+    static func parts(_ material: Material, total: Double) -> (value: String, unit: String) {
+        if material.isWater { return ("\(Int(total))", "l") }
+        if total >= 1000 { return ((total / 1000).formatted(.number.precision(.fractionLength(1))), "kg") }
+        return ("\(Int(total))", "g")
     }
 }
 
@@ -98,6 +96,8 @@ struct CareTask: Identifiable, Equatable {
 
     var titleKey: String { "care.\(id)" }
     var detailKey: String { "care.\(id).d" }
+    /// Als Aufforderung auf der Startseite: „Jetzt nachsäen“.
+    var nowKey: String { "care.\(id).now" }
 }
 
 /// Erzeugt den Pflegekalender passend zum Rasen. Alles auf dem Gerät, ohne KI.
@@ -191,31 +191,64 @@ enum CareCalendar {
         task.months.map { ($0 - month + 12) % 12 }.min() ?? 0
     }
 
-    /// Nächster Termin für die Erinnerung: der 1. des nächsten passenden Monats um 9 Uhr.
-    static func nextReminderDate(for task: CareTask, after now: Date = .now, calendar: Calendar = .current) -> Date? {
-        let first = task.months.first ?? 1
-        var components = calendar.dateComponents([.year, .month], from: now)
-        guard let year = components.year, let month = components.month else { return nil }
-        components.day = 1
-        components.hour = 9
-        components.month = first
-        components.year = first > month ? year : year + 1
-        return calendar.date(from: components)
+    /// Zeitfenster einer Aufgabe: Monate in Folge gehören zusammen, Dezember und Januar auch.
+    /// Nachsäen [4, 5, 9] hat zwei Fenster: April bis Mai und September.
+    static func windows(_ months: [Int]) -> [[Int]] {
+        var runs: [[Int]] = []
+        for month in Set(months).sorted() {
+            if let last = runs.last?.last, month == last + 1 {
+                runs[runs.count - 1].append(month)
+            } else {
+                runs.append([month])
+            }
+        }
+        if runs.count > 1, runs.first?.first == 1, runs.last?.last == 12 {
+            let head = runs.removeFirst()
+            runs[runs.count - 1] += head
+        }
+        return runs
     }
 
-    static func isDone(_ task: CareTask, marks: Set<String>, year: Int) -> Bool {
-        marks.contains(CareMark.key(task.id, year))
+    /// Das Fenster, das in diesem Monat gilt; sonst das nächste im Jahr, sonst das letzte.
+    static func windowIndex(_ months: [Int], month: Int) -> Int {
+        let all = windows(months)
+        return all.firstIndex { $0.contains(month) }
+            ?? all.firstIndex { ($0.first ?? 0) > month }
+            ?? max(all.count - 1, 0)
+    }
+
+    /// Letzter Monat des Fensters, in dem dieser Monat liegt.
+    static func windowEnd(_ task: CareTask, month: Int) -> Int? {
+        let all = windows(task.months)
+        let index = windowIndex(task.months, month: month)
+        return all.indices.contains(index) ? all[index].last : nil
+    }
+
+    /// Termine für Erinnerungen: je Zeitfenster der nächste Monatserste um 9 Uhr, an dem es beginnt.
+    static func reminderDates(for task: CareTask, after now: Date, calendar: Calendar = .current) -> [Date] {
+        let today = calendar.dateComponents([.year, .month], from: now)
+        guard let year = today.year, let month = today.month else { return [] }
+        return windows(task.months).compactMap { window in
+            guard let first = window.first else { return nil }
+            return calendar.date(from: DateComponents(year: first > month ? year : year + 1, month: first, day: 1, hour: 9))
+        }
+    }
+
+    /// Erledigt gilt je Zeitfenster: Nachsäen im April hakt den September nicht mit ab.
+    static func isDone(_ task: CareTask, marks: Set<String>, year: Int, month: Int) -> Bool {
+        marks.contains(markKey(task, year: year, month: month))
+    }
+
+    static func markKey(_ task: CareTask, year: Int, month: Int) -> String {
+        CareMark.key(task.id, year, window: windowIndex(task.months, month: month))
     }
 }
 
-/// Der eine Hauptschritt nach einem Befund: Aufgabe aus dem Kalender, Zeitfenster und Menge, auf dem Gerät gewählt.
+/// Der eine Hauptschritt nach einem Befund: Aufgabe aus dem Kalender und Zeitfenster, auf dem Gerät gewählt.
 struct MainStep: Equatable {
     let task: CareTask
     /// Monate bis zum Zeitfenster (0 = jetzt).
     let monthsAway: Int
-    /// Menge für die eigene Fläche, falls die Aufgabe eine hat.
-    let amount: String?
-    let perSquareMeter: Double?
 
     /// Welche Kalender-Aufgabe zu welchem Problem passt (in Reihenfolge der Vorliebe).
     static let taskFor: [String: [String]] = [
@@ -246,21 +279,10 @@ struct MainStep: Equatable {
                 let l = CareCalendar.monthsUntil(lhs.element, from: month), r = CareCalendar.monthsUntil(rhs.element, from: month)
                 return l != r ? l < r : lhs.offset < rhs.offset
             })?.element {
-                return build(best, profile: profile, month: month)
+                return MainStep(task: best, monthsAway: CareCalendar.monthsUntil(best, from: month))
             }
         }
         return nil
-    }
-
-    static func build(_ task: CareTask, profile: LawnProfile, month: Int) -> MainStep {
-        var amount: String?
-        var per: Double?
-        if let material = task.material, !(task.id == "soil_test") {
-            per = PackValue.value(material)
-            let result = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area)
-            amount = Calculator.format(material, total: result.total)
-        }
-        return MainStep(task: task, monthsAway: CareCalendar.monthsUntil(task, from: month), amount: amount, perSquareMeter: per)
     }
 }
 

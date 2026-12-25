@@ -1,228 +1,262 @@
 import SwiftUI
 import PhotoCore
 
-/// Farbe und Symbol je Stufe eines Merkmals.
-extension TraitLevel {
-    var color: Color {
-        switch self {
-        case .good: return Color(hex: 0x2F7D1E)
-        case .fair: return Color(hex: 0xC99A1A)
-        case .weak: return Color(hex: 0xB5562A)
-        case .notVisible: return Color.secondary
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .good: return "checkmark.circle.fill"
-        case .fair: return "minus.circle.fill"
-        case .weak: return "exclamationmark.circle.fill"
-        case .notVisible: return "eye.slash"
-        }
+extension LawnAnalysis {
+    /// Kurz für Zeilen: die ersten zwei Probleme, sonst die Überschrift.
+    var shortFinding: String {
+        problems.isEmpty ? headline : problems.prefix(2).map(\.title).joined(separator: ", ").capitalizedFirst
     }
 }
 
-/// Vier Merkmale des Rasens als Grashalme in Stufen (keine Zahl), darunter je ein Satz „woran erkannt“.
-struct TraitBoard: View {
-    @Environment(\.theme) private var theme
+/// Stufe eines Merkmals als drei Felder: je mehr gefüllt, desto besser. Ohne Farben, die etwas behaupten.
+struct LevelBar: View {
+    let level: TraitLevel
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(1...3, id: \.self) { step in
+                Capsule().fill(step <= level.rank ? Rasen.ink : Rasen.line).frame(width: 22, height: 8)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Die vier Merkmale untereinander: Name, Stufe als Wort und Balken, darunter woran erkannt.
+struct TraitRows: View {
     let traits: LawnTraits
-    var showsReasons = true
-
-    @State private var grown = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .bottom, spacing: 12) {
-                ForEach(traits.all.indices, id: \.self) { index in
-                    let key = traits.all[index].key
-                    let trait = traits.all[index].trait
-                    VStack(spacing: 6) {
-                        ZStack(alignment: .bottom) {
-                            BladeShape().fill(Color.secondary.opacity(0.12))
-                            BladeShape()
-                                .fill(LinearGradient(colors: [trait.level.color, trait.level.color.opacity(0.6)], startPoint: .bottom, endPoint: .top))
-                                .frame(height: 84 * (grown ? trait.level.height : 0.05))
-                        }
-                        .frame(height: 84)
-                        Text(T("trait.\(key)")).font(theme.font(.caption, weight: .bold))
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(T("level.\(trait.level.rawValue)")).font(theme.font(.caption2))
-                            .foregroundStyle(trait.level.color)
-                            .lineLimit(1).minimumScaleFactor(0.7)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(traits.all.enumerated()), id: \.offset) { index, item in
+                if index > 0 { Hairline() }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) {
+                        Text(T("trait.\(item.key)")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        Spacer(minLength: 0)
+                        Text(T("level.\(item.trait.level.rawValue)")).font(.subheadline).foregroundStyle(Rasen.mute)
+                        LevelBar(level: item.trait.level)
                     }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(T("trait.\(key)")): \(T("level.\(trait.level.rawValue)"))")
-                }
-            }
-            if showsReasons {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(traits.all.indices, id: \.self) { index in
-                        let item = traits.all[index]
-                        if item.trait.level != .notVisible && !item.trait.reason.isEmpty {
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Image(systemName: item.trait.level.symbol).foregroundStyle(item.trait.level.color)
-                                    .font(.caption)
-                                Text("\(T("trait.\(item.key)")): ").font(theme.font(.footnote, weight: .semibold))
-                                    + Text(item.trait.reason).font(theme.font(.footnote))
-                            }
-                        }
+                    if item.trait.level != .notVisible, !item.trait.reason.isEmpty {
+                        Text(item.trait.reason).font(.subheadline).foregroundStyle(Rasen.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .combine)
             }
         }
-        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.15)) { grown = true } }
     }
 }
 
-/// Verlauf der Merkmale: Zeilen = Merkmale, Spalten = Prüfungen (älteste links), Punkte in der Farbe der Stufe.
+/// Verlauf der Merkmale: Zeilen = Merkmale, Säulen = Fotos (ältestes links), höher = besser.
 struct TraitHistory: View {
-    @Environment(\.theme) private var theme
     let checks: [LawnCheck]
+    private static let keys = ["density", "color", "moss", "weeds"]
 
-    private var columns: [(date: Date, traits: LawnTraits)] {
-        checks.compactMap { check in check.analysis.map { (date: check.date, traits: $0.traits) } }
+    private struct Column: Identifiable {
+        let id: UUID
+        let date: Date
+        let levels: [String: TraitLevel]
+    }
+
+    private var columns: [Column] {
+        checks.compactMap { check in
+            check.analysis.map { analysis in
+                Column(id: check.id, date: check.date,
+                       levels: Dictionary(uniqueKeysWithValues: analysis.traits.all.map { ($0.key, $0.trait.level) }))
+            }
+        }
     }
 
     var body: some View {
-        let cols = columns
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(["density", "color", "moss", "weeds"], id: \.self) { key in
-                HStack(spacing: 8) {
-                    Text(T("trait.\(key)")).font(theme.font(.caption, weight: .semibold))
-                        .frame(width: 74, alignment: .leading)
+        let columns = columns
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Self.keys, id: \.self) { key in
+                HStack(alignment: .bottom, spacing: 8) {
+                    Text(T("trait.\(key)")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                    ForEach(cols.indices, id: \.self) { index in
-                        let level = cols[index].traits.all.first { $0.key == key }?.trait.level ?? .notVisible
-                        Circle().fill(level.color.opacity(level == .notVisible ? 0.25 : 1))
-                            .frame(width: 14, height: 14)
-                            .frame(maxWidth: .infinity)
+                        .frame(width: 84, alignment: .leading)
+                    ForEach(columns) { column in
+                        bar(column.levels[key] ?? .notVisible)
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("trait.\(key)"))
+                .accessibilityValue(columns.map { T("level.\(($0.levels[key] ?? .notVisible).rawValue)") }.joined(separator: ", "))
             }
             HStack(spacing: 8) {
-                Color.clear.frame(width: 74, height: 1)
-                ForEach(cols.indices, id: \.self) { index in
-                    Text(cols[index].date.formatted(.dateTime.day().month(.abbreviated)))
-                        .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Color.clear.frame(width: 84, height: 1)
+                ForEach(columns) { column in
+                    Text(column.date.formatted(.dateTime.day().month(.abbreviated)))
+                        .font(.caption).foregroundStyle(Rasen.mute)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 }
             }
+            .accessibilityHidden(true)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func bar(_ level: TraitLevel) -> some View {
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
+            .fill(level == .notVisible ? Rasen.line : Rasen.ink)
+            .frame(maxWidth: 28)
+            .frame(height: level == .notVisible ? 3 : CGFloat(level.rank) * 9)
+            .frame(maxWidth: .infinity)
+            .frame(height: 28, alignment: .bottom)
+    }
+}
+
+/// Nummerierte Zeile mit Wert rechts („2 Schattenrasen nachsäen 200 g“).
+struct NumberedRow: View {
+    let number: Int
+    let text: String
+    var value: String = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        layout {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("\(number)").foregroundStyle(Rasen.mute).monospacedDigit().frame(minWidth: 14, alignment: .leading)
+                Text(text).foregroundStyle(Rasen.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            if !value.isEmpty { Text(value).fontWeight(.semibold).monospacedDigit().foregroundStyle(Rasen.ink) }
+        }
+        .font(.body)
+        .padding(.vertical, 8)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Spitz zulaufender Halm.
-struct BladeShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + rect.width * 0.18, y: rect.maxY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX + rect.width * 0.08, y: rect.minY),
-                          control: CGPoint(x: rect.minX + rect.width * 0.1, y: rect.midY))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX - rect.width * 0.18, y: rect.maxY),
-                          control: CGPoint(x: rect.maxX - rect.width * 0.05, y: rect.midY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Zeile mit kleinem Symbol vorne.
-
-struct BulletRow: View {
-    @Environment(\.theme) private var theme
-    let text: String
-    var symbol = "circle.fill"
-    var tint: Color?
+/// Alles zu einem Unkraut: wie sicher, was es über den Boden sagt, was hilft. Ohne Gift.
+struct WeedInfo: View {
+    let weed: Weed
+    var showsName = true
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: symbol)
-                .font(.caption)
-                .foregroundStyle(tint ?? theme.accent)
-                .frame(width: 18)
-            Text(text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-    }
-}
-
-/// Lösungsweg für ein Unkraut: biologisch, von Hand, Pflege. Ohne Gift.
-struct SolutionLadder: View {
-    @Environment(\.theme) private var theme
-    let solutions: [WeedSolution]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(solutions.enumerated()), id: \.offset) { index, solution in
-                HStack(alignment: .top, spacing: 12) {
-                    Text("\(index + 1)")
-                        .font(theme.font(.footnote, weight: .heavy))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 24, height: 24)
-                        .background(index == 0 ? theme.accent : theme.accent.opacity(0.55), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label(T("method.\(solution.kind.rawValue)"), systemImage: solution.kind.symbol)
-                            .font(theme.font(.caption, weight: .bold))
-                            .foregroundStyle(theme.accent)
-                        Text(solution.step).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            if showsName {
+                Text(weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if !weed.botanical.isEmpty { Text(weed.botanical).font(.subheadline).italic().foregroundStyle(Rasen.mute) }
+            Text("\(T("confidence.\(weed.confidence)")), \(T("spread.\(weed.spread)"))").font(.subheadline).foregroundStyle(Rasen.mute)
+            if !weed.indicator.isEmpty {
+                Text(weed.indicator).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(weed.solutions.enumerated()), id: \.offset) { index, solution in
+                    if index > 0 { Hairline() }
+                    VStack(alignment: .leading, spacing: 0) {
+                        NumberedRow(number: index + 1, text: solution.step)
+                        Text(T("method.\(solution.kind.rawValue)")).font(.footnote).foregroundStyle(Rasen.mute)
+                            .padding(.leading, 26).padding(.bottom, 10)
                     }
                 }
             }
-            Label(T("weeds.nochem"), systemImage: "hand.raised.fill")
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
-                .padding(.top, 2)
+            .padding(.top, 8)
+            Text(T("weeds.nochem")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 6)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Kleines Foto oder Platzhalter.
+/// Quadratisches Foto; ohne Foto ein Stück Rasen.
 struct LawnThumb: View {
-    @Environment(\.theme) private var theme
     let data: Data?
-    var size: CGFloat = 56
+    var size: CGFloat = 48
 
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                ZStack {
-                    LinearGradient(colors: [theme.accent.opacity(0.8), theme.accent.opacity(0.45)], startPoint: .top, endPoint: .bottom)
-                    Image(systemName: "leaf.fill").foregroundStyle(.white.opacity(0.85))
-                }
+                GrassImage(shape: .year(current: 13, progress: 0, wide: size / 12), width: size * 4, height: size + 16)
+                    .frame(width: size, height: size)
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 
-/// Einblenden mit Verzögerung.
-extension View {
-    func rise(_ visible: Bool, delay: Double = 0) -> some View {
-        opacity(visible ? 1 : 0)
-            .offset(y: visible ? 0 : 16)
-            .animation(.spring(response: 0.55, dampingFraction: 0.85).delay(delay), value: visible)
+/// Breites Foto mit runden Ecken; in den Beispieldaten mit Schild.
+struct WidePhoto: View {
+    let data: Data?
+    var height: CGFloat = 136
+    var showsExample = DemoPhoto.isSeeded
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .overlay {
+                if let data, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    GeometryReader { proxy in
+                        GrassImage(shape: .year(current: 13, progress: 0, wide: 20), width: proxy.size.width, height: height + 20)
+                            .offset(y: -8)
+                    }
+                }
+            }
+            .overlay(alignment: .bottomLeading) { if showsExample { ExampleTag() } }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
-/// Erster Buchstabe groß ("märz" → "März").
+/// Zwischenüberschrift auf einer Seite.
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Erinnern am Monatsanfang, im Kalender und auf „Ich“.
+struct ReminderToggle: View {
+    let tasks: [CareTask]
+    @AppStorage(CareReminders.storageKey) private var isOn = false
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("calendar.reminders")).font(.body).foregroundStyle(Rasen.ink)
+                Text(T("calendar.reminders.d")).font(.footnote).foregroundStyle(Rasen.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Rasen.halm)
+        .padding(.vertical, 10)
+        .onChange(of: isOn) { _, on in
+            if on { CareReminders.schedule(tasks) } else { CareReminders.cancelAll() }
+        }
+    }
+}
+
+/// Erster Buchstabe groß („märz“ wird „März“).
 extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
-/// Monatsname kurz und lang in der Sprache des Geräts.
+/// Monatsnamen in der Sprache der App.
 enum MonthName {
-    static func short(_ month: Int) -> String {
-        let symbols = Calendar.current.shortStandaloneMonthSymbols
-        return symbols[max(0, min(11, month - 1))].capitalizedFirst
-    }
+    private static func pick(_ symbols: [String], _ month: Int) -> String { symbols[max(0, min(11, month - 1))].capitalizedFirst }
 
-    static func long(_ month: Int) -> String {
-        let symbols = Calendar.current.standaloneMonthSymbols
-        return symbols[max(0, min(11, month - 1))].capitalizedFirst
-    }
+    static func long(_ month: Int) -> String { pick(Calendar.current.standaloneMonthSymbols, month) }
+    static func letter(_ month: Int) -> String { pick(Calendar.current.veryShortStandaloneMonthSymbols, month) }
 }

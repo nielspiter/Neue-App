@@ -17,6 +17,24 @@ const PROBLEMS = [
   "other",
 ] as const;
 
+/** Art der Ursache; die App wählt damit den passenden Rat (z. B. Schattenrasen bei zu wenig Licht). */
+const CAUSES = [
+  "light",
+  "compaction",
+  "wet",
+  "acid_soil",
+  "nutrients",
+  "drought",
+  "heat",
+  "mowing",
+  "wear",
+  "animals",
+  "pests",
+  "disease",
+  "age",
+  "other",
+] as const;
+
 const LEVEL = oneOf("good", "fair", "weak", "not_visible");
 const trait = obj({ level: LEVEL, reason: str });
 
@@ -48,6 +66,7 @@ export const recipe: AnalysisRecipe = {
             likelihood: oneOf("likely", "possible", "less_likely"),
             seen: str,
             check: str,
+            kind: oneOf(...CAUSES),
           }),
         ),
       }),
@@ -84,7 +103,7 @@ Fields:
 - headline: one plain sentence, max 80 characters, about what you see (e.g. "Moosiger Streifen im Schatten am Zaun").
 - traits: density (closed sward), color (even fresh green), moss, weeds. level "good", "fair", "weak", or "not_visible" if the photo does not show it (e.g. a weed close-up). For moss and weeds "good" means little or none. reason: one short sentence naming what you see.
 - share_affected: rough share of the visible lawn that is affected: "none", "small", "quarter", "half", "most".
-- problems: 0 to 3 visible problems, most important first. title: short plain name. causes: 2 or 3 possible causes, ordered by likelihood ("likely", "possible", "less_likely"; never more certain than "likely"). seen: what in the photo points to it. check: how the owner can tell this cause apart in one short sentence.
+- problems: 0 to 3 visible problems, most important first. title: short plain name. causes: 2 or 3 possible causes, ordered by likelihood ("likely", "possible", "less_likely"; never more certain than "likely"). seen: what in the photo points to it. check: how the owner can tell this cause apart in one short sentence. kind: the category of the cause: "light" (too little light), "compaction", "wet", "acid_soil", "nutrients", "drought", "heat", "mowing", "wear" (foot traffic, play), "animals" (dog urine, moles), "pests" (grubs), "disease" (fungus), "age" (thatch, old turf) or "other".
 - weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts.
 - not_from_photo: 0 to 3 short sentences about what cannot be judged from this photo and how to find out.
 - note: one short sentence about what limited the assessment, or an empty string.

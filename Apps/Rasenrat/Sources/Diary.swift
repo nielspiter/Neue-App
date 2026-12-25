@@ -44,27 +44,26 @@ struct DiaryItem: Identifiable, Equatable {
     let date: Date
     let title: String
     let note: String
-    let symbol: String
     /// Nur eigene Einträge lassen sich löschen.
     let entryID: UUID?
 
     static func merge(marks: [CareMark], entries: [DiaryEntry]) -> [DiaryItem] {
         let fromMarks = marks.map { mark in
             DiaryItem(id: "m-" + mark.key, date: mark.date, title: T("care.\(CareMark.taskID(of: mark.key))"),
-                      note: "", symbol: "checkmark.circle.fill", entryID: nil)
+                      note: "", entryID: nil)
         }
         let fromEntries = entries.map { entry in
             DiaryItem(id: "e-" + entry.id.uuidString, date: entry.date, title: T("diary.kind.\(entry.kind.rawValue)"),
-                      note: entry.note, symbol: entry.kind.symbol, entryID: entry.id)
+                      note: entry.note, entryID: entry.id)
         }
         return (fromMarks + fromEntries).sorted { $0.date > $1.date }
     }
 }
 
 extension CareMark {
-    /// Aufgabe aus dem Schlüssel „feed_spring-2026“.
+    /// Aufgabe aus dem Schlüssel „feed_spring-2026“ oder „overseed-w1-2026“.
     static func taskID(of key: String) -> String {
-        key.split(separator: "-").dropLast().joined(separator: "-")
+        key.split(separator: "-").first.map(String.init) ?? key
     }
 }
 
@@ -73,7 +72,7 @@ struct DiaryEntrySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var kind: DiaryKind = .mow
-    @State private var date: Date = .now
+    @State private var date: Date = Heute.now
     @State private var note: String = ""
 
     var body: some View {
@@ -85,7 +84,7 @@ struct DiaryEntrySheet: View {
                             Label(T("diary.kind.\(kind.rawValue)"), systemImage: kind.symbol).tag(kind)
                         }
                     }
-                    DatePicker(T("diary.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                    DatePicker(T("diary.date"), selection: $date, in: ...Heute.now, displayedComponents: .date)
                     TextField(T("diary.note.placeholder"), text: $note, axis: .vertical)
                         .lineLimit(1...4)
                 } footer: {
@@ -178,6 +177,8 @@ struct Backup: Codable, Equatable {
     var marks: [Mark] = []
     var entries: [Entry] = []
     var packValues: [String: Double] = [:]
+    /// Größe der Stellen; fehlt in älteren Sicherungen.
+    var spotAreas: [String: Double]?
 
     struct Counts: Equatable {
         var checks = 0
@@ -214,6 +215,7 @@ struct Backup: Codable, Equatable {
             Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note)
         }
         backup.packValues = PackValue.all
+        backup.spotAreas = SpotArea.all
         return backup
     }
 
@@ -251,10 +253,7 @@ struct Backup: Codable, Equatable {
             counts.checks += 1
         }
         for item in marks where !haveMarks.contains(item.key) {
-            let mark = CareMark(taskID: CareMark.taskID(of: item.key), year: 0)
-            mark.key = item.key
-            mark.date = item.date
-            context.insert(mark)
+            context.insert(CareMark(key: item.key, date: item.date))
             counts.marks += 1
         }
         for item in entries where !haveEntries.contains(item.id) {
@@ -269,6 +268,8 @@ struct Backup: Codable, Equatable {
             OnboardingStore.save(current)
         }
         PackValue.restore(packValues)
+        SpotArea.restore(spotAreas ?? [:])
+        Stand.bump()
         try? context.save()
         return counts
     }
@@ -285,9 +286,9 @@ enum FindingText {
         lines.append(analysis.headline)
         for problem in analysis.problems {
             lines.append("")
-            lines.append(problem.title)
+            lines.append(problem.title.capitalizedFirst)
             for cause in problem.causes {
-                lines.append("• " + cause.name + " (" + T("likelihood.\(cause.level.rawValue)") + ")")
+                lines.append("• " + cause.name.capitalizedFirst + " (" + T("likelihood.\(cause.level.rawValue)") + ")")
                 if !cause.check.isEmpty { lines.append("  " + T("share.finding.check") + " " + cause.check) }
             }
         }

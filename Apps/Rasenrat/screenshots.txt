@@ -1,18 +1,34 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-rasen -shotStage 0 -shotQuestion 1
-1-fragebogen-sorgen -shotStage 0 -shotQuestion 3
-2-rasenplan -shotStage 1
-3-start -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-kalender -shotStage 2 -seedDemo YES -startTab calendar
-5-rechner -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES
-3-stelle -shotStage 2 -seedDemo YES -shotSpot YES
-6-unkraut -shotStage 2 -seedDemo YES -startTab weeds
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# 01 bis 10 heißen wie die Bilder des Meisterentwurfs. Heute ist überall der 11. September 2027.
+light
+# Leere Seiten zuerst; -seedDemo ersetzt danach alles durch die Beispiele.
+00-leer-rasen -shotStage 2 -seedEmpty YES -shotDate 2027-09-11
+00b-leer-kalender -shotStage 2 -seedEmpty YES -startTab calendar -shotDate 2027-09-11
+00c-leer-unkraut -shotStage 2 -seedEmpty YES -startTab weeds -shotDate 2027-09-11
+00d-monat-pause -shotStage 2 -seedEmpty YES -shotDate 2027-08-11
+01-einstieg -shotStage 0 -shotDate 2027-09-11
+01b-fragebogen -shotStage 0 -shotQuestion 2 -shotDate 2027-09-11
+01c-rasenplan -shotStage 1 -shotDate 2027-09-11
+02-rasen -shotStage 2 -seedDemo YES -shotDate 2027-09-11
+03-nachsaeen -shotStage 2 -seedDemo YES -shotStep overseed -shotDate 2027-09-11
+03b-herbstduenger -shotStage 2 -seedDemo YES -shotStep feed_autumn -shotDate 2027-09-11
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11
+04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotDate 2027-09-11
+04c-stelle -shotStage 2 -seedDemo YES -shotSpot YES -shotDate 2027-09-11
+05-kalender -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11
+05b-rechner -shotStage 2 -seedDemo YES -startTab calendar -shotCalc YES -shotDate 2027-09-11
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11
+07-rasen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07c-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07d-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07e-einstieg-groesste-schrift -shotStage 0 -shotDate 2027-09-11 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-kalender-dunkel -shotStage 2 -seedDemo YES -startTab calendar
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8-start-dunkel -shotStage 2 -seedDemo YES
+08-rasen-dunkel -shotStage 2 -seedDemo YES -shotDate 2027-09-11
+08b-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2027-09-11
+08c-kalender-dunkel -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11
+light
+09-ich -shotStage 2 -seedDemo YES -startTab profile -shotDate 2027-09-11
+10-unkraut -shotStage 2 -seedDemo YES -startTab weeds -shotDate 2027-09-11
+11-rasen-englisch -shotStage 2 -seedDemo YES -shotDate 2027-09-11 -AppleLanguages (en)
+11b-kalender-englisch -shotStage 2 -seedDemo YES -startTab calendar -shotDate 2027-09-11 -AppleLanguages (en)
+11c-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2027-09-11 -AppleLanguages (en)

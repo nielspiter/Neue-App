@@ -1,39 +1,56 @@
 {
   "is_lawn": true,
-  "view": "overview",
+  "view": "spot",
   "photo_quality": "good",
   "reject_reason": "none",
-  "headline": "Dichter Rasen, aber Moos und Klee im Schatten am Zaun",
+  "headline": "Moos und kahle Erde am Zaun",
   "traits": {
-    "density": { "level": "fair", "reason": "Am Zaun sieht man zwischen den Halmen die Erde durch." },
-    "color": { "level": "good", "reason": "Gleichmäßig sattes Grün, keine gelben Spitzen." },
-    "moss": { "level": "weak", "reason": "Ein breiter Streifen Moos im Schatten des Zauns." },
-    "weeds": { "level": "fair", "reason": "Einige Kleepolster und zwei Löwenzahn-Rosetten." }
+    "density": { "level": "weak", "reason": "Zwischen den Halmen liegt offene Erde." },
+    "color": { "level": "fair", "reason": "Das Gras ist blass, das Moos dunkelgrün." },
+    "moss": { "level": "weak", "reason": "Moospolster auf fast der Hälfte der Fläche." },
+    "weeds": { "level": "good", "reason": "Kaum andere Pflanzen zu sehen." }
   },
-  "share_affected": "quarter",
+  "share_affected": "half",
   "problems": [
     {
       "kind": "moss",
       "severity": "medium",
-      "title": "Moos im Schatten am Zaun",
+      "title": "Moos",
       "causes": [
         {
-          "name": "Zu wenig Licht",
+          "name": "zu wenig Licht",
           "likelihood": "likely",
-          "seen": "Das Moos wächst genau im Schattenstreifen des Zauns, in der Sonne kaum.",
-          "check": "Beobachte, wie viele Stunden am Tag dort Sonne hinkommt. Unter vier Stunden ist zu wenig für normalen Rasen."
+          "seen": "Das Moos wächst nur im Schatten des Zauns, daneben in der Sonne kaum.",
+          "check": "Zähl die Sonnenstunden an der Stelle. Unter vier am Tag ist zu wenig für normalen Rasen.",
+          "kind": "light"
         },
         {
-          "name": "Verdichteter, feuchter Boden",
+          "name": "verdichteter, feuchter Boden",
           "likelihood": "possible",
-          "seen": "Der Streifen liegt am Weg, wo oft gelaufen wird.",
-          "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet."
+          "seen": "Die offene Erde wirkt glatt und festgetreten.",
+          "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet.",
+          "kind": "compaction"
         },
         {
-          "name": "Saurer Boden",
+          "name": "saurer Boden",
           "likelihood": "less_likely",
           "seen": "Am Foto nicht zu erkennen.",
-          "check": "Ein Bodentest aus dem Gartenmarkt zeigt den pH-Wert. Erst danach kalken."
+          "check": "Ein Bodentest aus dem Gartenmarkt zeigt den pH-Wert. Erst danach kalken.",
+          "kind": "acid_soil"
+        }
+      ]
+    },
+    {
+      "kind": "bare_patches",
+      "severity": "medium",
+      "title": "kahle Erde",
+      "causes": [
+        {
+          "name": "zu wenig Licht",
+          "likelihood": "likely",
+          "seen": "Die Lücken liegen im selben Schattenstreifen wie das Moos.",
+          "check": "Vergleiche mit einer sonnigen Stelle: Ist das Gras dort dicht, liegt es am Licht.",
+          "kind": "light"
         }
       ]
     }
@@ -47,7 +64,7 @@
       "indicator": "Klee kommt oft, wenn dem Rasen Stickstoff fehlt.",
       "solutions": [
         { "method": "care", "step": "Höher mähen, etwa 4 bis 5 cm, damit das Gras dichter wird" },
-        { "method": "natural", "step": "Mit Rasendünger stärken, dann verdrängt das Gras den Klee" },
+        { "method": "natural", "step": "Düngen, dann verdrängt ihn das Gras" },
         { "method": "by_hand", "step": "Größere Polster mit dem Rechen aufreißen und die Lücke nachsäen" }
       ]
     },
@@ -58,8 +75,7 @@
       "spread": "single",
       "indicator": "Löwenzahn mag nährstoffreiche, eher verdichtete Böden.",
       "solutions": [
-        { "method": "by_hand", "step": "Nach Regen mit dem Unkrautstecher samt langer Pfahlwurzel ausstechen" },
-        { "method": "natural", "step": "Das Loch sofort mit Erde und Rasensamen füllen" },
+        { "method": "by_hand", "step": "Mit der ganzen Wurzel ausstechen" },
         { "method": "care", "step": "Vor der Blüte mähen, damit er sich nicht aussät" }
       ]
     }

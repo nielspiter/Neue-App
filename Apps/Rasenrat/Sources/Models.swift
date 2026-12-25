@@ -67,12 +67,6 @@ struct LawnTraits: Codable, Equatable {
         [(key: "density", trait: density), (key: "color", trait: color), (key: "moss", trait: moss), (key: "weeds", trait: weeds)]
     }
 
-    /// Schwächstes sichtbares Merkmal (für den Hinweis „hier anfangen“), `nil` wenn alles gut oder nicht sichtbar.
-    var weakest: String? {
-        let visible = all.filter { $0.trait.level != .notVisible && $0.trait.level != .good }
-        return visible.min { $0.trait.level.rank < $1.trait.level.rank }?.key
-    }
-
     var allGood: Bool { all.allSatisfy { $0.trait.level == .good } }
 }
 
@@ -99,16 +93,6 @@ enum TraitLevel: String, Codable, Equatable {
         case .notVisible: return 0
         }
     }
-
-    /// Höhe des Grashalms in der Anzeige (0 bis 1).
-    var height: Double {
-        switch self {
-        case .good: return 1
-        case .fair: return 0.62
-        case .weak: return 0.3
-        case .notVisible: return 0.08
-        }
-    }
 }
 
 struct LawnProblem: Codable, Equatable, Hashable, Identifiable {
@@ -128,6 +112,8 @@ struct Cause: Codable, Equatable, Hashable {
     var likelihood: String
     var seen: String
     var check: String
+    /// Art der Ursache („light“, „compaction“ …). Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
+    var kind: String?
 
     var level: Likelihood { Likelihood(rawValue: likelihood) ?? .possible }
 }
@@ -158,14 +144,6 @@ struct WeedSolution: Codable, Equatable, Hashable {
 enum WeedMethod: String, CaseIterable {
     case natural, byHand = "by_hand", care
 
-    var symbol: String {
-        switch self {
-        case .natural: return "leaf.fill"
-        case .byHand: return "hand.raised.fill"
-        case .care: return "arrow.triangle.2.circlepath"
-        }
-    }
-
     var order: Int { WeedMethod.allCases.firstIndex(of: self) ?? 0 }
 
     static func ordered(_ solutions: [WeedSolution]) -> [WeedSolution] {
@@ -187,23 +165,6 @@ enum Severity: String {
 enum ProblemKind: String, CaseIterable {
     case moss, weeds, barePatches = "bare_patches", yellowing, brownPatches = "brown_patches", fungus, grubs
     case thatch, compaction, dogUrine = "dog_urine", drought, tooMuchShade = "too_much_shade", mowing, other
-
-    var symbol: String {
-        switch self {
-        case .moss: return "aqi.medium"
-        case .weeds: return "camera.macro"
-        case .barePatches: return "circle.dashed"
-        case .yellowing, .brownPatches, .dogUrine: return "drop.halffull"
-        case .fungus: return "circle.hexagongrid.fill"
-        case .grubs: return "ladybug.fill"
-        case .thatch: return "line.3.horizontal.decrease"
-        case .compaction: return "square.stack.3d.down.forward.fill"
-        case .drought: return "sun.max.fill"
-        case .tooMuchShade: return "cloud.sun.fill"
-        case .mowing: return "scissors"
-        case .other: return "questionmark.circle"
-        }
-    }
 }
 
 // MARK: - Profil aus dem Fragebogen
@@ -307,15 +268,19 @@ final class LawnCheck {
     var countsForTraits: Bool { mode == .lawn && !(analysis?.isWeedPhoto ?? false) }
 }
 
-/// Ein erledigter Schritt im Pflegekalender, je Jahr.
+/// Ein erledigter Schritt im Pflegekalender, je Jahr und Zeitfenster.
 @Model
 final class CareMark {
     var key: String = ""
     var date: Date = Date.now
 
-    init(taskID: String, year: Int) {
-        self.key = CareMark.key(taskID, year)
+    init(key: String, date: Date) {
+        self.key = key
+        self.date = date
     }
 
-    static func key(_ taskID: String, _ year: Int) -> String { "\(taskID)-\(year)" }
+    /// „feed_spring-2026“; ab dem zweiten Zeitfenster im Jahr „overseed-w1-2026“.
+    static func key(_ taskID: String, _ year: Int, window: Int = 0) -> String {
+        window == 0 ? "\(taskID)-\(year)" : "\(taskID)-w\(window)-\(year)"
+    }
 }

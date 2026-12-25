@@ -2,123 +2,196 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis direkt nach dem Foto. Speichert den Befund (je Stelle) und zeigt den Bericht.
+/// Ergebnis direkt nach dem Foto: speichert den Befund (je Stelle) und zeigt, was hilft.
 struct CheckResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @AppStorage(Stand.key) private var stand = 0
 
     let image: UIImage
     let analysis: LawnAnalysis
     let mode: CheckMode
     /// Vorgewählte Stelle (Nachkontrolle), leer = ganzer Rasen.
     let initialSpot: String
-    let previous: LawnCheck?
     let isDemo: Bool
     let onRetake: () -> Void
     /// Schließen; optional danach einen Bereich zeigen ("calendar", "weeds").
     let onDone: (String?) -> Void
 
+    @State private var path: [Route] = []
     @State private var saved: LawnCheck?
     @State private var spot = ""
     @State private var askNewSpot = false
     @State private var newSpot = ""
 
+    private var isWeed: Bool { mode == .weed || analysis.isWeedPhoto }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
-                if analysis.isUsable {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 18) {
-                            if isDemo { DemoPill() }
-                            if mode == .lawn && !analysis.isWeedPhoto { spotRow }
-                            LawnReport(analysis: analysis, mode: mode, photo: image, previous: previous?.analysis)
-                            nextButtons
-                        }
-                        .padding(.horizontal, 18)
-                        .padding(.bottom, 30)
-                    }
-                } else {
-                    EmptyStateView(systemImage: "leaf", title: T("result.none.title"),
-                                   message: rejectText,
-                                   actionTitle: T("result.retake"), action: onRetake)
-                }
+                if analysis.isUsable { usable } else { rejected }
             }
-            .screenBackground()
-            .navigationTitle(mode == .weed ? T("result.title.weed") : T("result.title.lawn"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(nil) }
-                }
-            }
-            .alert(T("spot.new.title"), isPresented: $askNewSpot) {
-                TextField(T("spot.new.placeholder"), text: $newSpot)
-                Button(T("common.save")) {
-                    let name = newSpot.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !name.isEmpty { setSpot(name) }
-                    newSpot = ""
-                }
-                Button(T("common.cancel"), role: .cancel) { newSpot = "" }
-            }
+            .rasenPage()
+            .toolbar(.hidden, for: .navigationBar)
+            .rasenRoutes(onScan: { _, _ in })
         }
         .onAppear(perform: save)
+    }
+
+    // MARK: Brauchbares Foto
+
+    private var usable: some View {
+        let help = HelpNow.make(analysis, spot: spot, stand: stand)
+        return ZStack(alignment: .top) {
+            page(help)
+            HStack {
+                RoundButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(nil) }
+                Spacer()
+                ShareLink(item: FindingText.make(analysis, date: saved?.date ?? Heute.now, spot: spot)) {
+                    RoundIcon(symbol: "square.and.arrow.up", onPhoto: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("share.finding.button"))
+            }
+            .padding(.horizontal, Rasen.margin)
+            .padding(.top, 4)
+        }
+        .alert(T("spot.new.title"), isPresented: $askNewSpot) {
+            TextField(T("spot.new.placeholder"), text: $newSpot)
+            Button(T("common.save")) {
+                let name = newSpot.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty { setSpot(name) }
+                newSpot = ""
+            }
+            Button(T("common.cancel"), role: .cancel) { newSpot = "" }
+        }
+    }
+
+    @ViewBuilder private func page(_ help: HelpNow?) -> some View {
+        if typeSize.isAccessibilitySize {
+            scroll(help)
+        } else {
+            scroll(help).bottomBar { mainButton(help) }
+        }
+    }
+
+    private func scroll(_ help: HelpNow?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                photo
+                VStack(alignment: .leading, spacing: 0) {
+                    if isDemo && !DemoPhoto.isSeeded { DemoPill().padding(.bottom, 10) }
+                    FindingBody(analysis: analysis, isWeed: isWeed, help: help, checkID: saved?.id)
+                    if typeSize.isAccessibilitySize { mainButton(help).padding(.top, 20) }
+                    more.padding(.top, 24)
+                }
+                .padding(.horizontal, Rasen.margin)
+                .padding(.top, 18)
+                .padding(.bottom, 24)
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    /// Das eigene Foto bis unter die Statusleiste, oben in den Seitengrund auslaufend, damit die Uhr lesbar bleibt.
+    private var photo: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: typeSize.isAccessibilitySize ? 200 : 278)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Rasen.bg.opacity(0.75), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 76)
+            }
+            .overlay(alignment: .bottomLeading) { if isDemo { ExampleTag().padding(.leading, 12) } }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func mainButton(_ help: HelpNow?) -> some View {
+        Group {
+            if isWeed {
+                Button { onDone("weeds") } label: { Text(T("result.toWeeds")) }
+            } else if let help {
+                Button { path.append(help.route) } label: { Text(T("finding.how")) }
+            } else {
+                Button { onDone("calendar") } label: { Text(T("result.toCalendar")) }
+            }
+        }
+        .buttonStyle(PillStyle())
+        .accessibilityIdentifier("result.main")
+    }
+
+    /// Stelle wählen, neues Foto und die Wege in die App.
+    private var more: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !isWeed {
+                Hairline()
+                spotMenu
+            }
+            Hairline()
+            Button(action: onRetake) { LinkRow(title: T("result.again")) }.buttonStyle(.plain)
+            if !isWeed, HelpNow.make(analysis, spot: spot, stand: stand) != nil {
+                Hairline()
+                Button { onDone("calendar") } label: { LinkRow(title: T("result.toCalendar")) }.buttonStyle(.plain)
+            }
+            if !isWeed, !analysis.weeds.isEmpty {
+                Hairline()
+                Button { onDone("weeds") } label: { LinkRow(title: T("result.toWeeds")) }.buttonStyle(.plain)
+            }
+            Hairline()
+            Text(T("result.estimate")).font(.footnote).foregroundStyle(Rasen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+        }
+    }
+
+    /// Ganzer Rasen, eine gespeicherte Stelle oder eine neue.
+    private var spotMenu: some View {
+        Menu {
+            Button(T("spot.whole")) { setSpot("") }
+            ForEach(Spots.names(checks), id: \.self) { name in
+                Button(name) { setSpot(name) }
+            }
+            Divider()
+            Button { askNewSpot = true } label: { Label(T("spot.new"), systemImage: "plus") }
+        } label: {
+            LinkRow(title: T("spot.label"), value: spot.isEmpty ? T("spot.whole") : spot)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Unbrauchbares Foto
+
+    private var rejected: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                RoundButton(symbol: "xmark", label: T("common.close")) { onDone(nil) }
+                TitleText(T("result.none.title")).padding(.top, 24)
+                Text(rejectText).font(.body).foregroundStyle(Rasen.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                Text(T("result.none.free")).font(.body).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                Button(action: onRetake) { Label(T("result.retake"), systemImage: "camera") }
+                    .buttonStyle(PillStyle())
+                    .padding(.top, 28)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.vertical, 4)
+        }
     }
 
     private var rejectText: String {
         let key = "reject.\(analysis.rejectReason)"
         let text = T(key)
-        if analysis.rejectReason != "none", text != key { return text + " " + T("result.none.free") }
-        return (analysis.note.isEmpty ? T("result.none.body") : analysis.note) + " " + T("result.none.free")
+        if analysis.rejectReason != "none", text != key { return text }
+        return analysis.note.isEmpty ? T("result.none.body") : analysis.note
     }
 
-    /// Stelle wählen: ganzer Rasen, eine gespeicherte Stelle oder eine neue.
-    private var spotRow: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "mappin.and.ellipse").foregroundStyle(theme.accent)
-            Text(T("spot.label")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            Spacer()
-            Menu {
-                Button(T("spot.whole")) { setSpot("") }
-                ForEach(Spots.names(checks), id: \.self) { name in
-                    Button(name) { setSpot(name) }
-                }
-                Divider()
-                Button { askNewSpot = true } label: { Label(T("spot.new"), systemImage: "plus") }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(spot.isEmpty ? T("spot.whole") : spot).font(theme.font(.subheadline, weight: .semibold))
-                    Image(systemName: "chevron.up.chevron.down").font(.caption)
-                }
-            }
-        }
-        .padding(12)
-        .cardSurface()
-    }
-
-    private var nextButtons: some View {
-        VStack(spacing: 10) {
-            Button { onDone("calendar") } label: {
-                Label(T("result.toCalendar"), systemImage: "calendar").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            if !analysis.weeds.isEmpty {
-                Button { onDone("weeds") } label: {
-                    Label(T("result.toWeeds"), systemImage: "leaf").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.secondary)
-            }
-            ShareLink(item: FindingText.make(analysis, date: saved?.date ?? .now, spot: spot)) {
-                Label(T("share.finding.button"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.secondary)
-            Button(T("result.again"), action: onRetake)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .padding(.top, 4)
-        }
-    }
+    // MARK: Speichern
 
     private func setSpot(_ name: String) {
         spot = name
@@ -131,6 +204,7 @@ struct CheckResultView: View {
         guard saved == nil, analysis.isUsable else { return }
         spot = initialSpot
         let check = LawnCheck(analysis: analysis, mode: mode, spot: initialSpot, photo: ImagePrep.thumbnailJPEG(image))
+        check.date = Heute.now
         context.insert(check)
         try? context.save()
         saved = check
@@ -140,214 +214,273 @@ struct CheckResultView: View {
     }
 }
 
-/// Der Bericht zu einem Befund: Hauptschritt, Merkmale, mögliche Ursachen, Unkräuter, Grenzen des Fotos.
-struct LawnReport: View {
-    @Environment(\.theme) private var theme
-    let analysis: LawnAnalysis
-    let mode: CheckMode
-    let photo: UIImage?
-    /// Früherer Befund derselben Stelle, für den Vergleich.
-    let previous: LawnAnalysis?
-
-    @State private var appeared = false
-
-    private var profile: LawnProfile { LawnProfile(answers: OnboardingStore.load()) }
-    private var showsTraits: Bool { mode == .lawn && !analysis.isWeedPhoto }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            header.rise(appeared)
-            if let step = MainStep.make(analysis: analysis, profile: profile,
-                                        month: Calendar.current.component(.month, from: .now), southern: Hemisphere.isSouthern()) {
-                MainStepCard(step: step, area: Int(profile.area)).rise(appeared, delay: 0.05)
-            }
-            if showsTraits {
-                Card { TraitBoard(traits: analysis.traits) }.rise(appeared, delay: 0.1)
-                if let previous { comparison(previous.traits) }
-            }
-            if !analysis.problems.isEmpty {
-                SectionHeader(T("result.problems"))
-                ForEach(analysis.problems) { problem in problemCard(problem) }
-            }
-            if !analysis.weeds.isEmpty {
-                SectionHeader(T("result.weeds"), trailing: "\(analysis.weeds.count)")
-                ForEach(analysis.weeds) { weed in WeedCard(weed: weed) }
-            }
-            if !analysis.notFromPhoto.isEmpty {
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(T("result.notFromPhoto"), systemImage: "eye.slash").font(theme.heading(.headline))
-                        ForEach(analysis.notFromPhoto, id: \.self) { line in
-                            BulletRow(text: line, symbol: "magnifyingglass", tint: theme.accentSecondary)
-                        }
-                    }
-                }
-            }
-            if !analysis.note.isEmpty {
-                Label(analysis.note, systemImage: "info.circle").font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
-            Text(T("result.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
-        }
-        .onAppear { appeared = true }
+/// Der Rat zum Befund, fertig gerechnet: Zeilen, Mengen, Zeitfenster.
+struct HelpNow {
+    struct Line {
+        let text: String
+        let amount: String
     }
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if let photo {
-                Image(uiImage: photo).resizable().scaledToFill()
-                    .frame(width: 96, height: 128)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(analysis.headline).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
-                if showsTraits && analysis.shareAffected != "none" {
-                    InfoPill(T("share.\(analysis.shareAffected)"), systemImage: "square.split.diagonal.2x2",
-                             tint: theme.accentSecondary)
-                }
-                if analysis.photoQuality != "good" {
-                    InfoPill(T("result.limitedPhoto"), systemImage: "camera.metering.unknown", tint: .orange)
-                }
-            }
-        }
-    }
-
-    /// Vergleich mit dem letzten Befund derselben Stelle: besser, gleich, schlechter je Merkmal.
-    private func comparison(_ before: LawnTraits) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("result.compare")).font(theme.heading(.headline))
-                ForEach(analysis.traits.all.indices, id: \.self) { index in
-                    let now = analysis.traits.all[index]
-                    let old = before.all[index].trait.level
-                    if now.trait.level != .notVisible && old != .notVisible {
-                        let delta = now.trait.level.rank - old.rank
-                        HStack {
-                            Text(T("trait.\(now.key)")).font(theme.font(.subheadline))
-                            Spacer()
-                            Label(T(delta > 0 ? "compare.better" : (delta < 0 ? "compare.worse" : "compare.same")),
-                                  systemImage: delta > 0 ? "arrow.up.right" : (delta < 0 ? "arrow.down.right" : "equal"))
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(delta > 0 ? TraitLevel.good.color : (delta < 0 ? TraitLevel.weak.color : Color.secondary))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func problemCard(_ problem: LawnProblem) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(systemName: problem.problemKind.symbol).foregroundStyle(theme.accent).frame(width: 26)
-                    Text(problem.title).font(theme.heading(.headline))
-                    Spacer()
-                    Text(T("severity.\(problem.level.rawValue)"))
-                        .font(theme.font(.caption2, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(severityColor(problem.level), in: RoundedRectangle(cornerRadius: 4))
-                }
-                Text(T("result.causes")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary).textCase(.uppercase)
-                ForEach(Array(problem.causes.enumerated()), id: \.offset) { _, cause in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(cause.name).font(theme.font(.subheadline, weight: .bold))
-                            Spacer()
-                            Text(T("likelihood.\(cause.level.rawValue)"))
-                                .font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(cause.level == .likely ? theme.accent : Color.secondary)
-                        }
-                        if !cause.seen.isEmpty {
-                            Label(cause.seen, systemImage: "eye").font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        }
-                        if !cause.check.isEmpty {
-                            Label(cause.check, systemImage: "magnifyingglass").font(theme.font(.footnote))
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-            }
-        }
-    }
-
-    private func severityColor(_ level: Severity) -> Color {
-        switch level {
-        case .high: return TraitLevel.weak.color
-        case .medium: return TraitLevel.fair.color
-        case .low: return Color(hex: 0x6E9F1F)
-        }
-    }
-}
-
-/// Der eine Hauptschritt: was, wann (Zeitfenster), wie viel, gerechnet auf dem Gerät.
-struct MainStepCard: View {
-    @Environment(\.theme) private var theme
     let step: MainStep
-    let area: Int
+    let lines: [Line]
+    let note: String?
+    /// Monat und Jahr des Schritts.
+    let month: Int
+    let year: Int
 
-    private var window: String {
-        let months = step.task.months.map(MonthName.long)
-        let span = months.count > 1 ? "\(months.first ?? "") – \(months.last ?? "")" : (months.first ?? "")
-        return step.monthsAway == 0 ? T("step.window.now", span) : T("step.window.later", span)
-    }
+    var route: Route { .step(step.task.id, month: month, year: year) }
+    var title: String { step.monthsAway == 0 ? T("finding.now") : T("finding.later", MonthName.long(month)) }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(T("step.title"), systemImage: "flag.fill")
-                .font(theme.font(.caption, weight: .bold)).textCase(.uppercase)
-                .foregroundStyle(theme.onAccent.opacity(0.85))
-            Text(T(step.task.titleKey)).font(theme.heading(.title2)).foregroundStyle(theme.onAccent)
-            Label(window, systemImage: "calendar").font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(theme.onAccent)
-            if let amount = step.amount, let per = step.perSquareMeter {
-                Label(step.task.material?.isWater == true ? T("step.amount.water", Int(per), amount, area) : T("step.amount", Int(per), amount, area),
-                      systemImage: "scalemass.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.onAccent)
+    /// - Parameter stand: nur damit die Ansicht nach geänderten Mengen neu rechnet.
+    static func make(_ analysis: LawnAnalysis, spot: String, stand: Int = 0) -> HelpNow? {
+        let profile = LawnProfile(answers: OnboardingStore.load())
+        let now = Heute.month
+        guard let step = MainStep.make(analysis: analysis, profile: profile, month: now, southern: Hemisphere.isSouthern()) else { return nil }
+        let advice = Advice.make(analysis, step: step, profile: profile)
+        let usedSpot = analysis.problems.isEmpty ? "" : spot
+        let plan = StepPlan.make(step.task, lawnArea: profile.area, spot: usedSpot, wholeLawn: UserDefaults.standard.bool(forKey: StepPlan.wholeKey))
+        let lines = advice.lines.map { line -> Line in
+            switch line {
+            case .prepare(let key): return Line(text: T(key), amount: "")
+            case .step(let shade): return Line(text: T(shade ? "advice.overseed.shade" : step.task.titleKey), amount: plan?.text ?? "")
             }
-            Text(T(step.task.detailKey)).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        let target = now + step.monthsAway
+        return HelpNow(step: step, lines: lines, note: advice.note.map { T($0) },
+                       month: (target - 1) % 12 + 1, year: target > 12 ? Heute.year + 1 : Heute.year)
     }
 }
 
-/// Ein bestimmtes Unkraut mit Zeigerwert und Lösungsweg.
-struct WeedCard: View {
-    @Environment(\.theme) private var theme
-    let weed: Weed
+/// Befund, wahrscheinlichste Ursache und was hilft. Für das neue Ergebnis und für gespeicherte Befunde.
+struct FindingBody: View {
+    let analysis: LawnAnalysis
+    let isWeed: Bool
+    let help: HelpNow?
+    /// Gespeicherter Befund; öffnet die Seite mit allen Einzelheiten.
+    let checkID: UUID?
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(weed.name).font(theme.heading(.title3))
-                        if !weed.botanical.isEmpty {
-                            Text(weed.botanical).font(theme.font(.footnote)).italic().foregroundStyle(.secondary)
-                        }
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(T("confidence.\(weed.confidence)")).font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(weed.confidence == "unsure" ? Color.orange : theme.accent)
-                        Text(T("spread.\(weed.spread)")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                }
-                if !weed.indicator.isEmpty {
-                    Label(weed.indicator, systemImage: "lightbulb.fill")
-                        .font(theme.font(.subheadline))
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(theme.accentSecondary.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                SolutionLadder(solutions: weed.solutions)
+        VStack(alignment: .leading, spacing: 0) {
+            TitleText(analysis.headline)
+            if analysis.photoQuality != "good" {
+                Text(T("result.limitedPhoto")).font(.subheadline).foregroundStyle(Rasen.mute).padding(.top, 6)
             }
+            if isWeed {
+                weeds
+            } else {
+                cause
+                detailsRow
+                helpSection
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var weeds: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            ForEach(analysis.weeds) { weed in WeedInfo(weed: weed, showsName: true) }
+            if !analysis.note.isEmpty { Text(analysis.note).font(.subheadline).foregroundStyle(Rasen.mute) }
+        }
+        .padding(.top, 14)
+    }
+
+    @ViewBuilder private var cause: some View {
+        if let cause = Advice.topCause(analysis) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T(cause.level == .likely ? "finding.likely" : "finding.possible", cause.name)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                if !cause.seen.isEmpty { Text(cause.seen).font(.body).foregroundStyle(Rasen.mute) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
+        }
+    }
+
+    /// Mögliche Ursachen außer der ersten, jede einmal gezählt.
+    private var moreCauses: Int {
+        max(Set(analysis.problems.flatMap(\.causes).map { $0.name.lowercased() }).count - 1, 0)
+    }
+
+    private var detailsTitle: String {
+        switch moreCauses {
+        case 0: return T("finding.details")
+        case 1: return T("finding.more.one")
+        case 2: return T("finding.more.two")
+        default: return T("finding.more", moreCauses)
+        }
+    }
+
+    @ViewBuilder private var detailsRow: some View {
+        if let checkID {
+            VStack(spacing: 0) {
+                Hairline()
+                NavigationLink(value: Route.details(checkID)) { LinkRow(title: detailsTitle) }.buttonStyle(.plain)
+                Hairline()
+            }
+            .padding(.top, 14)
+        }
+    }
+
+    @ViewBuilder private var helpSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let help {
+                SectionTitle(help.title)
+                ForEach(Array(help.lines.enumerated()), id: \.offset) { index, line in
+                    if index > 0 { Hairline() }
+                    NumberedRow(number: index + 1, text: line.text, value: line.amount)
+                }
+                if let note = help.note { mute(note).padding(.top, 8) }
+            } else if analysis.traits.allGood {
+                SectionTitle(T("finding.now"))
+                mute(T("step.rest"))
+            } else if let cause = Advice.topCause(analysis), !cause.check.isEmpty {
+                SectionTitle(T("finding.check"))
+                mute(cause.check)
+            }
+        }
+        .padding(.top, 24)
+    }
+
+    private func mute(_ text: String) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(Rasen.mute).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Alles zu einem Befund: jede mögliche Ursache mit Probe, die vier Merkmale, Vergleich, Unkraut, Grenzen des Fotos.
+struct FindingDetailsView: View {
+    let check: LawnCheck
+    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+
+    /// Früherer Befund derselben Stelle.
+    private var previous: LawnAnalysis? {
+        checks.first { $0.countsForTraits && $0.date < check.date && $0.spot.lowercased() == check.spot.lowercased() }?.analysis
+    }
+
+    var body: some View {
+        ScrollView {
+            if let analysis = check.analysis {
+                VStack(alignment: .leading, spacing: 32) {
+                    ForEach(analysis.problems) { problem in ProblemSection(problem: problem) }
+                    if check.countsForTraits { traits(analysis) }
+                    if check.countsForTraits, let previous { comparison(analysis.traits, previous.traits) }
+                    if !analysis.weeds.isEmpty {
+                        ForEach(analysis.weeds) { weed in WeedInfo(weed: weed) }
+                    }
+                    limits(analysis)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Rasen.margin)
+                .padding(.vertical, 16)
+            }
+        }
+        .rasenSubpage(T("finding.details"))
+    }
+
+    private func traits(_ analysis: LawnAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            SectionTitle(T("home.state"))
+            if analysis.shareAffected != "none" {
+                Text(T("share.\(analysis.shareAffected)")).font(.subheadline).foregroundStyle(Rasen.mute)
+            }
+            TraitRows(traits: analysis.traits)
+        }
+    }
+
+    /// Besser, gleich oder schlechter je Merkmal.
+    private func comparison(_ now: LawnTraits, _ before: LawnTraits) -> some View {
+        let old = before.all.map(\.trait.level)
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("result.compare"))
+            ForEach(Array(now.all.enumerated()), id: \.offset) { index, item in
+                if item.trait.level != .notVisible, old[index] != .notVisible {
+                    let delta = item.trait.level.rank - old[index].rank
+                    HStack {
+                        Text(T("trait.\(item.key)")).foregroundStyle(Rasen.ink)
+                        Spacer(minLength: 0)
+                        Text(T(delta > 0 ? "compare.better" : (delta < 0 ? "compare.worse" : "compare.same")))
+                            .fontWeight(delta == 0 ? .regular : .semibold)
+                            .foregroundStyle(delta == 0 ? Rasen.mute : Rasen.ink)
+                    }
+                    .font(.body)
+                    .frame(minHeight: 44)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func limits(_ analysis: LawnAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !analysis.notFromPhoto.isEmpty {
+                SectionTitle(T("result.notFromPhoto"))
+                ForEach(analysis.notFromPhoto, id: \.self) { line in Text(line).font(.body).foregroundStyle(Rasen.ink) }
+            }
+            if !analysis.note.isEmpty { Text(analysis.note).font(.subheadline).foregroundStyle(Rasen.mute) }
+            Text(T("result.estimate")).font(.footnote).foregroundStyle(Rasen.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Ein Problem mit seinen möglichen Ursachen; je Ursache was im Bild dafür spricht und wie man es prüft.
+private struct ProblemSection: View {
+    let problem: LawnProblem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(problem.title.capitalizedFirst)
+            Text(T("severity.line", T("severity.\(problem.level.rawValue)"))).font(.subheadline).foregroundStyle(Rasen.mute)
+            ForEach(Array(problem.causes.enumerated()), id: \.offset) { index, cause in
+                if index > 0 { Hairline() }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(cause.name.capitalizedFirst).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    Text(T("likelihood.\(cause.level.rawValue)").capitalizedFirst).font(.subheadline).foregroundStyle(Rasen.mute)
+                    if !cause.seen.isEmpty { Text(cause.seen).font(.body).foregroundStyle(Rasen.mute) }
+                    if !cause.check.isEmpty {
+                        (Text(T("share.finding.check") + " ").fontWeight(.semibold) + Text(cause.check)).font(.body).foregroundStyle(Rasen.ink)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 12)
+            }
+        }
+    }
+}
+
+/// Gespeicherten Befund ansehen.
+struct CheckDetailView: View {
+    let check: LawnCheck
+    @AppStorage(Stand.key) private var stand = 0
+
+    var body: some View {
+        ScrollView {
+            if let analysis = check.analysis {
+                VStack(alignment: .leading, spacing: 18) {
+                    WidePhoto(data: check.photo, height: 220)
+                    content(analysis)
+                    Text(T("result.estimate")).font(.footnote).foregroundStyle(Rasen.mute)
+                }
+                .padding(.horizontal, Rasen.margin)
+                .padding(.vertical, 12)
+            }
+        }
+        .rasenSubpage(check.date.formatted(date: .abbreviated, time: .omitted))
+        .toolbar {
+            if let analysis = check.analysis {
+                ToolbarItem(placement: .primaryAction) {
+                    ShareLink(item: FindingText.make(analysis, date: check.date, spot: check.spot)) {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(T("share.finding.button"))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func content(_ analysis: LawnAnalysis) -> some View {
+        let help = HelpNow.make(analysis, spot: check.spot, stand: stand)
+        FindingBody(analysis: analysis, isWeed: !check.countsForTraits, help: help, checkID: check.id)
+        if check.countsForTraits, let help {
+            NavigationLink(value: help.route) { Text(T("finding.how")) }.buttonStyle(PillStyle(kind: .soft))
         }
     }
 }

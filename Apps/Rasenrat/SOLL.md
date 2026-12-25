@@ -112,7 +112,8 @@ Packungsangabe des Düngers. Vermerk: **Vorsprung ungeprüft** (noch kein Vergle
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablauf |
 |---|---|---|---|---|---|
 | Pflegekalender (Monate je Aufgabe) | keine geprüfte Quelle; übliche Gartenpraxis | eigene Zusammenstellung | Mitteleuropa, Flachland, Klima-Verschiebung ±1 Monat | 11/2026 | 11/2027 |
-| Richtwerte je m² (Dünger 25 g, Nachsaat 20 g, Neuansaat 25 g, Kalk 150 g, Wasser 15 l/Woche) | keine geprüfte Quelle; übliche Packungsangaben | eigene Zusammenstellung | Hausgarten | 11/2026 | 11/2027 |
+| Nachsaat 20 g je m² (10 bis 25 g), Neuansaat 25 g je m² | Hauert, Datenblatt Rasennachsaat; LWG Bayern, Basiswissen Rasenbau 2016 (Adressen in APP.md) | Herstellerangabe, Landesanstalt | Hausgarten | 12/2026 | 12/2027 |
+| Richtwerte je m² (Dünger 25 g, Kalk 150 g, Wasser 15 l/Woche) | keine geprüfte Quelle; übliche Packungsangaben | eigene Zusammenstellung | Hausgarten | 11/2026 | 11/2027 |
 | Liste erlaubter Pflanzenschutzmittel | fehlt (BVL-Datenbank wäre die Quelle) | – | – | – | – |
 
 Folge: Weil die Quelle fehlt, zeigt die App die Richtwerte ausdrücklich als „keine geprüfte Quelle, die Packung geht

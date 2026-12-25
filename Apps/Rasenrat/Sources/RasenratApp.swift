@@ -8,24 +8,19 @@ struct RasenratApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoLawn", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        AppRoot.prepareForShots()
+        let demo = DemoPhoto.resultJSON
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in
-                    LawnPlanView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
+            AppRoot()
+                .environment(core)
+                .environment(badges)
+                .environment(\.theme, AppRecipe.theme)
+                // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
+                .environment(\.paywallPage, { close in AnyView(RasenPaywall(onClose: close)) })
         }
         .modelContainer(for: [LawnCheck.self, CareMark.self, DiaryEntry.self])
     }
@@ -42,7 +37,7 @@ enum Achievements {
         badges.evaluate("first_task", when: !marks.isEmpty)
         badges.evaluate("spot", when: Spots.names(checks).contains { Spots.checks($0, in: checks).count >= 2 })
         badges.evaluate("all_good", when: checks.contains { $0.countsForTraits && ($0.analysis?.traits.allGood ?? false) })
-        let year = Calendar.current.component(.year, from: .now)
+        let year = Heute.year
         badges.evaluate("season", when: marks.filter { $0.key.hasSuffix("-\(year)") }.count >= 6)
     }
 }
@@ -53,7 +48,7 @@ enum CareReminders {
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
 
-    /// Plant für jede Aufgabe eine Erinnerung zum Beginn ihres nächsten Monats.
+    /// Plant für jedes Zeitfenster einer Aufgabe eine Erinnerung zu dessen Beginn.
     static func schedule(_ tasks: [CareTask]) {
         let defaults = UserDefaults.standard
         // Bei automatischen Bildschirmfotos keine Mitteilungs-Abfrage.
@@ -65,18 +60,21 @@ enum CareReminders {
             }
             Self.cancelAll()
             for task in tasks {
-                guard let date = CareCalendar.nextReminderDate(for: task) else { continue }
-                await Reminders.scheduleOnce(id: Self.id(task.id), at: date, title: T(task.titleKey), body: T(task.detailKey))
+                for (window, date) in CareCalendar.reminderDates(for: task, after: Heute.now).enumerated() {
+                    await Reminders.scheduleOnce(id: Self.id(task.id, window: window), at: date, title: T(task.titleKey), body: T(task.detailKey))
+                }
             }
         }
     }
 
     static func cancelAll() {
-        Reminders.cancel(allTaskIDs.map { Self.id($0) })
+        Reminders.cancel(allTaskIDs.flatMap { task in (0..<3).map { Self.id(task, window: $0) } })
     }
 
     static let allTaskIDs = ["mower_service", "soil_test", "first_mow", "feed_spring", "weeds_dig", "feed_summer", "water",
                              "feed_autumn", "leaves", "last_mow", "winter_rest", "scarify", "overseed", "aerate", "nematodes", "shade_cut"]
 
-    private static func id(_ taskID: String) -> String { "rasen.care.\(taskID)" }
+    private static func id(_ taskID: String, window: Int) -> String {
+        window == 0 ? "rasen.care.\(taskID)" : "rasen.care.\(taskID).\(window)"
+    }
 }

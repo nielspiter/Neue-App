@@ -5,33 +5,36 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lawn"
 
-    static let theme = Theme(
-        // Im dunklen Modus heller, damit grüne Schrift auf dunklem Grund lesbar bleibt.
-        accent: Color(UIColor { $0.userInterfaceStyle == .dark
-            ? UIColor(red: 0x5A / 255, green: 0x9A / 255, blue: 0x35 / 255, alpha: 1)
-            : UIColor(red: 0x3B / 255, green: 0x6E / 255, blue: 0x22 / 255, alpha: 1) }),
-        accentSecondary: Color(hex: 0xD4A72C),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 14,
-        scanSymbol: "camera.macro",
-        surface: .filled,
-        buttonShape: .block,
-        buttonFill: .solid,
-        backdrop: .grouped,
-        headingWeight: .heavy,
-        layout: LayoutVariants(
-            shell: .dock,
-            onboardingProgress: .counter,
-            onboardingOptions: .tiles,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .beam,
-            captureFrame: .portrait,
-            roadmap: .cards
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Rasen.ink,
+            accentSecondary: Rasen.halm,
+            onAccent: Rasen.onInk,
+            fontDesign: .default,
+            cornerRadius: 18,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .segments,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .portrait,
+                roadmap: .cards,
+                consent: .hairline,
+                profile: .list
+            )
         )
-    )
+        theme.page = Rasen.bg
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -53,19 +56,15 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
+    /// Pflichtangabe des Kerns; gezeigt wird überall die eigene Seite `RasenPaywall`.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "camera.macro", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "leaf.fill", text: T("paywall.b.weeds"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.calendar"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.history"), freeValue: "✓")
-        ],
-        symbol: "leaf.fill"
+        subheadline: T("paywall.free"),
+        benefits: [PaywallBenefit(systemImage: "camera", text: T("paywall.headline"))],
+        symbol: "leaf"
     )
 
-    static func scanConfig(mode: CheckMode, spot: String, profile: LawnProfile, previous: LawnCheck?) -> ScanFlowConfig {
+    static func scanConfig(mode: CheckMode, profile: LawnProfile, isFollowUp: Bool) -> ScanFlowConfig {
         let southern = Hemisphere.isSouthern()
         return ScanFlowConfig(
             title: T("scan.title.\(mode.rawValue)"),
@@ -79,6 +78,9 @@ enum AppRecipe {
                    ExtraShot(title: T("scan.extra.root"), hint: T("scan.extra.root.hint"))]
                 : [ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                    ExtraShot(title: T("scan.extra.spot"), hint: T("scan.extra.spot.hint"))],
+            consentNote: T("consent.note"),
+            // Nachfotos einer gespeicherten Stelle bleiben gratis, auch wenn die Gratis-Prüfungen verbraucht sind.
+            isFreeOfCharge: isFollowUp,
             // Datenblatt (APP.md): nur was die Auswertung braucht. Kein Standort, kein Stellen-Name, keine Sorgen und
             // kein früheres Ergebnis, damit nichts das Urteil färbt; den Vergleich rechnet das Gerät.
             context: {
@@ -87,7 +89,7 @@ enum AppRecipe {
                     "lawn_use": useText(profile.use),
                     "sun": profile.sun.rawValue,
                     "climate": climateText(profile.climate),
-                    "month": monthName(Calendar.current.component(.month, from: .now)),
+                    "month": monthName(Heute.month),
                     "hemisphere": southern ? "southern" : "northern"
                 ]
             }
@@ -127,10 +129,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "leaf.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "use", title: T("q.use.title"),
                 kind: .choice(LawnUse.allCases.map {

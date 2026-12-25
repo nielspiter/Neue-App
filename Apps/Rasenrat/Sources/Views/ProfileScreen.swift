@@ -3,74 +3,36 @@ import SwiftData
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil: Angaben zum Rasen ändern, Abzeichen, dazu die gemeinsamen Einstellungen.
+/// „Ich“: der eigene Rasen mit Fläche und Angaben, Erinnerungen, Abo, Sicherung, Abzeichen und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
+    @Query private var marks: [CareMark]
+    @AppStorage(Stand.key) private var stand = 0
     @State private var profile = LawnProfile(answers: OnboardingStore.load())
     @State private var backupURL: URL?
     @State private var importing = false
     @State private var restoreMessage: String?
+    @State private var askArea = false
+    @State private var areaText = ""
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
                 Section {
-                    Picker(T("profile.use"), selection: $profile.use) {
-                        ForEach(LawnUse.allCases) { use in
-                            Label(T("use.\(use.rawValue)"), systemImage: use.symbol).tag(use)
-                        }
-                    }
-                    Picker(T("profile.sun"), selection: $profile.sun) {
-                        ForEach(Sun.allCases) { sun in Text(T("sun.\(sun.rawValue)")).tag(sun) }
-                    }
-                    Picker(T("profile.soil"), selection: $profile.soil) {
-                        ForEach(Soil.allCases) { soil in Text(T("soil.\(soil.rawValue)")).tag(soil) }
-                    }
-                    Picker(T("profile.climate"), selection: $profile.climate) {
-                        ForEach(Climate.allCases) { climate in Text(T("climate.\(climate.rawValue)")).tag(climate) }
-                    }
-                    Picker(T("profile.mower"), selection: $profile.mower) {
-                        ForEach(Mower.allCases) { mower in Text(T("mower.\(mower.rawValue)")).tag(mower) }
-                    }
-                    Stepper(value: $profile.area, in: 10...3000, step: 10) {
-                        HStack {
-                            Text(T("profile.area"))
-                            Spacer()
-                            Text("\(Int(profile.area)) m²").foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                } header: {
-                    Text(T("profile.section.lawn"))
-                } footer: {
-                    Text(T("profile.lawn.footer"))
+                    lawn.listRowSeparator(.hidden)
+                    pickers
+                    ReminderToggle(tasks: LawnBook(checks: checks, marks: marks, stand: stand).tasks)
                 }
-                Section {
-                    if let backupURL {
-                        ShareLink(item: backupURL) {
-                            Label(T("backup.share"), systemImage: "square.and.arrow.up")
-                        }
-                    } else {
-                        Button {
-                            backupURL = try? Backup.writeFile(context: context)
-                        } label: {
-                            Label(T("backup.make"), systemImage: "externaldrive.badge.plus")
-                        }
-                    }
-                    Button { importing = true } label: {
-                        Label(T("backup.restore"), systemImage: "arrow.down.doc")
-                    }
-                } header: {
-                    Text(T("backup.section"))
-                } footer: {
-                    Text(T("backup.footer"))
-                }
-                Section(T("profile.badges")) {
-                    BadgeGrid(store: badges)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-                }
+                backupSection
+                badgeSection
             }
-            .navigationTitle(T("tab.profile"))
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .rasenPage()
+            .toolbar(.hidden, for: .navigationBar)
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 restore(result)
             }
@@ -79,11 +41,124 @@ struct ProfileScreen: View {
             } message: {
                 Text(restoreMessage ?? "")
             }
-            .onChange(of: profile) { _, new in
-                var answers = OnboardingStore.load()
-                new.apply(to: &answers)
-                OnboardingStore.save(answers)
+        }
+        // Eigene Ansicht für die zweite Meldung: zwei `alert` an derselben Ansicht stören sich.
+        .alert(T("profile.area.ask"), isPresented: $askArea) {
+            TextField("150", text: $areaText).keyboardType(.numberPad)
+            Button(T("common.save")) {
+                if let value = Double(areaText.filter(\.isNumber)), value > 0 { profile.area = min(max(value, 5), 20_000) }
             }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .onChange(of: profile) { _, new in
+            var answers = OnboardingStore.load()
+            // Nichts zurückschreiben, was gerade von dort kam (auch nicht nach „Alles löschen“).
+            guard LawnProfile(answers: answers) != new else { return }
+            new.apply(to: &answers)
+            OnboardingStore.save(answers)
+            Stand.bump()
+        }
+        .onChange(of: stand) { _, _ in reload() }
+        .onAppear(perform: reload)
+    }
+
+    /// Die Fläche lässt sich auch auf der Schritt-Seite ändern.
+    private func reload() {
+        let fresh = LawnProfile(answers: OnboardingStore.load())
+        if fresh != profile { profile = fresh }
+    }
+
+    // MARK: Mein Rasen
+
+    private var lawn: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleText(T("profile.section.lawn"))
+            YearField(current: 13, height: typeSize.isAccessibilitySize ? 100 : 142, showsMonths: false)
+                .accessibilityHidden(true)
+                .padding(.top, 8)
+            areaRow.padding(.top, 12)
+            Text(T("profile.area.sum", amount(.seedRepair), amount(.fertilizer)))
+                .font(.subheadline).foregroundStyle(Rasen.mute)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+        }
+        .padding(.top, 4)
+    }
+
+    private var areaRow: some View {
+        HStack(spacing: 8) {
+            areaButton("minus", up: false)
+            Button {
+                areaText = String(Int(profile.area))
+                askArea = true
+            } label: {
+                BigNumber("\(Int(profile.area))", "m²", size: 60).frame(maxWidth: .infinity).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(T("profile.area")): \(Int(profile.area)) m²")
+            .accessibilityHint(T("profile.area.ask"))
+            areaButton("plus", up: true)
+        }
+    }
+
+    private func areaButton(_ symbol: String, up: Bool) -> some View {
+        Button {
+            Haptics.tick()
+            profile.area = max(StepPlan.changedArea(profile.area, up: up), 5)
+        } label: { RoundIcon(symbol: symbol) }
+            .buttonStyle(.plain)
+            .buttonRepeatBehavior(.enabled)
+            .accessibilityLabel(T(up ? "profile.area.more" : "profile.area.less"))
+    }
+
+    private func amount(_ material: Material) -> String {
+        Calculator.format(material, total: Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area).total)
+    }
+
+    @ViewBuilder private var pickers: some View {
+        Picker(T("profile.sun"), selection: $profile.sun) {
+            ForEach(Sun.allCases) { sun in Text(T("sun.\(sun.rawValue)")).tag(sun) }
+        }
+        Picker(T("profile.use"), selection: $profile.use) {
+            ForEach(LawnUse.allCases) { use in Text(T("use.\(use.rawValue)")).tag(use) }
+        }
+        Picker(T("profile.climate"), selection: $profile.climate) {
+            ForEach(Climate.allCases) { climate in Text(T("climate.\(climate.rawValue)")).tag(climate) }
+        }
+        Picker(T("profile.soil"), selection: $profile.soil) {
+            ForEach(Soil.allCases) { soil in Text(T("soil.\(soil.rawValue)")).tag(soil) }
+        }
+        Picker(T("profile.mower"), selection: $profile.mower) {
+            ForEach(Mower.allCases) { mower in Text(T("mower.\(mower.rawValue)")).tag(mower) }
+        }
+    }
+
+    // MARK: Sicherung und Abzeichen
+
+    private var backupSection: some View {
+        Section {
+            if let backupURL {
+                ShareLink(item: backupURL) { Text(T("backup.share")) }
+            } else {
+                Button(T("backup.make")) { backupURL = try? Backup.writeFile(context: context) }
+            }
+            Button(T("backup.restore")) { importing = true }
+        } header: {
+            Text(T("backup.section"))
+        } footer: {
+            Text(T("backup.footer"))
+        }
+    }
+
+    private var badgeSection: some View {
+        Section {
+            BadgeGrid(store: badges).padding(.vertical, 12)
+        } header: {
+            Text(T("profile.badges"))
+        } footer: {
+            Text(T("home.neutral"))
         }
     }
 
@@ -106,63 +181,96 @@ struct ProfileScreen: View {
         try? context.delete(model: CareMark.self)
         try? context.delete(model: DiaryEntry.self)
         PackValue.reset()
+        SpotArea.reset()
+        UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
         backupURL = nil
         try? context.save()
         badges.reset()
         CareReminders.cancelAll()
         UserDefaults.standard.removeObject(forKey: CareReminders.storageKey)
+        // Erst nach dem Zurücksetzen der Angaben durch den Kern neu rechnen.
+        DispatchQueue.main.async { Stand.bump() }
     }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab calendar`).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab calendar`, leer: `-seedEmpty YES`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
     static func demo() -> LawnAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoLawn", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
+        guard let data = DemoPhoto.resultJSON else { return nil }
         return (try? JSONDecoder().decode(LawnAnalysis.self, from: data))?.cleaned
     }
 
+    /// Ersetzt alles Vorhandene durch die Beispieldaten; nur in Testfassungen.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        #if DEBUG
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<LawnCheck>())) ?? 0) == 0,
-              let demo = demo() else { return }
-        let calendar = Calendar.current
-        func ago(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: .now) ?? .now }
-
-        // Erfundener Verlauf: Die Stelle am Zaun wird über die Wochen besser.
-        let history: [(days: Int, moss: TraitLevel, density: TraitLevel, headline: String)] = [
-            (days: 63, moss: .weak, density: .weak, headline: T("demo.h.1")),
-            (days: 42, moss: .weak, density: .fair, headline: T("demo.h.2")),
-            (days: 21, moss: .fair, density: .fair, headline: T("demo.h.3"))
-        ]
-        for entry in history {
-            var analysis = demo
-            analysis.headline = entry.headline
-            analysis.traits.moss.level = entry.moss
-            analysis.traits.density.level = entry.density
-            analysis.weeds = []
-            let check = LawnCheck(analysis: analysis, mode: .lawn, spot: T("demo.spot"), photo: nil)
-            check.date = ago(entry.days)
-            context.insert(check)
-        }
-        let latest = LawnCheck(analysis: demo, mode: .lawn, spot: T("demo.spot"), photo: nil)
-        latest.date = ago(2)
-        context.insert(latest)
-
-        let month = calendar.component(.month, from: .now)
-        let year = calendar.component(.year, from: .now)
-        let profile = LawnProfile(answers: OnboardingStore.load())
-        let tasks = CareCalendar.tasks(profile: profile, problems: Set(demo.problems.map(\.kind)), southern: Hemisphere.isSouthern())
-        // Alles aus den Vormonaten gilt als erledigt.
-        for task in tasks where task.months.allSatisfy({ $0 < month }) {
-            context.insert(CareMark(taskID: task.id, year: year))
-        }
+        guard defaults.bool(forKey: "seedDemo") || defaults.bool(forKey: "seedEmpty") else { return }
+        clear(context)
+        if defaults.bool(forKey: "seedDemo"), let demo = demo() { DemoYear.insert(demo, into: context) }
         try? context.save()
+        Stand.bump()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+        #endif
+    }
+
+    private static func clear(_ context: ModelContext) {
+        for item in (try? context.fetch(FetchDescriptor<LawnCheck>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<CareMark>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? [] { context.delete(item) }
+        PackValue.reset()
+        SpotArea.reset()
+        UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
+        OnboardingStore.save(OnboardingAnswers(values: DemoYear.answers))
+    }
+}
+
+/// Das Beispieljahr: Heute ist der 11. September, neun von vierzehn Schritten sind gemacht.
+@MainActor
+enum DemoYear {
+    static let answers = ["use": "family", "sun": "sunny", "area": "150", "climate": "normal", "worries": "moss,bare", "soil": "unknown", "mower": "manual"]
+
+    /// Abgehakte Schritte: Aufgabe, Monat, Tag. Zugleich der Monat, dessen Zeitfenster gilt.
+    static let done: [(id: String, month: Int, day: Int)] = [
+        (id: "mower_service", month: 2, day: 20), (id: "soil_test", month: 3, day: 13), (id: "first_mow", month: 4, day: 3),
+        (id: "feed_spring", month: 4, day: 17), (id: "scarify", month: 4, day: 24), (id: "weeds_dig", month: 5, day: 15),
+        (id: "feed_summer", month: 6, day: 12), (id: "water", month: 7, day: 10), (id: "aerate", month: 9, day: 4)
+    ]
+
+    static func insert(_ demo: LawnAnalysis, into context: ModelContext) {
+        let year = Heute.year
+        add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
+        for (index, sample) in [(photo: "demo-klee", month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
+        where demo.weeds.indices.contains(index) {
+            var analysis = demo
+            analysis.view = "weed"
+            analysis.headline = demo.weeds[index].name
+            analysis.problems = []
+            analysis.weeds = [demo.weeds[index]]
+            add(analysis, spot: "", photo: sample.photo, date: day(year, sample.month, sample.day), mode: .weed, to: context)
+        }
+        let profile = LawnProfile(answers: OnboardingAnswers(values: answers))
+        let tasks = CareCalendar.tasks(profile: profile, problems: Set(demo.problems.map(\.kind)), southern: false)
+        for item in done {
+            guard let task = tasks.first(where: { $0.id == item.id }) else { continue }
+            context.insert(CareMark(key: CareCalendar.markKey(task, year: year, month: item.month), date: day(year, item.month, item.day)))
+        }
+        context.insert(DiaryEntry(kind: .mow, date: day(year, 9, 9), note: ""))
+    }
+
+    private static func add(_ analysis: LawnAnalysis, spot: String, photo: String, date: Date, mode: CheckMode, to context: ModelContext) {
+        // Das Unkraut kommt aus eigenen Fotos, nicht aus dem Rasenfoto.
+        var analysis = analysis
+        if mode == .lawn { analysis.weeds = [] }
+        let check = LawnCheck(analysis: analysis, mode: mode, spot: spot, photo: DemoPhoto.data(photo))
+        check.date = date
+        context.insert(check)
+    }
+
+    private static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? Heute.now
     }
 }

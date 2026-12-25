@@ -2,85 +2,157 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Alle bisher bestimmten Unkräuter mit Lösungsweg, dazu der Grundsatz "ohne Gift".
+/// Alle bisher bestimmten Unkräuter mit der ersten Lösung und der besten Zeit dafür.
 struct WeedsView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
-    let onScan: () -> Void
+    @Query private var marks: [CareMark]
+    @AppStorage(Stand.key) private var stand = 0
+    let onScan: (CheckMode, String) -> Void
 
-    @State private var expanded: String?
-
-    private var finds: [WeedFind] { WeedFind.collect(checks) }
+    @State private var path: [Route] = []
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    principles
-                    Button(action: onScan) {
-                        Label(T("weeds.scan"), systemImage: "camera.macro").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.primary)
-                    if finds.isEmpty {
-                        EmptyStateView(systemImage: "leaf", title: T("weeds.empty.title"), message: T("weeds.empty.body"))
-                    } else {
-                        SectionHeader(T("weeds.found"), trailing: "\(finds.count)")
-                        ForEach(finds) { find in findRow(find) }
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 110)
+        let finds = WeedFind.collect(checks)
+        let tasks = LawnBook(checks: checks, marks: marks, stand: stand).tasks
+        NavigationStack(path: $path) {
+            Group {
+                if typeSize.isAccessibilitySize { page(finds, tasks) } else { page(finds, tasks).bottomBar { button } }
             }
-            .screenBackground()
-            .navigationTitle(T("weeds.title"))
+            .rasenPage()
+            .toolbar(.hidden, for: .navigationBar)
+            .rasenRoutes(onScan: onScan)
         }
+    }
+
+    private func page(_ finds: [WeedFind], _ tasks: [CareTask]) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                TitleText(T("weeds.title"))
+                Text(finds.isEmpty ? T("weeds.empty.body") : T("weeds.legend")).font(.body).foregroundStyle(Rasen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                if typeSize.isAccessibilitySize { button.padding(.top, 16) }
+                ForEach(finds) { find in
+                    NavigationLink(value: Route.weed(find.id)) { WeedTile(find: find, tasks: tasks) }
+                        .buttonStyle(.plain)
+                        .padding(.top, find.id == finds.first?.id ? 14 : 28)
+                }
+                principles.padding(.top, 34)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Rasen.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var button: some View {
+        Button { onScan(.weed, "") } label: { Label(T("weeds.scan"), systemImage: "camera") }
+            .buttonStyle(PillStyle())
+            .accessibilityIdentifier("weeds.scan")
     }
 
     private var principles: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("weeds.principle.title")).font(theme.heading(.headline))
-                ForEach(WeedMethod.allCases, id: \.self) { method in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: method.symbol).foregroundStyle(theme.accent).frame(width: 22)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(T("method.\(method.rawValue)")).font(theme.font(.subheadline, weight: .bold))
-                            Text(T("method.\(method.rawValue).d")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("weeds.principle.title"))
+            ForEach(WeedMethod.allCases, id: \.self) { method in
+                if method != .natural { Hairline() }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("method.\(method.rawValue)")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                    Text(T("method.\(method.rawValue).d")).font(.subheadline).foregroundStyle(Rasen.mute)
+                }
+                .padding(.vertical, 10)
+            }
+            Text(T("weeds.nochem")).font(.footnote).foregroundStyle(Rasen.mute).padding(.top, 6)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Ein Fund: Foto, Name, erste Lösung, Zeitleiste.
+private struct WeedTile: View {
+    let find: WeedFind
+    let tasks: [CareTask]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WidePhoto(data: find.photo)
+            Text(find.weed.name).font(.title2.weight(.semibold)).tracking(-0.3).foregroundStyle(Rasen.ink).padding(.top, 10)
+            if let first = find.weed.solutions.first {
+                Text(first.step).font(.body).foregroundStyle(Rasen.ink).multilineTextAlignment(.leading)
+                SeasonBar(months: WeedSeason.months(for: first.kind, tasks: tasks)).padding(.top, 10)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Wann eine Lösung am besten passt, aus dem Pflegekalender: ausstechen, wenn „Unkraut ausstechen“ dran ist, düngen in den Düngemonaten.
+enum WeedSeason {
+    static func months(for method: WeedMethod, tasks: [CareTask]) -> [Int] {
+        let ids: Set<String>
+        switch method {
+        case .byHand: ids = ["weeds_dig"]
+        case .natural: ids = ["feed_spring", "feed_summer", "feed_autumn"]
+        case .care: ids = []
+        }
+        return Set(tasks.filter { ids.contains($0.id) }.flatMap(\.months)).sorted()
+    }
+}
+
+/// Zwölf Monate als Leiste: grün = beste Zeit, Punkt = heute. Ohne passende Monate erscheint nichts.
+struct SeasonBar: View {
+    let months: [Int]
+
+    var body: some View {
+        if !months.isEmpty {
+            VStack(spacing: 5) {
+                HStack(spacing: 3) {
+                    ForEach(1...12, id: \.self) { month in
+                        Capsule().fill(months.contains(month) ? Rasen.halm : Rasen.line).frame(height: 8)
                     }
                 }
-                Label(T("weeds.nochem"), systemImage: "hand.raised.fill")
-                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                HStack(spacing: 3) {
+                    ForEach(1...12, id: \.self) { month in
+                        let isNow = month == Heute.month
+                        VStack(spacing: 2) {
+                            Text(MonthName.letter(month)).font(.caption.weight(isNow ? .semibold : .medium))
+                                .foregroundStyle(isNow ? Rasen.ink : Rasen.mute)
+                            Circle().fill(isNow ? Rasen.ink : Color.clear).frame(width: 5, height: 5)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.large)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("weeds.best", MonthSpan.text(months)))
         }
     }
+}
 
-    @ViewBuilder private func findRow(_ find: WeedFind) -> some View {
-        let isOpen = expanded == find.id
-        VStack(spacing: 0) {
-            Button {
-                withAnimation(.snappy) { expanded = isOpen ? nil : find.id }
-            } label: {
-                HStack(spacing: 12) {
-                    LawnThumb(data: find.photo, size: 50)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(find.weed.name).font(theme.heading(.headline)).foregroundStyle(.primary)
-                        Text(T("weeds.seen", find.count, find.lastSeen.formatted(date: .abbreviated, time: .omitted)))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down").foregroundStyle(.tertiary)
-                }
-                .padding(12)
-                .cardSurface()
+/// Ein Unkraut mit allem, was die App dazu weiß.
+struct WeedDetailView: View {
+    let find: WeedFind
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WidePhoto(data: find.photo, height: 220)
+                WeedInfo(weed: find.weed)
+                Text(seen).font(.subheadline).foregroundStyle(Rasen.mute)
             }
-            .buttonStyle(.plain)
-            if isOpen {
-                WeedCard(weed: find.weed)
-                    .padding(.top, 8)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .padding(.horizontal, Rasen.margin)
+            .padding(.vertical, 12)
         }
+        .rasenSubpage("")
+    }
+
+    private var seen: String {
+        let day = find.lastSeen.formatted(date: .abbreviated, time: .omitted)
+        return find.count == 1 ? T("weeds.seen.one", day) : T("weeds.seen", find.count, day)
     }
 }
 

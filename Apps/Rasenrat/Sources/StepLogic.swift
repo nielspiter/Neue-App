@@ -1,0 +1,185 @@
+import Foundation
+import PhotoCore
+
+/// Monatsnamen einer Aufgabe: ab drei Monaten in Folge als Spanne, sonst einzeln („April, Mai und September“).
+enum MonthSpan {
+    static func text(_ months: [Int]) -> String {
+        var parts: [String] = []
+        for run in CareCalendar.windows(months) {
+            if run.count >= 3, let first = run.first, let last = run.last {
+                parts.append("\(MonthName.long(first)) – \(MonthName.long(last))")
+            } else {
+                parts += run.map(MonthName.long)
+            }
+        }
+        return parts.formatted(.list(type: .and))
+    }
+}
+
+/// Was in einem Monat gemacht ist, was jetzt dran ist und was danach kommt.
+struct MonthAgenda: Equatable {
+    var done: [CareTask] = []
+    var now: CareTask?
+    var later: [CareTask] = []
+
+    /// - Parameter preferred: Aufgabe aus dem letzten Befund; sie kommt zuerst, wenn sie in diesem Monat offen ist.
+    static func make(month: Int, year: Int, tasks: [CareTask], marks: Set<String>, preferred: String?) -> MonthAgenda {
+        let current = CareCalendar.tasks(in: month, of: tasks)
+        let isDone: (CareTask) -> Bool = { CareCalendar.isDone($0, marks: marks, year: year, month: month) }
+        let open = current.filter { !isDone($0) }
+        let now = open.first { $0.id == preferred } ?? open.first { $0.isFocus } ?? open.first
+        return MonthAgenda(done: current.filter(isDone), now: now, later: open.filter { $0.id != now?.id })
+    }
+
+    /// Anteil der gemähten Bahn: nie ganz am Rand, solange etwas offen ist.
+    var progress: Double {
+        let total = done.count + later.count + (now == nil ? 0 : 1)
+        guard total > 0, now != nil else { return 1 }
+        return 0.25 + 0.6 * Double(done.count) / Double(total)
+    }
+}
+
+/// Ein Monat in der Liste unter dem Rasenjahr.
+struct MonthLine: Identifiable, Equatable {
+    var id: Int { year * 100 + month }
+    let month: Int
+    let year: Int
+    let tasks: [CareTask]
+
+    /// Die nächsten Monate ab heute mit offenen Schritten. Monate, die nichts Neues bringen, fehlen.
+    static func upcoming(from month: Int, year: Int, tasks: [CareTask], marks: Set<String>, limit: Int = 3) -> [MonthLine] {
+        var seen = Set<String>()
+        var result: [MonthLine] = []
+        for offset in 0..<12 where result.count < limit {
+            let m = (month - 1 + offset) % 12 + 1
+            let y = month + offset > 12 ? year + 1 : year
+            let open = CareCalendar.tasks(in: m, of: tasks).filter { !CareCalendar.isDone($0, marks: marks, year: y, month: m) }
+            let keys = open.map { CareMark.key($0.id, y, window: CareCalendar.windowIndex($0.months, month: m)) }
+            guard keys.contains(where: { !seen.contains($0) }) else { continue }
+            seen.formUnion(keys)
+            result.append(MonthLine(month: m, year: y, tasks: open))
+        }
+        return result
+    }
+}
+
+/// Geschätzte Größe einer Stelle. Voreinstellung 10 m², bis der Nutzer etwas anderes einstellt.
+enum SpotArea {
+    static let key = "rasen.spotAreas"
+    static let standard: Double = 10
+
+    static var all: [String: Double] { UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:] }
+
+    static func value(_ spot: String, lawn: Double) -> Double { min(all[spot.lowercased()] ?? standard, lawn) }
+
+    static func isSet(_ spot: String) -> Bool { all[spot.lowercased()] != nil }
+
+    static func save(_ value: Double, for spot: String) {
+        var areas = all
+        areas[spot.lowercased()] = min(max(value, 1), 20_000)
+        UserDefaults.standard.set(areas, forKey: key)
+    }
+
+    /// Aus einer Sicherung: Vorhandenes bleibt.
+    static func restore(_ areas: [String: Double]) {
+        UserDefaults.standard.set(all.merging(areas) { own, _ in own }, forKey: key)
+    }
+
+    static func reset() { UserDefaults.standard.removeObject(forKey: key) }
+}
+
+/// Menge für einen Schritt: für welche Fläche, wie viel je m², wie viel zusammen. Gerechnet auf dem iPhone.
+struct StepPlan: Equatable {
+    /// Ob beim Nachsäen der ganze Rasen gemeint ist statt der zuletzt geprüften Stelle.
+    static let wholeKey = "rasen.seedWholeLawn"
+
+    let material: Material
+    /// Name der Stelle, `nil` = ganzer Rasen.
+    let spot: String?
+    let area: Double
+    let perSquareMeter: Double
+
+    var result: Calculator.Result { Calculator.compute(material, perSquareMeter: perSquareMeter, area: area) }
+    var parts: (value: String, unit: String) { Calculator.parts(material, total: result.total) }
+    var text: String { Calculator.format(material, total: result.total) }
+
+    /// Nur Nachsäen gilt für eine Stelle. Dünger, Wasser und Neuansaat gelten für den ganzen Rasen.
+    static func allowsSpot(_ task: CareTask) -> Bool { task.id == "overseed" && task.material == .seedRepair }
+
+    /// `nil`, wenn der Schritt keine Menge hat (Kalk erst nach dem Bodentest).
+    static func make(_ task: CareTask, lawnArea: Double, spot: String, wholeLawn: Bool) -> StepPlan? {
+        guard let material = task.material, task.id != "soil_test" else { return nil }
+        let usesSpot = allowsSpot(task) && !spot.isEmpty && !wholeLawn
+        return StepPlan(material: material, spot: usesSpot ? spot : nil,
+                        area: usesSpot ? SpotArea.value(spot, lawn: lawnArea) : lawnArea,
+                        perSquareMeter: PackValue.value(material))
+    }
+
+    /// Die Stelle, für die nachgesät wird: die des letzten Befunds, wenn dort etwas zu tun ist.
+    static func spot(of check: LawnCheck?) -> String {
+        guard let check, let analysis = check.analysis, !analysis.problems.isEmpty else { return "" }
+        return check.spot
+    }
+
+    /// Schrittweite beim Verstellen der Fläche.
+    static func areaStep(_ area: Double) -> Double { area >= 500 ? 50 : (area >= 50 ? 10 : 1) }
+
+    /// Nächster Wert der Fläche: bei Übergängen bleibt die Zahl rund.
+    static func changedArea(_ area: Double, up: Bool) -> Double {
+        let step = up ? areaStep(area) : areaStep(area - 1)
+        let next = up ? (area / step).rounded(.down) * step + step : (area / step).rounded(.up) * step - step
+        return min(max(next, 1), 20_000)
+    }
+}
+
+/// Der Rat zu einem Befund, passend zur Ursache: erst die Ursache angehen, dann nachsäen.
+struct Advice: Equatable {
+    enum Line: Equatable {
+        /// Vorarbeit ohne Menge (Text-Schlüssel).
+        case prepare(String)
+        /// Der Kalender-Schritt; `shade` = Schattenrasen nehmen.
+        case step(shade: Bool)
+    }
+
+    let lines: [Line]
+    /// Text-Schlüssel eines Hinweises unter den Schritten.
+    let note: String?
+
+    static func make(_ analysis: LawnAnalysis, step: MainStep, profile: LawnProfile) -> Advice {
+        let kinds = Set(analysis.problems.map(\.kind))
+        let moss = kinds.contains("moss")
+        let shade = isShade(analysis, profile: profile)
+        let seeds = step.task.id == "overseed"
+        var lines: [Line] = []
+        if moss, step.task.id != "scarify" { lines.append(.prepare("advice.rake")) }
+        if seeds, topCause(analysis)?.kind == "compaction" || kinds.contains("compaction") { lines.append(.prepare("advice.loosen")) }
+        lines.append(.step(shade: seeds && shade))
+        var note: String?
+        if shade && seeds {
+            note = "advice.sun"
+        } else if moss {
+            note = "advice.cause"
+        }
+        return Advice(lines: lines, note: note)
+    }
+
+    static func topCause(_ analysis: LawnAnalysis) -> Cause? { analysis.problems.first?.causes.first }
+
+    /// Zu wenig Licht: laut Befund (wahrscheinlichste Ursache) oder laut eigener Angabe zum ganzen Rasen.
+    static func isShade(_ analysis: LawnAnalysis, profile: LawnProfile) -> Bool {
+        if let cause = topCause(analysis), cause.kind == "light", cause.level == .likely { return true }
+        return analysis.problems.contains { $0.kind == "too_much_shade" } || profile.sun == .shady || profile.use == .shade
+    }
+}
+
+/// Zerlegt einen Text in seine Sätze (für die Arbeitsschritte).
+enum Sentences {
+    static func split(_ text: String) -> [String] {
+        var result: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { part, _, _, _ in
+            let trimmed = (part ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { result.append(trimmed) }
+        }
+        return result
+    }
+}

@@ -1,0 +1,214 @@
+import SwiftUI
+import PhotoCore
+
+/// Farben und Maße der App. Grün gehört nur dem Gras und den Haken, nie Schrift, Knopf oder Hintergrund.
+enum Rasen {
+    static let margin: CGFloat = 20
+
+    static let bg = dynamic(0xFFFFFF, 0x0B0C0F)
+    static let ink = dynamic(0x14171A, 0xF3F5F7)
+    static let onInk = dynamic(0xFFFFFF, 0x14171A)
+    static let mute = dynamic(0x626872, 0xA3A9B3)
+    static let line = dynamic(0xE8EAEE, 0x25282E)
+    static let soft = dynamic(0xF3F5F7, 0x1B1E23)
+    static let quiet = dynamic(0xA7ADB7, 0x5C626D)
+    static let halm = dynamic(0x4F9120, 0x9ACF5B)
+    /// Warnung bei zu viel (Schrift, Kontrast über 4,5).
+    static let warn = dynamic(0xB3401A, 0xFF9B73)
+
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
+
+    static func ui(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
+
+/// Überschrift einer Seite, 34 pt halbfett, wächst mit der Schriftgröße.
+struct TitleText: View {
+    let text: String
+    @ScaledMetric private var size: CGFloat
+
+    init(_ text: String, size: CGFloat = 34) {
+        self.text = text
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.6)
+            .foregroundStyle(Rasen.ink)
+            .minimumScaleFactor(0.6)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Große dünne Zahl mit kleiner Einheit.
+struct BigNumber: View {
+    let value: String
+    let unit: String
+    @ScaledMetric private var size: CGFloat
+
+    init(_ value: String, _ unit: String, size: CGFloat = 72) {
+        self.value = value
+        self.unit = unit
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: size * 0.08) {
+            Text(value).font(.system(size: size, weight: .light)).tracking(-size * 0.03).monospacedDigit()
+                .contentTransition(.numericText())
+            Text(unit).font(.system(size: size * 0.4, weight: .light))
+        }
+        .foregroundStyle(Rasen.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Pillenknopf: schwarz für die eine Hauptsache, hellgrau für alles andere.
+struct PillStyle: ButtonStyle {
+    enum Kind { case ink, soft }
+    var kind: Kind = .ink
+    var height: CGFloat = 54
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(kind == .ink ? Rasen.onInk : Rasen.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(kind == .ink ? Rasen.ink : Rasen.soft, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Runder Knopf, 44 pt. `onPhoto` = immer weiß, für die Lage auf einem Foto.
+struct RoundIcon: View {
+    let symbol: String
+    var onPhoto = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(onPhoto ? Color(hex: 0x14171A) : Rasen.ink)
+            .frame(width: 44, height: 44)
+            .background(onPhoto ? Color.white.opacity(0.94) : Rasen.soft, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    var onPhoto = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { RoundIcon(symbol: symbol, onPhoto: onPhoto) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+}
+
+/// Feine Trennlinie.
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Rasen.line).frame(height: 1).accessibilityHidden(true) }
+}
+
+struct Chevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Rasen.mute).accessibilityHidden(true)
+    }
+}
+
+/// Schild „Beispiel“ auf mitgelieferten Bildern.
+struct ExampleTag: View {
+    var body: some View {
+        Text(T("example")).font(.caption)
+            .foregroundStyle(Color(hex: 0x14171A))
+            .padding(.horizontal, 9).padding(.vertical, 2)
+            .background(Color.white.opacity(0.94), in: Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .padding(8)
+    }
+}
+
+/// Zeile mit Text links, Wert rechts und Pfeil; bei sehr großer Schrift untereinander.
+struct LinkRow: View {
+    let title: String
+    var value: String = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Rasen.ink)
+                    if !value.isEmpty { Text(value).foregroundStyle(Rasen.mute) }
+                }
+                Spacer(minLength: 0)
+            } else {
+                Text(title).foregroundStyle(Rasen.ink)
+                Spacer(minLength: 0)
+                if !value.isEmpty { Text(value).foregroundStyle(Rasen.mute) }
+            }
+            Chevron()
+        }
+        .font(.body)
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 8)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Mitgelieferte Beispielbilder (`Resources/DemoPhotos`, Herkunft in BILDNACHWEISE.md).
+enum DemoPhoto {
+    static func data(_ name: String) -> Data? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Beispiel-Befund in der Sprache der App.
+    static var resultJSON: Data? {
+        Bundle.main.url(forResource: T("demo.file"), withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    static let moss: UIImage? = data("demo-scan").flatMap(UIImage.init(data:))
+
+    /// Beispieldaten sind geladen (nur Bildschirmfotos): Dann tragen die Bilder das Schild „Beispiel“.
+    static var isSeeded: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+}
+
+extension View {
+    /// Weißer (dunkel: fast schwarzer) Seitengrund.
+    func rasenPage() -> some View { background(Rasen.bg.ignoresSafeArea()) }
+
+    /// Knopf am unteren Rand, über der Menüleiste; Inhalt läuft weich dahinter aus.
+    func bottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        let content = bar()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            content
+                .padding(.horizontal, Rasen.margin)
+                .padding(.top, 12)
+                .padding(.bottom, 14)
+                .background {
+                    LinearGradient(stops: [.init(color: Rasen.bg.opacity(0), location: 0), .init(color: Rasen.bg, location: 0.18)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                }
+        }
+    }
+}
