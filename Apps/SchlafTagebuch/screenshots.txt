@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Die ersten elf Namen sind die des Entwurfs. Leere Zustände zuerst.
+# 04 = gestellt, Nacht noch nicht begonnen; 05 = nach „Gute Nacht“; 13 und 15 wie im Entwurf. Leere Zustände zuerst.
 # Mit -seedDemo YES zeigt die App überall 9:41 wie die Statusleiste (ShotClock).
 # „Abends dunkel“ gilt auf Fotos nur mit -shotEveningDark YES, sonst hinge das Aussehen von der Uhrzeit des Rechners ab.
 light
@@ -17,10 +17,13 @@ light
 02-nacht-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotEvening YES -shotSafety none
 02-abend -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen evening
 03-weckzeit -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
-04-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night
-04b-nachts -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightDim
-04-ohne-wecker -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightFree
-05-klingelt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing
+04-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set
+04-gestellt-abends-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotEveningDark YES
+05-nacht-beginnt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night
+05-nachts -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightDim
+05-ohne-wecker -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightFree
+06-klingelt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing
+15-bettzeit-fehlt -shotStage 2 -seedDemo YES -shotOpen bedtime
 06-morgen -shotStage 2 -seedDemo YES -shotOpen morning
 06-morgen-offen -shotStage 2 -seedDemo YES -shotOpen morningOpen
 06-nacht-aendern -shotStage 2 -seedDemo YES -shotOpen edit
@@ -35,16 +38,22 @@ light
 11-ich-erinnerung -shotStage 2 -seedDemo YES -startTab me -shotPage reminder
 11-ich-plus -shotStage 2 -seedDemo YES -startTab me -shotPage plus
 11-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
-11-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
+13-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
+13-so-klingelt-er-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotOpen facts -shotSafety none
 02-nacht-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -app.language fr
 03-weckzeit-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -app.language fr
-04-gestellt-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night -app.language fr
+04-gestellt-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -app.language fr
+05-nacht-beginnt-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night -app.language fr
+15-bettzeit-fehlt-franzoesisch -shotStage 2 -seedDemo YES -shotOpen bedtime -app.language fr
+13-so-klingelt-er-franzoesisch -shotStage 2 -seedDemo YES -shotOpen facts -app.language fr
 06-morgen-franzoesisch -shotStage 2 -seedDemo YES -shotOpen morning -app.language fr
 11-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab me -app.language fr
 02-nacht-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -app.language pl
 03-weckzeit-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -app.language pl
-05-klingelt-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing -app.language pl
+04-gestellt-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -app.language pl
+06-klingelt-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing -app.language pl
 07-verlauf-polnisch -shotStage 2 -seedDemo YES -startTab trend -app.language pl
+07-verlauf-30-tage-polnisch -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -app.language pl
 08-plus-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 08-plus-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 09-nacht-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -52,11 +61,16 @@ light
 01-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-weckzeit-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-weckzeit-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-04-gestellt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-05-klingelt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-gestellt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-gestellt-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-nacht-beginnt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-so-klingelt-er-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen facts -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-bettzeit-fehlt-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen bedtime -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06-klingelt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 06-morgen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen morning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 06-morgen-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotOpen morning -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab trend -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-verlauf-30-tage-groesste-schrift -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 08-plus-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 08-plus-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-tagebuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -65,8 +79,12 @@ dark
 01-einstieg-dunkel -shotStage 0
 02-nacht-dunkel -shotStage 2 -seedDemo YES -shotEvening YES
 03-weckzeit-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
+04-gestellt-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen set
+13-so-klingelt-er-dunkel -shotStage 2 -seedDemo YES -shotOpen facts
+15-bettzeit-fehlt-dunkel -shotStage 2 -seedDemo YES -shotOpen bedtime
 06-morgen-dunkel -shotStage 2 -seedDemo YES -shotOpen morning
 07-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab trend
+07-verlauf-30-tage-dunkel -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES
 07-verlauf-gesperrt-dunkel -shotStage 2 -seedDemo YES -startTab trend -shotRange month
 08-plus-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 10-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary

@@ -52,14 +52,25 @@ enum AlarmSound: String, CaseIterable, Identifiable {
     }
 }
 
-/// Stand der laufenden Nacht außerhalb des Arbeitsspeichers. So geht nichts verloren, wenn iOS die App nachts beendet,
-/// und die Tasten des System-Weckers wirken auch ohne offene App.
+/// Stand des gestellten Weckers und der laufenden Nacht außerhalb des Arbeitsspeichers. So geht nichts verloren, wenn iOS die App
+/// beendet, und die Tasten des System-Weckers wirken auch ohne offene App. Neue Felder sind immer optional: Eine Nacht, die beim
+/// Update läuft, muss lesbar bleiben.
 struct NightState: Codable, Equatable {
-    var startedAt: Date
+    /// Beginn der Nacht („Gute Nacht“). `nil` = der Wecker ist gestellt, die Nacht hat noch nicht begonnen.
+    var startedAt: Date?
     var alarm: Date?
     var window: Int
     /// Gesetzt, wenn am System-Wecker „Aufstehen“ getippt wurde.
     var stoppedAt: Date?
+    /// Wann der Wecker gestellt wurde.
+    var setAt: Date?
+    /// Gestellte Weckzeit ohne Schlummern; fehlt sie, gilt `alarm`.
+    var goal: Date?
+    /// Es hat schon geklingelt: Ab dann gehört der Bildschirm dem Morgen, auch während des Schlummerns.
+    var hasRung: Bool?
+
+    /// Gestellt, aber noch nicht „Gute Nacht“ getippt.
+    var isOnlySet: Bool { startedAt == nil && alarm != nil }
 
     static let key = "nacht.running"
 
@@ -99,8 +110,9 @@ struct AlarmBackup {
     )
 }
 
-/// Der Wecker. Solange die Nacht läuft, bleibt die App mit einem stillen Ton wach (Hintergrund-Audio); im Fenster
-/// beginnt der Weckton leise und wird bis zur Weckzeit voll laut. Falls iOS die App beendet, sichern zwei Wege ab:
+/// Der Wecker. Er läuft ab dem Stellen, auch wenn „Gute Nacht“ erst später oder nie getippt wird. Solange er läuft, bleibt die App
+/// mit einem stillen Ton wach (Hintergrund-Audio); im Fenster beginnt der Weckton leise und wird bis zur Weckzeit voll laut.
+/// Falls iOS die App beendet, sichern zwei Wege ab:
 /// ab iOS 26 der System-Wecker (SystemAlarm, eine Minute nach der Weckzeit), sonst Mitteilungen mit Ton.
 @MainActor
 @Observable
@@ -129,7 +141,14 @@ final class AlarmEngine {
     }
 
     private(set) var state: State = .idle
+    /// Beginn der Nacht; `nil`, solange der Wecker nur gestellt ist.
     private(set) var startedAt: Date?
+    /// Gestellte Weckzeit ohne Schlummern.
+    private(set) var goal: Date?
+    /// Der Weckton ist gerade dran (sanftes Fenster oder danach).
+    private(set) var rings = false
+    /// Seit dem Stellen hat es mindestens einmal geklingelt.
+    private(set) var hasRung = false
     private(set) var safety = Safety()
     /// iPhone so leise gestellt, dass der Ton der App nicht weckt.
     private(set) var volumeTooLow = false
@@ -152,7 +171,12 @@ final class AlarmEngine {
     /// Unter dieser Lautstärke warnt der Nachtbildschirm.
     static let quietBelow: Float = 0.35
 
+    /// Wecker gestellt oder Nacht begonnen.
     var isRunning: Bool { state != .idle }
+    /// Wecker gestellt, die Nacht hat noch nicht begonnen.
+    var isSet: Bool { isRunning && currentAlarm != nil && startedAt == nil }
+    /// „Gute Nacht“ getippt.
+    var hasNight: Bool { isRunning && startedAt != nil }
 
     /// Weckzeit, die gerade gilt (nach dem Schlummern die neue).
     var currentAlarm: Date? {
@@ -168,13 +192,51 @@ final class AlarmEngine {
         return NightState.load()?.window ?? 0
     }
 
-    /// Nacht beginnen. `alarm == nil`: ohne Wecker (nur Tagebuch).
-    func start(alarm: Date?, windowMinutes: Int, now: Date = .now) {
-        let window = alarm.map { AlarmPlan.effectiveWindow(windowMinutes, alarm: $0, now: now) } ?? 0
-        run(NightState(startedAt: now, alarm: alarm, window: window))
+    /// Wecker stellen, ohne dass die Nacht beginnt. Stiller Ton, Zeitgeber und Ersatzwecker laufen ab hier: Eine schlafende App
+    /// kann sich nicht selbst wecken.
+    func set(alarm: Date, windowMinutes: Int, now: Date = .now) {
+        run(NightState(startedAt: nil, alarm: alarm, window: AlarmPlan.effectiveWindow(windowMinutes, alarm: alarm, now: now),
+                       setAt: now, goal: alarm))
     }
 
-    /// Nach einem Neustart der App in der Nacht weitermachen.
+    /// „Gute Nacht“: Die Nacht beginnt, der gestellte Wecker bleibt derselbe. Der Ersatzwecker wird nicht neu geplant, die Weckzeit
+    /// hat sich nicht geändert. `false` = nicht gestellt, schon begonnen oder es klingelt schon.
+    @discardableResult
+    func beginNight(now: Date = .now) -> Bool {
+        guard isSet, !rings, let alarm = currentAlarm, var night = NightState.load() else { return false }
+        night.startedAt = now
+        night.window = AlarmPlan.effectiveWindow(night.window, alarm: alarm, now: now)
+        startedAt = now
+        state = .sleeping(alarm: alarm, window: night.window)
+        night.save()
+        keepAwake()
+        secureAgain()
+        return true
+    }
+
+    /// „Noch nicht im Bett“: Die Nacht ist weg, der Wecker und seine Sicherung bleiben, wie sie sind.
+    func backToSet() {
+        guard hasNight, !hasRung, currentAlarm != nil, var night = NightState.load() else { return }
+        night.startedAt = nil
+        startedAt = nil
+        night.save()
+    }
+
+    /// Hat iOS beim Stellen keine Sicherung angenommen, noch einmal versuchen (die Erlaubnis kann inzwischen da sein).
+    func secureAgain() {
+        guard case let .sleeping(alarm, _) = state, let alarm, safety.checked, safety.isEmpty else { return }
+        plan += 1
+        safety = Safety()
+        arm(at: alarm)
+    }
+
+    /// Stellen und Nacht zugleich beginnen. `alarm == nil`: ohne Wecker (nur Tagebuch).
+    func start(alarm: Date?, windowMinutes: Int, now: Date = .now) {
+        let window = alarm.map { AlarmPlan.effectiveWindow(windowMinutes, alarm: $0, now: now) } ?? 0
+        run(NightState(startedAt: now, alarm: alarm, window: window, setAt: alarm == nil ? nil : now, goal: alarm))
+    }
+
+    /// Nach einem Neustart der App weitermachen, mit oder ohne begonnene Nacht.
     func resume(_ night: NightState) { run(night) }
 
     private func run(_ night: NightState) {
@@ -182,6 +244,9 @@ final class AlarmEngine {
         chime?.stop()
         chime = nil
         startedAt = night.startedAt
+        goal = night.goal ?? night.alarm
+        rings = false
+        hasRung = night.hasRung ?? false
         state = .sleeping(alarm: night.alarm, window: night.window)
         night.save()
         plan += 1
@@ -194,11 +259,12 @@ final class AlarmEngine {
         arm(at: alarm)
     }
 
-    /// Weckzeit der laufenden Nacht ändern. Der Beginn der Nacht bleibt; Ton und Sicherung werden neu gestellt.
+    /// Gestellte Weckzeit ändern, vor oder in der Nacht. Der Beginn der Nacht bleibt; Ton und Sicherung werden neu gestellt.
     func change(alarm: Date, windowMinutes: Int, now: Date = .now) {
         guard isRunning, var night = NightState.load() else { return }
         cancelBackups()
         night.alarm = alarm
+        night.goal = alarm
         night.window = AlarmPlan.effectiveWindow(windowMinutes, alarm: alarm, now: now)
         run(night)
     }
@@ -209,7 +275,11 @@ final class AlarmEngine {
         guard var night = NightState.load() else { return }
         chime?.stop()
         chime = nil
+        rings = false
         let next = AlarmPlan.snoozeEnd(now: now, minutes: minutes, alarm: night.alarm)
+        night.goal = night.goal ?? night.alarm
+        night.hasRung = true
+        hasRung = true
         night.alarm = next
         night.window = AlarmPlan.snoozeWindow(minutes: minutes, window: night.window)
         night.save()
@@ -220,7 +290,7 @@ final class AlarmEngine {
         arm(at: next)
     }
 
-    /// Wecker aus und Nacht beenden. Gibt den Beginn der Nacht zurück.
+    /// Wecker aus und Nacht beenden. Gibt den Beginn der Nacht zurück, wenn eine begonnen hatte.
     @discardableResult
     func stop() -> Date? {
         plan += 1
@@ -239,6 +309,9 @@ final class AlarmEngine {
         let began = startedAt
         state = .idle
         startedAt = nil
+        goal = nil
+        rings = false
+        hasRung = false
         safety = Safety()
         NightState.clear()
         return began
@@ -252,7 +325,7 @@ final class AlarmEngine {
         _ = stop()
         night.stoppedAt = now
         night.save()
-        NotificationCenter.default.post(name: Self.stoppedBySystem, object: now)
+        NotificationCenter.default.post(name: Self.stoppedBySystem, object: self, userInfo: [Self.stoppedAtKey: now])
     }
 
     func systemSnooze(now: Date = .now) {
@@ -260,13 +333,16 @@ final class AlarmEngine {
         snooze(minutes: stored > 0 ? stored : 9, now: now)
     }
 
+    /// Absender ist der Wecker selbst, der Zeitpunkt steht unter `stoppedAtKey`.
     static let stoppedBySystem = Notification.Name("nacht.stoppedBySystem")
+    static let stoppedAtKey = "at"
 
     // MARK: Anhören
 
-    /// Ton kurz anspielen (Einstellungen), höchstens vier Sekunden.
+    /// Ton kurz anspielen (Einstellungen), höchstens vier Sekunden. Geht auch bei gestelltem Wecker, nur nicht, während er klingelt.
+    /// Der stille Ton läuft daneben weiter.
     func preview(_ sound: AlarmSound) {
-        guard state == .idle else { return }
+        guard !rings else { return }
         chime?.stop()
         activateSession()
         let sample = player(sound.rawValue, volume: 0.6)
@@ -274,7 +350,7 @@ final class AlarmEngine {
         sample?.play()
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 4_000_000_000)
-            guard let self, self.state == .idle, self.chime === sample else { return }
+            guard let self, !self.rings, self.chime === sample else { return }
             self.chime?.stop()
             self.chime = nil
         }
@@ -299,6 +375,7 @@ final class AlarmEngine {
         if silence?.isPlaying != true { keepAwake() }
         if case let .sleeping(alarm, window) = state {
             guard let alarm, AlarmPlan.isRinging(at: now, alarm: alarm, windowMinutes: window) else { return }
+            startRinging()
             ring(volume: AlarmPlan.volume(at: now, alarm: alarm, windowMinutes: window))
             if now >= alarm { state = .ringing(alarm: alarm) }
         } else if case let .ringing(alarm) = state {
@@ -310,6 +387,20 @@ final class AlarmEngine {
             if UserDefaults.standard.object(forKey: AlarmSettings.vibrateKey) as? Bool ?? true {
                 AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
             }
+        }
+    }
+
+    /// Der erste Ton: Eine laufende Hörprobe weicht dem gewählten Weckton.
+    private func startRinging() {
+        guard !rings else { return }
+        chime?.stop()
+        chime = nil
+        rings = true
+        guard !hasRung else { return }
+        hasRung = true
+        if var night = NightState.load() {
+            night.hasRung = true
+            night.save()
         }
     }
 

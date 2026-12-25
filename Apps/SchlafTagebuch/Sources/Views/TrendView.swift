@@ -4,7 +4,8 @@ import Combine
 import PhotoCore
 
 /// Verlauf: ein Satz aus den eigenen Einträgen, darunter als Beleg die Sonnen der Nächte, getrennt nach vor und nach Mitternacht, dann
-/// Mittelwerte und der Vergleich der Abende.
+/// Mittelwerte und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite
+/// verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
 
@@ -45,7 +46,10 @@ struct TrendView: View {
 
     private var isLocked: Bool { range != .week && !hasAccess }
 
-    private var facts: [NightFacts] { Self.select(nights.map(\.facts), days: range.days, now: today) }
+    /// Nächte mit offener Bettzeit zählen nirgends mit.
+    private var usable: [NightFacts] { nights.filter(\.isUsable).map(\.facts) }
+
+    private var facts: [NightFacts] { Self.select(usable, days: range.days, now: today) }
 
     /// Nächte im Zeitraum, ab Mitternacht vor (days − 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
     static func select(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [NightFacts] {
@@ -124,14 +128,29 @@ struct TrendView: View {
     @ViewBuilder private var content: some View {
         let facts = self.facts
         let statement = TrendStatement.make(facts)
+        let lead = range != .week && hasAccess ? Self.lead(SleepMath.comparisons(facts)) : nil
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(statement.text, size: 28)
-            footnote(T("diary.legend")).padding(.top, 8)
-            suns(facts).padding(.top, 20)
-            if range == .month, let span = Self.span(facts) { footnote(span).padding(.top, 14) }
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .month ? 2 : 20) }
+            if let lead { leading(lead).padding(.bottom, 34) }
+            PageTitle(statement.text, size: lead == nil ? 28 : 21)
+            suns(facts).padding(.top, 24)
+            if range == .month { SunLegend().padding(.top, 28) }
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .month ? 12 : 20) }
             values(facts).padding(.top, 18)
-            comparison.padding(.top, 34)
+            comparison(without: lead?.note)
+        }
+    }
+
+    /// Der Vergleich, der oben steht: am liebsten einer, der guttat, sonst der deutlichste. Zu kleine Unterschiede sagen nichts.
+    static func lead(_ items: [SleepMath.NoteComparison]) -> SleepMath.NoteComparison? {
+        let clear = items.filter { abs($0.withNote - $0.withoutNote) >= TrendStatement.minimumDifference }
+        return clear.first { $0.withNote > $0.withoutNote } ?? clear.first
+    }
+
+    private func leading(_ item: SleepMath.NoteComparison) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(T(item.withNote > item.withoutNote ? "trend.note.better" : "trend.note.worse", item.note.title), size: 28)
+            PaywallSuns(item: item, radius: 74, with: T("trend.compare.on"), without: T("trend.compare.off")).padding(.top, 20)
+            footnote(T("trend.compare.nights", item.nightsWith, item.nightsWithout) + ". " + T("trend.compare.note")).padding(.top, 12)
         }
     }
 
@@ -152,22 +171,15 @@ struct TrendView: View {
         }
     }
 
-    /// Bei 30 Tagen steht unter den kleinen Sonnen kein Wort; dafür nennt die Überschrift den Schnitt.
+    /// Bei 30 Tagen steht unter den kleinen Sonnen nur das Datum; dafür nennt die Überschrift den Schnitt.
     private func groupTitle(_ title: String, group: SunGroup, isDense: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            if isDense, let word = group.average { Text(word).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
+            if isDense, let word = group.average { Text(T("trend.average", word)).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
         }
-    }
-
-    /// „26. Nov. – 25. Dez.“: Unter den kleinen Sonnen steht kein Tag, der Zeitraum schon.
-    static func span(_ facts: [NightFacts]) -> String? {
-        let days = facts.compactMap(\.wakeTime)
-        guard let first = days.min(), let last = days.max(), first < last else { return nil }
-        return (first..<last).formatted(Date.IntervalFormatStyle(date: .abbreviated, time: .omitted).locale(AppSprache.locale))
     }
 
     static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
@@ -237,8 +249,13 @@ struct TrendView: View {
 
     // MARK: Vergleich der Abende (Plus)
 
-    @ViewBuilder private var comparison: some View {
-        let items = Array(SleepMath.comparisons(facts).prefix(3))
+    /// `shown` steht schon oben; ohne weitere Vergleiche entfällt der Teil dann.
+    @ViewBuilder private func comparison(without shown: EveningNote?) -> some View {
+        let items = Array(SleepMath.comparisons(facts).filter { $0.note != shown }.prefix(shown == nil ? 3 : 2))
+        if shown == nil || !items.isEmpty { comparisonList(items).padding(.top, 34) }
+    }
+
+    private func comparisonList(_ items: [SleepMath.NoteComparison]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PageTitle(T("trend.compare"), size: 21)
             if !hasAccess {
@@ -264,7 +281,7 @@ struct TrendView: View {
 
     /// Ein Vergleich ohne Zahlen, damit man sieht, was dort steht.
     @ViewBuilder private var comparisonPreview: some View {
-        let preview = PlusPreview.make(nights.map(\.facts), days: 30, now: today)
+        let preview = PlusPreview.make(usable, days: 30, now: today)
         if let item = preview.comparison {
             VStack(alignment: .leading, spacing: 10) {
                 Text(item.note.title).font(Typo.text(17, bold: true))
@@ -280,7 +297,7 @@ struct TrendView: View {
 
     /// Dieselbe Zeichnung wie später: freie Nächte in Sonnenfarbe, ältere grau. Eigene Nächte, sonst ein Beispiel.
     private var lockedPreview: some View {
-        let preview = PlusPreview.make(nights.map(\.facts), days: range.days, now: today)
+        let preview = PlusPreview.make(usable, days: range.days, now: today)
         let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)
         let older = preview.facts.filter { $0.bedtime < edge }.count
         return VStack(alignment: .leading, spacing: 0) {
@@ -305,7 +322,8 @@ struct SunGroup: Identifiable {
         nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }.map { night in
             let bed = night.bedtime.local(date: .omitted, time: .shortened)
             return SunItem(id: night.bedtime, feeling: Double(night.feeling), label: BedSpan.nightDays(night, calendar: calendar), detail: bed,
-                           spoken: Feeling.title(night.feeling) + ", " + bed, isPale: paleBefore.map { night.bedtime < $0 } ?? false)
+                           spoken: Feeling.title(night.feeling) + ", " + bed, day: night.wakeTime ?? night.bedtime,
+                           isPale: paleBefore.map { night.bedtime < $0 } ?? false)
         }
     }
 

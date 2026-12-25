@@ -72,6 +72,8 @@ final class Night {
     /// Rohwert: 0 = keine Angabe (so auch in alten Einträgen, dort war 0 die Vorgabe), -1 = kein Mal wach, sonst die Anzahl.
     var wakeups: Int = 0
     var memo: String = ""
+    /// „Gute Nacht“ war vergessen: `bedtime` ist nur ein Vorschlag. Mit Vorgabewert, damit alte Einträge ohne Eingriff lesbar bleiben.
+    var bedtimeIsOpen: Bool = false
 
     init(bedtime: Date, alarmTime: Date? = nil, windowMinutes: Int = 0, notes: [EveningNote] = []) {
         self.id = UUID()
@@ -102,6 +104,9 @@ final class Night {
 
     /// Zeit im Bett ohne Abzug.
     var inBed: TimeInterval? { wakeTime.map { max(0, $0.timeIntervalSince(bedtime)) } }
+
+    /// Aufgestanden und Bettzeit bekannt. Nur solche Nächte zählen in Verlauf, Protokoll und Tabelle.
+    var isUsable: Bool { wakeTime != nil && !bedtimeIsOpen }
 
     var isComplete: Bool { wakeTime != nil && Feeling.range.contains(feeling) }
 

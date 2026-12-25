@@ -52,7 +52,8 @@ struct DiaryView: View {
     }
 
     private var addButton: some View {
-        WordButton(text: T("diary.add.text")) { onEdit(.missed(existing: finished.compactMap(\.wakeTime))) }
+        Button { onEdit(.missed(existing: finished.compactMap(\.wakeTime))) } label: { PillLabel(text: T("diary.add.text")).fixedSize() }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("diary.add"))
     }
 
@@ -83,7 +84,7 @@ struct DiaryView: View {
     // MARK: Gefüllt
 
     private func filled(_ finished: [Night]) -> some View {
-        let axis = NightLine.axis(BedSpan.nights(finished.map(\.facts), short: true))
+        let axis = NightLine.axis(BedSpan.nights(finished.filter(\.isUsable).map(\.facts), short: true))
         let groups = months(finished)
         let current = Calendar.current.dateInterval(of: .month, for: .now)?.start
         return LazyVStack(alignment: .leading, spacing: 0) {
@@ -146,18 +147,29 @@ struct DiaryView: View {
             .lineLimit(1).minimumScaleFactor(0.6)
             .frame(width: 48, alignment: .leading)
             VStack(alignment: .leading, spacing: 6) {
-                if let span {
-                    NightLine(start: span.start, end: span.end, feeling: night.feeling, axis: axis, grows: night.id == fresh)
+                // Ohne Bettzeit keine Linie: Sie zeigte eine Nacht, die niemand eingetragen hat.
+                if let span, !night.bedtimeIsOpen {
+                    NightLine(start: span.start, end: span.end, feeling: night.feeling, axis: axis, radius: 15, grows: night.id == fresh)
                 }
                 Text(detail(night)).font(Typo.scaled(14, weight: .regular)).monospacedDigit().foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(duration(night)).font(Typo.scaled(17, weight: .semibold, limit: 24)).monospacedDigit().fixedSize()
+            if night.bedtimeIsOpen {
+                Spacer(minLength: 0)
+                RowArrow()
+            } else {
+                // Das Wort zur Höhe der Sonne.
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text(duration(night)).font(Typo.scaled(17, weight: .semibold, limit: 24)).monospacedDigit()
+                    Text(Feeling.title(night.feeling)).font(Typo.scaled(14, weight: .regular)).foregroundStyle(Palette.muted)
+                }
+                .fixedSize()
+            }
         }
         .foregroundStyle(Palette.ink)
-        .padding(.vertical, 14)
-        .frame(minHeight: 102)
+        .padding(.vertical, 12)
+        .frame(minHeight: 104)
     }
 
     private func bigRow(_ night: Night) -> some View {
@@ -176,9 +188,10 @@ struct DiaryView: View {
         .padding(.vertical, 16)
     }
 
-    private func duration(_ night: Night) -> String { night.inBed.map { SleepMath.durationText($0) } ?? "–" }
+    private func duration(_ night: Night) -> String { night.bedtimeIsOpen ? "–" : night.inBed.map { SleepMath.durationText($0) } ?? "–" }
 
     private func detail(_ night: Night) -> String {
+        if night.bedtimeIsOpen { return T("diary.bed.missing") }
         let from = night.bedtime.local(date: .omitted, time: .shortened)
         let to = night.wakeTime?.local(date: .omitted, time: .shortened) ?? ""
         let notes = night.notes.map(\.title).joined(separator: ", ")
@@ -303,7 +316,7 @@ struct DiaryCalendar: View {
                 if let day = days[index] {
                     cell(day, night: entries[day], today: today)
                 } else {
-                    Color.clear.frame(height: 60)
+                    Color.clear.frame(height: 68)
                 }
             }
         }
@@ -319,16 +332,22 @@ struct DiaryCalendar: View {
     @ViewBuilder
     private func cell(_ day: Date, night: Night?, today: Date) -> some View {
         if day > today {
-            number(day, color: Palette.horizon, isToday: false)
-                .frame(maxWidth: .infinity).frame(height: 60, alignment: .bottom)
+            VStack(spacing: 5) {
+                week
+                number(day, color: Palette.horizon, isToday: false)
+            }
+                .frame(maxWidth: .infinity).frame(height: 68, alignment: .bottom)
                 .accessibilityHidden(true)
         } else {
             Button { onEdit(night.map { MorningDraft(night: $0) } ?? .missed(on: day)) } label: {
-                VStack(spacing: 4) {
-                    SunMark(night?.feeling ?? 0, radius: 11, horizon: night == nil ? Palette.line : Palette.horizon, width: 32)
+                VStack(spacing: 5) {
+                    VStack(spacing: 0) {
+                        SunMark(night?.feeling ?? 0, radius: 15, horizon: nil, width: 32)
+                        week
+                    }
                     number(day, color: Palette.muted, isToday: day == today)
                 }
-                .frame(maxWidth: .infinity).frame(height: 60, alignment: .bottom)
+                .frame(maxWidth: .infinity).frame(height: 68, alignment: .bottom)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -339,6 +358,9 @@ struct DiaryCalendar: View {
             .accessibilityAction { onEdit(night.map { MorningDraft(night: $0) } ?? .missed(on: day)) }
         }
     }
+
+    /// Teil des Horizonts der Woche; die Felder stoßen aneinander, so entsteht eine durchgehende Linie.
+    private var week: some View { Rectangle().fill(Palette.skyline).frame(height: 2) }
 
     private func number(_ day: Date, color: Color, isToday: Bool) -> some View {
         Text(day.local(.dateTime.day(.defaultDigits)))

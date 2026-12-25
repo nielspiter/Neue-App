@@ -15,7 +15,7 @@ struct PlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(T("plan.promise", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute))).padding(.top, 24)
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute)
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need)
                     .padding(.top, 28)
                 Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)

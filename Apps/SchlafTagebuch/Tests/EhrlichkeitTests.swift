@@ -26,7 +26,7 @@ final class EhrlichkeitTests: XCTestCase {
 
     // MARK: S1 Startseite
 
-    func testHomeLineNamesNoTimeBeforeGoodNight() throws {
+    func testHomeLineNamesNoTimeBeforeTheAlarmIsSet() throws {
         XCTAssertEqual(AlarmEngine(plansBackups: false).state, .idle)
         for level in [SafetyLevel.system, .notification, .open, .missing] {
             XCTAssertNil(level.line.rangeOfCharacter(from: .decimalDigits), level.line)
@@ -34,13 +34,12 @@ final class EhrlichkeitTests: XCTestCase {
         for code in AppSprache.supported {
             let table = try texts(code)
             let button = try XCTUnwrap(table["sleep.button"])
-            for key in ["plan.promise", "diary.empty.body"] {
+            for key in ["evening.tip", "diary.empty.body", "facts.forgot", "bed.ask.sub"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
             }
-            // „Der Wecker ist nicht gestellt“ nennt genau die Worte, an denen man ihn erkennt.
-            let set = try XCTUnwrap(table["night.set"])
-            XCTAssertTrue(table["facts.start.body"]?.contains(set) == true, code)
-            for key in ["alarm.set", "night.backup.system", "night.backup.notification", "night.snooze.backup"] {
+            // Der Plan verspricht das Klingeln ab dem Stellen, nicht erst ab „Gute Nacht“.
+            XCTAssertFalse(table["plan.promise"]?.contains(button) ?? true, code)
+            for key in ["alarm.set", "night.backup.system", "night.backup.notification", "night.stays", "facts.closed.system"] {
                 XCTAssertTrue(table[key]?.contains("%@") == true, "\(code): \(key) nennt die Uhrzeit")
             }
             let awake = try XCTUnwrap(table["night.awake"])
@@ -259,9 +258,6 @@ final class EhrlichkeitTests: XCTestCase {
         let words = Feeling.contrast(shown?.withNote ?? 0, shown?.withoutNote ?? 0)
         XCTAssertEqual(words.0, Feeling.title(4))
         XCTAssertEqual(words.1, Feeling.title(3))
-        let table = ProtocolExcerpt.table(example)
-        XCTAssertEqual(table.count, 1 + ProtocolExcerpt.nights)
-        XCTAssertTrue(table.allSatisfy { $0.count == ProtocolExcerpt.columns })
     }
 
     func testCalendarShowsEveryDayAndTheRightNight() {

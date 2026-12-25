@@ -1,12 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// Weckzeit wählen. Der Hauptknopf stellt den Wecker wirklich; „Nur Zeit speichern“ sagt dazu, dass er aus bleibt. Bis dahin ist alles
-/// ein Entwurf, Schließen verwirft ihn. In der laufenden Nacht ändert dieselbe Seite die gestellte Zeit.
+/// Weckzeit wählen. Der eine Knopf stellt den Wecker wirklich, die Nacht beginnt damit noch nicht. Bis dahin ist alles ein Entwurf,
+/// Schließen verwirft ihn. Ist schon gestellt, ändert dieselbe Seite die Zeit.
 struct AlarmPage: View {
-    /// Gestellte Weckzeit der laufenden Nacht; `nil` = es läuft noch keine.
+    /// Gestellte Weckzeit; `nil` = noch nicht gestellt.
     var running: Date?
-    /// Nach dem Speichern: Wecker stellen.
+    /// Nach dem Speichern: Wecker stellen oder umstellen.
     let onSet: (AlarmDraft) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -33,13 +33,17 @@ struct AlarmPage: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    RoundHeadButton(label: T("common.cancel"), action: close).padding(.top, 4)
-                    PageTitle(T("q.wake.title"), size: 27).padding(.top, 10)
-                    day
-                    TimeWheel(hour: $draft.hour, minute: $draft.minute).padding(.top, 4)
-                    LouderEditor(alarmMinutes: draft.minutesOfDay, window: $draft.window).padding(.top, 8)
+                    HStack(spacing: 12) {
+                        RoundHeadButton(label: T("common.cancel"), action: close)
+                        Spacer(minLength: 0)
+                        day
+                    }
+                    .padding(.top, 4)
+                    PageTitle(T("q.wake.title"), size: 26).padding(.top, 18)
+                    TimeWheel(hour: $draft.hour, minute: $draft.minute).padding(.top, 20)
+                    LouderEditor(alarmMinutes: draft.minutesOfDay, window: $draft.window).padding(.top, 20)
                     NavigationLink(value: Page.sound) {
-                        ListRow(T("settings.sound"), (AlarmSound(rawValue: draft.sound) ?? .bells).title, height: 52)
+                        ListRow(T("settings.sound"), (AlarmSound(rawValue: draft.sound) ?? .bells).title, height: 56)
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 10)
@@ -64,7 +68,6 @@ struct AlarmPage: View {
             .navigationDestination(for: Page.self) { _ in SoundPage(draft: $draft) }
         }
         .confirmationDialog(T("alarm.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-            if running == nil { Button(T("alarm.save.only"), action: saveOnly) }
             Button(T("alarm.discard"), role: .destructive) { dismiss() }
             Button(T("alarm.keep"), role: .cancel) {}
         }
@@ -77,42 +80,19 @@ struct AlarmPage: View {
             let now = ShotClock.now(timeline.date)
             Text(NightHomeView.dayTitle(alarm: draft.alarm(after: now), now: now))
                 .font(Typo.text(17)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var actions: some View {
-        VStack(spacing: 6) {
-            Button(action: setAlarm) {
-                if running == nil {
-                    TwoLineLabel(title: T("alarm.set", draft.clock), detail: T("alarm.set.sub"))
-                } else {
-                    Text(T("alarm.set", draft.clock))
-                }
-            }
-            .buttonStyle(MainButtonStyle(height: 64, size: 19))
-            if running == nil {
-                Button(action: saveOnly) {
-                    VStack(spacing: 1) {
-                        Text(T("alarm.save.only"))
-                        Text(T("alarm.save.only.sub")).font(Typo.scaled(13, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .buttonStyle(TextButtonStyle())
-            }
-        }
+        Button(T("alarm.set", draft.clock), action: setAlarm).buttonStyle(MainButtonStyle())
     }
 
     /// Erst speichern und stellen, dann schließen: Der Wecker läuft schon, bevor die Seite weg ist.
     private func setAlarm() {
         draft.save()
         onSet(draft)
-        dismiss()
-    }
-
-    private func saveOnly() {
-        draft.save()
         dismiss()
     }
 
@@ -162,8 +142,10 @@ struct SoundPage: View {
     @Binding var draft: AlarmDraft
     @Environment(AlarmEngine.self) private var engine
 
+    /// Schlummern und wie lange es höchstens klingelt.
     private var snoozeText: String {
-        draft.window > 0 ? T("settings.snooze.rule") + " " + T("settings.snooze.footer") : T("settings.snooze.rule")
+        let early = draft.window > 0 ? [T("settings.snooze.footer")] : []
+        return ([T("settings.snooze.rule")] + early + [T("settings.ring.length", AlarmPlan.ringMinutes)]).joined(separator: " ")
     }
 
     var body: some View {
@@ -198,72 +180,154 @@ struct SoundPage: View {
     }
 }
 
-/// „So klingelt der Wecker“: was in welchem Fall passiert, ohne Beschönigung, und eine Probe der Sicherung.
+/// „So klingelt der Wecker“: ein Bild und zwei Listen, wann er klingelt und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
+/// versprochen wird nur, was sie hergibt.
 struct AlarmFactsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(AlarmEngine.self) private var engine
+    @AppStorage(AlarmSettings.hourKey) private var hour = 7
+    @AppStorage(AlarmSettings.minuteKey) private var minute = 0
+    @AppStorage(AlarmSettings.windowKey) private var window = 20
     @State private var level: SafetyLevel?
     @State private var testMessage: String?
 
+    /// Gestellte Weckzeit, sonst die aus den Einstellungen (Minuten ab Mitternacht).
+    private var alarm: Int { engine.goal.map { SleepMath.minutesOfDay($0) } ?? hour * 60 + minute }
+
+    struct Fact: Identifiable, Equatable {
+        let title: String
+        var detail: String?
+        var id: String { title }
+    }
+
+    /// Wann er klingelt (`true`) und wann nicht. Beendet: nur mit dem System-Wecker klingelt es wirklich. Vor der Antwort von iOS
+    /// (`nil`) steht dazu nichts da.
+    static func facts(rings: Bool, level: SafetyLevel?, backup: String) -> [Fact] {
+        let closed = Fact(title: T("facts.closed"), detail: closedDetail(level, backup: backup))
+        if rings {
+            let always = [Fact(title: T("facts.silent")), Fact(title: T("facts.forgot"))]
+            return level == .system ? always + [closed] : always
+        }
+        let never = [Fact(title: T("facts.unset")), Fact(title: T("facts.off"))]
+        return level == nil || level == .system ? never : [closed] + never
+    }
+
+    private static func closedDetail(_ level: SafetyLevel?, backup: String) -> String {
+        switch level {
+        case .system: return T("facts.closed.system", backup)
+        case .notification: return T("facts.closed.notification")
+        default: return T("facts.closed.missing")
+        }
+    }
+
     var body: some View {
+        let backup = SleepMath.clockLabel(minutesOfDay: alarm + Int(SystemWake.delay / 60))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(title: T("facts.title")) { dismiss() }.padding(.bottom, 10)
-                fact(T("facts.start.title"), T("facts.start.body"))
-                fact(T("facts.open.title"), T("facts.open.body"))
-                fact(T("facts.closed.title"), closedBody)
-                fact(T("facts.silent.title"), level == .system ? T("facts.silent.body.system") : T("facts.silent.body"))
-                fact(T("facts.volume.title"), T("facts.volume.body"))
-                fact(T("facts.off.title"), T("facts.off.body"))
-                if level?.isWarning == true {
-                    Button(T(level == .open ? "facts.allow" : "facts.settings")) {
-                        if level == .open {
-                            Task { level = await SafetyLevel.request() }
-                        } else if let url = URL(string: UIApplication.openSettingsURLString) {
-                            openURL(url)
-                        }
-                    }
-                    .buttonStyle(MainButtonStyle())
-                    .padding(.top, 20)
-                } else {
-                    Button(T("facts.test")) {
-                        Task { testMessage = await AlarmEngine.testBackup() ? T("facts.test.running") : T("facts.test.denied") }
-                    }
-                    .buttonStyle(QuietButtonStyle())
-                    .padding(.top, 20)
-                }
-                if let testMessage {
-                    Text(testMessage).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 12)
-                }
+                RoundHeadButton(label: T("common.done")) { dismiss() }.padding(.top, 4)
+                PageTitle(T("facts.title"), size: 28).padding(.top, 14)
+                picture.padding(.top, 28)
+                list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
+                list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
+                InlineAction { action.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.vertical, 20)
+            .padding(.bottom, 20)
         }
+        .bottomAction { action }
+        .coversStatusBar()
         .nachtBackground()
-        .nachtSheet()
         .task(id: scenePhase) { level = await SafetyLevel.current() }
     }
 
-    private var closedBody: String {
-        switch level {
-        case .system: return T("facts.closed.system")
-        case .notification: return T("facts.closed.notification")
-        case .open: return T("facts.closed.open")
-        default: return T("facts.closed.none")
+    // MARK: Bild
+
+    private var picture: some View {
+        let loud = SleepMath.clockLabel(minutesOfDay: alarm), quiet = SleepMath.clockLabel(minutesOfDay: alarm - window)
+        return VStack(alignment: .leading, spacing: 10) {
+            GeometryReader { proxy in
+                // Die Sonne steht rechts der Mitte, damit links Platz für den leisen Beginn bleibt.
+                ToneSun(arcs: window > 0 ? ToneSun.steps.count : 0)
+                    .offset(x: Self.sunX(proxy.size.width) - ToneSun.size.width + ToneSun.radius)
+            }
+            .frame(height: ToneSun.size.height)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    if window > 0 { Text(T("window.quiet", quiet)) }
+                    Text(T("window.loud", loud))
+                }
+                .font(Typo.text(17, bold: true)).monospacedDigit()
+            } else {
+                GeometryReader { proxy in
+                    let sun = Self.sunX(proxy.size.width)
+                    if window > 0 { mark(quiet, T("facts.quiet")).position(x: sun - 134, y: 21) }
+                    mark(loud, T("facts.loud")).position(x: sun, y: 21)
+                }
+                .frame(height: 42)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(window > 0 ? T("window.quiet", quiet) + ", " + T("window.loud", loud) : T("window.loud", loud))
+    }
+
+    /// Mitte der Sonne, vom Seitenrand aus.
+    private static func sunX(_ width: CGFloat) -> CGFloat { width * 0.69 }
+
+    private func mark(_ time: String, _ word: String) -> some View {
+        VStack(spacing: 0) {
+            Text(time).font(Typo.scaled(17, weight: .semibold, limit: 20)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(word).font(Typo.scaled(15, weight: .regular, limit: 18)).foregroundStyle(Palette.muted)
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(width: 120)
+    }
+
+    // MARK: Listen
+
+    private func list(_ title: String, _ facts: [Fact]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(title, size: 21).padding(.bottom, 5)
+            ForEach(facts) { fact in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fact.title).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    if let detail = fact.detail { Text(detail).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) { if fact.id != facts.first?.id { Hairline() } }
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 
-    private func fact(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-            Text(body).font(Typo.text(15)).foregroundStyle(Palette.muted)
+    /// Fehlt die Erlaubnis, führt der Knopf dorthin; sonst probiert er aus, was wirklich käme.
+    private var action: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let testMessage {
+                Text(testMessage).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if level?.isWarning == true {
+                Button(T(level == .open ? "facts.allow" : "facts.settings")) {
+                    if level == .open {
+                        Task { level = await SafetyLevel.request() }
+                    } else if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+                .buttonStyle(MainButtonStyle())
+            } else {
+                Button(T(level == .notification ? "facts.test.note" : "facts.test")) {
+                    Task { testMessage = await AlarmEngine.testBackup() ? T("facts.test.running") : T("facts.test.denied") }
+                }
+                .buttonStyle(QuietButtonStyle())
+            }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { Hairline() }
     }
 }

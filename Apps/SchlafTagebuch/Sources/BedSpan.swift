@@ -68,7 +68,7 @@ struct BedSpan: Identifiable, Equatable {
     }
 
     /// Als Sonne im Verlauf (Monat).
-    var item: SunItem { SunItem(id: id, feeling: feeling, label: label, detail: "", spoken: spoken) }
+    var item: SunItem { SunItem(id: id, feeling: feeling, label: label, detail: "", spoken: spoken, day: id) }
 
     /// Für VoiceOver: Gefühl, Dauer, von und bis.
     var spoken: String {

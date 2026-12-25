@@ -18,6 +18,10 @@ enum Palette {
     /// Verlauf der Sonne von oben nach unten.
     static let sunTop = Color(hex: 0xFFB234)
     static let sunBottom = Color(hex: 0xEC860C)
+    /// Dieselbe Sonne als großer Knopf im Dunkeln, ruhiger: Sie soll abends im Zimmer nicht blenden.
+    static let softTop = Color(hex: 0xC98A28)
+    static let softMiddle = Color(hex: 0xBF7B15)
+    static let softBottom = Color(hex: 0xB5660A)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
@@ -44,6 +48,7 @@ enum Palette {
     static let nightInk = Color(hex: 0xF3F4F6)
     static let nightMuted = Color(hex: 0xA2A9B4)
     static let nightCard = Color(hex: 0x1A1B21)
+    static let nightHorizon = Color(hex: 0x666668)
     /// Nach 20 Sekunden ohne Berührung: nur noch so hell wie nötig.
     static let nightDim = Color(hex: 0x7A818E)
     static let nightDimLine = Color(hex: 0x4A4F59)
@@ -54,7 +59,6 @@ enum Palette {
     static let dayGround = Color(hex: 0xFFFFFF)
     static let dayInk = Color(hex: 0x191C23)
     static let dayMuted = Color(hex: 0x5F6672)
-    static let dayHorizon = Color(hex: 0x6E7785)
     static let dayCard = Color(hex: 0xF3F5F8)
 }
 
@@ -69,7 +73,7 @@ enum Metrics {
 
     /// Radius der großen Sonne; `above` = Höhe von oben bis zum Horizont.
     static func sunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
-        min(138, width * 0.36, max(80, (above - 230) / 1.76))
+        min(138, width * 0.36, max(80, (above - 300) / 1.76))
     }
 }
 
@@ -176,7 +180,7 @@ struct PillLabel: View {
     var body: some View {
         Text(text).font(Typo.scaled(16, weight: .semibold, limit: 24)).foregroundStyle(ink)
             .lineLimit(1)
-            .padding(.horizontal, wide ? 12 : 18)
+            .padding(.horizontal, wide ? 16 : 18)
             .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 52 : 44)
             .background(fill, in: Capsule())
             .contentShape(Capsule())

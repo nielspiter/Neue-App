@@ -408,10 +408,14 @@ struct PlusScreen: View {
     }
 }
 
-/// Der Vergleich der Bezahlseite: zwei Sonnen auf einem Horizont von Rand zu Rand, das Wort steht darin, darunter, wofür sie stehen.
+/// Der Vergleich der Bezahlseite und, aus den eigenen Nächten, im Verlauf mit Plus: zwei Sonnen auf einem Horizont von Rand zu Rand,
+/// das Wort steht darin, darunter, wofür sie stehen.
 struct PaywallSuns: View {
     let item: SleepMath.NoteComparison
     let radius: CGFloat
+    /// Unterschriften; ohne Angabe die des Beispiels der Bezahlseite.
+    var with = T("plus.with")
+    var without = T("plus.without")
 
     var body: some View {
         let words = Feeling.contrast(item.withNote, item.withoutNote)
@@ -422,12 +426,12 @@ struct PaywallSuns: View {
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
             HStack(alignment: .top, spacing: 12) {
-                caption(T("plus.with"))
-                caption(T("plus.without"))
+                caption(with)
+                caption(without)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("plus.with") + ": " + words.0 + ". " + T("plus.without") + ": " + words.1)
+        .accessibilityLabel(with + ": " + words.0 + ". " + without + ": " + words.1)
     }
 
     private func sun(_ average: Double, _ word: String) -> some View {
@@ -440,7 +444,7 @@ struct PaywallSuns: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink)
+        Text(text).font(Typo.text(16)).foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)

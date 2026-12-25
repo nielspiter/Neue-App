@@ -1,0 +1,376 @@
+import XCTest
+import SwiftData
+@testable import SchlafTagebuch
+
+/// „Wecker stellen“ und „Gute Nacht“ sind zwei Schritte. Geklingelt wird in jedem Fall, auch wenn der zweite ausbleibt.
+@MainActor
+final class StellenTests: XCTestCase {
+    private let calendar = Calendar.current
+
+    /// Uhrzeit an einem Tag in der Zukunft: Der Zeitgeber der App läuft mit der echten Uhr und darf die Nacht im Test nicht auslösen.
+    private func at(_ day: Int, _ hour: Int, _ minute: Int, _ second: Int = 0) -> Date {
+        let base = calendar.date(byAdding: .day, value: day + 2, to: calendar.startOfDay(for: .now))!
+        return calendar.date(bySettingHour: hour, minute: minute, second: second, of: base)!
+    }
+
+    private func store() throws -> ModelContext {
+        let container = try ModelContainer(for: Night.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        return ModelContext(container)
+    }
+
+    private func suite(_ name: String) throws -> UserDefaults {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    private func count(_ context: ModelContext) throws -> Int { try context.fetchCount(FetchDescriptor<Night>()) }
+
+    override func setUp() async throws { NightState.clear() }
+    override func tearDown() async throws { NightState.clear() }
+
+    // MARK: Der normale Abend
+
+    func testSetEarlyAndGoodNightLaterCountsFromGoodNight() async throws {
+        let defaults = try suite("test.abendsstellen"), context = try store(), fake = FakeBackup()
+        let engine = AlarmEngine(backup: fake.backup)
+        XCTAssertTrue(NightStart.set(engine: engine, defaults: defaults, now: at(0, 18, 40)))
+        await engine.planningDone()
+        XCTAssertTrue(engine.isSet)
+        XCTAssertTrue(engine.isHoldingAwake, "Schon ab dem Stellen muss die App wach bleiben")
+        XCTAssertEqual(try count(context), 0, "Gestellt ist noch keine Nacht")
+        XCTAssertEqual(fake.current, at(1, 7, 0), "Der Ersatzwecker steht ab dem Stellen")
+
+        let night = try XCTUnwrap(NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(0, 23, 12)))
+        await engine.planningDone()
+        XCTAssertTrue(engine.hasNight)
+        XCTAssertFalse(engine.isSet)
+        XCTAssertEqual(night.bedtime, at(0, 23, 12))
+        XCTAssertEqual(night.alarmTime, at(1, 7, 0))
+        XCTAssertFalse(night.bedtimeIsOpen)
+        XCTAssertEqual(engine.currentAlarm, at(1, 7, 0))
+        XCTAssertEqual(fake.planned.count, 1, "Die Weckzeit ist dieselbe: nichts abbestellen, nichts neu planen")
+        XCTAssertEqual(fake.current, at(1, 7, 0))
+        engine.stop()
+    }
+
+    func testDoubleTapSetsButStartsNoNight() throws {
+        let defaults = try suite("test.doppeltipp"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        let tap = at(0, 22, 0)
+        XCTAssertTrue(NightStart.set(engine: engine, defaults: defaults, now: tap))
+        XCTAssertFalse(NightStart.set(engine: engine, defaults: defaults, now: tap), "Zweimal stellen geht nicht")
+        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(0.3)))
+        XCTAssertTrue(engine.isSet, "Gestellt bleibt gestellt")
+        XCTAssertEqual(try count(context), 0)
+        // „Gute Nacht“ doppelt getippt: eine Nacht.
+        XCTAssertNotNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(2)))
+        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(2.2)))
+        XCTAssertNil(NightStart.beginWithoutAlarm(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(3)))
+        XCTAssertEqual(try count(context), 1)
+        engine.stop()
+    }
+
+    func testClockSetBackDoesNotLockGoodNight() throws {
+        let defaults = try suite("test.uhrzurueck"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 22, 0))
+        XCTAssertNotNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(0, 21, 0)), "Zeitzone gewechselt")
+        engine.stop()
+    }
+
+    func testSettingAfterMidnightWakesTheSameMorning() throws {
+        let defaults = try suite("test.nachmitternacht"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        NightStart.set(engine: engine, defaults: defaults, now: at(1, 0, 40))
+        XCTAssertEqual(engine.currentAlarm, at(1, 7, 0), "Heute, nicht morgen")
+        XCTAssertEqual(engine.currentWindow, 20)
+        // „Gute Nacht“ vergessen: Wer um 0:40 stellt, liegt schon.
+        let night = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(1, 7, 2)))
+        XCTAssertEqual(night.bedtime, at(1, 0, 40))
+        XCTAssertEqual(night.wakeTime, at(1, 7, 2))
+    }
+
+    func testGoodNightRightBeforeTheAlarmDoesNotRingAtOnce() throws {
+        let defaults = try suite("test.knapp"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 23, 0))
+        // Um 6:39 liegt der Anlauf (ab 6:40) direkt vor einem: Er schrumpft auf die Hälfte der Zeit.
+        NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(1, 6, 39))
+        XCTAssertEqual(engine.currentWindow, 10)
+        XCTAssertEqual(NightState.load()?.window, 10)
+        XCTAssertEqual(engine.currentAlarm, at(1, 7, 0))
+        engine.stop()
+    }
+
+    // MARK: „Gute Nacht“ vergessen
+
+    func testForgottenGoodNightRingsAndAsksForTheBedtime() throws {
+        let defaults = try suite("test.vergessen"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        defaults.set(EveningDraft.encode([.sport], now: at(0, 18, 0)), forKey: AlarmSettings.eveningKey)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 18, 40))
+        engine.tick(now: at(1, 6, 39))
+        XCTAssertFalse(engine.isSounding)
+        engine.tick(now: at(1, 6, 45))
+        XCTAssertTrue(engine.isSounding, "Klingelt leise auch ohne „Gute Nacht“")
+        XCTAssertTrue(engine.rings)
+        XCTAssertTrue(engine.hasRung)
+        engine.tick(now: at(1, 7, 0, 5))
+        XCTAssertEqual(engine.state, .ringing(alarm: at(1, 7, 0)))
+        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(1, 7, 1)), "Morgens beginnt keine Nacht")
+
+        let night = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(1, 7, 3)))
+        XCTAssertFalse(engine.isSounding)
+        XCTAssertFalse(engine.isRunning)
+        XCTAssertNil(NightState.load())
+        XCTAssertTrue(night.bedtimeIsOpen, "Die App behauptet keine Bettzeit")
+        XCTAssertEqual(night.bedtime, at(0, 23, 15), "Vorschlag aus dem Schlafplan, nicht 18:40")
+        XCTAssertEqual(night.wakeTime, at(1, 7, 3))
+        XCTAssertEqual(night.alarmTime, at(1, 7, 0))
+        XCTAssertEqual(night.notes, [.sport])
+        XCTAssertEqual(try count(context), 1)
+        XCTAssertNil(NightStart.wake(in: context, engine: engine, defaults: defaults), "Nur einmal")
+    }
+
+    func testNightWithOpenBedtimeCountsNowhereUntilAnswered() throws {
+        let context = try store()
+        let night = Night(bedtime: at(0, 23, 15))
+        XCTAssertFalse(night.bedtimeIsOpen, "Alte Einträge haben eine Bettzeit")
+        XCTAssertFalse(night.isUsable, "Läuft noch")
+        night.wakeTime = at(1, 7, 0)
+        XCTAssertTrue(night.isUsable)
+        night.bedtimeIsOpen = true
+        context.insert(night)
+        XCTAssertFalse(night.isUsable, "Verlauf, Protokoll und Tabelle lassen sie weg")
+
+        var draft = MorningDraft(night: night, isFresh: true)
+        XCTAssertTrue(draft.asksBedtime)
+        XCTAssertTrue(night.bedtimeIsOpen, "„Später“ ändert nichts")
+        draft.bed = at(0, 22, 30)
+        draft.asksBedtime = false
+        draft.feeling = 4
+        draft.save(in: context)
+        XCTAssertEqual(night.bedtime, at(0, 22, 30))
+        XCTAssertFalse(night.bedtimeIsOpen)
+        XCTAssertTrue(night.isUsable)
+        XCTAssertFalse(MorningDraft(night: night).asksBedtime)
+    }
+
+    func testSuggestedBedtime() {
+        let goal = at(1, 7, 0), wake = at(1, 7, 0)
+        func bed(_ set: Date?, need: Int = 450) -> Date { NightStart.suggestedBedtime(setAt: set, goal: goal, wake: wake, need: need) }
+        XCTAssertEqual(bed(at(0, 22, 50)), at(0, 22, 50), "Abends gestellt: wohl schon im Bett")
+        XCTAssertEqual(bed(at(1, 3, 59)), at(1, 3, 59))
+        XCTAssertEqual(bed(at(0, 19, 59)), at(0, 23, 15))
+        XCTAssertEqual(bed(at(1, 4, 0)), at(0, 23, 15))
+        XCTAssertEqual(bed(nil), at(0, 23, 15))
+        XCTAssertEqual(NightStart.suggestedBedtime(setAt: nil, goal: at(1, 9, 0), wake: at(1, 9, 5), need: 450), at(1, 1, 15), "Nach Mitternacht")
+    }
+
+    func testStoppingOnTheLockScreenWithoutGoodNight() throws {
+        let defaults = try suite("test.sperrbildschirm"), context = try store()
+        let engine = AlarmEngine(plansBackups: false)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 18, 40))
+        engine.systemStop(now: at(1, 7, 1))
+        XCTAssertFalse(engine.isRunning)
+        XCTAssertEqual(NightRecovery.decide(set: NightState.load(), now: at(1, 9, 0)), .finish(wake: at(1, 7, 1)))
+        let night = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(1, 9, 0)))
+        XCTAssertEqual(night.wakeTime, at(1, 7, 1), "Aufgestanden, als getippt wurde")
+        XCTAssertTrue(night.bedtimeIsOpen)
+    }
+
+    func testSnoozeWithoutGoodNightKeepsTheMorningAndTheGoal() {
+        let engine = AlarmEngine(plansBackups: false)
+        engine.set(alarm: at(1, 7, 0), windowMinutes: 20, now: at(0, 18, 40))
+        engine.tick(now: at(1, 6, 55))
+        engine.snooze(minutes: 9, now: at(1, 6, 55))
+        XCTAssertFalse(engine.isSounding)
+        XCTAssertFalse(engine.rings)
+        XCTAssertTrue(engine.isSet)
+        XCTAssertTrue(engine.hasRung, "Der Bildschirm zum Ausschalten bleibt")
+        XCTAssertEqual(engine.currentAlarm, at(1, 7, 4))
+        XCTAssertEqual(engine.goal, at(1, 7, 0))
+        XCTAssertEqual(NightState.load()?.goal, at(1, 7, 0))
+        engine.tick(now: at(1, 7, 4, 1))
+        XCTAssertTrue(engine.isSounding)
+        engine.stop()
+    }
+
+    // MARK: Zurück, ändern, ausschalten
+
+    func testNotInBedYetKeepsAlarmAndBackup() async throws {
+        let defaults = try suite("test.zurueck"), context = try store(), fake = FakeBackup()
+        let engine = AlarmEngine(backup: fake.backup)
+        defaults.set(EveningDraft.encode([.sport], now: at(0, 21, 0)), forKey: AlarmSettings.eveningKey)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 21, 0))
+        await engine.planningDone()
+        let night = try XCTUnwrap(NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(0, 22, 0)))
+        NightStart.backToSet(night, in: context, engine: engine, defaults: defaults, now: at(0, 22, 5))
+        XCTAssertTrue(engine.isSet)
+        XCTAssertEqual(engine.currentAlarm, at(1, 7, 0))
+        XCTAssertEqual(fake.current, at(1, 7, 0))
+        XCTAssertEqual(fake.planned.count, 1)
+        XCTAssertEqual(try count(context), 0)
+        XCTAssertNil(NightState.load()?.startedAt)
+        let again = try XCTUnwrap(NightStart.begin(in: context, engine: engine, defaults: defaults, now: at(0, 23, 30)))
+        XCTAssertEqual(again.bedtime, at(0, 23, 30))
+        XCTAssertEqual(again.notes, [.sport], "Die Abend-Notiz geht nicht verloren")
+        engine.stop()
+    }
+
+    func testChangingBeforeGoodNightMovesTheBackup() async throws {
+        let defaults = try suite("test.aendernvorher"), context = try store(), fake = FakeBackup()
+        let engine = AlarmEngine(backup: fake.backup)
+        NightStart.set(engine: engine, defaults: defaults, now: at(0, 18, 40))
+        await engine.planningDone()
+        var draft = AlarmDraft(defaults)
+        draft.hour = 8
+        NightStart.change(nil, to: draft, in: context, engine: engine, now: at(0, 19, 0))
+        await engine.planningDone()
+        XCTAssertTrue(engine.isSet)
+        XCTAssertEqual(engine.currentAlarm, at(1, 8, 0))
+        XCTAssertEqual(engine.goal, at(1, 8, 0))
+        XCTAssertEqual(fake.current, at(1, 8, 0))
+        XCTAssertEqual(try count(context), 0)
+        engine.stop()
+        XCTAssertNil(fake.current, "Ausgeschaltet: auch der Ersatzwecker ist weg")
+        XCTAssertNil(NightState.load())
+        XCTAssertFalse(engine.isHoldingAwake)
+    }
+
+    func testRefusedBackupIsTriedAgain() async {
+        let fake = FakeBackup()
+        fake.isRefused = true
+        let engine = AlarmEngine(backup: fake.backup)
+        engine.set(alarm: at(1, 7, 0), windowMinutes: 20, now: at(0, 18, 40))
+        await engine.planningDone()
+        XCTAssertTrue(engine.safety.isEmpty)
+        // Die Erlaubnis kommt nach dem Stellen.
+        fake.isRefused = false
+        engine.secureAgain()
+        await engine.planningDone()
+        XCTAssertEqual(fake.current, at(1, 7, 0))
+        XCTAssertFalse(engine.safety.isEmpty)
+        engine.secureAgain()
+        await engine.planningDone()
+        XCTAssertEqual(fake.planned.count, 2, "Steht er, wird nicht neu geplant")
+        engine.stop()
+    }
+
+    // MARK: Neustart der App
+
+    func testRestartWithOnlyTheAlarmSetGoesOnAndNeverLosesIt() throws {
+        let defaults = try suite("test.neustart"), context = try store()
+        let first = AlarmEngine(plansBackups: false)
+        NightStart.set(engine: first, defaults: defaults, now: at(0, 18, 40))
+        let stored = try XCTUnwrap(NightState.load())
+        XCTAssertTrue(stored.isOnlySet)
+
+        // Vor der Weckzeit: weiter mit derselben Zeit, noch ohne Nacht.
+        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(0, 21, 0)), .resume(stored))
+        let second = AlarmEngine(plansBackups: false)
+        second.resume(stored)
+        XCTAssertTrue(second.isSet)
+        XCTAssertEqual(second.currentAlarm, at(1, 7, 0))
+        XCTAssertTrue(second.isHoldingAwake)
+        XCTAssertNotNil(NightStart.begin(in: context, engine: second, defaults: defaults, now: at(0, 23, 0)))
+        XCTAssertNil(NightRecovery.decide(set: NightState.load(), now: at(1, 3, 0)), "Ab jetzt entscheidet die Nacht")
+        second.stop()
+
+        // Nach der Weckzeit: Der Morgen geht auf.
+        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 7, 10)), .finish(wake: at(1, 7, 10)))
+        XCTAssertEqual(NightRecovery.decide(set: stored, now: at(1, 20, 0)), .finish(wake: at(1, 7, 0)))
+        XCTAssertNil(NightRecovery.decide(set: nil))
+    }
+
+    func testRestartWhileSnoozingWithoutGoodNightShowsTheOffButton() throws {
+        let first = AlarmEngine(plansBackups: false)
+        first.set(alarm: at(1, 7, 0), windowMinutes: 0, now: at(0, 18, 40))
+        first.tick(now: at(1, 7, 0, 1))
+        first.snooze(minutes: 9, now: at(1, 7, 1))
+        let second = AlarmEngine(plansBackups: false)
+        second.resume(try XCTUnwrap(NightState.load()))
+        XCTAssertTrue(second.hasRung)
+        XCTAssertEqual(second.goal, at(1, 7, 0))
+        second.stop()
+    }
+
+    /// Eine Nacht, die beim Update läuft: gespeichert ohne die neuen Felder.
+    func testNightStateFromTheOldVersionStillLoads() throws {
+        let bed = at(0, 23, 0), alarm = at(1, 7, 0)
+        let old = "{\"startedAt\":\(bed.timeIntervalSinceReferenceDate),\"alarm\":\(alarm.timeIntervalSinceReferenceDate),\"window\":20}"
+        UserDefaults.standard.set(Data(old.utf8), forKey: NightState.key)
+        let state = try XCTUnwrap(NightState.load())
+        XCTAssertEqual(state, NightState(startedAt: bed, alarm: alarm, window: 20))
+        XCTAssertFalse(state.isOnlySet)
+        XCTAssertNil(NightRecovery.decide(set: state, now: at(1, 3, 0)))
+        XCTAssertEqual(NightRecovery.decide(bedtime: bed, storedAlarm: alarm, state: state, now: at(1, 3, 0)), .resume(state))
+        let engine = AlarmEngine(plansBackups: false)
+        engine.resume(state)
+        XCTAssertTrue(engine.hasNight)
+        XCTAssertEqual(engine.goal, alarm)
+        engine.stop()
+    }
+
+    func testNightMissingInTheDiaryIsRestored() throws {
+        let context = try store()
+        NightState(startedAt: at(0, 23, 0), alarm: at(1, 7, 9), window: 20, goal: at(1, 7, 0)).save()
+        let night = try XCTUnwrap(NightStart.openNights(in: context).first)
+        XCTAssertEqual(night.bedtime, at(0, 23, 0))
+        XCTAssertEqual(night.alarmTime, at(1, 7, 0))
+        XCTAssertEqual(NightStart.openNights(in: context).count, 1)
+        XCTAssertEqual(try count(context), 1, "Kein zweites Mal")
+        // Nur gestellt: Dann gehört nichts ins Tagebuch.
+        let other = try store()
+        NightState(startedAt: nil, alarm: at(1, 7, 0), window: 20).save()
+        XCTAssertTrue(NightStart.openNights(in: other).isEmpty)
+    }
+
+    // MARK: Was auf dem Bildschirm steht
+
+    func testSnoozeSaysWhenItGoesPastTheAlarm() {
+        let goal = at(1, 7, 0)
+        XCTAssertEqual(NightScreen.late(next: at(1, 7, 4), goal: goal, now: at(1, 6, 55)), T("night.snooze.late", 4))
+        XCTAssertEqual(NightScreen.late(next: at(1, 7, 1), goal: goal, now: at(1, 6, 52)), T("night.snooze.late.one"))
+        XCTAssertNil(NightScreen.late(next: goal, goal: goal, now: at(1, 6, 42)), "Endet zur Weckzeit")
+        XCTAssertNil(NightScreen.late(next: at(1, 7, 12), goal: goal, now: at(1, 7, 3)), "Die Weckzeit ist vorbei")
+    }
+
+    func testFactsPromiseOnlyWhatTheBackupCanDo() {
+        func facts(_ rings: Bool, _ level: SafetyLevel?) -> [AlarmFactsSheet.Fact] { AlarmFactsSheet.facts(rings: rings, level: level, backup: "7:01") }
+        let closed = T("facts.closed")
+        XCTAssertEqual(facts(true, .system).last, AlarmFactsSheet.Fact(title: closed, detail: T("facts.closed.system", "7:01")))
+        XCTAssertFalse(facts(false, .system).contains { $0.title == closed })
+        for level in [SafetyLevel.notification, .open, .missing] {
+            XCTAssertFalse(facts(true, level).contains { $0.title == closed }, "Mitteilungen sind kein Klingeln")
+            XCTAssertEqual(facts(false, level).first?.title, closed)
+        }
+        XCTAssertFalse((facts(true, nil) + facts(false, nil)).contains { $0.title == closed }, "Vor der Antwort von iOS")
+        XCTAssertTrue(facts(true, nil).contains { $0.title == T("facts.forgot") }, "Klingelt auch ohne „Gute Nacht“")
+    }
+
+    // MARK: Verlauf
+
+    func testThirtyDaysStandInRowsOfTenWithDates() {
+        let items = (0..<28).map { index in
+            let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 27 + index, hour: 7))!
+            return SunItem(id: day, feeling: 3, label: "", detail: "", spoken: "", day: day)
+        }
+        let rows = SunRows.rows(items, columns: SunRows.denseColumns)
+        XCTAssertEqual(rows.map(\.count), [10, 10, 8])
+        XCTAssertEqual(SunRows.namesMonth(items), [items[0].id, items[4].id], "Nur der erste Tag und der 1. Dezember nennen den Monat")
+        XCTAssertTrue(SunRows.namesMonth([]).isEmpty)
+    }
+
+    func testPlusLeadsWithAClearComparison() {
+        func item(_ note: EveningNote, _ with: Double, _ without: Double) -> SleepMath.NoteComparison {
+            .init(note: note, withNote: with, withoutNote: without, nightsWith: 5, nightsWithout: 9)
+        }
+        let coffee = item(.coffee, 2, 4), sport = item(.sport, 4, 3), stress = item(.stress, 3, 3.01)
+        XCTAssertEqual(TrendView.lead([coffee, sport, stress])?.note, .sport, "Lieber, was guttat")
+        XCTAssertEqual(TrendView.lead([coffee, stress])?.note, .coffee)
+        XCTAssertNil(TrendView.lead([stress]), "Kein Unterschied, kein Satz")
+        XCTAssertNil(TrendView.lead([]))
+    }
+}

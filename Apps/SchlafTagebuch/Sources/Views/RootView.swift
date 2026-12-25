@@ -2,18 +2,20 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü: vier Text-Reiter Nacht · Tagebuch · Verlauf · Ich. „Gute Nacht“ ist eine getrennte Hauptaktion auf der Seite Nacht.
+/// Menü: vier Text-Reiter Nacht · Tagebuch · Verlauf · Ich. Auf der Seite Nacht wird erst der Wecker gestellt, dann beginnt mit
+/// „Gute Nacht“ die Nacht. Klingelt es, ohne dass „Gute Nacht“ getippt war, tritt der Morgen an die Stelle des Menüs.
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
+    @Environment(AlarmEngine.self) private var engine
     @State private var tab = RootView.lastTab
     @State private var evening: NightEntry?
-    /// Begonnene Nacht: Der Wecker läuft schon, der Nachtbildschirm folgt, sobald die Weckzeit-Seite geschlossen ist.
-    @State private var started: Night?
     @State private var morning: MorningDraft?
     /// Gerade eingetragene Nacht: Ihre Linie wächst im Tagebuch einmal.
     @State private var fresh: UUID?
+    /// Neuer Wert baut das Menü neu auf und schließt damit alles, was darüber offen ist.
+    @State private var shell = 0
     @MainActor private static var didSeed = false
     /// Ein Sprachwechsel zeichnet alles neu; man bleibt trotzdem auf seinem Reiter.
     @MainActor private static var lastTab = "night"
@@ -28,20 +30,38 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var core = core
-        NachtShell(selection: $tab, tabs: [
-            ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
-        ]) { id in
-            switch id {
-            case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
-            case "trend": TrendView(onNight: { tab = "night" })
-            case "me": ProfileScreen(onBegin: { begin(withAlarm: true) }, onShow: showNight)
-            default: NightHomeView(onBegin: { begin(withAlarm: $0) }, onShow: showNight, onOpenNight: { morning = MorningDraft(night: $0) })
+        ZStack {
+            // Kein Blatt darüber, sondern statt des Menüs: So kann nichts Offenes den Knopf zum Ausschalten verdecken.
+            if engine.isSet, engine.hasRung {
+                NightFlowView(night: nil, alarmTime: engine.goal, isNew: false) { night in
+                    if let night { openMorning(night) }
+                }
+            } else {
+                menu.id(shell)
             }
         }
         .fullScreenCover(item: $evening) { entry in
-            NightFlowView(night: entry.night, isNew: entry.isNew) { night in
+            NightFlowView(night: entry.night, alarmTime: entry.night.alarmTime, isNew: entry.isNew) { night in
                 evening = nil
-                if let night { morning = MorningDraft(night: night, isFresh: true) }
+                if let night { openMorning(night) }
+            }
+        }
+        .onChange(of: engine.hasRung) { _, hasRung in
+            guard hasRung, engine.isSet else { return }
+            // Blätter dieser Ebene liegen über allem und müssen selbst weichen.
+            morning = nil
+            core.isPaywallPresented = false
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AlarmEngine.stoppedBySystem, object: engine)) { _ in
+            // „Aufstehen“ auf dem Sperrbildschirm, ohne dass eine Nacht begonnen hatte. Läuft eine, übernimmt der Nachtbildschirm.
+            guard evening == nil, let night = NightStart.wake(in: context, engine: engine) else { return }
+            shell += 1
+            morning = nil
+            core.isPaywallPresented = false
+            Task {
+                // Erst muss Offenes verschwinden, sonst erscheint das neue Blatt nicht.
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                openMorning(night)
             }
         }
         .sheet(item: $morning) { draft in
@@ -61,6 +81,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             continueOpenNight()
+            engine.secureAgain()
             // Wurde die Erlaubnis inzwischen entzogen, darf der Schalter nicht auf „an“ stehen bleiben.
             Task { await BedtimeReminder.refresh() }
         }
@@ -71,48 +92,95 @@ struct RootView: View {
         .task { await BedtimeReminder.refresh() }
     }
 
-    private func begin(withAlarm: Bool) {
-        guard let night = NightStart.begin(in: context, engine: .shared, withAlarm: withAlarm) else { return }
-        started = night
+    private var menu: some View {
+        NachtShell(selection: $tab, tabs: [
+            ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
+        ]) { id in
+            switch id {
+            case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
+            case "trend": TrendView(onNight: { tab = "night" })
+            case "me": ProfileScreen(onAlarm: setAlarm, onNight: { tab = "night" })
+            default: NightHomeView(onAlarm: setAlarm, onNight: beginNight, onFree: beginFreeNight, onOpenNight: { morning = MorningDraft(night: $0) })
+            }
+        }
+    }
+
+    /// Wecker stellen oder die gestellte Zeit ändern. Man bleibt, wo man ist; die Startseite zeigt den Haken.
+    private func setAlarm() {
+        let wasSet = engine.isSet
+        if wasSet {
+            NightStart.change(nil, to: AlarmDraft(.standard), in: context, engine: engine)
+        } else {
+            guard NightStart.set(engine: engine) else { return }
+        }
+        Haptics.success()
+        guard let alarm = engine.currentAlarm else { return }
+        let words = [T("night.set"), NightHomeView.dayTitle(alarm: alarm, now: ShotClock.now()), alarm.local(date: .omitted, time: .shortened)]
+        UIAccessibility.post(notification: .announcement, argument: words.joined(separator: ", "))
+    }
+
+    /// „Gute Nacht“: Erst jetzt beginnt die Nacht.
+    private func beginNight() {
+        guard evening == nil, let night = NightStart.begin(in: context, engine: engine) else { return }
+        showNight(night)
+    }
+
+    private func beginFreeNight() {
+        guard evening == nil, let night = NightStart.beginWithoutAlarm(in: context, engine: engine) else { return }
+        showNight(night)
     }
 
     /// Ohne Hereinfahren: Der Nachtbildschirm liegt auf der Startseite und wird dort dunkel.
-    private func showNight() {
-        guard evening == nil, let night = started else { return }
-        started = nil
+    private func showNight(_ night: Night) {
+        Haptics.tap()
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) { evening = NightEntry(night: night, isNew: true) }
     }
 
-    /// Wurde die App nachts beendet, ist noch eine Nacht ohne Aufstehzeit da: weitermachen oder abschließen, nie verlieren.
+    private func openMorning(_ night: Night) { morning = MorningDraft(night: night, isFresh: true) }
+
+    /// Wurde die App beendet, steht noch ein gestellter Wecker oder eine Nacht ohne Aufstehzeit da: weitermachen oder abschließen, nie
+    /// verlieren.
     private func continueOpenNight() {
-        // Gestellt, aber der Nachtbildschirm kam nicht mehr: iPhone gleich nach dem Tippen gesperrt.
-        if started != nil {
-            showNight()
+        guard evening == nil, morning == nil else { return }
+        guard !engine.isRunning else {
+            // Wirft auch den stillen Ton wieder an, falls ein Anruf ihn beendet hat.
+            engine.tick(now: .now)
+            // Eine laufende Nacht hat immer ihren Nachtbildschirm.
+            if engine.hasNight, let night = NightStart.openNights(in: context).first { evening = NightEntry(night: night) }
             return
         }
-        guard evening == nil, morning == nil, !AlarmEngine.shared.isRunning else { return }
-        let open = FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime == nil }, sortBy: [SortDescriptor(\.bedtime, order: .reverse)])
-        guard let nights = try? context.fetch(open), let latest = nights.first else {
+        // Zuerst der gestellte Wecker ohne Nacht: Im Tagebuch steht von ihm noch nichts.
+        if let decision = NightRecovery.decide(set: NightState.load()) {
+            switch decision {
+            case let .resume(state): engine.resume(state)
+            case .finish: if let night = NightStart.wake(in: context, engine: engine) { openMorning(night) }
+            }
+            return
+        }
+        let nights = NightStart.openNights(in: context)
+        guard let latest = nights.first else {
             NightState.clear()
             return
         }
         // Ältere offene Nächte (sollte es nicht geben) mit der Weckzeit abschließen, damit sie im Tagebuch stehen.
         for old in nights.dropFirst() { old.wakeTime = old.alarmTime ?? old.bedtime.addingTimeInterval(8 * 3600) }
         switch NightRecovery.decide(bedtime: latest.bedtime, storedAlarm: latest.alarmTime, state: NightState.load()) {
-        case .resume:
+        case let .resume(state):
+            // Sofort, nicht erst mit dem Nachtbildschirm: Der Wecker darf nicht am Erscheinen einer Ansicht hängen.
+            engine.resume(state)
             evening = NightEntry(night: latest)
         case let .finish(wake):
             latest.wakeTime = wake
             // Räumt auch übrig gebliebene Mitteilungen und den System-Wecker weg.
-            AlarmEngine.shared.stop()
-            morning = MorningDraft(night: latest, isFresh: true)
+            engine.stop()
+            openMorning(latest)
         }
         try? context.save()
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen morning|night|nightDim|ringing`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen set|bedtime|morning|night|nightDim|ringing`).
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
         guard !Self.didSeed else { return }
@@ -136,16 +204,28 @@ struct RootView: View {
         }
         let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
         switch shot {
-        case "night", "nightDim", "nightFree":
-            begin(withAlarm: shot != "nightFree")
-            showNight()
+        case "set":
+            setAlarm()
+        case "nightFree":
+            beginFreeNight()
+        case "night", "nightDim":
+            setAlarm()
+            shotNight()
         case "ringing":
-            begin(withAlarm: true)
+            setAlarm()
             // Fünf Minuten vor der Weckzeit, der Ton ist zu drei Vierteln laut.
             let alarm = ShotClock.now().addingTimeInterval(300)
-            started?.alarmTime = alarm
-            AlarmEngine.shared.resume(NightState(startedAt: .now, alarm: alarm, window: 20))
-            showNight()
+            shotNight { night in
+                night.alarmTime = alarm
+                engine.resume(NightState(startedAt: .now, alarm: alarm, window: 20, setAt: .now, goal: alarm))
+            }
+        case "bedtime":
+            guard let latest else { break }
+            // „Gute Nacht“ vergessen: Der Vorschlag kommt aus dem Schlafplan.
+            latest.feeling = 0
+            latest.bedtimeIsOpen = true
+            latest.bedtime = AlarmPlan.lastTime(hour: 23, minute: 15, before: latest.wakeTime ?? .now)
+            openMorning(latest)
         case "morning", "morningOpen":
             guard let latest else { break }
             // Eintrag direkt nach dem Aufstehen: In der Nacht steht noch nichts, der Entwurf zeigt die Auswahl (oder nichts).
@@ -164,6 +244,13 @@ struct RootView: View {
         default:
             break
         }
+    }
+
+    /// „Gute Nacht“ auf einem Foto, ohne die Sperre gegen den Doppeltipp abzuwarten.
+    private func shotNight(_ prepare: (Night) -> Void = { _ in }) {
+        guard let night = NightStart.begin(in: context, engine: engine, now: .now.addingTimeInterval(NightStart.tapLock + 1)) else { return }
+        prepare(night)
+        showNight(night)
     }
 }
 

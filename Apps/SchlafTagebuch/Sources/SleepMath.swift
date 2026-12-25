@@ -157,6 +157,20 @@ enum AlarmPlan {
         return time(on: tomorrow) ?? tomorrow
     }
 
+    /// Letzter Zeitpunkt mit dieser Uhrzeit vor `moment` (derselbe Tag, sonst der davor).
+    static func lastTime(hour: Int, minute: Int, before moment: Date, calendar: Calendar = .current) -> Date {
+        func time(daysBack: Int) -> Date? {
+            guard let day = calendar.date(byAdding: .day, value: -daysBack, to: calendar.startOfDay(for: moment)) else { return nil }
+            var parts = calendar.dateComponents([.year, .month, .day], from: day)
+            parts.hour = hour
+            parts.minute = minute
+            parts.second = 0
+            return calendar.date(from: parts)
+        }
+        if let today = time(daysBack: 0), today < moment { return today }
+        return time(daysBack: 1) ?? moment.addingTimeInterval(-8 * 3600)
+    }
+
     /// Ende des Schlummerns: jetzt plus Schlummerzeit, aber nie vor der gestellten Weckzeit. Wer um 6:42 im leisen Vorlauf
     /// tippt, wird also um 7:00 voll geweckt und nicht schon um 6:51.
     static func snoozeEnd(now: Date, minutes: Int, alarm: Date?) -> Date {
@@ -207,7 +221,7 @@ enum AlarmPlan {
 }
 
 extension AlarmPlan {
-    /// Ab 30 Minuten vor dem ersten leisen Ton heißt der Knopf der Nacht „Ich bin wach“ statt „Wecker ausschalten“.
+    /// Ab 30 Minuten vor dem ersten leisen Ton steht „Ich bin wach“ auch auf dem matten Bildschirm.
     static func isNearlyMorning(at now: Date, alarm: Date, windowMinutes: Int) -> Bool {
         now >= windowStart(alarm: alarm, windowMinutes: windowMinutes).addingTimeInterval(-30 * 60)
     }
@@ -236,15 +250,26 @@ enum NightRecovery: Equatable {
     /// Nacht abschließen und nach dem Gefühl fragen; die Zeit lässt sich dort ändern.
     case finish(wake: Date)
 
+    /// Kurz nach der Weckzeit = jetzt aufgestanden, viel später = Weckzeit als bester Anhalt.
+    static func wakeTime(now: Date, alarm: Date) -> Date { now.timeIntervalSince(alarm) < 3 * 3600 ? now : alarm }
+
+    /// Wecker gestellt, „Gute Nacht“ nie getippt: weiter bis zur Weckzeit oder den Morgen öffnen. `nil` = nicht dieser Fall.
+    static func decide(set state: NightState?, now: Date = .now) -> NightRecovery? {
+        guard let state, state.isOnlySet, let alarm = state.alarm else { return nil }
+        if let stopped = state.stoppedAt { return .finish(wake: stopped) }
+        return now < alarm ? .resume(state) : .finish(wake: wakeTime(now: now, alarm: alarm))
+    }
+
     static func decide(bedtime: Date, storedAlarm: Date?, state: NightState?, now: Date = .now) -> NightRecovery {
         if let stopped = state?.stoppedAt { return .finish(wake: max(stopped, bedtime)) }
         let alarm = state?.alarm ?? storedAlarm
         if let alarm {
             if now < alarm {
-                return .resume(NightState(startedAt: bedtime, alarm: alarm, window: state?.window ?? 0))
+                var night = state ?? NightState(startedAt: bedtime, alarm: alarm, window: 0)
+                night.startedAt = bedtime
+                return .resume(night)
             }
-            // Kurz nach der Weckzeit geöffnet = jetzt aufgestanden, viel später = Weckzeit als bester Anhalt.
-            return .finish(wake: now.timeIntervalSince(alarm) < 3 * 3600 ? now : alarm)
+            return .finish(wake: wakeTime(now: now, alarm: alarm))
         }
         if now.timeIntervalSince(bedtime) < 14 * 3600 {
             return .resume(NightState(startedAt: bedtime, alarm: nil, window: 0))

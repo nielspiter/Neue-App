@@ -104,15 +104,16 @@ struct LouderEditor: View {
         .accessibilityHidden(true)
     }
 
-    /// Kreis mit zwei kurzen Strichen; die Tippfläche ist größer.
+    /// Kreis mit Pfeilen nach beiden Seiten; die Tippfläche ist größer.
     private var handle: some View {
         ZStack {
             Circle().fill(pageGround)
             Circle().strokeBorder(Palette.ink, lineWidth: 2)
-            HStack(spacing: 5) {
-                Capsule().frame(width: 2, height: 12)
-                Capsule().frame(width: 2, height: 12)
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.right")
             }
+            .font(.system(size: 11, weight: .bold))
             .foregroundStyle(Palette.ink)
         }
         .frame(width: LouderGeometry.knob, height: LouderGeometry.knob)

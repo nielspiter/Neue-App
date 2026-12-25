@@ -5,17 +5,20 @@ import SwiftData
 
 /// Sicherung ohne iOS: merkt sich, was gestellt ist, und kann eine Planung aufhalten.
 @MainActor
-private final class FakeBackup {
+final class FakeBackup {
     /// Gestellte Weckzeit; `nil` = nichts gestellt.
     var current: Date?
     var planned: [Date] = []
     var isHeld = false
+    /// iOS nimmt nichts an (Erlaubnis fehlt).
+    var isRefused = false
 
     var backup: AlarmBackup {
         AlarmBackup(
             schedule: { alarm, _ in
                 self.planned.append(alarm)
                 while self.isHeld { await Task.yield() }
+                guard !self.isRefused else { return AlarmEngine.Safety() }
                 self.current = alarm
                 return AlarmEngine.Safety(system: alarm.addingTimeInterval(60))
             },
@@ -162,23 +165,24 @@ final class WeckerTests: XCTestCase {
         draft.window = 0
         draft.snooze = 7
         draft.vibrate = false
-        // „Nur Zeit speichern“.
+        // Gespeichert ist noch nicht gestellt.
         draft.save(defaults)
         XCTAssertEqual(AlarmDraft(defaults), draft)
         XCTAssertFalse(engine.isRunning, "Gespeichert ist nicht gestellt")
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 0)
 
         // „Wecker auf 6:15 stellen“.
-        let night = try XCTUnwrap(NightStart.begin(in: context, engine: engine, withAlarm: true, defaults: defaults))
-        XCTAssertTrue(engine.isRunning)
+        XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults), "Ohne gestellten Wecker kein „Gute Nacht“")
+        let now = Date.now
+        XCTAssertTrue(NightStart.set(engine: engine, defaults: defaults, now: now))
+        XCTAssertTrue(engine.isSet)
         let alarm = try XCTUnwrap(engine.currentAlarm)
-        XCTAssertEqual(night.alarmTime, alarm)
-        XCTAssertGreaterThan(alarm, night.bedtime)
+        XCTAssertGreaterThan(alarm, now)
         let parts = Calendar.current.dateComponents([.hour, .minute], from: alarm)
         XCTAssertEqual(parts.hour, 6)
         XCTAssertEqual(parts.minute, 15)
-        XCTAssertNil(NightStart.begin(in: context, engine: engine, withAlarm: true, defaults: defaults), "Doppelter Tipp")
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 1)
+        XCTAssertFalse(NightStart.set(engine: engine, defaults: defaults, now: now), "Doppelter Tipp")
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), 0, "Die Nacht beginnt erst mit „Gute Nacht“")
         engine.stop()
     }
 
@@ -186,7 +190,9 @@ final class WeckerTests: XCTestCase {
         let defaults = try suite("test.aendern")
         let context = try store()
         let engine = AlarmEngine(plansBackups: false)
-        let night = try XCTUnwrap(NightStart.begin(in: context, engine: engine, withAlarm: true, defaults: defaults))
+        let now = Date.now
+        NightStart.set(engine: engine, defaults: defaults, now: now.addingTimeInterval(-60))
+        let night = try XCTUnwrap(NightStart.begin(in: context, engine: engine, defaults: defaults, now: now))
         let began = night.bedtime
         var draft = AlarmDraft(defaults, running: try XCTUnwrap(night.alarmTime))
         XCTAssertEqual(draft.hour, 7)

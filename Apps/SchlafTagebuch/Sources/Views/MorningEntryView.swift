@@ -15,6 +15,8 @@ struct MorningDraft: Identifiable, Equatable {
     var wakeups: Int?
     var memo = ""
     var notes: Set<EveningNote> = []
+    /// „Gute Nacht“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
+    var asksBedtime = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
 
@@ -28,6 +30,7 @@ struct MorningDraft: Identifiable, Equatable {
         wakeups = night.wakeupCount
         memo = night.memo
         notes = Set(night.notes)
+        asksBedtime = night.bedtimeIsOpen
     }
 
     init(bed: Date, wake: Date) {
@@ -60,6 +63,7 @@ struct MorningDraft: Identifiable, Equatable {
             context.insert(target)
         }
         target.bedtime = bed
+        target.bedtimeIsOpen = false
         target.wakeTime = max(wake, bed)
         target.feeling = feeling
         target.latency = latency
@@ -102,6 +106,17 @@ struct MorningEntryView: View {
     private func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
 
     var body: some View {
+        if draft.asksBedtime {
+            BedtimeQuestion(bed: draft.bed, wake: draft.wake, onLater: { dismiss() }) { bed in
+                draft.bed = bed
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { draft.asksBedtime = false }
+            }
+        } else {
+            entry
+        }
+    }
+
+    private var entry: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
@@ -170,10 +185,10 @@ struct MorningEntryView: View {
     private var question: some View {
         let text = T("morning.feeling")
         return ViewThatFits(in: .horizontal) {
-            PageTitle(text, size: 29).lineLimit(1).fixedSize()
+            PageTitle(text, size: 28).lineLimit(1).fixedSize()
             PageTitle(text, size: 26).lineLimit(1).fixedSize()
             PageTitle(text, size: 24).lineLimit(1).fixedSize()
-            PageTitle(text, size: 29)
+            PageTitle(text, size: 28)
         }
     }
 
@@ -198,6 +213,15 @@ struct MorningEntryView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { draft.feeling = value }
     }
 
+    /// In den flachen Sonnen ist weniger Platz.
+    static func wordSize(_ feeling: Int) -> CGFloat {
+        switch feeling {
+        case 1: return 26
+        case 2: return 28
+        default: return 44
+        }
+    }
+
     /// Zeigt die Wahl: je besser, desto höher. Vor der Wahl nur der Horizont und was zu tun ist.
     private var sun: some View {
         let radius: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 126
@@ -208,7 +232,7 @@ struct MorningEntryView: View {
             .overlay(alignment: .bottom) {
                 Group {
                     if isChosen {
-                        SunWord(text: Feeling.title(draft.feeling), visible: visible, radius: radius, size: draft.feeling < 3 ? 28 : 44)
+                        SunWord(text: Feeling.title(draft.feeling), visible: visible, radius: radius, size: Self.wordSize(draft.feeling))
                             .offset(y: draft.feeling == 5 ? -radius * 0.16 : 0)
                             .id(draft.feeling)
                             .transition(.opacity)
@@ -228,9 +252,9 @@ struct MorningEntryView: View {
     /// Die eine Bedienung: fünf Wörter, so breit wie ihr Text. Passen sie nicht in eine Reihe, brechen sie als Pillen um.
     private var feelingBar: some View {
         ViewThatFits(in: .horizontal) {
-            bar(size: 15, inset: 13)
-            bar(size: 14.5, inset: 12)
-            bar(size: 13.5, inset: 10)
+            bar(size: 15, inset: 10)
+            bar(size: 14.5, inset: 10)
+            bar(size: 13.5, inset: 9)
             FlowLayout(spacing: 8) {
                 ForEach(Array(Feeling.range), id: \.self) { value in
                     word(value) { ChipLabel(text: Feeling.title(value), on: draft.feeling == value) }
@@ -250,7 +274,8 @@ struct MorningEntryView: View {
                         .foregroundStyle(on ? Palette.onPick : Palette.ink)
                         .fixedSize()
                         .padding(.horizontal, inset)
-                        .frame(minWidth: 48, minHeight: 48)
+                        // „Gut“ soll keine Kugel werden.
+                        .frame(minWidth: 62, minHeight: 48)
                         .background(on ? Palette.pick : .clear, in: Capsule())
                         .contentShape(Rectangle())
                 }
@@ -338,6 +363,83 @@ struct MorningEntryView: View {
     private var noteText: String {
         EveningNote.allCases.filter { draft.notes.contains($0) }.map(\.title).joined(separator: ", ")
     }
+}
+
+/// „Wann waren Sie im Bett?“: Die App rät keine Bettzeit, sie fragt. Der Vorschlag steht schon da; erst „Eintrag speichern“ auf der nächsten
+/// Seite macht ihn gültig.
+struct BedtimeQuestion: View {
+    let wake: Date
+    let onLater: () -> Void
+    let onNext: (Date) -> Void
+    @State private var hour: Int
+    @State private var minute: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(bed: Date, wake: Date, onLater: @escaping () -> Void, onNext: @escaping (Date) -> Void) {
+        self.wake = wake
+        self.onLater = onLater
+        self.onNext = onNext
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: bed)
+        _hour = State(initialValue: parts.hour ?? 23)
+        _minute = State(initialValue: parts.minute ?? 0)
+    }
+
+    /// Eine Uhrzeit nach der Aufstehzeit meint den Vortag.
+    private var bed: Date { AlarmPlan.lastTime(hour: hour, minute: minute, before: wake) }
+
+    private func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 12) {
+                    RoundHeadButton(label: T("morning.later"), action: onLater)
+                    Spacer(minLength: 0)
+                    Text(wake.local(.dateTime.weekday(.wide).day().month(.wide))).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                PageTitle(T("bed.ask.title"), size: 28).padding(.top, 14)
+                Text(T("bed.ask.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                TimeWheel(hour: $hour, minute: $minute).padding(.top, 24)
+                PlanLine(arcs: 0) { EmptyView() }.padding(.top, 20)
+                times.padding(.top, 10)
+                InlineAction { next.padding(.top, 24) }
+            }
+            .padding(.horizontal, Metrics.side)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .bottomAction { next }
+        .nachtBackground()
+        .nachtSheet()
+        // Am Rad gezogen wird senkrecht: Das Blatt darf dabei nicht zugehen.
+        .interactiveDismissDisabled()
+    }
+
+    private var times: some View {
+        let length = Text(T("morning.inbed", SleepMath.durationText(wake.timeIntervalSince(bed)))).font(Typo.text(17, bold: true))
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                Text(clock(bed)).fixedSize()
+                Spacer(minLength: 0)
+                length.fixedSize()
+                Spacer(minLength: 0)
+                Text(clock(wake)).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(clock(bed) + "–" + clock(wake))
+                length
+            }
+        }
+        .font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var next: some View { Button(T("intro.next")) { onNext(bed) }.buttonStyle(MainButtonStyle()) }
 }
 
 /// Wie lange das Einschlafen gedauert hat, geschätzt und freiwillig. Noch einmal tippen nimmt die Angabe zurück.

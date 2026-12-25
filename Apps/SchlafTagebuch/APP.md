@@ -15,7 +15,7 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf und sinkt beim Stellen, morgens steigt sie mit dem Ton (Ringe = es klingt), danach zeigt ihre Höhe das Gefühl. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“) |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf: erst „Wecker stellen“, dann „Gute Nacht“, dabei sinkt sie; morgens steigt sie mit dem Ton (Ringe = es klingt), danach zeigt ihre Höhe das Gefühl. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“) |
 | Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Pillenknöpfe |
 
 ## Eigener Nutzen (Apple 4.3)
@@ -27,14 +27,17 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Schlafprotokoll der letzten 14 Nächte als PDF zum Teilen (Arzttermin).
 
 ## Besonderheiten und Restrisiko
-- Der Wecker wird jeden Abend gestellt: Sonne antippen oder „Wecker auf 7:00 stellen“ auf der Weckzeit-Seite. „Nur Zeit speichern“ sagt dazu, dass er
-  aus bleibt. Nach dem Stellen lässt sich die Zeit mit „Ändern“ ändern, die Nacht läuft weiter. Eine Auswahl von
+- Zwei Schritte: Abends den Wecker stellen (Sonne oder „Wecker auf 7:00 stellen“ auf der Weckzeit-Seite), beim Hinlegen „Gute Nacht“. Der
+  Wecker läuft samt Ersatzwecker ab dem Stellen; die Bettzeit zählt erst ab „Gute Nacht“. Wer das vergisst, wird trotzdem geweckt
+  und morgens nach der Bettzeit gefragt; bis zur Antwort zählt die Nacht in Verlauf, Protokoll und Tabelle nicht mit
+  (`Night.bedtimeIsOpen`). Direkt nach dem Stellen nimmt die Sonne eine Sekunde keinen Tipp an, sonst begänne ein Doppeltipp die Nacht.
+- „Noch nicht im Bett“ auf dem Nachtbildschirm nimmt „Gute Nacht“ zurück, der Wecker bleibt gestellt. „Ändern“ geht vor und nach „Gute Nacht“. Eine Auswahl von
   Wochentagen gibt es bewusst nicht, solange die App nicht verlässlich von selbst klingeln kann.
-- „Ohne Wecker schlafen“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
+- „Nacht ohne Wecker“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
 - Kein Medizinprodukt: misst nichts, keine Schlafphasen, kein Wert, keine Diagnose. Hinweis „bei anhaltenden Schlafproblemen
   ärztlich abklären“ im Profil und im PDF. Restrisiko ohne Prüfung: gering; Aussagen über Gesundheit werden nicht gemacht.
 - Keine Meditation, keine Geräusche oder Geschichten (keine Inhalte).
-- Daten nur auf dem iPhone (SwiftData). Keine Übertragung, kein Konto. Hintergrund-Audio nur während der Nacht (stiller Ton),
+- Daten nur auf dem iPhone (SwiftData). Keine Übertragung, kein Konto. Hintergrund-Audio nur, solange ein Wecker gestellt ist (stiller Ton),
   damit der Wecker sanft starten kann; Apple prüft diesen Grund, er steht in `APPREVIEW.md`.
 
 ## Datenblatt
@@ -49,4 +52,6 @@ Nichts verlässt das iPhone. Mitteilungen und Ersatzwecker werden nur lokal gepl
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Inhaber).
+- Zuerst am echten iPhone prüfen: Um 18 Uhr stellen, den Abend über Video, Anruf, Kamera und Spiel benutzen, sperren, nie „Gute Nacht“ tippen. Übersteht
+  der stille Ton das nicht, weckt nur der Ersatzwecker eine Minute später (vor iOS 26 nur Mitteilungen). Akkuverbrauch mitmessen.
 - Wecker am echten iPhone prüfen: über Nacht gesperrt, beendet, stumm, Anruf in der Nacht, Schlummern im leisen Vorlauf (6:42) und am Ersatzwecker, „Ändern“ nach dem Stellen.

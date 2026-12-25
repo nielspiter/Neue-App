@@ -3,17 +3,18 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll als Ausschnitt, darunter Zeilen zu Unterseiten.
+/// „Ich“: oben der Schlafplan als Nachtlinie, darunter eine Liste.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
-    /// Wecker von hier aus stellen (`NightHomeView`).
-    let onBegin: () -> Void
-    let onShow: () -> Void
+    /// Wecker von hier aus stellen oder umstellen.
+    let onAlarm: () -> Void
+    /// Danach zum Reiter Nacht: Dort steht, dass er gestellt ist.
+    let onNight: () -> Void
 
     @Environment(CoreServices.self) private var core
+    @Environment(AlarmEngine.self) private var engine
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
@@ -28,6 +29,7 @@ struct ProfileScreen: View {
     @AppStorage(AppSprache.key) private var language = ""
     @State private var path: [Page] = []
     @State private var showAlarm = false
+    @State private var didSetAlarm = false
     @State private var showFacts = false
     @State private var protocolURL: URL?
     @State private var tableURL: URL?
@@ -40,7 +42,8 @@ struct ProfileScreen: View {
 
     enum Page: String, Hashable { case reminder, need, plus, language, data }
 
-    private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
+    /// Nur Nächte mit bekannter Bettzeit gehen in Protokoll und Tabelle.
+    private var finished: [Night] { nights.filter(\.isUsable) }
     private var bedtime: Int { SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need) }
 
     var body: some View {
@@ -64,8 +67,13 @@ struct ProfileScreen: View {
         .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
             Button(T("common.done")) { restoreMessage = nil }
         }
-        .fullScreenCover(isPresented: $showAlarm, onDismiss: onShow) { AlarmPage { _ in onBegin() } }
-        .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
+        .fullScreenCover(isPresented: $showAlarm, onDismiss: showNight) {
+            AlarmPage(running: engine.isSet ? engine.currentAlarm : nil) { _ in
+                onAlarm()
+                didSetAlarm = true
+            }
+        }
+        .fullScreenCover(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
         .onAppear {
             prepareFiles()
             // Nur für Bildschirmfotos: `-shotPage plus|data|…` öffnet eine Unterseite.
@@ -76,6 +84,12 @@ struct ProfileScreen: View {
         .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
     }
 
+    private func showNight() {
+        guard didSetAlarm else { return }
+        didSetAlarm = false
+        onNight()
+    }
+
     private func refresh() { Task { level = await SafetyLevel.current() } }
 
     // MARK: Übersicht
@@ -84,28 +98,23 @@ struct ProfileScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.me")) {}
-                PageTitle(T("plan.title"), size: 21).padding(.top, 12)
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
                              onBed: { path = [.need] }, onWake: { showAlarm = true })
-                    .padding(.top, 4)
+                    .padding(.top, 18)
                 VStack(spacing: 0) {
                     link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
-                    link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
-                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
+                    // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
+                    ReminderOffer().padding(.bottom, 12)
+                    Button { showFacts = true } label: { ListRow(T("facts.title"), level?.isWarning == true ? T("safety.short.missing") : nil) }
                     darkToggle
-                }
-                .padding(.top, 20)
-                // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
-                ReminderOffer().padding(.top, 12)
-                protocolRow.padding(.top, 8)
-                VStack(spacing: 0) {
-                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil, line: false) }
+                    protocolRow
+                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
                     link(.language) {
                         ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                     }
                     link(.data) { ListRow(T("profile.section.privacy")) }
                 }
-                .padding(.top, 14)
+                .padding(.top, 24)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
@@ -150,25 +159,23 @@ struct ProfileScreen: View {
     }
 
     private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("profile.pdf.title")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
-                        Text(detail)
-                    }
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("profile.pdf.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                    Text(detail)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if arrow { RowArrow() }
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
-            // Die eigenen jüngsten Nächte, so wie sie im Protokoll stehen.
-            if !finished.isEmpty, !typeSize.isAccessibilitySize { ProtocolExcerpt(facts: finished.prefix(ProtocolExcerpt.nights).map(\.facts)) }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow { RowArrow() }
         }
-        .nachtCard(padding: 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: 62)
+        .overlay(alignment: .top) { Hairline() }
         .contentShape(Rectangle())
     }
 
@@ -246,15 +253,6 @@ struct ProfileScreen: View {
 
     private var reminderText: String {
         reminderOn ? SleepMath.clockLabel(minutesOfDay: reminderHour * 60 + reminderMinute) : T("window.off.short")
-    }
-
-    private var safetyValue: String {
-        switch level {
-        case .system: return T("safety.short.system")
-        case .notification: return T("safety.short.notification")
-        case .open, .missing: return T("safety.short.missing")
-        default: return ""
-        }
     }
 
     private func footer(_ text: String) -> some View {
