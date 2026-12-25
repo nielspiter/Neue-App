@@ -339,7 +339,7 @@ final class RechnenTests: XCTestCase {
 
     func testStartSpanIsNeverASingleDay() {
         let real = StartSpan.make(CycleMath.forecast(periods: spans([28, 29, 30, 29, 28]), today: d(12, 19)))
-        XCTAssertEqual(real, StartSpan(first: 29, expected: 30, last: 31, firstIsMeasured: true, lastIsMeasured: true))
+        XCTAssertEqual(real, StartSpan(first: 29, expected: 30, last: 31))
         let equal = StartSpan.make(CycleMath.forecast(periods: spans([29, 29, 29]), today: d(12, 19)))
         XCTAssertEqual(equal, StartSpan(first: 29, expected: 30, last: 31), "gleich lange Zyklen: je ein Tag Vorsicht")
         let one = StartSpan.make(CycleMath.forecast(periods: spans([29]), today: d(12, 19)))
