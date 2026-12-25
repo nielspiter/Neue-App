@@ -152,7 +152,7 @@ struct SearchView: View {
 
     private func statusLine(_ groups: [HitGroup]) -> some View {
         let count = groups.reduce(0) { $0 + $1.hits.count }
-        let text = count > 0 ? (count == 1 ? T("search.places.one") : T("search.places", count, groups.count))
+        let text = count > 0 ? (count == 1 ? T("search.places.one") : groups.count == 1 ? T("search.places.oneTalk", count) : T("search.places", count, groups.count))
             : trimmed.count >= 2 ? T("search.none") : T("search.hint")
         return Text(text).font(.subheadline).foregroundStyle(P.muted)
             .fixedSize(horizontal: false, vertical: true)

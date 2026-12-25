@@ -31,6 +31,11 @@ struct PlusPlan: Identifiable {
     /// An diesem Tag der Gratis-Zeit kommt die Erinnerung, zwei Tage vor dem Ende. Kündigen kann man nur bis einen Tag vorher.
     static func reminderDay(trialDays: Int) -> Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
 
+    /// „22. Dez.“ für den Zeitstrahl.
+    static func shortDay(after days: Int, from today: Date = AppClock.now) -> String {
+        chargeDay(after: days, from: today).formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated))
+    }
+
     /// Zeitpunkt der Mitteilung. Dieselbe Rechnung wie im Satz unter dem Knopf und bei der Abbuchung (`chargeDay`).
     static func reminderDate(trialDays: Int, from now: Date = .now) -> Date? {
         reminderDay(trialDays: trialDays).map { chargeDay(after: $0, from: now) }
@@ -113,6 +118,7 @@ struct PlusView: View {
                 // Passt nicht alles, lässt sich der obere Teil blättern.
                 ViewThatFits(in: .vertical) {
                     page(showsSample: true)
+                    page(showsSample: true, isTight: true)
                     // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
                     page(showsSample: false)
                     ScrollView { page(showsSample: true) }
@@ -143,15 +149,16 @@ struct PlusView: View {
 
     private var title: some View { PageTitle(text: canSummarize ? T("plus.title.todo") : T("plus.title")).padding(.top, 8) }
 
-    private func page(showsSample: Bool) -> some View {
+    /// `isTight`: Das Beispiel steht in einer Zeile, damit es neben dem Zeitstrahl Platz behält.
+    private func page(showsSample: Bool, isTight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            if showsSample { example.padding(.top, 16) }
-            features.padding(.top, 20)
+            if showsSample { example(isTight: isTight).padding(.top, isTight ? 10 : 16) }
+            features.padding(.top, isTight ? 14 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.bottom, 16)
+        .padding(.bottom, isTight ? 4 : 16)
     }
 
     /// Bei großer Schrift stehen Voraussetzung und Preise oben, das Übrige darunter.
@@ -160,9 +167,10 @@ struct PlusView: View {
             title
             summaryNeeds.padding(.top, 12)
             planList.padding(.top, 20)
+            if !typeSize.isAccessibilitySize { trialLine.padding(.top, 18) }
             finePrint.padding(.top, 18)
             featureRows.padding(.top, 24)
-            if !typeSize.isAccessibilitySize { example.padding(.top, 24) }
+            if !typeSize.isAccessibilitySize { example().padding(.top, 24) }
             Rectangle().fill(P.line).frame(height: 1).padding(.top, 20)
             links
         }
@@ -182,14 +190,15 @@ struct PlusView: View {
 
     /// Vom Streifen zum Ergebnis: eine Aufgabe aus der Zusammenfassung oder, wo es die nicht gibt, ein markierter Satz.
     @ViewBuilder
-    private var example: some View {
+    private func example(isTight: Bool = false) -> some View {
         let band = Band.make(segments: sample, duration: DemoData.appointmentLength)
         if canSummarize {
             if let task = SummaryLine.parse(T("demo.1.summary")).first(where: { !$0.isBullet })?.text {
-                SoundThread(band: band, ring: SummaryLine.time(of: task, in: sample)) {
+                SoundThread(band: band, ring: SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }) {
                     VStack(alignment: .leading, spacing: 5) {
                         ThreadCaption(name: T("summary.todo"), detail: T("plus.sample"))
-                        Text(task).threadSentence(27)
+                        Text(task).threadSentence(isTight ? 20 : 27)
+                            .lineLimit(isTight ? 1 : nil).minimumScaleFactor(isTight ? 0.8 : 1)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -198,7 +207,7 @@ struct PlusView: View {
             SoundThread(band: band, ring: highlight.time) {
                 VStack(alignment: .leading, spacing: 5) {
                     ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "", detail: T("plus.sample"))
-                    Text(highlight.text).threadSentence(22)
+                    Text(highlight.text).threadSentence(isTight ? 19 : 22)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -253,10 +262,13 @@ struct PlusView: View {
         let label = Text(name).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
         let detail = Text(value).font(.subheadline).foregroundStyle(P.muted)
         return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                label.lineLimit(1)
-                Spacer(minLength: 0)
-                detail.lineLimit(1)
+            // Bei großer Schrift alle Zeilen gleich gebaut: der Wert immer darunter.
+            if !typeSize.isAccessibilitySize {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    label.lineLimit(1)
+                    Spacer(minLength: 0)
+                    detail.lineLimit(1)
+                }
             }
             VStack(alignment: .leading, spacing: 0) {
                 label.keepsWordsWhole()
@@ -267,6 +279,20 @@ struct PlusView: View {
         }
         .accessibilityElement(children: .combine)
     }
+
+    /// Heute gratis, Erinnerung, erste Abbuchung. Beim Monatstarif bleibt der Platz frei, damit nichts springt.
+    @ViewBuilder
+    private var trialLine: some View {
+        if let trial = plans.first(where: { $0.trialDays > 0 }) {
+            let isShown = (selected?.trialDays ?? 0) > 0
+            TrialLine(days: trial.trialDays, reminderDay: reminder == .sure ? PlusPlan.reminderDay(trialDays: trial.trialDays) : nil, price: trial.price)
+                .opacity(isShown ? 1 : 0)
+                .accessibilityHidden(!isShown)
+        }
+    }
+
+    /// Steht die Erinnerung schon im Zeitstrahl, sagt der Satz unter dem Knopf nur noch die Abbuchung.
+    private var spokenReminder: String? { reminder == .sure && !typeSize.isAccessibilitySize ? nil : reminderText }
 
     private var edge: some View { Rectangle().fill(P.line).frame(height: 1) }
 
@@ -340,7 +366,10 @@ struct PlusView: View {
 
     private var buyBar: some View {
         VStack(spacing: 0) {
-            if !scrollsAll { planList.padding(.bottom, 14) }
+            if !scrollsAll {
+                trialLine.padding(.bottom, 14)
+                planList.padding(.bottom, 14)
+            }
             Button { Task { await buy() } } label: {
                 if isBuying {
                     ProgressView().tint(P.paper)
@@ -368,7 +397,7 @@ struct PlusView: View {
     private var finePrint: some View {
         if let selected {
             // Die Erinnerung zuerst, wenn sie zugesagt werden kann, dann Tag und Betrag der Abbuchung.
-            Text([reminderText, PlusPlan.finePrint(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)]
+            Text([spokenReminder, PlusPlan.finePrint(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)]
                 .compactMap { $0 }.joined(separator: " "))
                 .font(typeSize.isAccessibilitySize ? .body : .caption)
                 .foregroundStyle(typeSize.isAccessibilitySize ? P.ink : P.muted)
@@ -498,5 +527,93 @@ struct PlusView: View {
         let outcome = await purchases.restorePurchases()
         // Bei Erfolg schließt sich die Seite von selbst.
         if outcome == .restored { Haptics.success() } else { message = PlusPlan.restoreMessage(outcome) }
+    }
+}
+
+/// Die Wörter unter dem Zeitstrahl: außen bündig, das mittlere unter seinem Tag.
+private struct TrialLabels: Layout {
+    /// Mitte des mittleren Worts als Anteil der Breite.
+    let middle: CGFloat
+    /// Anfang des letzten Worts als Anteil der Breite: Dort beginnt das dunkle Stück, der Tag der Abbuchung.
+    let last: CGFloat
+    private static let gap: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = sizes(proposal.width, subviews)
+        return CGSize(width: proposal.width ?? sizes.map(\.width).reduce(0, +) + Self.gap * 2, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = sizes(bounds.width, subviews)
+        var left: CGFloat = 0
+        for (index, view) in subviews.enumerated() {
+            var x: CGFloat = 0
+            if index == subviews.count - 1 {
+                // Reicht der Platz davor nicht, rückt der letzte Tag nach rechts, höchstens bis an den Rand.
+                x = min(bounds.width - sizes[index].width, max(bounds.width * last, left))
+            } else if index > 0 {
+                let most = bounds.width - sizes[subviews.count - 1].width - Self.gap - sizes[index].width
+                x = max(left, min(most, bounds.width * middle - sizes[index].width / 2))
+            }
+            left = x + sizes[index].width + Self.gap
+            view.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: ProposedViewSize(sizes[index]))
+        }
+    }
+
+    /// Eigene Breite, solange alles nebeneinander passt; sonst gleiche Teile, in denen die Schrift kleiner wird.
+    private func sizes(_ width: CGFloat?, _ subviews: Subviews) -> [CGSize] {
+        let own = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard let width, own.map(\.width).reduce(0, +) + Self.gap * CGFloat(max(0, subviews.count - 1)) > width else { return own }
+        let part = (width - Self.gap * CGFloat(max(0, subviews.count - 1))) / CGFloat(max(1, subviews.count))
+        return subviews.map { $0.sizeThatFits(ProposedViewSize(width: part, height: nil)) }
+    }
+}
+
+/// Die Gratis-Zeit auf einen Blick: je Tag ein Stück in Kopiertinte, ab der ersten Abbuchung dunkel. Darunter stehen genau an ihrer
+/// Stelle heute, die Erinnerung und der Tag der ersten Abbuchung mit dem Betrag.
+struct TrialLine: View {
+    let days: Int
+    /// `nil`, wenn keine Erinnerung zugesagt werden kann.
+    let reminderDay: Int?
+    let price: String
+
+    private typealias P = AppRecipe.Palette
+    private static let bar: CGFloat = 12
+    /// Anteil der Breite, den die Gratis-Tage einnehmen.
+    private static let free: CGFloat = 0.74
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Canvas { context, size in draw(in: context, size: size) }.frame(height: Self.bar)
+            TrialLabels(middle: Self.free * (CGFloat(reminderDay ?? 0) + 0.5) / CGFloat(max(days, 1)), last: Self.free) {
+                label(T("day.today"), T("plus.line.free"), .leading)
+                if let reminderDay { label(PlusPlan.shortDay(after: reminderDay), T("plus.line.reminder"), .center) }
+                label(PlusPlan.shortDay(after: days), price, .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func label(_ day: String, _ text: String, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 0) {
+            Text(day).fontWeight(.semibold).foregroundStyle(P.ink)
+            Text(text).monospacedDigit().foregroundStyle(P.muted)
+        }
+        .font(.footnote)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+    }
+
+    private func draw(in context: GraphicsContext, size: CGSize) {
+        // Sehr lange Gratis-Zeiten als ein Stück; einzelne Tage wären dann nur noch Striche.
+        let pieces = days > 14 ? 1 : max(days, 1)
+        let charge = size.width * Self.free
+        let step = charge / CGFloat(pieces)
+        for index in 0..<pieces {
+            let rect = CGRect(x: CGFloat(index) * step, y: 0, width: step - 1.8, height: size.height)
+            context.fill(Path(roundedRect: rect, cornerRadius: 3.5), with: .color(P.brick))
+        }
+        context.fill(Path(roundedRect: CGRect(x: charge, y: 0, width: size.width - charge, height: size.height), cornerRadius: 3.5), with: .color(P.ink))
     }
 }

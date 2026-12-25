@@ -40,34 +40,77 @@ struct ConversationBand: View {
 
     private func draw(in context: GraphicsContext, size: CGSize) {
         let layout = BandLayout(band)
-        let pieces = layout.pieces(of: band)
+        let pieces = Self.calm(layout.pieces(of: band), width: size.width, separatesOthers: separatesOthers)
         let top = Self.top(lane: lane, showsFlags: showsFlags, hasRing: ring != nil)
         let middle = top + lane + 1
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
+        let ringPlace = ring.map { Self.place(of: $0, in: band, layout: layout, width: size.width, lane: lane, middle: middle) }
+        let ringTop = ring.map { Self.laneTop(band.voice(at: $0) ?? .unknown, lane: lane, middle: middle) }
+        // Wo die Spur vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
+        var ends: [CGFloat: CGFloat] = [:]
         for (index, piece) in pieces.enumerated() {
-            draw(piece, isLit: lit.map { $0.contains(index) }, in: context, width: size.width, middle: middle)
+            let laneY = Self.laneTop(piece.voice, lane: lane, middle: middle)
+            var rect = rect(of: piece, laneY: laneY, width: size.width)
+            if let end = ends[laneY], rect.minX < end + 1.8 {
+                let from = min(end + 1.8, size.width - 2)
+                rect = CGRect(x: from, y: laneY, width: max(2, rect.maxX - from), height: lane)
+            }
+            ends[laneY] = rect.maxX
+            // Der Ring steht frei: In seiner Spur bleiben neben ihm nur Stücke, die noch als Stück zu lesen sind; in der
+            // anderen Spur weicht das Stück, durch das sein Faden läuft.
+            let hidden: ClosedRange<CGFloat>? = ringPlace.map { place in
+                let half: CGFloat = laneY == ringTop ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
+                return (place.x - half)...(place.x + half)
+            }
+            for part in Self.parts(of: rect, without: hidden) {
+                draw(piece.voice, in: part, isLit: lit.map { $0.contains(index) }, context: context)
+            }
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top)
         drawCuts(layout, in: context, width: size.width, middle: middle)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
-        if let ring {
-            let place = Self.place(of: ring, in: band, layout: layout, width: size.width, lane: lane, middle: middle)
-            Self.drawRing(at: place, color: Self.ringColor(band.voice(at: ring), separatesOthers: separatesOthers), in: context)
+        if let ring, let ringPlace {
+            Self.drawRing(at: ringPlace, color: Self.ringColor(band.voice(at: ring), separatesOthers: separatesOthers), in: context)
         }
     }
 
+    /// Was von einem Stück neben der verdeckten Stelle übrig bleibt; Splitter unter 4 Punkt entfallen.
+    nonisolated static func parts(of rect: CGRect, without hidden: ClosedRange<CGFloat>?) -> [CGRect] {
+        guard let hidden, rect.maxX > hidden.lowerBound, rect.minX < hidden.upperBound, hidden.upperBound > hidden.lowerBound else { return [rect] }
+        let left = CGRect(x: rect.minX, y: rect.minY, width: max(0, hidden.lowerBound - rect.minX), height: rect.height)
+        let right = CGRect(x: hidden.upperBound, y: rect.minY, width: max(0, rect.maxX - hidden.upperBound), height: rect.height)
+        return [left, right].filter { $0.width >= 4 }
+    }
+
+    /// Splitter verschmelzen mit dem Nachbarn, der in derselben Farbe daneben liegt.
+    nonisolated static func calm(_ pieces: [BandLayout.Piece], width: CGFloat, separatesOthers: Bool) -> [BandLayout.Piece] {
+        func tone(_ voice: Band.Voice) -> Band.Voice { voice == .third && !separatesOthers ? .first : voice }
+        var result: [BandLayout.Piece] = []
+        for piece in pieces {
+            if let last = result.last, last.voice != .unknown, tone(last.voice) == tone(piece.voice), CGFloat(piece.from - last.to) * width < 3,
+               min(last.to - last.from, piece.to - piece.from) * Double(width) < 7 {
+                result[result.count - 1].to = piece.to
+            } else {
+                result.append(piece)
+            }
+        }
+        return result
+    }
+
     /// `isLit`: `nil` = es gibt keine Fundstellen.
-    private func draw(_ piece: BandLayout.Piece, isLit: Bool?, in context: GraphicsContext, width: CGFloat, middle: CGFloat) {
+    private func draw(_ voice: Band.Voice, in rect: CGRect, isLit: Bool?, context: GraphicsContext) {
+        let radius: CGFloat = lane >= 24 ? 6 : lane >= 13 ? 3.5 : 2.5
+        var tone = Self.color(voice == .third && !separatesOthers ? .first : voice)
+        // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
+        if isLit == true, voice == .unknown { tone = P.muted }
+        context.fill(Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2)), with: .color(tone.opacity(isLit == false ? 0.3 : 1)))
+    }
+
+    private func rect(of piece: BandLayout.Piece, laneY: CGFloat, width: CGFloat) -> CGRect {
         let from = width * CGFloat(piece.from), to = width * CGFloat(piece.to)
         // Das letzte Stück endet genau am Rand.
-        let rect = CGRect(x: from, y: Self.laneTop(piece.voice, lane: lane, middle: middle),
-                          width: max(2, to - from - (to > width - 0.5 ? 0 : 1.8)), height: lane)
-        let radius: CGFloat = lane >= 24 ? 6 : lane >= 13 ? 3.5 : 2.5
-        var tone = Self.color(piece.voice == .third && !separatesOthers ? .first : piece.voice)
-        // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
-        if isLit == true, piece.voice == .unknown { tone = P.muted }
-        context.fill(Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2)), with: .color(tone.opacity(isLit == false ? 0.3 : 1)))
+        return CGRect(x: from, y: laneY, width: max(2, to - from - (to > width - 0.5 ? 0 : 1.8)), height: lane)
     }
 
     /// Hier fehlt der Ton: eine gestrichelte Lücke.
@@ -100,7 +143,14 @@ struct ConversationBand: View {
 
     /// Wo der Ring sitzt: in der Spur dessen, der dort spricht, und nie am Rand abgeschnitten.
     static func place(of time: Double, in band: Band, layout: BandLayout, width: CGFloat, lane: CGFloat, middle: CGFloat) -> CGPoint {
-        let x = min(width - ringRadius, max(ringRadius, width * CGFloat(layout.position(of: time))))
+        var x = width * CGFloat(layout.position(of: time))
+        // Neben einem Schnitt rückt der Ring zur Seite, damit die gestrichelte Lücke zu sehen bleibt.
+        for cut in layout.cuts {
+            let from = width * CGFloat(cut.lowerBound) / CGFloat(layout.fields), to = width * CGFloat(cut.upperBound) / CGFloat(layout.fields)
+            if x >= to - 0.5 { x = max(x, to + ringRadius) } else { x = min(x, from - ringRadius) }
+            if x < to { break }
+        }
+        x = min(width - ringRadius, max(ringRadius, x))
         return CGPoint(x: x, y: laneTop(band.voice(at: time) ?? .unknown, lane: lane, middle: middle) + lane / 2)
     }
 
@@ -184,6 +234,28 @@ enum BandWho {
 struct FlagMark: Shape {
     func path(in rect: CGRect) -> Path {
         ConversationBand.flag(x: rect.minX, foot: rect.maxY, top: rect.minY, scale: (rect.width - 1.5) / 8)
+    }
+}
+
+/// Die Taste zum Markieren trägt dasselbe Fähnchen wie der Streifen, als Umriss oder gefüllt.
+struct FlagKey: View {
+    var isFilled = false
+
+    var body: some View {
+        Canvas { context, size in
+            var pole = Path()
+            pole.move(to: CGPoint(x: 1, y: 1))
+            pole.addLine(to: CGPoint(x: 1, y: size.height - 1))
+            var cloth = Path()
+            cloth.move(to: CGPoint(x: 1, y: 2))
+            cloth.addLine(to: CGPoint(x: size.width - 1, y: 8.5))
+            cloth.addLine(to: CGPoint(x: 1, y: 15))
+            let style = StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
+            if isFilled { context.fill(cloth, with: .foreground) }
+            context.stroke(pole, with: .foreground, style: style)
+            context.stroke(cloth, with: .foreground, style: style)
+        }
+        .accessibilityHidden(true)
     }
 }
 

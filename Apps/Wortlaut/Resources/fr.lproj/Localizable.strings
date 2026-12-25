@@ -92,6 +92,7 @@
 "search.clear" = "Effacer la recherche";
 "search.places" = "%d passages dans %d conversations";
 "search.places.one" = "1 passage dans 1 conversation";
+"search.places.oneTalk" = "%d passages dans 1 conversation";
 "search.none" = "Aucun résultat.";
 "search.hint" = "Recherche dans toutes les transcriptions de cet iPhone.";
 "me.title" = "Profil";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Renouvellement automatique jusqu’à résiliation, possible à tout moment auprès d’Apple.";
 "plus.fine.trial" = "Premier prélèvement le %1$@ : %2$@. Renouvellement annuel. Résiliable auprès d’Apple jusqu’à 24 heures avant.";
 "plus.reminder" = "Rappel le %@.";
+"plus.line.free" = "gratuit";
+"plus.line.reminder" = "Rappel";
 "plus.reminder.ask" = "Rappel le %@ si vous autorisez les notifications.";
 "plus.reminder.body" = "Votre essai gratuit se termine bientôt. Sans action de votre part, l’abonnement commence. Vous pouvez résilier auprès d’Apple.";
 "plus.noPrices" = "Impossible de charger les prix pour le moment. Vérifiez votre connexion Internet.";

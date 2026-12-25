@@ -92,6 +92,7 @@
 "search.clear" = "Borrar búsqueda";
 "search.places" = "%d pasajes en %d conversaciones";
 "search.places.one" = "1 pasaje en 1 conversación";
+"search.places.oneTalk" = "%d pasajes en 1 conversación";
 "search.none" = "No se encontró nada.";
 "search.hint" = "Busca en todas las transcripciones de este iPhone.";
 "me.title" = "Perfil";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Se renueva automáticamente hasta que cancele, en cualquier momento con Apple.";
 "plus.fine.trial" = "Primer cargo el %1$@: %2$@. Se renueva cada año. Puede cancelar con Apple hasta 24 horas antes.";
 "plus.reminder" = "Aviso el %@.";
+"plus.line.free" = "gratis";
+"plus.line.reminder" = "Aviso";
 "plus.reminder.ask" = "Aviso el %@ si permite las notificaciones.";
 "plus.reminder.body" = "Sus días gratis terminan pronto. Si no hace nada, empieza la suscripción. Puede cancelarla con Apple.";
 "plus.noPrices" = "Ahora no se pueden cargar los precios. Compruebe su conexión a internet.";
@@ -344,7 +347,7 @@
 "home.strip.unnamed" = "La tira muestra toda la conversación. Indique quién habla: los demás pasan arriba y usted abajo.";
 "band.who" = "Arriba %@, abajo usted";
 "band.who.others" = "Arriba %@";
-"plus.title.todo" = "Saber después qué hay que hacer";
+"plus.title.todo" = "Saber después\nqué hay que hacer";
 "plus.sample" = "Ejemplo: cita médica";
 "plus.f.week" = "ilimitadas en vez de %d por semana";
 "plus.f.count" = "ilimitadas en vez de %d";

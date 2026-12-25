@@ -12,6 +12,7 @@ struct TranscriptView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openPlus) private var openPlus
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var player = Player()
     /// Einmal gelesen statt bei jedem Zeichnen (die Absätze liegen als JSON im Gespräch).
@@ -65,10 +66,14 @@ struct TranscriptView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                    titleBlock
-                        .padding(.horizontal, AppRecipe.margin)
-                        .padding(.bottom, 6)
-                        .id(Self.titleID)
+                    if pinsTitle {
+                        Color.clear.frame(height: 0).id(Self.titleID)
+                    } else {
+                        titleBlock
+                            .padding(.horizontal, AppRecipe.margin)
+                            .padding(.bottom, 6)
+                            .id(Self.titleID)
+                    }
                     Section {
                         VStack(alignment: .leading, spacing: 0) {
                             if isRewriting { redoProgress.pageText() }
@@ -120,7 +125,9 @@ struct TranscriptView: View {
                 summaryJump = nil
                 jump(to: target, proxy)
             }
-            .onChange(of: tab) { _, tab in if tab == .text { followAgain(proxy) } }
+            .onChange(of: tab) { _, tab in
+                if tab == .text { followAgain(proxy) } else if tab == .summary { cueToTask() }
+            }
             .onChange(of: conversation.segmentsData) { _, _ in reload() }
             .onChange(of: conversation.gapsData) { _, _ in reload() }
         }
@@ -196,6 +203,9 @@ struct TranscriptView: View {
         .padding(.top, 4)
     }
 
+    /// Auf hohen Geräten bleibt der Titel beim Lesen stehen; sonst wäre für den Text zu wenig Platz.
+    private var pinsTitle: Bool { typeSize <= .xLarge && UIScreen.main.bounds.height >= 800 }
+
     private var hasThirdVoice: Bool { Band.people(in: segments).contains { $0.voice == .third } }
 
     /// Tag, Uhrzeit, Dauer und Ordner, als Kopf des Menüs.
@@ -262,31 +272,52 @@ struct TranscriptView: View {
         scroll.moved = 0
         scroll.jumps += 1
         let number = scroll.jumps
-        // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-        let guess = 40 + CGFloat(target.text.count / 24 + 1) * 34
-        let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
-        // Erst nach dem Neuzeichnen: Beim Wechsel aus „Markiert“ gibt es den Absatz sonst noch nicht.
+        // Erst nach dem Neuzeichnen: Beim Wechsel aus „Zusammenfassung“ gibt es den Absatz sonst noch nicht, und der Kopf hat seine
+        // volle Höhe erst, wenn der Streifen wieder darin steht.
         DispatchQueue.main.async {
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                focusID = target.id
-                if isFirst {
-                    proxy.scrollTo(Self.titleID, anchor: .top)
-                } else {
-                    proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: share))
+            withAnimation(motion) { focusID = target.id }
+            DispatchQueue.main.async {
+                guard number == scroll.jumps, tab == .text else { return }
+                // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
+                let guess = 40 + CGFloat(target.text.count / 24 + 1) * 34
+                let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
+                withAnimation(motion) {
+                    if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: share)) }
                 }
+                if isFirst { finish(number, after: 0.5) } else { settle(target, number: number, share: share, tries: 0, proxy) }
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            guard !isFirst, number == scroll.jumps, tab == .text,
-                  let place = scroll.frames.first(where: { $0.start == target.start })?.top,
-                  abs(place) > 1, abs(place - scroll.tabHeight) > 2 else { return }
-            // Die Lage wächst gleichmäßig mit dem Anteil, also genügt ein Dreisatz.
-            let exact = min(1, max(-3, share * scroll.tabHeight / place))
-            proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: exact))
+    }
+
+    private var motion: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.25) }
+
+    /// Misst nach, bis der Absatz wirklich direkt unter dem Kopf steht. Weit entfernte Absätze sind anfangs noch nicht gezeichnet
+    /// und haben keine Lage; dann wird dasselbe Ziel noch einmal angefahren.
+    private func settle(_ target: Segment, number: Int, share: CGFloat, tries: Int, _ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + (tries == 0 ? 0.32 : 0.14)) {
+            guard number == scroll.jumps, tab == .text else { return }
+            scroll.pausedUntil = .now.addingTimeInterval(0.5)
+            let frame = scroll.frames.first { $0.start == target.start && $0.top.isFinite }
+            let off = frame.map { scroll.tabHeight - $0.top }
+            if tries >= 7 || off.map({ abs($0) <= 1.5 }) == true { return finish(number, after: 0.05) }
+            let next = share + (off ?? 0) / max(200, scroll.viewHeight - (frame?.height ?? 0))
+            proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: next))
+            settle(target, number: number, share: next, tries: tries + 1, proxy)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+    }
+
+    private func finish(_ number: Int, after delay: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             if number == scroll.jumps { checkThread(mayDetach: true) }
         }
+    }
+
+    /// In der Zusammenfassung zeigt der Ring auf die nächste Aufgabe: Dort beginnt auch das Abspielen, solange nichts gehört wurde.
+    private func cueToTask() {
+        guard !player.isPlaying, player.currentTime < 1, let text = conversation.summary else { return }
+        let lines = SummaryLine.parse(text)
+        let open = lines.first { !$0.isBullet && !$0.text.hasSuffix(":") && !conversation.doneTasks.contains($0.text) }
+        if let time = open.flatMap({ SummaryLine.time(of: $0.text, in: segments) }) { player.cue(to: time) }
     }
 
     /// Läuft der Faden zum richtigen Absatz? Während einer Bewegung bleibt er stehen, damit er nicht flackert.
@@ -304,7 +335,7 @@ struct TranscriptView: View {
         defer { scroll.offset = value.offset }
         scroll.frames = value.frames
         scroll.head = value.head
-        let isAway = value.offset < -40
+        let isAway = !pinsTitle && value.offset < -40
         if isAway != isTitleAway { withAnimation(.easeOut(duration: 0.15)) { isTitleAway = isAway } }
         let isSettled = Date.now > scroll.pausedUntil
         defer { checkThread(mayDetach: isSettled) }
@@ -323,7 +354,8 @@ struct TranscriptView: View {
     /// Fester Kopf: Reiter und, bei Abschrift und Markiertem, der Streifen mit dem Ring. Die Zusammenfassung zeichnet ihren
     /// Streifen selbst, dort zeigt der Ring auf die nächste Aufgabe.
     private func head(_ proxy: ScrollViewProxy) -> some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            if pinsTitle { titleBlock.padding(.horizontal, AppRecipe.margin) }
             tabBar
             if tab != .summary, !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), separatesOthers: hasThirdVoice,
@@ -637,7 +669,7 @@ struct TranscriptView: View {
         let band = BandCache.band(for: conversation)
         if let text {
             let time = SummaryLine.time(of: text, in: segments)
-            SoundThread(band: band, ring: time, separatesOthers: hasThirdVoice, onTap: { summaryJump = $0 }) {
+            SoundThread(band: band, ring: time.map { band.middle(at: $0) }, separatesOthers: hasThirdVoice, onTap: { summaryJump = $0 }) {
                 HStack(alignment: .top, spacing: 8) {
                     Button { if let time { summaryJump = time } } label: {
                         VStack(alignment: .leading, spacing: 5) {
@@ -747,6 +779,8 @@ struct TranscriptView: View {
             }
             .accessibilityLabel(T("export.title"))
         }
+        // Zwei einzelne runde Knöpfe statt einer gemeinsamen Kapsel.
+        if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Section(metaLine) {
@@ -1473,7 +1507,7 @@ struct PlayerBand: View {
     private var markKey: some View {
         let marked = isMarked(player.currentTime)
         return Button { Haptics.tap(); onMark() } label: {
-            Image(systemName: marked ? "flag.fill" : "flag").font(.system(size: 22))
+            FlagKey(isFilled: marked).frame(width: 19, height: 24)
                 .frame(width: 54, height: 48, alignment: .trailing)
                 .contentShape(Rectangle())
         }

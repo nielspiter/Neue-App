@@ -92,6 +92,7 @@
 "search.clear" = "Zoekopdracht wissen";
 "search.places" = "%d plekken in %d gesprekken";
 "search.places.one" = "1 plek in 1 gesprek";
+"search.places.oneTalk" = "%d plekken in 1 gesprek";
 "search.none" = "Niets gevonden.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";
 "me.title" = "Profiel";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Wordt automatisch verlengd tot u opzegt. Opzeggen kan altijd bij Apple.";
 "plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
 "plus.reminder" = "Herinnering op %@.";
+"plus.line.free" = "gratis";
+"plus.line.reminder" = "Herinnering";
 "plus.reminder.ask" = "Herinnering op %@ als u meldingen toestaat.";
 "plus.reminder.body" = "Uw gratis dagen lopen bijna af. Als u niets doet, begint het abonnement. Opzeggen kan bij Apple.";
 "plus.noPrices" = "De prijzen kunnen nu niet worden geladen. Controleer uw internetverbinding.";

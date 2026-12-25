@@ -92,6 +92,7 @@
 "search.clear" = "Cancella ricerca";
 "search.places" = "%d punti in %d conversazioni";
 "search.places.one" = "1 punto in 1 conversazione";
+"search.places.oneTalk" = "%d punti in 1 conversazione";
 "search.none" = "Nessun risultato.";
 "search.hint" = "Cerca in tutte le trascrizioni su questo iPhone.";
 "me.title" = "Profilo";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Si rinnova automaticamente fino alla disdetta, possibile in qualsiasi momento con Apple.";
 "plus.fine.trial" = "Primo addebito il %1$@: %2$@. Si rinnova ogni anno. Può disdire con Apple fino a 24 ore prima.";
 "plus.reminder" = "Promemoria il %@.";
+"plus.line.free" = "gratis";
+"plus.line.reminder" = "Promemoria";
 "plus.reminder.ask" = "Promemoria il %@ se consente le notifiche.";
 "plus.reminder.body" = "I Suoi giorni gratuiti stanno per finire. Se non fa nulla, inizia l’abbonamento. Può disdire con Apple.";
 "plus.noPrices" = "Al momento non è possibile caricare i prezzi. Controlli la connessione a internet.";

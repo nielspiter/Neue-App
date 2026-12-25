@@ -92,6 +92,7 @@
 "search.clear" = "Limpar pesquisa";
 "search.places" = "%d trechos em %d conversas";
 "search.places.one" = "1 trecho em 1 conversa";
+"search.places.oneTalk" = "%d trechos em 1 conversa";
 "search.none" = "Nada encontrado.";
 "search.hint" = "Pesquisa em todas as transcrições deste iPhone.";
 "me.title" = "Perfil";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Renova-se automaticamente até cancelar, a qualquer momento na Apple.";
 "plus.fine.trial" = "Primeira cobrança a %1$@: %2$@. Renova-se anualmente. Pode cancelar na Apple até 24 horas antes.";
 "plus.reminder" = "Lembrete a %@.";
+"plus.line.free" = "grátis";
+"plus.line.reminder" = "Lembrete";
 "plus.reminder.ask" = "Lembrete a %@ se permitir notificações.";
 "plus.reminder.body" = "Os seus dias grátis estão a terminar. Se não fizer nada, a subscrição começa. Pode cancelar na Apple.";
 "plus.noPrices" = "De momento não é possível carregar os preços. Verifique a sua ligação à internet.";

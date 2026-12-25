@@ -271,7 +271,7 @@ struct RecordView: View {
         let isFull = recorder.storageFull
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                track(1).frame(height: RecordingTrack.axis + 16)
+                track(1).frame(height: RecordingTrack.axis + 16).padding(.top, 22)
                 Text(isFull ? T("rec.halt.full.title") : T("rec.halt.mic.title"))
                     .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
                     .bigTitle()
@@ -469,7 +469,11 @@ struct RoundKey: View {
                     } else if isMain {
                         RoundedRectangle(cornerRadius: 4, style: .continuous).fill(P.paper).frame(width: 21, height: 21)
                     } else {
-                        Image(systemName: symbol).font(.system(size: 23, weight: .medium)).foregroundStyle(P.ink)
+                        if symbol == "flag" {
+                            FlagKey().frame(width: 19, height: 24).foregroundStyle(P.ink)
+                        } else {
+                            Image(systemName: symbol).font(.system(size: 23, weight: .medium)).foregroundStyle(P.ink)
+                        }
                     }
                 }
                 .frame(width: size, height: size)

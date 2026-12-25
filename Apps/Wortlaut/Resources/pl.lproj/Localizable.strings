@@ -92,6 +92,7 @@
 "search.clear" = "Wyczyść wyszukiwanie";
 "search.places" = "Miejsca: %d w rozmowach: %d";
 "search.places.one" = "1 miejsce w 1 rozmowie";
+"search.places.oneTalk" = "Miejsca: %d w jednej rozmowie";
 "search.none" = "Nic nie znaleziono.";
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";
 "me.title" = "Profil";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Odnawia się automatycznie, dopóki nie zrezygnujesz. Zrezygnować można w każdej chwili w Apple.";
 "plus.fine.trial" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co rok. Zrezygnować można w Apple do 24 godzin wcześniej.";
 "plus.reminder" = "Przypomnienie %@.";
+"plus.line.free" = "za darmo";
+"plus.line.reminder" = "Przypomnienie";
 "plus.reminder.ask" = "Przypomnienie %@, jeśli zezwolisz na powiadomienia.";
 "plus.reminder.body" = "Darmowe dni wkrótce się skończą. Jeśli nic nie zrobisz, zacznie się subskrypcja. Możesz zrezygnować w Apple.";
 "plus.noPrices" = "Nie można teraz wczytać cen. Sprawdź połączenie z internetem.";
@@ -344,7 +347,7 @@
 "home.strip.unnamed" = "Pasek pokazuje całą rozmowę. Wpisz, kto mówi, a inni znajdą się na górze, Ty na dole.";
 "band.who" = "Na górze %@, na dole Ty";
 "band.who.others" = "Na górze %@";
-"plus.title.todo" = "Wiedzieć potem, co zrobić";
+"plus.title.todo" = "Wiedzieć potem,\nco zrobić";
 "plus.sample" = "Przykład: wizyta u lekarza";
 "plus.f.week" = "bez limitu zamiast %d tygodniowo";
 "plus.f.count" = "bez limitu zamiast %d";

@@ -92,6 +92,7 @@
 "search.clear" = "Clear search";
 "search.places" = "%d places in %d conversations";
 "search.places.one" = "1 place in 1 conversation";
+"search.places.oneTalk" = "%d places in 1 conversation";
 "search.none" = "Nothing found.";
 "search.hint" = "Searches every transcript on this iPhone.";
 "me.title" = "Profile";
@@ -263,6 +264,8 @@
 "plus.fine" = "%@. Renews automatically until you cancel. Cancel anytime with Apple.";
 "plus.fine.trial" = "First charge on %1$@: %2$@. Renews yearly. Cancel with Apple up to 24 hours before.";
 "plus.reminder" = "Reminder on %@.";
+"plus.line.free" = "free";
+"plus.line.reminder" = "Reminder";
 "plus.reminder.ask" = "Reminder on %@ if you allow notifications.";
 "plus.reminder.body" = "Your free days end soon. If you do nothing, the subscription starts. You can cancel with Apple.";
 "plus.noPrices" = "Prices can’t be loaded right now. Please check your internet connection.";

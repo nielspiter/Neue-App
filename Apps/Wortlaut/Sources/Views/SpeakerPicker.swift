@@ -32,6 +32,8 @@ struct SpeakerPicker: View {
     @State private var isBrowsing = false
     @State private var asksName = false
     @State private var newName = ""
+    /// Wer einmal über den Streifen gewischt hat, braucht den Hinweis nicht mehr.
+    @AppStorage("wortlaut.speaker.swiped") private var hasSwiped = false
 
     private struct Step {
         let segments: [Segment]
@@ -203,6 +205,7 @@ struct SpeakerPicker: View {
                     .onChanged { select($0, width: geo.size.width) }
                     .onEnded { _ in
                         guard let first = selection.first else { return }
+                        hasSwiped = true
                         bulk = nil
                         show(first)
                     })
@@ -216,7 +219,7 @@ struct SpeakerPicker: View {
         Text(T("speaker.swipe")).foregroundStyle(P.muted)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .opacity(selection.isEmpty ? 1 : 0)
+            .opacity(selection.isEmpty && !hasSwiped ? 1 : 0)
             // Wischen geht mit VoiceOver nicht; dort bleiben die Knöpfe.
             .accessibilityHidden(true)
             .overlay(alignment: .topLeading) {
@@ -294,18 +297,40 @@ struct SpeakerPicker: View {
     }
 
     private var names: some View {
-        let voices = Band.voices(in: segments)
-        return ChipLayout(spacing: 10) {
-            ForEach(known, id: \.self) { name in
-                chip(Speaker.display(name), voice: Speaker.isMe(name) ? .me : voices[name] ?? .first,
-                     isSelected: (chosen ?? (selection.isEmpty ? current?.speaker : nil)) == name) { pick(name) }
+        Group {
+            if known.count == 2, !typeSize.isAccessibilitySize {
+                // Der häufigste Fall, zwei Personen: zwei große Tasten nebeneinander, der neue Name leise darunter.
+                ViewThatFits(in: .horizontal) {
+                    VStack(spacing: 4) {
+                        HStack(spacing: 10) { ForEach(known, id: \.self) { nameChip($0, isWide: true) } }
+                        Button { newName = ""; asksName = true } label: {
+                            Label(T("speaker.new"), systemImage: "plus").font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    chips
+                }
+            } else {
+                chips
             }
-            chip(T("speaker.new"), voice: nil, isSelected: false) { newName = ""; asksName = true }
         }
         .disabled(chosen != nil)
     }
 
-    private func chip(_ title: String, voice: Band.Voice?, isSelected: Bool, action: @escaping () -> Void) -> some View {
+    private var chips: some View {
+        ChipLayout(spacing: 10) {
+            ForEach(known, id: \.self) { nameChip($0, isWide: false) }
+            chip(T("speaker.new"), voice: nil, isSelected: false) { newName = ""; asksName = true }
+        }
+    }
+
+    private func nameChip(_ name: String, isWide: Bool) -> some View {
+        chip(Speaker.display(name), voice: Speaker.isMe(name) ? .me : Band.voices(in: segments)[name] ?? .first,
+             isSelected: (chosen ?? (selection.isEmpty ? current?.speaker : nil)) == name, isWide: isWide) { pick(name) }
+    }
+
+    private func chip(_ title: String, voice: Band.Voice?, isSelected: Bool, isWide: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if let voice {
@@ -315,10 +340,11 @@ struct SpeakerPicker: View {
                 }
                 Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
                     .multilineTextAlignment(.leading)
+                    .lineLimit(isWide ? 1 : nil)
             }
             .foregroundStyle(isSelected ? P.paper : P.ink)
-            .padding(.horizontal, 20).padding(.vertical, 8)
-            .frame(minHeight: 52)
+            .padding(.horizontal, isWide ? 12 : 20).padding(.vertical, 8)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 60 : 52)
             .background(isSelected ? P.ink : P.card, in: Capsule())
             .overlay { if !isSelected { Capsule().stroke(P.line, lineWidth: 1) } }
             .contentShape(Capsule())
