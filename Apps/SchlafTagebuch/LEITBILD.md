@@ -77,11 +77,11 @@ Einmalkauf 4,99–7,99 $.
 | Leitbild | Nachtbuch | jetzt / später / nie |
 | --- | --- | --- |
 | Menü Schlafen · Tagebuch · Statistik · Profil | Nacht · Tagebuch · [Gute Nacht] · Verlauf · Ich | jetzt |
-| Weckzeit + Weckfenster | Weckzeit + sanftes Fenster (10/20/30 Min), Ton wird langsam lauter | jetzt |
+| Weckzeit + Weckfenster | Weckzeit + sanftes Fenster (0 bis 40 Min), Ton wird langsam lauter; jeden Abend mit „Gute Nacht“ gestellt | jetzt |
 | Wecken im leichtesten Schlaf (Mikrofon) | ohne Messung: sanft ansteigend im Fenster, ehrlich so benannt | Messung: später, nach Frage |
 | Schlafnotizen abends | Abend-Notizen (Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm) | jetzt |
 | Morgenansicht mit Qualität in % | Morgen-Eintrag: eigenes Gefühl 1–5, Einschlafdauer, Wachphasen, Stimmung; Zeiten aus Start/Stopp | jetzt |
-| Tagebuch je Nacht | Liste + Wochenstreifen | jetzt |
+| Tagebuch je Nacht | zwei Wochen als Sonnen, ganzer Monat aufklappbar, darunter jede Nacht als Linie | jetzt |
 | Statistik | Dauer, Zubett-/Aufstehzeit (Regelmäßigkeit), Gefühl, Notizen-Vergleich | jetzt |
 | Export (Premium) | **Schlafprotokoll als PDF für den Arzttermin** (Abend-/Morgenprotokoll über 14 Tage) | jetzt, eigener Nutzen |
 | Apple Health | Schlafzeiten lesen | später |
@@ -103,9 +103,9 @@ Fenster 10/15/20/30/45 Min; Preis iOS DE **39,99 €/Jahr** mit 7 Tagen Test (Vi
 
 | Befund aus den Videos | Nachtbuch | Folge |
 | --- | --- | --- |
-| Drei Weck-Arten: Fenster, feste Zeit, nur Analyse | Fenster 0/10/20/30 Min (0 = feste Zeit), Wecker aus = „Ohne Wecker, nur Tagebuch“ | schon da |
+| Drei Weck-Arten: Fenster, feste Zeit, nur Analyse | Fenster 0 bis 40 Min (0 = feste Zeit), „Heute ohne Wecker“ für eine Nacht | schon da |
 | Notizen nach „Start“, nachträglich ergänzbar | Abend-Notizen vor „Gute Nacht“, im Morgen-Eintrag „Gestern Abend“ änderbar | schon da |
-| Stimmung morgens per 3 Gesichtern (nur Video 6) | Gefühl 1–5 mit Gesichtern | schon da, feiner |
+| Stimmung morgens per 3 Gesichtern (nur Video 6) | Gefühl 1–5 als Sonne über dem Horizont, nichts vorausgewählt | schon da, feiner |
 | Qualitäts-% wird als undurchsichtig kritisiert (Video 5, 14:08) | keine Zahl, nur eigenes Gefühl + Dauer + Regelmäßigkeit | Vorsprung, im Store-Text nennen |
 | Hoher Akkuverbrauch durch Messung (Video 3, 4) | keine Messung, stiller Ton nur zum Wachhalten | Vorsprung, im Store-Text nennen |
 | Partner/Ventilator verfälschen Messung (Video 5, 6) | misst nichts | Vorsprung |

@@ -85,7 +85,7 @@ enum SystemAlarm {
             ? AlarmPresentation.Alert(title: title, stopButton: stop)
             : AlarmPresentation.Alert(title: title, stopButton: stop, secondaryButton: snooze, secondaryButtonBehavior: .custom)
         let attributes = AlarmAttributes<TintonoAlarmData>(presentation: AlarmPresentation(alert: alert),
-                                                           tintColor: Color(red: 0.87, green: 0.57, blue: 0.15))
+                                                           tintColor: Color(red: 0.96, green: 0.62, blue: 0.11))
         let id = UUID()
         // Bewusst der Standardton des Systems: Er ist laut und kann nicht an einer fehlenden Datei scheitern.
         let configuration = test

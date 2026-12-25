@@ -34,9 +34,11 @@ final class EhrlichkeitTests: XCTestCase {
         for code in AppSprache.supported {
             let table = try texts(code)
             let button = try XCTUnwrap(table["sleep.button"])
-            for key in ["home.rule", "facts.start.title"] {
+            for key in ["home.rule", "facts.start.title", "diary.empty.body"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
             }
+            let awake = try XCTUnwrap(table["night.awake"])
+            XCTAssertTrue(table["night.free.detail"]?.contains(awake) == true, code)
             XCTAssertFalse(table["home.unset"]?.contains("%") ?? true, "\(code): Der Zustand nennt keine Uhrzeit")
             for key in ["safety.allowed.system", "safety.allowed.notification", "safety.open", "safety.none"] {
                 XCTAssertFalse(table[key]?.contains("%") ?? true, "\(code): \(key)")
@@ -51,6 +53,7 @@ final class EhrlichkeitTests: XCTestCase {
             let table = try texts(code)
             let text = try XCTUnwrap(table["core.trial.notification"])
             XCTAssertTrue(text.contains(try XCTUnwrap(table["tab.me"])), code)
+            XCTAssertTrue(text.contains(try XCTUnwrap(table["paywall.headline"])), code)
             XCTAssertTrue(text.contains(try XCTUnwrap(table["profile.sub.manage"])), code)
             XCTAssertTrue(table["core.paywall.calm.cancel"]?.contains("24") == true, code)
         }
@@ -91,11 +94,11 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertNil(night.wakeupCount)
 
         var draft = MorningDraft(night: night)
-        XCTAssertEqual(draft.wakeupsStep, -1)
-        draft.wakeupsStep = 0
-        XCTAssertEqual(draft.wakeups, 0)
-        draft.wakeupsStep = -1
         XCTAssertNil(draft.wakeups)
+        draft.wakeups = 0
+        XCTAssertNotEqual(WakeupsSheet.text(0), T("morning.wakeups.open"))
+        XCTAssertEqual(draft.wakeups, 0)
+        XCTAssertEqual(WakeupsSheet.text(3), T("wakeups.n", 3))
     }
 
     // MARK: S5 Mittlere Uhrzeit
@@ -208,7 +211,7 @@ final class EhrlichkeitTests: XCTestCase {
         }
     }
 
-    // MARK: Abend-Notizen, Vorschau und Monatsband
+    // MARK: Abend-Notizen, Vorschau und Kalender
 
     func testEveningNotesWaitForGoodNightAndExpire() throws {
         let name = "test.abend"
@@ -235,17 +238,75 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertEqual(own.facts.count, 20)
         let few = PlusPreview.make((15...20).map(night), days: 30, now: now, calendar: calendar())
         XCTAssertTrue(few.isExample, "Ohne ältere Nächte ein Beispiel, das so heißt")
-        XCTAssertEqual(few.facts.count, 30)
+        XCTAssertEqual(few.facts.count, DemoNights.month.compactMap { $0 }.count, "Tage ohne Eintrag bleiben leer")
         XCTAssertNotNil(few.comparison)
     }
 
-    func testMonthBandShowsOneStrokePerDay() {
-        let morning = NightFacts(bedtime: date(13, 23, 0), wakeTime: date(14, 7, 0), feeling: 4)
-        let open = NightFacts(bedtime: date(15, 23, 0), wakeTime: date(16, 7, 0), feeling: 0)
-        let levels = MonthBand.levels(month: date(1, 0, 0), nights: [morning, open], calendar: calendar())
-        XCTAssertEqual(levels.count, 31)
-        XCTAssertEqual(levels[13], 4)
-        XCTAssertEqual(levels.reduce(0, +), 4)
+    func testCalendarShowsEveryDayAndTheRightNight() {
+        var monday = calendar()
+        monday.firstWeekday = 2
+        let night = Night(bedtime: date(13, 23, 0))
+        night.wakeTime = date(14, 7, 0)
+        let running = Night(bedtime: date(15, 23, 0))
+        let entries = DiaryCalendar.byDay([night, running], calendar: monday)
+        XCTAssertEqual(entries.count, 1)
+        XCTAssertEqual(entries[date(14, 0, 0)]?.id, night.id, "Eine Nacht steht am Tag des Aufstehens")
+        // Dezember 2026 beginnt an einem Dienstag und hat 31 Tage.
+        let days = DiaryCalendar.wholeMonth(date(20, 0, 0), calendar: monday)
+        XCTAssertEqual(days.count, 32)
+        XCTAssertNil(days[0])
+        XCTAssertEqual(days[1], date(1, 0, 0))
+        XCTAssertEqual(days.last, date(31, 0, 0))
+        // Samstag, 26.: Vorwoche ab Montag, 14., bis Sonntag, 27.
+        let weeks = DiaryCalendar.twoWeeks(today: date(26, 0, 0), calendar: monday)
+        XCTAssertEqual(weeks.count, 14)
+        XCTAssertEqual(weeks.first, date(14, 0, 0))
+        XCTAssertEqual(weeks.last, date(27, 0, 0))
+        XCTAssertEqual(DiaryCalendar.weekdays(monday).first?.element, monday.shortStandaloneWeekdaySymbols[1])
+    }
+
+    // MARK: Satz im Verlauf
+
+    func testTrendStatementSaysOnlyWhatTheEntriesShow() {
+        func night(_ day: Int, _ hour: Int, _ minute: Int, _ feeling: Int) -> NightFacts {
+            let bed = date(day, hour, minute)
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: feeling)
+        }
+        let early = [night(1, 23, 0, 4), night(2, 23, 30, 5)]
+        let late = [night(4, 0, 30, 2), night(5, 1, 0, 3)]
+        XCTAssertEqual(TrendStatement.make(early + late, calendar: calendar()), .earlyBetter(4))
+        let turned = [night(1, 23, 0, 2), night(2, 23, 30, 2), night(4, 0, 30, 4), night(5, 1, 0, 4)]
+        XCTAssertEqual(TrendStatement.make(turned, calendar: calendar()), .lateBetter(4))
+        // Nur eine späte Nacht: kein Vergleich, dafür die übliche Zeit.
+        let few = [night(1, 23, 0, 5), night(2, 23, 30, 5), night(4, 0, 0, 1)]
+        XCTAssertEqual(TrendStatement.make(few, calendar: calendar()), .typical(23 * 60 + 30))
+        XCTAssertNil(TrendStatement.make(few, calendar: calendar()).compared)
+        XCTAssertEqual(TrendStatement.make(early, calendar: calendar()), .tooFew)
+        XCTAssertEqual(TrendStatement.make([], calendar: calendar()), .tooFew)
+    }
+
+    // MARK: Eintrag ohne Vorauswahl
+
+    func testFreshEntryHasNothingChosen() {
+        let night = Night(bedtime: date(13, 23, 0))
+        night.wakeTime = date(14, 7, 0)
+        for draft in [MorningDraft(night: night, isFresh: true), MorningDraft.missed(on: date(14, 0, 0), now: date(14, 12, 0), calendar: calendar())] {
+            XCTAssertEqual(draft.feeling, 0)
+            XCTAssertEqual(draft.latency, .unknown)
+            XCTAssertNil(draft.wakeups)
+            XCTAssertTrue(draft.notes.isEmpty)
+            XCTAssertEqual(draft.wake, date(14, 7, 0))
+        }
+    }
+
+    // MARK: Bezahlseite
+
+    func testMonthlyShareIsRoundedLikeMoney() throws {
+        XCTAssertEqual(PlusOffer.monthly(try XCTUnwrap(Decimal(string: "35.99"))), 3)
+        XCTAssertEqual(PlusOffer.monthly(try XCTUnwrap(Decimal(string: "29.99"))), try XCTUnwrap(Decimal(string: "2.5")))
+        let samples = PlusOffer.samples(AppRecipe.config.subscriptions)
+        XCTAssertEqual(samples.map(\.isYearly), [true, false])
+        XCTAssertTrue(samples.allSatisfy { $0.product == nil }, "Beispielpreise sind nicht kaufbar")
     }
 
     func testPlusScreenFindsEveryCoreText() {
@@ -257,13 +318,13 @@ final class EhrlichkeitTests: XCTestCase {
                     "paywall.pending.message", "paywall.error.title", "paywall.restore.none.title", "paywall.restore.none.message"] {
             XCTAssertNotNil(texts[key], key)
         }
-        XCTAssertNotNil(ProtocolSheet.render(PlusPreview.example(days: 14, step: 1)))
+        XCTAssertFalse(SleepProtocol.pdf(PlusPreview.example(days: 14, step: 1)).isEmpty)
     }
 
     // MARK: Aussehen
 
     func testPaywallSharesTheAppsPageColor() {
         XCTAssertEqual(AppRecipe.theme.page, Palette.ground)
-        XCTAssertEqual(AppRecipe.theme.accentInk, Palette.link)
+        XCTAssertEqual(AppRecipe.theme.accentInk, Palette.ink)
     }
 }

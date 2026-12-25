@@ -7,25 +7,37 @@ import PhotoCore
 struct PlusOffer: Identifiable, Equatable {
     let id: String
     let titleKey: String
+    /// Betrag mit Zeitraum, z. B. „35,99 € im Jahr“.
     let price: String
-    let periodKey: String
+    /// Beim Jahresabo der Betrag je Monat, kaufmännisch gerundet.
+    var perMonth: String?
     let trialDays: Int
     /// `nil` nur bei den Beispielpreisen der Bildschirmfotos.
     let product: Product?
 
+    /// Ein Zwölftel, auf zwei Stellen kaufmännisch gerundet.
+    static func monthly(_ yearly: Decimal) -> Decimal {
+        var share = yearly / 12
+        var result = Decimal()
+        NSDecimalRound(&result, &share, 2, .plain)
+        return result
+    }
+
+    var isYearly: Bool { perMonth != nil }
+
     static func samples(_ config: SubscriptionConfig) -> [PlusOffer] {
         func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppSprache.locale)) }
         return [
-            PlusOffer(id: "sample.yearly", titleKey: "plan.yearly", price: money(config.sampleYearlyPrice),
-                      periodKey: "period.year", trialDays: config.trialDays, product: nil),
-            PlusOffer(id: "sample.monthly", titleKey: "plan.monthly", price: money(config.sampleMonthlyPrice),
-                      periodKey: "period.month", trialDays: 0, product: nil)
+            PlusOffer(id: "sample.yearly", titleKey: "plan.yearly", price: T("profile.sub.price", money(config.sampleYearlyPrice)),
+                      perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays, product: nil),
+            PlusOffer(id: "sample.monthly", titleKey: "plan.monthly", price: T("plus.price.month", money(config.sampleMonthlyPrice)),
+                      trialDays: 0, product: nil)
         ]
     }
 }
 
-/// Bezahlseite von Tintono Plus. Statt einer Vorteilsliste zeigt sie die Sache selbst: 30 Tage Nächte (sieben davon gefüllt,
-/// weil gratis), einen Vergleich und das echte Protokollblatt. Wo es geht, aus den eigenen Einträgen.
+/// Bezahlseite von Tintono Plus: ein Bild (30 Nächte, die letzten sieben dunkel, weil gratis), ein Satz, zwei Abos.
+/// Wo es geht, aus den eigenen Einträgen, sonst als Beispiel benannt.
 /// Preis, Laufzeit, erste Abbuchung, Kündigung, Wiederherstellen und Schließen sind immer da.
 struct PlusScreen: View {
     let onClose: () -> Void
@@ -38,7 +50,6 @@ struct PlusScreen: View {
     @State private var isBuying = false
     @State private var isRestoring = false
     @State private var message: Message?
-    @State private var promise: Reminders.Promise = .ifAllowed
 
     struct Message: Identifiable {
         let id = UUID()
@@ -69,11 +80,12 @@ struct PlusScreen: View {
         if showsSamples { return PlusOffer.samples(purchases.config) }
         var result: [PlusOffer] = []
         if let yearly = purchases.yearly {
-            result.append(PlusOffer(id: yearly.id, titleKey: "plan.yearly", price: yearly.displayPrice, periodKey: "period.year",
+            result.append(PlusOffer(id: yearly.id, titleKey: "plan.yearly", price: T("profile.sub.price", yearly.displayPrice),
+                                    perMonth: PlusOffer.monthly(yearly.price).formatted(yearly.priceFormatStyle),
                                     trialDays: purchases.trialDays(for: yearly), product: yearly))
         }
         if let monthly = purchases.monthly {
-            result.append(PlusOffer(id: monthly.id, titleKey: "plan.monthly", price: monthly.displayPrice, periodKey: "period.month",
+            result.append(PlusOffer(id: monthly.id, titleKey: "plan.monthly", price: T("plus.price.month", monthly.displayPrice),
                                     trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
@@ -81,33 +93,38 @@ struct PlusScreen: View {
 
     private var selected: PlusOffer? { offers.first { $0.id == selectedID } ?? offers.first }
 
-    /// Bei großer Schrift bleibt unten nur der Knopf fest, der Rest scrollt mit.
+    private var isBig: Bool { typeSize.isAccessibilitySize }
+    /// Bei großer Schrift bleibt unten nur der Knopf fest, der Rest rollt mit; bei sehr großer auch der Knopf.
     private var scrollsFinePrint: Bool { typeSize >= .xxLarge }
 
     var body: some View {
         let preview = PlusPreview.make(nights.map(\.facts), days: MonthOfNights.days)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("paywall.title")).padding(.top, 4)
-                MonthOfNights(preview: preview).padding(.top, 18)
-                legend.padding(.top, 8)
-                samples(preview).padding(.top, 20)
-                if preview.isExample {
-                    Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted).padding(.top, 8)
+                PageTitle(T("plus.title")).padding(.top, 4)
+                if isBig {
+                    // Preis und Knopf zuerst, das Bild danach.
+                    plans.padding(.top, 12)
+                    buyButton.padding(.top, 16)
+                    finePrint.padding(.top, 20)
+                    picture(preview).padding(.top, 34)
+                } else {
+                    Text(T("plus.free")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                    picture(preview).padding(.top, 20)
+                    plans.padding(.top, 26)
+                    if scrollsFinePrint { finePrint.padding(.top, 20) }
                 }
-                plans.padding(.top, 16)
-                Text(T("paywall.free")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
-                if scrollsFinePrint { finePrint.padding(.top, 20) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 20)
         }
+        .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .bottomAction {
-            VStack(spacing: 8) {
+            VStack(spacing: 10) {
                 buyButton
                 if !scrollsFinePrint { finePrint }
             }
@@ -115,7 +132,6 @@ struct PlusScreen: View {
         .coversStatusBar()
         .nachtBackground()
         .task { await purchases.loadProducts() }
-        .task { promise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in
             if hasAccess { onClose() }
         }
@@ -128,7 +144,7 @@ struct PlusScreen: View {
 
     private var topBar: some View {
         ZStack {
-            Text(T("paywall.headline")).font(Typo.scaled(15, weight: .regular, limit: 22)).foregroundStyle(Palette.muted)
+            if !isBig { Text(T("paywall.headline")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
             HStack {
                 Button(action: onClose) {
                     Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
@@ -144,66 +160,27 @@ struct PlusScreen: View {
         .background(Palette.ground)
     }
 
-    private var legend: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack {
-                legendPlus.fixedSize()
-                Spacer(minLength: 12)
-                legendFree.fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                legendFree
-                legendPlus
-            }
-        }
-    }
-
-    private var legendPlus: some View {
-        HStack(spacing: 8) {
-            NightStroke(color: Palette.hollow, hollow: true).frame(width: 6, height: 14)
-            Text(T("paywall.legend.plus")).foregroundStyle(Palette.muted)
-        }
-        .font(Typo.text(13))
-    }
-
-    private var legendFree: some View {
-        HStack(spacing: 8) {
-            NightStroke(color: Palette.accent).frame(width: 6, height: 14)
-            Text(T("paywall.legend.free")).foregroundStyle(Palette.ink)
-        }
-        .font(Typo.text(13, bold: true))
-    }
-
-    /// Vergleich und Protokollblatt nebeneinander; bei sehr großer Schrift untereinander.
-    private func samples(_ preview: PlusPreview) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
-        return layout {
-            VStack(alignment: .leading, spacing: 8) {
-                Group {
-                    if let item = preview.comparison {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(item.note.title).font(Typo.text(15))
-                            CompareBars(item: item, labelWidth: typeSize.isAccessibilitySize ? 96 : 40)
-                        }
-                    } else {
-                        Text(T("trend.compare.empty")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+    private func picture(_ preview: PlusPreview) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            MonthOfNights(facts: preview.facts)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    legendPlus.fixedSize()
+                    Spacer(minLength: 12)
+                    legendFree.fixedSize()
                 }
-                .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-                caption(T("paywall.b.compare"))
+                VStack(alignment: .leading, spacing: 4) {
+                    legendPlus
+                    legendFree
+                }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                ProtocolSheet(facts: preview.facts)
-                caption(T("paywall.b.pdf"))
-            }
+            if preview.isExample { Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+            Text(T("plus.also")).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
 
-    private func caption(_ text: String) -> some View {
-        Text(text).font(Typo.text(14, bold: true)).fixedSize(horizontal: false, vertical: true)
-    }
+    private var legendPlus: some View { Text(T("plus.legend.plus")).font(Typo.text(15, bold: true)) }
+    private var legendFree: some View { Text(T("plus.legend.free")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
 
     @ViewBuilder private var plans: some View {
         if offers.isEmpty {
@@ -216,58 +193,89 @@ struct PlusScreen: View {
                     Button(kern("common.retry")) { Task { await purchases.reloadProducts() } }.buttonStyle(QuietButtonStyle())
                     if purchases.canUseDeveloperUnlock {
                         Button(kern("paywall.devUnlock")) { purchases.setDeveloperUnlock(true) }
-                            .font(Typo.text(14)).tint(Palette.link)
+                            .font(Typo.text(15, bold: true)).tint(Palette.ink)
                             .frame(minHeight: 44)
                     }
                 }
             }
             .padding(.top, 8)
         } else {
-            VStack(spacing: 0) {
+            VStack(spacing: 10) {
                 ForEach(offers) { offer in planRow(offer) }
             }
         }
     }
 
+    /// Zweite Zeile eines Abos: Betrag je Monat, Gratis-Tage oder ihr Fehlen. Ohne Anspruch steht nichts von „gratis“ da.
+    private func detail(_ offer: PlusOffer) -> String? {
+        if let perMonth = offer.perMonth {
+            let equal = T("plus.permonth", perMonth)
+            return isBig && offer.trialDays > 0 ? T("plus.trial.days", offer.trialDays) + ", " + equal : equal
+        }
+        if offer.trialDays > 0 { return T("plus.trial.days", offer.trialDays) }
+        return offers.contains { $0.trialDays > 0 } ? T("plus.trial.none") : nil
+    }
+
     private func planRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let price = Text(offer.price).font(Typo.text(17, bold: true))
-        let per = Text(kern("plan.per", kern(offer.periodKey))).font(Typo.text(13))
+        let circle = StateCircle(on: on, size: isBig ? 32 : 24, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
+        let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: true))
+        let price = Text(offer.price).font(Typo.text(17, bold: true)).monospacedDigit()
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 14) {
-                Circle().strokeBorder(on ? Palette.accent : Palette.hollow, lineWidth: on ? 7 : 1.5).frame(width: 22, height: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(kern(offer.titleKey)).font(Typo.text(17, bold: true))
-                    if offer.trialDays > 0 {
-                        Text(kern("plan.trialNote", offer.trialDays)).font(Typo.text(14)).foregroundStyle(Palette.link)
-                    }
-                    if typeSize.isAccessibilitySize {
+            Group {
+                if isBig {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 14) {
+                            circle
+                            title
+                        }
                         price
-                        per.foregroundStyle(Palette.muted)
+                        detailText(offer)
                     }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if !typeSize.isAccessibilitySize {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        price.monospacedDigit()
-                        per.foregroundStyle(Palette.muted)
+                    .padding(.vertical, 8)
+                } else {
+                    HStack(spacing: 14) {
+                        circle
+                        VStack(alignment: .leading, spacing: 1) {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 8) {
+                                    title.fixedSize()
+                                    Spacer(minLength: 0)
+                                    price.fixedSize()
+                                }
+                                VStack(alignment: .leading, spacing: 1) {
+                                    title
+                                    price
+                                }
+                            }
+                            detailText(offer)
+                        }
                     }
-                    .fixedSize()
                 }
             }
+            .multilineTextAlignment(.leading)
             .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .frame(minHeight: 58)
+            .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(on ? Palette.ink : Palette.line, lineWidth: on ? 2 : 1)
+            }
             .contentShape(Rectangle())
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    @ViewBuilder private func detailText(_ offer: PlusOffer) -> some View {
+        if let text = detail(offer) {
+            Text(text).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var buyButton: some View {
@@ -275,52 +283,56 @@ struct PlusScreen: View {
             if isBuying {
                 ProgressView().tint(Palette.onAccent)
             } else if let selected {
-                TwoLineLabel(title: selected.trialDays > 0 ? kern("paywall.cta.trial", selected.trialDays) : kern("paywall.cta.start"),
-                             detail: kern(selected.trialDays > 0 ? "paywall.cta.then" : "paywall.cta.price",
-                                          selected.price, kern(selected.periodKey)))
+                // Der Preis steht bei jeder Schriftgröße auf dem Knopf.
+                if selected.trialDays > 0 {
+                    TwoLineLabel(title: T("plus.cta.trial", selected.trialDays), detail: T("plus.cta.then", selected.price))
+                } else {
+                    TwoLineLabel(title: T("plus.cta.start"), detail: selected.price)
+                }
             } else {
-                Text(kern("paywall.cta.start"))
+                Text(T("plus.cta.start"))
             }
         }
-        .buttonStyle(MainButtonStyle())
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .buttonStyle(MainButtonStyle(height: isBig ? 96 : 60))
         .disabled(selected == nil || isBuying)
     }
 
     private var finePrint: some View {
         VStack(spacing: 0) {
             if let text = finePrintText {
-                Text(text).font(Typo.text(12)).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.center)
+                Text(text).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(isBig ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: isBig ? .leading : .center)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 22) { links }
-                VStack(spacing: 0) { links }
+            if isBig {
+                VStack(spacing: 0) {
+                    Button { Task { await restore() } } label: { ListRow(kern("paywall.restore")) }.disabled(isRestoring)
+                    Button { openURL(core.config.legal.terms) } label: { ListRow(kern("paywall.terms")) }
+                    Button { openURL(core.config.legal.privacy) } label: { ListRow(kern("paywall.privacy")) }
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 16)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 26) { links }
+                    VStack(spacing: 0) { links }
+                }
             }
         }
         .frame(maxWidth: .infinity)
     }
 
+    /// Erste Abbuchung, Verlängerung und Kündigungsfrist des gewählten Abos.
     private var finePrintText: String? {
         guard let selected else { return nil }
-        let period = kern(selected.periodKey)
         var parts: [String] = []
-        if showsSamples { parts.append(kern("paywall.fine.sample")) }
         if selected.trialDays > 0 {
             let charge = Calendar.current.date(byAdding: .day, value: selected.trialDays, to: CoreClock.now) ?? CoreClock.now
-            parts.append(kern("paywall.fine.trialDate", selected.trialDays, charge.local(date: .long, time: .omitted), selected.price, period))
-            if selected.trialDays > 1 {
-                let day = Reminders.trialReminderDay(trialDays: selected.trialDays)
-                switch promise {
-                case .sure: parts.append(kern("paywall.trialNote", day))
-                case .ifAllowed: parts.append(kern("paywall.trialNote.ask", day))
-                case .none: break
-                }
-            }
-        } else {
-            parts.append(kern("paywall.fine.plain", selected.price, period))
+            parts.append(T("plus.fine.first", charge.local(date: .long, time: .omitted)))
         }
+        parts.append(selected.isYearly ? T("plus.fine.yearly") : T("plus.fine.monthly"))
+        if isBig { parts.append(T("plus.free")) }
         return parts.joined(separator: " ")
     }
 
@@ -331,7 +343,7 @@ struct PlusScreen: View {
     }
 
     private func linkLabel(_ title: String) -> some View {
-        Text(title).font(Typo.text(13)).foregroundStyle(Palette.muted)
+        Text(title).font(Typo.text(13)).foregroundStyle(Palette.ink)
             .lineLimit(1)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())

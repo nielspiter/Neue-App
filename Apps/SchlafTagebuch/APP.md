@@ -15,7 +15,7 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F5F6F8`, Akzent Bernstein `#DD9228` nur als Fläche, Schrift-Akzent `#8A5200`, Zahlen SF Pro Rounded; Markenzeichen Strich: gefüllt = gestellt, eingetragen oder frei; umrandet = nur geplant oder mit Plus (Weckrampe, Gefühl als fünf Striche, Monatsband, Verlauf, Bezahlseite) |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F5F6F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur als Fläche und Strich, nie als Schrift; Text neutral `#191C23`, überall SF Pro. Zwei Zeichen mit je einer Bedeutung: **Striche** = nur der Weckton (Umriss = geplant, gefüllt = gestellt), **Nachtlinie mit Sonne** = nur Nächte (Punkt = ins Bett, Sonne = Gefühl am Morgen, je höher, desto besser) |
 | Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Pillenknöpfe |
 
 ## Eigener Nutzen (Apple 4.3)
@@ -26,6 +26,9 @@ Schlafprotokoll als PDF für den Arzttermin.
 - Schlafprotokoll der letzten 14 Nächte als PDF zum Teilen (Arzttermin).
 
 ## Besonderheiten und Restrisiko
+- Der Wecker wird jeden Abend mit „Gute Nacht“ gestellt; Startseite, Plan und Weckerblatt sagen das. Eine Auswahl von
+  Wochentagen gibt es bewusst nicht, solange die App nicht verlässlich von selbst klingeln kann.
+- „Heute ohne Wecker“ gilt nur für die eine Nacht. Im Morgen-Eintrag ist nichts vorausgewählt.
 - Kein Medizinprodukt: misst nichts, keine Schlafphasen, kein Wert, keine Diagnose. Hinweis „bei anhaltenden Schlafproblemen
   ärztlich abklären“ im Profil und im PDF. Restrisiko ohne Prüfung: gering; Aussagen über Gesundheit werden nicht gemacht.
 - Keine Meditation, keine Geräusche oder Geschichten (keine Inhalte).

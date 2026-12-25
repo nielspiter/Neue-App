@@ -17,17 +17,6 @@ enum EveningNote: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screen: return T("note.screen")
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .coffee: return "cup.and.saucer"
-        case .alcohol: return "wineglass"
-        case .sport: return "figure.run"
-        case .stress: return "bolt"
-        case .lateMeal: return "fork.knife"
-        case .screen: return "iphone"
-        }
-    }
 }
 
 /// Wie lange das Einschlafen gefühlt gedauert hat (Stufen wie im Papier-Schlaftagebuch).
@@ -59,16 +48,6 @@ enum Feeling {
         case 4: return T("feeling.4")
         case 5: return T("feeling.5")
         default: return T("feeling.0")
-        }
-    }
-
-    static func symbol(_ value: Int) -> String {
-        switch value {
-        case 1, 2: return "cloud.rain"
-        case 3: return "cloud.sun"
-        case 4: return "sun.max"
-        case 5: return "sun.max.fill"
-        default: return "circle.dashed"
         }
     }
 }

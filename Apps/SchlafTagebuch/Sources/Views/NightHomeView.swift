@@ -2,18 +2,19 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“: Zuerst steht da, dass der Wecker noch nicht gestellt ist. Weckzeit und Rampe sind nur umrandet, also
-/// geplant. Ein Tipp auf „Gute Nacht“ stellt ihn, und erst der Nachtbildschirm zeigt gefüllte Striche.
+/// Startseite „Nacht“: Weckzeit groß, darunter der leere Kreis „Noch nicht gestellt“ und die Regel, dass der Wecker jeden
+/// Abend mit „Gute Nacht“ gestellt wird. Die Rampe ist nur umrandet, also geplant; gefüllt ist sie erst auf dem Nachtbildschirm.
 struct NightHomeView: View {
-    let onSleep: () -> Void
+    /// `true` = mit Wecker, `false` = nur diese Nacht ohne.
+    let onSleep: (Bool) -> Void
     let onOpenNight: (Night) -> Void
 
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
-    @AppStorage(AlarmSettings.enabledKey) private var enabled = true
     @AppStorage(AlarmSettings.eveningKey) private var evening = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var sheet: HomeSheet?
 
     enum HomeSheet: String, Identifiable {
@@ -21,50 +22,54 @@ struct NightHomeView: View {
         var id: String { rawValue }
     }
 
+    private var isBig: Bool { typeSize.isAccessibilitySize }
     private var lastNight: Night? { nights.first(where: { $0.wakeTime != nil }) }
     private var clock: String { SleepMath.clockLabel(minutesOfDay: hour * 60 + minute) }
 
-    private var alarmMinutes: Binding<Int> {
-        Binding(get: { hour * 60 + minute }, set: { hour = $0 / 60; minute = $0 % 60 })
+    private var notes: Binding<Set<EveningNote>> {
+        Binding(get: { Set(EveningDraft.notes(from: evening)) }, set: { evening = EveningDraft.encode($0) })
+    }
+
+    /// „Morgen, Samstag“; nach Mitternacht „Heute, Samstag“.
+    static func dayTitle(alarm: Date, now: Date, calendar: Calendar = .current) -> String {
+        let weekday = alarm.local(.dateTime.weekday(.wide))
+        return calendar.isDate(alarm, inSameDayAs: now) ? T("home.day.today", weekday) : T("home.day.tomorrow", weekday)
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(enabled ? T("home.unset") : T("home.alarm.off"))
-                alarmBlock.padding(.top, 10)
-                if enabled {
-                    RampEditor(alarmMinutes: alarmMinutes, window: $window)
-                        .padding(.top, 18)
-                    Text(window > 0 ? T("home.ramp.caption", window) : T("window.off"))
-                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                }
+                alarmBlock
+                state.padding(.top, 8)
+                InlineAction { goodNight.padding(.top, 20) }
+                RampEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 20)
                 VStack(alignment: .leading, spacing: 0) {
-                    if enabled { SafetyLine() }
+                    SafetyLine()
+                    if isBig { changeRow }
                     eveningRow
                     lastNightRow
                 }
-                .padding(.top, 22)
-                if enabled { ReminderOffer().padding(.top, 8) }
+                .padding(.top, 18)
+                ReminderOffer().padding(.top, 8)
+                InlineAction { withoutAlarm.padding(.top, 16) }
             }
             .padding(.horizontal, Metrics.side)
-            .padding(.top, 12)
+            .padding(.top, 8)
             .padding(.bottom, 12)
         }
+        .shotScroll()
         .scrollBounceBehavior(.basedOnSize)
         .bottomAction {
-            Button(action: onSleep) {
-                TwoLineLabel(title: T("sleep.button"), detail: enabled ? T("home.button.sub", clock) : T("night.noalarm"))
+            VStack(spacing: 6) {
+                goodNight
+                withoutAlarm
             }
-            .buttonStyle(MainButtonStyle())
         }
         .nachtBackground()
         .sheet(item: $sheet) { item in
             switch item {
             case .settings: AlarmSettingsSheet()
-            case .evening: EveningSheet()
+            case .evening: EveningSheet(title: T("evening.title"), detail: T("evening.sub"), selection: notes)
             case .facts: AlarmFactsSheet()
             }
         }
@@ -72,61 +77,68 @@ struct NightHomeView: View {
         .onAppear { sheet = UserDefaults.standard.string(forKey: "shotOpen").flatMap { HomeSheet(rawValue: $0) } }
     }
 
+    private var goodNight: some View {
+        Button { onSleep(true) } label: {
+            TwoLineLabel(title: T("sleep.button"), detail: T("home.button.sub", clock))
+        }
+        .buttonStyle(MainButtonStyle(height: 64))
+    }
+
+    private var withoutAlarm: some View {
+        Button(T("home.without")) { onSleep(false) }.buttonStyle(TextButtonStyle())
+    }
+
+    /// Tag, Uhrzeit und „Ändern“ öffnen zusammen das Weckerblatt.
     private var alarmBlock: some View {
         Button { sheet = .settings } label: {
             VStack(alignment: .leading, spacing: 0) {
-                if enabled {
-                    // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
-                    TimelineView(.everyMinute) { timeline in
-                        Text(T("home.planned", AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date)
-                            .local(.dateTime.weekday(.wide).day().month(.wide))))
-                            .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
+                TimelineView(.everyMinute) { timeline in
+                    let alarm = AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date)
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(Self.dayTitle(alarm: alarm, now: timeline.date))
+                            .font(Typo.title(21)).foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                    }
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .lastTextBaseline, spacing: 12) {
-                            plannedTime
-                            Spacer(minLength: 0)
-                            link(T("morning.times.hint")).fixedSize()
-                        }
-                        VStack(alignment: .leading, spacing: 0) {
-                            plannedTime
-                            link(T("morning.times.hint"))
+                        Spacer(minLength: 0)
+                        if !isBig {
+                            Text(T("morning.times.hint")).font(Typo.text(16, bold: true)).foregroundStyle(Palette.ink).fixedSize()
                         }
                     }
-                } else {
-                    link(T("home.alarm.turnOn"))
                 }
+                .frame(minHeight: 44)
+                BigClock(text: clock)
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("home.alarm.hint"))
     }
 
-    /// Bewusst kleiner und gedämpft: Es ist ein Plan, kein gestellter Wecker.
-    private var plannedTime: some View {
-        Text(clock)
-            .font(Typo.book(56)).monospacedDigit().foregroundStyle(Palette.muted)
-            .lineLimit(1).fixedSize()
-            .padding(.leading, -3)
+    private var state: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                StateCircle(on: false, size: isBig ? 32 : 24)
+                Text(T("home.unset")).font(Typo.title(20)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, isBig ? 0 : 34)
+        }
+        .accessibilityElement(children: .combine)
     }
 
-    private func link(_ text: String) -> some View {
-        Text(text).font(Typo.text(15, bold: true)).foregroundStyle(Palette.link)
+    private var changeRow: some View {
+        Button { sheet = .settings } label: { ListRow(T("home.alarm.change")) }.buttonStyle(.plain)
     }
 
     /// Abend-Notizen sind freiwillig und halten das Stellen nicht auf.
     private var eveningRow: some View {
-        let notes = EveningDraft.notes(from: evening).map(\.title).joined(separator: ", ")
+        let titles = EveningDraft.notes(from: evening).map(\.title).joined(separator: ", ")
         return Button { sheet = .evening } label: {
-            line {
-                Text(T("evening.row")).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
-                Spacer(minLength: 12)
-                link(notes.isEmpty ? T("evening.add") : notes).multilineTextAlignment(.trailing)
-            }
+            ListRow(T("evening.row"), titles.isEmpty ? T("evening.add") : titles)
         }
         .buttonStyle(.plain)
     }
@@ -134,49 +146,22 @@ struct NightHomeView: View {
     /// Letzte Nacht; ist das Gefühl noch offen, bittet dieselbe Zeile darum.
     @ViewBuilder private var lastNightRow: some View {
         if let night = lastNight {
-            let open = night.feeling == 0
+            let inBed = night.inBed.map(SleepMath.durationText) ?? "–"
             Button { onOpenNight(night) } label: {
-                line {
-                    Text(T("home.last")).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
-                    Spacer(minLength: 12)
-                    if open {
-                        link(T("home.open.sub")).multilineTextAlignment(.trailing)
-                    } else {
-                        Text(night.inBed.map(SleepMath.durationText) ?? "–")
-                            .font(Typo.text(17, bold: true)).monospacedDigit().foregroundStyle(Palette.ink)
-                        FeelingMark(value: night.feeling)
+                if night.feeling == 0 {
+                    ListRow(T("home.last"), T("home.open.sub"))
+                } else if isBig {
+                    ListRow(T("home.last"), inBed + ", " + Feeling.title(night.feeling))
+                } else {
+                    ListRow(title: T("home.last")) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            RowText(text: inBed)
+                            SunMark(night.feeling)
+                        }
                     }
                 }
             }
             .buttonStyle(.plain)
-        } else {
-            Text(T("home.empty")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-        }
-    }
-
-    /// Zeile mit Trennlinie; bei sehr großer Schrift untereinander.
-    private func line<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        AdaptiveLine(content: content())
-            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-            .contentShape(Rectangle())
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-    }
-}
-
-/// Eine Zeile nebeneinander, bei Bedienungshilfen-Größen untereinander.
-struct AdaptiveLine<Content: View>: View {
-    let content: Content
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) { content }.padding(.vertical, 10)
-        } else {
-            HStack(spacing: 14) { content }
         }
     }
 }
@@ -185,7 +170,6 @@ struct AdaptiveLine<Content: View>: View {
 /// Ohne Uhrzeit, denn gestellt wird erst mit „Gute Nacht“. Tippen fragt nach der Erlaubnis oder erklärt.
 struct SafetyLine: View {
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var level: SafetyLevel?
     @State private var showFacts = false
 
@@ -199,20 +183,20 @@ struct SafetyLine: View {
 
     private func warning(_ level: SafetyLevel) -> some View {
         Button(action: tap) {
-            HStack(spacing: 8) {
-                Image(systemName: level.symbol).foregroundStyle(Palette.accent)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: level.symbol).foregroundStyle(Palette.ink)
                 Text(level.line)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
+                RowArrow()
             }
             .font(Typo.text(17))
+            .padding(.vertical, 12)
             .frame(minHeight: 54)
             .contentShape(Rectangle())
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .overlay(alignment: .top) { Hairline() }
         }
         .buttonStyle(.plain)
     }
@@ -247,7 +231,7 @@ enum SafetyLevel: Equatable {
         switch self {
         case .system: return "alarm"
         case .notification: return "bell"
-        case .open, .missing: return "exclamationmark.circle"
+        case .open, .missing: return "exclamationmark.triangle"
         }
     }
 

@@ -3,8 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Farben nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md): ein Grund auf allen Seiten, auch auf denen des
-/// Kerns (Weiß, dunkel Schwarz), Flächen in kühlem Hellgrau ohne Rahmen und Schatten, eine Akzentfarbe Bernstein.
-/// Bernstein nur als Fläche; als Schrift auf Hell gilt `link` (dunkles Bernstein, 6,6:1).
+/// Kerns (Weiß, dunkel fast Schwarz), Flächen in kühlem Hellgrau ohne Rahmen und Schatten, eine Akzentfarbe: frisches Bernstein.
+/// Bernstein nur für den Hauptknopf, die Sonnen, die Weckrampe und den Strich im Menü, nie als Schrift.
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -14,29 +14,31 @@ enum Palette {
         })
     }
 
-    static let accent = dynamic(0xDD9228, 0xDD9228)
-    static let onAccent = dynamic(0x111418, 0x111418)
-    /// Tippbare Schrift.
-    static let link = dynamic(0x8A5200, 0xE0A957)
-    static let accentSoft = dynamic(0xFCF1DF, 0x2E2414)
-    static let ground = dynamic(0xFFFFFF, 0x000000)
-    static let card = dynamic(0xF5F6F8, 0x16171C)
+    static let accent = dynamic(0xF59E1B, 0xF59E1B)
+    static let onAccent = dynamic(0x191C23, 0x191C23)
+    static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
+    static let card = dynamic(0xF5F6F8, 0x1A1B21)
     static let line = dynamic(0xE6E8EC, 0x2A2B31)
-    /// Stiller Strich der Rampe, Balken vergangener Nächte.
+    /// Nicht gewählte Sonnen.
     static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
-    /// Umriss: geplant, aber nicht gestellt; vorhanden, aber nicht freigeschaltet.
-    static let hollow = dynamic(0x8C95A3, 0x7A818E)
-    static let ink = dynamic(0x111418, 0xF3F4F6)
-    static let muted = dynamic(0x5F6672, 0x9CA3AF)
+    /// Horizont, Pfeile, stille Punkte der Rampe, Nächte ab Mitternacht.
+    static let horizon = dynamic(0x8C95A3, 0x7A818E)
+    static let ink = dynamic(0x191C23, 0xF3F4F6)
+    static let muted = dynamic(0x5F6672, 0xA2A9B4)
+    /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
+    static let pick = dynamic(0x191C23, 0xF3F4F6)
+    static let onPick = dynamic(0xFFFFFF, 0x111418)
+    /// Schalter: Der weiße Knopf muss auch im Dunkeln zu sehen sein.
+    static let toggle = dynamic(0x191C23, 0x7A818E)
+    static let danger = dynamic(0xC62828, 0xFF6B6B)
 
     /// Nachtbildschirm (immer dunkel, blendet nachts nicht).
     static let night = Color(hex: 0x000000)
     static let nightInk = Color(hex: 0xF3F4F6)
-    static let nightMuted = Color(hex: 0x9CA3AF)
-    static let nightLine = Color(hex: 0x33353C)
-    static let nightAccent = Color(hex: 0xDD9228)
-    /// Gestellter, noch stiller Strich der Nacht: gedimmtes Bernstein, blendet nicht.
-    static let nightSet = Color(hex: 0x5C4117)
+    static let nightMuted = Color(hex: 0xA2A9B4)
+    static let nightCard = Color(hex: 0x1A1B21)
+    static let nightDot = Color(hex: 0x7A818E)
+    static let nightAccent = Color(hex: 0xF59E1B)
 }
 
 /// Seitenrand aller Seiten.
@@ -45,38 +47,54 @@ enum Metrics {
     static let button: CGFloat = 56
 }
 
-/// Systemschrift, Uhrzeiten und Zahlen in SF Pro Rounded. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit
-/// große Uhrzeiten auf den Bildschirm passen).
+/// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und
+/// Titel auf den Bildschirm passen).
 enum Typo {
-    static func book(_ size: CGFloat, bold: Bool = false) -> Font {
-        scaled(size, weight: bold ? .semibold : (size >= 34 ? .light : .regular), rounded: true)
-    }
     static func text(_ size: CGFloat = 17, bold: Bool = false) -> Font { scaled(size, weight: bold ? .semibold : .regular) }
     static func title(_ size: CGFloat) -> Font { scaled(size, weight: .semibold) }
     static var body: Font { text(17) }
-    static var label: Font { text(13, bold: true) }
 
     /// `limit` = größte erlaubte Schrift; ohne Angabe je nach Grundgröße.
-    static func scaled(_ size: CGFloat, weight: UIFont.Weight, rounded: Bool = false, limit: CGFloat? = nil) -> Font {
-        var font = UIFont.systemFont(ofSize: size, weight: weight)
-        if rounded, let design = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: design, size: size) }
-        let largest = limit ?? (size >= 34 ? size * 1.15 : (size >= 24 ? size * 1.5 : size * 2))
+    static func scaled(_ size: CGFloat, weight: UIFont.Weight, limit: CGFloat? = nil) -> Font {
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        let largest = limit ?? (size >= 28 ? max(36, size * 1.1) : (size >= 18 ? 34 : size * 2))
         return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: largest))
+    }
+}
+
+/// Große Uhrzeit: dünn, gleich breite Ziffern, optisch bündig mit dem Seitenrand. Bleibt bei jeder Schriftgröße gleich groß.
+struct BigClock: View {
+    let text: String
+    var size: CGFloat = 136
+    var color: Color = Palette.ink
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: size, weight: .light))
+            .monospacedDigit()
+            .tracking(-size * 0.035)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .padding(.vertical, -size * 0.125)
+            .padding(.leading, -size * 0.055)
     }
 }
 
 /// Der eine Hauptknopf der App: Pille, 56 Punkt, Bernstein.
 struct MainButtonStyle: ButtonStyle {
+    var height: CGFloat = Metrics.button
+    var size: CGFloat = 17
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typo.text(17, bold: true))
+            .font(Typo.text(size, bold: true))
             .multilineTextAlignment(.center)
             .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: Metrics.button)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(isEnabled ? Palette.accent : Palette.card, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -100,6 +118,25 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Dritter Knopf: nur Schrift, 44 Punkt; bei sehr großer Schrift eine ruhige Pille, damit er als Knopf erkennbar bleibt.
+struct TextButtonStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        let big = typeSize.isAccessibilitySize
+        configuration.label
+            .font(Typo.scaled(16, weight: .medium))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, big ? 14 : 4)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(big ? Palette.card : .clear, in: Capsule())
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 extension View {
     /// Fläche in kühlem Hellgrau, Radius 20, ohne Rahmen und Schatten.
     func nachtCard(padding: CGFloat = 16) -> some View {
@@ -114,18 +151,10 @@ extension View {
             .background(Palette.ground.ignoresSafeArea())
     }
 
-    /// Fester Knopf unten auf deckendem Grund: Inhalt endet sauber darüber.
+    /// Fester Knopf unten auf deckendem Grund. Bei Bedienungshilfen-Größen rollt er stattdessen mit (`InlineAction`).
     func bottomAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
         let content = action()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            content
-                .padding(.horizontal, Metrics.side)
-                .padding(.top, 10)
-                .padding(.bottom, 10)
-                .frame(maxWidth: .infinity)
-                .background(Palette.ground)
-                .overlay(alignment: .top) { SoftEdge().offset(y: -SoftEdge.height) }
-        }
+        return safeAreaInset(edge: .bottom, spacing: 0) { FixedAction(content: content) }
     }
 
     /// Deckt den Streifen unter Uhr und Statusleiste: Beim Scrollen läuft kein Text dahinter durch.
@@ -138,14 +167,46 @@ extension View {
         }
     }
 
+    /// Nur für Bildschirmfotos: `-shotScroll bottom` zeigt das Ende der Seite.
+    func shotScroll() -> some View {
+        defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? UnitPoint.bottom : nil)
+    }
+
     /// Inhalt läuft vor der Menüleiste weich aus statt mitten in einer Zeile abgeschnitten zu werden.
     func softBottom() -> some View {
         overlay(alignment: .bottom) { SoftEdge() }
     }
 }
 
+/// Unten fester Teil von `bottomAction`.
+struct FixedAction<Content: View>: View {
+    let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize {
+            content
+                .padding(.horizontal, Metrics.side)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                .background(Palette.ground)
+                .overlay(alignment: .top) { SoftEdge().offset(y: -SoftEdge.height) }
+        }
+    }
+}
+
+/// Dieselben Knöpfe im Inhalt, nur bei Bedienungshilfen-Größen: Sie rollen mit und verdecken nichts.
+struct InlineAction<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize { content() }
+    }
+}
+
 struct SoftEdge: View {
-    static let height: CGFloat = 12
+    static let height: CGFloat = 20
 
     var body: some View {
         LinearGradient(colors: [Palette.ground.opacity(0), Palette.ground], startPoint: .top, endPoint: .bottom)
@@ -174,54 +235,106 @@ struct PageTitle: View {
     }
 }
 
-/// Kleine Überschrift über einem Abschnitt.
-struct SectionLabel: View {
-    let text: String
+/// Feine Trennlinie.
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
+}
 
-    init(_ text: String) { self.text = text }
-
+/// Pfeil: Diese Zeile öffnet etwas.
+struct RowArrow: View {
     var body: some View {
-        Text(text)
-            .font(Typo.label)
-            .foregroundStyle(Palette.muted)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        Image(systemName: "chevron.right")
+            .font(Typo.scaled(14, weight: .semibold, limit: 22))
+            .foregroundStyle(Palette.horizon)
+            .accessibilityHidden(true)
     }
 }
 
-/// Ein Strich, das Grundelement der App. Gefüllt = klingt, gilt oder ist eingetragen; umrandet = noch nicht.
-struct NightStroke: View {
-    let color: Color
-    var hollow = false
+/// Listenzeile: Titel links, Wert rechts, Trennlinie oben. Passt der Wert nicht daneben, steht er darunter.
+struct ListRow<Value: View>: View {
+    let title: String
+    var height: CGFloat = 54
+    var bold = false
+    var arrow = true
+    var line = true
+    @ViewBuilder let value: () -> Value
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if hollow {
-            Capsule().strokeBorder(color, lineWidth: 1.5)
-        } else {
-            Capsule().fill(color)
-        }
-    }
-}
-
-/// Gefühl 1 bis 5 als kleine Weckrampe: so viele Striche, wie der Morgen gut war. Der Rest bleibt still.
-struct FeelingMark: View {
-    let value: Int
-    var height: CGFloat = 26
-    var color: Color = Palette.accent
-    var idle: Color = Palette.quiet
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(1...5, id: \.self) { step in
-                let on = step <= value
-                NightStroke(color: on ? color : idle)
-                    .frame(width: 4, height: on ? max(4, height * CGFloat(step) / 5) : 4)
+        Group {
+            if typeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    oneLine
+                    stacked
+                }
             }
         }
-        .frame(height: height, alignment: .bottom)
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Feeling.title(value))
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) { if line { Hairline() } }
+    }
+
+    private var oneLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(title).font(Typo.text(17, bold: bold)).foregroundStyle(Palette.ink).fixedSize()
+            Spacer(minLength: 12)
+            value().foregroundStyle(Palette.muted).fixedSize()
+            if arrow { RowArrow() }
+        }
+    }
+
+    private var stacked: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typo.text(17, bold: bold)).foregroundStyle(Palette.ink)
+                value().foregroundStyle(Palette.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow { RowArrow() }
+        }
+        .padding(.vertical, 12)
+    }
+}
+
+/// Wert einer Zeile als Text; leer = nichts.
+struct RowText: View {
+    let text: String?
+
+    var body: some View {
+        if let text, !text.isEmpty { Text(text).font(Typo.text(16)).monospacedDigit() }
+    }
+}
+
+extension ListRow where Value == RowText {
+    init(_ title: String, _ text: String? = nil, height: CGFloat = 54, arrow: Bool = true, line: Bool = true) {
+        self.init(title: title, height: height, arrow: arrow, line: line) { RowText(text: text) }
+    }
+}
+
+/// Kreis: leer = noch nicht, mit Haken = gestellt oder gewählt.
+struct StateCircle: View {
+    let on: Bool
+    var size: CGFloat = 24
+    var fill: Color = Palette.accent
+    var mark: Color = Palette.onAccent
+    var ring: Color = Palette.ink
+    var ringWidth: CGFloat = 2
+
+    var body: some View {
+        ZStack {
+            if on {
+                Circle().fill(fill)
+                Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(mark)
+            } else {
+                Circle().strokeBorder(ring, lineWidth: ringWidth)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -233,7 +346,93 @@ struct TwoLineLabel: View {
     var body: some View {
         VStack(spacing: 1) {
             Text(title)
-            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 20))
+            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 24)).monospacedDigit()
         }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Auswahl-Pille; gewählt = dunkel gefüllt mit halbfetter Schrift.
+struct ChipLabel: View {
+    let text: String
+    let on: Bool
+    var wide = false
+    var size: CGFloat = 16
+    var locked = false
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if locked { Image(systemName: "lock.fill").font(.system(size: 12)) }
+            Text(text)
+                .font(Typo.text(size, bold: on)).monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+        }
+        .padding(.horizontal, wide ? 6 : 16)
+        .frame(maxWidth: wide ? .infinity : nil, minHeight: 44)
+        .foregroundStyle(on ? Palette.onPick : (locked ? Palette.muted : Palette.ink))
+        .background(on ? Palette.pick : Palette.card, in: Capsule())
+    }
+}
+
+/// Auswahl als Liste mit Kreis (große Schrift, Unterseiten).
+struct OptionRow: View {
+    let title: String
+    let on: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 16) {
+            StateCircle(on: on, size: typeSize.isAccessibilitySize ? 32 : 24, fill: Palette.pick, mark: Palette.onPick,
+                        ring: Palette.horizon, ringWidth: 1.7)
+            Text(title).font(Typo.text(17, bold: on)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+    }
+}
+
+/// Kopf eines Blatts: Titel links, „Fertig“ rechts.
+struct SheetHeader: View {
+    let title: String
+    let onDone: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                PageTitle(title).lineLimit(1).fixedSize()
+                Spacer(minLength: 12)
+                done
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                done
+                PageTitle(title)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var done: some View { WordButton(text: T("common.done"), size: 17, action: onDone) }
+}
+
+/// Tippbares Wort: Schriftfarbe, halbfett, 44 Punkt hoch.
+struct WordButton: View {
+    let text: String
+    var size: CGFloat = 16
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text).font(Typo.text(size, bold: true)).foregroundStyle(Palette.ink)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

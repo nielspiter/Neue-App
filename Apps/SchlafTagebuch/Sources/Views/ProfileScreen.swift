@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: Schlafprotokoll oben, dann Wecker, Abo, Sprache, Daten und Hilfe. Linien statt Karten, keine Symbole vor den Zeilen.
+/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll, darunter vier Zeilen zu Unterseiten.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
@@ -12,14 +12,15 @@ struct ProfileScreen: View {
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
-    @AppStorage(AlarmSettings.enabledKey) private var enabled = true
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.snoozeKey) private var snooze = 9
     @AppStorage(AlarmSettings.soundKey) private var sound = AlarmSound.bells.rawValue
     @AppStorage(SleepPlan.needKey) private var need = 450
     @AppStorage(AlarmSettings.reminderKey) private var reminderOn = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(AlarmSettings.reminderHourKey) private var reminderHour = 23
+    @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 0
     @AppStorage(AppSprache.key) private var language = ""
+    @State private var path: [Page] = []
     @State private var showAlarm = false
     @State private var showFacts = false
     @State private var protocolURL: URL?
@@ -31,33 +32,25 @@ struct ProfileScreen: View {
     /// Plan und Verlängerung des laufenden Abos, z. B. „Jährlich · verlängert sich am 23. Dezember 2027“.
     @State private var subscriptionLine: String?
 
+    enum Page: String, Hashable { case reminder, need, plus, language, data }
+
     private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
+    private var bedtime: Int { SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need) }
 
     var body: some View {
-        ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(T("tab.me"))
-                    protocolCard.padding(.top, 14)
-                    alarmSection
-                    subscriptionSection
-                    languageSection
-                    dataSection
-                    Color.clear.frame(height: 1).id("ende")
+        NavigationStack(path: $path) {
+            overview
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Page.self) { page in
+                    switch page {
+                    case .reminder: reminderPage
+                    case .need: needPage
+                    case .plus: plusPage
+                    case .language: languagePage
+                    case .data: dataPage
+                    }
                 }
-                .padding(.horizontal, Metrics.side)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
-            }
-            .onAppear {
-                // Nur für Bildschirmfotos: `-shotScroll bottom` zeigt das Ende der Seite.
-                if UserDefaults.standard.string(forKey: "shotScroll") == "bottom" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { reader.scrollTo("ende", anchor: .bottom) }
-                }
-            }
         }
-        .softBottom()
-        .nachtBackground()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.delete"), role: .destructive) { eraseAll() }
@@ -67,7 +60,11 @@ struct ProfileScreen: View {
         }
         .sheet(isPresented: $showAlarm) { AlarmSettingsSheet() }
         .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
-        .onAppear(perform: prepareFiles)
+        .onAppear {
+            prepareFiles()
+            // Nur für Bildschirmfotos: `-shotPage plus|data|…` öffnet eine Unterseite.
+            if path.isEmpty, let page = UserDefaults.standard.string(forKey: "shotPage").flatMap({ Page(rawValue: $0) }) { path = [page] }
+        }
         .onChange(of: finished.count) { _, _ in prepareFiles() }
         .task { level = await SafetyLevel.current() }
         .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
@@ -75,104 +72,147 @@ struct ProfileScreen: View {
 
     private func refresh() { Task { level = await SafetyLevel.current() } }
 
-    // MARK: Abschnitte
+    // MARK: Übersicht
 
-    /// Das Protokoll als echtes Blatt neben seinem Titel; ohne Nächte nur die Erklärung.
-    private var protocolCard: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        return layout {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("profile.pdf.title")).font(Typo.title(21))
-                Text(T("profile.pdf.kicker")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                Group {
-                    if finished.isEmpty {
-                        Text(T("profile.pdf.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.top, 6)
-                    } else if core.purchases.hasAccess, let protocolURL {
-                        ShareLink(item: protocolURL) { linkText(T("profile.pdf.share")) }
-                    } else {
-                        Button { core.isPaywallPresented = true } label: { linkText(T("profile.pdf.locked")) }.buttonStyle(.plain)
+    private var overview: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("tab.me")).frame(minHeight: 44)
+                PageTitle(T("plan.title"), size: 21).padding(.top, 12)
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
+                             reminder: reminderOn ? reminderHour * 60 + reminderMinute : nil,
+                             onReminder: { path = [.reminder] }, onBed: { path = [.need] }, onWake: { showAlarm = true })
+                    .padding(.top, 4)
+                VStack(spacing: 0) {
+                    link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
+                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
+                    protocolRow
+                }
+                .padding(.top, 20)
+                VStack(spacing: 0) {
+                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
+                    link(.language) {
+                        ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                     }
+                    link(.data) { ListRow(T("profile.section.privacy")) }
                 }
-                .padding(.top, 6)
+                .padding(.top, 28)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !finished.isEmpty {
-                ProtocolSheet(facts: finished.prefix(SleepProtocol.nightsCount).map(\.facts), height: 148)
-                    .frame(width: typeSize.isAccessibilitySize ? nil : 128)
-            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Metrics.side)
+            .padding(.top, 8)
+            .padding(.bottom, 28)
         }
+        .shotScroll()
+        .softBottom()
+        .nachtBackground()
     }
 
-    @ViewBuilder private var alarmSection: some View {
-        header(T("profile.section.alarm"))
-        row(T("profile.alarm"), value: enabled ? SleepMath.clockLabel(minutesOfDay: hour * 60 + minute) : T("window.off.short")) { showAlarm = true }
-        row(T("settings.window"), value: window == 0 ? T("window.off.short") : T("window.minutes", window)) { showAlarm = true }
-        row(T("settings.sound"), value: (AlarmSound(rawValue: sound) ?? .bells).title) { showAlarm = true }
-        row(T("profile.snooze"), value: T("profile.snooze.value", snooze)) { showAlarm = true }
-        row(T("facts.title"), value: safetyValue) { showFacts = true }
-        choiceRow(T("profile.need"), value: IntroView.needTitle(need)) {
-            Picker(T("profile.need"), selection: $need) {
-                ForEach(IntroView.needs, id: \.self) { Text(IntroView.needTitle($0)).tag($0) }
-            }
-        }
-        ReminderToggle()
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    private func link<Label: View>(_ page: Page, @ViewBuilder label: () -> Label) -> some View {
+        let content = label()
+        return Button { path = [page] } label: { content }
     }
 
-    @ViewBuilder private var subscriptionSection: some View {
-        header(T("profile.section.sub"))
-        if core.purchases.isPremium {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("profile.sub.active")).font(Typo.text(17))
-                if let subscriptionLine { Text(subscriptionLine).font(Typo.text(14)).foregroundStyle(Palette.muted) }
-            }
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-            .task { await loadSubscriptionLine() }
+    /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
+    @ViewBuilder private var protocolRow: some View {
+        if finished.isEmpty {
+            protocolLabel(T("profile.pdf.empty"), locked: false, arrow: false)
+        } else if core.purchases.hasAccess, let protocolURL {
+            ShareLink(item: protocolURL) { protocolLabel(T("profile.pdf.share"), locked: false, arrow: true) }
         } else {
-            row(T("profile.sub.get"), value: core.purchases.yearly.map { T("profile.sub.price", $0.displayPrice) }) { core.isPaywallPresented = true }
+            Button { core.isPaywallPresented = true } label: { protocolLabel(T("profile.pdf.locked"), locked: true, arrow: true) }
         }
-        row(T("profile.sub.manage")) { showManage = true }
-        row(T("profile.restore")) {
-            Task {
-                switch await core.purchases.restorePurchases() {
-                case .restored: restoreMessage = T("profile.restore.ok")
-                case .notFound: restoreMessage = T("profile.restore.none")
-                case .unreachable: restoreMessage = T("profile.restore.unreachable")
-                case .cancelled: break
-                }
-            }
-        }
-        footer(T("profile.sub.footer"))
     }
 
-    @ViewBuilder private var languageSection: some View {
-        header(T("profile.section.language"))
-        choiceRow(T("profile.language.app"), value: language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) {
-            Picker(T("profile.section.language"), selection: $language) {
-                Text(T("language.system")).tag("")
-                ForEach(AppSprache.supported, id: \.self) { code in
-                    Text(AppSprache.nativeName(code)).tag(code)
+    private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("profile.pdf.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                    Text(detail)
                 }
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow { RowArrow() }
         }
-        footer(T("profile.language.footer"))
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) { Hairline() }
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
-    @ViewBuilder private var dataSection: some View {
-        header(T("profile.section.privacy"))
-        if let tableURL, !finished.isEmpty {
-            ShareLink(item: tableURL) { rowLabel(T("profile.csv"), value: nil) }
+    // MARK: Unterseiten
+
+    private var reminderPage: some View {
+        SubPage(title: T("plan.short.reminder")) { ReminderToggle() }
+    }
+
+    private var needPage: some View {
+        SubPage(title: T("profile.need")) {
+            footer(T("q.need.sub")).padding(.bottom, 10)
+            ForEach(IntroView.needs, id: \.self) { value in
+                Button { need = value } label: { OptionRow(title: IntroView.needTitle(value), on: need == value) }.buttonStyle(.plain)
+            }
+            footer(T("plan.bed") + " " + SleepMath.clockLabel(minutesOfDay: bedtime))
+            ReminderOffer().padding(.top, 16)
         }
-        row(T("profile.privacy")) { openURL(core.config.legal.privacy) }
-        row(T("profile.terms")) { openURL(core.config.legal.terms) }
-        if let support = core.config.legal.support {
-            row(T("profile.help")) { openURL(support) }
+    }
+
+    private var plusPage: some View {
+        SubPage(title: T("paywall.headline")) {
+            if core.purchases.isPremium {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("profile.sub.active")).font(Typo.text(17, bold: true))
+                    if let subscriptionLine { Text(subscriptionLine).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) { Hairline() }
+                .task { await loadSubscriptionLine() }
+            } else {
+                row(T("profile.sub.get"), core.purchases.yearly.map { T("profile.sub.price", $0.displayPrice) }) { core.isPaywallPresented = true }
+            }
+            row(T("profile.sub.manage")) { showManage = true }
+            row(T("profile.restore"), action: restore)
+            footer(T("profile.sub.footer"))
         }
-        row(T("profile.delete")) { confirmDelete = true }
-        footer(T("profile.private") + "\n\n" + T("profile.disclaimer"))
+    }
+
+    private var languagePage: some View {
+        SubPage(title: T("profile.section.language")) {
+            Button { language = "" } label: { OptionRow(title: T("language.system"), on: language.isEmpty) }.buttonStyle(.plain)
+            ForEach(AppSprache.supported, id: \.self) { code in
+                Button { language = code } label: { OptionRow(title: AppSprache.nativeName(code), on: language == code) }.buttonStyle(.plain)
+            }
+            footer(T("profile.language.footer"))
+        }
+    }
+
+    private var dataPage: some View {
+        SubPage(title: T("profile.section.privacy")) {
+            if let tableURL, !finished.isEmpty {
+                ShareLink(item: tableURL) { ListRow(T("profile.csv")) }.buttonStyle(.plain)
+            }
+            row(T("profile.privacy")) { openURL(core.config.legal.privacy) }
+            row(T("profile.terms")) { openURL(core.config.legal.terms) }
+            if let support = core.config.legal.support {
+                row(T("profile.help")) { openURL(support) }
+            }
+            footer(T("profile.private"))
+            footer(T("profile.disclaimer"))
+            Button { confirmDelete = true } label: {
+                Text(T("profile.delete")).font(Typo.text(17)).foregroundStyle(Palette.danger)
+                    .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 28)
+        }
     }
 
     // MARK: Bausteine
@@ -186,76 +226,25 @@ struct ProfileScreen: View {
         }
     }
 
-    private func linkText(_ text: String) -> some View {
-        Text(text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.link).frame(minHeight: 44, alignment: .leading)
-    }
-
-    private func header(_ text: String) -> some View {
-        SectionLabel(text).padding(.top, 30).padding(.bottom, 2)
-    }
-
     private func footer(_ text: String) -> some View {
-        Text(text).font(Typo.text(14)).foregroundStyle(Palette.muted)
+        Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 10)
+            .padding(.top, 14)
     }
 
-    private func row(_ title: String, value: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) { rowLabel(title, value: value) }.buttonStyle(.plain)
+    private func row(_ title: String, _ value: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { ListRow(title, value) }.buttonStyle(.plain)
     }
 
-    /// Zeile mit Auswahlmenü; bei sehr großer Schrift steht das Menü unter dem Titel.
-    private func choiceRow<Choices: View>(_ title: String, value: String, @ViewBuilder picker: () -> Choices) -> some View {
-        let choices = picker()
-        // Eigene Beschriftung, damit der Wert bündig mit den anderen Zeilen endet.
-        let menu = Menu { choices } label: {
-            HStack(spacing: 6) {
-                Text(value).font(Typo.text(16)).multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
-            }
-            .foregroundStyle(Palette.link)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .accessibilityLabel(title)
-        .accessibilityValue(value)
-        return Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true)
-                    menu
-                }
-                .padding(.vertical, 8)
-            } else {
-                HStack {
-                    Text(title).font(Typo.text(17))
-                    Spacer(minLength: 12)
-                    menu
-                }
+    private func restore() {
+        Task {
+            switch await core.purchases.restorePurchases() {
+            case .restored: restoreMessage = T("profile.restore.ok")
+            case .notFound: restoreMessage = T("profile.restore.none")
+            case .unreachable: restoreMessage = T("profile.restore.unreachable")
+            case .cancelled: break
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-    }
-
-    private func rowLabel(_ title: String, value: String?) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                Text(title).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
-                Spacer(minLength: 12)
-                if let value { Text(value).font(Typo.text(16)).monospacedDigit().foregroundStyle(Palette.muted).fixedSize() }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                if let value { Text(value).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
-            }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
     private func prepareFiles() {
@@ -268,7 +257,6 @@ struct ProfileScreen: View {
     private func eraseAll() {
         hour = 7
         minute = 0
-        enabled = true
         window = 20
         snooze = 9
         sound = AlarmSound.bells.rawValue

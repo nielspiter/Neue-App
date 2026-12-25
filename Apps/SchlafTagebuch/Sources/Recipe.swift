@@ -35,7 +35,7 @@ enum AppRecipe {
         theme.system = .premium
         // Bezahlseite auf demselben Grund wie die App; Bernstein ist als Schrift auf Weiß zu blass.
         theme.page = Palette.ground
-        theme.accentInk = Palette.link
+        theme.accentInk = Palette.ink
         return theme
     }()
 
@@ -106,7 +106,6 @@ enum SleepPlan {
         defaults.set(minute, forKey: AlarmSettings.minuteKey)
         defaults.set(window, forKey: AlarmSettings.windowKey)
         defaults.set(need, forKey: needKey)
-        defaults.set(true, forKey: AlarmSettings.enabledKey)
         let time = reminder(bedtimeMinutes: bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need))
         defaults.set(time / 60, forKey: AlarmSettings.reminderHourKey)
         defaults.set(time % 60, forKey: AlarmSettings.reminderMinuteKey)

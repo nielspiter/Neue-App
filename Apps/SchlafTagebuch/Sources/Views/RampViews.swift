@@ -2,150 +2,218 @@ import SwiftUI
 import AVFoundation
 import PhotoCore
 
-/// Das Markenzeichen: 20 Striche, die zur Weckzeit hin ansteigen. Zeichnet nur.
-struct StepRamp: View {
-    /// Höhe je Strich, 0…1 (0 = stiller Strich).
-    let levels: [Double]
-    /// So viele Striche von links sind gefüllt (Nachtbildschirm); `nil` = alle klingenden Striche in Farbe.
-    var filled: Int?
-    var color: Color = Palette.accent
-    var idle: Color = Palette.quiet
-    var barWidth: CGFloat = 5
+/// Maße der Weckrampe, für Zeichnung, Griff und Beschriftung dieselben.
+enum RampGeometry {
+    static let bar: CGFloat = 8
 
-    static let full = (0..<RampScale.bars).map { Double($0 + 1) / Double(RampScale.bars) }
-
-    static func levels(window: Int) -> [Double] {
-        (0..<RampScale.bars).map { RampScale.level(bar: $0, window: window) }
+    static func x(_ index: CGFloat, width: CGFloat) -> CGFloat {
+        bar / 2 + (width - bar) / CGFloat(RampScale.bars - 1) * index
     }
 
-    /// Umrandet statt gefüllt: Der Wecker ist geplant, aber noch nicht gestellt.
-    var hollow = false
-
-    var body: some View {
-        GeometryReader { proxy in
-            // Erster und letzter Strich schließen bündig mit dem Rand ab.
-            let step = (proxy.size.width - barWidth) / CGFloat(max(levels.count - 1, 1))
-            ForEach(levels.indices, id: \.self) { index in
-                let height = max(barWidth, proxy.size.height * CGFloat(levels[index]))
-                NightStroke(color: isOn(index) ? color : idle, hollow: hollow && isOn(index))
-                    .frame(width: barWidth, height: height)
-                    .position(x: barWidth / 2 + step * CGFloat(index), y: proxy.size.height - height / 2)
-            }
-        }
-        .accessibilityHidden(true)
+    /// Mitte des Griffs: vor dem ersten klingenden Strich, nie über dem letzten und nie über den Rand hinaus.
+    static func handleX(window: Int, width: CGFloat) -> CGFloat {
+        let first = CGFloat(RampScale.bars - RampScale.activeBars(window: window))
+        return max(15, x(min(first - 0.25, 17.7), width: width))
     }
 
-    private func isOn(_ index: Int) -> Bool {
-        if let filled { return index < filled }
-        return levels[index] > 0
+    /// Diese Striche verdeckt der Griff; sie werden nicht gezeichnet.
+    static func covered(window: Int, width: CGFloat) -> Set<Int> {
+        let handle = handleX(window: window, width: width)
+        return Set((0..<RampScale.bars).filter { abs(x(CGFloat($0), width: width) - handle) < 19.5 })
     }
 }
 
-/// Die bedienbare Weckrampe, umrandet, weil hier nur geplant wird: linker Griff = Beginn des sanften Fensters (0 bis 40 Minuten), rechter Griff = Weckzeit.
-struct RampEditor: View {
-    @Binding var alarmMinutes: Int
-    @Binding var window: Int
-    var height: CGFloat = 160
+/// Weckrampe: 20 Striche, die zur Weckzeit hin ansteigen. Umriss = geplant, gefüllt = gestellt.
+struct StepRamp: View {
+    /// Höhe je Strich, 0…1 (0 = noch still, ein Punkt).
+    let levels: [Double]
+    /// So viele Striche von links sind gefüllt, der Rest ist Umriss.
+    var filled = 0
+    var hidden: Set<Int> = []
+    var color: Color = Palette.accent
+    var dot: Color = Palette.horizon
 
-    @State private var dragStart: Int?
-    @State private var pull: CGFloat = 0
-    private let barWidth: CGFloat = 6
-    /// Platz rechts neben dem letzten Strich für den Griff der Weckzeit.
-    private let grip: CGFloat = 16
+    /// Ohne Anlauf klingt nur der letzte Strich.
+    static func levels(window: Int) -> [Double] {
+        (0..<RampScale.bars).map { bar in
+            window == 0 ? (bar == RampScale.bars - 1 ? 1 : 0) : RampScale.level(bar: bar, window: window)
+        }
+    }
 
-    private var startLabel: String { SleepMath.clockLabel(minutesOfDay: alarmMinutes - window) }
-    private var endLabel: String { SleepMath.clockLabel(minutesOfDay: alarmMinutes) }
+    static func height(_ level: Double) -> Double { level <= 0 ? 0 : 0.06 + 0.94 * pow(level, 1.15) }
 
     var body: some View {
         GeometryReader { proxy in
-            let full = proxy.size.width
-            let strokes = max(1, full - grip)
-            let step = (strokes - barWidth) / CGFloat(RampScale.bars - 1)
-            let silent = CGFloat(RampScale.bars - RampScale.activeBars(window: window))
-            // Der linke Griff steht mittig in der Lücke vor dem ersten klingenden Strich, nie unter dem rechten.
-            let startX = min(max(0, silent * step - (step - barWidth) / 2), full - 28)
-            ZStack(alignment: .topLeading) {
-                StepRamp(levels: StepRamp.levels(window: window), barWidth: barWidth, hollow: true)
-                    .frame(width: strokes, height: height)
-                    .animation(.easeOut(duration: 0.15), value: window)
-                handle.position(x: startX, y: height / 2)
-                    .gesture(startGesture(width: step * CGFloat(RampScale.bars)))
+            ForEach(levels.indices, id: \.self) { index in
+                if !hidden.contains(index) {
+                    let x = RampGeometry.x(CGFloat(index), width: proxy.size.width)
+                    if levels[index] <= 0 {
+                        Circle().fill(dot).frame(width: 3, height: 3).position(x: x, y: proxy.size.height - 1.5)
+                    } else {
+                        let tall = max(RampGeometry.bar, proxy.size.height * CGFloat(Self.height(levels[index])))
+                        SoundStroke(color: color, filled: index < filled)
+                            .frame(width: RampGeometry.bar, height: tall)
+                            .position(x: x, y: proxy.size.height - tall / 2)
+                    }
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Strich des Wecktons.
+struct SoundStroke: View {
+    let color: Color
+    let filled: Bool
+
+    var body: some View {
+        ZStack {
+            Capsule().fill(color).opacity(filled ? 1 : 0)
+            Capsule().strokeBorder(color, lineWidth: 1.8)
+        }
+    }
+}
+
+/// Der klingende Weckton als aufgehende Sonne aus Strichen: So viele sind gefüllt, wie der Ton schon laut ist.
+struct ToneSun: View {
+    /// 0…1, 1 = volle Lautstärke.
+    let share: Double
+    static let radius: CGFloat = 121
+    static let strokes = 17
+
+    static func filled(share: Double) -> Int { min(strokes, max(1, Int((share * Double(strokes)).rounded()))) }
+
+    var body: some View {
+        let on = Self.filled(share: share)
+        VStack(spacing: 6) {
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(0..<Self.strokes, id: \.self) { index in
+                    let side = CGFloat(index - Self.strokes / 2) * 14
+                    // Halbe Sehne des Kreises plus Höhe der Mitte über dem Horizont: Alle Striche stehen auf der Linie.
+                    let tall = (Self.radius * Self.radius - side * side).squareRoot() + Self.radius / 2
+                    SoundStroke(color: Palette.nightAccent, filled: index < on).frame(width: 8, height: tall)
+                }
+            }
+            Capsule().fill(Palette.nightInk).frame(maxWidth: .infinity).frame(height: 2.5)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Text mittig unter dem Griff, zweiter Text rechts bündig. Ist kein Platz für beide, entfällt der zweite.
+struct UnderHandle: Layout {
+    let window: Int
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? 353, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let first = subviews.first else { return }
+        let size = first.sizeThatFits(.unspecified)
+        let middle = RampGeometry.handleX(window: window, width: bounds.width)
+        let left = max(0, min(middle - size.width / 2, bounds.width - size.width))
+        first.place(at: CGPoint(x: bounds.minX + left, y: bounds.minY), anchor: .topLeading, proposal: .unspecified)
+        guard subviews.count > 1 else { return }
+        let other = subviews[1].sizeThatFits(.unspecified)
+        let x = bounds.width - other.width
+        let fits = left + size.width + 12 <= x
+        // Außerhalb des Bildschirms statt übereinander.
+        subviews[1].place(at: CGPoint(x: bounds.minX + (fits ? x : 5000), y: bounds.minY), anchor: .topLeading, proposal: .unspecified)
+    }
+}
+
+/// „leise ab 6:40“ unter dem Beginn der Rampe, „voll laut“ rechts. Bei sehr großer Schrift eine Zeile links.
+struct RampLabels: View {
+    let window: Int
+    let start: String
+    var ink: Color = Palette.ink
+    var muted: Color = Palette.muted
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var first: String { window > 0 ? T("ramp.from", start) : T("ramp.none") }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            Text(first).font(Typo.text(15)).monospacedDigit().foregroundStyle(ink)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            UnderHandle(window: window) {
+                Text(first).foregroundStyle(ink)
+                Text(T("ramp.full")).foregroundStyle(muted)
+            }
+            .font(Typo.scaled(15, weight: .regular, limit: 22)).monospacedDigit()
+            .lineLimit(1)
+        }
+    }
+}
+
+/// Die bedienbare Weckrampe, umrandet, weil hier nur geplant wird. Der Griff stellt, ab wann der Ton leise beginnt (0 bis 40 Minuten).
+struct RampEditor: View {
+    let alarmMinutes: Int
+    @Binding var window: Int
+
+    @State private var dragStart: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var height: CGFloat { typeSize.isAccessibilitySize ? 86 : 130 }
+    private var startLabel: String { SleepMath.clockLabel(minutesOfDay: alarmMinutes - window) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                StepRamp(levels: StepRamp.levels(window: window), hidden: RampGeometry.covered(window: window, width: width))
+                    .frame(height: height)
+                handle
+                    .position(x: RampGeometry.handleX(window: window, width: width), y: height / 2)
+                    .gesture(drag(width: width))
                     .accessibilityElement()
-                    .accessibilityLabel(T("home.ramp.start"))
-                    .accessibilityValue(startLabel)
+                    .accessibilityLabel(T("ramp.handle"))
+                    .accessibilityValue(window > 0 ? startLabel : T("ramp.none"))
                     .accessibilityAdjustableAction { direction in
                         setWindow(window + (direction == .increment ? 2 : -2))
                     }
-                handle.position(x: full - grip / 2 + pull, y: height / 2)
-                    .gesture(endGesture)
-                    .accessibilityElement()
-                    .accessibilityLabel(T("home.ramp.full"))
-                    .accessibilityValue(endLabel)
-                    .accessibilityAdjustableAction { direction in
-                        alarmMinutes = RampScale.alarm(from: alarmMinutes, dragged: direction == .increment ? 9 : -9)
-                    }
-                // Die Zeiten stehen unter ihren Griffen; bei kurzem Fenster rücken sie auseinander.
-                if window > 0 {
-                    timeLabel(startLabel)
-                        .position(x: min(max(startX, 20), full - 104), y: height + 20)
-                }
-                timeLabel(endLabel)
-                    .frame(width: 90, alignment: .trailing)
-                    .position(x: full - 45, y: height + 20)
             }
+            .frame(height: height + 16)
+            .environment(\.layoutDirection, .leftToRight)
+            RampLabels(window: window, start: startLabel).accessibilityHidden(true)
         }
-        .frame(height: height + 36)
-        // Uhrzeiten laufen immer von links nach rechts.
-        .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func timeLabel(_ text: String) -> some View {
-        // Gedeckelt: Beide Zeiten stehen in einer Zeile unter den Strichen und dürfen sich nie überdecken.
-        Text(text).font(Typo.scaled(15, weight: .semibold, limit: 17)).monospacedDigit().foregroundStyle(Palette.ink)
-            .lineLimit(1).fixedSize().accessibilityHidden(true)
-    }
-
+    /// Kreis mit zwei Pfeilen auf der Grundlinie; die Tippfläche reicht über die ganze Höhe.
     private var handle: some View {
-        ZStack {
-            Rectangle().fill(Palette.ink).frame(width: 1.5, height: height)
-            Capsule().fill(Palette.ground)
-                .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: 1.5))
-                .frame(width: 16, height: 40)
-            HStack(spacing: 3) {
-                ForEach(0..<2, id: \.self) { _ in Rectangle().fill(Palette.ink).frame(width: 1, height: 12) }
+        ZStack(alignment: .bottom) {
+            Color.clear
+            ZStack {
+                Circle().fill(Palette.ground)
+                Circle().strokeBorder(Palette.ink, lineWidth: 1.75)
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.right")
+                }
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Palette.ink)
             }
+            .frame(width: 31, height: 31)
+            .offset(y: 13)
         }
         .frame(width: 44, height: height)
-        .contentShape(Rectangle())
+        .contentShape(Rectangle().inset(by: -13))
     }
 
-    private func startGesture(width: CGFloat) -> some Gesture {
+    private func drag(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 3, coordinateSpace: .global)
             .onChanged { value in
                 let from = dragStart ?? window
                 if dragStart == nil { dragStart = window }
                 let origin = 1 - Double(from) / Double(AlarmSettings.maxWindow)
-                setWindow(RampScale.window(atShare: origin + Double(value.translation.width / width)))
+                setWindow(RampScale.window(atShare: origin + Double(value.translation.width / max(1, width))))
             }
             .onEnded { _ in dragStart = nil }
-    }
-
-    private var endGesture: some Gesture {
-        DragGesture(minimumDistance: 3, coordinateSpace: .global)
-            .onChanged { value in
-                let from = dragStart ?? alarmMinutes
-                if dragStart == nil { dragStart = alarmMinutes }
-                // Der Griff gibt nur ein Stück nach, die Uhrzeit läuft weiter.
-                pull = min(8, max(-24, value.translation.width / 6))
-                let next = RampScale.alarm(from: from, dragged: Double(value.translation.width))
-                guard next != alarmMinutes else { return }
-                alarmMinutes = next
-                RampTick.shared.play(level: 1)
-            }
-            .onEnded { _ in
-                dragStart = nil
-                withAnimation(.easeOut(duration: 0.2)) { pull = 0 }
-            }
     }
 
     private func setWindow(_ value: Int) {

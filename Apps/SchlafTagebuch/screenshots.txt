@@ -1,46 +1,63 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-einstieg-weckzeit -shotStage 0 -shotQuestion 1
-1-einstieg-schlafbedarf -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1
-3-nacht -shotStage 2 -seedDemo YES
-3-nacht-leer -shotStage 2 -seedDemo YES -shotOpen empty
-3-nacht-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotSafety none
-3-nacht-polnisch -shotStage 2 -seedDemo YES -app.language pl
-3-wecker-stellen -shotStage 2 -seedDemo YES -shotOpen settings
-3-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
-4-abend -shotStage 2 -seedDemo YES -shotOpen evening
-4-morgen-eintrag -shotStage 2 -seedDemo YES -shotOpen morning
-4-nacht-nachtragen -shotStage 2 -seedDemo YES -shotOpen add
-5-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-5-tagebuch-leer -shotStage 2 -seedDemo YES -startTab diary -shotOpen empty
-6-verlauf -shotStage 2 -seedDemo YES -startTab trend
-6-verlauf-gesperrt -shotStage 2 -seedDemo YES -startTab trend -shotRange month
-6-verlauf-30-tage -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES
-6-verlauf-alle -shotStage 2 -seedDemo YES -startTab trend -shotRange all -shotPlus YES
-6-verlauf-gesperrt-beispiel -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotOpen empty
-6-verlauf-leer -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty
-7-ich -shotStage 2 -seedDemo YES -startTab me
-7-ich-ganz-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll bottom
-7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab me -app.language fr
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-8-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-8-bezahlseite-beispiel -shotStage 2 -seedDemo YES -showPaywall YES -shotOpen empty
-9-nachtbildschirm -shotStage 2 -seedDemo YES -shotOpen night
-9-nacht-klingelt -shotStage 2 -seedDemo YES -shotOpen ringing
-3-nacht-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4-morgen-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen morning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-6-verlauf-grosse-schrift -shotStage 2 -seedDemo YES -startTab trend -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-8-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-tagebuch-grosse-schrift -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-7-ich-grosse-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-nachtbildschirm-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen ringing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# 01 bis 18 heißen wie die Bilder des Entwurfs. Leere Zustände zuerst.
+light
+09-tagebuch-leer -shotStage 2 -seedDemo YES -startTab diary -shotOpen empty
+02-start-leer -shotStage 2 -seedDemo YES -shotOpen empty
+08-verlauf-leer -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty
+08-verlauf-gesperrt-beispiel -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotOpen empty
+11-bezahlseite-beispiel -shotStage 2 -seedDemo YES -showPaywall YES -shotOpen empty
+01-begruessung -shotStage 0
+01-einstieg-weckzeit -shotStage 0 -shotQuestion 1
+01-einstieg-schlafbedarf -shotStage 0 -shotQuestion 2
+01-plan -shotStage 1
+02-start -shotStage 2 -seedDemo YES -shotEvening YES
+02-start-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotEvening YES -shotSafety none
+02-abend -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen evening
+03-wecker -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
+04-nacht-gestellt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night
+04-nacht-ohne-wecker -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen nightFree
+05-es-klingelt -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing
+06-morgen-eintrag -shotStage 2 -seedDemo YES -shotOpen morning
+06-morgen-eintrag-offen -shotStage 2 -seedDemo YES -shotOpen morningOpen
+06-nacht-aendern -shotStage 2 -seedDemo YES -shotOpen edit
+06-nacht-nachtragen -shotStage 2 -seedDemo YES -shotOpen add
+07-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+08-verlauf -shotStage 2 -seedDemo YES -startTab trend
+08-verlauf-gesperrt -shotStage 2 -seedDemo YES -startTab trend -shotRange month
+08-verlauf-30-tage -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES
+08-verlauf-alle -shotStage 2 -seedDemo YES -startTab trend -shotRange all -shotPlus YES
+10-ich -shotStage 2 -seedDemo YES -startTab me
+10-ich-erinnerung -shotStage 2 -seedDemo YES -startTab me -shotPage reminder
+10-ich-plus -shotStage 2 -seedDemo YES -startTab me -shotPage plus
+10-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
+10-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
+11-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+02-start-franzoesisch -shotStage 2 -seedDemo YES -shotEvening YES -app.language fr
+06-morgen-franzoesisch -shotStage 2 -seedDemo YES -shotOpen morning -app.language fr
+10-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab me -app.language fr
+02-start-polnisch -shotStage 2 -seedDemo YES -shotEvening YES -app.language pl
+08-verlauf-polnisch -shotStage 2 -seedDemo YES -startTab trend -app.language pl
+11-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+13-start-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-start-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotEvening YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-morgen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen morning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-morgen-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotOpen morning -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-bezahlseite-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-wecker-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-nacht-gestellt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen night -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-es-klingelt-groesste-schrift -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen ringing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-tagebuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+08-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab trend -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-1-begruessung-dunkel -shotStage 0
-3-nacht-dunkel -shotStage 2 -seedDemo YES
-4-morgen-dunkel -shotStage 2 -seedDemo YES -shotOpen morning
-5-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary
-6-verlauf-gesperrt-dunkel -shotStage 2 -seedDemo YES -startTab trend -shotRange month
-6-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab trend
-7-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
-8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+12-start-dunkel -shotStage 2 -seedDemo YES -shotEvening YES
+01-begruessung-dunkel -shotStage 0
+03-wecker-dunkel -shotStage 2 -seedDemo YES -shotEvening YES -shotOpen settings
+06-morgen-dunkel -shotStage 2 -seedDemo YES -shotOpen morning
+07-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary
+08-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab trend
+08-verlauf-gesperrt-dunkel -shotStage 2 -seedDemo YES -startTab trend -shotRange month
+10-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+11-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

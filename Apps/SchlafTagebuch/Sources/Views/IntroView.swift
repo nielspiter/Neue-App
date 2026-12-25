@@ -12,7 +12,6 @@ struct IntroView: View {
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(SleepPlan.needKey) private var need = 450
     @State private var page: Int
-    @State private var shown = 0
 
     static let pages = 3
     static let needs = [420, 450, 480, 540]
@@ -33,12 +32,13 @@ struct IntroView: View {
 
     var body: some View {
         ScrollView {
-            Group {
+            VStack(alignment: .leading, spacing: 0) {
                 switch page {
                 case 0: welcome
                 case 1: wakeTime
                 default: sleepNeed
                 }
+                InlineAction { forward.padding(.top, 28) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 16)
@@ -47,17 +47,21 @@ struct IntroView: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .top, spacing: 0) { if page > 0 { topBar } }
         .bottomAction {
-            VStack(spacing: 10) {
-                if page == Self.pages - 1 {
-                    Text(priceLine).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(T("intro.next"), action: next).buttonStyle(MainButtonStyle())
-            }
+            forward
         }
         .coversStatusBar()
         .nachtBackground()
+    }
+
+    private var forward: some View {
+        VStack(spacing: 10) {
+            if page == Self.pages - 1 {
+                Text(priceLine).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(T("intro.next"), action: next).buttonStyle(MainButtonStyle())
+        }
     }
 
     private var topBar: some View {
@@ -75,33 +79,20 @@ struct IntroView: View {
         .background(Palette.ground)
     }
 
+    /// Ein Bild auf einer Linie: Der Ton wird lauter, dann steht die Sonne auf.
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Tintono").font(Typo.title(22)).foregroundStyle(Palette.ink)
+            Text("Tintono").font(Typo.title(24)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 24)
-            Text(SleepMath.clockLabel(minutesOfDay: 420))
-                .font(Typo.book(92)).monospacedDigit().foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .padding(.top, 72)
-                .accessibilityHidden(true)
-            StepRamp(levels: StepRamp.full, filled: shown, barWidth: 6)
-                .frame(height: 200)
-                .padding(.top, 20)
+                .padding(.top, 12)
+            RisingSun().padding(.top, 116)
             Text(T("intro.welcome"))
-                .font(Typo.title(28)).foregroundStyle(Palette.ink)
+                .font(Typo.scaled(36, weight: .semibold, limit: 42)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 36)
-        }
-        .task {
-            guard !UIAccessibility.isReduceMotionEnabled else {
-                shown = RampScale.bars
-                return
-            }
-            while shown < RampScale.bars, !Task.isCancelled {
-                withAnimation(.easeOut(duration: 0.12)) { shown += 1 }
-                try? await Task.sleep(nanoseconds: 45_000_000)
-            }
+                .padding(.top, 56)
+            Text(T("intro.welcome.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
         }
     }
 
@@ -113,12 +104,8 @@ struct IntroView: View {
             Text(T("intro.window.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
-            RampEditor(alarmMinutes: Binding(get: { hour * 60 + minute }, set: { hour = $0 / 60; minute = $0 % 60 }),
-                       window: $window, height: 130)
+            RampEditor(alarmMinutes: hour * 60 + minute, window: $window)
                 .padding(.top, 20)
-            Text(window > 0 ? T("home.ramp.caption", window) : T("window.off"))
-                .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .padding(.top, 10)
         }
     }
 
@@ -131,25 +118,14 @@ struct IntroView: View {
             VStack(spacing: 0) {
                 ForEach(Self.needs, id: \.self) { value in
                     let on = need == value
-                    Button { need = value } label: {
-                        HStack {
-                            Text(Self.needTitle(value)).font(Typo.text(18, bold: on))
-                            Spacer()
-                            if on { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.link) }
-                        }
-                        .foregroundStyle(Palette.ink)
-                        .frame(minHeight: 58)
-                        .contentShape(Rectangle())
-                        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    Button { need = value } label: { OptionRow(title: Self.needTitle(value), on: on) }
+                        .buttonStyle(.plain)
                 }
             }
             .padding(.top, 14)
             Text(T("plan.bed")).font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 32)
             Text(SleepMath.clockLabel(minutesOfDay: SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need)))
-                .font(Typo.book(56)).monospacedDigit().foregroundStyle(Palette.ink)
+                .font(.system(size: 56, weight: .light)).monospacedDigit().foregroundStyle(Palette.ink)
                 .contentTransition(.numericText())
                 .animation(.easeOut(duration: 0.2), value: need)
         }
@@ -168,6 +144,51 @@ struct IntroView: View {
         } else {
             SleepPlan.apply(hour: hour, minute: minute, window: window, need: need)
             onDone()
+        }
+    }
+}
+
+/// Begrüßungsbild: 13 Striche wachsen nacheinander, dann steigt die Sonne bis zur Höhe des letzten Strichs.
+struct RisingSun: View {
+    @State private var shown = 0
+    @State private var sun = 0.0
+    private static let strokes = 13
+
+    var body: some View {
+        GeometryReader { proxy in
+            let scale = min(1.2, proxy.size.width / 353)
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                HStack(alignment: .bottom, spacing: 7.5 * scale) {
+                    ForEach(0..<Self.strokes, id: \.self) { index in
+                        let tall = 12 + 142 * pow(Double(index) / 12, 1.15)
+                        Capsule().fill(Palette.accent)
+                            .frame(width: 6 * scale, height: index < shown ? CGFloat(tall) * scale : 0)
+                    }
+                }
+                .padding(.bottom, 7.5)
+                HStack {
+                    Spacer(minLength: 0)
+                    SunShape(visible: sun).fill(Palette.accent).frame(width: 166 * scale, height: 166 * scale)
+                }
+                .padding(.bottom, 7.5)
+                Capsule().fill(Palette.ink).frame(height: 2.5)
+            }
+        }
+        .frame(height: 176)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+        .task {
+            guard !UIAccessibility.isReduceMotionEnabled else {
+                shown = Self.strokes
+                sun = 0.86
+                return
+            }
+            while shown < Self.strokes, !Task.isCancelled {
+                withAnimation(.easeOut(duration: 0.15)) { shown += 1 }
+                try? await Task.sleep(nanoseconds: 55_000_000)
+            }
+            withAnimation(.easeOut(duration: 0.5)) { sun = 0.86 }
         }
     }
 }

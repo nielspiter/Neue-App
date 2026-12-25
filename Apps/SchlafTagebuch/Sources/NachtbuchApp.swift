@@ -24,7 +24,7 @@ struct NachtbuchApp: App {
             .environment(engine)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
-            .tint(Palette.accent)
+            .tint(Palette.ink)
             .id(language)
             .task { await core.purchases.loadProducts() }
             .onChange(of: language) { _, code in

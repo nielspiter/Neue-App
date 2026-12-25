@@ -10,7 +10,8 @@ enum AlarmSettings {
     static let hourKey = "nacht.alarm.hour"
     static let minuteKey = "nacht.alarm.minute"
     static let windowKey = "nacht.alarm.window"
-    static let enabledKey = "nacht.alarm.enabled"
+    /// Früherer Schalter „Wecker an“. Wird nicht mehr gelesen, nur beim Löschen aller Daten entfernt.
+    static let legacyEnabledKey = "nacht.alarm.enabled"
     static let snoozeKey = "nacht.alarm.snooze"
     static let soundKey = "nacht.alarm.sound"
     static let vibrateKey = "nacht.alarm.vibrate"
@@ -25,7 +26,7 @@ enum AlarmSettings {
     /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
     static let maxWindow = 40
 
-    static let all = [hourKey, minuteKey, windowKey, enabledKey, snoozeKey, soundKey, vibrateKey,
+    static let all = [hourKey, minuteKey, windowKey, legacyEnabledKey, snoozeKey, soundKey, vibrateKey,
                       reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey, eveningKey]
 }
 
@@ -439,7 +440,8 @@ enum BedtimeReminder {
 
     /// Beim Start und nach einem Sprachwechsel: Text erneuern; wurde die Erlaubnis in iOS entzogen, Schalter aus.
     static func refresh(defaults: UserDefaults = .standard) async {
-        guard defaults.bool(forKey: AlarmSettings.reminderKey) else { return }
+        // Bildschirmfotos zeigen den eingeschalteten Zustand, ohne dass iOS etwas erlaubt hat.
+        guard defaults.bool(forKey: AlarmSettings.reminderKey), !defaults.bool(forKey: "seedDemo") else { return }
         guard await Reminders.isAuthorized() else {
             disable(defaults: defaults)
             return

@@ -2,16 +2,22 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Tagebuch: je Monat ein Band aus Strichen (ein Tag, ein Strich, Höhe = Gefühl am Morgen), darunter die Nächte.
+/// Tagebuch: oben zwei Wochen als Sonnen, darunter jede Nacht als Linie auf einer gemeinsamen Zeitachse. Alle Tage gratis.
 struct DiaryView: View {
-    let onOpen: (Night) -> Void
-    /// Nacht nachtragen; bekommt die Tage, die schon einen Eintrag haben.
-    let onAdd: ([Date]) -> Void
+    /// Gerade gespeicherte Nacht: Ihre Linie wächst einmal.
+    var fresh: UUID?
+    /// Öffnet eine Nacht oder eine nachzutragende.
+    let onEdit: (MorningDraft) -> Void
+    let onNight: () -> Void
 
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var isBig: Bool { typeSize.isAccessibilitySize }
     private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
+
+    /// Der Satz zur Sonne steht nur da, bis man das Zeichen kennt.
+    static let explainsUntil = 3
 
     struct MonthGroup: Identifiable {
         let start: Date
@@ -19,141 +25,336 @@ struct DiaryView: View {
         var id: Date { start }
     }
 
-    private var months: [MonthGroup] {
+    private func months(_ nights: [Night]) -> [MonthGroup] {
         let calendar = Calendar.current
-        let groups = Dictionary(grouping: finished) { night in
+        let groups = Dictionary(grouping: nights) { night in
             calendar.dateInterval(of: .month, for: night.wakeTime ?? night.bedtime)?.start ?? night.bedtime
         }
         return groups.keys.sorted(by: >).map { MonthGroup(start: $0, nights: groups[$0] ?? []) }
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) {
-                        PageTitle(T("tab.diary")).fixedSize()
-                        Spacer(minLength: 12)
-                        if !finished.isEmpty { addButton.fixedSize() }
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageTitle(T("tab.diary"))
-                        if !finished.isEmpty { addButton }
-                    }
-                }
-                if finished.isEmpty { empty }
-                ForEach(months) { month in
-                    Text(month.start.local(.dateTime.month(.wide).year())).font(Typo.title(21))
-                        .padding(.top, 22)
-                    Text(T("trend.feeling")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                    MonthBand(month: month.start, nights: month.nights.map(\.facts)).padding(.top, 14).padding(.bottom, 12)
-                    ForEach(month.nights) { night in row(night) }
-                }
-                if !finished.isEmpty {
-                    Text(T("diary.foot")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 14)
-                }
+        let finished = self.finished
+        Group {
+            if finished.isEmpty {
+                ScrollView { empty }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .bottomAction { emptyActions }
+            } else {
+                ScrollView { filled(finished) }.softBottom()
             }
-            .padding(.horizontal, Metrics.side)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
         }
-        .softBottom()
         .nachtBackground()
     }
 
-    private var addButton: some View {
-        Button { onAdd(finished.compactMap(\.wakeTime)) } label: {
-            Text(T("diary.add.text")).font(Typo.text(16, bold: true)).foregroundStyle(Palette.link).frame(minHeight: 44)
+    private func title(_ add: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                PageTitle(T("tab.diary")).fixedSize()
+                Spacer(minLength: 0)
+                if add { addButton }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("tab.diary"))
+                if add { addButton }
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("diary.add"))
+        .frame(minHeight: 44)
     }
+
+    private var addButton: some View {
+        WordButton(text: T("diary.add.text")) { onEdit(.missed(existing: finished.compactMap(\.wakeTime))) }
+            .accessibilityLabel(T("diary.add"))
+    }
+
+    // MARK: Leer
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            StepRamp(levels: StepRamp.full, color: Palette.hollow, barWidth: 6, hollow: true).frame(height: 110).padding(.bottom, 20)
-            PageTitle(T("diary.empty.title"), size: 21)
-            Text(T("diary.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+        VStack(alignment: .leading, spacing: 0) {
+            title(false)
+            EmptyNight().padding(.top, 64)
+            PageTitle(T("diary.empty.title"), size: 28).padding(.top, 44)
+            Text(T("diary.empty.body")).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(T("diary.add")) { onAdd([]) }.buttonStyle(QuietButtonStyle()).padding(.top, 16)
+                .padding(.top, 10)
+            InlineAction { emptyActions.padding(.top, 24) }
         }
-        .padding(.top, 48)
+        .padding(.horizontal, Metrics.side)
+        .padding(.top, 8)
+        .padding(.bottom, 28)
     }
 
-    private func row(_ night: Night) -> some View {
-        let day = night.wakeTime ?? night.bedtime
-        let notes = night.notes.map(\.title).joined(separator: ", ")
-        let inBed = night.inBed.map(SleepMath.durationText) ?? "–"
-        return Button { onOpen(night) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    Text(day.local(.dateTime.day(.defaultDigits))).font(Typo.book(24)).monospacedDigit().foregroundStyle(Palette.ink)
-                }
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: typeSize.isAccessibilitySize ? 76 : 44, alignment: .leading)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(inBed).font(Typo.text(18, bold: true)).monospacedDigit().foregroundStyle(Palette.ink)
-                    Text([times(night), notes].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.leading)
+    private var emptyActions: some View {
+        VStack(spacing: 6) {
+            Button(T("diary.empty.go"), action: onNight).buttonStyle(MainButtonStyle())
+            Button(T("diary.add")) { onEdit(.missed(existing: [])) }.buttonStyle(TextButtonStyle())
+        }
+    }
+
+    // MARK: Gefüllt
+
+    private func filled(_ finished: [Night]) -> some View {
+        let axis = NightLine.axis(BedSpan.nights(finished.map(\.facts), short: true))
+        let groups = months(finished)
+        let current = Calendar.current.dateInterval(of: .month, for: .now)?.start
+        return LazyVStack(alignment: .leading, spacing: 0) {
+            title(true)
+            // Bei sehr großer Schrift genügt die Liste, sie zeigt dieselben Nächte.
+            if !isBig {
+                DiaryCalendar(nights: finished, onEdit: onEdit).padding(.top, 12)
+                if finished.count <= Self.explainsUntil {
+                    Text(T("diary.legend")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
                 }
-                Spacer(minLength: 8)
-                FeelingMark(value: night.feeling, height: 26)
             }
-            .padding(.vertical, 11)
-            .frame(minHeight: 68)
+            ForEach(groups) { group in
+                // Der laufende Monat steht schon über dem Kalender.
+                if isBig || group.start != current {
+                    Text(group.start.local(.dateTime.month(.wide).year())).font(Typo.title(21))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 26).padding(.bottom, 12)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
+                    Color.clear.frame(height: 22)
+                }
+                ForEach(group.nights) { night in row(night, axis: axis) }
+            }
+            Hairline()
+            Text(T("diary.foot")).font(Typo.text(14)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+        }
+        .padding(.horizontal, Metrics.side)
+        .padding(.top, 8)
+        .padding(.bottom, 28)
+    }
+
+    private func row(_ night: Night, axis: ClosedRange<Double>) -> some View {
+        Button { onEdit(MorningDraft(night: night)) } label: {
+            Group {
+                if isBig { bigRow(night) } else { lineRow(night, axis: axis) }
+            }
             .contentShape(Rectangle())
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .overlay(alignment: .top) { Hairline() }
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(night))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onEdit(MorningDraft(night: night)) }
     }
 
-    private func times(_ night: Night) -> String {
-        "\(night.bedtime.local(date: .omitted, time: .shortened))–\(night.wakeTime?.local(date: .omitted, time: .shortened) ?? "")"
+    private func lineRow(_ night: Night, axis: ClosedRange<Double>) -> some View {
+        let day = night.wakeTime ?? night.bedtime
+        let span = BedSpan.nights([night.facts], short: true).first
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(day.local(.dateTime.weekday(.abbreviated))).font(Typo.scaled(15, weight: .regular, limit: 20)).foregroundStyle(Palette.muted)
+                Text(day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(24, weight: .regular, limit: 30)).monospacedDigit()
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .frame(width: 34, alignment: .leading)
+            VStack(alignment: .leading, spacing: 6) {
+                if let span {
+                    NightLine(start: span.start, end: span.end, feeling: night.feeling, axis: axis, grows: night.id == fresh)
+                }
+                Text(detail(night)).font(Typo.scaled(14, weight: .regular)).monospacedDigit().foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(duration(night)).font(Typo.scaled(17, weight: .semibold, limit: 24)).monospacedDigit().fixedSize()
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.vertical, 14)
+        .frame(minHeight: 102)
+    }
+
+    private func bigRow(_ night: Night) -> some View {
+        let day = night.wakeTime ?? night.bedtime
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(day.local(.dateTime.weekday(.wide).day())).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                Text(duration(night) + ", " + Feeling.title(night.feeling)).font(Typo.text(16)).foregroundStyle(Palette.ink)
+                Text(detail(night)).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            RowArrow()
+        }
+        .padding(.vertical, 16)
+    }
+
+    private func duration(_ night: Night) -> String { night.inBed.map { SleepMath.durationText($0) } ?? "–" }
+
+    private func detail(_ night: Night) -> String {
+        let from = night.bedtime.local(date: .omitted, time: .shortened)
+        let to = night.wakeTime?.local(date: .omitted, time: .shortened) ?? ""
+        let notes = night.notes.map(\.title).joined(separator: ", ")
+        return [from + "–" + to, notes].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    private func spoken(_ night: Night) -> String {
+        let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.wide).day().month(.wide))
+        return [day, Feeling.title(night.feeling), duration(night), detail(night)].joined(separator: ", ")
     }
 }
 
-/// Ein Monat als Reihe von Strichen: je Tag einer, so hoch wie das Gefühl an diesem Morgen. Tage ohne Angabe bleiben Punkte.
-struct MonthBand: View {
-    let month: Date
-    let nights: [NightFacts]
-    var height: CGFloat = 72
+/// Laufende und letzte Woche als Sonnen; „Ganzer Monat“ klappt den vollen Monat auf, auch frühere.
+struct DiaryCalendar: View {
+    let nights: [Night]
+    let onEdit: (MorningDraft) -> Void
+    @State private var expanded = false
+    @State private var shownMonth: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Gefühl je Tag des Monats (0 = keine Angabe). Liegen zwei Einträge auf einem Tag, zählt der spätere.
-    static func levels(month: Date, nights: [NightFacts], calendar: Calendar = .current) -> [Int] {
-        let count = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
-        var levels = Array(repeating: 0, count: count)
-        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
-            guard let wake = night.wakeTime, calendar.isDate(wake, equalTo: month, toGranularity: .month) else { continue }
-            levels[calendar.component(.day, from: wake) - 1] = max(0, min(5, night.feeling))
-        }
-        return levels
+    /// Volle Wochen um den heutigen Tag: letzte und laufende.
+    static func twoWeeks(today: Date, calendar: Calendar) -> [Date?] {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: today)?.start,
+              let first = calendar.date(byAdding: .day, value: -7, to: week) else { return [] }
+        return (0..<14).map { calendar.date(byAdding: .day, value: $0, to: first) }
     }
 
+    /// Alle Tage eines Monats, vorn mit leeren Plätzen bis zum richtigen Wochentag.
+    static func wholeMonth(_ month: Date, calendar: Calendar) -> [Date?] {
+        guard let start = calendar.dateInterval(of: .month, for: month)?.start,
+              let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
+        let lead = (calendar.component(.weekday, from: start) - calendar.firstWeekday + 7) % 7
+        let days = (0..<count).map { calendar.date(byAdding: .day, value: $0, to: start) }
+        return [Date?](repeating: nil, count: lead) + days
+    }
+
+    /// Nacht je Tag des Aufstehens. Liegen zwei auf einem Tag, zählt die spätere.
+    static func byDay(_ nights: [Night], calendar: Calendar) -> [Date: Night] {
+        var result: [Date: Night] = [:]
+        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
+            if let wake = night.wakeTime { result[calendar.startOfDay(for: wake)] = night }
+        }
+        return result
+    }
+
+    private var calendar: Calendar {
+        var calendar = Calendar.current
+        calendar.locale = AppSprache.locale
+        return calendar
+    }
+
+    private func start(of date: Date) -> Date { calendar.dateInterval(of: .month, for: date)?.start ?? date }
+
     var body: some View {
-        let levels = Self.levels(month: month, nights: nights)
-        GeometryReader { proxy in
-            let step = (proxy.size.width - 6) / CGFloat(max(levels.count - 1, 1))
-            ForEach(levels.indices, id: \.self) { index in
-                let on = levels[index] > 0
-                let tall = on ? height * CGFloat(levels[index]) / 5 : 4
-                NightStroke(color: on ? Palette.accent : Palette.quiet)
-                    .frame(width: on ? 6 : 4, height: tall)
-                    .position(x: 3 + step * CGFloat(index), y: height - tall / 2)
-            }
-            ForEach([1, 8, 15, 22, 29].filter { $0 <= levels.count }, id: \.self) { day in
-                Text("\(day)")
-                    .font(Typo.scaled(13, weight: .regular, limit: 17)).monospacedDigit().foregroundStyle(Palette.muted)
-                    .fixedSize()
-                    .position(x: 3 + step * CGFloat(day - 1), y: height + 16)
+        // Jede Minute geprüft: Nach Mitternacht rückt der dunkle Tag weiter.
+        TimelineView(.everyMinute) { timeline in
+            let calendar = self.calendar
+            let today = calendar.startOfDay(for: timeline.date)
+            let month = shownMonth ?? start(of: today)
+            let days = expanded ? Self.wholeMonth(month, calendar: calendar) : Self.twoWeeks(today: today, calendar: calendar)
+            VStack(alignment: .leading, spacing: 10) {
+                header(month: expanded ? month : start(of: today), today: today)
+                grid(days: days, today: today)
             }
         }
-        .frame(height: height + 26)
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("trend.feeling"))
-        .accessibilityValue(SleepMath.averageFeeling(nights).map { T("trend.feeling.value", $0.oneDecimal) } ?? "–")
+    }
+
+    private func header(month: Date, today: Date) -> some View {
+        let sameYear = calendar.isDate(month, equalTo: today, toGranularity: .year)
+        let style: Date.FormatStyle = sameYear ? .dateTime.month(.wide) : .dateTime.month(.wide).year()
+        let name = month.local(style)
+        return HStack(spacing: 4) {
+            Text(name).font(Typo.title(21)).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            if expanded {
+                arrow("chevron.left", T("diary.month.before"), by: -1, from: month, enabled: month > earliest)
+                arrow("chevron.right", T("diary.month.after"), by: 1, from: month, enabled: month < start(of: today))
+            }
+            Spacer(minLength: 8)
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                    expanded.toggle()
+                    shownMonth = nil
+                }
+            } label: {
+                HStack(spacing: 7) {
+                    Text(expanded ? T("diary.month.less") : T("diary.month.all")).font(Typo.scaled(17, weight: .regular, limit: 22))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold))
+                }
+                .foregroundStyle(Palette.muted)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var earliest: Date { start(of: nights.compactMap(\.wakeTime).min() ?? .now) }
+
+    private func arrow(_ symbol: String, _ label: String, by value: Int, from month: Date, enabled: Bool) -> some View {
+        Button { shownMonth = calendar.date(byAdding: .month, value: value, to: month) } label: {
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(enabled ? Palette.ink : Palette.quiet)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    private func grid(days: [Date?], today: Date) -> some View {
+        let entries = Self.byDay(nights, calendar: calendar)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+        return LazyVGrid(columns: columns, spacing: 0) {
+            ForEach(Self.weekdays(calendar), id: \.offset) { item in
+                Text(item.element).font(Typo.scaled(13, weight: .regular, limit: 17)).foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .accessibilityHidden(true)
+            }
+            ForEach(days.indices, id: \.self) { index in
+                if let day = days[index] {
+                    cell(day, night: entries[day], today: today)
+                } else {
+                    Color.clear.frame(height: 60)
+                }
+            }
+        }
+    }
+
+    /// Kurze Wochentage, beginnend mit dem ersten Tag der Woche.
+    static func weekdays(_ calendar: Calendar) -> [(offset: Int, element: String)] {
+        let names = calendar.shortStandaloneWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        return (0..<names.count).map { (offset: $0, element: names[($0 + first) % names.count]) }
+    }
+
+    @ViewBuilder
+    private func cell(_ day: Date, night: Night?, today: Date) -> some View {
+        if day > today {
+            number(day, color: Palette.horizon, isToday: false)
+                .frame(maxWidth: .infinity).frame(height: 60, alignment: .bottom)
+                .accessibilityHidden(true)
+        } else {
+            Button { onEdit(night.map { MorningDraft(night: $0) } ?? .missed(on: day)) } label: {
+                VStack(spacing: 4) {
+                    SunMark(night?.feeling ?? 0, radius: 11, horizon: night == nil ? Palette.line : Palette.horizon, width: 32)
+                    number(day, color: Palette.muted, isToday: day == today)
+                }
+                .frame(maxWidth: .infinity).frame(height: 60, alignment: .bottom)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(day.local(.dateTime.weekday(.wide).day().month(.wide)))
+            .accessibilityValue(night.map { Feeling.title($0.feeling) } ?? T("diary.day.missing"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onEdit(night.map { MorningDraft(night: $0) } ?? .missed(on: day)) }
+        }
+    }
+
+    private func number(_ day: Date, color: Color, isToday: Bool) -> some View {
+        Text(day.local(.dateTime.day(.defaultDigits)))
+            .font(Typo.scaled(14, weight: isToday ? .semibold : .regular, limit: 17)).monospacedDigit()
+            .foregroundStyle(isToday ? Palette.onPick : color)
+            .frame(width: 30, height: 21)
+            .background(isToday ? Palette.pick : .clear, in: Capsule())
     }
 }

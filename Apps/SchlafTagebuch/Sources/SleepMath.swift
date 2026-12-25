@@ -129,6 +129,13 @@ enum SleepMath {
         return date.local(date: .omitted, time: .shortened)
     }
 
+    /// Volle Stunde kurz, z. B. „0 Uhr“ oder „12 AM“.
+    static func hourLabel(_ hour: Int, calendar: Calendar = .current) -> String {
+        let h = ((hour % 24) + 24) % 24
+        guard let date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: h)) else { return "\(h)" }
+        return date.local(.dateTime.hour())
+    }
+
     /// Minuten ab 18:00 als Uhrzeit, z. B. 327 → „23:27“.
     static func clockText(eveningMinutes: Int) -> String {
         clockText(minutesOfDay: (eveningMinutes + 18 * 60) % (24 * 60))
@@ -199,6 +206,18 @@ enum AlarmPlan {
     }
 }
 
+extension AlarmPlan {
+    /// Ab 30 Minuten vor dem ersten leisen Ton heißt der Knopf der Nacht „Ich bin wach“ statt „Wecker ausschalten“.
+    static func isNearlyMorning(at now: Date, alarm: Date, windowMinutes: Int) -> Bool {
+        now >= windowStart(alarm: alarm, windowMinutes: windowMinutes).addingTimeInterval(-30 * 60)
+    }
+
+    /// Der Ton wird noch lauter; ab der Weckzeit ist er voll laut.
+    static func isRising(at now: Date, alarm: Date, windowMinutes: Int) -> Bool {
+        now < alarm && isRinging(at: now, alarm: alarm, windowMinutes: windowMinutes)
+    }
+}
+
 /// Rechnung der Weckrampe: 20 Striche zu je zwei Minuten vor der Weckzeit. Nur die Striche im sanften Fenster steigen an.
 enum RampScale {
     static let bars = 20
@@ -217,14 +236,6 @@ enum RampScale {
     static func window(atShare share: Double) -> Int {
         let bar = ((1 - min(1, max(0, share))) * Double(bars)).rounded()
         return Int(bar) * minutesPerBar
-    }
-
-    /// Neue Weckzeit (Minuten ab Mitternacht) beim Ziehen am rechten Griff: je 9 Punkt fünf Minuten.
-    static func alarm(from minutes: Int, dragged points: Double) -> Int {
-        let steps = Int((points / 9).rounded())
-        // Auf volle fünf Minuten einrasten, sobald gezogen wird.
-        let base = steps == 0 ? minutes : Int((Double(minutes) / 5).rounded()) * 5
-        return ((base + steps * 5) % 1440 + 1440) % 1440
     }
 }
 

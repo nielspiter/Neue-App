@@ -53,9 +53,68 @@ final class WakeTests: XCTestCase {
         XCTAssertEqual(RampScale.level(bar: 10, window: 20), 0.1, accuracy: 0.001)
         XCTAssertEqual(RampScale.level(bar: 19, window: 20), 1)
         XCTAssertEqual(RampScale.level(bar: 19, window: 0), 0)
-        XCTAssertEqual(RampScale.alarm(from: 420, dragged: 18), 430)
-        XCTAssertEqual(RampScale.alarm(from: 0, dragged: -9), 1435)
-        XCTAssertEqual(RampScale.alarm(from: 423, dragged: 1), 423)
+    }
+
+    func testRampDrawingMatchesTheSound() {
+        let none = StepRamp.levels(window: 0)
+        XCTAssertEqual(none.count, RampScale.bars)
+        XCTAssertEqual(none.last, 1, "Ohne Anlauf klingt nur der letzte Strich")
+        XCTAssertEqual(none.dropLast().max(), 0)
+        for window in stride(from: 0, through: AlarmSettings.maxWindow, by: 2) {
+            let covered = RampGeometry.covered(window: window, width: 353)
+            XCTAssertFalse(covered.contains(RampScale.bars - 1), "Der letzte Strich bleibt sichtbar: \(window)")
+            XCTAssertLessThanOrEqual(covered.count, 3)
+            XCTAssertGreaterThanOrEqual(RampGeometry.handleX(window: window, width: 353), 15)
+        }
+        XCTAssertEqual(ToneSun.filled(share: 0), 1)
+        XCTAssertEqual(ToneSun.filled(share: 0.75), 13)
+        XCTAssertEqual(ToneSun.filled(share: 1), ToneSun.strokes)
+    }
+
+    func testSunRisesWithTheFeeling() {
+        XCTAssertEqual(SunShape.visible(0), 0)
+        XCTAssertEqual(SunShape.visible(5), 1)
+        XCTAssertEqual(SunShape.visible(4.5), 0.89, accuracy: 0.001)
+        let heights = (0...5).map { SunShape.visible(Double($0)) }
+        XCTAssertEqual(heights, heights.sorted())
+        let area = CGRect(x: 0, y: 0, width: 56, height: 56)
+        XCTAssertTrue(SunShape(visible: 0).path(in: area).isEmpty)
+        for feeling in 1...5 {
+            let share = SunShape.visible(Double(feeling))
+            let box = SunShape(visible: share).path(in: area).boundingRect
+            XCTAssertEqual(box.maxY, 56, accuracy: 0.5, "Steht auf dem Horizont: \(feeling)")
+            XCTAssertEqual(box.height, 56 * CGFloat(share), accuracy: 0.5, "Sichtbare Höhe: \(feeling)")
+        }
+    }
+
+    func testDayAboveTheClockFollowsMidnight() {
+        let alarm = date(14, 7, 0)
+        let weekday = alarm.local(.dateTime.weekday(.wide))
+        XCTAssertEqual(NightHomeView.dayTitle(alarm: alarm, now: date(13, 23, 0), calendar: calendar), T("home.day.tomorrow", weekday))
+        XCTAssertEqual(NightHomeView.dayTitle(alarm: alarm, now: date(14, 0, 30), calendar: calendar), T("home.day.today", weekday))
+    }
+
+    func testNightButtonAndRisingLineFollowTheTime() {
+        let alarm = date(14, 7, 0)
+        XCTAssertFalse(AlarmPlan.isNearlyMorning(at: date(14, 6, 9), alarm: alarm, windowMinutes: 20))
+        XCTAssertTrue(AlarmPlan.isNearlyMorning(at: date(14, 6, 10), alarm: alarm, windowMinutes: 20))
+        XCTAssertFalse(AlarmPlan.isRising(at: date(14, 6, 39), alarm: alarm, windowMinutes: 20))
+        XCTAssertTrue(AlarmPlan.isRising(at: date(14, 6, 55), alarm: alarm, windowMinutes: 20))
+        XCTAssertFalse(AlarmPlan.isRising(at: alarm, alarm: alarm, windowMinutes: 20), "Ab der Weckzeit ist der Ton voll laut")
+    }
+
+    func testDemoNightsReplaceWhatWasThere() throws {
+        let context = try store()
+        context.insert(Night(bedtime: date(1, 3, 33)))
+        try context.save()
+        let now = date(26, 12, 0)
+        let all = DemoNights.month.compactMap { $0 }.count + DemoNights.older.count
+        DemoNights.insert(into: context, now: now, calendar: calendar)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), all)
+        DemoNights.insert(into: context, skipping: 1, now: now, calendar: calendar)
+        let nights = try context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)]))
+        XCTAssertEqual(nights.count, all - 1)
+        XCTAssertEqual(nights.first?.wakeTime, date(26, 8, 20), "Am Vorabend endete die zweitjüngste Beispielnacht heute Morgen")
     }
 
     // MARK: Neustart in der Nacht
@@ -113,6 +172,8 @@ final class WakeTests: XCTestCase {
         let engine = AlarmEngine(plansBackups: false)
         engine.start(alarm: nil, windowMinutes: 0)
         XCTAssertTrue(engine.isRunning)
+        XCTAssertNil(engine.currentAlarm)
+        XCTAssertNil(NightState.load()?.alarm)
         XCTAssertFalse(engine.isHoldingAwake)
         engine.stop()
     }
@@ -222,8 +283,12 @@ final class WakeTests: XCTestCase {
         XCTAssertEqual(spans.map(\.start), [4, 6.5])
         XCTAssertEqual(spans.map(\.end), [12, 13])
         XCTAssertEqual(spans.map(\.isLast), [false, true])
-        XCTAssertEqual(BedSpan.domain(spans), 3...16)
-        XCTAssertEqual(BedSpan.ticks(3...16).map { (Int($0) + 18) % 24 }, [22, 0, 3, 6, 9])
+        XCTAssertEqual(spans.map(\.isEarly), [true, false])
+        XCTAssertEqual(NightLine.axis(spans), 4...15)
+        XCTAssertEqual(NightLine.axis([]), 4...15)
+        let axis = NightColumns.axis(spans)
+        XCTAssertLessThan(axis.lowerBound, 4)
+        XCTAssertGreaterThan(axis.upperBound, 13)
         XCTAssertEqual(BedSpan.months([late, early], calendar: calendar).first?.start, 5.25)
     }
 
@@ -295,7 +360,6 @@ final class WakeTests: XCTestCase {
         SleepPlan.apply(hour: 6, minute: 30, window: 10, need: 480, defaults: defaults)
         XCTAssertEqual(defaults.integer(forKey: AlarmSettings.hourKey), 6)
         XCTAssertEqual(defaults.integer(forKey: AlarmSettings.windowKey), 10)
-        XCTAssertTrue(defaults.bool(forKey: AlarmSettings.enabledKey))
         // 6:30 − 8 h − 15 min = 22:15, Erinnerung 15 Minuten davor.
         XCTAssertEqual(defaults.integer(forKey: AlarmSettings.reminderHourKey), 22)
         XCTAssertEqual(defaults.integer(forKey: AlarmSettings.reminderMinuteKey), 0)

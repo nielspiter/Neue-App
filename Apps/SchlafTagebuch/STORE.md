@@ -36,7 +36,7 @@ Betrag, weil dort in Pfund und Złoty abgerechnet wird. Ändert sich der Preis, 
 
 **Werbetext (143):** Abends „Gute Nacht“, morgens ein Glockenton, der langsam lauter wird. Danach in Sekunden eintragen, wie die Nacht war. Ohne Messen, ohne Konto.
 
-**Beschreibung (3665):**
+**Beschreibung (3657):**
 
 Tintono ist ein Schlaf-Tagebuch mit sanftem Wecker. Abends tippen Sie auf „Gute Nacht“, morgens weckt Sie ein Glockenton, der langsam lauter wird. Danach tragen Sie in wenigen Sekunden ein, wie Sie geschlafen haben. Tintono misst nichts, es zeigt nur, was Sie selbst eintragen. Ihre Einträge bleiben auf Ihrem iPhone.
 
@@ -44,7 +44,7 @@ ABENDS
 • „Gute Nacht“ mit einem Tipp auf der Startseite.
 • Auf Wunsch kurz festhalten, wie der Abend war: Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm. Überspringen geht immer.
 • Eine Erinnerung zur Schlafenszeit, passend zu Ihrer Weckzeit und Ihrem Schlafbedarf.
-• Lieber ohne Wecker? Dann einfach „Ohne Wecker, nur Tagebuch“.
+• Lieber ohne Wecker? Dann einfach „Heute ohne Wecker“.
 
 SANFTER WECKER
 • Sie wählen die Weckzeit und ein Fenster bis 40 Minuten. Im Fenster beginnt der Ton leise und wird bis zur Weckzeit voll laut. Oder ganz ohne Anlauf, genau zur Weckzeit.
@@ -58,7 +58,7 @@ MORGENS
 
 TAGEBUCH UND VERLAUF
 • Das Tagebuch zeigt jede Nacht mit Zeit im Bett, Gefühl und Abend-Notizen.
-• Der Verlauf zeigt Ihre Bettzeiten als Balken, die durchschnittliche Zeit im Bett, Ihr Gefühl im Schnitt und wie gleichmäßig Sie ins Bett gehen.
+• Der Verlauf zeigt Ihre Bettzeiten als Linien, die durchschnittliche Zeit im Bett, Ihr Gefühl im Schnitt und wie gleichmäßig Sie ins Bett gehen.
 • Abend-Notizen im Vergleich (Plus), zum Beispiel: „Nächte mit Kaffee: Gefühl 2,9 statt 3,8“. Das ist ein Zusammenhang in Ihren Einträgen, keine Ursache.
 
 FÜR DEN ARZTTERMIN
@@ -93,7 +93,7 @@ Nutzungsbedingungen (Apple-Standard): https://www.apple.com/legal/internet-servi
 
 **Werbetext (146):** Tap “Good night” in the evening, wake to bells that slowly get louder, then note how you slept in seconds. Nothing is measured, no account needed.
 
-**Beschreibung (3465):**
+**Beschreibung (3462):**
 
 Tintono is a sleep diary with a gentle alarm. In the evening you tap “Good night”; in the morning a bell sound wakes you, slowly getting louder. Then you note how you slept in a few seconds. Tintono measures nothing – it only shows what you enter yourself. Everything stays on your iPhone.
 
@@ -101,7 +101,7 @@ IN THE EVENING
 • “Good night” with one tap on the start page.
 • If you like, note how your evening was: coffee, alcohol, exercise, stress, a late meal, screen time. You can always skip it.
 • A bedtime reminder that fits the sleep plan you set up with a few questions.
-• Rather go without an alarm? Choose “No alarm, diary only”.
+• Rather go without an alarm? Choose “No alarm tonight”.
 
 GENTLE ALARM
 • Pick your latest wake-up time and a window of up to 40 minutes. Within the window, the “Morning bells” sound starts quietly and reaches full volume at your alarm time. Or skip the window and wake exactly on time.
@@ -115,7 +115,7 @@ IN THE MORNING
 
 DIARY AND HISTORY
 • The diary shows every night with time in bed, how you felt and your evening notes.
-• History shows your bedtimes as bars, your average time in bed, your average rating and how regular your bedtime is.
+• History shows your bedtimes as lines, your average time in bed, your average rating and how regular your bedtime is.
 • Evening notes compared (Plus), for example: “Nights with coffee: 2.9 instead of 3.8”. This is a pattern in your entries, not a cause.
 
 FOR YOUR DOCTOR’S APPOINTMENT
@@ -150,7 +150,7 @@ Terms of use (Apple standard): https://www.apple.com/legal/internet-services/itu
 
 **Werbetext (151):** Le soir, « Bonne nuit ». Le matin, des cloches dont le son monte doucement. Puis notez votre nuit en quelques secondes. Rien n’est mesuré, sans compte.
 
-**Beschreibung (3915):**
+**Beschreibung (3907):**
 
 Tintono est un journal du sommeil avec un réveil en douceur. Le soir, vous touchez « Bonne nuit » ; le matin, un son de cloches vous réveille en montant doucement. Ensuite, vous notez en quelques secondes comment vous avez dormi. Tintono ne mesure rien : il affiche seulement ce que vous saisissez. Tout reste sur votre iPhone.
 
@@ -158,7 +158,7 @@ LE SOIR
 • « Bonne nuit » d’un seul geste sur la page d’accueil.
 • Si vous le souhaitez, notez votre soirée : café, alcool, sport, stress, repas tardif, écrans. Vous pouvez toujours passer cette étape.
 • Un rappel du coucher, adapté au plan de sommeil établi en quelques questions.
-• Envie de vous passer de réveil ? Choisissez « Sans réveil, journal seulement ».
+• Envie de vous passer de réveil ? Choisissez « Sans réveil cette nuit ».
 
 RÉVEIL EN DOUCEUR
 • Choisissez l’heure de réveil au plus tard et une fenêtre de 0 à 40 minutes. Dans cette fenêtre, le son « Cloches du matin » démarre tout bas et atteint son plein volume à l’heure du réveil. Ou sans montée progressive, pile à l’heure.
@@ -172,7 +172,7 @@ LE MATIN
 
 JOURNAL ET HISTORIQUE
 • Le journal affiche chaque nuit avec le temps passé au lit, votre ressenti et vos notes du soir.
-• L’historique montre vos heures au lit sous forme de barres, le temps moyen au lit, votre ressenti moyen et la régularité de votre heure de coucher.
+• L’historique montre vos heures au lit sous forme de lignes, le temps moyen au lit, votre ressenti moyen et la régularité de votre heure de coucher.
 • Notes du soir comparées (Plus), par exemple : « Nuits avec café : 2,9 au lieu de 3,8 ». C’est une tendance dans vos saisies, pas une cause.
 
 POUR VOTRE RENDEZ-VOUS MÉDICAL
@@ -207,7 +207,7 @@ Conditions d’utilisation (standard Apple) : https://www.apple.com/legal/intern
 
 **Werbetext (152):** Por la noche, «Buenas noches». Por la mañana, unas campanas que suben poco a poco. Luego anota en segundos qué tal dormiste. Sin mediciones, sin cuenta.
 
-**Beschreibung (3635):**
+**Beschreibung (3633):**
 
 Tintono es un diario de sueño con una alarma suave. Por la noche tocas «Buenas noches»; por la mañana te despierta un sonido de campanas que sube poco a poco. Después anotas en pocos segundos qué tal has dormido. Tintono no mide nada: solo muestra lo que tú anotas. Todo se queda en tu iPhone.
 
@@ -215,7 +215,7 @@ POR LA NOCHE
 • «Buenas noches» con un toque en la página de inicio.
 • Si quieres, anota cómo fue la tarde: café, alcohol, ejercicio, estrés, cenar tarde, pantallas. Siempre puedes saltártelo.
 • Un recordatorio para acostarte, según el plan de sueño que creas con unas pocas preguntas.
-• ¿Prefieres sin alarma? Elige «Sin alarma, solo diario».
+• ¿Prefieres sin alarma? Elige «Esta noche sin alarma».
 
 ALARMA SUAVE
 • Elige la hora máxima para despertarte y una ventana de 0 a 40 minutos. Dentro de la ventana, el sonido «Campanas matinales» empieza muy bajo y llega al volumen máximo a la hora de la alarma. O sin subida, justo a la hora.
@@ -229,7 +229,7 @@ POR LA MAÑANA
 
 DIARIO E HISTORIAL
 • El diario muestra cada noche con el tiempo en la cama, cómo te sentiste y tus notas de la noche.
-• El historial muestra tus horas en la cama como barras, el tiempo medio en la cama, tu valoración media y lo regular que es tu hora de acostarte.
+• El historial muestra tus horas en la cama como líneas, el tiempo medio en la cama, tu valoración media y lo regular que es tu hora de acostarte.
 • Notas de la noche comparadas (Plus), por ejemplo: «Noches con café: 2,9 en vez de 3,8». Es un patrón en tus entradas, no una causa.
 
 PARA TU CITA MÉDICA
@@ -264,7 +264,7 @@ Condiciones de uso (estándar de Apple): https://www.apple.com/legal/internet-se
 
 **Werbetext (153):** La sera «Buonanotte», al mattino campane che salgono piano piano. Poi annoti in pochi secondi com’è andata la notte. Nessuna misurazione, nessun account.
 
-**Beschreibung (3649):**
+**Beschreibung (3645):**
 
 Tintono è un diario del sonno con una sveglia dolce. La sera tocchi «Buonanotte»; al mattino ti sveglia un suono di campane che sale piano piano. Poi annoti in pochi secondi come hai dormito. Tintono non misura nulla: mostra solo ciò che inserisci tu. Tutto resta sul tuo iPhone.
 
@@ -272,7 +272,7 @@ LA SERA
 • «Buonanotte» con un tocco nella pagina iniziale.
 • Se vuoi, annota com’è andata la serata: caffè, alcol, sport, stress, pasto tardivo, schermi. Puoi sempre saltare.
 • Un promemoria per andare a letto, in linea con il piano del sonno creato con poche domande.
-• Preferisci senza sveglia? Scegli «Senza sveglia, solo diario».
+• Preferisci senza sveglia? Scegli «Stanotte senza sveglia».
 
 SVEGLIA DOLCE
 • Scegli l’orario di sveglia più tardo e una finestra di 0 a 40 minuti. Nella finestra il suono «Campane del mattino» parte piano e arriva al volume pieno all’ora della sveglia. Oppure senza crescendo, esattamente all’ora.
@@ -286,7 +286,7 @@ AL MATTINO
 
 DIARIO E STORICO
 • Il diario mostra ogni notte con il tempo a letto, come ti sei sentito e le note della sera.
-• Lo storico mostra i tuoi orari a letto come barre, il tempo medio a letto, il voto medio e quanto è regolare l’ora in cui vai a dormire.
+• Lo storico mostra i tuoi orari a letto come linee, il tempo medio a letto, il voto medio e quanto è regolare l’ora in cui vai a dormire.
 • Serate a confronto (Plus), per esempio: «Notti con caffè: 2,9 invece di 3,8». È una tendenza nelle tue annotazioni, non una causa.
 
 PER LA VISITA DAL MEDICO
@@ -329,7 +329,7 @@ O Tintono é um diário do sono com um alarme suave. À noite toca em «Boa noit
 • «Boa noite» com um toque na página inicial.
 • Se quiser, registe como foi o fim do dia: café, álcool, exercício, stress, refeição tardia, ecrãs. Pode sempre saltar este passo.
 • Um lembrete para deitar, de acordo com o plano de sono criado com poucas perguntas.
-• Prefere sem alarme? Escolha «Sem alarme, só diário».
+• Prefere sem alarme? Escolha «Esta noite sem alarme».
 
 ALARME SUAVE
 • Escolha a hora limite para acordar e uma janela de 0 a 40 minutos. Dentro da janela, o som «Sinos da manhã» começa baixinho e chega ao volume máximo à hora do alarme. Ou sem subida, exatamente à hora.
@@ -343,7 +343,7 @@ DE MANHÃ
 
 DIÁRIO E HISTÓRICO
 • O diário mostra cada noite com o tempo na cama, como se sentiu e as notas do fim do dia.
-• O histórico mostra as suas horas na cama como barras, o tempo médio na cama, a nota média e a regularidade da sua hora de deitar.
+• O histórico mostra as suas horas na cama como linhas, o tempo médio na cama, a nota média e a regularidade da sua hora de deitar.
 • Noites comparadas (Plus), por exemplo: «Noites com café: 2,9 em vez de 3,8». É um padrão nos seus registos, não uma causa.
 
 PARA A CONSULTA MÉDICA
@@ -378,7 +378,7 @@ Termos de utilização (padrão Apple): https://www.apple.com/legal/internet-ser
 
 **Werbetext (153):** ’s Avonds „Welterusten”, ’s ochtends klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je sliep. Niets gemeten, geen account.
 
-**Beschreibung (3505):**
+**Beschreibung (3496):**
 
 Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Welterusten”, ’s ochtends word je gewekt door klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je hebt geslapen. Tintono meet niets: het laat alleen zien wat je zelf invult. Alles blijft op je iPhone.
 
@@ -386,7 +386,7 @@ Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Welt
 • „Welterusten” met één tik op de startpagina.
 • Als je wilt, noteer je hoe je avond was: koffie, alcohol, sport, stress, laat gegeten, scherm. Overslaan kan altijd.
 • Een bedtijdherinnering die past bij het slaapplan dat je met een paar vragen maakt.
-• Liever zonder wekker? Kies „Zonder wekker, alleen dagboek”.
+• Liever zonder wekker? Kies „Vannacht geen wekker”.
 
 ZACHTE WEKKER
 • Kies je uiterste wektijd en een venster van 0 tot 40 minuten. In dat venster begint het geluid „Ochtendklokjes” zacht en is het op je wektijd op vol volume. Of zonder aanloop, precies op tijd.
@@ -400,7 +400,7 @@ ZACHTE WEKKER
 
 DAGBOEK EN VERLOOP
 • Het dagboek toont elke nacht met tijd in bed, hoe je je voelde en je avondnotities.
-• Het verloop toont je tijden in bed als balken, je gemiddelde tijd in bed, je gemiddelde cijfer en hoe regelmatig je naar bed gaat.
+• Het verloop toont je tijden in bed als lijnen, je gemiddelde tijd in bed, je gemiddelde cijfer en hoe regelmatig je naar bed gaat.
 • Avondnotities vergeleken (Plus), bijvoorbeeld: „Nachten met koffie: 2,9 in plaats van 3,8”. Dat is een patroon in je invoer, geen oorzaak.
 
 VOOR JE AFSPRAAK MET DE ARTS
@@ -435,7 +435,7 @@ Gebruiksvoorwaarden (standaard van Apple): https://www.apple.com/legal/internet-
 
 **Werbetext (145):** Wieczorem „Dobranoc”, rano dzwonki, które powoli stają się głośniejsze. Potem w kilka sekund zapisujesz, jak minęła noc. Bez pomiarów, bez konta.
 
-**Beschreibung (3558):**
+**Beschreibung (3551):**
 
 Tintono to dziennik snu z łagodnym budzikiem. Wieczorem stukasz „Dobranoc”, a rano budzi cię dźwięk dzwonków, który powoli staje się głośniejszy. Potem w kilka sekund zapisujesz, jak spałeś. Tintono niczego nie mierzy: pokazuje tylko to, co sam wpiszesz. Wszystko zostaje na twoim iPhonie.
 
@@ -443,7 +443,7 @@ WIECZOREM
 • „Dobranoc” jednym stuknięciem na stronie głównej.
 • Jeśli chcesz, zapisz, jak minął wieczór: kawa, alkohol, sport, stres, późny posiłek, ekrany. Zawsze możesz to pominąć.
 • Przypomnienie o pójściu spać, dopasowane do planu snu ustalonego w kilku pytaniach.
-• Wolisz bez budzika? Wybierz „Bez budzika, tylko dziennik”.
+• Wolisz bez budzika? Wybierz „Tej nocy bez budzika”.
 
 ŁAGODNY BUDZIK
 • Wybierz najpóźniejszą godzinę pobudki i okno od 0 do 40 minut. W tym oknie dźwięk „Poranne dzwonki” zaczyna się cicho i o godzinie budzika osiąga pełną głośność. Albo bez narastania, dokładnie o czasie.
@@ -457,7 +457,7 @@ RANO
 
 DZIENNIK I HISTORIA
 • Dziennik pokazuje każdą noc z czasem w łóżku, samopoczuciem i notatkami z wieczoru.
-• Historia pokazuje twoje godziny w łóżku jako paski, średni czas w łóżku, średnią ocenę i to, jak regularnie kładziesz się spać.
+• Historia pokazuje twoje godziny w łóżku jako linie, średni czas w łóżku, średnią ocenę i to, jak regularnie kładziesz się spać.
 • Porównanie wieczorów (Plus), na przykład: „Noce z kawą: 2,9 zamiast 3,8”. To zależność w twoich wpisach, nie przyczyna.
 
 NA WIZYTĘ U LEKARZA

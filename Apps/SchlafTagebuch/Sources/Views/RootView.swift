@@ -10,7 +10,8 @@ struct RootView: View {
     @State private var tab = RootView.lastTab
     @State private var evening: NightEntry?
     @State private var morning: MorningDraft?
-    @State private var checkedOpenNight = false
+    /// Gerade eingetragene Nacht: Ihre Linie wächst im Tagebuch einmal.
+    @State private var fresh: UUID?
     @MainActor private static var didSeed = false
     /// Ein Sprachwechsel zeichnet alles neu; man bleibt trotzdem auf seinem Reiter.
     @MainActor private static var lastTab = "night"
@@ -19,6 +20,7 @@ struct RootView: View {
     struct NightEntry: Identifiable {
         let id = UUID()
         var running: Night?
+        var withAlarm = true
     }
 
     var body: some View {
@@ -27,20 +29,24 @@ struct RootView: View {
             ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
         ]) { id in
             switch id {
-            case "diary": DiaryView(onOpen: { morning = MorningDraft(night: $0) }, onAdd: { morning = .missed(existing: $0) })
+            case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView()
             case "me": ProfileScreen()
-            default: NightHomeView(onSleep: { evening = NightEntry() }, onOpenNight: { morning = MorningDraft(night: $0) })
+            default: NightHomeView(onSleep: { evening = NightEntry(withAlarm: $0) }, onOpenNight: { morning = MorningDraft(night: $0) })
             }
         }
         .fullScreenCover(item: $evening) { entry in
-            NightFlowView(running: entry.running) { night in
+            NightFlowView(running: entry.running, withAlarm: entry.withAlarm) { night in
                 evening = nil
-                if let night { morning = MorningDraft(night: night) }
+                if let night { morning = MorningDraft(night: night, isFresh: true) }
             }
         }
         .sheet(item: $morning) { draft in
-            MorningEntryView(draft: draft)
+            MorningEntryView(draft: draft) { night, isFirst in
+                guard isFirst else { return }
+                fresh = night.id
+                tab = "diary"
+            }
         }
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             PlusScreen { core.isPaywallPresented = false }
@@ -55,7 +61,10 @@ struct RootView: View {
             // Wurde die Erlaubnis inzwischen entzogen, darf der Schalter nicht auf „an“ stehen bleiben.
             Task { await BedtimeReminder.refresh() }
         }
-        .onChange(of: tab) { _, new in Self.lastTab = new }
+        .onChange(of: tab) { _, new in
+            Self.lastTab = new
+            if new != "diary" { fresh = nil }
+        }
         .task { await BedtimeReminder.refresh() }
     }
 
@@ -76,7 +85,7 @@ struct RootView: View {
             latest.wakeTime = wake
             // Räumt auch übrig gebliebene Mitteilungen und den System-Wecker weg.
             AlarmEngine.shared.stop()
-            morning = MorningDraft(night: latest)
+            morning = MorningDraft(night: latest, isFresh: true)
         }
         try? context.save()
     }
@@ -87,54 +96,65 @@ struct RootView: View {
         guard !Self.didSeed else { return }
         Self.didSeed = true
         if let start = defaults.string(forKey: "startTab") { tab = start }
-        if defaults.bool(forKey: "seedDemo"), ((try? context.fetchCount(FetchDescriptor<Night>())) ?? 0) == 0 {
-            DemoNights.insert(into: context)
-        }
+        let shot = defaults.string(forKey: "shotOpen")
         if defaults.bool(forKey: "seedDemo") {
-            // Reste einer früheren Aufnahme entfernen (offene oder nur Minuten lange Nächte).
-            for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] where (night.inBed ?? 0) < 3600 { context.delete(night) }
-            try? context.save()
+            // Ersetzt immer alles, auch Beispiele eines früheren Fotos. `-shotEvening YES` = Vorabend, ohne die jüngste Nacht.
+            let isEvening = defaults.bool(forKey: "shotEvening")
+            DemoNights.insert(into: context, skipping: isEvening ? 1 : 0)
+            defaults.set(isEvening ? EveningDraft.encode([.sport]) : "", forKey: AlarmSettings.eveningKey)
+            for (key, value) in [(AlarmSettings.hourKey, 7), (AlarmSettings.minuteKey, 0), (AlarmSettings.windowKey, 20), (SleepPlan.needKey, 450)] {
+                defaults.set(value, forKey: key)
+            }
+            // Der Schalter der Erinnerung lässt sich ohne Erlaubnis nicht setzen; gezeigt wird der eingeschaltete Zustand.
+            defaults.set(true, forKey: AlarmSettings.reminderKey)
+            defaults.set(23, forKey: AlarmSettings.reminderHourKey)
+            defaults.set(0, forKey: AlarmSettings.reminderMinuteKey)
             NightState.clear()
         }
-        switch defaults.string(forKey: "shotOpen") {
+        let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
+        switch shot {
         case "night", "ringing":
             evening = NightEntry()
-        case "morning":
-            let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
+        case "nightFree":
+            evening = NightEntry(withAlarm: false)
+        case "morning", "morningOpen":
+            guard let latest else { break }
+            // Eintrag direkt nach dem Aufstehen: In der Nacht steht noch nichts, der Entwurf zeigt die Auswahl (oder nichts).
+            let chosen = MorningDraft(night: latest, isFresh: true)
+            latest.feeling = 0
+            latest.latency = .unknown
+            latest.wakeupCount = nil
+            morning = shot == "morning" ? chosen : MorningDraft(night: latest, isFresh: true)
+        case "edit":
             morning = latest.map { MorningDraft(night: $0) }
         case "add":
             morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).compactMap(\.wakeTime))
         case "empty":
-            try? context.delete(model: Night.self)
+            for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
+            try? context.save()
         default:
             break
         }
     }
 }
 
-/// Eigene Menüleiste: vier Wörter ohne Symbole, aktiver Reiter mit Strich. Bei sehr großer Schrift 2 × 2 statt einer Zeile.
+/// Eigene Menüleiste: vier Wörter ohne Symbole, aktiver Reiter mit Strich. Bleibt bei jeder Schriftgröße eine Zeile;
+/// gedrückt halten zeigt das Wort groß.
 struct NachtShell<Content: View>: View {
     @Binding var selection: String
     let tabs: [(String, String)]
     @ViewBuilder let content: (String) -> Content
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .coversStatusBar()
-            Rectangle().fill(Palette.line).frame(height: 1)
-            Group {
-                if typeSize.isAccessibilitySize {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 0) { items }
-                } else {
-                    HStack(spacing: 4) { items }
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 4)
-            .background(Palette.ground.ignoresSafeArea(edges: .bottom))
+            Hairline()
+            HStack(spacing: 0) { items }
+                .padding(.horizontal, 12)
+                .padding(.top, 5)
+                .background(Palette.ground.ignoresSafeArea(edges: .bottom))
         }
         .background(Palette.ground.ignoresSafeArea())
     }
@@ -144,9 +164,9 @@ struct NachtShell<Content: View>: View {
             let id = tabs[index].0
             let on = id == selection
             Button { selection = id } label: {
-                VStack(spacing: 5) {
+                VStack(spacing: 4) {
                     Text(tabs[index].1)
-                        .font(Typo.scaled(typeSize.isAccessibilitySize ? 12 : 16, weight: on ? .semibold : .regular))
+                        .font(.system(size: 16, weight: on ? .semibold : .regular))
                         .foregroundStyle(on ? Palette.ink : Palette.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -156,6 +176,7 @@ struct NachtShell<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityShowsLargeContentViewer { Text(tabs[index].1) }
             .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
         }
     }

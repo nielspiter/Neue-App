@@ -83,11 +83,21 @@ final class SchlafTagebuchTests: XCTestCase {
     }
 
     func testDemoNightsAreConsistent() {
-        XCTAssertEqual(DemoNights.rows.count, 14)
-        for row in DemoNights.rows {
-            XCTAssertTrue((1...5).contains(row.3))
-            XCTAssertGreaterThan(row.2, 300)
+        XCTAssertEqual(DemoNights.week.count, 7)
+        XCTAssertEqual(DemoNights.month.count, 30)
+        XCTAssertEqual(DemoNights.month.filter { $0 == nil }.count, 2, "Zwei Tage ohne Eintrag")
+        for sample in DemoNights.month.compactMap({ $0 }) {
+            XCTAssertTrue((1...5).contains(sample.feeling))
+            XCTAssertGreaterThan(sample.length, 300)
         }
+        // Die Woche im Bild: 7 h 33 im Schnitt, nach frühen Nächten ging es besser.
+        let nights = DemoNights.week.enumerated().compactMap { index, sample -> NightFacts? in
+            guard let bed = DemoNights.bedtime(back: 6 - index, minute: sample.bed, now: date(26, 12, 0), calendar: calendar) else { return nil }
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(Double(sample.length) * 60), feeling: sample.feeling)
+        }
+        XCTAssertEqual(SleepMath.averageInBed(nights).map { Int(($0 / 60).rounded()) }, 453)
+        XCTAssertEqual(TrendStatement.make(nights, calendar: calendar), .earlyBetter(7))
+        XCTAssertEqual(nights.last?.bedtime, date(25, 23, 12))
     }
 
     func testProtocolRowsAreChronologicalAndLimited() {
