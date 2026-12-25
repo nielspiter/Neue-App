@@ -18,6 +18,8 @@ private struct RunwayDrawing: View, Animatable {
     var shown: CGFloat
     /// 0 = am Boden, 1 = über die Schwelle abgehoben.
     var lift: CGFloat
+    /// Halte ohne Beschriftung darunter bedeuten nichts: Dann fehlen sie.
+    let marks: Bool
 
     typealias Two = AnimatablePair<CGFloat, CGFloat>
     var animatableData: AnimatablePair<AnimatablePair<Two, Two>, Two> {
@@ -66,7 +68,7 @@ private struct RunwayDrawing: View, Animatable {
         let end = track.planned == nil ? track.end : planned - 4
         for dash in RunwayDashes.of(from: nose + 8, to: end) { stroke(ctx, dash.lowerBound, dash.upperBound, Palette.ink, StrokeStyle(lineWidth: 3)) }
         stroke(ctx, -Self.bleed, nose - look.plane - 5, Palette.ink, StrokeStyle(lineWidth: 3))
-        for x in stops { ctx.fill(Path(CGRect(x: x - 1.25, y: h - look.mark, width: 2.5, height: look.mark)), with: .color(Palette.ink)) }
+        for x in stops where marks { ctx.fill(Path(CGRect(x: x - 1.25, y: h - look.mark, width: 2.5, height: look.mark)), with: .color(Palette.ink)) }
     }
 
     /// Mehr als drei Stunden vorher: der feine Strich mit Ringen als Halten, bis zum ersten Halt gepunktet.
@@ -80,7 +82,7 @@ private struct RunwayDrawing: View, Animatable {
         stroke(ctx, from, track.planned == nil ? track.end : planned - 6, Palette.runwayAhead, round)
         let behind = nose - look.plane - 6
         if behind > 4 { stroke(ctx, 2, behind, Palette.ink, round) }
-        for x in stops {
+        for x in stops where marks {
             let ring = Path(ellipseIn: CGRect(x: x - 5, y: look.height / 2 - 5, width: 10, height: 10))
             ctx.fill(ring, with: .color(Palette.paper))
             ctx.stroke(ring, with: .color(Palette.muted), lineWidth: 2)
@@ -124,11 +126,11 @@ enum RunwayDashes {
 
 /// Schwelle der Bahn: Längsstreifen, wie auf einem echten Flughafen.
 enum RunwayKeys {
-    static func draw(_ ctx: GraphicsContext, look: RunwayLook, x: CGFloat, y: CGFloat, width: CGFloat? = nil) {
+    static func draw(_ ctx: GraphicsContext, look: RunwayLook, x: CGFloat, y: CGFloat, width: CGFloat? = nil, color: Color = Palette.accent) {
         let step = look.stripe + look.gap, high = CGFloat(look.stripes) * step - look.gap
         for i in 0..<look.stripes {
             let stripe = CGRect(x: x, y: y - high / 2 + CGFloat(i) * step, width: width ?? look.key, height: look.stripe)
-            ctx.fill(Path(roundedRect: stripe, cornerRadius: 1), with: .color(Palette.accent))
+            ctx.fill(Path(roundedRect: stripe, cornerRadius: 1), with: .color(color))
         }
     }
 }
@@ -138,6 +140,7 @@ enum RunwayKeys {
 struct RunwayLine: View {
     let track: RunwayTrack
     var lift: CGFloat = 0
+    var marks = true
     @State private var nose: CGFloat?
     @State private var chevrons: CGFloat = 0
     @State private var stops: [CGFloat] = []
@@ -146,7 +149,7 @@ struct RunwayLine: View {
 
     var body: some View {
         RunwayDrawing(track: track, nose: nose ?? track.look.plane, first: at(0), second: at(1), planned: planned ?? track.planned ?? track.end,
-                      shown: chevrons, lift: lift)
+                      shown: chevrons, lift: lift, marks: marks)
             .frame(width: track.width, height: track.look.height)
             .accessibilityHidden(true)
             .onAppear {
@@ -249,7 +252,8 @@ struct RunwayCaptions: Layout {
     }
 }
 
-/// Die Startbahn mit Beschriftung: unter jedem Halt Wort und Uhrzeit, rechts immer die Abflugzeit. In der Luft die Strecke mit beiden Zeiten.
+/// Die Startbahn mit Beschriftung: unter jedem Halt Wort und Uhrzeit, rechts immer die Abflugzeit. In der Luft die Strecke von Bahn zu Bahn
+/// mit beiden Zeiten. Bei sehr großer Schrift stehen die Zeiten als Zeilen darunter.
 struct DepartureRunway: View {
     /// Ein Ende der Strecke, wie es in der Luft dasteht: „VIE“ über „06:50“.
     struct End {
@@ -266,6 +270,10 @@ struct DepartureRunway: View {
     var planned = ""
     /// Ohne Angabe steht in der Luft nur die Linie (im Flug nennt die Bordkarte darüber beide Enden).
     var ends: (from: End, to: End)?
+    /// Bei sehr großer Schrift nur, was noch kommt: Dann bleibt Platz für das, was jetzt zu tun ist.
+    var onlyAhead = false
+    /// Zeilen bei sehr großer Schrift; die Begrüßung zeigt nur das Bild.
+    var showsRows = true
     @State private var lift: CGFloat = 0
     /// Schon in der Luft: Strecke statt Bahn.
     @State private var route: Bool?
@@ -292,28 +300,60 @@ struct DepartureRunway: View {
 
     /// Bahn und zwei Zeilen Beschriftung; bei sehr großer Schrift stehen die Zeiten darunter in eigenen Zeilen.
     private func height(inAir: Bool) -> CGFloat {
-        let line = inAir ? RunwayLook.line : look
-        if big || (inAir && ends == nil) { return line.height }
-        return line.height + (line.isWide ? 8 : 0) + 36
+        let line = inAir ? RouteArc.height : look.height
+        if big || (inAir && ends == nil) { return line }
+        return line + (inAir || look.isWide ? 8 : 0) + 36
     }
 
     var body: some View {
         let inAir = route ?? flying
-        ZStack(alignment: .top) {
-            if inAir { trace.transition(.opacity) } else { runway.id(look.isWide).transition(.opacity) }
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .top) {
+                if inAir { trace.transition(.opacity) } else { runway.id(look.isWide).transition(.opacity) }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: height(inAir: inAir), alignment: .top)
+            .animation(Moving.animation(.easeInOut(duration: 0.4), reduced: reduceMotion), value: look.isWide)
+            let lines = big && showsRows ? rows(inAir: inAir) : []
+            if !lines.isEmpty { VStack(spacing: 0) { ForEach(lines) { row($0) } } }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: height(inAir: inAir), alignment: .top)
-        .animation(Moving.animation(.easeInOut(duration: 0.4), reduced: reduceMotion), value: look.isWide)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .onChange(of: flying) { _, up in if up { takeOff() } else { route = nil; lift = 0 } }
     }
 
+    /// Eine Zeit bei sehr großer Schrift: links das Wort, rechts die Uhrzeit; fett, was als Nächstes kommt.
+    private struct TimeRow: Identifiable {
+        let word: String
+        let time: String
+        let strong: Bool
+        var id: String { word }
+    }
+
+    private func rows(inAir: Bool) -> [TimeRow] {
+        if inAir {
+            guard let ends else { return [] }
+            return [TimeRow(word: ends.from.code, time: ends.from.clock, strong: false), TimeRow(word: ends.to.code, time: ends.to.clock, strong: true)]
+        }
+        let next = day.next(now).kind
+        let all = day.stops + [TravelDay.Stop(kind: .departure, at: day.departure)]
+        return all.filter { !onlyAhead || now < $0.at.addingTimeInterval(60) }.map { s in
+            TimeRow(word: Self.word(s.kind), time: Self.clock(s.at, day: day, now: now, in: zone), strong: s.kind == next)
+        }
+    }
+
+    private func row(_ r: TimeRow) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(r.word).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(r.time).lineLimit(1).fixedSize()
+        }
+        .schrift(r.strong ? .t17b : .t17).foregroundStyle(Palette.ink)
+    }
+
     private var trace: some View {
-        VStack(spacing: 0) {
-            RouteTrace(share: RouteTrace.enRoute(departure: day.departure, arrival: day.arrival, now: now))
-                .frame(height: RunwayLook.line.height)
+        VStack(spacing: 8) {
+            RouteArc(share: RouteTrace.enRoute(departure: day.departure, arrival: day.arrival, now: now))
             if !big, let ends {
                 HStack(alignment: .top) {
                     end(ends.from, .leading, strong: false)
@@ -339,7 +379,7 @@ struct DepartureRunway: View {
         GeometryReader { geo in
             let track = RunwayTrack(day: day, now: now, late: late, width: geo.size.width, look: look)
             VStack(alignment: .leading, spacing: look.isWide ? 8 : 0) {
-                RunwayLine(track: track, lift: lift)
+                RunwayLine(track: track, lift: lift, marks: !big)
                 if !big { captions(track) }
             }
         }
@@ -391,13 +431,127 @@ struct DepartureRunway: View {
 
 extension DepartureRunway {
     /// Die Bahn eines Flugs, auf dem Start mit den Enden der Strecke.
-    init(flight f: Flight, now: Date, ends: (from: End, to: End)?) {
+    init(flight f: Flight, now: Date, ends: (from: End, to: End)?, onlyAhead: Bool = false) {
         self.init(day: TravelDay(f), now: now, zone: f.originAirport?.timeZone, late: f.departureDelayMinutes,
-                  planned: FlightsView.planned(f) ?? "", ends: ends)
+                  planned: FlightsView.planned(f) ?? "", ends: ends, onlyAhead: onlyAhead)
     }
 }
 
-/// Strecke: durchgehende Linie bis zum Flugzeug, blass, was noch fehlt. `toScale`: Die Länge selbst ist das Maß (Logbuch), ohne Rest.
+/// „Von Bahn zu Bahn“: links die Startbahn, rechts die Landebahn, beide bis zum Bildschirmrand, dazwischen ein flacher Bogen. Geflogen ist er
+/// durchgezogen, der Rest gestrichelt; das Flugzeug liegt in Flugrichtung geneigt darauf. Nach der Landung steht es auf der Landebahn.
+/// Gerechnet nur nach den eingetragenen Zeiten; was das heißt („laut Plan“), steht im Text.
+struct RouteArc: View {
+    let share: Double
+    @State private var at: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @MainActor static var height: CGFloat { Screen.isSmall ? 56 : 64 }
+
+    /// 0 bis 1: Stelle auf dem Bogen; 2: ausgerollt auf der Landebahn.
+    static func stage(_ share: Double) -> CGFloat { share >= 1 ? 2 : CGFloat(max(0, share)) }
+
+    var body: some View {
+        let goal = Self.stage(share)
+        GeometryReader { geo in
+            RouteDrawing(course: RouteCourse(width: geo.size.width + 2 * Layoutmass.edge, height: Self.height), at: at ?? goal)
+                .padding(.horizontal, -Layoutmass.edge)
+        }
+        .frame(height: Self.height)
+        .accessibilityHidden(true)
+        .onAppear { at = goal }
+        .onChange(of: goal) { old, new in
+            // Nur das Aufsetzen ist zu sehen; von Minute zu Minute rückt das Flugzeug ohne Bewegung weiter.
+            withAnimation(new == 2 && old < 2 ? Moving.animation(.easeInOut(duration: 0.8), reduced: reduceMotion) : nil) { at = new }
+        }
+    }
+}
+
+/// Maße des Bogens über die ganze Bildschirmbreite.
+struct RouteCourse: Equatable {
+    let width: CGFloat
+    let height: CGFloat
+
+    static let plane: CGFloat = 30, keys: CGFloat = 16
+    /// Länge der beiden Bahnen und Höhe ihres Bands.
+    static let start: CGFloat = 56, landing: CGFloat = 88, band: CGFloat = 26
+
+    /// Mittellinie beider Bahnen.
+    var ground: CGFloat { height - Self.band / 2 - 0.75 }
+    var from: CGPoint { CGPoint(x: Self.start + 6, y: ground) }
+    var to: CGPoint { CGPoint(x: width - Self.landing - 6, y: ground) }
+    /// Der Scheitel liegt so hoch, dass das Flugzeug gerade noch Platz hat.
+    private var control: CGPoint { CGPoint(x: (from.x + to.x) / 2, y: 2 * (Self.plane / 2 + 3) - ground) }
+
+    var arc: Path {
+        var p = Path()
+        p.move(to: from)
+        p.addQuadCurve(to: to, control: control)
+        return p
+    }
+
+    /// Mitte des Flugzeugs auf dem Bogen, kurz hinter dem Anfang bis kurz vor dem Ende: So steht es nie auf einer Schwelle.
+    static func along(_ at: CGFloat) -> CGFloat { 0.08 + 0.84 * min(1, max(0, at)) }
+
+    private func point(_ t: CGFloat) -> CGPoint {
+        let a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t
+        return CGPoint(x: a * from.x + b * control.x + c * to.x, y: a * from.y + b * control.y + c * to.y)
+    }
+
+    private func slope(_ t: CGFloat) -> Double {
+        let dx = (1 - t) * (control.x - from.x) + t * (to.x - control.x), dy = (1 - t) * (control.y - from.y) + t * (to.y - control.y)
+        return Double(atan2(dy, dx)) * 180 / .pi
+    }
+
+    /// Stelle und Neigung des Flugzeugs.
+    func plane(_ at: CGFloat) -> (center: CGPoint, degrees: Double) {
+        let t = Self.along(at), air = point(t), angle = slope(t)
+        guard at > 1 else { return (air, angle) }
+        let down = min(1, at - 1), stand = CGPoint(x: width - Self.landing + Self.keys + 10 + Self.plane / 2, y: ground)
+        return (CGPoint(x: air.x + (stand.x - air.x) * down, y: air.y + (stand.y - air.y) * down), angle * Double(1 - down))
+    }
+
+    /// Bis hierher ist geflogen, ab hier fehlt noch etwas (Anteile des Bogens); dazwischen Luft um das Flugzeug.
+    func gap(_ at: CGFloat) -> (flown: CGFloat, ahead: CGFloat) {
+        guard at <= 1 else { return (1, 1) }
+        let t = Self.along(at), room = (Self.plane / 2 + 5) / max(1, (to.x - from.x) * 1.04)
+        return (max(0, t - room), min(1, t + room))
+    }
+}
+
+private struct RouteDrawing: View, Animatable {
+    let course: RouteCourse
+    var at: CGFloat
+
+    var animatableData: CGFloat {
+        get { at }
+        set { at = newValue }
+    }
+
+    var body: some View {
+        let plane = course.plane(at)
+        Canvas { ctx, _ in
+            runway(ctx, from: 0, to: RouteCourse.start)
+            runway(ctx, from: course.width - RouteCourse.landing, to: course.width)
+            RunwayKeys.draw(ctx, look: .line, x: RouteCourse.start - RouteCourse.keys, y: course.ground, color: Palette.runwayAhead)
+            RunwayKeys.draw(ctx, look: .line, x: course.width - RouteCourse.landing, y: course.ground)
+            let gap = course.gap(at)
+            ctx.stroke(course.arc.trimmedPath(from: 0, to: gap.flown), with: .color(Palette.ink), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            ctx.stroke(course.arc.trimmedPath(from: gap.ahead, to: 1), with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 3, lineCap: .butt, dash: [7, 5]))
+        }
+        .frame(width: course.width, height: course.height)
+        .overlay(alignment: .topLeading) {
+            Icon(.plane, size: RouteCourse.plane).foregroundStyle(Palette.ink).rotationEffect(.degrees(plane.degrees)).position(plane.center)
+        }
+    }
+
+    private func runway(_ ctx: GraphicsContext, from: CGFloat, to: CGFloat) {
+        for y in [course.height - RouteCourse.band - 1.5, course.height - 1.5] {
+            ctx.fill(Path(CGRect(x: from, y: y, width: to - from, height: 1.5)), with: .color(Palette.runwayAhead))
+        }
+    }
+}
+
+/// Linie im Logbuch: durchgehend bis zum Flugzeug, blass, was noch fehlt. `toScale`: Die Länge selbst ist das Maß, ohne Rest.
 struct RouteTrace: View {
     let share: Double
     var toScale = false

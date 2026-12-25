@@ -81,6 +81,17 @@ struct FlightDraft: Identifiable, Equatable {
         terminal = flight.terminal
     }
 
+    /// Neuer Anschluss statt des verpassten: Nur Strecke und Tag stehen schon da. Gate, Sitz, Boarding und Nummer gehörten zum alten Flug.
+    init(instead missed: Flight, after first: Flight, calendar: Calendar = .current) {
+        from = missed.origin
+        to = missed.destination
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = missed.originAirport?.timeZone ?? calendar.timeZone
+        let earliest = max(missed.departure, first.arrival)
+        let c = local.dateComponents([.year, .month, .day], from: earliest)
+        day = calendar.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: 12)) ?? earliest
+    }
+
     /// Alle Teilstrecken einer Bordkarte, in Reihenfolge.
     static func queue(from pass: BoardingPass, near now: Date = .now, calendar: Calendar = .current) -> [FlightDraft] {
         pass.legs.map { FlightDraft(leg: $0, near: now, calendar: calendar) }
@@ -154,15 +165,10 @@ struct FlightDraft: Identifiable, Equatable {
         return f
     }
 
-    /// `date` um so viele Kalendertage verschoben, wie der Abflugtag gewandert ist; die Uhrzeit am Ziel bleibt.
-    static func moved(_ date: Date, from old: Date, in oldZone: TimeZone?, to new: Date, in newZone: TimeZone?, at target: TimeZone?) -> Date {
-        func day(_ d: Date, _ zone: TimeZone?) -> Date {
-            var local = Calendar(identifier: .gregorian), utc = Calendar(identifier: .gregorian)
-            local.timeZone = zone ?? .current
-            utc.timeZone = .gmt
-            return utc.date(from: local.dateComponents([.year, .month, .day], from: d)) ?? d
-        }
-        let days = Int((day(new, newZone).timeIntervalSince(day(old, oldZone)) / 86_400).rounded())
+    /// `date` um so viele Tage verschoben, wie der geplante Abflug gewandert ist, gerundet auf ganze 24 Stunden: 23:50 auf 00:10 berichtigt
+    /// ist kein anderer Reisetag. Die Uhrzeit am Ort `target` bleibt.
+    static func moved(_ date: Date, from old: Date, to new: Date, at target: TimeZone?) -> Date {
+        let days = Int((new.timeIntervalSince(old) / 86_400).rounded())
         var there = Calendar(identifier: .gregorian)
         there.timeZone = target ?? .current
         return days == 0 ? date : there.date(byAdding: .day, value: days, to: date) ?? date
@@ -175,19 +181,19 @@ struct FlightDraft: Identifiable, Equatable {
         if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
         // Andere Nummer oder Strecke, anderer Flug: Wer ihn durchführt, ist wieder offen.
         if [new.number, new.origin, new.destination] != [flight.number, flight.origin, flight.destination] { flight.carrier = nil }
-        // Anderer Reisetag: Die eingetragene Ankunft zieht um ebenso viele Tage mit, sonst wären es 24 Stunden Verspätung.
+        // Anderer Reisetag: Die eingetragene Ankunft und der neue Abflug ziehen um ebenso viele Tage mit, sonst wären es 24 Stunden Verspätung.
         // Eine nur berichtigte Uhrzeit verschiebt sie nicht: Wann jemand ankam, ändert sich dadurch nicht.
         if let arrived = flight.actualArrival {
-            flight.actualArrival = Self.moved(arrived, from: flight.scheduledDeparture, in: flight.originAirport?.timeZone,
-                                              to: new.scheduledDeparture, in: new.originAirport?.timeZone, at: new.destinationAirport?.timeZone)
+            flight.actualArrival = Self.moved(arrived, from: flight.scheduledDeparture, to: new.scheduledDeparture, at: new.destinationAirport?.timeZone)
         }
+        let newDeparture = flight.estimatedDeparture.map { Self.moved($0, from: flight.scheduledDeparture, to: new.scheduledDeparture, at: new.originAirport?.timeZone) }
         flight.number = new.number
         flight.origin = new.origin
         flight.destination = new.destination
         flight.scheduledDeparture = new.scheduledDeparture
         flight.scheduledArrival = new.scheduledArrival
         // Ein neuer Abflug bleibt stehen, solange er noch zum geplanten passt.
-        flight.setNewDeparture(flight.estimatedDeparture.flatMap { abs($0.timeIntervalSince(new.scheduledDeparture)) < 86_400 ? $0 : nil })
+        flight.setNewDeparture(newDeparture.flatMap { abs($0.timeIntervalSince(new.scheduledDeparture)) < 86_400 ? $0 : nil })
         flight.seat = new.seat
         flight.bookingCode = new.bookingCode
         // Losfahren und Boarding gehören zum Abflug, der wirklich gilt.

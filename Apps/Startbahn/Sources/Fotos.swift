@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import UIKit
 
 /// Nur für Bildschirmfotos in der CI (`-shotStage`): feste Uhr und feste Fälle. In der App aus dem App Store ist hier nichts wirksam.
 enum ShotTime {
@@ -22,7 +23,18 @@ enum ShotTime {
     /// Das Foto soll ein Blatt oder eine zweite Ebene zeigen. Bis sie offen ist, bleibt die Seite leer, damit kein Foto ohne sie entsteht.
     static var wantsSheet: Bool {
         let d = UserDefaults.standard
-        return isShot && ["shotEdit", "shotManual", "shotCase", "shotFlight", "shotSteps", "shotScan", "shotData"].contains { d.object(forKey: $0) != nil }
+        return isShot && ["shotEdit", "shotManual", "shotCase", "shotFlight", "shotSteps", "shotScan", "shotData", "shotGuide"].contains { d.object(forKey: $0) != nil }
+    }
+
+    /// Legt eine Datei an, sobald die App wirklich vorn steht. Der Foto-Ablauf wartet darauf, sonst zeigt ein Bild noch den Startbildschirm.
+    @MainActor
+    static func markVisible() async {
+        guard isShot else { return }
+        while UIApplication.shared.applicationState != .active {
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+        }
+        try? await Task.sleep(for: .milliseconds(800))
+        FileManager.default.createFile(atPath: NSTemporaryDirectory() + "shot-visible", contents: nil)
     }
 
     /// Tag und Uhrzeit am Flughafen `zone`, gezählt ab heute.
@@ -50,6 +62,7 @@ extension View {
 extension DemoData {
     /// `-seedDemo YES` die Reise und drei vergangene Flüge, `-shotTrip <Name>` eine andere Reise, `-shotSample YES` als Beispiele,
     /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert, `-shotClaimed letter|plain` gefordert.
+    /// `-shotRebooked YES` neuer Anschluss LH 402 statt LH 400, `-shotBooked YES|NO` die Antwort auf „Alle Flüge in einer Buchung?“.
     @MainActor
     static func seedShot(into context: ModelContext) {
         let d = UserDefaults.standard
@@ -64,6 +77,16 @@ extension DemoData {
             if delay > 0 { first.setNewDeparture(first.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60))) }
             if d.object(forKey: "shotArrived") != nil { first.setArrival(first.scheduledArrival.addingTimeInterval(TimeInterval(d.integer(forKey: "shotArrived") * 60))) }
             if d.bool(forKey: "shotCancel") { first.disruption = .cancellation }
+        }
+        if d.bool(forKey: "shotRebooked"), let missed = all.first(where: { $0.number == "LH400" }) {
+            let new = make("LH402", "FRA", "JFK", missed.scheduledDeparture.addingTimeInterval(415 * 60), 530)
+            // Bei einer vergangenen Reise ist man damit auch angekommen.
+            if missed.scheduledDeparture < .now { new.setArrival(new.scheduledArrival.addingTimeInterval(5 * 60)) }
+            context.insert(new)
+            Plan.replace(missed, with: new, in: all)
+        }
+        if d.object(forKey: "shotBooked") != nil {
+            for f in all where f.number == "LH400" || f.number == "OS811" || f.number == "EK48" { f.bookedTogether = d.bool(forKey: "shotBooked") }
         }
         if let claimed = d.string(forKey: "shotClaimed"), let f = all.first(where: { $0.number == "EW9581" }) {
             f.markClaimed(letterCopied: claimed == "letter", now: .now.addingTimeInterval(-3 * 86_400))
@@ -116,8 +139,22 @@ extension DemoData {
             fine.actualArrival = fine.scheduledArrival.addingTimeInterval(12 * 60)
             return [late, off, fine]
         case "missed":
-            let first = make("OS111", "VIE", "FRA", at(-1, 6, 50), 85), next = make("LH400", "FRA", "JFK", at(-1, 10, 5), 530)
+            let first = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)
             first.actualArrival = first.scheduledArrival.addingTimeInterval(130 * 60)
+            return [first, next]
+        case "inbound":
+            // New York–Frankfurt–Wien mit Lufthansa: Die ganze Strecke zählt, nicht nur die letzten 620 km.
+            let first = make("LH401", "JFK", "FRA", at(-3, 16, 0, ny), 440), next = make("OS811", "FRA", "VIE", at(-2, 7, 30), 85)
+            first.carrier = .ticket
+            first.actualArrival = first.scheduledArrival.addingTimeInterval(290 * 60)
+            next.actualArrival = next.scheduledArrival.addingTimeInterval(300 * 60)
+            return [first, next]
+        case "transit":
+            // New York–Frankfurt–Dubai: Anfang und Ende außerhalb der EU.
+            let first = make("LH401", "JFK", "FRA", at(-3, 16, 0, ny), 440), next = make("EK48", "FRA", "DXB", at(-2, 8, 0), 370)
+            first.carrier = .ticket
+            first.actualArrival = first.scheduledArrival.addingTimeInterval(240 * 60)
+            next.actualArrival = next.scheduledArrival.addingTimeInterval(400 * 60)
             return [first, next]
         default: return []
         }
@@ -155,7 +192,7 @@ extension DemoData {
         case "OS205":
             let f = make("OS205", "VIE", "BER", at(-14, 8, 20), 75)
             f.disruption = .cancellation
-            f.cancellationNoticeDays = 2
+            f.cancellationNoticeDays = d.bool(forKey: "shotNotice") ? nil : 2
             if d.bool(forKey: "shotRerouted") { f.rerouted = true; return arrived(f, 70) }
             return f
         case "VY8711":

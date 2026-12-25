@@ -812,11 +812,12 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(f.departure, wien(24, 10, 0))
         XCTAssertEqual(f.boardingAt, wien(24, 9, 20))
         XCTAssertEqual(f.departureDelayMinutes, 190)
-        // Auf einen anderen Tag umgebucht: Der alte neue Abflug passt nicht mehr.
+        // Der Reisetag war falsch eingetragen: Der neue Abflug zieht mit (Q4), die Verspätung bleibt dieselbe.
         d.day = wien(27, 12, 0)
         d.apply(to: f)
-        XCTAssertNil(f.estimatedDeparture)
-        XCTAssertEqual(f.arrival, wien(27, 8, 15))
+        XCTAssertEqual(f.estimatedDeparture, wien(27, 10, 0))
+        XCTAssertEqual(f.departureDelayMinutes, 190)
+        XCTAssertEqual(f.arrival, wien(27, 11, 25))
         f.setNewDeparture(wien(27, 8, 0))
         f.setNewDeparture(nil)
         XCTAssertEqual(f.departureDelayMinutes, 0)
@@ -1287,7 +1288,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Plan.connection(from: k, to: l)?.buffer, .tight)
         XCTAssertNil(HeadLine.connection(k, Plan.connection(from: k, to: l)))
         let (m, n) = umstieg(110, late: 35)
-        XCTAssertEqual(HeadLine.connection(m, Plan.connection(from: m, to: n))?.tone, .strong)
+        XCTAssertEqual(HeadLine.connection(m, Plan.connection(from: m, to: n))?.tone, .caution, "eigene Farbe zwischen gut und zu kurz")
     }
 
     /// Unterzeile: genau ein Fall, der erste zutreffende.
@@ -1303,7 +1304,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(line(15), HeadLine(text: T("hero.today", wienHier), flag: T("flights.delayed", nb("15 min")), tone: .strong))
         XCTAssertEqual(line(-35).flag, T("flights.earlier", nb("35 min")))
         XCTAssertEqual([line(35).flag, line(60).flag, line(240).flag], [T("state.tight"), T("state.short"), T("state.gone")])
-        XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.strong, .bad, .bad])
+        XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.caution, .bad, .bad])
         XCTAssertEqual(line(240).text, T("flights.delayed", nb("4 h")))
         XCTAssertEqual([line(0).place, line(240).place], ["", T("hero.today", wienHier)], "die eigene Zeile bei größter Schrift")
         // Am Umsteigeort: laut Plan gelandet, bis die echte Ankunft eingetragen ist.
@@ -1330,6 +1331,7 @@ final class WirkungTests: XCTestCase {
             case .empty: return "leer"
             case .cancelled(let f): return "annulliert " + f.number
             case .landed(let f): return "gelandet " + f.number
+            case .stranded(let f, let next): return "gestrandet " + f.number + " vor " + next.number
             case .next(let f): return "nächster " + f.number
             }
         }
@@ -1445,23 +1447,28 @@ final class WirkungTests: XCTestCase {
         XCTAssertNil(RightsCase.make(f).action, "sonst führt der Knopf im Kreis")
     }
 
-    /// P7: Kam der erste Flug zu spät für den Anschluss, sagt sein Fall, welche Ankunft zählt, und führt dorthin.
-    func testMissedConnectionPointsToTheLastFlight() {
-        func fall(_ late: Int) -> RightsCase {
+    /// P7, Runde 10: Kam der erste Flug zu spät für den Anschluss, fragt sein Fall zuerst nach der Buchung, statt auf den letzten Flug zu verweisen.
+    /// „Getrennt“ rechnet ihn wie bisher für sich allein; ohne verpassten Anschluss fragt niemand.
+    func testMissedConnectionAsksForTheBooking() {
+        func fall(_ late: Int, together: Bool?) -> RightsCase {
             let (a, b) = reise()
             a.setArrival(a.scheduledArrival.addingTimeInterval(TimeInterval(late * 60)))
-            return RightsCase.make(a, flights: [a, b], now: wien(24, 20, 0))
+            b.bookedTogether = together
+            return RightsCase.make(Claim.of(a, in: [a, b]), now: wien(24, 20, 0))
         }
-        let kurz = fall(60)
-        XCTAssertEqual(kurz.missed?.number, "LH400")
+        for late in [60, 200] {
+            XCTAssertEqual(fall(late, together: nil).question, .booking)
+            XCTAssertEqual(fall(late, together: nil).amount, 0)
+            XCTAssertNotEqual(fall(late, together: nil).title, T("rights.head.none"))
+        }
+        let kurz = fall(60, together: false)
         XCTAssertEqual([kurz.title, kurz.note], [T("rights.head.none"), T("rights.alone")])
-        XCTAssertEqual(kurz.action, .openNext)
-        let lang = fall(200)
+        XCTAssertTrue(kurz.lines.contains(.booking), "die Antwort bleibt änderbar")
+        let lang = fall(200, together: false)
         XCTAssertEqual(lang.amount, 250)
-        XCTAssertEqual(lang.action, .letter, "mit Betrag bleibt es beim Schreiben, der Satz steht dabei")
-        XCTAssertEqual(lang.missed?.number, "LH400")
-        XCTAssertNil(fall(20).missed, "das reicht noch")
-        XCTAssertEqual(fall(20).note, T("rights.fromThree"))
+        XCTAssertEqual(lang.action, .letter)
+        XCTAssertNil(fall(20, together: nil).question, "das reicht noch")
+        XCTAssertEqual(fall(20, together: nil).note, T("rights.fromThree"))
     }
 
     /// Kein Betrag, solange eine entscheidende Frage offen ist; mit Betrag steht die Bedingung direkt dabei, auch nach dem Fordern.
@@ -1491,6 +1498,8 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Array(RightsCase.make(sitz).lines.prefix(2)), [.carrier, .seat], "beide Antworten bleiben änderbar")
         let weg = gelandet("VIE", "BER", "OS205", late: nil)
         weg.disruption = .cancellation
+        XCTAssertEqual(RightsCase.make(weg).question, .notice, "erst, wie lange vorher")
+        weg.cancellationNoticeDays = 2
         XCTAssertEqual(RightsCase.make(weg).question, .rerouted)
         weg.rerouted = true
         weg.actualArrival = weg.scheduledArrival.addingTimeInterval(70 * 60)
@@ -1652,6 +1661,27 @@ final class WirkungTests: XCTestCase {
         f.setArrival(wien(24, 9, 5))
         XCTAssertFalse(FlightEditView.shift(f, base: basis).contains(T("edit.moves.arrival", "09:05")), "die echte Ankunft ist keine Schätzung")
     }
+}
+
+/// Ein einzelner Flug unter „Rechte“, ohne andere Flüge daneben.
+@MainActor
+extension RightsView {
+    static func counts(_ f: Flight) -> Bool { counts(Claim(f)) }
+    static func openKey(_ f: Flight) -> String? { openKey(Claim(f)) }
+    static func summary(_ f: Flight) -> String { summary(Claim(f)) }
+}
+
+extension RightsCase {
+    static func make(_ f: Flight, now: Date = .now) -> RightsCase { make(Claim(f), now: now) }
+}
+
+@MainActor
+extension FlightRightsRow {
+    static func outlook(_ f: Flight) -> String? { outlook(f, flights: [f]) }
+}
+
+extension ClaimLetter {
+    init(flight: Flight, amount: Int) { self.init(claim: Claim(flight), amount: amount) }
 }
 
 /// Der Speicher, wie ihn die Fassung vor Runde 8 angelegt hat: ohne die Angabe, wer fliegt.

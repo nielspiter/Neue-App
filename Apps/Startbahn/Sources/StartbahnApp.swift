@@ -27,6 +27,9 @@ struct StartbahnApp: App {
             .onChange(of: language) { _, _ in
                 core.paywall = AppRecipe.paywall
             }
+            #if DEBUG
+            .task { await ShotTime.markVisible() }
+            #endif
         }
         // Bildschirmfotos (`-shotStage`) beginnen jedes Mal leer und im Speicher; sonst liegt alles auf dem iPhone.
         .modelContainer(for: [Flight.self], inMemory: UserDefaults.standard.object(forKey: "shotStage") != nil)
@@ -59,6 +62,8 @@ final class AppNav {
     var tab: Tab = .flights
     /// Vom leeren Start: „Neu“ öffnet gleich den Scanner.
     var scan = false
+    /// Vom leeren Logbuch: „Neu“ öffnet mit gestern und dem Kalender.
+    var past = false
     /// Flug, der im Rechte-Reiter geöffnet werden soll.
     var rightsFlight: UUID?
     /// Mitteilungen sind in den iPhone-Einstellungen aus, obwohl Erinnerungen gebraucht werden.
@@ -117,10 +122,10 @@ enum ReminderPlanner {
         let body: String
     }
 
-    /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur eigene, kommende, nicht annullierte Flüge; nichts in der Vergangenheit.
+    /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur eigene, kommende, nicht annullierte und nicht verpasste Flüge; nichts in der Vergangenheit.
     static func plans(flights: [Flight], now: Date = .now) -> [Item] {
         var out: [Item] = []
-        for f in flights where !f.isSample && !f.isCancelled && f.departure > now {
+        for f in flights where !f.isSample && !f.isCancelled && !f.isMissed && f.departure > now {
             let key = f.uuid.uuidString
             let tz = f.originAirport?.timeZone
             let title = "\(f.displayNumber) · \(f.origin) → \(f.destination)"

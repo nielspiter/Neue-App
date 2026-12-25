@@ -80,7 +80,7 @@ shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
-  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
+  [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready" "$alt/tmp/shot-visible"
   # `-shotClock 10:50` in der Liste: Die Uhr der Statusleiste zeigt für dieses Foto diese Zeit, sonst 9:41.
   local uhr="9:41" vorher=""
   for wort in "$@"; do [ "$vorher" = "-shotClock" ] && uhr=$wort; vorher=$wort; done
@@ -89,6 +89,17 @@ shot() {
   fi
   UHR=$uhr
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
+  # Steht in der Liste der App „# wartet auf: shot-visible“, legt sie diese Datei an, sobald sie vorn steht (25.12.: Auf einem langsamen Mac
+  # zeigte ein Foto noch den Startbildschirm). Höchstens 60 s; bei anderen Apps ändert sich nichts.
+  if [ -f "$ROOT/Apps/$APP/screenshots.txt" ] && grep -q "^# wartet auf: shot-visible" "$ROOT/Apps/$APP/screenshots.txt"; then
+    local da="" kasten=""
+    for _ in $(seq 1 60); do
+      kasten=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
+      if [ -n "$kasten" ] && [ -f "$kasten/tmp/shot-visible" ]; then da=1; break; fi
+      sleep 1
+    done
+    [ -n "$da" ] || echo "::warning::$APP-$name: Die App kam nicht nach vorn."
+  fi
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
   case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac

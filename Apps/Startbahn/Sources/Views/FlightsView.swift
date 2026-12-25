@@ -14,6 +14,7 @@ struct FlightsView: View {
     @Environment(\.jetzt) private var now
     @State private var editing: Edit?
     @State private var steps: Steps?
+    @State private var guide: Plan.Connection?
     @State private var gone: Flight?
 
     /// Ein Blatt „Ändern“ und wo es aufgeht.
@@ -37,7 +38,7 @@ struct FlightsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) { page }
-                    .titlePlace().rand().padding(.bottom, 16)
+                    .titlePlace().rand().padding(.bottom, 24)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -52,10 +53,12 @@ struct FlightsView: View {
             .sheet(item: $steps) { s in
                 NextStepsView(reason: s.reason, first: s.first, next: s.next) { openRights(s.first) }.onAppear { nav.sheetSeen = true }
             }
+            .sheet(item: $guide) { GuideSheet(connection: $0).onAppear { nav.sheetSeen = true } }
             .onChange(of: editing == nil) { _, closed in
                 // Im Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
                 guard closed, let f = gone else { return }
                 gone = nil
+                Plan.forget(f, in: flights)
                 context.delete(f)
                 try? context.save()
             }
@@ -70,6 +73,7 @@ struct FlightsView: View {
         case .empty: empty
         case .cancelled(let f): cancelled(f)
         case .landed(let f): landed(f)
+        case .stranded(let f, let next): stranded(f, next: next)
         case .next(let f): hero(f)
         }
     }
@@ -105,25 +109,25 @@ struct FlightsView: View {
         let line = HeadLine.of(f, link: link, flights: flights, now: now)
         let inAir = day.inAir(now)
         head(f, day: day, next: next, line: line)
-        DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
-        // Bei größter Schrift kommt zuerst, was jetzt zu tun ist.
-        if big, let link, let second, link.buffer == .gone { strip(link, f, second).padding(.top, 24) }
-        if big { bigTimes(f, day: day, next: next).padding(.top, 12) }
-        flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, 16)
+        DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now), onlyAhead: link?.buffer == .gone).padding(.top, 12)
+        // Zu kurz oder weg: Was jetzt zu tun ist, steht direkt unter der Bahn, die Flugdaten danach.
+        if let link, let second, link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
+        if big, !inAir { bigFacts(f).padding(.top, 12) }
+        flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, link?.buffer.isAlarm == true ? 24 : 16)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
             Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
                 .buttonStyle(LinkStyle()).accessibilityIdentifier("completeFlight")
         }
-        if let link, let second, !(big && link.buffer == .gone) { strip(link, f, second).padding(.top, 24) }
+        if let link, let second, !link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
         // Der Anschlussflug steht schon im Umstieg.
         let rest = others(after: f, without: link == nil ? nil : second)
         list(rest, first: { if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) } }, alone: f)
-            .padding(.top, link == nil ? 16 : link?.buffer == .short ? 4 : 24)
+            .padding(.top, link == nil || link?.buffer.isAlarm == true ? 16 : 24)
         foot
     }
 
     private func strip(_ link: Plan.Connection, _ f: Flight, _ second: Flight) -> some View {
-        ConnectionStrip(connection: link, first: f, next: second, now: now) {
+        ConnectionStrip(connection: link, first: f, next: second, now: now, onGuide: { guide = link }) {
             steps = Steps(reason: link.buffer == .gone ? .gone : .short, first: f, next: second)
         }
     }
@@ -181,17 +185,12 @@ struct FlightsView: View {
         }
     }
 
-    /// Sehr große Schrift: Was sonst unter der Bahn und neben der Zahl steht, als eigene Zeilen.
-    private func bigTimes(_ f: Flight, day: TravelDay, next: TravelDay.Next) -> some View {
-        let zone = f.originAirport?.timeZone
-        let stops = day.inAir(now) ? [] : day.stops.filter { $0.kind != next.kind && now < $0.at }
-        let onGround = next.kind != .arrival
-        return VStack(alignment: .leading, spacing: 0) {
-            ForEach(stops, id: \.kind) { Text(DepartureRunway.word($0.kind) + " " + DepartureRunway.clock($0.at, day: day, now: now, in: zone)).schrift(.t17) }
-            if onGround, next.kind != .departure { Text(T("detail.departure") + " " + DepartureRunway.clock(f.departure, day: day, now: now, in: zone)).schrift(.t17) }
-            if onGround, let planned = Self.planned(f) { Text(planned).schrift(.t17).foregroundStyle(Palette.muted) }
-            if onGround, !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).schrift(.t17) }
-            if onGround, !f.gate.isEmpty { Text(T("detail.gate") + " " + f.gate).schrift(.t17) }
+    /// Sehr große Schrift: Was sonst neben der Zahl steht, als eigene Zeilen. Die Zeiten stehen schon unter der Bahn.
+    private func bigFacts(_ f: Flight) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let planned = Self.planned(f) { Text(planned).schrift(.t17).foregroundStyle(Palette.muted) }
+            if !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).schrift(.t17) }
+            if !f.gate.isEmpty { Text(T("detail.gate") + " " + f.gate).schrift(.t17) }
         }
         .foregroundStyle(Palette.ink)
         .fixedSize(horizontal: false, vertical: true)
@@ -303,6 +302,28 @@ struct FlightsView: View {
             }
             .padding(.top, 24)
         }
+        foot
+    }
+
+    // MARK: Gelandet, Anschluss weg
+
+    /// Am Umsteigeort, und der Anschluss ging laut Plan schon: wie es weitergeht, dann die Ankunft. Nie steht da, man sitze im Anschluss.
+    @ViewBuilder private func stranded(_ f: Flight, next: Flight) -> some View {
+        let zone = f.destinationAirport?.timeZone
+        VStack(alignment: .leading, spacing: 0) {
+            TitleBlock(title: T(f.actualArrival == nil ? "flights.landed.title" : "edit.arrived"),
+                       sub: T("flights.landed.in", f.destinationAirport?.city ?? f.destination) + " · " + f.arrival.shortDay(in: zone))
+            BigTime(text: f.arrival.clock(in: zone)).padding(.top, 4)
+        }
+        .accessibilityElement(children: .combine)
+        DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
+        if let link = Plan.connection(from: f, to: next) { strip(link, f, next).padding(.top, 24) }
+        if f.actualArrival == nil, !f.isSample {
+            Button(T("rights.addArrival")) { editing = Edit(flight: f, start: .arrival) }.buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
+                .accessibilityIdentifier("addArrival")
+        }
+        flightLine(f, connected: true, delay: nil).padding(.top, 16)
+        list(others(after: f, without: next), first: { EmptyView() }, alone: f).padding(.top, 16)
         foot
     }
 
@@ -425,12 +446,19 @@ struct FlightsView: View {
             if let number = d.string(forKey: "shotFlight"), path.isEmpty, let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
             if let place = d.string(forKey: "shotEdit"), let f = d.object(forKey: "shotArrived") == nil ? upcoming.first : flights.first(where: { $0.number == "OS111" }) { editing = Edit(flight: f, start: FlightEditView.Start(rawValue: place) ?? .top) }
             if d.bool(forKey: "shotSteps") { openShotSteps() }
-            guard d.string(forKey: "shotEdit") != nil || d.bool(forKey: "shotSteps") else { continue }
+            if d.bool(forKey: "shotGuide"), let link = shotLink { guide = link }
+            guard d.string(forKey: "shotEdit") != nil || d.bool(forKey: "shotSteps") || d.bool(forKey: "shotGuide") else { continue }
             // Auf langsamen Macs braucht das Blatt länger: jedes Mal mehr Geduld.
             try? await Task.sleep(for: .milliseconds(1200 * i))
             // Ein Blatt, das zu früh aufgehen soll, verschluckt iOS manchmal: noch einmal.
-            if !nav.sheetSeen { editing = nil; steps = nil }
+            if !nav.sheetSeen { editing = nil; steps = nil; guide = nil }
         }
+    }
+
+    /// Der Umstieg, den der Start gerade zeigt.
+    private var shotLink: Plan.Connection? {
+        guard case .next(let f) = StartPage.of(flights, now: now), let second = upcoming.first(where: { $0.uuid != f.uuid }) else { return nil }
+        return Plan.connection(from: f, to: second)
     }
 
     private func openShotSteps() {
@@ -465,7 +493,7 @@ struct HeadLineText: View {
         }
     }
 
-    private var color: Color { line.tone == .bad ? Palette.danger : Palette.ink }
+    private var color: Color { line.tone == .bad ? Palette.danger : line.tone == .caution ? Palette.caution : Palette.ink }
 
     private func text(_ lead: String, _ size: CGFloat) -> some View {
         let plain = Schrift(face: .text, size: size, line: 20, style: .subheadline), strong = Schrift(face: .bold, size: size, line: 20, style: .subheadline)

@@ -6,11 +6,13 @@ import PhotoCore
 /// Das Schreiben an die Airline, vollständig zu lesen. Konto und Name fehlen und lassen sich direkt im Text eintragen. Sie stehen nur in
 /// diesem Blatt: nicht in der Datenbank, nicht in Einstellungen, nicht in Protokollen. Geht es zu, sind sie weg.
 struct LetterView: View {
-    let flight: Flight
+    let claim: Claim
     let amount: Int
     @State private var letter: ClaimLetter
     /// Der Text, der zuletzt kopiert wurde. Jede Änderung danach zählt wieder als nicht kopiert.
     @State private var copiedText: String?
+    /// Die App ist nicht vorn: iOS macht dann ein Vorschaubild, auf dem Name und Konto nicht stehen sollen.
+    @State private var isCovered = false
     @FocusState private var gap: Gap?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.jetzt) private var now
@@ -18,10 +20,10 @@ struct LetterView: View {
 
     enum Gap: Hashable { case iban, name }
 
-    init(flight: Flight, amount: Int) {
-        self.flight = flight
+    init(claim: Claim, amount: Int) {
+        self.claim = claim
         self.amount = amount
-        _letter = State(initialValue: ClaimLetter(flight: flight, amount: amount))
+        _letter = State(initialValue: ClaimLetter(claim: claim, amount: amount))
     }
 
     private var isCopied: Bool { copiedText == letter.plain }
@@ -51,6 +53,8 @@ struct LetterView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { if gap == nil { foot } }
         .sheetLook()
         .onAppear { nav.sheetSeen = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in isCovered = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in isCovered = false }
         .onDisappear {
             letter.iban = ""
             letter.name = ""
@@ -61,7 +65,7 @@ struct LetterView: View {
     }
 
     private var head: SheetHead {
-        SheetHead(title: T("letter.title"), sub: ClaimLetter.airline(flight) + " · " + Double(amount).money() + " " + T("rights.perPerson"),
+        SheetHead(title: T("letter.title"), sub: ClaimLetter.airline(claim.subject) + " · " + Double(amount).money() + " " + T("rights.perPerson"),
                   button: T("action.done")) { if gap == nil { dismiss() } else { gap = nil } }
     }
 
@@ -100,8 +104,9 @@ struct LetterView: View {
                 .onSubmit { gap = nil }
                 .autocorrectionDisabled()
                 .modifier(GapInput(which: which))
-                .opacity(open || filled ? 1 : 0.02)
+                .opacity(Self.fieldOpacity(shows: open || filled, covered: isCovered))
                 .accessibilityIdentifier(which == .iban ? "letterIBAN" : "letterName")
+            if isCovered, filled { Text(verbatim: "•••").schrift(.t15).allowsHitTesting(false).accessibilityHidden(true) }
             if !open, !filled {
                 Text(ask).schrift(.t15b).foregroundStyle(Palette.accent).lineLimit(1).allowsHitTesting(false).accessibilityHidden(true)
             }
@@ -115,6 +120,9 @@ struct LetterView: View {
             if pretty != new { text.wrappedValue = pretty }
         }
     }
+
+    /// Eine leere Lücke bleibt antippbar, eine abgedeckte ist ganz unsichtbar.
+    static func fieldOpacity(shows: Bool, covered: Bool) -> Double { covered ? 0 : shows ? 1 : 0.02 }
 
     /// Den Namen darf iOS vorschlagen, das Konto nicht.
     private struct GapInput: ViewModifier {
@@ -130,7 +138,7 @@ struct LetterView: View {
 
     /// Solange Lücken offen sind, bleibt „Text kopieren“ der volle Knopf. Erst der fertige Brief wird als gefordert markiert.
     private var foot: some View {
-        let ready = isCopied && letter.isComplete && flight.claimedAt == nil
+        let ready = isCopied && letter.isComplete && claim.claimedAt == nil
         return Foot(line: false, ground: Palette.sheet) {
             Text(isCopied ? letter.afterCopy : T("letter.notSent")).schrift(.t13).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 10)
@@ -139,7 +147,7 @@ struct LetterView: View {
                 Button(T("letter.again"), action: copy).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("copyAgain")
             } else {
                 Button(T("steps.copy"), action: copy).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("copyLetter")
-                if isCopied, flight.claimedAt == nil {
+                if isCopied, claim.claimedAt == nil {
                     Button(T("rights.markClaimed"), action: claim).buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("claimLetter")
                 }
             }
@@ -149,16 +157,21 @@ struct LetterView: View {
     /// Nur auf diesem iPhone und nur zehn Minuten lang in der Zwischenablage.
     private func copy() {
         let text = letter.plain
-        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: Self.pasteOptions(now: .now))
+        Self.put(text)
         copiedText = text
         Haptics.success()
         UIAccessibility.post(notification: .announcement, argument: T("steps.copied"))
     }
 
+    /// Für jeden Text, den die App zum Einfügen anbietet, auch die Bitte um Umbuchung mit dem Buchungscode.
+    static func put(_ text: String) {
+        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: pasteOptions(now: .now))
+    }
+
     static func pasteOptions(now: Date) -> [UIPasteboard.OptionsKey: Any] { [.localOnly: true, .expirationDate: now.addingTimeInterval(600)] }
 
     private func claim() {
-        flight.markClaimed(letterCopied: true, now: now)
+        claim.last.markClaimed(letterCopied: true, now: now)
         Haptics.success()
         dismiss()
     }

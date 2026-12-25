@@ -51,7 +51,6 @@
 "edit.notes" = "Notitie";
 "edit.what" = "Wat is er gebeurd?";
 "edit.arrived" = "Aangekomen";
-"edit.notice" = "%d dagen vooraf gemeld";
 "edit.cause" = "Reden volgens airline";
 "edit.rightsFooter" = "Met een vervangende vlucht telt die aankomst.";
 "disruption.none" = "Niets";
@@ -75,7 +74,6 @@
 "rights.check.arriveEU" = "Aankomst in de EU met EU-airline";
 "rights.check.distance" = "Afstand %d km";
 "rights.check.delay" = "Aankomst %@ later";
-"rights.check.notice" = "Geannuleerd, %d dagen ervoor";
 "rights.check.reroute" = "Vervanging %@ later";
 "rights.check.denied" = "Instappen geweigerd";
 "rights.check.cause" = "Reden volgens airline";
@@ -127,7 +125,7 @@
 "paywall.headline" = "Avinota Plus";
 "paywall.sub" = "De rechtencheck blijft altijd gratis.";
 "paywall.b.unlimited" = "Geplande vluchten";
-"paywall.b.reminders" = "Herinneringen voor vertrek";
+"paywall.b.reminders" = "Herinneringen";
 "paywall.b.export" = "Logboek als tabel";
 "add.next" = "Verder";
 "add.handNote" = "Route en tijden vult u daarna zelf in.";
@@ -169,8 +167,6 @@
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
-"pay.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
-"pay.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd en kan op elk moment in Instellingen worden opgezegd.";
 "pay.reminder" = "We herinneren u op dag %d met een melding voordat de gratis proefperiode afloopt.";
 "pay.reminder.ask" = "Als u meldingen toestaat, herinneren we u op dag %d voordat de gratis proefperiode afloopt.";
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer uw internetverbinding.";
@@ -188,7 +184,7 @@
 "pay.terms" = "Voorwaarden";
 "pay.privacy" = "Privacy";
 "pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
+"pay.line" = "Vandaag te betalen: %1$@ per %2$@";
 "onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
@@ -313,7 +309,7 @@
 "flights.landed.row" = "%1$@, gepland geland %2$@";
 "flights.landed.rowAsk" = "Wanneer kwam u echt aan?";
 "action.enter" = "Invullen";
-"flights.connecting" = "Overstap %@ · geland";
+"flights.connecting" = "Overstap %@ · volgens schema geland";
 "flights.cancelled.text" = "Afhankelijk van de reden en de vervangende vlucht kunt u recht hebben op geld.";
 "flights.cancelled.new" = "Vervangende vlucht toevoegen";
 "flights.nextUp" = "Nog gepland";
@@ -337,9 +333,8 @@
 "steps.copy" = "Tekst kopiëren";
 "steps.copied" = "Gekopieerd";
 "steps.new" = "Nieuwe aansluiting invullen";
-"steps.newText" = "Vervangt %@ in uw vluchten.";
+"steps.newText" = "%@ blijft als gemist onder ‘Rechten’.";
 "steps.rightsText" = "Bij één boeking telt de aankomst op de eindbestemming, niet die in %@.";
-"action.open" = "Openen";
 "steps.unknown" = "Avinota weet niet hoe u boekte en of %@ wacht. Vraag het de airline.";
 "steps.maybe" = "De richtwaarde is geschat. Misschien lukt het toch, vraag de bemanning.";
 "steps.letter" = "Mijn vlucht %1$@ op %2$@ komt later aan en ik haal de aansluiting %3$@ waarschijnlijk niet. Laat mij weten wat de eerstvolgende mogelijkheid is om verder te reizen. Boekingscode: %4$@";
@@ -399,9 +394,6 @@
 "rights.rerouteText" = "Vergeleken met het geplande vertrek om %1$@. Hij kwam %2$@ later aan.";
 "rights.ukTextTo" = "Hier kan de Britse regeling UK 261 gelden als een Britse of EU-airline vloog. Avinota berekent die niet. Vraag het de airline of de autoriteit CAA.";
 "rights.alone" = "Voor deze vlucht alleen: pas geld vanaf 3 uur vertraging bij aankomst.";
-"rights.missed" = "Aansluiting %@ gemist?";
-"rights.missedText" = "Bij één boeking telt de aankomst op de eindbestemming. Vul die in bij %@.";
-"rights.openFlight" = "%@ openen";
 "rights.unknownText" = "Avinota kent luchthaven %@ niet. Kies die onder ‘Traject en tijden’.";
 "rights.chooseAirport" = "Luchthaven kiezen";
 "rights.check.departArea" = "Vertrek: %@";
@@ -421,3 +413,43 @@
 "steps.sub.short" = "%1$@ %2$@ → %3$@ om %4$@";
 "rights.byCause.short" = "afhankelijk van reden";
 "manual.airportAt" = "luchthaven bij ‘%@’";
+
+/* Runde 10 */
+"state.missed" = "gemist";
+"conn.guideValue" = "richtwaarde %d min";
+"conn.guideText" = "Een aanname van Avinota, geen waarde van de luchthaven. Uw airline kan ook kortere overstappen verkopen.";
+"conn.guideWhy" = "Richtwaarde uitleggen";
+"conn.goneLanded" = "%@ is volgens schema al weg";
+"conn.goneAsk" = "Vraag de airline voor het instappen naar een omboeking.";
+"conn.goneAskLanding" = "Vraag de airline na de landing naar een omboeking.";
+"conn.goneAskNow" = "Vraag de airline nu naar een omboeking.";
+"steps.first" = "Vraag het eerst aan de airline.";
+"rights.bookingQuestion" = "Alle vluchten in één boeking?";
+"rights.bookingText" = "Bij één boeking telt de hele reis tot %@, anders elke vlucht apart. Meestal herkent u die aan dezelfde boekingscode.";
+"rights.bookingAsk" = "Boeking opgeven";
+"rights.booking" = "Eén boeking";
+"rights.booking.yes" = "Ja, één boeking";
+"rights.booking.no" = "Nee, apart geboekt";
+"rights.trip" = "Berekend voor de hele reis, omdat het volgens u één boeking was.";
+"rights.head.before" = "Alleen de aankomst telt";
+"rights.estimatePlan" = "Geschat %@ later, uit de ingevulde tijden. Voor geld telt de echte aankomst op de eindbestemming.";
+"rights.afterLanding" = "na de landing";
+"rights.noticeQuestion" = "Wanneer hoorde u het?";
+"rights.noticeText" = "Vanaf 14 dagen voor vertrek is er geen compensatie.";
+"rights.noticeAsk" = "Termijn opgeven";
+"rights.notice" = "Gemeld";
+"notice.week" = "minder dan 7 dagen vooraf";
+"notice.two" = "7 tot 13 dagen vooraf";
+"notice.more" = "14 dagen vooraf of eerder";
+"rights.head.unclear" = "Onduidelijk of EU-recht geldt";
+"rights.unclearText" = "Bij één boeking telt de hele reis. Avinota kan niet zeker zeggen of de EU-verordening voor dit traject geldt. Vraag het de airline of een adviespunt.";
+"rights.unclearTag" = "onduidelijk";
+"rights.missedAlone" = "U vloog niet mee. Bij aparte boekingen telt alleen de vlucht ervoor.";
+"rights.promiseAlone" = "Voor deze vlucht alleen: vanaf %1$d uur vertraging waarschijnlijk %2$@";
+"detail.rightsDepends" = "Waarschijnlijk € %d compensatie, afhankelijk van de reden";
+"edit.arrivalFuture" = "Deze aankomst ligt in de toekomst en wordt niet opgeslagen.";
+"log.addPast" = "Eerdere vlucht toevoegen";
+"letter.trip" = "mijn reis van %1$@ naar %2$@ op %3$@ met de vluchten %4$@ was één boeking. %5$@ Ik vorder de compensatie van %6$@ per persoon. Boekingscode: %7$@.";
+"letter.trip.delayed" = "Ik kwam %@ later dan gepland aan op de eindbestemming.";
+"letter.trip.cancelled" = "Vlucht %@ is geannuleerd.";
+"letter.trip.denied" = "Vlucht %@ is tegen mijn wil zonder mij vertrokken (instappen geweigerd).";

@@ -32,6 +32,7 @@ struct FlightDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $editing, onDismiss: {
             guard gone else { return }
+            Plan.forget(flight, in: flights)
             context.delete(flight)
             try? context.save()
             dismiss()
@@ -45,7 +46,7 @@ struct FlightDetailView: View {
             WidePass(flight: flight).padding(.top, 16)
             way
             if flight.crossesDateLine { Note(text: T("detail.localTime"), top: 24) }
-            if !facts.isEmpty || FlightRightsRow.entry(flight, now: now) != nil {
+            if !facts.isEmpty || FlightRightsRow.entry(flight, flights: flights, now: now) != nil {
                 VStack(spacing: 0) {
                     ForEach(facts, id: \.0) { fact in
                         Row(fact.0, muted: true, stacks: true) { RowText(text: fact.1) }.accessibilityElement(children: .combine)
@@ -79,6 +80,8 @@ struct FlightDetailView: View {
 
     static func mark(_ f: Flight, flights: [Flight], now: Date) -> (text: String, tone: HeadLine.Tone) {
         if f.isCancelled { return (T("state.cancelled"), .bad) }
+        if f.isMissed { return (T("state.missed"), .bad) }
+        if f.actualArrival == nil, Plan.lost(f, in: flights) != nil { return (T("state.gone"), .bad) }
         if f.arrival <= now {
             guard let arrived = f.actualArrival else { return (T("detail.landed"), .plain) }
             return (T("edit.arrived") + " " + arrived.clock(in: f.destinationAirport?.timeZone), .plain)
@@ -95,24 +98,14 @@ struct FlightDetailView: View {
         let day = TravelDay(flight)
         if flight.isCancelled {
             ClosedRunway().padding(.top, 24)
-        } else {
+        } else if !flight.isMissed, flight.actualArrival != nil || Plan.lost(flight, in: flights) == nil {
+            // Im verpassten Flug sitzt niemand: keine Bahn, kein „unterwegs“.
             if flight.arrival > now {
                 let next = day.next(now)
                 Text(next.title(from: now, in: next.kind == .arrival ? flight.destinationAirport?.timeZone : flight.originAirport?.timeZone))
                     .schrift(.t17b).foregroundStyle(Palette.ink).padding(.top, 24)
             }
             DepartureRunway(flight: flight, now: now, ends: nil).padding(.top, flight.arrival > now ? 8 : 24)
-            // Bei sehr großer Schrift hat die Bahn keine Beschriftung: Ihre Halte stehen darunter als Zeilen.
-            if big, !day.inAir(now), !day.stops.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(day.stops, id: \.kind) { s in
-                        Text(DepartureRunway.word(s.kind) + " " + DepartureRunway.clock(s.at, day: day, now: now, in: flight.originAirport?.timeZone)).schrift(.t17)
-                    }
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(.top, 8)
-                .accessibilityHidden(true)
-            }
         }
     }
 
@@ -142,10 +135,11 @@ struct FlightRightsRow: View {
     @Bindable var flight: Flight
     @Environment(AppNav.self) private var nav
     @Environment(\.jetzt) private var now
+    @Query private var flights: [Flight]
     @State private var explains = false
 
     var body: some View {
-        if let entry = Self.entry(flight, now: now) {
+        if let entry = Self.entry(flight, flights: flights, now: now) {
             Button {
                 if entry.opensCase {
                     nav.rightsFlight = flight.uuid
@@ -156,31 +150,37 @@ struct FlightRightsRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("flightRights")
-            .sheet(isPresented: $explains) { RightsInfo(flight: flight) }
+            .sheet(isPresented: $explains) { RightsInfo(flight: flight, flights: flights) }
         }
     }
 
     /// Gestört: die Frage oder der Betrag, und der Weg zum Fall. Kommend: ab wann es Geld gäbe. Gelandet ohne Ankunft: danach fragen.
-    static func entry(_ f: Flight, now: Date) -> (text: String, opensCase: Bool)? {
-        let r = f.rights, coming = f.isUpcoming(now: now)
-        if !coming, !f.isSample, f.awaitsArrival { return (T("rights.addArrival"), true) }
+    /// Gehört er zu einer Reise, zählt deren Fall; vor dem Flug fragt die Zeile nur bei einer Annullierung oder Nichtbeförderung nach der Buchung.
+    static func entry(_ f: Flight, flights: [Flight], now: Date) -> (text: String, opensCase: Bool)? {
+        let c = Claim.of(f, in: flights), r = c.rights, coming = f.isUpcoming(now: now)
+        if !coming, !f.isSample, c.awaitsArrival { return (T(c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding"), true) }
+        if c.booking == .alone, f.isMissed { return (T("state.missed"), true) }
         switch r.verdict {
-        case .needsReroute: return (T(Eu261.asksForReroute(f.rightsInput) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"), true)
+        case .needsBooking:
+            let firm = c.legs.contains { $0.isCancelled || $0.isMissed || $0.disruption == .deniedBoarding }
+            if firm || !coming { return (T("rights.bookingQuestion"), true) }
+        case .needsNotice: return (T("rights.noticeQuestion"), true)
+        case .unclear: return (T("rights.head.unclear"), true)
+        case .needsReroute: return (T(Eu261.asksForReroute(c.input) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"), true)
         case .needsAirline: return (T(coming ? "rights.carrierAsk" : "rights.carrierQuestion"), true)
         case .movedForward: return (T("rights.head.early"), true)
         case .ukRules: return (T("rights.ukTag"), true)
         default: break
         }
-        if r.amount > 0, !f.awaitsArrival { return (T("detail.rights", r.amount), true) }
-        guard coming, let text = outlook(f) else { return nil }
+        if r.amount > 0, !c.awaitsArrival { return (T(RightsView.dependsOnCause(c) ? "detail.rightsDepends" : "detail.rights", r.amount), true) }
+        guard coming, let text = outlook(f, flights: flights) else { return nil }
         return (text, false)
     }
 
     /// Vor dem Flug: das Versprechen. Hängt es daran, wer fliegt, zuerst die Frage; danach auch „gilt nicht“, damit die Antwort änderbar bleibt.
-    static func outlook(_ f: Flight) -> String? {
+    static func outlook(_ f: Flight, flights: [Flight]) -> String? {
         if f.asksCarrier, Eu261.delayRule(f.rightsInput) == .unclear { return T("rights.carrierAsk") }
-        guard let promise = Eu261.promise(f) else { return f.asksCarrier ? RightsInfo.outcome(f) : nil }
-        return T("rights.promise", promise.hours, Double(promise.amount).money())
+        return Eu261.promise(f) != nil || f.asksCarrier ? RightsInfo.outcome(f, flights: flights) : nil
     }
 }
 
@@ -204,6 +204,7 @@ struct FlightEditView: View {
     @State private var draft: FlightDraft?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.jetzt) private var now
 
     private var zone: TimeZone? { flight.originAirport?.timeZone }
 
@@ -330,18 +331,14 @@ struct FlightEditView: View {
                 }
             }
             .id(Start.arrival)
-            if knowsArrival, arrived <= flight.earliestArrival {
-                Text(T("edit.arrivalTooEarly")).schrift(.t13).foregroundStyle(Palette.ink)
+            if knowsArrival, let key = Self.arrivalProblem(arrived, earliest: flight.earliestArrival, now: now) {
+                Text(T(key)).schrift(.t13).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
             if flight.disruption == .cancellation {
                 MenuRow(text: T("rights.reroutedQuestion"), muted: true, selection: $flight.rerouted,
                         options: [.init(nil, T("answer.open")), .init(false, T("answer.no")), .init(true, T("answer.yes"))])
-                Line()
-                Stepper(value: Binding(get: { flight.cancellationNoticeDays ?? 0 }, set: { flight.cancellationNoticeDays = $0 }), in: 0...60) {
-                    RowText(text: T("edit.notice", flight.cancellationNoticeDays ?? 0), color: Palette.muted)
-                }
-                .padding(.vertical, 10).frame(minHeight: 52)
+                NoticeRow(flight: flight, muted: true)
             }
             MenuRow(text: T("edit.cause"), muted: true, selection: $flight.causeRaw, options: Eu261.Cause.allCases.map { .init($0.rawValue, T($0.titleKey), short: T($0.shortKey)) })
             Line()
@@ -435,7 +432,13 @@ struct FlightEditView: View {
     }
 
     private func keepArrival() {
-        if touched { flight.setArrival(knowsArrival ? arrived : nil) }
+        let fits = Self.arrivalProblem(arrived, earliest: flight.earliestArrival, now: now) == nil
+        if touched { flight.setArrival(knowsArrival && fits ? arrived : nil) }
+    }
+
+    /// Warum eine Ankunft nicht übernommen wird: vor dem Abflug, oder sie ist noch gar nicht vorbei.
+    static func arrivalProblem(_ arrived: Date, earliest: Date, now: Date) -> String? {
+        arrived <= earliest ? "edit.arrivalTooEarly" : arrived > now.addingTimeInterval(60) ? "edit.arrivalFuture" : nil
     }
 }
 

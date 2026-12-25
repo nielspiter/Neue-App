@@ -16,7 +16,9 @@ import Foundation
 /// - Art. 5(1)(c): keine Entschädigung bei Annullierung, die ≥ 14 Tage vorher mitgeteilt wurde.
 /// - Art. 5(1)(c)(ii)/(iii): auch keine bei 7 bis 13 Tagen Vorlauf, wenn der Ersatzflug höchstens 2 h früher abfliegt und weniger
 ///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
+/// - Ohne Angabe, wie lange vorher die Annullierung mitgeteilt wurde, fragt die App: Ab 14 Tagen stünde nichts zu.
 /// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
+/// - Mehrere Flüge in einer Buchung sind ein Ganzes (`Claim`): EuGH C-537/17 für die Geltung, C-559/16 für die Entfernung.
 /// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag. Bei Ankunft dort aus
 ///   einem Drittland gilt sie, wenn eine britische oder EU-Airline flog. Die Flugnummer sagt das nicht, darum nennt der Hinweis die Bedingung.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
@@ -85,6 +87,12 @@ enum Eu261 {
         case needsAirline
         /// Annullierung mit bald angekommenem Ersatzflug: hängt an dessen Abflug, also erst fragen.
         case needsReroute
+        /// Annullierung, und niemand hat gesagt, wie lange vorher: Ab 14 Tagen stünde nichts zu.
+        case needsNotice
+        /// Etwas ging schief, und offen ist, ob mehrere Flüge eine Buchung waren (nur `Claim`).
+        case needsBooking
+        /// Eine Buchung mit einer Strecke, bei der nicht sicher ist, ob die Verordnung gilt (nur `Claim`).
+        case unclear
         /// EU-Recht gilt nicht, aber die britische Regelung kann gelten.
         case ukRules
         /// Gelandet, aber niemand hat gesagt, wann: erst die Ankunft, dann ein Urteil.
@@ -98,12 +106,12 @@ enum Eu261 {
         var showsAmount: Bool {
             switch self {
             case .likely, .depends, .none: return true
-            case .needsAirline, .needsReroute, .needsArrival, .movedForward, .ukRules, .unknown: return false
+            case .needsAirline, .needsReroute, .needsNotice, .needsBooking, .unclear, .needsArrival, .movedForward, .ukRules, .unknown: return false
             }
         }
 
         /// Wartet auf eine Antwort des Nutzers.
-        var isOpenQuestion: Bool { self == .needsAirline || self == .needsReroute }
+        var isOpenQuestion: Bool { [.needsAirline, .needsReroute, .needsNotice, .needsBooking].contains(self) }
     }
 
     /// Ein Prüfpunkt mit Text-Schlüssel und Ergebnis (für „Warum“).
@@ -125,7 +133,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline, .needsReroute, .needsArrival, .movedForward, .ukRules: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .needsNotice, .needsBooking, .unclear, .needsArrival, .movedForward, .ukRules: return 0
             }
         }
     }
@@ -209,6 +217,51 @@ enum Eu261 {
         return nil
     }
 
+    /// Verspätung für die Bahn mit der Drei-Stunden-Schwelle: nur mit bekannter Ankunft und nur, wo ab drei Stunden wirklich Geld zusteht.
+    static func runwayDelay(_ input: Input, _ verdict: Verdict, _ rule: DelayRule) -> Int? {
+        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, rule == .counts, verdict != .movedForward else { return nil }
+        return max(0, late)
+    }
+
+    /// Dieselbe Bahn, solange nicht feststeht, ob die Verordnung gilt: Sie misst dann nur.
+    static func measuredDelay(_ input: Input, _ verdict: Verdict, _ rule: DelayRule) -> Int? {
+        if let late = runwayDelay(input, verdict, rule) { return late }
+        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, input.departureEarlierMinutes <= 60, rule == .unclear,
+              Airports.find(input.from) != nil, Airports.find(input.to) != nil else { return nil }
+        return max(0, late)
+    }
+
+    // MARK: Ergebnisse ohne Rechnung
+
+    /// Die Frist zählt am Abflugort: Silvester 23:30 in New York ist noch das alte Jahr.
+    private static func localDeadline(_ input: Input, calendar: Calendar = .current) -> Date {
+        var local = calendar
+        if let zone = Airports.find(input.from)?.timeZone { local.timeZone = zone }
+        return deadline(for: input.flightDate, calendar: local)
+    }
+
+    private static func plain(_ verdict: Verdict, _ input: Input) -> Result {
+        Result(verdict: verdict, distanceKm: Airports.distanceKm(input.from, input.to), tier: 0, reduced: false, checks: [], deadline: localDeadline(input))
+    }
+
+    /// Nicht mitgeflogen: nichts zu prüfen.
+    static func nothing(_ input: Input) -> Result { plain(.none, input) }
+
+    /// Erst muss feststehen, ob es eine Buchung war.
+    static func waiting(_ input: Input) -> Result { plain(.needsBooking, input) }
+
+    /// Ob die Verordnung gilt, ist nicht sicher: „unklar“ statt Betrag, wo es darauf ankäme; wo auch sonst nichts zustünde, bleibt es dabei.
+    static func doubtful(_ input: Input) -> Result {
+        if input.cause == .extraordinary, input.disruption != .deniedBoarding { return plain(.none, input) }
+        switch input.disruption {
+        case .none, .delay:
+            guard let late = input.arrivalDelayMinutes else { return plain(.needsArrival, input) }
+            return plain(late >= 180 ? .unclear : .none, input)
+        case .cancellation: return plain((input.cancellationNoticeDays ?? 0) < 14 ? .unclear : .none, input)
+        case .deniedBoarding: return plain(.unclear, input)
+        }
+    }
+
     /// Kann die britische Regelung gelten? Abflug dort (jede Airline), oder Ankunft dort von außerhalb der EU, egal unter welcher Nummer:
     /// Wer flog, weiß die App nicht, und auf solchen Strecken fliegt oft eine andere Airline als die auf dem Ticket.
     static func ukMayApply(from: Airport, to: Airport) -> Bool { from.country == "GB" || (to.country == "GB" && !from.inEU261Area) }
@@ -236,10 +289,7 @@ enum Eu261 {
     }
 
     static func evaluate(_ input: Input, calendar: Calendar = .current) -> Result {
-        // Das Flugjahr zählt am Abflugort: Silvester 23:30 in New York ist noch das alte Jahr.
-        var local = calendar
-        if let zone = Airports.find(input.from)?.timeZone { local.timeZone = zone }
-        let deadline = Self.deadline(for: input.flightDate, calendar: local)
+        let deadline = localDeadline(input, calendar: calendar)
         guard let a = Airports.find(input.from), let b = Airports.find(input.to) else {
             return Result(verdict: .unknown, distanceKm: nil, tier: 0, reduced: false,
                           checks: [Check(key: "rights.check.airport", value: "?", passed: nil)], deadline: deadline)
@@ -267,7 +317,7 @@ enum Eu261 {
             asEU.carrier = .otherEU
             let r = evaluate(asEU, calendar: calendar)
             if r.verdict == .needsArrival { return done(.needsArrival) }
-            return done(r.amount > 0 || r.verdict == .needsReroute || r.verdict == .movedForward ? .needsAirline : .none)
+            return done(r.amount > 0 || [.needsReroute, .needsNotice, .movedForward].contains(r.verdict) ? .needsAirline : .none)
         }
         guard applies else {
             // Nur bei einer Störung, die auch zählen würde: Großbritannien rechnet mit denselben Schwellen.
@@ -308,11 +358,11 @@ enum Eu261 {
             // Über 3.500 km (außerhalb der EU): 3 bis unter 4 h nur die Hälfte.
             if full == 600, late < 240 { reduced = true }
         case .cancellation:
-            let notice = input.cancellationNoticeDays ?? 0
+            // Bei außergewöhnlichen Umständen gibt es so oder so nichts, dann muss auch niemand antworten.
+            guard let notice = input.cancellationNoticeDays else { return done(input.cause == .extraordinary ? .none : .needsNotice) }
             let ok = notice < 14
             checks.append(Check(key: "rights.check.notice", value: "\(notice)", passed: ok))
             guard ok else { return done(.none) }
-            // Bei außergewöhnlichen Umständen gibt es so oder so nichts, dann muss auch niemand antworten.
             if asksIfRerouted(input), input.cause != .extraordinary {
                 checks.append(Check(key: "rights.check.rerouted", value: "?", passed: nil))
                 return done(.needsReroute)

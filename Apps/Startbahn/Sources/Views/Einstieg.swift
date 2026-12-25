@@ -63,7 +63,7 @@ struct WillkommensBild: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("sample.tag")).schrift(.t13).foregroundStyle(Palette.muted)
             BigTime(text: "06:10", size: Screen.isSmall ? 84 : 96).padding(.top, Screen.isSmall ? 4 : 8)
-            DepartureRunway(day: Self.tag, now: Self.tag.departure.addingTimeInterval(-45 * 60), zone: TimeZone(identifier: "UTC"))
+            DepartureRunway(day: Self.tag, now: Self.tag.departure.addingTimeInterval(-45 * 60), zone: TimeZone(identifier: "UTC"), showsRows: false)
                 .padding(.top, big ? 12 : 16)
         }
         .allowsHitTesting(false)
