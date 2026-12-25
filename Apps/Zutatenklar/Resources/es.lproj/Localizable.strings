@@ -66,7 +66,7 @@
 "result.raw" = "Texto completo como en el envase";
 "result.edit" = "Corregir el texto";
 "result.traces" = "Puede contener trazas de: %@. Las trazas no son ingredientes; tú decides si te afectan.";
-"result.disclaimer" = "Listinta no emite ningún juicio religioso. «No se encontró ningún ingrediente dudoso» solo significa que nada en la lista lo contradice. En caso de duda, cuentan el sello, el fabricante o tu autoridad religiosa.";
+"result.disclaimer" = "Listinta no emite ningún juicio religioso. «Nada dudoso» solo significa que nada en la lista lo contradice. En caso de duda, cuentan el sello, el fabricante o tu autoridad religiosa.";
 "result.source" = "Clasificación según la tabla de Listinta (versión %@, válida hasta %@). Lo que no está en ella lo estima la IA. Una suposición así cuenta como mucho como dudosa, nunca como visto bueno.";
 "product.unknown" = "Producto sin nombre";
 "product.fits" = "No se encontró ningún ingrediente dudoso";

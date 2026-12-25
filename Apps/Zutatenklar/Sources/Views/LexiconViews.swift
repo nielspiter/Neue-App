@@ -50,11 +50,8 @@ struct LexiconView: View {
         NavigationStack {
             List {
                 Group {
-                    Text(T("tab.lexicon")).font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
-                        .minimumScaleFactor(0.6).lineLimit(1)
-                        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 0, trailing: 20))
                     ZKSearchField(prompt: T("lex.search"), text: $query)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 20))
+                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 0, trailing: 20))
                     ZKFilterRow(options: Filter.allCases.map { (value: $0, title: $0.title) }, selection: filter) { filter = $0 }
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
                     if found.isEmpty {
@@ -81,6 +78,7 @@ struct LexiconView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.immediately)
+            .zkPageHead(T("tab.lexicon"))
             .clearsShell()
             .background(ZKStyle.page.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)

@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// Breite Knöpfe. Schwarz = Hauptknopf, Mandarine = nur Fotografieren, sonst graue Pille. 56 pt, wächst mit der Schrift.
 struct ZKBlockButtonStyle: ButtonStyle {
@@ -90,33 +91,71 @@ struct ZKArrowRow: View {
     }
 }
 
-/// Auswahlzeile: Wörter nebeneinander, das gewählte fett und unterstrichen.
+/// Auswahlzeile: Wörter nebeneinander, das gewählte fett und unterstrichen. Nie angeschnitten: Lange Sprachen rücken enger
+/// zusammen oder brechen in eine zweite Zeile um, in größter Schrift wird daraus ein Menü mit der gewählten Auswahl.
 struct ZKFilterRow<Value: Hashable>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let options: [(value: Value, title: String)]
     let selection: Value
     let onSelect: (Value) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 20) {
-                ForEach(options, id: \.value) { option in
-                    let on = option.value == selection
-                    Button { onSelect(option.value) } label: {
-                        Text(option.title)
-                            .font(ZKStyle.text(17, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? ZKStyle.ink : ZKStyle.mute)
-                            .padding(.bottom, 4)
-                            .overlay(alignment: .bottom) {
-                                if on { Rectangle().fill(ZKStyle.ink).frame(height: 2.5) }
-                            }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+        Group {
+            if typeSize.isAccessibilitySize {
+                menu
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 20) { words(size: 17) }
+                    HStack(spacing: 13) { words(size: 15) }
+                    FlowLayout(spacing: 0) { words(size: 17, trailing: 20) }
                 }
             }
-            .padding(.horizontal, ZKStyle.margin)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, ZKStyle.margin)
+    }
+
+    private func words(size: CGFloat, trailing: CGFloat = 0) -> some View {
+        ForEach(options, id: \.value) { option in
+            let on = option.value == selection
+            Button { onSelect(option.value) } label: {
+                Text(option.title)
+                    .font(ZKStyle.text(size, weight: on ? .semibold : .regular))
+                    .foregroundStyle(on ? ZKStyle.ink : ZKStyle.mute)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.bottom, 4)
+                    .overlay(alignment: .bottom) {
+                        if on { Rectangle().fill(ZKStyle.ink).frame(height: 2.5) }
+                    }
+                    .frame(minHeight: 44)
+                    .padding(.trailing, trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(on ? .isSelected : [])
+        }
+    }
+
+    private var menu: some View {
+        Menu {
+            ForEach(options, id: \.value) { option in
+                Button { onSelect(option.value) } label: {
+                    if option.value == selection {
+                        Label(option.title, systemImage: "checkmark")
+                    } else {
+                        Text(option.title)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(options.first { $0.value == selection }?.title ?? "").font(ZKStyle.text(17, weight: .semibold))
+                Image(systemName: "chevron.down").font(ZKStyle.text(13, weight: .bold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(ZKStyle.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
     }
 }

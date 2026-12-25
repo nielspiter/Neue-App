@@ -14,7 +14,7 @@ Hersteller, wenn die Herkunft unklar ist.
 | Proxy-ID | `halal` (`proxy/src/recipes/halal.ts`) |
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
 | Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Verlauf immer frei |
-| Aufbau | Erste Seite `IntroView` mit dem Beispiel im Leuchtstift, dann zwei Fragen (Kacheln) → Prüfprofil → App. Menüleiste nur mit den vier Bereichen, der Fotografieren-Knopf steht fest über der Leiste. Eigene Bezahlseite `ListintaPaywall` (Kern-Haken `paywallPage`). Weiße Seiten ohne Kartenstapel, Systemschrift |
+| Aufbau | Erste Seite `IntroView` mit dem Beispiel im Leuchtstift, dann zwei Fragen (`QuestionsView`, Zeilen mit angestrichener Beispielzutat) → Prüfprofil → App. Menüleiste nur mit den vier Bereichen, der Fotografieren-Knopf steht fest über der Leiste. Eigene Bezahlseite `ListintaPaywall` (Kern-Haken `paywallPage`). Weiße Seiten ohne Kartenstapel, Systemschrift |
 | Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Kein Grün. Werte in `ZKStyle` |
 
 ## So funktioniert es

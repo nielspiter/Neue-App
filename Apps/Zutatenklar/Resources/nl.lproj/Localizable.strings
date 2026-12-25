@@ -66,7 +66,7 @@
 "result.raw" = "Hele tekst zoals op de verpakking";
 "result.edit" = "Tekst corrigeren";
 "result.traces" = "Kan sporen bevatten van: %@. Sporen zijn geen ingrediënt; of ze voor jou uitmaken, bepaal je zelf.";
-"result.disclaimer" = "Listinta geeft geen religieus oordeel. “Geen twijfelachtig ingrediënt gevonden” betekent alleen dat er op de lijst niets tegen spreekt. Bij twijfel tellen het keurmerk, de fabrikant of je religieuze instantie.";
+"result.disclaimer" = "Listinta geeft geen religieus oordeel. “Niets twijfelachtigs” betekent alleen dat er op de lijst niets tegen spreekt. Bij twijfel tellen het keurmerk, de fabrikant of je religieuze instantie.";
 "result.source" = "Beoordeling uit de Listinta-tabel (stand %@, geldig tot %@). Wat er niet in staat, schat de AI in. Zo’n vermoeden geldt hoogstens als twijfelachtig, nooit als goedkeuring.";
 "product.unknown" = "Product zonder naam";
 "product.fits" = "Geen twijfelachtig ingrediënt gevonden";

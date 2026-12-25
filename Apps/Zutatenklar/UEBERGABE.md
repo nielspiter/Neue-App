@@ -1,6 +1,7 @@
 # Zutatenklar: Übergabe
 
 > Stand 25.12.2026: Meisterentwurf umgesetzt (APP.md, LEITBILD.md Nachtrag). `AppMark`, `SurfaceStyle` und `ZKLabel` gibt es nicht mehr; neu sind `IntroView`, `ListintaPaywall`, `DemoIngredients.json` und `NoFalseClearanceTests`.
+> Runde „auf 8“ (25.12.2026, noch nicht kompiliert): eigene Fragenseiten `QuestionsView` (Stand 0 des Kerns), gemeinsamer Seitenkopf `zkPageHead`, Einkaufsliste mit angestrichenen Zutaten, Hinweise im Ergebnis in einem Feld.
 
 Stand 14.12.2026 (Nachfolger-Chat) · Konto 1, Chat „1 App-Programmierung › Zutatenklar“ · Zweig `claude/zutatenklar-leitbild` (von `claude/project-thread-hebc7k`,
 Arbeit von Konto 2 aus `claude/zugang2-zutatenklar-nah` eingemischt: neue Oberfläche hinter Schalter, Einstellungs-Zeile, 168 Tests).

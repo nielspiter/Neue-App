@@ -66,7 +66,7 @@
 "result.raw" = "Texte complet comme sur l’emballage";
 "result.edit" = "Corriger le texte";
 "result.traces" = "Peut contenir des traces de : %@. Les traces ne sont pas des ingrédients ; c’est toi qui décides si elles te concernent.";
-"result.disclaimer" = "Listinta ne rend aucun avis religieux. « Aucun ingrédient douteux trouvé » signifie seulement que rien sur la liste ne s’y oppose. En cas de doute, ce sont le label, le fabricant ou ton autorité religieuse qui comptent.";
+"result.disclaimer" = "Listinta ne rend aucun avis religieux. « Rien de douteux » signifie seulement que rien sur la liste ne s’y oppose. En cas de doute, ce sont le label, le fabricant ou ton autorité religieuse qui comptent.";
 "result.source" = "Classement selon le tableau Listinta (état : %@, valable jusqu’à : %@). Ce qui n’y figure pas est estimé par l’IA. Une telle supposition vaut au mieux « douteux », jamais un feu vert.";
 "product.unknown" = "Produit sans nom";
 "product.fits" = "Aucun ingrédient douteux trouvé";

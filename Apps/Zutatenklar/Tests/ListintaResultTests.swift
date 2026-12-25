@@ -298,7 +298,41 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(AppLanguageChoice.stored(defaults), .system)
     }
 
+    // MARK: Fragen am Anfang
+
+    /// Jede Ernährungsweise zeigt eine Zutat, die bei ihr wirklich angestrichen wird.
+    func testQuestionExamplesAreMarkedByTheRules() {
+        for diet in Diet.allCases {
+            let words = QuestionsView.example(diet)
+            XCTAssertFalse(words.isEmpty, "\(diet)")
+            XCTAssertTrue(words.allSatisfy(\.marked), "\(diet)")
+        }
+        XCTAssertEqual(QuestionsView.example(.halal).last?.field, T("mark.origin"))
+        XCTAssertEqual(QuestionsView.example(.vegan).first?.verdict, .conflicts)
+    }
+
+    func testQuestionsResumeWhereTheyStopped() throws {
+        let name = "zk.questions"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertEqual(QuestionsView.firstPage(defaults), 0)
+        defaults.set(1, forKey: QuestionsView.indexKey)
+        XCTAssertEqual(QuestionsView.firstPage(defaults), 1)
+        defaults.set(9, forKey: QuestionsView.indexKey)
+        XCTAssertEqual(QuestionsView.firstPage(defaults), 1)
+    }
+
     // MARK: Foto und Texte
+
+    /// Der Hinweis unter dem Ergebnis zitiert genau das Wort, das oben als Urteil steht.
+    func testDisclaimerQuotesTheVerdictInEveryLanguage() {
+        for lang in AppLanguageChoice.supported {
+            let bundle = AppLanguageChoice.bundle(for: lang)
+            let word = bundle.localizedString(forKey: "status.short.fits", value: nil, table: nil)
+            let headline = word.prefix(1).uppercased() + word.dropFirst()
+            XCTAssertTrue(bundle.localizedString(forKey: "result.disclaimer", value: nil, table: nil).contains(headline), lang)
+        }
+    }
 
     func testSmallPrintIsSentInFineDetail() {
         XCTAssertTrue(AppRecipe.scanConfig().sendsFineDetail)

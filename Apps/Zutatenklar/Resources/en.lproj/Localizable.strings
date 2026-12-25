@@ -66,7 +66,7 @@
 "result.raw" = "Full text as on the package";
 "result.edit" = "Correct the text";
 "result.traces" = "May contain traces of: %@. Traces are not ingredients; you decide whether they matter to you.";
-"result.disclaimer" = "Listinta does not give religious rulings. “No questionable ingredient found” only means nothing on the list argues against it. If in doubt, rely on the seal, the manufacturer or your religious authority.";
+"result.disclaimer" = "Listinta does not give religious rulings. “Nothing questionable” only means nothing on the list argues against it. If in doubt, rely on the seal, the manufacturer or your religious authority.";
 "result.source" = "Rating from the Listinta table (as of %@, valid until %@). Anything not in it is estimated by the AI. Such a guess counts as unclear at best, never as an all-clear.";
 "product.unknown" = "Unnamed product";
 "product.fits" = "No questionable ingredient found";

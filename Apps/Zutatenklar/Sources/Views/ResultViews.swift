@@ -139,6 +139,10 @@ struct CheckResultContent: View {
     @State private var card: Image?
     @State private var answered = false
 
+    /// Schon einmal eine Zutat aufgeklappt: Der Hinweis zum Tippen entfällt dann.
+    nonisolated static let tapKey = "zutatenklar.tapSeen"
+    @AppStorage(CheckResultContent.tapKey) private var tapSeen = false
+
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
@@ -156,9 +160,15 @@ struct CheckResultContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ResultVerdict(check: check, reading: reading, results: results, products: products, status: status, profile: profile,
-                              onConfirm: confirmComplete)
+                              showsTapHint: !tapSeen && !big, onConfirm: confirmComplete)
                 // Größte Schrift: Die Knöpfe laufen mit, statt den halben Bildschirm zu verdecken.
-                if big { bar.padding(.top, 20) }
+                if big {
+                    bar.padding(.top, 20)
+                    if !tapSeen, results.contains(where: { $0.worst != .fits }) {
+                        Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                    }
+                }
                 if let previous { previousLine(previous).padding(.top, 14) }
                 MarkedText(words: MarkedWord.split(results), fades: reading.readable != .full, selected: selected, onTap: toggle) { index in
                     if let item = results.first(where: { $0.index == index }) {
@@ -168,7 +178,7 @@ struct CheckResultContent: View {
                 }
                 .padding(.top, 16)
                 remarks(reading: reading, results: results, products: products).padding(.top, 20)
-                footer(reading: reading).padding(.top, 24)
+                footer(reading: reading).padding(.top, 12)
                 if isDemo { DemoPill().padding(.top, 16) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,6 +265,7 @@ struct CheckResultContent: View {
     // MARK: Handlungen
 
     private func toggle(_ index: Int) {
+        tapSeen = true
         withAnimation(.easeOut(duration: 0.2)) { selected = selected == index ? nil : index }
     }
 
@@ -348,29 +359,47 @@ struct CheckResultContent: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Alles, was zum Ergebnis dazugehört, gebündelt in einem Feld statt als lose graue Zeilen. Der Satz „kein religiöses
+    /// Urteil“ steht auf jedem Ergebnis und schließt es ab.
     private func remarks(reading: LabelReading, results: [IngredientResult], products: [ProductResult]) -> some View {
         let hints = Rules.hints(results)
         let impact = SettingsImpact.shouldShowBehindSwitch(reading: reading, overrides: check.overrides, profile: profile)
-        return VStack(alignment: .leading, spacing: 14) {
-            if !hints.isEmpty { Text(T("result.hints", hints.map(\.displayName).joined(separator: ", "))) }
-            ForEach(reading.seals, id: \.self) { SealRow(seal: $0) }
-            if products.contains(where: { $0.diet == .kosher }) { Text(T("note.kosher")) }
-            if !reading.mayContain.isEmpty { Text(T("result.traces", reading.mayContain.joined(separator: ", "))) }
+        return VStack(alignment: .leading, spacing: 12) {
+            if !hints.isEmpty {
+                Text(T("result.hints", hints.map(\.displayName).joined(separator: ", ")))
+                ZKRule()
+            }
+            ForEach(reading.seals, id: \.self) { seal in
+                SealRow(seal: seal)
+                ZKRule()
+            }
+            if products.contains(where: { $0.diet == .kosher }) {
+                Text(T("note.kosher"))
+                ZKRule()
+            }
+            if !reading.mayContain.isEmpty {
+                Text(T("result.traces", reading.mayContain.joined(separator: ", ")))
+                ZKRule()
+            }
             if impact {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("topic.applied.line"))
                     Button(T("topic.applied.line.open")) { showProfile = true }.buttonStyle(ZKLinkButtonStyle())
                 }
+                ZKRule()
             }
+            Text(T("result.disclaimer"))
         }
         .font(ZKStyle.text(15))
-        .foregroundStyle(ZKStyle.mute)
+        .foregroundStyle(ZKStyle.ink)
         .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ZKStyle.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func footer(reading: LabelReading) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZKRule()
             ZKArrowRow(title: T("result.edit")) { editText = true }
             ZKRule()
             if !reading.rawText.isEmpty {
@@ -385,14 +414,10 @@ struct CheckResultContent: View {
             }
             ZKArrowRow(title: T("report.button")) { reporting = true }
             ZKRule()
-            VStack(alignment: .leading, spacing: 14) {
-                Text("\(reading.readableTitle). \(T("result.local")).").foregroundStyle(ZKStyle.ink)
-                Text(T("result.disclaimer"))
-                Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–"))
-            }
-            .font(ZKStyle.text(15))
-            .foregroundStyle(ZKStyle.mute)
-            .padding(.top, 20)
+            Text("\(reading.readableTitle). \(T("result.local")). \(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–"))")
+                .font(ZKStyle.text(13))
+                .foregroundStyle(ZKStyle.mute)
+                .padding(.top, 16)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -411,7 +436,13 @@ struct ResultBar: View {
         if status == .incomplete, let onRest {
             wide(photo(T("result.missing.button"), onRest))
         } else if status == .unclear, canAsk {
-            if let onNext {
+            if let onNext, typeSize.isAccessibilitySize {
+                // Größte Schrift: eine Zeile statt zweier hoher Knöpfe, damit nichts am unteren Rand angeschnitten ist.
+                HStack(spacing: 10) {
+                    ask
+                    roundCamera(onNext, size: 64)
+                }
+            } else if let onNext {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
                         ask
@@ -419,9 +450,7 @@ struct ResultBar: View {
                     }
                     HStack(spacing: 10) {
                         ask
-                        Button(action: onNext) { ZKRoundLabel(symbol: "camera", size: 56, fill: ZKStyle.accent, tint: ZKStyle.onMark) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("result.nextProduct"))
+                        roundCamera(onNext, size: 56)
                     }
                     VStack(spacing: 10) {
                         ask
@@ -450,6 +479,12 @@ struct ResultBar: View {
         }
     }
 
+    private func roundCamera(_ action: @escaping () -> Void, size: CGFloat) -> some View {
+        Button(action: action) { ZKRoundLabel(symbol: "camera", size: size, fill: ZKStyle.accent, tint: ZKStyle.onMark) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("result.nextProduct"))
+    }
+
     private var ask: some View {
         Button(action: onAsk) { Text(T("ask.button")).lineLimit(typeSize.isAccessibilitySize ? nil : 1) }
             .buttonStyle(ZKBlockButtonStyle())
@@ -472,6 +507,7 @@ struct ResultVerdict: View {
     let products: [ProductResult]
     let status: CheckStatus
     let profile: DietProfile
+    let showsTapHint: Bool
     let onConfirm: () -> Void
 
     var body: some View {
@@ -488,11 +524,11 @@ struct ResultVerdict: View {
             }
             if products.count > 1 { perDiet.padding(.top, 14) }
             ForEach(extraNotes(status), id: \.self) { note in
-                Text(note).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
+                Text(note).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
             }
             if check.waitsForAnswer {
                 Text(T("ask.done.hint")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
-            } else if results.contains(where: { $0.worst != .fits }) {
+            } else if showsTapHint, results.contains(where: { $0.worst != .fits }) {
                 Text(T("result.tap")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
             }
         }
@@ -500,7 +536,8 @@ struct ResultVerdict: View {
     }
 
     private var product: some View {
-        (Text(check.displayName).fontWeight(.semibold) + Text(", " + T("result.for", profile.diets.map(\.title).joined(separator: ", "))))
+        // Nur der Name; die Marke steht beim Berichtigen und auf der geteilten Karte.
+        (Text(check.shortName).fontWeight(.semibold) + Text(", " + T("result.for", profile.diets.map(\.title).joined(separator: ", "))))
             .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
     }
 

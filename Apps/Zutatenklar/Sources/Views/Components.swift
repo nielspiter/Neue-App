@@ -140,6 +140,36 @@ struct SectionTitle: View {
     }
 }
 
+/// Kopf jeder Hauptseite: Der Titel steht überall auf derselben Höhe und am selben Rand, rechts höchstens zwei Knöpfe.
+struct ZKPageHead<Trailing: View>: View {
+    let title: String
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title).font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            trailing()
+        }
+        .frame(minHeight: 44)
+        .padding(.horizontal, ZKStyle.margin)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+        .background(ZKStyle.page, ignoresSafeAreaEdges: .top)
+    }
+}
+
+extension View {
+    /// Setzt den Seitenkopf fest über den rollenden Inhalt; die Navigationsleiste der Seite bleibt dafür ausgeblendet.
+    func zkPageHead<Trailing: View>(_ title: String, @ViewBuilder trailing: @escaping () -> Trailing) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { ZKPageHead(title: title, trailing: trailing) }
+    }
+
+    func zkPageHead(_ title: String) -> some View { zkPageHead(title) { EmptyView() } }
+}
+
 /// Vorschaubild eines geprüften Produkts.
 struct ProductThumb: View {
     let data: Data?

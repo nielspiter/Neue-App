@@ -22,12 +22,11 @@ struct ProfileScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
-                    .listRowBackground(ZKStyle.page)
-                    .listRowSeparatorTint(ZKStyle.line)
+                    .profileRow()
                 } header: {
-                    Text(T("profile.sub")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).textCase(nil)
+                    Text(T("profile.sub")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).textCase(nil).listRowInsets(Self.head)
                 } footer: {
-                    Text(T("profile.diets.footer"))
+                    Text(T("profile.diets.footer")).listRowInsets(Self.foot)
                 }
                 Section {
                     ForEach(Strictness.allCases) { strictness in
@@ -39,10 +38,9 @@ struct ProfileScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
-                    .listRowBackground(ZKStyle.page)
-                    .listRowSeparatorTint(ZKStyle.line)
+                    .profileRow()
                 } header: {
-                    SectionTitle(T("profile.strict")).textCase(nil)
+                    SectionTitle(T("profile.strict")).textCase(nil).listRowInsets(Self.head)
                 }
                 if !profile.relevantTopics.isEmpty {
                     Section {
@@ -56,31 +54,38 @@ struct ProfileScreen: View {
                                 }
                             }
                         }
+                        .profileRow()
                     } header: {
-                        Text(T("profile.topics"))
+                        SectionTitle(T("profile.topics")).textCase(nil).listRowInsets(Self.head)
                     } footer: {
-                        Text(T("profile.topics.footer"))
+                        Text(T("profile.topics.footer")).listRowInsets(Self.foot)
                     }
                 }
                 Section {
                     Picker(T("language.title"), selection: $language) {
                         ForEach(AppLanguageChoice.allCases) { Text($0.title).tag($0) }
                     }
+                    .profileRow()
                 } header: {
-                    Text(T("language.title"))
+                    SectionTitle(T("language.title")).textCase(nil).listRowInsets(Self.head)
                 } footer: {
-                    Text(T("language.footer"))
+                    Text(T("language.footer")).listRowInsets(Self.foot)
                 }
                 Section {
-                    BadgeGrid(store: badges)
+                    BadgeGrid(store: badges).profileRow()
                 } header: {
-                    Text(T("profile.badges"))
+                    SectionTitle(T("profile.badges")).textCase(nil).listRowInsets(Self.head)
                 }
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
+            .contentMargins(.top, 8, for: .scrollContent)
+            // 16 Rand plus 4 je Zeile: Der Text steht am selben Rand wie der Titel.
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .zkPageHead(T("tab.profile"))
             .scrollContentBackground(.hidden)
             .background(ZKStyle.page.ignoresSafeArea())
             .tint(ZKStyle.ink)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.profile"))
             // Das Profil kann inzwischen woanders geändert worden sein (Blatt im Ergebnis).
             .onAppear {
@@ -92,8 +97,11 @@ struct ProfileScreen: View {
         }
     }
 
+    private static let head = EdgeInsets(top: 0, leading: 4, bottom: 8, trailing: 4)
+    private static let foot = EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4)
+
     /// Dieselben zwei Zutaten in beiden Einstellungen: so sieht ein Ergebnis dann aus.
-    private static func example(_ strictness: Strictness) -> [MarkedWord] {
+    static func example(_ strictness: Strictness) -> [MarkedWord] {
         let gelatine = Lexicon.shared.entries.first { $0.id == "e441" }?.name ?? "Gelatine"
         return MarkedWord.name(T("mark.sugar"), verdict: .fits, field: nil, owner: 0, tail: ",")
             + MarkedWord.name(gelatine, verdict: strictness == .strict ? .conflicts : .unclear, field: T("mark.origin"), owner: 1)
@@ -149,7 +157,17 @@ struct ProfileScreen: View {
         defaults.removeObject(forKey: DietProfile.dietsKey)
         defaults.removeObject(forKey: DietProfile.strictKey)
         defaults.removeObject(forKey: IntroView.storageKey)
+        defaults.removeObject(forKey: CheckResultContent.tapKey)
         AppLanguageChoice.save(.system, defaults: defaults)
+    }
+}
+
+/// Zeilen der eigenen Einstellungen: ohne Karte, bündig mit dem Seitentitel.
+private extension View {
+    func profileRow() -> some View {
+        listRowInsets(EdgeInsets(top: 6, leading: 4, bottom: 6, trailing: 4))
+            .listRowBackground(ZKStyle.page)
+            .listRowSeparatorTint(ZKStyle.line)
     }
 }
 

@@ -1,10 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Seite nach dem Fragebogen (Gestaltungsbericht D6): worauf geprüft wird, was mit den Daten passiert und
-/// was es kostet. Danach geht es direkt in die App (keine Bezahlseite vor dem ersten Ergebnis).
+/// Seite nach dem Fragebogen (Gestaltungsbericht D6): worauf geprüft wird, wie Unklares dann aussieht und was mit den Daten
+/// passiert. Der Preis steht eine Seite vorher (`QuestionsView`). Danach geht es direkt in die App (keine Bezahlseite vor dem ersten Ergebnis).
 struct PlanView: View {
-    @Environment(CoreServices.self) private var core
     let profile: DietProfile
     let onContinue: () -> Void
 
@@ -14,19 +13,20 @@ struct PlanView: View {
                 Text(T("plan.headline", profile.diets.map(\.title).joined(separator: ", ")))
                     .font(ZKStyle.head(34)).accessibilityAddTraits(.isHeader)
                 Text("\(T("profile.strict")): \(profile.strictness.title)")
-                    .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.mute)
-                    .padding(.top, 8)
+                    .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                    .padding(.top, 20)
+                // Dieselbe Beispielzeile wie bei der Frage: so sieht ein Ergebnis dann aus.
+                MarkedText(words: ProfileScreen.example(profile.strictness)).padding(.top, 6)
                 if profile.diets.contains(.kosher) {
                     Text(T("plan.kosher")).font(ZKStyle.text(17)).padding(.top, 24)
                 }
                 Text(T("plan.data.line")).font(ZKStyle.text(17)).padding(.top, 24)
-                Text(priceText).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 12)
             }
             .foregroundStyle(ZKStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
-            .padding(.top, 48)
+            .padding(.top, 44)
             .padding(.bottom, 24)
         }
         .overlay(alignment: .top) {
@@ -40,11 +40,10 @@ struct PlanView: View {
                 .background(ZKStyle.page)
         }
         .background(ZKStyle.page.ignoresSafeArea())
-        .task { if core.purchases.products.isEmpty, !core.purchases.isLoading { await core.purchases.loadProducts() } }
     }
 
     /// A2: Preis früh nennen. Ohne geladene Preise ein ehrlicher Satz ohne Zahl.
-    private var priceText: String {
+    @MainActor static func priceText(_ core: CoreServices) -> String {
         if let yearly = core.purchases.yearly {
             if let monthly = core.purchases.monthly {
                 return T("plan.price.both", AppRecipe.freeScans, yearly.displayPrice, monthly.displayPrice)

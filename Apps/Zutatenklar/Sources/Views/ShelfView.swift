@@ -93,8 +93,7 @@ struct ShelfView: View {
     private var empty: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                title.frame(minHeight: 44)
-                Text(T("shelf.empty.title")).font(ZKStyle.text(20, weight: .semibold)).foregroundStyle(ZKStyle.ink).padding(.top, 28)
+                Text(T("shelf.empty.title")).font(ZKStyle.text(20, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                 Text(T("shelf.empty.body")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
                 Button(action: onScan) { Label(T("home.frame.tap"), systemImage: "camera").labelStyle(.titleAndIcon) }
                     .buttonStyle(ZKBlockButtonStyle(kind: .camera))
@@ -104,13 +103,10 @@ struct ShelfView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(ZKStyle.margin)
         }
+        .zkPageHead(T("tab.shelf"))
     }
 
     // MARK: Liste
-
-    private var title: some View {
-        Text(T("tab.shelf")).font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
-    }
 
     private var list: some View {
         let profile = self.profile
@@ -125,11 +121,6 @@ struct ShelfView: View {
             .filter { query.isEmpty || Lexicon.fold($0.displayName).contains(query) }
         return List {
             Group {
-                header.listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 0, trailing: 20))
-                if searching {
-                    ZKSearchField(prompt: T("shelf.search"), text: $search, startsFocused: true)
-                        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 0, trailing: 20))
-                }
                 ZKFilterRow(options: options.map { (value: $0.filter, title: "\($0.filter.title) \($0.count)") }, selection: active) { filter = $0 }
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
                 if items.isEmpty {
@@ -145,12 +136,17 @@ struct ShelfView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 1)
         .contentMargins(.bottom, 24, for: .scrollContent)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if searching {
+                ZKSearchField(prompt: T("shelf.search"), text: $search, startsFocused: true)
+                    .padding(.horizontal, ZKStyle.margin).padding(.vertical, 6).background(ZKStyle.page)
+            }
+        }
+        .zkPageHead(T("tab.shelf")) { headButtons }
     }
 
-    private var header: some View {
+    private var headButtons: some View {
         HStack(spacing: 8) {
-            title.minimumScaleFactor(0.6).lineLimit(1)
-            Spacer(minLength: 0)
             Button {
                 searching.toggle()
                 if !searching { search = "" }
@@ -292,7 +288,8 @@ enum ShelfExport {
     }
 }
 
-/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie. Zustand je Produkt wie im Regal (Nr. 37).
+/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie. Unter jedem Produkt steht nur, was
+/// angestrichen ist: genau diese Zutaten lohnt der Blick auf die Packung. Zustand je Produkt wie im Verlauf (Nr. 37).
 struct ShoppingListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -304,77 +301,153 @@ struct ShoppingListView: View {
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if items.isEmpty {
-                    Text(T("list.empty")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                } else {
-                    Section {
-                        ForEach(items.sorted { !$0.listDone && $1.listDone }) { check in
-                            Button {
-                                check.listDone.toggle()
-                                try? context.save()
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: check.listDone ? "checkmark.circle.fill" : "circle")
-                                        .font(.title3).foregroundStyle(check.listDone ? ZKStyle.ink : ZKStyle.quiet)
-                                    ProductThumb(data: check.photo, size: 40)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(check.displayName).font(ZKStyle.text(16, weight: .semibold))
-                                            .strikethrough(check.listDone).lineLimit(2)
-                                        StatusMark(status: Rules.status(check, profile: profile))
-                                    }
-                                    Spacer(minLength: 0)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .swipeActions {
-                                Button(role: .destructive) {
-                                    check.onList = false
-                                    check.listDone = false
-                                    try? context.save()
-                                } label: { Label(T("list.remove"), systemImage: "cart.badge.minus") }
-                            }
-                        }
-                    } footer: {
-                        Text(T("list.footer"))
-                    }
-                    if items.contains(where: \.listDone) {
-                        Button(T("list.clearDone")) {
-                            for check in items where check.listDone { check.onList = false; check.listDone = false }
-                            try? context.save()
-                        }
-                    }
-                }
-                if !kept.isEmpty {
-                    Section(T("list.fromShelf")) {
-                        ForEach(kept) { check in
-                            Button {
-                                check.onList = true
-                                try? context.save()
-                            } label: {
-                                Label(check.displayName, systemImage: "plus.circle")
-                            }
-                        }
-                    }
-                }
+        let profile = self.profile
+        List {
+            Group {
+                listed(profile)
+                keptRows(profile)
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(ZKStyle.paper.ignoresSafeArea())
-            .tint(ZKStyle.ink)
-            .navigationTitle(T("list.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-                if !items.isEmpty {
-                    ToolbarItem(placement: .primaryAction) {
-                        ShareLink(item: ShelfExport.shoppingList(items, profile: profile), subject: Text(T("list.title"))) {
-                            Label(T("list.share"), systemImage: "square.and.arrow.up")
-                        }
-                    }
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(ZKStyle.page)
+            .listRowSeparatorTint(ZKStyle.line)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .contentMargins(.bottom, 24, for: .scrollContent)
+        .zkPageHead(T("list.title")) { headButtons }
+        .background(ZKStyle.page.ignoresSafeArea())
+        .tint(ZKStyle.ink)
+    }
+
+    private var headButtons: some View {
+        HStack(spacing: 8) {
+            if !items.isEmpty {
+                ShareLink(item: ShelfExport.shoppingList(items, profile: profile), subject: Text(T("list.title"))) {
+                    ZKRoundLabel(symbol: "square.and.arrow.up")
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("list.share"))
+            }
+            Button { dismiss() } label: { ZKRoundLabel(symbol: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+        }
+    }
+
+    @ViewBuilder private func listed(_ profile: DietProfile) -> some View {
+        if items.isEmpty {
+            Text(T("list.empty")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 12)
+                .listRowSeparator(.hidden)
+        } else {
+            ForEach(items.sorted { !$0.listDone && $1.listDone }) { check in
+                Button {
+                    check.listDone.toggle()
+                    try? context.save()
+                } label: { ShoppingLine(check: check, profile: profile) }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            check.onList = false
+                            check.listDone = false
+                            try? context.save()
+                        } label: { Label(T("list.remove"), systemImage: "cart.badge.minus") }
+                    }
+            }
+            if items.contains(where: \.listDone) {
+                Button(T("list.clearDone")) {
+                    for check in items where check.listDone { check.onList = false; check.listDone = false }
+                    try? context.save()
+                }
+                .buttonStyle(ZKLinkButtonStyle())
+                .listRowSeparator(.hidden, edges: .bottom)
+            }
+            Text(T("list.footer")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 10)
+                .listRowSeparator(.hidden, edges: .bottom)
+        }
+    }
+
+    @ViewBuilder private func keptRows(_ profile: DietProfile) -> some View {
+        if !kept.isEmpty {
+            SectionTitle(T("list.fromShelf"))
+                .padding(.top, 20).padding(.bottom, 4)
+                .listRowSeparator(.hidden)
+            ForEach(kept) { check in
+                Button {
+                    check.onList = true
+                    try? context.save()
+                } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(check.shortName).font(ZKStyle.text(17, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                                .multilineTextAlignment(.leading)
+                            StatusMark(status: Rules.status(check, profile: profile))
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                            .frame(width: 44, height: 44).accessibilityHidden(true)
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("list.add"))
             }
         }
+    }
+}
+
+/// Ein Produkt auf der Einkaufsliste: abhaken, Name und Zustand, darunter die angestrichenen Zutaten.
+struct ShoppingLine: View {
+    let check: Check
+    let profile: DietProfile
+
+    var body: some View {
+        let status = Rules.status(check, profile: profile)
+        let flagged = Rules.results(for: check.reading ?? .empty, overrides: check.overrides, profile: profile).filter { $0.worst != .fits }
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: check.listDone ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 26)).foregroundStyle(check.listDone ? ZKStyle.ink : ZKStyle.quiet)
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        name.lineLimit(1).fixedSize()
+                        Spacer(minLength: 0)
+                        if !check.listDone { StatusMark(status: status).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        name.multilineTextAlignment(.leading)
+                        if !check.listDone { StatusMark(status: status) }
+                    }
+                }
+                // Die Marke in einer eigenen Zeile: nie mit Trennstrich umgebrochen.
+                if !check.brand.isEmpty {
+                    Text(check.brand).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                if !check.listDone, !flagged.isEmpty {
+                    MarkedText(words: MarkedWord.split(Array(flagged.prefix(3)), closing: ""), size: 15, line: 24, tint: ZKStyle.mute,
+                               rest: max(0, flagged.count - 3))
+                }
+            }
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(([check.displayName, status.word] + flagged.map(\.listLabel)).joined(separator: ", "))
+        .accessibilityAddTraits(check.listDone ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var name: some View {
+        Text(check.shortName).font(ZKStyle.text(17, weight: .semibold))
+            .strikethrough(check.listDone)
+            .foregroundStyle(check.listDone ? ZKStyle.mute : ZKStyle.ink)
     }
 }

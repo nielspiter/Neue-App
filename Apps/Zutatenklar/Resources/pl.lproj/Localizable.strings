@@ -66,7 +66,7 @@
 "result.raw" = "Cały tekst jak na opakowaniu";
 "result.edit" = "Popraw tekst";
 "result.traces" = "Może zawierać śladowe ilości: %@. Śladowe ilości nie są składnikiem; czy cię dotyczą, to ty decydujesz.";
-"result.disclaimer" = "Listinta nie wydaje orzeczeń religijnych. „Nie znaleziono wątpliwego składnika” oznacza tylko, że na liście nic temu nie przeczy. W razie wątpliwości liczy się certyfikat, producent lub twój autorytet religijny.";
+"result.disclaimer" = "Listinta nie wydaje orzeczeń religijnych. „Nic wątpliwego” oznacza tylko, że na liście nic temu nie przeczy. W razie wątpliwości liczy się certyfikat, producent lub twój autorytet religijny.";
 "result.source" = "Ocena z tabeli Listinta (stan: %@, ważna do: %@). To, czego w niej nie ma, szacuje AI. Takie przypuszczenie to najwyżej „wątpliwe”, nigdy zielone światło.";
 "product.unknown" = "Produkt bez nazwy";
 "product.fits" = "Nie znaleziono wątpliwego składnika";

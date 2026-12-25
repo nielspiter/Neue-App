@@ -1,7 +1,7 @@
 {
   "is_ingredient_list": true,
   "readable": "full",
-  "product": { "name": "Waldbeer-Fruchtgummi", "brand": "Beispielmarke", "label_language": "de" },
+  "product": { "name": "Waldbeer-Fruchtgummi", "brand": "Muster", "label_language": "de" },
   "raw_text": "Zutaten: Glukosesirup, Zucker, Gelatine, Dextrose, Säuerungsmittel: Citronensäure, Traubensaftkonzentrat, Aroma, Pflanzenöl (Kokos), Überzugsmittel: Bienenwachs, Carnaubawachs, Farbstoff: Echtes Karmin, Emulgator: Mono- und Diglyceride von Speisefettsäuren. Kann Spuren von Milch enthalten.",
   "ingredients": [
     { "printed": "Glukosesirup", "name": "Glukosesirup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
