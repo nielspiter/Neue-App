@@ -79,7 +79,7 @@ struct PultView: View {
                 sectionMenu(piece, section).padding(.top, 20)
                 number(piece, section).padding(.top, 4)
             }
-            SectionBand(piece: piece, selected: all ? nil : section.id) { focusID = $0.id }.padding(.top, 16)
+            SectionBand(piece: piece, selected: all ? nil : section.id) { focusID = $0.id }.padding(.top, 11)
             if !large {
                 LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: Stil.isSmall ? 46 : 58)
                     .frame(minHeight: 100, maxHeight: .infinity)
@@ -91,7 +91,7 @@ struct PultView: View {
             Button(T("piece.sections.edit")) { nav.edit(piece) }.buttonStyle(.pult).padding(.top, 16)
             Spacer(minLength: 0)
         }
-        below(piece).padding(.top, 8)
+        below(piece).padding(.top, 8).padding(.bottom, large ? 0 : 6)
     }
 
     /// Was drankommt; antippen wählt einen anderen Abschnitt.
@@ -124,7 +124,7 @@ struct PultView: View {
         return Group {
             if large {
                 VStack(alignment: .leading, spacing: 0) {
-                    figure(bpm, size)
+                    figure(bpm, size).frame(height: 84)
                     Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
                     Text(T("ladder.target", piece.targetBpm)).stil(.subheadline, .regular, Stil.muted)
                 }
@@ -150,7 +150,7 @@ struct PultView: View {
     private func header(_ piece: Piece, width: CGFloat) -> some View {
         let isLong = !large && TextFit.lines(piece.headline, 28, width: width - 48 - 36 - (store.pieces.count > 1 ? 24 : 0)) > 2
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: 6) {
                 if store.pieces.count > 1 {
                     Menu {
                         ForEach(store.pieces) { other in
@@ -170,14 +170,15 @@ struct PultView: View {
                 profileButton
             }
             .frame(minHeight: 44, alignment: .top)
-            if piece.isExample || !piece.composer.isEmpty {
+            // Bei größter Schrift zählt der Platz; „Stücke“ nennt es weiter.
+            if !large, piece.isExample || !piece.composer.isEmpty {
                 Text(piece.isExample ? T("pult.example") : piece.composer).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
             }
         }
     }
 
     private func title(_ piece: Piece, isLong: Bool, hasMenu: Bool) -> some View {
-        HStack(alignment: isLong ? .center : .lastTextBaseline, spacing: 6) {
+        HStack(alignment: isLong ? .firstTextBaseline : .lastTextBaseline, spacing: 6) {
             PultTitle(piece.headline, style: isLong ? .title2 : .title)
                 .lineLimit(large ? 3 : 2)
                 .multilineTextAlignment(.leading)
@@ -246,7 +247,7 @@ struct PultView: View {
             }
             Text(T("pult.empty.text")).stil(.body, .regular, Stil.muted)
             if !large {
-                LadderSketch(noteHeight: 76, climbs: false).frame(minHeight: 160, maxHeight: .infinity).padding(.top, 20)
+                LadderSketch(noteHeight: 76, climbs: false).frame(minHeight: 160, maxHeight: .infinity).padding(.top, Stil.isSmall ? 28 : 54).padding(.bottom, Stil.isSmall ? 14 : 28)
             } else {
                 Spacer(minLength: 24)
             }

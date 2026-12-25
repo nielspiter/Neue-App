@@ -197,7 +197,7 @@ struct IconText: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .medium)).frame(width: 18, height: 18).accessibilityHidden(true)
+            Image(systemName: symbol).font(.system(size: symbol == "stop.fill" ? 12 : 14, weight: .medium)).frame(width: 18, height: 18).accessibilityHidden(true)
             Text(title).lineLimit(1)
         }
     }
@@ -369,12 +369,15 @@ struct Pfeil: View {
     enum Art { case next, menu, choice }
     let art: Art
     var color: Color = Stil.muted
+    /// Wächst mit der Schrift, höchstens auf das Anderthalbfache.
+    @ScaledMetric(relativeTo: .body) private var one: CGFloat = 1
+    private var scale: CGFloat { min(max(one, 1), 1.5) }
 
     var body: some View {
         Image(systemName: art == .next ? "chevron.right" : art == .menu ? "chevron.down" : "chevron.up.chevron.down")
-            .font(.system(size: art == .menu ? 13 : 11, weight: .medium))
+            .font(.system(size: (art == .menu ? 13 : 11) * scale, weight: .medium))
             .foregroundStyle(color)
-            .frame(width: art == .next ? 14 : 16)
+            .frame(width: (art == .next ? 14 : 16) * scale)
             .accessibilityHidden(true)
     }
 }
@@ -568,6 +571,19 @@ private struct ScrollTop: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
+/// Ab iOS 18 meldet die Rollansicht ihre Lage selbst, auch wenn sie nicht oben beginnt.
+private struct ScrollWatch: ViewModifier {
+    @Binding var isScrolled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 4 } action: { _, now in isScrolled = now }
+        } else {
+            content
+        }
+    }
+}
+
 /// Seite mit fester Kopfzeile. Rollt etwas darunter, bekommt sie unten eine Linie.
 struct PultPage<Head: View, Content: View>: View {
     var anchor: UnitPoint?
@@ -590,6 +606,7 @@ struct PultPage<Head: View, Content: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
             .onPreferenceChange(ScrollTop.self) { isScrolled = $0 < -4 }
+            .modifier(ScrollWatch(isScrolled: $isScrolled))
         }
     }
 }
@@ -659,16 +676,17 @@ struct PultField: View {
     }
 }
 
-/// Datum oder Uhrzeit: Name links, Wähler rechts; bei sehr großer Schrift untereinander.
+/// Datum oder Uhrzeit: Name links, Wert rechts wie jede andere Auswahl. Antippen klappt den Wähler des iPhones darunter auf.
 struct DateRow<Picker: View>: View {
     let title: String
+    let value: String
     @ViewBuilder var picker: Picker
+    @State private var isOpen = false
 
     var body: some View {
-        PultRow(padding: 8) {
-            Text(title).stil().accessibilityHidden(true)
-        } value: {
-            picker.labelsHidden().tint(Stil.accentFill)
+        VStack(spacing: 0) {
+            Button { isOpen.toggle() } label: { ChoiceRow(title: title, value: value) }.buttonStyle(.plain)
+            if isOpen { picker.datePickerStyle(.wheel).labelsHidden().dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(maxWidth: .infinity) }
         }
     }
 }

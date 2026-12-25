@@ -91,7 +91,7 @@ struct ProfileScreen: View {
                 }
                 .buttonStyle(.pultLink)
             } else if reminder {
-                DateRow(title: T("profile.reminder.time")) { DatePicker(T("profile.reminder.time"), selection: time, displayedComponents: .hourAndMinute) }
+                DateRow(title: T("profile.reminder.time"), value: time.wrappedValue.local(.dateTime.hour().minute())) { DatePicker(T("profile.reminder.time"), selection: time, displayedComponents: .hourAndMinute) }
             }
             Hairline()
             settings

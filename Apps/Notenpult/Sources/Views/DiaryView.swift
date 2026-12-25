@@ -254,7 +254,7 @@ struct EntrySheet: View {
                     ForEach(store.pieces) { piece in Button(piece.displayTitle) { pieceID = piece.id } }
                 } label: { ChoiceRow(title: T("entry.piece"), value: store.piece(pieceID)?.headline ?? oldTitle ?? T("entry.piece.none")) }
                 Hairline()
-                DateRow(title: T("entry.date")) { DatePicker(T("entry.date"), selection: $date, in: ...max(CoreClock.now, date)) }
+                DateRow(title: T("entry.date"), value: dateText) { DatePicker(T("entry.date"), selection: $date, in: ...max(CoreClock.now, date)) }
                 if !isTeacher {
                     Hairline()
                     StepRow(title: T("progress.minutes"), value: "\(minutes)") { minutes = min(max((minutes / 5 + $0) * 5, 5), 600) }
@@ -280,6 +280,12 @@ struct EntrySheet: View {
             loaded = true
             if session == nil { pieceID = store.todayPiece?.id }
         }
+    }
+
+    /// „24. Dez., 19:24“; das Jahr steht nur dabei, wenn es ein anderes ist.
+    private var dateText: String {
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).hour().minute()
+        return date.local(Calendar.current.isDate(date, equalTo: CoreClock.now, toGranularity: .year) ? style : style.year())
     }
 
     /// Titel eines inzwischen gelöschten Stücks: bleibt im Eintrag stehen, solange kein anderes gewählt wird.

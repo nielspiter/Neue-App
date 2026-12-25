@@ -50,6 +50,8 @@ struct PracticeView: View {
     /// Wann die App nach hinten ging, während etwas klickte oder aufnahm.
     @State private var leftAt: Date?
     @State private var isDone = false
+    /// Bildschirmfotos: keine Übergänge.
+    @State private var isStill = false
 
     private var large: Bool { typeSize >= .xxLarge }
     private var small: Bool { Stil.isSmall }
@@ -137,7 +139,7 @@ struct PracticeView: View {
         let block: CGFloat = small ? 212 : 251, number: CGFloat = hasNotes ? (small ? 52 : 64) : 112
         let above: CGFloat = 44 + Stil.underHead + titleHeight(piece, section, size.width) + (small ? 8 : 12)
         // Das Bild bekommt den Rest, mindestens 100; reicht er nicht, werden die Noten kleiner, nie abgeschnitten.
-        let rest: CGFloat = above + (small ? 6 : 16) + number + 22 + (small ? 8 : 12) + block + 100
+        let rest: CGFloat = above + (small ? 9 : 19) + number + 22 + (small ? 8 : 12) + block + 100
         return VStack(spacing: 0) {
             head
             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
@@ -145,7 +147,7 @@ struct PracticeView: View {
                 notes(picture, SheetPaging.whole(picture.staves), size.width, limit: max(60, size.height - rest)) { Drehung.turn(landscape: true) }
                     .padding(.top, small ? 8 : 12)
             }
-            tempo(piece, section, number: number).padding(.top, hasNotes ? (small ? 6 : 16) : (small ? 12 : 20))
+            tempo(piece, section, number: number).padding(.top, hasNotes ? (small ? 9 : 19) : (small ? 14 : 31))
             Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
             PracticeFigure(ladder: piece.ladder(for: section), state: section.state)
                 .frame(maxHeight: .infinity)
@@ -200,7 +202,7 @@ struct PracticeView: View {
                     }
                     Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
                 }
-                BeatLine(thickness: 4, digits: 15, tallest: 46)
+                BeatLine(thickness: 4, digits: 15, tallest: 46, air: 28)
             }
             .frame(height: row)
             .pultMargins()
@@ -347,18 +349,25 @@ struct PracticeView: View {
     private func isTwoLines(_ piece: Piece, _ section: PieceSection, _ width: CGFloat) -> Bool {
         let text = title(piece, section)
         guard SectionName.parts(text) != nil else { return false }
-        return large || TextFit.width(text, 28) + 26 > width - 2 * Stil.margin - (pictures.isEmpty ? 0 : 36)
+        // Laufweite −0,28 je Zeichen, dazu 22 für den Pfeil und 2 Luft.
+        let needed = TextFit.width(text, 28) - 0.28 * CGFloat(text.count) + 24
+        return large || needed > width - 2 * Stil.margin - enlargeRoom
     }
+
+    /// Platz für „Vergrößern“ rechts in der Zeile; die Tippfläche ist mit 44 größer.
+    private var enlargeRoom: CGFloat { pictures.isEmpty ? 0 : large ? 34 : 26 }
 
     private func titleHeight(_ piece: Piece, _ section: PieceSection, _ width: CGFloat) -> CGFloat { isTwoLines(piece, section, width) ? 56 : 34 }
 
     private func titleRow(_ piece: Piece, _ section: PieceSection, _ width: CGFloat) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            sectionMenu(piece, section, twoLines: isTwoLines(piece, section, width))
-            Spacer(minLength: 0)
+        // Der Knopf liegt auf der Zeile mit den Takten: Ein langer Name darüber behält die volle Breite.
+        sectionMenu(piece, section, twoLines: isTwoLines(piece, section, width))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottomTrailing) {
             if !pictures.isEmpty {
                 Button { Drehung.turn(landscape: true) } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: large ? 22 : 16, weight: .medium)).foregroundStyle(Stil.accent)
+                        .rotationEffect(.degrees(90))
                         .frame(width: 44, height: 44, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
@@ -404,6 +413,7 @@ struct PracticeView: View {
                     Text(parts.bars).stil(.title2, .medium).lineLimit(1)
                     if hasMenu { Pfeil(art: .menu) }
                 }
+                .padding(.trailing, enlargeRoom)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .contentShape(Rectangle())
@@ -415,6 +425,7 @@ struct PracticeView: View {
                 PultTitle(text).lineLimit(1)
                 if hasMenu { Pfeil(art: .menu) }
             }
+            .padding(.trailing, enlargeRoom)
             .contentShape(Rectangle().inset(by: -5))
         }
     }
@@ -529,6 +540,7 @@ struct PracticeView: View {
         } else if mine.isEmpty {
             Text(T("practice.intro")).stil(.subheadline, .regular, Stil.muted)
                 .multilineTextAlignment(.center)
+                .padding(.horizontal, 12)
                 .padding(.top, small ? 0 : 12)
                 .accessibilityIdentifier("practiceLine")
         } else {
@@ -570,9 +582,7 @@ struct PracticeView: View {
     private func message(_ section: PieceSection) -> String? {
         if metronome.hasFailed { return T("metronome.failed") }
         if recorder.status == .denied || recorder.status == .failed { return T(recorder.status == .denied ? "takes.denied" : "takes.failed") }
-        if let feedback { return feedback }
-        if hasPlayed { return T("practice.question") }
-        return mine.isEmpty && !isWhole ? T("practice.intro") : nil
+        return feedback ?? (hasPlayed ? T("practice.question") : nil)
     }
 
     /// Die letzten zwei Durchgänge. Zählt noch ein „Nochmal“ von einem früheren Tag, steht es von Anfang an da: So gibt es nie
@@ -678,7 +688,10 @@ struct PracticeView: View {
         hasStarted = true
         Drehung.open(turns)
         #if DEBUG
-        stage()
+        // Ohne Übergang, sonst erwischt das Foto den Wechsel.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { stage() }
         #endif
     }
 
@@ -754,7 +767,7 @@ struct PracticeView: View {
     private func mark(clean: Bool) {
         guard let piece, let section else { return }
         let before = section.state
-        guard let after = withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35), {
+        guard let after = withAnimation(reduceMotion || isStill ? nil : .easeInOut(duration: 0.35), {
             store.record(clean: clean, pieceID: piece.id, sectionID: section.id)
         }) else { return }
         recorder.clearProblem()
@@ -816,6 +829,7 @@ struct PracticeView: View {
             metronome.freeze(onBeat: beat)
             hasPlayed = !isWhole
         }
+        isStill = true
         switch values.string(forKey: "shotPractice") ?? "" {
         case "click1": click(1)
         case "click2": click(2)

@@ -156,9 +156,9 @@ struct SheetResultView: View {
     }
 
     private func sectionsHead(_ title: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
             PultTitle(title, style: .title2)
-            Spacer(minLength: 0)
+            Spacer(minLength: 6)
             Text(T("result.start")).stil(.subheadline, .regular, Stil.muted).lineLimit(1).dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }

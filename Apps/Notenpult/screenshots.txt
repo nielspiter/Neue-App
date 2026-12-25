@@ -63,9 +63,9 @@
 59-eintrag-neu -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry
 60-eintrag-lehrer -shotStage 2 -seedDemo YES -startTab diary -shotOpen teacher
 61-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-62-profil -shotStage 2 -seedDemo YES -shotOpen profile
-63-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
-64-alle-daten-loeschen -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -shotDelete YES
+62-profil -shotStage 2 -seedDemo YES -shotOpen profile -profile.instrument piano
+63-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -profile.instrument piano
+64-alle-daten-loeschen -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -shotDelete YES -profile.instrument piano
 # Lange Namen und andere Sprachen
 p46-lang-pult -shotStage 2 -seedDemo YES -shotDemo long
 p48-lang-stuecke -shotStage 2 -seedDemo YES -shotDemo long -startTab pieces
@@ -102,7 +102,7 @@ p26-gross-stueck -shotStage 2 -seedDemo YES -shotOpen piece -UIPreferredContentS
 p27-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p28-gross-tagebuch -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p29-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-p30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -profile.instrument piano
 s6-gross-aendern -shotStage 2 -seedDemo YES -shotOpen editor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 s7-gross-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
@@ -124,7 +124,7 @@ p14-dunkel-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
 p15-dunkel-foto-wird-gelesen -shotStage 2 -seedDemo YES -shotOpen reading
 p16-dunkel-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
 p17-dunkel-fahrplan -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES -core.devUnlock YES
-p18-dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile
+p18-dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile -profile.instrument piano
 light
 klein
 p31-klein-begruessung -shotStage 0

@@ -87,6 +87,7 @@ struct PracticeLandscape: View {
     private var shrink: some View {
         Button(action: onClose) {
             Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: 17, weight: .medium)).foregroundStyle(Stil.accent)
+                .rotationEffect(.degrees(90))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

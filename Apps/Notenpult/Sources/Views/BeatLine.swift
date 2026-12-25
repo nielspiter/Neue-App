@@ -9,20 +9,22 @@ struct BeatLineGeometry {
     var digits: CGFloat = 20
     /// Höchste Note, die gewünscht ist.
     var tallest: CGFloat = 140
+    /// Was unter und über der Note mindestens frei bleibt.
+    var air: CGFloat = 46
 
     private var steps: CGFloat { CGFloat(max(count, 1)) }
     private var gap: CGFloat { count <= 6 ? 10 : 6 }
     var lineWidth: CGFloat { max(2, min(110, (size.width - gap * (steps - 1)) / steps)) }
     var digitSize: CGFloat { count > 9 ? min(digits, 15) : digits }
     /// Höhe der Note vom Fuß bis zur Spitze des Halses; über schmalen Strichen kleiner.
-    var noteHeight: CGFloat { max(20, min(tallest, size.height - 46, lineWidth * 2.6 + 44)) }
+    var noteHeight: CGFloat { max(20, min(tallest, size.height - air, lineWidth * 2.6 + 44)) }
     /// So hoch springt die Note.
     static let hop: CGFloat = 14
 
     /// Mitte des Strichs `index`.
     func line(_ index: Int) -> CGPoint {
         let total = lineWidth * steps + gap * (steps - 1)
-        return CGPoint(x: (size.width - total) / 2 + lineWidth / 2 + CGFloat(index) * (lineWidth + gap), y: size.height - digitSize - 14)
+        return CGPoint(x: (size.width - total) / 2 + lineWidth / 2 + CGFloat(index) * (lineWidth + gap), y: size.height - digits - 14)
     }
 
     /// Mitte der Zahl darunter, Grundlinie 28 unter dem Strich (bei Ziffern von 20).
@@ -81,12 +83,13 @@ struct BeatLine: View {
     var thickness: CGFloat = 5
     var digits: CGFloat = 20
     var tallest: CGFloat = 140
+    var air: CGFloat = 46
 
     var body: some View {
         let count = metronome.beatsPerBar
         let leap = reduceMotion ? 0 : BeatLineGeometry.leap(bpm: metronome.bpm)
         GeometryReader { geo in
-            let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest)
+            let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest, air: air)
             TimelineView(.animation(paused: !metronome.isRunning)) { _ in
                 let moment = metronome.moment
                 ZStack(alignment: .topLeading) {

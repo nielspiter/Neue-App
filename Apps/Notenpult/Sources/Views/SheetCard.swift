@@ -226,7 +226,7 @@ struct SheetBracket: View {
             Text(verbatim: section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–\(section.toBar)")
                 .lineLimit(1).minimumScaleFactor(0.6)
             if case .progress = mode, section.state.status == .clean {
-                Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).padding(.top, 2)
+                Image(systemName: "checkmark").font(.system(size: 16, weight: .medium)).padding(.top, 2)
             }
         }
         .font(.custom(NotenpultStyle.face(.medium), fixedSize: 13))

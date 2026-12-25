@@ -72,7 +72,7 @@ struct Einstieg: View {
                 // Bei größter Schrift passt der ganze Satz über den Knopf.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.top, 8)
-                .padding(.bottom, large ? 16 : 28)
+                .padding(.bottom, large ? 16 : 14)
         }
         .frame(minHeight: height, alignment: .top)
     }

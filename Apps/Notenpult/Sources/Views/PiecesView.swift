@@ -48,7 +48,7 @@ private struct PieceRow: View {
                 Pfeil(art: .next)
             }
             Text(line).stil(.subheadline, .regular, Stil.muted).padding(.top, 2)
-            if large { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, 10).padding(.bottom, 14) }
+            if large { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, (piece.photoFiles ?? []).isEmpty ? 11 : 17).padding(.bottom, 14) }
             SectionBand(piece: piece, selected: piece.nextSection?.id, showsBars: false)
         }
         .multilineTextAlignment(.leading)
