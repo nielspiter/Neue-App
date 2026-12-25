@@ -578,8 +578,8 @@ struct WelcomeView: View {
                     RoadView(form: .welcome, marks: 8, done: 4, showsFinish: false, carAt: 0.556, carScale: 2.7)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: "Etavo").font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
-                        Text(T("q.welcome.title")).font(AppFont.number(50)).tracking(-1.7).foregroundStyle(Palette.ink)
-                            .minimumScaleFactor(0.6).padding(.top, 4)
+                        Text(T("q.welcome.title")).font(AppFont.number(46)).tracking(-1.7).foregroundStyle(Palette.ink)
+                            .minimumScaleFactor(0.6).padding(.top, 0)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .accessibilityAddTraits(.isHeader)
                         Text(T("q.welcome.b1")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 14)
@@ -587,7 +587,7 @@ struct WelcomeView: View {
                             .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).padding(.top, 10)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 28)
+                    .padding(.horizontal, 24).padding(.top, -16).padding(.bottom, 12)
                 }
             }
             .ignoresSafeArea(edges: .top)

@@ -29,7 +29,7 @@ struct QuestionBody: View {
     private var ask: some View {
         let parts = QuizView.parts(question.text)
         return VStack(alignment: .leading, spacing: 4) {
-            if !parts.lead.isEmpty { Text(parts.lead).font(AppFont.text(15)).foregroundStyle(Palette.muted) }
+            if !parts.lead.isEmpty { Text(parts.lead).font(AppFont.text(15)).foregroundStyle(Palette.muted).padding(.bottom, 6) }
             Text(parts.question).font(AppFont.head(19, relativeTo: .title3)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(T(question.isNumber ? "quiz.enterNumber" : "quiz.several", question.points))

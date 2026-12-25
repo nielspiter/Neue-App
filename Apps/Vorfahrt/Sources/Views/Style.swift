@@ -119,7 +119,7 @@ struct LaneButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 }
 

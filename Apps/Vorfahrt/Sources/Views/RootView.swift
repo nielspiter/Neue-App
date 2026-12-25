@@ -272,7 +272,7 @@ struct LegDoneView: View {
                             Text(T("done.streak", streak)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        mistakes.padding(.top, 28)
+                        VStack(alignment: .leading, spacing: 0) { mistakes }.padding(.top, 28)
                     }
                     .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 20)
                 }

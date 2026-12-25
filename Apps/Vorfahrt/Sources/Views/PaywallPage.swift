@@ -153,7 +153,7 @@ struct PaywallPage: View {
                 Text(T("buy.terms")).font(AppFont.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-            if FullVersion.samplePrice != nil { Text(T("paywall.sample")).font(AppFont.small).foregroundStyle(Palette.muted) }
+            if FullVersion.samplePrice != nil { Text(T("paywall.sample")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.bottom, 4) }
         } else if core.purchases.isLoading {
             ProgressView().tint(Palette.ink).frame(minHeight: 64)
         } else {

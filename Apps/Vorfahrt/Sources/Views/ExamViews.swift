@@ -184,18 +184,28 @@ struct ExamHomeView: View {
     private func examRow(_ e: ExamRecord, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
+                if big {
+                    Text(verbatim: "\(e.errorPoints)").font(e.passed ? AppFont.head(34) : AppFont.number(34)).foregroundStyle(Palette.ink)
+                        .frame(minWidth: 64, alignment: .leading)
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(e.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                    Text((e.passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", e.errorPoints, e.rules.maxPoints))
+                    Text(RoadText.glued(e.date.formatted(.dateTime.day().month(big ? .abbreviated : .wide).locale(AppLang.locale))))
+                        .font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                    Text(big ? (e.passed ? T("exam.passedShort") : T("exam.failedShort")) : (e.passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", e.errorPoints, e.rules.maxPoints))
                         .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Chevron()
             }
+            // Sehr große Schrift: Zahl, Tag und Urteil bleiben in einer Zeile zusammen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.vertical, 12).contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ExamLanes.Lane(e).spoken)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Start
@@ -428,7 +438,7 @@ struct ExamResultView: View {
         let isLatest = store.data.exams.last?.id == record.id
         VStack(spacing: 0) {
             HStack { IconButton(symbol: "xmark", label: T("common.close"), action: onDone); Spacer(minLength: 0) }
-                .padding(.horizontal, 24).padding(.vertical, 2)
+                .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {

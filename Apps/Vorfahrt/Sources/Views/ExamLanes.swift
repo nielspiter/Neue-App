@@ -81,6 +81,15 @@ struct ExamLanes: View {
                     .frame(width: 70 * k, height: 40, alignment: .bottomLeading)
                     .offset(x: 24 * k, y: scale.line - 45)
                     .accessibilityHidden(true)
+                // Einmal links für alle drei Zahlen, auf deren Grundlinie.
+                if !lanes.isEmpty {
+                    Text(T("exam.lanes"))
+                        .font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.8)
+                        .frame(width: 80 * k, height: 46, alignment: .leading)
+                        .offset(x: 24 * k, y: Self.height + 10)
+                        .accessibilityHidden(true)
+                }
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(lanes) { l in
                         Button { onTap(l.id) } label: { column(l) }
@@ -94,7 +103,7 @@ struct ExamLanes: View {
                 .offset(x: Self.left * k)
             }
         }
-        .frame(height: Self.height + (lanes.isEmpty ? 0 : 98), alignment: .top)
+        .frame(height: Self.height + (lanes.isEmpty ? 0 : 82), alignment: .top)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
@@ -105,8 +114,6 @@ struct ExamLanes: View {
             Text(verbatim: "\(l.points)")
                 .font(l.passed ? AppFont.head(40) : AppFont.number(40)).tracking(-1.2).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6).frame(height: 46)
-            Text(T("exam.lanes")).font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
             Text(l.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
                 .font(AppFont.text(13, relativeTo: .footnote)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
