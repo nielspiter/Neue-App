@@ -104,7 +104,7 @@ struct PlateBarView: View {
 
     var body: some View {
         let colors = LoadColors.of(scheme)
-        let end = LoadEnd(plates: plates, place: .alone, unitText: unit.symbol.uppercased())
+        let end = LoadEnd(plates: plates, place: .spread, unitText: unit.symbol.uppercased())
         Canvas { context, size in
             end.draw(in: context, size: size, colors: colors)
         }

@@ -654,7 +654,7 @@
 "setup.timer.video" = "Sam? Film z samowyzwalaczem: 10 sekund na ustawienie się, potem 12 sekund nagrania.";
 "liftpage.tech.d.video" = "Krótki film z boku. Twój iPhone szacuje kąty w stawach w trakcie całego ruchu i liczy powtórzenia.";
 "paywall.headline.diary" = "Tyle rutyn, ile chcesz";
-"paywall.sub.diary" = "Z subskrypcją tworzysz dowolnie wiele rutyn i własnych ćwiczeń.";
+"paywall.sub.diary" = "Do tego dowolnie wiele własnych ćwiczeń.";
 "paywall.b.private.diary" = "Bez konta: dziennik, filmy i historia zostają na twoim iPhonie";
 "me.footer.video" = "Treningi, rutyny, filmy i historia zostają na twoim iPhonie, bez konta. Aplikacja nie wysyła zdjęć ani filmów.";
 "profile.safety.3.video" = "Filmy są analizowane tylko na twoim iPhonie i nigdzie nie są wysyłane. Filmy, zdjęcia i historia zostają na twoim iPhonie.";
@@ -750,7 +750,7 @@
 "kern.link.restore" = "Przywróć zakupy";
 "kern.link.terms" = "Regulamin";
 "kern.link.privacy" = "Prywatność";
-"paywall.free.diary" = "Trzy rutyny, historia i propozycje ciężaru są darmowe.";
+"paywall.free.diary" = "Trzy rutyny, historia i propozycje ciężaru pozostają darmowe.";
 "q.equipment.both.sub" = "Raz tu, raz tam";
 "verdict.depth.yes" = "Głębokość jest dobra";
 "verdict.depth.almost" = "Prawie dość nisko";
@@ -836,7 +836,7 @@
 "rest.done" = "Seria %1$d zapisana, %2$@";
 "rest.look" = "Pokazuje następną serię";
 "rest.next.lift" = "Potem: %@";
-"rest.next.set" = "Potem: seria %d";
+"rest.next.set" = "Potem seria %1$d z %2$d";
 "routine.sets.one" = "1 seria";
 "set.reps" = "Powtórzenia";
 "set.reps.other" = "Inna liczba";
@@ -885,19 +885,21 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Dzisiaj";
 "history.add" = "Dodaj";
-"history.more" = "Inne ćwiczenia: %d";
-"history.more.one" = "Jeszcze 1 ćwiczenie";
 "more.than.last" = "niż ostatnio";
-"paywall.next.fourth" = "A jako czwarta na przykład";
-"paywall.next.other" = "A jako następna na przykład";
-"paywall.next.more" = "%@ i inne";
-"paywall.place.free" = "Jeszcze wolne";
-"paywall.bar.free" = "%d są darmowe";
-"paywall.bar.more" = "Więcej w subskrypcji";
+"paywall.next.fourth" = "Jako czwarta na przykład";
+"paywall.next.other" = "Jako następna na przykład";
+"paywall.next.more" = "i jeszcze %d";
 "paywall.row.notrial" = "bez okresu próbnego";
 "set.log" = "Zapisz serię";
 "set.log.short" = "Zapisz";
 "set.log.warmup" = "Zapisz rozgrzewkę";
 "summary.never.her" = "%@: najcięższy wynik do tej pory";
 "summary.never.his" = "%@: najcięższy wynik do tej pory";
-"welcome.today" = "Dzisiaj więcej";
+"welcome.today" = "Dzisiaj nowe";
+"plates.more" = "O %@ więcej na stronę";
+"set.text.repskg" = "%1$d × %2$@";
+"history.also.one" = "oraz %@";
+"history.also.two" = "oraz %1$@ i %2$@";
+"history.also.more" = "oraz %1$@ i jeszcze %2$d";
+"paywall.per.year" = "rocznie";
+"paywall.per.month" = "miesięcznie";

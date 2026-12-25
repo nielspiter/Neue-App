@@ -8,27 +8,34 @@ enum DemoLog {
     typealias Line = (lift: String, kg: Double, reps: [Int])
 
     /// Drei Wochen Ganzkörper A und B im Wechsel (Tage vor heute), Gewichte steigen leicht. Ohne Aufwärmsätze, damit
-    /// die bewegten Kilo auf jeder Seite nachzurechnen sind.
+    /// die bewegten Kilo auf jeder Seite nachzurechnen sind. Beim Unterarmstütz (ohne Gewicht) sind die Wiederholungen Sekunden;
+    /// ein Satz blieb jedes Mal kürzer, darum schlägt die Startseite dort keine Steigerung vor.
     static let past: [(days: Int, plan: Int, lines: [Line])] = [
-        (20, 0, [("squat", 60, [8, 8, 7]), ("bench_press", 50, [8, 8, 8]), ("barbell_row", 45, [8, 8, 8])]),
-        (17, 1, [("deadlift", 80, [5, 5, 5]), ("overhead_press", 30, [8, 8, 7]), ("lat_pulldown", 45, [10, 10, 10])]),
-        (13, 0, [("squat", 60, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 7]), ("barbell_row", 47.5, [8, 7, 7])]),
-        (9, 1, [("deadlift", 85, [5, 5, 5]), ("overhead_press", 30, [8, 8, 8]), ("lat_pulldown", 47.5, [10, 10, 9])]),
-        (6, 0, [("squat", 65, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 7])]),
+        (20, 0, [("squat", 60, [8, 8, 7]), ("bench_press", 50, [8, 8, 8]), ("barbell_row", 45, [8, 8, 8]),
+                ("plank", 0, [30, 30, 24])]),
+        (17, 1, [("deadlift", 80, [5, 5, 5]), ("overhead_press", 30, [8, 8, 7]), ("lat_pulldown", 45, [10, 10, 10]),
+                ("lunge", 10, [10, 10, 8])]),
+        (13, 0, [("squat", 60, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 7]), ("barbell_row", 47.5, [8, 7, 7]),
+                ("plank", 0, [30, 30, 26])]),
+        (9, 1, [("deadlift", 85, [5, 5, 5]), ("overhead_press", 30, [8, 8, 8]), ("lat_pulldown", 47.5, [10, 10, 9]),
+               ("lunge", 10, [10, 10, 10])]),
+        (6, 0, [("squat", 65, [8, 8, 8]), ("bench_press", 52.5, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 7]),
+               ("plank", 0, [30, 30, 27])]),
         (2, 1, [("deadlift", 90, [5, 5, 4]), ("overhead_press", 32.5, [8, 7, 7]), ("lat_pulldown", 47.5, [10, 10, 10]),
                 ("lunge", 12, [10, 10])])
     ]
 
     /// Das Training von heute, nur für Verlauf, Statistik und Abschluss (`-shotToday YES`).
     static let today: (days: Int, plan: Int, lines: [Line]) =
-        (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8])])
+        (0, 0, [("squat", 70, [8, 8, 8]), ("bench_press", 55, [8, 8, 8]), ("barbell_row", 47.5, [8, 8, 8]),
+                ("plank", 0, [30, 30, 30])])
 
     static func workouts(now: Date = .now, withToday: Bool, routines: [UUID] = [], calendar: Calendar = .current) -> [Workout] {
         let days = withToday ? past + [today] : past
         return days.map { item in
             let plan = StarterPlan.all[item.plan]
             let entries = item.lines.map { line -> LoggedExercise in
-                let sets = line.reps.map { LoggedSet(kind: .normal, kg: line.kg, reps: $0, done: true) }
+                let sets = line.reps.map { LoggedSet(kind: .normal, kg: line.kg > 0 ? line.kg : nil, reps: $0, done: true) }
                 return LoggedExercise(liftID: line.lift, sets: sets, targetReps: plan.items.first { $0.liftID == line.lift }?.reps)
             }
             let start = startTime(daysAgo: item.days, now: now, calendar: calendar)

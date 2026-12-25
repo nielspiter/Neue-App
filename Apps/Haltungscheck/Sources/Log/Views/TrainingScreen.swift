@@ -9,7 +9,7 @@ enum FreeLimits {
 }
 
 /// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Hantel (orange, was dazukommt) und dem
-/// einen Knopf „Training starten“. Alle übrigen Wege stehen hinter „Andere Routine“ und „Leeres Training“.
+/// einen Knopf „Training starten“. Alle übrigen Wege stehen hinter „Andere Routine“.
 struct TrainingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
@@ -51,11 +51,11 @@ struct TrainingScreen: View {
             // Alles soll ganz zu sehen sein: Passt es nicht, wird erst das Bild kleiner und die Zeilen enger.
             // Nur bei sehr langen Routinen oder kleinen iPhones rollt die Seite unter dem festen Fuß.
             ViewThatFits(in: .vertical) {
-                wholePage(next, planned: planned, image: 286, number: 92, row: 60)
-                wholePage(next, planned: planned, image: 244, number: 84, row: 56)
-                wholePage(next, planned: planned, image: 204, number: 76, row: 52)
+                wholePage(next, planned: planned, image: 300, number: 96, row: 54)
+                wholePage(next, planned: planned, image: 256, number: 84, row: 54)
+                wholePage(next, planned: planned, image: 220, number: 72, row: 50)
                 ScrollView {
-                    duePage(next, planned: planned, image: 244, number: 84, row: 56)
+                    duePage(next, planned: planned, image: 256, number: 84, row: 54)
                         .padding(.bottom, 16)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -76,25 +76,15 @@ struct TrainingScreen: View {
         }
     }
 
-    /// Der eine dunkle Knopf, darunter die beiden anderen Wege als helle Kapseln.
+    /// Der eine dunkle Knopf, darunter leise der andere Weg.
     private func footer(_ next: NextUp) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 4) {
             startButton(next)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    otherButton
-                    Spacer(minLength: 0)
-                    emptyButton
-                }
-                VStack(spacing: 8) {
-                    otherButton
-                    emptyButton
-                }
-            }
+            otherButton
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
-        .padding(.bottom, 8)
+        .padding(.bottom, 4)
     }
 
     private func duePage(_ next: NextUp, planned: [PlannedLift], image: CGFloat, number: CGFloat, row: CGFloat) -> some View {
@@ -129,7 +119,7 @@ struct TrainingScreen: View {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
                 ArrivingImage(lift: item.lift, kg: item.todayKg, previous: item.lastKg, place: .today)
-                    .frame(width: image * 250 / 286, height: image)
+                    .frame(width: image * 250 / 300, height: image)
             }
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -150,6 +140,12 @@ struct TrainingScreen: View {
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
                     }
+                    if let side = item.side {
+                        Text(side)
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                            .padding(.top, 10)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // Die Zahl bleibt links von den Scheiben, auch „62,5 kg“ auf schmalen iPhones.
@@ -159,7 +155,7 @@ struct TrainingScreen: View {
                 Spacer(minLength: 0)
             }
         }
-        .frame(height: image)
+        .frame(minHeight: image)
     }
 
     private func startButton(_ next: NextUp) -> some View {
@@ -173,11 +169,7 @@ struct TrainingScreen: View {
     }
 
     private var otherButton: some View {
-        Button(T("train.other")) { showsRoutines = true }.buttonStyle(SoftButtonStyle())
-    }
-
-    private var emptyButton: some View {
-        Button(T("train.tile.empty")) { startEmpty() }.buttonStyle(SoftButtonStyle())
+        Button(T("train.other")) { showsRoutines = true }.buttonStyle(WordButtonStyle())
     }
 
     private func startEmpty() {
@@ -225,18 +217,21 @@ struct TrainingScreen: View {
                 }
                 startButton(next)
                     .padding(.top, 20)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 12)
+                if let side = planned.first?.side {
+                    Text(side)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 12)
+                }
                 ForEach(planned.dropFirst()) { item in
                     Hairline()
                     PlannedRow(item: item)
                         .padding(.vertical, 10)
                 }
                 Hairline()
-                VStack(alignment: .leading, spacing: 10) {
-                    otherButton
-                    emptyButton
-                }
-                .padding(.top, 16)
+                otherButton.padding(.top, 12)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -321,7 +316,7 @@ struct EmptyBarPage: View {
     }
 }
 
-/// „Andere Routine“: eigene Routinen, neue Routine, Einsteiger-Pläne und der Weg zur Technik-Prüfung.
+/// „Andere Routine“: leeres Training, eigene Routinen, neue Routine, Einsteiger-Pläne und der Weg zur Technik-Prüfung.
 struct RoutinesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -350,6 +345,7 @@ struct RoutinesSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    empty
                     own
                     starters
                     // Version 1.0 ohne KI-Foto-Prüfung (`Features`): öffnet die Auswahl im Video-Modus.
@@ -416,6 +412,22 @@ struct RoutinesSheet: View {
                 Text(T("limit.routines.msg", FreeLimits.routines))
             }
         }
+    }
+
+    /// Ohne Routine loslegen, ganz oben, denn auf der Startseite steht dafür kein eigener Knopf.
+    private var empty: some View {
+        VStack(spacing: 0) {
+            Button {
+                Haptics.tap()
+                later { session.startEmpty() }
+            } label: {
+                RegisterRow(title: T("train.tile.empty"), strong: true)
+            }
+            .buttonStyle(.plain)
+            .disabled(session.current != nil)
+            Hairline()
+        }
+        .padding(.bottom, 24)
     }
 
     @ViewBuilder

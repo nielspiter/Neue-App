@@ -230,8 +230,8 @@ struct RootView: View {
             } else if ScreenshotSupport.shotRest {
                 // Pausen-Uhr: erster Satz abgehakt, die Pause läuft.
                 completeShotSets(1, restAfterLast: true)
-                // 48 von 120 Sekunden sind schon vorbei.
-                session.startRest(seconds: 120)
+                // 18 von 90 Sekunden sind schon vorbei.
+                session.startRest(seconds: 90)
                 session.adjustShotRest(left: 72)
             }
         } else if defaults.bool(forKey: "seedDemo"), session.current != nil {

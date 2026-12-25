@@ -183,9 +183,9 @@ struct ActiveWorkoutView: View {
             Button { session.isPresented = false } label: { HeadIcon("chevron.down") }
                 .accessibilityLabel(T("workout.minimize"))
         } trailing: {
-            if !resting { menu }
+            menu
         }
-        .background(resting ? Brand.calm : Brand.page)
+        .background(Brand.page)
     }
 
     private var barTitle: String {
@@ -368,11 +368,11 @@ struct ActiveWorkoutView: View {
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
         let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
-            heading(entry, lift: lift, step: step)
+            heading(entry, lift: lift, caption: isLarge ? nil : step?.caption)
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
             if let step {
-                // Größte Schrift: erst Gewicht, Wiederholungen und Knopf, dann das Bild dazu.
+                // Größte Schrift: erst Gewicht und Wiederholungen, dann das letzte Mal und das Bild dazu.
                 if !isLarge {
                     SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
                         .id(step.set.id)
@@ -389,6 +389,14 @@ struct ActiveWorkoutView: View {
                     repsPicker(entry, step: step)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Hairline()
+                        Text(step.caption)
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 20)
                     SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
                         .id(step.set.id)
                         .frame(height: 210)
@@ -412,19 +420,19 @@ struct ActiveWorkoutView: View {
 
     /// So hoch, wie auf dem iPhone Platz ist, damit „Bei 65 kg bleiben“ nie unter den Fuß rutscht.
     private func imageHeight(room: CGFloat, title: String, caption: String) -> CGFloat {
-        var texts: CGFloat = 238
+        var texts: CGFloat = 244
         if title.count > 19 { texts += 40 }
         if caption.count > 42 { texts += 22 }
         if session.restEnd != nil { texts += 48 }
-        return min(max(room - texts, 150), 262)
+        return min(max(room - texts, 150), 236)
     }
 
     /// Name der Übung, darunter das letzte Mal; bei Bedarf Supersatz und Notiz.
-    private func heading(_ entry: LoggedExercise, lift: Lift, step: CurrentStep?) -> some View {
+    private func heading(_ entry: LoggedExercise, lift: Lift, caption: String?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             PageTitle(lift.name.softHyphens)
             Group {
-                if let step { Text(step.caption) }
+                if let caption { Text(caption) }
                 if isInSuperset(entry) { Text(T("superset.chip")) }
                 if !entry.note.isEmpty { Text(entry.note) }
             }
@@ -438,8 +446,9 @@ struct ActiveWorkoutView: View {
     /// Direkt unter der Zahl, die er ändert: zurück auf das letzte Gewicht, der Vorschlag oder ein Zusatzgewicht.
     @ViewBuilder
     private func adviceButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: 20)
+        // Bei größter Schrift volle Breite in einer Zeile.
+        let style = SoftButtonStyle(isWide: typeSize.isAccessibilitySize)
+        Group {
             if let offer = step.offer {
                 Button(step.applied ? offer.stayTitle : offer.title) {
                     Haptics.tick()
@@ -449,13 +458,15 @@ struct ActiveWorkoutView: View {
                         session.applyAdvice(kg: offer.kg, reps: offer.reps, to: entry.id)
                     }
                 }
-                .buttonStyle(SoftButtonStyle())
+                .buttonStyle(style)
             } else if step.lift.measure == .reps, !showsWeight(entry, step: step) {
                 Button(T("focus.addweight")) { weighted.insert(entry.id) }
-                    .buttonStyle(SoftButtonStyle())
+                    .buttonStyle(style)
             }
-            Spacer(minLength: 20)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20)
     }
 
     /// Die nächste Übung mit offenen Sätzen nach dieser.
@@ -500,7 +511,7 @@ struct ActiveWorkoutView: View {
             RepsPicker(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps,
                        onChange: { session.update($0, in: entry.id) })
                 .id(step.set.id)
-                .padding(.bottom, 18)
+                .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 24)
         }
     }
 
@@ -588,12 +599,12 @@ struct ActiveWorkoutView: View {
 
     // MARK: Pause
 
-    /// „70 kg × 8“ des gerade erledigten Satzes mit seiner Nummer.
+    /// „Satz 1 ist eingetragen, 8 × 70 kg“.
     private func lastDone(_ current: ActiveWorkout) -> String {
         let entry = current.entries.first { $0.id == session.lastEntryID } ?? current.entries.last { !$0.doneSets.isEmpty }
         guard let entry, let index = entry.sets.lastIndex(where: \.done) else { return "" }
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-        return T("rest.done", index + 1, SetText.short(entry.sets[index], measure: lift.measure))
+        return T("rest.done", index + 1, SetText.load(entry.sets[index], measure: lift.measure))
     }
 
     private func nextUp(_ current: ActiveWorkout) -> RestNext? {
@@ -604,9 +615,10 @@ struct ActiveWorkoutView: View {
         let before = LogMath.previousSet(at: spot.set, in: entry.sets, previous: previous, fallbackToLast: true)
         let ready = FocusSetValues.filled(entry.sets[spot.set], previous: before, lift: lift, target: entry.targetReps)
         let same = entry.id == session.lastEntryID
-        let title = same ? T("rest.next.set", spot.set + 1) : T("rest.next.lift", lift.name)
-        return RestNext(title: title, detail: SetText.short(ready, measure: lift.measure), kg: ready.kg, previousKg: before?.kg,
-                        lift: lift)
+        let load = SetText.load(ready, measure: lift.measure)
+        // Der Name der Übung steht genau einmal: bei einer neuen oben, sonst unten beim Gewicht.
+        guard same else { return RestNext(title: T("rest.next.lift", lift.name), detail: load) }
+        return RestNext(title: T("rest.next.set", spot.set + 1, entry.sets.count), detail: lift.name + ", " + load)
     }
 
     /// Ehrlicher Hinweis, wenn Mitteilungen aus sind; wegtippbar, führt in die iPhone-Einstellungen.

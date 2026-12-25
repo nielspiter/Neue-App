@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import Haltungscheck
 
-/// Die Bilder zum Gewicht (`LoadDrawing`) und alles, was sie rechnet: gezeichnet wird die echte Beladung, orange ist der Zuwachs.
+/// Die Bilder zum Gewicht (`LoadDrawing`) und alles, was sie rechnet: gezeichnet wird die echte Beladung, orange sind neue Scheiben.
 @MainActor
 final class LoadBarTests: XCTestCase {
     private func workout(daysAgo: Double, _ liftID: String, kg: Double?, reps: Int = 8) -> Workout {
@@ -11,22 +11,26 @@ final class LoadBarTests: XCTestCase {
         return Workout(start: start, end: start.addingTimeInterval(3_600), title: "T", entries: [LoggedExercise(liftID: liftID, sets: sets)])
     }
 
-    /// Die übliche größte Scheibe zuerst. Kommt für zwei kleine eine größere drauf, ist nur ihr Anteil orange.
-    func testPlatesAreTheRealLoadAndOrangeIsTheGain() {
+    /// Die übliche größte Scheibe zuerst. Jede Scheibe, die beim letzten Mal nicht auflag, ist ganz orange.
+    func testPlatesAreTheRealLoadAndNewOnesAreOrange() {
         XCTAssertEqual(LoadBarMath.plates(load: 65, previous: 60, bar: 20), [LoadPlate(20), LoadPlate(2.5, fresh: 1)])
-        XCTAssertEqual(LoadBarMath.plates(load: 70, previous: 65, bar: 20), [LoadPlate(20), LoadPlate(5, fresh: 0.5)])
-        XCTAssertEqual(LoadBarMath.plates(load: 100, previous: 95, bar: 20), [LoadPlate(20), LoadPlate(20, fresh: 0.125)])
+        XCTAssertEqual(LoadBarMath.plates(load: 70, previous: 65, bar: 20), [LoadPlate(20), LoadPlate(5, fresh: 1)])
+        XCTAssertEqual(LoadBarMath.plates(load: 100, previous: 95, bar: 20), [LoadPlate(20), LoadPlate(20, fresh: 1)], "die zweite 20er ersetzt 15 und 2,5")
         XCTAssertEqual(LoadBarMath.plates(load: 90, previous: nil, bar: 20), [LoadPlate(20), LoadPlate(15)], "ohne letztes Mal nichts Neues")
         XCTAssertTrue(LoadBarMath.plates(load: 0, previous: nil, bar: 20).isEmpty)
     }
 
-    /// Scheiben und Zahl sagen dasselbe: Zusammen ergeben sie das Gewicht je Seite, das Orange genau den Zuwachs je Seite.
-    func testOrangeAddsUpToTheGain() {
+    /// Scheiben und Zahl sagen dasselbe: Zusammen ergeben sie das Gewicht je Seite. Eine Scheibe ist nie nur zum Teil neu, und ohne
+    /// die neuen bliebe nie mehr übrig, als beim letzten Mal auflag.
+    func testPlatesAddUpAndSomethingIsNew() {
         for load in stride(from: 22.5, through: 300, by: 2.5) {
             for step in [2.5, 5, 10, 20] where load - step >= 20 {
                 let plates = LoadBarMath.plates(load: load, previous: load - step, bar: 20)
                 XCTAssertEqual(plates.reduce(0.0) { $0 + $1.weight }, (load - 20) / 2, accuracy: 0.001, "\(load)")
-                XCTAssertEqual(plates.reduce(0.0) { $0 + $1.weight * $1.fresh }, step / 2, accuracy: 0.001, "\(load) nach \(load - step)")
+                XCTAssertTrue(plates.allSatisfy { $0.fresh == 0 || $0.fresh == 1 })
+                XCTAssertTrue(plates.contains { $0.fresh == 1 }, "\(load) nach \(load - step)")
+                let kept = plates.filter { $0.fresh == 0 }.reduce(0.0) { $0 + $1.weight }
+                XCTAssertLessThanOrEqual(kept, (load - step - 20) / 2 + 0.001, "\(load) nach \(load - step)")
             }
         }
     }
@@ -50,7 +54,7 @@ final class LoadBarTests: XCTestCase {
 
     /// Kleine wie große Hanteln bleiben ganz im Bild und lassen Platz für die Zahl daneben.
     func testBarbellStaysInsideItsPicture() {
-        let places: [LoadPlace] = [.welcome, .today, .set, .offer, .largeType, .alone, .step, .row, .slot]
+        let places: [LoadPlace] = [.welcome, .today, .set, .offer, .largeType, .alone, .spread, .step, .row, .slot]
         for place in places {
             for load in [30.0, 60, 70, 100, 142.5, 180, 300, 340] {
                 let spots = LoadEnd(plates: LoadBarMath.plates(load: load, previous: nil, bar: 20), place: place).spots(in: place.size)
@@ -97,7 +101,12 @@ final class LoadBarTests: XCTestCase {
         XCTAssertEqual(StackMath.fresh(40, previous: nil), 0)
     }
 
+    /// Die leere Stange ist gerade; ab 120 kg biegt sie sich nicht weiter.
     func testBendGrowsWithWeightAndStops() {
+        XCTAssertEqual(LoadBarMath.bend(kg: 0), 0)
+        XCTAssertEqual(LoadBarMath.bend(kg: 20), 0)
+        XCTAssertEqual(LoadBarMath.bend(kg: 70), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(LoadBarMath.bend(kg: 120), 1, accuracy: 0.0001)
         XCTAssertLessThan(LoadBarMath.bend(kg: 40), LoadBarMath.bend(kg: 80))
         XCTAssertEqual(LoadBarMath.bend(kg: 120), LoadBarMath.bend(kg: 300), accuracy: 0.0001)
     }
@@ -144,39 +153,50 @@ final class LoadBarTests: XCTestCase {
         }
     }
 
-    /// Bezahlseite: alle eigenen Routinen, freie Plätze offen benannt und genau ein Beispiel, das es noch nicht gibt.
-    func testPaywallShowsOwnRoutinesAndOneMore() {
+    /// Bezahlseite: genau ein Beispiel, das es noch nicht gibt.
+    func testPaywallShowsOneMoreRoutine() {
         func routine(_ plan: StarterPlan) -> Routine { Routine(name: plan.title, items: plan.items) }
         XCTAssertEqual(FreeLimits.routines, 3, "der Text der Bezahlseite nennt drei")
-        let fresh = SetPaywall.Shelf(own: [])
-        XCTAssertEqual(fresh.places.count, 3)
-        XCTAssertTrue(fresh.places.allSatisfy { $0 == nil })
-        XCTAssertEqual(fresh.next?.id, "full_a")
+        XCTAssertEqual(SetPaywall.Shelf(own: []).next?.id, "full_a")
 
         let three = SetPaywall.Shelf(own: StarterPlan.all.prefix(3).map(routine))
-        XCTAssertEqual(three.places.compactMap { $0?.name }, StarterPlan.all.prefix(3).map(\.title))
         XCTAssertEqual(three.next?.id, "lower", "der nächste Plan mit der Langhantel")
         XCTAssertTrue(three.isFourth)
-        XCTAssertEqual(three.more.count, 3, "drei umrandete Scheiben")
-        XCTAssertEqual(three.more.first?.id, three.next?.id)
-        XCTAssertTrue(Set(three.more.map(\.id)).isDisjoint(with: StarterPlan.all.prefix(3).map(\.id)))
 
         let many = SetPaywall.Shelf(own: StarterPlan.all.map(routine))
-        XCTAssertEqual(many.places.count, 3)
         XCTAssertFalse(many.isFourth)
         XCTAssertNil(many.next, "kein Beispiel für etwas, das es schon gibt")
     }
 
-    /// Das Beispiel nennt die Langhantel-Übung zuerst und zeigt dazu eine Scheibe je Seite, ohne Zuwachs.
-    func testPaywallExampleMatchesItsPicture() throws {
-        let plan = try XCTUnwrap(StarterPlan.all.first { $0.id == "lower" })
-        let lift = try XCTUnwrap(plan.barbellLift)
-        XCTAssertEqual(lift.id, "romanian_deadlift")
-        XCTAssertTrue(plan.liftNames().hasPrefix(lift.name))
+    /// Bis vier Übungen stehen alle da, sonst drei und die Zahl der übrigen. Das Bild gehört zur ersten.
+    func testPaywallExampleListsItsLifts() throws {
+        let lower = try XCTUnwrap(StarterPlan.all.first { $0.id == "lower" })
+        let four = SetPaywall.Shelf.lines(lower)
+        XCTAssertEqual(four.names, lower.items.map { LiftLibrary.lift($0.liftID).name })
+        XCTAssertEqual(four.more, 0)
+        XCTAssertEqual(LiftLibrary.lift(try XCTUnwrap(lower.items.first).liftID).equipment, .dumbbell)
+
+        let upper = try XCTUnwrap(StarterPlan.all.first { $0.id == "upper" })
+        let five = SetPaywall.Shelf.lines(upper)
+        XCTAssertEqual(five.names.count, 3)
+        XCTAssertEqual(five.more, 2)
+    }
+
+    /// Beginnt das Beispiel mit der Langhantel, liegt eine Scheibe je Seite darauf, ohne Orange.
+    func testPaywallBarbellHasOnePlate() {
         for unit in WeightUnit.allCases {
             let plates = LiftLoad.plates(kg: SetPaywall.onePlate(unit: unit), previous: nil, equipment: .barbell, unit: unit)
             XCTAssertEqual(plates.map(\.weight), [unit.plates.max() ?? 0])
             XCTAssertEqual(plates.first?.fresh, 0)
         }
+    }
+
+    /// Im Verlauf liegen alle großen Scheiben auf einer Achse, egal wie viele davor stecken.
+    func testHistoryPlatesShareOneAxis() {
+        let spots = [60.0, 70, 90, 145].compactMap { load in
+            LoadEnd(plates: LoadBarMath.plates(load: load, previous: nil, bar: 20), place: .row).spots(in: LoadPlace.row.size).first
+        }
+        XCTAssertEqual(spots.count, 4)
+        XCTAssertTrue(spots.allSatisfy { abs($0.front.x - spots[0].front.x) < 0.01 })
     }
 }

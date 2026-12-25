@@ -11,7 +11,7 @@ import PhotoCore
 /// die Dateien „ft“ und „fft“ zu je einem Zeichen, sonst klafft in „Geschafft“ eine Naht. Beim Tauschen der Schrift beides wiederholen.
 enum Brand {
     // MARK: Farben
-    /// Nur für „mehr“: neue Scheiben, „+5“, „5 kg mehr“ und im Technik-Bild der Weg zum Ziel.
+    /// Nur für „mehr“: Scheiben, die heute neu sind, „+5“, „5 kg mehr“ und im Technik-Bild der Weg zum Ziel.
     static let accent = adaptive(light: 0xBE450F, dark: 0xFF9562)
     /// Schrift, Linien, Stange und Hauptknopf.
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
@@ -25,14 +25,12 @@ enum Brand {
     static let oldArc = adaptive(light: 0xCBD2DA, dark: 0x3C4653)
     /// Seitengrund.
     static let page = adaptive(light: 0xFFFFFF, dark: 0x101419)
-    /// Ruhegrund (Pause, Technik-Bild).
+    /// Ruhegrund (Technik-Bild).
     static let calm = adaptive(light: 0xF3F6FA, dark: 0x101419)
     /// Haarlinien und Ränder.
     static let line = adaptive(light: 0xE3E8EF, dark: 0x2A323D)
     /// Felder, runde Tasten, Antworten.
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
-    /// Tasten auf dem Ruhegrund.
-    static let calmKey = adaptive(light: 0xE6EBF2, dark: 0x222A35)
     /// Figur im Technik-Bild: ruhig in den Grautönen früherer Stangen, damit Linien, Scheibe und Ziel vorn stehen.
     /// Haut, Oberteil, Hose mit Haar und Schuhen, Glieder hinten.
     static let figureFront = adaptive(light: 0xD3D9E0, dark: 0x566273)

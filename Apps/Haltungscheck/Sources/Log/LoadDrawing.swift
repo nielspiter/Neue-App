@@ -33,13 +33,19 @@ struct LoadTone {
 struct LoadColors {
     let plate: LoadTone
     let fresh: LoadTone
+    /// Wie hell das Licht oben links auf einer Scheibe liegt.
+    let glow: Double
+    /// Zeit und Ring auf der Scheibe der Pause.
+    let onPlate: Color
 
     static let light = LoadColors(
         plate: LoadTone(0x66738A, 0x29333F, 0x0C1118, 0x333E4D, 0x161D27, 0xAEB9C9, 0x8693A8),
-        fresh: LoadTone(0xF58A52, 0xBE450F, 0x7C2806, 0xD45A20, 0xB03D0B, 0xFFE3D3, 0xFFB088))
+        fresh: LoadTone(0xF58A52, 0xBE450F, 0x7C2806, 0xD45A20, 0xB03D0B, 0xFFE3D3, 0xFFB088),
+        glow: 0.2, onPlate: .white)
     static let dark = LoadColors(
         plate: LoadTone(0xEEF2F7, 0xAEB8C6, 0x747F8E, 0xD3DBE5, 0xA9B4C2, 0x1B222C, 0xFFFFFF),
-        fresh: LoadTone(0xFFC29E, 0xFF9562, 0xC95A26, 0xFFA578, 0xF07F48, 0x5A2006, 0xFFD9C2))
+        fresh: LoadTone(0xFFC29E, 0xFF9562, 0xC95A26, 0xFFA578, 0xF07F48, 0x5A2006, 0xFFD9C2),
+        glow: 0.34, onPlate: Color(hex: 0x1B222C))
 
     static let steel = Gradient(stops: [
         .init(color: Color(hex: 0x8E98A6), location: 0), .init(color: Color(hex: 0xF7F9FB), location: 0.2),
@@ -102,8 +108,8 @@ struct LoadPainter {
         layer.stroke(ellipse(x, y, radius), with: Self.shading(gradient, y: y, radius: radius), lineWidth: width)
     }
 
-    /// Eine Scheibe: Mantel, Fläche, Kante, Vertiefung, Nabe, Zahl. `fresh` ist ihr oranger Anteil: außen auf der Fläche und
-    /// vorn am Mantel.
+    /// Eine Scheibe: Mantel, Fläche, Kante, Vertiefung, Licht, Nabe, Zahl. `fresh` ist ihr oranger Anteil: außen auf der Fläche und
+    /// vorn am Mantel. Langhantelscheiben sind immer ganz oder gar nicht orange, nur eine Kurzhantel zeigt einen Teil.
     func plate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat, fresh: Double = 0, number: String? = nil,
                unitText: String? = nil, hasHub: Bool = true) {
         let isNew = fresh > 0.999
@@ -131,6 +137,7 @@ struct LoadPainter {
         ring(front, y, radius - 1, edges, width: 1.6)
         disc(front, y, inner * rim, tone.wells)
         context.stroke(ellipse(front, y, inner * rim), with: .color(tone.bottom.opacity(0.55)), lineWidth: 1.2)
+        shine(front, y, radius: inner * rim)
         let isBig = radius > 150 * unit
         let hub = (isBig ? 56 : 33) * unit
         if hasHub {
@@ -138,10 +145,22 @@ struct LoadPainter {
             ring(front, y, hub, tone.edges, width: 1, opacity: 0.7)
         }
         let size = (isBig ? 66 : 42) * unit
-        let middle = (hub + inner * rim) / 2
+        // Auf großen Scheiben steht die Zahl nah am Rand, damit eine kleinere davor sie nicht verdeckt.
+        let middle = isBig ? inner * rim - 39 * unit : (hub + inner * rim) / 2
         guard let number, inner * rim - hub > size * 0.8 else { return }
         text(number, x: front, y: y, offset: -middle, size: size, color: tone.number)
         if isBig, let unitText { text(unitText, x: front, y: y, offset: middle, size: size * 0.72, color: tone.number) }
+    }
+
+    /// Weiches Licht von links oben und eine feine Linie auf der Vertiefung.
+    private func shine(_ x: CGFloat, _ y: CGFloat, radius: CGFloat) {
+        var layer = context
+        layer.translateBy(x: x, y: y)
+        layer.scaleBy(x: lean, y: 1)
+        let light = Gradient(colors: [Color.white.opacity(colors.glow), Color.white.opacity(0)])
+        layer.fill(Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius)),
+                   with: .radialGradient(light, center: CGPoint(x: -0.4 * radius, y: -0.68 * radius), startRadius: 0, endRadius: 1.24 * radius))
+        context.stroke(ellipse(x, y, radius * 0.93), with: .color(Color.white.opacity(0.07)), lineWidth: 1)
     }
 
     /// Aufdruck, so schmal wie die Fläche, auf der er steht.
@@ -178,23 +197,29 @@ struct LoadPlace: Equatable {
     let sleeve: CGFloat
     /// Anteil der Breite links, den Zahlen im selben Bild brauchen. Dorthin läuft keine Scheibe.
     var clear: CGFloat = 0
+    /// Schaft nach rechts bis zum Bildrand.
+    var showsShaft = true
+    /// Aufdruck auf den Scheiben.
+    var showsNumbers = true
 
     /// Begrüßung über die ganze Breite.
     static let welcome = LoadPlace(size: CGSize(width: 393, height: 432), diameter: 330, collar: 292, gap: 16, sleeve: 105)
-    /// Rechts neben der Zahl von heute.
-    static let today = LoadPlace(size: CGSize(width: 250, height: 286), diameter: 248, collar: 190, gap: 30, sleeve: 60, clear: 0.28)
-    /// Im Satz: auseinandergezogen, damit jede Scheibe zu zählen ist.
-    static let set = LoadPlace(size: CGSize(width: 393, height: 262), diameter: 240, collar: 326, gap: 60, sleeve: 70, clear: 0.33)
-    /// Bezahlseite, neben der nächsten Routine.
+    /// Rechts neben der Zahl von heute, die Scheiben aneinander wie auf der echten Stange.
+    static let today = LoadPlace(size: CGSize(width: 250, height: 300), diameter: 262, collar: 184, gap: 1.75, sleeve: 58, clear: 0.28)
+    /// Im Satz: dieselbe Stange, links daneben steht die Beladung in Zahlen.
+    static let set = LoadPlace(size: CGSize(width: 393, height: 236), diameter: 220, collar: 326, gap: 1.5, sleeve: 52, clear: 0.33)
+    /// Bezahlseite, neben den Übungen der nächsten Routine.
     static let offer = LoadPlace(size: CGSize(width: 160, height: 146), diameter: 144, collar: 122, gap: 16, sleeve: 90)
-    /// Größte Schrift, neben der Zahl.
-    static let largeType = LoadPlace(size: CGSize(width: 160, height: 180), diameter: 160, collar: 118, gap: 16, sleeve: 40)
+    /// Größte Schrift, neben der Zahl; ein Aufdruck wäre dort nicht zu lesen.
+    static let largeType = LoadPlace(size: CGSize(width: 160, height: 180), diameter: 160, collar: 118, gap: 1.1, sleeve: 40, showsNumbers: false)
     /// Allein in der Mitte: Übungs-Seite und Übungs-Liste.
-    static let alone = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 14, sleeve: 50)
-    /// Stufen und Bestwerte.
+    static let alone = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 0.9, sleeve: 50)
+    /// Scheibenrechner: auseinandergezogen, damit jede Scheibe zu zählen ist.
+    static let spread = LoadPlace(size: CGSize(width: 180, height: 140), diameter: 130, gap: 14, sleeve: 50)
+    /// Bestwerte.
     static let step = LoadPlace(size: CGSize(width: 104, height: 74), diameter: 70, gap: 9, sleeve: 50)
-    /// Zeile im Verlauf.
-    static let row = LoadPlace(size: CGSize(width: 84, height: 66), diameter: 62, gap: 7, sleeve: 46)
+    /// Zeile im Verlauf: Der Bund steht fest, damit alle großen Scheiben auf einer Achse liegen.
+    static let row = LoadPlace(size: CGSize(width: 96, height: 96), diameter: 88, collar: 77, gap: 9, sleeve: 46, showsShaft: false)
     /// Kleine Zeile (Routinen, Rekorde).
     static let slot = LoadPlace(size: CGSize(width: 48, height: 40), diameter: 36, gap: 5, sleeve: 44)
 }
@@ -287,7 +312,7 @@ struct LoadEnd {
         let sleeve = 25 * u * (fit.isMini ? 1.25 : 1)
         let shaft = 14 * u * (fit.isMini ? 1.4 : 1)
         var x = fit.collar
-        if !isPin, place.collar != nil {
+        if !isPin, place.showsShaft, place.collar != nil {
             let rect = CGRect(x: x, y: y - shaft, width: max(size.width + 20 - x, 0), height: 2 * shaft)
             context.fill(Path(rect), with: LoadPainter.shading(LoadColors.steel, y: y, radius: shaft))
         }
@@ -296,13 +321,15 @@ struct LoadEnd {
         x -= 12 * u
         let out = place.sleeve * u * Self.along
         let away = CGFloat(1 - min(max(seated, 0), 1.06)) * out * 0.9
+        // Was vor der ersten neuen Scheibe steckt, gleitet mit ihr herein.
+        let firstNew = plates.firstIndex { $0.fresh > 0 } ?? plates.count
         for (index, plate) in plates.enumerated() {
             let radius = LoadBarMath.diameter(plate.size) / 2 * u
             let width = LoadBarMath.width(plate.size) * u * Self.along
             let gap = index == 0 ? 3 * u : fit.gap
             let next = plates.indices.contains(index + 1) ? plates[index + 1] : nil
             let nextRadius = next.map { LoadBarMath.diameter($0.size) / 2 * u } ?? sleeve
-            let shift = plate.fresh > 0 ? away : 0
+            let shift = index >= firstNew ? away : 0
             painter.cylinder(x, y, width: gap + 4 + shift, radius: sleeve, LoadColors.steel)
             x -= gap
             painter.plate(x - shift, y, width: width, radius: radius, fresh: plate.fresh,
@@ -315,7 +342,7 @@ struct LoadEnd {
             }
         }
         // Solange die neuen Scheiben noch außen sind, ragt die Hülse nur vor ihnen heraus.
-        let passed = (plates.last?.fresh ?? 0) > 0 ? away : 0
+        let passed = firstNew < plates.count ? away : 0
         painter.cylinder(x - passed, y, width: out - passed, radius: sleeve, LoadColors.steel)
         painter.disc(x - out, y, sleeve, LoadColors.steelFace)
         if !fit.isMini {
@@ -326,7 +353,7 @@ struct LoadEnd {
 
     /// Eine Zahl, die von der nächsten Scheibe angeschnitten würde, entfällt ganz; sonst läse man „5“ statt „2,5“.
     private func showsNumber(radius: CGFloat, next: LoadPlate?, nextRadius: CGFloat, fit: Fit) -> Bool {
-        if isMute || fit.isMini { return false }
+        if isMute || !place.showsNumbers || fit.isMini { return false }
         guard let next, nextRadius > radius * 0.6 else { return true }
         let distance = fit.gap + LoadBarMath.width(next.size) * fit.unit * Self.along
         return distance >= radius * Self.lean * 1.9
@@ -341,25 +368,25 @@ struct LoadArc {
     /// Biegung nach `LoadBarMath.bend`.
     var bend: Double
 
-    static let size = CGSize(width: 393, height: 236)
+    static let size = CGSize(width: 393, height: 206)
     private static let lean: CGFloat = 0.42
 
     func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
         guard size.width > 12, size.height > 6 else { return }
         let scale = min(size.width / Self.size.width, size.height / Self.size.height)
-        let left = 18 * size.width / Self.size.width
-        let right = size.width - 15 * size.width / Self.size.width
-        let sag = 42 * scale * CGFloat(min(bend / 0.625, 1.35))
-        let base = plates.isEmpty ? size.height / 2 + sag / 2 : size.height * 0.5424
+        let left = 24 * size.width / Self.size.width
+        let right = size.width - 24 * size.width / Self.size.width
+        let sag = 20 * scale * CGFloat(min(max(bend, 0), 1.4))
+        let base = plates.isEmpty ? size.height / 2 + sag / 2 : size.height / 2
         let curve = LoadBarCurve(left: left, right: right, base: base, rise: sag)
         let along = (1 - Self.lean * Self.lean).squareRoot()
-        var u = 190 * scale / 450
+        var u = 172 * scale / 450
         let load = plates.reduce(CGFloat(0)) { $0 + LoadBarMath.width($1.size) * along + 3 }
         // Viele Scheiben werden kleiner, damit in der Mitte Stange zu sehen bleibt.
         let widest = (right - left) * 0.4
-        let side = load + 70 * along + 30
+        let side = load + 52 * along + 30
         if side * u > widest { u = widest / side }
-        let tail = 70 * u * along
+        let tail = 52 * u * along
         let sleeve = 25 * u
         let whole = LoadPainter(context: context, colors: colors, lean: Self.lean, unit: u)
 
@@ -394,10 +421,16 @@ struct LoadArc {
         // Der Schaft in vier Tönen, dann wirkt er rund.
         let shaftEnd = x - 20 * u
         let shaftStart = left + tail + load * u + 10 * u
-        let tones: [(color: UInt32, width: CGFloat, lift: CGFloat)] = [(0x525C6A, 28, 0), (0x8E98A6, 23, -1), (0xC9D0D9, 16, -3), (0xF7F9FB, 6, -6)]
+        let tones: [(color: UInt32, width: CGFloat, lift: CGFloat)] = [(0x525C6A, 36, 0), (0x8E98A6, 30, -1.5), (0xC9D0D9, 21, -4), (0xF7F9FB, 8, -8)]
         let shaft = curve.path(from: shaftStart, to: shaftEnd)
+        // Rechts steckt der Schaft mitten im Bund: rundes Ende, darunter ein weicher Schatten auf dessen Fläche.
+        let joint = tilted(at: shaftEnd)
+        let jointY = curve.point(shaftEnd).y
+        joint.context.fill(joint.ellipse(shaftEnd + 3 * u, jointY + 2 * u, 21 * u), with: .color(LoadColors.hand.opacity(0.28)))
         for tone in tones {
-            context.stroke(shaft.offsetBy(dx: 0, dy: tone.lift * u), with: .color(Color(hex: tone.color)), lineWidth: tone.width * u)
+            let color = Color(hex: tone.color)
+            context.stroke(shaft.offsetBy(dx: 0, dy: tone.lift * u), with: .color(color), lineWidth: tone.width * u)
+            joint.context.fill(joint.ellipse(shaftEnd, jointY + tone.lift * u, tone.width * u / 2), with: .color(color))
         }
         // Links: Bund, Scheiben von innen nach außen, Hülse.
         x = shaftStart + 10 * u
@@ -460,9 +493,10 @@ struct GearDrawing {
 
     private func dumbbell(_ context: GraphicsContext, high: CGFloat, center: CGPoint, colors: LoadColors) {
         let radius = high * 0.30
-        let painter = LoadPainter(context: context, colors: colors, lean: Self.lean, unit: radius / 112)
-        let width = radius * 0.5
-        let grip = radius * 0.95
+        // Schmale Köpfe und ein langer Griff, sonst sähe man nur zwei Zylinder.
+        let painter = LoadPainter(context: context, colors: colors, lean: 0.4, unit: radius / 112)
+        let width = radius * 0.3
+        let grip = radius * 1.6
         let total = 2 * width + grip
         let right = center.x + total / 2
         painter.plate(right, center.y, width: width, radius: radius, fresh: share, hasHub: false)

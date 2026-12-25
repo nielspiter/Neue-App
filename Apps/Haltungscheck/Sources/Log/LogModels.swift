@@ -296,21 +296,8 @@ struct StarterPlan: Identifiable {
     var title: String { T("starter.\(id)") }
     var detail: String { T("starter.\(id).d") }
 
-    /// Erste Übung mit der Langhantel.
-    var barbellLift: Lift? {
-        items.map { LiftLibrary.lift($0.liftID) }.first { $0.equipment == .barbell }
-    }
-
-    /// Die ersten Übungen in einer Zeile, die mit der Langhantel vorn: „Rumänisches Kreuzheben, Goblet-Kniebeuge, Beinpresse und mehr“.
-    func liftNames(shown: Int = 3) -> String {
-        var lifts = items.map { LiftLibrary.lift($0.liftID) }
-        if let main = barbellLift, let index = lifts.firstIndex(of: main) {
-            lifts.remove(at: index)
-            lifts.insert(main, at: 0)
-        }
-        let names = lifts.prefix(shown).map(\.name).joined(separator: ", ")
-        return lifts.count > shown ? T("paywall.next.more", names) : names
-    }
+    /// Eine Übung mit der Langhantel ist dabei.
+    var hasBarbell: Bool { items.contains { LiftLibrary.lift($0.liftID).equipment == .barbell } }
 
     private static func item(_ lift: String, _ sets: Int, _ reps: Int) -> RoutineItem {
         RoutineItem(liftID: lift, sets: sets, reps: reps)

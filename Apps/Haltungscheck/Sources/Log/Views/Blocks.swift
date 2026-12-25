@@ -44,6 +44,19 @@ struct SoftButtonStyle: ButtonStyle {
     }
 }
 
+/// Leiser Weg unter dem Hauptknopf („Andere Routine“): nur das Wort, trotzdem 48 hoch und so breit wie die Seite zum Tippen.
+struct WordButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 /// Große dünne Zahl mit kleiner Einheit daneben („70 kg“). Wächst mit der Schriftgröße bis `cap`, danach nicht weiter,
 /// damit sie in eine Zeile passt.
 struct NumberUnit: View {

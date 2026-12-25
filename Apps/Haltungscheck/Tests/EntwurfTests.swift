@@ -28,7 +28,7 @@ final class EntwurfTests: XCTestCase {
 
     func testDemoNumbersMatchOnEveryPage() {
         let all = DemoLog.workouts(withToday: true)
-        XCTAssertEqual(WeightUnit.kg.moved(all), 25_659)
+        XCTAssertEqual(WeightUnit.kg.moved(all), 26_239)
         XCTAssertEqual(all.map { WeightUnit.kg.moved($0.volume) }.suffix(2), [3_640, 4_140])
         XCTAssertNil(MeScreen.total([], unit: .kg))
         XCTAssertTrue(MeScreen.total(all, unit: .kg)?.contains("7") ?? false)
@@ -64,11 +64,50 @@ final class EntwurfTests: XCTestCase {
     // MARK: Training
 
     func testSideLoadNamesRealPlates() {
-        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg), SideLoad(side: 25, plus: 2.5, bar: 20, plates: [20, 5]))
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg), SideLoad(side: 25, plus: 2.5, bar: 20, plates: [LoadPlate(20), LoadPlate(5, fresh: 1)]))
         XCTAssertEqual(SideLoad.of(kg: 70, previous: nil, equipment: .barbell, unit: .kg)?.plus, 0)
         XCTAssertNil(SideLoad.of(kg: 71, previous: nil, equipment: .barbell, unit: .kg), "geht nicht auf, also keine falsche Angabe")
         XCTAssertNil(SideLoad.of(kg: 20, previous: nil, equipment: .barbell, unit: .kg))
         XCTAssertNil(SideLoad.of(kg: 24, previous: nil, equipment: .dumbbell, unit: .kg))
+    }
+
+    /// Überall derselbe Satz mit dem Unterschied je Seite, nie mit dem Gewicht der neuen Scheibe.
+    func testSideTextNamesTheDifference() {
+        func text(_ kg: Double, _ previous: Double?, _ equipment: Equipment = .barbell) -> String? {
+            SideLoad.moreText(kg: kg, previous: previous, equipment: equipment, unit: .kg)
+        }
+        XCTAssertEqual(text(70, 65), T("plates.more", WeightUnit.kg.label(LogMath.kg(2.5))), "5 statt 2,5 kg sind 2,5 kg mehr")
+        XCTAssertEqual(text(30, 15), T("plates.more", WeightUnit.kg.label("5")), "unter der leeren Stange zählt die Stange")
+        XCTAssertNil(text(70, 70))
+        XCTAssertNil(text(65, 70), "weniger ist nie mehr")
+        XCTAssertNil(text(70, nil))
+        XCTAssertNil(text(71, 65), "lässt sich nicht laden")
+        XCTAssertNil(text(24, 22, .dumbbell))
+    }
+
+    /// Unterarmstütz steht in jedem Training A; ein Satz blieb kürzer, also schlägt die Startseite dort keine Steigerung vor.
+    func testDemoPlansAreCompleteAndPlankHolds() throws {
+        let all = DemoLog.workouts(withToday: false)
+        for item in all { XCTAssertEqual(item.entries.count, 4) }
+        let plan = try XCTUnwrap(StarterPlan.all.first { $0.id == "full_a" })
+        let planned = PlannedLift.list(plan.items, workouts: all, custom: [], unit: .kg)
+        XCTAssertEqual(planned.map(\.number), ["70", "55", LogMath.kg(47.5), "30"])
+        XCTAssertNotNil(planned[0].side)
+        XCTAssertNil(planned[2].side)
+        XCTAssertNil(planned[3].plus)
+    }
+
+    /// In der Pause steht „8 × 70 kg“, ohne Gewicht wie sonst auch.
+    func testRestNamesTheLoad() {
+        XCTAssertEqual(SetText.load(LoggedSet(kg: 70, reps: 8), measure: .weightReps), T("set.text.repskg", 8, WeightUnit.current.format(70)))
+        XCTAssertEqual(SetText.load(LoggedSet(reps: 12), measure: .reps), T("set.text.reps", 12))
+        XCTAssertEqual(SetText.load(LoggedSet(reps: 30), measure: .time), T("set.text.time", 30))
+    }
+
+    /// Die Stufen stehen bündig: links, mittig, rechts.
+    func testClimbAlignsWithBothEdges() {
+        XCTAssertEqual((0..<3).map { ClimbRow.side($0, of: 3) }, [.leading, .center, .trailing])
+        XCTAssertEqual((0..<2).map { ClimbRow.side($0, of: 2) }, [.leading, .trailing])
     }
 
     func testAdviceOffersTheWayBack() {
@@ -232,7 +271,7 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("squat"), language: "fr"), T("summary.never", LiftLibrary.lift("squat").name))
     }
 
-    /// Im Verlauf stehen immer die ersten zwei Übungen des Tages, der Rest als Zahl.
+    /// Im Verlauf stehen immer die ersten zwei Übungen des Tages, der Rest mit Namen.
     func testHistoryAlwaysShowsTheFirstTwoLifts() {
         let all = DemoLog.workouts(withToday: true)
         let lifted = LiftLoad.byWorkout(all)
@@ -240,11 +279,11 @@ final class EntwurfTests: XCTestCase {
             let list = lifted[item.id] ?? []
             XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(2)))
         }
-        let four = lifted[all[5].id] ?? []
-        XCTAssertEqual(four.count, 4)
-        XCTAssertEqual(TimelineRow.rest(four), T("history.more", 2))
-        XCTAssertEqual(TimelineRow.rest(Array(four.prefix(3))), T("history.more.one"))
-        XCTAssertNil(TimelineRow.rest(Array(four.prefix(2))))
+        XCTAssertEqual(TimelineRow.others(all[5].entries, lifted: lifted[all[5].id] ?? []), ["lat_pulldown", "lunge"])
+        XCTAssertEqual(TimelineRow.rest(["A", "B", "C"]), T("history.also.more", "A", 2))
+        XCTAssertEqual(TimelineRow.rest(["A", "B"]), T("history.also.two", "A", "B"))
+        XCTAssertEqual(TimelineRow.rest(["A"]), T("history.also.one", "A"))
+        XCTAssertNil(TimelineRow.rest([]))
     }
 
     /// „Als Routine speichern“ nur nach einem freien Training, zu dem es noch keine gleiche Routine gibt.

@@ -89,6 +89,8 @@ struct PlannedLift: Identifiable, Equatable {
     let plus: String?
     /// „5 kg mehr“, passend zu `plus`.
     let more: String?
+    /// „Je Seite 2,5 kg mehr“, nur bei der Langhantel und wenn sich das Gewicht laden lässt.
+    let side: String?
 
     /// Ganzer Wert in einer Zeile: „55 kg“.
     var value: String { number + "\u{00A0}" + unit }
@@ -126,7 +128,8 @@ struct PlannedLift: Identifiable, Equatable {
         }
         let shown = amount(kg: today, reps: reps, lift: lift, unit: unit)
         return PlannedLift(id: item.id, name: lift.name, lift: lift, lastKg: last, todayKg: today,
-                           number: shown.number, unit: shown.unit, sets: setsText(item, lift: lift), plus: plus, more: more)
+                           number: shown.number, unit: shown.unit, sets: setsText(item, lift: lift), plus: plus, more: more,
+                           side: SideLoad.moreText(kg: today, previous: last, equipment: lift.equipment, unit: unit))
     }
 
     private static func amount(kg: Double?, reps: Int, lift: Lift, unit: WeightUnit) -> (number: String, unit: String) {
@@ -143,28 +146,42 @@ struct PlannedLift: Identifiable, Equatable {
     }
 }
 
-/// Zeile der nächsten Routine: Name mit „3 × 8“ darunter, rechts orange was dazukommt und das Gewicht von heute.
+/// Zeile der nächsten Routine: Name und daneben „3 × 8“, rechts orange was dazukommt und das Gewicht von heute. Passt beides nicht
+/// nebeneinander, stehen die Sätze darunter.
 struct PlannedRow: View {
     let item: PlannedLift
     var height: CGFloat = 64
 
     var body: some View {
         AdaptiveStack(spacing: 8, vertical: .center) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.name.softHyphens)
-                    .font(Brand.font(.body, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(item.sets)
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(Brand.muted)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    name(item.name).lineLimit(1)
+                    sets.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    name(item.name.softHyphens).fixedSize(horizontal: false, vertical: true)
+                    sets
+                }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             LoadValue(value: item.value, plus: item.plus)
         }
         .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .accessibilityElement(children: .combine)
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text)
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+    }
+
+    private var sets: some View {
+        Text(item.sets)
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
     }
 }
 

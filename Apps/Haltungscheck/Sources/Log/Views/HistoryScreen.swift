@@ -199,8 +199,8 @@ struct WeekRow: View {
     }
 }
 
-/// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen, wie sie an dem Tag dran waren, dann wie viele noch folgen.
-/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Rechts das Bild der ersten Übung.
+/// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen, wie sie an dem Tag dran waren, dann die Namen der übrigen.
+/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Rechts das Bild der ersten Übung, darum steht sie kräftiger.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
@@ -210,17 +210,28 @@ struct TimelineRow: View {
     let lifted: [LiftLoad.Lifted]
     var custom: [CustomLift] = []
 
-    /// So viele Übungen stehen in der Zeile, der Rest nur als Zahl.
+    /// So viele Übungen stehen mit Gewicht in der Zeile, der Rest nur mit Namen.
     static let shown = 2
 
     static func picked(_ lifted: [LiftLoad.Lifted]) -> [LiftLoad.Lifted] { Array(lifted.prefix(shown)) }
 
-    /// „1 weitere Übung“, „2 weitere Übungen“; nichts, wenn alle dastehen.
-    /// `done`: alle Übungen des Trainings, auch solche ohne Gewicht, die oben nicht stehen können.
-    static func rest(_ lifted: [LiftLoad.Lifted], done: Int = 0) -> String? {
-        let open = max(lifted.count, done) - min(lifted.count, shown)
-        guard open > 0 else { return nil }
-        return open == 1 ? T("history.more.one") : T("history.more", open)
+    /// „dazu Rudern und Unterarmstütz“, ab drei weiteren „dazu Rudern und 2 weitere“; nichts, wenn alle dastehen.
+    static func rest(_ names: [String]) -> String? {
+        guard let first = names.first else { return nil }
+        switch names.count {
+        case 1: return T("history.also.one", first)
+        case 2: return T("history.also.two", first, names[1])
+        default: return T("history.also.more", first, names.count - 1)
+        }
+    }
+
+    /// Übungen mit einem geschafften Satz, die oben keinen Platz haben, in der Reihenfolge des Trainings.
+    static func others(_ entries: [LoggedExercise], lifted: [LiftLoad.Lifted]) -> [String] {
+        var seen = Set(picked(lifted).map(\.liftID))
+        return entries.compactMap { entry -> String? in
+            guard !LogMath.doneSets(of: entry.liftID, in: entries).isEmpty, seen.insert(entry.liftID).inserted else { return nil }
+            return entry.liftID
+        }
     }
 
     var body: some View {
@@ -232,27 +243,44 @@ struct TimelineRow: View {
                 heading
                 VStack(alignment: .leading, spacing: isLarge ? 8 : 2) {
                     ForEach(Self.picked(lifted)) { item in
-                        if isLarge { stacked(item, entries: entries) } else { line(item, entries: entries) }
+                        let isFirst = item.id == lifted.first?.id
+                        if isLarge { stacked(item, entries: entries, isFirst: isFirst) } else { line(item, entries: entries, isFirst: isFirst) }
                     }
                 }
                 .padding(.top, 7)
-                if let rest = Self.rest(lifted, done: Set(workout.entries.map(\.liftID)).filter { !LogMath.doneSets(of: $0, in: workout.entries).isEmpty }.count) {
-                    Text(rest)
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(Brand.muted)
-                        .padding(.top, 3)
-                }
+                also(Self.others(entries, lifted: lifted))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !isLarge, let first = lifted.first {
-                LiftImage(lift: lift(first), kg: first.kg, previous: first.before, place: .row)
-                    .frame(width: 84, height: 66)
-                    .padding(.trailing, -8)
+                // Ohne Orange: Bei 90 kg wäre die ganze 15er neu und sähe nach viel mehr als „+5“ aus.
+                LiftImage(lift: lift(first), kg: first.kg, place: .row)
+                    .frame(width: 96, height: 96)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.top, 21)
+        .padding(.bottom, 20)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Die übrigen Übungen in einer Zeile. Auf Deutsch fällt zuerst der Zusatz weg („Rudern vorgebeugt“), dann bricht der Satz um.
+    @ViewBuilder
+    private func also(_ ids: [String]) -> some View {
+        let names = ids.map { LiftLibrary.lift($0, custom: custom).name }
+        let short = AppLanguage.effective == "de" ? names.map(Self.shorter) : names
+        if let full = Self.rest(names), let brief = Self.rest(short) {
+            ViewThatFits(in: .horizontal) {
+                Text(full).lineLimit(1)
+                Text(brief).lineLimit(1)
+                Text(brief).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
+            .multilineTextAlignment(.leading)
+            .padding(.top, 4)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(full)
+        }
     }
 
     /// Der Name ohne sein letztes Wort; ein einzelnes Wort bleibt ganz.
@@ -297,7 +325,7 @@ struct TimelineRow: View {
 
     private func lift(_ item: LiftLoad.Lifted) -> Lift { LiftLibrary.lift(item.liftID, custom: custom) }
 
-    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
+    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isFirst: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             // Alle Namen gleich groß. Ein zu langer verliert erst sein letztes Wort („Schulterdrücken stehend“), dann wird er gekürzt.
             ViewThatFits(in: .horizontal) {
@@ -305,7 +333,7 @@ struct TimelineRow: View {
                 Text(Self.shorter(lift(item).name)).lineLimit(1).fixedSize()
                 Text(lift(item).name).lineLimit(1)
             }
-            .foregroundStyle(Brand.muted)
+            .foregroundStyle(Brand.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
                 .foregroundStyle(Brand.ink)
@@ -317,13 +345,13 @@ struct TimelineRow: View {
                 .fixedSize()
                 .frame(minWidth: plusWidth, alignment: .leading)
         }
-        .font(Brand.font(.body))
+        .font(Brand.font(.body, weight: isFirst ? .medium : .regular))
     }
 
-    private func stacked(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
+    private func stacked(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(lift(item).name.softHyphens)
-                .foregroundStyle(Brand.muted)
+                .foregroundStyle(Brand.ink)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -335,7 +363,7 @@ struct TimelineRow: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
-        .font(Brand.font(.body))
+        .font(Brand.font(.body, weight: isFirst ? .medium : .regular))
     }
 }
 
@@ -431,6 +459,12 @@ enum SetText {
         default:
             return T("set.text.kgreps", WeightUnit.current.format(set.kg ?? 0), reps)
         }
+    }
+
+    /// Wie auf dem Plan geschrieben, für die Pause: „8 × 70 kg“; ohne Gewicht wie `short`.
+    static func load(_ set: LoggedSet, measure: Measure) -> String {
+        guard measure != .time, let kg = set.kg, kg > 0 else { return short(set, measure: measure) }
+        return T("set.text.repskg", set.reps ?? 0, WeightUnit.current.format(kg))
     }
 }
 

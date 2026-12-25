@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Eine Scheibe der echten Beladung von heute. Orange ist genau der Teil, der über dem letzten Mal liegt.
+/// Eine Scheibe der echten Beladung von heute. Orange ist jede Scheibe, die beim letzten Mal nicht auf der Stange lag, und immer ganz.
 struct LoadPlate: Equatable {
     /// Aufdruck in der gewählten Einheit: 20 kg oder 45 lb.
     var weight: Double
     /// Gleich große kg-Scheibe; sie bestimmt Durchmesser und Dicke im Bild.
     var size: Double
-    /// Wie viel dieser Scheibe heute dazugekommen ist: 0 nichts, 1 die ganze Scheibe.
+    /// 1, wenn die Scheibe heute neu ist, sonst 0.
     var fresh: Double
 
     init(_ weight: Double, size: Double? = nil, fresh: Double = 0) {
@@ -37,20 +37,21 @@ enum LoadBarMath {
         return result
     }
 
-    /// Scheiben je Seite für `load`, innen die schwerste. Was über `previous` liegt, ist orange: eine ganz neue Scheibe ganz,
-    /// eine größere statt einer kleineren nur mit ihrem Anteil. Zusammen ist das Orange genau der Zuwachs je Seite.
-    /// Lässt sich der Unterschied nicht laden (1 kg mehr), kommt keine erfundene Scheibe dazu.
+    /// Scheiben je Seite für `load`, innen die schwerste. Orange ist eine Scheibe, die beim letzten Mal nicht auf der Stange lag; gleiche
+    /// Scheiben zählen gegeneinander auf. Bei gleich viel oder weniger Gewicht ist nichts orange. Lässt sich der Unterschied nicht
+    /// laden (1 kg mehr), kommt keine erfundene Scheibe dazu.
     static func plates(load: Double, previous: Double?, bar: Double, sizes: [Double] = LoadBarMath.sizes,
                        look: (Double) -> Double = { $0 }) -> [LoadPlate] {
         guard load > 0 else { return [] }
-        let before = max(0, (min(previous ?? load, load) - bar) / 2)
-        var inner = 0.0
-        return split(max(0, load - bar) / 2, sizes: sizes).map { size in
-            let start = inner
-            inner += size
-            let share = (inner - max(before, start)) / size
-            let fresh = share < 0.01 ? 0 : min(share, 1)
-            return LoadPlate(size, size: look(size), fresh: fresh)
+        let today = split(max(0, load - bar) / 2, sizes: sizes)
+        guard let previous, load > previous + 0.01 else { return today.map { LoadPlate($0, size: look($0)) } }
+        var before = split(max(0, previous - bar) / 2, sizes: sizes)
+        return today.map { size in
+            if let index = before.firstIndex(of: size) {
+                before.remove(at: index)
+                return LoadPlate(size, size: look(size))
+            }
+            return LoadPlate(size, size: look(size), fresh: 1)
         }
     }
 
@@ -60,9 +61,9 @@ enum LoadBarMath {
         return (load - max(previous, 0)) / load
     }
 
-    /// Wie weit sich die gehobene Stange biegt: 0,10 leer, 1 ab 120 kg.
+    /// Wie weit sich die gehobene Stange biegt: Die leere ist gerade, ab 120 kg ist es das volle Maß.
     static func bend(kg: Double) -> Double {
-        0.10 + 0.90 * min(max(kg, 0) / 120, 1)
+        min(max(kg - 20, 0) / 100, 1)
     }
 
     /// Durchmesser einer Scheibe in Millimetern.

@@ -13,7 +13,7 @@ enum LiftLoad {
         }
     }
 
-    /// Scheiben je Seite, so wie heute geladen wird; orange ist, was über dem letzten Mal liegt.
+    /// Scheiben je Seite, so wie heute geladen wird; orange ist, was beim letzten Mal nicht auf der Stange lag.
     static func plates(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> [LoadPlate] {
         guard let kg, kg > 0 else { return [] }
         return LoadBarMath.plates(load: unit.value(kg), previous: previous.map(unit.value), bar: bar(equipment, unit: unit),
@@ -120,48 +120,24 @@ struct LiftImage: View, Animatable {
     }
 }
 
-/// Dieselbe Übung angehoben: die ganze Hantel, unter dem Gewicht gebogen. In der Pause füllt sie sich von links nach rechts.
-/// Übungen ohne Langhantel zeigen auch hier ihr Gerät.
+/// Dieselbe Übung angehoben: die ganze Hantel, unter dem Gewicht leicht gebogen. Übungen ohne Langhantel zeigen auch hier ihr Gerät.
 struct RaisedImage: View, Animatable {
     @Environment(\.colorScheme) private var scheme
     let lift: Lift
     let kg: Double?
     var previous: Double?
     var bend: Double
-    var progress: Double = 1
 
-    init(lift: Lift, kg: Double?, previous: Double? = nil, bend: Double? = nil, progress: Double = 1) {
-        self.lift = lift
-        self.kg = kg
-        self.previous = previous
-        self.bend = bend ?? LoadBarMath.bend(kg: kg ?? 0)
-        self.progress = progress
-    }
-
-    var animatableData: AnimatablePair<Double, Double> {
-        get { AnimatablePair(bend, progress) }
-        set {
-            bend = newValue.first
-            progress = newValue.second
-        }
+    var animatableData: Double {
+        get { bend }
+        set { bend = newValue }
     }
 
     var body: some View {
         let drawing = LiftDrawing(lift: lift, kg: kg, previous: previous)
         let colors = LoadColors.of(scheme)
         Canvas { context, size in
-            guard progress < 1 else {
-                drawing.drawRaised(in: context, size: size, bend: bend, colors: colors)
-                return
-            }
-            // Was noch fehlt, steht blass da.
-            var faint = context
-            faint.opacity = 0.2
-            faint.drawLayer { drawing.drawRaised(in: $0, size: size, bend: bend, colors: colors) }
-            guard progress > 0 else { return }
-            var filled = context
-            filled.clip(to: Path(CGRect(x: 0, y: 0, width: size.width * CGFloat(progress), height: size.height)))
-            drawing.drawRaised(in: filled, size: size, bend: bend, colors: colors)
+            drawing.drawRaised(in: context, size: size, bend: bend, colors: colors)
         }
         .accessibilityHidden(true)
     }
@@ -174,7 +150,7 @@ struct EmptyBar: View {
     var body: some View {
         let colors = LoadColors.of(scheme)
         Canvas { context, size in
-            LoadArc(plates: [], bend: 0.16).draw(in: context, size: size, colors: colors)
+            LoadArc(plates: [], bend: 0).draw(in: context, size: size, colors: colors)
         }
         .accessibilityHidden(true)
     }
@@ -203,7 +179,7 @@ struct LiftDrawing {
             return LoadEnd(plates: plates, place: place, isPin: true, unitText: sign)
         case .disc:
             let share = LoadBarMath.share(load: kg ?? 0, previous: previous)
-            return LoadEnd(plates: [LoadPlate(20, fresh: share)], place: place, isMute: true)
+            return LoadEnd(plates: [LoadPlate(20, fresh: share > 0 ? 1 : 0)], place: place, isMute: true)
         default:
             return LoadEnd(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), place: place, unitText: sign)
         }
@@ -292,14 +268,14 @@ struct RisingImage: View {
     }
 }
 
-/// Beladung einer Seite in Zahlen: „Je Seite 25 kg“, davon „+2,5 kg“ neu, „Stange 20 kg“.
+/// Beladung einer Seite in Zahlen: „20 + 5 kg“, davon „2,5 kg mehr“, „Stange 20 kg“.
 struct SideLoad: Equatable {
     /// Gewicht je Seite, Zuwachs je Seite und Stange in der gewählten Einheit.
     let side: Double
     let plus: Double
     let bar: Double
-    /// Die Scheiben einer Seite von innen nach außen, zum Vorlesen.
-    let plates: [Double]
+    /// Die Scheiben einer Seite von innen nach außen, neue mit `fresh` 1.
+    let plates: [LoadPlate]
 
     /// `nil`, wenn die Zahl nicht mit den üblichen Scheiben aufgeht, damit nie eine falsche Beladung dasteht.
     static func of(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> SideLoad? {
@@ -310,7 +286,15 @@ struct SideLoad: Equatable {
         let plates = LoadBarMath.plates(load: load, previous: previous.map(unit.value), bar: bar, sizes: unit.plates)
         let side = plates.reduce(0.0) { $0 + $1.weight }
         guard abs(bar + 2 * side - load) < 0.02 else { return nil }
-        return SideLoad(side: side, plus: plates.reduce(0.0) { $0 + $1.weight * $1.fresh }, bar: bar, plates: plates.map(\.weight))
+        // Der Unterschied der beiden Seiten, nicht die neue Scheibe: 5 statt 2,5 kg sind 2,5 kg mehr.
+        let before = previous.map { max(unit.value($0), bar) } ?? load
+        return SideLoad(side: side, plus: max(0, load - before) / 2, bar: bar, plates: plates)
+    }
+
+    /// „Je Seite 2,5 kg mehr“, überall derselbe Satz; `nil` ohne Zuwachs, ohne Langhantel oder wenn sich das Gewicht nicht laden lässt.
+    static func moreText(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> String? {
+        guard let load = of(kg: kg, previous: previous, equipment: equipment, unit: unit), load.plus > 0.01 else { return nil }
+        return T("plates.more", unit.label(LogMath.kg(load.plus)))
     }
 }
 

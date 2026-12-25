@@ -70,7 +70,7 @@ struct SetHero: View {
 
     var body: some View {
         Group {
-            if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 104, onChange: onChange) }
+            if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 108, onChange: onChange) }
         }
         // Über und unter den Ziffern lässt die Schrift viel Luft; die braucht hier niemand.
         .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -12)
@@ -81,7 +81,7 @@ struct SetHero: View {
         // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
         let unit = WeightUnit.current
         return BigNumber(title: T("set.weight"), unit: unit.symbol, value: ready.kg.map(unit.value), step: unit.step(kgIncrement: lift.increment),
-                         decimals: true, size: 104, cap: typeSize.isAccessibilitySize ? 88 : 128, snap: unit == .lb, onCommit: { value in
+                         decimals: true, size: 108, cap: typeSize.isAccessibilitySize ? 96 : 128, snap: unit == .lb, onCommit: { value in
             var changed = set
             changed.kg = unit.kilograms(from: value)
             onChange(changed)
@@ -89,7 +89,7 @@ struct SetHero: View {
     }
 }
 
-/// Das Bild zum Satz: rechts die Scheiben von heute auseinandergezogen, links in Zahlen, was auf jede Seite kommt.
+/// Das Bild zum Satz: rechts die Scheiben von heute, links in Zahlen, was auf jede Seite kommt.
 /// Tippen öffnet den Scheibenrechner.
 struct SetLoad: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -120,53 +120,57 @@ struct SetLoad: View {
     }
 
     private func numbers(_ side: SideLoad) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                value(T("plates.perside"), side.side)
-                if side.plus > 0.001 {
-                    Text("+" + WeightUnit.current.label(LogMath.kg(side.plus)))
-                        .font(Brand.font(.subheadline, weight: .medium))
-                        .foregroundStyle(Brand.accent)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            small(T("plates.perside"))
+            Self.chain(side)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.top, 3)
+            if side.plus > 0.01 {
+                small(T("more.by", WeightUnit.current.label(LogMath.kg(side.plus)))).padding(.top, 2)
             }
-            value(T("plates.bar"), side.bar)
+            small(T("plates.bar.kg", WeightUnit.current.label(LogMath.kg(side.bar)))).padding(.top, 14)
         }
-        // Neben dem Bild ist nur ein Drittel der Breite frei.
+        // Neben dem Bild ist nur die linke Hälfte frei.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .frame(maxWidth: 190, alignment: .leading)
         .padding(.leading, 20)
     }
 
-    private func value(_ name: String, _ amount: Double) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(name).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
-            SmallValue(number: LogMath.kg(amount), unit: WeightUnit.current.symbol)
+    private func small(_ text: String) -> some View {
+        Text(text).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+    }
+
+    /// So viele Scheiben je Seite stehen einzeln da, darüber nur ihre Summe.
+    static let mostNamed = 3
+
+    /// „20 + 5 kg“, neue Scheiben orange; ab vier Scheiben „42,5 kg“.
+    static func chain(_ side: SideLoad) -> Text {
+        let unit = Text("\u{00A0}" + WeightUnit.current.symbol).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
+        guard side.plates.count <= mostNamed else { return number(LogMath.kg(side.side), isNew: false) + unit }
+        var line = Text(verbatim: "")
+        for (index, plate) in side.plates.enumerated() {
+            if index > 0 { line = line + number(" + ", isNew: false) }
+            line = line + number(LogMath.kg(plate.weight), isNew: plate.fresh > 0)
         }
+        return line + unit
+    }
+
+    private static func number(_ value: String, isNew: Bool) -> Text {
+        Text(verbatim: value).font(Brand.big(26)).foregroundStyle(isNew ? Brand.accent : Brand.ink)
     }
 
     private func spoken(_ side: SideLoad) -> String {
         let unit = WeightUnit.current
-        let plates = side.plates.map { unit.label(LogMath.kg($0)) }.joined(separator: ", ")
-        return T("plates.a11y", plates) + ", " + T("plates.bar") + " " + unit.label(LogMath.kg(side.bar))
-    }
-}
-
-/// Kleinere Zahl mit Einheit: „25 kg“.
-struct SmallValue: View {
-    let number: String
-    let unit: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(number).font(Brand.big(26)).foregroundStyle(Brand.ink)
-            Text(unit).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
-        }
-        .lineLimit(1)
-        .accessibilityElement(children: .combine)
+        let plates = side.plates.map { unit.label(LogMath.kg($0.weight)) }.joined(separator: ", ")
+        let more = SideLoad.moreText(kg: ready.kg, previous: previousKg, equipment: lift.equipment)
+        return [T("plates.a11y", plates), more, T("plates.bar.kg", unit.label(LogMath.kg(side.bar)))].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
 /// Wiederholungen, Sekunden oder Minuten als große Zahl mit − und +.
 struct AmountNumber: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let set: LoggedSet
     let ready: LoggedSet
     let lift: Lift
@@ -179,7 +183,8 @@ struct AmountNumber: View {
     /// Ausgeschrieben: „Wiederholungen“ steht bei großer Schrift unter der Zahl.
     private var fullUnit: String {
         if lift.countsMinutes { return T("set.col.min") }
-        return lift.measure == .time ? T("unit.seconds") : T("set.col.reps")
+        if lift.measure == .time { return T("unit.seconds") }
+        return typeSize.isAccessibilitySize ? T("set.reps") : T("set.col.reps")
     }
 
     private var step: Double { lift.countsMinutes ? 1 : lift.measure == .time ? 5 : 1 }
@@ -210,10 +215,10 @@ struct RepsPicker: View {
     @State private var types = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             if typeSize.isAccessibilitySize {
                 // Das Wort steht unter der Zahl (`BigNumber`), nicht zweimal.
-                AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 88, onChange: onChange)
+                AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 96, onChange: onChange)
             } else {
                 HStack(spacing: 8) {
                     Text(T("set.reps"))
@@ -260,9 +265,10 @@ struct RepsPicker: View {
                 .font(isOn ? Brand.font(.title2, weight: .medium) : Brand.big(24))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .foregroundStyle(Brand.ink)
+                .foregroundStyle(isOn ? Brand.onInk : Brand.ink)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .choiceSurface(isOn)
+                // Dunkel gefüllt wie die Trainingstage im Verlauf.
+                .background(isOn ? Brand.ink : Brand.surface2, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -325,6 +331,8 @@ struct BigNumber: View {
                         Text(unit)
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .accessibilityHidden(true)
                     }
                 }
@@ -415,7 +423,7 @@ struct BigNumber: View {
     }
 
     private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        let side: CGFloat = typeSize.isAccessibilitySize ? 76 : 56
+        let side: CGFloat = typeSize.isAccessibilitySize ? 72 : 56
         return Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: typeSize.isAccessibilitySize ? 28 : 19, weight: .regular))
