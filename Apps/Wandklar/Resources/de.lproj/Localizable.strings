@@ -72,7 +72,7 @@
 "urg.observe" = "Beobachten";
 "urg.observe.d" = "Auf dem Foto ist nichts Dringendes zu erkennen. Das ist keine Entwarnung: weiter beobachten und wieder fotografieren.";
 "urg.act_soon" = "Bald handeln";
-"urg.act_soon.d" = "In den nächsten Tagen kümmern: Ursache finden, Stelle entfernen oder melden.";
+"urg.act_soon.d" = "In den nächsten Tagen kümmern und die Ursache klären.";
 "urg.act_now" = "Jetzt handeln";
 "urg.act_now.d" = "Bitte nicht warten: große Fläche, Wasser oder empfindliche Menschen im Haushalt.";
 "cause.ventilation" = "Feuchte Raumluft";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Wenn nichts mehr zu sehen ist und es trocken bleibt.";
 "step.resolve.cta" = "Stelle ist weg";
 "guide.none" = "Für diese Stelle zeigt die App keine Anleitung zum Selbst-Entfernen: Sie könnte zu groß sein oder tiefer sitzen, ist auf dem Foto nicht klar genug, oder bei dir wohnen empfindliche Menschen.";
-"cc.title" = "Ursachen-Check";
+"cc.title" = "Ursachen";
 "cc.intro" = "Beantworte, was du weißt. Jede Antwort verschiebt die Einschätzung aus dem Foto.";
 "cc.result" = "Ergebnis";
 "cc.answer.y" = "Ja";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "paywall.reminder" = "Erinnerung an Tag %ld.";
 "paywall.reminder.ask" = "Erinnerung an Tag %ld, wenn du Mitteilungen erlaubst.";
+"air.next" = "Als Nächstes, %@ Min.";
+"profile.spot.due" = "Kontrollfoto fällig";
+"profile.spot.next" = "Kontrollfoto am %@";

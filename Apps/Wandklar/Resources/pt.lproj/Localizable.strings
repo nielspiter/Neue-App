@@ -72,7 +72,7 @@
 "urg.observe" = "Observar";
 "urg.observe.d" = "Na foto não se vê nada urgente. Isso não quer dizer que esteja tudo bem: continue a observar e volte a fotografar.";
 "urg.act_soon" = "Agir em breve";
-"urg.act_soon.d" = "A tratar nos próximos dias: encontrar a causa, remover ou comunicar a zona.";
+"urg.act_soon.d" = "A tratar nos próximos dias, esclarecendo a causa.";
 "urg.act_now" = "Agir já";
 "urg.act_now.d" = "Não espere: área grande, água ou pessoas sensíveis em casa.";
 "cause.ventilation" = "Ar interior húmido";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Quando já não se vê nada e se mantém seco.";
 "step.resolve.cta" = "A mancha desapareceu";
 "guide.none" = "A app não mostra instruções para remover esta zona por conta própria: pode ser demasiado grande ou mais profunda, não está clara na foto ou vivem consigo pessoas sensíveis.";
-"cc.title" = "Verificação de causas";
+"cc.title" = "Causas";
 "cc.intro" = "Responda ao que souber. Cada resposta ajusta a avaliação feita a partir da foto.";
 "cc.result" = "Resultado";
 "cc.answer.y" = "Sim";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, primeira cobrança hoje. Renova-se automaticamente. Cancelável até 24 horas antes do fim.";
 "paywall.reminder" = "Lembrete no dia %ld.";
 "paywall.reminder.ask" = "Lembrete no dia %ld se permitir notificações.";
+"air.next" = "A seguir, %@ min";
+"profile.spot.due" = "Foto de controlo em falta";
+"profile.spot.next" = "Foto de controlo: %@";

@@ -27,6 +27,29 @@ final class LanguageTests: XCTestCase {
         XCTAssertNotEqual(T("lang.title"), "Language")
     }
 
+    /// Ob man eine Stelle selbst entfernen darf, sagt allein der Schritt darunter („Nicht selbst entfernen“).
+    /// Die Zeile „Bald handeln“ darf dem in keiner Sprache widersprechen.
+    func testActSoonNeverAdvisesRemoval() {
+        let words = ["entfern", "remov", "quita", "elimin", "retir", "rimuov", "verwijder", "usuń", "usun"]
+        for code in Wandklar.AppLanguage.codes {
+            UserDefaults.standard.set(code, forKey: Wandklar.AppLanguage.key)
+            let text = T("urg.act_soon.d").lowercased()
+            XCTAssertNotEqual(text, "urg.act_soon.d", code)
+            for word in words { XCTAssertFalse(text.contains(word), "\(code): \(text)") }
+        }
+    }
+
+    /// Der freie Kringel bleibt in seiner Fläche und ist ohne Fortschritt leer.
+    func testHandRingStaysInsideItsFrame() {
+        let rect = CGRect(x: 0, y: 0, width: 300, height: 44)
+        let points = HandRing.samples(in: rect, inset: 2.8, fullness: 3.2)
+        XCTAssertEqual(points.count, 160)
+        XCTAssertTrue(points.allSatisfy { rect.contains($0) })
+        XCTAssertTrue(HandRing(part: 0).path(in: rect).isEmpty)
+        XCTAssertFalse(HandRing().path(in: rect).isEmpty)
+        XCTAssertTrue(HandRing.samples(in: .zero, inset: 2.8, fullness: 2).isEmpty)
+    }
+
     func testUnknownChoiceFallsBackToIPhone() {
         UserDefaults.standard.set("xx", forKey: Wandklar.AppLanguage.key)
         XCTAssertNil(Wandklar.AppLanguage.selected())

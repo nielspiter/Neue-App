@@ -204,9 +204,9 @@ struct FindingResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind)
                     .frame(height: typeSize.isAccessibilitySize ? 150 : 212)
-                    .overlay(alignment: .bottomTrailing) { if isDemo, !typeSize.isAccessibilitySize { DemoPill().padding(.horizontal, Style.gutter) } }
+                    .overlay(alignment: .bottomTrailing) { if isDemo, !typeSize.isAccessibilitySize { SampleNote().padding(.horizontal, Style.gutter) } }
                 // Bei sehr großer Schrift deckte der Hinweis das Foto samt Kringel zu.
-                if isDemo, typeSize.isAccessibilitySize { DemoPill().padding(.horizontal, Style.gutter).padding(.bottom, 10) }
+                if isDemo, typeSize.isAccessibilitySize { SampleNote().padding(.horizontal, Style.gutter).padding(.bottom, 10) }
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 4) {
                         UrgencyLine(level: urgency, large: true)
@@ -391,12 +391,14 @@ struct FindingResultView: View {
     private var actions: some View {
         BottomBar {
             if let target {
-                Button(T("result.cta.addTo")) {
+                // In den größten Schriften nur „Sichern“, damit der Knopf einzeilig bleibt.
+                Button(typeSize.isAccessibilitySize ? T("common.save") : T("result.cta.addTo")) {
                     pending = PendingSave(spot: target, room: target.room, label: target.label, remind: target.remindsMe)
                     // Hat das letzte Foto einen Umriss, gehört zum Vergleich auch einer auf dem neuen.
                     if outline == nil, target.latest?.outline != nil, images.first != nil { showOutline = true } else { savePending() }
                 }
                 .buttonStyle(.chalkPrimary)
+                .accessibilityLabel(T("result.cta.addTo"))
                 .accessibilityHint(target.title)
             } else {
                 Button(T("result.cta.save")) { showSave = true }.buttonStyle(.chalkPrimary)
@@ -473,6 +475,76 @@ struct ComparePhoto {
     static func day(_ date: Date) -> String { Calendar.current.isDateInToday(date) ? T("spots.today") : date.shortDay }
 }
 
+/// „Beispiel-Ergebnis“ auf deckendem Grund: liest sich auch über dem Foto.
+struct SampleNote: View {
+    var body: some View {
+        Text(CoreText.current("demo.pill"))
+            .font(Style.text(13, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 12).padding(.vertical, 5)
+            .background(Style.paper, in: RoundedRectangle(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Style.mute, lineWidth: 1) }
+    }
+}
+
+/// Schieber von 0 bis 1 mit einem Griff in Tinte: Der weiße Griff von iOS ist auf weißem Grund kaum zu sehen.
+struct InkSlider: UIViewRepresentable {
+    @Binding var value: Double
+    let label: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(value: $value) }
+
+    func makeUIView(context: Context) -> UISlider {
+        let slider = UISlider()
+        slider.minimumValue = 0
+        slider.maximumValue = 1
+        slider.value = Float(value)
+        slider.addTarget(context.coordinator, action: #selector(Coordinator.moved(_:)), for: .valueChanged)
+        slider.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        paint(slider, dark: context.environment.colorScheme == .dark)
+        return slider
+    }
+
+    func updateUIView(_ slider: UISlider, context: Context) {
+        context.coordinator.value = $value
+        if abs(Double(slider.value) - value) > 0.001 { slider.value = Float(value) }
+        let dark = context.environment.colorScheme == .dark
+        if context.coordinator.dark != dark {
+            context.coordinator.dark = dark
+            paint(slider, dark: dark)
+        }
+        slider.accessibilityLabel = label
+    }
+
+    private func paint(_ slider: UISlider, dark: Bool) {
+        let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+        let ink = UIColor(Style.ink).resolvedColor(with: traits), paper = UIColor(Style.paper).resolvedColor(with: traits)
+        slider.minimumTrackTintColor = ink
+        slider.maximumTrackTintColor = UIColor(Style.mute).resolvedColor(with: traits).withAlphaComponent(0.5)
+        let side: CGFloat = 32
+        let knob = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { _ in
+            let whole = CGRect(x: 0, y: 0, width: side, height: side)
+            ink.setFill()
+            UIBezierPath(ovalIn: whole).fill()
+            paper.setFill()
+            UIBezierPath(ovalIn: whole.insetBy(dx: 1.5, dy: 1.5)).fill()
+            ink.setFill()
+            UIBezierPath(ovalIn: whole.insetBy(dx: 4.5, dy: 4.5)).fill()
+        }
+        slider.setThumbImage(knob, for: .normal)
+        slider.setThumbImage(knob, for: .highlighted)
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var value: Binding<Double>
+        var dark: Bool?
+
+        init(value: Binding<Double>) { self.value = value }
+
+        @objc func moved(_ slider: UISlider) { value.wrappedValue = Double(slider.value) }
+    }
+}
+
 /// Ein großes Foto mit zwei Umrissen: damals gestrichelt, heute durchgezogen.
 /// Der Schieber blendet vom früheren zum neueren Foto und lässt den Umriss mitwachsen.
 struct KringelCompare: View {
@@ -488,10 +560,8 @@ struct KringelCompare: View {
                 .frame(height: height)
                 // Das Foto reicht bis an beide Ränder; der Text daneben bleibt eingerückt.
                 .padding(.horizontal, -Style.gutter)
-            Slider(value: $moment, in: 0...1)
-                .tint(Style.ink)
-                .frame(minHeight: 44)
-                .accessibilityLabel(T("compare.slider"))
+            InkSlider(value: $moment, label: T("compare.slider"))
+                .frame(height: 44)
             HStack(alignment: .top) {
                 Text(before.dayText).foregroundStyle(Style.mute)
                 Spacer(minLength: 12)

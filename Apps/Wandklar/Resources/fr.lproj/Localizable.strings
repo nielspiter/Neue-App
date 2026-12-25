@@ -72,7 +72,7 @@
 "urg.observe" = "Surveiller";
 "urg.observe.d" = "Rien d'urgent n'est visible sur la photo. Cela ne veut pas dire que tout va bien : continuez à surveiller et reprenez une photo.";
 "urg.act_soon" = "Agir bientôt";
-"urg.act_soon.d" = "À traiter dans les prochains jours : trouver la cause, retirer ou signaler la zone.";
+"urg.act_soon.d" = "À traiter dans les prochains jours, en cherchant la cause.";
 "urg.act_now" = "Agir maintenant";
 "urg.act_now.d" = "N'attendez pas : grande surface, eau ou personnes sensibles dans le foyer.";
 "cause.ventilation" = "Air intérieur humide";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Quand plus rien n'est visible et que ça reste sec.";
 "step.resolve.cta" = "La zone a disparu";
 "guide.none" = "L'app ne montre pas d'instructions pour enlever cette zone vous-même : elle peut être trop grande ou plus profonde, n'est pas assez nette sur la photo, ou des personnes sensibles vivent chez vous.";
-"cc.title" = "Test des causes";
+"cc.title" = "Causes";
 "cc.intro" = "Répondez à ce que vous savez. Chaque réponse ajuste l'évaluation faite à partir de la photo.";
 "cc.result" = "Résultat";
 "cc.answer.y" = "Oui";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique. Résiliable jusqu'à 24 heures avant la fin.";
 "paywall.reminder" = "Rappel au jour %ld.";
 "paywall.reminder.ask" = "Rappel au jour %ld si vous autorisez les notifications.";
+"air.next" = "À suivre, %@ min";
+"profile.spot.due" = "Photo de contrôle à faire";
+"profile.spot.next" = "Photo de contrôle : %@";

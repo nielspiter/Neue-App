@@ -216,6 +216,37 @@ enum KringelInk {
     }
 }
 
+/// Ein frei gezogener Kringel um ein Wort, ein Zeichen oder eine Uhrzeit: derselbe Strich wie um den Fleck.
+/// Er heißt immer „das hier ist gemeint“ (gewählter Raum, gewählte Antwort, nächste Lüftzeit), nie bloß Schmuck.
+struct HandRing: Shape {
+    var width: CGFloat = 2.8
+    /// 2 = Ellipse; größer = eckiger, damit breite Wörter hineinpassen.
+    var fullness: Double = 2.6
+    var part: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { part }
+        set { part = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path { KringelInk.path(Self.samples(in: rect, inset: width, fullness: fullness), width: width, part: part) }
+
+    /// Beginnt links oben und läuft im Uhrzeigersinn, leicht unrund wie von Hand.
+    static func samples(in rect: CGRect, inset: CGFloat, fullness: Double) -> [CGPoint] {
+        let halfWidth = Double(rect.width / 2 - inset), halfHeight = Double(rect.height / 2 - inset)
+        guard halfWidth > 0, halfHeight > 0 else { return [] }
+        let count = 160, power = 2 / fullness
+        return (0..<count).map { index -> CGPoint in
+            let angle = -2.2 + Double(index) / Double(count) * 2 * Double.pi
+            let wobble = 0.97 * (1 + 0.018 * sin(angle * 2 + 0.7) + 0.012 * sin(angle * 3))
+            let c = cos(angle), s = sin(angle)
+            let x = (c < 0 ? -1.0 : 1.0) * pow(abs(c), power) * halfWidth * wobble
+            let y = (s < 0 ? -1.0 : 1.0) * pow(abs(s), power) * halfHeight * wobble
+            return CGPoint(x: Double(rect.midX) + x, y: Double(rect.midY) + y)
+        }
+    }
+}
+
 /// Wo das Foto in einer Fläche liegt.
 enum PhotoFit {
     /// Ganz zu sehen.

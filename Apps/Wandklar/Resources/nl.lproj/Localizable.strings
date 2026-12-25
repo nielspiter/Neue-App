@@ -72,7 +72,7 @@
 "urg.observe" = "In de gaten houden";
 "urg.observe.d" = "Op de foto is niets dringends te zien. Dat is geen geruststelling: blijf kijken en maak opnieuw een foto.";
 "urg.act_soon" = "Binnenkort actie";
-"urg.act_soon.d" = "Pak het de komende dagen aan: oorzaak vinden, plek verwijderen of melden.";
+"urg.act_soon.d" = "Pak het de komende dagen aan en zoek de oorzaak.";
 "urg.act_now" = "Nu actie";
 "urg.act_now.d" = "Wacht niet: grote oppervlakte, water of gevoelige mensen in huis.";
 "cause.ventilation" = "Vochtige binnenlucht";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Als er niets meer te zien is en het droog blijft.";
 "step.resolve.cta" = "Plek is weg";
 "guide.none" = "De app toont geen instructies om deze plek zelf te verwijderen: hij kan te groot zijn of dieper zitten, is op de foto niet duidelijk genoeg, of er wonen kwetsbare mensen bij je.";
-"cc.title" = "Oorzaakcheck";
+"cc.title" = "Oorzaken";
 "cc.intro" = "Beantwoord wat je weet. Elk antwoord verschuift de inschatting op basis van de foto.";
 "cc.result" = "Resultaat";
 "cc.answer.y" = "Ja";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "paywall.reminder" = "Herinnering op dag %ld.";
 "paywall.reminder.ask" = "Herinnering op dag %ld als je meldingen toestaat.";
+"air.next" = "Hierna, %@ min";
+"profile.spot.due" = "Controlefoto nodig";
+"profile.spot.next" = "Controlefoto op %@";

@@ -71,10 +71,10 @@ struct AirView: View {
                 .padding(.top, 8)
             VStack(alignment: .leading, spacing: 0) {
                 // Der Strich „jetzt“ wandert mit der Uhr.
-                TimelineView(.everyMinute) { moment in band(done: done, now: moment.date) }
+                TimelineView(.everyMinute) { moment in band(done: done, next: next, now: moment.date) }
                     .padding(.top, 14)
                     .padding(.bottom, 4)
-                slots(done: done)
+                slots(done: done, next: next)
             }
             .padding(.top, 8)
             .padding(.bottom, 16)
@@ -97,7 +97,8 @@ struct AirView: View {
         return open.last(where: { $0 <= hour }) ?? open.first
     }
 
-    private func band(done: Set<Int>, now date: Date) -> some View {
+    /// Der Kringel liegt um die Lüftzeit, die der Knopf „Jetzt gelüftet“ abhakt.
+    private func band(done: Set<Int>, next: Int?, now date: Date) -> some View {
         let now = Calendar.current.dateComponents([.hour, .minute], from: date)
         let nowHour = Double(now.hour ?? 0) + Double(now.minute ?? 0) / 60
         return GeometryReader { geo in
@@ -122,7 +123,14 @@ struct AirView: View {
                         .dynamicTypeSize(...DynamicTypeSize.large)
                         .foregroundStyle(Style.mute)
                         .fixedSize()
-                        .offset(x: x(Double(hour)), y: 66)
+                        // Mittig unter dem 14 pt breiten Balken.
+                        .frame(width: 60)
+                        .offset(x: x(Double(hour)) + 7 - 30, y: 66)
+                }
+                if let next {
+                    HandRing(width: 3, fullness: 2.4).fill(Style.kringel)
+                        .frame(width: 58, height: 94)
+                        .offset(x: x(Double(next)) + 7 - 29, y: -4)
                 }
                 if nowHour >= 6 && nowHour <= 24 {
                     Capsule().fill(Style.ink)
@@ -131,7 +139,7 @@ struct AirView: View {
                 }
             }
         }
-        .frame(height: 84)
+        .frame(height: 90)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("air.band.slots", plan.hours.map { String(format: "%d:00", $0) }.joined(separator: ", ")))
     }
@@ -170,7 +178,7 @@ struct AirView: View {
     }
 
     /// Die Lüftzeiten zum Abhaken, unter dem Tagesband.
-    private func slots(done: Set<Int>) -> some View {
+    private func slots(done: Set<Int>, next: Int?) -> some View {
         let streak = Streaks.compute(dates: AiringLog.fullDays()).current
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(plan.hours, id: \.self) { hour in
@@ -182,7 +190,7 @@ struct AirView: View {
                         AdaptiveRow(spacing: 4) {
                             Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
                                 .padding(.trailing, 8)
-                            Text(T("air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                            Text(T(hour == next ? "air.next" : "air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }

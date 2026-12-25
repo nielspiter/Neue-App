@@ -72,7 +72,7 @@
 "urg.observe" = "Watch";
 "urg.observe.d" = "Nothing urgent is visible in the photo. This is not an all-clear: keep watching and take another photo.";
 "urg.act_soon" = "Act soon";
-"urg.act_soon.d" = "Take care of it in the coming days: find the cause, remove or report the spot.";
+"urg.act_soon.d" = "Take care of it in the coming days and find the cause.";
 "urg.act_now" = "Act now";
 "urg.act_now.d" = "Please don't wait: large area, water or sensitive people in the household.";
 "cause.ventilation" = "Humid indoor air";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "When nothing is visible any more and it stays dry.";
 "step.resolve.cta" = "Spot is gone";
 "guide.none" = "The app shows no do-it-yourself instructions for this spot: it may be too large or go deeper, is not clear enough in the photo, or sensitive people live with you.";
-"cc.title" = "Cause check";
+"cc.title" = "Causes";
 "cc.intro" = "Answer what you know. Each answer shifts the estimate from the photo.";
 "cc.result" = "Result";
 "cc.answer.y" = "Yes";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, first charge today. Renews automatically. Cancel up to 24 hours before it ends.";
 "paywall.reminder" = "Reminder on day %ld.";
 "paywall.reminder.ask" = "Reminder on day %ld if you allow notifications.";
+"air.next" = "Up next, %@ min";
+"profile.spot.due" = "Check photo due";
+"profile.spot.next" = "Check photo on %@";

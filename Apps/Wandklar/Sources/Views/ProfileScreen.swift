@@ -10,12 +10,15 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(ReminderCenter.self) private var reminders
-    @Query private var spots: [Spot]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @AppStorage(AppLanguage.key) private var language = ""
     @AppStorage(AiringLog.activeKey) private var airingActive = false
     /// Neu gelesen, sobald eine Unterseite geschlossen wird.
     @State private var answers = OnboardingStore.load()
     @State private var path: [Page] = []
+    /// Antippen eines Kringels öffnet die Stelle im Verlauf.
+    let onOpen: (Spot) -> Void
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -66,17 +69,46 @@ struct ProfileScreen: View {
         }
     }
 
-    /// Die eigenen Kringel als reine Linien, höchstens vier. Ohne gespeicherte Stelle steht hier nichts.
+    /// Die offenen Stellen als Kringel, höchstens drei: welcher Raum und wann das nächste Kontrollfoto dran ist.
+    /// Ohne gespeicherte Stelle steht hier nichts.
     @ViewBuilder private var kringel: some View {
-        let own = Array(spots.compactMap { $0.latest?.outline }.prefix(4))
+        let own = Array(spots.filter { !$0.isResolved && $0.latest?.outline != nil }.prefix(3))
         if !own.isEmpty {
-            HStack(alignment: .bottom, spacing: 14) {
-                ForEach(Array(own.enumerated()), id: \.offset) { _, outline in
-                    KringelCutout(image: nil, outline: outline, scale: KringelCutout.scale(for: [outline], maxWidth: 76, maxHeight: 60))
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+            layout {
+                ForEach(own) { spot in
+                    Button { onOpen(spot) } label: { kringelLabel(spot) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("a11y.openSpot"))
                 }
             }
             .padding(.bottom, 18)
         }
+    }
+
+    @ViewBuilder private func kringelLabel(_ spot: Spot) -> some View {
+        if let outline = spot.latest?.outline {
+            VStack(alignment: .leading, spacing: 2) {
+                KringelCutout(image: nil, outline: outline, scale: KringelCutout.scale(for: [outline], maxWidth: 92, maxHeight: 62))
+                    .frame(height: 62, alignment: .bottomLeading)
+                    .padding(.bottom, 4)
+                Text(spot.room.title).font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.ink)
+                if let due = Self.nextPhoto(spot) {
+                    Text(due).font(Style.label()).foregroundStyle(Style.mute)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private static func nextPhoto(_ spot: Spot) -> String? {
+        if spot.isCheckDue { return T("profile.spot.due") }
+        return spot.nextCheckAt.map { T("profile.spot.next", $0.dayAndMonth) }
     }
 
     /// „An“ nur, wenn iOS Mitteilungen erlaubt und wirklich etwas geplant ist.
@@ -160,7 +192,7 @@ struct AnswerPage: View {
                 VStack(spacing: 0) {
                     ForEach(options, id: \.self) { option in
                         Button { tap(option) } label: {
-                            CheckRow(title: T("q.\(id).\(option)"), checked: chosen.contains(option), last: option == options.last)
+                            CheckRow(title: T("q.\(id).\(option)"), checked: chosen.contains(option), last: option == options.last, ringed: true)
                         }
                         .buttonStyle(.plain)
                     }
@@ -189,22 +221,28 @@ struct AnswerPage: View {
     }
 }
 
-/// Zeile zum Auswählen mit Haken.
+/// Zeile zum Auswählen: mit Haken, oder die gewählte Antwort ist eingekringelt.
 struct CheckRow: View {
     let title: String
     let checked: Bool
     var last = false
+    var ringed = false
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(title).font(Style.text(17)).foregroundStyle(Style.ink)
+            Text(title).font(Style.text(17, bold: ringed && checked)).foregroundStyle(Style.ink)
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, ringed ? 18 : 0)
+                .padding(.vertical, ringed ? 11 : 0)
+                .background { if ringed && checked { HandRing(fullness: 3.2).fill(Style.kringel) } }
             Spacer(minLength: 0)
-            Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Style.ink)
-                .opacity(checked ? 1 : 0)
-                .accessibilityHidden(true)
+            if !ringed {
+                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+                    .opacity(checked ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, ringed ? 5 : 12)
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .overlay(alignment: .bottom) { if !last { Hairline() } }
         .contentShape(Rectangle())

@@ -13,6 +13,9 @@ struct HomeView: View {
     @State private var photoFailed = false
     /// Nur damit „heute“ und „fällig“ nach Mitternacht stimmen.
     @State private var day = Date.now
+    /// Der eben angetippte Raum: Der Kringel zieht sich darum, dann öffnet sich die Kamera.
+    @State private var ringed: Room?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Erster Start: Prüfung mit gewähltem Raum (der Raum geht als Angabe mit zur Einschätzung, wie bei Kontrollfotos).
     let onScanRoom: (Room) -> Void
@@ -168,13 +171,28 @@ struct HomeView: View {
             .font(Style.text(17)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 18)
-        Hairline()
-        ForEach(Room.allCases) { room in
-            Button { onScanRoom(room) } label: { LinkRow(title: room.title, last: room == Room.allCases.last) }
-                .buttonStyle(.plain)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2),
+                  spacing: 14) {
+            ForEach(Room.allCases) { room in
+                Button { choose(room) } label: { RoomTile(room: room, ringed: ringed == room) }
+                    .buttonStyle(.plain)
+            }
         }
         library
         privacy
+    }
+
+    private func choose(_ room: Room) {
+        guard ringed == nil else { return }
+        Haptics.tick()
+        guard !reduceMotion else { onScanRoom(room); return }
+        withAnimation(.easeOut(duration: 0.3)) { ringed = room }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(340))
+            onScanRoom(room)
+            try? await Task.sleep(for: .milliseconds(500))
+            ringed = nil
+        }
     }
 
     private var privacy: some View {
@@ -182,5 +200,36 @@ struct HomeView: View {
             .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 14)
+    }
+}
+
+/// Ein Raum zum Antippen: Zeichen in einem blassen Kringel, Name darunter. Angetippt zieht sich der blaue Kringel darüber.
+/// Bei sehr großer Schrift steht der Name daneben.
+private struct RoomTile: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let room: Room
+    let ringed: Bool
+
+    var body: some View {
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 5))
+        layout {
+            Image(systemName: room.symbol)
+                .font(.system(size: 21)).foregroundStyle(Style.ink)
+                .frame(width: 66, height: 60)
+                .background {
+                    ZStack {
+                        HandRing(width: 1.9, fullness: 2.1).fill(Style.mute.opacity(0.55))
+                        HandRing(width: 3.6, fullness: 2.1, part: ringed ? 1 : 0).fill(Style.kringel)
+                    }
+                }
+                .accessibilityHidden(true)
+            Text(room.title)
+                .font(Style.text(17)).foregroundStyle(Style.ink)
+                .multilineTextAlignment(large ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+        .contentShape(Rectangle())
     }
 }

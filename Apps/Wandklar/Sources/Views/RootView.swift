@@ -34,7 +34,7 @@ struct RootView: View {
                 AirView()
                     .tag("air")
                     .toolbar(.hidden, for: .tabBar)
-                ProfileScreen()
+                ProfileScreen(onOpen: { open($0) })
                     .tag("profile")
                     .toolbar(.hidden, for: .tabBar)
             }

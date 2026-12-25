@@ -72,7 +72,7 @@
 "urg.observe" = "Obserwuj";
 "urg.observe.d" = "Na zdjęciu nie widać nic pilnego. To nie znaczy, że wszystko w porządku: obserwuj dalej i zrób kolejne zdjęcie.";
 "urg.act_soon" = "Działaj wkrótce";
-"urg.act_soon.d" = "Zajmij się tym w najbliższych dniach: znajdź przyczynę, usuń lub zgłoś miejsce.";
+"urg.act_soon.d" = "Zajmij się tym w najbliższych dniach i ustal przyczynę.";
 "urg.act_now" = "Działaj teraz";
 "urg.act_now.d" = "Nie czekaj: duża powierzchnia, woda lub osoby wrażliwe w domu.";
 "cause.ventilation" = "Wilgotne powietrze w domu";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Gdy nic już nie widać i pozostaje sucho.";
 "step.resolve.cta" = "Miejsca już nie ma";
 "guide.none" = "Aplikacja nie pokazuje instrukcji samodzielnego usuwania: miejsce może być za duże lub głębsze, nie widać go dość wyraźnie na zdjęciu albo mieszkają z Tobą osoby wrażliwe.";
-"cc.title" = "Sprawdzenie przyczyny";
+"cc.title" = "Przyczyny";
 "cc.intro" = "Odpowiedz na to, co wiesz. Każda odpowiedź zmienia ocenę ze zdjęcia.";
 "cc.result" = "Wynik";
 "cc.answer.y" = "Tak";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
 "paywall.reminder" = "Przypomnienie w dniu %ld.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %ld, jeśli zezwolisz na powiadomienia.";
+"air.next" = "Następne, %@ min";
+"profile.spot.due" = "Czas na zdjęcie kontrolne";
+"profile.spot.next" = "Zdjęcie kontrolne: %@";

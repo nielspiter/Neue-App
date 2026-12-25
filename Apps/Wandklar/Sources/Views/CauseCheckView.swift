@@ -92,8 +92,12 @@ struct CauseCheckView: View {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(selected ? Style.paper : Style.ink)
-                .background(Capsule().fill(selected ? Style.ink : Style.soft))
+                .foregroundStyle(Style.ink)
+                // Gewählt = eingekringelt, wie auf einem Fragebogen aus Papier.
+                .background {
+                    if selected { HandRing(fullness: 3).fill(Style.kringel) } else { Capsule().fill(Style.soft) }
+                }
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

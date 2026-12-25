@@ -225,11 +225,14 @@ struct ChalkPrimaryButtonStyle: ButtonStyle {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(isEnabled ? Style.paper : Style.mute)
             .multilineTextAlignment(.center)
+            // Zwei Zeilen (größte Schrift) brauchen Luft oben und unten; einzeilig bleibt der Knopf 54 pt hoch.
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 54)
             .padding(.horizontal, 20)
-            .background(isEnabled ? Style.ink : Style.soft, in: Capsule())
+            // Einzeilig eine Pille; mehrzeilig schnitten halbrunde Seiten in den Text.
+            .background(isEnabled ? Style.ink : Style.soft, in: RoundedRectangle(cornerRadius: 27))
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .contentShape(Capsule())
+            .contentShape(RoundedRectangle(cornerRadius: 27))
     }
 }
 

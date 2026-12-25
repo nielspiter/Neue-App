@@ -72,7 +72,7 @@
 "urg.observe" = "Osserva";
 "urg.observe.d" = "Nella foto non si vede nulla di urgente. Non è un via libera: continua a osservare e scatta un'altra foto.";
 "urg.act_soon" = "Intervieni presto";
-"urg.act_soon.d" = "Occupatene nei prossimi giorni: trova la causa, rimuovi o segnala la macchia.";
+"urg.act_soon.d" = "Occupatene nei prossimi giorni e chiarisci la causa.";
 "urg.act_now" = "Intervieni ora";
 "urg.act_now.d" = "Non aspettare: area grande, acqua o persone sensibili in casa.";
 "cause.ventilation" = "Aria interna umida";
@@ -157,7 +157,7 @@
 "step.resolve.d" = "Quando non si vede più nulla e resta asciutto.";
 "step.resolve.cta" = "La macchia è sparita";
 "guide.none" = "L'app non mostra istruzioni per rimuovere da soli questa zona: potrebbe essere troppo grande o più profonda, nella foto non è abbastanza chiara oppure con te vivono persone sensibili.";
-"cc.title" = "Verifica delle cause";
+"cc.title" = "Cause";
 "cc.intro" = "Rispondi a ciò che sai. Ogni risposta sposta la valutazione fatta dalla foto.";
 "cc.result" = "Risultato";
 "cc.answer.y" = "Sì";
@@ -536,3 +536,6 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.reminder" = "Promemoria al giorno %ld.";
 "paywall.reminder.ask" = "Promemoria al giorno %ld se consenti le notifiche.";
+"air.next" = "Prossima volta, %@ min";
+"profile.spot.due" = "Foto di controllo da fare";
+"profile.spot.next" = "Foto di controllo: %@";
