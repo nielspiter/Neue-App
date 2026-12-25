@@ -26,6 +26,7 @@ public struct TabShell: View {
     let hidesDockScan: Bool
     let scanTitle: String?
     let labelsAllTabs: Bool
+    let reservesBarInStacks: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
@@ -37,9 +38,13 @@ public struct TabShell: View {
     /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
     /// `labelsAllTabs`: Die schwebende Pille zeigt unter jedem Zeichen ein kurzes Wort, nicht nur beim aktiven Reiter
     /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
+    /// `reservesBarInStacks`: Der Platz der Leiste gilt auch in einem `NavigationStack` des Bereichs und auf dessen Unterseiten,
+    /// feste Knöpfe dort (`safeAreaInset`) stehen dann über der Leiste statt dahinter. Standard: `false`, denn viele Apps halten
+    /// diesen Platz am Ende ihrer Seiten selbst frei und hätten ihn sonst doppelt. Beim Einschalten den eigenen Abstand entfernen.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, reservesBarInStacks: Bool = false, onScan: @escaping () -> Void) {
         self.scanTitle = scanTitle
         self.labelsAllTabs = labelsAllTabs
+        self.reservesBarInStacks = reservesBarInStacks
         self.hidesScanButtonOn = hidesScanButtonOn
         self.hidesDockScan = hidesDockScan
         self.tabs = tabs
@@ -59,9 +64,7 @@ public struct TabShell: View {
                 ForEach(tabs) { tab in
                     tab.content
                         // Platz für die Menüleiste in jedem Bereich, damit das Ende jeder Liste erreichbar bleibt.
-                        .safeAreaInset(edge: .bottom, spacing: 0) {
-                            Color.clear.frame(height: barHeight + (theme.layout.shell == .floating ? Self.floatingFade : 0)).allowsHitTesting(false)
-                        }
+                        .modifier(BarRoom(height: barHeight + (theme.layout.shell == .floating ? Self.floatingFade : 0), reachesStacks: reservesBarInStacks))
                         .tag(tab.id)
                         .toolbar(.hidden, for: .tabBar)
                 }
@@ -410,6 +413,50 @@ public struct TabShell: View {
                     .ignoresSafeArea(edges: .bottom)
                     .overlay(alignment: .top) { Divider() }
             }
+        }
+    }
+}
+
+/// Platz der Menüleiste am unteren Rand eines Bereichs. `safeAreaInset` endet am `NavigationStack`, `BarSpace` nicht.
+private struct BarRoom: ViewModifier {
+    let height: CGFloat
+    let reachesStacks: Bool
+
+    func body(content: Content) -> some View {
+        if reachesStacks {
+            content.background { BarSpace(height: height) }
+        } else {
+            content.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: height).allowsHitTesting(false) }
+        }
+    }
+}
+
+/// Vergrößert den sicheren Bereich des umgebenden Reiters unten um die Höhe der Menüleiste. Über UIKit, damit der Platz auch
+/// in einem `NavigationStack` und auf dessen Unterseiten ankommt, genau einmal.
+private struct BarSpace: UIViewControllerRepresentable {
+    let height: CGFloat
+
+    func makeUIViewController(context: Context) -> Holder { Holder() }
+
+    func updateUIViewController(_ holder: Holder, context: Context) { holder.height = height }
+
+    final class Holder: UIViewController {
+        var height: CGFloat = 0 { didSet { apply() } }
+
+        override func loadView() {
+            view = UIView()
+            view.isUserInteractionEnabled = false
+            view.backgroundColor = .clear
+        }
+
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            apply()
+        }
+
+        private func apply() {
+            guard let parent, parent.additionalSafeAreaInsets.bottom != height else { return }
+            parent.additionalSafeAreaInsets.bottom = height
         }
     }
 }

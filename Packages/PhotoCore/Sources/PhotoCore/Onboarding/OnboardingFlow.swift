@@ -80,10 +80,8 @@ public struct OnboardingFlow: View {
                 .opacity(visible.count > 1 ? 1 : 0)
                 .accessibilityHidden(visible.count <= 1)
 
-            if theme.layout.onboardingProgress == .counter {
-                // Gleicht den Zurück-Knopf aus, damit der Zähler mittig steht.
-                Color.clear.frame(width: 40, height: 40)
-            }
+            // Gleicht den Zurück-Knopf aus, damit Balken, Abschnitte und Zähler mittig stehen.
+            Color.clear.frame(width: 40, height: 40)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
