@@ -223,5 +223,2054 @@
    "quality",
    "size"
   ]
+ },
+ "fig-barbell_row-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-barbell_row-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-bench_press-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-bench_press-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-deadlift": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2728,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 168
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4484
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-lunge": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2728,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 168
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4484
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-overhead_press": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-plank": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-pushup": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-check-squat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-deadlift-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-deadlift-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-example-squat-start": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-example-squat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3240,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 168
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4612
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-lat_pulldown-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-lat_pulldown-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-lunge-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-lunge-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-abs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-back": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-biceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-calves": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-chest": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-forearms": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-fullBody": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2768,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 208
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4524
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-glutes": {
+  "ok": false,
+  "fehler": "{\n  \"error\": {\n    \"message\": \"Your request was rejected by the safety system. If you believe this is an error, contact us at help.openai.com and include the request ID req_6f0c78933cfd4b9bbdbc0dcc8c81f1bd. safety_violations=[sexual].\",\n    \"type\": \"image_generation_user_error\",\n    \"param\": null,\n    \"code\": \"moderation_blocked\",\n    \"moderation_details\": {\n      \"moderation_stage\": \"output\",\n      \"categories\": [\n        \"sexual\"\n      ]\n    }\n  }\n}"
+ },
+ "fig-muscle-hamstrings": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-lowerBack": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-quadriceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-shoulders": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-traps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-muscle-triceps": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2790,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 230
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4546
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-overhead_press-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-overhead_press-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-plank-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-push_up-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-push_up-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-squat-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-squat-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 3280,
+   "input_tokens_details": {
+    "image_tokens": 3072,
+    "text_tokens": 208
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 4652
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fig-stand": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2728,
+   "input_tokens_details": {
+    "image_tokens": 2560,
+    "text_tokens": 168
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 4484
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-bag": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1639,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 103
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3011
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-chino": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1639,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 103
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3011
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-coat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1639,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 103
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3011
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-dress": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1639,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 103
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3011
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-jeans": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1642,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 106
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3014
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-knit": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1127,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 103
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2883
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-loafer": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1642,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 106
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3014
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-ring": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1127,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 103
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2883
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-scarf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1638,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 102
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3010
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-shirt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1127,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 103
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2883
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-shorts": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1126,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 102
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2882
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-skirt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1638,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 102
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3010
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-sneaker": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1642,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 106
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3014
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-tee": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1127,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 103
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2883
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "kleid-trousers": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1642,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 106
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3014
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-bowl": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-chicken": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-curry": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-oats": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-pasta": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-salad": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-toast": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "essen-tofu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1142,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 118
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 2898
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-portraet-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1474
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-portraet-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1473
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-portraet-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1471
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "farbsaison-tuch-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1622,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 86
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2994
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-nachher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1610,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 74
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2982
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-kueche-vorher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 59,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 59
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1815
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1440
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-ecke-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1441
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-fenster": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 55,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 55
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1427
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rondaro-stossfaenger": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 56,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 56
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1428
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rondaro-steinschlag": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 40,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 40
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1412
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-stuhl": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 67,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 67
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1439
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-uhr": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 87,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 87
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1843
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-vase": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1441
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-haltung-frei": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1602,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 66
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2974
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "tensinote-arm": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1453
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "formwerk-mann": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 62,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 62
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1434
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "formwerk-frau": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 64,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1436
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-fliesen": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 69,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 69
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1825
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-maler": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 66,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 66
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1822
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-terrasse": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 63,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 63
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1819
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "metriva-trockenbau": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 58,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 58
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1814
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-forelle": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1442
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "finmetra-hecht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 64,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 64
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1436
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 56,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 56
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1428
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
