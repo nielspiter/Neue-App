@@ -501,7 +501,7 @@ struct OdometerField: View {
         VStack(alignment: .leading, spacing: 4) {
             WegField(title, missing: missing) {
                 HStack(spacing: 4) {
-                    DigitField(value: $value, prompt: Text(T("classify.field.empty")).foregroundColor(W.mute))
+                    DigitField(value: $value, prompt: Text(T("classify.field.empty")).foregroundColor(W.mute), grouped: !typing)
                         .font(W.font(.body))
                         .foregroundStyle(W.fg)
                         .focused($typing)

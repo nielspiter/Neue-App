@@ -267,26 +267,53 @@ struct PlusPage: View {
         }
     }
 
+    /// Drei Links in genau einer Schriftgröße: kurze Wörter nebeneinander; passen sie nicht, umbrechend, nie verkleinert.
+    @ViewBuilder
     private var links: some View {
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            link("paywall.restore") { Task { await restore() } }
-            if !large { Spacer(minLength: 0) }
-            link("paywall.terms") { openURL(core.config.legal.terms) }
-            if !large { Spacer(minLength: 0) }
-            link("paywall.privacy") { openURL(core.config.legal.privacy) }
+        if large {
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                termsLink
+                privacyLink
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    restoreLink.fixedSize()
+                    Spacer(minLength: 0)
+                    termsLink.fixedSize()
+                    Spacer(minLength: 0)
+                    privacyLink.fixedSize()
+                }
+                FlowLayout(spacing: 18) {
+                    restoreLink
+                    termsLink
+                    privacyLink
+                }
+            }
         }
     }
 
-    private func link(_ key: String, action: @escaping () -> Void) -> some View {
+    private var restoreLink: some View {
+        link(T("pay.link.restore"), spoken: "paywall.restore") { Task { await restore() } }
+    }
+
+    private var termsLink: some View {
+        link(T("pay.link.terms"), spoken: "paywall.terms") { openURL(core.config.legal.terms) }
+    }
+
+    private var privacyLink: some View {
+        link(T("pay.link.privacy"), spoken: "paywall.privacy") { openURL(core.config.legal.privacy) }
+    }
+
+    private func link(_ title: String, spoken: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(CoreText.current(key)).weg(large ? .body : .small).foregroundStyle(W.fg)
-                .lineLimit(large ? nil : 1)
-                .minimumScaleFactor(0.7)
+            Text(title).weg(large ? .body : .small).foregroundStyle(W.fg)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(CoreText.current(spoken))
     }
 
     // MARK: Kauf

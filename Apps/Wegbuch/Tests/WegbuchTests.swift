@@ -1255,6 +1255,70 @@ final class WegbuchTests: XCTestCase {
         XCTAssertNil(open.before)
     }
 
+    /// Eine eingetragene Fahrt hat im Band sofort ihre Farbe, auch solange „Rückgängig“ noch möglich ist.
+    @MainActor
+    func testBookedTripKeepsItsColourWhileUndoIsPossible() {
+        let store = makeStore("road")
+        let id = store.activeVehicleID
+        let a = trip(date(2026, 12, 1), odo: (100, 120), vehicle: id)
+        let b = trip(date(2026, 12, 2), odo: (120, 130), vehicle: id)
+        store.add(a, now: date(2026, 12, 2))
+        store.add(b, now: date(2026, 12, 2, 12))
+        XCTAssertEqual(Rules.roadAround(b, in: store.roadTrips).before, .open)
+        store.stageClassify(a, as: .privat, now: date(2026, 12, 3))
+        XCTAssertEqual(Rules.roadAround(b, in: store.roadTrips).before, .booked(.privat))
+        XCTAssertEqual(Rules.roadAround(b, in: store.trips).before, .open, "Im Buch steht sie erst nach der Frist")
+        store.undoPending()
+        XCTAssertEqual(Rules.roadAround(b, in: store.roadTrips).before, .open)
+        store.stageClassify(a, as: .privat, now: date(2026, 12, 3))
+        store.commitPending(now: date(2026, 12, 3))
+        XCTAssertEqual(Rules.roadAround(b, in: store.roadTrips).before, .booked(.privat))
+    }
+
+    func testTripBeforeStopsAtAGap() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120))
+        let b = trip(date(2026, 12, 2), odo: (120, 130))
+        let c = trip(date(2026, 12, 3), odo: (140, 150))
+        XCTAssertNil(Rules.tripBefore(a, in: [c, b, a]))
+        XCTAssertEqual(Rules.tripBefore(b, in: [c, b, a])?.id, a.id)
+        XCTAssertNil(Rules.tripBefore(c, in: [c, b, a]), "Dazwischen fehlen Kilometer")
+    }
+
+    /// Kette der Kilometerstände: gemeinsamer Stand einmal, an einer Lücke beide.
+    func testChainShowsEveryStandOnce() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
+        let b = trip(date(2026, 12, 2), odo: (120, 150))
+        let c = trip(date(2026, 12, 3), odo: (163, 170), purpose: .privat)
+        let gaps = Rules.gaps([a, b, c], vehicleID: "v1")
+        XCTAssertEqual(Rules.chain(Rules.column([c, b, a], gaps: gaps)),
+                       [.stand(170), .step(.trip(c)), .stand(163), .step(.gap(gaps[0])), .stand(150), .step(.trip(b)),
+                        .stand(120), .step(.trip(a)), .stand(100)])
+        let unknown = trip(date(2026, 12, 4))
+        XCTAssertEqual(Rules.chain([.trip(unknown), .trip(a)]),
+                       [.stand(nil), .step(.trip(unknown)), .stand(120), .step(.trip(a)), .stand(100)])
+        let clash = trip(date(2026, 12, 2), odo: (118, 130))
+        XCTAssertEqual(Rules.chain([.trip(clash), .trip(a)]),
+                       [.stand(130), .step(.trip(clash)), .stand(118), .stand(120), .step(.trip(a)), .stand(100)])
+        XCTAssertTrue(Rules.chain([]).isEmpty)
+    }
+
+    func testLatestStandKnowsItsDate() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120))
+        let read = OdometerReading(vehicleID: "v1", time: date(2026, 12, 5).timeIntervalSince1970, value: 120)
+        XCTAssertNil(Rules.latestStand(trips: [], readings: [], vehicleID: "v1"))
+        XCTAssertEqual(Rules.latestStand(trips: [a], readings: [], vehicleID: "v1")?.time, a.endTime)
+        XCTAssertEqual(Rules.latestStand(trips: [a], readings: [read], vehicleID: "v1")?.time, read.time)
+        XCTAssertEqual(Rules.latestStand(trips: [a], readings: [read], vehicleID: "v1")?.value, 120)
+    }
+
+    /// In Feldern steht der Stand so wie überall sonst, beim Tippen ohne Punkt.
+    func testStandInFieldsIsGroupedWhenNotTyping() {
+        XCTAssertEqual(OdoText.shown(84_333, grouped: true), 84_333.0.odo)
+        XCTAssertEqual(OdoText.shown(84_333, grouped: false), "84333")
+        XCTAssertEqual(OdoText.shown(nil, grouped: true), "")
+        XCTAssertEqual(OdoText.value(OdoText.shown(84_333, grouped: true)), 84_333)
+    }
+
     func testReportRowsAreWeeksThenMonths() {
         let a = trip(date(2026, 12, 3), odo: (100, 120), purpose: .commute)
         let b = trip(date(2026, 12, 8), odo: (120, 130), purpose: .privat)

@@ -312,14 +312,24 @@ enum Rules {
 
     /// Vorschlag für den Tachostand zu Beginn: Ende der letzten Fahrt oder letzter abgelesener Stand.
     static func suggestedOdoStart(trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double? {
-        let lastTrip = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.compactMap(\.odoEnd).max()
-        let lastReading = readings.filter { $0.vehicleID == vehicleID }.map(\.value).max()
-        switch (lastTrip, lastReading) {
-        case let (a?, b?): return max(a, b)
-        case let (a?, nil): return a
-        case let (nil, b?): return b
-        default: return nil
+        latestStand(trips: trips, readings: readings, vehicleID: vehicleID)?.value
+    }
+
+    /// Höchster Stand im Buch und wann er galt (Ende der Fahrt oder Zeitpunkt des Ablesens, bei gleichem Stand der spätere).
+    static func latestStand(trips: [Trip], readings: [OdometerReading], vehicleID: String) -> (value: Double, time: Double)? {
+        var best: (value: Double, time: Double)?
+        func offer(_ value: Double, _ time: Double) {
+            guard let known = best else {
+                best = (value, time)
+                return
+            }
+            if value > known.value || (value == known.value && time > known.time) { best = (value, time) }
         }
+        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
+            if let end = trip.odoEnd { offer(end, trip.endTime) }
+        }
+        for reading in readings where reading.vehicleID == vehicleID { offer(reading.value, reading.time) }
+        return best
     }
 
     /// Passt ein abgelesener Stand nicht zu dem, was das Buch davor oder danach kennt?
@@ -642,6 +652,15 @@ struct PendingSorts: Equatable, Sendable {
     func hiding(_ open: [Trip]) -> [Trip] {
         let ids = Set(trips.map(\.id))
         return open.filter { !ids.contains($0.id) }
+    }
+
+    /// Alle Fahrten, wie sie nach dem Schreiben aussehen: für das Band, das eine eingetragene Fahrt sofort in ihrer Farbe zeigt.
+    func showing(_ all: [Trip]) -> [Trip] {
+        guard !trips.isEmpty else { return all }
+        return all.map { trip in
+            guard let staged = trips.first(where: { $0.id == trip.id }) else { return trip }
+            return Self.committed(staged, current: trip) ?? trip
+        }
     }
 
     /// Was beim Schreiben ins Buch geht: die Einordnung auf dem AKTUELLEN Stand der Fahrt (falls sie in den

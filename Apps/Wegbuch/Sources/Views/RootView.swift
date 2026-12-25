@@ -135,6 +135,10 @@ struct RootView: View {
         }
         // Kurzbefehl (Siri, Kurzbefehle-App): „Fahrt starten / beenden“, „Offene Fahrten zeigen“.
         .onChange(of: ShortcutRouter.shared.pending, initial: true) { _, _ in openFromShortcut() }
+        // Eingang verlassen: „Rückgängig“ ist nicht mehr zu sehen, und Fahrten und Bericht zeigen, was wirklich im Buch steht.
+        .onChange(of: tab) { _, now in
+            if now != "inbox" { store.commitPending() }
+        }
         // App verlassen: wartende Einordnungen („Rückgängig“) sofort ins Buch schreiben.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -343,7 +347,7 @@ struct PlusView: View {
     var body: some View {
         let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
         let running = store.running
-        let last = store.trips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
+        let last = store.roadTrips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
         WegPage("", onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(running.map { T("plus.card.running", $0.start.timeShort) } ?? T("plus.head")).wegNote()
@@ -359,7 +363,7 @@ struct PlusView: View {
                 if let last {
                     RoadBlock(kind: RoadKind(last)).padding(.leading, -14).frame(width: 122)
                 }
-                RoadBlock(kind: running == nil ? .ahead : .open)
+                RoadBlock(kind: running == nil ? .ahead : .running)
                     .padding(.trailing, -14)
                     .padding(.leading, last == nil ? W.margin : 0)
             }

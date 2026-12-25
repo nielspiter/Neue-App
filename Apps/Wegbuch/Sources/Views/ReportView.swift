@@ -18,8 +18,8 @@ enum ReportChoice: Hashable, Sendable {
     }
 }
 
-/// „Bericht“: was im Buch steht, wie viel gefahren wurde und wo noch etwas fehlt, Woche für Woche als Band. Darunter die
-/// Liste dessen, was fürs Finanzamt offen ist (jede Zeile führt zur Stelle), die Versiegelung und unten „PDF teilen“.
+/// „Bericht“: was im Buch steht, wie viel gefahren wurde und wo noch etwas fehlt, Woche für Woche als Band. Darunter, was
+/// fürs Finanzamt zu tun ist (jede Zeile führt zur Stelle), dann „PDF teilen“ und die Versiegelung. Alles rollt.
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo.
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
@@ -34,8 +34,6 @@ struct ReportView: View {
     /// Freier Zeitraum: Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
     @State private var pickingPeriod = false
-    @State private var contentEnd: CGFloat = 0
-    @State private var footTop: CGFloat = .greatestFiniteMagnitude
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Erster Eintrag des gezeigten Fahrzeugs (Fahrt oder abgelesener Stand).
@@ -90,20 +88,20 @@ struct ReportView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         periodPills
                         summary(period: period, list: list, gaps: gaps).padding(.top, 12)
-                        checkList(check, readingDone: readingDone).padding(.top, 24)
-                        if typeSize.isAccessibilitySize { shareButtons(check).padding(.top, 24) }
+                        checkList(check, gaps: gaps).padding(.top, 22)
+                        shareButtons.padding(.top, 18)
+                        if !readingDone {
+                            // Guter Rat, keine fehlende Pflichtangabe: deshalb nicht in der Liste.
+                            WegRow(T("report.needs.reading")) { sheet = .odometer }.padding(.top, 10)
+                        }
                         seal.padding(.top, 28)
                         Text(T("report.pdf.detail", vehicle.name)).wegNote().padding(.top, 20)
                         Text(T("report.disclaimer")).wegNote().padding(.top, 12)
                     }
                     .wegMargin()
                     .padding(.bottom, 24)
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { contentEnd = $0 }
                 }
                 .defaultScrollAnchor(WegShot.showsEnd ? .bottom : nil)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if !typeSize.isAccessibilitySize { foot(check) }
-                }
             }
             .wegScreen()
             .wegStatusBar()
@@ -180,20 +178,18 @@ struct ReportView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Text(T("report.inBook")).weg(.bodyStrong).foregroundStyle(W.fg)
-            Text(sumLine(sum, active: active)).wegNote().padding(.top, 2)
+            Text(sumLine(sum, active: active)).wegNote()
             RoadRows(rows: Rules.roadRows(active, gaps: gaps, in: period.interval))
-                .padding(.top, 16)
-                .padding(.bottom, 16)
+                .padding(.top, 14)
+                .padding(.bottom, 14)
             figures(sum)
         }
     }
 
-    /// „von 215 km gefahren, 9 von 12 Fahrten eingeordnet“; ist alles im Buch, nur die Zahl der Fahrten.
+    /// „im Buch, von 215 km gefahren“; ist alles im Buch, die Zahl der Fahrten. Was fehlt, steht in der Liste darunter.
     private func sumLine(_ sum: RoadSum, active: [Trip]) -> String {
-        let done: Int = active.filter { RoadKind($0) != .open }.count
-        let trips: String = done == active.count ? TN("report.sorted", done) : T("report.sortedOf", done, active.count)
-        return sum.driven > sum.inBook ? T("report.driven", sum.driven.kmShort) + ", " + trips : trips
+        let rest: String = sum.driven > sum.inBook ? T("report.driven", sum.driven.kmShort) : TN("report.sorted", active.count)
+        return T("report.inBook") + ", " + rest
     }
 
     /// Kilometer je Fahrtart nebeneinander; wo die Wörter nicht passen, untereinander.
@@ -232,8 +228,8 @@ struct ReportView: View {
 
     // MARK: Was noch fehlt
 
-    /// Gelb = Angabe fehlt, leer mit Rand = Kilometer fehlen, ohne Zeichen = guter Rat. Tippen führt dorthin.
-    private func checkList(_ check: TaxCheck, readingDone: Bool) -> some View {
+    /// Was zu tun ist, als Aufforderung. Gelb = Angabe fehlt, leer mit Rand = Kilometer fehlen. Tippen führt dorthin.
+    private func checkList(_ check: TaxCheck, gaps: [OdometerGap]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(check.isEmpty ? T("report.needs.none") : T("report.needs")).wegSection()
             if check.unsorted > 0 {
@@ -245,44 +241,32 @@ struct ReportView: View {
                 }
             }
             if check.gaps > 0 {
-                WegRow(TN("report.needs.gaps", check.gaps), value: T("report.km", check.gapKm.kmShort), mark: .hole) { openTab("trips") }
-            }
-            if !readingDone {
-                WegRow(T("report.needs.reading")) { sheet = .odometer }
+                WegRow(TN("report.needs.gaps", check.gaps), value: T("report.km", check.gapKm.kmShort), mark: .hole) {
+                    // Eine einzige Lücke gleich schließen, sonst in „Fahrten“ auswählen.
+                    if gaps.count == 1, let gap = gaps.first { sheet = .fillGap(gap.fromKm, gap.toKm) } else { openTab("trips") }
+                }
             }
         }
     }
 
     // MARK: Teilen und Siegel
 
-    private func foot(_ check: TaxCheck) -> some View {
-        shareButtons(check)
-            .wegMargin()
-            .padding(.vertical, 12)
-            .background(W.bg)
-            .overlay(alignment: .top) { if contentEnd > footTop + 25 { WegRule() } }
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { footTop = $0 }
-    }
-
-    /// Was noch offen ist, steht direkt über dem Teilen, damit niemand ein lückenhaftes PDF für vollständig hält.
-    private func shareButtons(_ check: TaxCheck) -> some View {
+    /// Steht direkt unter der Liste dessen, was fehlt, damit niemand ein lückenhaftes PDF für vollständig hält.
+    private var shareButtons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 8) {
-            if !check.isEmpty { Text(TN("report.openPoints", check.count)).wegNote() }
-            layout {
-                if let pdfURL {
-                    ShareLink(item: pdfURL) { Text(T("report.share.pdf")) }
-                        .buttonStyle(WegButtonStyle())
-                } else {
-                    Button(T("report.preparing")) {}
-                        .buttonStyle(WegButtonStyle())
-                        .disabled(true)
-                }
-                if let csvURL {
-                    ShareLink(item: csvURL) { Text(T("report.share.csv")) }
-                        .buttonStyle(WegButtonStyle(kind: .soft))
-                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 126)
-                }
+        return layout {
+            if let pdfURL {
+                ShareLink(item: pdfURL) { Text(T("report.share.pdf")) }
+                    .buttonStyle(WegButtonStyle())
+            } else {
+                Button(T("report.preparing")) {}
+                    .buttonStyle(WegButtonStyle())
+                    .disabled(true)
+            }
+            if let csvURL {
+                ShareLink(item: csvURL) { Text(T("report.share.csv")) }
+                    .buttonStyle(WegButtonStyle(kind: .soft))
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 126)
             }
         }
     }

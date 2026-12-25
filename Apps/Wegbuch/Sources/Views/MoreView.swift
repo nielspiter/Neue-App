@@ -3,7 +3,7 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// „Mehr“: der letzte Stand als Stück im Band, dann Erkennung, Vorschläge und alles rund ums Buch. Danach das Profil des
+/// „Mehr“: der letzte Kilometerstand mit seinem Datum, dann Erkennung, Vorschläge und alles rund ums Buch. Danach das Profil des
 /// Kerns (Abo, Hilfe, Datenschutz, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
@@ -85,36 +85,23 @@ struct MoreView: View {
 
     // MARK: Stand
 
-    /// Letzter Stand im Buch (nie als scheinbar aktueller Tachostand) in der Farbe der letzten Fahrt, daneben freie Straße.
-    /// Tippen führt zu den Fahrzeugen.
+    /// Letzter Stand im Buch in denselben Ziffernfeldern wie beim Ablesen, darunter, von wann er ist (nie als scheinbar
+    /// aktueller Stand). Keine Farbe des Bands: Ein Stand ist keine Fahrt. Tippen führt zu den Fahrzeugen.
     private var stand: some View {
         let vehicle = store.activeVehicle
-        let value: Double? = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
-        let last = store.trips.first { !$0.deleted && $0.vehicleID == store.activeVehicleID }
-        let kind: RoadKind = last.map { RoadKind($0) } ?? .ahead
         return Button { page = .vehicles } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 3) {
-                    RoadBlock(kind: kind).padding(.leading, -14)
-                        .frame(minHeight: 104)
-                        .overlay(alignment: .leading) {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(value.map { T("report.km", $0.odo) } ?? "–")
-                                    .font(.custom("SofiaSans-Regular", size: 40, relativeTo: .largeTitle))
-                                Text(TripText.vehicle(vehicle)).weg(.note)
-                            }
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .foregroundStyle(kind.ink)
-                            .padding(.leading, W.margin)
-                            .padding(.trailing, 14)
-                        }
-                    RoadBlock(kind: .ahead).padding(.trailing, -14).frame(width: 90, height: 104)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Text(TripText.vehicle(vehicle)).weg(.bodyStrong).foregroundStyle(W.fg)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    WegChevron()
                 }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                Text(sinceText).wegNote().wegMargin()
+                DigitRow(value: store.latestStand(vehicleID: store.activeVehicleID)?.value)
+                Text(standText).wegNote()
                 if vehicle?.plate.trimmed.isEmpty ?? true {
-                    Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.acText).wegMargin()
+                    Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.acText)
                 }
             }
             .contentShape(Rectangle())
@@ -122,16 +109,22 @@ struct MoreView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("more.vehicle.switch"))
+        .wegMargin()
         .padding(.top, 12)
         .padding(.bottom, 10)
-        .clipped()
     }
 
-    /// „Letzter Stand, seit 30. November im Buch“: erste Zeile des Buchs.
-    private var sinceText: String {
+    /// „Stand vom 22. Dezember, Buch seit 30. November“: Datum des Stands und erste Zeile des Buchs.
+    private var standText: String {
         guard let first = store.chain.entries.first?.date else { return T("more.since.none") }
-        let sameYear: Bool = Calendar.current.isDate(first, equalTo: WegClock.now, toGranularity: .year)
-        return T("more.since", sameYear ? first.dayMonthName : first.dayYear)
+        let began: String = T("more.began", dayText(first))
+        guard let stand = store.latestStand(vehicleID: store.activeVehicleID) else { return began.capitalizedFirst }
+        return T("more.stand", dayText(Date(timeIntervalSince1970: stand.time))) + ", " + began
+    }
+
+    private func dayText(_ date: Date) -> String {
+        let sameYear: Bool = Calendar.current.isDate(date, equalTo: WegClock.now, toGranularity: .year)
+        return sameYear ? date.dayMonthName : date.dayYear
     }
 
     // MARK: Zeilen

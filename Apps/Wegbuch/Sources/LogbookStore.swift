@@ -120,6 +120,9 @@ final class LogbookStore {
             .sorted { $0.startTime > $1.startTime }
     }
 
+    /// Fahrten für das Band: Eingetragene, die noch zurückgenommen werden können, haben schon ihre Farbe.
+    var roadTrips: [Trip] { pending.showing(trips) }
+
     var readings: [OdometerReading] {
         items.values.compactMap(\.reading)
             .filter { !($0.deleted ?? false) }
@@ -196,6 +199,11 @@ final class LogbookStore {
 
     func suggestedOdoStart(vehicleID: String) -> Double? {
         Rules.suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID)
+    }
+
+    /// Letzter Stand im Buch und sein Zeitpunkt.
+    func latestStand(vehicleID: String) -> (value: Double, time: Double)? {
+        Rules.latestStand(trips: trips, readings: readings, vehicleID: vehicleID)
     }
 
     /// Neue Fahrten im Monat für die Gratis-Grenze. Es zählt der Tag des Eintrags, nicht der Tag der Fahrt.
@@ -347,7 +355,7 @@ final class LogbookStore {
         return count
     }
 
-    /// Schreibt die wartenden Einordnungen als Korrekturzeilen „Eingeordnet“ (nach 5 Sekunden oder beim Verlassen der App).
+    /// Schreibt die wartenden Einordnungen als Korrekturzeilen „Eingeordnet“ (nach 5 Sekunden, beim Verlassen des Eingangs oder der App).
     @discardableResult
     func commitPending(now: Date = WegClock.now) -> Int {
         pendingTask?.cancel()

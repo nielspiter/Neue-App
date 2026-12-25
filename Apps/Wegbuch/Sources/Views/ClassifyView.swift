@@ -21,6 +21,8 @@ struct ClassifyView: View {
     /// Start und Ziel fehlten beim Öffnen; die Felder bleiben dann stehen, auch wenn sie ausgefüllt sind.
     @State private var asksFrom = false
     @State private var asksTo = false
+    /// Der Reisezweck fehlte beim Öffnen: Auswahl zum Antippen zeigen (sie bleibt stehen, damit nichts springt).
+    @State private var asksReason = false
     /// In diesem Durchgang übersprungene Fahrten: bleiben offen im Eingang.
     @State private var skipped: Set<UUID> = []
     @State private var saveFailed = false
@@ -79,7 +81,7 @@ struct ClassifyView: View {
                 Text(TripText.when(draft)).wegNote()
             }
             .wegMargin()
-            RoadStrip(draft, in: store.trips)
+            RoadStrip(draft, in: store.roadTrips)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 4)
@@ -106,9 +108,12 @@ struct ClassifyView: View {
         // Reihenfolge und Zahl der Felder bleiben beim Tippen gleich. So springt nichts.
         VStack(alignment: .leading, spacing: 0) {
             if purpose == .business {
+                Text(missing.isEmpty ? T("classify.tax") : T("classify.needs")).wegSection().padding(.bottom, 2)
                 field(.reason, T("field.reason"), text: $draft.reason, prompt: T("field.reason.ask"), missing: missing.contains(.reason))
-                SuggestionChips(items: reasonChips) { draft.reason = $0; focus = nil }
-                    .padding(.vertical, 10)
+                if asksReason || focus == .reason {
+                    SuggestionChips(items: reasonChips) { draft.reason = $0; focus = nil }
+                        .padding(.vertical, 10)
+                }
                 field(.partner, T("field.partner"), text: $draft.partner, prompt: T("classify.field.empty"), missing: missing.contains(.partner))
                 let partners: [String] = partnerChips
                 if !partners.isEmpty {
@@ -130,7 +135,7 @@ struct ClassifyView: View {
             if let gps = odoProposal { gpsRow(gps) }
             WegRow(T("classify.allDetails"), line: false) { showEditor = true }
         }
-        .padding(.top, 8)
+        .padding(.top, purpose == .business ? 18 : 8)
     }
 
     private func field(_ id: Field, _ title: String, text: Binding<String>, prompt: String, missing: Bool) -> some View {
@@ -226,6 +231,7 @@ struct ClassifyView: View {
     private func prefill() {
         asksFrom = draft.from.trimmed.isEmpty
         asksTo = draft.to.trimmed.isEmpty
+        defer { asksReason = draft.reason.trimmed.isEmpty }
         guard draft.purpose == nil else { return }
         let suggestion = store.suggestion(for: draft)
         if draft.reason.isEmpty { draft.reason = suggestion.reason }

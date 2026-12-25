@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fahrten“: der Monat als senkrechtes Band. Jede Fahrt ist ein Stück, so lang wie ihre Kilometer; wo Kilometer fehlen,
-/// bleibt ein Loch und lässt sich dort schließen.
+/// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein Stück, so lang wie ihre
+/// Kilometer, und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
+/// dort schließen.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
     @Binding var sheet: Sheet?
@@ -35,7 +36,7 @@ struct TripsView: View {
                         if list.isEmpty {
                             empty.padding(.top, 20)
                         } else {
-                            column(Rules.column(list, gaps: gaps), conflicts: conflicts).padding(.top, 26)
+                            column(Rules.chain(Rules.column(list, gaps: gaps)), conflicts: conflicts).padding(.top, 18)
                         }
                     }
                     .wegMargin()
@@ -141,16 +142,37 @@ struct TripsView: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    private func column(_ steps: [RoadStep], conflicts: Set<UUID>) -> some View {
+    /// Breite des Bands; so breit, dass ein sechsstelliger Stand darüber passt.
+    private var trackWidth: CGFloat { large ? 14 : 52 }
+
+    private func column(_ items: [ChainItem], conflicts: Set<UUID>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
-                switch step {
-                case .trip(let trip): tripRow(trip, conflict: conflicts.contains(trip.id))
-                case .gap(let gap): gapRow(gap)
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                switch item {
+                case .stand(let value): standRow(value)
+                case .step(.trip(let trip)): tripRow(trip, conflict: conflicts.contains(trip.id))
+                case .step(.gap(let gap)): gapRow(gap)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Kilometerstand als Marke zwischen zwei Stücken, zugleich die Trennlinie.
+    private func standRow(_ value: Double?) -> some View {
+        HStack(spacing: 16) {
+            if let value {
+                Text(value.odo).weg(.small).foregroundStyle(W.mute)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: trackWidth, alignment: .leading)
+            } else {
+                Color.clear.frame(width: trackWidth, height: 1)
+            }
+            WegRule()
+        }
+        // Vorgelesen wird der Stand bei der Fahrt.
+        .accessibilityHidden(true)
     }
 
     /// Höhe eines Stücks: 3,3 pt je Kilometer, nie zu klein für zwei Zeilen und nie länger als ein Drittel des Bildschirms.
@@ -158,11 +180,10 @@ struct TripsView: View {
 
     private func track<Block: View, Words: View>(km: Double, @ViewBuilder block: () -> Block, @ViewBuilder words: () -> Words) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            block().frame(width: large ? 14 : 44)
+            block().frame(width: trackWidth)
             words()
-                .padding(.vertical, 9)
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, minHeight: Self.height(km: km), alignment: .leading)
-                .overlay(alignment: .top) { WegRule() }
         }
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
@@ -191,19 +212,21 @@ struct TripsView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: large ? .leading : .trailing, spacing: 3) {
-                        Text(TripText.km(trip)).weg(.cellFigure).foregroundStyle(ink)
-                        if let end = trip.odoEnd { Text(end.odo).weg(.note).foregroundStyle(W.mute) }
-                    }
-                    .fixedSize()
+                    Text(TripText.km(trip)).weg(.cellFigure).foregroundStyle(ink).fixedSize()
                 }
                 .multilineTextAlignment(.leading)
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(trip.deleted ? "" : RoadKind(trip).spoken)
+        .accessibilityValue(trip.deleted ? "" : spoken(trip))
         .accessibilityHint(T("trips.row.hint"))
+    }
+
+    /// Bedeutung und Stände zum Vorlesen: „Geschäftlich, 84.131 bis 84.155“.
+    private func spoken(_ trip: Trip) -> String {
+        guard let start = trip.odoStart, let end = trip.odoEnd else { return RoadKind(trip).spoken }
+        return RoadKind(trip).spoken + ", " + T("range", start.odo, end.odo)
     }
 
     /// Fehlende Kilometer: ein Loch im Band, daneben „13 km fehlen“ und der Knopf, sie nachzutragen.
@@ -213,13 +236,10 @@ struct TripsView: View {
             RoadBlock(kind: .hole)
         } words: {
             layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
-                    Text(T("range", gap.fromKm.odo, gap.toKm.odo)).wegNote()
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
+                Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityValue(T("range", gap.fromKm.odo, gap.toKm.odo))
                 Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
                     .buttonStyle(WegSmallButtonStyle(ink: W.acText))
                     .lineLimit(1)

@@ -128,7 +128,7 @@ struct RecordSheet: View {
         sofar.odoEnd = backwards ? nil : odo
         sofar.endTime = WegClock.now.timeIntervalSince1970
         return WegPage(T("plus.record.stop"), note: T("inbox.head.running", running.start.timeShort), onLeave: { dismiss() }) {
-            RoadStrip(sofar, in: store.trips).padding(.top, 16)
+            RoadStrip(sofar, in: store.roadTrips, kind: .running).padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("odo.ask")).wegSection().padding(.top, 18)
                 DigitCells(value: $odo, caption: T("field.odoEnd")).padding(.top, 10)
@@ -212,7 +212,7 @@ struct SplitTripView: View {
 
     var body: some View {
         WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip), onLeave: { dismiss() }) {
-            RoadStrip(trip, in: store.trips).padding(.top, 16)
+            RoadStrip(trip, in: store.roadTrips).padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
                 OdometerField(title: T("split.km"), value: $km, missing: km == nil)
                 WegField(T("split.time")) {

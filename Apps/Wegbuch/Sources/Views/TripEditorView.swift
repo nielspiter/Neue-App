@@ -222,11 +222,11 @@ struct TripEditorView: View {
     @ViewBuilder
     private var strip: some View {
         if case .gap(let a, let b) = mode {
-            let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.trips, vehicleID: trip.vehicleID)
+            let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, vehicleID: trip.vehicleID)
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(b - a), km: b - a,
                       start: a, end: b, target: trip.purpose, filled: filled)
         } else {
-            RoadStrip(draft, in: store.trips)
+            RoadStrip(draft, in: store.roadTrips)
         }
     }
 
@@ -598,7 +598,7 @@ struct TripEditorView: View {
         guard gapDays == nil else { return }
         let hint = Rules.gapHint(from: a, to: b, trips: store.trips, vehicleID: store.drivingVehicleID, activeID: store.activeVehicleID)
         trip.vehicleID = hint.vehicleID
-        neighbours = Rules.roadAround(gapFrom: a, to: b, in: store.trips, vehicleID: hint.vehicleID)
+        neighbours = Rules.roadAround(gapFrom: a, to: b, in: store.roadTrips, vehicleID: hint.vehicleID)
         gapFrom = hint.start
         gapTo = hint.end
         if trip.from.isEmpty { trip.from = hint.start }

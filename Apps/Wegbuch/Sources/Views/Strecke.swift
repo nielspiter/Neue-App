@@ -13,6 +13,7 @@ extension RoadKind {
         case .open: return W.ac2
         case .hole: return W.bg
         case .ahead: return W.ahead
+        case .running: return W.acTint
         }
     }
 
@@ -22,6 +23,7 @@ extension RoadKind {
         case .booked: return W.onLight
         case .open: return W.onAc2
         case .hole, .ahead: return W.fg
+        case .running: return W.acText
         }
     }
 
@@ -32,11 +34,12 @@ extension RoadKind {
         case .open: return T("road.open")
         case .hole: return T("road.hole")
         case .ahead: return T("road.ahead")
+        case .running: return T("road.running")
         }
     }
 }
 
-/// Ein Stück des Bands: gefüllt oder, wo Kilometer fehlen, leer mit Rand.
+/// Ein Stück des Bands: gefüllt; wo Kilometer fehlen, leer mit Rand; die laufende Fahrt blau umrandet.
 struct RoadBlock: View {
     let kind: RoadKind
     var corner: CGFloat = W.corner
@@ -44,7 +47,10 @@ struct RoadBlock: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         shape.fill(kind.fill)
-            .overlay { if kind == .hole { shape.strokeBorder(W.hole, lineWidth: 2) } }
+            .overlay {
+                if kind == .hole { shape.strokeBorder(W.hole, lineWidth: 2) }
+                if kind == .running { shape.strokeBorder(W.ac, lineWidth: 2) }
+            }
             .accessibilityHidden(true)
     }
 }
@@ -89,6 +95,8 @@ struct RoadStrip: View {
     var target: Purpose?
     /// … sobald das hier wahr wird (mit `withAnimation`).
     var filled = false
+    /// Kilometer der Fahrt davor, wenn sie gerade eingetragen wurde: Ihr Stück bleibt dann breit und in ihrer Farbe sichtbar.
+    var bookedLabel: String?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -101,23 +109,40 @@ struct RoadStrip: View {
     private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let width: CGFloat = large ? max(Self.width(km: km), 240) : Self.width(km: km)
+        let full: CGFloat = large ? max(Self.width(km: km), 240) : Self.width(km: km)
+        // Neben dem breiten Nachbarn bleibt rechts noch ein Stück der nächsten Fahrt zu sehen.
+        let width: CGFloat = bookedLabel == nil ? full : min(full, 220)
+        let left: CGFloat = bookedLabel == nil ? W.margin - 3 : 98
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 3) {
                 Group {
                     if let before { RoadBlock(kind: before).padding(.leading, -14) } else { Color.clear }
                 }
-                .frame(width: W.margin - 3)
+                .overlay(alignment: .leading) { bookedWords }
+                .frame(width: left)
                 piece.frame(width: width)
                 RoadBlock(kind: after).padding(.trailing, -14)
             }
             .frame(height: large ? 96 : 104)
             .clipped()
-            if showsStands { stands(width) }
+            if showsStands { stands(width, left: left) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(spoken)
+    }
+
+    @ViewBuilder
+    private var bookedWords: some View {
+        if let bookedLabel, let before {
+            Text(bookedLabel)
+                .font(.custom("SofiaSans-Regular", fixedSize: 22))
+                .foregroundStyle(before.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.leading, W.margin)
+                .padding(.trailing, 6)
+        }
     }
 
     private var piece: some View {
@@ -143,7 +168,7 @@ struct RoadStrip: View {
     }
 
     @ViewBuilder
-    private func stands(_ width: CGFloat) -> some View {
+    private func stands(_ width: CGFloat, left: CGFloat) -> some View {
         if large {
             if let start {
                 Text(end.map { T("range", start.odo, $0.odo) } ?? start.odo).wegNote().wegMargin()
@@ -159,7 +184,7 @@ struct RoadStrip: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(width: width)
-            .padding(.leading, W.margin)
+            .padding(.leading, left + 3)
         }
     }
 
@@ -170,11 +195,13 @@ struct RoadStrip: View {
 }
 
 extension RoadStrip {
-    /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn.
-    init(_ trip: Trip, in trips: [Trip], target: Purpose? = nil, filled: Bool = false) {
+    /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
+    /// eingetragene Fahrt direkt davor.
+    init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil) {
         let around = Rules.roadAround(trip, in: trips)
-        self.init(before: around.before, main: RoadKind(trip), after: around.after, label: TripText.km(trip),
-                  km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, target: target, filled: filled)
+        self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
+                  km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, target: target, filled: filled,
+                  bookedLabel: booked.map { TripText.km($0) })
     }
 }
 
@@ -244,7 +271,7 @@ struct RoadRows: View {
                 }
             }
         }
-        .frame(height: 32)
+        .frame(height: 28)
     }
 
     /// „14. bis 20.“, für die laufende Woche „ab 21.“, in der Jahresansicht der Monat.
@@ -275,6 +302,13 @@ enum OdoText {
         return String(Int(value.rounded()))
     }
 
+    /// Fertiger Wert mit Tausenderpunkt wie überall sonst, beim Tippen nur die Ziffern.
+    static func shown(_ value: Double?, grouped: Bool) -> String {
+        let plain: String = text(value)
+        guard grouped, let whole = Double(plain) else { return plain }
+        return whole.odo
+    }
+
     /// Felder für den Tachostand: sechs, solange getippt wird oder nichts da ist (Platz für 100.000 km und mehr), sonst
     /// genau so viele wie Ziffern, höchstens sieben.
     static func cells(_ value: Double?, typing: Bool) -> [Character?] {
@@ -288,11 +322,14 @@ enum OdoText {
 struct DigitField: View {
     @Binding var value: Double?
     var prompt: Text
+    /// Mit Tausenderpunkt zeigen (solange niemand tippt).
+    var grouped: Bool
     @State private var text = ""
 
-    init(value: Binding<Double?>, prompt: Text = Text(verbatim: "0")) {
+    init(value: Binding<Double?>, prompt: Text = Text(verbatim: "0"), grouped: Bool = false) {
         self._value = value
         self.prompt = prompt
+        self.grouped = grouped
     }
 
     var body: some View {
@@ -300,13 +337,14 @@ struct DigitField: View {
             .keyboardType(.numberPad)
             .onChange(of: text) { _, new in
                 let clean = OdoText.clean(new)
-                if clean != new { text = clean }
+                if !grouped && clean != new { text = clean }
                 // Ein Stand mit Nachkommastelle (aus der Route) bleibt genau, solange niemand etwas anderes eintippt.
                 if OdoText.value(clean) != value?.rounded() { value = OdoText.value(clean) }
             }
             .onChange(of: value, initial: true) { _, new in
-                if OdoText.value(text) != new?.rounded() { text = OdoText.text(new) }
+                if OdoText.value(text) != new?.rounded() { text = OdoText.shown(new, grouped: grouped) }
             }
+            .onChange(of: grouped) { _, now in text = OdoText.shown(value, grouped: now) }
     }
 }
 
@@ -329,7 +367,7 @@ struct DigitCells: View {
         ZStack {
             HStack(spacing: 6) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, digit in
-                    cell(digit, active: index == next)
+                    DigitCell(digit: digit, height: height, active: index == next)
                 }
             }
             .contentShape(Rectangle())
@@ -344,8 +382,32 @@ struct DigitCells: View {
         }
         .frame(height: height)
     }
+}
 
-    private func cell(_ digit: Character?, active: Bool) -> some View {
+/// Der Tachostand nur zum Lesen, in denselben Feldern.
+struct DigitRow: View {
+    let value: Double?
+    var height: CGFloat = 64
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Array(OdoText.cells(value, typing: false).enumerated()), id: \.offset) { _, digit in
+                DigitCell(digit: digit, height: height)
+            }
+        }
+        .frame(height: height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value.map { T("report.km", $0.odo) } ?? "–")
+    }
+}
+
+/// Eine Stelle des Tachostands.
+private struct DigitCell: View {
+    let digit: Character?
+    let height: CGFloat
+    var active = false
+
+    var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Text(verbatim: digit.map { String($0) } ?? " ")
             .font(.custom("SofiaSans-Regular", fixedSize: height * 0.68))

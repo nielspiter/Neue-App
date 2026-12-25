@@ -12,6 +12,8 @@ enum RoadKind: Equatable, Hashable, Sendable {
     case hole
     /// Noch nicht gefahren oder noch frei.
     case ahead
+    /// Fahrt läuft gerade; es fehlt noch nichts.
+    case running
 
     /// Bedeutung einer Fahrt: Erst wenn keine Pflichtangabe mehr fehlt, bekommt sie die Farbe ihrer Fahrtart.
     init(_ trip: Trip) {
@@ -36,6 +38,13 @@ enum RoadStep: Equatable, Sendable {
         case .gap: return .hole
         }
     }
+}
+
+/// Was in „Fahrten“ untereinander steht: Tachostände als Marken und dazwischen Fahrten oder Lücken.
+enum ChainItem: Equatable, Sendable {
+    /// `nil` = kein Stand bekannt, nur die Trennlinie.
+    case stand(Double?)
+    case step(RoadStep)
 }
 
 /// Eine Zeile im Bericht: eine Woche oder ein Monat.
@@ -90,6 +99,47 @@ extension Rules {
             if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) { result.append(.gap(gap)) }
         }
         return result
+    }
+
+    /// Kette der Kilometerstände, neueste oben: Zwischen zwei anschließenden Fahrten steht ihr gemeinsamer Stand nur einmal.
+    /// Passen zwei Fahrten nicht zusammen, stehen beide Stände da.
+    static func chain(_ steps: [RoadStep]) -> [ChainItem] {
+        var result: [ChainItem] = []
+        /// Zuletzt gesetzte Marke, solange nichts darunter steht.
+        var mark: Double?
+        for step in steps {
+            let top: Double?
+            let bottom: Double?
+            switch step {
+            case .trip(let trip):
+                top = trip.deleted ? nil : trip.odoEnd
+                bottom = trip.deleted ? nil : trip.odoStart
+            case .gap(let gap):
+                top = gap.toKm
+                bottom = gap.fromKm
+            }
+            // Verglichen wird, was zu lesen ist (ganze Kilometer).
+            if mark == nil || (top != nil && top?.rounded() != mark?.rounded()) { result.append(.stand(top)) }
+            result.append(.step(step))
+            mark = bottom
+            if let bottom { result.append(.stand(bottom)) }
+        }
+        return result
+    }
+
+    /// Die Fahrt direkt davor im Band; `nil`, wenn dort eine Lücke ist oder das Band beginnt.
+    static func tripBefore(_ trip: Trip, in trips: [Trip]) -> Trip? {
+        var last: Trip?
+        for step in road(trips, vehicleID: trip.vehicleID) {
+            switch step {
+            case .trip(let other):
+                if other.id == trip.id { return last }
+                last = other
+            case .gap:
+                last = nil
+            }
+        }
+        return nil
     }
 
     /// Nachbarn einer Fahrt im Band. Der Entwurf ersetzt die gespeicherte Fassung; nach der letzten Fahrt ist die Straße frei.
