@@ -23,6 +23,7 @@ struct JourneyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                PageTitle(T("journey.road")).padding(.bottom, -8)
                 current
                 stages
                 phaseTip
@@ -33,11 +34,11 @@ struct JourneyView: View {
                 }
             }
             .padding(.horizontal, Metric.margin)
-            .padding(.vertical, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .background(Tone.ground.ignoresSafeArea())
-        .navigationTitle(T("journey.road"))
-        .navigationBarTitleDisplayMode(.large)
+        .subpage(T("journey.road"))
     }
 
     // MARK: Laufende Etappe
@@ -132,7 +133,7 @@ private struct StageBox: View {
     private var spacing: CGFloat { goal <= 7 ? 6 : 4 }
 
     var body: some View {
-        LunchBox(tiles: [], budget: Double(goal)) { _, _ in
+        LunchBox(tiles: [], budget: Double(goal), style: .light) { _, _ in
             EmptyView()
         } free: { _ in
             grid.padding(10)
@@ -166,10 +167,11 @@ private struct StageBox: View {
 
     /// Fotos des Tages untereinander, in kleinen Fächern nur das der größten Mahlzeit.
     private func filled(_ day: Date) -> some View {
-        let tiles = meals.on(day).tiles.filter { $0.image != nil }
+        let all = meals.on(day).tiles
+        let tiles = all.filter { $0.image != nil }
         let shown = rows == 1 ? Array(tiles.prefix(3)) : Array(tiles.sorted { $0.net > $1.net }.prefix(1))
         return VStack(spacing: 2) {
-            if shown.isEmpty { Tone.plain }
+            if shown.isEmpty { Food.color(for: all.max { $0.net < $1.net }?.name ?? "") }
             ForEach(shown) { tile in
                 Color.clear
                     .overlay {

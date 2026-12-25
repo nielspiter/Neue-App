@@ -210,7 +210,12 @@ struct TodayBox: View {
         .accessibilityLabel(spoken)
     }
 
-    private var tiles: [BoxTile] { meals.tiles }
+    private var tiles: [BoxTile] {
+        var list = meals.tiles
+        // Auf dem Fach, das hinausragt, steht unten der Überstand.
+        if isOver, let index = list.lastIndex(where: { $0.net >= BoxLayout.smallestMeal }) { list[index].captionHeight = 90 }
+        return list
+    }
     private var last: BoxTile? { tiles.last { $0.net >= BoxLayout.smallestMeal } }
 
     /// Das letzte Fach ist zu schmal für die Beschriftung oder die Leere zu eng: Dann steht der Wert unter der Dose.
@@ -291,8 +296,6 @@ struct TodayBox: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-        } else if tile.image == nil {
-            TileName(name: tile.name, size: size)
         }
     }
 

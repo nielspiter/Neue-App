@@ -103,10 +103,10 @@ enum Recipe {
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice([
-                    OnboardingOption("lose", title: T("q.goal.lose"), systemImage: "arrow.down.right"),
-                    OnboardingOption("energy", title: T("q.goal.energy"), systemImage: "bolt.fill"),
-                    OnboardingOption("bloodSugar", title: T("q.goal.bloodSugar"), systemImage: "waveform.path.ecg"),
-                    OnboardingOption("explore", title: T("q.goal.explore"), systemImage: "sparkles")
+                    OnboardingOption("lose", title: T("q.goal.lose")),
+                    OnboardingOption("energy", title: T("q.goal.energy")),
+                    OnboardingOption("bloodSugar", title: T("q.goal.bloodSugar")),
+                    OnboardingOption("explore", title: T("q.goal.explore"))
                 ])
             ),
             OnboardingQuestion(
@@ -144,9 +144,9 @@ enum Recipe {
             OnboardingQuestion(
                 id: "activity", title: T("q.activity.title"),
                 kind: .choice([
-                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub"), systemImage: "chair.lounge.fill"),
-                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub"), systemImage: "figure.walk"),
-                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"), systemImage: "figure.run")
+                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub")),
+                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub")),
+                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"))
                 ])
             ),
             OnboardingQuestion(

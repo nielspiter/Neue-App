@@ -7,9 +7,9 @@
 der eine Tausch dazu. Verlauf: An diesem Tag war es zu viel. Bezahlseite: Vorher wissen, ob es passt.
 
 **Farbe:** Aubergine `#5B2350` (dunkel `#8C4A80`, Schrift-Akzent `#D9A0CF`) auf Weiß bzw. `#0E0D11`. Sonst nur Grau und die Farben des Essens.
-Fach ohne Foto: Flieder `#CFC4D0`. Alle Werte: `Sources/Design/Tone.swift`.
+Fach ohne Foto: ruhige Farben des Essens (`Food`), Flieder `#CFC4D0` nur für Tage im Kalender. Alle Werte: `Sources/Design/Tone.swift`.
 
-**Zeichen:** „≈“ oder Spanne = geschätzt, ohne Zeichen = genau. Helles Fach mit Namen = kein Foto, auch nach einem Tausch.
+**Zeichen:** „≈“ oder Spanne = geschätzt, ohne Zeichen = genau. Beschriftete Farbfelder = kein Foto, auch nach einem Tausch; die Felder sind die Bestandteile.
 
 **Regeln der Dose** (`BoxLayout`): Innenbreite = Budget, Fläche = Gramm netto, Reihenfolge nach Uhrzeit. Bei Überstand wird die Dose kleiner, nicht das Essen.
 
@@ -17,6 +17,7 @@ Fach ohne Foto: Flieder `#CFC4D0`. Alle Werte: `Sources/Design/Tone.swift`.
 - Ampelfarben, Punktzahlen, Ringe, Balken, Prozente, Flammen, Verläufe hinter Text (außer der Beschriftung auf Fotos).
 - Aussagen über den Körper („Ketose“), Lob und Tadel für Essen, Kalorien bei Hinweis auf eine Essstörung.
 - „Passt“ behaupten, wenn es am oberen Ende der Schätzung nicht passt: dann „Passt wahrscheinlich“.
-- Erfundene Bilder. Nach einem Tausch steht statt des alten Fotos ein helles Fach mit dem Namen der neuen Zutat.
+- Erfundene Bilder. Nach einem Tausch stehen statt des alten Fotos die Bestandteile als Farbfelder. Nur das
+  mitgelieferte Beispiel zeigt ein echtes Foto des neuen Gerichts, benannt als Beispielfoto.
 - Kartenstapel und Symbole ohne Aufgabe; mehr als ein Hauptknopf je Seite.
 - Hinweise zu Medikamenten, Schwangerschaft und Essstörung verstecken: Sie stehen direkt unter der Dose.

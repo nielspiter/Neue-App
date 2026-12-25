@@ -23,9 +23,11 @@ struct ProfileScreen: View {
             }
             // Zeilen und Dose stehen auf derselben Kante; die Zeile der Dose ist breiter als sie, damit ihr Schatten Platz hat.
             .contentMargins(.horizontal, 4, for: .scrollContent)
+            .contentMargins(.top, 8, for: .scrollContent)
             .scrollContentBackground(.hidden)
-            .background(Tone.ground.ignoresSafeArea())
+            .pageGround()
             .navigationTitle(T("tab.profile"))
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showHelp) { HelpSheet() }
         }
     }
@@ -44,15 +46,21 @@ struct ProfileScreen: View {
         Haptics.tick()
     }
 
-    @ViewBuilder
+    /// Titel auf derselben Kante wie auf „Heute“ und „Verlauf“, darunter die Dose.
     private var boxSection: some View {
-        if let plan = planStore.plan {
-            Section {
+        Section {
+            PageTitle(T("tab.profile"))
+                .listRowInsets(EdgeInsets(top: 0, leading: Metric.margin - 4, bottom: 4, trailing: Metric.margin - 4))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            if let plan = planStore.plan {
                 budgetBox(plan)
-                    .listRowInsets(EdgeInsets(top: 8, leading: Metric.margin - 4, bottom: 34, trailing: Metric.margin - 4))
+                    .listRowInsets(EdgeInsets(top: 8, leading: Metric.margin - 4, bottom: 30, trailing: Metric.margin - 4))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-            } footer: {
+            }
+        } footer: {
+            if let plan = planStore.plan {
                 Text(plan.pregnancyCaution ? T("profile.budget.pregnant") : T("profile.budget.footer"))
             }
         }
@@ -60,7 +68,7 @@ struct ProfileScreen: View {
 
     private func budgetBox(_ plan: KetoPlan) -> some View {
         let range = limits(plan)
-        return LunchBox(tiles: [], budget: plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
+        return LunchBox(tiles: [], budget: plan.netCarbBudget, style: .light) { _, _ in EmptyView() } free: { _ in
             VStack(spacing: 2) {
                 HStack(spacing: 18) {
                     stepButton("minus", isOn: plan.netCarbBudget > range.lowerBound) { changeBudget(by: -5) }
@@ -79,7 +87,7 @@ struct ProfileScreen: View {
             .minimumScaleFactor(0.5)
             .padding(.horizontal, 14)
         }
-        .frame(height: 200)
+        .frame(height: 180)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("profile.budget"))

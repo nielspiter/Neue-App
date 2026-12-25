@@ -315,6 +315,7 @@
 "result.on.label" = "%@, vom Etikett";
 "result.instead" = "%@ statt %@";
 "result.insteadOf" = "statt %@";
+"result.samplePhoto" = "%@, Beispielfoto";
 "result.swapped" = "%@, mit %@";
 "result.instead.many" = "%d Tausche";
 "result.asIs" = "So eintragen";
@@ -358,6 +359,7 @@
 "month.fits" = "im Budget";
 "month.over" = "mehr als geplant";
 "month.none" = "nichts eingetragen";
+"month.today" = "heute, zählt ab morgen";
 
 /* Etappen */
 "journey.next" = "Nächste Etappe: %d Tage im Budget";
@@ -398,11 +400,10 @@
 "paywall.renews.month" = "Verlängert sich jeden Monat, bis du kündigst. Das geht bis 24 Stunden vorher in den iPhone-Einstellungen.";
 "paywall.reminder" = "Wir erinnern dich an Tag %d.";
 "paywall.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d.";
-"paywall.example.bowl" = "Beispiel: Falafel-Bowl, 43–79 g";
-"paywall.example.new" = "Halloumi";
-"paywall.example.fits" = "Mit Halloumi statt Falafel passt es";
-"paywall.example.less" = "etwa 45 g weniger";
-"paywall.example.a11y" = "Beispiel: Eine Falafel-Bowl mit 43 bis 79 Gramm passt nicht in die Dose. Mit Halloumi statt Falafel, etwa 45 Gramm weniger, passt sie.";
+"paywall.example.dish" = "Beispiel: Spaghetti Bolognese, 37–55 g";
+"paywall.example.fits" = "Mit Grünkohlsalat statt Spaghetti passt es";
+"paywall.example.less" = "etwa 37 g weniger";
+"paywall.example.a11y" = "Beispiel: Spaghetti Bolognese mit 37 bis 55 Gramm passen nicht in die Dose. Mit Grünkohlsalat statt Spaghetti, etwa 37 Gramm weniger, passt es.";
 
 /* Plan */
 "plan.levels.title" = "So viel passt in einen Tag";
@@ -433,9 +434,14 @@
 "today.longpress" = "Tippen bearbeitet. Lange drücken: noch einmal eintragen oder löschen.";
 
 /* Beispieldaten für Bildschirmfotos */
-"seed.eggs" = "Spiegeleier mit Kräutern";
-"seed.chicken" = "Gegrillte Hähnchenschenkel";
-"seed.salad" = "Gemüsesalat mit Ei";
+"seed.eggs" = "Spiegeleier mit Paprikapulver";
+"seed.chicken" = "Hähnchen mit Grünkohl";
+"seed.salad" = "Grünkohlsalat mit Ei";
 "seed.tofu" = "Tofu-Pfanne";
-"seed.pasta" = "Nudeln mit Bolognese";
+"seed.pasta" = "Spaghetti Bolognese";
 "seed.coffee" = "Kaffee mit Sahne";
+"seed.bowl" = "Bowl, mit Halloumi";
+"seed.part.halloumi" = "Halloumi, gegrillt";
+"seed.part.greens" = "Gurke und Salat";
+"seed.part.tomato" = "Tomaten";
+"seed.part.chickpeas" = "Kichererbsen";

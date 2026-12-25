@@ -93,7 +93,7 @@ struct BoxSizeView: View {
 struct ReadyBox: View {
     var body: some View {
         let budget = KetoPlan.make(from: OnboardingStore.load()).netCarbBudget
-        LunchBox(tiles: [], budget: budget) { _, _ in
+        LunchBox(tiles: [], budget: budget, style: .light) { _, _ in
             EmptyView()
         } free: { _ in
             VStack(spacing: 2) {

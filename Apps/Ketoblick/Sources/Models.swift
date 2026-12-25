@@ -21,10 +21,13 @@ final class KetoMeal {
     @Attribute(.externalStorage) var photo: Data?
     /// Das Foto zeigt noch das Essen vor dem Tausch (auch bei einem wiederholten Eintrag).
     var photoIsOutdated: Bool = false
+    /// Das Foto zeigt das Gericht nach dem Tausch (heute nur im mitgelieferten Beispiel).
+    var photoShowsSwap: Bool = false
     var itemsData: Data?
 
     init(date: Date = .now, name: String, macros: KetoMacros, confidence: String = "manual",
-         swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, photoIsOutdated: Bool = false, items: [KetoItem] = []) {
+         swapsUsed: Int = 0, carbsSaved: Double = 0, photo: Data? = nil, photoIsOutdated: Bool = false,
+         photoShowsSwap: Bool = false, items: [KetoItem] = []) {
         self.date = date
         self.name = name
         self.netCarbs = macros.netCarbs
@@ -37,6 +40,7 @@ final class KetoMeal {
         self.carbsSaved = carbsSaved
         self.photo = photo
         self.photoIsOutdated = photoIsOutdated
+        self.photoShowsSwap = photoShowsSwap
         self.itemsData = try? JSONEncoder().encode(items)
     }
 
@@ -49,8 +53,8 @@ final class KetoMeal {
         KetoMacros(netCarbs: netCarbs, fiber: fiber, protein: protein, fat: fat, kcal: kcal)
     }
 
-    /// Nach einem Tausch zeigt die Dose das alte Foto nicht mehr, sondern ein helles Fach mit dem Namen.
-    var showsOldFood: Bool { photoIsOutdated || swapsUsed > 0 }
+    /// Nach einem Tausch zeigt die Dose das alte Foto nicht mehr, sondern die Bestandteile.
+    var showsOldFood: Bool { !photoShowsSwap && (photoIsOutdated || swapsUsed > 0) }
 
     /// KI-Schätzung vom Foto oder aus der Beschreibung (nicht Etikett, nicht selbst eingetragen).
     var isEstimate: Bool { ["low", "medium", "high"].contains(confidence) }
@@ -64,7 +68,7 @@ final class KetoMeal {
     /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
     func repeated(at date: Date = .now) -> KetoMeal {
         KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
-                 photo: photo, photoIsOutdated: showsOldFood, items: items)
+                 photo: photo, photoIsOutdated: showsOldFood, photoShowsSwap: photoShowsSwap, items: items)
     }
 }
 
@@ -166,10 +170,12 @@ struct KetoSwap: Codable, Equatable, Hashable {
     /// Kurze Namen für Überschrift und Foto (höchstens zwei Wörter). Fehlen sie, gelten die langen.
     var itemShort: String? = nil
     var swapShort: String? = nil
+    /// Nur im mitgelieferten Beispiel: Foto des Gerichts nach dem Tausch. Die KI liefert das Feld nie.
+    var samplePhoto: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case item, swapTo = "swap_to", newNetCarbs = "new_net_carbs_g", reason
-        case itemShort = "item_short", swapShort = "swap_short"
+        case itemShort = "item_short", swapShort = "swap_short", samplePhoto = "sample_photo"
     }
 
     var oldName: String { Self.short(itemShort) ?? item }
@@ -203,6 +209,8 @@ extension KetoAnalysis {
             item.kcal = max(item.kcal - saved * 4, 0)
             item.netCarbs = newCarbs
             item.mainCarbSource = false
+            // Der Grund der Schätzung galt dem alten Bestandteil.
+            item.basis = ""
             result[itemIndex] = item
         }
         return result.enumerated().filter { !excluded.contains($0.offset) }.map { entry in

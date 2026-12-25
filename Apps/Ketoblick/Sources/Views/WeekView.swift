@@ -99,7 +99,7 @@ struct WeekView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            LunchBox(tiles: [], budget: budget)
+            LunchBox(tiles: [], budget: budget, style: .light)
                 .frame(height: 170)
                 .accessibilityHidden(true)
             SectionTitle(T("week.empty.title"))
@@ -305,7 +305,8 @@ struct WeekBoxes: View {
     }
 }
 
-/// Letzte fünf Wochen als Kalender: ein Feld je Tag. Gefüllt = passte, dunkel = mehr als geplant, nur umrandet = nichts eingetragen.
+/// Letzte fünf Wochen als Kalender: ein Feld je Tag. Gefüllt = passte, dunkel = mehr als geplant, nur umrandet = nichts eingetragen,
+/// kräftig umrandet = heute, noch nicht gezählt.
 struct MonthView: View {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
@@ -319,22 +320,26 @@ struct MonthView: View {
         let days = summaries
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                if let line = resultLine(days) {
-                    Text(line).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    PageTitle(T("month.title"))
+                    if let line = resultLine(days) {
+                        Text(line).font(.body).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 calendar(days)
                 VStack(alignment: .leading, spacing: 10) {
                     legend(T("month.fits"), fill: Tone.plain, isRing: false)
                     legend(T("month.over"), fill: Tone.accent, isRing: false)
+                    if days.last?.hasMeals ?? false { legend(T("month.today"), fill: .clear, isRing: true, ring: Tone.ink) }
                     legend(T("month.none"), fill: .clear, isRing: true)
                 }
             }
             .padding(.horizontal, Metric.margin)
-            .padding(.vertical, 12)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .background(Tone.ground.ignoresSafeArea())
-        .navigationTitle(T("month.title"))
-        .navigationBarTitleDisplayMode(.large)
+        .subpage(T("month.title"))
     }
 
     /// Tage vom Beginn der ersten Woche bis heute.
@@ -409,13 +414,16 @@ struct MonthView: View {
 
     private func cell(_ day: DaySummary) -> some View {
         let isOver = day.light != .green
+        // Heute zählt noch nicht: nur umrandet, damit die gefüllten Felder zur Zahl oben passen.
+        let isRunning = day.hasMeals && Calendar.current.isDateInToday(day.day)
+        let isFilled = day.hasMeals && !isRunning
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Text(day.day.formatted(.dateTime.day()))
             .fontWeight(.medium)
-            .foregroundStyle(!day.hasMeals ? Tone.mute : isOver ? Color.white : Tone.text)
+            .foregroundStyle(!day.hasMeals ? Tone.mute : isFilled && isOver ? Color.white : Tone.text)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(!day.hasMeals ? Color.clear : isOver ? Tone.accent : Tone.plain, in: shape)
-            .overlay { if !day.hasMeals { shape.strokeBorder(Tone.line, lineWidth: 1.5) } }
+            .background(!isFilled ? Color.clear : isOver ? Tone.accent : Tone.plain, in: shape)
+            .overlay { if !isFilled { shape.strokeBorder(isRunning ? Tone.ink : Tone.line, lineWidth: 1.5) } }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken(day))
     }
@@ -425,11 +433,11 @@ struct MonthView: View {
         return day.hasMeals ? T("month.day.a11y", date, day.netCarbs.whole, day.light.title) : T("month.empty.a11y", date)
     }
 
-    private func legend(_ text: String, fill: Color, isRing: Bool) -> some View {
+    private func legend(_ text: String, fill: Color, isRing: Bool, ring: Color = Tone.line) -> some View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         return HStack(spacing: 10) {
             shape.fill(fill)
-                .overlay { if isRing { shape.strokeBorder(Tone.line, lineWidth: 1.5) } }
+                .overlay { if isRing { shape.strokeBorder(ring, lineWidth: 1.5) } }
                 .frame(width: 22, height: 22)
             Text(text).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
         }

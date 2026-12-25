@@ -247,6 +247,15 @@ extension View {
             }
     }
 
+    /// Unterseite: Der Titel steht im Inhalt auf derselben Kante wie auf „Heute“, die Leiste zeigt nur „Zurück“.
+    func subpage(_ title: String) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            }
+    }
+
     /// Feste Knöpfe unten auf deckendem Grund, darüber läuft der Inhalt weich aus. `isFixed == false` = keine Leiste
     /// (große Schrift: dann stehen die Knöpfe im Inhalt und rollen mit).
     func bottomActions<Actions: View>(isFixed: Bool, @ViewBuilder _ actions: () -> Actions) -> some View {

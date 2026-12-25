@@ -7,8 +7,14 @@ struct BoxTile: Identifiable {
     let id: String
     let name: String
     let net: Double
-    /// `nil` = helles Fach mit Namen: ohne Foto eingetragen, oder das Foto zeigt nach einem Tausch nicht mehr, was gegessen wird.
+    /// `nil` = Fach mit den Bestandteilen: ohne Foto eingetragen, oder das Foto zeigt nach einem Tausch nicht mehr, was gegessen wird.
     var image: UIImage?
+    /// Bestandteile für ein Fach ohne Foto. Leer = nur der Name.
+    var parts: [FoodPart] = []
+    /// Platz für die Beschriftung unten im Fach.
+    var captionHeight: CGFloat = 0
+
+    var food: [FoodPart] { parts.isEmpty ? [FoodPart(name: name, weight: 1)] : parts }
 }
 
 /// Maße der gezeichneten Dose.
@@ -21,6 +27,11 @@ struct BoxStyle {
     var isMini = false
     /// Feste Innenbreite (Verlauf: alle Tage im selben Maßstab).
     var inner: CGFloat?
+    /// Weite des Schattens unter der Dose.
+    var shadow: CGFloat = 13
+
+    /// Leichter Rahmen für Nebenseiten; der volle Rahmen bleibt „Heute“ und der Begrüßung.
+    static let light = BoxStyle(rim: 7, radius: 32, tileRadius: 12, shadow: 7)
 }
 
 /// Die Dose: Innenbreite = Tagesbudget, jedes Fach eine Mahlzeit, Fläche = Netto-Kohlenhydrate. Leere = was noch passt.
@@ -110,9 +121,9 @@ struct LunchBox<Caption: View, Free: View>: View {
                 .scaledToFill()
                 .frame(width: size.width, height: size.height)
         } else {
-            Tone.plain
             // In den schmalen Dosen im Verlauf nur ein ganzer Name, kein einzelner Buchstabe.
-            if style.isMini, size.width >= 55 { TileName(name: tile.name, size: size, fontSize: 11, padding: 6) }
+            FoodFill(parts: tile.food, size: size, fontSize: style.isMini ? 11 : 15, padding: style.isMini ? 6 : 12,
+                     captionHeight: tile.captionHeight, showsNames: !style.isMini || size.width >= 55)
         }
     }
 
@@ -167,7 +178,7 @@ private struct BoxShell: View {
         RoundedRectangle(cornerRadius: style.radius, style: .continuous)
             .fill(LinearGradient(stops: [.init(color: Tone.rimTop, location: 0), .init(color: Tone.accent, location: 0.4)],
                                  startPoint: .top, endPoint: .bottom))
-            .shadow(color: Color(hex: 0x320F2D, opacity: style.isMini ? 0 : 0.24), radius: 13, y: 12)
+            .shadow(color: Color(hex: 0x320F2D, opacity: style.isMini ? 0 : 0.24), radius: style.shadow, y: style.shadow - 1)
     }
 
     private var wall: some View {
@@ -211,19 +222,19 @@ struct TileName: View {
                 .lineLimit(size.height > 100 ? 4 : 2)
                 .minimumScaleFactor(0.8)
                 .multilineTextAlignment(.leading)
-                .foregroundStyle(Tone.text)
+                .foregroundStyle(Food.ink)
                 .padding(padding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else if let letter = name.first {
             Text(String(letter).uppercased())
                 .font(.system(size: fontSize, weight: .semibold))
-                .foregroundStyle(Tone.text)
+                .foregroundStyle(Food.ink)
                 .fixedSize()
         }
     }
 }
 
-/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto dunkle Schrift auf Flieder.
+/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto dunkle Schrift auf den Farben des Essens.
 struct TileCaption<Content: View>: View {
     private let padding: CGFloat
     private let onPhoto: Bool
@@ -237,7 +248,7 @@ struct TileCaption<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .foregroundStyle(onPhoto ? Color.white : Tone.text)
+            .foregroundStyle(onPhoto ? Color.white : Food.ink)
             .multilineTextAlignment(.leading)
             .padding(padding)
             .padding(.top, 36)
@@ -280,7 +291,8 @@ enum MealPhotos {
 
 extension KetoMeal {
     var tile: BoxTile {
-        BoxTile(id: id.uuidString, name: name, net: netCarbs, image: showsOldFood ? nil : MealPhotos.image(self))
+        BoxTile(id: id.uuidString, name: name, net: netCarbs, image: showsOldFood ? nil : MealPhotos.image(self),
+                parts: items.map { FoodPart(name: $0.name, weight: $0.grams) })
     }
 }
 

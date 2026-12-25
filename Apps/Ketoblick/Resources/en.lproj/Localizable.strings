@@ -315,6 +315,7 @@
 "result.on.label" = "%@, from label";
 "result.instead" = "%@ instead of %@";
 "result.insteadOf" = "instead of %@";
+"result.samplePhoto" = "%@, sample photo";
 "result.swapped" = "%@, with %@";
 "result.instead.many" = "%d swaps";
 "result.asIs" = "Log as is";
@@ -358,6 +359,7 @@
 "month.fits" = "within budget";
 "month.over" = "more than planned";
 "month.none" = "nothing logged";
+"month.today" = "today, counts from tomorrow";
 
 /* Etappen */
 "journey.next" = "Next milestone: %d days within budget";
@@ -398,11 +400,10 @@
 "paywall.renews.month" = "Renews every month until you cancel. You can cancel up to 24 hours before in your iPhone settings.";
 "paywall.reminder" = "We’ll remind you on day %d.";
 "paywall.reminder.ask" = "If you allow notifications, we’ll remind you on day %d.";
-"paywall.example.bowl" = "Example: falafel bowl, 43–79 g";
-"paywall.example.new" = "Halloumi";
-"paywall.example.fits" = "It fits with halloumi instead of falafel";
-"paywall.example.less" = "about 45 g less";
-"paywall.example.a11y" = "Example: a falafel bowl with 43 to 79 grams doesn’t fit in the box. With halloumi instead of falafel, about 45 grams less, it does.";
+"paywall.example.dish" = "Example: spaghetti bolognese, 37–55 g";
+"paywall.example.fits" = "It fits with kale salad instead of spaghetti";
+"paywall.example.less" = "about 37 g less";
+"paywall.example.a11y" = "Example: spaghetti bolognese with 37 to 55 grams doesn’t fit in the box. With kale salad instead of spaghetti, about 37 grams less, it does.";
 
 /* Plan */
 "plan.levels.title" = "How much fits in a day";
@@ -433,9 +434,14 @@
 "today.longpress" = "Tap to edit. Long press to log again or delete.";
 
 /* Beispieldaten für Bildschirmfotos */
-"seed.eggs" = "Fried eggs with herbs";
-"seed.chicken" = "Grilled chicken thighs";
-"seed.salad" = "Vegetable salad with egg";
+"seed.eggs" = "Fried eggs with paprika";
+"seed.chicken" = "Chicken with kale";
+"seed.salad" = "Kale salad with egg";
 "seed.tofu" = "Tofu stir-fry";
-"seed.pasta" = "Pasta bolognese";
+"seed.pasta" = "Spaghetti bolognese";
 "seed.coffee" = "Coffee with cream";
+"seed.bowl" = "Bowl, with halloumi";
+"seed.part.halloumi" = "Grilled halloumi";
+"seed.part.greens" = "Cucumber and salad";
+"seed.part.tomato" = "Tomatoes";
+"seed.part.chickpeas" = "Chickpeas";

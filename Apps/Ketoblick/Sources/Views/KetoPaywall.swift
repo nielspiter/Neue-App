@@ -22,7 +22,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: dieselbe Bowl vorher und nachher, was das Abo bringt, beide Abos mit vollem Preis, ein Knopf und die erste
+/// Bezahlseite: ein Beispiel vor und nach dem Tausch, was das Abo bringt, beide Abos mit vollem Preis, ein Knopf und die erste
 /// Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct KetoPaywall: View {
     @Environment(CoreServices.self) private var core
@@ -378,11 +378,11 @@ struct PurchaseNotice: Equatable {
     }
 }
 
-/// Beispiel: Die Falafel-Bowl ragt aus der Dose; mit Halloumi statt Falafel passt sie. Zahlen aus dem Beispiel-Ergebnis.
+/// Beispiel: Die Spaghetti ragen aus der Dose; mit Grünkohlsalat statt Spaghetti passt es. Zahlen aus dem Beispiel-Ergebnis.
 private struct BeforeAfter: View {
     private static let budget: Double = 30
-    private static let bowl: Double = 61
-    private static let swapped: Double = 16
+    private static let dish: Double = 46
+    private static let swapped: Double = 9
     private static let eaten: Double = 7
     private static let height: CGFloat = 94
 
@@ -396,9 +396,9 @@ private struct BeforeAfter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             GeometryReader { geo in
-                let inner = BoxLayout.innerWidth(total: Self.eaten + Self.bowl, budget: Self.budget, available: geo.size.width, rim: 7, minimum: 100)
+                let inner = BoxLayout.innerWidth(total: Self.eaten + Self.dish, budget: Self.budget, available: geo.size.width, rim: 7, minimum: 100)
                 VStack(alignment: .leading, spacing: 12) {
-                    box(net: Self.bowl, isSwapped: false, inner: inner)
+                    box(net: Self.dish, isSwapped: false, inner: inner)
                     HStack(spacing: 18) {
                         box(net: Self.swapped, isSwapped: true, inner: inner).frame(width: inner + 14)
                         VStack(alignment: .leading, spacing: 3) {
@@ -419,20 +419,12 @@ private struct BeforeAfter: View {
     }
 
     private func box(net: Double, isSwapped: Bool, inner: CGFloat) -> some View {
-        let bowl = BoxTile(id: "bowl", name: "", net: net, image: isSwapped ? nil : MealPhotos.sample("demo-scan"))
-        return LunchBox(tiles: Self.morning + [bowl], budget: Self.budget,
+        let dish = BoxTile(id: "dish", name: "", net: net, image: MealPhotos.sample(isSwapped ? "demo-salat" : "demo-scan"))
+        return LunchBox(tiles: Self.morning + [dish], budget: Self.budget,
                         style: BoxStyle(rim: 7, radius: 24, gap: 2, tileRadius: 11, inner: inner)) { tile, _ in
-            if tile.id == "bowl", isSwapped {
-                Text(T("paywall.example.new"))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Tone.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            } else if tile.id == "bowl" {
+            if tile.id == "dish", !isSwapped {
                 TileCaption(padding: 12) {
-                    Text(T("paywall.example.bowl"))
+                    Text(T("paywall.example.dish"))
                         .font(.body.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

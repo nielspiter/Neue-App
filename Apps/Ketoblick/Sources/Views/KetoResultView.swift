@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis nach dem Foto: Die Mahlzeit liegt im Maßstab in der Dose des Tages. Ragt sie hinaus, folgt der eine Schritt,
-/// mit dem sie passt. Alle Einzelheiten stehen beim Weiterrollen.
+/// mit dem sie passt; Fragen zu Soße und Portion kommen erst nach dieser Entscheidung. Alle Einzelheiten stehen beim Weiterrollen.
 struct KetoResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -109,9 +109,10 @@ struct KetoResultView: View {
         swaps.sorted().filter { analysis.swaps.indices.contains($0) }.map { analysis.swaps[$0].newName }.joined(separator: ", ")
     }
 
-    /// „Falafel-Bowl, mit Halloumi“
+    /// „Falafel-Bowl, mit Halloumi“. Besteht die Mahlzeit nur aus einem Teil, ersetzt der Tausch sie ganz: „Grünkohlsalat mit Ei“.
     private func dishName(_ swaps: Set<Int>) -> String {
-        swaps.isEmpty ? analysis.mealName : T("result.swapped", analysis.mealName, newNames(swaps))
+        if analysis.items.count == 1, let index = swaps.min(), analysis.swaps.indices.contains(index) { return analysis.swaps[index].swapTo }
+        return swaps.isEmpty ? analysis.mealName : T("result.swapped", analysis.mealName, newNames(swaps))
     }
 
     private var correction: some View {
@@ -134,7 +135,7 @@ struct KetoResultView: View {
                 header
                 box.padding(.top, isLarge ? 14 : 20)
                 if isLarge { largeAnswer } else { answer }
-                questions.padding(.top, 28)
+                if !isPending { questions.padding(.top, 28) }
                 details.padding(.top, 32)
             }
             .padding(.horizontal, Metric.margin)
@@ -146,13 +147,13 @@ struct KetoResultView: View {
 
     @ViewBuilder
     private var answer: some View {
-        underBox.padding(.top, 20)
+        underBox.padding(.top, isPending ? 6 : 14)
         if !fits {
             VStack(alignment: .leading, spacing: 4) {
                 SectionTitle(fixTitle)
                 fixNote
             }
-            .padding(.top, 20)
+            .padding(.top, 14)
         }
     }
 
@@ -201,19 +202,27 @@ struct KetoResultView: View {
     // MARK: Dose
 
     private var tiles: [BoxTile] {
-        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: isDescribed || !applied.isEmpty ? nil : image)
+        let photo: UIImage? = applied.isEmpty ? (isDescribed ? nil : image) : swapPhoto
+        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: photo,
+                          parts: eatenItems.map { FoodPart(name: $0.name, weight: $0.grams) }, captionHeight: 80)
         return today.tiles + [new]
+    }
+
+    /// Der Tausch ersetzt die ganze Mahlzeit.
+    private var isWholeSwap: Bool { !applied.isEmpty && analysis.items.count == 1 }
+
+    /// Foto des getauschten Gerichts: nur im mitgelieferten Beispiel. Sonst zeigt das Fach die Bestandteile.
+    private var swapPhoto: UIImage? {
+        guard isDemo, isWholeSwap, applied.count == 1, let index = applied.first, analysis.swaps.indices.contains(index),
+              let photo = analysis.swaps[index].samplePhoto else { return nil }
+        return MealPhotos.sample(photo)
     }
 
     private var isOver: Bool { before + total.netCarbs > budget + 0.5 }
 
     private var box: some View {
-        LunchBox(tiles: tiles, budget: budget, style: isLarge || isOver ? BoxStyle(rim: 10, radius: 38, tileRadius: 16) : BoxStyle()) { tile, size in
-            if tile.id == "new" {
-                if applied.isEmpty { caption(size) } else { swappedCaption(size) }
-            } else if tile.image == nil {
-                TileName(name: tile.name, size: size)
-            }
+        LunchBox(tiles: tiles, budget: budget, style: BoxStyle(rim: 10, radius: 38, tileRadius: 16)) { tile, size in
+            if tile.id == "new" { caption(size, onPhoto: tile.image != nil) }
         } free: { size in
             if size.width >= 60 { freeLabel }
         }
@@ -226,6 +235,32 @@ struct KetoResultView: View {
         .padding(.bottom, 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
+        .overlay(alignment: .topTrailing) {
+            if showsPhotoButton { photoButton.padding(.top, 15).padding(.trailing, 13) }
+        }
+    }
+
+    /// „Korrigieren“ gehört zum Foto. Nur solange der Tausch offen ist und das neue Fach breit genug ist; sonst steht es unten.
+    private var showsPhotoButton: Bool {
+        isPending && !isLarge && !saved && total.netCarbs / max(before + total.netCarbs, 1) >= 0.45
+    }
+
+    private var photoButton: some View {
+        Button {
+            if onCorrect != nil { showCorrection = true } else { onRetake() }
+        } label: {
+            Label(onCorrect != nil ? T("result.correct") : T("result.retake"), systemImage: onCorrect != nil ? "pencil" : "camera")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(Color(hex: 0x0F060E, opacity: 0.66), in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private var spoken: String {
@@ -246,10 +281,10 @@ struct KetoResultView: View {
     private var rangeText: String { range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)" }
 
     @ViewBuilder
-    private func caption(_ size: CGSize) -> some View {
+    private func caption(_ size: CGSize, onPhoto: Bool) -> some View {
         if size.width >= 80, size.height >= 90 {
             let isWide = size.width >= 210
-            TileCaption(padding: isWide ? 16 : 12, onPhoto: !isDescribed) {
+            TileCaption(padding: isWide ? 16 : 12, onPhoto: onPhoto) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(rangeText)
                         .font(.system(size: isWide ? 68 : 44))
@@ -258,7 +293,7 @@ struct KetoResultView: View {
                     Text("g").font(.title3.weight(.semibold))
                 }
                 .lineLimit(1)
-                if isWide {
+                if isWide, applied.isEmpty {
                     Text(analysis.fromLabel ? T("result.on.label", name) : T("result.on.estimate", name)).font(.body).lineLimit(1)
                 }
             }
@@ -266,49 +301,17 @@ struct KetoResultView: View {
         }
     }
 
-    /// Nach einem Tausch zeigt das Foto nicht mehr, was gegessen wird: helles Fach mit dem Namen der neuen Zutat.
-    @ViewBuilder
-    private func swappedCaption(_ size: CGSize) -> some View {
-        if size.width >= 80, size.height >= 90 {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(newNames(applied)).font(.title3.weight(.semibold)).lineLimit(size.height > 200 ? 3 : 2)
-                Text(insteadText).font(.body).lineLimit(size.height > 200 ? 2 : 1)
-                Spacer(minLength: 0)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(rangeText).font(.system(size: 44)).tracking(-0.8).monospacedDigit()
-                    Text("g").font(.title3.weight(.semibold))
-                }
-                .lineLimit(1)
-            }
-            .minimumScaleFactor(0.5)
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(Tone.text)
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        } else {
-            TileName(name: newNames(applied), size: size)
-        }
-    }
-
-    /// „statt Falafel“
-    private var insteadText: String {
-        guard applied.count == 1, let index = applied.first, analysis.swaps.indices.contains(index) else {
-            return T("result.instead.many", applied.count)
-        }
-        return T("result.insteadOf", analysis.swaps[index].oldName)
-    }
-
-    /// „Halloumi statt Falafel“ als Zeile unter der Dose.
+    /// „statt Spaghetti“ als Zeile unter dem Namen; das Foto im Beispiel ist als Beispielfoto benannt.
     private var swapLine: String? {
         guard let index = applied.min(), analysis.swaps.indices.contains(index) else { return nil }
-        let swap = analysis.swaps[index]
-        return applied.count == 1 ? T("result.instead", swap.newName, swap.oldName) : T("result.instead.many", applied.count)
+        let line = applied.count == 1 ? T("result.insteadOf", analysis.swaps[index].oldName) : T("result.instead.many", applied.count)
+        return swapPhoto == nil ? line : T("result.samplePhoto", line)
     }
 
     // MARK: Unter der Dose
 
-    /// Fach zu schmal für die Beschriftung (oder große Schrift): Name und Spanne als Zeile.
-    private var needsLine: Bool { isLarge || total.netCarbs / max(budget, before + total.netCarbs, 1) < 0.28 }
+    /// Nach einem Tausch, bei zu schmalem Fach oder großer Schrift: Name und Spanne als Zeile.
+    private var needsLine: Bool { isLarge || !applied.isEmpty || total.netCarbs / max(budget, before + total.netCarbs, 1) < 0.28 }
 
     private var underBox: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -338,6 +341,9 @@ struct KetoResultView: View {
         var excluded: Set<Int>
         var portion: Double
     }
+
+    /// Es passt nicht, und ein Schritt steht zur Wahl.
+    private var isPending: Bool { !fits && fix != nil }
 
     private var fix: Fix? {
         switch advice {
@@ -412,9 +418,13 @@ struct KetoResultView: View {
                     }
                 }
                 .buttonStyle(MainButtonStyle())
-                pair {
-                    if onCorrect != nil { correctButton } else { retakeButton }
+                if showsPhotoButton {
                     Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
+                } else {
+                    pair {
+                        if onCorrect != nil { correctButton } else { retakeButton }
+                        Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
+                    }
                 }
             } else {
                 Button(fits ? T("result.save") : T("result.asIs"), action: save).buttonStyle(MainButtonStyle())
@@ -449,7 +459,7 @@ struct KetoResultView: View {
     private var questions: some View {
         VStack(alignment: .leading, spacing: 24) {
             if !analysis.fromLabel {
-                question(analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion) {
+                question(isWholeSwap || analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion) {
                     ChoiceBar(options: Self.extras, selection: Binding(get: { extraCarbs }, set: { new in change { extraCarbs = new } })) { value in
                         value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)
                     }
@@ -475,9 +485,11 @@ struct KetoResultView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 28) {
-            if !usableSwaps.isEmpty { swapList }
-            if !analysis.hiddenCarbs.isEmpty { hiddenList }
+            if showsSwapList { swapList }
+            if !analysis.hiddenCarbs.isEmpty, !isWholeSwap { hiddenList }
             if !displayItems.isEmpty { itemList }
+            // Solange der Tausch offen ist, stehen Soße und Portion hier; danach direkt unter der Dose.
+            if isPending { questions }
             nutrients
             nameField
             origin
@@ -485,6 +497,13 @@ struct KetoResultView: View {
             MedicalDisclaimer(text: T("disclaimer"))
         }
         .disabled(saved)
+    }
+
+    /// Der einzige Tausch steht schon oben und unten als Knopf: dann keine zweite Liste.
+    private var showsSwapList: Bool {
+        guard usableSwaps.count == 1 else { return !usableSwaps.isEmpty }
+        if case .swap = advice { return false }
+        return !(fits && !applied.isEmpty)
     }
 
     private var swapList: some View {
@@ -680,8 +699,9 @@ struct KetoResultView: View {
             confidence: analysis.fromLabel ? "label" : analysis.confidence,
             swapsUsed: applied.count,
             carbsSaved: analysis.carbsSaved(applying: applied, excluding: excluded, portion: portion),
-            photo: isDescribed ? nil : ImagePrep.thumbnailJPEG(image),
-            photoIsOutdated: !applied.isEmpty,
+            photo: swapPhoto.flatMap { ImagePrep.thumbnailJPEG($0) } ?? (isDescribed ? nil : ImagePrep.thumbnailJPEG(image)),
+            photoIsOutdated: !applied.isEmpty && swapPhoto == nil,
+            photoShowsSwap: swapPhoto != nil,
             items: eatenItems
         )
         let isGood = fits

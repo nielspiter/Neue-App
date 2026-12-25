@@ -1,13 +1,13 @@
 # Beispielfotos Ketoblick: Herkunft und Lizenz
 
-Nur gemeinfreie Fotos (CC0), übernommen aus `qa/beispielfotos/` (vom Test-Strang einzeln angesehen), zugeschnitten und in den Farben
-angeglichen. Sie stehen auf der Begrüßung und der Bezahlseite (dort als Beispiel benannt) und in den Einträgen für Bildschirmfotos.
+Nur frei nutzbare Fotos: CC0, Unsplash-Lizenz und Pexels-Lizenz (kostenlos, auch gewerblich, Namensnennung freiwillig), einzeln
+angesehen und zugeschnitten. Sie stehen auf der Begrüßung und der Bezahlseite (dort als Beispiel benannt), im Beispiel-Ergebnis und in
+den Einträgen für Bildschirmfotos.
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
-| demo-scan.jpg (Falafel-Bowl) | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Tasty_Buddha_Bowl_with_Falafel_-_Dyke_Road_Park_Cafe_2025-05-09.jpg |
+| demo-scan.jpg (Spaghetti Bolognese) | Unsplash-Lizenz | Karolina Kołodziejczak | https://images.unsplash.com/photo-1614777986387-015c2a89b696 |
 | demo-tofu.jpg | CC0 | Mojmir Churavy | https://commons.wikimedia.org/wiki/File:Horka_Litinova_Panev_Tofu_Zlaty_Klas_2025.jpg |
-| demo-chicken.jpg (blaue Spiegelung in der Glasur entfernt) | CC0 | NeONBRAND neonbrand | https://commons.wikimedia.org/wiki/File:Dinner_is_served_(Unsplash).jpg |
-| demo-salat.jpg | CC0 | Henrique Félix henriquefelix | https://commons.wikimedia.org/wiki/File:Salad_Bowl_(Unsplash).jpg |
-| demo-ei.jpg | CC0 | Joseph Gonzalez miracletwentyone | https://commons.wikimedia.org/wiki/File:Fancy_Toast_(Unsplash).jpg |
-| demo-nudeln.jpg | CC0 | Janko Ferlič thepootphotographer | https://commons.wikimedia.org/wiki/File:Romantic_dinner_for_one_(Unsplash).jpg |
+| demo-chicken.jpg (Hähnchen mit Grünkohl, Ausschnitt ohne den Reis) | Unsplash-Lizenz | Nathan Dumlao | https://images.unsplash.com/photo-1610057098265-05f2bcbedd55 |
+| demo-salat.jpg (Grünkohlsalat mit Ei) | Unsplash-Lizenz | Ryutaro Uozumi | https://images.unsplash.com/photo-1625536059909-84924b9899ea |
+| demo-ei.jpg (Spiegeleier) | Pexels-Lizenz | I Own My Food Art | https://images.pexels.com/photos/8996058/pexels-photo-8996058.jpeg |

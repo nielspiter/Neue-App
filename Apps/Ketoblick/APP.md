@@ -24,7 +24,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 - **Ergebnis:** passt, passt wahrscheinlich, knapp zu viel oder passt nicht rein, dazu der eine Schritt, mit dem es passt (Tausch, Beilage weglassen,
   halbe Portion). Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
   versteckte Kohlenhydrate, Nährwerte, Name, Herkunft der Werte, Korrigieren.
-- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht mit eigenem Namen als helles Fach ohne das alte Foto, die Ersparnis wird gezählt.
+- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht mit eigenem Namen ohne das alte Foto; das Fach zeigt seine Bestandteile als beschriftete Farbfelder, die Ersparnis wird gezählt.
 - **Verlauf:** sieben kleine Dosen im selben Maßstab, „5 von 6 Tagen“ (der laufende Tag zählt noch nicht), Etappen 1, 3, 7, 14, 30 Tage im Budget
   (zusammengezählt), fünf Wochen als Kalender mit Wochentagen und Monaten, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
 - **Etiketten richtig gerechnet:** In Europa sind Ballaststoffe bei „Kohlenhydrate“ schon abgezogen, in den USA und Kanada nicht. Der Vermittler
@@ -61,11 +61,9 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
 
 ## Fotos vor dem Store
-Alle Beispielfotos sind CC0 (`Resources/DemoPhotos/LIZENZEN.md`). Besser wären eigene oder freie Fotos ab 1200 px, von oben, neutrales Licht:
-- Spiegeleier auf einem Teller ohne Toast (das jetzige ist ein Ausschnitt von einem Toast).
-- Hähnchen ohne Glasur (die Glasur passt schlecht zu 4 g).
-- Ein kohlenhydratreiches Gericht für den Tag über dem Budget.
-- Dieselbe Bowl mit echtem Halloumi für die Bezahlseite.
+Herkunft und Lizenz: `Resources/DemoPhotos/LIZENZEN.md`. Ein Foto steht überall für dieselbe Zahl: Spaghetti 46 g, Tofu-Pfanne 11 g,
+Grünkohlsalat mit Ei 9 g, Hähnchen mit Grünkohl 4 g, Spiegeleier 3 g. Das Beispiel zum Tausch ist Spaghetti gegen Grünkohlsalat.
+Noch klein (760 px): die Tofu-Pfanne.
 
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Ketoblick“ ist ein Arbeitsname.
