@@ -111,7 +111,7 @@ struct CardPaywall: View {
             .toolbar {
                 // In der Kopfleiste wie überall: So rollt nie Text unter das Kreuz.
                 ToolbarItem(placement: .cancellationAction) {
-                    KWIconButton(symbol: "xmark", label: T("common.close")) {
+                    KWBarButton(symbol: "xmark", label: T("common.close")) {
                         Haptics.tap()
                         onClose()
                     }
@@ -140,7 +140,7 @@ struct CardPaywall: View {
         VStack(spacing: 6) {
             Text(T("paywall.headline")).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
             if !isLarge {
-                Text(promiseLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                Text(keepTogether(promiseLine)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }
         }
         .multilineTextAlignment(isLarge ? .leading : .center)
@@ -300,7 +300,8 @@ struct CardPaywall: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text)
+        // In sehr großer Schrift passt oft nur ein Wort in die Zeile; dort bricht der Text frei um.
+        Text(isLarge ? text : keepTogether(text))
             .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline) : KWStyle.body(13, relativeTo: .footnote))
             .foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)

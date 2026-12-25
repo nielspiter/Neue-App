@@ -223,7 +223,7 @@ struct InspectionPage<Tools: View>: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if Tools.self != EmptyView.self { ToolbarItem(placement: .topBarTrailing) { tools } }
+            if Tools.self != EmptyView.self { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
         }
         .onAppear {
             if ScreenshotSupport.showsMeasure { showMeasure = true }
@@ -359,13 +359,15 @@ struct CornerLoupe: View {
             isZoomed = false
             withAnimation(.easeOut(duration: 0.15)) { selected = index }
         } label: {
-            crop(index, zoom: 1.4)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .kwPicked(isOn)
-                .frame(maxWidth: .infinity)
-                .frame(height: 62)
-                .padding(.vertical, 5)
-                .contentShape(Rectangle())
+            // Gewählt: Strich darunter wie bei den Prüfpunkten. Striche am Bildrand zeigen nur auf die helle Stelle.
+            VStack(spacing: 7) {
+                crop(index, zoom: 1.4)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 62)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                Capsule().fill(KWStyle.ac).frame(width: 28, height: 2.5).opacity(isOn ? 1 : 0)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(Self.keys[index]))
@@ -472,7 +474,7 @@ struct CenteringSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() }
+                    KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() }
                 }
             }
         }

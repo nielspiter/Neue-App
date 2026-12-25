@@ -44,6 +44,7 @@ struct ProfileScreen: View {
             .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(coreText("settings.delete.confirm"), role: .destructive) {
                     deleteAll()
+                    UserDefaults.standard.removeObject(forKey: WelcomePage.seenKey)
                     core.resetOnboarding()
                 }
             } message: {

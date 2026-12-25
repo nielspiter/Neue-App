@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe, darunter, was die Stücke mit Kaufpreis dazugewonnen haben, dann die eigenen Bilder nach Wert, der Verlauf, die
+/// Wert: oben die Summe, dann die eigenen Bilder nach Wert. Darunter je eine Gruppe: Stücke mit Kaufpreis, Karten mit Preisverlauf,
 /// Verkaufsliste und die Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
@@ -33,11 +33,11 @@ struct ValueView: View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
         ValueHeadline(summary: summary)
         if summary.pricedCount > 0 {
-            gallery(summary).padding(.top, 34)
+            gallery(summary).padding(.top, 30)
         }
+        bought(summary)
         if cards.contains(where: { $0.liveQuote != nil }) {
             KWHairline().padding(.top, 28).padding(.bottom, 22)
-            KWSectionTitle(T("history.title"))
             ValueHistoryChart(cards: cards)
         }
         saleList
@@ -53,6 +53,27 @@ struct ValueView: View {
                 .fixedSize(horizontal: false, vertical: true)
             ValueGallery(pieces: ValueGallery.pieces(cards: cards, coins: coins, currency: summary.currency), currency: summary.currency)
                 .padding(.top, 18)
+        }
+    }
+
+    /// Stücke mit Kaufpreis: Zuwachs, die Bilder dazu und die Rechnung.
+    @ViewBuilder
+    private func bought(_ summary: Valuation.Summary) -> some View {
+        if summary.hasGain {
+            let gain = summary.shownGain
+            let paid = Valuation.paidCards(cards, currency: summary.currency)
+            KWHairline().padding(.top, 24).padding(.bottom, 20)
+            KWSectionTitle(TN("value.bought", summary.investedCount), trailing: signedMoney(gain, currency: summary.currency),
+                           trailingColor: gain > 0 ? KWStyle.gain : KWStyle.mute)
+            HStack(spacing: 9) {
+                ForEach(paid.prefix(6)) { CardThumb(data: $0.photo, name: $0.name, width: 41) }
+            }
+            .padding(.top, 12)
+            Text(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
+                   valueText(shownAmount(summary.investedNow), currency: summary.currency)))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
         }
     }
 
@@ -118,8 +139,7 @@ struct ValueView: View {
     }
 }
 
-/// Die eine große Zahl ist dieselbe Summe wie auf dem Start. Darunter, sobald es Kaufpreise gibt, der Zuwachs seit dem Kauf
-/// und für wie viele Stücke er gilt.
+/// Die eine große Zahl ist dieselbe Summe wie auf dem Start, mit demselben Satz darunter.
 struct ValueHeadline: View {
     let summary: Valuation.Summary
 
@@ -131,24 +151,11 @@ struct ValueHeadline: View {
             } else {
                 Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
             }
-            if summary.hasGain {
-                let gain = summary.shownGain
-                Text(TN("value.gainLine", summary.investedCount, signedMoney(gain, currency: summary.currency), summary.investedCount))
-                    .font(KWStyle.body(17, weight: .medium))
-                    .foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
-                line(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
-                       valueText(shownAmount(summary.investedNow), currency: summary.currency)))
-                    .padding(.top, 2)
-            } else {
-                line(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
-            }
+            Text(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
-    }
-
-    private func line(_ text: String) -> some View {
-        Text(text).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
     }
 }
 

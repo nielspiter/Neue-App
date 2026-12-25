@@ -423,10 +423,12 @@ struct KWZoom<Content: View>: View {
 struct KWSectionTitle: View {
     let text: String
     var trailing: String?
+    var trailingColor = KWStyle.fg
 
-    init(_ text: String, trailing: String? = nil) {
+    init(_ text: String, trailing: String? = nil, trailingColor: Color = KWStyle.fg) {
         self.text = text
         self.trailing = trailing
+        self.trailingColor = trailingColor
     }
 
     var body: some View {
@@ -453,7 +455,7 @@ struct KWSectionTitle: View {
     @ViewBuilder
     private var amount: some View {
         if let trailing {
-            Text(trailing).font(KWStyle.price(17, relativeTo: .headline)).foregroundStyle(KWStyle.fg)
+            Text(trailing).font(KWStyle.price(17, relativeTo: .headline)).foregroundStyle(trailingColor)
         }
     }
 }
@@ -468,7 +470,7 @@ struct KWHairline: View {
     }
 }
 
-/// Runder Knopf ohne Fläche für Zurück, Schließen und Ähnliches, 44 groß.
+/// Zeichen ohne Fläche als Knopf auf einer Seite, 44 groß. In der Kopfleiste steht stattdessen `KWBarButton`.
 struct KWIconButton: View {
     let symbol: String
     let label: String
@@ -484,6 +486,29 @@ struct KWIconButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Knopf in der Kopfleiste. Ohne eigene Maße: Dann zeichnet iOS denselben Kreis wie um den Zurück-Pfeil, kein Oval.
+struct KWBarButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { KWBarSymbol(name: symbol) }
+            .accessibilityLabel(label)
+    }
+}
+
+/// Zeichen eines Knopfs oder Menüs in der Kopfleiste.
+struct KWBarSymbol: View {
+    let name: String
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(KWStyle.fg)
     }
 }
 

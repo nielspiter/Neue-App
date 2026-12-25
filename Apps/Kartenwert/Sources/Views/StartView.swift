@@ -175,28 +175,31 @@ struct StartView: View {
     private var nextStep: some View {
         if let card = cards.first(where: { !$0.identityConfirmed }) {
             NavigationLink { CardDetailView(card: card) } label: {
-                step(T("next.confirm.title", card.name), T("next.confirm.body")) { CardThumb(data: card.photo, name: card.name, width: 38) }
+                step(T("next.confirm.title", card.name), T("next.confirm.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
         } else if let coin = coins.first(where: { !$0.identityConfirmed }) {
             NavigationLink { CoinDetailView(coin: coin) } label: {
-                step(T("next.confirm.title", coin.name), T("next.confirm.body")) { CoinPicture(data: coin.photo, size: 44) }
+                step(T("next.confirm.title", coin.name), T("next.confirm.body")) { CoinPicture(data: coin.photo, size: stepWidth + 6) }
             }
             .buttonStyle(.plain)
         } else if let card = cards.first(where: { !$0.priceBasis.isProven && Valuation.deservesLook($0.analysis) }) {
             NavigationLink { CardDetailView(card: card) } label: {
-                step(T("next.price.title", card.name), T("next.price.body")) { CardThumb(data: card.photo, name: card.name, width: 38) }
+                step(T("next.price.title", card.name), T("next.price.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
         } else if let card = Valuation.unprotectedValuable(cards) {
             NavigationLink { CardDetailView(card: card) } label: {
-                step(T("next.protect.title", card.name), T("next.protect.body")) { CardThumb(data: card.photo, name: card.name, width: 38) }
+                step(T("next.protect.title", card.name), T("next.protect.body")) { CardThumb(data: card.photo, name: card.name, width: stepWidth) }
             }
             .buttonStyle(.plain)
         } else {
             refreshStep
         }
     }
+
+    /// Vorschaubild im nächsten Schritt; wächst mit der Schrift.
+    private var stepWidth: CGFloat { typeSize.isAccessibilitySize ? 80 : 38 }
 
     @ViewBuilder
     private var refreshStep: some View {

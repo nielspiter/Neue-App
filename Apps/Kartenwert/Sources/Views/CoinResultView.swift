@@ -38,7 +38,7 @@ struct CoinResultView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        KWIconButton(symbol: "xmark", label: T("common.close")) {
+                        KWBarButton(symbol: "xmark", label: T("common.close")) {
                             if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
                         }
                     }

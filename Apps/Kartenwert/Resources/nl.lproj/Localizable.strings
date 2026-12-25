@@ -271,9 +271,6 @@
 "history.a11y.other" = "Verloop over %d maanden";
 "history.notYet" = "De lijn verschijnt zodra er prijzen van twee maanden zijn.";
 "history.title" = "Marktprijzen door de tijd";
-"history.change.one" = "%1$@ sinds %2$@ voor %3$d kaart";
-"history.change.few" = "%1$@ sinds %2$@ voor dezelfde %3$d kaarten";
-"history.change.other" = "%1$@ sinds %2$@ voor dezelfde %3$d kaarten";
 "history.which" = "Meegeteld: %@. Nieuwere kaarten en je eigen prijzen tellen hier niet mee.";
 
 /* inspect */
@@ -387,15 +384,14 @@
 "price.open.detail" = "Een prijs komt er pas als de editie vaststaat.";
 "price.open.title" = "Editie nog open";
 "price.own.detail" = "Jouw prijs, ingevuld op %@";
-"price.range.note" = "De marge toont de gemiddelden van gisteren, 7 en 30 dagen.";
+"price.range.note" = "Marge uit de marktprijs en de gemiddelden van gisteren, 7 en 30 dagen.";
 "price.unknown.coin" = "Voor munten is er geen vrije prijsdatabase.";
 "price.unknown.database" = "We vonden geen marktprijs voor precies deze editie.";
 "price.unknown.detail" = "Voor deze kaart is er geen vrije prijsdatabase.";
 "price.unknown.look" = "Een blik op echte verkopen kan hier lonen.";
 "price.unknown.title" = "Prijs onbekend";
 "price.unknown.yugioh" = "Deze kaart heeft meerdere edities, maar de database geeft één gezamenlijke prijs. Die tonen we niet.";
-"price.market" = "Marktprijs %@, voor goed bewaarde kaarten";
-"price.market.short" = "Marktprijs %@.";
+"price.market" = "Marktprijs %@";
 "price.market.single" = "Voor goed bewaarde kaarten";
 
 /* profile */
@@ -430,7 +426,7 @@
 "q.goal.value" = "De waarde weten";
 "q.goal.value.sub" = "Mijn collectie bijhouden";
 "q.welcome.sub" = "Fotografeer verzamelkaarten en munten en stop ze in je map.";
-"q.welcome.title" = "Welke kaart is het, en hoe goed is hij bewaard?";
+"q.welcome.title" = "Herken je kaart en meet de rand";
 
 /* quote */
 "quote.asOf" = "%1$@, stand %2$@";
@@ -559,6 +555,12 @@
 "value.where" = "Waar de waarde zit";
 "value.where.sub" = "Hoe groter de foto, hoe meer waard";
 "value.paidLine" = "%1$@ betaald, nu %2$@";
-"value.gainLine.one" = "%1$@ bij %2$d stuk met aankoopprijs";
-"value.gainLine.few" = "%1$@ bij %2$d stuks met aankoopprijs";
-"value.gainLine.other" = "%1$@ bij %2$d stuks met aankoopprijs";
+"price.range.condition" = "De staat is niet meegerekend.";
+"price.each" = "%@ per stuk";
+"history.since" = "%1$@ sinds %2$@";
+"history.cards.one" = "%d kaart met prijsverloop";
+"history.cards.few" = "%d kaarten met prijsverloop";
+"history.cards.other" = "%d kaarten met prijsverloop";
+"value.bought.one" = "%d stuk met aankoopprijs";
+"value.bought.few" = "%d stuks met aankoopprijs";
+"value.bought.other" = "%d stuks met aankoopprijs";

@@ -299,20 +299,87 @@ struct ValueGallery: View {
     }
 }
 
-/// Bild der Begrüßung: ein echtes Ergebnis der App an einer erfundenen Karte.
-struct WelcomeHero: View {
+/// Erste Seite der App: Sie zeigt die Messung an einer erfundenen Karte. Zwei Linien fahren an den Rand des Bildes, darunter das Ergebnis.
+struct WelcomePage: View {
+    /// Gemerkt, sobald jemand weitergeht; „Alle Daten löschen“ vergisst es.
+    static let seenKey = "kartenwert.welcomed"
+
     @Environment(\.dynamicTypeSize) private var typeSize
+    let onNext: () -> Void
 
     var body: some View {
-        let condition = CardCondition(grade: "near_mint", centering: 8, corners: 8, edges: 9, surface: 9, flaws: [], summary: "")
-        VStack(spacing: 0) {
-            EdgeMeasure(guides: ScreenshotSupport.demoGuides) {
-                CardThumb(data: ScreenshotSupport.photo("sample-1"), name: "", width: typeSize.isAccessibilitySize ? 120 : 184).kwShade()
+        let isLarge = typeSize.isAccessibilitySize
+        KWPage(top: 16) {
+            KWFirstScreen(sizes: isLarge ? [130] : [260, 244, 228, 212, 196, 180, 164, 148, 132]) { width in
+                VStack(spacing: 0) {
+                    WelcomeMeasure(width: width)
+                    Text(T("q.welcome.title"))
+                        .font(KWStyle.head(30)).tracking(-0.6)
+                        .lineLimit(isLarge ? nil : 2)
+                        .minimumScaleFactor(0.8)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 26)
+                    Text(isLarge ? T("q.welcome.sub") : keepTogether(T("q.welcome.sub")))
+                        .font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
+                        .padding(.top, 10)
+                    Text(T("example.tag"))
+                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        .padding(.top, 14)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.vertical, 30)
-            InspectionScores(condition: condition, guides: ScreenshotSupport.demoGuides).padding(.top, 8)
-            Text(T("example.tag")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).padding(.top, 8)
+        } dock: {
+            Button(coreText("common.continue")) {
+                Haptics.tap()
+                onNext()
+            }
+            .buttonStyle(.kwFilled)
         }
-        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct WelcomeMeasure: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let width: CGFloat
+    @State private var isMeasured = false
+
+    var body: some View {
+        let guides = ScreenshotSupport.demoGuides
+        let left = CGFloat(guides.left) * width, right = CGFloat(guides.right) * width
+        VStack(spacing: 0) {
+            CardThumb(data: ScreenshotSupport.photo("sample-1"), name: "", width: width)
+                .overlay(alignment: .leading) { margin(left) }
+                .overlay(alignment: .trailing) { margin(right) }
+                .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
+                .background { RoundedRectangle(cornerRadius: width * 0.05, style: .continuous).fill(KWStyle.bg).kwShade() }
+                .overlay(alignment: .leading) { line.offset(x: (isMeasured ? left : -28) - 1) }
+                .overlay(alignment: .trailing) { line.offset(x: (isMeasured ? -right : 28) + 1) }
+                .padding(.vertical, 16)
+            Text(CenteringGuides.text(guides.horizontal))
+                .font(KWStyle.number(40)).tracking(-1.2)
+                .padding(.top, 10)
+            Text(T("center.leftRight")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+        }
+        .accessibilityElement(children: .combine)
+        .onAppear {
+            guard !reduceMotion else {
+                isMeasured = true
+                return
+            }
+            withAnimation(.easeOut(duration: 0.8).delay(0.35)) { isMeasured = true }
+        }
+    }
+
+    private func margin(_ size: CGFloat) -> some View {
+        Rectangle().fill(KWStyle.margin).frame(width: size).opacity(isMeasured ? 1 : 0)
+    }
+
+    /// Ragt oben und unten über die Karte, wie beim Messen.
+    private var line: some View {
+        Rectangle().fill(KWStyle.ac)
+            .frame(width: 2, height: width / cardAspect + 32)
+            .shadow(color: .white.opacity(0.6), radius: 0.5)
+            .accessibilityHidden(true)
     }
 }

@@ -271,9 +271,6 @@
 "history.a11y.other" = "Przebieg z %d miesięcy";
 "history.notYet" = "Linia pojawi się, gdy będą ceny z dwóch miesięcy.";
 "history.title" = "Ceny rynkowe w czasie";
-"history.change.one" = "%1$@ od: %2$@, %3$d karta";
-"history.change.few" = "%1$@ od: %2$@, te same %3$d karty";
-"history.change.other" = "%1$@ od: %2$@, tych samych %3$d kart";
 "history.which" = "Uwzględnione: %@. Nowsze karty i Twoje własne ceny nie są tu liczone.";
 
 /* inspect */
@@ -387,15 +384,14 @@
 "price.open.detail" = "Cena pojawi się, gdy wydanie będzie pewne.";
 "price.open.title" = "Wydanie do potwierdzenia";
 "price.own.detail" = "Twoja cena, wpisana %@";
-"price.range.note" = "Zakres pokazuje średnie z wczoraj, 7 i 30 dni.";
+"price.range.note" = "Zakres z ceny rynkowej i średnich z wczoraj, 7 i 30 dni.";
 "price.unknown.coin" = "Dla monet nie ma wolnej bazy cen.";
 "price.unknown.database" = "Nie znaleźliśmy ceny rynkowej dla dokładnie tego wydania.";
 "price.unknown.detail" = "Dla tej karty nie ma wolnej bazy cen.";
 "price.unknown.look" = "Warto tu zajrzeć do prawdziwych sprzedaży.";
 "price.unknown.title" = "Cena nieznana";
 "price.unknown.yugioh" = "Ta karta ma kilka wydań, a baza podaje tylko jedną wspólną cenę. Nie pokazujemy jej.";
-"price.market" = "Cena rynkowa %@, dla dobrze zachowanych kart";
-"price.market.short" = "Cena rynkowa %@.";
+"price.market" = "Cena rynkowa %@";
 "price.market.single" = "Dla dobrze zachowanych kart";
 
 /* profile */
@@ -430,7 +426,7 @@
 "q.goal.value" = "Poznać wartość";
 "q.goal.value.sub" = "Śledzić moją kolekcję";
 "q.welcome.sub" = "Fotografuj karty i monety i wkładaj je do albumu.";
-"q.welcome.title" = "Co to za karta i w jakim jest stanie?";
+"q.welcome.title" = "Rozpoznaj kartę i zmierz jej margines";
 
 /* quote */
 "quote.asOf" = "%1$@, stan na %2$@";
@@ -559,6 +555,12 @@
 "value.where" = "Gdzie kryje się wartość";
 "value.where.sub" = "Im większe zdjęcie, tym większa wartość";
 "value.paidLine" = "Zapłacono %1$@, dziś %2$@";
-"value.gainLine.one" = "%1$@ przy %2$d sztuce z ceną zakupu";
-"value.gainLine.few" = "%1$@ przy %2$d sztukach z ceną zakupu";
-"value.gainLine.other" = "%1$@ przy %2$d sztukach z ceną zakupu";
+"price.range.condition" = "Stan nie jest uwzględniony.";
+"price.each" = "%@ za szt.";
+"history.since" = "%1$@ od: %2$@";
+"history.cards.one" = "%d karta z historią cen";
+"history.cards.few" = "%d karty z historią cen";
+"history.cards.other" = "%d kart z historią cen";
+"value.bought.one" = "%d sztuka z ceną zakupu";
+"value.bought.few" = "%d sztuki z ceną zakupu";
+"value.bought.other" = "%d sztuk z ceną zakupu";

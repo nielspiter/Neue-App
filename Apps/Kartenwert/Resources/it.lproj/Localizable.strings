@@ -271,9 +271,6 @@
 "history.a11y.other" = "Andamento di %d mesi";
 "history.notYet" = "La linea appare quando ci sono prezzi di due mesi.";
 "history.title" = "Prezzi di mercato nel tempo";
-"history.change.one" = "%1$@ da %2$@ per %3$d carta";
-"history.change.few" = "%1$@ da %2$@ per le stesse %3$d carte";
-"history.change.other" = "%1$@ da %2$@ per le stesse %3$d carte";
 "history.which" = "Conteggiate: %@. Le carte più recenti e i tuoi prezzi qui non contano.";
 
 /* inspect */
@@ -387,15 +384,14 @@
 "price.open.detail" = "Il prezzo arriva quando l’edizione è certa.";
 "price.open.title" = "Edizione da confermare";
 "price.own.detail" = "Il tuo prezzo, inserito il %@";
-"price.range.note" = "L’intervallo mostra le medie di ieri, 7 e 30 giorni.";
+"price.range.note" = "Intervallo tra prezzo di mercato e medie di ieri, 7 e 30 giorni.";
 "price.unknown.coin" = "Non esiste un database di prezzi libero per le monete.";
 "price.unknown.database" = "Non abbiamo trovato un prezzo di mercato per questa precisa edizione.";
 "price.unknown.detail" = "Non esiste un database di prezzi libero per questa carta.";
 "price.unknown.look" = "Qui può valere la pena guardare le vendite reali.";
 "price.unknown.title" = "Prezzo sconosciuto";
 "price.unknown.yugioh" = "Questa carta ha più edizioni, ma il database dà un solo prezzo comune. Non lo mostriamo.";
-"price.market" = "Prezzo di mercato %@, per carte ben conservate";
-"price.market.short" = "Prezzo di mercato %@.";
+"price.market" = "Prezzo di mercato %@";
 "price.market.single" = "Per carte ben conservate";
 
 /* profile */
@@ -430,7 +426,7 @@
 "q.goal.value" = "Conoscere il valore";
 "q.goal.value.sub" = "Tenere traccia della collezione";
 "q.welcome.sub" = "Fotografa carte e monete e mettile nel tuo raccoglitore.";
-"q.welcome.title" = "Che carta è, e in che stato?";
+"q.welcome.title" = "Riconosci la carta e misura i bordi";
 
 /* quote */
 "quote.asOf" = "%1$@, al %2$@";
@@ -559,6 +555,12 @@
 "value.where" = "Dove sta il valore";
 "value.where.sub" = "Più grande è l’immagine, più vale";
 "value.paidLine" = "%1$@ pagati, oggi %2$@";
-"value.gainLine.one" = "%1$@ su %2$d pezzo con prezzo d’acquisto";
-"value.gainLine.few" = "%1$@ su %2$d pezzi con prezzo d’acquisto";
-"value.gainLine.other" = "%1$@ su %2$d pezzi con prezzo d’acquisto";
+"price.range.condition" = "Lo stato non è incluso.";
+"price.each" = "%@ l’una";
+"history.since" = "%1$@ da %2$@";
+"history.cards.one" = "%d carta con storico prezzi";
+"history.cards.few" = "%d carte con storico prezzi";
+"history.cards.other" = "%d carte con storico prezzi";
+"value.bought.one" = "%d pezzo con prezzo d’acquisto";
+"value.bought.few" = "%d pezzi con prezzo d’acquisto";
+"value.bought.other" = "%d pezzi con prezzo d’acquisto";

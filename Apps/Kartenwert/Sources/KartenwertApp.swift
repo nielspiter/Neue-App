@@ -9,6 +9,9 @@ struct KartenwertApp: App {
     /// Offener Reiter. Liegt hier, damit ein Sprachwechsel im Profil nicht zurück zum Start springt.
     @State private var tab = "start"
     @AppStorage(AppLang.key) private var languageRaw = ""
+    @AppStorage(WelcomePage.seenKey) private var hasSeenWelcome = false
+    /// Fortschritt des Kerns (`CoreRoot`): 0 = noch bei den Fragen.
+    @AppStorage("core.stage") private var coreStage = 0
 
     init() {
         // Vor dem ersten Zeichnen: Texte des Kerns in der hier gewählten Sprache.
@@ -21,20 +24,25 @@ struct KartenwertApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: Nach der Begrüßung kommt sofort das erste Foto.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                // Systemknöpfe neutral statt Akzent. Muss innen sitzen, weil `CoreRoot` selbst den Akzent setzt.
-                main: { RootView(tab: $tab).id(languageRaw).tint(KWStyle.fg) }
-            )
+            Group {
+                if coreStage == 0, !hasSeenWelcome {
+                    WelcomePage { withAnimation(.easeInOut) { hasSeenWelcome = true } }.transition(.opacity)
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        // Bei diesem Einstieg gibt es keine Plan-Seite: Nach der Begrüßung kommt sofort das erste Foto.
+                        plan: { _, next in Color.clear.onAppear(perform: next) },
+                        // Systemknöpfe neutral statt Akzent. Muss innen sitzen, weil `CoreRoot` selbst den Akzent setzt.
+                        main: { RootView(tab: $tab).id(languageRaw).tint(KWStyle.fg) }
+                    )
+                }
+            }
             .environment(\.locale, AppLang.locale)
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.paywallPage, PaywallPage { close in CardPaywall(onClose: close) })
             // Darüber brächen lange Wörter mitten im Wort.
             .dynamicTypeSize(...KWStyle.largestText)

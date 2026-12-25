@@ -142,14 +142,9 @@ enum AppRecipe {
         ]
     }
 
-    /// Kurze Begrüßung: höchstens drei Seiten, dann direkt das erste Foto.
+    /// Zwei kurze Fragen nach der Begrüßung (`WelcomePage`), dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Das Bild kommt aus `WelcomeHero` (über `onboardingHero`): ein Ergebnis statt Versprechen.
-                kind: .info(systemImage: "", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "collects", title: T("q.collects.title"), subtitle: T("q.collects.sub"),
                 kind: .multiChoice([

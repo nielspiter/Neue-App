@@ -24,9 +24,10 @@ struct PriceBlock: View {
             } else if let unit = basis.unit {
                 BigNumber(text: PriceWords.short(basis, currency: currency))
                     .padding(.bottom, 6)
-                if case .market(_, let quote) = basis {
-                    line(meaning(unit, hasRange: quote.range != nil))
+                if case .market(_, let quote) = basis, let range = quote.range {
+                    PriceScale(value: unit, range: range, currency: currency).padding(.bottom, 8)
                 }
+                if let note = Self.note(basis, isWorn: isWorn) { line(note) }
                 stamp
             } else {
                 Text(T(basis == .open ? "price.open.title" : "price.unknown.title"))
@@ -41,10 +42,11 @@ struct PriceBlock: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func meaning(_ unit: Double, hasRange: Bool) -> String {
-        let price = valueText(unit, currency: currency)
-        if isWorn { return (hasRange ? T("price.market.short", price) + " " : "") + T("live.caveat.condition") }
-        return hasRange ? T("price.market", price) : T("price.market.single")
+    /// Woraus die Spanne besteht und dass der Zustand der eigenen Karte nicht eingerechnet ist.
+    static func note(_ basis: Valuation.PriceBasis, isWorn: Bool) -> String? {
+        guard case .market(_, let quote) = basis else { return nil }
+        guard quote.range != nil else { return T(isWorn ? "live.caveat.condition" : "price.market.single") }
+        return T("price.range.note") + " " + T(isWorn ? "live.caveat.condition" : "price.range.condition")
     }
 
     private func line(_ text: String, isQuiet: Bool = false) -> some View {
@@ -75,6 +77,54 @@ struct PriceBlock: View {
     }
 }
 
+/// Die Spanne als Linie von der niedrigsten bis zur höchsten Zahl, der Marktpreis als Messstrich darauf.
+struct PriceScale: View {
+    let value: Double
+    let range: ClosedRange<Double>
+    let currency: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                scale.frame(minWidth: 90, idealWidth: 150, maxWidth: 150)
+                label.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                scale.frame(maxWidth: 220)
+                label
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Lage des Marktpreises auf der Linie, 0 bis 1.
+    static func share(_ value: Double, in range: ClosedRange<Double>) -> Double {
+        let span = range.upperBound - range.lowerBound
+        guard span > 0 else { return 0.5 }
+        return min(max((value - range.lowerBound) / span, 0), 1)
+    }
+
+    private var label: some View {
+        Text(T("price.market", valueText(value, currency: currency)))
+            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.ac)
+    }
+
+    private var scale: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width, middle = proxy.size.height / 2
+            Capsule().fill(KWStyle.mute).frame(width: width, height: 1.5).position(x: width / 2, y: middle)
+            Capsule().fill(KWStyle.mute).frame(width: 1.5, height: 8).position(x: 0.75, y: middle)
+            Capsule().fill(KWStyle.mute).frame(width: 1.5, height: 8).position(x: width - 0.75, y: middle)
+            Capsule().fill(KWStyle.ac).frame(width: 3, height: 20)
+                .position(x: 1.5 + (width - 3) * CGFloat(Self.share(value, in: range)), y: middle)
+        }
+        .frame(height: 20)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Große, sehr leichte Zahl: Summe, Preis oder Spanne.
 struct BigNumber: View {
     let text: String
@@ -88,7 +138,7 @@ struct BigNumber: View {
     }
 }
 
-/// Was man zum Preis noch wissen sollte: woher die Spanne kommt, was nicht genau passt, die Summe mehrerer Stücke.
+/// Was man zum Preis noch wissen sollte: was nicht genau passt, die Summe mehrerer Stücke.
 struct PriceNotes: View {
     let basis: Valuation.PriceBasis
     let currency: String
@@ -116,8 +166,7 @@ struct PriceNotes: View {
         guard let unit = basis.unit else { return [] }
         var lines: [String] = []
         if quantity > 1 { lines.append(TN("detail.total", quantity, quantity, valueText(unit * Double(quantity), currency: currency))) }
-        if case .market(_, let quote) = basis {
-            if quote.range != nil { lines.append(T("price.range.note")) }
+        if case .market = basis {
             if let languageCaveat { lines.append(languageCaveat) }
         } else if let alsoMarket {
             lines.append(T("price.alsoMarket", valueText(alsoMarket.trend, currency: alsoMarket.currency), alsoMarket.stamp))
@@ -224,7 +273,7 @@ func signedMoney(_ value: Double, currency: String) -> String {
     (value < 0 ? "−" : "+") + valueText(abs(value), currency: currency)
 }
 
-/// Verlauf der Marktpreise je Monat: eine Linie mit erstem und letztem Betrag, immer für dieselben Karten.
+/// Eigene Gruppe der Wertseite: Marktpreise je Monat, immer für dieselben Karten. Oben, wie viele Karten es sind und ihr Wert heute.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let cards: [CollectedCard]
@@ -235,8 +284,8 @@ struct ValueHistoryChart: View {
         VStack(alignment: .leading, spacing: 8) {
             if points.count >= 2, let first = points.first, let last = points.last {
                 let change = shownAmount(last.value) - shownAmount(first.value)
-                Text(TN("history.change", steady.reduce(0) { $0 + $1.pieces }, signedMoney(change, currency: "EUR"),
-                        Self.monthLabel(first.date), steady.reduce(0) { $0 + $1.pieces }))
+                KWSectionTitle(TN("history.cards", steady.reduce(0) { $0 + $1.pieces }), trailing: valueText(shownAmount(last.value)))
+                Text(T("history.since", signedMoney(change, currency: "EUR"), Self.monthLabel(first.date)))
                     .font(KWStyle.body(15, relativeTo: .subheadline))
                     .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -247,6 +296,7 @@ struct ValueHistoryChart: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
             } else {
+                KWSectionTitle(T("history.title"))
                 Text(T("history.notYet"))
                     .font(KWStyle.body(15, relativeTo: .subheadline))
                     .foregroundStyle(KWStyle.mute)
@@ -273,7 +323,7 @@ struct ValueHistoryChart: View {
     }
 
     /// Kleine Schwankungen sollen nicht groß aussehen: Die Achse umfasst mindestens ein Fünftel des höchsten Werts. Anfang und
-    /// Ende stehen als Betrag dabei.
+    /// Ende stehen als Betrag dabei (Punkt und Titel).
     static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
         let high = values.max() ?? 0, low = values.min() ?? 0
         let span = max(high - low, high * 0.2, 1)
@@ -289,7 +339,8 @@ struct ValueHistoryChart: View {
     }
 }
 
-/// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, Anfang und Ende mit Betrag.
+/// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, am Anfang der Betrag.
+/// Den heutigen nennt der Titel darüber.
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
@@ -318,8 +369,7 @@ struct HistoryLine: View {
                         .frame(width: 10, height: 10).position(first)
                     Circle().fill(KWStyle.ac).frame(width: 10, height: 10).position(last)
                     // Der Betrag steht auf der Seite des Punkts, auf der die Linie nicht verläuft.
-                    amount(0, isLast: false).position(x: first.x, y: first.y + (spots[1].y < first.y ? 17 : -17))
-                    amount(points.count - 1, isLast: true).position(x: last.x, y: last.y + (spots[spots.count - 2].y < last.y ? 17 : -17))
+                    startAmount.position(x: first.x, y: first.y + (spots[1].y < first.y ? 17 : -17))
                 }
             }
         }
@@ -329,13 +379,13 @@ struct HistoryLine: View {
         .accessibilityValue(valueText(shownAmount(points.first?.value ?? 0)) + " → " + valueText(shownAmount(points.last?.value ?? 0)))
     }
 
-    private func amount(_ index: Int, isLast: Bool) -> some View {
-        Text(valueText(shownAmount(points[index].value)))
-            .font(.system(size: 13, weight: isLast ? .semibold : .regular)).monospacedDigit()
-            .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
+    private var startAmount: some View {
+        Text(valueText(shownAmount(points.first?.value ?? 0)))
+            .font(.system(size: 13))
+            .foregroundStyle(KWStyle.mute)
             .fixedSize()
             // Am Rand der Seite zeigt der Betrag nach innen.
-            .frame(width: 2 * Self.inset, alignment: isLast ? .trailing : .leading)
+            .frame(width: 2 * Self.inset, alignment: .leading)
     }
 
     /// Lage der Punkte: nach Datum verteilt, vom linken bis zum rechten Rand.
@@ -420,7 +470,7 @@ struct SingleListingSheet: View {
             .kwScreen()
             .navigationTitle(T("listing.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
         }
     }
 
@@ -477,7 +527,7 @@ struct BundleListingSheet: View {
             .kwScreen()
             .navigationTitle(T("bundle.share"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
         }
     }
 }

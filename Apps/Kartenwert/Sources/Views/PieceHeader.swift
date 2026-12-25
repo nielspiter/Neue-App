@@ -32,7 +32,7 @@ struct CardHeader: View {
                 EdgeMeasure(guides: guides) { picture(width) }
                     .frame(maxWidth: .infinity)
                     .padding(.top, guides == nil ? 16 : 30)
-                    .padding(.bottom, guides == nil ? 28 : 44)
+                    .padding(.bottom, guides == nil ? 26 : 38)
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
                         title(22, .title2)

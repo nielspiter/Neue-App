@@ -89,7 +89,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.change", "value.gainLine", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.cards", "value.bought", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -132,6 +132,14 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(PieceRow.price(.unknown, currency: "EUR"), T("coin.price.add"))
         XCTAssertEqual(PieceRow.price(.open, currency: "EUR"), T("choose.navTitle"))
         XCTAssertEqual(PieceRow.price(.own(unit: 2, date: .now), currency: "EUR", quantity: 3), valueText(6))
+    }
+
+    /// Kein kurzes Wort allein in der letzten Zeile; der Wortlaut bleibt gleich.
+    func testLastWordsStayTogether() {
+        XCTAssertEqual(keepTogether("Sammlung und Marktpreise bleiben ohne Abo frei."), "Sammlung und Marktpreise bleiben ohne\u{00A0}Abo\u{00A0}frei.")
+        XCTAssertEqual(keepTogether("Zwei Wörter"), "Zwei Wörter")
+        let text = "Od 1\u{00A0}stycznia 2027: 29,99\u{00A0}zł rocznie. Możesz anulować w każdej chwili."
+        XCTAssertEqual(keepTogether(text).replacingOccurrences(of: "\u{00A0}", with: " "), text.replacingOccurrences(of: "\u{00A0}", with: " "))
     }
 
     /// Die Tastatur lässt das erste Bild einer Seite nicht schrumpfen, ein höherer Knopf schon.

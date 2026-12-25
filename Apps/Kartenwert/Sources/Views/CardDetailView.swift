@@ -39,7 +39,7 @@ struct CardDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Solange die Ausgabe offen ist, gibt es nur diese eine Frage; Ändern und Entfernen stehen dort als Links.
-            if card.identityConfirmed || card.analysis == nil { ToolbarItem(placement: .topBarTrailing) { tools } }
+            if card.identityConfirmed || card.analysis == nil { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
         }
         .navigationDestination(item: $inspected) { part in
             if let analysis = card.analysis {
@@ -77,23 +77,22 @@ struct CardDetailView: View {
     }
 
     /// Stern und Menü, auf der Karte und in der Nahansicht gleich.
+    @ViewBuilder
     private var tools: some View {
-        HStack(spacing: 0) {
-            KWIconButton(symbol: card.isFavorite ? "star.fill" : "star", label: card.isFavorite ? T("detail.unfavorite") : T("detail.favorite")) {
-                Haptics.tick()
-                card.isFavorite.toggle()
-                save()
-            }
-            Menu {
-                if card.analysis != nil {
-                    Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
-                }
-                Button(role: .destructive) { fromHere { confirmDelete = true } } label: { Label(T("detail.delete"), systemImage: "trash") }
-            } label: {
-                KWMenuDots()
-            }
-            .accessibilityLabel(T("detail.more"))
+        KWBarButton(symbol: card.isFavorite ? "star.fill" : "star", label: card.isFavorite ? T("detail.unfavorite") : T("detail.favorite")) {
+            Haptics.tick()
+            card.isFavorite.toggle()
+            save()
         }
+        Menu {
+            if card.analysis != nil {
+                Button { fromHere { showEdit = true } } label: { Label(T("fix.title"), systemImage: "pencil") }
+            }
+            Button(role: .destructive) { fromHere { confirmDelete = true } } label: { Label(T("detail.delete"), systemImage: "trash") }
+        } label: {
+            KWBarSymbol(name: "ellipsis")
+        }
+        .accessibilityLabel(T("detail.more"))
     }
 
     /// Blätter gehören zu dieser Seite: Ist die Nahansicht offen, schließt sie sich zuerst.
@@ -111,7 +110,7 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [190, 178, 166, 154, 142, 130, 116], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [190, 178, 166, 154, 142, 130, 116, 102], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
             Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
@@ -126,10 +125,13 @@ struct CardDetailView: View {
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis))
             .padding(.top, 10)
-        if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
-        if !card.priceBasis.isProven, !loadingLive { KWJump(title: T("coin.price.add"), target: "own") }
+        // Mit Preis steht der Weg zu den Verkäufen unter „Mehr“, ohne Preis ist er hier der nächste Schritt.
+        if !card.priceBasis.isProven, !loadingLive {
+            if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
+            KWJump(title: T("coin.price.add"), target: "own")
+        }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-        KWHairline().padding(.top, 6).padding(.bottom, 10)
+        KWHairline().padding(.top, 16).padding(.bottom, 10)
         InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
     }
 
@@ -140,6 +142,9 @@ struct CardDetailView: View {
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,
                        tip: Valuation.tier(of: card.priceBasis)?.tip)
+            if card.priceBasis.isProven, let url = Valuation.soldItemsURL(analysis) {
+                SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 KWSectionTitle(T("detail.mine"))
                 myCopy
@@ -242,17 +247,6 @@ struct KWMenuRow<Content: View>: View {
         Menu { menu } label: { KWListLabel(title: title, value: value, symbol: "chevron.up.chevron.down") }
             .buttonStyle(.plain)
             .foregroundStyle(KWStyle.fg)
-    }
-}
-
-/// Drei Punkte für das Menü einer Seite.
-struct KWMenuDots: View {
-    var body: some View {
-        Image(systemName: "ellipsis")
-            .font(.system(size: 18, weight: .semibold))
-            .foregroundStyle(KWStyle.fg)
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
     }
 }
 

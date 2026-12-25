@@ -166,13 +166,27 @@ final class InspectionTests: XCTestCase {
         XCTAssertFalse(dateText(.now).contains(" "))
     }
 
-    /// Die Erklärung der Spanne steht nur da, wo es eine Spanne gibt.
-    func testRangeIsExplainedOnlyWhenShown() {
-        func lines(_ quote: LiveQuote) -> [String] {
-            PriceNotes.lines(basis: .market(unit: quote.trend, quote: quote), currency: "EUR", quantity: 1, languageCaveat: nil, alsoMarket: nil, tip: nil)
+    /// Die Erklärung der Spanne steht direkt am Preis, nur wo es eine Spanne gibt, und nur einmal auf der Seite.
+    func testRangeIsExplainedOnlyWhenShown() throws {
+        func basis(_ quote: LiveQuote) -> Valuation.PriceBasis { .market(unit: quote.trend, quote: quote) }
+        let ranged = basis(quote(96, low: 91, high: 102)), single = basis(quote(96))
+        let note = try XCTUnwrap(PriceBlock.note(ranged, isWorn: false))
+        XCTAssertTrue(note.contains(T("price.range.note")) && note.contains(T("price.range.condition")), note)
+        let worn = try XCTUnwrap(PriceBlock.note(ranged, isWorn: true))
+        XCTAssertTrue(worn.contains(T("price.range.note")) && worn.contains(T("live.caveat.condition")), worn)
+        XCTAssertEqual(PriceBlock.note(single, isWorn: false), T("price.market.single"))
+        XCTAssertNil(PriceBlock.note(.own(unit: 5, date: .now), isWorn: false), "Zum eigenen Preis keine fremde Erklärung")
+        for basis in [ranged, single] {
+            XCTAssertTrue(PriceNotes.lines(basis: basis, currency: "EUR", quantity: 1, languageCaveat: nil, alsoMarket: nil, tip: nil).isEmpty)
         }
-        XCTAssertEqual(lines(quote(96, low: 91, high: 102)), [T("price.range.note")])
-        XCTAssertTrue(lines(quote(96)).isEmpty)
+    }
+
+    /// Der Messstrich steht dort, wo der Marktpreis in der Spanne liegt, und nie außerhalb der Linie.
+    func testMarketPriceSitsInsideTheScale() {
+        XCTAssertEqual(PriceScale.share(96, in: 91...102), 5.0 / 11, accuracy: 0.001)
+        XCTAssertEqual(PriceScale.share(80, in: 91...102), 0)
+        XCTAssertEqual(PriceScale.share(200, in: 91...102), 1)
+        XCTAssertEqual(PriceScale.share(5, in: 5...5), 0.5)
     }
 
     func testAveragesOfTheDatabaseGiveTheRange() {

@@ -271,9 +271,6 @@
 "history.a11y.other" = "Verlauf über %d Monate";
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
 "history.title" = "Marktpreise über die Zeit";
-"history.change.one" = "%1$@ seit %2$@ bei %3$d Karte";
-"history.change.few" = "%1$@ seit %2$@ bei denselben %3$d Karten";
-"history.change.other" = "%1$@ seit %2$@ bei denselben %3$d Karten";
 "history.which" = "Dazu zählen: %@. Neuere Karten und eigene Preise zählen hier nicht mit.";
 
 /* inspect */
@@ -387,15 +384,14 @@
 "price.open.detail" = "Einen Preis gibt es erst, wenn die Ausgabe feststeht.";
 "price.open.title" = "Ausgabe noch offen";
 "price.own.detail" = "Dein Preis, eingetragen am %@";
-"price.range.note" = "Die Spanne zeigt die Durchschnitte von gestern, 7 und 30 Tagen.";
+"price.range.note" = "Spanne aus Marktpreis und den Durchschnitten von gestern, 7 und 30 Tagen.";
 "price.unknown.coin" = "Für Münzen gibt es keine freie Preis-Datenbank.";
 "price.unknown.database" = "Zu genau dieser Ausgabe haben wir keinen Marktpreis gefunden.";
 "price.unknown.detail" = "Für diese Karte gibt es keine freie Preis-Datenbank.";
 "price.unknown.look" = "Ein Blick auf echte Verkäufe kann sich hier lohnen.";
 "price.unknown.title" = "Preis unbekannt";
 "price.unknown.yugioh" = "Von dieser Karte gibt es mehrere Ausgaben, die Datenbank nennt aber nur einen gemeinsamen Preis. Den zeigen wir nicht.";
-"price.market" = "Marktpreis %@, gilt für gut erhaltene Karten";
-"price.market.short" = "Marktpreis %@.";
+"price.market" = "Marktpreis %@";
 "price.market.single" = "Gilt für gut erhaltene Karten";
 
 /* profile */
@@ -430,7 +426,7 @@
 "q.goal.value" = "Wert kennen";
 "q.goal.value.sub" = "Sammlung erfassen";
 "q.welcome.sub" = "Fotografiere Sammelkarten und Münzen und leg sie in deinen Ordner.";
-"q.welcome.title" = "Welche Karte ist das, und wie gut ist sie erhalten?";
+"q.welcome.title" = "Erkenne deine Karte und miss ihren Rand";
 
 /* quote */
 "quote.asOf" = "%1$@, Stand %2$@";
@@ -559,6 +555,12 @@
 "value.where" = "Wo der Wert steckt";
 "value.where.sub" = "Je größer das Bild, desto mehr wert";
 "value.paidLine" = "%1$@ bezahlt, heute %2$@";
-"value.gainLine.one" = "%1$@ bei %2$d Stück mit Kaufpreis";
-"value.gainLine.few" = "%1$@ bei %2$d Stück mit Kaufpreis";
-"value.gainLine.other" = "%1$@ bei %2$d Stück mit Kaufpreis";
+"price.range.condition" = "Der Zustand ist nicht eingerechnet.";
+"price.each" = "je %@";
+"history.since" = "%1$@ seit %2$@";
+"history.cards.one" = "%d Karte mit Preisverlauf";
+"history.cards.few" = "%d Karten mit Preisverlauf";
+"history.cards.other" = "%d Karten mit Preisverlauf";
+"value.bought.one" = "%d Stück mit Kaufpreis";
+"value.bought.few" = "%d Stück mit Kaufpreis";
+"value.bought.other" = "%d Stück mit Kaufpreis";

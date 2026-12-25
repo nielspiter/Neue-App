@@ -90,7 +90,7 @@ struct PriceLookupView: View {
             .navigationTitle(T("lookup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } }
             }
             // Ein Preis gilt nur für die Angaben, mit denen gefragt wurde.
             .onChange(of: facts) { _, _ in outcome = nil }

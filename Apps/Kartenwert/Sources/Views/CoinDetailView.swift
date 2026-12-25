@@ -38,7 +38,7 @@ struct CoinDetailView: View {
                         }
                         Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
                     } label: {
-                        KWMenuDots()
+                        KWBarSymbol(name: "ellipsis")
                     }
                     .accessibilityLabel(T("detail.more"))
                 }
@@ -134,7 +134,7 @@ struct CoinPriceSheet: View {
             }
             .navigationTitle(T("coin.own.label"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { KWIconButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { KWBarButton(symbol: "xmark", label: T("common.close")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

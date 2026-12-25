@@ -50,7 +50,7 @@ struct CardResultView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        KWIconButton(symbol: "xmark", label: T("common.close")) {
+                        KWBarButton(symbol: "xmark", label: T("common.close")) {
                             if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
                         }
                     }
@@ -120,7 +120,7 @@ struct CardResultView: View {
 
     private var result: some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [196, 182, 168, 154, 140, 124], next: "more") { width in first(width) }
+            KWFirstScreen(sizes: [196, 182, 168, 154, 140, 124, 110, 96], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)

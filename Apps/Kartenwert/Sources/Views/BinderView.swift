@@ -54,7 +54,7 @@ struct BinderView: View {
             .kwScreen()
             .navigationTitle(T("tab.binder"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { tools } }
+            .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .sheet(item: $exportFile, onDismiss: CollectionExport.removeFiles) { ShareSheet(items: [$0.url]) }
@@ -65,22 +65,21 @@ struct BinderView: View {
 
     // MARK: Leiste
 
+    @ViewBuilder
     private var tools: some View {
-        HStack(spacing: 0) {
-            // In der Liste steht das Suchfeld schon da.
-            if !cards.isEmpty, layout != .list {
-                KWIconButton(symbol: "magnifyingglass", label: T("binder.search")) {
-                    Haptics.tick()
-                    layoutRaw = Layout.list.rawValue
-                    // Das Feld gibt es erst nach dem Wechsel zur Liste.
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 150_000_000)
-                        searchFocused = true
-                    }
+        // In der Liste steht das Suchfeld schon da.
+        if !cards.isEmpty, layout != .list {
+            KWBarButton(symbol: "magnifyingglass", label: T("binder.search")) {
+                Haptics.tick()
+                layoutRaw = Layout.list.rawValue
+                // Das Feld gibt es erst nach dem Wechsel zur Liste.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 150_000_000)
+                    searchFocused = true
                 }
             }
-            menu
         }
+        menu
     }
 
     private var menu: some View {
@@ -99,7 +98,7 @@ struct BinderView: View {
                 } label: { Label(T("csv.export"), systemImage: "tablecells") }
             }
         } label: {
-            if refreshing { ProgressView().frame(width: 44, height: 44) } else { KWMenuDots() }
+            if refreshing { ProgressView() } else { KWBarSymbol(name: "ellipsis") }
         }
         .accessibilityLabel(T("detail.more"))
     }

@@ -184,6 +184,12 @@ enum Valuation {
         return result
     }
 
+    /// Karten hinter dem Zuwachs: mit Preis und Kaufpreis in der Währung der Summe, die wertvollste zuerst.
+    static func paidCards(_ cards: [CollectedCard], currency: String) -> [CollectedCard] {
+        cards.filter { $0.currencyCode == currency && $0.paidPerPiece > 0 && $0.priceBasis.isProven }
+            .sorted { ($0.priceBasis.unit ?? 0) > ($1.priceBasis.unit ?? 0) }
+    }
+
     /// Wertvollste Karten je Stück; Karten ohne Preis stehen nicht dabei.
     static func topCards(_ cards: [CollectedCard], limit: Int = 3) -> [CollectedCard] {
         let currency = mainCurrency(cards)

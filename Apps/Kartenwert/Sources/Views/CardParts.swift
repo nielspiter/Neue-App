@@ -177,7 +177,9 @@ struct PieceRow: View {
         title = card.name
         let count = asLot || card.pieces > 1 ? TN("count.pieces", card.pieces) : ""
         detail = (asLot ? [count] : [card.setName, card.number, count]).filter { !$0.isEmpty }.joined(separator: " · ")
-        price = Self.price(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
+        let amount = Self.price(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
+        // Bei mehreren gleichen Karten sagt „je“, dass der Preis für eine gilt.
+        price = !asLot && card.pieces > 1 && basis.isProven ? T("price.each", amount) : amount
         hasPrice = basis.isProven
     }
 

@@ -136,6 +136,18 @@ func longDateText(_ date: Date) -> String {
     return date.formatted(format).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
+/// Hält die letzten Wörter eines Satzes zusammen, damit in der letzten Zeile nie ein kurzes Wort allein steht.
+func keepTogether(_ text: String, tail: Int = 14) -> String {
+    let words = text.split(separator: " ")
+    guard words.count > 3, let last = words.last else { return text }
+    var start = words.count - 1, length = last.count
+    while length < tail, start > 2 {
+        start -= 1
+        length += words[start].count + 1
+    }
+    return words[..<start].joined(separator: " ") + " " + words[start...].joined(separator: "\u{00A0}")
+}
+
 /// Beträge in Eingabefeldern: Anzeigen und Lesen passen immer zusammen, ohne Tausenderpunkt. Früher wurde „1.250“
 /// angezeigt und als 1,25 gelesen; das bloße Öffnen einer teuren Karte hat so ihren Preis überschrieben.
 enum AmountText {

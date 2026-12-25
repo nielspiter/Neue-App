@@ -271,9 +271,6 @@
 "history.a11y.other" = "Trend over %d months";
 "history.notYet" = "The line appears once there are prices from two months.";
 "history.title" = "Market prices over time";
-"history.change.one" = "%1$@ since %2$@ for %3$d card";
-"history.change.few" = "%1$@ since %2$@ for the same %3$d cards";
-"history.change.other" = "%1$@ since %2$@ for the same %3$d cards";
 "history.which" = "Included: %@. Newer cards and your own prices are not counted here.";
 
 /* inspect */
@@ -387,15 +384,14 @@
 "price.open.detail" = "A price appears once the edition is certain.";
 "price.open.title" = "Edition still open";
 "price.own.detail" = "Your price, entered on %@";
-"price.range.note" = "The range shows the averages of yesterday, 7 and 30 days.";
+"price.range.note" = "Range from the market price and the averages of yesterday, 7 and 30 days.";
 "price.unknown.coin" = "There is no free price database for coins.";
 "price.unknown.database" = "We found no market price for exactly this edition.";
 "price.unknown.detail" = "There is no free price database for this card.";
 "price.unknown.look" = "A look at real sales may be worth it here.";
 "price.unknown.title" = "Price unknown";
 "price.unknown.yugioh" = "This card has several editions, but the database gives only one shared price. We do not show it.";
-"price.market" = "Market price %@, for well-kept cards";
-"price.market.short" = "Market price %@.";
+"price.market" = "Market price %@";
 "price.market.single" = "For well-kept cards";
 
 /* profile */
@@ -430,7 +426,7 @@
 "q.goal.value" = "Know the value";
 "q.goal.value.sub" = "Track my collection";
 "q.welcome.sub" = "Photograph trading cards and coins and put them in your binder.";
-"q.welcome.title" = "Which card is it, and how well preserved?";
+"q.welcome.title" = "Identify your card and measure its border";
 
 /* quote */
 "quote.asOf" = "%1$@, as of %2$@";
@@ -559,6 +555,12 @@
 "value.where" = "Where the value is";
 "value.where.sub" = "The bigger the picture, the more it is worth";
 "value.paidLine" = "Paid %1$@, worth %2$@ today";
-"value.gainLine.one" = "%1$@ on %2$d piece with a purchase price";
-"value.gainLine.few" = "%1$@ on %2$d pieces with a purchase price";
-"value.gainLine.other" = "%1$@ on %2$d pieces with a purchase price";
+"price.range.condition" = "Condition is not included.";
+"price.each" = "%@ each";
+"history.since" = "%1$@ since %2$@";
+"history.cards.one" = "%d card with price history";
+"history.cards.few" = "%d cards with price history";
+"history.cards.other" = "%d cards with price history";
+"value.bought.one" = "%d piece with purchase price";
+"value.bought.few" = "%d pieces with purchase price";
+"value.bought.other" = "%d pieces with purchase price";
