@@ -28,7 +28,8 @@ struct WohnideeApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.config.theme)
             .environment(\.locale, AppLanguage.locale)
-            .environment(\.onboardingHero, AnyView(DemoVorhang(height: 230)))
+            .environment(\.onboardingHero, AnyView(BeispielZimmer()))
+            .environment(\.paywallHero, AnyView(BezahlZimmer()))
             .id(language)
             .onChange(of: language) { _, _ in
                 // Abzeichen und Bezahlseite tragen fertige Texte: in der neuen Sprache neu anlegen.

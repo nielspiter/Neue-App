@@ -50,6 +50,7 @@ struct StylePickerView: View {
                 .padding(Grundriss.gutter)
                 .padding(.bottom, PremiumMetrics.section)
             }
+            .softBottom()
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) { footer }
             .navigationTitle(room?.name ?? "")
@@ -75,7 +76,6 @@ struct StylePickerView: View {
         }
         .padding(Grundriss.gutter)
         .background(Grundriss.bg)
-        .overlay(alignment: .top) { Hairline() }
     }
 
     private func start() {
@@ -211,7 +211,7 @@ struct StylePickerView: View {
             SectionLabel(T("pick.style"))
             LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
                 tile(title: T("style.auto"), detail: T("style.auto.m"), selected: !fromPhoto && style == nil) {
-                    symbolArea("hand.thumbsup")
+                    mosaic
                 } action: {
                     style = nil
                     fromPhoto = false
@@ -241,6 +241,16 @@ struct StylePickerView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("pick.more")
+            }
+        }
+    }
+
+    /// „Passend“: vier Stile in einem Bild, weil noch keiner feststeht.
+    private var mosaic: some View {
+        let styles: [Style] = [.scandinavian, .midcentury, .natural, .loft]
+        return HStack(spacing: 2) {
+            ForEach(styles) { style in
+                Color.clear.overlay { Image(style.imageName).resizable().scaledToFill() }.clipped()
             }
         }
     }

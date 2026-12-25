@@ -54,6 +54,7 @@ struct LayoutPlanView: View {
             }
             .confirmationDialog(T("layout.discard.q"), isPresented: $confirmsDiscard, titleVisibility: .visible) {
                 Button(T("layout.discard"), role: .destructive) { dismiss() }
+                Button(T("common.cancel"), role: .cancel) {}
             }
             .grundrissScreen()
         }
@@ -115,6 +116,11 @@ struct LayoutPlanView: View {
                 .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(color, lineWidth: isSelected || isBad ? 2.5 : 1.2))
                 .frame(width: width, height: height)
             if !item.kind.isOpening {
+                PieceLines(kind: item.kind)
+                    .stroke(color.opacity(0.45), lineWidth: 1)
+                    .frame(width: item.turned ? height : width, height: item.turned ? width : height)
+                    .rotationEffect(.degrees(item.turned ? 90 : 0))
+                    .frame(width: width, height: height)
                 Text(item.kind.title)
                     .font(.custom(Grundriss.regularFont, fixedSize: 11))
                     .foregroundStyle(color)
@@ -274,5 +280,43 @@ struct LayoutPlanView: View {
         .padding(.vertical, 12)
         .background(Grundriss.bg)
         .accessibilityIdentifier("layout.add")
+    }
+}
+
+/// Wenige Linien, an denen man das Möbel erkennt: Lehne, Kissen, Türen, Fransen.
+private struct PieceLines: Shape {
+    let kind: PlanKind
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        func line(_ x1: CGFloat, _ y1: CGFloat, _ x2: CGFloat, _ y2: CGFloat) {
+            path.move(to: CGPoint(x: rect.minX + rect.width * x1, y: rect.minY + rect.height * y1))
+            path.addLine(to: CGPoint(x: rect.minX + rect.width * x2, y: rect.minY + rect.height * y2))
+        }
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+            path.addRoundedRect(in: CGRect(x: rect.minX + rect.width * x, y: rect.minY + rect.height * y,
+                                           width: rect.width * width, height: rect.height * height), cornerSize: CGSize(width: 3, height: 3))
+        }
+        switch kind {
+        case .sofa:
+            line(0, 0.28, 1, 0.28)
+            line(0.1, 0.28, 0.1, 1)
+            line(0.9, 0.28, 0.9, 1)
+        case .armchair, .chair:
+            line(0, 0.28, 1, 0.28)
+        case .bed:
+            box(0.08, 0.05, 0.38, 0.18)
+            box(0.54, 0.05, 0.38, 0.18)
+            line(0, 0.32, 1, 0.32)
+        case .wardrobe:
+            line(0.5, 0, 0.5, 1)
+        case .rug:
+            box(0.05, 0.05, 0.9, 0.9)
+        case .plant:
+            path.addEllipse(in: rect.insetBy(dx: rect.width * 0.15, dy: rect.height * 0.15))
+        case .coffee, .table, .shelf, .desk, .other, .door, .window:
+            break
+        }
+        return path
     }
 }

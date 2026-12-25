@@ -16,6 +16,15 @@ struct PaintDraft: Codable, Equatable, Sendable {
     var name: String
     var points: [PaintPoint] = []
     var tolerance: Double = WallPaint.defaultTolerance
+    /// Ausgerechneter Bedarf; nur gesetzt, wenn der Nutzer seine Wände wirklich angegeben hat.
+    var litres: Double?
+
+    /// Merkzettel für den Einkauf, z. B. „Salbei · #9DAA8F · 6,5 l“.
+    var stepNote: String {
+        var parts = [name, hex.uppercased()].filter { !$0.isEmpty }
+        if let litres, litres > 0 { parts.append(T("unit.litres", litres.short)) }
+        return parts.joined(separator: " · ")
+    }
 }
 
 /// Bildpunkte eines Fotos (RGBA, je 8 Bit). Rechnet ohne iOS-Bildklassen, damit es prüfbar bleibt.

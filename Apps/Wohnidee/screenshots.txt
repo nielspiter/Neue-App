@@ -2,6 +2,7 @@
 1-begruessung -shotStage 0
 2-start-leer -shotStage 2
 2-start -shotStage 2 -seedDemo YES
+2-start-geschafft -shotStage 2 -seedDone YES
 3-vorhaben-stil -shotStage 2 -seedDemo YES -shotCamera denied
 4-ergebnis -shotStage 2 -shotScan YES
 5-raeume -shotStage 2 -seedDemo YES -startTab rooms
@@ -9,7 +10,6 @@
 5-raum-farbe -shotStage 2 -seedDemo YES -shotOpen farbe
 5-raum-stellprobe -shotStage 2 -seedDemo YES -shotOpen stellprobe
 5-raum-schritt -shotStage 2 -seedDemo YES -shotOpen schritt
-5-raum-anlegen -shotStage 2 -seedDemo YES -shotManual YES
 6-fahrplan -shotStage 2 -seedDemo YES -startTab plan
 6-fahrplan-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
 7-profil -shotStage 2 -seedDemo YES -startTab profile
@@ -17,16 +17,13 @@
 dark
 9-dunkel-start -shotStage 2 -seedDemo YES
 9-dunkel-ergebnis -shotStage 2 -shotScan YES
-9-dunkel-stellprobe -shotStage 2 -seedDemo YES -shotOpen stellprobe
 9-dunkel-fahrplan -shotStage 2 -seedDemo YES -startTab plan
 9-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
 10-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gross-ergebnis -shotStage 2 -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gross-raum -shotStage 2 -seedDemo YES -shotOpen raum -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gross-stellprobe -shotStage 2 -seedDemo YES -shotOpen stellprobe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gross-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
-11-pl-farbe -shotStage 2 -seedDemo YES -shotOpen farbe -wohnidee.language pl
-12-fr-start -shotStage 2 -seedDemo YES -wohnidee.language fr
+11-pl-ergebnis -shotStage 2 -shotScan YES -wohnidee.language pl
 12-fr-fahrplan -shotStage 2 -seedDemo YES -startTab plan -wohnidee.language fr

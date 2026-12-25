@@ -39,20 +39,7 @@ enum PhotoData {
     }
 }
 
-/// Bild eines Raums: Nachher-Foto, sonst eigenes Foto, sonst der gezeichnete Raum im Stil.
-struct RoomThumb: View {
-    let room: SavedRoom
-
-    var body: some View {
-        if let image = room.afterImage ?? room.photoImage {
-            Image(uiImage: image).resizable().scaledToFill()
-        } else {
-            Image((room.style ?? .scandinavian).imageName).resizable().scaledToFill()
-        }
-    }
-}
-
-/// Der Vorhang (Markenzeichen der App): vorher und nachher liegen übereinander, eine weiße Linie mit Griff zieht das neue Bild auf.
+/// Der Vorhang: das echte Vorher und das echte Nachher liegen übereinander, eine weiße Linie mit Griff zieht das neue Bild auf.
 struct Vorhang: View {
     let before: UIImage
     let after: UIImage
@@ -143,51 +130,9 @@ struct Vorhang: View {
     }
 }
 
-/// Gezeichnetes Beispiel (Begrüßung, leere Startseite). Klar als Beispiel beschriftet.
-struct DemoVorhang: View {
-    var height: CGFloat = 300
-
-    var body: some View {
-        if let before = UIImage(named: "DemoBefore"), let after = UIImage(named: "DemoRoom") {
-            Vorhang(before: before, after: after, height: height, share: 0.7)
-                .overlay {
-                    GeometryReader { geo in
-                        price(150, at: CGPoint(x: 0.24, y: 0.86), in: geo.size)
-                        price(60, at: CGPoint(x: 0.5, y: 0.1), in: geo.size)
-                    }
-                    .allowsHitTesting(false)
-                }
-                .overlay(alignment: .topLeading) {
-                    Text(T("ideas.example.label"))
-                        .font(Grundriss.noteStrong)
-                        .foregroundStyle(Color.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.black.opacity(0.62)))
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .padding(10)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-        }
-    }
-}
-
-private extension DemoVorhang {
-    func price(_ value: Int, at point: CGPoint, in size: CGSize) -> some View {
-        Text(T("price.from", value.euro))
-            .font(.custom(Grundriss.strongFont, fixedSize: 13))
-            .foregroundStyle(Color.black)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Color.white))
-            .shadow(color: .black.opacity(0.18), radius: 4, y: 1)
-            .position(x: size.width * point.x, y: size.height * point.y)
-    }
-}
-
-/// Zwei Fotos nebeneinander als ein Bild zum Teilen.
+/// Zwei Fotos nebeneinander als ein Bild zum Teilen. Beide sind im Bild beschriftet: Eine berechnete Farbprobe heißt nie „Nachher“.
 enum BeforeAfterImage {
-    static func make(before: UIImage, after: UIImage, side: CGFloat = 1080) -> UIImage {
+    static func make(before: UIImage, after: UIImage, afterLabel: String = T("room.after.label"), side: CGFloat = 1080) -> UIImage {
         let half = CGSize(width: side / 2, height: side)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -203,8 +148,21 @@ enum BeforeAfterImage {
                 let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
                 image.draw(in: CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height))
                 context.cgContext.restoreGState()
+                label(index == 0 ? T("room.before.label") : afterLabel, left: area.minX + side * 0.02, bottom: area.maxY - side * 0.02, side: side)
             }
         }
+    }
+
+    /// Dunkle Schrift auf weißer Pille, unten links in jeder Bildhälfte.
+    private static func label(_ text: String, left: CGFloat, bottom: CGFloat, side: CGFloat) {
+        let size = side * 0.032
+        let font = UIFont(name: Grundriss.strongFont, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+        let words = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: UIColor.black])
+        let area = words.size()
+        let box = CGRect(x: left, y: bottom - area.height - size, width: area.width + size * 1.6, height: area.height + size)
+        UIColor.white.setFill()
+        UIBezierPath(roundedRect: box, cornerRadius: box.height / 2).fill()
+        words.draw(at: CGPoint(x: box.minX + size * 0.8, y: box.minY + size / 2))
     }
 }
 

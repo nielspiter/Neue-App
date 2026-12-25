@@ -48,6 +48,7 @@ struct PlanTab: View {
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, PremiumMetrics.section)
             }
+            .softBottom()
             .toolbar(.hidden, for: .navigationBar)
             .statusBarShield()
             .grundrissScreen()
@@ -56,13 +57,10 @@ struct PlanTab: View {
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            Text(T("plan.empty")).font(Grundriss.heading)
-            Text(T("plan.empty.d")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(T("ideas.new"), action: onNew)
-                .buttonStyle(.grundriss)
-                .padding(.top, PremiumMetrics.tight)
+        VStack(alignment: .leading, spacing: 16) {
+            LeererSucher().clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+            Text(T("plan.empty.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
+            Button(T("ideas.new"), action: onNew).buttonStyle(.grundriss)
         }
     }
 
@@ -81,6 +79,8 @@ struct PlanTab: View {
         let finished = changes.indices.filter { done.contains($0) }
         return VStack(alignment: .leading, spacing: 0) {
             roomHeader(room)
+            EtappenBand(changes: changes, done: done, selected: rest.first, hasAfter: room.afterPhoto != nil)
+                .padding(.bottom, 6)
             if changes.isEmpty {
                 Button { editing = StepTarget(room: room) } label: {
                     Label(T("step.add"), systemImage: "plus").font(Grundriss.strong).foregroundStyle(Grundriss.accent)
@@ -90,7 +90,7 @@ struct PlanTab: View {
                 .buttonStyle(.plain)
             } else if rest.isEmpty {
                 Button { onOpen(room) } label: {
-                    Label(T("plan.after.next"), systemImage: "camera").font(Grundriss.strong).foregroundStyle(Grundriss.accent)
+                    Text(T("plan.after.next")).font(Grundriss.strong).foregroundStyle(Grundriss.accent)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .contentShape(Rectangle())
@@ -98,12 +98,11 @@ struct PlanTab: View {
                 .buttonStyle(.plain)
             }
             ForEach(rest, id: \.self) { index in
-                StepRow(change: changes[index], showsDetail: index == rest.first,
+                StepRow(change: changes[index], number: index + 1, image: room.photoImage, showsDetail: index == rest.first,
                         onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
                 Hairline()
             }
             if !finished.isEmpty { doneSteps(room, changes, finished) }
-            BudgetMasskette(room: room).padding(.top, 14)
         }
     }
 
@@ -144,7 +143,7 @@ struct PlanTab: View {
         .accessibilityIdentifier("plan.done.toggle")
         if isExpanded {
             ForEach(finished, id: \.self) { index in
-                StepRow(change: changes[index], isDone: true, showsDetail: false,
+                StepRow(change: changes[index], number: index + 1, image: room.photoImage, isDone: true, showsDetail: false,
                         onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
                 Hairline()
             }
@@ -174,7 +173,7 @@ struct PlanTab: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("shop.sum")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    Text(T("result.approx", ShoppingList.estimate(open))).font(Grundriss.heading)
+                    Text(T("result.approx", ShoppingList.estimate(open))).font(Grundriss.title2)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
@@ -184,7 +183,6 @@ struct PlanTab: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Grundriss.accent)
                         .frame(width: 48, height: 48)
-                        .background(Circle().fill(Grundriss.tint))
                 }
                 .accessibilityLabel(T("shop.share"))
             }
@@ -211,7 +209,7 @@ struct PlanTab: View {
 
     private func shoppingRow(_ entry: ShoppingEntry, isBought: Bool) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: entry.change, isDone: isBought, showsDetail: false,
+            StepRow(change: entry.change, number: entry.index + 1, image: entry.room.photoImage, isDone: isBought, showsDetail: false,
                     toggleLabel: isBought ? T("shop.unmark") : T("shop.mark"),
                     onToggle: {
                         var change = entry.change

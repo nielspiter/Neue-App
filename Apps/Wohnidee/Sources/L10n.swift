@@ -41,7 +41,7 @@ enum AppLanguage {
 
     /// Texte des Kerns und Antworten der KI in derselben Sprache wie die App.
     static func applyToCore() {
-        CoreText.apply(language: current)
+        CoreText.apply(language: current, overrides: CoreWording.texts(for: current))
     }
 
     static var bundle: Bundle {

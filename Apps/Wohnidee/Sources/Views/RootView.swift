@@ -44,13 +44,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "ideas", title: T("tab.ideas"), systemImage: "house") {
-                    IdeasView(rooms: rooms, onNew: chooseNew, onManual: { addsManualRoom = true }, onOpen: open)
+                    IdeasView(rooms: rooms, onNew: chooseNew, onManual: { addsManualRoom = true }, onOpen: open, onToggle: toggle)
                 },
                 ShellTab(id: "rooms", title: T("tab.rooms"), systemImage: "square.grid.2x2") {
                     RoomsView(rooms: rooms, openRoom: $openRoom, onNew: chooseNew, onManual: { addsManualRoom = true },
                               onRestyle: { choosing = ChooseRequest(room: $0) }, onDelete: delete)
                 },
-                ShellTab(id: "plan", title: T("tab.plan"), systemImage: "flag") {
+                ShellTab(id: "plan", title: T("tab.plan"), systemImage: "checklist") {
                     PlanTab(rooms: rooms, onOpen: open, onNew: chooseNew)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
@@ -59,6 +59,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Jede Seite hat ihren eigenen einen Hauptknopf; ein zweiter blauer Knopf in der Leiste entfällt.
+            hidesScanButtonOn: ["ideas", "rooms", "plan", "profile"],
             onScan: chooseNew
         )
         .badgeCelebration(store: badges)
@@ -123,6 +125,13 @@ struct RootView: View {
         self.chosen = nil
     }
 
+    private func toggle(_ room: SavedRoom, _ index: Int) {
+        // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt.
+        if room.toggleStep(index) { core.notePositiveMoment() }
+        try? context.save()
+        Achievements.evaluate(rooms: rooms, badges: badges)
+    }
+
     private func open(_ room: SavedRoom) {
         tab = "rooms"
         openRoom = room
@@ -148,12 +157,13 @@ struct RootView: View {
 
     // MARK: Bildschirmfotos
 
-    /// Nur für automatische Bildschirmfotos: `-startTab rooms|plan|profile` öffnet einen Reiter, `-seedDemo YES` legt drei
-    /// Beispielräume an (nur wenn noch keine da sind), `-shotOpen raum` öffnet den ersten davon
+    /// Nur für automatische Bildschirmfotos: `-startTab rooms|plan|profile` öffnet einen Reiter, `-seedDemo YES` legt zwei
+    /// Beispielräume an (nur wenn noch keine da sind), `-seedDone YES` einen fertigen Raum, `-shotOpen raum` öffnet den ersten davon
     /// (`farbe`, `stellprobe`, `schritt` zusätzlich das jeweilige Blatt, siehe `RoomDetailView`).
     private func prepareScreenshotRun() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab"), ["ideas", "rooms", "plan", "profile"].contains(start) { tab = start }
+        if defaults.bool(forKey: "seedDone"), rooms.isEmpty { seedFinishedRoom() }
         if defaults.bool(forKey: "seedDemo"), rooms.isEmpty { seedRooms() }
         if defaults.bool(forKey: "shotManual") { addsManualRoom = true }
         guard let shot = defaults.string(forKey: "shotOpen"), !shot.isEmpty else { return }
@@ -162,46 +172,59 @@ struct RootView: View {
     }
 
     private func seedRooms() {
-        guard let proposal = DemoProposal.proposal else { return }
-        // Letzter Wert: Preisfaktor je Beispielraum, damit nicht alle Räume dieselbe Spanne zeigen.
-        let samples: [(String, Style, Int, Set<Int>, Double, Double)] = [
-            (T("demo.room.1"), .japandi, 800, [0, 1], 0, 1.0),
-            (T("demo.room.2"), .scandinavian, 500, [], 2, 0.6),
-            (T("demo.room.3"), .minimal, 300, [0], 5, 0.35)
+        guard let living = Self.livingRoom(done: [0, 1], daysAgo: 0) else { return }
+        Self.fillShowcase(living)
+        context.insert(living)
+        // Zweiter Raum ohne KI angelegt: eigene Schritte im eigenen Foto.
+        let bedroom = SavedRoom.manual(name: T("demo.room.2"), kind: "bedroom", budget: 500,
+                                       photo: UIImage(named: "DemoBedroom")?.jpegData(compressionQuality: 0.85))
+        let steps: [(String, String, Int, Int, PhotoSpot)] = [
+            (T("demo.bed.1"), "textile", 50, 120, PhotoSpot(x: 16, y: 32)),
+            (T("demo.bed.2"), "light", 40, 90, PhotoSpot(x: 58, y: 36)),
+            (T("demo.bed.3"), "furniture", 60, 140, PhotoSpot(x: 92, y: 66))
         ]
-        for (position, sample) in samples.enumerated() {
-            let (name, style, budget, done, daysAgo, factor) = sample
-            var scaled = proposal
-            scaled.changes = proposal.changes.enumerated().map { index, change in
-                var c = change
-                c.priceMin = Int((Double(change.priceMin) * factor / 10).rounded()) * 10
-                c.priceMax = Int((Double(change.priceMax) * factor / 10).rounded()) * 10
-                if done.contains(index), c.isPurchase {
-                    c.bought = true
-                    c.paid = c.high - 5
-                }
-                return c
-            }
-            let room = SavedRoom(name: name, tool: .room, style: style, budget: budget, photo: nil, proposal: scaled)
-            room.done = done
-            room.createdAt = Date().addingTimeInterval(-86_400 * (daysAgo + 1))
-            room.editedAt = Date().addingTimeInterval(-86_400 * daysAgo)
-            if position == 0 { Self.fillShowcase(room) }
-            context.insert(room)
+        for (title, kind, low, high, spot) in steps {
+            bedroom.addStep(InteriorProposal.Change(title: title, kind: kind, detail: "", diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))
         }
+        bedroom.createdAt = Date().addingTimeInterval(-86_400 * 3)
+        bedroom.editedAt = Date().addingTimeInterval(-86_400 * 2)
+        context.insert(bedroom)
         try? context.save()
+    }
+
+    /// Fertiger Raum mit Vorher und Nachher (`-seedDone YES`).
+    private func seedFinishedRoom() {
+        guard let room = Self.livingRoom(done: [0, 1, 2, 3, 4], daysAgo: 0) else { return }
+        room.photo = UIImage(named: "DemoBefore")?.jpegData(compressionQuality: 0.85)
+        room.afterPhoto = UIImage(named: "DemoRoom")?.jpegData(compressionQuality: 0.85)
+        room.finishedAt = Date()
+        context.insert(room)
+        try? context.save()
+    }
+
+    /// Wohnzimmer aus dem Beispiel-Vorschlag; Erledigtes ist gekauft und bezahlt.
+    private static func livingRoom(done: Set<Int>, daysAgo: Double) -> SavedRoom? {
+        guard var proposal = DemoProposal.proposal else { return nil }
+        for index in proposal.changes.indices where done.contains(index) && proposal.changes[index].isPurchase {
+            proposal.changes[index].bought = true
+            proposal.changes[index].paid = proposal.changes[index].high - 5
+        }
+        let room = SavedRoom(name: T("demo.room.1"), tool: .room, style: .japandi, budget: 800, photo: nil, proposal: proposal)
+        room.done = done
+        room.createdAt = Date().addingTimeInterval(-86_400 * (daysAgo + 12))
+        room.editedAt = Date().addingTimeInterval(-86_400 * daysAgo)
+        return room
     }
 
     /// Erster Beispielraum mit gezeichnetem Foto, echter Farbprobe und Stellprobe.
     private static func fillShowcase(_ room: SavedRoom) {
         if let image = UIImage(named: "DemoBefore") {
-            let draft = PaintDraft(hex: "#9DAA8F", name: room.proposal?.palette.first { $0.hex == "#9DAA8F" }?.name ?? "",
+            var draft = PaintDraft(hex: "#9DAA8F", name: room.proposal?.palette.first { $0.hex == "#9DAA8F" }?.name ?? "",
                                    points: [PaintPoint(x: 0.36, y: 0.09), PaintPoint(x: 0.2, y: 0.62)])
+            draft.litres = 3.5
             room.photo = image.jpegData(compressionQuality: 0.85)
-            room.paint = draft
-            if let pixels = PixelImage(image, maxSide: 900) {
-                room.previewPhoto = WallPaint.preview(of: pixels, draft: draft)?.uiImage?.jpegData(compressionQuality: 0.85)
-            }
+            let preview = PixelImage(image, maxSide: 900).flatMap { WallPaint.preview(of: $0, draft: draft)?.uiImage }
+            room.applyPaint(draft, preview: preview?.jpegData(compressionQuality: 0.85))
         }
         var plan = RoomPlan()
         plan.add(.window)

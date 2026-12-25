@@ -23,7 +23,7 @@ export const CHANGE_KINDS = ["paint", "textile", "furniture", "light", "decor", 
 export const recipe: AnalysisRecipe = {
   id: "interior",
   schemaName: "interior_proposal",
-  version: "1",
+  version: "2",
   schema: obj({
     is_space: bool,
     photo_problem: oneOf("none", "too_dark", "too_close", "no_room", "blurry"),
@@ -46,6 +46,7 @@ export const recipe: AnalysisRecipe = {
         price_min: int,
         price_max: int,
         minutes: int,
+        spot: obj({ x: int, y: int }),
       }),
     ),
     avoid: str,
@@ -57,6 +58,7 @@ Rules:
 - Keep the real space: windows, doors, radiators, sloped ceilings, built-in kitchen or bathroom fixtures, stairs and floor plan stay where they are. List the most important visible fixed elements in keeps (2 to 6 short items, e.g. "2 windows on the left wall"). Never propose moving windows, doors, walls, plumbing or wiring.
 - Only build on what you can see. Name places precisely ("wall behind the sofa"). A proposal must not fit any random room.
 - changes: 4 to 8 steps in a sensible order (clear and paint first, then big furniture, then textiles, light, decor). Each with a short concrete title, one or two sentences of detail, diy = true if an average person can do it alone, a realistic price range in euros (price_min <= price_max, whole euros, 0 if free, e.g. rearranging), and minutes of work.
+- spot: where in the FIRST photo this step happens, as the centre point in percent of the photo: x from 0 (left edge) to 100 (right edge), y from 0 (top edge) to 100 (bottom edge). Point at the visible surface or object itself (the wall area to paint, the lamp to replace, the free floor for a new table). Keep points of different steps apart. If the place is not visible in the first photo, set x and y to -1.
 - The sum of price_max must stay within the budget when a budget is given; prefer keeping and reusing what is there for small budgets.
 - palette: 4 to 6 colours that fit the style and the fixed elements, each with an everyday name, a hex code like #A1B2C3 and where to use it.
 - Never name brands, shops or products; describe types ("low oak coffee table").

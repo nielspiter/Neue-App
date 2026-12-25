@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Profil: Abo zuerst, dann Sprache, was übertragen wird, Wohnsituation und Abzeichen; dazu Datenschutz, Hilfe und Rechtliches vom Kern.
+/// Profil: Abo zuerst, dann Sprache und Wohnsituation; was übertragen wird und die Abzeichen stehen auf eigenen Unterseiten.
 struct ProfileScreen: View {
     let rooms: [SavedRoom]
     let onDeleteAll: () -> Void
@@ -22,18 +22,56 @@ struct ProfileScreen: View {
                         .foregroundStyle(Grundriss.accent)
                 } header: { Text(T("profile.home")) }
                 Section {
-                    row(T("profile.leaves.photo"), T("profile.leaves.photo.v"))
-                    row(T("profile.leaves.input"), T("profile.leaves.input.v"))
-                    row(T("profile.leaves.rooms"), T("profile.leaves.rooms.v"))
-                } header: { Text(T("profile.leaves")) } footer: { Text(T("profile.ai.body")) }
-                Section {
-                    BadgeGrid(store: badges).padding(.vertical, 6)
-                } header: { Text(T("profile.badges", badges.unlocked.count, badges.all.count)) }
+                    NavigationLink(T("profile.leaves")) { sentPage }
+                    NavigationLink { badgePage } label: {
+                        row(T("profile.badges"), T("profile.badges.v", badges.unlocked.count, badges.all.count))
+                    }
+                }
             }
             .font(Grundriss.body)
             .navigationTitle(T("tab.profile"))
             .navigationBarTitleDisplayMode(.large)
         }
+    }
+
+    private var sentPage: some View {
+        List {
+            Section {
+                fact(T("profile.leaves.photo"), T("profile.leaves.photo.v"))
+                fact(T("profile.leaves.input"), T("profile.leaves.input.v"))
+                fact(T("profile.leaves.rooms"), T("profile.leaves.rooms.v"))
+            } footer: { Text(T("profile.ai.body")) }
+        }
+        .font(Grundriss.body)
+        .navigationTitle(T("profile.leaves"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Abzeichen als schlichte Liste: was es gibt und was schon geschafft ist.
+    private var badgePage: some View {
+        List(badges.all) { badge in
+            let isDone = badges.isUnlocked(badge.id)
+            HStack(alignment: .firstTextBaseline) {
+                fact(badge.title, badge.detail)
+                Spacer(minLength: 8)
+                if isDone { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Grundriss.accent) }
+            }
+            .opacity(isDone ? 1 : 0.7)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(isDone ? .isSelected : [])
+        }
+        .font(Grundriss.body)
+        .navigationTitle(T("profile.badges"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func fact(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+            Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     private var housing: String {

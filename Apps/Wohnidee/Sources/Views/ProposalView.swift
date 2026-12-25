@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: das eigene Foto groß (nach der Farbprobe als Vorhang vorher/nachher), Farben als Streifen,
-/// die Schritte mit Preisen und eine ehrliche Summe als Spanne.
+/// Ergebnis: das eigene Foto groß, jeder Schritt an seiner Stelle, darunter der Vorschlag mit ehrlicher Summe als Spanne.
+/// Was von der KI kommt, ist so beschriftet; im Foto selbst ändert die KI nichts.
 struct ProposalView: View {
     let photo: UIImage
     let proposal: InteriorProposal
@@ -19,6 +19,7 @@ struct ProposalView: View {
     @State private var paints = false
     @State private var corrects = false
     @State private var saved = false
+    @State private var selected: Int?
 
     var body: some View {
         if proposal.isUsable {
@@ -26,26 +27,29 @@ struct ProposalView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                         VStack(alignment: .leading, spacing: 12) {
-                            picture
-                            Button { paints = true } label: {
-                                Label(preview == nil ? T("paint.open") : T("paint.change"), systemImage: "paintbrush")
-                            }
+                            RaumFoto(image: preview ?? photo, changes: proposal.changes, selected: selected,
+                                     tag: preview == nil ? nil : T("paint.tag")) { selected = selected == $0 ? nil : $0 }
+                            EtappenBand(changes: proposal.changes, selected: selected).padding(.horizontal, Grundriss.gutter)
+                            caption.padding(.horizontal, Grundriss.gutter)
+                        }
+                        ProposalContent(proposal: proposal, image: photo, isDemo: isDemo, isFresh: true, budget: request.budget)
+                            .padding(.horizontal, Grundriss.gutter)
+                        Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
                             .buttonStyle(.grundrissOutline)
                             .padding(.horizontal, Grundriss.gutter)
                             .accessibilityIdentifier("result.paint")
-                        }
-                        ProposalContent(proposal: proposal, isDemo: isDemo, budget: request.budget)
-                            .padding(.horizontal, Grundriss.gutter)
                     }
                     .padding(.bottom, PremiumMetrics.section)
                 }
+                .softBottom()
                 .safeAreaInset(edge: .bottom) {
                     Button(T("result.save")) { save() }
                         .buttonStyle(.grundriss)
                         .disabled(saved)
-                        .padding(Grundriss.gutter)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.horizontal, Grundriss.gutter)
+                        .padding(.vertical, 12)
                         .background(Grundriss.bg)
-                        .overlay(alignment: .top) { Hairline() }
                         .accessibilityIdentifier("result.save")
                 }
                 .navigationBarTitleDisplayMode(.inline)
@@ -71,31 +75,26 @@ struct ProposalView: View {
                     if !changes.isEmpty { onCorrect?(changes) }
                 }
             }
-            .task { prepareShot() }
         } else {
             unusable
         }
     }
 
-    @ViewBuilder private var picture: some View {
-        if let preview {
-            Vorhang(before: photo, after: preview)
-        } else {
-            Color.clear
-                .frame(height: 360)
-                .frame(maxWidth: .infinity)
-                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                .clipped()
-                .accessibilityLabel(T("result.photo"))
+    /// Der im Foto angetippte Schritt; ohne Auswahl der Hinweis, dass die Nummern antippbar sind.
+    @ViewBuilder private var caption: some View {
+        if let selected, proposal.changes.indices.contains(selected) {
+            let change = proposal.changes[selected]
+            AdaptiveRow {
+                Text("\(selected + 1)  \(change.title)").font(Grundriss.strong)
+                Spacer(minLength: 0)
+                Text(change.priceText).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+        } else if proposal.changes.contains(where: { $0.spot?.isVisible ?? false }) {
+            Text(T("result.tap")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// Store-Bildschirmfoto (`-shotScan YES`): Farbprobe mit derselben Rechnung wie in der App, damit der Vorhang zu sehen ist.
-    private func prepareShot() {
-        guard UserDefaults.standard.bool(forKey: "shotScan"), preview == nil, let pixels = PixelImage(photo) else { return }
-        let draft = PaintDraft(hex: "#9DAA8F", name: "", points: [PaintPoint(x: 0.36, y: 0.09), PaintPoint(x: 0.2, y: 0.62)])
-        paint = draft
-        preview = WallPaint.preview(of: pixels, draft: draft)?.uiImage
     }
 
     /// Kein Raum erkannt: Grund in einem Satz, ein Knopf für ein neues Foto.
@@ -124,8 +123,7 @@ struct ProposalView: View {
         let room = SavedRoom(name: RoomKind.title(proposal.room.kind), tool: request.tool, style: request.style, budget: request.budget,
                              photo: PhotoData.jpeg(photo), proposal: proposal)
         room.isExample = isDemo
-        room.paint = paint
-        room.previewPhoto = preview.flatMap { PhotoData.jpeg($0) }
+        if let paint { room.applyPaint(paint, preview: preview.flatMap { PhotoData.jpeg($0) }) }
         room.layoutData = request.layoutData
         context.insert(room)
         try? context.save()
@@ -136,8 +134,12 @@ struct ProposalView: View {
 /// Inhalt des Vorschlags ohne Bild, auch in der Raum-Ansicht benutzt (dort mit Abhaken und Bearbeiten je Schritt).
 struct ProposalContent: View {
     let proposal: InteriorProposal
+    /// Raumfoto für die Ausschnitte neben den Schritten.
+    var image: UIImage?
     var isDemo = false
-    /// Gewähltes Budget in Euro (0 = frei); zeigt unter der Summe den Vergleich.
+    /// Gerade entstanden: Herkunft und Summe gehören dazu. Im gesicherten Raum stehen dafür die Ausgaben.
+    var isFresh = false
+    /// Gewähltes Budget in Euro (0 = frei); zeigt bei der Summe den Vergleich.
     var budget: Int = 0
     var done: Set<Int> = []
     var onToggle: ((Int) -> Void)?
@@ -147,17 +149,18 @@ struct ProposalContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.section) {
             header
+            if isFresh, proposal.totalMax > 0 { sum }
+            steps
             if !proposal.palette.isEmpty { FarbStreifen(palette: proposal.palette, shareText: proposal.paletteText) }
             if !proposal.keeps.isEmpty { keeps }
-            steps
             if !proposal.renterNote.isEmpty || !proposal.avoid.isEmpty || proposal.totalMax > 0 { notes }
         }
     }
 
     @ViewBuilder private var header: some View {
         if isDemo || !proposal.styleTitle.isEmpty || !proposal.idea.isEmpty {
-            VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-                if isDemo { ExampleTag() }
+            VStack(alignment: .leading, spacing: 6) {
+                if isDemo { ExampleTag() } else { SectionLabel(T("result.ai")) }
                 if !proposal.styleTitle.isEmpty {
                     GrundrissTitle(title: proposal.styleTitle, font: Grundriss.title2)
                 }
@@ -187,7 +190,7 @@ struct ProposalContent: View {
                     .padding(.vertical, 10)
             }
             ForEach(Array(proposal.changes.enumerated()), id: \.offset) { index, change in
-                StepRow(change: change, isDone: done.contains(index),
+                StepRow(change: change, number: index + 1, image: image, isDone: done.contains(index),
                         onToggle: onToggle.map { toggle in { toggle(index) } },
                         onEdit: onEdit.map { edit in { edit(index) } })
                 Hairline()
@@ -203,26 +206,21 @@ struct ProposalContent: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("step.add")
             }
-            if proposal.totalMax > 0 { sum }
         }
     }
 
     private var sum: some View {
         VStack(alignment: .leading, spacing: 4) {
-            AdaptiveRow {
-                Text(T("result.sum")).font(Grundriss.strong)
-                Spacer(minLength: 0)
-                Text(T("result.approx", proposal.totalText)).font(Grundriss.strong).multilineTextAlignment(.trailing)
-            }
-            .accessibilityElement(children: .combine)
+            Text(T("result.sum")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            Text(proposal.totalText).font(Grundriss.title2)
             if let budgetLine {
                 Text(budgetLine)
                     .font(Grundriss.note)
                     .foregroundStyle(proposal.totalMin > budget ? Grundriss.warn : Grundriss.ink)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.top, 14)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     /// „Ihr Budget 500 € · passt“ bzw. „· bis zu 80 € darüber“ bzw. „· mindestens 120 € darüber“.
@@ -235,8 +233,8 @@ struct ProposalContent: View {
 
     private var notes: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !proposal.avoid.isEmpty { Label(proposal.avoid, systemImage: "hand.raised") }
-            if !proposal.renterNote.isEmpty { Label(proposal.renterNote, systemImage: "key") }
+            if !proposal.avoid.isEmpty { Text(proposal.avoid) }
+            if !proposal.renterNote.isEmpty { Text(proposal.renterNote) }
             if proposal.totalMax > 0 { Text(T("result.disclaimer")) }
         }
         .font(Grundriss.note)
@@ -257,23 +255,28 @@ struct ExampleTag: View {
     }
 }
 
-/// Ein Schritt: Kreis zum Abhaken, Text, darunter Preis und Aufwand; tippen auf den Text öffnet das Bearbeiten.
+/// Ein Schritt: Kreis zum Abhaken, Text, rechts der Ausschnitt aus dem eigenen Foto; tippen auf den Text öffnet das Bearbeiten.
 struct StepRow: View {
     let change: InteriorProposal.Change
+    let number: Int
+    var image: UIImage?
     var isDone = false
     var showsDetail = true
     var toggleLabel: String?
     var onToggle: (() -> Void)?
     var onEdit: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             if let onToggle {
                 Button(action: onToggle) {
                     Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 24))
+                        .font(.system(size: min(circle, 44)))
                         .foregroundStyle(isDone ? Grundriss.accent : Grundriss.mute)
-                        .frame(width: 36, height: PremiumMetrics.tapTarget, alignment: .leading)
+                        .frame(width: max(min(circle, 44) + 8, 36), alignment: .leading)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -281,24 +284,35 @@ struct StepRow: View {
                 .accessibilityAddTraits(isDone ? .isSelected : [])
             }
             if let onEdit {
-                Button(action: onEdit) {
-                    HStack(alignment: .top, spacing: 8) {
-                        texts
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Grundriss.mute)
-                            .padding(.top, 4)
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("step.edit"))
+                Button(action: onEdit) { content(showsArrow: true).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("step.edit"))
             } else {
-                texts.accessibilityElement(children: .combine)
+                content(showsArrow: false).accessibilityElement(children: .combine)
             }
         }
         .padding(.vertical, 6)
+    }
+
+    /// Bei sehr großer Schrift steht der Ausschnitt unter dem Text, sonst rechts daneben.
+    @ViewBuilder private func content(showsArrow: Bool) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                texts
+                StellenBild(image: image, spot: change.spot, number: number, isDone: isDone, side: 96)
+            }
+        } else {
+            HStack(alignment: .center, spacing: 10) {
+                texts
+                StellenBild(image: image, spot: change.spot, number: number, isDone: isDone)
+                if showsArrow {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Grundriss.mute)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
     }
 
     private var texts: some View {

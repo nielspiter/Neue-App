@@ -21,13 +21,14 @@ enum AppRecipe {
             backdrop: .plain,
             headingWeight: .semibold,
             layout: LayoutVariants(
-                // Vier gleich breite Felder, Kamera in der Mitte: nichts verrutscht beim Wechseln.
-                shell: .quiet,
+                // Klassische Leiste mit vier gleich breiten Feldern. Die Kamera steckt nicht in der Leiste, sondern im Hauptknopf der Seite.
+                shell: .classic,
                 onboardingProgress: .bar,
-                onboardingOptions: .tiles,
-                onboardingCentered: true,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
                 entry: .straightToScan,
-                paywall: .comparison,
+                // Eigenes Zimmer als Kopf (`BezahlZimmer`), darunter Preise.
+                paywall: .calm,
                 discovery: .calm,
                 captureFrame: .none,
                 roadmap: .stepper,
@@ -58,22 +59,25 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: CoreWording.texts(for: AppLanguage.current)
     )
 
     /// Ehrlich: Ohne Abo bleibt alles außer weiteren Vorschlägen.
     static var paywall: PaywallContent {
-        PaywallContent(
+        var content = PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.proposals"), freeValue: "3×", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "paintbrush", text: T("paywall.b.paint"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "ruler", text: T("paywall.b.layout"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.plan"), freeValue: "✓")
+                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.style")),
+                PaywallBenefit(systemImage: "house", text: T("paywall.b.outside")),
+                PaywallBenefit(systemImage: "photo", text: T("paywall.b.photo"))
             ],
-            symbol: "sofa.fill"
+            symbol: "",
+            freeNote: T("paywall.free")
         )
+        content.monthlyPriceFormat = T("paywall.month")
+        return content
     }
 
     /// Was mit dem Foto zur Auswertung geht. Muss zum Datenblatt im Profil und zur Datenschutzseite passen.
@@ -110,7 +114,7 @@ enum AppRecipe {
     }
 
     static let badges: [Badge] = [
-        Badge(id: "first_idea", title: T("badge.first_idea"), detail: T("badge.first_idea.d"), systemImage: "sparkles"),
+        Badge(id: "first_idea", title: T("badge.first_idea"), detail: T("badge.first_idea.d"), systemImage: "photo"),
         Badge(id: "first_step", title: T("badge.first_step"), detail: T("badge.first_step.d"), systemImage: "checkmark.circle.fill"),
         Badge(id: "three_rooms", title: T("badge.three_rooms"), detail: T("badge.three_rooms.d"), systemImage: "square.grid.2x2.fill"),
         Badge(id: "finished", title: T("badge.finished"), detail: T("badge.finished.d"), systemImage: "house.fill")
@@ -121,7 +125,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "sofa.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "sofa.fill", bullets: [])
             ),
             OnboardingQuestion(
                 id: "housing", title: T("q.housing.title"), subtitle: T("q.housing.sub"),

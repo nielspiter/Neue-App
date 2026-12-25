@@ -24,6 +24,7 @@ struct StepEditor: View {
     @State private var bought: Bool
     @State private var diy: Bool
     @State private var note: String
+    @State private var spot: PhotoSpot?
     @State private var confirmsDelete = false
     private let original: InteriorProposal.Change?
 
@@ -41,6 +42,7 @@ struct StepEditor: View {
         _bought = State(initialValue: change?.isBought ?? false)
         _diy = State(initialValue: change?.diy ?? true)
         _note = State(initialValue: change?.note ?? "")
+        _spot = State(initialValue: change?.spot.flatMap { $0.isVisible ? $0 : nil })
     }
 
     private var cleanTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -54,6 +56,15 @@ struct StepEditor: View {
                         .accessibilityIdentifier("step.title")
                     TextField(T("step.detail"), text: $detail, axis: .vertical)
                     Toggle(T("step.diy"), isOn: $diy)
+                }
+                if let photo = target.room.photoImage {
+                    Section {
+                        SpotPicker(image: photo, number: number, spot: $spot)
+                            .listRowInsets(EdgeInsets())
+                        if spot != nil {
+                            Button(T("spot.remove")) { spot = nil }.foregroundStyle(Grundriss.accent)
+                        }
+                    } header: { Text(T("spot.title")) } footer: { Text(T("spot.d")) }
                 }
                 Section {
                     amount(T("step.low"), $low)
@@ -82,15 +93,19 @@ struct StepEditor: View {
                         .accessibilityIdentifier("step.save")
                 }
             }
-            .confirmationDialog(T("step.delete.q"), isPresented: $confirmsDelete, titleVisibility: .visible) {
+            .confirmationDialog(T("step.delete.q", original?.title ?? ""), isPresented: $confirmsDelete, titleVisibility: .visible) {
                 Button(T("step.delete"), role: .destructive) {
                     if let index = target.index { target.room.removeStep(at: index) }
                     onDone()
                     dismiss()
                 }
+                Button(T("common.cancel"), role: .cancel) {}
             }
         }
     }
+
+    /// Nummer im Foto; ein neuer Schritt kommt ans Ende.
+    private var number: Int { (target.index ?? target.room.proposal?.changes.count ?? 0) + 1 }
 
     private func amount(_ label: String, _ value: Binding<String>) -> some View {
         LabeledContent(label) {
@@ -118,6 +133,7 @@ struct StepEditor: View {
         change.bought = bought
         let cleanNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
         change.note = cleanNote.isEmpty ? nil : cleanNote
+        change.spot = spot
         if let index = target.index { target.room.replaceStep(at: index, with: change) } else { target.room.addStep(change) }
         onDone()
         dismiss()
@@ -128,6 +144,42 @@ struct StepEditor: View {
         let digits = text.filter { ("0"..."9").contains($0) }
         guard !digits.isEmpty else { return nil }
         return min(Int(digits.prefix(9)) ?? 0, 1_000_000)
+    }
+}
+
+/// Zeigt den Schritt im eigenen Foto; ein Tipp setzt die Marke an die neue Stelle.
+struct SpotPicker: View {
+    let image: UIImage
+    let number: Int
+    @Binding var spot: PhotoSpot?
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(max(image.size.width / max(image.size.height, 1), 0.8), contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                GeometryReader { geo in
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                        .contentShape(Rectangle())
+                        .onTapGesture { point in spot = SpotMap.spot(at: point, image: image.size, frame: geo.size) }
+                    if let spot {
+                        SchrittMarke(number: number, isSelected: true)
+                            .position(SpotMap.position(spot, image: image.size, frame: geo.size))
+                            .allowsHitTesting(false)
+                    }
+                }
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("spot.title"))
+            .accessibilityValue(spot.map { "\($0.x) %, \($0.y) %" } ?? T("spot.none"))
+            .accessibilityAdjustableAction { direction in
+                // Ohne Zielen: die Marke wandert waagerecht durchs Foto.
+                let now = spot ?? PhotoSpot(x: 50, y: 50)
+                spot = PhotoSpot(x: min(max(now.x + (direction == .increment ? 10 : -10), 0), 100), y: now.y)
+            }
     }
 }
 

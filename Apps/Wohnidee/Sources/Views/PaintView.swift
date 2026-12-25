@@ -17,6 +17,8 @@ struct PaintView: View {
     @State private var keeps = false
     @State private var isWorking = false
     @State private var need: PaintNeed
+    /// Erst nach einer eigenen Eingabe (oder mit gestelltem Raum) stimmt der Bedarf für dieses Zimmer.
+    private let startNeed: PaintNeed
 
     init(photo: UIImage, palette: [InteriorProposal.Swatch], layout: RoomPlan?, draft: PaintDraft?,
          onSave: @escaping (PaintDraft?, UIImage?) -> Void) {
@@ -27,7 +29,9 @@ struct PaintView: View {
         let colors = PaintColor.choices(palette)
         let first = colors.first { WallPaint.rgb($0.hex) != nil } ?? PaintColor(hex: "#9DAA8F", name: "")
         _draft = State(initialValue: draft ?? PaintDraft(hex: first.hex, name: first.name))
-        _need = State(initialValue: PaintNeed(wallLength: layout?.wallLength ?? 1000, height: layout?.height ?? 250, halfOpenings: 6))
+        let start = PaintNeed(wallLength: layout?.wallLength ?? 1000, height: layout?.height ?? 250, halfOpenings: 6)
+        startNeed = start
+        _need = State(initialValue: start)
     }
 
     var body: some View {
@@ -44,6 +48,7 @@ struct PaintView: View {
                 }
                 .padding(.bottom, PremiumMetrics.section)
             }
+            .softBottom()
             .navigationTitle(T("paint.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -75,13 +80,16 @@ struct PaintView: View {
                         }
                 }
             }
+            .overlay(alignment: .topLeading) {
+                if rendered != nil, !showsBefore { FotoSchild(text: T("paint.tag")).padding(12) }
+            }
             .overlay(alignment: .topTrailing) {
                 if isWorking { ProgressView().padding(10).background(.regularMaterial, in: Circle()).padding(10) }
             }
             .overlay(alignment: .bottomTrailing) {
                 if rendered != nil {
                     Button { showsBefore.toggle() } label: {
-                        Text(showsBefore ? T("paint.show.after") : T("paint.show.before"))
+                        Text(showsBefore ? T("paint.show.colour") : T("paint.show.before"))
                             .font(Grundriss.noteStrong)
                             .foregroundStyle(Color.black)
                             .padding(.horizontal, 14)
@@ -254,7 +262,9 @@ struct PaintView: View {
 
     private func save() {
         if draft.points.contains(where: { !$0.keeps }), let rendered {
-            onSave(draft, rendered)
+            var result = draft
+            result.litres = layout != nil || need != startNeed ? need.litres : draft.litres
+            onSave(result, rendered)
         } else {
             onSave(nil, nil)
         }

@@ -1,13 +1,17 @@
 import SwiftUI
 import PhotoCore
 
-/// Start: EIN Raum groß, der zuletzt bearbeitete. Mit Farbprobe oder Nachher-Foto als Vorhang, der so weit offen ist,
-/// wie der Raum fertig ist; darunter der nächste Schritt und ein Knopf. Ohne Räume ein klar beschriftetes Beispiel.
+/// Start: EIN Zimmer groß, das zuletzt bearbeitete, mit seinen Schritten an der richtigen Stelle im Foto.
+/// Darunter genau ein Schritt und ein Knopf. Ohne Räume ein klar beschriftetes Beispiel.
 struct IdeasView: View {
     let rooms: [SavedRoom]
     let onNew: () -> Void
     let onManual: () -> Void
     let onOpen: (SavedRoom) -> Void
+    /// Schritt abhaken oder wieder öffnen.
+    let onToggle: (SavedRoom, Int) -> Void
+    /// Im Foto angetippter Schritt; ohne Auswahl der nächste offene.
+    @State private var picked: Int?
 
     /// Zuletzt bearbeiteter offener Raum, sonst der zuletzt fertig gewordene.
     static func current(_ rooms: [SavedRoom]) -> SavedRoom? {
@@ -15,15 +19,28 @@ struct IdeasView: View {
         return (open.isEmpty ? rooms : open).max { $0.lastWorkedAt < $1.lastWorkedAt }
     }
 
+    /// Welcher Schritt unter dem Foto steht.
+    static func focus(_ room: SavedRoom, picked: Int?) -> Int? {
+        let count = room.proposal?.changes.count ?? 0
+        if let picked, (0..<count).contains(picked) { return picked }
+        return room.nextIndex
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    if let room = Self.current(rooms) { roomPage(room) } else { firstStart }
+                VStack(alignment: .leading, spacing: 16) {
+                    if let room = Self.current(rooms) {
+                        roomPage(room)
+                    } else {
+                        firstStart
+                    }
                 }
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, PremiumMetrics.section)
             }
+            .softBottom()
+            .onChange(of: Self.current(rooms)?.id) { _, _ in picked = nil }
             .toolbar(.hidden, for: .navigationBar)
             .statusBarShield()
             .grundrissScreen()
@@ -34,94 +51,107 @@ struct IdeasView: View {
 
     @ViewBuilder
     private func roomPage(_ room: SavedRoom) -> some View {
-        GrundrissTitle(title: room.name, label: subtitle(room))
+        if room.isFinished {
+            Geschafft(room: room)
+            openLink(room)
+        } else {
+            let focus = Self.focus(room, picked: picked)
+            VStack(alignment: .leading, spacing: 4) {
+                GrundrissTitle(title: room.name)
+                if room.budget > 0 {
+                    Text(T("start.money", room.paidTotal.euro, room.budget.euro)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                }
+            }
             .padding(.horizontal, Grundriss.gutter)
-        RoomPicture(room: room, share: room.progress)
-        VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-            nextStep(room)
-            Button(T("ideas.open")) { onOpen(room) }
-                .buttonStyle(.grundriss)
-                .accessibilityIdentifier("ideas.active")
+            RoomHero(room: room, selected: focus) { picked = $0 }
+            EtappenBand(changes: room.proposal?.changes ?? [], done: room.done, selected: focus, hasAfter: room.afterPhoto != nil)
+                .padding(.horizontal, Grundriss.gutter)
+            VStack(alignment: .leading, spacing: 16) {
+                step(room, focus)
+                action(room, focus)
+            }
+            .padding(.horizontal, Grundriss.gutter)
+            openLink(room)
         }
-        .padding(.horizontal, Grundriss.gutter)
-    }
-
-    private func subtitle(_ room: SavedRoom) -> String {
-        var parts = [room.style?.title ?? room.proposal?.styleTitle ?? ""]
-        if room.isExample { parts.append(T("ideas.example.label")) }
-        parts.append(room.isFinished ? T("ideas.state.finished") : T("plan.progress", room.doneCount, room.stepCount))
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     @ViewBuilder
-    private func nextStep(_ room: SavedRoom) -> some View {
+    private func step(_ room: SavedRoom, _ focus: Int?) -> some View {
         let changes = room.proposal?.changes ?? []
         VStack(alignment: .leading, spacing: 4) {
-            if let next = room.nextIndex, changes.indices.contains(next) {
-                Text(T("ideas.next", changes[next].title)).font(Grundriss.heading)
-                Text(changes[next].priceText).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+            if let focus, changes.indices.contains(focus) {
+                let change = changes[focus]
+                Text(T("start.step", focus + 1, room.stepCount)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                Text(change.title).font(Grundriss.heading)
+                if !change.detail.isEmpty { Text(change.detail).font(Grundriss.body) }
+                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(Grundriss.strong).padding(.top, 2)
             } else if changes.isEmpty {
                 Text(T("ideas.next.first")).font(Grundriss.heading)
             } else {
-                Text(room.isFinished ? T("plan.finished") : T("plan.after.next")).font(Grundriss.heading)
+                Text(T("plan.after.next")).font(Grundriss.heading)
+                Text(T("room.after.d")).font(Grundriss.body)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func action(_ room: SavedRoom, _ focus: Int?) -> some View {
+        if let focus {
+            if room.done.contains(focus) {
+                Button(T("plan.undo")) { toggle(room, focus) }.buttonStyle(.grundrissOutline)
+            } else {
+                Button(T("plan.done")) { toggle(room, focus) }
+                    .buttonStyle(.grundriss)
+                    .accessibilityIdentifier("ideas.done")
+            }
+        } else if !(room.proposal?.changes.isEmpty ?? true) {
+            Button(T("after.make")) { onOpen(room) }.buttonStyle(.grundriss)
+        }
+    }
+
+    private func toggle(_ room: SavedRoom, _ index: Int) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            onToggle(room, index)
+            picked = nil
+        }
+    }
+
+    private func openLink(_ room: SavedRoom) -> some View {
+        Button { onOpen(room) } label: {
+            Text(T("ideas.open"))
+                .font(Grundriss.strong)
+                .foregroundStyle(Grundriss.accent)
+                .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Grundriss.gutter)
+        .accessibilityIdentifier("ideas.active")
+    }
+
     // MARK: Erststart
 
     private var firstStart: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+        VStack(alignment: .leading, spacing: 16) {
             GrundrissTitle(title: T("ideas.first.title"))
-            DemoVorhang(height: 320)
+            BeispielZimmer()
             Text(T("ideas.first.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 12) {
-                Button(T("ideas.first.photo"), action: onNew)
-                    .buttonStyle(.grundriss)
-                    .accessibilityIdentifier("tool.room")
-                Button(T("manual.open"), action: onManual)
-                    .buttonStyle(.grundrissOutline)
-                    .accessibilityIdentifier("manual.open")
+            Button(T("ideas.first.photo"), action: onNew)
+                .buttonStyle(.grundriss)
+                .accessibilityIdentifier("tool.room")
+            Button(action: onManual) {
+                Text(T("manual.open"))
+                    .font(Grundriss.strong)
+                    .foregroundStyle(Grundriss.accent)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("manual.open")
         }
         .padding(.horizontal, Grundriss.gutter)
-    }
-}
-
-/// Bild eines Raums über die ganze Breite: Vorhang, wenn es ein Vorher und ein Nachher gibt, sonst das Foto oder der Stil.
-struct RoomPicture: View {
-    let room: SavedRoom
-    var share: Double = 0.5
-    var height: CGFloat = 360
-
-    var body: some View {
-        if let before = room.photoImage, let after = room.afterImage ?? room.previewImage {
-            Vorhang(before: before, after: after, height: height, share: share)
-                // Anderer Stand oder anderes Bild: Vorhang neu auf den Fortschritt stellen.
-                .id("\(room.id)-\(room.doneCount)-\(room.afterPhoto?.count ?? 0)-\(room.previewPhoto?.count ?? 0)")
-        } else {
-            Color.clear
-                .frame(height: height)
-                .frame(maxWidth: .infinity)
-                .overlay { RoomThumb(room: room) }
-                .clipped()
-                .overlay(alignment: .bottomLeading) {
-                    // Gezeichneter Stil-Raum: nicht als eigenes Foto ausgeben.
-                    if room.photo == nil {
-                        Text(T("room.drawing"))
-                            .font(Grundriss.note)
-                            .foregroundStyle(Color.black)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(Color.white.opacity(0.92)))
-                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                            .padding(12)
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(room.photo == nil ? T("room.drawing") : T("result.photo"))
-        }
     }
 }

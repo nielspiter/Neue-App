@@ -30,6 +30,15 @@ test("interior: schema lists the enums the app knows", () => {
   assert.match(recipe.system("de"), /windows/);
 });
 
+test("interior: every step names its place in the first photo", () => {
+  const change = (recipe.schema as any).properties.changes.items;
+  assert.ok(change.required.includes("spot"));
+  assert.deepEqual(Object.keys(change.properties.spot.properties), ["x", "y"]);
+  assert.match(recipe.system("de"), /percent of the photo/);
+  assert.match(recipe.system("de"), /set x and y to -1/);
+  assert.notEqual(recipe.version, "1");
+});
+
 test("interior: style from an inspiration photo uses the last photo only for style", () => {
   const text = recipe.userText(cleanContext({ tool: "room", style_source: "photo", style: "boho", budget: "500" }), "en");
   assert.match(text, /inspiration picture/);

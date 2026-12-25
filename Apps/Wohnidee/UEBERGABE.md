@@ -2,7 +2,13 @@
 
 Stand 15.12.2026 ca. 02:30 Wien · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 2, übernommen von Konto 1; Wecker stündlich bis Mi 16.12. 9:00) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
 
-## Stand 24.12.2026 (gilt vor allem Älteren)
+## Stand 25.12.2026 (gilt vor allem Älteren)
+Zweite Gestaltungsrunde, noch nicht gebaut: Schritte als Nummern im eigenen Foto (`Sources/Etappen.swift`, `Sources/Views/RaumFoto.swift`),
+Etappenband, Seite „Geschafft“, Bezahlseite mit eigenem Zimmer, Anrede „Sie“ auch in Kern-Texten (`Sources/CoreWording.swift`).
+Leiste ist jetzt `.classic`, Bezahlseite `.calm`: in `docs/VARIANTEN.md` nachtragen. Der Proxy muss neu veröffentlicht werden (Rezept `interior`, Version 2),
+sonst liefert die KI keine Stellen; die App läuft auch ohne, der Nutzer setzt die Marken dann selbst.
+
+## Stand 24.12.2026
 Großer Ausbau, noch nicht gebaut: zuerst bauen, Tests laufen lassen, Fotos nach `screenshots.txt` machen. Funktionen in `APP.md`.
 Texte nur über `qa/strings_gen.py`, Beispiel-Vorschlag über `qa/demo_gen.py`, Store über `qa/store_gen.py`, Bilder über `marke/szenen`.
 Beim Inhaber: App-Eintrag bei Apple, Kontaktangaben in Datenschutz und Hilfe, Entscheidung über Bild-KI (Kosten).

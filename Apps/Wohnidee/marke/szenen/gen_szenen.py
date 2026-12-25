@@ -237,9 +237,18 @@ def demo(new):
     else: b += r(560, 190, 130, 96, "#6B7278", 2) + r(568, 198, 114, 80, "#C9D0D4") + sofa("std", "#C9CED2", "#8A6644") + l("M840 0 V60", "#6B7278", 3) + e(840, 74, 34, 16, "#F6F7F8") + table("glass", "#9AA1A7", "#9AA1A7", "#C9D0D4") + r(1010, 470, 170, 180, "#7B6A5C", 3) + r(1018, 480, 154, 50, "#8D7B6C") + r(1018, 536, 154, 50, "#8D7B6C") + r(1018, 592, 154, 50, "#8D7B6C") + r(1040, 430, 70, 40, "#B9C0C5", 2) + r(1120, 446, 40, 24, "#D3A29A", 2)
     return svg(b)
 
+def bedroom():
+    """Zweites Beispiel-Zimmer (nur vorher): schlichtes Schlafzimmer mit einem Fenster, Bett und Hocker."""
+    b = wall("plain", "#E6EAEE") + floor("planks", "#B9A48C") + window("grid", "#FFFFFF", None)
+    b += bed("#C4CDD6", "#8FA1B1", "#DDE3E8", "#A98A6A")
+    b += soft(1110, 690, 70, 12) + r(1060, 560, 104, 14, "#7B848C", 5) + "".join(r(x, 574, 9, 110, "#69727A", 3) for x in (1070, 1146))
+    b += p("M1086 560 q-10 -30 0 -48 h50 q10 18 0 48 Z", "#F3F5F6") + l("M700 0 V70", "#6B7278", 3) + p("M650 116 Q654 70 700 68 Q746 70 750 116 Z", "#F6F7F8")
+    return svg(b)
+
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     for k in S: (out / f"Stil-{k}.svg").write_text(style_scene(k), encoding="utf-8")
     (out / "DemoBefore.svg").write_text(demo(False), encoding="utf-8")
     (out / "DemoRoom.svg").write_text(demo(True), encoding="utf-8")
-    print(len(S) + 2, "Szenen")
+    (out / "DemoBedroom.svg").write_text(bedroom(), encoding="utf-8")
+    print(len(S) + 3, "Szenen")

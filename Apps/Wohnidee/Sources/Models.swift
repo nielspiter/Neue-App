@@ -45,8 +45,10 @@ struct InteriorProposal: Codable, Equatable {
         var paid: Int?
         var bought: Bool?
         var note: String?
+        /// Wo im Foto der Schritt passiert. Von der KI geschätzt oder vom Nutzer gesetzt; fehlt in älteren Räumen.
+        var spot: PhotoSpot?
         enum CodingKeys: String, CodingKey {
-            case title, kind, detail, diy, minutes, paid, bought, note
+            case title, kind, detail, diy, minutes, paid, bought, note, spot
             case priceMin = "price_min", priceMax = "price_max"
         }
         /// Preisspanne in der richtigen Reihenfolge, auch wenn die Antwort sie vertauscht oder Minuswerte liefert.
@@ -266,6 +268,20 @@ extension SavedRoom {
         return isDone
     }
 
+    /// Farbprobe übernehmen. Farbname, Farbcode und Liter landen als Notiz beim Schritt „Streichen“ und damit auf der Einkaufsliste.
+    /// Eine eigene Notiz des Nutzers bleibt stehen.
+    func applyPaint(_ draft: PaintDraft?, preview: Data?) {
+        let old = paint?.stepNote
+        paint = draft
+        previewPhoto = preview
+        editedAt = Date()
+        guard let index = proposal?.changes.firstIndex(where: { $0.kind == "paint" }), var step = proposal?.changes[index] else { return }
+        let note = step.note ?? ""
+        guard note.isEmpty || note == old else { return }
+        step.note = draft?.stepNote
+        replaceStep(at: index, with: step)
+    }
+
     /// Selbst eingetragene Ausgaben.
     var paidTotal: Int { proposal?.changes.reduce(0) { $0 + max(0, $1.paid ?? 0) } ?? 0 }
 
@@ -287,7 +303,7 @@ extension InteriorProposal {
     /// Preisspanne als Text: „150 € – 300 €“, ein Betrag, wenn beide gleich sind, „kostenlos“ bei 0.
     static func rangeText(_ low: Int, _ high: Int) -> String {
         if high <= 0 { return T("price.free") }
-        return low == high ? high.euro : "\(low.euro) – \(high.euro)"
+        return low == high ? high.euro : "\(low.euro)\u{00A0}– \(high.euro)"
     }
 }
 
