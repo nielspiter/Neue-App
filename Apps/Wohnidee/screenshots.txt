@@ -1,29 +1,33 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-2-start-leer -shotStage 2
-2-start -shotStage 2 -seedDemo YES
-2-start-geschafft -shotStage 2 -seedDone YES
-3-vorhaben-stil -shotStage 2 -seedDemo YES -shotCamera denied
-4-ergebnis -shotStage 2 -shotScan YES
-5-raeume -shotStage 2 -seedDemo YES -startTab rooms
-5-raum -shotStage 2 -seedDemo YES -shotOpen raum
-5-raum-farbe -shotStage 2 -seedDemo YES -shotOpen farbe
-5-raum-stellprobe -shotStage 2 -seedDemo YES -shotOpen stellprobe
-5-raum-schritt -shotStage 2 -seedDemo YES -shotOpen schritt
-6-fahrplan -shotStage 2 -seedDemo YES -startTab plan
-6-fahrplan-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-dark
-9-dunkel-start -shotStage 2 -seedDemo YES
-9-dunkel-ergebnis -shotStage 2 -shotScan YES
-9-dunkel-fahrplan -shotStage 2 -seedDemo YES -startTab plan
-9-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Nummern und Namen wie im Entwurf.
+# -seedDemo YES (zwei Beispielräume), -seedDone YES (fertiger Raum), -seedEmpty YES (kein Raum): alle drei löschen vorher, was da ist.
 light
-10-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gross-ergebnis -shotStage 2 -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gross-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
-11-pl-ergebnis -shotStage 2 -shotScan YES -wohnidee.language pl
-12-fr-fahrplan -shotStage 2 -seedDemo YES -startTab plan -wohnidee.language fr
+# Leere Zustände zuerst
+19-begruessung -shotStage 0
+11-leer -shotStage 2 -seedEmpty YES
+02-vorhaben -shotStage 2 -seedEmpty YES -shotCamera denied
+# Hauptzustand
+01-start -shotStage 2 -seedDemo YES
+03-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
+04-raum -shotStage 2 -seedDemo YES -shotOpen raum
+05-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe
+06-moebel-stellen -shotStage 2 -seedDemo YES -shotOpen stellprobe
+07-fahrplan -shotStage 2 -seedDemo YES -startTab plan
+08-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
+09-raeume -shotStage 2 -seedDemo YES -startTab rooms
+10-geschafft -shotStage 2 -seedDone YES
+12-profil -shotStage 2 -seedDemo YES -startTab profile
+13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+20-schritt -shotStage 2 -seedDemo YES -shotOpen schritt
+# Engste Seiten in langen Sprachen
+21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wohnidee.language fr
+22-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
+# Größte Schrift
+16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-fahrplan-groesste-schrift -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-vorschlag-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+14-start-dunkel -shotStage 2 -seedDemo YES
+15-fahrplan-dunkel -shotStage 2 -seedDemo YES -startTab plan
+24-vorschlag-dunkel -shotStage 2 -seedEmpty YES -shotScan YES
+light

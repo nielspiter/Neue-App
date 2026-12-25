@@ -27,7 +27,7 @@ enum AppRecipe {
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .straightToScan,
-                // Eigenes Zimmer als Kopf (`BezahlZimmer`), darunter Preise.
+                // Eigene Bezahlseite der App: `EtapioPaywall`.
                 paywall: .calm,
                 discovery: .calm,
                 captureFrame: .none,
@@ -63,21 +63,18 @@ enum AppRecipe {
         texts: CoreWording.texts(for: AppLanguage.current)
     )
 
-    /// Ehrlich: Ohne Abo bleibt alles außer weiteren Vorschlägen.
+    /// Was es nur mit Abo gibt; steht so auf der Bezahlseite.
+    static var benefits: [String] { [T("paywall.b.style"), T("paywall.b.outside"), T("paywall.b.photo")] }
+
+    /// Grundangaben für den Kern; gezeigt wird die eigene Seite `EtapioPaywall`.
     static var paywall: PaywallContent {
-        var content = PaywallContent(
+        PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.style")),
-                PaywallBenefit(systemImage: "house", text: T("paywall.b.outside")),
-                PaywallBenefit(systemImage: "photo", text: T("paywall.b.photo"))
-            ],
+            benefits: benefits.map { PaywallBenefit(systemImage: "checkmark", text: $0) },
             symbol: "",
             freeNote: T("paywall.free")
         )
-        content.monthlyPriceFormat = T("paywall.month")
-        return content
     }
 
     /// Was mit dem Foto zur Auswertung geht. Muss zum Datenblatt im Profil und zur Datenschutzseite passen.

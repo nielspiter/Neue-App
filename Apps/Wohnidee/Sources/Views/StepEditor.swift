@@ -196,10 +196,10 @@ struct PhotoButtons: View {
         AdaptiveRow(alignment: .center, spacing: 10) {
             if GhostCameraScreen.isAvailable {
                 Button { takePhoto() } label: { Label(T("photo.take"), systemImage: "camera") }
-                    .buttonStyle(.grundrissOutline)
+                    .buttonStyle(.grundrissQuiet)
             }
             PhotosPicker(selection: $item, matching: .images) { Label(T("photo.library"), systemImage: "photo") }
-                .buttonStyle(.grundrissOutline)
+                .buttonStyle(.grundrissQuiet)
         }
         .alert(T("photo.denied"), isPresented: $isDenied) {
             Button(T("photo.settings")) {
@@ -239,12 +239,14 @@ struct ManualRoomSheet: View {
     @State private var photo: Data?
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            Kopfleiste(leading: .init(title: T("common.cancel")) { dismiss() }).padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                    GrundrissTitle(title: T("manual.title"), font: Grundriss.page)
                     Text(T("manual.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 6) {
-                        SectionLabel(T("manual.name"))
+                        Abschnitt(T("manual.name"))
                         TextField(RoomKind.title(kind), text: $name)
                             .font(Grundriss.body)
                             .padding(.horizontal, 16)
@@ -261,7 +263,7 @@ struct ManualRoomSheet: View {
                     .padding(.horizontal, 16)
                     .grundrissBox()
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionLabel(T("manual.photo"))
+                        Abschnitt(T("manual.photo"))
                         if let image = PhotoCache.image(photo, key: "manual") {
                             Color.clear.frame(height: 220).frame(maxWidth: .infinity)
                                 .overlay { Image(uiImage: image).resizable().scaledToFill() }
@@ -270,22 +272,21 @@ struct ManualRoomSheet: View {
                         }
                         PhotoButtons { photo = $0 }
                     }
+                    Rollfuss { createButton }.padding(.horizontal, -Grundriss.gutter)
                 }
-                .padding(Grundriss.gutter)
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.bottom, Grundriss.gutter)
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) {
-                Button(T("manual.create")) { create() }
-                    .buttonStyle(.grundriss)
-                    .padding(Grundriss.gutter)
-                    .background(Grundriss.bg)
-                    .accessibilityIdentifier("manual.create")
-            }
-            .navigationTitle(T("manual.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
-            .grundrissScreen()
         }
+        .festerFuss { createButton }
+        .grundrissScreen()
+    }
+
+    private var createButton: some View {
+        Button(T("manual.create")) { create() }
+            .buttonStyle(.grundriss)
+            .accessibilityIdentifier("manual.create")
     }
 
     private func picker<Value: Hashable, Options: View>(_ title: String, selection: Binding<Value>, @ViewBuilder options: () -> Options) -> some View {

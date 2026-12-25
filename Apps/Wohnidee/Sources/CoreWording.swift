@@ -1,14 +1,17 @@
 import Foundation
 
 /// Eigene Wortlaute für Texte des gemeinsamen Kerns. Die App siezt, der Kern duzt: Im Deutschen werden darum alle
-/// Kern-Texte ersetzt, die in dieser App vorkommen. Auf der Bezahlseite steht in jeder Sprache alles genau einmal.
+/// Kern-Texte ersetzt, die in dieser App vorkommen. „Etapio Plus“ statt „Premium“ gilt in jeder Sprache.
 enum CoreWording {
     static func texts(for language: String) -> [String: String] {
-        // Erster Abbuchungstag und Verlängerung stehen am Kaufknopf, die Kündigung in der Zeile darüber.
+        // Das Abo heißt überall „Etapio Plus“, auch dort, wo der Kern „Premium“ sagt.
         var texts = [
-            "paywall.calm.charge": T("core.trial.open"),
-            "paywall.fine.plain": T("core.fine.plain"),
-            "paywall.fine.trialDate": T("core.fine.trial")
+            "paywall.pending.message": T("core.pending"),
+            "settings.premiumActive": T("core.active"),
+            "settings.cancel.help": T("core.cancel"),
+            "onboarding.price": T("core.price"),
+            "onboarding.price.trial": T("core.price.trial"),
+            "onboarding.price.free": T("core.price.free")
         ]
         if language == "de" { texts.merge(formal) { _, own in own } }
         return texts
@@ -30,10 +33,8 @@ enum CoreWording {
         "paywall.trialNote.ask": "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet.",
         "trial.notification": "Ihr Gratis-Test endet bald. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, Ihr Name, Abonnements.",
         "settings.delete.message": "Räume, Fortschritt und Einstellungen werden von diesem iPhone gelöscht. Ihr Abo bleibt bestehen.",
-        "settings.cancel.help": "Kündigen geht jederzeit direkt bei Apple. Der Knopf öffnet die richtige Seite. Anderer Weg: iPhone-Einstellungen, Ihr Name, Abonnements. Nach dem Kündigen bleibt Premium bis zum Ende des bezahlten Zeitraums.",
         "settings.cancel.helpFree": "Sie haben gerade kein Abo, es wird nichts abgebucht. Abos schließen und kündigen Sie immer direkt bei Apple: iPhone-Einstellungen, Ihr Name, Abonnements.",
         "settings.consent.none": "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto werden Sie gefragt.",
-        "onboarding.price.free": "Gratis-Vorschläge zum Start: %d. Den Preis für Premium sehen Sie, bevor irgendetwas abgebucht wird.",
         "correction.footer": "Tragen Sie ein, was Sie besser wissen. Danach wird dasselbe Foto mit Ihren Angaben neu ausgewertet. Das kostet keine weitere Auswertung.",
         "consent.title": "Kurz vorab: So wird Ihr Foto ausgewertet",
         "consent.send.title": "Ihr Foto geht an den KI-Dienst %@",

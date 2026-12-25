@@ -4,8 +4,8 @@ Stand 15.12.2026 ca. 02:30 Wien · Chat „1 App-Programmierung › Einrichten m
 
 ## Stand 25.12.2026 (gilt vor allem Älteren)
 Zweite Gestaltungsrunde, noch nicht gebaut: Schritte als Nummern im eigenen Foto (`Sources/Etappen.swift`, `Sources/Views/RaumFoto.swift`),
-Etappenband, Seite „Geschafft“, Bezahlseite mit eigenem Zimmer, Anrede „Sie“ auch in Kern-Texten (`Sources/CoreWording.swift`).
-Leiste ist jetzt `.classic`, Bezahlseite `.calm`: in `docs/VARIANTEN.md` nachtragen. Der Proxy muss neu veröffentlicht werden (Rezept `interior`, Version 2),
+Budgetstrecke, Seite „Geschafft“, eigene Bezahlseite (`Sources/Views/EtapioPaywall.swift`, über den Kern-Haken `paywallPage`), Anrede „Sie“ auch in Kern-Texten (`Sources/CoreWording.swift`).
+Leiste ist jetzt `.classic`, Bezahlseite eine eigene Seite: in `docs/VARIANTEN.md` nachtragen. Der Proxy muss neu veröffentlicht werden (Rezept `interior`, Version 2),
 sonst liefert die KI keine Stellen; die App läuft auch ohne, der Nutzer setzt die Marken dann selbst.
 
 ## Stand 24.12.2026

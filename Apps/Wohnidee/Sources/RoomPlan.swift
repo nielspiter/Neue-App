@@ -3,7 +3,7 @@ import Foundation
 
 /// Was in die Stellprobe gestellt werden kann. Größen sind übliche Startwerte in cm und lassen sich ändern.
 enum PlanKind: String, Codable, CaseIterable, Identifiable, Sendable {
-    case sofa, armchair, coffee, table, chair, bed, wardrobe, shelf, desk, rug, plant, other, door, window
+    case sofa, armchair, coffee, table, chair, bed, wardrobe, dresser, shelf, desk, rug, plant, other, door, window
     var id: String { rawValue }
     var title: String { T("plan2d.\(rawValue)") }
 
@@ -17,6 +17,7 @@ enum PlanKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .chair: return (45, 50)
         case .bed: return (160, 200)
         case .wardrobe: return (200, 60)
+        case .dresser: return (80, 45)
         case .shelf: return (80, 35)
         case .desk: return (140, 70)
         case .rug: return (200, 300)
@@ -185,8 +186,6 @@ struct RoomPlan: Codable, Equatable, Sendable {
 
     /// Bodenfläche in Quadratmetern.
     var floorArea: Double { Double(width * length) / 10_000 }
-    /// Länge aller Wände in cm.
-    var wallLength: Int { 2 * (width + length) }
 
     /// Begrenzen, auch wenn die Grenzen vertauscht sind (Möbel größer als der Raum: dann in die Mitte).
     static func clamp(_ value: Int, _ low: Int, _ high: Int) -> Int {

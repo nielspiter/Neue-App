@@ -14,6 +14,8 @@ struct PlanTab: View {
     /// Räume, deren erledigte Schritte aufgeklappt sind.
     @State private var expanded: Set<UUID> = []
     @State private var editing: StepTarget?
+    @State private var showsBought = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Mode: String { case steps, shopping }
 
@@ -32,12 +34,9 @@ struct PlanTab: View {
                     if rooms.isEmpty {
                         empty
                     } else {
-                        Picker(T("tab.plan"), selection: $mode) {
-                            Text(T("plan.mode.steps")).tag(Mode.steps)
-                            Text(T("plan.mode.shopping")).tag(Mode.shopping)
-                        }
-                        .pickerStyle(.segmented)
-                        .accessibilityIdentifier("plan.mode")
+                        Umschalter(options: [(value: Mode.steps, title: T("plan.mode.steps")), (value: Mode.shopping, title: T("plan.mode.shopping"))], selection: $mode)
+                            .accessibilityElement(children: .contain)
+                            .accessibilityIdentifier("plan.mode")
                         switch mode {
                         case .steps: steps
                         case .shopping: shopping
@@ -45,10 +44,9 @@ struct PlanTab: View {
                     }
                 }
                 .padding(.horizontal, Grundriss.gutter)
-                .padding(.top, PremiumMetrics.tight)
+                .padding(.top, 4)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .softBottom()
             .toolbar(.hidden, for: .navigationBar)
             .statusBarShield()
             .grundrissScreen()
@@ -78,83 +76,66 @@ struct PlanTab: View {
         let rest = changes.indices.filter { !done.contains($0) }
         let finished = changes.indices.filter { done.contains($0) }
         return VStack(alignment: .leading, spacing: 0) {
-            roomHeader(room)
-            EtappenBand(changes: changes, done: done, selected: rest.first, hasAfter: room.afterPhoto != nil)
+            roomHeader(room, left: rest.count)
+            Budgetstrecke(changes: changes, budget: room.budget, done: done, selected: rest.first, isSlim: true)
                 .padding(.bottom, 6)
             if changes.isEmpty {
-                Button { editing = StepTarget(room: room) } label: {
-                    Label(T("step.add"), systemImage: "plus").font(Grundriss.strong).foregroundStyle(Grundriss.accent)
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Button { editing = StepTarget(room: room) } label: { Label(T("step.add"), systemImage: "plus") }
+                    .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
             } else if rest.isEmpty {
-                Button { onOpen(room) } label: {
-                    Text(T("plan.after.next")).font(Grundriss.strong).foregroundStyle(Grundriss.accent)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                        .contentShape(Rectangle())
+                Button(T("plan.after.next")) { onOpen(room) }
+                    .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+            }
+            ForEach(rest, id: \.self) { stepRow(room, $0, changes[$0], isDone: false) }
+            if !finished.isEmpty {
+                ErledigtZeile(count: finished.count, isOpen: isExpanded(room.id))
+                if expanded.contains(room.id) {
+                    ForEach(finished, id: \.self) { stepRow(room, $0, changes[$0], isDone: true) }
                 }
-                .buttonStyle(.plain)
             }
-            ForEach(rest, id: \.self) { index in
-                StepRow(change: changes[index], number: index + 1, image: room.photoImage, showsDetail: index == rest.first,
-                        onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
-                Hairline()
-            }
-            if !finished.isEmpty { doneSteps(room, changes, finished) }
         }
     }
 
-    private func roomHeader(_ room: SavedRoom) -> some View {
+    private func stepRow(_ room: SavedRoom, _ index: Int, _ change: InteriorProposal.Change, isDone: Bool) -> some View {
+        VStack(spacing: 0) {
+            StepRow(change: change, number: index + 1, image: room.stageImage, isDone: isDone,
+                    onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
+            Hairline()
+        }
+    }
+
+    private func isExpanded(_ id: UUID) -> Binding<Bool> {
+        Binding(get: { expanded.contains(id) }, set: { isOn in
+            if isOn { expanded.insert(id) } else { expanded.remove(id) }
+        })
+    }
+
+    /// Name des Raums, rechts wie viele Schritte noch kommen.
+    private func roomHeader(_ room: SavedRoom, left: Int = 0) -> some View {
         Button { onOpen(room) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(room.name).font(Grundriss.heading).multilineTextAlignment(.leading)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Grundriss.mute)
-                    .accessibilityHidden(true)
+            AdaptiveRow {
+                Text(room.name).font(Grundriss.heading)
                 Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    if left > 0 { Text(stepsLeftText(left)).font(Grundriss.note) }
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                }
+                .foregroundStyle(Grundriss.mute)
             }
-            .frame(minHeight: PremiumMetrics.tapTarget)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-    }
-
-    @ViewBuilder
-    private func doneSteps(_ room: SavedRoom, _ changes: [InteriorProposal.Change], _ finished: [Int]) -> some View {
-        let isExpanded = expanded.contains(room.id)
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                if isExpanded { expanded.remove(room.id) } else { expanded.insert(room.id) }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(T("plan.done.count", finished.count)).font(Grundriss.body)
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(Grundriss.mute)
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(isExpanded ? T("plan.done.hide") : T("plan.done.show"))
-        .accessibilityIdentifier("plan.done.toggle")
-        if isExpanded {
-            ForEach(finished, id: \.self) { index in
-                StepRow(change: changes[index], number: index + 1, image: room.photoImage, isDone: true, showsDetail: false,
-                        onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
-                Hairline()
-            }
-        }
     }
 
     @ViewBuilder private var finishedList: some View {
         let finished = rooms.filter(\.isFinished)
         if !finished.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel(T("plan.finished.list"))
+                Abschnitt(T("plan.finished.list"))
                 ForEach(finished, id: \.id) { roomHeader($0) }
             }
         }
@@ -170,46 +151,43 @@ struct PlanTab: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if !open.isEmpty {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .bottom, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(T("shop.sum")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    Text(T("result.approx", ShoppingList.estimate(open))).font(Grundriss.title2)
+                    Text(ShoppingList.estimate(open)).font(Grundriss.bigFigure).tracking(-1.6).lineLimit(1).minimumScaleFactor(0.5)
                 }
-                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
-                Spacer(minLength: 8)
-                ShareLink(item: ShoppingList.text(open)) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(Grundriss.accent)
-                        .frame(width: 48, height: 48)
-                }
-                .accessibilityLabel(T("shop.share"))
+                Spacer(minLength: 0)
+                ShareLink(item: ShoppingList.text(open)) { RundZeichen(symbol: "square.and.arrow.up") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("shop.share"))
             }
         }
-        ForEach(rooms, id: \.id) { room in
+        ForEach(rooms.sorted { $0.lastWorkedAt > $1.lastWorkedAt }, id: \.id) { room in
             let mine = open.filter { $0.room.id == room.id }
             if !mine.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(room.name).font(Grundriss.heading).accessibilityAddTraits(.isHeader).padding(.bottom, 4)
+                    Abschnitt(room.name).padding(.bottom, 4)
                     ForEach(mine) { entry in shoppingRow(entry, isBought: false) }
                 }
             }
         }
         if !bought.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel(T("shop.bought"))
-                ForEach(bought) { entry in shoppingRow(entry, isBought: true) }
-                Text(T("shop.paid.hint")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
+                ErledigtZeile(count: bought.count, title: T("shop.bought.count", bought.count), isOpen: $showsBought)
+                if showsBought {
+                    ForEach(bought) { entry in shoppingRow(entry, isBought: true) }
+                    Text(T("shop.paid.hint")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
+                }
             }
         }
     }
 
     private func shoppingRow(_ entry: ShoppingEntry, isBought: Bool) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: entry.change, number: entry.index + 1, image: entry.room.photoImage, isDone: isBought, showsDetail: false,
+            StepRow(change: entry.change, number: entry.index + 1, image: entry.room.stageImage, isDone: isBought,
                     toggleLabel: isBought ? T("shop.unmark") : T("shop.mark"),
                     onToggle: {
                         var change = entry.change
@@ -225,7 +203,9 @@ struct PlanTab: View {
     // MARK: Ändern
 
     private func toggle(_ room: SavedRoom, _ index: Int) {
-        if room.toggleStep(index) { core.notePositiveMoment() }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            if room.toggleStep(index) { core.notePositiveMoment() }
+        }
         saveChanges()
     }
 

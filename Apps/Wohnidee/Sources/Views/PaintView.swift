@@ -16,6 +16,8 @@ struct PaintView: View {
     @State private var showsBefore = false
     @State private var keeps = false
     @State private var isWorking = false
+    @State private var field: WallField?
+    @State private var showsNeed = false
     @State private var need: PaintNeed
     /// Erst nach einer eigenen Eingabe (oder mit gestelltem Raum) stimmt der Bedarf für dieses Zimmer.
     private let startNeed: PaintNeed
@@ -29,38 +31,35 @@ struct PaintView: View {
         let colors = PaintColor.choices(palette)
         let first = colors.first { WallPaint.rgb($0.hex) != nil } ?? PaintColor(hex: "#9DAA8F", name: "")
         _draft = State(initialValue: draft ?? PaintDraft(hex: first.hex, name: first.name))
-        let start = PaintNeed(wallLength: layout?.wallLength ?? 1000, height: layout?.height ?? 250, halfOpenings: 6)
+        // Im Foto wird meist eine Wand gefärbt: Los geht es mit einer Wand in Raumbreite.
+        let start = PaintNeed(wallLength: layout?.width ?? 400, height: layout?.height ?? 250)
         startNeed = start
         _need = State(initialValue: start)
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            Kopfleiste(title: T("paint.title"), leading: .init(title: T("common.cancel")) { dismiss() },
+                       trailing: Kopfleiste.Knopf(title: T("common.save"), isStrong: true, isEnabled: !isWorking, identifier: "paint.save") { save() })
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 12) {
                         picture
-                        hint.padding(.horizontal, Grundriss.gutter)
+                        VStack(alignment: .leading, spacing: 12) {
+                            tools
+                            Text(hint).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, Grundriss.gutter)
+                        colours
                     }
-                    colours
                     fineTuning.padding(.horizontal, Grundriss.gutter)
                     calculator.padding(.horizontal, Grundriss.gutter)
                 }
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .softBottom()
-            .navigationTitle(T("paint.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled(isWorking)
-                        .accessibilityIdentifier("paint.save")
-                }
-            }
-            .grundrissScreen()
         }
+        .grundrissScreen()
         .task(id: draft) { await render() }
     }
 
@@ -80,92 +79,97 @@ struct PaintView: View {
                         }
                 }
             }
-            .overlay(alignment: .topLeading) {
-                if rendered != nil, !showsBefore { FotoSchild(text: T("paint.tag")).padding(12) }
+            .overlay(alignment: .bottomLeading) {
+                if rendered != nil { FotoSchild(text: showsBefore ? T("room.before.label") : T("paint.tag")).padding(12) }
             }
             .overlay(alignment: .topTrailing) {
                 if isWorking { ProgressView().padding(10).background(.regularMaterial, in: Circle()).padding(10) }
             }
-            .overlay(alignment: .bottomTrailing) {
-                if rendered != nil {
-                    Button { showsBefore.toggle() } label: {
-                        Text(showsBefore ? T("paint.show.colour") : T("paint.show.before"))
-                            .font(Grundriss.noteStrong)
-                            .foregroundStyle(Color.black)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
-                            .background(Capsule().fill(Color.white))
-                    }
-                    .buttonStyle(.plain)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(12)
-                }
-            }
-            .accessibilityElement(children: .contain)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("paint.photo.a11y"))
             // Ohne Zielen: färbt die Wand oben in der Mitte des Fotos.
-            .accessibilityAction(named: Text(T("paint.a11y.top"))) { add(x: 0.5, y: 0.15) }
+            .accessibilityAction(named: Text(T("paint.a11y.top"))) { add(x: 0.5, y: 0.25) }
     }
 
-    private var hint: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(draft.points.isEmpty ? T("paint.hint") : (keeps ? T("paint.hint.keep") : T("paint.hint.more")))
-                .font(Grundriss.body)
-                .fixedSize(horizontal: false, vertical: true)
-            if !draft.points.isEmpty {
-                AdaptiveRow(alignment: .center, spacing: 10) {
-                    Button { draft.points.removeLast() } label: { Label(T("paint.undo"), systemImage: "arrow.uturn.backward") }
-                        .buttonStyle(.grundrissOutline)
-                    Button { keeps.toggle() } label: {
-                        Label(T("paint.keep"), systemImage: keeps ? "checkmark" : "lasso")
-                    }
-                    .buttonStyle(.grundrissOutline)
-                    .accessibilityAddTraits(keeps ? .isSelected : [])
-                }
+    /// Drei gleiche Werkzeuge unter dem Bild; auf dem Foto liegt nichts als das Schild.
+    private var tools: some View {
+        let isEmpty = draft.points.isEmpty
+        return HStack(spacing: 10) {
+            tool("arrow.uturn.backward", T("paint.undo"), isEnabled: !isEmpty) { draft.points.removeLast() }
+            tool("lasso", T("paint.keep"), isOn: keeps, isEnabled: !isEmpty) {
+                keeps.toggle()
+                showsBefore = false
             }
+            tool("square.lefthalf.filled", T("room.before.label"), isOn: showsBefore, isEnabled: rendered != nil) { showsBefore.toggle() }
         }
+    }
+
+    private func tool(_ symbol: String, _ title: String, isOn: Bool = false, isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+                Text(title).font(Grundriss.smallStrong).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(isOn ? Grundriss.accent : (isEnabled ? Grundriss.ink : Grundriss.mute))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(isOn ? Grundriss.tint : Grundriss.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var hint: String {
+        if draft.points.isEmpty { return T("paint.hint") }
+        return keeps ? T("paint.hint.keep") : T("paint.hint.more")
     }
 
     // MARK: Farbe
 
     private var colours: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(T("paint.colour")).padding(.horizontal, Grundriss.gutter)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(PaintColor.choices(palette)) { color in
-                        Button {
-                            draft.hex = color.hex
-                            draft.name = color.name
-                        } label: { chip(color) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(color.name)
-                        .accessibilityAddTraits(draft.hex == color.hex ? .isSelected : [])
-                    }
+        let choices = PaintColor.choices(palette)
+        let isOwn = !choices.contains { $0.hex == draft.hex }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(choices) { color in
+                    Button {
+                        draft.hex = color.hex
+                        draft.name = color.name
+                    } label: { chip(color.name, Color(hexString: color.hex), isOn: draft.hex == color.hex) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(color.name)
+                    .accessibilityAddTraits(draft.hex == color.hex ? .isSelected : [])
                 }
-                .padding(.horizontal, Grundriss.gutter)
+                chip(T("paint.own"), isOwn ? Color(hexString: draft.hex) : Grundriss.card, isOn: isOwn)
+                    .overlay(alignment: .top) {
+                        ColorPicker(T("paint.own"), selection: ownColor, supportsOpacity: false)
+                            .labelsHidden()
+                            .frame(width: 60, height: 60)
+                    }
+                    .accessibilityElement(children: .contain)
             }
-            ColorPicker(T("paint.own"), selection: ownColor, supportsOpacity: false)
-                .font(Grundriss.body)
-                .padding(.horizontal, Grundriss.gutter)
+            .padding(.horizontal, Grundriss.gutter)
         }
     }
 
-    private func chip(_ color: PaintColor) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        return VStack(spacing: 6) {
-            shape.fill(Color(hexString: color.hex))
-                .frame(width: 60, height: 60)
-                .overlay(shape.strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+    private func chip(_ name: String, _ color: Color, isOn: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return VStack(spacing: 5) {
+            shape.fill(color)
+                .frame(width: 52, height: 52)
+                .overlay(shape.strokeBorder(Color.black.opacity(0.08), lineWidth: Grundriss.hairline))
                 .padding(4)
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(draft.hex == color.hex ? Grundriss.accent : Color.clear, lineWidth: 2.5))
-            Text(color.name)
-                .font(Grundriss.note)
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(isOn ? Grundriss.accent : Color.clear, lineWidth: 2.5))
+            Text(name)
+                .font(isOn ? Grundriss.smallStrong : Grundriss.small)
+                .foregroundStyle(isOn ? Grundriss.ink : Grundriss.mute)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
-                .frame(width: 84)
+                .frame(width: 66)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
@@ -177,39 +181,55 @@ struct PaintView: View {
         })
     }
 
+    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts.
     private var fineTuning: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(T("paint.range"))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("paint.range")).font(Grundriss.strong)
             Slider(value: $draft.tolerance, in: WallPaint.toleranceRange, step: 2) { Text(T("paint.range")) }
-            Text(T("paint.range.d")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
+                .tint(Grundriss.accentFill)
+            HStack {
+                Text(T("paint.range.less"))
+                Spacer(minLength: 12)
+                Text(T("paint.range.more"))
+            }
+            .font(Grundriss.small)
+            .foregroundStyle(Grundriss.mute)
+            .accessibilityHidden(true)
         }
     }
 
     // MARK: Farbbedarf
 
     private var calculator: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("need.title")).font(Grundriss.heading).accessibilityAddTraits(.isHeader)
-            Text(T("need.result", need.litres.short, need.area.short))
-                .font(Grundriss.title2)
-                .foregroundStyle(Grundriss.accent)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 0) {
-                row(T("need.walls"), metres(need.wallLength), value: $need.wallLength, in: 50...6000, step: 25)
-                Hairline()
-                row(T("need.height"), metres(need.height), value: $need.height, in: 150...500, step: 5)
-                Hairline()
-                row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), value: $need.halfOpenings, in: 0...80, step: 1)
-                Hairline()
-                row(T("need.coats"), "\(need.coats)", value: $need.coats, in: 1...4, step: 1)
-                Hairline()
-                row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), value: $need.coverage, in: 3...14, step: 1)
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(need.coats == 1 ? T("need.for.one", need.area.short) : T("need.for", need.area.short, need.coats))
+                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                Text(need.litres == 1 ? T("need.litres.one") : T("need.litres", need.litres.short))
+                    .font(Grundriss.bigFigure).tracking(-1.6).minimumScaleFactor(0.6)
             }
-            .padding(.horizontal, 16)
-            .grundrissBox()
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            VStack(alignment: .leading, spacing: 0) {
+                Hairline()
+                Button { showsNeed.toggle() } label: {
+                    AngabeZeile(title: showsNeed ? T("need.title") : T("need.walls"), value: showsNeed ? "" : metres(need.wallLength),
+                                arrow: showsNeed ? "chevron.up" : "chevron.down")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("need.toggle")
+                if showsNeed {
+                    row(T("need.walls"), metres(need.wallLength), $need.wallLength, in: 50...6000, step: 25)
+                    row(T("need.height"), metres(need.height), $need.height, in: 150...500, step: 5)
+                    row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), $need.halfOpenings, in: 0...80, step: 1)
+                    row(T("need.coats"), "\(need.coats)", $need.coats, in: 1...4, step: 1)
+                    row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), $need.coverage, in: 3...14, step: 1)
+                }
+                Hairline()
+            }
             Text(T("need.note")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
         }
     }
 
@@ -217,15 +237,13 @@ struct PaintView: View {
         T("unit.m", (Double(cm) / 100).formatted(.number.precision(.fractionLength(2)).locale(AppLanguage.locale)))
     }
 
-    private func row(_ title: String, _ text: String, value: Binding<Int>, in range: ClosedRange<Int>, step: Int) -> some View {
-        Stepper(value: value, in: range, step: step) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                Text(text).font(Grundriss.strong).monospacedDigit()
+    private func row(_ title: String, _ text: String, _ value: Binding<Int>, in range: ClosedRange<Int>, step: Int) -> some View {
+        VStack(spacing: 0) {
+            Hairline()
+            StufenZeile(title: title, value: text, canLower: value.wrappedValue > range.lowerBound, canRaise: value.wrappedValue < range.upperBound) { sign in
+                value.wrappedValue = min(max(value.wrappedValue + sign * step, range.lowerBound), range.upperBound)
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 8)
     }
 
     // MARK: Rechnen
@@ -241,9 +259,20 @@ struct PaintView: View {
     private func render() async {
         if pixels == nil {
             let source = photo
-            pixels = await Task.detached(priority: .userInitiated) { PixelImage(source) }.value
+            isWorking = true
+            let ready = await Task.detached(priority: .userInitiated) { () -> (PixelImage, WallField)? in
+                guard let image = PixelImage(source) else { return nil }
+                return (image, WallField(image))
+            }.value
+            // Auch behalten, wenn inzwischen weitergetippt wurde: Das Foto wird nur einmal untersucht.
+            pixels = ready?.0
+            field = ready?.1
+            guard !Task.isCancelled else { return }
         }
-        guard let pixels else { return }
+        guard let pixels, let field else {
+            isWorking = false
+            return
+        }
         guard !draft.points.isEmpty else {
             rendered = nil
             isWorking = false
@@ -254,7 +283,7 @@ struct PaintView: View {
         try? await Task.sleep(for: .milliseconds(120))
         guard !Task.isCancelled else { return }
         let current = draft
-        let image = await Task.detached(priority: .userInitiated) { WallPaint.preview(of: pixels, draft: current)?.uiImage }.value
+        let image = await Task.detached(priority: .userInitiated) { WallPaint.preview(of: pixels, draft: current, field: field)?.uiImage }.value
         guard !Task.isCancelled else { return }
         rendered = image
         isWorking = false

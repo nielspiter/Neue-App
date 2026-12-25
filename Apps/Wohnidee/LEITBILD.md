@@ -89,3 +89,8 @@ Sieben Links aus echter Suche (14.12.2026), Ablage `docs/leitbild/videos/Wohnide
 - https://apppricer.com/app/6464476667
 - https://www.remodelai.io/blog/best-ai-interior-design-apps
 - https://play.google.com/store/apps/details?id=interior.home.design.ai
+
+## 9 Gestaltung seit 25.12.2026: „Foto und Strecke“
+
+Das eigene Foto zeigt, wo etwas passiert, die Strecke darunter, was es kostet: Ihre volle Breite ist das Budget. Beide tragen dieselben Nummern.
+Weiß, kühles Grau, eine Akzentfarbe; je Seite eine Aussage und ein Hauptknopf. Zeichen und Maße: `Sources/Views/Grundriss.swift`.

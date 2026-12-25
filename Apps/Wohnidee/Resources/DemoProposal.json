@@ -13,7 +13,7 @@
   "Holzboden"
  ],
  "style_title": "Japandi, ruhig und warm",
- "idea": "Weniger Teile, helles Holz und Salbei als ruhige Wandfarbe; das Sofa bleibt und bekommt Leinen-Kissen.",
+ "idea": "Helles Holz, Leinen und Salbei als ruhige Wandfarbe. Das Sofa bleibt, die dunkle Kommode zieht um.",
  "palette": [
   {
    "name": "Reisweiß",
@@ -38,7 +38,7 @@
   {
    "name": "Ton",
    "hex": "#B5583A",
-   "use": "Kissen, Vase"
+   "use": "Kleine Töpfe, Vase"
   }
  ],
  "changes": [
@@ -51,60 +51,60 @@
    "price_max": 90,
    "minutes": 180,
    "spot": {
-    "x": 60,
-    "y": 28
+    "x": 56,
+    "y": 33
    }
   },
   {
    "title": "Leichte Leinenvorhänge bis zum Boden",
    "kind": "textile",
-   "detail": "Stange 15 cm über dem Fenster, Vorhänge hell und ungemustert.",
+   "detail": "Stange 15 cm über dem Fenster, Vorhänge hell und ungemustert.",
    "diy": true,
    "price_min": 40,
    "price_max": 80,
    "minutes": 45,
    "spot": {
-    "x": 16,
-    "y": 30
+    "x": 15,
+    "y": 39
    }
   },
   {
    "title": "Flacher Couchtisch aus heller Eiche",
    "kind": "furniture",
-   "detail": "Rund oder oval, höchstens 40 cm hoch, ersetzt den Glastisch.",
+   "detail": "Rund oder oval, höchstens 40 cm hoch, ersetzt den Glastisch.",
    "diy": false,
    "price_min": 150,
    "price_max": 300,
    "minutes": 20,
    "spot": {
-    "x": 55,
-    "y": 80
+    "x": 49,
+    "y": 81
    }
   },
   {
    "title": "Große Papierleuchte statt der kleinen Lampe",
    "kind": "light",
-   "detail": "Hängt vor der Wand, nicht über den Köpfen; warmes Licht mit 2700 Kelvin.",
+   "detail": "Hängt vor der Wand, nicht über den Köpfen; warmes Licht mit 2700 Kelvin.",
    "diy": false,
    "price_min": 80,
    "price_max": 160,
    "minutes": 20,
    "spot": {
-    "x": 70,
-    "y": 10
+    "x": 71,
+    "y": 24
    }
   },
   {
-   "title": "Kommode raus, große Pflanze in die Ecke",
-   "kind": "decor",
-   "detail": "Die Kommode passt ins Schlafzimmer. In der hellen Ecke wächst eine Pflanze gut.",
+   "title": "Große Pflanze statt der Kommode",
+   "kind": "plants",
+   "detail": "Die Kommode passt ins Schlafzimmer. Etwa 1,60 m hoch, mit Topf.",
    "diy": true,
-   "price_min": 0,
-   "price_max": 0,
+   "price_min": 40,
+   "price_max": 80,
    "minutes": 30,
    "spot": {
-    "x": 91,
-    "y": 62
+    "x": 84,
+    "y": 67
    }
   }
  ],

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Vor der Kamera: Vorhaben, Raumart und Budget kompakt in einer Karte, darunter die Stile als Bilder, ein Knopf.
+/// Vor der Kamera: oben der gewählte Stil groß, darunter die anderen, dann Vorhaben, Raum, Budget und Wunsch, ein Knopf.
 /// Mit `room` für einen anderen Stil: dasselbe Foto, keine neue Aufnahme.
 struct StylePickerView: View {
     let room: SavedRoom?
@@ -18,8 +18,10 @@ struct StylePickerView: View {
     @State private var showsAllStyles: Bool
     @State private var fromPhoto = false
 
-    /// So viele Stile stehen ohne „alle Stile“ da.
-    private static let shortList = 5
+    @State private var wantsWish = false
+    @FocusState private var wishFocus: Bool
+    /// Stil, der beim Öffnen gewählt war; steht vorn in der Reihe.
+    private let lead: Style
 
     init(room: SavedRoom? = nil, onStart: @escaping (ScanRequest) -> Void) {
         self.room = room
@@ -27,8 +29,9 @@ struct StylePickerView: View {
         let known = room?.proposal?.room.kind
         _tool = State(initialValue: room?.tool ?? .room)
         _kind = State(initialValue: known.flatMap { RoomKind.indoor.contains($0) ? $0 : nil })
+        lead = room?.style ?? .japandi
         _style = State(initialValue: room == nil ? .japandi : nil)
-        _budget = State(initialValue: room.flatMap { Budget(rawValue: $0.budget) } ?? .medium)
+        _budget = State(initialValue: room.flatMap { Budget(rawValue: $0.budget) } ?? .b800)
         _showsAllStyles = State(initialValue: room != nil)
     }
 
@@ -36,46 +39,45 @@ struct StylePickerView: View {
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            Kopfleiste(title: room?.name ?? "", leading: .init(title: T("common.cancel")) { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    GrundrissTitle(title: room == nil ? T("pick.title") : T("pick.title.again"), font: Grundriss.title2)
+                VStack(alignment: .leading, spacing: 16) {
+                    GrundrissTitle(title: room == nil ? T("pick.title") : T("pick.title.again"), font: Grundriss.page)
+                    if showsAllStyles { grid } else { chosen }
                     setup
-                    if tool == .swap {
-                        field(T("pick.swap"), placeholder: T("pick.swap.placeholder"), text: $swapItem, limit: 80)
-                    }
-                    styleSection
-                    field(T("pick.wish"), placeholder: T("pick.wish.placeholder"), text: $wish, limit: 200)
+                    Rollfuss { footer }.padding(.horizontal, -Grundriss.gutter)
                 }
-                .padding(Grundriss.gutter)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 4)
+                .padding(.bottom, 20)
             }
-            .softBottom()
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom) { footer }
-            .navigationTitle(room?.name ?? "")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
-            .grundrissScreen()
         }
+        .festerFuss { footer }
+        .grundrissScreen()
     }
 
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             if !core.purchases.hasAccess, core.gate.freeScans > 0, core.gate.freeScansLeft > 0 {
                 Text(T("pick.free", core.gate.freeScans - core.gate.freeScansLeft + 1, core.gate.freeScans))
                     .font(Grundriss.note)
                     .foregroundStyle(Grundriss.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Button(photo == nil ? T("pick.start") : T("pick.start.again")) { start() }
-                .buttonStyle(.grundriss)
-                .disabled(missesItem)
-                .accessibilityIdentifier("pick.start")
+            Button(action: start) {
+                if photo == nil {
+                    Label(T("pick.start"), systemImage: "camera")
+                } else {
+                    Text(T("pick.start.again"))
+                }
+            }
+            .buttonStyle(.grundriss)
+            .disabled(missesItem)
+            .accessibilityIdentifier("pick.start")
         }
-        .padding(Grundriss.gutter)
-        .background(Grundriss.bg)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func start() {
@@ -85,98 +87,67 @@ struct StylePickerView: View {
                             styleFromPhoto: fromPhoto, kind: kind, wish: wish, photo: full, layoutData: room?.layoutData))
     }
 
-    // MARK: Vorhaben, Raum, Budget
+    // MARK: Vorhaben, Raum, Budget, Wunsch
 
     private var setup: some View {
-        VStack(spacing: 0) {
-            AdaptiveRow(alignment: .center) {
-                Text(T("pick.tool")).font(Grundriss.body)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                Menu {
-                    Picker(T("pick.tool"), selection: $tool) {
-                        ForEach(Tool.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                    }
-                } label: { menuLabel(tool.title) }
-                .accessibilityIdentifier("pick.tool")
-            }
-            .frame(minHeight: 52)
-            Hairline()
-            if tool.asksRoomKind {
-                AdaptiveRow(alignment: .center) {
-                    Text(T("pick.kind")).font(Grundriss.body)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    Menu {
-                        Picker(T("pick.kind"), selection: $kind) {
-                            Text(T("pick.kind.auto")).tag(String?.none)
-                            ForEach(RoomKind.indoor, id: \.self) { Text(RoomKind.title($0)).tag(String?.some($0)) }
-                        }
-                    } label: { menuLabel(kind.map(RoomKind.title) ?? T("pick.kind.auto")) }
-                    .accessibilityIdentifier("pick.kind")
+        VStack(alignment: .leading, spacing: 0) {
+            Menu {
+                Picker(T("pick.tool"), selection: $tool) {
+                    ForEach(Tool.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                 }
-                .frame(minHeight: 52)
+            } label: { AngabeZeile(title: T("pick.tool"), value: tool.title, arrow: "chevron.up.chevron.down") }
+                .accessibilityIdentifier("pick.tool")
+            Hairline()
+            if tool == .swap {
+                field(T("pick.swap"), placeholder: T("pick.swap.placeholder"), text: $swapItem, limit: 80)
+                Hairline()
+            }
+            if tool.asksRoomKind {
+                Menu {
+                    Picker(T("pick.kind"), selection: $kind) {
+                        Text(T("pick.kind.auto")).tag(String?.none)
+                        ForEach(RoomKind.indoor, id: \.self) { Text(RoomKind.title($0)).tag(String?.some($0)) }
+                    }
+                } label: {
+                    AngabeZeile(title: T("pick.kind"), value: kind.map(RoomKind.title) ?? T("pick.kind.auto"), arrow: "chevron.up.chevron.down")
+                }
+                .accessibilityIdentifier("pick.kind")
                 Hairline()
             }
             budgetRow
+            Hairline()
+            wishRow
         }
-        .padding(.horizontal, 16)
-        .grundrissBox()
-    }
-
-    private func menuLabel(_ text: String) -> some View {
-        HStack(spacing: 6) {
-            Text(text).font(Grundriss.strong).multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
-        }
-        .foregroundStyle(Grundriss.accent)
-        .frame(minHeight: PremiumMetrics.tapTarget)
-        .contentShape(Rectangle())
+        .tint(Grundriss.ink)
     }
 
     private var budgetRow: some View {
         let all = Budget.allCases
         let index = all.firstIndex(of: budget) ?? 0
-        return AdaptiveRow(alignment: .center) {
-            Text(T("pick.budget")).font(Grundriss.body)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            HStack(spacing: 4) {
-                stepButton("minus", enabled: index > 0) { budget = all[index - 1] }
-                Text(budget.title)
-                    .font(Grundriss.strong)
-                    .monospacedDigit()
-                    .frame(minWidth: 72)
-                stepButton("plus", enabled: index < all.count - 1) { budget = all[index + 1] }
-            }
-        }
-        .frame(minHeight: 60)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("pick.budget"))
-        .accessibilityValue(budget.title)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: if index < all.count - 1 { budget = all[index + 1] }
-            case .decrement: if index > 0 { budget = all[index - 1] }
-            @unknown default: break
-            }
+        return StufenZeile(title: T("pick.budget"), value: budget.title, canLower: index > 0, canRaise: index < all.count - 1,
+                           isCompact: true) { step in
+            budget = all[min(all.count - 1, max(0, index + step))]
         }
     }
 
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(enabled ? Grundriss.ink : Grundriss.mute.opacity(0.6))
-                .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
-                .background(Circle().fill(Grundriss.bg))
-                .overlay(Circle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-                .contentShape(Circle())
+    /// Der Wunsch ist freiwillig: eine Zeile, die erst beim Antippen zum Textfeld wird.
+    @ViewBuilder private var wishRow: some View {
+        if wantsWish || !wish.isEmpty {
+            field(T("pick.wish.short"), placeholder: T("pick.wish.placeholder"), text: $wish, limit: 200)
+                .focused($wishFocus)
+        } else {
+            Button {
+                wantsWish = true
+                wishFocus = true
+            } label: { AngabeZeile(title: T("pick.wish.short"), value: T("pick.wish.optional")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("pick.wish")
         }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
     }
 
     private func field(_ title: String, placeholder: String, text: Binding<String>, limit: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(title)
+            Text(title).font(Grundriss.body)
             TextField(placeholder, text: text, axis: .vertical)
                 .font(Grundriss.body)
                 .textFieldStyle(.plain)
@@ -190,15 +161,129 @@ struct StylePickerView: View {
                     if value.count > limit { text.wrappedValue = String(value.prefix(limit)) }
                 }
         }
+        .padding(.vertical, 12)
     }
 
     // MARK: Stil
 
-    private var visibleStyles: [Style] {
-        if showsAllStyles { return Style.allCases }
-        var list = Array(Style.allCases.prefix(Self.shortList))
-        if let style, !list.contains(style) { list.append(style) }
-        return list
+    /// Was als Stil gewählt sein kann.
+    private enum Choice: Hashable {
+        case auto, photo, style(Style)
+    }
+
+    private var choice: Choice { fromPhoto ? .photo : (style.map(Choice.style) ?? .auto) }
+
+    private func choose(_ new: Choice) {
+        switch new {
+        case .auto: style = nil; fromPhoto = false
+        case .photo: fromPhoto = true
+        case .style(let item): style = item; fromPhoto = false
+        }
+    }
+
+    private func title(_ item: Choice) -> String {
+        switch item {
+        case .auto: T("style.auto")
+        case .photo: T("style.photo.short")
+        case .style(let style): style.title
+        }
+    }
+
+    private func detail(_ item: Choice) -> String {
+        switch item {
+        case .auto: T("style.auto.m")
+        case .photo: T("style.photo.m")
+        case .style(let style): style.materials
+        }
+    }
+
+    /// Reihe unter dem großen Bild: zuerst der Stil, der beim Öffnen gewählt war. Die Reihenfolge springt beim Tippen nicht um.
+    private var reel: [Choice] {
+        var list: [Choice] = [.style(lead)]
+        // Das Vorbild kommt als zweites Foto dazu; mit einem schon gespeicherten Foto gibt es keine Aufnahme.
+        if photo == nil { list.append(.photo) }
+        list.append(.auto)
+        return list + Style.allCases.filter { $0 != lead }.map(Choice.style)
+    }
+
+    @ViewBuilder
+    private func art(_ item: Choice, symbol: CGFloat) -> some View {
+        switch item {
+        case .auto: mosaic
+        case .photo:
+            ZStack {
+                Grundriss.card
+                Image(systemName: "photo").font(.system(size: symbol)).foregroundStyle(Grundriss.accent)
+            }
+        case .style(let style): Image(style.imageName).resizable().scaledToFill()
+        }
+    }
+
+    /// Der gewählte Stil groß, die anderen als Reihe zum Antippen.
+    private var chosen: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: typeSize.isAccessibilitySize ? 150 : 196)
+                .overlay { art(choice, symbol: 40) }
+                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+                .accessibilityHidden(true)
+            AdaptiveRow(alignment: .center) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title(choice)).font(Grundriss.heading)
+                    Text(detail(choice)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Button { showsAllStyles = true } label: {
+                    Text(T("pick.all", Style.allCases.count))
+                        .font(Grundriss.noteStrong)
+                        .foregroundStyle(Grundriss.accent)
+                        .multilineTextAlignment(.trailing)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("pick.more")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(reel, id: \.self) { item in
+                        small(item)
+                    }
+                }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.vertical, 3)
+            }
+            .padding(.horizontal, -Grundriss.gutter)
+        }
+    }
+
+    private func small(_ item: Choice) -> some View {
+        let isOn = item == choice
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let width: CGFloat = typeSize.isAccessibilitySize ? 150 : 88
+        return Button { choose(item) } label: {
+            VStack(spacing: 5) {
+                Color.clear
+                    .frame(width: width, height: 64)
+                    .overlay { art(item, symbol: 22) }
+                    .clipShape(shape)
+                    .overlay { if isOn { shape.inset(by: -2).stroke(Grundriss.accent, lineWidth: 3) } }
+                Text(title(item))
+                    .font(isOn ? Grundriss.smallStrong : Grundriss.small)
+                    .foregroundStyle(isOn ? Grundriss.ink : Grundriss.mute)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(width: width)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title(item) + ", " + detail(item))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier(item == .photo ? "pick.style.photo" : "")
     }
 
     private var columns: [GridItem] {
@@ -206,41 +291,13 @@ struct StylePickerView: View {
         return typeSize.isAccessibilitySize ? [column] : [column, column]
     }
 
-    private var styleSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel(T("pick.style"))
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
-                tile(title: T("style.auto"), detail: T("style.auto.m"), selected: !fromPhoto && style == nil) {
-                    mosaic
-                } action: {
-                    style = nil
-                    fromPhoto = false
-                }
-                ForEach(visibleStyles) { item in
-                    tile(title: item.title, detail: item.materials, selected: !fromPhoto && style == item) {
-                        Image(item.imageName).resizable().scaledToFill()
-                    } action: {
-                        style = item
-                        fromPhoto = false
-                    }
-                }
-                // Das Vorbild kommt als zweites Foto dazu; mit einem schon gespeicherten Foto gibt es keine Aufnahme.
-                if photo == nil {
-                    tile(title: T("style.photo"), detail: T("style.photo.m"), selected: fromPhoto) {
-                        symbolArea("photo.on.rectangle.angled")
-                    } action: { fromPhoto = true }
-                    .accessibilityIdentifier("pick.style.photo")
-                }
-            }
-            if !showsAllStyles {
-                Button { showsAllStyles = true } label: {
-                    Text(T("pick.all", Style.allCases.count))
-                        .font(Grundriss.rowTitle)
-                        .foregroundStyle(Grundriss.accent)
-                        .frame(minHeight: PremiumMetrics.tapTarget)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("pick.more")
+    /// Alle Stile als Raster.
+    private var grid: some View {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
+            ForEach(reel, id: \.self) { item in
+                tile(title: title(item), detail: detail(item), selected: item == choice) {
+                    art(item, symbol: 28)
+                } action: { choose(item) }
             }
         }
     }
@@ -252,13 +309,6 @@ struct StylePickerView: View {
             ForEach(styles) { style in
                 Color.clear.overlay { Image(style.imageName).resizable().scaledToFill() }.clipped()
             }
-        }
-    }
-
-    private func symbolArea(_ symbol: String) -> some View {
-        ZStack {
-            Grundriss.tint
-            Image(systemName: symbol).font(.system(size: 28)).foregroundStyle(Grundriss.accent)
         }
     }
 
@@ -284,7 +334,7 @@ struct StylePickerView: View {
                         }
                     }
                     .padding(.bottom, 4)
-                Text(title).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink)
+                Text(title).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                     .multilineTextAlignment(.leading)

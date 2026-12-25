@@ -14,7 +14,7 @@ struct SchrittMarke: View {
     var body: some View {
         let side = isSelected ? size * 1.27 : size
         ZStack {
-            Circle().fill(isDone ? Grundriss.accentFill : Color.white)
+            Circle().fill(isDone ? Color(hex: Grundriss.accentHex) : Color.white)
             if isDone {
                 Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Grundriss.onAccent)
             } else {
@@ -22,7 +22,7 @@ struct SchrittMarke: View {
             }
         }
         .frame(width: side, height: side)
-        .overlay(Circle().strokeBorder(isDone ? Color.white : Grundriss.accentFill, lineWidth: isSelected ? 3 : 0))
+        .overlay(Circle().strokeBorder(isDone ? Color.white : Color(hex: Grundriss.accentHex), lineWidth: isSelected ? 3.5 : (isDone ? 1.5 : 0)))
         .shadow(color: .black.opacity(0.28), radius: 3, y: 1)
     }
 }
@@ -43,10 +43,14 @@ struct RaumFoto: View {
     private var ratio: CGFloat {
         let own = image.size.width / max(image.size.height, 1)
         // Bei sehr großer Schrift flacher, damit der Text darunter noch auf den ersten Bildschirm passt.
-        return min(max(own, typeSize.isAccessibilitySize ? max(minRatio, 1.7) : minRatio), 2.2)
+        return min(max(own, typeSize.isAccessibilitySize ? max(minRatio, RaumFoto.flat) : minRatio), 2.2)
     }
+    /// Flacher Ausschnitt für Karten: gerade so hoch, dass Deckenlampe und Teppich im Bild bleiben.
+    static let flat: CGFloat = 1.6
+    /// Flache Ausschnitte verlieren unten mehr als oben: Sonst wäre die Deckenlampe angeschnitten.
+    private var anchor: CGFloat { ratio > 1.4 ? 0.2 : 0.5 }
     private var visible: [Int] { changes.indices.filter { changes[$0].spot?.isVisible ?? false } }
-    private var pin: CGFloat { typeSize.isAccessibilitySize ? 38 : 30 }
+    private var pin: CGFloat { typeSize.isAccessibilitySize ? 36 : 30 }
 
     var body: some View {
         Color.clear
@@ -54,22 +58,29 @@ struct RaumFoto: View {
             .frame(maxWidth: .infinity)
             .overlay {
                 GeometryReader { geo in
-                    Image(uiImage: image).resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
+                    Image(uiImage: image).resizable()
+                        .frame(width: filled(geo.size).width, height: filled(geo.size).height)
+                        .position(x: geo.size.width / 2, y: geo.size.height * 0.5 + (filled(geo.size).height - geo.size.height) * (0.5 - anchor))
+                        .allowsHitTesting(false)
                         .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                     marks(in: geo.size)
                 }
             }
-            .overlay(alignment: .topLeading) {
+            .overlay(alignment: .bottomLeading) {
                 if let tag { FotoSchild(text: tag).padding(12) }
             }
             .clipped()
     }
 
+    /// Größe des ganzen Bildes, wenn es den Rahmen füllt.
+    private func filled(_ frame: CGSize) -> CGSize {
+        let scale = max(frame.width / max(image.size.width, 1), frame.height / max(image.size.height, 1))
+        return CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    }
+
     private func marks(in frame: CGSize) -> some View {
         let shown = visible
-        let raw = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image.size, frame: frame) }
+        let raw = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image.size, frame: frame, anchor: anchor) }
         let places = SpotMap.spread(raw, distance: pin * 1.25, frame: frame, inset: pin * 0.8)
         return ZStack {
             ForEach(Array(shown.enumerated()), id: \.element) { position, index in
@@ -97,64 +108,141 @@ struct RaumFoto: View {
 /// Kleines Schild auf einem Bild.
 struct FotoSchild: View {
     let text: String
+    /// 12 pt, wenn mehrere Schilder auf einem Bild liegen.
+    var isSmall = false
 
     var body: some View {
         Text(text)
-            .font(Grundriss.noteStrong)
+            .font(isSmall ? .custom(Grundriss.strongFont, size: 12, relativeTo: .caption) : Grundriss.smallStrong)
             .foregroundStyle(Color(hex: Grundriss.inkHex))
             .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, isSmall ? 8 : 10)
+            .padding(.vertical, isSmall ? 4 : 5)
             .background(Capsule().fill(Color.white.opacity(0.94)))
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .allowsHitTesting(false)
     }
 }
 
-/// Etappenband: ein Feld je Schritt, breit nach Kosten, am Ende das Nachher-Foto. Erledigtes ist blau.
-struct EtappenBand: View {
+/// Die Strecke: ein Feld je Schritt, breit nach Kosten; die volle Breite ist das Budget, der graue Rest bleibt übrig.
+/// Dieselben Nummern wie im Foto. Darunter, was bezahlt, geplant und übrig ist.
+struct Budgetstrecke: View {
     let changes: [InteriorProposal.Change]
+    /// Budget in Euro, 0 = frei.
+    var budget: Int = 0
     var done: Set<Int> = []
     var selected: Int?
-    var hasAfter = false
+    /// Schmal und ohne Nummern, für Listen und Karten.
+    var isSlim = false
+    var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var height: CGFloat { isSlim ? (isLarge ? 20 : 12) : (isLarge ? 44 : 32) }
+    private var stand: BudgetStand { BudgetStand(changes: changes, done: done, budget: budget) }
 
     var body: some View {
         if !changes.isEmpty {
-            GeometryReader { geo in
-                let widths = BandLayout.widths(changes, total: geo.size.width)
-                HStack(spacing: 3) {
-                    ForEach(changes.indices, id: \.self) { index in
-                        field(isDone: done.contains(index), isSelected: selected == index) {
-                            if done.contains(index) {
-                                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                            } else {
-                                Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: 14))
-                            }
-                        }
-                        .frame(width: widths[index])
-                    }
-                    field(isDone: hasAfter, isSelected: false) {
-                        Image(systemName: hasAfter ? "checkmark" : "camera").font(.system(size: 12, weight: .semibold))
-                    }
-                    .frame(width: widths[changes.count])
-                }
+            VStack(alignment: .leading, spacing: 8) {
+                GeometryReader { geo in band(geo.size.width) }.frame(height: height)
+                if !isSlim { figures }
             }
-            .frame(height: typeSize.isAccessibilitySize ? 38 : 30)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("plan.progress", done.count + (hasAfter ? 1 : 0), changes.count + 1))
+            .accessibilityLabel(T("plan.progress", done.count, changes.count))
+            .accessibilityValue(stand.spoken)
         }
     }
 
-    private func field<Content: View>(isDone: Bool, isSelected: Bool, @ViewBuilder content: () -> Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
-        let color: Color = isDone ? Grundriss.onAccent : (isSelected ? Grundriss.accent : Grundriss.mute)
-        let fill: Color = isDone ? Grundriss.accentFill : (isSelected ? Grundriss.tint : Grundriss.card)
-        return content()
-            .foregroundStyle(color)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(shape.fill(fill))
-            .overlay(shape.strokeBorder(isSelected && !isDone ? Grundriss.accent : Color.clear, lineWidth: 2))
+    private func band(_ total: CGFloat) -> some View {
+        let minimum: CGFloat = isSlim ? 14 : (isLarge ? 44 : 26)
+        let layout = BandLayout(changes.map(BandLayout.value), budget: budget, total: total, minimum: minimum)
+        return HStack(spacing: 3) {
+            ForEach(changes.indices, id: \.self) { index in
+                field(index).frame(width: layout.widths[index])
+            }
+            if layout.rest > 0 {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Grundriss.free).frame(width: layout.rest)
+            }
+        }
+        .overlay(alignment: .leading) {
+            if let mark = layout.budgetMark {
+                Rectangle().fill(Grundriss.warn).frame(width: 2, height: height + 8).offset(x: mark - 1)
+            }
+        }
+    }
+
+    private var radius: CGFloat { isSlim ? 4 : 7 }
+
+    private func field(_ index: Int) -> some View {
+        let isDone = done.contains(index)
+        let isSelected = selected == index
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return shape.fill(isDone ? Grundriss.accentFill : Grundriss.tint)
+            .overlay(shape.strokeBorder(isSelected && !isDone ? Grundriss.accent : Color.clear, lineWidth: isSlim ? 1.5 : 2))
+            .overlay {
+                if !isSlim {
+                    if isDone {
+                        Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                    } else {
+                        Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 14)).foregroundStyle(Grundriss.accent)
+                    }
+                }
+            }
+            .contentShape(Rectangle().inset(by: isSlim ? 0 : -6))
+            .onTapGesture { onSelect?(index) }
+            .allowsHitTesting(onSelect != nil)
+    }
+
+    // MARK: Angaben
+
+    private struct Figure: Identifiable {
+        let id: Int
+        let amount: String
+        let word: String
+        var color: Color = Grundriss.ink
+    }
+
+    private var list: [Figure] {
+        let stand = stand
+        var result: [Figure] = []
+        if let paid = stand.paidText { result.append(Figure(id: 0, amount: paid, word: T("money.paid"), color: Grundriss.accent)) }
+        if let open = stand.openText { result.append(Figure(id: 1, amount: open, word: T("money.planned"))) }
+        if let left = stand.leftText { result.append(Figure(id: 2, amount: left, word: T("money.left"))) }
+        if let over = stand.overText { result.append(Figure(id: 3, amount: over, word: T("money.over"), color: Grundriss.warn)) }
+        return result
+    }
+
+    private var figures: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(list) { item in
+                    if item.id >= 2 { Spacer(minLength: 0) }
+                    column(item)
+                }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(list) { item in line(item) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func column(_ item: Figure) -> some View {
+        let isRight = item.id >= 2
+        return VStack(alignment: isRight ? .trailing : .leading, spacing: 0) {
+            Text(item.amount).font(Grundriss.noteStrong).foregroundStyle(item.color)
+            Text(item.word).font(Grundriss.small).foregroundStyle(Grundriss.mute)
+        }
+        .fixedSize()
+        // „geplant“ beginnt immer an derselben Stelle.
+        .frame(minWidth: item.id == 0 ? 74 : nil, alignment: isRight ? .trailing : .leading)
+    }
+
+    private func line(_ item: Figure) -> some View {
+        (Text(item.amount).font(Grundriss.noteStrong).foregroundColor(item.color)
+            + Text(" " + item.word).font(Grundriss.note).foregroundColor(Grundriss.mute))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -164,20 +252,19 @@ struct StellenBild: View {
     let spot: PhotoSpot?
     let number: Int
     var isDone = false
-    var side: CGFloat = 64
+    var side: CGFloat = 56
 
     var body: some View {
         if let image, let spot, spot.isVisible {
             let area = SpotMap.crop(around: spot, image: image.size)
             let scale = side / max(area.width, 1)
-            let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
             Image(uiImage: image).resizable()
                 .frame(width: image.size.width * scale, height: image.size.height * scale)
                 .offset(x: -area.minX * scale, y: -area.minY * scale)
                 .frame(width: side, height: side, alignment: .topLeading)
                 .clipShape(shape)
-                .overlay(shape.strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-                .overlay(alignment: .bottomTrailing) { SchrittMarke(number: number, isDone: isDone, size: 22).padding(4) }
+                .overlay(alignment: .bottomTrailing) { SchrittMarke(number: number, isDone: isDone, size: 20).padding(4) }
                 .accessibilityHidden(true)
         } else {
             SchrittMarke(number: number, isDone: isDone, size: 26)
@@ -195,8 +282,8 @@ struct RoomHero: View {
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
-        if let photo = room.photoImage {
-            RaumFoto(image: room.previewImage ?? photo, changes: room.proposal?.changes ?? [], done: room.done, selected: selected,
+        if let image = room.stageImage {
+            RaumFoto(image: image, changes: room.proposal?.changes ?? [], done: room.done, selected: selected,
                      tag: tag, minRatio: minRatio, onSelect: onSelect)
         } else if let after = room.afterImage {
             RaumFoto(image: after, tag: T("room.after.label"), minRatio: minRatio)
@@ -205,9 +292,12 @@ struct RoomHero: View {
         }
     }
 
+    /// Sagt, warum das Bild anders aussieht als das Zimmer heute.
     private var tag: String? {
         if room.isExample { return T("ideas.example.label") }
-        return room.previewPhoto == nil ? nil : T("paint.tag")
+        let isOld = room.currentPhoto == nil && !room.done.isEmpty
+        if room.previewPhoto != nil { return isOld ? T("photo.before.colour") : T("paint.tag") }
+        return isOld ? T("photo.before") : nil
     }
 }
 
@@ -248,36 +338,21 @@ private struct SucherEcken: Shape {
     }
 }
 
-/// Gezeichnetes Beispielzimmer mit zwei erledigten Schritten (Begrüßung, erster Start, Bezahlseite ohne eigenen Raum).
+/// Beispielzimmer mit allen Schritten und Kosten (Begrüßung und erster Start), immer als Beispiel beschriftet.
 struct BeispielZimmer: View {
-    var minRatio: CGFloat = 0.92
+    /// Im Einstieg steht das Bild als Karte, auf der leeren Startseite randlos.
+    var isCard = true
+    static let budget = 800
 
     var body: some View {
         if let image = UIImage(named: "DemoBefore") {
             let changes = DemoProposal.proposal?.changes ?? []
-            VStack(spacing: 12) {
-                RaumFoto(image: image, changes: changes, done: [0, 1], selected: 2, tag: T("ideas.example.label"), minRatio: minRatio)
-                    .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-                EtappenBand(changes: changes, done: [0, 1], selected: 2)
+            VStack(spacing: 16) {
+                RaumFoto(image: image, changes: changes, tag: T("ideas.example.label"), minRatio: isCard ? 0.92 : 1.4)
+                    .clipShape(RoundedRectangle(cornerRadius: isCard ? Grundriss.radius : 0, style: .continuous))
+                Budgetstrecke(changes: changes, budget: Self.budget)
+                    .padding(.horizontal, isCard ? 0 : Grundriss.gutter)
             }
-        }
-    }
-}
-
-/// Kopf der Bezahlseite: das zuletzt bearbeitete eigene Zimmer, sonst das beschriftete Beispiel.
-struct BezahlZimmer: View {
-    @Query(sort: \SavedRoom.createdAt, order: .reverse) private var rooms: [SavedRoom]
-
-    var body: some View {
-        if let room = rooms.filter({ $0.photo != nil }).max(by: { $0.lastWorkedAt < $1.lastWorkedAt }) {
-            VStack(spacing: 12) {
-                RoomHero(room: room, selected: room.nextIndex, minRatio: 1.6)
-                    .overlay(alignment: .bottomLeading) { FotoSchild(text: room.name).padding(12) }
-                    .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-                EtappenBand(changes: room.proposal?.changes ?? [], done: room.done, selected: room.nextIndex, hasAfter: room.afterPhoto != nil)
-            }
-        } else {
-            BeispielZimmer(minRatio: 1.6)
         }
     }
 }
@@ -294,52 +369,43 @@ struct Geschafft: View {
 
     private var facts: String {
         let steps = room.proposal?.changes.count ?? 0
-        var parts = [room.name]
-        if steps > 0 { parts.append(steps == 1 ? T("done.steps.one") : T("done.steps", steps)) }
-        if room.paidTotal > 0 {
-            parts.append(room.budget > 0 ? T("start.money", room.paidTotal.euro, room.budget.euro) : T("step.paid.v", room.paidTotal.euro))
-        }
-        return parts.joined(separator: " · ")
+        return [room.name, steps == 0 ? "" : stepsText(steps)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(T("done.title"))
-                    .font(.custom(Grundriss.strongFont, size: 46, relativeTo: .largeTitle))
+                    .font(Grundriss.finale)
+                    .tracking(-1.4)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .accessibilityAddTraits(.isHeader)
                 Text(facts).font(Grundriss.body).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, Grundriss.gutter)
             if let before = room.photoImage, let after = room.afterImage {
-                Vorhang(before: before, after: after, height: 400, share: 0.62)
-                Button(T("room.share.image")) {
+                // Links das alte, rechts das neue Bild; der Griff steht so, dass vom neuen das meiste zu sehen ist.
+                Vorhang(before: before, after: after, height: 360, share: 0.36)
+            } else if let after = room.afterImage {
+                RaumFoto(image: after)
+            }
+            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done)
+                .padding(.horizontal, Grundriss.gutter)
+            if let before = room.photoImage, let after = room.afterImage {
+                Button(T("done.share")) {
                     shared = SharedImage(image: BeforeAfterImage.make(before: before, after: after))
                 }
                 .buttonStyle(.grundriss)
                 .padding(.horizontal, Grundriss.gutter)
-            } else if let after = room.afterImage {
-                RaumFoto(image: after)
             }
         }
         .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
     }
 }
 
-extension View {
-    /// Inhalt läuft über einer festen Unterkante weich aus, statt hart abgeschnitten zu werden.
-    func softBottom() -> some View {
-        overlay(alignment: .bottom) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Grundriss.bg.opacity(0), Grundriss.bg], startPoint: .top, endPoint: .bottom).frame(height: 22)
-                // Darunter bleibt es deckend, auch hinter der Leiste.
-                Color.clear.frame(height: 1).background(Grundriss.bg, ignoresSafeAreaEdges: .bottom)
-            }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
-}
+/// „5 Schritte“, „1 Schritt“.
+func stepsText(_ count: Int) -> String { count == 1 ? T("done.steps.one") : T("done.steps", count) }
+
+/// „noch 3 Schritte“, „noch 1 Schritt“.
+func stepsLeftText(_ count: Int) -> String { count == 1 ? T("plan.left.one") : T("plan.left", count) }

@@ -15,7 +15,7 @@ struct RoomsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    AdaptiveRow {
+                    AdaptiveRow(alignment: .center) {
                         GrundrissTitle(title: T("tab.rooms"))
                         Spacer(minLength: 0)
                         if !rooms.isEmpty { newMenu }
@@ -23,9 +23,9 @@ struct RoomsView: View {
                     if rooms.isEmpty {
                         LeererSucher().clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
                         Text(T("rooms.empty.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
-                        VStack(spacing: PremiumMetrics.row) {
+                        VStack(spacing: 8) {
                             Button(T("ideas.new"), action: onNew).buttonStyle(.grundriss)
-                            Button(T("manual.open"), action: onManual).buttonStyle(.grundrissOutline)
+                            Button(T("manual.open"), action: onManual).buttonStyle(.grundrissLink)
                                 .accessibilityIdentifier("rooms.manual")
                         }
                     } else {
@@ -36,10 +36,9 @@ struct RoomsView: View {
                     }
                 }
                 .padding(.horizontal, Grundriss.gutter)
-                .padding(.top, PremiumMetrics.tight)
+                .padding(.top, 4)
                 .padding(.bottom, PremiumMetrics.section)
             }
-            .softBottom()
             .toolbar(.hidden, for: .navigationBar)
             .statusBarShield()
             .navigationDestination(item: $openRoom) { room in
@@ -64,27 +63,27 @@ struct RoomsView: View {
     }
 }
 
-/// Ein Raum in der Liste: das eigene Foto mit den Schritten darin, darunter Name, Stand und Etappenband.
+/// Ein Raum in der Liste: das eigene Foto mit den Schritten darin, darunter Name, Stand und Strecke.
 struct RoomCard: View {
     let room: SavedRoom
 
-    private var line: String {
-        var parts = [room.style?.title ?? room.proposal?.styleTitle ?? ""]
-        if room.isExample { parts.append(T("ideas.example.label")) }
-        parts.append(room.isFinished ? T("ideas.state.finished") : T("plan.progress", room.doneCount, room.stepCount))
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    private var state: String {
+        if room.isFinished { return T("ideas.state.finished") }
+        return room.stepCount == 0 ? "" : T("plan.progress", room.done.count, room.stepCount)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            RoomHero(room: room, selected: room.nextIndex, minRatio: 1.6)
+        VStack(alignment: .leading, spacing: 10) {
+            RoomHero(room: room, selected: room.nextIndex, minRatio: RaumFoto.flat)
                 .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
                 .accessibilityHidden(true)
-            EtappenBand(changes: room.proposal?.changes ?? [], done: room.done, selected: room.nextIndex, hasAfter: room.afterPhoto != nil)
+            AdaptiveRow {
+                Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
+                Spacer(minLength: 0)
+                Text(state).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            }
+            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex, isSlim: true)
                 .accessibilityHidden(true)
-            Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
-            Text(line).font(Grundriss.note).foregroundStyle(Grundriss.mute)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -94,7 +93,7 @@ struct RoomCard: View {
     }
 }
 
-/// Ein Raum: das Foto mit den Schritten, der Vorschlag zum Abhaken, Ausgaben, Farbe testen und Möbel stellen, Nachher-Foto.
+/// Ein Raum: das Foto mit den Schritten, zwei Werkzeuge, die Strecke, die Schritte zum Abhaken, Farben, Nachher-Foto.
 struct RoomDetailView: View {
     @Bindable var room: SavedRoom
     let onRestyle: () -> Void
@@ -110,6 +109,10 @@ struct RoomDetailView: View {
     @State private var plans = false
     @State private var editing: StepTarget?
     @State private var shared: SharedImage?
+    @State private var showsDone = false
+    @State private var newPhoto = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct SharedImage: Identifiable {
         let id = UUID()
@@ -119,30 +122,39 @@ struct RoomDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                picture
-                if let proposal = room.proposal {
-                    ProposalContent(proposal: proposal, image: room.photoImage, isDemo: room.isExample, done: room.done, onToggle: toggle,
-                                    onEdit: { editing = StepTarget(room: room, index: $0) },
-                                    onAdd: { editing = StepTarget(room: room) })
-                        .padding(.horizontal, Grundriss.gutter)
-                }
-                if room.budget > 0 || room.paidTotal > 0 || room.openCost.max > 0 {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionLabel(T("budget.title"))
-                        BudgetMasskette(room: room)
+                VStack(alignment: .leading, spacing: 16) {
+                    picture
+                    tools.padding(.horizontal, Grundriss.gutter)
+                    if !room.isFinished {
+                        Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex,
+                                      onSelect: { editing = StepTarget(room: room, index: $0) })
+                            .padding(.horizontal, Grundriss.gutter)
                     }
-                    .padding(.horizontal, Grundriss.gutter)
+                    steps.padding(.horizontal, Grundriss.gutter)
                 }
-                tools.padding(.horizontal, Grundriss.gutter)
+                if let proposal = room.proposal {
+                    VorschlagRest(proposal: proposal).padding(.horizontal, Grundriss.gutter)
+                }
                 afterSection.padding(.horizontal, Grundriss.gutter)
-                Button(T("room.restyle")) { onRestyle() }
-                    .buttonStyle(.grundrissOutline)
-                    .padding(.horizontal, Grundriss.gutter)
-                    .accessibilityIdentifier("room.restyle")
+                VStack(alignment: .leading, spacing: 0) {
+                    Hairline()
+                    if room.photo != nil, !room.isFinished {
+                        Button { newPhoto = true } label: { AngabeZeile(title: T("photo.progress")) }
+                            .accessibilityIdentifier("room.progress")
+                        Hairline()
+                    }
+                    Button(action: onRestyle) { AngabeZeile(title: T("room.restyle")) }
+                        .accessibilityIdentifier("room.restyle")
+                    Hairline()
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, Grundriss.gutter)
+                if let proposal = room.proposal {
+                    VorschlagHinweise(proposal: proposal).padding(.horizontal, Grundriss.gutter)
+                }
             }
             .padding(.bottom, PremiumMetrics.section)
         }
-        .softBottom()
         .navigationTitle(room.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -172,6 +184,12 @@ struct RoomDetailView: View {
         }
         .sheet(item: $editing) { target in StepEditor(target: target, onDone: saveChanges) }
         .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
+        .sheet(isPresented: $newPhoto) {
+            StandFotoSheet(room: room) { data in
+                room.updateProgress(photo: data)
+                saveChanges()
+            }
+        }
         .task { await openForShot() }
         .grundrissScreen()
     }
@@ -187,7 +205,8 @@ struct RoomDetailView: View {
                 Button { shareImage() } label: { Label(room.afterPhoto == nil ? T("room.share.colour") : T("room.share.image"), systemImage: "photo.on.rectangle") }
             }
             Button(role: .destructive) { confirmsDelete = true } label: { Label(T("room.delete"), systemImage: "trash") }
-        } label: { Image(systemName: "ellipsis.circle") }
+        } label: { Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(minWidth: 44, minHeight: 44) }
+        .tint(Grundriss.ink)
         .accessibilityLabel(T("room.menu"))
     }
 
@@ -197,16 +216,7 @@ struct RoomDetailView: View {
         if room.isFinished {
             Geschafft(room: room)
         } else {
-            VStack(alignment: .leading, spacing: 12) {
-                RoomHero(room: room, selected: room.nextIndex) { editing = StepTarget(room: room, index: $0) }
-                EtappenBand(changes: room.proposal?.changes ?? [], done: room.done, selected: room.nextIndex, hasAfter: room.afterPhoto != nil)
-                    .padding(.horizontal, Grundriss.gutter)
-                if room.openCost.max > 0 {
-                    Text(T("band.note")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Grundriss.gutter)
-                }
-            }
+            RoomHero(room: room, selected: room.nextIndex, minRatio: RaumFoto.flat) { editing = StepTarget(room: room, index: $0) }
         }
         if room.photo == nil {
             VStack(alignment: .leading, spacing: 10) {
@@ -221,41 +231,76 @@ struct RoomDetailView: View {
         }
     }
 
-    /// Zwei Werkzeuge, die ganz auf dem iPhone laufen, als schlichte Zeilen.
+    /// Zwei Werkzeuge, die ganz auf dem iPhone laufen, mit kleiner Zeichnung.
     private var tools: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(T("room.tools")).padding(.bottom, 4)
+        AdaptiveRow(alignment: .center, spacing: 12) {
             if room.photo != nil {
-                toolRow(T("paint.title"), T("paint.d")) { paints = true }.accessibilityIdentifier("room.paint")
-                Hairline()
+                Button { paints = true } label: {
+                    toolLabel(T("paint.title")) { FarbZeichen(colors: paletteColors) }
+                }
+                .accessibilityIdentifier("room.paint")
             }
-            toolRow(T("layout.title"), T("layout.d")) { plans = true }.accessibilityIdentifier("room.layout")
+            Button { plans = true } label: {
+                toolLabel(T("layout.title")) { PlanZeichen() }
+            }
+            .accessibilityIdentifier("room.layout")
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var paletteColors: [Color] {
+        let own = (room.proposal?.palette ?? []).map(\.hex)
+        let hexes = own.count >= 3 ? Array(own.prefix(3)) : ["#F2EEE6", "#A9B7A0", "#9FB1BD"]
+        return hexes.map { Color(hexString: $0) }
+    }
+
+    private func toolLabel<Art: View>(_ title: String, @ViewBuilder art: () -> Art) -> some View {
+        HStack(spacing: 10) {
+            art().frame(width: 32, height: 32).accessibilityHidden(true)
+            Text(title).font(Grundriss.strong).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.75)
+        }
+        .foregroundStyle(Grundriss.ink)
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, minHeight: 54)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
+        .contentShape(Rectangle())
+    }
+
+    // MARK: Schritte
+
+    @ViewBuilder private var steps: some View {
+        let changes = room.proposal?.changes ?? []
+        let done = room.done
+        let open = changes.indices.filter { !done.contains($0) }
+        let finished = changes.indices.filter { done.contains($0) }
+        VStack(alignment: .leading, spacing: 0) {
+            if changes.isEmpty {
+                Text(T("step.none")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !open.isEmpty { Abschnitt(stepsLeftText(open.count)) }
+            ForEach(open, id: \.self) { row($0, changes[$0], isDone: false, isFirst: $0 == open.first) }
+            if !finished.isEmpty {
+                ErledigtZeile(count: finished.count, isOpen: $showsDone)
+                if showsDone { ForEach(finished, id: \.self) { row($0, changes[$0], isDone: true) } }
+            }
+            Button { editing = StepTarget(room: room) } label: { Label(T("step.add"), systemImage: "plus") }
+                .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
+                .accessibilityIdentifier("step.add")
+        }
+    }
+
+    /// Der nächste Schritt steht mit Beschreibung da, die übrigen knapp mit Preis und Dauer.
+    private func row(_ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isFirst: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            StepRow(change: change, number: index + 1, image: room.stageImage, isDone: isDone, showsDetail: isFirst, showsMinutes: !isDone,
+                    onToggle: { toggle(index) }, onEdit: { editing = StepTarget(room: room, index: index) })
             Hairline()
         }
     }
 
-    private func toolRow(_ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-                    Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Grundriss.mute)
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-    }
-
     @ViewBuilder private var paintView: some View {
-        if let photo = room.photo.flatMap({ ImagePrep.downsampled(data: $0, maxSide: 2048) }) {
+        if let photo = (room.currentPhoto ?? room.photo).flatMap({ ImagePrep.downsampled(data: $0, maxSide: 2048) }) {
             PaintView(photo: photo, palette: room.proposal?.palette ?? [], layout: room.layout, draft: room.paint) { draft, image in
                 room.applyPaint(draft, preview: image.flatMap { PhotoData.jpeg($0) })
                 saveChanges()
@@ -267,10 +312,12 @@ struct RoomDetailView: View {
 
     private var afterSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(T("room.after"))
-            Text(room.afterPhoto == nil ? T("room.after.d") : (room.isFinished ? T("room.after.done") : T("room.after.wait")))
-                .font(Grundriss.body)
-                .fixedSize(horizontal: false, vertical: true)
+            Abschnitt(T("room.after"))
+            if !room.isFinished {
+                Text(room.afterPhoto == nil ? T("room.after.d") : T("room.after.wait"))
+                    .font(Grundriss.body)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             PhotoButtons(ghost: room.photoImage) { data in
                 room.afterPhoto = data
                 room.editedAt = .now
@@ -315,7 +362,9 @@ struct RoomDetailView: View {
 
     private func toggle(_ index: Int) {
         // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt.
-        if room.toggleStep(index) { core.notePositiveMoment() }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            if room.toggleStep(index) { core.notePositiveMoment() }
+        }
         saveChanges()
     }
 
@@ -324,16 +373,60 @@ struct RoomDetailView: View {
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
 
-    /// Nur für Bildschirmfotos (`-shotOpen farbe|stellprobe|schritt`): öffnet das Blatt gleich mit.
+    /// Nur für Bildschirmfotos (`-shotOpen farbe|stellprobe|schritt|erledigt`): öffnet das Blatt gleich mit.
     private func openForShot() async {
         guard let shot = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         // Erst den Seitenwechsel zu Ende laufen lassen, sonst verschluckt iOS das Blatt.
         try? await Task.sleep(for: .milliseconds(800))
         switch shot {
         case "farbe": paints = true
+        case "erledigt": showsDone = true
         case "stellprobe": plans = true
         case "schritt": editing = StepTarget(room: room, index: 0)
         default: break
+        }
+    }
+}
+
+/// „Erledigt: 2“ zum Auf- und Zuklappen, in Raum und Fahrplan gleich.
+struct ErledigtZeile: View {
+    let count: Int
+    var title: String?
+    @Binding var isOpen: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { isOpen.toggle() }
+        } label: {
+            AngabeZeile(title: title ?? T("plan.done.count", count), color: Grundriss.mute, arrow: isOpen ? "chevron.up" : "chevron.down")
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? T("plan.done.hide") : T("plan.done.show"))
+        .accessibilityIdentifier("plan.done.toggle")
+    }
+}
+
+/// Drei Farbstreifen des Raums.
+private struct FarbZeichen: View {
+    let colors: [Color]
+
+    var body: some View {
+        HStack(spacing: 0) { ForEach(colors.indices, id: \.self) { colors[$0] } }
+            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+    }
+}
+
+/// Kleiner Raum von oben: Sofa, Tisch, Schrank.
+private struct PlanZeichen: View {
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Grundriss.bg)
+            RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Grundriss.ink, lineWidth: 1.6)
+            RoundedRectangle(cornerRadius: 2).fill(Grundriss.accentFill).frame(width: 14, height: 7).offset(x: 9, y: 5)
+            RoundedRectangle(cornerRadius: 1.5).fill(Grundriss.outline).frame(width: 6, height: 5).offset(x: 13, y: 15)
+            RoundedRectangle(cornerRadius: 1.5).fill(Grundriss.outline).frame(width: 5, height: 9).offset(x: 23, y: 18)
         }
     }
 }

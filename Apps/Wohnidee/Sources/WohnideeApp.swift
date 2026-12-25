@@ -29,10 +29,12 @@ struct WohnideeApp: App {
             .environment(\.theme, AppRecipe.config.theme)
             .environment(\.locale, AppLanguage.locale)
             .environment(\.onboardingHero, AnyView(BeispielZimmer()))
-            .environment(\.paywallHero, AnyView(BezahlZimmer()))
+            .environment(\.paywallPage, { close in AnyView(EtapioPaywall(onClose: close)) })
+            // Ab der drittgrößten Bedienungshilfe-Stufe wächst nichts mehr, sonst zerbrechen lange Wörter.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .id(language)
             .onChange(of: language) { _, _ in
-                // Abzeichen und Bezahlseite tragen fertige Texte: in der neuen Sprache neu anlegen.
+                // Abzeichen und Abo-Angaben tragen fertige Texte: in der neuen Sprache neu anlegen.
                 badges = BadgeStore(badges: AppRecipe.badges)
                 core.paywall = AppRecipe.paywall
             }

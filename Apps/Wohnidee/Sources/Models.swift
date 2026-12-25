@@ -141,7 +141,7 @@ enum Style: String, CaseIterable, Identifiable {
     case classic, mediterranean, artdeco, natural, coastal, cozy, colorful, loft
     var id: String { rawValue }
     var title: String { T("style.\(rawValue)") }
-    /// Gezeichneter Raum in diesem Stil (eigene Zeichnung, `marke/szenen/gen_szenen.py`).
+    /// Raum in diesem Stil (selbst modelliert und gerechnet, `marke/szenen/`).
     var imageName: String { "Stil-\(rawValue)" }
     /// Drei Materialwörter je Stil, z. B. „Eiche hell · Leinen · Papierlampe“.
     var materials: String { T("style.\(rawValue).m") }
@@ -166,6 +166,8 @@ final class SavedRoom {
     var budget: Int = 0
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var afterPhoto: Data?
+    /// Neuester Stand während der Arbeit: ersetzt in der Anzeige das erste Foto. Fehlt in älteren Räumen.
+    @Attribute(.externalStorage) var currentPhoto: Data?
     var proposalData: Data?
     /// Erledigte Schritte des Fahrplans (Indizes in `proposal.changes`), z. B. "0,2".
     var doneRaw: String = ""
@@ -213,10 +215,7 @@ final class SavedRoom {
         }
     }
 
-    /// Schritte des Fahrplans: Umsetzungsliste plus Nachher-Foto am Ende.
-    var stepCount: Int { (proposal?.changes.count ?? 0) + 1 }
-    var doneCount: Int { done.count + (afterPhoto == nil ? 0 : 1) }
-    var progress: Double { stepCount == 0 ? 0 : Double(doneCount) / Double(stepCount) }
+    var stepCount: Int { proposal?.changes.count ?? 0 }
     var nextIndex: Int? { proposal.flatMap { p in p.changes.indices.first { !done.contains($0) } } }
     var isFinished: Bool { afterPhoto != nil && nextIndex == nil }
     /// Zeitpunkt der letzten Arbeit am Raum (ohne Bearbeitung: Anlage).
@@ -282,28 +281,37 @@ extension SavedRoom {
         replaceStep(at: index, with: step)
     }
 
+    /// Neues Foto vom Stand der Arbeit. Die Farbprobe lag auf dem alten Foto und entfällt; Farbton und Liter bleiben am Schritt stehen.
+    func updateProgress(photo data: Data) {
+        currentPhoto = data
+        previewPhoto = nil
+        if var draft = paint {
+            draft.points = []
+            paint = draft
+        }
+        editedAt = Date()
+    }
+
     /// Selbst eingetragene Ausgaben.
-    var paidTotal: Int { proposal?.changes.reduce(0) { $0 + max(0, $1.paid ?? 0) } ?? 0 }
+    var paidTotal: Int { budgetStand.paid }
+    var budgetStand: BudgetStand { BudgetStand(changes: proposal?.changes ?? [], done: done, budget: budget) }
 
     /// Geschätzte Kosten für alles, was noch nicht gekauft und nicht erledigt ist.
     var openCost: (min: Int, max: Int) {
-        guard let changes = proposal?.changes else { return (0, 0) }
-        let finished = done
-        var low = 0
-        var high = 0
-        for (index, change) in changes.enumerated() where !change.isBought && change.paid == nil && !finished.contains(index) {
-            low += change.low
-            high += change.high
-        }
-        return (low, high)
+        let stand = budgetStand
+        return (stand.openLow, stand.openHigh)
     }
 }
 
 extension InteriorProposal {
-    /// Preisspanne als Text: „150 € – 300 €“, ein Betrag, wenn beide gleich sind, „kostenlos“ bei 0.
+    /// Preisspanne als Text: „150–300 €“, ein Betrag, wenn beide gleich sind, „kostenlos“ bei 0.
     static func rangeText(_ low: Int, _ high: Int) -> String {
         if high <= 0 { return T("price.free") }
-        return low == high ? high.euro : "\(low.euro)\u{00A0}– \(high.euro)"
+        if low == high { return high.euro }
+        // Das Währungszeichen steht einmal: vorn („€150–300“) oder hinten („150–300 €“), je nach Sprache.
+        let first = low.formatted(.number.locale(AppLanguage.locale))
+        let last = high.formatted(.number.locale(AppLanguage.locale))
+        return high.euro.hasPrefix(last) ? first + "–" + high.euro : low.euro + "–" + last
     }
 }
 

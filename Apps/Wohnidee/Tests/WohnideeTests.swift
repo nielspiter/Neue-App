@@ -1,6 +1,7 @@
 import UIKit
 import XCTest
 import PhotoCore
+import SwiftData
 @testable import Wohnidee
 
 /// Auch der Kern hat ein `AppLanguage`; gemeint ist hier das der App.
@@ -18,15 +19,15 @@ final class WohnideeTests: XCTestCase {
         let p = try demo()
         XCTAssertTrue(p.isUsable)
         XCTAssertEqual(p.changes.count, 5)
-        XCTAssertEqual(p.totalMin, 330)
-        XCTAssertEqual(p.totalMax, 630)
+        XCTAssertEqual(p.totalMin, 370)
+        XCTAssertEqual(p.totalMax, 710)
         XCTAssertEqual(p.keeps.count, 3)
     }
 
     func testRoomProgressAndNextStep() throws {
         let p = try demo()
         let room = SavedRoom(name: "Wohnzimmer", tool: .room, style: .japandi, budget: 500, photo: nil, proposal: p)
-        XCTAssertEqual(room.stepCount, 6)
+        XCTAssertEqual(room.stepCount, 5)
         XCTAssertEqual(room.nextIndex, 0)
         room.done = [0, 1]
         XCTAssertEqual(room.doneRaw, "0,1")
@@ -35,7 +36,7 @@ final class WohnideeTests: XCTestCase {
         room.done = Set(0..<5)
         room.afterPhoto = Data([1])
         XCTAssertTrue(room.isFinished)
-        XCTAssertEqual(room.progress, 1, accuracy: 0.001)
+        XCTAssertEqual(room.done.count, room.stepCount)
     }
 
     func testToolsAndStylesMatchProxy() {
@@ -169,6 +170,49 @@ final class WohnideeTests: XCTestCase {
         XCTAssertNil(WallPaint.preview(of: wall(), draft: PaintDraft(hex: "#FFFFFF", name: "")))
     }
 
+    /// Deckkraft an Stellen eines Beispielbilds, in Anteilen von Breite und Höhe.
+    private func coverage(_ name: String, _ taps: [PaintPoint], tolerance: Double = WallPaint.defaultTolerance) throws -> (at: (Double, Double) -> Int, share: Double) {
+        let pixels = try XCTUnwrap(UIImage(named: name).flatMap { PixelImage($0) }, name)
+        let mask = WallPaint.mask(in: pixels, points: taps, tolerance: tolerance)
+        let share = Double(mask.filter { $0 > 127 }.count) / Double(max(mask.count, 1))
+        return ({ x, y in Int(mask[Int(y * Double(pixels.height)) * pixels.width + Int(x * Double(pixels.width))]) }, share)
+    }
+
+    func testWhiteWallDoesNotSpillOntoCeilingAndSideWalls() throws {
+        let result = try coverage("DemoBedroom", [PaintPoint(x: 0.4, y: 0.25)])
+        for (x, y) in [(0.4, 0.25), (0.3, 0.4), (0.6, 0.3), (0.7, 0.4), (0.75, 0.3)] {
+            XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
+        }
+        // Decke, linke Wand, rechte Wand, Bett, Boden.
+        for (x, y) in [(0.5, 0.05), (0.1, 0.3), (0.95, 0.4), (0.5, 0.6), (0.3, 0.9)] {
+            XCTAssertLessThan(result.at(x, y), 50, "Daneben \(x) \(y)")
+        }
+        XCTAssertGreaterThan(result.share, 0.2)
+        XCTAssertLessThan(result.share, 0.34)
+    }
+
+    func testColouredWallIsCoveredUpToTheFurniture() throws {
+        let taps = [PaintPoint(x: 0.30, y: 0.30), PaintPoint(x: 0.24, y: 0.62), PaintPoint(x: 0.735, y: 0.60)]
+        let result = try coverage("DemoBefore", taps)
+        // Auch dicht neben Bild, Sofa und Kommode bleibt nichts von der alten Farbe.
+        for (x, y) in [(0.25, 0.22), (0.3, 0.5), (0.6, 0.3), (0.85, 0.3), (0.42, 0.37), (0.495, 0.37), (0.22, 0.62), (0.735, 0.6)] {
+            XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
+        }
+        // Decke, beide Seitenwände, Sofa, Wandbild, Kommode, Boden behalten ihre Farbe.
+        for (x, y) in [(0.5, 0.12), (0.18, 0.35), (0.93, 0.45), (0.5, 0.6), (0.455, 0.37), (0.83, 0.65), (0.3, 0.8)] {
+            XCTAssertLessThan(result.at(x, y), 50, "Daneben \(x) \(y)")
+        }
+        XCTAssertLessThan(result.share, 0.32)
+    }
+
+    func testKeepingAPlaceDoesNotRemoveTheWall() throws {
+        let taps = [PaintPoint(x: 0.4, y: 0.25), PaintPoint(x: 0.49, y: 0.22, keeps: true)]
+        let result = try coverage("DemoBedroom", taps)
+        XCTAssertLessThan(result.at(0.49, 0.22), 50)
+        XCTAssertGreaterThan(result.at(0.3, 0.4), 200)
+        XCTAssertGreaterThan(result.at(0.7, 0.4), 200)
+    }
+
     func testPaintNeedRoundsUp() {
         // 10 m × 2,5 m minus 3 m² = 22 m²; zwei Anstriche bei 7 m² je Liter = 6,29 l, aufgerundet 6,5 l.
         let need = PaintNeed(wallLength: 1000, height: 250, halfOpenings: 6)
@@ -221,6 +265,60 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(RoomPlan.self, from: JSONEncoder().encode(plan)), plan)
     }
 
+    func testExamplePlanMatchesThePhoto() throws {
+        let plan = Seed.plan()
+        XCTAssertTrue(plan.conflicts.isEmpty)
+        // Fenster links in der Wand, Sofa an der Rückwand, kein Sessel, runder Couchtisch.
+        let window = try XCTUnwrap(plan.items.first { $0.kind == .window })
+        XCTAssertEqual(window.x, 0)
+        XCTAssertTrue(window.turned)
+        let sofa = try XCTUnwrap(plan.items.first { $0.kind == .sofa })
+        XCTAssertLessThan(sofa.rect.minY, 20)
+        XCTAssertFalse(plan.items.contains { $0.kind == .armchair })
+        let table = try XCTUnwrap(plan.items.first { $0.kind == .coffee })
+        XCTAssertEqual(table.width, table.depth)
+        XCTAssertEqual(try XCTUnwrap(plan.items.first { $0.kind == .door }).y, plan.length)
+    }
+
+    // MARK: Beispielräume für Bildschirmfotos
+
+    func testSeedsReplaceWhatWasThere() throws {
+        let container = try ModelContainer(for: SavedRoom.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        context.insert(planRoom())
+        Seed.replace(with: Seed.demo(), in: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SavedRoom>()), 2)
+        Seed.replace(with: Seed.finished(), in: context)
+        let finished = try context.fetch(FetchDescriptor<SavedRoom>())
+        XCTAssertEqual(finished.count, 1)
+        XCTAssertTrue(finished.first?.isFinished ?? false)
+        XCTAssertGreaterThan(finished.first?.budgetStand.left ?? 0, 0)
+        Seed.replace(with: [], in: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SavedRoom>()), 0)
+    }
+
+    func testExampleRoomShowsWhatIsDone() throws {
+        let living = try XCTUnwrap(Seed.demo().first)
+        XCTAssertEqual(living.done, [0, 1])
+        XCTAssertEqual(living.paidTotal, 160)
+        // Erledigte Schritte sind im neuen Foto zu sehen; darum keine Farbprobe mehr.
+        XCTAssertNotNil(living.currentPhoto)
+        XCTAssertNil(living.previewPhoto)
+        XCTAssertEqual(Seed.demo(showsColourTest: true).first?.paint?.points.count, 3)
+    }
+
+    func testProgressPhotoKeepsTheFirstPhotoAndTheShoppingNote() {
+        let room = SavedRoom.manual(name: "Bad", kind: "bathroom", budget: 0, photo: Data([1]))
+        room.addStep(spotted("Wand streichen", 40, 60, 1, 1, kind: "paint"))
+        room.applyPaint(PaintDraft(hex: "#9DAA8F", name: "Salbei", points: [PaintPoint(x: 0.1, y: 0.1)]), preview: Data([2]))
+        room.updateProgress(photo: Data([3]))
+        XCTAssertEqual(room.photo, Data([1]))
+        XCTAssertEqual(room.currentPhoto, Data([3]))
+        XCTAssertNil(room.previewPhoto)
+        XCTAssertEqual(room.paint?.points, [])
+        XCTAssertEqual(room.proposal?.changes[0].note, "Salbei · #9DAA8F")
+    }
+
     // MARK: Übertragung, Sprache, Bilder
 
     func testOnlyListedValuesAreSent() {
@@ -238,7 +336,7 @@ final class WohnideeTests: XCTestCase {
 
     func testEveryStyleHasItsOwnPicture() {
         for style in Style.allCases { XCTAssertNotNil(UIImage(named: style.imageName), style.rawValue) }
-        XCTAssertNotNil(UIImage(named: "DemoBefore"))
+        for name in ["DemoBefore", "DemoProgress"] { XCTAssertNotNil(UIImage(named: name), name) }
         XCTAssertNotNil(UIImage(named: "DemoBedroom"))
         XCTAssertNotNil(UIImage(named: "DemoRoom"))
     }
@@ -346,16 +444,69 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(SpotMap.spread(far, distance: 38, frame: frame, inset: 24), far)
     }
 
-    func testBandIsAsWideAsTheStepIsExpensive() throws {
-        let steps = [spotted("A", 100, 100, 1, 1), spotted("B", 300, 300, 1, 1), spotted("C", 0, 0, 1, 1)]
-        let widths = BandLayout.widths(steps, total: 353)
-        XCTAssertEqual(widths.count, 4)
-        XCTAssertEqual(widths.reduce(0, +) + 9, 353, accuracy: 0.01)
-        XCTAssertEqual((widths[1] - 26) / (widths[0] - 26), 3, accuracy: 0.01)
-        XCTAssertEqual(widths[2], 26, accuracy: 0.01)
-        // Lauter kostenlose Schritte: alle gleich breit. Sehr viele Schritte: nie breiter als der Platz.
-        XCTAssertEqual(Set(BandLayout.widths([steps[2], steps[2]], total: 306)), [100])
-        XCTAssertLessThanOrEqual(BandLayout.widths(Array(repeating: steps[0], count: 30), total: 300).reduce(0, +) + 90, 300.01)
+    // MARK: Budgetstrecke
+
+    private func total(_ band: BandLayout, gap: CGFloat = 3) -> CGFloat {
+        let parts = band.widths.count + (band.rest > 0 ? 1 : 0)
+        return band.widths.reduce(0, +) + band.rest + gap * CGFloat(parts - 1)
+    }
+
+    func testBandFillsTheWidthAndLeavesTheRestOfTheBudget() {
+        let band = BandLayout([85, 75, 225, 120, 60], budget: 800, total: 353)
+        XCTAssertEqual(band.widths.count, 5)
+        XCTAssertEqual(total(band), 353, accuracy: 0.01)
+        XCTAssertGreaterThan(band.rest, 40)
+        XCTAssertNil(band.budgetMark)
+        XCTAssertTrue(band.widths.allSatisfy { $0 >= 25.99 })
+        XCTAssertGreaterThan(band.widths[2], band.widths[3])
+    }
+
+    func testBandWithoutBudgetOrOverBudgetHasNoRest() {
+        let free = BandLayout([100, 300, 0], budget: 0, total: 353)
+        XCTAssertEqual(free.rest, 0)
+        XCTAssertEqual(total(free), 353, accuracy: 0.01)
+        XCTAssertEqual(free.widths[2], 26, accuracy: 0.01)
+        let over = BandLayout([300, 300], budget: 400, total: 353)
+        XCTAssertEqual(over.rest, 0)
+        XCTAssertEqual(over.budgetMark ?? 0, 353 * 400 / 600, accuracy: 0.01)
+    }
+
+    func testBandWithManyOrFreeStepsNeverGetsTooWide() {
+        let many = BandLayout(Array(repeating: 100, count: 30), budget: 5000, total: 300)
+        XCTAssertEqual(many.widths.count, 30)
+        XCTAssertLessThanOrEqual(total(many), 300.01)
+        let free = BandLayout([0, 0], budget: 0, total: 303)
+        XCTAssertEqual(free.widths[0], free.widths[1], accuracy: 0.01)
+        XCTAssertEqual(total(free), 303, accuracy: 0.01)
+        XCTAssertTrue(BandLayout([], budget: 100, total: 300).widths.isEmpty)
+    }
+
+    func testBudgetCountsPaidPlannedAndLeft() throws {
+        var changes = try demo().changes
+        for (index, paid) in [(0, 85), (1, 75)] {
+            changes[index].paid = paid
+            changes[index].bought = true
+        }
+        let stand = BudgetStand(changes: changes, done: [0, 1], budget: 800)
+        XCTAssertEqual(stand.paid, 160)
+        XCTAssertEqual(stand.openLow, 270)
+        XCTAssertEqual(stand.openHigh, 540)
+        XCTAssertEqual(stand.left, 100)
+        XCTAssertEqual(stand.leftText, T("money.atLeast", 100.euro))
+        XCTAssertNil(stand.overText)
+        let tight = BudgetStand(changes: changes, done: [0, 1], budget: 500)
+        XCTAssertNil(tight.left)
+        XCTAssertEqual(tight.overText, T("money.upTo", 200.euro))
+        let open = BudgetStand(changes: changes, done: [0, 1], budget: 0)
+        XCTAssertNil(open.leftText)
+        XCTAssertNil(open.overText)
+    }
+
+    func testSingularAndPlural() {
+        XCTAssertEqual(stepsText(1), T("done.steps.one"))
+        XCTAssertEqual(stepsLeftText(1), T("plan.left.one"))
+        XCTAssertTrue(stepsText(5).contains("5"))
+        XCTAssertTrue(stepsLeftText(3).contains("3"))
     }
 
     func testStartFollowsThePickedStep() {
@@ -418,8 +569,10 @@ final class WohnideeTests: XCTestCase {
     func testPriceRangeText() {
         XCTAssertEqual(InteriorProposal.rangeText(0, 0), T("price.free"))
         XCTAssertEqual(InteriorProposal.rangeText(50, 50), 50.euro)
-        XCTAssertTrue(InteriorProposal.rangeText(50, 80).hasPrefix(50.euro))
-        XCTAssertTrue(InteriorProposal.rangeText(50, 80).hasSuffix(80.euro))
+        // Das Euro-Zeichen steht nur einmal, in jeder Sprache.
+        let text = InteriorProposal.rangeText(50, 80)
+        XCTAssertEqual(text.filter { $0 == "€" }.count, 1)
+        XCTAssertTrue(text.contains("50") && text.contains("80") && text.contains("–"))
     }
 
     func testRoomIsOnlyFinishedWithAllStepsAndAfterPhoto() {
@@ -451,15 +604,45 @@ final class WohnideeTests: XCTestCase {
 
     // MARK: Bezahlseite und Ansprache
 
-    func testPaywallNamesOnlyPaidThingsAndSaysTheCancelRuleOnce() {
-        XCTAssertLessThanOrEqual(AppRecipe.paywall.benefits.count, 3)
-        XCTAssertEqual(AppRecipe.paywall.monthlyPriceFormat?.contains("%@"), true)
+    func testPaywallSaysPriceDayRenewalAndCancelling() {
+        XCTAssertEqual(AppRecipe.benefits.count, 3)
         XCTAssertNil(AppRecipe.config.subscriptions.weeklyID)
-        let texts = CoreWording.texts(for: "de")
-        // Die Platzhalter müssen zum Kern passen, sonst stürzt die Seite ab.
-        let trial = texts["paywall.fine.trialDate"] ?? ""
-        for mark in ["%1$d", "%2$@", "%3$@", "%4$@"] { XCTAssertTrue(trial.contains(mark), mark) }
-        XCTAssertFalse(texts["paywall.calm.charge"]?.contains("%") ?? true)
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
+        defer { AppLanguage.select(before) }
+        AppLanguage.select("de")
+        let day = Date(timeIntervalSince1970: 1_798_200_000) // 25. Dezember 2026
+        let trial = EtapioPaywall.Offer(id: "j", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7).terms(now: day)
+        XCTAssertTrue(trial.contains("1.\u{00A0}Januar"), trial)
+        let plain = EtapioPaywall.Offer(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0).terms(now: day)
+        XCTAssertTrue(plain.contains("heute"), plain)
+        for text in [trial, plain] {
+            XCTAssertTrue(text.contains("€"))
+            XCTAssertTrue(text.contains("Verlängert sich automatisch"))
+            XCTAssertTrue(text.contains("kündbar"))
+        }
+    }
+
+    func testTheSubscriptionHasOneNameInEveryLanguage() {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
+        defer { AppLanguage.select(before) }
+        for language in AppLanguage.all.map(\.code) {
+            AppLanguage.select(language)
+            for key in ["paywall.pending.message", "settings.premiumActive", "settings.cancel.help",
+                        "onboarding.price", "onboarding.price.trial", "onboarding.price.free"] {
+                let text = CoreText.current(key)
+                XCTAssertTrue(text.contains("Etapio Plus"), "\(language) \(key)")
+                XCTAssertFalse(text.contains("Premium"), "\(language) \(key)")
+            }
+            // Die Platzhalter müssen zum Kern passen, sonst stürzt der Einstieg ab.
+            for mark in ["%1$d", "%2$@", "%3$@", "%4$d"] { XCTAssertTrue(CoreText.current("onboarding.price.trial").contains(mark), language) }
+        }
+    }
+
+    func testRestoreAnswers() {
+        XCTAssertNil(RestoreAnswer.of(.restored))
+        XCTAssertNil(RestoreAnswer.of(.cancelled))
+        XCTAssertNotNil(RestoreAnswer.of(.notFound))
+        XCTAssertNotNil(RestoreAnswer.of(.unreachable))
     }
 
     func testGermanCoreTextsUseTheFormalAddress() throws {

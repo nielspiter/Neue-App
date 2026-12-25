@@ -25,6 +25,11 @@ enum PhotoCache {
 @MainActor
 extension SavedRoom {
     var photoImage: UIImage? { PhotoCache.image(photo, key: "\(id)-photo") }
+    var currentImage: UIImage? { PhotoCache.image(currentPhoto, key: "\(id)-current") }
+    /// Foto, auf dem gearbeitet wird: der neueste Stand, sonst das erste.
+    var workImage: UIImage? { currentImage ?? photoImage }
+    /// Was in der App als Bild des Raums steht: Farbprobe, neuester Stand, sonst das erste Foto.
+    var stageImage: UIImage? { previewImage ?? workImage }
     var previewImage: UIImage? { PhotoCache.image(previewPhoto, key: "\(id)-preview") }
     var afterImage: UIImage? { PhotoCache.image(afterPhoto, key: "\(id)-after") }
 }
@@ -39,12 +44,12 @@ enum PhotoData {
     }
 }
 
-/// Der Vorhang: das echte Vorher und das echte Nachher liegen übereinander, eine weiße Linie mit Griff zieht das neue Bild auf.
+/// Der Vorhang: links das echte Vorher, rechts das echte Nachher, dazwischen eine weiße Linie mit Griff.
 struct Vorhang: View {
     let before: UIImage
     let after: UIImage
     var height: CGFloat = 360
-    /// Anteil des neuen Bildes von links, 0 bis 1.
+    /// Anteil des alten Bildes von links, 0 bis 1.
     @State private var share: CGFloat
     @State private var dragStart: CGFloat?
     var isInteractive = true
@@ -61,8 +66,8 @@ struct Vorhang: View {
         GeometryReader { geo in
             let width = max(geo.size.width, 1)
             ZStack(alignment: .leading) {
-                fill(before, width)
                 fill(after, width)
+                fill(before, width)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * share) }
                 Rectangle()
                     .fill(Color.white)
@@ -73,8 +78,8 @@ struct Vorhang: View {
             }
             .frame(width: width, height: height)
             .clipped()
-            .overlay(alignment: .bottomLeading) { tag(T("room.after.label")).opacity(share > 0.25 ? 1 : 0) }
-            .overlay(alignment: .bottomTrailing) { tag(T("room.before.label")).opacity(share < 0.75 ? 1 : 0) }
+            .overlay(alignment: .topLeading) { FotoSchild(text: T("room.before.label")).padding(12).opacity(share > 0.25 ? 1 : 0) }
+            .overlay(alignment: .topTrailing) { FotoSchild(text: T("room.after.label")).padding(12).opacity(share < 0.75 ? 1 : 0) }
         }
         .frame(height: height)
         .accessibilityElement(children: .ignore)
@@ -97,13 +102,13 @@ struct Vorhang: View {
     private func handle(_ width: CGFloat) -> some View {
         Image(systemName: "arrow.left.and.right")
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Color.black)
+            .foregroundStyle(Color(hex: Grundriss.inkHex))
             .frame(width: 44, height: 44)
             .background(Circle().fill(Color.white))
             .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
             .padding(10)
             .contentShape(Rectangle())
-            .offset(x: width * share - 32)
+            .offset(x: width * share - 32, y: height * 0.22)
             // Nur der Griff fängt das Ziehen, damit die Seite sonst normal rollt.
             .highPriorityGesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .global)
@@ -114,19 +119,6 @@ struct Vorhang: View {
                     }
                     .onEnded { _ in dragStart = nil }
             )
-    }
-
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .font(Grundriss.noteStrong)
-            .foregroundStyle(Color.black)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Capsule().fill(Color.white.opacity(0.92)))
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(10)
-            .allowsHitTesting(false)
     }
 }
 

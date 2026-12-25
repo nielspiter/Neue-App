@@ -50,6 +50,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+      configs:
+        # Die Farbprobe rechnet mit einer Million Bildpunkten: unoptimiert dauert ein Tipp viele Sekunden, auch in Tests und Bildschirmfotos.
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
   WohnideeTests:
     type: bundle.unit-test
     platform: iOS
