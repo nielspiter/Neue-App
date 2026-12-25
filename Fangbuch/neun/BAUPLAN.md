@@ -87,3 +87,9 @@ Aufbau bleibt. Titel „Art und Länge aus dem Foto“ / “Species and length f
 - 03/07: Kopfzeile, Foto 56 neben der Art, Lineal 300 hoch als Hauptbild, Urteil, eine Zeile Verbleib/Gewässer/Köder, ein Knopf. Merkmale, Umgang, Foto groß: Blatt zur Art.
 - 12 Beißzeit: je Art eine Zeile, ein Punkt je Fang. 13 Detail: Art neben dem Fisch. 14 Listen: Zeichnung statt Foto. 15 leer: Schatten statt Umriss.
 - Karpfen, Hecht, Barsch, Forelle neu gezeichnet. „Fang fotografieren“ voll nur auf Heute.
+
+## Dritte Runde (gilt vor allem oben)
+- 03/07: Foto über die volle Breite (196), dann Urteil 22, Lineal 240 mit Art und Zahl, „Nachmessen“ als Knopf, Schonzeit, Quelle in einer Zeile, Ort, Verbleib-Schalter.
+- 01: Fisch am Lineal der App über die ganze Breite statt Sucherrahmen. 14: Foto 60 × 48 ohne leeren Rand. 16: ein Eintrag je Gewässer.
+- 11: „Datum und Foto“ klappt unter seiner Zeile auf. 12: Sonnenauf- und -untergang benannt, Kamera beschriftet. 20: „Heute“ am Strich.
+- 17 bis 19: größte Schrift für Fangkarte, Bezahlseite (Knopf fest) und Beißzeit (Tönung nur hinter den Punkten).
