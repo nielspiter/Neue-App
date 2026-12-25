@@ -285,11 +285,14 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(content.bars) { bar in
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    // Sehr große Schrift: Betrag unter die Beschriftung, damit weder Wort noch Zahl zerbricht.
+                    let row = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                    row {
                         Text(bar.label).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        Text(bar.value).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        Text(bar.value).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     }
                     GeometryReader { geo in
                         Capsule().fill(bar.highlighted ? theme.accent : Color.readableSecondary.opacity(0.35))

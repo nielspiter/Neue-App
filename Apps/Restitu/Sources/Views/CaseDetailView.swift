@@ -543,6 +543,11 @@ struct LetterView: View {
         }
         .padding(.horizontal, 20).padding(.top, 8)
         .background(Palette.paper)
+        // Der Brief läuft über dem Knopf weich aus, statt mitten im Satz hart zu enden.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+        }
     }
 
     /// Nach „gesendet“ ist der Brief erledigt: zurück zur Akte.

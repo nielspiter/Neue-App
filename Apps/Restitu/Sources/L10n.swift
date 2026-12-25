@@ -82,10 +82,17 @@ extension Double {
     }
 }
 
+private extension String {
+    /// Tag und Monat bleiben in einer Zeile: „7.“ und „Januar 2027“ werden beim Umbruch nie getrennt.
+    var dayTied: String {
+        replacingOccurrences(of: "(\\d\\.?) (?=\\p{L})|(?<=\\p{L}) (?=\\d{1,2}(?!\\d))", with: "$1\u{00A0}", options: .regularExpression)
+    }
+}
+
 extension Date {
     /// Datum mit Wochentag in der gewählten Sprache, z. B. „Mo., 14. Dezember“ (Monat ausgeschrieben: kein doppelter Punkt am Satzende).
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLang.locale))
+        formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLang.locale)).dayTied
     }
 
     /// Mittag desselben Tages: Ein gewählter Tag bleibt derselbe, auch wenn das iPhone die Zeitzone wechselt.
@@ -93,7 +100,7 @@ extension Date {
 
     /// „14. November 2026“ in der gewählten Sprache.
     var longDay: String {
-        formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)).dayTied
     }
 
     var dayAndTime: String {

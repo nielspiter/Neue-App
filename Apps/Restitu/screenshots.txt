@@ -1,7 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
 1-begruessung -shotStage 0
-2-fristen -shotStage 2 -seedDemo YES -startTab deadlines
 2b-fristen-leer -shotStage 2 -startTab deadlines
+2-fristen -shotStage 2 -seedDemo YES -startTab deadlines
 3-pruefen -shotStage 2 -seedDemo YES -startTab check
 3b-pruefen-ergebnis -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES
 4-verfahren -shotStage 2 -seedDemo YES -startTab proceedings

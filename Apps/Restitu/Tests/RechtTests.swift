@@ -90,8 +90,8 @@ final class RechtTests: XCTestCase {
         inLanguage("de") {
             let c = CaseFile(kind: .proceeding, counterparty: "HanseWerk")
             c.proceedingID = p.id
-            XCTAssertTrue(CaseStatus.text(c, p, now: day(2026, 12, 24)).contains("7. Januar 2027"))
-            XCTAssertTrue(RegistrationFields.stepText(c, p, now: day(2026, 12, 24)).contains("7. Januar 2027"))
+            XCTAssertTrue(CaseStatus.text(c, p, now: day(2026, 12, 24)).contains("7.\u{00A0}Januar 2027"))
+            XCTAssertTrue(RegistrationFields.stepText(c, p, now: day(2026, 12, 24)).contains("7.\u{00A0}Januar 2027"))
             XCTAssertEqual(CaseStatus.text(c, p, now: day(2027, 1, 9)), T("proc.reg.closed"))
             XCTAssertEqual(RegistrationFields.stepText(c, p, now: day(2027, 1, 9)), T("reg.step.closed"))
         }
