@@ -105,8 +105,9 @@ struct ProfileScreen: View {
                 }
             }
             Button(T("profile.redo"), action: onScan)
-            if readings.contains(where: { $0.photo != nil }) {
+            if SelfieMemory.shared.data != nil || readings.contains(where: { $0.photo != nil }) {
                 Button(T("drape.delete"), role: .destructive) {
+                    SelfieMemory.shared.forget()
                     readings.forEach { $0.photo = nil }
                     try? context.save()
                 }
@@ -313,6 +314,7 @@ enum LocalData {
                        SeasonLanguage.key, DrapeTestResult.key, SeasonQuestions.indexKey]
 
     static func deleteAll(context: ModelContext) {
+        SelfieMemory.shared.forget()
         // Einzeln löschen, damit auch die ausgelagerten Bilder verschwinden.
         ((try? context.fetch(FetchDescriptor<TypeReading>())) ?? []).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }

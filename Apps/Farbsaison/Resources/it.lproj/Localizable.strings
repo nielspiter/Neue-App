@@ -173,6 +173,7 @@
 "drape.delete" = "Elimina la foto dei drappi";
 "drape.menu" = "Cambia o elimina la foto";
 "drape.local" = "Questa foto resta sull’iPhone e non viene inviata.";
+"drape.session" = "Il tuo ultimo selfie. Non viene salvato e sparisce quando chiudi l’app.";
 "drape.pin" = "Confronta";
 "drape.unpin" = "Termina";
 "drape.empty.title" = "Drappi sotto il tuo viso";
@@ -493,6 +494,7 @@
 "test.start" = "Inizia la prova";
 "test.progress" = "%1$d di %2$d";
 "test.question" = "Con quale il tuo viso appare più nitido?";
+"test.tap" = "Tocca il lato che ti sta meglio.";
 "test.tip" = "Guarda occhi, ombre e incarnato, non il tuo colore preferito.";
 "test.cloth" = "Drappo %d";
 "test.choose" = "Questo drappo";

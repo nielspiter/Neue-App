@@ -80,16 +80,22 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            page(rail: typeSize.isAccessibilitySize ? 140 : min(404, max(150, proxy.size.height - 355)))
+            // Größte Schrift: Streifen und Titel füllen das Bild bis zum Knopf, der Satz darunter kommt beim Scrollen ganz.
+            let isLarge = typeSize.isAccessibilitySize
+            page(rail: isLarge ? max(140, proxy.size.height - 430) : min(404, max(150, proxy.size.height - 355)),
+                 firstPage: isLarge ? proxy.size.height - 190 : 0)
         }
         .inkGround()
     }
 
-    private func page(rail: CGFloat) -> some View {
+    private func page(rail: CGFloat, firstPage: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                SeasonRails(height: rail).edgeToEdge()
-                Text(T("intro.title")).heroText().padding(.top, 22)
+                VStack(alignment: .leading, spacing: 12) {
+                    SeasonRails(height: rail).edgeToEdge()
+                    Text(T("intro.title")).heroText().padding(.top, 22)
+                }
+                .frame(minHeight: max(0, firstPage), alignment: .top)
                 Text(T("intro.sub")).bodyText(Ink.quiet)
             }
             .padding(.horizontal, Ink.margin)
@@ -166,7 +172,7 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showTest) {
-            DrapeTestView(currentType: readings.first?.type, photoData: readings.lazy.compactMap(\.photo).first,
+            DrapeTestView(currentType: readings.first?.type, photoData: readings.lazy.compactMap(\.photo).first ?? SelfieMemory.shared.data,
                           onAdopt: adopt, onFinish: keepPhoto)
                 .environment(\.locale, SeasonLanguage.locale)
                 .tint(Ink.text)
@@ -392,7 +398,7 @@ enum ScreenshotSupport {
     /// Farben mit der Messung der App aus den Beispielfotos gelesen.
     private static func seedItems(_ context: ModelContext) {
         let samples: [(color: UInt32, photo: String, back: Int)] = [
-            (0x60829E, "beispiel-jeans", 0), (0xE8EAF6, "beispiel-bluse", 3), (0x5E5959, "beispiel-hose", 4), (0x000000, "beispiel-kleid", 5)
+            (0x60829E, "beispiel-jeans", 0), (0xE8EAF6, "beispiel-bluse", 3), (0xF60980, "beispiel-tuch", 5)
         ]
         for sample in samples {
             let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))

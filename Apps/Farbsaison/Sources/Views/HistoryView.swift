@@ -87,6 +87,8 @@ struct HistoryView: View {
         ColorInsights.prepareDeletion(of: reading, in: readings)
         let isLast = readings.count == 1
         context.delete(reading)
+        // Das letzte Selfie im Arbeitsspeicher könnte zu diesem Eintrag gehören.
+        SelfieMemory.shared.forget()
         try? context.save()
         if isLast { ConfirmReminder.cancel() }
         Achievements.evaluate(context: context, badges: badges)

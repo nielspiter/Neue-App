@@ -1,13 +1,14 @@
 # Leitbild Farbsaison
 
-**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen hängen in vier Bahnen zu je drei Lagen, die eigene Palette;
-jeder Name steht waagrecht auf dem Streifenende. Passt ein
+**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen, die eigene Palette. Auf „Typ“ hängen vier Hauptfarben
+breit und mit Namen, die acht übrigen schmal davor und heißen erst beim Antippen; sonst hängen sie in vier Bahnen zu je drei Lagen,
+jeder Name waagrecht auf dem Streifenende. Passt ein
 Teil, wird sein Streifen länger und liegt auf dem Foto.
 
 **Eine Bedeutung je Zeichen**
 - Streifen = eine Farbe; auf Begrüßung, „Ich“ und Bezahlseite steht er für einen Farbtyp.
 - Verlängerter Streifen auf dem Foto = passt. Lücke dazwischen = knapp daneben. Kein breiter Streifen = weit weg.
-- Tuch um Hals und Schultern = so wirkt die Farbe am Gesicht. Strähne = Haarfarbe; die Zeichnung trägt die im Fragebogen angegebene.
+- Tuch um Hals und Schultern = so wirkt die Farbe am Gesicht. Im Tücher-Test liegen beide Tücher an einem Gesicht; angetippt wird das Bild. Strähne = Haarfarbe; die Zeichnung trägt die im Fragebogen angegebene.
 - Kreis im Foto = gemessene Stelle. Graues Feld „Noch offen“ = ein weiteres Selfie.
 - Streifenende in der Menüleiste = offener Reiter.
 

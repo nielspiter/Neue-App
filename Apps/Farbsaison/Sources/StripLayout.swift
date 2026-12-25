@@ -71,6 +71,41 @@ struct LayerLayout: Equatable {
     }
 }
 
+/// Vier Hauptfarben hängen als breite Bahnen, die übrigen als schmale, kurze Streifen davor (getestet).
+struct MainLayout: Equatable {
+    /// Lage je Streifen, in der Reihenfolge der Farben. Vorn (0) die schmalen, dahinter (1) die Hauptfarben.
+    let pieces: [LayerLayout.Piece]
+
+    /// Leicht versetzte Enden, damit die Streifen hängen und keine Tabelle bilden.
+    private static let ends: [CGFloat] = [0.94, 1, 0.9, 0.97]
+    private static let short: [CGFloat] = [0.21, 0.25]
+
+    /// `main`: Lage der Hauptfarben, aufsteigend. `drops`: verlängerte Hauptfarben mit ganzer Länge.
+    init(count: Int, width: CGFloat, height: CGFloat, main: [Int], drops: [Int: CGFloat] = [:]) {
+        guard count > main.count, !main.isEmpty, width > 0 else {
+            pieces = []
+            return
+        }
+        let wide = width / CGFloat(main.count)
+        let narrow = width / CGFloat(count - main.count)
+        var column = 0
+        var place = 0
+        var result: [LayerLayout.Piece] = []
+        for index in 0..<count {
+            if main.contains(index) {
+                let length = max(height * Self.ends[column % Self.ends.count], drops[index] ?? 0)
+                result.append(LayerLayout.Piece(x: CGFloat(column) * wide, width: wide, length: length, depth: 1))
+                column += 1
+            } else {
+                let length = height * Self.short[place % Self.short.count]
+                result.append(LayerLayout.Piece(x: CGFloat(place) * narrow, width: narrow, length: length, depth: 0))
+                place += 1
+            }
+        }
+        pieces = result
+    }
+}
+
 /// Wo die Fotos neben den Farbbändern liegen: möglichst mittig an ihrem Band, nie übereinander (getestet).
 enum PinLayout {
     /// Oberkanten der Fotos. `rows` ist aufsteigend sortiert, je Band höchstens ein Foto.

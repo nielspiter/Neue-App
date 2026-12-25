@@ -12,8 +12,10 @@ struct DrapeScreen: View {
 
     var body: some View {
         if let reading = readings.first {
-            DrapeView(type: reading.type, neighbour: neighbour(of: reading.type), photoData: readings.lazy.compactMap(\.photo).first,
-                      onTest: onTest) { image in
+            let kept = readings.lazy.compactMap(\.photo).first
+            let selfie = SelfieMemory.shared.data
+            DrapeView(type: reading.type, neighbour: neighbour(of: reading.type), photoData: kept ?? selfie,
+                      isUnsaved: kept == nil && selfie != nil, onTest: onTest) { image in
                 DrapePhoto.store(image, readings: readings, context: context)
             }
         } else {
@@ -27,11 +29,28 @@ struct DrapeScreen: View {
     }
 }
 
+/// Das letzte Selfie, nur im Arbeitsspeicher: So liegen Tücher und Anprobe gleich unter dem eigenen Gesicht statt unter der
+/// Zeichnung. Gespeichert wird es dadurch nicht; mit dem Beenden der App ist es weg.
+@MainActor
+@Observable
+final class SelfieMemory {
+    static let shared = SelfieMemory()
+    private(set) var data: Data?
+
+    func remember(_ image: UIImage) {
+        data = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
+    }
+
+    func forget() { data = nil }
+}
+
 /// Genau ein Tücher-Foto wird behalten, verkleinert und neu gezeichnet (ohne Ort und Kameradaten).
 @MainActor
 enum DrapePhoto {
     static func store(_ image: UIImage?, readings: [TypeReading], context: ModelContext) {
         readings.forEach { $0.photo = nil }
+        // Ein neues Foto ersetzt das letzte Selfie, „löschen“ entfernt es mit.
+        SelfieMemory.shared.forget()
         if let image {
             readings.first?.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
         }
@@ -76,6 +95,8 @@ struct DrapeView: View {
     let type: SeasonType
     let neighbour: SeasonType?
     let photoData: Data?
+    /// Das letzte Selfie liegt nur im Arbeitsspeicher.
+    var isUnsaved = false
     let onTest: () -> Void
     let onPhoto: (UIImage?) -> Void
 
@@ -215,6 +236,7 @@ struct DrapeView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Button(pinned == nil ? T("drape.pin") : T("drape.unpin"), action: togglePin).linkText()
                     Button(T("test.entry"), action: onTest).linkText()
+                    if isUnsaved { Text(T("drape.session")).quietText(13).padding(.top, 4) }
                 }
                 .padding(.horizontal, Ink.margin)
             }

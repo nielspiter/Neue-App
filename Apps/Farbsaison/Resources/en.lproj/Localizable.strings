@@ -173,6 +173,7 @@
 "drape.delete" = "Delete drape photo";
 "drape.menu" = "Change or delete photo";
 "drape.local" = "This one is kept on your iPhone and is not sent.";
+"drape.session" = "Your latest selfie. It is not saved and is gone once you close the app.";
 "drape.pin" = "Compare";
 "drape.unpin" = "Stop comparing";
 "drape.empty.title" = "Drapes under your face";
@@ -493,6 +494,7 @@
 "test.start" = "Start test";
 "test.progress" = "%1$d of %2$d";
 "test.question" = "Which one makes your face look clearer?";
+"test.tap" = "Tap the side that suits you better.";
 "test.tip" = "Look at eyes, shadows and skin tone, not at your favourite colour.";
 "test.cloth" = "Drape %d";
 "test.choose" = "This drape";

@@ -173,6 +173,7 @@
 "drape.delete" = "Usuń zdjęcie do chust";
 "drape.menu" = "Zmień lub usuń zdjęcie";
 "drape.local" = "To zdjęcie zostaje na iPhonie i nie jest wysyłane.";
+"drape.session" = "Twoje ostatnie selfie. Nie jest zapisane i zniknie po zamknięciu aplikacji.";
 "drape.pin" = "Porównaj";
 "drape.unpin" = "Zakończ";
 "drape.empty.title" = "Chusty pod Twoją twarzą";
@@ -493,6 +494,7 @@
 "test.start" = "Zacznij test";
 "test.progress" = "%1$d z %2$d";
 "test.question" = "Przy której twarz wygląda wyraźniej?";
+"test.tap" = "Dotknij strony, w której ci lepiej.";
 "test.tip" = "Patrz na oczy, cienie i odcień skóry, nie na ulubiony kolor.";
 "test.cloth" = "Chusta %d";
 "test.choose" = "Ta chusta";

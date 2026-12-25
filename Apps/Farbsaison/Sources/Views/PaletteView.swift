@@ -29,11 +29,14 @@ struct PaletteView: View {
     private func content(_ type: SeasonType) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
-                VStack(alignment: .leading, spacing: 14) {
-                    title(type)
-                    bands(type)
+                // Dicht genug, dass auch das Teil unter den Meide-Farben ganz über der Menüleiste liegt.
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        title(type)
+                        bands(type)
+                    }
+                    avoid(type)
                 }
-                avoid(type)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(type.title).sectionText()
                     Text(type.season.rules).bodyText(Ink.quiet)
@@ -70,10 +73,10 @@ struct PaletteView: View {
 
     // MARK: Bänder mit Teilen
 
-    private static let row: CGFloat = 40
+    private static let row: CGFloat = 38
     private static let bandWidth: CGFloat = 188
     private static let photoLeft: CGFloat = 208
-    private static let photoSize = CGSize(width: 76, height: 62)
+    private static let photoSize = CGSize(width: 76, height: 60)
     private static let photoGap: CGFloat = 8
 
     @ViewBuilder

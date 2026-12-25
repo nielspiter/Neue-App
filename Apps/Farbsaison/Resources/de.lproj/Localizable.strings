@@ -173,6 +173,7 @@
 "drape.delete" = "Tücher-Foto löschen";
 "drape.menu" = "Foto ändern oder löschen";
 "drape.local" = "Dieses Foto wird nicht übertragen. Es liegt nur auf deinem iPhone.";
+"drape.session" = "Dein letztes Selfie. Es ist nicht gespeichert und nach dem Schließen der App weg.";
 "drape.pin" = "Vergleichen";
 "drape.unpin" = "Vergleich beenden";
 "drape.empty.title" = "Tücher unter deinem Gesicht";
@@ -493,6 +494,7 @@
 "test.start" = "Test beginnen";
 "test.progress" = "%1$d von %2$d";
 "test.question" = "Womit wirkt dein Gesicht klarer?";
+"test.tap" = "Tippe auf die Seite, die dir besser steht.";
 "test.tip" = "Achte auf Augen, Schatten und Hautton, nicht auf deine Lieblingsfarbe.";
 "test.cloth" = "Tuch %d";
 "test.choose" = "Dieses Tuch";

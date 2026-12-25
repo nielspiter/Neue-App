@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Typ“: Name, Stand und die zwölf Streifen. Passende gemerkte Teile hängen an ihrem Streifen, ein Knopf steht fest
+/// Start „Typ“: Name, Stand, vier Hauptfarben groß und die acht übrigen schmal. Passende gemerkte Teile hängen an ihrem Streifen, ein Knopf steht fest
 /// über der Menüleiste. Wer weiter scrollt, findet den nächsten Schritt und den Nachbartyp.
 struct TypeView: View {
     @Environment(\.modelContext) private var context
@@ -117,7 +117,8 @@ struct TypeView: View {
                 }
                 .padding(.top, height + 38)
             }
-            StripRail(colors: type.railOrder, height: height, drops: drops) { shown = $0 }
+            StripRail(colors: type.railOrder, height: height, drops: drops, nameSize: 16,
+                      main: PinnedItems.mainStrips(type, pinned: pins.map(\.strip))) { shown = $0 }
                 .id("\(type.rawValue)-\(pins.map(\.strip))")
                 .edgeToEdge()
         }

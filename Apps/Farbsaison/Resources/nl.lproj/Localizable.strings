@@ -173,6 +173,7 @@
 "drape.delete" = "Doekenfoto verwijderen";
 "drape.menu" = "Foto wijzigen of verwijderen";
 "drape.local" = "Deze foto blijft op je iPhone en wordt niet verstuurd.";
+"drape.session" = "Je laatste selfie. Die wordt niet bewaard en is weg zodra je de app sluit.";
 "drape.pin" = "Vergelijk";
 "drape.unpin" = "Stoppen";
 "drape.empty.title" = "Doeken onder je gezicht";
@@ -493,6 +494,7 @@
 "test.start" = "Test starten";
 "test.progress" = "%1$d van %2$d";
 "test.question" = "Waarmee lijkt je gezicht helderder?";
+"test.tap" = "Tik op de kant die je beter staat.";
 "test.tip" = "Let op ogen, schaduwen en huidtint, niet op je lievelingskleur.";
 "test.cloth" = "Doek %d";
 "test.choose" = "Deze doek";

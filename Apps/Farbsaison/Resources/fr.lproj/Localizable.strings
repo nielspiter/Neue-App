@@ -173,6 +173,7 @@
 "drape.delete" = "Supprimer la photo des tissus";
 "drape.menu" = "Changer ou supprimer la photo";
 "drape.local" = "Cette photo reste sur l’iPhone et n’est pas transmise.";
+"drape.session" = "Votre dernier selfie. Il n’est pas conservé et disparaît à la fermeture de l’app.";
 "drape.pin" = "Comparer";
 "drape.unpin" = "Arrêter";
 "drape.empty.title" = "Des tissus sous votre visage";
@@ -493,6 +494,7 @@
 "test.start" = "Commencer le test";
 "test.progress" = "%1$d sur %2$d";
 "test.question" = "Avec lequel votre visage paraît-il plus net ?";
+"test.tap" = "Touchez le côté qui vous va le mieux.";
 "test.tip" = "Regardez les yeux, les ombres et le teint, pas votre couleur préférée.";
 "test.cloth" = "Tissu %d";
 "test.choose" = "Ce tissu";

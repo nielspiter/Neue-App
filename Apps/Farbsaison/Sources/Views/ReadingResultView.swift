@@ -121,27 +121,39 @@ struct ReadingResultView: View {
     private var needsOneMoreDay: Bool { ColorInsights.needsOneMoreDay(readings) }
 
     private func top(size: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            stage(CGSize(width: size.width, height: stageHeight(size))).edgeToEdge()
-            Text(type.title)
-                .heroText(46)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 20)
+        // Bei sehr großer Schrift stehen Bild und Name allein über dem Knopf (100 Punkte), der Text beginnt darunter.
+        let isLarge = typeSize.isAccessibilitySize
+        let firstPage = size.height - (isLarge ? 100 : 76)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                stage(CGSize(width: size.width, height: stageHeight(size))).edgeToEdge()
+                Text(type.title)
+                    // Eine Zeile, damit darunter Begründung und Stand ganz stehen; lange Namen werden kleiner.
+                    .heroText(44)
+                    .lineLimit(isLarge ? 2 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
+            }
+            .frame(minHeight: isLarge ? firstPage : 0, alignment: .top)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
             Text(lead).bodyText().padding(.top, 14)
-            // Fehlt nur noch ein Tag, steht der ganze Satz dazu weiter unten.
-            Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings))
-                .bodyText(Ink.quiet).padding(.top, 8)
+            status.padding(.top, 8)
         }
+        // Im ersten Bild endet alles vor dem Knopf; die zwölf Farben beginnen darunter, statt angeschnitten hervorzuschauen.
+        .frame(minHeight: isLarge ? 0 : firstPage, alignment: .top)
+    }
+
+    /// Fehlt nur noch ein Tag, steht der ganze Satz dazu weiter unten.
+    private var status: some View {
+        Text(needsOneMoreDay ? ColorInsights.shortStatus(readings) : ColorInsights.status(readings)).bodyText(Ink.quiet)
     }
 
     // MARK: Gesicht mit vier Farben
 
-    /// Bei sehr großer Schrift kürzer, damit Name und Begründung im ersten Bild stehen.
+    /// Bei sehr großer Schrift so hoch, dass der Name in zwei Zeilen noch über den Knopf passt.
     private func stageHeight(_ size: CGSize) -> CGFloat {
-        typeSize.isAccessibilitySize ? max(180, size.height * 0.32) : min(380, max(240, size.height - 390))
+        typeSize.isAccessibilitySize ? max(180, size.height - 310) : min(440, max(240, size.height - 320))
     }
 
     /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielporträt, solange keines da ist
@@ -300,6 +312,7 @@ struct ReadingResultView: View {
 
     private func save() {
         guard reading == nil, stored == nil else { return }
+        if analysis.isUsable && !isDemo { SelfieMemory.shared.remember(image) }
         let picture = ColorInsights.fingerprint(image)
         let hash = ColorInsights.fingerprint(image, hints: SelfHints(answers: OnboardingStore.load()).promptValue)
         if let known = ColorInsights.sameImage(hash, in: readings), let old = known.analysis {

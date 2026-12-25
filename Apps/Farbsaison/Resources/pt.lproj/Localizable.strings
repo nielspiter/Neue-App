@@ -173,6 +173,7 @@
 "drape.delete" = "Eliminar fotografia dos tecidos";
 "drape.menu" = "Mudar ou eliminar a fotografia";
 "drape.local" = "Esta fotografia fica no iPhone e não é enviada.";
+"drape.session" = "A sua última selfie. Não fica guardada e desaparece ao fechar a app.";
 "drape.pin" = "Comparar";
 "drape.unpin" = "Terminar";
 "drape.empty.title" = "Tecidos sob o seu rosto";
@@ -493,6 +494,7 @@
 "test.start" = "Começar o teste";
 "test.progress" = "%1$d de %2$d";
 "test.question" = "Com qual o seu rosto parece mais nítido?";
+"test.tap" = "Toque no lado que lhe fica melhor.";
 "test.tip" = "Repare nos olhos, nas sombras e no tom de pele, não na sua cor preferida.";
 "test.cloth" = "Tecido %d";
 "test.choose" = "Este tecido";

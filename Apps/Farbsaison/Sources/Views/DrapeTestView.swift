@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Tücher-Test: neun Mal zwei Tücher nacheinander unter dem eigenen Gesicht. Der Mensch entscheidet, die App zählt.
+/// Tücher-Test: neun Mal zwei Tücher nebeneinander unter demselben Gesicht; angetippt wird das Bild selbst. Der Mensch entscheidet, die App zählt.
 /// Ohne KI, ohne Netz; das Foto bleibt auf dem iPhone.
 struct DrapeTestView: View {
     @Environment(\.dismiss) private var dismiss
@@ -15,8 +15,6 @@ struct DrapeTestView: View {
     @State private var test = DrapeTest()
     @State private var isRunning = false
     @State private var result: DrapeTestResult?
-    /// Welches Tuch gerade unter dem Kinn liegt (0 oder 1).
-    @State private var shown = 0
     @State private var photo: UIImage?
     @State private var newPhoto: UIImage?
     @State private var face: FaceSpot?
@@ -72,7 +70,8 @@ struct DrapeTestView: View {
                 Text(T("test.title")).heroText().padding(.top, 12)
                 Text(T("test.intro")).bodyText()
                 Text(photo == nil ? T("test.photo") : T("test.tip")).bodyText(Ink.quiet)
-                Text(T("drape.local")).quietText(14)
+                // Gilt nur für ein hier gewähltes Foto; ein Selfie ging schon zur Auswertung.
+                if photo == nil || newPhoto != nil { Text(T("drape.local")).quietText(14) }
             }
             .padding(.horizontal, Ink.margin)
             .padding(.top, 64)
@@ -101,7 +100,6 @@ struct DrapeTestView: View {
     private func start() {
         test = DrapeTest()
         result = nil
-        shown = 0
         withAnimation { isRunning = true }
     }
 
@@ -109,19 +107,20 @@ struct DrapeTestView: View {
 
     private func running(_ pair: ClothPair) -> some View {
         GeometryReader { proxy in
+            let whole = proxy.size.height + proxy.safeAreaInsets.top
             ScrollView {
                 VStack(spacing: 0) {
-                    stage(pair, size: CGSize(width: proxy.size.width, height: max(300, (proxy.size.height + proxy.safeAreaInsets.top) * 0.56)))
-                    VStack(alignment: .leading, spacing: 12) {
+                    stage(pair, size: CGSize(width: proxy.size.width, height: max(320, whole * 0.68)))
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(T("test.question")).sectionText().fixedSize(horizontal: false, vertical: true)
-                        cloths(pair)
-                        Button(T("test.choose")) { answer(shown) }.buttonStyle(InkButtonStyle())
-                        Button(T("test.same")) { answer(nil) }.linkText().frame(maxWidth: .infinity)
+                        Text(T("test.tap")).bodyText(Ink.quiet).fixedSize(horizontal: false, vertical: true)
+                        Button(T("test.same")) { answer(nil) }.buttonStyle(QuietButtonStyle()).padding(.top, 8)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Ink.margin)
-                    .padding(.top, 16)
+                    .padding(.top, 20)
                     .padding(.bottom, 12)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -130,11 +129,41 @@ struct DrapeTestView: View {
         .overlay(alignment: .topLeading) { progress }
     }
 
+    /// Ein Gesicht, links und rechts je ein Tuch: Jede Hälfte ist ein Knopf.
     private func stage(_ pair: ClothPair, size: CGSize) -> some View {
-        DrapeStage(photo: photo, face: face, size: size, color: pair.cloths[shown], label: T("test.cloth", shown + 1))
-            .contentShape(Rectangle())
-            // Antippen wechselt das Tuch an derselben Stelle: So sieht man den Unterschied am besten.
-            .onTapGesture { turn(to: 1 - shown) }
+        let cloths = pair.cloths
+        return DrapeStage(photo: photo, face: face, size: size, color: cloths[1], other: cloths[0], label: "")
+            .accessibilityHidden(true)
+            .overlay {
+                HStack(spacing: 0) {
+                    ForEach(0..<2, id: \.self) { side($0) }
+                }
+            }
+    }
+
+    private func side(_ index: Int) -> some View {
+        Button { answer(index) } label: {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .bottom) { chooseLabel }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ClothSideStyle())
+        .accessibilityLabel("\(T("test.cloth", index + 1)). \(T("test.choose"))")
+    }
+
+    private var chooseLabel: some View {
+        Text(T("test.choose"))
+            .font(Face.font(17, .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(Color(hex: 0x16161A))
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Color.white, in: Capsule())
+            .padding(.horizontal, 16)
+            .padding(.bottom, 20)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Zurück und Stand auf einem hellen Schild, damit beides auf jedem Foto lesbar ist.
@@ -144,7 +173,6 @@ struct DrapeTestView: View {
                 Button {
                     Haptics.tick()
                     test.back()
-                    shown = 0
                 } label: {
                     Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold)).frame(width: 32, height: 44)
                 }
@@ -162,34 +190,9 @@ struct DrapeTestView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private func cloths(_ pair: ClothPair) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            ForEach(0..<2, id: \.self) { index in
-                Button { turn(to: index) } label: {
-                    SwatchFace(color: pair.cloths[index])
-                        .frame(height: index == shown ? 92 : 72)
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("test.cloth", index + 1))
-                .accessibilityAddTraits(index == shown ? [.isSelected] : [])
-            }
-        }
-        .frame(height: 92, alignment: .bottom)
-        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: shown)
-    }
-
-    private func turn(to index: Int) {
-        guard index != shown else { return }
-        Haptics.tick()
-        shown = index
-    }
-
     private func answer(_ cloth: Int?) {
         Haptics.tap()
         test.answer(cloth)
-        shown = 0
         if test.isDone {
             let new = test.result()
             new.save()
@@ -288,11 +291,18 @@ struct DrapeTestView: View {
         switch UserDefaults.standard.string(forKey: "shotTest") {
         case "pair":
             [0, 1, nil].forEach { test.answer($0) }
-            shown = 1
             isRunning = true
         case "result":
             result = DrapeTestResult(date: .now, warmth: -1, depth: 0, chroma: -3)
         default: break
         }
+    }
+}
+
+/// Beim Antippen hellt sich die gewählte Hälfte kurz auf.
+private struct ClothSideStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Color.white.opacity(configuration.isPressed ? 0.25 : 0))
     }
 }

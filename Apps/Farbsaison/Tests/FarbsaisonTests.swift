@@ -491,6 +491,43 @@ final class FarbsaisonTests: XCTestCase {
         }
     }
 
+    /// „Typ“: vier Hauptfarben, zwei je Hälfte; ein Streifen mit Foto ist immer dabei und bleibt auf seiner Seite.
+    func testMainStripsStayAboveTheirPhotos() {
+        let choices: [[Int]] = [[], [0, 7], [5, 6], [11]]
+        for type in SeasonType.allCases {
+            for pinned in choices {
+                let main = PinnedItems.mainStrips(type, pinned: pinned)
+                XCTAssertEqual(main.count, 4, type.rawValue)
+                XCTAssertEqual(main, main.sorted())
+                XCTAssertEqual(main.filter { $0 < 6 }.count, 2, type.rawValue)
+                XCTAssertTrue(Set(pinned).isSubset(of: Set(main)), type.rawValue)
+            }
+        }
+        let main = PinnedItems.mainStrips(.softSummer, pinned: [0, 7])
+        let pieces = MainLayout(count: 12, width: 393, height: 298, main: main, drops: [0: 360, 7: 360]).pieces
+        XCTAssertEqual(pieces.count, 12)
+        XCTAssertEqual(pieces[0].length, 360)
+        XCTAssertEqual(pieces[0].width, 98.25, accuracy: 0.01)
+        XCTAssertLessThan(pieces[0].x + pieces[0].width, 197)
+        XCTAssertGreaterThan(pieces[7].x, 196)
+        for (index, piece) in pieces.enumerated() where !main.contains(index) {
+            XCTAssertEqual(piece.depth, 0)
+            // Schmal, aber gut antippbar.
+            XCTAssertGreaterThanOrEqual(piece.width, 44)
+            XCTAssertGreaterThanOrEqual(piece.length, 44)
+        }
+        XCTAssertTrue(MainLayout(count: 0, width: 393, height: 298, main: []).pieces.isEmpty)
+    }
+
+    /// Das letzte Selfie liegt nur im Arbeitsspeicher und verschwindet mit „Löschen“.
+    @MainActor
+    func testLatestSelfieIsForgotten() {
+        SelfieMemory.shared.remember(picture(width: 60, height: 80) { _ in })
+        XCTAssertNotNil(SelfieMemory.shared.data)
+        SelfieMemory.shared.forget()
+        XCTAssertNil(SelfieMemory.shared.data)
+    }
+
     /// Ohne Geburtsjahr beginnt der Fragebogen immer bei der Altersfrage.
     func testQuestionsNeverSkipBirthYear() {
         XCTAssertEqual(SeasonQuestions.start(answers: OnboardingAnswers(), saved: 3, shot: 0, count: 5), 0)
@@ -664,9 +701,14 @@ final class FarbsaisonTests: XCTestCase {
         let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softSummer)
         XCTAssertEqual(verdict.nearest.key, "dove")
         XCTAssertEqual(verdict.stage, .near)
-        for name in ["jeans", "bluse", "hose", "kleid"] {
+        for name in ["jeans", "bluse", "tuch"] {
             XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), name)
         }
+        // Das pinke Halstuch liegt an der Meide-Farbe Neonpink, nicht an einer Palettenfarbe.
+        let scarfFile = try XCTUnwrap(Bundle.main.url(forResource: "beispiel-tuch", withExtension: "jpg"))
+        let scarf = try XCTUnwrap(UIImage(contentsOfFile: scarfFile.path)?.cgImage)
+        let measured = try XCTUnwrap(ColorMath.sample(scarf, at: CGPoint(x: 0.55 * CGFloat(scarf.width), y: 0.62 * CGFloat(scarf.height))))
+        XCTAssertEqual(ColorVerdict(measured.color, for: .softSummer).avoid?.key, "neonpink")
         XCTAssertNotNil(UIImage(named: "stoff"))
     }
 
