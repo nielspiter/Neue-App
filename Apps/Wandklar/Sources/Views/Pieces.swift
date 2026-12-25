@@ -270,25 +270,28 @@ struct KringelStrip: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            row.frame(maxWidth: .infinity, alignment: .leading).overlay(alignment: .bottom) { ground }
-            ScrollView(.horizontal, showsIndicators: false) { row.overlay(alignment: .bottom) { ground } }
+            // Passt es knapp nicht, werden alle Ausschnitte gemeinsam etwas kleiner statt der erste angeschnitten.
+            ForEach([1, 0.92, 0.84, 0.76], id: \.self) { share in
+                row(share).frame(maxWidth: .infinity, alignment: .leading).overlay(alignment: .bottom) { ground }
+            }
+            ScrollView(.horizontal, showsIndicators: false) { row(1).overlay(alignment: .bottom) { ground } }
                 .defaultScrollAnchor(.trailing)
         }
     }
 
     private var ground: some View { Hairline().offset(y: -dateHeight).allowsHitTesting(false) }
 
-    private var row: some View {
+    private func row(_ share: CGFloat) -> some View {
         HStack(alignment: .bottom, spacing: 14) {
-            ForEach(checks) { check in item(check) }
+            ForEach(checks) { check in item(check, share) }
         }
     }
 
-    private func item(_ check: SpotCheck) -> some View {
+    private func item(_ check: SpotCheck, _ share: CGFloat) -> some View {
         let strong = check.id == (selected ?? checks.last?.id)
         return Button { onTap(check) } label: {
             VStack(spacing: 0) {
-                KringelCutout(image: check.photo.flatMap(UIImage.init(data:)), outline: check.outline, scale: scale)
+                KringelCutout(image: check.photo.flatMap(UIImage.init(data:)), outline: check.outline, scale: scale * share)
                     .frame(minWidth: 44, minHeight: 44, alignment: .bottom)
                 Text(ComparePhoto.day(check.date))
                     .font(Style.text(15, relativeTo: .subheadline, bold: strong))
