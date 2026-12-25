@@ -125,6 +125,8 @@ struct ItemEditView: View {
             Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
                 ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
             }
+            // Darüber kürzt das System „Wohnzimmer“ in der Mitte.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityIdentifier("item.room")
         }
     }

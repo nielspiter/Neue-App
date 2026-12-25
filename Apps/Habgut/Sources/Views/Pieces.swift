@@ -44,6 +44,8 @@ extension View {
     /// Formular bündig mit den übrigen Seiten: Text und Bilder beginnen am Seitenrand von 20, ohne Einzug der Gruppen.
     func flushForm() -> some View {
         contentMargins(.horizontal, 0, for: .scrollContent)
+            .contentMargins(.top, 8, for: .scrollContent)
+            .listSectionSpacing(.compact)
             .scrollContentBackground(.hidden)
             .background(Tone.page.ignoresSafeArea())
     }
