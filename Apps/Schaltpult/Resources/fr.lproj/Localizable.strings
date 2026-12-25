@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Activez le flash en haut à droite ou éclairez davantage.";
 "core.quality.blurry.tip" = "Tenez bien votre iPhone et touchez l’étiquette pour faire la mise au point.";
 "core.capture.freeLeft" = "Gratuit : encore %d";
+"search.stopped" = "Recherche arrêtée";
+"cam.loading" = "Chargement de la photo …";
+"cam.noPhoto" = "Cela n’a pas fonctionné. Veuillez reprendre la photo.";

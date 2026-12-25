@@ -177,7 +177,7 @@ final class MasseTests: XCTestCase {
         } }
     }
 
-    /// Runde 10, 6: Die Ton-Säule füllt sich genau bis zur gemeldeten Lautstärke; stumm, aus oder nichts gemeldet: leer.
+    /// Runde 10, 6: Der Pegel füllt sich genau bis zur gemeldeten Lautstärke; stumm, aus oder nichts gemeldet: leer.
     func testTonSaeuleIstDerPegel() {
         XCTAssertEqual(VolumePillar.level(TVVolume(level: 18, max: 100), lit: true), 0.18, accuracy: 0.0001)
         XCTAssertEqual(VolumePillar.level(TVVolume(level: 7, max: 50), lit: true), 0.14, accuracy: 0.0001)
@@ -193,6 +193,61 @@ final class MasseTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(rand, 34, "\(hoch)")
             XCTAssertGreaterThanOrEqual(hoch / 2 - rand - PillarMetrics.symbol(large) / 2, large && hoch >= 250 ? 40 : 36, "\(hoch)")
         } }
+    }
+
+    /// Runde 11: Der Pegel hat seinen eigenen Platz. Bei keiner Lautstärke berührt er Plus, Minus, Zahl oder Wort, in keiner Größe und Schrift.
+    @MainActor
+    func testPegelBeruehrtKeinZeichen() throws {
+        var saeulen: [(CGSize, CGFloat, Bool)] = []
+        for (w, h, top) in schirme { for large in [false, true] {
+            let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large)
+            saeulen.append((l.pillarSize, l.pillarHeight / 4 - PillarMetrics.shift(l.pillarHeight), large))
+        } }
+        // Auf „Tippen und Wischen“, auch mit offener iPhone-Tastatur.
+        for w in [CGFloat(86), 108] { for h in stride(from: CGFloat(160), through: 640, by: 20) { for large in [false, true] {
+            saeulen.append((CGSize(width: w, height: h), KeyboardView.arrowEdge(h), large))
+        } } }
+        let worte = try AppLang.codes.map { code in
+            try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))).localizedString(forKey: "pult.volume.short", value: nil, table: nil)
+        }
+        for (s, rand, large) in saeulen {
+            let was = "\(s) \(large)", bahn = PillarMetrics.gauge(s), achse = s.width / 2 - PillarMetrics.aside(s)
+            XCTAssertGreaterThan(bahn.height, 60, was)
+            // Ganz in der Säule, auch an ihren runden Ecken außen.
+            let r = min(s.width / 2, s.height / 2), ecke = CGPoint(x: bahn.maxX - (s.width - r), y: r - bahn.minY - bahn.width / 2)
+            XCTAssertLessThanOrEqual(ecke.y > 0 ? hypot(ecke.x, ecke.y) : ecke.x, r - 4, was)
+            let zeichen = PillarMetrics.symbol(large)
+            XCTAssertLessThan(achse + zeichen / 2, bahn.minX - 4, "\(was) Plus und Minus")
+            XCTAssertGreaterThan(achse - zeichen / 2, 4, was)
+            XCTAssertGreaterThanOrEqual(rand, 30, was)
+            for zahl in [0, 18, 50, 100] {
+                let punkte = PillarMetrics.number(zahl, s, large: large), breit = Fit.width("\(zahl)", punkte)
+                XCTAssertGreaterThanOrEqual(punkte, 24, "\(was) \(zahl)")
+                XCTAssertLessThanOrEqual(achse + breit / 2, bahn.minX - 5, "\(was) \(zahl)")
+                XCTAssertGreaterThanOrEqual(achse - breit / 2, 5, "\(was) \(zahl)")
+            }
+            for wort in worte {
+                let punkte = Fit.size([wort], in: PillarMetrics.room(s), large ? 26 : 17, least: 0.5)
+                XCTAssertGreaterThanOrEqual(punkte, 12, "\(was) „\(wort)“")
+                XCTAssertLessThanOrEqual(achse + Fit.width(wort, punkte) / 2, bahn.minX - 5, "\(was) „\(wort)“")
+            }
+            XCTAssertEqual(PillarMetrics.filled(0, of: bahn), 0)
+            XCTAssertEqual(PillarMetrics.filled(1, of: bahn), bahn.height, accuracy: 0.01)
+            XCTAssertEqual(PillarMetrics.filled(0.5, of: bahn), (bahn.height + bahn.width) / 2, accuracy: 0.01)
+        }
+    }
+
+    /// Runde 11: Suche: Titel, Balken, „Abbrechen“ und die drei Wege sind auf jedem iPhone ohne Schieben zu sehen.
+    func testSuchePasstAufDenSchirm() {
+        for (w, h, top, unten) in [(320, 568, 20, 0), (320, 693, 44, 34), (375, 667, 20, 0), (375, 812, 50, 34), (393, 852, 59, 34), (402, 874, 62, 34), (440, 956, 62, 34)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            let m = SearchMetrics(height: h, large: false), was = "\(w)x\(h)", frei = h - top - unten - 48
+            // Titel, Satz (320 pt: zwei Zeilen), Balken und Knopf; Zeilen zu 56 pt, auf 320 pt zwei davon zweizeilig.
+            let kopf = m.above + m.tv.height + m.below + (m.tight ? 32 : 39) + 8 + (w < 360 ? 48 : 24) + 18 + 5 + 4 + 48
+            let wege: CGFloat = 12 + (w < 360 ? 170 : 168) + 32
+            XCTAssertLessThanOrEqual(kopf + wege, frei, was)
+            XCTAssertGreaterThan(m.below, 0.1 * m.tv.height + 12, was)
+            if h > 800 { XCTAssertLessThanOrEqual(frei - kopf - wege, 200, "\(was): kein großes Loch") }
+        }
     }
 
     func testVorgabeBei393() {
@@ -361,6 +416,9 @@ final class WortTests: XCTestCase {
                 let was = "\(code) \(w)x\(h) \(large)", satz = LabelCameraView.sentence(t("label.title"), in: w - 48, large: large)
                 XCTAssertLessThanOrEqual(satz.lines.count, 2, was)
                 XCTAssertGreaterThanOrEqual(satz.size, large ? 22 : 17, was)
+                // Beim Laden steht dort dieser Satz, in einer Zeile, höchstens auf 70 % verkleinert.
+                XCTAssertNotEqual(t("cam.loading"), "FEHLT", code)
+                XCTAssertLessThanOrEqual(Fit.width(t("cam.loading"), satz.size * 0.7), w - 48, was)
                 for z in satz.lines { XCTAssertLessThanOrEqual(Fit.width(z, satz.size), w - 48, "\(was) „\(z)“") }
                 let l = CameraLayout(size: CGSize(width: w, height: h), safeTop: top, safeBottom: h > 700 ? 34 : 0, sentence: satz.height)
                 XCTAssertGreaterThanOrEqual(l.frame.width, 0.8 * w, "\(was): groß genug, um das Schild zu treffen")
@@ -397,11 +455,10 @@ final class WortTests: XCTestCase {
                 }
             }
         }
-        // Plus und Minus lassen der Zahl Platz und liegen bei üblicher Lautstärke nicht auf der Kante der Füllung.
+        // Plus und Minus lassen der Zahl Platz; am Pegel vorbei: `testPegelBeruehrtKeinZeichen`.
         for hoch in stride(from: CGFloat(235), through: 640, by: 5) {
             let rand = KeyboardView.arrowEdge(hoch)
             XCTAssertGreaterThanOrEqual(hoch / 2 - rand - 16, 36, "\(hoch)")
-            XCTAssertGreaterThanOrEqual(abs(rand - 0.18 * hoch), 8, "\(hoch)")
         }
     }
 
@@ -409,7 +466,7 @@ final class WortTests: XCTestCase {
     func testSuchTitelPasst() throws {
         for code in AppLang.codes {
             let b = try texte(code)
-            for (k, platz, groesse) in [("search.title", 270, 26), ("search.title", 325, 32), ("devices.found", 270, 26)] as [(String, CGFloat, CGFloat)] {
+            for (k, platz, groesse) in [("search.title", 270, 26), ("search.title", 325, 32), ("search.stopped", 270, 26), ("search.stopped", 325, 32), ("devices.found", 270, 26)] as [(String, CGFloat, CGFloat)] {
                 let s = b.localizedString(forKey: k, value: "FEHLT", table: nil)
                 XCTAssertNotEqual(s, "FEHLT", "\(code) \(k)")
                 XCTAssertLessThanOrEqual(Fit.width(s, Fit.size([s], in: platz, groesse)), platz + 0.5, "\(code) „\(s)“")
@@ -839,6 +896,26 @@ final class EhrlichTests: XCTestCase {
     }
 }
 
+/// Leitung ohne Netz und ohne Uhr: Jede Antwort liegt sofort bereit. Wartet jemand auf etwas, das nicht kommt, scheitert er sofort.
+private actor SofortLeitung: TVLine {
+    private let answer: @Sendable (String) -> [String]
+    private(set) var received: [String] = []
+    private var waiting: [TVMessage] = []
+    var isOpen: Bool { true }
+    init(_ answer: @escaping @Sendable (String) -> [String]) { self.answer = answer }
+    func start() async throws {}
+    func alive() async -> Bool { true }
+    func send(_ text: String) async throws {
+        received.append(text)
+        waiting += answer(text).map { TVMessage(text: $0) }
+    }
+    func wait(seconds: Double, _ match: @escaping @Sendable (TVMessage) -> Bool) async throws -> TVMessage {
+        guard let i = waiting.firstIndex(where: match) else { throw TVError.timeout }
+        return waiting.remove(at: i)
+    }
+    nonisolated func close() {}
+}
+
 final class KopplungTests: XCTestCase {
     /// S2: Einmal Schweigen kann Aufwachen sein, erst das zweite Mal heißt „neu koppeln“.
     func testSamsungSchweigtErstNurLangsam() async throws {
@@ -852,15 +929,16 @@ final class KopplungTests: XCTestCase {
     }
 
     /// S3: Neu koppeln übergeht den alten Schlüssel, statt ihn vorher zu löschen.
+    /// Die Leitung ist nachgebaut und antwortet im selben Augenblick: Ob der Mac gerade stockt, spielt keine Rolle. Dass Anmelden mit
+    /// Schlüssel auch über eine echte Leitung geht, prüft `LGBereitschaftTests`.
     func testNeuKoppelnUebergehtDenSchluessel() async throws {
-        let tv = try FakeTV(.socket { $0.contains("register") ? [#"{"type":"registered","id":"register_0","payload":{}}"#] : [] })
-        let port = try await tv.start()
-        defer { tv.stop() }
-        let c = LGClient(device: TVDevice(name: "t", brand: .lg, host: "localhost"), base: "ws://localhost:\(port)", secret: { _ in "alt" })
+        let tv = SofortLeitung { $0.contains("register") ? [#"{"type":"registered","id":"register_0","payload":{}}"#] : [] }
+        let c = LGClient(device: TVDevice(name: "t", brand: .lg, host: "192.0.2.1"), secret: { _ in "alt" }, line: { _ in tv })
         try await c.connect()
         try await c.connect(anew: true)
-        let fragen = tv.received.filter { $0.contains("register") }
+        let fragen = await tv.received.filter { $0.contains("register") }
         XCTAssertEqual(fragen.count, 2)
+        XCTAssertEqual(TVMessage(text: fragen[0]).payload["client-key"] as? String, "alt")
         XCTAssertTrue(fragen[0].contains("client-key"))
         XCTAssertFalse(fragen[1].contains("client-key"))
         c.disconnect()
@@ -884,6 +962,7 @@ final class SucheTests: XCTestCase {
     func testNichtsGefundenErstNachEinerWeile() async throws {
         let (_, _, c) = aufbau()
         c.patience = 1
+        c.onWifi = { true }
         c.scan = { _, _ in [] }
         c.search()
         try await Task.sleep(nanoseconds: 400_000_000)
@@ -893,6 +972,89 @@ final class SucheTests: XCTestCase {
         try await Task.sleep(nanoseconds: 700_000_000)
         XCTAssertEqual(c.phase, .searching)
         try await warte { await c.phase == .nothing }
+        XCTAssertFalse(c.wasStopped, "„Nichts gefunden“, nicht „beendet“")
+        XCTAssertFalse(c.isSearching)
+    }
+
+    private let kueche = FoundTV(host: "192.0.2.7", brand: .roku, name: "Küche", model: "")
+
+    /// U1: Die Seite bittet ums Einschalten. Wer das erst jetzt tut, wird im nächsten Durchgang gefunden, ohne etwas zu tippen.
+    func testFindetDenErstJetztEingeschalteten() async throws {
+        let (_, _, c) = aufbau()
+        let an = Schalter(), runden = Zaehlwerk(), tv = kueche
+        c.breath = 0.02
+        c.onWifi = { true }
+        c.scan = { _, _ in runden.n += 1; return an.an ? [tv] : [] }
+        c.search()
+        try await warte { runden.n >= 3 }
+        XCTAssertEqual(c.phase, .searching, "leere Durchgänge beenden die Suche nicht")
+        an.an = true
+        try await warte { await c.phase == .found }
+        XCTAssertEqual(c.found, [tv])
+        try await warte { await !c.isSearching }
+        let danach = runden.n
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(runden.n, danach, "mit einem Treffer ist Schluss")
+    }
+
+    /// U1: „Abbrechen“ beendet sie sofort; was der abgebrochene Durchgang noch bringt, zählt nicht. Danach geht es von vorn.
+    func testSucheAbbrechen() async throws {
+        let (_, _, c) = aufbau()
+        let weiter = Schalter(), runden = Zaehlwerk(), tv = kueche
+        c.breath = 0.02
+        c.onWifi = { true }
+        c.scan = { _, melde in
+            runden.n += 1
+            while !weiter.an { try? await Task.sleep(nanoseconds: 10_000_000); await Task.yield() }
+            await melde(tv)
+            return [tv]
+        }
+        c.search()
+        try await warte { runden.n == 1 }
+        c.cancelSearch()
+        XCTAssertEqual(c.phase, .nothing)
+        XCTAssertTrue(c.wasStopped)
+        XCTAssertFalse(c.isSearching)
+        weiter.an = true
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(c.phase, .nothing, "ein später Treffer der alten Suche erscheint nicht")
+        XCTAssertEqual(c.found, [])
+        XCTAssertEqual(runden.n, 1)
+        c.search()
+        XCTAssertFalse(c.wasStopped)
+        try await warte { await c.phase == .found }
+        c.cancelSearch()
+        XCTAssertEqual(c.phase, .found, "ein Treffer bleibt stehen")
+    }
+
+    /// U1: Ohne WLAN genau ein Durchgang, und die Frage nach dem WLAN steht gleich da.
+    func testOhneWlanKeinWeitererDurchgang() async throws {
+        let (_, _, c) = aufbau()
+        let runden = Zaehlwerk()
+        c.breath = 0.02
+        c.patience = 600
+        c.onWifi = { false }
+        c.scan = { _, _ in runden.n += 1; return [] }
+        c.search()
+        try await warte { await c.phase == .nothing }
+        XCTAssertEqual(runden.n, 1)
+    }
+
+    /// U1: Der Balken zeigt aus der Uhrzeit, wann die Suche endet.
+    func testBalkenDerSuche() throws {
+        let (_, _, c) = aufbau()
+        XCTAssertEqual(c.patience, 30)
+        XCTAssertEqual(c.progress(at: Date()), 0)
+        c.onWifi = { true }
+        c.scan = { _, _ in [] }
+        c.search()
+        let start = try XCTUnwrap(c.since)
+        XCTAssertEqual(c.progress(at: start.addingTimeInterval(-1)), 0)
+        XCTAssertEqual(c.progress(at: start.addingTimeInterval(15)), 0.5, accuracy: 0.001)
+        XCTAssertEqual(c.progress(at: start.addingTimeInterval(40)), 1)
+        c.stopSearch()
+        XCTAssertEqual(c.phase, .idle)
+        XCTAssertEqual(c.progress(at: Date()), 0)
     }
 
     func testTrefferErscheintSofortUndMitDerErwartetenMarke() async throws {
@@ -1896,10 +2058,10 @@ final class KontrastTests: XCTestCase {
             ("Sender", Palette.onChannel, Palette.channel), ("Ton", Palette.onTone, Palette.tone), ("Steuern", Palette.onPad, Palette.pad),
             ("OK", Palette.onBlue, Palette.blue), ("Nummer am Lieblingssender", Palette.sub, Palette.channel), ("durchgestrichene Zahl", Palette.sub, Palette.tone),
             ("Wischfläche", Palette.ink, Palette.pad), ("Wischfläche klein", Palette.sub, Palette.pad), ("Antwort Sender", Palette.onEchoChannel, Palette.echoChannel),
-            ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
+            ("Antwort Ton", Palette.onEchoLevel, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
             ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle),
             ("OK ausgeschaltet", Palette.onOkOff, Palette.okOff), ("Ton einschalten auf der Tafel", Palette.onSound, Palette.sound),
-            ("Einschalt-Satz", Palette.say, Palette.bg), ("Ton auf der Füllung", Palette.onTone, Palette.toneLevel),
+            ("Einschalt-Satz", Palette.say, Palette.bg),
             // Kamera: weiß auf der Abdunklung, im ungünstigsten Fall vor einer weißen Wand.
             ("Kamera", Color.white, Color(red: 0.4 + 0.6 * 10 / 255, green: 0.4 + 0.6 * 12 / 255, blue: 0.4 + 0.6 * 20 / 255)),
             ("Ziffern der Adresse", Palette.ink, Palette.padKey)
@@ -1910,11 +2072,23 @@ final class KontrastTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual((max(x, y) + 0.05) / (min(x, y) + 0.05), 4.5, "\(was) \(stil == .dark ? "dunkel" : "hell")")
             }
         }
-        // Dunkel ist OK die einzige kräftige Taste; daneben leuchtet nur der Fernseher, beim Sender und bei „Stumm“.
-        for f in [Palette.channel, Palette.tone, Palette.toneLevel, Palette.pad, Palette.echoTone, Palette.echoSteer] {
+        // Dunkel ist OK die einzige kräftige Taste; daneben leuchten nur der Pegel und der Fernseher, bei Sender, Ton und „Stumm“.
+        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoSteer] {
             XCTAssertLessThan(hell(f, .dark), hell(Palette.blue, .dark) / 4)
         }
-        for f in [Palette.echoChannel, Palette.mute] { XCTAssertGreaterThan(hell(f, .dark), hell(Palette.blue, .dark)) }
+        for f in [Palette.echoChannel, Palette.echoTone, Palette.gauge, Palette.mute] { XCTAssertGreaterThan(hell(f, .dark), hell(Palette.blue, .dark)) }
+    }
+
+    /// Runde 11: Dunkles Gelb ist Oliv, dunkles Koralle Weinrot. Im Dunkeln ist eine Farbe darum entweder hell oder kühl, nie dunkel und warm.
+    func testKeinOlivImDunkeln() {
+        for (was, f) in [("Sender", Palette.channel), ("Ton", Palette.tone), ("Steuern", Palette.pad), ("Pegel", Palette.gauge), ("leerer Pegel", Palette.gaugeRest),
+                         ("Antwort Ton", Palette.echoTone), ("Antwort Ton leer", Palette.echoRest), ("Antwort Sender", Palette.echoChannel), ("stumm", Palette.mute), ("ohne Verbindung", Palette.idle)] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(f).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            XCTAssertTrue(hell(f, .dark) > 0.4 || b >= max(r, g), was)
+        }
+        // Der Pegel hebt sich von seiner leeren Bahn deutlich ab.
+        XCTAssertGreaterThan((hell(Palette.gauge, .dark) + 0.05) / (hell(Palette.gaugeRest, .dark) + 0.05), 3)
     }
 }
 

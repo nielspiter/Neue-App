@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Proszę włączyć lampę błyskową u góry po prawej lub doświetlić.";
 "core.quality.blurry.tip" = "Proszę trzymać iPhone’a nieruchomo i stuknąć tabliczkę, aby ustawić ostrość.";
 "core.capture.freeLeft" = "Jeszcze %d za darmo";
+"search.stopped" = "Szukanie przerwane";
+"cam.loading" = "Wczytywanie zdjęcia …";
+"cam.noPhoto" = "Nie udało się. Proszę zrobić zdjęcie jeszcze raz.";

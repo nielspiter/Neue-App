@@ -68,30 +68,43 @@ struct MeView: View {
         }
     }
 
+    /// Ohne Kauf ist die ganze Fläche der Weg zur Bezahlseite; ein eigener voller Knopf darunter würde dasselbe noch einmal sagen.
     @ViewBuilder private var plan: some View {
-        HStack(spacing: 14) {
-            if status != .free {
-                Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue).frame(width: 24).accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T(status.titleKey)).font(StyleFont.name).foregroundStyle(Palette.ink)
-                Text(planLine).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.sub)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 22).padding(.vertical, 14)
-        .frame(minHeight: 104)
-        .background(Palette.steer, in: RoundedRectangle(cornerRadius: 40, style: .circular))
-        .padding(.horizontal, -8)
-        .accessibilityElement(children: .combine)
-        if status == .free { MainButton(title: T("me.see")) { nav.open(.full) }.padding(.horizontal, -8).padding(.top, 16) }
+        if status == .free {
+            Button { nav.open(.full) } label: { planCard }.buttonStyle(PressShrink())
+        } else { planCard.accessibilityElement(children: .combine) }
         if status == .test { RowButton(title: T("me.test.off"), arrow: false) { purchases.setDeveloperUnlock(false) } }
         if status == .year || hasRunningYear {
             RowButton(title: T("me.manage")) { showsPlan = true }
             Text(T("core.settings.cancel.help")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10).padding(.bottom, 8)
         }
+    }
+
+    private var planCard: some View {
+        // Fläche innen, ohne den Pfeil.
+        let room = min(Screen.size.width, 480) - 32 - 44 - 28
+        return HStack(spacing: 14) {
+            if status != .free {
+                Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue).frame(width: 24).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T(status.titleKey)).font(StyleFont.name).foregroundStyle(Palette.ink)
+                Text(planLine).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.sub)
+                if status == .free {
+                    Text(Fit.name(T("me.see"), StyleFont.points(17), in: room)).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue).padding(.top, 6)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if status == .free { Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.blue).accessibilityHidden(true) }
+        }
+        .padding(.horizontal, 22).padding(.vertical, 14)
+        .frame(minHeight: 104)
+        .background(Palette.steer, in: RoundedRectangle(cornerRadius: 40, style: .circular))
+        .contentShape(RoundedRectangle(cornerRadius: 40, style: .circular))
+        .padding(.horizontal, -8)
     }
 
     private static func runsYear(_ id: String) async -> Bool {

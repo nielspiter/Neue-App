@@ -18,12 +18,19 @@ struct SearchView: View {
                 if !isAdding { CloseButton(symbol: "person", label: "tab.me") { nav.open(.me) }.padding(.trailing, -10) }
             }
             .padding(.horizontal, 24).padding(.top, 4)
-            ScrollView {
-                VStack(spacing: 0) { content(low: Screen.isLow) }
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        state
+                        // Die anderen Wege stehen unten beim Daumen, in allen Zuständen an derselben Stelle.
+                        Spacer(minLength: textSize.isAccessibilitySize ? 24 : 12)
+                        OtherWays(symbols: true)
+                    }
                     .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
-                    .frame(maxWidth: 480).frame(maxWidth: .infinity)
+                    .frame(maxWidth: 480, minHeight: geo.size.height).frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .softBottom()
         }
         .pageBackground()
@@ -54,60 +61,102 @@ struct SearchView: View {
         switch phase {
         case .searching: AccessibilityNotification.Announcement(T("a11y.searching")).post()
         case .found: AccessibilityNotification.Announcement(T("devices.found")).post()
-        case .nothing: AccessibilityNotification.Announcement(T("devices.none.title")).post()
+        case .nothing: AccessibilityNotification.Announcement(ended).post()
         case .idle: break
         }
     }
 
-    @ViewBuilder private func content(low: Bool) -> some View {
-        let large = textSize.isAccessibilitySize
-        // Unter 700 pt Höhe rückt alles zusammen, damit alle drei Wege ohne Schieben zu sehen sind.
-        let tight = Screen.size.height < 700 && !large
-        let tv = large ? CGSize(width: 130, height: 80) : (tight ? CGSize(width: 112, height: 70) : (low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)))
-        let below: CGFloat = tight ? 22 : (low ? 28 : 44)
+    /// Wie die Suche ohne Treffer ausging: von selbst zu Ende oder abgebrochen.
+    private var ended: String { T(connector.wasStopped ? "search.stopped" : "devices.none.title") }
+
+    @ViewBuilder private var state: some View {
         // In allen drei Zuständen steht der Fernseher an derselben Stelle.
-        let above: CGFloat = large ? 4 : (tight ? 8 : (Screen.size.height >= 800 ? 56 : 20))
+        let look = SearchMetrics(height: Screen.size.height, large: textSize.isAccessibilitySize)
         switch connector.phase {
         case .idle, .searching:
-            SearchingTV(size: tv).padding(.top, above).padding(.bottom, large ? 20 : below)
-            headline(T("search.title"), nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("search.sub"), Palette.sub, tight)
-            // Kein Knopf, solange gesucht wird: Danach steht hier der Treffer oder „Nochmal suchen“. Abwarten muss es niemand.
-            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, large ? 12 : (low ? 24 : 36))
+            SearchingTV(size: look.tv).padding(.top, look.above).padding(.bottom, look.below)
+            headline(T("search.title"), nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("search.sub"), 20, look)
+            SearchClock().padding(.top, look.large ? 14 : 18)
         case .found:
-            picture(tv, still: false, above: above, below: below)
-            headline(T("devices.found"), nil, Palette.sub, tight)
+            picture(look, still: false)
+            headline(T("devices.found"), nil, 17, look)
             VStack(spacing: 0) {
                 FoundList()
                 SearchAgainRow(symbol: "arrow.clockwise") { connector.search() }
-                // Vielleicht ist es nur der Fernseher von nebenan.
-                OtherWays(symbols: true)
             }
-            .padding(.top, 24)
+            .padding(.top, look.tight ? 14 : 24)
         case .nothing:
-            picture(tv, still: true, above: above, below: below)
-            headline(T("devices.none.title"), T("devices.none"), Palette.ink, tight)
-            MainButton(title: T("devices.search.again")) { connector.search() }.padding(.vertical, 24)
-            OtherWays(symbols: true)
+            picture(look, still: true)
+            headline(ended, T("devices.none"), 17, look)
+            MainButton(title: T("devices.search.again")) { connector.search() }.padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
         }
     }
 
-    private func picture(_ size: CGSize, still: Bool, above: CGFloat, below: CGFloat) -> some View {
-        TVDrawing(size: size, line: 3, color: still ? Palette.sub : Palette.ink) { RestMark(height: size.height * 0.455, still: still) }
-            .padding(.top, above).padding(.bottom, below)
+    private func picture(_ look: SearchMetrics, still: Bool) -> some View {
+        TVDrawing(size: look.tv, line: 3, color: still ? Palette.sub : Palette.ink) { RestMark(height: look.tv.height * 0.455, still: still) }
+            .padding(.top, look.above).padding(.bottom, look.below)
             .accessibilityHidden(true)
     }
 
-    private func headline(_ title: String, _ sub: String?, _ color: Color, _ tight: Bool) -> some View {
+    /// `subPoints`: Größe des Satzes darunter; bei sehr großer Schrift ist er immer gleich groß.
+    private func headline(_ title: String, _ sub: String?, _ subPoints: CGFloat, _ look: SearchMetrics) -> some View {
         // Bei normaler Schrift bleibt der Titel in einer Zeile.
-        let base = StyleFont.titlePoints(tight ? 26 : 32), room = min(Screen.size.width, 480) - 50
-        let points = textSize.isAccessibilitySize ? base : Fit.size([title], in: room, base)
+        let base = StyleFont.titlePoints(look.tight ? 26 : 32), room = min(Screen.size.width, 480) - 50
+        let points = look.large ? min(base, 40) : Fit.size([title], in: room, base)
         return VStack(spacing: 8) {
             Text(title).font(.system(size: points, weight: .semibold)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            if let sub { Text(sub).font(StyleFont.text(17, .medium)).foregroundStyle(color) }
+            if let sub { Text(sub).font(StyleFont.text(look.large ? 17 : subPoints, .medium)).foregroundStyle(Palette.ink) }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Maße der Suchseite: So groß, dass die anderen Wege auch auf dem kleinsten iPhone ohne Schieben zu sehen sind.
+struct SearchMetrics: Equatable {
+    let large: Bool
+    /// Unter 600 pt Höhe (iPhone SE mit „Größerer Text“) rückt alles zusammen.
+    let tight: Bool
+    let tv: CGSize
+    let above: CGFloat
+    /// Bis zum Titel; die Beinchen des Fernsehers ragen hinein.
+    let below: CGFloat
+
+    init(height: CGFloat, large: Bool) {
+        self.large = large
+        tight = height < 600 && !large
+        if large {
+            tv = CGSize(width: 96, height: 59); above = 4; below = 20
+        } else if height < 600 {
+            tv = CGSize(width: 112, height: 70); above = 8; below = 24
+        } else if height < 800 {
+            tv = CGSize(width: 190, height: 116); above = 14; below = 38
+        } else {
+            // Auf hohen Geräten rückt der Fernseher mit zur Mitte, statt darunter eine Lücke zu lassen.
+            tv = CGSize(width: 262, height: 160); above = max(20, 48 + (height - 852) / 2); below = 56
+        }
+    }
+}
+
+/// Wie lange noch gesucht wird: Ein Balken füllt sich bis zum Ende, darunter „Abbrechen“.
+private struct SearchClock: View {
+    @Environment(Connector.self) private var connector
+    private let width: CGFloat = 160
+
+    var body: some View {
+        VStack(spacing: 4) {
+            // Rechnet jede halbe Sekunde aus der Uhrzeit neu, ohne eine laufende Bewegung.
+            TimelineView(.periodic(from: .now, by: 0.5)) { now in
+                let share = connector.progress(at: now.date)
+                Capsule().fill(Palette.line).frame(width: width, height: 5)
+                    .overlay(alignment: .leading) { Capsule().fill(Palette.blue).frame(width: max(5, width * share)) }
+                    .accessibilityElement()
+                    .accessibilityLabel(T("a11y.searching"))
+                    .accessibilityValue(Text(verbatim: "\(Int(share * 100)) %"))
+            }
+            TextButton(title: T("common.cancel")) { connector.cancelSearch() }.frame(maxWidth: 240)
+        }
     }
 }
 

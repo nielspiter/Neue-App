@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Switch on the flash at the top right or add more light.";
 "core.quality.blurry.tip" = "Hold your iPhone steady and tap the label to focus.";
 "core.capture.freeLeft" = "%d free left";
+"search.stopped" = "Search stopped";
+"cam.loading" = "Loading photo …";
+"cam.noPhoto" = "That did not work. Please take the photo again.";

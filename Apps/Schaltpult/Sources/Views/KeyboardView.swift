@@ -117,8 +117,8 @@ struct KeyboardView: View {
         }
     }
 
-    /// Pfeile, Plus und Minus stehen gleich weit vom Rand. Niedrige Flächen: näher zur Mitte, damit Minus nicht auf der Kante des Pegels liegt.
-    static func arrowEdge(_ height: CGFloat) -> CGFloat { height < 235 ? 30 : (height < 300 ? 62 : 44) }
+    /// Pfeile, Plus und Minus stehen gleich weit vom Rand.
+    static func arrowEdge(_ height: CGFloat) -> CGFloat { height < 235 ? 30 : 44 }
 
     private func send() {
         guard !text.isEmpty, !sending else { return }

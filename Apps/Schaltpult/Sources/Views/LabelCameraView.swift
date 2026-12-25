@@ -1,3 +1,4 @@
+import Accessibility
 import PhotosUI
 import PhotoCore
 import SwiftUI
@@ -31,6 +32,33 @@ struct CameraLayout: Equatable {
     }
 }
 
+/// Ein Bild aus der Mediathek, das vielleicht erst aus iCloud lädt. Was nach „Abbrechen“, nach dem Schließen oder nach einem neueren Bild
+/// ankommt, wird verworfen: Es ersetzt nichts und kostet keine Prüfung.
+@MainActor
+@Observable
+final class LabelPick {
+    private(set) var isLoading = ShotArgs.has("loading")
+    @ObservationIgnored private var work: Task<Void, Never>?
+
+    /// `done(nil)`: Es ließ sich nicht laden.
+    func load(_ fetch: @escaping () async -> Data?, done: @escaping (UIImage?) -> Void) {
+        work?.cancel()
+        isLoading = true
+        work = Task {
+            let data = await fetch()
+            guard !Task.isCancelled else { return }
+            isLoading = false
+            done(data.flatMap { ImagePrep.downsampled(data: $0) })
+        }
+    }
+
+    func cancel() {
+        work?.cancel()
+        work = nil
+        isLoading = false
+    }
+}
+
 /// Alles außer dem Bildschirm des Fernsehers.
 private struct Outside: Shape {
     let hole: CGRect
@@ -58,7 +86,10 @@ struct LabelCameraView: View {
     }
     @State private var sheet: Sheet? = ShotArgs.has("far") ? .far : (ShotArgs.has("sent") ? .data : nil)
     @State private var item: PhotosPickerItem?
-    @State private var loadFailed = false
+    @State private var pick = LabelPick()
+    /// Was gerade nicht ging: steht 4 s lang statt des Satzes da.
+    @State private var trouble: String?
+    @State private var clock: Task<Void, Never>?
     @State private var isBusy = false
     @State private var flashes = false
 
@@ -80,7 +111,7 @@ struct LabelCameraView: View {
         .background(Color.black.ignoresSafeArea())
         .statusBarHidden()
         .onAppear { camera.start() }
-        .onDisappear { camera.stop() }
+        .onDisappear { camera.stop(); pick.cancel(); clock?.cancel() }
         .onChange(of: item) { _, new in if let new { load(new) } }
         .sheet(item: $sheet) { kind in
             SentencePage(title: T(kind == .far ? "cam.far" : "cam.sent.title"), text: Self.text(kind)) { sheet = nil }
@@ -110,8 +141,7 @@ struct LabelCameraView: View {
                     .frame(width: l.frame.width, height: l.frame.height).position(x: l.frame.midX, y: l.frame.midY)
                     .allowsHitTesting(false).accessibilityHidden(true)
                 sentence(l, words)
-                textKey(T("cam.far"), 16, .semibold, underlined: true, in: l.hint) { sheet = .far }.accessibilitySortPriority(5)
-                if camera.status == .unknown && !isShot { ProgressView().tint(.white).position(x: l.frame.midX, y: l.frame.midY) }
+                loading(l)
             } else { closed(l) }
             head(l)
             foot(l)
@@ -121,11 +151,25 @@ struct LabelCameraView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Ließ sich ein Bild aus der Mediathek nicht laden, steht das 4 s lang an derselben Stelle und wächst dafür nach oben.
+    /// Solange ein Bild aus der Mediathek lädt: Ladezeichen im abgedunkelten Rahmen, und der Knopf darunter bricht ab.
+    @ViewBuilder private func loading(_ l: CameraLayout) -> some View {
+        if pick.isLoading {
+            RoundedRectangle(cornerRadius: l.frame.height * 0.19, style: .continuous).fill(Palette.camera.opacity(0.7))
+                .frame(width: l.frame.width, height: l.frame.height).position(x: l.frame.midX, y: l.frame.midY).allowsHitTesting(false)
+            textKey(T("common.cancel"), 16, .semibold, underlined: true, in: l.hint) { pick.cancel() }.accessibilitySortPriority(5)
+        } else {
+            textKey(T("cam.far"), 16, .semibold, underlined: true, in: l.hint) { sheet = .far }.accessibilitySortPriority(5)
+        }
+        if pick.isLoading || (camera.status == .unknown && !isShot) {
+            ProgressView().controlSize(.large).tint(.white).position(x: l.frame.midX, y: l.frame.midY).accessibilityHidden(true)
+        }
+    }
+
+    /// Was nicht ging, steht 4 s lang an derselben Stelle und wächst dafür nach oben.
     private func sentence(_ l: CameraLayout, _ words: (lines: [String], size: CGFloat, height: CGFloat)) -> some View {
-        let text = loadFailed ? CoreText.current("capture.loadFailed") : words.lines.joined(separator: "\n")
-        let top = loadFailed ? l.top.maxY : l.sentence.minY, high = l.sentence.maxY - top
-        return Text(text).font(.system(size: loadFailed ? 17 : words.size, weight: .semibold)).foregroundStyle(Color.white)
+        let text = trouble ?? (pick.isLoading ? T("cam.loading") : words.lines.joined(separator: "\n"))
+        let top = trouble != nil ? l.top.maxY : l.sentence.minY, high = l.sentence.maxY - top
+        return Text(text).font(.system(size: trouble != nil ? 17 : words.size, weight: .semibold)).foregroundStyle(Color.white)
             .multilineTextAlignment(.center).minimumScaleFactor(0.7)
             .frame(width: l.sentence.width, height: high, alignment: .bottom)
             .position(x: l.sentence.midX, y: top + high / 2)
@@ -159,9 +203,15 @@ struct LabelCameraView: View {
         let denied = camera.status == .denied, high = l.shutter.minY - 12 - l.top.maxY
         return ScrollView {
             VStack(spacing: 24) {
-                Text(CoreText.current(denied ? "capture.denied" : "capture.unavailable")).font(StyleFont.text(17, .medium))
+                if pick.isLoading { ProgressView().controlSize(.large).tint(.white).accessibilityHidden(true) }
+                Text(pick.isLoading ? T("cam.loading") : trouble ?? CoreText.current(denied ? "capture.denied" : "capture.unavailable")).font(StyleFont.text(17, .medium))
                     .foregroundStyle(Color.white).multilineTextAlignment(.center)
-                if denied { MainButton(title: CoreText.current("capture.openSettings"), action: openSettings) }
+                if pick.isLoading {
+                    Button { pick.cancel() } label: {
+                        Text(T("common.cancel")).font(StyleFont.text(17, .semibold)).foregroundStyle(Color.white).frame(minWidth: 120, minHeight: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressShrink())
+                } else if denied { MainButton(title: CoreText.current("capture.openSettings"), action: openSettings) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 24).padding(.vertical, 12)
@@ -213,8 +263,8 @@ struct LabelCameraView: View {
             .frame(width: side, height: side).contentShape(Circle())
         }
         .buttonStyle(PressShrink())
-        .disabled(camera.status != .ready || isBusy)
-        .opacity(camera.status == .ready || isShot ? 1 : 0.35)
+        .disabled(camera.status != .ready || isBusy || pick.isLoading)
+        .opacity((camera.status == .ready || isShot) && !pick.isLoading ? 1 : 0.35)
         .accessibilityLabel(CoreText.current("capture.shutter"))
         .position(x: l.shutter.midX, y: l.shutter.midY).accessibilitySortPriority(7)
         if isShot || camera.status == .ready {
@@ -238,22 +288,32 @@ struct LabelCameraView: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         withAnimation(.spring(response: 0.2)) { isBusy = true }
         camera.capture { image in
+            isBusy = false
+            guard let image else { say(T("cam.noPhoto")); return }
             withAnimation(.easeOut(duration: 0.08)) { flashes = true }
             withAnimation(.easeIn(duration: 0.25).delay(0.08)) { flashes = false }
-            isBusy = false
-            if let image { onImage(image) }
+            onImage(image)
         }
     }
 
     private func load(_ new: PhotosPickerItem) {
-        Task { @MainActor in
-            let data = try? await new.loadTransferable(type: Data.self)
-            item = nil
-            if let data, let image = ImagePrep.downsampled(data: data) { onImage(image); return }
-            UINotificationFeedbackGenerator().notificationOccurred(.warning)
-            loadFailed = true
+        trouble = nil
+        if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T("cam.loading")).post() }
+        pick.load({ try? await new.loadTransferable(type: Data.self) }) { image in
+            if let image { onImage(image) } else { say(CoreText.current("capture.loadFailed")) }
+        }
+        // Dasselbe Bild lässt sich danach noch einmal wählen.
+        item = nil
+    }
+
+    private func say(_ text: String) {
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(text).post() }
+        clock?.cancel()
+        trouble = text
+        clock = Task {
             try? await Task.sleep(for: .seconds(4))
-            loadFailed = false
+            if !Task.isCancelled { trouble = nil }
         }
     }
 }

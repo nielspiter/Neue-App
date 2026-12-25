@@ -151,7 +151,7 @@ struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsLevel: false, saysTurnOn: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, saysTurnOn: true)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
         if store.needsTurnOn { turnOn.transition(.opacity) } else {

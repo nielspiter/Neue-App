@@ -82,6 +82,78 @@ final class LoeschenTests: XCTestCase {
     }
 }
 
+/// U2: Ein Bild aus der Mediathek lädt vielleicht erst aus iCloud.
+@MainActor
+final class MediathekTests: XCTestCase {
+    /// Hält das Bild zurück, bis der Test es freigibt.
+    private actor Wolke {
+        private var offen = false
+        private var wartende: [CheckedContinuation<Void, Never>] = []
+        func bild(_ data: Data?) async -> Data? {
+            if !offen { await withCheckedContinuation { wartende.append($0) } }
+            return data
+        }
+        func freigeben() { offen = true; wartende.forEach { $0.resume() }; wartende = [] }
+    }
+
+    private func foto(_ breite: CGFloat) -> Data? {
+        let form = UIGraphicsImageRendererFormat()
+        form.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: breite, height: 40), format: form).jpegData(withCompressionQuality: 0.8) { c in
+            UIColor.gray.setFill(); c.fill(CGRect(x: 0, y: 0, width: breite, height: 40))
+        }
+    }
+
+    private func warte(_ bedingung: () -> Bool, line: UInt = #line) async throws {
+        for _ in 0..<200 { if bedingung() { return }; try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTFail("Bedingung nicht erfüllt", line: line)
+    }
+
+    func testLadenIstZuSehenUndKommtGenauEinmalAn() async throws {
+        let pick = LabelPick(), wolke = Wolke(), data = foto(60)
+        var bilder: [UIImage?] = []
+        XCTAssertFalse(pick.isLoading)
+        pick.load({ await wolke.bild(data) }) { bilder.append($0) }
+        XCTAssertTrue(pick.isLoading, "sofort: Zeichen im Rahmen, Auslöser gesperrt")
+        await wolke.freigeben()
+        try await warte { !pick.isLoading }
+        XCTAssertEqual(bilder.count, 1)
+        XCTAssertNotNil(bilder[0])
+        // Nicht zu laden: Der Satz erscheint, und der Auslöser ist wieder frei.
+        pick.load({ nil }) { bilder.append($0) }
+        try await warte { !pick.isLoading }
+        XCTAssertEqual(bilder.count, 2)
+        XCTAssertNil(bilder[1])
+    }
+
+    /// Kamera zu oder „Abbrechen“: Das späte Bild wird verworfen. Es startet keine Auswertung und kostet keine Prüfung.
+    func testSpaetesBildErsetztNichts() async throws {
+        let pick = LabelPick(), wolke = Wolke(), data = foto(60)
+        var bilder = 0
+        pick.load({ await wolke.bild(data) }) { _ in bilder += 1 }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        pick.cancel()
+        XCTAssertFalse(pick.isLoading)
+        await wolke.freigeben()
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(bilder, 0)
+    }
+
+    /// Ein zweites Bild gewählt, während das erste noch lädt: Nur das zweite zählt.
+    func testNurDasNeuesteBildZaehlt() async throws {
+        let pick = LabelPick(), langsam = Wolke(), erstes = foto(60), zweites = foto(120)
+        var breiten: [CGFloat] = []
+        pick.load({ await langsam.bild(erstes) }) { breiten.append($0?.size.width ?? 0) }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        pick.load({ zweites }) { breiten.append($0?.size.width ?? 0) }
+        try await warte { !pick.isLoading }
+        await langsam.freigeben()
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(breiten.count, 1)
+        XCTAssertEqual(breiten.first ?? 0, 120, accuracy: 1)
+    }
+}
+
 /// Runde 10, 1: Zapuno hat eine eigene Kamera, ausgewertet und gezählt wird weiter im Kern. Der ganze Weg vom Foto bis zum Ergebnis.
 @MainActor
 final class SchildAblaufTests: XCTestCase {

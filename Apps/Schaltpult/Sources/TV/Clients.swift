@@ -349,13 +349,16 @@ final class LGClient: TVClient {
     let device: TVDevice
     private let base: String
     private let secret: (TVDevice) -> String?
-    private var socket: TVSocket?
-    private var pointer: TVSocket?
+    private let line: (URL) -> any TVLine
+    private var socket: (any TVLine)?
+    private var pointer: (any TVLine)?
     private var counter = 0
 
-    /// `base` und `secret` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund).
-    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) }) {
+    /// `base`, `secret` und `line` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund, Leitung ohne Netz).
+    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) },
+         line: @escaping (URL) -> any TVLine = { TVSocket(url: $0) }) {
         self.device = device
+        self.line = line
         self.secret = secret
         self.base = base ?? "wss://\(device.host):3001"
     }
@@ -412,7 +415,7 @@ final class LGClient: TVClient {
     func connect(anew: Bool) async throws {
         disconnect()
         guard let u = URL(string: base) else { throw TVError.notReachable }
-        let ws = TVSocket(url: u)
+        let ws = line(u)
         try await ws.start()
         do {
             let known = anew ? nil : secret(device)
@@ -493,7 +496,7 @@ final class LGClient: TVClient {
         return !off.contains { doing.contains($0) }
     }
 
-    private func ready() async throws -> TVSocket {
+    private func ready() async throws -> any TVLine {
         if let s = socket, await s.alive() { return s }
         try await connect()
         guard let s = socket else { throw TVError.notReachable }
@@ -508,7 +511,7 @@ final class LGClient: TVClient {
         return try await ask(uri, payload, on: ready(), seconds)
     }
 
-    private func ask(_ uri: String, _ payload: String, on ws: TVSocket, _ seconds: Double) async throws -> TVMessage {
+    private func ask(_ uri: String, _ payload: String, on ws: any TVLine, _ seconds: Double) async throws -> TVMessage {
         try KeyAge.check()
         counter += 1
         let id = "c\(counter)"
@@ -532,7 +535,7 @@ final class LGClient: TVClient {
         disconnect()
     }
 
-    private func openPointer() async throws -> TVSocket {
+    private func openPointer() async throws -> any TVLine {
         if let p = pointer, await p.isOpen { return p }
         let m = try await request("ssap://com.webos.service.networkinput/getPointerInputSocket")
         guard var path = m.payload["socketPath"] as? String else { throw TVError.protocolError("pointer") }
@@ -540,7 +543,7 @@ final class LGClient: TVClient {
             path = path.replacingOccurrences(of: "ws://", with: "wss://").replacingOccurrences(of: ":3000", with: ":3001")
         }
         guard let u = URL(string: path) else { throw TVError.protocolError("pointer") }
-        let p = TVSocket(url: u)
+        let p = line(u)
         try await p.start()
         pointer = p
         return p
@@ -705,12 +708,14 @@ final class DemoClient: TVClient {
     let device: TVDevice
     private(set) var log: [TVKey] = []
     private(set) var typed = ""
-    private var level = 18
+    private var level: Int
     private var muted: Bool
     private var on = true
     /// `false`: verrät die Lautstärke nicht, wie viele echte Fernseher.
     private let tells: Bool
-    init(device: TVDevice, muted: Bool = false, tells: Bool = true) { self.device = device; self.muted = muted; self.tells = tells }
+    init(device: TVDevice, muted: Bool = false, tells: Bool = true, level: Int = 18) {
+        self.device = device; self.muted = muted; self.tells = tells; self.level = level
+    }
     func connect(anew: Bool) async throws {}
     func send(_ key: TVKey) async throws {
         log.append(key)

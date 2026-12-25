@@ -19,11 +19,13 @@ enum Palette {
     static let onPad = dyn(0x151A33, 0x8FA8FF)
     static let blue = dyn(0x2F55F0, 0x7E9BFF)
     static let onBlue = dyn(0xFFFFFF, 0x0A0C16)
-    static let tone = dyn(0xFFEFB0, 0x3D3500)
+    /// Dunkel sind Ton und Sender dieselbe neutrale Fläche; ihre Farbe tragen Zeichen, Wort und Pegel. Dunkles Gelb wäre Oliv.
+    static let tone = dyn(0xFFEFB0, 0x262A3D)
     static let onTone = dyn(0x151A33, 0xFFDC4A)
-    /// Füllung der Ton-Säule bis zur gemeldeten Lautstärke.
-    static let toneLevel = dyn(0xFFD95A, 0x5E5100)
-    static let channel = dyn(0xFFE0DA, 0x4A2233)
+    /// Pegel am Rand der Ton-Säule: bis zur gemeldeten Lautstärke und der leere Rest.
+    static let gauge = dyn(0xF5BE00, 0xFFD84D)
+    static let gaugeRest = dyn(0xFFFAE6, 0x454B68)
+    static let channel = dyn(0xFFE0DA, 0x262A3D)
     static let onChannel = dyn(0x151A33, 0xFFB3A8)
     /// Flächen ohne Verbindung.
     static let idle = dyn(0xEEF0F6, 0x1A1D2E)
@@ -37,11 +39,12 @@ enum Palette {
     static let bad = dyn(0xC5301F, 0xFF8F80)
     /// Vorgabetext in leeren Feldern.
     static let hint = dyn(0x686E88, 0xA3A9C8)
-    /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender und bei „Stumm“ als einziger; `echoRest` ist der
-    /// leere Teil über dem Pegel, darum bleibt der Pegel dort tief: Die Zahl muss auf beidem zu lesen sein.
+    /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender, beim Ton und bei „Stumm“; `echoRest` ist der
+    /// leere Teil über dem Pegel. Die Zahl liegt auf beidem und wechselt an der Kante ihre Farbe (`TwoTone`).
     static let echoChannel = dyn(0xFFB3A6, 0xFF9F93)
     static let onEchoChannel = dyn(0x0F1430, 0x14172E)
-    static let echoTone = dyn(0xFFD95A, 0x5E5100)
+    static let echoTone = dyn(0xFFD95A, 0xFFD84D)
+    static let onEchoLevel = dyn(0x0F1430, 0x14172E)
     static let echoRest = dyn(0xFFFFFF, 0x0A0C16)
     static let onEchoTone = dyn(0x0F1430, 0xFFDC4A)
     static let echoSteer = dyn(0x2B55EE, 0x1E2850)

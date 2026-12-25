@@ -11,9 +11,19 @@ struct TVMessage: Sendable {
     var payload: [String: Any] { object["payload"] as? [String: Any] ?? [:] }
 }
 
+/// Eine Leitung zum Fernseher, über die Textnachrichten gehen. In der App ist sie immer ein `TVSocket`; Tests setzen eine nachgebaute ein.
+protocol TVLine: Sendable {
+    var isOpen: Bool { get async }
+    func start() async throws
+    func alive() async -> Bool
+    func send(_ text: String) async throws
+    func wait(seconds: Double, _ match: @escaping @Sendable (TVMessage) -> Bool) async throws -> TVMessage
+    func close()
+}
+
 /// WebSocket-Leitung mit Dauer-Empfang (Samsung, LG): Jede Antwort wird ihrer Frage zugeordnet, nichts verstopft den Kanal,
 /// und eine Trennung durch den Fernseher fällt sofort auf (`isOpen`).
-actor TVSocket {
+actor TVSocket: TVLine {
     private struct Waiter {
         let match: @Sendable (TVMessage) -> Bool
         let cont: CheckedContinuation<TVMessage, Error>
@@ -44,7 +54,9 @@ actor TVSocket {
 
     /// Verbindung aufbauen und ab jetzt dauerhaft zuhören. Ein ausgeschalteter Fernseher antwortet gar nicht:
     /// Steht die Leitung nach `within` Sekunden nicht, ist Schluss – der Nutzer soll nicht im Dunkeln tippen.
-    func start(within: Double = 2.5) async throws {
+    func start() async throws { try await start(within: 2.5) }
+
+    private func start(within: Double) async throws {
         let id = task.taskIdentifier
         Self.gate.watch(id) { [weak self] in
             guard let self else { return }
@@ -76,9 +88,11 @@ actor TVSocket {
         task.cancel()
     }
 
+    func alive() async -> Bool { await alive(quiet: 10) }
+
     /// Ist der Fernseher noch da? Nach `quiet` Sekunden Ruhe einmal anklopfen (Ping), höchstens `limit` Sekunden lang.
     /// Fällt das WLAN ohne Abmeldung weg, gälte eine Taste sonst als gesendet, obwohl nichts ankam.
-    func alive(quiet: Double = 10, limit: Double = 1.5) async -> Bool {
+    func alive(quiet: Double, limit: Double = 1.5) async -> Bool {
         if closed { return false }
         if Date().timeIntervalSince(lastHeard) < quiet { return true }
         let once = Once()
