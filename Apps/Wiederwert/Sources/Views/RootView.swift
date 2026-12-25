@@ -75,8 +75,20 @@ struct RootView: View {
     /// Inhaber 14.12.2026: Reiter „Angebot prüfen“ in der neuen Oberfläche im Archiv; der Code bleibt.
     private var showsBargainTab: Bool { !Video12Archive.hides(.bargainTab) }
 
+    /// In Stufen geteilt: als ein einziger Ausdruck braucht der Übersetzer zu lange.
     var body: some View {
         let _ = previewWatch.signature
+        withStorage
+            .reviewPrompt(core: core, isBusy: showScan || showBargain)
+            .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+                guard wants else { return }
+                core.wantsImmediateScan = false
+                // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
+                if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { openScan() }
+            }
+    }
+
+    private var shell: some View {
         AppShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
@@ -124,6 +136,10 @@ struct RootView: View {
         }
         // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
         .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
+    }
+
+    private var withCameras: some View {
+        shell
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: withFailurePage(withLibraryEntry(AppRecipe.scanConfig(answers: OnboardingStore.load())), manual: true),
@@ -184,6 +200,10 @@ struct RootView: View {
                 .shotFrame()
             }
         }
+    }
+
+    private var withSheets: some View {
+        withCameras
         // „Noch einmal so ein Teil“ gilt für eine Runde: Mit dem Schließen der Kamera endet die Vorlage.
         .onChange(of: showScan) { _, open in
             if !open { RepeatStore.pending = nil }
@@ -273,6 +293,10 @@ struct RootView: View {
                 }
             }
         }
+    }
+
+    private var withStorage: some View {
+        withSheets
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
         // WW-0128: Laden und Speichern im Hintergrund, Speichern entprellt (nie Stocken beim Bearbeiten der Liste).
         .task {
@@ -325,13 +349,6 @@ struct RootView: View {
             photoStack = []
             photoStackSaved = []
             activePhotoEntry = nil
-        }
-        .reviewPrompt(core: core, isBusy: showScan || showBargain)
-        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
-            guard wants else { return }
-            core.wantsImmediateScan = false
-            // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
-            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { openScan() }
         }
     }
 
