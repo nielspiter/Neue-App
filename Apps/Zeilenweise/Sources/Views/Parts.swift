@@ -131,6 +131,27 @@ struct OneLine: View {
     private func line(_ text: String) -> some View { Text(text).lineLimit(1).fixedSize() }
 }
 
+/// Eine alte Zeile und derselbe Satz in der gewählten Zielsprache: zeigt, was die Wahl bewirkt. Geht über die volle Breite.
+struct TargetSample: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let language: String
+
+    var body: some View {
+        if let source = Samples.source(Samples.ids[0], target: language) {
+            let text = Samples.firstSentence(of: source, in: language)
+            VStack(alignment: .leading, spacing: 10) {
+                SourceBand(source: source, lines: Array(source.page.reading.lines.prefix(1)))
+                Text(text).font(Typo.medium(20, .title3)).foregroundStyle(Ink.text)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.2), value: text)
+                    .padding(.horizontal, StyleMetrics.margin)
+            }
+        }
+    }
+}
+
 /// Foto-Knopf, fest über der Menüleiste.
 struct ScanBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize

@@ -63,7 +63,7 @@ struct WelcomePage: View {
                     if let sample { letter(sample) }
                     Spacer(minLength: 28)
                     words
-                    if typeSize.isAccessibilitySize { footer.padding(.top, 24) }
+                    if typeSize.isAccessibilitySize { privacy.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 24) }
                 }
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
             }
@@ -71,7 +71,7 @@ struct WelcomePage: View {
         }
         .deskBackground()
         .keepsClockClear()
-        .safeAreaInset(edge: .bottom, spacing: 0) { if !typeSize.isAccessibilitySize { footer.background(Ink.desk) } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer.background(Ink.desk.ignoresSafeArea(edges: .bottom)) }
     }
 
     private func letter(_ sample: PageSource) -> some View {
@@ -101,25 +101,32 @@ struct WelcomePage: View {
         .padding(.horizontal, StyleMetrics.margin)
     }
 
+    /// „Weiter“ steht immer im ersten Bild; bei sehr großer Schrift rollt nur der Hinweis mit.
     private var footer: some View {
         VStack(spacing: 12) {
             Button(action: onNext) { Text(T("q.next")).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
-            Text(T("q.welcome.foot")).font(Typo.sans(13, .footnote)).foregroundStyle(Ink.muted)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if !typeSize.isAccessibilitySize { privacy }
         }
         .padding(.horizontal, StyleMetrics.margin)
         .padding(.top, 14)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity)
     }
+
+    private var privacy: some View {
+        Text(T("q.welcome.foot")).font(Typo.sans(13, .footnote)).foregroundStyle(Ink.muted)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center).fixedSize(horizontal: false, vertical: true)
+    }
 }
 
-/// Zweite Seite: in welche Sprache übersetzt wird. Vorgewählt ist die Sprache der App.
+/// Zweite Seite: in welche Sprache übersetzt wird. Unter der alten Zeile wechselt der Satz mit der Wahl. Vorgewählt ist die Sprache
+/// der App; sie steht oben, damit die Wahl gleich zu sehen ist.
 struct TargetPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onBack: () -> Void
     let onDone: () -> Void
     @State private var target = TargetLanguage.current
+    @State private var codes = [TargetLanguage.current] + AppLang.codes.filter { $0 != TargetLanguage.current }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -130,10 +137,10 @@ struct TargetPage: View {
                     Text(T("q.target.title")).font(Typo.screenTitle).foregroundStyle(Ink.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text(T("q.target.sub")).font(Typo.body).foregroundStyle(Ink.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8).padding(.bottom, 14)
-                    ForEach(AppLang.codes, id: \.self) { code in row(code) }
-                    if typeSize.isAccessibilitySize { button.padding(.top, 24) }
+                    TargetSample(language: target).padding(.horizontal, -StyleMetrics.margin).padding(.top, 14).padding(.bottom, 8)
+                    ForEach(codes, id: \.self) { code in row(code) }
+                    Text(T("q.target.sub")).font(Typo.small).foregroundStyle(Ink.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
                 }
                 .padding(.horizontal, StyleMetrics.margin)
                 .padding(.top, 12)
@@ -142,9 +149,7 @@ struct TargetPage: View {
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                button.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
-            }
+            button.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
         }
     }
 
@@ -165,7 +170,10 @@ struct TargetPage: View {
             TargetLanguage.choose(target)
             onDone()
         } label: {
-            Label(T("q.finish"), systemImage: "camera").frame(maxWidth: .infinity)
+            // Bei sehr großer Schrift nur „Fotografieren“, wie auf „Lesen“.
+            Label(T(typeSize.isAccessibilitySize ? "scan.button" : "q.finish"), systemImage: "camera")
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
         }
         .buttonStyle(BlockButtonStyle(filled: true))
     }

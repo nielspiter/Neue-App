@@ -23,7 +23,7 @@ struct MeView: View {
                     Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 18)
                         .accessibilityAddTraits(.isHeader)
                     pages
-                    languages.padding(.top, 24)
+                    languages.padding(.top, 28)
                     more.padding(.top, 36)
                     deletion.padding(.top, 36)
                 }
@@ -104,6 +104,8 @@ struct MeView: View {
 
     private var languages: some View {
         VStack(spacing: 0) {
+            // Die gewählte Sprache steht sofort unter der alten Zeile.
+            TargetSample(language: currentTarget).padding(.horizontal, -StyleMetrics.margin).padding(.bottom, 6)
             choice(T("me.target"), value: name(currentTarget)) {
                 Section(T("me.target.hint")) {
                     ForEach(AppLang.codes, id: \.self) { code in
@@ -158,17 +160,14 @@ struct MeView: View {
     // MARK: Löschen
 
     private var deletion: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button { asksToDelete = true } label: {
-                Text(T("me.delete")).font(Typo.body).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $asksToDelete, titleVisibility: .visible) {
-                Button(coreText("settings.delete.confirm"), role: .destructive) { deleteAll(); core.resetOnboarding() }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: {
-                Text(coreText("settings.delete.message"))
-            }
-            note(T("me.keep"))
+        Button { asksToDelete = true } label: {
+            Text(T("me.delete")).font(Typo.body).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $asksToDelete, titleVisibility: .visible) {
+            Button(coreText("settings.delete.confirm"), role: .destructive) { deleteAll(); core.resetOnboarding() }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(coreText("settings.delete.message"))
         }
     }
 

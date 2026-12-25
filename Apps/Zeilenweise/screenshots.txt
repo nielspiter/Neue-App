@@ -5,7 +5,7 @@ light
 00-mappe-leer -shotStage 2 -startTab folder -zeilenweise.appLanguage de -zeilenweise.target en
 00-woerterbuch-leer -shotStage 2 -startTab dictionary -zeilenweise.appLanguage de -zeilenweise.target en
 01-einstieg -shotStage 0 -zeilenweise.appLanguage de
-01b-zielsprache -shotStage 0 -shotQuestion 1 -zeilenweise.appLanguage de
+01b-zielsprache -shotStage 0 -shotQuestion 1 -zeilenweise.appLanguage de -zeilenweise.target en
 02-lesen -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage de -zeilenweise.target en
 03-wort -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotWord YES -zeilenweise.appLanguage de -zeilenweise.target en
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en
@@ -26,6 +26,7 @@ light
 11-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11b-bezahlseite-gross-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotEnd YES -zeilenweise.appLanguage de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-einstieg-gross -shotStage 0 -zeilenweise.appLanguage de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-zielsprache-gross -shotStage 0 -shotQuestion 1 -zeilenweise.appLanguage de -zeilenweise.target en -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-wort-gross -shotStage 2 -seedDemo YES -startTab home -shotOpen YES -shotWord YES -zeilenweise.appLanguage de -zeilenweise.target en -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto beispiel-wilhelm.jpg -zeilenweise.appLanguage de -zeilenweise.target en -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-mappe-gross -shotStage 2 -seedDemo YES -startTab folder -zeilenweise.appLanguage de -zeilenweise.target en -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -35,6 +35,19 @@ final class SampleTests: XCTestCase {
         }
     }
 
+    /// Der Satz unter der alten Zeile wechselt mit der Zielsprache.
+    func testTargetSampleFollowsTheLanguage() throws {
+        let expected = ["de": "Lieber Wilhelm, Mutter will fahren.", "en": "Dear Wilhelm, Mother wants to go.", "fr": "Cher Wilhelm, Maman veut partir."]
+        var all = Set<String>()
+        for code in AppLang.codes {
+            let text = Samples.firstSentence(of: try XCTUnwrap(Samples.source("wilhelm", target: code)), in: code)
+            XCTAssertTrue(text.hasSuffix("."), "\(code): \(text)")
+            if let known = expected[code] { XCTAssertEqual(text, known) }
+            all.insert(text)
+        }
+        XCTAssertEqual(all.count, AppLang.codes.count)
+    }
+
     func testEverySampleHasItsCredit() {
         XCTAssertEqual(CreditsView.credits.map(\.id), Samples.ids)
         XCTAssertTrue(CreditsView.credits.allSatisfy { URL(string: $0.link) != nil && $0.license.contains("CC BY 4.0") })

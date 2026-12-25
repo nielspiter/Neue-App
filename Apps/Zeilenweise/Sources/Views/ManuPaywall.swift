@@ -33,11 +33,8 @@ struct ManuPaywall: View {
 
         var period: String { T(kind == .yearly ? "paywall.per.year" : kind == .monthly ? "paywall.per.month" : "paywall.once") }
 
-        /// „7 Tage gratis, 3,33 € im Monat“.
-        var extra: String? {
-            let parts = [trialDays > 0 ? T("paywall.trial", trialDays) : nil, perMonth.map { T("paywall.inMonth", $0) }].compactMap { $0 }
-            return parts.isEmpty ? nil : parts.joined(separator: ", ")
-        }
+        /// „3,33 € im Monat“. Die Testzeit steht nur am Knopf, nicht noch einmal in jeder Zeile.
+        var extra: String? { perMonth.map { T("paywall.inMonth", $0) } }
     }
 
     private struct Notice: Identifiable {
@@ -202,13 +199,13 @@ struct ManuPaywall: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(offer.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
                         Text(offer.amount).font(Typo.small).foregroundStyle(Ink.muted)
-                        if let extra = offer.extra { Text(extra).font(Typo.small).foregroundStyle(Ink.muted) }
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(offer.price).font(isOn ? Typo.bold(20, .title3) : Typo.sans(20, .title3)).foregroundStyle(Ink.text).monospacedDigit()
                         Text(offer.period).font(Typo.small).foregroundStyle(Ink.muted)
+                        if let extra = offer.extra { Text(extra).font(Typo.small).foregroundStyle(Ink.muted) }
                     }
                     .lineLimit(1).fixedSize()
                 }
@@ -251,7 +248,8 @@ struct ManuPaywall: View {
         let price = "\(offer.price) \(offer.period)"
         guard offer.trialDays > 0 else { return T("paywall.terms.plain", price) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        let text = T("paywall.terms.trial", price, charge.longDay)
+        // In sehr großer Schrift steht am Knopf nur „Gratis testen“, dann nennt dieser Satz die Tage.
+        let text = (isLarge ? T("paywall.trial", offer.trialDays) + ". " : "") + T("paywall.terms.trial", price, charge.longDay)
         guard offer.trialDays > 1 else { return text }
         let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
         switch promise {

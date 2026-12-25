@@ -33,13 +33,23 @@ enum Samples {
 
     /// Alle Beispiele in der gewählten Zielsprache.
     static func sources(target: String = TargetLanguage.current) -> [PageSource] {
-        ids.compactMap { id in
-            guard let raw = reading(id) else { return nil }
-            let shown = LineTranslator.sampleReading(raw, in: target)
-            return PageSource(id: "sample-\(id)", title: shown.reading.title, page: PageText(shown.reading, baseLanguage: shown.language), sampleID: id) {
-                [image(id)].compactMap { $0 }
-            }
+        ids.compactMap { source($0, target: target) }
+    }
+
+    static func source(_ id: String, target: String) -> PageSource? {
+        guard let raw = reading(id) else { return nil }
+        let shown = LineTranslator.sampleReading(raw, in: target)
+        return PageSource(id: "sample-\(id)", title: shown.reading.title, page: PageText(shown.reading, baseLanguage: shown.language), sampleID: id) {
+            [image(id)].compactMap { $0 }
         }
+    }
+
+    /// Der erste Satz der ersten Zeile in dieser Sprache: „Dear Wilhelm, Mother wants to go.“ Auf Deutsch die heutige Schreibweise.
+    static func firstSentence(of source: PageSource, in language: String) -> String {
+        guard let line = source.page.reading.lines.first else { return "" }
+        let own = String(source.page.reading.sourceLanguage.prefix(2)).lowercased()
+        let text = (language == own ? ShownText.modern : .translation(language)).text(line, in: source.page)
+        return text.firstIndex(of: ".").map { String(text[...$0]) } ?? text
     }
 }
 

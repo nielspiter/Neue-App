@@ -60,7 +60,6 @@ struct WordDetailView: View {
                         }
                         preview.padding(.top, 28)
                         if let explanation { explained(explanation).padding(.top, 28) }
-                        if typeSize.isAccessibilitySize { takeButton.padding(.top, 28) }
                     }
                     .padding(.horizontal, StyleMetrics.margin)
                     .padding(.top, 10)
@@ -72,15 +71,12 @@ struct WordDetailView: View {
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // Bei sehr großer Schrift rollt der Knopf mit, sonst bliebe kaum Platz zum Lesen.
-            if !typeSize.isAccessibilitySize {
-                takeButton.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
-            }
+            takeButton.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
         }
     }
 
     private var takeButton: some View {
-        Button { take() } label: { Text(T("word.take")).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
+        Button { take() } label: { Text(T("word.take")).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
     }
 
     private func take() {
