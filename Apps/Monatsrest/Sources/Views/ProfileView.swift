@@ -337,7 +337,7 @@ struct MonthValuesSheet: View {
     }
 
     var body: some View {
-        MRForm(fits: true, canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, opensKeyboard: focusIncome, canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
             MRTitle(T("profile.yourMonth"), icons: 1)
         } content: {
             MRFormRow(T("profile.income"), first: true) {

@@ -86,7 +86,7 @@ struct BookingsView: View {
             ZStack(alignment: .leading) {
                 // Als eigener Text: Der Hinweis eines Feldes bricht bei großer Schrift nicht um, sondern wird abgeschnitten.
                 if query.isEmpty {
-                    Text(T("book.search2")).mr(.link).foregroundStyle(MR.mute).mrWrap().allowsHitTesting(false).accessibilityHidden(true)
+                    Text(T("book.search2")).mr(.link).lineSpacing(typeSize.isAccessibilitySize ? 5 : 0).foregroundStyle(MR.mute).mrWrap().allowsHitTesting(false).accessibilityHidden(true)
                 }
                 TextField(T("book.search2"), text: $query, prompt: MRPrompt(""))
                     .font(MRType.link.font(typeSize))
@@ -109,7 +109,7 @@ struct BookingsView: View {
                 Spacer(minLength: 0)
                 filterMenu
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: -4) {
                 stepper(month)
                 filterMenu
             }

@@ -77,7 +77,7 @@ struct MonthView: View {
                 } else if s.rest < 0 {
                     negative
                 } else {
-                    perDay(s).padding(.top, large ? -3 : 2)
+                    perDay(s).padding(.top, large ? -3 : 2).padding(.bottom, large ? 6 : 0)
                 }
                 if showCalc && index == nil { calculation(s).padding(.top, 8) }
             }

@@ -418,7 +418,8 @@ struct StatementQuestionView: View {
                 }
                 .toggleStyle(MRToggleStyle())
                 .padding(.leading, typeSize.isAccessibilitySize ? 52 : 38)
-                .padding(.bottom, 12)
+                .padding(.top, 2)
+                .padding(.bottom, 14)
             }
         }
     }
