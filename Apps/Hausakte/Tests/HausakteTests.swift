@@ -1710,6 +1710,24 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertEqual(PaperHead.crop([], cols: 0, rows: 0), .zero)
     }
 
+    /// Vorschau: Das größte Wort oben steht ganz im Bild, daneben beginnende kleine Schrift nicht halb.
+    func testPreviewShowsTheWholeHeadline() {
+        var gray = [UInt8](repeating: 255, count: 595 * 842)
+        // Schrift als Striche: 2 Punkte dunkel, 3 hell.
+        func write(_ r: CGRect) {
+            for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) where (x - Int(r.minX)) % 5 < 2 { gray[y * 595 + x] = 30 } }
+        }
+        let title = CGRect(x: 110, y: 56, width: 212, height: 16)
+        write(title)
+        for i in 0..<4 { write(CGRect(x: 410, y: 50 + 14 * i, width: 110, height: 8)) }
+        let area = PaperHead.crop(gray, cols: 595, rows: 842)
+        XCTAssertTrue(area.contains(title), "\(area)")
+        XCTAssertLessThan(area.maxX, 410, "Die Anschrift daneben wird nicht angeschnitten")
+        XCTAssertLessThan(area.width, 340, "größer als der Briefkopf insgesamt")
+        XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
+        XCTAssertTrue(CGRect(x: 0, y: 0, width: 595, height: 842).contains(area), "\(area)")
+    }
+
     func testSearchMarksOnlyTheWord() {
         XCTAssertEqual(SearchMark.pieces("Jana Berger, Haus", query: "berger"),
                        [.init(text: "Jana ", isHit: false), .init(text: "Berger", isHit: true), .init(text: ", Haus", isHit: false)])

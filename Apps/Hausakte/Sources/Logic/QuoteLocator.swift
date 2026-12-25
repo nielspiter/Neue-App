@@ -449,8 +449,9 @@ enum PaperSpot {
     }
 }
 
-/// Ausschnitt für die Vorschau eines Papiers: bei Briefen der Kopf mit dem Absender, bei Karten und Ausweisen die ganze Karte ohne den
-/// leeren Bogen darum (`PDFMaker.pdf` setzt jeden Scan auf A4).
+/// Ausschnitt für die Vorschau eines Papiers: sein größtes Merkmal oben, ganz und lesbar (Absender, Titel; bei Ausweisen mit dem
+/// Foto). Ist keines zu erkennen, bei Briefen der Kopf, bei Karten die ganze Karte ohne den leeren Bogen darum
+/// (`PDFMaker.pdf` setzt jeden Scan auf A4).
 enum PaperHead {
     /// Höhe zu Breite der Vorschau.
     static let ratio: CGFloat = 0.55
@@ -491,14 +492,113 @@ enum PaperHead {
         }
         guard cols > 0, rows > 0, gray.count >= cols * rows else { return .zero }
         // Karte: Farbe nur in der Mitte des Bogens, oben und unten rein weiß.
-        if let sheet = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), sheet.height < height * 0.62,
-           sheet.minY > height * 0.1, sheet.maxY < height * 0.9 {
-            return fitted(sheet.minX, sheet.minY, sheet.width)
+        let whole = CGRect(x: 0, y: 0, width: width, height: height)
+        var sheet = whole, isCard = false
+        if let found = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), found.height < height * 0.62,
+           found.minY > height * 0.1, found.maxY < height * 0.9 {
+            sheet = found
+            isCard = true
         }
-        // Brief: ab der ersten Schrift, gut die halbe Breite.
+        let part = CGRect(x: sheet.minX, y: sheet.minY, width: sheet.width, height: (sheet.height * (isCard ? 0.3 : 0.25)).rounded(.down))
+        // Das größte Wort oben (Absender, Titel des Papiers) steht ganz im Bild, und die Kanten schneiden möglichst durch keine Schrift.
+        if let title = headline(gray, cols: cols, area: part, widest: isCard ? 3.8 : 1.6),
+           let area = around(title, gray, cols: cols, rows: rows, sheet: sheet, least: isCard ? sheet.width * 0.56 : 170) {
+            return area
+        }
+        if isCard { return fitted(sheet.minX, sheet.minY, sheet.width) }
+        // Brief ohne erkennbare Überschrift: ab der ersten Schrift, gut die halbe Breite.
         guard let ink = box(gray, cols: cols, rows: 0..<max(1, rows * 2 / 5), darkerThan: 150) else { return fitted(0, 0, width) }
         let edge = width * 0.027
         return fitted(ink.minX - edge, ink.minY - edge, width * 0.57)
+    }
+
+    /// Ab diesem Sprung zwischen zwei Nachbarpunkten gilt es als Kante einer Schrift, hell auf dunkel ebenso wie dunkel auf hell.
+    private static let step = 45
+
+    /// Zusammenhängende Abschnitte von `flags`; Lücken bis `gap` gehören dazu.
+    private static func runs(_ flags: [Bool], gap: Int) -> [Range<Int>] {
+        var out: [Range<Int>] = []
+        for (i, on) in flags.enumerated() where on {
+            if let last = out.last, i - last.upperBound <= gap { out[out.count - 1] = last.lowerBound..<(i + 1) } else { out.append(i..<(i + 1)) }
+        }
+        return out
+    }
+
+    /// Die höchste Schriftzeile in `area`. `widest`: so viel breiter als hoch muss sie mindestens sein, damit Zeichen und Zahlen nicht zählen.
+    private static func headline(_ gray: [UInt8], cols: Int, area: CGRect, widest: CGFloat) -> CGRect? {
+        func isEdge(_ x: Int, _ y: Int) -> Bool {
+            x + 1 < cols && abs(Int(gray[y * cols + x + 1]) - Int(gray[y * cols + x])) > step
+        }
+        // Zeilen in einem Feld und in jeder Zeile die Stücke, zwischen denen eine breite Lücke steht.
+        func lines(_ r: CGRect) -> [CGRect] {
+            let xs = Int(r.minX)..<Int(r.maxX), ys = Int(r.minY)..<Int(r.maxY)
+            let filled = ys.map { y in xs.reduce(0) { $0 + (isEdge($1, y) ? 1 : 0) } >= 3 }
+            return runs(filled, gap: 0).filter { $0.count >= 7 }.flatMap { band -> [CGRect] in
+                let from = ys.lowerBound + band.lowerBound, to = ys.lowerBound + band.upperBound
+                let used = xs.map { x in (from..<to).contains { isEdge(x, $0) } }
+                return runs(used, gap: Int(CGFloat(band.count) * 1.2)).map {
+                    CGRect(x: xs.lowerBound + $0.lowerBound, y: from, width: $0.count, height: band.count)
+                }
+            }
+        }
+        var best: CGRect?
+        // Zweimal: Stehen Absender und Anschrift nebeneinander, hat erst jedes Stück für sich seine eigenen Zeilen.
+        for line in lines(area).flatMap(lines) {
+            guard line.height <= 80, line.width >= line.height * widest, line.height > (best?.height ?? 0) else { continue }
+            var edges = 0
+            for y in Int(line.minY)..<Int(line.maxY) { for x in Int(line.minX)..<Int(line.maxX) where isEdge(x, y) { edges += 1 } }
+            if CGFloat(edges) >= line.width * 1.2 { best = line }
+        }
+        return best
+    }
+
+    /// Ausschnitt um `title` innerhalb von `sheet`, dessen Kanten am wenigsten Schrift durchschneiden; sonst möglichst eng und mittig.
+    private static func around(_ title: CGRect, _ gray: [UInt8], cols: Int, rows: Int, sheet: CGRect, least: CGFloat) -> CGRect? {
+        // Summen der Kanten je Spalte und je Zeile, damit jede Lage in wenigen Schritten bewertet ist.
+        var down = [Int32](repeating: 0, count: cols * (rows + 1)), across = [Int32](repeating: 0, count: (cols + 1) * rows)
+        for y in 0..<rows {
+            for x in 0..<cols {
+                let here = Int(gray[y * cols + x])
+                let right = x + 1 < cols ? Int(gray[y * cols + x + 1]) : here
+                let below = y + 1 < rows ? Int(gray[(y + 1) * cols + x]) : here
+                let edge: Int32 = abs(right - here) > step || abs(below - here) > step ? 1 : 0
+                down[(y + 1) * cols + x] = down[y * cols + x] + edge
+                across[y * (cols + 1) + x + 1] = across[y * (cols + 1) + x] + edge
+            }
+        }
+        func cuts(_ r: CGRect) -> CGFloat {
+            let left = Int(r.minX), top = Int(r.minY), right = min(cols - 1, Int(r.maxX)), bottom = min(rows - 1, Int(r.maxY))
+            var sum: Int32 = 0
+            for d in -2...2 {
+                for x in [left + d, right + d] where x > 0 && x < cols - 1 { sum += down[bottom * cols + x] - down[top * cols + x] }
+                for y in [top + d, bottom + d] where y > 0 && y < rows - 1 {
+                    sum += across[y * (cols + 1) + right] - across[y * (cols + 1) + left]
+                }
+            }
+            return CGFloat(sum)
+        }
+        let margin: CGFloat = 12
+        let low = max(title.width + 2 * margin, (title.height + 2 * margin) / ratio, least)
+        let high = max(low, min(sheet.width, low * 1.6))
+        var best: CGRect?, lowest = CGFloat.infinity
+        for i in 0...8 {
+            let w = low + (high - low) * CGFloat(i) / 8, h = w * ratio
+            guard w <= sheet.width, h <= sheet.height else { break }
+            for j in 0...8 {
+                let x = title.maxX + margin - w + (w - title.width - 2 * margin) * CGFloat(j) / 8
+                for k in 0...8 {
+                    let y = title.maxY + margin - h + (h - title.height - 2 * margin) * CGFloat(k) / 8
+                    let area = CGRect(x: min(max(sheet.minX, x), sheet.maxX - w), y: min(max(sheet.minY, y), sheet.maxY - h), width: w, height: h)
+                    let off: CGFloat = abs(area.midX - title.midX) / w + abs(area.midY - title.midY) / h
+                    let price: CGFloat = cuts(area) + 3 * CGFloat(i) + 6 * off
+                    if price < lowest {
+                        lowest = price
+                        best = area
+                    }
+                }
+            }
+        }
+        return best
     }
 
     /// Kasten um alles, was dunkler ist als `limit`; einzelne Staubkörner zählen nicht.

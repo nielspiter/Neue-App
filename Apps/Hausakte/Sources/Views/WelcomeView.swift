@@ -96,11 +96,13 @@ struct WelcomeView: View {
 
     /// Erst die Aussage, dann der Beleg am Beispiel, dann das Datum, das Folenda daraus liest.
     private var intro: some View {
-        let title = T("q.welcome.title", AppBrand.displayName)
+        let plain = T("q.welcome.title", AppBrand.displayName)
+        // Bei sehr großer Schrift bleibt „Fristen in“ zusammen, damit kein Wort allein in seiner Zeile steht.
+        let title = isLarge ? plain.replacingOccurrences(of: " in ", with: "\u{00A0}in ") : plain
         return ScrollView {
             VStack(alignment: isLarge ? .leading : .center, spacing: 0) {
                 Text(title)
-                    .font(Typo.fitting(title, 34, .semibold, .largeTitle, inset: 40)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    .font(Typo.fitting(plain, isLarge ? 32 : 34, .semibold, .largeTitle, inset: 40)).tracking(-0.5).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(isLarge ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)

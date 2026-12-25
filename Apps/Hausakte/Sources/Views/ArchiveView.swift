@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Akte“ (Start): die nächste Frist (großes Datum und die Fundstelle im echten Papier), die Suche, dann alle Mappen als Stapel ihrer
-/// echten Papiere. Fehlt in einer Mappe eine Frist, steht dort der Schritt dagegen.
+/// „Akte“ (Start): die Suche, die nächste Frist als kompakte Zeile mit ihrer Fundstelle in der Klammer, dann alle Mappen als Stapel ihrer
+/// echten Papiere. Der große Auftritt der Frist gehört „Fristen“; nur bei sehr großer Schrift steht sie auch hier groß und zuerst. Fehlt in einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -27,9 +27,10 @@ struct ArchiveView: View {
                         FirstPaper().padding(.top, 12)
                     } else {
                         let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-                        // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist darüber verschwindet: So bleibt die Tastatur offen.
-                        VStack(alignment: .leading, spacing: 0) { if !isSearching { next } }
+                        // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist verschwindet: So bleibt die Tastatur offen.
+                        if isLarge { VStack(alignment: .leading, spacing: 0) { if !isSearching { next } } }
                         searchField.padding(.top, isLarge ? 22 : 14)
+                        if !isLarge, !isSearching { next }
                         if isSearching { SearchResults(query: query) } else { folders }
                     }
                 }
@@ -108,7 +109,11 @@ struct ArchiveView: View {
         let overdue = store.overdue(from: nav.today)
         if !overdue.isEmpty { overdueRow(overdue.count) }
         if let next = store.upcoming(from: nav.today).first {
-            NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 4)
+            if isLarge {
+                NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 4)
+            } else {
+                CompactDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 18 : 4)
+            }
         } else {
             Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming"))
                 .font(Typo.text(16)).foregroundStyle(Palette.quiet)
@@ -118,7 +123,7 @@ struct ArchiveView: View {
     }
 
     @ViewBuilder private var folders: some View {
-        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 12)
+        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 24)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -186,7 +191,62 @@ struct FirstPaper: View {
     }
 }
 
-/// Die nächste Frist: Titel und Art, das Datum groß, die Fundstelle im echten Papier und die Erinnerung.
+/// Die nächste Frist auf dem Start: eine Zeile mit Papier und Datum, darunter die Originalzeile in der Klammer. Restzeit und
+/// Erinnerungstag stehen in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
+struct CompactDeadline: View {
+    let doc: Doc
+    let today: Date
+    let onEdit: () -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        if let d = doc.deadline {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { nav.openDoc = doc } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        head(d)
+                        if d.certainty == .likely {
+                            Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                        }
+                        proof(d).padding(.top, 8)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
+                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 12) }
+            }
+        }
+    }
+
+    private func head(_ d: Deadline) -> some View {
+        let name = doc.listTitle(among: store.docs)
+        let title = Text(name).font(Typo.fitting(name, 17, .semibold, inset: 210)).foregroundColor(Palette.ink)
+        let kind = Text(" " + d.kind.shortLabel).font(Typo.text(17)).foregroundColor(Palette.quiet)
+        return HStack(spacing: 10) {
+            (title + kind)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            BigText(text: d.date.plainDay(from: today), size: 27, limit: 40, width: Typo.contentWidth * 0.5,
+                    color: isUrgent(daysUntil(d.date, from: today)) ? Palette.warn : Palette.ink)
+            Chevron()
+        }
+    }
+
+    @ViewBuilder private func proof(_ d: Deadline) -> some View {
+        if let quote = d.quote {
+            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line, width: Typo.contentWidth)
+        } else {
+            Text(T("certainty.manual").capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+        }
+    }
+}
+
+/// Die nächste Frist bei sehr großer Schrift: Titel und Art, das Datum groß, die Fundstelle im echten Papier und die Erinnerung.
 struct NextDeadline: View {
     let doc: Doc
     let today: Date
@@ -291,7 +351,7 @@ struct FolderGrid: View {
         } else {
             let width = ((Typo.contentWidth - 2 * Self.gap) / 3).rounded(.down)
             let all = Folder.allCases
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(Array(stride(from: 0, to: all.count, by: 3)), id: \.self) { start in
                     HStack(alignment: .top, spacing: Self.gap) {
                         ForEach(Array(all[start..<min(start + 3, all.count)])) { tile($0, width: width) }

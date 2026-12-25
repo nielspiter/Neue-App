@@ -69,7 +69,10 @@ struct EmergencyView: View {
                     SectionLabel(title: T("emergency.whatInside")).padding(.top, 24)
                     customPicker.padding(.top, 4)
                 }
-                if isLarge { bottom.padding(.top, 24) }
+                if isLarge {
+                    Hairline().padding(.top, 24)
+                    bottom.padding(.top, 20)
+                }
             }
             .padding(.horizontal, 20).padding(.bottom, 20)
         }

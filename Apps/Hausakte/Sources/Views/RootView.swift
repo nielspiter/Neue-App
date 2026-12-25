@@ -386,8 +386,8 @@ private struct Notices: ViewModifier {
     }
 }
 
-/// Sperrbildschirm: ein leeres Blatt mit Schloss, ohne Klammer, denn die steht nur um Gefundenes. Zeigt nichts aus der Akte. Beim
-/// Entsperren hebt sich das Blatt ab.
+/// Sperrbildschirm: ein großes Blatt, auf dem nur steht, dass die Akte gesperrt ist und wo die Papiere liegen. Ohne Klammer, denn die
+/// steht nur um Gefundenes. Zeigt nichts aus der Akte. Beim Entsperren hebt sich das Blatt ab.
 struct LockView: View {
     let onUnlock: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -401,42 +401,47 @@ struct LockView: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            VStack(spacing: 0) {
-                Spacer(minLength: 0).frame(height: geo.size.height * (typeSize.isAccessibilitySize ? 0.08 : 0.2))
-                blankSheet
-                Text(T("lock.title")).font(Typo.fitting(T("lock.title"), 24, .semibold, .title2, inset: 40)).tracking(-0.3)
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 30)
-                Text(T("lock.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                Spacer(minLength: 20)
-                Button(unlockTitle, action: onUnlock).buttonStyle(.slab).padding(.bottom, 4)
-            }
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 0) {
+            Spacer(minLength: 20)
+            lockedPage
+            Spacer(minLength: 20)
+            Button(unlockTitle, action: onUnlock).buttonStyle(.slab).padding(.bottom, 4)
         }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.paper.ignoresSafeArea())
         .dynamicTypeSize(...Typo.largest)
     }
 
-    private var blankSheet: some View {
+    private var lockedPage: some View {
+        let isLarge = typeSize.isAccessibilitySize
         let isOpening = LockGuard.shared.isOpening
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        return Image(systemName: "lock").font(.system(size: 34, weight: .regular)).foregroundStyle(Palette.ink)
-            .frame(width: 148, height: (148 * Paper.ratio).rounded())
-            .background(Palette.card, in: shape)
-            .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
-            .shadow(color: .black.opacity(0.06), radius: 7, y: 4)
-            .offset(y: isOpening ? -28 : 0)
-            .opacity(isOpening ? 0 : 1)
-            .animation(.easeOut(duration: 0.24), value: isOpening)
-            .accessibilityHidden(true)
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        // Auf kleinen iPhones kleiner, damit Blatt und Knopf immer zusammen zu sehen sind.
+        let width = isLarge ? Typo.contentWidth : min(300, ((Typo.screen.height - 260) / Paper.ratio).rounded())
+        return VStack(alignment: .leading, spacing: 0) {
+            Image(systemName: "lock").font(.system(size: isLarge ? 40 : 34, weight: .regular)).foregroundStyle(Palette.ink)
+                .accessibilityHidden(true)
+            Spacer(minLength: 24)
+            Text(T("lock.title")).font(Typo.fitting(T("lock.title"), isLarge ? 26 : 30, .semibold, .title2, inset: isLarge ? 96 : Typo.contentWidth + 100 - width))
+                .tracking(-0.4)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("lock.local")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
+        .padding(isLarge ? 26 : 30)
+        .fixedSize(horizontal: false, vertical: isLarge)
+        .frame(width: width, alignment: .leading)
+        .frame(height: isLarge ? nil : (width * Paper.ratio).rounded())
+        .background(Palette.card, in: shape)
+        .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
+        .shadow(color: .black.opacity(0.06), radius: 7, y: 4)
+        .offset(y: isOpening ? -28 : 0)
+        .opacity(isOpening ? 0 : 1)
+        .animation(.easeOut(duration: 0.24), value: isOpening)
     }
 }
 

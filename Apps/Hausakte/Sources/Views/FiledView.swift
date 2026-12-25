@@ -120,7 +120,8 @@ struct FiledView: View {
         VStack(spacing: 4) {
             Button(action: onNext) {
                 HStack(spacing: 9) {
-                    GlyphView(glyph: .scan, size: 21, weight: 2.1)
+                    // Bei sehr großer Schrift bricht der Text um; ein Zeichen daneben stünde zwischen zwei Zeilen.
+                    if !isLarge { GlyphView(glyph: .scan, size: 21, weight: 2.1) }
                     Text(T("filed.next"))
                 }
             }

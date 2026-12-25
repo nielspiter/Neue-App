@@ -59,7 +59,7 @@ struct MeView: View {
 
     // MARK: Oben
 
-    /// Große Zahl der abgelegten Papiere, darunter die fünfzehn Gratis-Plätze.
+    /// Große Zahl der abgelegten Papiere, darunter die fünfzehn Gratis-Plätze in zwei Reihen: belegt ist das Papier selbst zu sehen.
     private var usage: some View {
         let filed = store.docs.count, isFull = core.purchases.hasAccess
         let caption = isFull ? T("me.fullUsed", count: filed) : T("me.freeUsed", DocStore.freeDocuments)
@@ -80,12 +80,19 @@ struct MeView: View {
     private var places: some View {
         let free = DocStore.freeDocuments
         let docs = Array(store.docs.prefix(free))
-        let width: CGFloat = 18.5
-        let gap = max(2, (Typo.contentWidth - CGFloat(free) * width) / CGFloat(max(free - 1, 1)))
-        return HStack(spacing: gap) {
-            ForEach(docs) { PageMini(url: store.pdfURL(for: $0), width: width, radius: 1.5) }
-            ForEach(0..<(free - docs.count), id: \.self) { _ in PageGap(width: width, radius: 1.5) }
+        let perRow = 8, gap: CGFloat = 8
+        let width = ((Typo.contentWidth - CGFloat(perRow - 1) * gap) / CGFloat(perRow)).rounded(.down)
+        let columns = Array(repeating: GridItem(.fixed(width), spacing: gap), count: perRow)
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: gap) {
+            ForEach(0..<free, id: \.self) { i in
+                if i < docs.count {
+                    PageMini(url: store.pdfURL(for: docs[i]), width: width, radius: 3)
+                } else {
+                    PageGap(width: width, radius: 3)
+                }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true)
     }
 
@@ -502,7 +509,22 @@ struct HelpPage: View {
                 Button { openURL(support) } label: { MeRow(title: T("me.support")) }
                 MeLine()
             }
-            Button { UserDefaults.standard.set(0, forKey: AppRoot.stageKey) } label: { MeRow(title: T("me.intro")) }
+            Button { UserDefaults.standard.set(0, forKey: AppRoot.stageKey) } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    example
+                    MeRow(title: T("me.intro"))
+                }
+            }
+        }
+    }
+
+    /// Die Klammer am Musterpapier der Begrüßung: so sieht eine gelesene Frist aus.
+    @ViewBuilder private var example: some View {
+        if let sample = WelcomeSample.make() {
+            FoundLine(source: SamplePapers.source(.electricity), quote: sample.quote, frame: .line, width: Typo.contentWidth - 48)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 16).padding(.top, 20)
+                .accessibilityHidden(true)
         }
     }
 

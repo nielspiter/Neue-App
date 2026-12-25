@@ -572,9 +572,16 @@ extension View {
         }
     }
 
-    /// Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
+    /// Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch; was dort ankommt, läuft weich aus, statt hart abzubrechen.
     func coversStatusBar(_ color: Color = Palette.paper) -> some View {
-        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
+        overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top)
+                LinearGradient(colors: [color, color.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// Hauptknopf unten. Bei sehr großer Schrift (`isPinned: false`) steht er stattdessen am Ende des Inhalts, damit er nichts
