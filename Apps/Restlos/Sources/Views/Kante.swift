@@ -40,12 +40,19 @@ struct KippWort: View {
     var hoechsterUeberstand: CGFloat = 95
     var grad: Double = 8
     var zeilen = 1
+    /// Größte Schrift: Im Rot steht genau der letzte Buchstabe, nie ein halber.
+    var ganzerBuchstabe = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var liegt = false
 
+    private var anzeige: String {
+        ganzerBuchstabe ? Kante.umbruch(name, groesse, platz: Kante.breite - Kante.rand - kante) : name
+    }
+
     private var ueberstand: CGFloat {
-        Kante.ueberstand(wortBreite: Kante.wortBreite(name, groesse), hoechstens: hoechsterUeberstand)
+        if ganzerBuchstabe { return min(Kante.letzterBuchstabe(anzeige, groesse), kante - 4) }
+        return Kante.ueberstand(wortBreite: Kante.wortBreite(name, groesse), hoechstens: hoechsterUeberstand)
     }
 
     var body: some View {
@@ -65,7 +72,7 @@ struct KippWort: View {
     }
 
     private var wort: some View {
-        Text(name)
+        Text(anzeige)
             .font(.system(size: groesse, weight: .semibold))
             .tracking(-0.025 * groesse)
             .lineLimit(zeilen)
@@ -88,7 +95,9 @@ struct KippWort: View {
 /// Zeile im Kühlschrank: Wort links, Tage rechts, darunter das Brett. Bei großer Schrift stehen die Tage unter dem Brett.
 struct FachZeile: View {
     let name: String
+    /// Rechts stehen immer die Tage (oder der Zustand), Mengen klein hinter dem Namen.
     let rechts: String
+    var menge = ""
     var haken: Bool?
     var gedimmt = false
     var brett: CGFloat = 4
@@ -111,6 +120,7 @@ struct FachZeile: View {
                 if let haken { Haken(an: haken) }
                 wort
                 if !isLarge {
+                    if !menge.isEmpty { mengeText.lineLimit(1) }
                     Spacer(minLength: 0)
                     if rot { tageImRot.frame(width: Self.rotBreite) } else { tage.layoutPriority(1) }
                 }
@@ -120,6 +130,7 @@ struct FachZeile: View {
             .padding(.top, isLarge ? 18 : 12)
             Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
             if isLarge {
+                if !menge.isEmpty { mengeText.padding(.horizontal, Kante.rand).padding(.top, 6) }
                 if rot {
                     tageImRot.padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
                         .padding(.leading, Kante.rand).padding(.top, 8)
@@ -147,6 +158,10 @@ struct FachZeile: View {
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var mengeText: some View {
+        Text(menge).font(isLarge ? .title3 : .subheadline).foregroundStyle(Kante.grau)
     }
 
     private var tageImRot: some View {
@@ -200,7 +215,8 @@ struct HohlWort: View {
     private var istVoll: Bool { voll || kontrast == .increased }
 
     var body: some View {
-        let size = Kante.passend(name, min(groesse * faktor, 76), platz: Kante.breite - 2 * Kante.rand - 44)
+        // Der Umriss macht jeden Buchstaben breiter: Mehr Abstand, sonst stoßen sie zusammen.
+        let size = Kante.passend(name, min(groesse * faktor, 76), platz: (Kante.breite - 2 * Kante.rand - 44) * (istVoll ? 1 : 0.9))
         ZStack(alignment: .leading) {
             if !istVoll {
                 ForEach(0..<Self.richtungen.count, id: \.self) { index in
@@ -214,6 +230,7 @@ struct HohlWort: View {
 
     private func text(_ size: CGFloat) -> some View {
         Text(name).font(.system(size: size, weight: .semibold))
+            .tracking(istVoll ? 0 : max(3.2, 0.06 * size))
             .lineLimit(2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -300,7 +317,8 @@ struct GerichtFoto: View {
                 }
             }
             .clipped()
-            .overlay(alignment: .bottomLeading) {
+            // Am kleinen Foto oben: Rollt es unter die Leiste, bleibt das Schild lesbar.
+            .overlay(alignment: klein ? .topLeading : .bottomLeading) {
                 Text(T("photo.example"))
                     .font(klein ? .caption2 : .footnote)
                     .foregroundStyle(Kante.tinte)

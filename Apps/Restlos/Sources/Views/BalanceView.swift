@@ -46,17 +46,24 @@ struct BalanceView: View {
                     if !wasted.isEmpty { wastedRows }
                 }
                 goalRow
-                if Achievements.cookedThisWeek(recipes) < Achievements.weeklyGoal {
-                    Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }
-                        .buttonStyle(KantenKnopf(hell: true))
-                        .padding(.horizontal, Kante.rand)
-                        .padding(.top, 16)
-                }
+                if isLarge, showsScan { scanButton.padding(.top, 16) }
             }
             .padding(.bottom, 20)
         }
         .seite()
+        // Steht fest über der Leiste, sonst ragt nur ein Streifen davon ins Bild.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge, showsScan { scanButton.padding(.vertical, 12).background(Kante.grund) }
+        }
         .sheet(isPresented: $showBadges) { TotalsSheet(recipes: recipes, pantry: pantry).schriftgrenze() }
+    }
+
+    private var showsScan: Bool { Achievements.cookedThisWeek(recipes) < Achievements.weeklyGoal }
+
+    private var scanButton: some View {
+        Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }
+            .buttonStyle(KantenKnopf(hell: true))
+            .padding(.horizontal, Kante.rand)
     }
 
     private func title(_ balance: Pantry.Balance) -> String {
@@ -83,13 +90,13 @@ struct BalanceView: View {
                     .lineLimit(isLarge ? 3 : 1)
                     .minimumScaleFactor(0.55)
                     .padding(.horizontal, Kante.rand)
-                    .padding(.top, 6)
+                    .padding(.top, 2)
                 if index < eaten.count - 1 { Brett(dicke: 2) }
             }
             Brett(dicke: 12, farbe: Kante.tinte).overlay(alignment: .trailing) { Kante.rot.frame(width: rot) }.accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 36)
+        .padding(.top, 20)
     }
 
     /// Direkt unter dem Brett, waagerecht: je Weggeworfenes eine Zeile, so hoch wie die Zeilen des Gegessenen darüber.
@@ -132,7 +139,7 @@ struct BalanceView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, Kante.rand)
-        .padding(.top, 16)
+        .padding(.top, 8)
     }
 
     private func line(_ title: String, _ value: String, chevron: Bool) -> some View {
@@ -145,7 +152,7 @@ struct BalanceView: View {
             }
             .foregroundStyle(Kante.grau)
         }
-        .frame(minHeight: 56)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

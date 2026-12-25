@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkauf: Was fehlt, ist nur ein Umriss. Beim Abhaken füllt sich das Wort.
+/// Einkauf: Was fehlt, steht groß als Umriss. Gekauftes wird klein und durchgestrichen, es ist erledigt.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ShoppingItem.addedAt) private var items: [ShoppingItem]
@@ -69,20 +69,11 @@ struct ShoppingView: View {
             withAnimation(.easeInOut(duration: 0.3)) { item.done.toggle() }
             try? context.save()
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 14) {
-                    Haken(an: item.done)
-                    HohlWort(name: item.name, voll: item.done)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, Kante.rand)
-                .padding(.top, 18)
-                Brett(dicke: 6)
-                if let recipe = item.fromRecipe, !item.done {
-                    Text(T("shopping.for", recipe)).foregroundStyle(Kante.grau).padding(.leading, 60).padding(.trailing, Kante.rand).padding(.top, 8)
-                }
+            if item.done {
+                FachZeile(name: item.name, rechts: "", haken: true, gedimmt: true, brett: 1, gestrichen: true)
+            } else {
+                openRow(item)
             }
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -93,6 +84,23 @@ struct ShoppingView: View {
         .contextMenu {
             Button(role: .destructive) { delete(item) } label: { Label(T("shopping.delete"), systemImage: "trash") }
         }
+    }
+
+    private func openRow(_ item: ShoppingItem) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                Haken(an: false)
+                HohlWort(name: item.name)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Kante.rand)
+            .padding(.top, 18)
+            Brett(dicke: 6)
+            if let recipe = item.fromRecipe {
+                Text(T("shopping.for", recipe)).foregroundStyle(Kante.grau).padding(.leading, 60).padding(.trailing, Kante.rand).padding(.top, 8)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     private func delete(_ item: ShoppingItem) {

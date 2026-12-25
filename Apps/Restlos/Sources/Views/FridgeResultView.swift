@@ -286,7 +286,7 @@ struct FridgeResultView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head(word: word)
-                if let first = ideas.first { hero(first, word: word) }
+                if let first = ideas.first { hero(first, namesRescued: word == nil) }
                 if ideas.count > 1 {
                     Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 30)
                     ForEach(ideas.dropFirst()) { row($0) }
@@ -336,9 +336,9 @@ struct FridgeResultView: View {
                 .padding(.top, 16)
             if let word {
                 if isDue {
-                    let platz = Kante.breite - Kante.rand - rot + (isLarge ? 26 : 95)
+                    let platz = Kante.breite - Kante.rand - rot
                     KippWort(name: word.name, groesse: isLarge ? Kante.passend(word.name, bigWord, platz: platz) : bigWord, kante: rot,
-                             hoechsterUeberstand: isLarge ? 26 : 95, grad: 0, zeilen: isLarge ? 2 : 1)
+                             hoechsterUeberstand: 95, grad: 0, zeilen: isLarge ? 3 : 1, ganzerBuchstabe: isLarge)
                         .padding(.top, 34)
                 } else {
                     Text(word.name)
@@ -358,23 +358,19 @@ struct FridgeResultView: View {
         }
     }
 
-    private func hero(_ idea: RecipeIdea, word: Faellig?) -> some View {
-        // Das Rot läuft neben dem Foto weiter bis aufs Brett: Die Kante schneidet das Gericht an.
-        let rot = (word?.days ?? 1) <= 0 ? Kante.rotBreite(gross: isLarge) : 0
-        return Button { opened = saved(idea) } label: {
+    /// Laut ist hier nur das Rot über dem Foto; es endet mit dem fälligen Wort. Darum ein schmales Brett und kein Rot am Foto.
+    private func hero(_ idea: RecipeIdea, namesRescued: Bool) -> some View {
+        Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 // Größte Schrift: Der Name des Gerichts braucht den Platz im ersten Bild.
                 if !isLarge, let datei = Beispielbild.datei(idea) {
-                    GerichtFoto(datei: datei, hoehe: 224)
-                        .padding(.top, 8)
-                        .padding(.trailing, rot)
-                        .background(alignment: .trailing) { Kante.rot.frame(width: rot).accessibilityHidden(true) }
+                    GerichtFoto(datei: datei, hoehe: 210)
                 }
-                Brett(dicke: 12, farbe: Kante.tinte)
+                Brett(farbe: Kante.tinte)
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(idea.title).wort(30, relativeTo: .title)
-                        Text(RecipeOrder.line(idea, things, namesRescued: word == nil)).foregroundStyle(Kante.grau)
+                        Text(RecipeOrder.line(idea, things, namesRescued: namesRescued)).foregroundStyle(Kante.grau)
                         warnings(idea)
                     }
                     .multilineTextAlignment(.leading)

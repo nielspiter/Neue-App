@@ -249,11 +249,12 @@ private struct FaelligZeile: View {
     private var tage: String { Tage.kurz(item.daysLeft()) }
 
     var body: some View {
-        let ueber: CGFloat = isLarge ? 26 : (isFirst ? 95 : 64)
-        let platz = Kante.breite - Kante.rand - rot + ueber
+        let ueber: CGFloat = isFirst ? 95 : 64
+        let platz = Kante.breite - Kante.rand - rot
         let size = Kante.passend(item.name, isFirst ? gross : klein, platz: isLarge ? platz : .infinity)
         VStack(alignment: .leading, spacing: 0) {
-            KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: ueber, grad: isLarge ? 7 : (isFirst ? 8 : 6), zeilen: isLarge ? 2 : 1)
+            KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: ueber, grad: isLarge ? 7 : (isFirst ? 8 : 6), zeilen: isLarge ? 3 : 1,
+                     ganzerBuchstabe: isLarge)
                 .padding(.top, isFirst ? 32 : 18)
             Brett(dicke: Kante.brettDicke(tage: item.daysLeft()) * (isLarge ? 1.75 : 1)).padding(.trailing, rot)
             HStack(alignment: .firstTextBaseline, spacing: 0) {

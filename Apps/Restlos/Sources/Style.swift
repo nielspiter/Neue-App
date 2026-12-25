@@ -22,7 +22,7 @@ enum Kante {
     }
 
     /// Breite des roten Bereichs. Bei sehr großer Schrift schmaler, damit die Wörter Platz haben.
-    static func rotBreite(gross: Bool) -> CGFloat { gross ? 44 : 109 }
+    static func rotBreite(gross: Bool) -> CGFloat { gross ? 64 : 109 }
 
     /// Je dringender, desto kräftiger das Brett: heute 8, morgen 5, übermorgen 3, danach haarfein.
     static func brettDicke(tage: Int) -> CGFloat {
@@ -50,6 +50,25 @@ enum Kante {
     /// So weit ragt das kippende Wort über die Kante: höchstens `hoechstens`, bei kurzen Wörtern knapp die Hälfte.
     static func ueberstand(wortBreite: CGFloat, hoechstens: CGFloat) -> CGFloat {
         min(hoechstens, wortBreite * 0.45)
+    }
+
+    /// Teilt an Leerzeichen in Zeilen, die in `platz` passen; so ist vor dem Zeichnen klar, was am Zeilenende steht.
+    static func umbruch(_ text: String, _ size: CGFloat, platz: CGFloat) -> String {
+        text.split(separator: " ").map(String.init).reduce(into: [String]()) { zeilen, wort in
+            if let letzte = zeilen.last, wortBreite(letzte + " " + wort, size) <= platz {
+                zeilen[zeilen.count - 1] = letzte + " " + wort
+            } else {
+                zeilen.append(wort)
+            }
+        }
+        .joined(separator: "\n")
+    }
+
+    /// Breite des letzten Buchstabens der breitesten Zeile: So trifft das Rot zwischen zwei Buchstaben statt mitten in einen.
+    static func letzterBuchstabe(_ text: String, _ size: CGFloat) -> CGFloat {
+        let zeilen = text.components(separatedBy: "\n")
+        guard let breiteste = zeilen.max(by: { wortBreite($0, size) < wortBreite($1, size) }), breiteste.count > 1 else { return 0 }
+        return wortBreite(breiteste, size) - wortBreite(String(breiteste.dropLast()), size)
     }
 
     /// Zutat allein auf ihrer Seite: Größe und Abstand zur Kante. Jeder Tag rückt das Wort 9 Punkte weiter weg.

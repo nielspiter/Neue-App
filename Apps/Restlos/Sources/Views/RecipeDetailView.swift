@@ -172,7 +172,7 @@ struct RecipeDetailView: View {
     private func useRow(_ idea: RecipeIdea, index: Int, use: String) -> some View {
         let days = pantry.first { Pantry.matches(use, $0.name) }?.daysLeft()
         let isUrgent = (days ?? 99) <= 2
-        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""),
+        return FachZeile(name: use, rechts: days.map(Tage.kurz) ?? "", menge: idea.amount(ofUse: index) ?? "",
                          brett: Kante.brettDicke(tage: days ?? 99), betont: isUrgent, rot: (days ?? 99) <= 0)
             .accessibilityElement(children: .combine)
     }
@@ -268,7 +268,14 @@ struct RecipeDetailView: View {
         if step == 0 {
             next
         } else if isLarge {
-            VStack(spacing: 10) { next; back }
+            // Nebeneinander, damit der Zeitgeber darüber ganz zu sehen ist.
+            HStack(spacing: 10) {
+                Button { withAnimation(.easeInOut(duration: 0.3)) { step -= 1 } } label: { Image(systemName: "chevron.left") }
+                    .buttonStyle(KantenKnopf(hell: true))
+                    .frame(width: 84)
+                    .accessibilityLabel(T("recipe.back"))
+                next
+            }
         } else {
             HStack(spacing: 10) { back.frame(width: 104); next }
         }

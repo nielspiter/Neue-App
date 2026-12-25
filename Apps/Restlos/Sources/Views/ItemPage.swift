@@ -74,7 +74,7 @@ struct ItemPage: View {
         let room = Kante.breite - rot - Kante.rand
         if days <= 0 {
             let size = Kante.passend(item.name, 60, platz: room)
-            KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: isLarge ? 24 : 80)
+            KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: 80, zeilen: isLarge ? 3 : 1, ganzerBuchstabe: isLarge)
                 .accessibilityAddTraits(.isHeader)
         } else {
             let fit = Kante.einzeln(breiteBei92: Kante.wortBreite(item.name, 92), tage: days, platz: room)

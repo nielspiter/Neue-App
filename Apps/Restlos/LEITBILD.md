@@ -9,7 +9,7 @@ Rot. Man sieht in einer Sekunde, was zuerst gegessen werden muss, und kocht es m
   mit jedem Schritt hinaus, in der Bilanz ist es auf dem
   Brett so breit wie der Anteil des Weggeworfenen, das darunter waagerecht im Rot liegt.
 - Schwarz auf Weiß (dunkel umgekehrt) trägt alles andere, auch den Hauptknopf.
-- Graues Brett = Fach im Kühlschrank, heute kräftig, ab drei Tagen haarfein. Schwarzes Brett = Rezept oder geschafft. Umriss-Wort = fehlt noch, auch auf leeren Seiten.
+- Graues Brett = Fach im Kühlschrank, heute kräftig, ab drei Tagen haarfein. Schwarzes Brett = Rezept oder geschafft. Umriss-Wort = fehlt noch, auch auf leeren Seiten. Gekauftes steht klein und durchgestrichen darunter.
 - Rot trägt immer das Wort oder die Zutat, um die es geht („heute“). Eine rote Fläche ohne beides gibt es nicht.
 
 **Schrift.** Systemschrift, halbfett, eng, groß. Namen links, Tage rechts. Bei der größten Schrift schmaleres Rot, Tage unter dem Wort,
