@@ -658,9 +658,15 @@ public struct PaywallView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
+        // Passen die drei Verweise nicht in eine Zeile, rücken sie erst zusammen, dann stehen sie in zwei Zeilen und zuletzt
+        // untereinander (kein Umbruch mitten im Wort). So bleibt das zweite Angebot über dem Kaufbereich sichtbar.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 18) { footerLinks }
+            HStack(spacing: 10) { footerLinks }
+            VStack(spacing: 0) {
+                restoreLink
+                HStack(spacing: 18) { legalLinks }
+            }
             VStack(spacing: 10) { footerLinks }
         }
         .font(theme.text(.caption, weight: .medium))
@@ -668,9 +674,17 @@ public struct PaywallView: View {
     }
 
     @ViewBuilder private var footerLinks: some View {
-        // Jeder Verweis mindestens 44 Punkt hoch und breit (Tippfläche), der Text bleibt klein.
+        restoreLink
+        legalLinks
+    }
+
+    // Jeder Verweis mindestens 44 Punkt hoch und breit (Tippfläche), der Text bleibt klein.
+    private var restoreLink: some View {
         Button { Task { await restore() } } label: { footerLabel(L("paywall.restore")) }
             .disabled(isRestoring)
+    }
+
+    @ViewBuilder private var legalLinks: some View {
         Button { openURL(core.config.legal.terms) } label: { footerLabel(L("paywall.terms")) }
         Button { openURL(core.config.legal.privacy) } label: { footerLabel(L("paywall.privacy")) }
     }
