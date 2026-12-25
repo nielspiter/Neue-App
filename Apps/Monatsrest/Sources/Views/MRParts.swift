@@ -741,8 +741,7 @@ struct MRAmountField: View {
         .onTapGesture { focused = true }
         .task {
             guard opensKeyboard else { return }
-            // Erst wenn das Blatt steht: Eine Tastatur mitten im Aufbau ruckelt.
-            try? await Task.sleep(nanoseconds: 350_000_000)
+            await MRKeyboard.settle()
             focused = true
         }
     }
@@ -771,6 +770,9 @@ struct MRTextRow: View {
 }
 
 enum MRKeyboard {
+    /// Erst wenn die Seite steht: Eine Tastatur mitten im Aufbau ruckelt oder bleibt ganz aus.
+    static func settle() async { try? await Task.sleep(nanoseconds: 350_000_000) }
+
     @MainActor
     static func dismiss() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)

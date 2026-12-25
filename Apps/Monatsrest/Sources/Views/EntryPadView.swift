@@ -16,6 +16,8 @@ struct EntryPadView: View {
     @State private var pickingDate = false
     /// Kategorie ohne Betrag angetippt: Der Hinweis steht kurz in Rot.
     @State private var missingAmount = false
+    /// Die Seite ist fertig aufgebaut: Vorher nähme iOS die Tastatur nicht an.
+    @State private var hasSettled = false
     @FocusState private var noteFocused: Bool
     let onSaved: (Entry) -> Void
 
@@ -53,6 +55,10 @@ struct EntryPadView: View {
             if !writesNote { keypad }
         }
         .mrScreen()
+        .task {
+            await MRKeyboard.settle()
+            hasSettled = true
+        }
         .sheet(isPresented: $pickingDate) {
             DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
@@ -161,7 +167,7 @@ struct EntryPadView: View {
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .focused($noteFocused)
                     .submitLabel(.done)
-                    .task { noteFocused = true }
+                    .task(id: hasSettled) { if hasSettled { noteFocused = true } }
                     .frame(maxWidth: large ? CGFloat.infinity : MRGrid.inner * 0.66)
                     .frame(height: MRType.text.metrics(typeSize).line)
             }

@@ -157,7 +157,10 @@ private struct MoneyPage: View {
             Text(T("q.start.sub")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, -8)
         }
         .padding(.horizontal, MRGrid.margin)
-        .task { typing = true }
+        .task {
+            await MRKeyboard.settle()
+            typing = true
+        }
     }
 
     /// Große Zahl zum Tippen, Währung direkt dahinter.

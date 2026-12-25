@@ -200,14 +200,19 @@ struct PotBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(MR.track)
                 if let limitShare {
-                    let edge = Self.edge(limitShare, width: geo.size.width)
-                    MR.over.padding(.leading, edge).clipShape(Capsule())
-                    RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 16).offset(x: edge - 1)
+                    MR.over.padding(.leading, Self.edge(limitShare, width: geo.size.width)).clipShape(Capsule())
                 } else {
                     Capsule().fill(MR.ac).frame(width: filled > 0 ? max(10, geo.size.width * CGFloat(filled)) : 0)
                 }
             }
             .frame(height: 10)
+            // Der Strich ragt über den Balken hinaus, ohne ihn dicker zu machen.
+            .overlay(alignment: .leading) {
+                if let limitShare {
+                    RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 16)
+                        .offset(x: Self.edge(limitShare, width: geo.size.width) - 1)
+                }
+            }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled)
         }
         .frame(height: 10)

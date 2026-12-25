@@ -806,6 +806,10 @@ final class WirkungTests: XCTestCase {
         let p = try picture(PotBar(filled: 0, limitShare: 0.33), CGSize(width: 300, height: 10))
         for x in 105..<290 { XCTAssertGreaterThanOrEqual(p.rows(x, [red]).count, 6, "Spalte \(x)") }
         for x in 10..<95 { XCTAssertTrue(p.rows(x, [red]).isEmpty, "Spalte \(x)") }
+        // So hoch wie jeder andere Balken, nur der Strich auf der Grenze ragt heraus.
+        let tall = try picture(PotBar(filled: 0, limitShare: 0.33), CGSize(width: 300, height: 24))
+        for x in 110..<285 { XCTAssertTrue((9...11).contains(tall.rows(x, [red]).count), "Spalte \(x)") }
+        XCTAssertGreaterThanOrEqual(tall.rows(98, [0x20232E]).count, 14)
     }
 
     private func pot(_ limit: Decimal, _ spent: Decimal, left: Int = 16, of days: Int = 31) -> PotLevel {
