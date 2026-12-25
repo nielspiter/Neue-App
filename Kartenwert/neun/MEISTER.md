@@ -25,3 +25,11 @@ Farbe: Blau #4F5BFF nur für Gemessenes (Lage des Marktpreises, Verlauf) und Rü
 - Motive: Pharos Ignis ist neu gerendert (Nacht, Lichtstrahl, keine Sonne). Die Sonnenscheibe hat jetzt nur noch Vulcanus. Kein flach gezeichnetes Motiv dazwischen: das Set Solara soll ein Set bleiben.
 - 10: gezeichnet mit der größten Stufe (Fließtext 53, 15er Texte 49, 13er 44). Die große Zahl wächst nur um 27 %.
 - Messung: keine Rand-, Kontrast- oder Tippflächenbefunde. „läuft über“ in 02 und 09 ist das Mengenschild, das 7 über die Ecke ragt (gewollt); die Überlappungen in 10 sind nur Zeilenkästen, am Bild angesehen berührt sich nichts.
+
+## Ursachenrunde (25.12.2026, geht allem oben vor)
+- 07: 229 € groß, darunter „+17 € seit Juli, für 6 von 8 Stück“, die Linie ohne Beträge, darunter „Im Preis gestiegen“ mit den drei Karten (+10, +4, +3). Die Zeile „64 € noch ohne Verlauf“ entfällt.
+- Motive: drei Serien. Solara (3D-Landschaft), Silva (Figur, heller Rahmen, Name oben), Liga (Sport, randlos, Name hochkant). Quelle `serien/serien.js`. Lepus Magus ersetzt Lacus Stella, N° 9 Rookie ersetzt Ventus Viridis, gleiche Beträge.
+- 04: Spanne neben dem Preis, „Ändern“ als Taste, „Platz 2 nach Wert“ wieder auf der Seite. Der Text beim Zustand führt zur Lupe.
+- 11 (neu): Kartenseite, Karte 214 breit, Noten in einem Satz, Randmaße nur in der Nahansicht.
+- 01: früherer Text. 02: „Je größer das Bild, desto mehr wert.“ Helle Ecke auch im Kartenbild (`serien/ecke_auf_karte.py`).
+- 06: Nur auf diesem Bild liegen zwei Solara-Karten mehr (Crystallum, Mons Albus), sonst wäre die Seite fast leer.
