@@ -175,7 +175,7 @@ struct RingPicture: Sendable, Equatable {
     // MARK: Farben
 
     /// Zusammenhängende Stücke der offenen Strecke.
-    private static func pieces(along line: [CGPoint], marks: [Mark]) -> [Part] {
+    static func pieces(along line: [CGPoint], marks: [Mark]) -> [Part] {
         var out: [Part] = [], from = 0
         guard line.count > 1, marks.count == line.count else { return [] }
         while from < line.count - 1 {
