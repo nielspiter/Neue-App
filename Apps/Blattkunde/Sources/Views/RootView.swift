@@ -278,7 +278,7 @@ struct RootView: View {
 /// Beispiel-Garten für Bildschirmfotos und den ersten Eindruck im Demo-Modus.
 @MainActor
 enum DemoGarden {
-    /// Gemeinfreies Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons, CC0/gemeinfrei; Quellen in DemoPhotos/QUELLEN.md).
+    /// Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons oder Pexels; Quellen und Lizenzen in DemoPhotos/QUELLEN.md).
     static func photo(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
@@ -314,7 +314,7 @@ enum DemoGarden {
                 toxicity: toxicity(index),
                 // Farn (3) braucht keinen Dünger: zeigt „kein Dünger nötig“ statt „fällig“ (Blattkunde-P7).
                 care: Care(waterEveryDays: every, water: "", light: "", soil: "", temperature: "", fertilize: "",
-                           fertilizeEveryDays: index == 3 ? 0 : 14, lightLevel: index == 1 ? 4 : 2),
+                           fertilizeEveryDays: index == 3 ? 0 : 14, lightLevel: index == 1 || index == 2 ? 4 : 2),
                 kind: "houseplant"
             )
             let specimen = Specimen(number: number, analysis: analysis, photo: photo("garden-\(index)"), inGarden: true, createdAt: day(-30 + index))

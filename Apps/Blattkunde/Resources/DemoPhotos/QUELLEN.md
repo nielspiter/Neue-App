@@ -1,18 +1,16 @@
 # Beispielfotos (nur Demo-Modus und Bildschirmfotos)
 
-Alle aus Wikimedia Commons, gemeinfrei (CC0 / Public Domain), geholt mit scripts/qa_beispielfotos.py (Lauf „Pflanzen-Beispielfotos“, 22.12.2026). Zugeschnitten auf 3:4.
+Vier Fotos von Pexels (Pexels-Lizenz, 25.12.2026). Die übrigen aus Wikimedia Commons, gemeinfrei (CC0 / Public Domain), geholt mit scripts/qa_beispielfotos.py (Lauf „Pflanzen-Beispielfotos“, 22.12.2026). Zugeschnitten auf 3:4.
 
 | Datei | Original | Lizenz | Quelle |
 |---|---|---|---|
-| demo-scan.jpg | File:Monstera deliciosa A.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_A.jpg |
-| garden-0.jpg | File:Monstera deliciosa A.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_A.jpg |
+| demo-scan.jpg | Foto 31726655, AEN Studio (Pexels) | Pexels-Lizenz | https://www.pexels.com/photo/31726655/ |
+| garden-0.jpg | Foto 31726655, AEN Studio (Pexels) | Pexels-Lizenz | https://www.pexels.com/photo/31726655/ |
 | garden-1.jpg | File:Basil plant Meadowbrook Park.jpg | CC0 | https://commons.wikimedia.org/wiki/File:Basil_plant_Meadowbrook_Park.jpg |
-| garden-2.jpg | File:Lemon tree view.jpg | CC0 | https://commons.wikimedia.org/wiki/File:Lemon_tree_view.jpg |
+| garden-2.jpg | Foto 36371415, Vera Rishkevych (Pexels) | Pexels-Lizenz | https://www.pexels.com/photo/36371415/ |
 | garden-3.jpg | File:Maidenhair fern (47967182547).jpg | Public domain | https://commons.wikimedia.org/wiki/File:Maidenhair_fern_(47967182547).jpg |
 | herbar-0.jpg | File:Norway Maple sapling.jpg | CC0 | https://commons.wikimedia.org/wiki/File:Norway_Maple_sapling.jpg |
-| herbar-1.jpg | File:Sage hills flowers spring.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Sage_hills_flowers_spring.jpg |
+| herbar-1.jpg | Foto 15984413, Petr Ganaj (Pexels) | Pexels-Lizenz | https://www.pexels.com/photo/15984413/ |
 | doctor-0.jpg | File:Monstera deliciosa A.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_A.jpg |
 
-herbar-1.jpg zeigt trotz des Dateinamens (Ort „Sage Hills“) eine Lupine; so heißt sie auch im Beispiel-Herbar.
-
-Bearbeitet am 25.12.2026 (bei CC0 und Public Domain erlaubt): garden-2.jpg aufgehellt und etwas kräftiger; herbar-1.jpg enger auf Blüten und Hülsen beschnitten.
+Bearbeitet am 25.12.2026: demo-scan.jpg, garden-0.jpg (zwei Ausschnitte desselben Fotos), garden-2.jpg und herbar-1.jpg nur beschnitten und verkleinert, ohne Metadaten.

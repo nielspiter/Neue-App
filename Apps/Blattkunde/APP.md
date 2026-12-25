@@ -43,7 +43,5 @@ Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 - `ScanFlowConfig.capturePage` (zusätzlich, Standard `nil` = Kamera des Kerns wie bisher; Test `OwnCapturePageTests`).
 
 ## Fotos vor dem Store
-- Zitronenbaum (`garden-2`): gelbe Zitrone mit Blättern bei Tageslicht, hochkant, mindestens 1800 × 2400. Das jetzige ist dunkel und unscharf.
-- Fensterblatt (`demo-scan`, `garden-0`): Monstera im Zimmer am Fenster, mindestens 1800 breit, dazu eine zweite Aufnahme.
-- Lupine (`herbar-1`): blühend, von vorn. Das jetzige zeigt vor allem Hülsen.
+- Erledigt am 25.12.2026: Fensterblatt (`demo-scan`, `garden-0`), Zitronenbaum (`garden-2`), Lupine (`herbar-1`), Nachweise in `BILDNACHWEISE.md`.
 - Doktor (`doctor-0`): eine wirklich kranke Pflanze mit gelben Blättern. Das jetzige zeigt ein gesundes Fensterblatt.
