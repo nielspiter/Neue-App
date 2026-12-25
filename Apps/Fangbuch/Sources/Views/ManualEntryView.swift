@@ -26,6 +26,8 @@ struct ManualEntryView: View {
     @State private var date = FangClock.now
     @State private var pickingSpecies = false
     @State private var editingEntry = false
+    /// Datum und Foto aufgeklappt, direkt unter ihrer Zeile.
+    @State private var showsExtras = false
     @State private var showsRule = false
     @State private var prepared = false
     @State private var rig = ""
@@ -48,14 +50,14 @@ struct ManualEntryView: View {
         let clear = current.map { VerdictText.isClear($0, length: lengthInfo) } ?? false
         return VStack(spacing: 0) {
             FangHeader(closing: T("manual.title")) { dismiss() }
-            FangActionPage(moreTitle: T("manual.more")) {
+            FangActionPage {
                 page(current, clear: clear)
             } actions: {
                 Button(T("result.save.short"), action: save)
                     .buttonStyle(FangPrimaryButtonStyle())
                     .disabled(species == nil)
             } more: {
-                extras.padding(.horizontal, FangStyle.gutter)
+                EmptyView()
             }
         }
         .padding(.top, 10)
@@ -123,7 +125,7 @@ struct ManualEntryView: View {
                 Rectangle().fill(FangStyle.hairline).frame(height: 1)
                 rows
                 FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
-                    .padding(.top, 14)
+                    .padding(.top, 8)
                 if !released, species != nil, !clear {
                     Text(T("result.log.keepWarning"))
                         .font(FangStyle.font(15, .semibold))
@@ -167,9 +169,19 @@ struct ManualEntryView: View {
         }
         Button { editingEntry = true } label: {
             let place = CatchTable.list(water, bait == .other ? "" : bait.title)
-            FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) { FangChange(word: T("water.at.change")) }
+            FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48) { FangChange(word: T("water.at.change")) }
         }
         .buttonStyle(.plain)
+        Button { withAnimation(.easeInOut(duration: 0.2)) { showsExtras.toggle() } } label: {
+            FangRow(title: CatchTable.whenText(date), minHeight: 48, ruled: false) {
+                HStack(spacing: 6) {
+                    FangChange(word: T("manual.more"))
+                    FangChevron(symbol: showsExtras ? "chevron.up" : "chevron.down")
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        if showsExtras { extras.padding(.bottom, 8) }
     }
 
     private var extras: some View {

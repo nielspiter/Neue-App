@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Fangbuch";
-"q.welcome.title" = "Dein Fangbuch";
+"q.welcome.title" = "Wie lang ist dein Fang?";
 "q.welcome.sub" = "Leg ein Maßband neben den Fisch und mach ein Foto. Finmetra nennt dir Art und Länge.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Tabellen gibt es für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen. Sie sind noch nicht am amtlichen Text bestätigt, der Weg dorthin steht immer dabei.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Dein erster Fang";
 "today.water" = "Gewässer: %@";
 "today.water.empty" = "Gewässer und Köder eintragen";
-"verdict.above" = "Über dem Schonmaß";
+"verdict.above" = "Laut Tabelle über dem Schonmaß";
 "verdict.checked" = "Mit dem amtlichen Text verglichen am %@, ohne Gewähr.";
 "verdict.noGuarantee" = "Ohne Gewähr, bitte amtlich prüfen.";
 "verdict.noSize" = "Kein Schonmaß in der Tabelle";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Schonzeit %@";
 "verdict.season.none" = "Keine Schonzeit in der Tabelle";
 "verdict.season.area" = "Schonzeit nur in bestimmten Gewässern";
-"verdict.unproven" = "Laut Tabelle für %@, noch nicht amtlich bestätigt.";
+"verdict.unproven" = "Tabelle %@, nicht amtlich bestätigt";
 "pay.yearly" = "Jährlich";
 "pay.monthly" = "Monatlich";
 "hero.example" = "Beispiel";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
 "verdict.noRules" = "Kein Schonmaß, keine Schonzeit";
 "verdict.noSize.short" = "Kein Schonmaß";
-"verdict.above.guess" = "Wohl über dem Schonmaß";
-"verdict.guess.note" = "Nur geschätzt, vor dem Mitnehmen nachmessen.";
+"verdict.above.guess" = "Geschätzt über dem Schonmaß";
+"verdict.guess.note" = "Vor dem Mitnehmen nachmessen.";
 "saved.before.short" = "Bisher %@";
 "saved.measured.short" = "Selbst gemessen und eingetragen";
 "paywall.benefit" = "Fotografieren statt tippen: Art und Länge trägt Finmetra für dich ein.";
+"verdict.above.club" = "Über dem Maß deiner eigenen Regel";
+"bite.sunrise" = "Sonnenaufgang %@";
+"bite.sunset" = "Sonnenuntergang %@";

@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Cuaderno";
-"q.welcome.title" = "Tu cuaderno de pesca";
+"q.welcome.title" = "¿Cuánto mide tu captura?";
 "q.welcome.sub" = "Pon una cinta métrica junto al pez y haz una foto. Finmetra te dice la especie y la longitud.";
 "q.state.title" = "¿Dónde sueles pescar?";
 "q.state.sub" = "Las normas cambian según la región. Hay tablas para Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia. Aún no están confirmadas con el texto oficial; siempre indicamos el enlace.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Tu primera captura";
 "today.water" = "Agua: %@";
 "today.water.empty" = "Anotar lugar y cebo";
-"verdict.above" = "Por encima de la talla mínima";
+"verdict.above" = "Según la tabla, por encima de la talla mínima";
 "verdict.checked" = "Comparado con el texto oficial el %@, sin garantía.";
 "verdict.noGuarantee" = "Sin garantía, compruébalo con la autoridad.";
 "verdict.noSize" = "Sin talla mínima en la tabla";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Veda %@";
 "verdict.season.none" = "Sin veda en la tabla";
 "verdict.season.area" = "Veda solo en ciertas aguas";
-"verdict.unproven" = "Según la tabla para %@, aún sin confirmación oficial.";
+"verdict.unproven" = "Tabla de %@, sin confirmación oficial";
 "pay.yearly" = "Anual";
 "pay.monthly" = "Mensual";
 "hero.example" = "Ejemplo";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "Sin veda el día de la captura (%@)";
 "verdict.noRules" = "Sin talla mínima ni veda";
 "verdict.noSize.short" = "Sin talla mínima";
-"verdict.above.guess" = "Probablemente por encima de la talla mínima";
-"verdict.guess.note" = "Solo es una estimación, mide antes de llevártelo.";
+"verdict.above.guess" = "Según la estimación, por encima de la talla mínima";
+"verdict.guess.note" = "Mide antes de llevártelo.";
 "saved.before.short" = "Antes: %@";
 "saved.measured.short" = "Medido y anotado por ti";
 "paywall.benefit" = "Una foto en vez de escribir: Finmetra anota la especie y la longitud por ti.";
+"verdict.above.club" = "Por encima de la talla de tu propia regla";
+"bite.sunrise" = "Amanecer %@";
+"bite.sunset" = "Atardecer %@";

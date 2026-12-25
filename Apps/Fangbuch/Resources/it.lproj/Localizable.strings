@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Diario";
-"q.welcome.title" = "Il tuo diario di pesca";
+"q.welcome.title" = "Quanto è lunga la tua cattura?";
 "q.welcome.sub" = "Metti un metro accanto al pesce e scatta una foto. Finmetra ti dice specie e lunghezza.";
 "q.state.title" = "Dove pesci di solito?";
 "q.state.sub" = "Le regole cambiano da regione a regione. Ci sono tabelle per Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia. Non sono ancora confermate sul testo ufficiale; il link è sempre indicato.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "La tua prima cattura";
 "today.water" = "Acqua: %@";
 "today.water.empty" = "Inserisci luogo ed esca";
-"verdict.above" = "Sopra la misura minima";
+"verdict.above" = "Secondo la tabella, sopra la misura minima";
 "verdict.checked" = "Confrontato con il testo ufficiale il %@, senza garanzia.";
 "verdict.noGuarantee" = "Senza garanzia, verifica presso l'autorità.";
 "verdict.noSize" = "Nessuna misura minima in tabella";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Divieto %@";
 "verdict.season.none" = "Nessun divieto nella tabella";
 "verdict.season.area" = "Divieto solo in certe acque";
-"verdict.unproven" = "Secondo la tabella (%@), non ancora confermato ufficialmente.";
+"verdict.unproven" = "Tabella %@, non confermata ufficialmente";
 "pay.yearly" = "Annuale";
 "pay.monthly" = "Mensile";
 "hero.example" = "Esempio";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "Nessun divieto il giorno della cattura (%@)";
 "verdict.noRules" = "Nessuna misura minima, nessun divieto";
 "verdict.noSize.short" = "Nessuna misura minima";
-"verdict.above.guess" = "Probabilmente sopra la misura minima";
-"verdict.guess.note" = "È solo una stima, misura prima di tenerlo.";
+"verdict.above.guess" = "Secondo la stima, sopra la misura minima";
+"verdict.guess.note" = "Misura prima di tenerlo.";
 "saved.before.short" = "Prima: %@";
 "saved.measured.short" = "Misurato e annotato da te";
 "paywall.benefit" = "Una foto invece di scrivere: Finmetra inserisce specie e lunghezza per te.";
+"verdict.above.club" = "Sopra la misura della tua regola";
+"bite.sunrise" = "Alba %@";
+"bite.sunset" = "Tramonto %@";

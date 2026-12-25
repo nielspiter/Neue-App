@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Carnet";
-"q.welcome.title" = "Ton carnet de pêche";
+"q.welcome.title" = "Quelle taille fait ta prise ?";
 "q.welcome.sub" = "Pose un mètre à côté du poisson et prends une photo. Finmetra te donne l'espèce et la longueur.";
 "q.state.title" = "Où pêches-tu d'habitude ?";
 "q.state.sub" = "Les règles varient selon la région. Il y a des tableaux pour la Bavière, le Bade-Wurtemberg, la Hesse, la Basse-Saxe et la Rhénanie-du-Nord-Westphalie. Ils ne sont pas encore confirmés par le texte officiel ; le lien vers celui-ci est toujours indiqué.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Ta première prise";
 "today.water" = "Plan d'eau : %@";
 "today.water.empty" = "Indiquer le lieu et l'appât";
-"verdict.above" = "Au-dessus de la taille minimale";
+"verdict.above" = "Selon le tableau, au-dessus de la taille minimale";
 "verdict.checked" = "Comparé au texte officiel le %@, sans garantie.";
 "verdict.noGuarantee" = "Sans garantie, vérifie auprès de l'autorité.";
 "verdict.noSize" = "Pas de taille minimale dans le tableau";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Fermeture du %@";
 "verdict.season.none" = "Pas de fermeture dans le tableau";
 "verdict.season.area" = "Fermeture seulement dans certains plans d'eau";
-"verdict.unproven" = "Selon le tableau (%@), pas encore confirmé officiellement.";
+"verdict.unproven" = "Tableau %@, non confirmé officiellement";
 "pay.yearly" = "Annuel";
 "pay.monthly" = "Mensuel";
 "hero.example" = "Exemple";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "Pas de fermeture le jour de la prise (%@)";
 "verdict.noRules" = "Ni taille minimale ni fermeture";
 "verdict.noSize.short" = "Pas de taille minimale";
-"verdict.above.guess" = "Sans doute au-dessus de la taille minimale";
-"verdict.guess.note" = "Simple estimation, mesure avant de le garder.";
+"verdict.above.guess" = "Selon l'estimation, au-dessus de la taille minimale";
+"verdict.guess.note" = "Mesure avant de le garder.";
 "saved.before.short" = "Avant : %@";
 "saved.measured.short" = "Mesuré et noté par toi";
 "paywall.benefit" = "Une photo au lieu de tout saisir : Finmetra note l'espèce et la longueur pour toi.";
+"verdict.above.club" = "Au-dessus de la taille de ta propre règle";
+"bite.sunrise" = "Lever du soleil %@";
+"bite.sunset" = "Coucher du soleil %@";

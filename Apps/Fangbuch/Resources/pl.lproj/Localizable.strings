@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Dziennik";
-"q.welcome.title" = "Twój dziennik wędkarski";
+"q.welcome.title" = "Jaką długość ma twoja ryba?";
 "q.welcome.sub" = "Połóż miarkę obok ryby i zrób zdjęcie. Finmetra poda gatunek i długość.";
 "q.state.title" = "Gdzie zwykle łowisz?";
 "q.state.sub" = "Przepisy różnią się w zależności od regionu. Tabele są dla Bawarii, Badenii-Wirtembergii, Hesji, Dolnej Saksonii i Nadrenii Północnej-Westfalii. Nie są jeszcze potwierdzone w tekście urzędowym; link do niego jest zawsze podany.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Twój pierwszy połów";
 "today.water" = "Łowisko: %@";
 "today.water.empty" = "Wpisz łowisko i przynętę";
-"verdict.above" = "Powyżej wymiaru ochronnego";
+"verdict.above" = "Według tabeli powyżej wymiaru ochronnego";
 "verdict.checked" = "Porównano z tekstem urzędowym %@, bez gwarancji.";
 "verdict.noGuarantee" = "Bez gwarancji, sprawdź w urzędzie.";
 "verdict.noSize" = "Brak wymiaru ochronnego w tabeli";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Okres ochronny %@";
 "verdict.season.none" = "Brak okresu ochronnego w tabeli";
 "verdict.season.area" = "Okres ochronny tylko na niektórych wodach";
-"verdict.unproven" = "Według tabeli (%@), jeszcze bez urzędowego potwierdzenia.";
+"verdict.unproven" = "Tabela: %@, bez urzędowego potwierdzenia";
 "pay.yearly" = "Rocznie";
 "pay.monthly" = "Miesięcznie";
 "hero.example" = "Przykład";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "W dniu połowu bez okresu ochronnego (%@)";
 "verdict.noRules" = "Bez wymiaru i okresu ochronnego";
 "verdict.noSize.short" = "Bez wymiaru ochronnego";
-"verdict.above.guess" = "Prawdopodobnie powyżej wymiaru ochronnego";
-"verdict.guess.note" = "To tylko szacunek, zmierz, zanim zabierzesz rybę.";
+"verdict.above.guess" = "Według szacunku powyżej wymiaru ochronnego";
+"verdict.guess.note" = "Zmierz, zanim zabierzesz rybę.";
 "saved.before.short" = "Dotąd: %@";
 "saved.measured.short" = "Zmierzone i zapisane przez Ciebie";
 "paywall.benefit" = "Zdjęcie zamiast wpisywania: Finmetra uzupełni gatunek i długość za Ciebie.";
+"verdict.above.club" = "Powyżej wymiaru z twojej własnej reguły";
+"bite.sunrise" = "Wschód słońca %@";
+"bite.sunset" = "Zachód słońca %@";

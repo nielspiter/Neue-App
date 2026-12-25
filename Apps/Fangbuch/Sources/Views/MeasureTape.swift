@@ -229,6 +229,7 @@ struct HangingFish: View {
     var namesMinimum = true
     /// Spanne der Schätzung, die zusätzlich zur eigenen Messung sichtbar bleibt (Nachmessen).
     var guess: ClosedRange<Double>? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let known = info.best ?? 0
@@ -249,14 +250,15 @@ struct HangingFish: View {
                     .offset(y: HangMath.zero + CGFloat(minSize) * scale - 0.75)
                 // Neben der kurzen Linie steht, was sie bedeutet, außer die Länge liegt fast auf derselben Höhe.
                 if namesMinimum, !fullMinimum, known <= 0 || abs(known - minSize) * Double(scale) > (isShort ? 14 : 60) {
+                    let room: CGFloat = typeSize.isAccessibilitySize ? 40 : 24
                     Text(T("board.a11y.min", CatchInsights.cm(minSize).glued))
                         .font(FangStyle.font(13, .semibold))
                         .foregroundStyle(below ? FangStyle.bad : FangStyle.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .frame(height: 24)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .frame(height: room)
                         .padding(.leading, short + 8)
                         .padding(.trailing, FangStyle.gutter)
-                        .offset(y: HangMath.zero + CGFloat(minSize) * scale - 12)
+                        .offset(y: HangMath.zero + CGFloat(minSize) * scale - room / 2)
                 }
             }
             if known > 0 {
@@ -360,14 +362,9 @@ struct CardLayout {
     /// Übliche Höhe des Lineals auf der Fangkarte.
     static let standard: CGFloat = 270
 
-    /// Was die Zahl umgibt: neben Art und Herkunft, oder allein am Lineal als Hauptsache der Fangkarte.
-    enum Look {
-        case beside, page
-
-        var head: CGFloat { self == .page ? 0 : CardPlan.head }
-        var measured: CGFloat { self == .page ? 68 : 64 }
-        var guessed: CGFloat { self == .page ? 56 : 48 }
-    }
+    /// Schriftgröße der Zahl.
+    static let measured: CGFloat = 64
+    static let guessed: CGFloat = 48
 
     let end: Double
     let tall: CGFloat
@@ -379,7 +376,7 @@ struct CardLayout {
     let numberSize: CGFloat
     let plan: CardPlan
 
-    init(picture: FishPicture, info: LengthInfo, minSize: Double, height: CGFloat, look: Look = .beside) {
+    init(picture: FishPicture, info: LengthInfo, minSize: Double, height: CGFloat) {
         let length = info.best ?? 0
         let top = TapeMath.top(length: length, range: info.span, minSize: minSize)
         // Höchstens so breit, dass die Worte daneben auch auf dem kleinsten iPhone Platz haben.
@@ -388,7 +385,7 @@ struct CardLayout {
         let start = HangMath.zero + CGFloat(info.span?.lowerBound ?? length) * scale
         let stop = HangMath.zero + CGFloat(info.span?.upperBound ?? length) * scale
         let line: CGFloat? = minSize > 0 ? HangMath.zero + CGFloat(minSize) * scale : nil
-        let size: CGFloat = info.span == nil ? look.measured : look.guessed
+        let size: CGFloat = info.span == nil ? Self.measured : Self.guessed
         end = top
         tall = ruler
         edge = HangMath.edge(length: length, scale: scale, ratio: picture.ratio)
@@ -396,17 +393,16 @@ struct CardLayout {
         high = stop
         minimum = line
         numberSize = size
-        plan = CardPlan(low: start, high: stop, minimum: line, number: size + 4, head: look.head)
+        plan = CardPlan(low: start, high: stop, minimum: line, number: size + 4)
     }
 }
 
-/// Der Fisch am Lineal, rechts daneben Länge und woher sie kommt, auf Wunsch darüber die Art: Fangkarte, Fang im Fangbuch, Bezahlseite.
+/// Der Fisch am Lineal, rechts daneben oben die Art, unten Länge, woher sie kommt und „Nachmessen“: Fangkarte, Fang im Fangbuch, Bezahlseite.
 struct HangingCard<Head: View>: View {
     let picture: FishPicture
     let info: LengthInfo
     var minSize: Double = 0
     var height: CGFloat = CardLayout.standard
-    var look: CardLayout.Look = .beside
     /// Woher die Länge kommt.
     let note: String
     /// Weg zum Nachmessen, `nil` = keiner.
@@ -414,11 +410,11 @@ struct HangingCard<Head: View>: View {
     @ViewBuilder let head: Head
 
     var body: some View {
-        let layout = CardLayout(picture: picture, info: info, minSize: minSize, height: height, look: look)
+        let layout = CardLayout(picture: picture, info: info, minSize: minSize, height: height)
         let left = max(layout.edge + 14, 170)
         ZStack(alignment: .topLeading) {
             HangingFish(picture: picture, info: info, minSize: minSize, top: layout.end, height: layout.tall,
-                        isShort: layout.high < look.head, fullMinimum: layout.plan.label != .none)
+                        isShort: layout.high < CardPlan.head, fullMinimum: layout.plan.label != .none)
             head
                 .padding(.top, 8)
                 .padding(.leading, left)
@@ -471,36 +467,29 @@ struct HangingCard<Head: View>: View {
         }
     }
 
-    /// Kurz und selbst gemessen: „Nachmessen“ passt neben die Zahl. Sonst steht es unter der Herkunft.
-    private var isBeside: Bool {
-        action != nil && info.span == nil && LengthLabel(info).number.count <= 2 && T("result.measure.action").count <= 10
-    }
-
     private func number(_ layout: CardLayout) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: 8) {
-            BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize).layoutPriority(1)
-            Spacer(minLength: 0)
-            if isBeside { link }
-        }
+        BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize)
     }
 
+    /// Herkunft und Knopf nebeneinander, sonst untereinander.
     private func under(_ layout: CardLayout) -> some View {
         let origin = Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
         return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
                 origin.lineLimit(1)
                 Spacer(minLength: 0)
-                if action != nil, !isBeside { link.fixedSize() }
+                if action != nil { button.fixedSize() }
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
                 origin.fixedSize(horizontal: false, vertical: true)
-                if action != nil, !isBeside { link }
+                if action != nil { button }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var link: some View {
+    /// Ein richtiger Knopf, denn erst gemessen zählt die Länge.
+    @ViewBuilder private var button: some View {
         if let action {
             Button(action: action) {
                 Text(T("result.measure.action"))
@@ -508,10 +497,10 @@ struct HangingCard<Head: View>: View {
                     .foregroundStyle(FangStyle.chartreuse)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .padding(.vertical, 13)
-                    .contentShape(Rectangle())
-                    // Tippfläche 44 Punkte, ohne die Zeilen darunter wegzuschieben.
-                    .padding(.vertical, -6)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(FangStyle.petrolSoft))
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -692,7 +681,7 @@ extension View {
 
 // MARK: - Mehrere Fische
 
-/// Ein Fisch in einer Reihe: Bild, Länge, Name und eine leise Zeile.
+/// Ein Fisch in einer Reihe: Bild, Länge, Name und leise Zeilen.
 struct ShelfItem: Identifiable {
     let id: String
     let picture: FishPicture
@@ -702,9 +691,11 @@ struct ShelfItem: Identifiable {
     let spoken: String
 }
 
-/// Fische im selben Maßstab nebeneinander, höchstens drei je Anschlag. Ihre Worte stehen auf einer Linie unter dem längsten.
+/// Fische im selben Maßstab nebeneinander, höchstens drei je Anschlag. Ihre Worte stehen auf einer Linie unter dem längsten. Antippen
+/// öffnet, wofür der Fisch steht; darum ist sein Name in Petrol.
 struct HangingShelves: View {
     let items: [ShelfItem]
+    let onOpen: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 393
 
@@ -714,7 +705,7 @@ struct HangingShelves: View {
     var body: some View {
         let large = typeSize.isAccessibilitySize
         let lengths = items.map { CGFloat($0.info.best ?? 0) }
-        let scale = min(3, 270 / max(lengths.max() ?? 0, 1))
+        let scale = min(3.4, 300 / max(lengths.max() ?? 0, 1))
         let fish = zip(items, lengths).map { $0.picture.ratio * $1 * scale }
         let room = width - HangMath.fish - FangStyle.gutter
         let rows = HangMath.shelves(fish, room: room, least: Self.least, spacing: Self.spacing, most: large ? 1 : 3)
@@ -734,13 +725,16 @@ struct HangingShelves: View {
             HangingScale(top: HangMath.shelfTop(longest), scale: scale, marks: range.map { items[$0].info.best ?? 0 })
             HStack(alignment: .top, spacing: Self.spacing) {
                 ForEach(range, id: \.self) { index in
-                    VStack(alignment: large ? .leading : .center, spacing: HangMath.air) {
-                        HungFish(picture: items[index].picture, length: CGFloat(items[index].info.best ?? 0) * scale)
-                            .frame(height: CGFloat(longest) * scale, alignment: .top)
-                        words(items[index], large: large)
+                    Button { onOpen(items[index].id) } label: {
+                        VStack(alignment: large ? .leading : .center, spacing: HangMath.air) {
+                            HungFish(picture: items[index].picture, length: CGFloat(items[index].info.best ?? 0) * scale)
+                                .frame(height: CGFloat(longest) * scale, alignment: .top)
+                            words(items[index], large: large)
+                        }
+                        .frame(width: large ? room : max(fish[index], Self.least) + min(extra, 40), alignment: large ? .leading : .center)
+                        .contentShape(Rectangle())
                     }
-                    .frame(width: large ? room : max(fish[index], Self.least) + min(extra, 40), alignment: large ? .leading : .center)
-                    .accessibilityElement(children: .ignore)
+                    .buttonStyle(.plain)
                     .accessibilityLabel(items[index].spoken)
                 }
             }
@@ -754,12 +748,12 @@ struct HangingShelves: View {
             BigNumber(number: LengthLabel(item.info).number, unit: T("table.cm"), size: 28)
             Text(item.name)
                 .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(FangStyle.ink)
+                .foregroundStyle(FangStyle.chartreuse)
                 .wholeWords(item.name)
             Text(item.detail)
                 .font(FangStyle.font(13))
                 .foregroundStyle(FangStyle.sub)
-                .lineLimit(large ? nil : 2)
+                .lineLimit(large ? nil : 3)
                 .minimumScaleFactor(0.8)
         }
         .multilineTextAlignment(large ? .leading : .center)

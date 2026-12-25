@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Logboek";
-"q.welcome.title" = "Jouw vislogboek";
+"q.welcome.title" = "Hoe lang is je vangst?";
 "q.welcome.sub" = "Leg een meetlint naast de vis en maak een foto. Finmetra noemt soort en lengte.";
 "q.state.title" = "Waar vis je meestal?";
 "q.state.sub" = "De regels verschillen per regio. Er zijn tabellen voor Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen. Ze zijn nog niet bevestigd aan de hand van de officiële tekst; de link daarnaartoe staat er altijd bij.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Je eerste vangst";
 "today.water" = "Water: %@";
 "today.water.empty" = "Water en aas invullen";
-"verdict.above" = "Boven de minimummaat";
+"verdict.above" = "Volgens de tabel boven de minimummaat";
 "verdict.checked" = "Vergeleken met de officiële tekst op %@, zonder garantie.";
 "verdict.noGuarantee" = "Zonder garantie, controleer het officieel.";
 "verdict.noSize" = "Geen minimummaat in de tabel";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Gesloten tijd %@";
 "verdict.season.none" = "Geen gesloten tijd in de tabel";
 "verdict.season.area" = "Gesloten tijd alleen in bepaalde wateren";
-"verdict.unproven" = "Volgens de tabel voor %@, nog niet officieel bevestigd.";
+"verdict.unproven" = "Tabel %@, niet officieel bevestigd";
 "pay.yearly" = "Jaarlijks";
 "pay.monthly" = "Maandelijks";
 "hero.example" = "Voorbeeld";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
 "verdict.noRules" = "Geen minimummaat, geen gesloten tijd";
 "verdict.noSize.short" = "Geen minimummaat";
-"verdict.above.guess" = "Waarschijnlijk boven de minimummaat";
-"verdict.guess.note" = "Alleen geschat, meet na voordat je hem meeneemt.";
+"verdict.above.guess" = "Naar schatting boven de minimummaat";
+"verdict.guess.note" = "Meet na voordat je hem meeneemt.";
 "saved.before.short" = "Hiervoor: %@";
 "saved.measured.short" = "Zelf gemeten en genoteerd";
 "paywall.benefit" = "Een foto in plaats van typen: Finmetra vult soort en lengte voor je in.";
+"verdict.above.club" = "Boven de maat van je eigen regel";
+"bite.sunrise" = "Zonsopkomst %@";
+"bite.sunset" = "Zonsondergang %@";

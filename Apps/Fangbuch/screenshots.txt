@@ -26,7 +26,7 @@ light
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-fangkarte-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 22-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-23-nachmessen-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-beisszeit-groesste-schrift -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -startTab bite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 24-heute-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13
 25-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotDate 2026-06-13 -shotScan YES -qaPhoto demo-forelle.jpg -shotOpen measured

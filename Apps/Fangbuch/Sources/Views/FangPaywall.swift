@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Bezahlseite: was das Foto liefert, also ein aus dem Foto geschätzter Fang (der letzte eigene, sonst ein beschriftetes Beispiel) am
 /// Lineal. Darunter ein Satz, zwei Preise als Zeilen, was abgebucht wird und ein Knopf. Ohne Antwort von Apple gibt es keinen Preis und
-/// keinen Kauf. Bei großer Schrift stehen die Preise gleich unter der Überschrift, das Bild entfällt.
+/// keinen Kauf. Bei großer Schrift stehen Überschrift, Preise und Bedingung im ersten Bild, der Knopf bleibt darunter stehen, das Bild entfällt.
 struct FangPaywall: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -37,6 +37,13 @@ struct FangPaywall: View {
         Group {
             if large {
                 ScrollView { largePage(plans, selected) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        VStack(spacing: 0) {
+                            Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                            buyButton(selected).padding(.horizontal, FangStyle.gutter).padding(.top, 10).padding(.bottom, 4)
+                        }
+                        .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+                    }
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
@@ -89,15 +96,22 @@ struct FangPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Große Schrift: Überschrift, Preise und Knopf zuerst, alles rollt.
+    /// Große Schrift: Überschrift, Preise und was abgebucht wird; der Knopf steht fest darunter.
     private func largePage(_ plans: [FangPlan], _ selected: FangPlan?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             head
             VStack(alignment: .leading, spacing: 0) {
-                planList(plans, selected).padding(.top, 14)
-                charge(selected).padding(.top, 14)
-                buyButton(selected).padding(.top, 16)
+                planList(plans, selected).padding(.top, 8)
+                charge(selected).padding(.top, 10)
                 promise.padding(.top, 20)
+                // Die Umrechnung auf den Monat steht bei großer Schrift hier statt in der Preiszeile.
+                if let selected {
+                    Text(selected.detail)
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                }
                 limits.padding(.top, 8)
                 links.padding(.top, 14)
             }
@@ -186,7 +200,7 @@ struct FangPaywall: View {
     @ViewBuilder private func charge(_ plan: FangPlan?) -> some View {
         if let plan {
             VStack(alignment: .leading, spacing: 4) {
-                Text(plan.charge).font(FangStyle.font(large ? 17 : 13))
+                Text(plan.charge).font(FangStyle.font(13))
                 if FangPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).font(FangStyle.axis(11)) }
             }
             .foregroundStyle(FangStyle.sub)
@@ -287,13 +301,15 @@ private struct PlanRow: View {
                         .font(FangStyle.font(17, isOn ? .semibold : .regular))
                         .monospacedDigit()
                         .foregroundStyle(FangStyle.ink)
+                        // Der Preis bleibt in einer Zeile, damit beide Tarife und der Knopf ins erste Bild passen.
+                        .lineLimit(1)
+                        .minimumScaleFactor(large ? 0.6 : 1)
                         .fixedSize(horizontal: !large, vertical: true)
-                    if large { detail }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, large ? 4 : 8)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
             .contentShape(Rectangle())

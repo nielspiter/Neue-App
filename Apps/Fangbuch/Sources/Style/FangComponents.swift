@@ -300,17 +300,39 @@ struct SeasonBand: View {
     }
 }
 
-/// Monatsbuchstaben über einem Schonzeit-Band.
+/// Monatsbuchstaben über den Schonzeit-Bändern. Darunter steht „Heute“ genau über den Strichen, die den Tag in jedem Band zeigen.
 struct MonthInitialsRow: View {
+    /// Lage von heute in Monaten (0 bis 12), wie in `SeasonBand`.
+    var today: Double? = nil
+    @State private var width: CGFloat = 353
+    @State private var word: CGFloat = 0
+
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(SeasonBandMath.monthInitials.enumerated()), id: \.offset) { _, initial in
-                Text(initial)
-                    .font(FangStyle.axis(12))
-                    .foregroundStyle(FangStyle.sub)
-                    .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 0) {
+                ForEach(Array(SeasonBandMath.monthInitials.enumerated()), id: \.offset) { _, initial in
+                    Text(initial)
+                        .font(FangStyle.axis(12))
+                        .foregroundStyle(FangStyle.sub)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            if let today {
+                let x = CGFloat(min(max(today / 12, 0), 1)) * width
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("tab.today"))
+                        .font(FangStyle.axis(12))
+                        .foregroundStyle(FangStyle.ink)
+                        .fixedSize()
+                        .readsWidth($word)
+                        // Im Januar und Dezember bleibt das Wort im Seitenrand.
+                        .offset(x: min(max(x - word / 2, 0), max(width - word, 0)))
+                    Rectangle().fill(FangStyle.ink).frame(width: 2, height: 6).offset(x: min(max(x - 1, 0), width - 2))
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .readsWidth($width)
         .accessibilityHidden(true)
     }
 }

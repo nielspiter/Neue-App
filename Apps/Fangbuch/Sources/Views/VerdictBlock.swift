@@ -8,7 +8,7 @@ struct VerdictText: Equatable {
     enum Tone: Equatable { case ink, warn, bad }
 
     let title: String
-    /// Vorbehalt der Schätzung, wenn sie ganz über dem Schonmaß liegt.
+    /// Was nach einer Schätzung zu tun ist, die ganz über dem Schonmaß liegt. Dass sie eine ist, sagt schon der Titel.
     let caveat: String?
     /// „Mindestens 26 cm in Bayern“; fällt weg, wo das Schonmaß schon am Lineal steht.
     let detail: String
@@ -21,6 +21,8 @@ struct VerdictText: Equatable {
     let checked: String?
     /// Der letzte Satz: verglichen am, noch nicht bestätigt oder ohne Gewähr. Er steht immer da.
     let source: String
+    /// `detail` erklärt das Urteil („Tippe auf den Namen …“) statt das Maß zu nennen: Dann gehört es direkt unter den Titel.
+    let explains: Bool
 
     init(outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date, now: Date = FangClock.now) {
         let rule = outcome.rule
@@ -28,6 +30,7 @@ struct VerdictText: Equatable {
         let isClub = outcome.areaNote == "club.applied"
         let proof = outcome.unproven || rule == nil ? nil : RulesTables.table(for: region)?.proof(for: judged)?.checked
         checked = proof
+        explains = rule == nil || outcome.verdict == .confirmSpecies || outcome.verdict == .checkArea
         if let proof {
             source = T("verdict.checked", proof)
         } else {
@@ -83,7 +86,7 @@ struct VerdictText: Equatable {
                 return
             }
             if case .measured = length {
-                (title, detail, season, tone) = (answer(T("verdict.above")), limit, range, .ink)
+                (title, detail, season, tone) = (answer(T(isClub ? "verdict.above.club" : "verdict.above")), limit, range, .ink)
             } else {
                 (title, detail, season, tone) = (Verdict.measure.title, limit, line, .ink)
             }
@@ -101,15 +104,6 @@ struct VerdictText: Equatable {
             (title, detail, season, tone) = (outcome.verdict.title, region.title, nil, .bad)
         case .confirmSpecies, .checkArea:
             (title, detail, season, tone) = (outcome.verdict.title, outcome.verdict.detail, isClub ? nil : range, .warn)
-        }
-    }
-
-    /// Sagt schon der Titel, dass an diesem Tag keine Schonzeit ist? Dann darf die Zeile mit den Daten auf kurzen Seiten entfallen: Das Blatt
-    /// mit der ganzen Regel nennt sie. Gilt die Schonzeit nur in bestimmten Gewässern, bleibt die Zeile immer stehen.
-    var titleNamesNoSeason: Bool {
-        guard season != T("verdict.season.area") else { return false }
-        return ["verdict.above", "verdict.above.guess", "verdict.noSize.short"].contains { key in
-            title == T("verdict.season.today.none", T(key)) || title == T("verdict.season.day.none", T(key))
         }
     }
 
@@ -173,25 +167,23 @@ struct VerdictText: Equatable {
     }
 }
 
-/// Das Urteil ohne Kasten: Titel, Maß, Schonzeit und wie sicher das ist. Antippen öffnet die ganze Regel mit der amtlichen Stelle.
+/// Das Urteil ohne Kasten: Titel, Maß, Schonzeit und die Quelle in einer Zeile. Antippen öffnet die ganze Regel mit der amtlichen Stelle.
 struct VerdictBlock: View {
+    /// Auf der Fangkarte steht die Antwort über dem Lineal, Schonzeit und Quelle stehen darunter.
+    enum Part { case all, answer, facts }
+
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: VerdictText
     /// Das Schonmaß steht schon am Lineal darüber.
     var hidesSize = false
-    /// Ohne die Daten der Schonzeit, wenn der Titel schon sagt, dass keine ist (Fangkarte).
-    var isBrief = false
+    var part = Part.all
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(text.title)
-                    .font(FangStyle.font(24, .semibold))
-                    .foregroundStyle(text.color)
-                    .wholeWords(text.title, lines: 3)
-                    .fixedSize(horizontal: false, vertical: true)
-                details
+                if part != .facts { answer }
+                if part != .answer { facts }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .multilineTextAlignment(.leading)
@@ -203,40 +195,53 @@ struct VerdictBlock: View {
         .accessibilityHint(T("verdict.rule"))
     }
 
-    @ViewBuilder private var details: some View {
-        if let caveat = text.caveat {
-            Text(caveat)
-                .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        if !text.detail.isEmpty, !hidesSize { line(text.detail, 17) }
-        if let season = text.season, !(isBrief && text.titleNamesNoSeason) { line(season, 15) }
+    @ViewBuilder private var answer: some View {
+        Text(text.title)
+            .font(FangStyle.font(22, .semibold))
+            .foregroundStyle(text.color)
+            .wholeWords(text.title, lines: typeSize.isAccessibilitySize ? 4 : 3)
+            .fixedSize(horizontal: false, vertical: true)
+        if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
+        if text.explains, !text.detail.isEmpty { line(text.detail, 15) }
+    }
+
+    @ViewBuilder private var facts: some View {
+        if !text.explains, !text.detail.isEmpty, !hidesSize { line(text.detail, 15) }
+        if let season = text.season { line(season, 15) }
         ForEach(text.notes, id: \.self) { note in line(note, 15) }
         if typeSize.isAccessibilitySize {
-            line(text.source, 13, FangStyle.sub).padding(.top, 2)
+            source.padding(.top, 2)
             link.padding(.top, 2)
         } else {
-            // Der Weg zur amtlichen Stelle steht neben dem Vorbehalt.
-            HStack(alignment: .center, spacing: 12) {
-                line(text.source, 13, FangStyle.sub).frame(maxWidth: 215, alignment: .leading)
-                Spacer(minLength: 0)
-                link.layoutPriority(1)
+            // Die Quelle und der Weg zum Amt in einer Zeile; reicht der Platz nicht, darunter.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    source.lineLimit(1)
+                    Spacer(minLength: 0)
+                    link.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    source
+                    link
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 2)
         }
     }
 
-    private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink) -> some View {
+    private var source: some View { line(text.source, 13, FangStyle.sub) }
+
+    private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink, weight: Font.Weight = .regular) -> some View {
         Text(words)
-            .font(FangStyle.font(size))
+            .font(FangStyle.font(size, weight))
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var link: some View {
         Text(T("verdict.rule"))
-            .font(FangStyle.font(15, .semibold))
+            .font(FangStyle.font(13, .semibold))
             .foregroundStyle(FangStyle.chartreuse)
     }
 }

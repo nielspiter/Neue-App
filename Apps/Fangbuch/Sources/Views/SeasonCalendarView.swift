@@ -94,7 +94,7 @@ struct SeasonCalendarView: View {
     private func group(_ title: String?, _ rows: [Row]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let title { FangLabel(title).padding(.bottom, 8) }
-            MonthInitialsRow()
+            MonthInitialsRow(today: SeasonBandMath.middle(MonthDay(date: now)))
             LazyVStack(spacing: 0) {
                 ForEach(rows) { line($0) }
             }

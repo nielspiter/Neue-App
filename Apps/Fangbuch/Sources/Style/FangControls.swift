@@ -2,19 +2,20 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Runder Knopf oben (Schließen, Zurück, Kamera), 44 pt groß. Er liegt nie auf einem Foto.
+/// Runder Knopf oben (Schließen, Zurück), 44 pt groß. Auf einem Foto immer hell.
 struct FangCircleButton: View {
     let symbol: String
     let label: String
+    var onPhoto = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(FangStyle.ink)
+                .foregroundStyle(onPhoto ? Color(red: 0.043, green: 0.043, blue: 0.047) : FangStyle.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(FangStyle.shade))
+                .background(Circle().fill(onPhoto ? Color.white.opacity(0.92) : FangStyle.shade))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -23,20 +24,41 @@ struct FangCircleButton: View {
     }
 }
 
-/// Titel eines Reiters, rechts leise die Kamera. Der volle Knopf „Fang fotografieren“ steht nur auf „Heute“, dort ist er die Hauptsache.
+/// Titel eines Reiters, rechts leise der beschriftete Kameraknopf. Der volle Knopf „Fang fotografieren“ steht nur auf „Heute“, dort ist er
+/// die Hauptsache. Bei großer Schrift bleibt neben dem Titel nur Platz für das Zeichen, langes Drücken zeigt das Wort groß.
 struct FangTabTitle: View {
     let text: String
     var subtitle: String? = nil
     let onScan: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             FangTitle(text: text, subtitle: subtitle, size: 28)
-            FangCircleButton(symbol: "camera", label: T("scan.button")) {
-                Haptics.tap()
-                onScan()
+            if typeSize.isAccessibilitySize {
+                FangCircleButton(symbol: "camera", label: T("scan.button"), action: scan)
+            } else {
+                Button(action: scan) {
+                    HStack(spacing: 7) {
+                        Image(systemName: "camera").font(.system(size: 15, weight: .semibold))
+                        Text(T("scan.short")).font(FangStyle.font(15, .semibold)).lineLimit(1)
+                    }
+                    .foregroundStyle(FangStyle.chartreuse)
+                    .padding(.horizontal, 15)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(FangStyle.petrolSoft))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+                .accessibilityLabel(T("scan.button"))
             }
         }
+    }
+
+    private func scan() {
+        Haptics.tap()
+        onScan()
     }
 }
 
@@ -288,6 +310,11 @@ enum PageFit {
         page > 0 && content > 0 && content + actions + gap > page + 0.5
     }
 
+    /// Bei großer Schrift rollen die Knöpfe sonst mit. Bleiben sie unten stehen, dürfen sie höchstens ein Fünftel der Seite nehmen.
+    static func holds(actions: CGFloat, page: CGFloat) -> Bool {
+        actions > 0 && page > 0 && actions + gap <= page * 0.2
+    }
+
     /// `true`: Die Seite ist gerollt und reicht noch unter die Knöpfe. Oben angekommen und am Ende nicht.
     static func passes(top: CGFloat, bottom: CGFloat, room: CGFloat) -> Bool {
         room > 0 && top < -1 && bottom > room + 1
@@ -295,11 +322,11 @@ enum PageFit {
 }
 
 extension View {
-    /// Merkt sich die Höhe dieser Ansicht.
-    func readsHeight(_ height: Binding<CGFloat>) -> some View {
+    /// Merkt sich die Höhe dieser Ansicht, auf Wunsch mit dem Rand unter der Statusleiste.
+    func readsHeight(_ height: Binding<CGFloat>, withTopInset: Bool = false) -> some View {
         background {
             GeometryReader { geo in
-                let value = geo.size.height
+                let value = geo.size.height + (withTopInset ? geo.safeAreaInsets.top : 0)
                 Color.clear
                     .onAppear { height.wrappedValue = value }
                     .onChange(of: value) { _, new in height.wrappedValue = new }
@@ -313,6 +340,10 @@ extension View {
 /// Verweis (`moreTitle`) führt hin.
 struct FangActionPage<Content: View, Actions: View, More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Foto bis unter die Statusleiste.
+    var bleeds = false
+    /// Der Hauptknopf bleibt auch bei großer Schrift im ersten Bild stehen.
+    var holds = false
     /// Verweis auf den Teil darunter; `nil` = es gibt keinen.
     var moreTitle: String? = nil
     @ViewBuilder let content: Content
@@ -327,7 +358,9 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
     private static var space: String { "fangActionPage" }
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize || PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight)
+        let rolls = typeSize.isAccessibilitySize
+            ? !(holds && PageFit.holds(actions: actionsHeight, page: pageHeight))
+            : PageFit.rolls(content: contentHeight, actions: actionsHeight, page: pageHeight)
         let room = rolls ? 0 : max(pageHeight - actionsHeight - PageFit.gap, 0)
         ScrollViewReader { proxy in
             ScrollView {
@@ -360,6 +393,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
             .coordinateSpace(.named(Self.space))
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: bleeds ? .top : [])
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !rolls {
                     VStack(spacing: 0) {
@@ -370,7 +404,7 @@ struct FangActionPage<Content: View, Actions: View, More: View>: View {
                 }
             }
         }
-        .readsHeight($pageHeight)
+        .readsHeight($pageHeight, withTopInset: bleeds)
         .background(FangStyle.paper.ignoresSafeArea())
     }
 

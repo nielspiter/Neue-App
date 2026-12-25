@@ -9,16 +9,19 @@ enum ExampleCatch {
     static var picture: FishPicture { .drawing(.of(species)) }
 }
 
-/// Erste Seite: So liegt der Fisch im Foto, daneben das Maßband, darunter das Ergebnis. Dann steht kurz, was mit den Daten geschieht;
-/// „Mehr dazu“ klappt alles auf.
+/// Erste Seite: Der Beispielfisch liegt über die ganze Breite am Lineal, die geschätzte Spanne geht als Band durch Schwanz und Skala,
+/// darunter steht sie groß. Dann steht kurz, was mit den Daten geschieht; „Mehr dazu“ klappt alles auf.
 struct WelcomeHero: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsAll = false
+    /// Seitenrand der Begrüßung im Kern.
+    private static let side: CGFloat = 24
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
-                ExampleShot()
+                // Das Lineal läuft wie überall in der App bis an beide Bildschirmränder; der Kern lässt hier 24 Punkte Rand.
+                ExampleRuler().padding(.horizontal, -Self.side)
                 words
             }
             .accessibilityElement(children: .combine)
@@ -48,7 +51,7 @@ struct WelcomeHero: View {
             }
             if !large { Spacer(minLength: 0) }
             VStack(alignment: large ? .leading : .trailing, spacing: 0) {
-                BigNumber(number: LengthLabel(ExampleCatch.info).number, unit: T("table.cm"), size: 44)
+                BigNumber(number: LengthLabel(ExampleCatch.info).number, unit: T("table.cm"), size: 56)
                 Text(T("hero.length"))
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
@@ -59,89 +62,36 @@ struct WelcomeHero: View {
     }
 }
 
-/// Der Fisch im Sucher, an einem Maßband von 0 bis 40 cm. Die geschätzte Spanne ist auf dem Band getönt.
-private struct ExampleShot: View {
-    /// Ende des Maßbands in cm.
-    private static let end: CGFloat = 40
-    /// Rand links und rechts vom Nullstrich und vom letzten Strich.
-    private static let side: CGFloat = 18
-    private static let band: CGFloat = 30
+/// Der Beispielfisch am liegenden Lineal, die geschätzte Spanne als helles Band.
+private struct ExampleRuler: View {
+    @State private var width: CGFloat = 393
+
+    /// Luft zwischen Fisch und Lineal, wie beim Eintragen von Hand.
+    private static let air: CGFloat = 10
 
     var body: some View {
         let picture = ExampleCatch.picture
-        GeometryReader { geo in
-            let scale = (geo.size.width - Self.side * 2) / Self.end
-            let length = CGFloat(ExampleCatch.info.best ?? 0) * scale
-            VStack(alignment: .leading, spacing: 4) {
+        let info = ExampleCatch.info
+        let top = TapeMath.top(length: info.best ?? 0, range: info.span)
+        let scale = LyingMath.scale(width: width, top: top, ratio: picture.ratio, tallest: 190)
+        let length = CGFloat(info.best ?? 0) * scale
+        VStack(spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                if let span = info.span {
+                    Rectangle().fill(FangStyle.band)
+                        .frame(width: CGFloat(span.upperBound - span.lowerBound) * scale)
+                        .padding(.leading, FangStyle.gutter + CGFloat(span.lowerBound) * scale)
+                }
                 FishImage(picture: picture)
                     .frame(width: length, height: length * picture.ratio)
-                    .padding(.leading, Self.side)
-                Tape(scale: scale, side: Self.side, span: ExampleCatch.info.span)
-                    .frame(height: Self.band)
-                    .padding(.horizontal, 8)
+                    .padding(.leading, FangStyle.gutter)
+                    .padding(.bottom, Self.air)
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .frame(maxWidth: .infinity, alignment: .bottomLeading)
+            .frame(height: length * picture.ratio + Self.air * 2, alignment: .bottomLeading)
+            LyingScale(top: top, scale: scale)
         }
-        // Breite zu Höhe wie der Ausschnitt eines Fotos.
-        .aspectRatio(345.0 / 268.0, contentMode: .fit)
-        .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay { Corners().stroke(FangStyle.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).padding(12) }
+        .readsWidth($width)
         .accessibilityHidden(true)
-    }
-
-    /// Weißes Maßband, im Hellen wie im Dunkeln gleich.
-    private struct Tape: View {
-        let scale: CGFloat
-        let side: CGFloat
-        let span: ClosedRange<Double>?
-
-        var body: some View {
-            let copy = self
-            return Canvas { context, size in copy.draw(&context, size) }
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 2, style: .continuous))
-                .shadow(color: .black.opacity(0.18), radius: 1.5, y: 1)
-        }
-
-        /// Das Band beginnt 8 Punkte neben dem Bildrand.
-        private func x(_ cm: CGFloat) -> CGFloat { side - 8 + cm * scale }
-
-        private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
-            let tick = Color(red: 0.43, green: 0.47, blue: 0.51)
-            if let span {
-                let low = x(CGFloat(span.lowerBound))
-                let tinted = CGRect(x: low, y: 0, width: x(CGFloat(span.upperBound)) - low, height: size.height)
-                context.fill(Path(tinted), with: .color(Color(red: 0.81, green: 0.90, blue: 0.91)))
-            }
-            for cm in 0...Int(ExampleShot.end) {
-                let tall: CGFloat = cm % 10 == 0 ? 11 : (cm % 5 == 0 ? 8 : 5)
-                let left = x(CGFloat(cm))
-                context.fill(Path(CGRect(x: left - 0.5, y: 0, width: 1, height: tall)), with: .color(tick))
-                if cm % 10 == 0, cm > 0 {
-                    let label = Text(Double(cm).whole).font(.system(size: 12, weight: .semibold).monospacedDigit())
-                        .foregroundColor(Color(red: 0.24, green: 0.28, blue: 0.32))
-                    // Die letzte Zahl bleibt auf dem Band.
-                    context.draw(label, at: CGPoint(x: min(left, size.width - 9), y: 20), anchor: .center)
-                }
-            }
-        }
-    }
-
-    /// Vier Sucherecken.
-    private struct Corners: Shape {
-        func path(in rect: CGRect) -> Path {
-            let arm: CGFloat = 24
-            let round: CGFloat = 8
-            var path = Path()
-            let ends: [(x: CGFloat, y: CGFloat, h: CGFloat, v: CGFloat)] = [
-                (rect.minX, rect.minY, 1, 1), (rect.maxX, rect.minY, -1, 1), (rect.maxX, rect.maxY, -1, -1), (rect.minX, rect.maxY, 1, -1)
-            ]
-            for (x, y, h, v) in ends {
-                path.move(to: CGPoint(x: x, y: y + v * arm))
-                path.addLine(to: CGPoint(x: x, y: y + v * round))
-                path.addQuadCurve(to: CGPoint(x: x + h * round, y: y), control: CGPoint(x: x, y: y))
-                path.addLine(to: CGPoint(x: x + h * arm, y: y))
-            }
-            return path
-        }
     }
 }

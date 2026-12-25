@@ -74,10 +74,10 @@ struct BiteView: View {
         }
     }
 
-    /// „Jeder Punkt ist ein Fang. Grau ist Nacht, 21:14 bis 05:13. Gezählt …“
+    /// „Jeder Punkt ist ein Fang. Gezählt …“ Sonnenaufgang und -untergang stehen am Bild, nur bei großer Schrift hier.
     private func legend(_ sun: (rise: Double, set: Double)?) -> String {
         var parts = [T("bite.legend")]
-        if let sun { parts.append(T("bite.night.range", SunTimes.label(sun.set, on: now), SunTimes.label(sun.rise, on: now))) }
+        if let sun, typeSize.isAccessibilitySize { parts.append(T("bite.night.range", SunTimes.label(sun.set, on: now), SunTimes.label(sun.rise, on: now))) }
         return (parts + [T("bite.honest")]).joined(separator: " ")
     }
 
@@ -175,7 +175,7 @@ enum BiteLanes {
 }
 
 /// Der Tag als Lineal von 0 bis 24 Uhr, darunter je Art eine Zeile: links Fisch und Name, rechts ein Punkt je Fang genau auf seiner Uhrzeit.
-/// Grau ist Nacht (Sonnenauf- und -untergang auf dem iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
+/// Grau ist Nacht, darunter stehen Sonnenauf- und -untergang (auf dem iPhone gerechnet), getönt die beste eigene Zeit, die gestrichelte Linie ist jetzt.
 struct BiteClock: View {
     /// Fänge je Stunde (24 Werte), für die Ansage.
     let counts: [Int]
@@ -188,8 +188,8 @@ struct BiteClock: View {
     private static let scale: CGFloat = 32
     private static let air: CGFloat = 4
     private static let dot: CGFloat = 5
-    /// Unter der Fläche steht „Jetzt“, auf dem Grund, damit keine Schrift über eine Farbkante läuft.
-    private static let caption: CGFloat = 24
+    /// Zeile unter der Fläche, auf dem Grund, damit keine Schrift über eine Farbkante läuft: zuerst die Sonne, dann „Jetzt“.
+    private static let caption: CGFloat = 20
 
     private var nowHour: Double { DayLine.position(now) * 24 }
 
@@ -201,6 +201,11 @@ struct BiteClock: View {
         var name: CGFloat { isLarge ? 22 : 13 }
         /// Mitte der Punkte in ihrer Zeile.
         var middle: CGFloat { isLarge ? 46 : 23 }
+        /// Halbe Höhe der Tönung um die Punkte; `nil` = eine Fläche über alle Zeilen. Bei großer Schrift steht der Name über seinem Streifen
+        /// auf Weiß, sonst liefe er über die Farbkante.
+        var strip: CGFloat? { isLarge ? 13 : nil }
+        /// Zeilen unter der Fläche.
+        let captions: Int
 
         func x(_ hour: Double, _ width: CGFloat) -> CGFloat {
             left + CGFloat(min(max(hour / 24, 0), 1)) * (width - FangStyle.gutter - left)
@@ -208,7 +213,8 @@ struct BiteClock: View {
     }
 
     var body: some View {
-        let frame = Frame(isLarge: typeSize.isAccessibilitySize)
+        let large = typeSize.isAccessibilitySize
+        let frame = Frame(isLarge: large, captions: large || sun == nil ? 1 : 2)
         let copy = self
         ZStack(alignment: .topLeading) {
             Canvas { context, size in copy.draw(&context, size, frame) }
@@ -218,10 +224,16 @@ struct BiteClock: View {
             .padding(.top, Self.scale + Self.air)
             .padding(.leading, FangStyle.gutter)
         }
-        .frame(height: Self.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption)
+        .frame(height: Self.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption * CGFloat(frame.captions) + 4)
         .accessibilityElement(children: .ignore)
         // Wie im Bild: keine „beste Zeit“ unter fünf Fängen, auch nicht beim Vorlesen.
-        .accessibilityLabel(Self.accessibilityText(counts))
+        .accessibilityLabel(([Self.accessibilityText(counts)] + (frame.isLarge ? [] : sunWords)).joined(separator: " "))
+    }
+
+    /// „Sonnenaufgang 05:13“, „Sonnenuntergang 21:14“
+    private var sunWords: [String] {
+        guard let sun else { return [] }
+        return [T("bite.sunrise", SunTimes.label(sun.rise, on: now)), T("bite.sunset", SunTimes.label(sun.set, on: now))]
     }
 
     /// Fisch und Name einer Zeile. Feste Schriftgrößen: Die Zeilen sind so hoch wie das Bild daneben, vorgelesen wird das Ganze.
@@ -242,9 +254,15 @@ struct BiteClock: View {
     private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ frame: Frame) {
         let width = size.width
         let top = Self.scale
-        let ground = size.height - Self.caption
+        let ground = size.height - Self.caption * CGFloat(frame.captions) - 4
         func area(_ from: Double, _ to: Double) -> Path {
-            Path(CGRect(x: frame.x(from, width), y: top, width: frame.x(to, width) - frame.x(from, width), height: ground - top))
+            let left = frame.x(from, width), wide = frame.x(to, width) - frame.x(from, width)
+            guard let strip = frame.strip else { return Path(CGRect(x: left, y: top, width: wide, height: ground - top)) }
+            var path = Path()
+            for index in lanes.indices {
+                path.addRect(CGRect(x: left, y: middle(index, frame) - strip, width: wide, height: strip * 2))
+            }
+            return path
         }
         if let sun {
             context.fill(area(0, sun.rise), with: .color(FangStyle.shade))
@@ -266,14 +284,36 @@ struct BiteClock: View {
             let left = frame.x(span.lowerBound, width)
             context.fill(Path(CGRect(x: left, y: top - 4, width: frame.x(span.upperBound, width) - left, height: 4)), with: .color(FangStyle.ink))
         }
-        drawNow(&context, at: frame.x(nowHour, width), width: width, top: top, ground: ground)
+        drawNow(&context, at: frame.x(nowHour, width), width: width, top: top, ground: ground, frame)
+        if frame.captions > 1, let sun { drawSun(&context, sun, width: width, y: ground + 13, frame) }
         drawDots(&context, width: width, frame)
+    }
+
+    /// Mitte der Punkte einer Zeile.
+    private func middle(_ index: Int, _ frame: Frame) -> CGFloat {
+        Self.scale + Self.air + CGFloat(index) * frame.row + frame.middle
+    }
+
+    /// Links endet das Wort am Sonnenaufgang, rechts beginnt es am Untergang oder steht am Seitenrand. Auf eigenem Grund, damit die
+    /// Linie „Jetzt“ nicht hindurchläuft.
+    private func drawSun(_ context: inout GraphicsContext, _ sun: (rise: Double, set: Double), width: CGFloat, y: CGFloat, _ frame: Frame) {
+        let words = sunWords.map { context.resolve(Text($0).font(.system(size: 13)).foregroundColor(FangStyle.sub)) }
+        guard words.count == 2 else { return }
+        let sizes = words.map { $0.measure(in: CGSize(width: width, height: 40)) }
+        let left = max(frame.x(sun.rise, width) - sizes[0].width, FangStyle.gutter)
+        let right = min(frame.x(sun.set, width), width - FangStyle.gutter - sizes[1].width)
+        // In sehr langen Sprachen und kurzen Nächten rückt das rechte Wort nur so weit, wie Platz ist.
+        for (word, x, size) in [(words[0], left, sizes[0]), (words[1], max(right, left + sizes[0].width + 8), sizes[1])] {
+            let place = CGRect(x: x, y: y - size.height / 2, width: size.width, height: size.height)
+            context.fill(Path(place.insetBy(dx: -3, dy: 0)), with: .color(FangStyle.paper))
+            context.draw(word, in: place)
+        }
     }
 
     /// Je Fang ein Punkt mit hellem Rand, so bleiben auch dicht beieinander liegende zählbar.
     private func drawDots(_ context: inout GraphicsContext, width: CGFloat, _ frame: Frame) {
         for (index, lane) in lanes.enumerated() {
-            let y = Self.scale + Self.air + CGFloat(index) * frame.row + frame.middle
+            let y = middle(index, frame)
             var last: (x: CGFloat, lift: CGFloat)?
             for hour in lane.hours {
                 let x = frame.x(hour, width)
@@ -290,15 +330,24 @@ struct BiteClock: View {
     }
 
     /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort.
-    private func drawNow(_ context: inout GraphicsContext, at x: CGFloat, width: CGFloat, top: CGFloat, ground: CGFloat) {
+    private func drawNow(_ context: inout GraphicsContext, at x: CGFloat, width: CGFloat, top: CGFloat, ground: CGFloat, _ frame: Frame) {
         var line = Path()
-        line.move(to: CGPoint(x: x, y: top))
-        line.addLine(to: CGPoint(x: x, y: ground + 3))
+        let word = ground + 13 + Self.caption * CGFloat(frame.captions - 1)
+        if let strip = frame.strip {
+            // Nur in den Streifen, nicht durch die Namen.
+            for index in lanes.indices {
+                line.move(to: CGPoint(x: x, y: middle(index, frame) - strip))
+                line.addLine(to: CGPoint(x: x, y: middle(index, frame) + strip))
+            }
+        } else {
+            line.move(to: CGPoint(x: x, y: top))
+            line.addLine(to: CGPoint(x: x, y: word - 10))
+        }
         context.stroke(line, with: .color(FangStyle.ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
         let label = context.resolve(Text(T("bite.now")).font(.system(size: 13)).foregroundColor(FangStyle.ink))
         // Kurz vor und nach Mitternacht bleibt das Wort ganz im Bild.
         let half = label.measure(in: CGSize(width: width, height: 40)).width / 2 + 4
-        context.draw(label, at: CGPoint(x: min(max(x, half), max(width - half, half)), y: ground + 13))
+        context.draw(label, at: CGPoint(x: min(max(x, half), max(width - half, half)), y: word))
     }
 
     static func accessibilityText(_ counts: [Int]) -> String {
@@ -335,7 +384,7 @@ struct SeasonBandTable: View {
                 .accessibilityAddTraits(.isHeader)
             if let table {
                 let today = SeasonBandMath.middle(MonthDay(date: now))
-                MonthInitialsRow()
+                MonthInitialsRow(today: today)
                 VStack(spacing: 14) {
                     ForEach(Self.species(table: table, targets: targets), id: \.self) { species in
                         row(species: species, rule: table.rule(for: species), proven: table.proof(for: species) != nil,

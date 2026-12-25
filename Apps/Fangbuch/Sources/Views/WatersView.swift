@@ -3,10 +3,11 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: Je Gewässer hängt der längste selbst gemessene Fisch am Lineal, darunter die Gewässer als Zeilen mit Arten,
-/// bestem Köder und Zahl der Fänge. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“: Je Gewässer hängt der längste selbst gemessene Fisch am Lineal, darunter Name, Art und Zahl der Fänge. Jedes
+/// Gewässer steht nur einmal da: Als Zeile folgen nur die ohne gemessenen Fisch. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @State private var opened: WaterStat?
     let onScan: () -> Void
 
     private var stats: [WaterStat] { CatchInsights.waterStats(catches) }
@@ -23,13 +24,14 @@ struct WatersView: View {
                     } else {
                         let longest = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, WaterStat.longest(catches, at: $0.id)) })
                         let fish = stats.compactMap { stat in (longest[stat.id] ?? nil).map { shelfItem(stat, $0) } }
-                        if !fish.isEmpty { HangingShelves(items: fish).padding(.bottom, 14) }
+                        let rest = stats.filter { (longest[$0.id] ?? nil) == nil }
+                        if !fish.isEmpty {
+                            HangingShelves(items: fish) { id in opened = stats.first { $0.id == id } }.padding(.bottom, 14)
+                        }
                         VStack(alignment: .leading, spacing: 0) {
-                            ForEach(stats) { stat in
-                                NavigationLink { WaterCatchesView(stat: stat) } label: {
-                                    WaterRow(stat: stat)
-                                }
-                                .buttonStyle(.plain)
+                            ForEach(rest) { stat in
+                                Button { opened = stat } label: { WaterRow(stat: stat) }
+                                    .buttonStyle(.plain)
                             }
                             Text(T("waters.footer"))
                                 .font(FangStyle.font(13))
@@ -47,17 +49,20 @@ struct WatersView: View {
             .fangTopBar(line: false)
             .navigationTitle(T("tab.waters"))
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $opened) { stat in WaterCatchesView(stat: stat) }
         }
     }
 
-    /// Unter dem Fisch steht das Gewässer, darunter die Art.
+    /// Unter dem Fisch steht das Gewässer, darunter die Art und die Zahl der Fänge.
     private func shelfItem(_ stat: WaterStat, _ item: Catch) -> ShelfItem {
-        ShelfItem(id: stat.id, picture: .of(item), info: item.shownLength, name: stat.name, detail: item.displaySpecies,
-                  spoken: CatchTable.list(stat.name, T("waters.longest", item.displaySpecies), item.lengthLabel.text))
+        let count = T("records.bait.count", stat.count)
+        return ShelfItem(id: stat.id, picture: .of(item), info: item.shownLength, name: stat.name,
+                         detail: item.displaySpecies + "\n" + count,
+                         spoken: CatchTable.list(stat.name, T("waters.longest", item.displaySpecies), item.lengthLabel.text, count))
     }
 }
 
-/// Ein Gewässer als Zeile: Name, Arten, Köder, Zahl der Fänge. Der längste Fisch hängt schon oben am Lineal.
+/// Ein Gewässer ohne gemessenen Fisch als Zeile: Name, Arten, Köder, Zahl der Fänge.
 private struct WaterRow: View {
     let stat: WaterStat
 
@@ -188,7 +193,7 @@ enum WaterGuide {
 }
 
 /// Auswertung je Gewässer (reine Logik, getestet).
-struct WaterStat: Identifiable, Equatable {
+struct WaterStat: Identifiable, Hashable {
     /// Vergleichsschlüssel des Namens (Groß/Klein und Akzente egal).
     let id: String
     let name: String

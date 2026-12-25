@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Fangkarte“: Länge am Lineal und Urteil sind die Hauptsache. Darüber stehen das eigene Foto klein und die Art, darunter eine Zeile
-/// mit Verbleib, Gewässer und Köder. Antippen der Art öffnet alles, was die Art betrifft (`SpeciesSheet`), die Zeile das Blatt zum Ändern.
+/// Ergebnis „Fangkarte“: oben das eigene Foto, darunter gleich die Antwort. Der Fisch am Lineal ist der Beleg dazu, neben ihm Art, Länge und
+/// „Nachmessen“. Danach die Schonzeit mit Datum, die Quelle in einer Zeile, Gewässer und Köder und der Verbleib, direkt umschaltbar.
+/// Antippen der Art öffnet alles, was die Art betrifft (`SpeciesSheet`).
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
@@ -90,7 +91,7 @@ struct CatchResultView: View {
                          showsBasis: !measure.isMeasured, selection: Binding(get: { species }, set: { setSpecies($0) }))
         }
         .sheet(isPresented: $editingEntry) {
-            EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note, released: fate, keepWarning: keepWarning)
+            EntrySheet(water: $water, bait: $bait, rig: $rig, note: $note)
         }
         .sheet(isPresented: $showsRule) { RuleSheet(species: outcome.lookalike ?? species, region: $region, water: water) }
     }
@@ -137,21 +138,24 @@ struct CatchResultView: View {
 
     // MARK: Karte
 
+    private var large: Bool { typeSize.isAccessibilitySize }
+
+    /// Das Foto reicht bis unter die Uhr, das Kreuz liegt darauf.
     private var card: some View {
-        VStack(spacing: 0) {
-            FangHeader(title: T("result.title"), symbol: "xmark", label: T("common.close"), action: { onDone(false) }) {
-                if isDemo, !typeSize.isAccessibilitySize { demoNote }
+        FangActionPage(bleeds: true, holds: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                photo
+                if large { largeTop } else { top }
+                facts.padding(.horizontal, FangStyle.gutter)
             }
-            FangActionPage {
-                VStack(alignment: .leading, spacing: 0) {
-                    top
-                    facts.padding(.horizontal, FangStyle.gutter)
-                }
-            } actions: {
-                actions
-            } more: {
-                EmptyView()
-            }
+        } actions: {
+            actions
+        } more: {
+            EmptyView()
+        }
+        .overlay(alignment: .topLeading) {
+            FangCircleButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(false) }
+                .padding(.leading, 14)
         }
     }
 
@@ -161,38 +165,101 @@ struct CatchResultView: View {
 
     /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
-        guard minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
-        return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, look: .page).plan.label != .none
+        guard !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
+        return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
     }
 
-    /// Ist Nachmessen dran, stehen unten zwei Knöpfe: Das Lineal ist dann etwas niedriger, damit beide ohne Rollen zu sehen sind.
-    /// Ebenso unter dem Schonmaß, dort steht die Zahl unter dem Lineal.
-    private var tapeHeight: CGFloat { offersMeasure && !TapeMath.isBelow(lengthInfo, minSize: minSize) ? 300 : 262 }
+    /// Unter dem Schonmaß steht die Zahl unter dem Lineal: Foto und Lineal sind dann etwas niedriger, damit „Ins Fangbuch“ ohne Rollen
+    /// ganz zu sehen ist.
+    private var isBelow: Bool { TapeMath.isBelow(lengthInfo, minSize: minSize) }
+    private var tapeHeight: CGFloat { isBelow ? 200 : 240 }
 
+    private var photoHeight: CGFloat {
+        if large { return 150 }
+        // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
+        if lengthInfo.best == nil { return 300 }
+        let usual: CGFloat = isBelow ? 166 : (lengthInfo.span == nil ? 196 : 188)
+        return UIScreen.main.bounds.height >= 900 ? usual + 44 : usual
+    }
+
+    private var photo: some View {
+        Color.clear
+            .frame(height: photoHeight)
+            .frame(maxWidth: .infinity)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .overlay(alignment: .top) {
+                // Uhr und Netzanzeige bleiben über dem Foto lesbar, hell wie dunkel.
+                LinearGradient(colors: [FangStyle.paper.opacity(0.85), FangStyle.paper.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 90)
+            }
+            .accessibilityHidden(true)
+            .overlay(alignment: .bottomTrailing) {
+                if isDemo, !large { demoNote.padding(.trailing, 12).padding(.bottom, 8) }
+            }
+    }
+
+    private var verdictText: VerdictText {
+        VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
+    }
+
+    /// Zuerst die Antwort, darunter der Fisch am Lineal als Beleg, neben ihm Art und Länge.
     @ViewBuilder private var top: some View {
-        let large = typeSize.isAccessibilitySize
-        if isDemo, large { demoNote.padding(.horizontal, FangStyle.gutter - 10).padding(.vertical, 6) }
+        answer.padding(.top, 12).padding(.bottom, 10)
         if lengthInfo.best == nil {
-            // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
-            Color.clear
-                .frame(height: large ? 156 : 264)
-                .frame(maxWidth: .infinity)
-                .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                .clipped()
-                .accessibilityHidden(true)
-            speciesHead.padding(.horizontal, FangStyle.gutter).padding(.top, 14)
-            quiet(T("length.none") + ". " + T("length.noReference"), 15).padding(.horizontal, FangStyle.gutter).padding(.top, 6)
-            if offersMeasure { measureLink }
-        } else if large {
-            HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 210, numberSize: lengthInfo.span == nil ? 72 : 44)
-            quiet(LengthLabel(lengthInfo).word, 15).padding(.horizontal, FangStyle.gutter)
-            if offersMeasure { measureLink }
-            speciesHead.padding(.horizontal, FangStyle.gutter).padding(.top, 10)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.horizontal, FangStyle.gutter)
+            VStack(alignment: .leading, spacing: 0) {
+                speciesHead
+                noLength
+            }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
         } else {
-            speciesHead.padding(.horizontal, FangStyle.gutter).padding(.top, 8).padding(.bottom, 14)
-            HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, look: .page, note: lengthNote,
-                        action: offersMeasure ? { openMeasure() } : nil) { EmptyView() }
+            HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
+                        action: offersMeasure ? { openMeasure() } : nil) { speciesHead }
         }
+    }
+
+    /// Große Schrift: Art, Messung und Antwort stehen im ersten Bild, der Rest folgt beim Rollen.
+    @ViewBuilder private var largeTop: some View {
+        Button { checksSpecies = true } label: {
+            Text(speciesName)
+                .font(FangStyle.font(26, .semibold))
+                .foregroundStyle(FangStyle.ink)
+                .wholeWords(speciesName, lines: 1)
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("result.species.change"))
+        if lengthInfo.best != nil {
+            HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
+        }
+        answer.padding(.top, 4).padding(.bottom, 10)
+        VStack(alignment: .leading, spacing: 0) {
+            if lengthInfo.best == nil { noLength } else {
+                quiet(LengthLabel(lengthInfo).word, 15)
+                if offersMeasure { FangLink(title: T("result.measure.action")) { openMeasure() } }
+            }
+            quiet(speciesOrigin, 15).padding(.top, 10)
+            FangLink(title: T("result.species.other")) { checksSpecies = true }
+            if isDemo { demoNote.padding(.top, 6) }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.bottom, 10)
+    }
+
+    private var answer: some View {
+        VerdictBlock(text: verdictText, part: .answer) { showsRule = true }
+            .padding(.horizontal, FangStyle.gutter)
+            .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
+    }
+
+    @ViewBuilder private var noLength: some View {
+        quiet(T("length.none") + ". " + T("length.noReference"), 15)
+        if offersMeasure { FangLink(title: T("result.measure.action")) { openMeasure() } }
     }
 
     /// Woher die Länge kommt. Dass die Art aus dem Foto stammt, steht schon darüber, darum genügt „Geschätzt“.
@@ -202,34 +269,35 @@ struct CatchResultView: View {
         return word.prefix(1).localizedUppercase + word.dropFirst()
     }
 
-    private var measureLink: some View {
-        FangLink(title: T("result.measure.action")) { openMeasure() }.padding(.horizontal, FangStyle.gutter)
+    private var speciesOrigin: String {
+        chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed")
     }
 
+    /// Auf eigenem Grund: direkt über einem Foto wäre der Hinweis kaum zu lesen.
     private var demoNote: some View {
         Text(CoreText.current("demo.pill"))
             .font(FangStyle.font(13, .semibold))
             .foregroundStyle(FangStyle.warn)
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, typeSize.isAccessibilitySize ? 10 : 0)
+            .padding(.horizontal, large ? 0 : 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(FangStyle.paper))
     }
 
+    /// Schonzeit mit Datum und die Quelle, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
-        let large = typeSize.isAccessibilitySize
-        let text = VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
-        return VStack(alignment: .leading, spacing: 0) {
-            VerdictBlock(text: text, hidesSize: lengthInfo.best != nil && !large && showsMinimum, isBrief: !large) { showsRule = true }
-                .padding(.top, 10)
-                .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 12)
+        VStack(alignment: .leading, spacing: 0) {
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
+                .padding(.top, large ? 0 : 6)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 10)
             entryRow
-            if let keepWarning {
-                Text(keepWarning)
+            FateSwitch(released: Binding(get: { released }, set: { released = $0; releaseTouched = true }))
+                .padding(.top, large ? 14 : 0)
+            if !released, !clear {
+                Text(T("result.log.keepWarning"))
                     .font(FangStyle.font(15, .semibold))
                     .foregroundStyle(FangStyle.bad)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 8)
+                    .padding(.top, 8)
             }
         }
         .onChange(of: clear) { _, new in
@@ -237,31 +305,20 @@ struct CatchResultView: View {
         }
     }
 
-    /// Verbleib des Fischs; ab der ersten eigenen Wahl folgt er nicht mehr dem Urteil.
-    private var fate: Binding<Bool> {
-        Binding(get: { released }, set: { released = $0; releaseTouched = true })
-    }
-
-    /// Hinweis, wenn der Fisch nach dem Urteil nicht einfach mitgenommen werden sollte.
-    private var keepWarning: String? { !released && !clear ? T("result.log.keepWarning") : nil }
-
-    /// Das eigene Foto klein, daneben Art und woher sie kommt. Antippen öffnet alles zur Art.
+    /// Art und woher sie kommt. Antippen öffnet alles zur Art.
     private var speciesHead: some View {
         Button { checksSpecies = true } label: {
-            FangStack(alignment: .center, spacing: 12) {
-                if lengthInfo.best != nil { CatchPhoto(image: image, width: 56, height: 56) }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(speciesName)
-                        .font(FangStyle.font(26, .semibold))
-                        .foregroundStyle(FangStyle.ink)
-                        .wholeWords(speciesName, lines: typeSize.isAccessibilitySize ? 2 : 1)
-                    quiet(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"), 13)
-                }
-                Spacer(minLength: 0)
-                FangChange(word: T("result.species.other"))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(speciesName)
+                    .font(FangStyle.font(24, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    // Neben dem Fisch ist nur eine Zeile Platz, dort wird ein langer Name kleiner.
+                    .wholeWords(speciesName, lines: lengthInfo.best == nil ? 2 : 1)
+                quiet(speciesOrigin, 13)
+                FangChange(word: T("result.species.other")).padding(.vertical, 8)
             }
             .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -280,9 +337,9 @@ struct CatchResultView: View {
     private var offersMeasure: Bool { !Self.asksForMeasure(outcome, length: lengthInfo) }
 
     private var entryRow: some View {
-        let what = T(released ? "result.log.released" : "result.log.kept")
+        let place = CatchTable.list(water, bait == .other ? "" : bait.title)
         return Button { editingEntry = true } label: {
-            FangRow(title: CatchTable.list(what, water, bait == .other ? "" : bait.title), minHeight: 56, ruled: false) {
+            FangRow(title: place.isEmpty ? T("entry.empty") : place, minHeight: 48, ruled: false) {
                 FangChange(word: T("water.at.change"))
             }
         }

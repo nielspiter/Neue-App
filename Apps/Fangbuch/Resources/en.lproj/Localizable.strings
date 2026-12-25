@@ -6,7 +6,7 @@
 "unit.kg" = "%@ kg";
 "unit.g" = "%@ g";
 "tab.log" = "Logbook";
-"q.welcome.title" = "Your fishing logbook";
+"q.welcome.title" = "How long is your catch?";
 "q.welcome.sub" = "Lay a tape measure next to the fish and take a photo. Finmetra tells you species and length.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. They are not yet confirmed against the official text; we always link to it.";
@@ -529,7 +529,7 @@
 "today.empty.title" = "Your first catch";
 "today.water" = "Water: %@";
 "today.water.empty" = "Enter water and bait";
-"verdict.above" = "Above the minimum size";
+"verdict.above" = "Above the minimum size per the table";
 "verdict.checked" = "Compared with the official text on %@, no guarantee.";
 "verdict.noGuarantee" = "No guarantee, please check officially.";
 "verdict.noSize" = "No minimum size in the table";
@@ -546,7 +546,7 @@
 "verdict.season.range" = "Closed season %@";
 "verdict.season.none" = "No closed season in the table";
 "verdict.season.area" = "Closed season only in certain waters";
-"verdict.unproven" = "Per the table for %@, not yet officially confirmed.";
+"verdict.unproven" = "Table for %@, not officially confirmed";
 "pay.yearly" = "Yearly";
 "pay.monthly" = "Monthly";
 "hero.example" = "Example";
@@ -561,8 +561,11 @@
 "verdict.season.line.day" = "No closed season on the day of the catch (%@)";
 "verdict.noRules" = "No minimum size, no closed season";
 "verdict.noSize.short" = "No minimum size";
-"verdict.above.guess" = "Probably above the minimum size";
-"verdict.guess.note" = "Only an estimate, measure before you keep it.";
+"verdict.above.guess" = "Estimated above the minimum size";
+"verdict.guess.note" = "Measure before you keep it.";
 "saved.before.short" = "Before: %@";
 "saved.measured.short" = "Measured and logged by you";
 "paywall.benefit" = "Take a photo instead of typing: Finmetra fills in species and length for you.";
+"verdict.above.club" = "Above the size in your own rule";
+"bite.sunrise" = "Sunrise %@";
+"bite.sunset" = "Sunset %@";

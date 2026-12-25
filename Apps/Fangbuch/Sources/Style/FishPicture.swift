@@ -101,6 +101,22 @@ enum FangPhoto {
         return cache
     }()
 
+    private static let small: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 120
+        return cache
+    }()
+
+    /// Das Foto für eine kleine Kachel, ohne leeren Rand (`PhotoTrim`).
+    static func tile(_ data: Data?, aspect: CGFloat) -> UIImage? {
+        guard let data, let full = Self.image(data) else { return nil }
+        let key = "\(data.count)-\(data.hashValue)-\(Int(aspect * 100))" as NSString
+        if let hit = small.object(forKey: key) { return hit }
+        let trimmed = PhotoTrim.apply(full, aspect: aspect)
+        small.setObject(trimmed, forKey: key)
+        return trimmed
+    }
+
     static func image(_ data: Data?) -> UIImage? {
         guard let data, !data.isEmpty else { return nil }
         let key = data as NSData
@@ -111,22 +127,96 @@ enum FangPhoto {
     }
 }
 
+/// Ausschnitt für ein kleines Bild. Liegt der Fang auf einem einfarbigen Grund (Matte, Wanne, Nacht), fällt der leere Rand weg, sonst
+/// bliebe vom Fisch nur ein Fleck. Der Fisch wird dabei nie angeschnitten. Reine Logik, getestet.
+enum PhotoTrim {
+    /// So weit darf ein Bildpunkt vom Grund abweichen (0 bis 255).
+    private static let same = 34
+    /// Breite des Rasters, auf dem gesucht wird.
+    static let grid = 48
+
+    /// Bereich des Motivs als Anteil des Bilds, `nil` = kein einfarbiger Rand oder nichts zu gewinnen.
+    /// `pixels` = Rot, Grün, Blau, Alpha je Punkt, zeilenweise.
+    static func subject(_ pixels: [UInt8], columns: Int, rows: Int) -> CGRect? {
+        guard columns > 3, rows > 3, pixels.count >= columns * rows * 4 else { return nil }
+        func color(_ x: Int, _ y: Int) -> [Int] {
+            let start = (y * columns + x) * 4
+            return pixels[start..<start + 3].map(Int.init)
+        }
+        func distance(_ a: [Int], _ b: [Int]) -> Int { zip(a, b).map { abs($0 - $1) }.max() ?? 0 }
+        let ground = color(0, 0)
+        // Alle vier Ränder müssen derselbe Grund sein, sonst gehört die Umgebung zum Bild.
+        var edge: [(Int, Int)] = []
+        for x in 0..<columns { edge += [(x, 0), (x, rows - 1)] }
+        for y in 0..<rows { edge += [(0, y), (columns - 1, y)] }
+        guard edge.allSatisfy({ distance(color($0.0, $0.1), ground) <= same }) else { return nil }
+        var left = columns, right = -1, first = rows, last = -1
+        for y in 0..<rows {
+            for x in 0..<columns where distance(color(x, y), ground) > same {
+                left = min(left, x)
+                right = max(right, x)
+                first = min(first, y)
+                last = max(last, y)
+            }
+        }
+        // Ein paar Punkte sind noch kein Fisch.
+        guard right - left >= columns / 6, last - first >= rows / 10 else { return nil }
+        return CGRect(x: CGFloat(left) / CGFloat(columns), y: CGFloat(first) / CGFloat(rows),
+                      width: CGFloat(right - left + 1) / CGFloat(columns), height: CGFloat(last - first + 1) / CGFloat(rows))
+    }
+
+    /// Ausschnitt im Seitenverhältnis `aspect` (Breite durch Höhe) um das Motiv, mit etwas Luft, immer innerhalb des Bilds.
+    static func frame(_ subject: CGRect, in size: CGSize, aspect: CGFloat) -> CGRect {
+        guard size.width > 0, size.height > 0, aspect > 0 else { return CGRect(origin: .zero, size: size) }
+        let width = subject.width * size.width * 1.06, height = subject.height * size.height * 1.06
+        var wide = max(width, height * aspect)
+        // Größer als das Bild geht nicht.
+        wide = min(wide, size.width, size.height * aspect)
+        let tall = wide / aspect
+        let x = min(max(subject.midX * size.width - wide / 2, 0), size.width - wide)
+        let y = min(max(subject.midY * size.height - tall / 2, 0), size.height - tall)
+        return CGRect(x: x, y: y, width: wide, height: tall)
+    }
+
+    /// Das Bild auf den Ausschnitt gebracht; ohne leeren Rand unverändert.
+    static func apply(_ image: UIImage, aspect: CGFloat) -> UIImage {
+        guard image.size.width > 0, image.size.height > 0 else { return image }
+        let columns = grid, rows = max(Int((CGFloat(grid) * image.size.height / image.size.width).rounded()), 4)
+        var pixels = [UInt8](repeating: 0, count: columns * rows * 4)
+        let drawn = pixels.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data: bytes.baseAddress, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            // Wie auf dem Bildschirm: oben ist oben, auch bei gedrehten Fotos.
+            context.translateBy(x: 0, y: CGFloat(rows))
+            context.scaleBy(x: 1, y: -1)
+            UIGraphicsPushContext(context)
+            image.draw(in: CGRect(x: 0, y: 0, width: columns, height: rows))
+            UIGraphicsPopContext()
+            return true
+        }
+        guard drawn, let found = Self.subject(pixels, columns: columns, rows: rows) else { return image }
+        let part = Self.frame(found, in: image.size, aspect: aspect)
+        guard part.width >= 1, part.height >= 1 else { return image }
+        let shrink = min(1, 240 / part.width)
+        let size = CGSize(width: part.width * shrink, height: part.height * shrink)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            image.draw(in: CGRect(x: -part.minX * shrink, y: -part.minY * shrink,
+                                  width: image.size.width * shrink, height: image.size.height * shrink))
+        }
+    }
+}
+
 /// Das eigene Foto klein neben Art und Datum, immer rechteckig und mit Umgebung.
 struct CatchPhoto: View {
     let image: UIImage
     let width: CGFloat
     let height: CGFloat
 
-    init(image: UIImage, width: CGFloat = 48, height: CGFloat = 48) {
-        self.image = image
-        self.width = width
-        self.height = height
-    }
-
     /// Foto eines Fangs, `nil` = keins gespeichert oder nicht lesbar.
     @MainActor
     init?(_ data: Data?, width: CGFloat = 48, height: CGFloat = 48) {
-        guard let image = FangPhoto.image(data) else { return nil }
+        guard let image = FangPhoto.tile(data, aspect: width / max(height, 1)) else { return nil }
         self.image = image
         self.width = width
         self.height = height
@@ -141,16 +231,15 @@ struct CatchPhoto: View {
     }
 }
 
-/// Kleines Bild einer Zeile, 56×48: immer die Zeichnung der Art, damit die Liste ruhig bleibt und sich die Arten vergleichen lassen. Das Foto
-/// ist einen Tipp entfernt. Nur ohne bekannte Art steht das Foto hier.
+/// Kleines Bild einer Zeile, 60×48: das eigene Foto, sonst die Zeichnung der Art.
 struct CatchThumb: View {
     let item: Catch
 
     var body: some View {
-        if item.fishSpecies == .other, let photo = CatchPhoto(item.photo, width: 56) {
+        if let photo = CatchPhoto(item.photo, width: 60) {
             photo
         } else {
-            FishThumb(picture: .of(item))
+            FishThumb(picture: .of(item)).frame(width: 60)
         }
     }
 }

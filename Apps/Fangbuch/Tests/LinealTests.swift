@@ -119,6 +119,28 @@ final class LinealTests: XCTestCase {
         }
     }
 
+    /// Ein Fisch auf einfarbigem Grund wird ohne den leeren Rand gezeigt, nie angeschnitten. Mit echter Umgebung bleibt das Foto, wie es ist.
+    func testSmallPhotoLosesOnlyItsPlainBorder() throws {
+        let columns = 40, rows = 20
+        func picture(_ color: (Int, Int) -> UInt8) -> [UInt8] {
+            (0..<rows).flatMap { y in (0..<columns).flatMap { x in [color(x, y), color(x, y), color(x, y), 255] } }
+        }
+        let fish = picture { x, y in (10..<30).contains(x) && (5..<15).contains(y) ? 160 : 4 }
+        let found = try XCTUnwrap(PhotoTrim.subject(fish, columns: columns, rows: rows))
+        XCTAssertEqual(found.minX, 0.25, accuracy: 0.001)
+        XCTAssertEqual(found.maxX, 0.75, accuracy: 0.001)
+        XCTAssertEqual(found.minY, 0.25, accuracy: 0.001)
+        XCTAssertEqual(found.maxY, 0.75, accuracy: 0.001)
+        XCTAssertNil(PhotoTrim.subject(picture { x, _ in x < 20 ? 40 : 200 }, columns: columns, rows: rows), "Umgebung bleibt")
+        XCTAssertNil(PhotoTrim.subject(picture { _, _ in 4 }, columns: columns, rows: rows), "nichts zu sehen")
+        XCTAssertNil(PhotoTrim.subject([], columns: columns, rows: rows))
+        let size = CGSize(width: 800, height: 400)
+        let part = PhotoTrim.frame(found, in: size, aspect: 1.25)
+        XCTAssertEqual(part.width / part.height, 1.25, accuracy: 0.001)
+        XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01).contains(part))
+        XCTAssertTrue(part.contains(CGRect(x: 200, y: 100, width: 400, height: 200)), "der Fisch bleibt ganz")
+    }
+
     // MARK: Beißzeit und Sonne
 
     /// Je Art eine Zeile, die häufigste zuerst, und kein Fang geht verloren oder verrutscht auf eine andere Uhrzeit.
@@ -261,15 +283,14 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, note: "club.applied"), date: day))
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, lookalike: .salmon), date: day))
         XCTAssertFalse(VerdictText.hasNoSeason(outcome(nil), date: day))
-        XCTAssertTrue(verdict(.brown_trout, date(hour: 9), .measured(52)).titleNamesNoSeason)
-        XCTAssertFalse(verdict(.brown_trout, date(hour: 9), .measured(20)).titleNamesNoSeason, "die Zeile darunter bleibt")
+        XCTAssertNotNil(verdict(.brown_trout, date(hour: 9), .measured(52)).season, "das Datum der Schonzeit steht immer dabei")
+        XCTAssertNotNil(verdict(.brown_trout, date(hour: 9), .measured(20)).season, "die Zeile darunter bleibt")
         let free = VerdictText(outcome: outcome(.free), species: .perch, region: .by, length: .unknown, date: day, now: day)
         XCTAssertEqual(free.title, T("verdict.noRules"))
         XCTAssertNil(free.season)
         let local = VerdictText(outcome: outcome(area), species: .perch, region: .by, length: .unknown, date: day, now: day)
         XCTAssertEqual(local.title, T("verdict.noSize"))
         XCTAssertEqual(local.season, T("verdict.season.area"))
-        XCTAssertFalse(local.titleNamesNoSeason, "eine örtliche Schonzeit bleibt immer stehen")
     }
 
     /// Die Schonzeit steht immer dabei, auch wenn sie gerade nicht läuft; nur örtliche Zeiten heißen auch so.
@@ -531,6 +552,14 @@ final class LinealTests: XCTestCase {
         XCTAssertFalse(PageFit.rolls(content: 600, actions: 58, page: 759))
         XCTAssertTrue(PageFit.rolls(content: 700, actions: 58, page: 759))
         XCTAssertFalse(PageFit.rolls(content: 688, actions: 58, page: 759), "genau passend")
+    }
+
+    /// Bei großer Schrift bleibt ein einzelner Knopf stehen, zwei hohe rollen mit, sonst bliebe zu wenig Seite.
+    func testButtonStaysOnlyWhileItLeavesRoom() {
+        XCTAssertTrue(PageFit.holds(actions: 80, page: 818))
+        XCTAssertFalse(PageFit.holds(actions: 170, page: 818))
+        XCTAssertFalse(PageFit.holds(actions: 0, page: 818), "noch nicht gemessen")
+        XCTAssertFalse(PageFit.holds(actions: 80, page: 0))
     }
 
     /// Linie über den Knöpfen nur, solange Inhalt darunter durchrollt.
