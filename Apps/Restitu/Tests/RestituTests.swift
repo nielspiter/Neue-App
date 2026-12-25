@@ -572,7 +572,7 @@ final class RestituTests: XCTestCase {
         XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 0, end: end, isReminder: false, overdue: false).hasPrefix("Brief heute gesendet"))
         XCTAssertTrue(Fristband.a11y(total: 14, elapsed: 0, end: end, isReminder: true, overdue: false).hasPrefix("Erinnerung heute gesendet"))
         XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 30, end: end, isReminder: false, overdue: true).hasPrefix("Frist seit"))
-        XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 26, end: end, isReminder: false, overdue: false).hasPrefix("Frist: Tag 26 von 30"))
+        XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 26, end: end, isReminder: false, overdue: false).hasPrefix("Frist: Tag\u{00A0}26 von 30"))
         XCTAssertFalse(Fristband.a11y(total: 30, elapsed: 0, end: end, isReminder: false, overdue: false).contains("Tag 0"))
     }
 
