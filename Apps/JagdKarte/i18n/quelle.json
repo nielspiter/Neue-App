@@ -468,8 +468,8 @@
   "en": "Move the map until a corner of the boundary is in the crosshair. Points: %d"
  },
  "draw.undo": {
-  "de": "Zurück",
-  "en": "Undo"
+  "de": "Letzten löschen",
+  "en": "Remove last"
  },
  "draw.done": {
   "de": "Fertig",
@@ -1036,8 +1036,8 @@
   "en": "Shooting light from %@"
  },
  "light.until": {
-  "de": "Büchsenlicht bis %@",
-  "en": "Shooting light until %@"
+  "de": "Büchsenlicht bis %@",
+  "en": "Shooting light until %@"
  },
  "light.again": {
   "de": "Büchsenlicht wieder ab %@",
@@ -1392,16 +1392,16 @@
   "en": "and"
  },
  "fit.goodUntil": {
-  "de": "passt bis %@",
-  "en": "good until %@"
+  "de": "passt bis %@",
+  "en": "good until %@"
  },
  "fit.until": {
-  "de": "bis %@",
-  "en": "until %@"
+  "de": "bis %@",
+  "en": "until %@"
  },
  "seat.fitsFrom": {
-  "de": "Passt ab %@",
-  "en": "Good from %@"
+  "de": "Passt ab %@",
+  "en": "Good from %@"
  },
  "seat.tightFrom": {
   "de": "Ab %@ knapp",
@@ -1671,10 +1671,6 @@
   "de": "Grün im Ring: Wind aus %@ passt",
   "en": "Green on the ring: wind from %@ is good"
  },
- "light.dark": {
-  "de": "dunkel",
-  "en": "dark"
- },
  "net.off": {
   "de": "Kein Netz, Sitze und Einträge sind da",
   "en": "No connection, stands and entries still work"
@@ -1728,8 +1724,8 @@
   "en": "Renews monthly, cancel up to 24 hours before."
  },
  "fit.longest": {
-  "de": "passt am längsten, bis %@",
-  "en": "good the longest, until %@"
+  "de": "passt am längsten, bis %@",
+  "en": "good the longest, until %@"
  },
  "sit.fits.today": {
   "de": "Passt heute",

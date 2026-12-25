@@ -262,7 +262,8 @@ struct MapCredit: View {
 }
 
 /// Zeichen einer Einrichtung auf der Karte. Der empfohlene Sitz trägt Hochsitz, Haken und schwarzen Ring; alle anderen nur ihr Urteil als Zeichen,
-/// darunter Name und was sich heute noch ändert. Andere Einrichtungen sind ein kleiner Ring. Die Tippfläche ist größer als das Zeichen (Handschuhe).
+/// darunter Name und was sich heute noch ändert. Andere Einrichtungen sind ein kleiner Ring,
+/// bei sehr großer Schrift eine Scheibe mit ihrem Zeichen. Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
     let wind: WindDir?
@@ -285,7 +286,7 @@ struct FacilityPin: View {
 
     /// Halber Durchmesser mit Ring oder Rand.
     static func radius(isSeat: Bool, isChosen: Bool, hasFit: Bool, large: Bool) -> CGFloat {
-        guard isSeat else { return 6.5 }
+        guard isSeat else { return large ? 16 : 6.5 }
         return disc(isChosen: isChosen, hasFit: hasFit, large: large) + (isChosen ? 6 : 2)
     }
 
@@ -299,12 +300,13 @@ struct FacilityPin: View {
         var box: CGSize { (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]) }
     }
 
-    /// Name, darunter ein Satz, der dasselbe sagt wie das Zeichen. Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, isChosen: Bool, large: Bool) -> [Line] {
-        // Bei sehr großer Schrift nur die Namen der Sitze: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
-        guard f.kind.isSeat else { return large ? [] : [Line(text: f.name, size: 11.5)] }
+    /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
+    /// Beim gewählten Sitz steht alles Weitere im Blatt.
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+        // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
+        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 11.5)] }
         var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
-        if !isChosen, !large, let note = SeatText.now(outlook) {
+        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
@@ -328,7 +330,13 @@ struct FacilityPin: View {
         let disc = Self.disc(isChosen: isChosen, hasFit: fit != .unknown, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
-            if !isSeat {
+            if !isSeat, large {
+                // Findet der Name keinen Platz, sagt das Zeichen, was hier steht.
+                Image(systemName: facility.kind.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                    .frame(width: 30, height: 30)
+                    .background(AppRecipe.page, in: Circle())
+                    .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2))
+            } else if !isSeat {
                 Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2)).frame(width: 13, height: 13)
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
@@ -346,7 +354,7 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, isChosen: isChosen, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -495,18 +503,24 @@ enum NameLayout {
         var isShort = false
     }
 
-    /// Erst mit Urteil und Grund; wo das nicht passt, nur der Name (`short`).
+    /// Erst mit Urteil und Grund; wo das nicht passt oder auf einer Fahne oder der Grenze läge, nur der Name (`short`).
     static func spots(_ items: [Item], short: [UUID: CGSize], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], plumes: [[CGPoint]] = [],
                       strict: Bool = false) -> [UUID: Spot] {
         let full = place(items, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
-        guard full.count < items.count else { return full.mapValues { Spot(offset: $0) } }
+        let tight = Set(items.filter { item in
+            guard let spot = full[item.id] else { return true }
+            let box = CGRect(x: item.point.x + spot.x - item.size.width / 2, y: item.point.y + spot.y - item.size.height / 2,
+                             width: item.size.width, height: item.size.height)
+            return plumes.contains { covers($0, box) } || borders.contains { crosses($0, box) }
+        }.map(\.id))
+        guard !tight.isEmpty else { return full.mapValues { Spot(offset: $0) } }
         let second = items.map { item -> Item in
             var item = item
-            if full[item.id] == nil { item.size = short[item.id] ?? item.size }
+            if tight.contains(item.id) { item.size = short[item.id] ?? item.size }
             return item
         }
         let placed = place(second, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
-        return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: full[$0.key] == nil)) })
+        return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: tight.contains($0.key))) })
     }
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
@@ -578,11 +592,9 @@ enum NameLayout {
     }
 }
 
-/// Weicher Rand links und rechts auf Kartenbildern: Dort schneidet Apple Orts- und Flussnamen ab.
+/// Weicher Rand links und rechts auf der laufenden Karte: Dort schneidet Apple Orts- und Flussnamen ab. Nach unten läuft er vor Apples Angabe aus.
+/// Nicht auf der Sitzseite: Dort sah er wie ein Rahmen aus.
 struct EdgeFade: View {
-    /// Läuft auch nach unten aus, wo er vor Apples Angabe endet.
-    var softBottom = false
-
     var body: some View {
         HStack(spacing: 0) {
             LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 24)
@@ -592,7 +604,7 @@ struct EdgeFade: View {
         .mask {
             VStack(spacing: 0) {
                 Color.black
-                if softBottom { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72) }
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72)
             }
         }
         .allowsHitTesting(false)

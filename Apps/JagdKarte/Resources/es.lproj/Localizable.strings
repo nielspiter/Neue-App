@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Vientos favorables: %@";
 "draw.title" = "Dibujar el coto";
 "draw.hint" = "Mueve el mapa hasta que una esquina del límite quede en la retícula. Puntos: %d";
-"draw.undo" = "Deshacer";
+"draw.undo" = "Borrar el último";
 "draw.done" = "Listo";
 "draw.name.title" = "Nombre del coto";
 "draw.name.placeholder" = "p. ej. Cerro del Ciervo";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Elegir fuerza (0–8 Bft)";
 "wind.asOf.hand" = "a mano · a las %@";
 "light.from" = "Luz de tiro desde las %@";
-"light.until" = "Luz de tiro hasta las %@";
+"light.until" = "Luz de tiro hasta las %@";
 "light.again" = "Luz de tiro de nuevo desde las %@";
 "light.over" = "Ya no hay luz de tiro";
 "sit.lightFrom" = "Luz de tiro desde";
@@ -347,9 +347,9 @@
 "demo.thicket" = "La Espesura";
 "demo.bait" = "Cebadero Haya";
 "list.and" = "y";
-"fit.goodUntil" = "bien hasta las %@";
-"fit.until" = "hasta las %@";
-"seat.fitsFrom" = "Bien a partir de las %@";
+"fit.goodUntil" = "bien hasta las %@";
+"fit.until" = "hasta las %@";
+"seat.fitsFrom" = "Bien desde las %@";
 "seat.tightFrom" = "Justo a partir de las %@";
 "seat.badFrom" = "No va bien a partir de las %@";
 "seat.goodWith" = "Bien con %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "bien hasta la última luz";
 "fit.needs" = "necesita %@";
 "seat.legend" = "Verde en el anillo: buen viento %@";
-"light.dark" = "oscuro";
 "net.off" = "Sin red, tus puestos y entradas siguen aquí";
 "net.off.wind" = "Sin red, viento de las %@";
 "welcome.track" = "Rastro de corzo";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ por el primer mes";
 "pay.renews.year" = "Se renueva cada año; cancela hasta 24 horas antes.";
 "pay.renews.month" = "Se renueva cada mes; cancela hasta 24 horas antes.";
-"fit.longest" = "bien por más tiempo, hasta las %@";
+"fit.longest" = "bien por más tiempo, hasta las %@";
 "sit.fits.today" = "Va bien hoy";
 "sit.best.at" = "La mejor opción, %@";
 "seat.goodWind" = "buen viento";

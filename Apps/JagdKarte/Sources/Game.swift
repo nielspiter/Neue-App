@@ -195,6 +195,22 @@ enum FacilityKind: String, CaseIterable, Identifiable, Codable, Sendable {
 
     /// Ansitz-Einrichtungen bekommen Windrichtungen und den Witterungspfeil.
     var isSeat: Bool { [.highSeat, .pulpit, .driveStand, .groundBlind].contains(self) }
+
+    /// Zeichen der übrigen Einrichtungen auf der Karte bei sehr großer Schrift. Sitze haben ihr eigenes (`SeatGlyph`).
+    var symbol: String {
+        switch self {
+        case .highSeat, .pulpit, .driveStand, .groundBlind: return "scope"
+        case .bait: return "circle.grid.3x3.fill"
+        case .feeder: return "tray.fill"
+        case .saltLick: return "cube.fill"
+        case .camera: return "camera.fill"
+        case .trap: return "pawprint.fill"
+        case .foodPlot: return "leaf.fill"
+        case .water: return "drop.fill"
+        case .parking: return "car.fill"
+        case .rescue: return "cross.fill"
+        }
+    }
 }
 
 /// Acht Windrichtungen. `degrees` ist die Richtung, AUS der der Wind kommt (Meteorologie).

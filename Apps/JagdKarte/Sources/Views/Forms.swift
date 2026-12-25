@@ -10,6 +10,12 @@ func startCoord(_ given: Coord?, location: LocationProvider, reviere: [Revier]) 
     given ?? location.last ?? reviere.first?.center
 }
 
+/// Ort in Worten: das Revier, in dem er liegt; nur außerhalb aller Reviere die Koordinaten.
+@MainActor
+func placeName(_ coord: Coord?, reviere: [Revier]) -> String? {
+    coord.map { c in reviere.first { Geo.contains($0.boundary, c) }?.name ?? c.text }
+}
+
 extension ModelContext {
     /// Löscht erst, wenn das Blatt zu ist: Solange es noch gezeichnet wird, liest es den Eintrag – bei einem schon gelöschten stürzt SwiftData ab.
     @MainActor
@@ -260,7 +266,7 @@ private struct WhereWhenSheet: View {
     }
 }
 
-/// Name oder Koordinate, darunter „heute 9:41, Ansitz, Wind SW 3 Bft“; Tipp öffnet die Änderung.
+/// Sitz oder Revier, darunter „heute 9:41, Ansitz, Wind SW 3 Bft“; Tipp öffnet die Änderung.
 private struct WhereWhenRow: View {
     let title: String
     let detail: String
@@ -747,7 +753,7 @@ struct HarvestForm: View {
         return f.name
     }
 
-    private var placeText: String? { seatName ?? coord?.text }
+    private var placeText: String? { seatName ?? placeName(coord, reviere: reviere) }
 
     private func pick(_ s: Species) {
         guard s != species else { return }
@@ -921,7 +927,7 @@ struct SightingForm: View {
 
     private var placeText: String? {
         if picked == nil, let id = seat, let f = facilities.first(where: { $0.id == id }), coord == f.coord { return f.name }
-        return coord?.text
+        return placeName(coord, reviere: reviere)
     }
 
     private func save() {
@@ -989,7 +995,7 @@ struct FacilityForm: View {
                 Button { showNote = true } label: { JKRow(title: T("form.note"), value: note.isEmpty ? nil : note) }.buttonStyle(.plain)
                 if facility == nil {
                     JKLine()
-                    Button { pickPlace = true } label: { JKRow(title: T("form.place"), value: newCoord?.text ?? T("place.pick")) }.buttonStyle(.plain)
+                    Button { pickPlace = true } label: { JKRow(title: T("form.place"), value: placeName(newCoord, reviere: reviere) ?? T("place.pick")) }.buttonStyle(.plain)
                 } else {
                     JKLine()
                     DeleteButton(title: T("facility.delete")) { confirmDelete = true }

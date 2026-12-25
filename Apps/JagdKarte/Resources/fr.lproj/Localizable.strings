@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Bonnes directions du vent : %@";
 "draw.title" = "Dessiner le territoire";
 "draw.hint" = "Déplace la carte jusqu’à ce qu’un coin de la limite soit dans le réticule. Points : %d";
-"draw.undo" = "Annuler";
+"draw.undo" = "Effacer le dernier";
 "draw.done" = "OK";
 "draw.name.title" = "Nom du territoire";
 "draw.name.placeholder" = "p. ex. Colline aux cerfs";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Choisir la force (0–8 Bft)";
 "wind.asOf.hand" = "à la main · à %@";
 "light.from" = "Lumière de tir dès %@";
-"light.until" = "Lumière de tir jusqu’à %@";
+"light.until" = "Lumière de tir jusqu’à %@";
 "light.again" = "Lumière de tir de nouveau dès %@";
 "light.over" = "Lumière de tir terminée";
 "sit.lightFrom" = "Lumière de tir dès";
@@ -347,9 +347,9 @@
 "demo.thicket" = "Le Fourré";
 "demo.bait" = "Agrainage Hêtre";
 "list.and" = "et";
-"fit.goodUntil" = "bon jusqu’à %@";
-"fit.until" = "jusqu’à %@";
-"seat.fitsFrom" = "Bon à partir de %@";
+"fit.goodUntil" = "bon jusqu’à %@";
+"fit.until" = "jusqu’à %@";
+"seat.fitsFrom" = "Bon dès %@";
 "seat.tightFrom" = "Limite à partir de %@";
 "seat.badFrom" = "Mauvais à partir de %@";
 "seat.goodWith" = "Bon avec %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "bon jusqu’à la dernière lumière";
 "fit.needs" = "demande %@";
 "seat.legend" = "Vert sur l’anneau : bon vent %@";
-"light.dark" = "nuit";
 "net.off" = "Pas de réseau, postes et entrées restent là";
 "net.off.wind" = "Pas de réseau, vent de %@";
 "welcome.track" = "Piste de chevreuil";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ pour le premier mois";
 "pay.renews.year" = "Renouvelé chaque année, résiliable jusqu’à 24 heures avant.";
 "pay.renews.month" = "Renouvelé chaque mois, résiliable jusqu’à 24 heures avant.";
-"fit.longest" = "bon le plus longtemps, jusqu’à %@";
+"fit.longest" = "bon le plus longtemps, jusqu’à %@";
 "sit.fits.today" = "Bon aujourd’hui";
 "sit.best.at" = "Meilleur choix, %@";
 "seat.goodWind" = "bon vent";

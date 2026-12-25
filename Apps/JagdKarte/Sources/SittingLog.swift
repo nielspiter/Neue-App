@@ -23,6 +23,22 @@ struct Sitting: Codable, Equatable, Identifiable, Sendable {
     var span: String { end.map { T("sitting.span", start.clock, $0.clock) } ?? T("sitting.since", start.clock) }
 }
 
+/// Der laufende Ansitz als Streifen vom Beginn bis zum letzten Licht: wie viel schon gesessen ist und wo es am Morgen hell wird.
+struct SittingBar: Equatable {
+    /// Gesessen, 0…1.
+    let done: Double
+    /// Bis hier ist es noch dunkel, 0…1; `nil`, sobald es hell ist.
+    let dawn: Double?
+
+    /// `nil` ohne Licht an diesem Tag und nach dem letzten Licht: Dann gibt es nichts mehr zu messen.
+    init?(start: Date, now: Date, dawn: Date?, dusk: Date?) {
+        guard let dusk, start <= now, now < dusk else { return nil }
+        let whole = dusk.timeIntervalSince(start)
+        done = now.timeIntervalSince(start) / whole
+        self.dawn = dawn.flatMap { $0 > now ? $0.timeIntervalSince(start) / whole : nil }
+    }
+}
+
 /// Merkt sich den laufenden Ansitz und die beendeten. Nur auf dem iPhone, ohne Ortung und ohne Mitteilungen.
 /// Liegt neben der Datenbank (wie der Wind), damit bestehende Datenbanken unverändert bleiben.
 @MainActor

@@ -4,7 +4,7 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“: das eigene Revier groß als Ausschnitt mit drei Zahlen, darunter drei Einstellungen und zwei leise Verweise.
+/// Profil „Ich“: die eigenen Reviere als Ausschnitt mit drei Zahlen, darunter fünf Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     /// Unterseiten.
@@ -41,7 +41,8 @@ struct ProfileScreen: View {
                         row(.look, T("look.title"), (DuskMode(rawValue: dusk) ?? .auto).title)
                         row(.language, T("me.language"), language.isEmpty ? T("me.language.system") : LanguageChoice.ownName(language))
                         row(.data, T("me.data"), nil)
-                        links
+                        row(.about, T("about.title"), nil)
+                        row(.help, T("me.help"), nil)
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
@@ -115,31 +116,32 @@ struct ProfileScreen: View {
         let seats = facilities.filter { $0.revierID == r.id && $0.kind.isSeat }
         let year = HuntingYear.range(startYear: HuntingYear.startYear(of: ScreenshotSupport.now))
         let pieces = harvests.filter { $0.revierID == r.id && year.contains($0.date) }.count
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return VStack(alignment: .leading, spacing: 4) {
-            RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, wind: wind.direction, strength: wind.strength)
-                .frame(maxWidth: .infinity)
-                .frame(height: 300)
-            MapCredit()
-            Menu {
-                Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
-                Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(r.name).jk(20, .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
-                    Image(systemName: "chevron.down").jk(13, .semibold).foregroundStyle(AppRecipe.muted)
-                }
-                .foregroundStyle(AppRecipe.ink)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
+        return layout {
+            VStack(alignment: .leading, spacing: 4) {
+                RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, wind: wind.direction, strength: wind.strength)
+                    .frame(width: 226, height: 232)
+                MapCredit()
             }
-            layout {
+            VStack(alignment: .leading, spacing: 6) {
+                Menu {
+                    Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
+                    Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(r.name).jk(18, .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.down").jk(12, .semibold).foregroundStyle(AppRecipe.muted)
+                    }
+                    .foregroundStyle(AppRecipe.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
                 figure(r.hectares.whole, T("me.unit.hectares")) { open(r, "map") }
                 figure("\(seats.count)", T(seats.count == 1 ? "me.unit.seat" : "me.unit.seats")) { open(r, "sit") }
                 figure("\(pieces)", T("me.unit.harvest")) { open(r, "log") }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func open(_ r: Revier, _ tab: String) {
@@ -188,30 +190,7 @@ struct ProfileScreen: View {
 
     @ViewBuilder private func row(_ page: Page, _ title: String, _ value: String?) -> some View {
         NavigationLink(value: page) { JKRow(title: title, value: value) }.buttonStyle(.plain)
-        JKLine()
-    }
-
-    /// Selten gebraucht: zwei Wörter statt zweier Zeilen.
-    private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 28) { linkItems }
-            VStack(alignment: .leading, spacing: 0) { linkItems }
-        }
-        .padding(.top, 8)
-    }
-
-    @ViewBuilder private var linkItems: some View {
-        link(.about, T("about.title"))
-        link(.help, T("me.help"))
-    }
-
-    private func link(_ page: Page, _ title: String) -> some View {
-        NavigationLink(value: page) {
-            Text(title).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        if page != .help { JKLine() }
     }
 }
 

@@ -21,16 +21,22 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 
 ## Eigener Nutzen (Apple 4.3)
 - **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz, darunter genau eine Empfehlung und das maßstäbliche Band des
-  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht ein Satz, der dasselbe
-  sagt wie das Zeichen („Passt bis 16 Uhr“, „Knapp“, „Passt nicht“).
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht eine Zeile in derselben
+  Richtung wie das Zeichen: beim Haken „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet).
+  Unter dem Lichtband steht der Wind nur dort, wo er dreht.
   „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Außerhalb des Reviers liegt ein heller Schleier.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
-  letzten Licht (hoch grün passt, halbhoch orange knapp, graue Linie passt nicht, Strich = Wind dreht). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
+  letzten Licht, direkt unter dem besten Sitz „Ansitz beginnen“ (hoch grün passt, halbhoch orange knapp, graue Linie passt nicht, Strich = Wind dreht). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
 - **Sitz-Karte:** Windrose mit Zeiger für jetzt und nach dem Drehen, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
+  Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter die Dauer groß mit Lichtstreifen,
+  Abschuss und Sichtung als Haupttasten, Beenden leise.
+- **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
+  als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.
+- **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und, wo Platz ist, ihren Namen.
 - **Ansitz** (`SittingLog.swift`, getestet): merkt sich nur auf dem iPhone Sitz und Beginn, zeigt „Ansitz seit 15:40“ auf Karte, Sitz und Ansitz. Das Plus
   übernimmt solange den Sitz, Beenden trägt den Ansitz unter Strecke › Ansitze ein (änderbar, löschbar, in der Sicherung). Höchstens einer läuft; ein Wechsel
   beendet den ersten. Nach 16 Stunden fragt die App nach dem Ende, statt es zu erfinden. Keine Ortung, keine Mitteilung.

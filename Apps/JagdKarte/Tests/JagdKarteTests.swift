@@ -1134,7 +1134,7 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertNil(note([]))
     }
 
-    /// Der eine Satz je Sitz sagt dasselbe wie das Zeichen: nie „Passt ab …“ neben „knapp“, nie „knapp“ neben dem Haken.
+    /// Der Satz zu jetzt (Plan, Vorlesen) sagt dasselbe wie das Zeichen: nie „knapp“ neben dem Haken.
     func testOneStatementPerSeat() {
         let four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)
         let slots = [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3), WindSlot(date: four, isNow: false, direction: .w, strength: 4)]
@@ -1147,6 +1147,73 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertNil(now([]))
         let onlyNow = WindTimeline(slots: [slots[0]], lightEnd: nil)
         XCTAssertEqual(SeatText.now(onlyNow.outlook(good: [.sw])), SeatText.capital(T("fit.good")), "ohne Vorhersage kein „bis“")
+    }
+
+    /// Die Zeile auf der Karte: beim Haken bis wann, sonst ab wann oder welcher Wind fehlt. Nie „knapp“ unter dem Haken.
+    func testMapLineMatchesTheMark() throws {
+        let four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)
+        let slots = [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3), WindSlot(date: four, isNow: false, direction: .w, strength: 4)]
+        let timeline = WindTimeline(slots: slots, lightEnd: dusk)
+        func line(_ good: [WindDir]) -> String? { SeatText.mapLine(timeline.outlook(good: good), good: good, wind: .sw) }
+        XCTAssertEqual(line([.sw, .w]), SeatText.capital(T("fit.goodUntil", dusk.clock)))
+        XCTAssertEqual(line([.s, .sw]), SeatText.capital(T("fit.goodUntil", SeatText.hour(four))))
+        XCTAssertEqual(line([.nw, .w]), T("seat.fitsFrom", SeatText.hour(four)))
+        let missing = try XCTUnwrap(line([.n, .ne]))
+        XCTAssertTrue(missing.contains(WindDir.n.title + "/" + WindDir.ne.title), missing)
+        XCTAssertNil(line([]))
+    }
+
+    /// Unter dem Lichtband steht der Wind nur dort, wo er dreht; eine andere Stärke allein zählt nicht.
+    func testWindIsNamedOnlyWhereItTurns() {
+        let times = [9, 12, 14, 16].map { at(2026, 12, 20, $0, 0) }
+        let slots = [WindSlot(date: times[0], isNow: true, direction: .sw, strength: 3), WindSlot(date: times[1], isNow: false, direction: .sw, strength: 4),
+                     WindSlot(date: times[2], isNow: false, direction: .w, strength: 4), WindSlot(date: times[3], isNow: false, direction: .w, strength: 3)]
+        XCTAssertEqual(SeatText.windChanges(slots.reversed()), [times[2]])
+        XCTAssertTrue(SeatText.windChanges(Array(slots.prefix(2))).isEmpty)
+        XCTAssertTrue(SeatText.windChanges([]).isEmpty)
+    }
+
+    /// Neben dem breiten „Maintenant“ rückt „12 h“ ein Stück zur Seite, statt zu fehlen; weiter als erlaubt nie.
+    func testLabelsStepAside() throws {
+        let dates = [at(2026, 12, 20, 9, 41), at(2026, 12, 20, 12, 0)]
+        let wanted = [(id: dates[0], x: CGFloat(13), width: CGFloat(95)), (id: dates[1], x: CGFloat(114), width: CGFloat(32))]
+        XCTAssertNil(LightScale.labels(wanted, in: 353)[dates[1]])
+        let moved = try XCTUnwrap(LightScale.labels(wanted, in: 353, slack: 14)[dates[1]])
+        XCTAssertEqual(moved, 119, accuracy: 0.01)
+        XCTAssertNil(LightScale.labels(wanted, in: 353, slack: 4)[dates[1]])
+    }
+
+    /// Läge die ganze Beschriftung auf einer Fahne, steht nur der Name da, wenn er daneben Platz hat.
+    func testCaptionLeavesThePlume() throws {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        let item = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 400), radius: 14, size: CGSize(width: 380, height: 34))
+        let plume = [CGPoint(x: 20, y: 300), CGPoint(x: 60, y: 300), CGPoint(x: 60, y: 500), CGPoint(x: 20, y: 500)]
+        let spots = NameLayout.spots([item], short: [item.id: CGSize(width: 90, height: 17)], in: bounds, plumes: [plume])
+        XCTAssertTrue(try XCTUnwrap(spots[item.id]).isShort)
+        XCTAssertFalse(try XCTUnwrap(NameLayout.spots([item], short: [:], in: bounds)[item.id]).isShort)
+    }
+
+    /// Streifen des laufenden Ansitzes: Anteil bis jetzt, morgens die Dämmerung, nach dem letzten Licht nichts.
+    func testSittingBar() throws {
+        let start = at(2026, 12, 20, 14, 0), dusk = at(2026, 12, 20, 17, 0)
+        let bar = try XCTUnwrap(SittingBar(start: start, now: at(2026, 12, 20, 15, 30), dawn: at(2026, 12, 20, 7, 40), dusk: dusk))
+        XCTAssertEqual(bar.done, 0.5, accuracy: 0.001)
+        XCTAssertNil(bar.dawn)
+        let early = try XCTUnwrap(SittingBar(start: at(2026, 12, 20, 7, 0), now: at(2026, 12, 20, 7, 0), dawn: at(2026, 12, 20, 8, 0), dusk: dusk))
+        XCTAssertEqual(early.done, 0)
+        XCTAssertEqual(try XCTUnwrap(early.dawn), 0.1, accuracy: 0.001)
+        XCTAssertNil(SittingBar(start: start, now: dusk, dawn: nil, dusk: dusk))
+        XCTAssertNil(SittingBar(start: start, now: start, dawn: nil, dusk: nil))
+    }
+
+    /// Ein Ort im Revier heißt wie das Revier; nur draußen stehen Koordinaten.
+    @MainActor
+    func testPlaceIsNamedAfterTheGround() {
+        let ground = Revier(name: "Hirschberg", boundary: DemoData.boundary)
+        let away = Coord(lat: 48, lon: 11)
+        XCTAssertEqual(placeName(DemoData.center, reviere: [ground]), "Hirschberg")
+        XCTAssertEqual(placeName(away, reviere: [ground]), away.text)
+        XCTAssertNil(placeName(nil, reviere: [ground]))
     }
 
     /// Der Plan deckt den Tag lückenlos ab und wechselt genau dort, wo sich das Urteil ändert.

@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Goede windrichtingen: %@";
 "draw.title" = "Jachtveld tekenen";
 "draw.hint" = "Verschuif de kaart tot een hoek van de grens in het vizier ligt. Punten: %d";
-"draw.undo" = "Ongedaan maken";
+"draw.undo" = "Laatste wissen";
 "draw.done" = "Gereed";
 "draw.name.title" = "Naam van het jachtveld";
 "draw.name.placeholder" = "bijv. Hertenberg";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Kracht kiezen (0–8 Bft)";
 "wind.asOf.hand" = "handmatig · stand %@";
 "light.from" = "Schietlicht vanaf %@";
-"light.until" = "Schietlicht tot %@";
+"light.until" = "Schietlicht tot %@";
 "light.again" = "Schietlicht weer vanaf %@";
 "light.over" = "Schietlicht voorbij";
 "sit.lightFrom" = "Schietlicht vanaf";
@@ -347,9 +347,9 @@
 "demo.thicket" = "Dekkingsrand";
 "demo.bait" = "Voerplek Beuk";
 "list.and" = "en";
-"fit.goodUntil" = "past tot %@";
-"fit.until" = "tot %@";
-"seat.fitsFrom" = "Past vanaf %@";
+"fit.goodUntil" = "past tot %@";
+"fit.until" = "tot %@";
+"seat.fitsFrom" = "Past vanaf %@";
 "seat.tightFrom" = "Vanaf %@ krap";
 "seat.badFrom" = "Vanaf %@ past niet";
 "seat.goodWith" = "Goed bij %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "past tot het laatste licht";
 "fit.needs" = "vraagt %@";
 "seat.legend" = "Groen in de ring: wind uit %@ past";
-"light.dark" = "donker";
 "net.off" = "Geen netwerk, zitplaatsen en invoer zijn er";
 "net.off.wind" = "Geen netwerk, wind van %@";
 "welcome.track" = "Reeënspoor";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ voor de eerste maand";
 "pay.renews.year" = "Wordt jaarlijks verlengd, opzegbaar tot 24 uur ervoor.";
 "pay.renews.month" = "Wordt maandelijks verlengd, opzegbaar tot 24 uur ervoor.";
-"fit.longest" = "past het langst, tot %@";
+"fit.longest" = "past het langst, tot %@";
 "sit.fits.today" = "Past vandaag";
 "sit.best.at" = "Beste keuze, %@";
 "seat.goodWind" = "goede wind";

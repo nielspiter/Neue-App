@@ -79,7 +79,7 @@ struct MapScreen: View {
     @State private var now = ScreenshotSupport.now
 
     /// Gemessene Höhe der unteren Karte: Apples Zeile und die Wetterquelle stehen immer knapp darüber, in jeder Sprache und Schriftgröße.
-    @State private var cardHeight: CGFloat = 238
+    @State private var cardHeight: CGFloat = 214
     /// Gemessene Unterkante des Kopfs, vom oberen Bildschirmrand.
     @State private var headBottom: CGFloat = 118
     /// Die leere Karte wurde berührt: Statt des Beispiels ist die laufende Karte zu sehen.
@@ -290,7 +290,7 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .overlay {
                 // Namen, die Apple am Bildrand abschneidet, laufen weich aus. Unten bleibt Apples Angabe frei.
-                if kind == .standard, !isAiming { EdgeFade(softBottom: true).padding(.bottom, mapBottom + (big ? 74 : 40)) }
+                if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
             }
             .overlay {
                 if isAiming { Crosshair().allowsHitTesting(false) }
@@ -427,7 +427,7 @@ struct MapScreen: View {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { return nil }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, isChosen: isChosen, large: big)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if let r = plumes[f.id] { flags.append(ScentPlumeView.outline(at: p, reach: CGVector(dx: r.dx / grown, dy: r.dy / grown))) }
             return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big),
@@ -764,7 +764,11 @@ struct MapScreen: View {
                         let lead = SeatText.lead(revierSeats, timeline: timeline, best: best)
                         Text(lead.title).jk(15).foregroundStyle(AppRecipe.muted)
                         Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
-                        FitLabel(fit: .good, text: lead.state, size: 17)
+                        // In langen Sprachen auf schmalen iPhones kürzer statt über zwei Zeilen.
+                        ViewThatFits(in: .horizontal) {
+                            FitLabel(fit: .good, text: lead.state, size: 17)
+                            FitLabel(fit: .good, text: SeatText.until(timeline.outlook(good: best.goodWinds)).map { T("fit.goodUntil", $0) } ?? lead.state, size: 17)
+                        }
                     } else if let message {
                         Text(message.title).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
                         if let detail = message.detail { Text(detail).jk(16).foregroundStyle(AppRecipe.muted) }
@@ -786,14 +790,11 @@ struct MapScreen: View {
     /// Büchsenlicht: mit Vorhersage das maßstäbliche Band, sonst nur die Uhrzeit.
     @ViewBuilder private func lightPart(_ day: WindTimeline) -> some View {
         if let light {
-            VStack(spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(day.hasForecast ? T("about.light.t") : light.line).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-                    Spacer(minLength: 0)
-                    if let remaining { Text(remaining).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted).multilineTextAlignment(.trailing) }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
+            // Nur bis wann; wie lange noch, steht auf der Sitzseite und im Reiter „Ansitz“.
+            VStack(alignment: .leading, spacing: 6) {
+                Text(light.line).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if day.hasForecast { LightBand(timeline: day, hour: $hour) }
             }
         }
@@ -860,14 +861,22 @@ struct MapScreen: View {
 
     private var drawBar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(redrawing.map { T("draw.redo.title", $0.name) } ?? T("draw.title")).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
+            HStack(alignment: .top, spacing: 10) {
+                Text(redrawing.map { T("draw.redo.title", $0.name) } ?? T("draw.title")).jk(22, .semibold).foregroundStyle(AppRecipe.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+                Spacer(minLength: 0)
+                // Abbrechen ist das Kreuz wie auf jeder Seite; unten steht nur, was die Punkte betrifft.
+                Button { drawing = false; draft = []; redrawing = nil } label: { RoundIcon(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.cancel"))
+            }
             Text(T("draw.hint", draft.count)).jk(15).foregroundStyle(AppRecipe.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button { if let c = mapCenter { draft.append(c); Haptics.tick() } } label: { Text(T("draw.setHere")) }
                 .buttonStyle(.jkPrimary)
                 .disabled(mapCenter == nil)
             HStack(spacing: 8) {
-                drawButton("common.cancel") { drawing = false; draft = []; redrawing = nil }
                 drawButton("draw.undo") { if !draft.isEmpty { draft.removeLast() } }
                     .disabled(draft.isEmpty)
                 drawButton("draw.done", action: finishDrawing)

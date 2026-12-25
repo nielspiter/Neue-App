@@ -714,13 +714,11 @@ struct DaylightBand: View {
 }
 
 /// Büchsenlicht als Band: von jetzt bis zum letzten Licht, jede Minute gleich lang. Man zieht den Griff oder tippt auf eine Stunde, dann drehen
-/// sich die Fahnen auf der Karte. Die Punkte sind die vollen Stunden, darunter steht der Wind.
+/// sich die Fahnen auf der Karte. Die Punkte sind die vollen Stunden; der Wind steht nur unter der Stunde, in der er dreht.
 struct LightBand: View {
     let timeline: WindTimeline
     /// Gewählte Stunde, `nil` = jetzt.
     @Binding var hour: Date?
-
-    static let height: CGFloat = 84
 
     private var chosen: WindSlot? { timeline.starting(at: hour).now }
 
@@ -730,13 +728,13 @@ struct LightBand: View {
                 let scale = LightScale(start: first.date, end: end, width: g.size.width)
                 VStack(spacing: 0) {
                     band(scale).frame(height: 36)
-                    captions(scale, end).frame(height: 44)
+                    captions(scale).frame(height: captionHeight)
                 }
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { pick(scale.nearest($0.location.x, in: timeline.slots)) })
             }
         }
-        .frame(height: Self.height)
+        .frame(height: 36 + captionHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(timeline.lightEnd.map { T("light.until", $0.clock) } ?? "")
         .accessibilityValue(chosen.map { Self.title($0) + ", " + WindText.spoken($0.direction, $0.strength) } ?? "")
@@ -772,25 +770,33 @@ struct LightBand: View {
         }
     }
 
-    private func captions(_ scale: LightScale, _ end: Date) -> some View {
-        var texts: [Caption] = captioned.map { Caption(id: $0.date, top: Self.title($0), bottom: SeatText.wind($0.direction, $0.strength)) }
-        texts.append(Caption(id: end, top: end.clock, bottom: T("light.dark")))
-        // Vorrang: gewählte Stunde, dann die Stunde, in der der Wind dreht (davon hängt die Wahl ab), Lichtende, jetzt, die übrigen.
-        let first: [Date] = [chosen?.date, timeline.turn?.date, end].compactMap { $0 }
-        let important: [Caption] = Set(first).sorted { first.firstIndex(of: $0)! < first.firstIndex(of: $1)! }.compactMap { id in texts.first(where: { $0.id == id }) }
-        let order: [Caption] = important + texts.filter { !first.contains($0.id) }
-        let wanted = order.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0.top, $0.bottom)) }
-        let places = LightScale.labels(wanted, in: scale.width)
+    /// Eine Zeile Uhrzeiten; die zweite nur, wenn der Wind dreht.
+    private var captionHeight: CGFloat { SeatText.windChanges(captioned).isEmpty ? 26 : 44 }
+
+    private func captions(_ scale: LightScale) -> some View {
+        let changes = SeatText.windChanges(captioned)
+        let texts: [Caption] = captioned.map { slot in
+            Caption(id: slot.date, top: Self.title(slot), bottom: changes.contains(slot.date) ? T("map.wind", SeatText.wind(slot.direction, slot.strength)) : nil)
+        }
+        // Vorrang: gewählte Stunde, dann die Stunde, in der der Wind dreht (davon hängt die Wahl ab), jetzt, die übrigen.
+        let first: [Date] = [chosen?.date, timeline.turn?.date].compactMap { $0 }
+        let order: [Caption] = first.compactMap { id in texts.first { $0.id == id } } + texts.filter { !first.contains($0.id) }
+        // Nur die Uhrzeiten brauchen Platz nebeneinander: Der Wind steht in der zweiten Zeile meist allein.
+        let places = LightScale.labels(order.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0.top, 17, .semibold)) }, in: scale.width, slack: 14)
+        let notes = LightScale.labels(order.compactMap { text in
+            text.bottom.map { (id: text.id, x: scale.x(text.id), width: Self.width($0, 14, .regular)) }
+        }, in: scale.width)
         return ZStack(alignment: .topLeading) {
             ForEach(texts) { text in
                 if let x = places[text.id] {
-                    let isOn = text.id == chosen?.date
-                    VStack(spacing: 0) {
-                        Text(text.top).font(.system(size: 17, weight: isOn ? .semibold : .regular)).foregroundStyle(AppRecipe.ink)
-                        Text(text.bottom).font(.system(size: 14)).foregroundStyle(AppRecipe.muted)
+                    Text(text.top).font(.system(size: 17, weight: text.id == chosen?.date ? .semibold : .regular)).foregroundStyle(AppRecipe.ink)
+                        .monospacedDigit().lineLimit(1).fixedSize()
+                        .position(x: x, y: 11)
+                    if let bottom = text.bottom, let below = notes[text.id] {
+                        Text(bottom).font(.system(size: 14)).foregroundStyle(AppRecipe.muted)
+                            .monospacedDigit().lineLimit(1).fixedSize()
+                            .position(x: below, y: 32)
                     }
-                    .monospacedDigit().lineLimit(1).fixedSize()
-                    .position(x: x, y: 21)
                 }
             }
         }
@@ -800,7 +806,8 @@ struct LightBand: View {
     private struct Caption: Identifiable {
         let id: Date
         let top: String
-        let bottom: String
+        /// `nil` = der Wind bleibt, wie er war.
+        let bottom: String?
     }
 
     /// Jetzt, die Stunden in gleichem Abstand, die gewählte und die, in der der Wind dreht.
@@ -811,9 +818,8 @@ struct LightBand: View {
     }
 
     /// Breite einer Beschriftung; Ziffern sind gleich breit.
-    private static func width(_ top: String, _ bottom: String) -> CGFloat {
-        func measure(_ text: String, _ font: UIFont) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
-        return max(measure(top, .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)), measure(bottom, .monospacedDigitSystemFont(ofSize: 14, weight: .regular)))
+    private static func width(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: size, weight: weight)]).width
     }
 }
 

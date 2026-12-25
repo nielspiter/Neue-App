@@ -4,6 +4,8 @@ import PhotoCore
 
 /// Ein Sitz (oder eine andere Einrichtung) allein auf der Karte: Rose mit den guten Winden, seine Geruchsfahne und darunter das Blatt mit
 /// Urteil, Lichtende, Winddrehung und den Knöpfen. Nachbarn und Grenze bleiben ausgeblendet, damit nichts verwechselt wird.
+/// Läuft hier ein Ansitz, hat die Seite ein eigenes Bild: keine Rose, sondern wohin der Geruch jetzt zieht und wohin nach dem Drehen; darunter die
+/// Dauer und als Haupttasten Sichtung und Abschuss.
 struct SeatScreen: View {
     let seat: Facility
     let timeline: WindTimeline
@@ -57,7 +59,8 @@ struct SeatScreen: View {
                     // Sehr große Schrift: Karte und Blatt rollen zusammen, der Hauptknopf rollt mit.
                     ScrollView {
                         VStack(spacing: 0) {
-                            picture(big ? SeatFrame(width: g.size.width, height: 632, mid: 374, ring: SeatFrame.maxRing) : SeatFrame(width: g.size.width, rolling: top + 88),
+                            // Bei sehr großer Schrift ein niedrigeres Bild: Urteil und Hauptknopf stehen im ersten Blick.
+                            picture(big ? SeatFrame(width: g.size.width, height: 500, mid: 325, ring: 84) : SeatFrame(width: g.size.width, rolling: top + 88),
                                     fade: top + (big ? 150 : 112))
                                 .overlay(alignment: .top) { head.padding(.top, top) }
                                 .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
@@ -108,7 +111,6 @@ struct SeatScreen: View {
         let map = frame.map(around: seat.coord)
         return ZStack(alignment: .topLeading) {
             MapImage(fit: map, size: frame.size, kind: kind)
-            if kind == .standard { EdgeFade() }
             Canvas { ctx, _ in
                 guard isSeat else { return }
                 if showRings {
@@ -119,13 +121,23 @@ struct SeatScreen: View {
                     }
                 }
                 if let slot {
-                    // Endet 4 Punkte vor der Rose.
-                    let length = min(map.length(meters: ScentFlag.length(slot.strength)), frame.ring - 8)
+                    let room = isRunningHere ? reach(frame, fade) : frame.ring - 8
+                    // Endet 4 Punkte vor der Rose; beim laufenden Ansitz gibt es keine, dort hat sie ihre echte Länge.
+                    let length = min(map.length(meters: ScentFlag.length(slot.strength)), room)
                     let color = outlook.fit == .unknown ? lineColor : AppRecipe.flagColor(outlook.fit)
+                    if isRunningHere, let turn {
+                        // Nach dem Drehen: nur der Umriss, gepunktet heißt überall „noch nicht“.
+                        let shape = WindArt.shape(at: frame.mid, length: min(map.length(meters: ScentFlag.length(turn.strength)), room), bearing: turn.direction.scentDegrees)
+                        let fit = seat.fit(turn.direction)
+                        ctx.fill(shape, with: .color(AppRecipe.page.opacity(0.35)))
+                        ctx.stroke(shape, with: .color(fit == .unknown ? lineColor : AppRecipe.flagColor(fit)),
+                                   style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round, dash: [0.1, 5.5]))
+                    }
                     WindArt.plume(ctx, at: frame.mid, length: length, bearing: slot.direction.scentDegrees, color: color, lineWidth: 1.6)
                 }
             }
             marks(frame, map).position(frame.mid)
+            if isRunningHere { times(frame, map, reach(frame, fade)) }
         }
         .frame(width: frame.size.width, height: frame.size.height)
         .overlay(alignment: .top) {
@@ -135,7 +147,39 @@ struct SeatScreen: View {
         }
         .clipped()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(slot.map { WindText.spoken($0.direction, $0.strength) + ", " + outlook.fit.title } ?? seat.kind.title)
+        .accessibilityLabel(spokenPicture)
+    }
+
+    /// Beim laufenden Ansitz sagt nur das Bild, wohin der Wind dreht; vorgelesen steht es darum dabei.
+    private var spokenPicture: String {
+        guard let slot else { return seat.kind.title }
+        let now = WindText.spoken(slot.direction, slot.strength) + ", " + outlook.fit.title
+        guard isRunningHere, let turn else { return now }
+        return now + ", " + SeatText.hour(turn.date) + ": " + WindText.spoken(turn.direction, turn.strength) + ", " + seat.fit(turn.direction).title
+    }
+
+    /// So lang darf eine Fahne ohne Rose sein: bis kurz unter den Kopf, seitlich mit Platz für die Uhrzeit.
+    private func reach(_ frame: SeatFrame, _ fade: CGFloat) -> CGFloat {
+        max(min(frame.mid.y - fade - 4, frame.size.width / 2 - 44, 168), 60)
+    }
+
+    /// „jetzt“ an der Spitze der Fahne, „16 Uhr“ im Umriss der späteren. Dreht der Wind nicht, steht nichts da.
+    @ViewBuilder private func times(_ frame: SeatFrame, _ map: RevierFit, _ room: CGFloat) -> some View {
+        if let slot, let turn {
+            let now = min(map.length(meters: ScentFlag.length(slot.strength)), room) + 14
+            let later = min(map.length(meters: ScentFlag.length(turn.strength)), room) * 0.66
+            time(notes[slot.direction] ?? "", at: now, slot.direction, frame)
+            time(notes[turn.direction] ?? "", at: later, turn.direction, frame)
+        }
+    }
+
+    private func time(_ text: String, at length: CGFloat, _ wind: WindDir, _ frame: SeatFrame) -> some View {
+        let size: CGFloat = big ? 20 : 16
+        let half = (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width / 2 + 10
+        let p = WindArt.place(CGPoint(x: 1, y: 0), from: frame.mid, length: length, bearing: wind.scentDegrees)
+        return Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+            .modifier(Halo())
+            .position(x: min(max(p.x, half), frame.size.width - half), y: p.y)
     }
 
     /// Quellen von Karte und Wind auf der Karte, knapp über dem Blatt; in langen Sprachen untereinander.
@@ -172,16 +216,18 @@ struct SeatScreen: View {
                             .offset(x: p.x, y: p.y)
                     }
                 }
-                WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
-                    .modifier(Halo())
-                if !big, let bearing = goodWindBearing(frame.ring) {
+                if !isRunningHere {
+                    WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
+                        .modifier(Halo())
+                }
+                if !big, !isRunningHere, let bearing = goodWindBearing(frame.ring) {
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: frame.ring * 0.63, bearing: bearing)
                     Text(T("seat.goodWind")).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.good)
                         .multilineTextAlignment(.center).lineLimit(2).frame(width: 62).modifier(Halo())
                         .offset(x: p.x, y: p.y)
                 }
                 // Das Urteil steht groß im Blatt; am Zeichen genügt die Farbe. Ohne Urteil in Worten bliebe der Haken dran.
-                SeatPin(fit: outlook.fit, radius: 22, showsMark: false)
+                SeatPin(fit: outlook.fit, radius: isRunningHere ? 27 : 22, showsMark: false)
             } else {
                 Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 3)).frame(width: 22, height: 22)
             }
@@ -234,40 +280,62 @@ struct SeatScreen: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isSeat {
-                FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.headline(outlook), size: 24)
-                    .accessibilityAddTraits(.isHeader)
-            } else {
-                Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
-            }
-            Group {
-                if let lightLine { lightLine.jk(17).padding(.top, 5) }
-                if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
-                if isSeat, !seat.goodWinds.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            middle
-            buttons.padding(.top, 14)
+            if isRunningHere, let running = sittings.running { runningPart(running) } else { restingPart }
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Eine Zeile zwischen Urteil und Knöpfen: der laufende Ansitz, sonst der bessere Sitz, sonst der jüngste Eintrag von hier.
-    @ViewBuilder private var middle: some View {
-        if isRunningHere, let running = sittings.running {
-            JKLine().padding(.top, 14)
-            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            layout {
-                Text(T("sitting.since", running.startText())).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
-                if !big { Spacer(minLength: 0) }
-                Text(running.duration(now: ScreenshotSupport.now).hoursMinutes).jk(17).monospacedDigit().foregroundStyle(AppRecipe.muted)
+    @ViewBuilder private var restingPart: some View {
+        if isSeat {
+            FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.headline(outlook), size: 24)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            Text(seat.kind.title).jk(24, .semibold).foregroundStyle(AppRecipe.ink)
+        }
+        // Sehr große Schrift: der Hauptknopf gleich unter dem Urteil, alles Weitere rollt.
+        if big, isSeat { beginPart.padding(.top, 14) }
+        Group {
+            if let lightLine { lightLine.jk(17).padding(.top, big ? 14 : 5) }
+            if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
+            if isSeat, !seat.goodWinds.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        middle
+        if isSeat {
+            VStack(alignment: .leading, spacing: 10) {
+                entryPair { kind in entryButton(kind).buttonStyle(JKQuietStyle(minHeight: big ? 60 : 44)) }
+                if !big { beginPart }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .accessibilityElement(children: .combine)
-        } else if let better {
+            .padding(.top, 14)
+        } else {
+            Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, nil) }.buttonStyle(.jkPrimary).padding(.top, 14)
+        }
+    }
+
+    /// Laufender Ansitz: Dauer und Licht, ob es noch passt, dann eintragen. Beenden braucht man einmal, darum steht es leise darunter.
+    @ViewBuilder private func runningPart(_ running: Sitting) -> some View {
+        RunningSittingHead(sitting: running, place: seat.coord)
+        if outlook.fit != .unknown {
+            FitLabel(fit: outlook.fit, text: SeatText.headline(outlook), size: 17).padding(.top, 14)
+            if outlook.fit != .good, let line {
+                Text(line).jk(15).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+            }
+        }
+        entryPair { kind in entryButton(kind).buttonStyle(.jkPrimary) }.padding(.top, 18)
+        Button(action: toggleSitting) {
+            Text(T("sitting.finish")).jk(16, .semibold).foregroundStyle(AppRecipe.ink)
+                .frame(maxWidth: .infinity, minHeight: big ? 60 : 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 6)
+    }
+
+    /// Eine Zeile zwischen Urteil und Knöpfen: der bessere Sitz, sonst der jüngste Eintrag von hier.
+    @ViewBuilder private var middle: some View {
+        if let better {
             betterRow(better).padding(.top, 14)
         } else if let last {
             JKLine().padding(.top, 14)
@@ -354,23 +422,23 @@ struct SeatScreen: View {
         }
     }
 
-    @ViewBuilder private var buttons: some View {
-        if !isSeat {
-            Button(T("seat.sighting")) { onEntry(.sighting, seat.coord, nil) }.buttonStyle(.jkPrimary)
-        } else {
-            let pair = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-            VStack(alignment: .leading, spacing: 10) {
-                if !isRunningHere, let running = sittings.running {
-                    Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                pair {
-                    entryButton(.harvest)
-                    entryButton(.sighting)
-                }
-                Button(T(isRunningHere ? "sitting.finish" : sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting)
-                    .buttonStyle(.jkPrimary)
+    /// „Ansitz beginnen“; läuft anderswo einer, steht darüber wo.
+    private var beginPart: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let running = sittings.running {
+                Text(T("sitting.elsewhere", running.seatName, running.startText())).jk(15).foregroundStyle(AppRecipe.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Button(T(sittings.running == nil ? "sitting.begin" : "sitting.switch"), action: toggleSitting).buttonStyle(.jkPrimary)
+        }
+    }
+
+    /// Abschuss und Sichtung nebeneinander, bei sehr großer Schrift untereinander.
+    private func entryPair(@ViewBuilder _ button: (EntryKind) -> some View) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            button(.harvest)
+            button(.sighting)
         }
     }
 
@@ -378,10 +446,9 @@ struct SeatScreen: View {
         Button { onEntry(kind, seat.coord, seat.id) } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus").accessibilityHidden(true)
-                Text(kind.title).lineLimit(1).minimumScaleFactor(0.8)
+                Text(kind.title).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
-        .buttonStyle(JKQuietStyle(minHeight: big ? 60 : 44))
     }
 
     /// Der bessere Sitz mit Rose, Name und Urteil statt eines schwarzen Knopfs: Man sieht vor dem Tippen, wohin es geht.

@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Gute Windrichtungen: %@";
 "draw.title" = "Revier zeichnen";
 "draw.hint" = "Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d";
-"draw.undo" = "Zurück";
+"draw.undo" = "Letzten löschen";
 "draw.done" = "Fertig";
 "draw.name.title" = "Name des Reviers";
 "draw.name.placeholder" = "z. B. Hirschberg";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Stärke wählen (0–8 Bft)";
 "wind.asOf.hand" = "von Hand · Stand %@";
 "light.from" = "Büchsenlicht ab %@";
-"light.until" = "Büchsenlicht bis %@";
+"light.until" = "Büchsenlicht bis %@";
 "light.again" = "Büchsenlicht wieder ab %@";
 "light.over" = "Büchsenlicht vorbei";
 "sit.lightFrom" = "Büchsenlicht ab";
@@ -347,9 +347,9 @@
 "demo.thicket" = "Dickungsrand";
 "demo.bait" = "Kirrung Buche";
 "list.and" = "und";
-"fit.goodUntil" = "passt bis %@";
-"fit.until" = "bis %@";
-"seat.fitsFrom" = "Passt ab %@";
+"fit.goodUntil" = "passt bis %@";
+"fit.until" = "bis %@";
+"seat.fitsFrom" = "Passt ab %@";
 "seat.tightFrom" = "Ab %@ knapp";
 "seat.badFrom" = "Ab %@ passt nicht";
 "seat.goodWith" = "Gut bei %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "passt bis zum letzten Licht";
 "fit.needs" = "braucht %@";
 "seat.legend" = "Grün im Ring: Wind aus %@ passt";
-"light.dark" = "dunkel";
 "net.off" = "Kein Netz, Sitze und Einträge sind da";
 "net.off.wind" = "Kein Netz, Wind von %@";
 "welcome.track" = "Rehfährte";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ für den ersten Monat";
 "pay.renews.year" = "Verlängert sich jährlich, kündbar bis 24 Stunden vorher.";
 "pay.renews.month" = "Verlängert sich monatlich, kündbar bis 24 Stunden vorher.";
-"fit.longest" = "passt am längsten, bis %@";
+"fit.longest" = "passt am längsten, bis %@";
 "sit.fits.today" = "Passt heute";
 "sit.best.at" = "Beste Wahl, %@";
 "seat.goodWind" = "guter Wind";

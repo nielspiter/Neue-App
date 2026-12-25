@@ -10,6 +10,14 @@ enum EntryKind: String, Identifiable, CaseIterable {
     var detail: String { T("entry.\(rawValue).d") }
 }
 
+/// Wohin ein Eintrag käme, solange das Plus offen ist: der Sitz des laufenden Ansitzes, sonst die Kartenmitte oder der eigene Standort.
+struct EntrySpot {
+    let coord: Coord
+    /// Nur beim laufenden Ansitz.
+    let seat: Facility?
+    let name: String?
+}
+
 /// Offenes Formular mit Startwerten.
 struct EntryRequest: Identifiable {
     let id = UUID()
@@ -56,11 +64,11 @@ struct RootView: View {
                 openEntry(kind, nil, nil)
             }
         }) {
-            EntryMenu(revierLocked: revierLocked, facilityLocked: facilityLocked) { kind in
+            EntryMenu(spot: menuSpot, revierLocked: revierLocked, facilityLocked: facilityLocked) { kind in
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(438), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(menuSpot == nil ? 372 : 540), .large])
             .presentationCornerRadius(30)
             .presentationBackground(AppRecipe.page)
         }
@@ -98,6 +106,13 @@ struct RootView: View {
 
     /// Ort für [+]: auf der Karte die Kartenmitte (dort schaut man hin), sonst der eigene Standort.
     private var here: Coord? { (focus.tab == "map" ? focus.center : nil) ?? location.last }
+
+    /// Dieselbe Regel wie `openEntry` und `startCoord`, damit das Bild im Plus hält, was das Formular übernimmt.
+    private var menuSpot: EntrySpot? {
+        if let seat = facilities.first(where: { $0.id == runningSeat }) { return EntrySpot(coord: seat.coord, seat: seat, name: seat.name) }
+        guard let c = startCoord(here, location: location, reviere: reviere) else { return nil }
+        return EntrySpot(coord: c, seat: nil, name: reviere.first { Geo.contains($0.boundary, c) }?.name)
+    }
 
     /// Öffnet ein Formular oder das Zeichnen. Gratis: ein Revier und `AppRecipe.freeFacilities` Einrichtungen.
     private func openEntry(_ kind: EntryKind, _ coord: Coord?, _ facilityID: UUID?) {
@@ -184,74 +199,184 @@ struct TabStrip: View {
     }
 }
 
-/// Auswahl hinter dem Plus: vier hohe Zeilen (76, auch mit Handschuhen zu treffen), Abschuss zuerst.
+/// Auswahl hinter dem Plus: oben die Stelle, an die der Eintrag kommt, darunter groß Abschuss und Sichtung (auch mit Handschuhen zu treffen),
+/// dann Einrichtung und Revier als ruhige Zeilen.
 struct EntryMenu: View {
+    let spot: EntrySpot?
     let revierLocked: Bool
     let facilityLocked: Bool
     let onPick: (EntryKind) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Sichtbare Höhe des Kartenstücks; dahinter liegt es noch unter den runden Ecken der Auswahl.
+    private static let mapHeight: CGFloat = 226
+    private static let overlap: CGFloat = 30
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text(T("entry.title")).jk(30, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("common.close"))
-                }
-                .padding(.bottom, 8)
-                ForEach(EntryKind.allCases) { kind in
-                    row(kind)
-                    if kind != .revier { JKLine().padding(.leading, 46) }
+            VStack(spacing: 0) {
+                if let spot, !big {
+                    EntryGround(spot: spot, foot: Self.overlap)
+                        .frame(height: Self.mapHeight + Self.overlap)
+                        .overlay(alignment: .top) { head.padding(.horizontal, 20).padding(.top, 18) }
+                    choices
+                        .padding(.top, 18)
+                        .background(AppRecipe.page, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous))
+                        .padding(.top, -Self.overlap)
+                } else {
+                    head.padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12)
+                    choices
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    private func row(_ kind: EntryKind) -> some View {
-        let locked = kind == .revier ? revierLocked : kind == .facility && facilityLocked
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+    private var head: some View {
+        HStack {
+            Text(T("entry.title")).jk(30, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+            Spacer()
+            Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+        }
+    }
+
+    private var choices: some View {
+        let layout = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(alignment: .leading, spacing: 0) {
+            layout {
+                tile(.harvest)
+                tile(.sighting)
+            }
+            .padding(.bottom, 10)
+            row(.facility, locked: facilityLocked)
+            JKLine().padding(.leading, 44)
+            row(.revier, locked: revierLocked)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+    }
+
+    private func tile(_ kind: EntryKind) -> some View {
+        Button { Haptics.tap(); onPick(kind) } label: {
+            VStack(spacing: 10) {
+                Group {
+                    if kind == .harvest { TrackIcon(species: .reh, size: 40) } else { Image(systemName: "eye").font(.system(size: 30, weight: .medium)) }
+                }
+                .frame(height: 40)
+                .accessibilityHidden(true)
+                Text(kind.title).jk(17, .semibold).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(AppRecipe.ink)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 112)
+            .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind.title)
+        .accessibilityHint(kind.detail)
+    }
+
+    private func row(_ kind: EntryKind, locked: Bool) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return Button { onPick(kind) } label: {
-            HStack(spacing: 18) {
+            HStack(spacing: 16) {
                 icon(kind).foregroundStyle(AppRecipe.ink).frame(width: 28)
                 layout {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(kind == .revier && locked ? T("entry.revier.more") : kind.title).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
-                        Text(detail(kind, locked)).jk(15).foregroundStyle(AppRecipe.muted)
+                        Text(kind == .revier && locked ? T("entry.revier.more") : kind.title).jk(17).foregroundStyle(AppRecipe.ink)
+                        // Nur wo es etwas erklärt: was gratis ist und was eine Einrichtung ist.
+                        if let detail = detail(kind, locked) { Text(detail).jk(15).foregroundStyle(AppRecipe.muted) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     if locked {
-                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        if !big { Spacer(minLength: 0) }
                         PremiumTag()
                     }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 76)
+            .padding(.vertical, 8)
+            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    private func detail(_ kind: EntryKind, _ locked: Bool) -> String {
-        guard locked else { return kind.detail }
-        return T(kind == .revier ? "entry.revier.free" : "entry.facility.free")
+    private func detail(_ kind: EntryKind, _ locked: Bool) -> String? {
+        if locked { return T(kind == .revier ? "entry.revier.free" : "entry.facility.free") }
+        return kind == .facility ? kind.detail : nil
     }
 
     @ViewBuilder private func icon(_ kind: EntryKind) -> some View {
-        switch kind {
-        case .harvest: Image(systemName: "scope").font(.system(size: 23))
-        case .sighting: Image(systemName: "eye").font(.system(size: 21))
-        case .facility: SeatIcon(size: 26)
-        case .revier: GroundGlyph().stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)).frame(width: 27, height: 27)
+        if kind == .revier {
+            GroundGlyph().stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)).frame(width: 27, height: 27)
+        } else {
+            SeatIcon(size: 26)
+        }
+    }
+}
+
+/// Kartenstück im Plus: die Stelle, an die der Eintrag kommt, mit Grenze und Sitzen ringsum. Beim laufenden Ansitz steht dort der Sitz selbst.
+private struct EntryGround: View {
+    let spot: EntrySpot
+    /// So viel liegt unten unter der Auswahl.
+    let foot: CGFloat
+    @Environment(WindStore.self) private var wind
+    @Query private var reviere: [Revier]
+    @Query private var facilities: [Facility]
+
+    var body: some View {
+        GeometryReader { g in
+            let mid = CGPoint(x: g.size.width / 2, y: 138)
+            let map = RevierFit(around: spot.coord, meters: 100, radius: 20, mid: mid)
+            ZStack(alignment: .topLeading) {
+                MapImage(fit: map, size: g.size)
+                Canvas { ctx, _ in draw(ctx, map, mid) }
+                if let seat = spot.seat { SeatPin(fit: seat.fit(wind.direction), radius: 18, showsMark: false).position(mid) }
+                if let name = spot.name {
+                    Text(name).font(.system(size: 17, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .modifier(Halo())
+                        .frame(width: g.size.width - 40)
+                        .position(x: mid.x, y: mid.y + (spot.seat == nil ? 27 : 34))
+                }
+                LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.92), location: 0.55),
+                                       .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 96)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .clipped()
+        .overlay(alignment: .bottomLeading) { MapCredit().modifier(Halo()).padding(.leading, 20).padding(.bottom, foot + 8) }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spot.name ?? spot.coord.text)
+    }
+
+    private func draw(_ ctx: GraphicsContext, _ map: RevierFit, _ mid: CGPoint) {
+        for r in reviere where r.boundary.count >= 3 {
+            ctx.stroke(map.path(r.boundary), with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+        }
+        let length = map.length(meters: ScentFlag.length(wind.strength))
+        let seats = facilities.filter { $0.kind.isSeat }
+        if let dir = wind.direction {
+            for f in seats {
+                let fit = f.fit(dir)
+                WindArt.plume(ctx, at: map.point(f.coord), length: length, bearing: dir.scentDegrees, color: fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit))
+            }
+        }
+        for f in seats where f.id != spot.seat?.id { WindArt.seat(ctx, at: map.point(f.coord), radius: 10, fit: f.fit(wind.direction)) }
+        if spot.seat == nil {
+            let dot = Path(ellipseIn: CGRect(x: mid.x - 10, y: mid.y - 10, width: 20, height: 20))
+            ctx.fill(dot, with: .color(AppRecipe.ink))
+            ctx.stroke(dot, with: .color(AppRecipe.page), lineWidth: 3)
         }
     }
 }

@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Venti favorevoli: %@";
 "draw.title" = "Disegna la riserva";
 "draw.hint" = "Sposta la mappa finché un angolo del confine è nel mirino. Punti: %d";
-"draw.undo" = "Annulla";
+"draw.undo" = "Elimina l’ultimo";
 "draw.done" = "Fine";
 "draw.name.title" = "Nome della riserva";
 "draw.name.placeholder" = "p. es. Colle dei cervi";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Scegli la forza (0–8 Bft)";
 "wind.asOf.hand" = "a mano · alle %@";
 "light.from" = "Luce di tiro dalle %@";
-"light.until" = "Luce di tiro fino alle %@";
+"light.until" = "Luce di tiro fino alle %@";
 "light.again" = "Luce di tiro di nuovo dalle %@";
 "light.over" = "Luce di tiro finita";
 "sit.lightFrom" = "Luce di tiro dalle";
@@ -347,9 +347,9 @@
 "demo.thicket" = "La Macchia";
 "demo.bait" = "Pastura Faggio";
 "list.and" = "e";
-"fit.goodUntil" = "va bene fino alle %@";
-"fit.until" = "fino alle %@";
-"seat.fitsFrom" = "Va bene dalle %@";
+"fit.goodUntil" = "va bene fino alle %@";
+"fit.until" = "fino alle %@";
+"seat.fitsFrom" = "Va bene dalle %@";
 "seat.tightFrom" = "Al limite dalle %@";
 "seat.badFrom" = "Non va bene dalle %@";
 "seat.goodWith" = "Va bene con %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "va bene fino all’ultima luce";
 "fit.needs" = "serve %@";
 "seat.legend" = "Verde sull’anello: vento buono %@";
-"light.dark" = "buio";
 "net.off" = "Niente rete, postazioni e voci ci sono";
 "net.off.wind" = "Niente rete, vento delle %@";
 "welcome.track" = "Tracce di capriolo";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ per il primo mese";
 "pay.renews.year" = "Si rinnova ogni anno, disdici fino a 24 ore prima.";
 "pay.renews.month" = "Si rinnova ogni mese, disdici fino a 24 ore prima.";
-"fit.longest" = "va bene più a lungo, fino alle %@";
+"fit.longest" = "va bene più a lungo, fino alle %@";
 "sit.fits.today" = "Va bene oggi";
 "sit.best.at" = "La scelta migliore, %@";
 "seat.goodWind" = "vento buono";

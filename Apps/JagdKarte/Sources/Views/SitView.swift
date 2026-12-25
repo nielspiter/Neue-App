@@ -156,6 +156,23 @@ struct SitView: View {
 
     // MARK: Plan
 
+    /// Der Sitz, bei dem „Ansitz beginnen“ steht: die beste Wahl für jetzt. Nicht an anderen Tagen und nicht, solange schon ein Ansitz läuft.
+    private func startSeat(_ seats: [Facility], _ timeline: WindTimeline) -> Facility? {
+        isToday && sittings.running == nil ? SeatRanking.best(seats, timeline: timeline, near: location.last) : nil
+    }
+
+    private func beginButton(_ seat: Facility) -> some View {
+        Button(T("sitting.begin")) {
+            Haptics.success()
+            sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: ScreenshotSupport.now)
+            // Gleich zum laufenden Ansitz: Dort trägt man ein und beendet ihn.
+            focus.seatID = seat.id
+            focus.tab = "map"
+        }
+        .buttonStyle(.jkPrimary)
+        .accessibilityLabel(T("sitting.begin") + ", " + seat.name)
+    }
+
     /// Reihenfolge des Plans: die beste Wahl zuerst, dann wie überall passend, knapp, unpassend.
     private func planned(_ seats: [Facility], _ timeline: WindTimeline) -> [Facility] {
         let best = SeatRanking.best(seats, timeline: timeline, near: location.last)
@@ -164,7 +181,8 @@ struct SitView: View {
 
     /// Mit Vorhersage die Tagesachse und je Sitz ein Balken, sonst nur das Urteil für jetzt.
     private func plan(_ seats: [Facility], _ timeline: WindTimeline) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let start = startSeat(seats, timeline)
+        return VStack(alignment: .leading, spacing: 0) {
             if timeline.now == nil {
                 missingWind
             } else {
@@ -186,6 +204,8 @@ struct SitView: View {
                     focus.seatID = f.id
                     focus.tab = "map"
                 }
+                // Direkt unter dem besten Sitz: So ist klar, welcher gemeint ist.
+                if f.id == start?.id { beginButton(f).padding(.top, 2).padding(.bottom, 10) }
                 if !timeline.hasForecast { JKLine() }
             }
             if timeline.hasForecast {
@@ -427,7 +447,8 @@ struct SitView: View {
     }
 }
 
-/// Kopf des Plans: jetzt, die Stunde, in der der Wind dreht, und dazwischen so viele Stunden, wie Platz haben. Darunter je ihr Wind.
+/// Kopf des Plans: jetzt, die Stunde, in der der Wind dreht, und dazwischen so viele Stunden, wie Platz haben.
+/// Der Wind steht unter „jetzt“ und dort, wo er dreht.
 private struct PlanAxis: View {
     let timeline: WindTimeline
     @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 17
@@ -435,6 +456,7 @@ private struct PlanAxis: View {
     private struct Mark: Identifiable {
         let id: Date
         let top: String
+        /// Leer = der Wind bleibt, wie er war.
         let bottom: String
         let isNow: Bool
     }
@@ -447,12 +469,13 @@ private struct PlanAxis: View {
                 let scale = PlanScale(start: first.date, end: end, width: g.size.width)
                 let marks = self.marks
                 let wanted = marks.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0, size, small)) }
-                let places = LightScale.labels(wanted, in: g.size.width, gap: 12)
+                let places = LightScale.labels(wanted, in: g.size.width, gap: 12, slack: 20)
                 ForEach(marks) { mark in
                     if let x = places[mark.id] {
                         VStack(spacing: 1) {
                             Text(mark.top).font(.system(size: size, weight: mark.isNow ? .semibold : .regular)).foregroundStyle(AppRecipe.ink)
-                            Text(mark.bottom).font(.system(size: small)).foregroundStyle(AppRecipe.muted)
+                            // Ein Leerzeichen hält die Zeile: So stehen alle Uhrzeiten auf einer Höhe.
+                            Text(mark.bottom.isEmpty ? " " : mark.bottom).font(.system(size: small)).foregroundStyle(AppRecipe.muted)
                         }
                         .monospacedDigit().lineLimit(1).fixedSize()
                         .position(x: x, y: g.size.height / 2)
@@ -469,7 +492,10 @@ private struct PlanAxis: View {
     private var marks: [Mark] {
         var slots: [WindSlot] = []
         for slot in [timeline.now, timeline.turn].compactMap({ $0 }) + timeline.picks where !slots.contains(slot) { slots.append(slot) }
-        return slots.map { Mark(id: $0.date, top: LightBand.title($0), bottom: SeatText.wind($0.direction, $0.strength), isNow: $0.isNow) }
+        let changes = SeatText.windChanges(slots)
+        return slots.map { slot in
+            Mark(id: slot.date, top: LightBand.title(slot), bottom: slot.isNow || changes.contains(slot.date) ? SeatText.wind(slot.direction, slot.strength) : "", isNow: slot.isNow)
+        }
     }
 
     private static func width(_ mark: Mark, _ size: CGFloat, _ small: CGFloat) -> CGFloat {
@@ -489,16 +515,21 @@ private struct SeatPlanRow: View {
 
     var body: some View {
         let big = typeSize.isAccessibilitySize, outlook = timeline.outlook(good: good)
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         Button(action: action) {
             VStack(alignment: .leading, spacing: 5) {
-                layout {
-                    Text(name).jk(big ? 20 : 17, .semibold).foregroundStyle(AppRecipe.ink)
-                    if !big { Spacer(minLength: 0) }
-                    if let now = SeatText.now(outlook) {
-                        FitLabel(fit: outlook.fit, text: now, size: big ? 17 : 15)
+                Group {
+                    if big {
+                        stacked(outlook, big)
                     } else {
-                        Text(SeatText.note(outlook, good: good)).jk(15).foregroundStyle(AppRecipe.muted)
+                        // Passen Name und Satz nicht in eine Zeile, stehen sie untereinander; „jusqu’à 16:59“ bricht nie um.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                title(big)
+                                Spacer(minLength: 0)
+                                verdict(outlook, big)
+                            }
+                            stacked(outlook, big)
+                        }
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -513,6 +544,23 @@ private struct SeatPlanRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(outlook))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func title(_ big: Bool) -> some View { Text(name).jk(big ? 20 : 17, .semibold).foregroundStyle(AppRecipe.ink) }
+
+    @ViewBuilder private func verdict(_ outlook: SeatOutlook, _ big: Bool) -> some View {
+        if let now = SeatText.now(outlook) {
+            FitLabel(fit: outlook.fit, text: now, size: big ? 17 : 15)
+        } else {
+            Text(SeatText.note(outlook, good: good)).jk(15).foregroundStyle(AppRecipe.muted)
+        }
+    }
+
+    private func stacked(_ outlook: SeatOutlook, _ big: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title(big)
+            verdict(outlook, big)
+        }
     }
 
     @ViewBuilder private var bar: some View {

@@ -71,6 +71,8 @@ Altersklassen je Bundesland, Abschussplan Soll/Ist, Heatmap der Erlegungen je Ho
 „Dein Geruch auf der Karte“: Karte vollflächig, an jedem Sitz die Geruchsfahne (Länge nach Windstärke), unten ein Blatt mit der besten Wahl
 und dem maßstäblichen Lichtband; Ziehen auf eine Stunde dreht die Fahnen. Das ist unser Abstand zu Jagdgefährte (Witterung nur je Ansitz und ab PLUS) und onX (Wind je Punkt). Regel und Farben: `APP.md`.
 Seit dem 25.12. dazu „Ansitz beginnen“ auf der Sitzseite; Abschuss und Sichtung liegen als zwei ruhige Knöpfe darüber.
+Dritte Runde: Die Fahne trägt auch den laufenden Ansitz (jetzt und nach dem Drehen) und das Eintragen (Kartenstück mit der Stelle).
+Kartenbilder laufen auf der Sitzseite ohne Schleier bis an den Rand; „Ich“ steht wieder wie vor der zweiten Runde (Karte und Zahlen nebeneinander).
 
 ## 3. Offen (nach der Video-Auswertung nachtragen)
 - Genaue Namen und Reihenfolge der Reiter bei Jagdgefährte; Felder des Abschuss-Formulars; ob es eine Probezeit gibt.

@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Direções de vento boas: %@";
 "draw.title" = "Desenhar zona de caça";
 "draw.hint" = "Move o mapa até um canto do limite ficar na mira. Pontos: %d";
-"draw.undo" = "Desfazer";
+"draw.undo" = "Apagar o último";
 "draw.done" = "OK";
 "draw.name.title" = "Nome da zona de caça";
 "draw.name.placeholder" = "p. ex. Monte do Veado";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Escolher força (0–8 Bft)";
 "wind.asOf.hand" = "à mão · às %@";
 "light.from" = "Luz de tiro a partir das %@";
-"light.until" = "Luz de tiro até às %@";
+"light.until" = "Luz de tiro até às %@";
 "light.again" = "Luz de tiro de novo a partir das %@";
 "light.over" = "Já não há luz de tiro";
 "sit.lightFrom" = "Luz de tiro a partir de";
@@ -347,9 +347,9 @@
 "demo.thicket" = "A Mata";
 "demo.bait" = "Cevadouro Faia";
 "list.and" = "e";
-"fit.goodUntil" = "serve até às %@";
-"fit.until" = "até às %@";
-"seat.fitsFrom" = "Serve a partir das %@";
+"fit.goodUntil" = "serve até às %@";
+"fit.until" = "até às %@";
+"seat.fitsFrom" = "Serve desde as %@";
 "seat.tightFrom" = "À justa a partir das %@";
 "seat.badFrom" = "Não serve a partir das %@";
 "seat.goodWith" = "Serve com %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "serve até à última luz";
 "fit.needs" = "precisa de %@";
 "seat.legend" = "Verde no anel: vento bom %@";
-"light.dark" = "escuro";
 "net.off" = "Sem rede, os postos e registos estão cá";
 "net.off.wind" = "Sem rede, vento das %@";
 "welcome.track" = "Trilho de corço";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ pelo primeiro mês";
 "pay.renews.year" = "Renova-se todos os anos; cancela até 24 horas antes.";
 "pay.renews.month" = "Renova-se todos os meses; cancela até 24 horas antes.";
-"fit.longest" = "serve durante mais tempo, até às %@";
+"fit.longest" = "serve durante mais tempo, até às %@";
 "sit.fits.today" = "Serve hoje";
 "sit.best.at" = "A melhor escolha, %@";
 "seat.goodWind" = "vento bom";

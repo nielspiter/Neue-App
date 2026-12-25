@@ -197,6 +197,20 @@ enum SeatText {
         return capital(until(outlook).map { T("fit.goodUntil", $0) } ?? outlook.fit.title)
     }
 
+    /// Die Zeile unter einem Sitz auf der Karte, immer in derselben Richtung wie das Zeichen: Haken = bis wann er passt, sonst ab wann oder welcher
+    /// Wind ihm fehlt. Unter einem Haken steht nie „knapp“, unter einem anderen Zeichen nie „passt bis“.
+    static func mapLine(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
+        if outlook.fit == .good { return now(outlook) }
+        if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
+        return needs(good: good, wind: wind).map { capital($0) } ?? now(outlook)
+    }
+
+    /// Die Stunden, unter denen der Wind steht: nur dort, wo er aus einer anderen Richtung kommt als bei der Beschriftung davor.
+    static func windChanges(_ slots: [WindSlot]) -> Set<Date> {
+        let sorted = slots.sorted { $0.date < $1.date }
+        return Set(zip(sorted, sorted.dropFirst()).compactMap { before, slot in slot.direction == before.direction ? nil : slot.date })
+    }
+
     /// Vorgelesen zum Sitz auf der Karte: was sich heute noch ändert, sonst was ihm fehlt. Passt er und bleibt es so, steht nichts da.
     static func mapNote(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?) -> String? {
         if let next = outlook.nextGood { return T("seat.fitsFrom", hour(next.date)) }
@@ -290,15 +304,22 @@ struct LightScale: Equatable {
     }
 
     /// Welche Beschriftungen nebeneinander Platz haben. Wer vorn in der Liste steht, hat Vorrang; das Ergebnis ist die Mitte je Kennung.
-    /// Eine Beschriftung steht mittig unter ihrer Stelle und wird nur am Rand ins Bild geschoben.
-    static func labels(_ wanted: [(id: Date, x: CGFloat, width: CGFloat)], in width: CGFloat, gap: CGFloat = 8) -> [Date: CGFloat] {
+    /// Eine Beschriftung steht mittig unter ihrer Stelle und wird nur am Rand ins Bild geschoben. `slack`: So weit darf sie neben einem breiten
+    /// Nachbarn ausweichen („Maintenant“), statt zu fehlen.
+    static func labels(_ wanted: [(id: Date, x: CGFloat, width: CGFloat)], in width: CGFloat, gap: CGFloat = 8, slack: CGFloat = 0) -> [Date: CGFloat] {
         var taken: [ClosedRange<CGFloat>] = []
         var result: [Date: CGFloat] = [:]
         for label in wanted where result[label.id] == nil && label.width <= width {
-            let mid = min(max(label.x, label.width / 2), width - label.width / 2)
-            let from = mid - label.width / 2, to = mid + label.width / 2
-            guard !taken.contains(where: { from < $0.upperBound + gap && to > $0.lowerBound - gap }) else { continue }
-            taken.append(from...to)
+            let half = label.width / 2
+            let ideal = min(max(label.x, half), width - half)
+            let beside = taken.flatMap { [$0.upperBound + gap + half, $0.lowerBound - gap - half] }
+                .filter { abs($0 - ideal) <= slack && $0 >= half && $0 <= width - half }
+                .sorted { abs($0 - ideal) < abs($1 - ideal) }
+            let free = ([ideal] + beside).first { mid in
+                !taken.contains { mid - half < $0.upperBound + gap - 0.01 && mid + half > $0.lowerBound - gap + 0.01 }
+            }
+            guard let mid = free else { continue }
+            taken.append((mid - half)...(mid + half))
             result[label.id] = mid
         }
         return result

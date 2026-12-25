@@ -63,7 +63,7 @@ S = {
  # Revier zeichnen
  "draw.title": ("Revier zeichnen", "Draw hunting ground"),
  "draw.hint": ("Schiebe die Karte, bis eine Ecke der Grenze im Fadenkreuz liegt. Punkte: %d", "Move the map until a corner of the boundary is in the crosshair. Points: %d"),
- "draw.undo": ("Zurück", "Undo"), "draw.done": ("Fertig", "Done"), "draw.name.title": ("Name des Reviers", "Name of the hunting ground"),
+ "draw.undo": ("Letzten löschen", "Remove last"), "draw.done": ("Fertig", "Done"), "draw.name.title": ("Name des Reviers", "Name of the hunting ground"),
  "draw.name.placeholder": ("z. B. Hirschberg", "e.g. Deer Hill"), "draw.name.message": ("Etwa %@ ha", "About %@ ha"), "draw.defaultName": ("Revier %d", "Ground %d"),
  # Formulare
  "form.species": ("Wildart", "Species"), "form.more": ("Mehr", "More"),
@@ -175,7 +175,7 @@ S = {
  "wind.strength.none": ("Stärke wählen (0–8 Bft)", "Set strength (0–8 Bft)"),
  "wind.asOf.hand": ("von Hand · Stand %@", "set by hand · as of %@"),
  "light.from": ("Büchsenlicht ab %@", "Shooting light from %@"),
- "light.until": ("Büchsenlicht bis %@", "Shooting light until %@"),
+ "light.until": ("Büchsenlicht bis %@", "Shooting light until %@"),
  "light.again": ("Büchsenlicht wieder ab %@", "Shooting light again from %@"),
  "light.over": ("Büchsenlicht vorbei", "No shooting light left"),
  "sit.lightFrom": ("Büchsenlicht ab", "Shooting light from"),
@@ -268,9 +268,9 @@ S = {
 
  # Entwurf 25.12.2026: beste Wahl über die Zeit, Kartenseite, Sitzseite, Formulare, Bezahlseite
  "list.and": ("und", "and"),
- "fit.goodUntil": ("passt bis %@", "good until %@"),
- "fit.until": ("bis %@", "until %@"),
- "seat.fitsFrom": ("Passt ab %@", "Good from %@"),
+ "fit.goodUntil": ("passt bis %@", "good until %@"),
+ "fit.until": ("bis %@", "until %@"),
+ "seat.fitsFrom": ("Passt ab %@", "Good from %@"),
  "seat.tightFrom": ("Ab %@ knapp", "Borderline from %@"),
  "seat.badFrom": ("Ab %@ passt nicht", "No fit from %@"),
  "seat.goodWith": ("Gut bei %@", "Good with %@"),
@@ -342,7 +342,6 @@ S = {
  "fit.toLastLight": ("passt bis zum letzten Licht", "good until last light"),
  "fit.needs": ("braucht %@", "needs %@"),
  "seat.legend": ("Grün im Ring: Wind aus %@ passt", "Green on the ring: wind from %@ is good"),
- "light.dark": ("dunkel", "dark"),
  "net.off": ("Kein Netz, Sitze und Einträge sind da", "No connection, stands and entries still work"),
  "net.off.wind": ("Kein Netz, Wind von %@", "No connection, wind from %@"),
  "welcome.track": ("Rehfährte", "Deer trail"),
@@ -357,7 +356,7 @@ S = {
  "pay.renews.year": ("Verlängert sich jährlich, kündbar bis 24 Stunden vorher.", "Renews yearly, cancel up to 24 hours before."),
  "pay.renews.month": ("Verlängert sich monatlich, kündbar bis 24 Stunden vorher.", "Renews monthly, cancel up to 24 hours before."),
  # Entwurf „neun“ 25.12.2026: Beste Wahl mit Grund, Sitzseite, laufender Ansitz, Probezeit als Strich
- "fit.longest": ("passt am längsten, bis %@", "good the longest, until %@"),
+ "fit.longest": ("passt am längsten, bis %@", "good the longest, until %@"),
  "sit.fits.today": ("Passt heute", "Good today"),
  "sit.best.at": ("Beste Wahl, %@", "Best choice, %@"),
  "seat.goodWind": ("guter Wind", "good wind"),

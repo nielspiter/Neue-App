@@ -116,7 +116,7 @@
 "seat.goodWinds" = "Good wind directions: %@";
 "draw.title" = "Draw hunting ground";
 "draw.hint" = "Move the map until a corner of the boundary is in the crosshair. Points: %d";
-"draw.undo" = "Undo";
+"draw.undo" = "Remove last";
 "draw.done" = "Done";
 "draw.name.title" = "Name of the hunting ground";
 "draw.name.placeholder" = "e.g. Deer Hill";
@@ -258,7 +258,7 @@
 "wind.strength.none" = "Set strength (0–8 Bft)";
 "wind.asOf.hand" = "set by hand · as of %@";
 "light.from" = "Shooting light from %@";
-"light.until" = "Shooting light until %@";
+"light.until" = "Shooting light until %@";
 "light.again" = "Shooting light again from %@";
 "light.over" = "No shooting light left";
 "sit.lightFrom" = "Shooting light from";
@@ -347,9 +347,9 @@
 "demo.thicket" = "Thicket Edge";
 "demo.bait" = "Beech Bait";
 "list.and" = "and";
-"fit.goodUntil" = "good until %@";
-"fit.until" = "until %@";
-"seat.fitsFrom" = "Good from %@";
+"fit.goodUntil" = "good until %@";
+"fit.until" = "until %@";
+"seat.fitsFrom" = "Good from %@";
 "seat.tightFrom" = "Borderline from %@";
 "seat.badFrom" = "No fit from %@";
 "seat.goodWith" = "Good with %@";
@@ -417,7 +417,6 @@
 "fit.toLastLight" = "good until last light";
 "fit.needs" = "needs %@";
 "seat.legend" = "Green on the ring: wind from %@ is good";
-"light.dark" = "dark";
 "net.off" = "No connection, stands and entries still work";
 "net.off.wind" = "No connection, wind from %@";
 "welcome.track" = "Deer trail";
@@ -431,7 +430,7 @@
 "pay.step.month" = "%@ for the first month";
 "pay.renews.year" = "Renews yearly, cancel up to 24 hours before.";
 "pay.renews.month" = "Renews monthly, cancel up to 24 hours before.";
-"fit.longest" = "good the longest, until %@";
+"fit.longest" = "good the longest, until %@";
 "sit.fits.today" = "Good today";
 "sit.best.at" = "Best choice, %@";
 "seat.goodWind" = "good wind";
