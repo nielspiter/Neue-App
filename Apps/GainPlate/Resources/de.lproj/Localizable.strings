@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Blaue Fläche: ohne Foto eingetragen";
-"gp381.meals.rim" = "Der Rand zeigt deinen Tag: grau ist gegessen, blau käme dazu.";
-"gp381.profile.weight" = "Zielgewicht %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Genauigkeit";
+"gp382.accuracy.open" = "1 Frage offen";
+"gp382.accuracy.short" = "Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
+"gp382.accuracy.small" = "Aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen oft zu hoch.";

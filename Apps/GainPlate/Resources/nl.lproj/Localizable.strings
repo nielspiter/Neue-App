@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Blauw vlak: ingevoerd zonder foto";
-"gp381.meals.rim" = "De rand toont je dag: grijs is gegeten, blauw komt erbij.";
-"gp381.profile.weight" = "Streefgewicht %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Nauwkeurigheid";
+"gp382.accuracy.open" = "1 vraag open";
+"gp382.accuracy.short" = "Geschat op basis van de foto, niet gewogen. Kan ongeveer een kwart tot een derde afwijken.";
+"gp382.accuracy.small" = "Geschat op basis van de foto, niet gewogen. Bij kleine porties vaak te hoog.";

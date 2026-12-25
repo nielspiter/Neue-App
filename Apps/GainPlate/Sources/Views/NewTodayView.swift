@@ -67,6 +67,8 @@ struct NewTodayView: View {
     @State private var calendarAnchor: Date = .now
     /// GP-0378: sichtbare Höhe der Seite; der offene Kalender füllt sie, der Tag beginnt erst darunter.
     @State private var pageHeight: CGFloat = 0
+    /// GP-0382: Höhen über der Liste „Gegessen“ (`firstMealPush`).
+    @State private var restHeights = Z2FirstMealRow.Heights()
     /// GP-0355 (Video 10.12.): archivierte Teile (ab Werk aus, Bereich „Archiv“ im Profil, `Z2Archive`); die Werte lösen
     /// das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.streak.key) private var archiveStreak = false
@@ -304,7 +306,7 @@ struct NewTodayView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
-            .z2BottomFade()
+            .z2BottomFade(height: 20)
             // Beim Rollen läuft der Teller unter der Uhrzeit weich aus, statt hart abzubrechen.
             .overlay(alignment: .top) {
                 LinearGradient(colors: [style.background.color, style.background.color.opacity(0)], startPoint: .top, endPoint: .bottom)
@@ -410,6 +412,7 @@ struct NewTodayView: View {
                     .buttonStyle(.plain)
             }
         }
+        .z2OnHeight { restHeights.intake = $0 }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
         .onAppear {
             if let range = targetRange { syncTarget(range) }
@@ -753,6 +756,7 @@ struct NewTodayView: View {
                 if !(usesDayPlates && typeSize.isAccessibilitySize) { weekStrip }
                 calendarActions
             }
+            .z2OnHeight { restHeights.week = $0 }
         } else {
             weekStrip
         }
@@ -826,6 +830,7 @@ struct NewTodayView: View {
             if calendarOn { calendarToggle }
             if isCalendarOpen { calendarDone }
         }
+        .z2OnHeight { restHeights.head = $0 }
         .onAppear {
             if calendarOn, let shot = Z2StoreShots.calendarZoom() {
                 calendarAnchor = day
@@ -1647,7 +1652,19 @@ struct NewTodayView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-        .padding(.top, style.spacing.m)
+        .z2OnHeight { restHeights.title = $0 }
+        .padding(.top, style.spacing.m + firstMealPush)
+    }
+
+    /// GP-0382: Abstand, damit der Fotoknopf in der Ruhelage nicht auf dem Namen der ersten Mahlzeit liegt. Nur in der üblichen
+    /// Anordnung; mit Foto-Karten oder aufgeklapptem Kalender liegt die Liste ohnehin tiefer.
+    private var firstMealPush: CGFloat {
+        guard isStage2, Z2TodayHead.isOn(), showsNumbers, !typeSize.isAccessibilitySize, !isCalendarOpen,
+              pendingMeals?.scans.isEmpty ?? true, restHeights.isComplete else { return 0 }
+        let above: CGFloat = restHeights.head + restHeights.week + restHeights.intake + restHeights.title
+        // Vier Listenzeilen mit ihrem Abstand oben und unten, dazu der feste Abstand über der Überschrift.
+        let gaps: CGFloat = (rowInsets.top + rowInsets.bottom) * 4 + style.spacing.m
+        return Z2FirstMealRow.push(rowTop: above + gaps, barTop: pageHeight)
     }
 
     /// GP-0376: die Zahl dunkel, die Einheit grau; die Zeile gilt so auch ohne die Überschrift darüber.

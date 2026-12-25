@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Area blu: aggiunto senza foto";
-"gp381.meals.rim" = "Il bordo mostra la tua giornata: grigio è già mangiato, blu si aggiungerebbe.";
-"gp381.profile.weight" = "Peso obiettivo: %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Precisione";
+"gp382.accuracy.open" = "1 domanda aperta";
+"gp382.accuracy.short" = "Stimato dalla foto, non pesato. Può discostarsi di circa un quarto o un terzo.";
+"gp382.accuracy.small" = "Stimato dalla foto, non pesato. Le porzioni piccole sono spesso sovrastimate.";

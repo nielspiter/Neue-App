@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// GP-0382: zurzeit nirgends eingebaut. Die Ringe brauchten einen Erklärsatz, „Mahlzeiten“ zeigt wieder nur das große Foto.
 /// GP-0381: Der heutige Teller am einzelnen Gericht (Reiter „Mahlzeiten“). Um das Foto läuft der Rand des Tages:
 /// grau, was schon gegessen ist, blau, was dieses Gericht dazubringt, orange, was davon hinter dem Zielbereich läge.
 /// Dieselbe Rechnung wie der große Teller (`Z2PlateDay.make`); nur dort, wo Zahlen gezeigt werden.

@@ -207,7 +207,6 @@ enum NewProfileRingsLink {
 // MARK: - Seite
 
 struct NewProfileView: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
@@ -455,81 +454,41 @@ struct NewProfileView: View {
         }
     }
 
-    /// GP-0381: erste Zeile von „Oft gebraucht“ mit dem Zielteller in lesbarer Größe; das einzige Bild auf der Seite.
-    @ViewBuilder private func goalLabel(title: String, value: String?) -> some View {
+    /// GP-0374: erste Zeile mit dem kleinen Teller und dem eigenen Zielbogen; das einzige Bild auf der Seite.
+    private func goalLabel(title: String, value: String?) -> some View {
         let range: Z2TargetRange.Range? = Z2TargetRange.isOn() && !gate.numberFree
             ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(latestWeights.first),
                                     protection: gate.protection) : nil
+        let band: String? = range.map {
+            Z2Units.sentence("gp300.numbers.range", Z2Balance.energy($0.low), Z2Balance.energy($0.high))
+        }
+        let detail: String = [value, band].compactMap { $0 }.joined(separator: " · ")
         let plate: Z2PlateDay? = range.flatMap {
             Z2PlateDay.make(portions: [], shownEaten: 0, goal: $0.high, low: $0.low, high: $0.high)
         }
-        if let range, let plate {
-            goalPlateLabel(title: title, weight: value, range: range, plate: plate)
-        } else {
-            goalPlainLabel(title: title, value: value)
-        }
-    }
-
-    /// Der Teller mit dem Zielbogen, daneben die Grenzen groß und das Zielgewicht; bei Bedienungshilfen-Größen untereinander.
-    private func goalPlateLabel(title: String, weight: String?, range: Z2TargetRange.Range, plate: Z2PlateDay) -> some View {
-        let layout: AnyLayout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.m))
-            : AnyLayout(HStackLayout(spacing: style.spacing.m))
-        return HStack(spacing: style.spacing.s) {
-            layout {
-                Z2PlateRing(plate: plate, side: 120)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(title).font(.body).foregroundStyle(style.primaryText.color)
-                    Text(Z2Units.sentence("gp376.range.limits", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high)))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(style.primaryText.color)
-                    if let weight {
-                        Text(T("gp381.profile.weight", weight)).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-            goalChevron
-        }
-        // Platz für den Schatten des Tellers.
-        .padding(.vertical, style.spacing.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Ohne Zielbereich (Schutzfall, zahlenarm, ausgeschaltet): der leere kleine Teller wie bisher.
-    private func goalPlainLabel(title: String, value: String?) -> some View {
-        HStack(spacing: style.spacing.m) {
+        return HStack(spacing: style.spacing.m) {
             // Als großer Teller gezeichnet und verkleinert: Die kleine Fassung hat keine Zielkapsel, sondern eine Wertung.
-            Z2PlateRing(plate: Z2PlateDay(segments: []), side: 104)
+            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 104)
                 .scaleEffect(0.5)
                 .frame(width: 52, height: 52)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body).foregroundStyle(style.primaryText.color)
-                if let value {
-                    Text(value).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                if !detail.isEmpty {
+                    Text(detail).font(.subheadline).foregroundStyle(style.secondaryText.color)
                 }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: style.spacing.s)
-            goalChevron
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(style.secondaryText.color)
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-
-    private var goalChevron: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(style.secondaryText.color)
-            .accessibilityHidden(true)
     }
 
     private func compactLabel(title: String, value: String?, destructive: Bool = false) -> some View {

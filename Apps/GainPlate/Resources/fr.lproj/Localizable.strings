@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Zone bleue : ajouté sans photo";
-"gp381.meals.rim" = "Le bord montre ta journée : en gris, ce qui est mangé, en bleu, ce qui s’ajouterait.";
-"gp381.profile.weight" = "Poids visé : %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Précision";
+"gp382.accuracy.open" = "1 question en attente";
+"gp382.accuracy.short" = "Estimé d’après la photo, pas pesé. L’écart peut atteindre environ un quart à un tiers.";
+"gp382.accuracy.small" = "Estimé d’après la photo, pas pesé. Les petites portions sont souvent surestimées.";

@@ -38,10 +38,11 @@ struct ProgressPhotosCard: View {
     }
 
     var body: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("photos.title"), systemImage: "person.crop.rectangle.stack")
                     .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(ink)
                 anglePicker
                 let list: [ProgressPhoto] = shown
                 if let first = list.first, let last = list.last, list.count > 1 {
@@ -55,8 +56,7 @@ struct ProgressPhotosCard: View {
                             Label(T("dec5.ba.make"), systemImage: "rectangle.split.2x1")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(Color.primary)
+                        .modifier(PhotoButtonLook())
                     }
                 } else if let only = list.first {
                     thumbnail(only, height: 220)
@@ -92,14 +92,12 @@ struct ProgressPhotosCard: View {
                     } label: {
                         addLabel
                     }
-                    .buttonStyle(.bordered)
-                    .tint(Color.primary)
+                    .modifier(PhotoButtonLook())
                 } else {
                     PhotosPicker(selection: $pickerItem, matching: .images) {
                         addLabel
                     }
-                    .buttonStyle(.bordered)
-                    .tint(Color.primary)
+                    .modifier(PhotoButtonLook())
                 }
             }
         }
@@ -150,6 +148,9 @@ struct ProgressPhotosCard: View {
         }
     }
 
+    /// GP-0382: das Nachtblau der App statt Schwarz; die alte Oberfläche bleibt, wie sie war.
+    private var ink: Color { NewSurface.isOn ? SurfaceStyle.current.primaryText.color : Color.primary }
+
     private var addLabel: some View {
         Label(T("p6.photos.add", angle.title), systemImage: "plus")
             .frame(maxWidth: .infinity)
@@ -173,6 +174,7 @@ struct ProgressPhotosCard: View {
                 }
             }
             .font(.subheadline)
+            .foregroundStyle(ink)
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -180,7 +182,7 @@ struct ProgressPhotosCard: View {
     private func labeled(_ photo: ProgressPhoto, title: String, kg: Double?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             thumbnail(photo, height: 200)
-            Text(title).font(.caption.weight(.semibold))
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(ink)
             Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
                 .font(.caption).foregroundStyle(Color.surfaceSecondary)
         }
@@ -188,15 +190,26 @@ struct ProgressPhotosCard: View {
     }
 
     /// Paket P6: Winkel wählen; zeigt je Winkel, wie viele Fotos es gibt.
-    private var anglePicker: some View {
+    @ViewBuilder private var anglePicker: some View {
         let counts: [ProgressPhotoAngle: Int] = ProgressPhotoGallery.counts(photos, angleOf: { $0.photoAngle })
-        return Picker(T("p6.photos.angle"), selection: Binding(get: { angle }, set: { chosenAngle = $0 })) {
-            ForEach(ProgressPhotoAngle.allCases) { option in
-                Text(T("p6.photos.angle.count", option.title, "\(counts[option] ?? 0)")).tag(option)
+        if NewSurface.isOn {
+            // Derselbe Umschalter wie auf den übrigen Seiten, statt des neutralgrauen von iOS.
+            Z2Segments(items: ProgressPhotoAngle.allCases.map { .init(value: $0, title: angleText($0, counts)) },
+                       selection: angle) { chosenAngle = $0 }
+                .accessibilityLabel(T("p6.photos.angle"))
+        } else {
+            Picker(T("p6.photos.angle"), selection: Binding(get: { angle }, set: { chosenAngle = $0 })) {
+                ForEach(ProgressPhotoAngle.allCases) { option in
+                    Text(angleText(option, counts)).tag(option)
+                }
             }
+            .pickerStyle(.segmented)
+            .accessibilityLabel(T("p6.photos.angle"))
         }
-        .pickerStyle(.segmented)
-        .accessibilityLabel(T("p6.photos.angle"))
+    }
+
+    private func angleText(_ option: ProgressPhotoAngle, _ counts: [ProgressPhotoAngle: Int]) -> String {
+        T("p6.photos.angle.count", option.title, "\(counts[option] ?? 0)")
     }
 
     private func strip(_ list: [ProgressPhoto]) -> some View {
@@ -243,6 +256,17 @@ struct ProgressPhotosCard: View {
         chosenAngle = angle
         EntryService(context: context).addProgressPhoto(fileName: name, angle: angle)
         Haptics.success()
+    }
+}
+
+/// Knöpfe der Karte: auf der neuen Oberfläche der zartblaue Nebenknopf, sonst wie bisher.
+private struct PhotoButtonLook: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            content.surfaceSecondaryButton()
+        } else {
+            content.buttonStyle(.bordered).tint(Color.primary)
+        }
     }
 }
 

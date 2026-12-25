@@ -5,8 +5,8 @@ import UIKit
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
 /// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel; liegt der Tag darin,
 /// ist der ganze Rand grün; darüber bleibt er bis zum Ende des Zielbereichs grün, der Überschuss schließt orange an.
-/// Geplantes ist nur eine Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
-/// Pfeil); der laufende Tag hat dort weder Rand noch Wertung, nur einen blauen Punkt.
+/// Geplantes ist nur eine Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung: neutraler Rand,
+/// gewertet wird nur mit dem Zeichen (Haken oder Pfeil); der laufende Tag trägt nur einen blauen Punkt.
 struct Z2PlateRing: View {
     let plate: Z2PlateDay
     /// Außenmaß des Porzellans.
@@ -196,7 +196,8 @@ struct Z2PlateRing: View {
             } else if isRunning {
                 Circle().inset(by: 0.6).stroke(Z2PlateTone.open.color, lineWidth: 1)
             } else {
-                Circle().inset(by: width / 2).stroke(smallRim, lineWidth: width)
+                // GP-0382: Der Rand bleibt neutral, nur das Zeichen wertet; so bedeutet jede Farbe überall dasselbe.
+                Circle().inset(by: width / 2).stroke(Z2PlateTone.ring.color, lineWidth: width)
             }
         } else if plate.level == .inside {
             Z2ReachedRing(start: plate.bandStart ?? 0, inset: side / 2 * 0.085, width: width)
@@ -220,15 +221,6 @@ struct Z2PlateRing: View {
             .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
             // Ein Kreis beginnt rechts, der Teller oben.
             .rotationEffect(.degrees(-90))
-    }
-
-    private var smallRim: Color {
-        switch plate.level {
-        case .inside: return Z2PlateTone.range.color
-        case .over: return Z2PlateTone.over.color
-        case .below: return Z2PlateTone.open.color
-        case nil: return Z2PlateTone.ring.color
-        }
     }
 
     /// Unten rechts am kleinen Teller: Haken, Pfeil hoch oder Pfeil runter; der laufende Tag bekommt nur einen blauen Punkt.

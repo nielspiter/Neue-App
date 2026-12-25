@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Niebieskie pole: wpis bez zdjęcia";
-"gp381.meals.rim" = "Brzeg pokazuje twój dzień: szary to zjedzone, niebieski to, co by doszło.";
-"gp381.profile.weight" = "Waga docelowa: %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Dokładność";
+"gp382.accuracy.open" = "1 pytanie czeka";
+"gp382.accuracy.short" = "To szacunek ze zdjęcia, nie wynik ważenia. Różnica może wynosić od około jednej czwartej do jednej trzeciej.";
+"gp382.accuracy.small" = "To szacunek ze zdjęcia, nie wynik ważenia. Małe porcje są często przeszacowane.";

@@ -552,3 +552,18 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser.
 - **Profil:** Die Gruppen des Inhabers bleiben. „Mein Ziel“ in „Oft gebraucht“ trägt den Zielteller groß, mit Grenzen und Zielgewicht.
 - **Größte Schrift:** Bezahlseite ohne Monatspreis über dem Jahrespreis (`Recipe.paywall(largeType:)`), Auslauf im Ergebnis höher,
   „Zielbereich“ auf „Heute“ in den größten Stufen ganz unter dem ersten Bild.
+
+## GP-0382 (25.12.2026): Weniger Erklärung, eine Zeile „Genauigkeit“ (gültiger Stand)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser.
+
+- **Zurück auf den Stand vor GP-0381:** „Mahlzeiten“ ohne Ringe und Erklärsatz, mit dem Foto in 56 pt; Abstand zwischen Wochenwerten
+  und BMI; „Mein Ziel“ im Profil als kompakte Zeile. `Z2DishRim` ist nur noch Code mit Tests, nirgends eingebaut.
+- **Ergebnis:** Unter der Zahl stehen nur Restbedarf und Nährwerte. Spanne, Öl-Frage, Rechenweg und Quelle liegen in der Zeile
+  „Genauigkeit“; „1 Frage offen“ zeigt, dass die Öl-Frage wartet. Der Circa-Hinweis bleibt auch zugeklappt sichtbar
+  (Entscheidung Niels 2.12.2026). Fragen zur Portion oder Tellergröße stehen weiter offen da. An der Rechnung ändert sich nichts.
+- **Fester Knopf im Ergebnis:** Die folgende Karte beginnt ganz darunter (`foldGap`). Größte Schrift: Foto als Streifen, Name und
+  Restbedarf wachsen bis Stufe 3 der Bedienungshilfen, damit der Satz ganz zu sehen ist.
+- **Kleine Teller:** Der Rand ist neutral, gewertet wird nur mit dem Zeichen (Haken, Pfeil hoch, Pfeil runter), auch im Fortschritt.
+- **Heute:** Läge der Name der ersten Mahlzeit hinter dem Fotoknopf, rückt die Liste etwas nach unten (`Z2FirstMealRow`).
+- **Fortschrittsfotos:** Farben, Umschalter und Knöpfe wie auf den übrigen Seiten.

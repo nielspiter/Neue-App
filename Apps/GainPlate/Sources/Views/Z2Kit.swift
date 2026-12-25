@@ -452,11 +452,12 @@ extension View {
     }
 
     /// Hauptseiten laufen über der Menüleiste weich aus: Man sieht, dass es darunter weitergeht.
-    func z2BottomFade() -> some View {
+    /// `height`: „Heute“ nimmt einen kürzeren, damit die Überschrift „Gegessen“ darüber ganz lesbar bleibt.
+    func z2BottomFade(height: CGFloat = 48) -> some View {
         overlay(alignment: .bottom) {
             LinearGradient(colors: [SurfaceStyle.current.background.color.opacity(0), SurfaceStyle.current.background.color],
                            startPoint: .top, endPoint: .bottom)
-                .frame(height: 48)
+                .frame(height: height)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
@@ -486,6 +487,33 @@ extension View {
                         if showsLine { Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1) }
                     }
             }
+    }
+}
+
+/// GP-0382: Der runde Fotoknopf ragt über die Menüleiste. Läge in der Ruhelage der Name der ersten Mahlzeit hinter ihm, rückt
+/// die Liste so weit nach unten, dass „Gegessen“ frei steht und die erste Zeile ganz unter der Leiste beginnt.
+enum Z2FirstMealRow {
+    /// Ruhelage der Teile über der Liste, je Höhe ohne die Abstände der Listenzeilen.
+    struct Heights: Equatable {
+        var head: CGFloat = 0
+        var week: CGFloat = 0
+        var intake: CGFloat = 0
+        var title: CGFloat = 0
+        var isComplete: Bool { head > 0 && week > 0 && intake > 0 && title > 0 }
+    }
+
+    /// Zeile wie `surfaceListSegment(height:)` auf „Heute“; der Name steht in ihrer Mitte.
+    static let height: CGFloat = 50
+    static let nameInset: CGFloat = 14
+    /// So weit steht der Knopf samt Rand über der Leiste (Kern, `TabShell`).
+    static let buttonLift: CGFloat = 11
+
+    /// Zusätzlicher Abstand über „Gegessen“; 0, wenn der Name frei steht oder ohnehin ganz unter der Leiste liegt.
+    static func push(rowTop: CGFloat, barTop: CGFloat) -> CGFloat {
+        let nameTop: CGFloat = rowTop + nameInset
+        let nameBottom: CGFloat = rowTop + height - nameInset
+        guard barTop > 0, nameBottom > barTop - buttonLift, nameTop < barTop else { return 0 }
+        return barTop - nameTop
     }
 }
 

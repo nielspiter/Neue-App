@@ -334,14 +334,6 @@ struct Z2MealsTabView: View {
                    })
         .accessibilityLabel(T("gp356.meals.tabs"))
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-        // GP-0381: ein Satz erklärt den Rand um die Fotos, nur wenn es Zeilen damit gibt.
-        if showsNumbers, planStore.plan != nil, !(shownRecent.isEmpty && shownFavorites.isEmpty) {
-            Text(T("gp381.meals.rim"))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-        }
         let entries: [Z2MealsTab.Entry] = listTab == .all ? [] : listEntries
         if entries.isEmpty, listTab != .all {
             Text(T(query.trimmingCharacters(in: .whitespaces).isEmpty ? listTab.emptyKey : "gp294.noMatch"))
@@ -505,11 +497,7 @@ struct Z2MealsTabView: View {
     private func row(name: String, detail: String?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.m) {
-            if let arcs = dishArcs(kcal) {
-                Z2DishRim(name: name, data: photo(of: name), arcs: arcs)
-            } else {
-                Z2FoodImage(data: photo(of: name), name: name)
-            }
+            Z2FoodImage(data: photo(of: name), name: name)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
                     .font(.body.weight(.medium))
@@ -547,15 +535,6 @@ struct Z2MealsTabView: View {
         }
         .surfaceListSegment(isFirst: edge.first, isLast: edge.last)
         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: edge.last ? style.spacing.m : 0, trailing: 20)).listRowSeparator(.hidden).listRowBackground(Color.clear)
-    }
-
-    /// GP-0381: was dieses Gericht auf dem heutigen Teller wäre; ohne Zahlen (Schutz, zahlenarm) oder ohne Plan `nil`.
-    private func dishArcs(_ kcal: Double?) -> Z2DishRim.Arcs? {
-        guard showsNumbers, let kcal, let plan = planStore.plan else { return nil }
-        let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
-            ? Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.first), protection: gate.protection)
-            : nil
-        return Z2DishRim.arcs(eaten: eatenToday, dish: kcal, goal: plan.kcalTarget(on: .now), low: range?.low, high: range?.high)
     }
 
     /// Eigenes Foto zu diesem Namen: das jüngste einer eingetragenen Mahlzeit, sonst das der gemerkten; ohne Foto nil.

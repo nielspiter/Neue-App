@@ -6017,5 +6017,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Área azul: registado sem foto";
-"gp381.meals.rim" = "A borda mostra o teu dia: cinzento é o que comeste, azul o que se somaria.";
-"gp381.profile.weight" = "Peso objetivo: %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Precisão";
+"gp382.accuracy.open" = "1 pergunta em aberto";
+"gp382.accuracy.short" = "Estimado a partir da foto, sem pesagem. Pode haver um desvio de cerca de um quarto a um terço.";
+"gp382.accuracy.small" = "Estimado a partir da foto, sem pesagem. Costuma ser demasiado alto para porções pequenas.";

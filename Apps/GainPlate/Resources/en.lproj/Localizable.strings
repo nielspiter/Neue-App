@@ -6016,5 +6016,9 @@
 
 /* GP-0381 */
 "gp381.calendar.plain" = "Blue area: logged without a photo";
-"gp381.meals.rim" = "The rim shows your day: grey is eaten, blue is what this adds.";
-"gp381.profile.weight" = "Goal weight %@";
+
+/* GP-0382 */
+"gp382.accuracy.title" = "Accuracy";
+"gp382.accuracy.open" = "1 open question";
+"gp382.accuracy.short" = "Estimated from the photo, not weighed. Can be off by about a quarter to a third.";
+"gp382.accuracy.small" = "Estimated from the photo, not weighed. Often too high for small portions.";
