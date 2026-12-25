@@ -211,7 +211,7 @@ struct RoomDetailView: View {
         let big = typeSize.isAccessibilitySize
         return List {
             VStack(alignment: .leading, spacing: 0) {
-                if big { bigName }
+                name
                 head(totals)
                 if big { scanButton(items.isEmpty).padding(.top, 16) }
                 RoomFrame(pieces: RoomPiece.list(items, in: room.kind), isEmpty: items.isEmpty, onTap: tapped)
@@ -244,8 +244,8 @@ struct RoomDetailView: View {
         .environment(\.defaultMinListRowHeight, 0)
         .bottomAction(isShown: !big) { scanButton(items.isEmpty) }
         .background(Tone.page.ignoresSafeArea())
-        .navigationTitle(big ? "" : room.name)
-        .navigationBarTitleDisplayMode(big ? .inline : .large)
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .photosPicker(isPresented: $showPicks, selection: $quickPicks, maxSelectionCount: 20, matching: .images)
         .onChange(of: quickPicks) { _, picks in addPhotos(picks) }
@@ -264,9 +264,9 @@ struct RoomDetailView: View {
         }
     }
 
-    /// Bei sehr großer Schrift passt ein Name wie „Arbeitszimmer“ nicht in die Kopfzeile des Systems.
-    private var bigName: some View {
-        Text(room.name).font(.title.weight(.semibold)).foregroundStyle(Tone.ink)
+    /// Der Name steht am selben Rand und in derselben Farbe wie auf den anderen Seiten, nicht in der Kopfzeile des Systems.
+    private var name: some View {
+        Text(room.name).font((typeSize.isAccessibilitySize ? Font.title : .largeTitle).weight(.semibold)).foregroundStyle(Tone.ink)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.bottom, 8)

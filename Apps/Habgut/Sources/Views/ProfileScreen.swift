@@ -18,6 +18,12 @@ struct ProfileScreen: View {
 
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
+            // Gleicher Titel wie auf den anderen Seiten statt des schwarzen Systemtitels mit Leerraum darüber.
+            Text(T("tab.profile")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                .padding(.top, 8).padding(.bottom, 6)
+                .accessibilityAddTraits(.isHeader)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Tone.page)
             Section {
                 Toggle(isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } })) {
                     label(T("profile.lock"), AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
@@ -65,7 +71,8 @@ struct ProfileScreen: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Tone.page.ignoresSafeArea())
-        .navigationTitle(T("tab.profile"))
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Tone.page, ignoresSafeAreaEdges: .top) }
         .shareSheet($shared) { _ in
             BackupFile.noteSaved()
             lastBackup = BackupFile.lastBackup
