@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Hoe wisselt %@?";
 "wizard.title.model.many" = "Hoe wisselen %@?";
 "model.alternateWeekends.sub.named" = "Vr t/m zo %@";
-"expenses.resubmit" = "Bon nasturen ›";
+"expenses.resubmit" = "Bon nasturen";
 "me.language.current" = "nu %@";
 "me.section.settings" = "Instellingen";
 "me.state.holidays" = "Deelstaat, schoolvakanties";

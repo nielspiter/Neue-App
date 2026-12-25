@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Jaki rytm dla: %@?";
 "wizard.title.model.many" = "Jaki rytm dla: %@?";
 "model.alternateWeekends.sub.named" = "Pt–nd %@";
-"expenses.resubmit" = "Dodaj paragon ›";
+"expenses.resubmit" = "Dodaj paragon";
 "me.language.current" = "obecnie %@";
 "me.section.settings" = "Ustawienia";
 "me.state.holidays" = "Land, ferie szkolne";

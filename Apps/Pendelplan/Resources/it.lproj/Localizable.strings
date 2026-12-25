@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Come si alterna %@ tra le case?";
 "wizard.title.model.many" = "Come si alternano %@ tra le case?";
 "model.alternateWeekends.sub.named" = "Da ven. a dom. %@";
-"expenses.resubmit" = "Aggiungi la ricevuta ›";
+"expenses.resubmit" = "Aggiungi la ricevuta";
 "me.language.current" = "ora %@";
 "me.section.settings" = "Impostazioni";
 "me.state.holidays" = "Land, vacanze scolastiche";

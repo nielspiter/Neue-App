@@ -303,6 +303,15 @@ final class CareLogicTests: XCTestCase {
         XCTAssertLessThanOrEqual(narrow * 31 + narrow / 3 * 30, 270)
     }
 
+    /// Jahresübersicht: Die Häuser eines Monats sind so breit wie seine Nächte, Tage vor dem Plan bleiben leer.
+    @MainActor
+    func testYearRowHousesAreAsWideAsTheirNights() {
+        XCTAssertEqual(YearShareSheet.runs(CareShare(me: 16, other: 15), days: 31), [.init(role: .me, count: 16), .init(role: .other, count: 15)])
+        XCTAssertEqual(YearShareSheet.runs(CareShare(me: 6, other: 7), days: 28).map(\.count), [15, 6, 7])
+        XCTAssertNil(YearShareSheet.runs(CareShare(me: 6, other: 7), days: 28)[0].role)
+        XCTAssertEqual(YearShareSheet.runs(CareShare(me: 0, other: 30), days: 30), [.init(role: .other, count: 30)])
+    }
+
     /// Häuser einer Kalenderwoche als ganze Aufenthalte: Sie laufen über den Rand der Woche, aber nie vor den Plan.
     func testWeekHouses() {
         let calculator = PlanCalculator(plan: plan())

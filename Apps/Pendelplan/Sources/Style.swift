@@ -284,7 +284,7 @@ struct ButtonPair<First: View, Second: View>: View {
 /// Seite mit Knöpfen am unteren Rand. Bei Bedienungshilfen-Schrift gibt es keinen festen Fuß: Die Knöpfe rollen mit.
 struct FooterPage<Content: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Knopf auch bei Bedienungshilfen-Schrift fest am Rand (nur für einen einzelnen Hauptknopf).
+    /// Knopf auch bei Bedienungshilfen-Schrift fest am Rand (nur für den Hauptknopf oder die eine Antwort).
     let isPinned: Bool
     let content: Content
     let footer: Footer
@@ -423,11 +423,12 @@ struct RoundButton: View {
     let symbol: String
     let label: String
     let action: () -> Void
+    @ScaledMetric(relativeTo: .body) private var symbolSize: CGFloat = 17
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: min(symbolSize, 24), weight: .semibold))
                 .foregroundStyle(Style.ink)
                 .frame(width: Style.tap, height: Style.tap)
                 .background(Style.soft, in: Circle())

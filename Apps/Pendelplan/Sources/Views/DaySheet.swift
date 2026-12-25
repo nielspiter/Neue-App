@@ -201,6 +201,7 @@ struct EventEditor: View {
                 Section {
                     TextField(T("review.field.title"), text: $event.title, axis: .vertical)
                     DayPicker(title: T("review.field.day"), day: $event.day)
+                    kidsRow
                     Toggle(T("review.field.hastime"), isOn: $hasTime).tint(Style.toggleOn)
                     if hasTime { MinutesPicker(title: T("review.field.time"), minutes: $minutes) }
                 }
@@ -231,6 +232,19 @@ struct EventEditor: View {
                     Button(T("common.save"), action: save).disabled(title.isEmpty)
                 }
             }
+        }
+    }
+
+    /// „Kinder bei Jana“ am gewählten Tag: Danach entscheidet sich oft, wer sich kümmert.
+    @ViewBuilder
+    private var kidsRow: some View {
+        if let calculator = store.calculator, event.day >= calculator.firstDay {
+            let role = calculator.caretaker(on: event.day)
+            HStack(spacing: 10) {
+                HouseMark(role)
+                Text(Fmt.capitalized(T("review.kids.at", store.place(role))))
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -282,10 +296,13 @@ struct ChildToggles: View {
     }
 }
 
-/// Nächte im ganzen Jahr und je Monat, mit Prozent.
+/// Nächte im ganzen Jahr und je Monat, mit Prozent. Jeder Monat ist ein Paar Häuser, so breit wie seine Nächte.
 struct YearShareSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var monthWidth: CGFloat = 52
+    @ScaledMetric(relativeTo: .body) private var countWidth: CGFloat = 68
     @State var year: Int
 
     var body: some View {
@@ -324,15 +341,32 @@ struct YearShareSheet: View {
         }
     }
 
+    /// Tage vor dem ersten Plan bleiben leer; ein Zuhause ohne Nächte hat kein Haus.
+    nonisolated static func runs(_ share: CareShare, days: Int) -> [RangeBand.Run] {
+        [RangeBand.Run(role: nil, count: days - share.total), RangeBand.Run(role: .me, count: share.me),
+         RangeBand.Run(role: .other, count: share.other)].filter { $0.count > 0 }
+    }
+
     @ViewBuilder
     private func row(_ calculator: PlanCalculator, month: Int) -> some View {
         let share = calculator.coveredShare(in: .month(year, month))
-        HStack {
+        let large = typeSize.isAccessibilitySize
+        HStack(spacing: 12) {
             Text(Fmt.monthShort(CivilDay(year, month, 1)))
                 .font(Style.text(.body))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: large ? nil : monthWidth, alignment: .leading)
+            if share.total > 0, !large {
+                FittedStreet(runs: Self.runs(share, days: CivilDay(year, month, 1).lastOfMonth.day), look: .row)
+            } else {
+                Spacer(minLength: 0)
+            }
             Text(share.total > 0 ? "\(share.me) / \(share.other)" : "–")
                 .font(Style.number(.body))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: large ? nil : countWidth, alignment: .trailing)
         }
         .foregroundStyle(Style.ink)
         .accessibilityElement(children: .ignore)

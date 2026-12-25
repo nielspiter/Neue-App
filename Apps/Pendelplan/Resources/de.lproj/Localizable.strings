@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Wie wechselt %@?";
 "wizard.title.model.many" = "Wie wechseln %@?";
 "model.alternateWeekends.sub.named" = "Fr bis So %@";
-"expenses.resubmit" = "Beleg nachreichen ›";
+"expenses.resubmit" = "Beleg nachreichen";
 "me.language.current" = "zurzeit %@";
 "me.section.settings" = "Einstellungen";
 "me.state.holidays" = "Bundesland, Ferien";

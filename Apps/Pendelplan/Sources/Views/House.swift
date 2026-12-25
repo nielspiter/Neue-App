@@ -72,6 +72,8 @@ struct HouseBody: View {
     struct Glow: Equatable {
         var center: CGPoint
         var radius: CGFloat
+        /// Halbe Breite: höchstens bis zur nächsten Hauskante, damit der Schein weich ausläuft statt hart abzureißen.
+        var reach: CGFloat
     }
 
     let role: ParentRole
@@ -102,6 +104,7 @@ struct HouseBody: View {
         return Circle()
             .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: glow.radius))
             .frame(width: glow.radius * 2, height: glow.radius * 2)
+            .scaleEffect(x: glow.radius > 0 ? glow.reach / glow.radius : 1, y: 1)
             .position(glow.center)
     }
 }
@@ -331,8 +334,10 @@ struct Street: View {
 
     private func glow(_ house: StreetLayout.House, height: CGFloat) -> HouseBody.Glow? {
         guard let lit, look.showsWindows, isLit(house) else { return nil }
-        return HouseBody.Glow(center: CGPoint(x: layout.centers[lit] - house.x, y: height - look.windowCenter),
-                              radius: look.windowHeight * 1.15)
+        let x = layout.centers[lit] - house.x
+        let radius = look.windowHeight * 1.15
+        return HouseBody.Glow(center: CGPoint(x: x, y: height - look.windowCenter), radius: radius,
+                              reach: max(min(radius, x, house.width - x), 0))
     }
 
     private func name(_ house: StreetLayout.House) -> some View {

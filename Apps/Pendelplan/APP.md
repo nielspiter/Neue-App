@@ -35,7 +35,7 @@ Regeln der Seiten:
 - Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
 - Assistent: Namen zuerst, dann Rhythmus, Beginn, Uhrzeit und Ort, Vorschau.
 - Kinder: jede Seite gleich aufgebaut; leere Angaben sind Zeilen zum Eintragen. Nur der geteilte Ausweis sagt „keine Angabe“.
-- Größte Schrift: höchstens Stufe A3 (`Style.largestType`), kein fester Fuß außer auf „Heute“, lange Wörter begrenzen ihre Zeile (`keepsWords`).
+- Größte Schrift: höchstens Stufe A3 (`Style.largestType`), fester Fuß nur für den Hauptknopf auf „Heute“ und beim Prüfen des Briefs, lange Wörter begrenzen ihre Zeile (`keepsWords`).
 
 Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
 

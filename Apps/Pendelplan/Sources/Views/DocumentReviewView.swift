@@ -5,6 +5,7 @@ import PhotoCore
 /// Elternabend?“, zuletzt die Übersicht. Erst dort trägt der Knopf die Termine in den Plan ein; vorher ist nichts gespeichert.
 struct DocumentReviewView: View {
     @Environment(DataStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let image: UIImage
     let analysis: DocumentAnalysis
     let isDemo: Bool
@@ -130,7 +131,9 @@ struct DocumentReviewView: View {
 
     private var overview: some View {
         let proposal = analysis.proposedExpense(children: store.data.children, today: store.today, shares: store.data.categoryShares ?? [:])
-        return FooterPage {
+        // Bei größter Schrift steht nur der Hauptknopf fest, „Brief ansehen“ und der Hinweis rollen mit.
+        let large = typeSize.isAccessibilitySize
+        return FooterPage(isPinned: true) {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     if showsSample { SampleTag() }
@@ -155,18 +158,34 @@ struct DocumentReviewView: View {
                 }
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, proposal == nil && analysis.note.isEmpty ? 0 : 18)
+                if large {
+                    VStack(alignment: .leading, spacing: 10) {
+                        pendingText
+                        originalButton
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 18)
+                }
             }
             .padding(.top, 8)
         } footer: {
-            TextButton(T("review.original")) { showPhoto = true }.frame(maxWidth: .infinity, alignment: .leading)
+            if !large { originalButton }
             Button(action: save) { Text(saveTitle) }.buttonStyle(.ink)
-            if let pending = pendingNote {
-                Text(pending)
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if !large { pendingText.multilineTextAlignment(.center) }
+        }
+    }
+
+    private var originalButton: some View {
+        TextButton(T("review.original")) { showPhoto = true }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var pendingText: some View {
+        if let pending = pendingNote {
+            Text(pending)
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -262,10 +281,10 @@ private struct ValueQuestion: View {
 
     @State private var search = Search.running
 
-    private var letterHeight: CGFloat { typeSize.isAccessibilitySize ? 170 : 282 }
+    private var letterHeight: CGFloat { typeSize.isAccessibilitySize ? 140 : 282 }
 
     var body: some View {
-        FooterPage {
+        FooterPage(isPinned: true) {
             VStack(alignment: .leading, spacing: 0) {
                 if showsSample { SampleTag().padding(.horizontal, Style.gutter).padding(.bottom, 8) }
                 letter

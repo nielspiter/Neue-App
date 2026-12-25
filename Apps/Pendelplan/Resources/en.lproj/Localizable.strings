@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "How does %@ switch homes?";
 "wizard.title.model.many" = "How do %@ switch homes?";
 "model.alternateWeekends.sub.named" = "Fri to Sun %@";
-"expenses.resubmit" = "Add the receipt ›";
+"expenses.resubmit" = "Add the receipt";
 "me.language.current" = "currently %@";
 "me.section.settings" = "Settings";
 "me.state.holidays" = "State, school holidays";

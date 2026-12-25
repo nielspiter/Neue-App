@@ -367,6 +367,8 @@ struct SwapHouses: View {
 
     let swap: SwapRequest
     let names: ParentNames
+    /// Flacher, über den Feldern beim Eintragen.
+    var isCompact = false
 
     nonisolated static func parts(_ swap: SwapRequest) -> [Part] {
         var result = [Part(role: swap.newCaretaker, range: swap.range)]
@@ -382,7 +384,7 @@ struct SwapHouses: View {
             HStack(spacing: 18) {
                 ForEach(parts) { part in house(part) }
             }
-            .frame(height: 200)
+            .frame(height: isCompact ? 132 : 200)
             .padding(.horizontal, parts.count == 1 ? 90 : Style.gutter)
             GroundLine()
             HStack(alignment: .top, spacing: 18) {
@@ -403,33 +405,44 @@ struct SwapHouses: View {
         .accessibilityLabel(parts.map { names($0.role) + ": " + Fmt.daysBrief($0.range) }.joined(separator: ", "))
     }
 
+    private var roof: CGFloat { isCompact ? 40 : 60 }
+
     private func house(_ part: Part) -> some View {
-        HouseBody(role: part.role, roof: 60, edge: 11, isPlanned: !isAgreed)
+        HouseBody(role: part.role, roof: roof, edge: isCompact ? 9 : 11, isPlanned: !isAgreed)
             .overlay {
-                VStack(spacing: 16) {
+                VStack(spacing: isCompact ? 10 : 16) {
                     Text(names(part.role))
-                        .font(.system(size: 24, weight: .semibold))
+                        .font(.system(size: isCompact ? 19 : 24, weight: .semibold))
                         .foregroundStyle(isAgreed ? Style.onHome(part.role) : Style.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 10)
-                    HStack(spacing: 8) {
-                        ForEach(0..<min(part.range.count, 5), id: \.self) { _ in window(part.role) }
-                    }
+                    windows(part)
                 }
-                .padding(.top, 60)
+                .padding(.top, roof)
             }
     }
 
+    /// Ein Fenster für jede Nacht, bei vielen Nächten schmaler.
+    private func windows(_ part: Part) -> some View {
+        let nights = part.range.count
+        let single: CGFloat = isCompact ? 22 : 36
+        let width = nights <= 2 ? single : StayHouse.windowWidth(nights: nights, room: 110)
+        return HStack(spacing: width / 3) {
+            ForEach(0..<nights, id: \.self) { _ in
+                window(part.role, width: width, height: min(isCompact ? 30 : 48, width * 2.4))
+            }
+        }
+    }
+
     @ViewBuilder
-    private func window(_ role: ParentRole) -> some View {
-        let width: CGFloat = swap.range.count > 2 ? 18 : 36
+    private func window(_ role: ParentRole, width: CGFloat, height: CGFloat) -> some View {
         if isAgreed {
-            NightWindow(role: role, width: width, height: 48, isPlain: true)
+            NightWindow(role: role, width: width, height: height, isPlain: true)
         } else {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                .stroke(Style.home(role), style: StrokeStyle(lineWidth: 1.8, dash: [4, 3]))
-                .frame(width: width, height: 48)
+            RoundedRectangle(cornerRadius: min(2, width * 0.2), style: .continuous)
+                .stroke(Style.home(role), style: StrokeStyle(lineWidth: min(1.8, width * 0.2), dash: [4, 3]))
+                .frame(width: width, height: height)
         }
     }
 }
@@ -810,13 +823,13 @@ struct MonthGrid: View {
             .overlay {
                 if marks.requests[day] != nil {
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(onHouse(day), style: StrokeStyle(lineWidth: 1.8, dash: [4, 3]))
+                        .strokeBorder(onHouse(day), style: StrokeStyle(lineWidth: 1.8 * scale, dash: [4 * scale, 3 * scale]))
                 }
             }
             .overlay(alignment: .bottom) {
                 if marks.feasts.contains(day) {
                     Capsule().fill(isEvent ? Style.onInk : isToday ? Style.onLight : onHouse(day))
-                        .frame(width: 14, height: 2.2)
+                        .frame(width: 14 * scale, height: 2.2 * scale)
                         .padding(.bottom, 3)
                 }
             }
@@ -1007,10 +1020,12 @@ extension SwapRequest {
     }
 }
 
-/// Tausch- oder Änderungswunsch eintragen, ändern oder löschen; auch über mehrere Tage.
+/// Tausch- oder Änderungswunsch eintragen, ändern oder löschen; auch über mehrere Tage. Oben zeigen die Häuser, welche Nächte
+/// dann wo sind: gestrichelt, bis zugestimmt ist. Sie ändern sich mit jeder Eingabe.
 struct SwapSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var swap: SwapRequest
     @State private var end: CivilDay
     /// Den Tag, der zurückkommt, hat man selbst gewählt.
@@ -1026,6 +1041,7 @@ struct SwapSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if !typeSize.isAccessibilitySize { houses }
                 Section {
                     DayPicker(title: T("swap.day"), day: $swap.day)
                     DayPicker(title: T("swap.end"), day: $end)
@@ -1061,6 +1077,16 @@ struct SwapSheet: View {
                 end = end < new || end == old ? new : end
             }
             .onChange(of: [swap.day.ordinal, end.ordinal, swap.newCaretaker == .me ? 1 : 0]) { _, _ in suggestReturn() }
+        }
+    }
+
+    private var houses: some View {
+        Section {
+            SwapHouses(swap: current, names: store.houseNames, isCompact: true)
+                .padding(.top, 8)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         }
     }
 

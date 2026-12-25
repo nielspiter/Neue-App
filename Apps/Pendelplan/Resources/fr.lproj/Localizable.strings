@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Quel rythme pour %@ ?";
 "wizard.title.model.many" = "Quel rythme pour %@ ?";
 "model.alternateWeekends.sub.named" = "Du ven. au dim. %@";
-"expenses.resubmit" = "Ajouter le justificatif ›";
+"expenses.resubmit" = "Ajouter le justificatif";
 "me.language.current" = "actuellement %@";
 "me.section.settings" = "Réglages";
 "me.state.holidays" = "Land, vacances scolaires";

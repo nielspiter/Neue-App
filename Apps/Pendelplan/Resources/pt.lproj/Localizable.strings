@@ -290,7 +290,7 @@
 "wizard.title.model.one" = "Como alterna %@ entre as casas?";
 "wizard.title.model.many" = "Como alternam %@ entre as casas?";
 "model.alternateWeekends.sub.named" = "De sex. a dom. %@";
-"expenses.resubmit" = "Adicionar o recibo ›";
+"expenses.resubmit" = "Adicionar o recibo";
 "me.language.current" = "atualmente %@";
 "me.section.settings" = "Definições";
 "me.state.holidays" = "Estado federado, férias";
