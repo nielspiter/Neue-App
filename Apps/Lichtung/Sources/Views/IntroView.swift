@@ -10,14 +10,18 @@ enum IntroStage {
     static let done = 2
 }
 
-/// Begrüßung in der Formensprache der App: Seite 1 zeigt an einem Beispiel, wie ein Auszug aussieht, Seite 2 fragt nach dem Ziel (es
-/// bestimmt den Hauptknopf des Starts). Ersetzt die Seiten des Kerns, deren Titelhöhe und Knopfform nicht zum Rest passen.
+/// Begrüßung: Seite 1 zeigt an drei Beispielen, was gehen kann und warum, mit denselben Zeichen wie überall. Seite 2 fragt nach dem Ziel
+/// (es bestimmt den Hauptknopf des Starts).
 struct IntroView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var page = UserDefaults.standard.integer(forKey: "shotQuestion")
     let onFinish: () -> Void
 
     private let goals = ["space", "screenshots", "series", "videos"]
+    private var large: Bool { typeSize.isAccessibilitySize }
+    /// Die drei Bilder teilen sich den Platz, den der Bildschirm lässt.
+    private var side: CGFloat { LStyle.fitted(118, least: 84) }
 
     var body: some View {
         Group {
@@ -27,62 +31,81 @@ struct IntroView: View {
     }
 
     private var welcome: some View {
-        let next = Button { withAnimation(.easeOut(duration: 0.2)) { page = 1 } } label: {
-            Text(T("access.continue")).frame(maxWidth: .infinity)
+        let next = VStack(spacing: 12) {
+            Text(T("intro.yes")).lFont(.small).foregroundStyle(LStyle.mute).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Button { withAnimation(.easeOut(duration: 0.2)) { page = 1 } } label: { Text(T("access.continue")).frame(maxWidth: .infinity) }
+                .buttonStyle(LButtonStyle())
+                .accessibilityIdentifier("intro.next")
         }
-        .buttonStyle(LButtonStyle())
-        .accessibilityIdentifier("intro.next")
-
-        return StatementPage(title: T("q.welcome.title"), allowsBack: false, foot: AnyView(next)) {
-            Text(T("q.welcome.sub")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-            Text(T("intro.example")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 28).padding(.bottom, 10)
-            DashRule()
-            example(DemoLook(head: "OS 211 VIE-BER"), T("demo.boarding"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 11, 3))), 2_100_000)
-            example(DemoLook(palette: 5), AreaKind.series.title, T("intro.series"), 49_000_000)
-            example(DemoLook(palette: 3), AreaKind.duplicates.title, T("dups.bar"), 13_900_000)
-            DashRule().padding(.top, 6)
-            TotalRow(title: T("intro.total"), value: Fmt.bytes(65_000_000), note: T("intro.confirm")).padding(.top, 14)
+        return LPage(title: "", head: .bare, foot: AnyView(next)) {
+            Text(T("q.welcome.title")).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("q.welcome.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8).padding(.bottom, 24)
+            VStack(alignment: .leading, spacing: large ? 28 : 14) {
+                example(T("kind.boardingPass"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 12, 3)))) {
+                    signed(DemoLook(head: "OS 211 VIE-BER"), .goes)
+                }
+                example(T("intro.series.title"), T("intro.series")) {
+                    HStack(spacing: 3) {
+                        signed(DemoLook(palette: 5), .stays).frame(width: 112)
+                        VStack(spacing: 3) {
+                            faded(DemoLook(palette: 5, flaw: .blurry))
+                            faded(DemoLook(palette: 5, flaw: .tooDark))
+                            faded(DemoLook(palette: 5, flaw: .tooBright))
+                        }
+                    }
+                }
+                example(T("intro.copy.title"), T("intro.copy")) {
+                    HStack(spacing: 3) {
+                        signed(DemoLook(palette: 2), .stays)
+                        signed(DemoLook(palette: 2), .goes)
+                    }
+                }
+            }
         }
     }
 
-    private func example(_ look: DemoLook, _ title: String, _ why: String, _ bytes: Int64) -> some View {
-        HStack(spacing: 12) {
-            DemoThumb(look: look).frame(width: 50, height: 64).lEdge(radius: 6).accessibilityHidden(true)
-            LedgerRow(title: title, value: Fmt.bytes(bytes), note: why, minHeight: 68)
+    private func signed(_ look: DemoLook, _ kind: Sign.Kind) -> some View {
+        DemoThumb(look: look).pictureEdge(LStyle.thumbRadius, strong: !look.head.isEmpty)
+            .overlay(alignment: .topTrailing) { Sign(kind: kind).padding(6) }
+    }
+
+    private func faded(_ look: DemoLook) -> some View {
+        DemoThumb(look: look).saturation(0.35).opacity(0.38).pictureEdge(5)
+    }
+
+    private func example<Picture: View>(_ title: String, _ why: String, @ViewBuilder picture: () -> Picture) -> some View {
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 18))
+        return layout {
+            picture().frame(width: 168, height: side).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).lFont(.strong).foregroundStyle(LStyle.fg)
+                Text(why).lFont(.small).foregroundStyle(LStyle.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 6)
+        .accessibilityElement(children: .combine)
     }
 
     private var goal: some View {
-        StatementPage(title: T("q.goal.title"), allowsBack: false, foot: AnyView(price)) {
-            Text(T("intro.goal.sub")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-            VStack(spacing: 0) {
-                ForEach(goals, id: \.self) { id in
-                    DashRule()
-                    Button { choose(id) } label: {
-                        HStack(spacing: 14) {
-                            GoalPicture(goal: id).frame(width: 76, height: 60).accessibilityHidden(true)
-                            Text(T("q.goal.\(id)")).textRole(.body).foregroundStyle(LStyle.fg).multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.chevron).accessibilityHidden(true)
-                        }
-                        .frame(minHeight: 84)
-                        .contentShape(Rectangle())
-                    }
+        LPage(title: "", head: .bare, foot: AnyView(price)) {
+            Text(T("q.goal.title")).lFont(.title).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("intro.goal.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8).padding(.bottom, 20)
+            ForEach(goals, id: \.self) { id in
+                ThinRule()
+                Button { choose(id) } label: { PictureRow(text: T("q.goal.\(id)"), opens: true) { GoalPicture(goal: id) } }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("intro.goal.\(id)")
-                }
-                DashRule()
             }
-            .padding(.top, 20)
+            ThinRule()
         }
     }
 
     /// Der Preis steht schon hier, nicht erst später (Messlatte A2), und nur, wenn Apple ihn geliefert hat.
-    private var price: some View {
-        Text(priceText).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    private var price: some View { Hint(priceText).frame(maxWidth: .infinity, alignment: .leading) }
 
     private var priceText: String {
         guard let yearly = core.purchases.yearly else { return T("kern.price.unknown") }
@@ -105,41 +128,33 @@ private struct GoalPicture: View {
     var body: some View {
         switch goal {
         case "space":
-            // Der Balken des Starts, fast voll.
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 2) {
-                    Rectangle().fill(LStyle.step(0)).frame(width: 34)
-                    Rectangle().fill(LStyle.step(1)).frame(width: 22)
-                    Rectangle().fill(LStyle.step(2)).frame(width: 11)
-                    Rectangle().fill(LStyle.tint)
+            // Das Feld im Kleinen, fast voll.
+            HStack(spacing: 2) {
+                DemoThumb(look: DemoLook(palette: 5))
+                VStack(spacing: 2) {
+                    DemoThumb(look: DemoLook(palette: 2))
+                    HStack(spacing: 2) {
+                        DemoThumb(look: DemoLook(palette: 3))
+                        LStyle.tint
+                    }
                 }
-                .frame(height: 14)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                DoubleRule()
             }
         case "screenshots":
-            ZStack {
-                tile(DemoLook(head: "WETTER"), 34, 52).offset(x: -21)
-                tile(DemoLook(head: "KARTE"), 34, 52).offset(x: 21)
-                tile(DemoLook(head: "OS 211 VIE-BER"), 40, 58)
+            HStack(spacing: 2) {
+                DemoThumb(look: DemoLook(head: "CHAT"))
+                DemoThumb(look: DemoLook(head: "KARTE"))
+                DemoThumb(look: DemoLook(head: "NOTIZ"))
             }
         case "series":
-            HStack(spacing: 3) {
-                tile(DemoLook(palette: 5), 36, 58)
-                VStack(spacing: 3) {
-                    tile(DemoLook(palette: 5, flaw: .blurry), 36, 27.5).fadedAway(true)
-                    tile(DemoLook(palette: 5, flaw: .tooDark), 36, 27.5).fadedAway(true)
+            HStack(spacing: 2) {
+                DemoThumb(look: DemoLook(palette: 6)).frame(width: 46)
+                VStack(spacing: 2) {
+                    ForEach(0..<3, id: \.self) { _ in DemoThumb(look: DemoLook(palette: 6)).saturation(0.35).opacity(0.38) }
                 }
             }
         default:
-            tile(DemoLook(palette: 6), 76, 57)
-                .overlay {
-                    Image(systemName: "play.fill").font(.system(size: 15)).foregroundStyle(Color.white).shadow(radius: 3)
-                }
+            DemoThumb(look: DemoLook(palette: 0))
+                .overlay { Image(systemName: "play.fill").font(.system(size: 17)).foregroundStyle(Color.white).shadow(radius: 3) }
         }
-    }
-
-    private func tile(_ look: DemoLook, _ width: CGFloat, _ height: CGFloat) -> some View {
-        DemoThumb(look: look).frame(width: width, height: height).lEdge(radius: 5)
     }
 }

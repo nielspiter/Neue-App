@@ -35,7 +35,7 @@ final class DritterDurchgangTests: XCTestCase {
     }
 
     private func stack(_ store: LibraryStore) -> [LibItem] {
-        store.trashItems(Dictionary((store.base?.items ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }))
+        store.trashItems()
     }
 
     // MARK: Fehler 4.3 – Rückgängig nach dem Löschen

@@ -17,10 +17,10 @@ den aggressiven „Cleaner“-Apps mit Wochenabo misstrauen.
 | Gratis | Durchsicht und Megabyte-Anzeige unbegrenzt; Löschen bis 150 Bilder/Monat gratis (Annahme) |
 | Bereiche | siehe `SOLL.md` |
 
-| Aufbau | Grundstil „Kontoauszug“ (Tinte #27406F, IBM Plex Sans): jede Seite ist ein Auszug mit Punktlinien, doppelter Linie und Abrisskante. Eigene Menüleiste (`MenuRow`), eigene Bezahlseite (`StatementPaywall`), eigenes Zeichen (`SlipMark`, auch App-Symbol). Vom Kern: Kauf, Texte, Erinnerung |
+| Aufbau | Leitidee „Fläche ist Speicherplatz“ (Azur #1D7CF2, Knopf und Text #1167D6, IBM Plex Sans): Das Feld (`SpaceField`, Rechnung in `SpaceLayout`) zeigt jeden Bereich so groß, wie er Platz belegt. Seitengerüst `LPage`, eigene Menüleiste (`MenuRow`), eigene Bezahlseite (`SaldoPaywall`). Serien werden vorgemerkt und erst gesammelt vom Stapel gelöscht (`MarkedView`, immer mit iOS-Rückfrage). App-Symbol noch das alte. Vom Kern: Kauf, Texte, Erinnerung |
 | Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung, Entscheidungen (behalten, gewählt, vorgemerkt), gelesene Screenshots (Art, Datum, erste Zeile), letzte Durchsicht mit Messwerten und Prüfsummen (Zwischenspeicher, nicht im Backup). „Groß ansehen“ lädt ein Original, das nur in iCloud liegt, auf dieses iPhone |
 
-Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.
+Stand: 25.12.2026, Oberfläche neu gebaut, noch nicht kompiliert und nicht auf dem Gerät geprüft. Davor: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.
 
 ## Wünsche an den Kern
 1. `CoreSettingsView`: Datenschutz-Block zeigt immer Zeilen zur KI-Zustimmung. Für Apps ohne KI im Internet abschaltbar machen

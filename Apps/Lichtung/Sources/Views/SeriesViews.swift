@@ -4,160 +4,124 @@ import PhotoCore
 /// Reiter „Serien“: Liste der Serien, dahinter das beste Bild je Serie.
 struct SeriesTab: View {
     @Environment(LibraryStore.self) private var store
-    @State private var path: [StartRoute] = []
+    @Binding var path: [StartRoute]
 
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if store.hasAccess { SeriesListView() } else { AccessView() }
+                if store.hasAccess { SeriesListView(open: { path.append($0) }) } else { AccessView() }
             }
-
-            .navigationDestination(for: StartRoute.self) { route in
-                switch route {
-                case .area(let area): AreaScreen(area: area)
-                case .series(let id): SeriesDetailView(seriesID: id)
-                }
-            }
-            .onAppear {
-                if ScreenshotSupport.startTab == "serie", path.isEmpty, let first = store.report?.series.first {
-                    path = [.series(first.id)]
-                }
-            }
+            .startDestinations($path)
         }
     }
 }
 
-/// Alle Serien als Posten mit Bildstreifen, mit „alle Vorschläge löschen“.
+/// Alle Serien: das bleibende Bild groß, die anderen blass daneben. „Durchsehen“ führt der Reihe nach hindurch.
 struct SeriesListView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
     @State private var busy = false
-
-    private var series: [PhotoSeries] { store.report?.series ?? [] }
-    private var proposal: [LibItem] { store.report?.proposal(.series) ?? [] }
+    let open: (StartRoute) -> Void
 
     var body: some View {
-        let series = self.series, proposal = self.proposal
-        StatementPage(title: T("series.title"),
-                      foot: series.isEmpty ? nil : AnyView(foot(proposal))) {
+        let series = store.report?.series ?? []
+        let proposal = store.report?.proposal(.series) ?? []
+        let marked = store.trashItems()
+        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series, proposal)), hasMenu: true) {
             if store.report == nil {
                 ScanningBlock()
             } else {
-                if !series.isEmpty {
-                    Text(T("series.top")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
-                }
-                if let dups = store.report?.duplicates, !dups.isEmpty {
-                    NavigationLink(value: StartRoute.area(.duplicates)) {
-                        LedgerRow(title: AreaKind.duplicates.title, value: Fmt.size(store.report?.sum(.duplicates) ?? ByteSum()), opens: true)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 6)
-                    DashRule().padding(.bottom, 6)
-                }
-                if series.isEmpty {
-                    Text(T("series.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
-                }
+                Text(intro(series.count, proposal.count)).lFont(.body).foregroundStyle(LStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                if !marked.isEmpty { MarkedRow(items: marked) { open(.marked) }.padding(.top, 8) }
                 LazyVStack(alignment: .leading, spacing: 18) {
                     ForEach(series) { s in
-                        NavigationLink(value: StartRoute.series(s.id)) {
-                            SeriesRow(series: s)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("series.row")
+                        Button { open(.series(s.id)) } label: { SeriesRow(series: s) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel([SeriesText.title(s), TCount("series.count", s.members.count), Fmt.size(s.deletable().map(\.item))].joined(separator: ", "))
+                            .accessibilityIdentifier("series.row")
                     }
                 }
+                .padding(.top, 14)
                 if !series.isEmpty { AfterNote() }
             }
         }
     }
 
-    private func foot(_ proposal: [LibItem]) -> some View {
-        DeleteFoot(items: proposal, title: T("total.away", proposal.count), busy: busy) {
-            busy = true
-            Task {
-                _ = await deleteItems(proposal, area: .series, store: store, core: core)
-                busy = false
+    private func intro(_ series: Int, _ photos: Int) -> String {
+        if series == 0 { return T("series.empty") }
+        return series == 1 ? T("series.intro.one", photos) : T("series.intro", series, photos)
+    }
+
+    private func foot(_ series: [PhotoSeries], _ proposal: [LibItem]) -> some View {
+        VStack(spacing: 2) {
+            Button { if let first = series.first { open(.series(first.id)) } } label: {
+                Text(T("series.review")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(LButtonStyle())
+            .accessibilityIdentifier("series.review")
+            if !proposal.isEmpty {
+                TextLink(title: proposal.count == 1 ? T("delete.n", Fmt.number(1)) : T("series.deleteAll", Fmt.number(proposal.count)), symbol: "trash") {
+                    guard !busy else { return }
+                    busy = true
+                    Task {
+                        _ = await deleteItems(proposal, area: .series, store: store, core: core)
+                        busy = false
+                    }
+                }
+                .disabled(busy)
+                .accessibilityIdentifier("bar.delete")
             }
         }
     }
 }
 
-/// Eine Serie als Posten: Tag, Uhrzeit, Anzahl, was weg kann; darunter der Bildstreifen, das bleibende Bild voll, die anderen blass.
+/// Eine Serie in der Liste: Tag und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen.
 private struct SeriesRow: View {
     let series: PhotoSeries
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            LedgerRow(title: SeriesText.title(series), value: Fmt.size(series.deletable().map(\.item)), note: SeriesText.detail(series),
-                      opens: true, minHeight: 44)
-            PhotoStrip(items: series.members.map(\.item), keep: series.keepIndex)
+        let away = series.members.enumerated().filter { $0.offset != series.keepIndex }.map(\.element.item)
+        VStack(alignment: .leading, spacing: 0) {
+            LineRow(title: SeriesText.title(series), value: Fmt.size(series.deletable().map(\.item)), strongTitle: true, opens: true, minHeight: 34)
+            GeometryReader { geo in
+                HStack(spacing: SpaceLayout.gap) {
+                    Tile(item: series.members[series.keepIndex].item)
+                        .overlay(alignment: .topTrailing) { Sign(kind: .stays, size: 26).padding(5) }
+                        .frame(width: geo.size.width * 0.39)
+                    others(away)
+                }
+            }
+            .frame(height: 106)
         }
         .contentShape(Rectangle())
+    }
+
+    /// Eins füllt die Fläche, zwei stehen untereinander, bei dreien ist das letzte breit.
+    private func others(_ away: [LibItem]) -> some View {
+        let shown = Array(away.prefix(4))
+        let rows: [[LibItem]] = shown.count < 3 ? shown.map { [$0] } : [Array(shown.prefix(2)), Array(shown.dropFirst(2))]
+        return VStack(spacing: SpaceLayout.gap) {
+            ForEach(rows.indices, id: \.self) { r in
+                HStack(spacing: SpaceLayout.gap) {
+                    ForEach(rows[r]) { item in
+                        Tile(item: item, faded: !item.isProtected)
+                            .overlay {
+                                if away.count > 4, item.id == shown.last?.id {
+                                    Text("+\(away.count - 4)").font(.custom(LType.strong, fixedSize: 17)).foregroundStyle(LStyle.fg)
+                                }
+                            }
+                    }
+                }
+            }
+        }
     }
 }
 
 /// Der Name einer Serie: der Augenblick, in dem sie entstand. Was darauf zu sehen ist, weiß die App nicht und behauptet es nicht.
 enum SeriesText {
     /// „Montag, 12. Okt.“
-    static func title(_ s: PhotoSeries) -> String { s.date.map { Fmt.weekday($0) } ?? T("series.count", s.members.count) }
-
-    /// „16:04 · 7 Bilder“
-    static func detail(_ s: PhotoSeries) -> String {
-        [s.date.map(Fmt.time), T("series.count", s.members.count)].compactMap { $0 }.joined(separator: " · ")
-    }
-}
-
-/// Schlichter Bildstreifen: was bleibt, steht voll und zuerst; was weg kann, ist blass.
-struct PhotoStrip: View {
-    let items: [LibItem]
-    let keep: Int
-    /// Vorgeschlagen, soll aber bleiben.
-    var spared: Set<String> = []
-    /// Antippen und Halten; ohne sie ist der Streifen reine Anzeige.
-    var onPick: ((LibItem) -> Void)? = nil
-    var onOpen: ((LibItem) -> Void)? = nil
-
-    private var ordered: [LibItem] {
-        guard items.indices.contains(keep) else { return items }
-        return [items[keep]] + items.enumerated().filter { $0.offset != keep }.map(\.element)
-    }
-
-    var body: some View {
-        let ordered = self.ordered
-        // Höchstens 5 Bilder; sind es mehr, steht auf dem letzten, wie viele noch folgen. Lassen sie sich wählen, sind alle da.
-        let limit = onPick == nil ? 5 : ordered.count
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: max(1, min(5, ordered.count)))
-        LazyVGrid(columns: columns, spacing: 6) {
-            ForEach(Array(ordered.prefix(limit).enumerated()), id: \.element.id) { index, item in
-                picture(item, stays: index == 0 || item.isProtected || spared.contains(item.id),
-                        more: index == limit - 1 ? ordered.count - limit : 0)
-            }
-        }
-    }
-
-    @ViewBuilder private func picture(_ item: LibItem, stays: Bool, more: Int) -> some View {
-        let tile = AssetThumb(item: item)
-            .frame(maxWidth: .infinity)
-            .frame(height: 64)
-            .fadedAway(!stays)
-            .lEdge(stays ? LStyle.ac : LStyle.line, radius: LStyle.thumbRadius, width: stays ? 2 : 1)
-            .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
-            .overlay {
-                if more > 0 {
-                    Text("+\(more)").lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Capsule().fill(LStyle.card.opacity(0.92)))
-                }
-            }
-        if let onPick {
-            tile
-                .accessibilityElement()
-                .accessibilityLabel(T(stays ? "series.keepBadge" : "reason.duplicate"))
-                .pick(on: !stays, tap: { onPick(item) }, hold: { onOpen?(item) })
-        } else {
-            tile.accessibilityHidden(true)
-        }
-    }
+    static func title(_ s: PhotoSeries) -> String { s.date.map { Fmt.weekday($0) } ?? TCount("series.count", s.members.count) }
 }
 
 /// Kleines Herz: in der Fotos-App als Favorit markiert.
@@ -165,92 +129,147 @@ struct FavoriteMark: View {
     var body: some View {
         Image(systemName: "heart.fill").font(.system(size: 11)).foregroundStyle(.white)
             .padding(5)
-            .background(Circle().fill(Color.black.opacity(0.35)))
-            .padding(4)
+            .background(Circle().fill(Color.black.opacity(0.45)))
+            .padding(5)
             .accessibilityHidden(true)
     }
 }
 
-/// Serie (Lichtung-D5): Das bleibende Bild groß, die übrigen klein und blass in einer Wischreihe. Antippen eines kleinen
-/// Bildes macht es zum bleibenden, Antippen des großen öffnet es bildschirmfüllend.
+/// Eine Serie: das bleibende Bild groß, darunter die anderen mit Grund. Hier wird nichts gelöscht, nur vorgemerkt; nach der letzten Serie
+/// steht der ganze Stapel mit Anzahl und Größe da.
 struct SeriesDetailView: View {
     @Environment(LibraryStore.self) private var store
-    @Environment(CoreServices.self) private var core
     @Environment(\.dismiss) private var dismiss
-    let seriesID: String
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var busy = false
+    let seriesID: String
+    /// Reihenfolge beim Öffnen: von dieser Serie an bis ans Ende, dann die davor. Sie bleibt stehen, auch wenn Serien verschwinden.
+    @State private var order: [String] = []
+    @State private var place = 0
+    /// Gegangene Schritte, zum Zurücknehmen.
+    @State private var trail: [Step] = []
     @State private var viewing: LibItem?
+    @State private var showsWhy = false
 
-    /// Bei Bedienhilfen-Schrift kleineres Bild, damit man auch sieht, was gelöscht wird (Nachprüfung 22.12.2026, Gestaltung 2).
+    private struct Step {
+        let place: Int
+        /// Hat der Schritt etwas entschieden, das `undoPass` zurücknimmt?
+        let decided: Bool
+    }
+
     private var large: Bool { typeSize.isAccessibilitySize }
-
-    private var series: PhotoSeries? { store.report?.series.first { $0.id == seriesID } }
+    private var current: String { order.indices.contains(place) ? order[place] : (order.isEmpty ? seriesID : "") }
+    private var series: PhotoSeries? { store.report?.series.first { $0.id == current } }
+    private var isOver: Bool { series == nil && store.choices.trash.isEmpty }
+    private var canUndo: Bool { trail.last.map { !$0.decided || !store.passHistory.isEmpty } ?? false }
 
     var body: some View {
-        if let s = series {
-            // Die Wahl steht im Bericht selbst: Sie gilt auch für „alle Vorschläge löschen“ und bleibt gemerkt.
-            let k = s.keepIndex
-            let away = s.deletable().map(\.item)
-            StatementPage(title: T("series.ask"), trailing: AnyView(position(s)), trailingIsText: true,
-                          foot: AnyView(foot(away))) {
-                Text(SeriesText.title(s) + " · " + SeriesText.detail(s)).textRole(.note).foregroundStyle(LStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                keeper(s, k).padding(.top, 12)
-                // „Alle behalten“ steht beim Namen der Reihe, nicht darunter: Dort lag es bei großer Schrift halb in der Ausblendung.
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(T("series.rest")).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    Button {
-                        store.keepSeries(s)
-                        dismiss()
-                    } label: {
-                        Text(T("series.keepAll")).textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1).minimumScaleFactor(0.7)
-                            .frame(minHeight: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+        Group {
+            if let s = series {
+                page(s)
+            } else if !store.choices.trash.isEmpty {
+                MarkedView(onUndo: canUndo ? { undo() } : nil)
+            } else {
+                LPage(title: T("series.title"), head: .sub) {
+                    Text(T("series.gone")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
                 }
-                .padding(.top, 8)
-                others(s, k)
-                Text(T("series.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                measures(s, k).padding(.top, 8)
-                AfterNote()
             }
-            .mediaViewer($viewing)
-        } else {
-            StatementPage(title: T("series.title")) {
-                Text(T("series.gone")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+        }
+        .onAppear {
+            guard order.isEmpty, let all = store.report?.series.map(\.id) else { return }
+            let start = all.firstIndex(of: seriesID) ?? 0
+            order = Array(all[start...]) + Array(all[..<start])
+        }
+        // Letzte Serie durch und nichts vorgemerkt, oder der Stapel ist gelöscht: zurück zur Liste.
+        .onChange(of: isOver) { _, over in if over { dismiss() } }
+        .mediaViewer($viewing)
+    }
+
+    private func page(_ s: PhotoSeries) -> some View {
+        // Die Wahl steht im Bericht selbst: Sie gilt auch für „Alle löschen“ und bleibt gemerkt.
+        let k = s.keepIndex
+        return LPage(title: T("series.ask"), head: .sub, trailing: AnyView(position(s, k)), foot: AnyView(foot(s))) {
+            if large { Hint(T("series.hint")).padding(.top, 4).padding(.bottom, 8) }
+            keeper(s, k).padding(.top, 8)
+            others(s, k).padding(.top, 14)
+            if !large { Hint(T("series.hint")).padding(.top, 12) }
+        }
+        .id(s.id)
+        .saldoDialog($showsWhy, title: T("series.why"), message: explanation(s, k))
+    }
+
+    private func position(_ s: PhotoSeries, _ k: Int) -> some View {
+        HStack(spacing: 12) {
+            let count = max(1, order.count)
+            Text(large ? T("count.of", place + 1, count) : T("series.position", place + 1, count))
+                .lFont(.small).foregroundStyle(LStyle.mute).lineLimit(1).minimumScaleFactor(0.7)
+            Menu {
+                Button { showsWhy = true } label: { Label(T("series.why"), systemImage: "info.circle") }
+                if canUndo {
+                    Button { undo() } label: { Label(T("series.undo"), systemImage: "arrow.uturn.backward") }
+                }
+            } label: {
+                RoundFace(symbol: "ellipsis")
             }
+            .accessibilityLabel(T("series.more"))
+            .accessibilityIdentifier("series.more")
         }
     }
 
-    private func position(_ s: PhotoSeries) -> some View {
-        let all = store.report?.series ?? []
-        let place = (all.firstIndex { $0.id == s.id } ?? 0) + 1
-        return Text(T("series.position", place, all.count)).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
+    // MARK: Fuß
 
-    private func foot(_ away: [LibItem]) -> some View {
-        DeleteFoot(items: away, title: T("total.away", away.count), busy: busy) {
-            busy = true
-            Task {
-                let ok = await deleteItems(away, area: .series, store: store, core: core)
-                busy = false
-                if ok { dismiss() }
+    private func foot(_ s: PhotoSeries) -> some View {
+        let count = s.deletable().count
+        let mark = Button { step(decided: count > 0) { store.markSeries(s) } } label: {
+            HStack(spacing: 8) {
+                if count > 0 { Image(systemName: "trash").accessibilityHidden(true) }
+                Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
             }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(LButtonStyle())
+        .accessibilityIdentifier("series.mark")
+
+        func keep(wide: Bool) -> some View {
+            Button { step(decided: true) { store.keepSeries(s) } } label: {
+                Text(T("series.keepAll")).lineLimit(1).frame(maxWidth: wide ? .infinity : nil)
+            }
+            .buttonStyle(LButtonStyle(kind: .soft))
+            .accessibilityIdentifier("series.keepAll")
+        }
+
+        // Passt beides nebeneinander, steht die Haupthandlung rechts; sonst zuerst.
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { keep(wide: false).fixedSize(horizontal: true, vertical: false); mark }
+            VStack(spacing: 10) { mark; keep(wide: true) }
         }
     }
+
+    private func step(decided: Bool, _ change: () -> Void) {
+        let from = place
+        change()
+        trail.append(Step(place: from, decided: decided))
+        // Weiter zur nächsten Serie, die es noch gibt; danach folgt der Stapel.
+        let left = Set((store.report?.series ?? []).map(\.id))
+        var next = from + 1
+        while next < order.count, !left.contains(order[next]) { next += 1 }
+        withAnimation(.easeOut(duration: 0.2)) { place = next }
+    }
+
+    private func undo() {
+        guard canUndo, let last = trail.popLast() else { return }
+        if last.decided { store.undoPass() }
+        withAnimation(.easeOut(duration: 0.2)) { place = last.place }
+    }
+
+    // MARK: Bilder
 
     private func keeper(_ s: PhotoSeries, _ k: Int) -> some View {
         let item = s.members[k].item
-        let why = s.keepReasons.map(\.label).joined(separator: " · ")
         return VStack(alignment: .leading, spacing: 8) {
-            AssetThumb(item: item)
+            Tile(item: item, radius: LStyle.photoRadius)
                 .frame(maxWidth: .infinity)
-                .frame(height: large ? 150 : 250)
-                .lEdge(radius: LStyle.radius)
+                .frame(height: large ? 200 : LStyle.fitted(276, least: 190))
+                .overlay(alignment: .topTrailing) { Sign(kind: .stays, size: 34).padding(10) }
                 .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark().padding(6) } }
                 .contentShape(Rectangle())
                 // Halten vergrößert wie überall; Antippen auch, denn gewählt ist dieses Bild schon.
@@ -262,63 +281,121 @@ struct SeriesDetailView: View {
                 .accessibilityLabel(T("series.keeps", k + 1))
                 .accessibilityHint(T("viewer.open"))
                 .accessibilityIdentifier("series.keeper")
-            if large {
-                // Der Grund steht unter dem Bild und nie darauf: Er hat sonst gerade die Augen verdeckt, um die es geht.
-                Text(([T("series.keepBadge")] + s.keepReasons.prefix(1).map(\.label)).joined(separator: " · "))
-                    .textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1).minimumScaleFactor(0.5)
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.link)
-                    Text(why).textRole(.body).foregroundStyle(LStyle.sub)
-                }
-            }
+            // Der Grund steht unter dem Bild und nie darauf: Er hat sonst gerade die Augen verdeckt, um die es geht.
+            (Text(T("series.keepBadge")).font(.custom(LType.strong, size: 17, relativeTo: .body))
+                + Text(s.keepReasons.first.map { $0.keeps.hasPrefix(",") ? $0.keeps : " " + $0.keeps } ?? "").font(.custom(LType.regular, size: 17, relativeTo: .body)).foregroundColor(LStyle.mute))
+                .foregroundStyle(LStyle.fg)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func others(_ s: PhotoSeries, _ k: Int) -> some View {
-        let width: CGFloat = large ? 150 : 104
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(Array(s.members.enumerated()).filter { $0.offset != k }, id: \.element.id) { i, member in
-                    let stays = member.item.isProtected
-                    let reason = s.rejectReason(i).label
-                    VStack(alignment: .leading, spacing: 4) {
-                        AssetThumb(item: member.item)
-                            .frame(width: width, height: 92)
-                            .lEdge(stays ? LStyle.ac : LStyle.line, radius: LStyle.thumbRadius, width: stays ? 2 : 1)
-                            .overlay(alignment: .bottomTrailing) { if member.item.isFavorite { FavoriteMark() } }
-                        Text(reason).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1).minimumScaleFactor(0.7).frame(width: width, alignment: .leading)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture { store.choose(member.id, in: s) }
-                    .accessibilityIdentifier("series.other")
-                    .onLongPressGesture(minimumDuration: 0.35) { viewing = member.item }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityLabel(T("series.keepThis", i + 1, reason))
-                    .accessibilityAction { store.choose(member.id, in: s) }
-                    .accessibilityAction(named: Text(T("viewer.open"))) { viewing = member.item }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: large ? 2 : 3)
+        return LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(Array(s.members.enumerated()).filter { $0.offset != k }, id: \.element.id) { i, member in
+                other(member, number: i + 1, reason: s.rejectReason(i).label) {
+                    withAnimation(.spring(response: 0.3)) { store.choose(member.id, in: s) }
                 }
             }
-            .padding(.horizontal, LStyle.gutter)
         }
-        // Die Reihe läuft bis an den Bildschirmrand, statt am Seitenrand abgeschnitten zu enden.
-        .padding(.horizontal, -LStyle.gutter)
     }
 
-    /// Messwerte des bleibenden Bildes, dahinter der Durchschnitt der Serie: warum gerade dieses bleibt.
-    private func measures(_ s: PhotoSeries, _ k: Int) -> some View {
+    private func other(_ member: SeriesMember, number: Int, reason: String, choose: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Tile(item: member.item)
+                .frame(maxWidth: .infinity)
+                .frame(height: 82)
+                .overlay(alignment: .topTrailing) { Sign(kind: member.item.isProtected ? .stays : .goes, size: 26).padding(5) }
+                .overlay(alignment: .bottomTrailing) { if member.item.isFavorite { FavoriteMark() } }
+            Text(reason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(large ? 2 : 1).minimumScaleFactor(0.7)
+        }
+        .pick(on: false, tap: choose, hold: { viewing = member.item })
+        .accessibilityLabel(T("series.keepThis", number, reason))
+        .accessibilityIdentifier("series.other")
+    }
+
+    /// Messwerte des bleibenden Bildes neben dem Durchschnitt der Serie: warum gerade dieses bleibt, und was nach dem Löschen kommt.
+    private func explanation(_ s: PhotoSeries, _ k: Int) -> String {
         let m = s.members[k].metrics
         let all = s.members.map(\.metrics)
         let best = max(1, all.map(\.sharpness).max() ?? 1)
         let average = all.map(\.sharpness).reduce(0, +) / Double(max(1, all.count)) / best
         let exposure = m.brightness < 0.12 ? T("series.exp.dark") : (m.brightness > 0.92 ? T("series.exp.bright") : T("series.exp.good"))
-        return VStack(spacing: 0) {
-            LedgerRow(title: T("series.sharpness"),
-                      value: T("series.sharpness.value", Int((m.sharpness / best * 100).rounded()), Int((average * 100).rounded())), minHeight: 40)
-            // Ohne Gesicht gibt es dazu nichts zu sagen.
-            if m.faces > 0 { LedgerRow(title: T("series.eyes"), value: T("series.eyes.value", m.eyesOpen, m.faces), minHeight: 40) }
-            LedgerRow(title: T("series.exposure"), value: exposure, minHeight: 40)
+        let own = Int((m.sharpness / best * 100).rounded()), mean = Int((average * 100).rounded())
+        var lines = [T("series.sharpness") + ": " + T("series.sharpness.value", own, mean)]
+        // Ohne Gesicht gibt es dazu nichts zu sagen.
+        if m.faces > 0 { lines.append(T("series.eyes") + ": " + T("count.of", m.eyesOpen, m.faces)) }
+        lines.append(T("series.exposure") + ": " + exposure)
+        return lines.joined(separator: "\n") + "\n\n" + T("expired.hint")
+    }
+}
+
+/// Der Weg-Stapel: alles Vorgemerkte aus Serien und Durchgang noch einmal im Bild, darunter der eine Löschknopf.
+struct MarkedView: View {
+    @Environment(LibraryStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    /// Aus dem Durchgang geöffnet: Zurück führt dorthin.
+    var onBack: (() -> Void)? = nil
+    /// Nach der letzten Serie: letzten Schritt zurücknehmen.
+    var onUndo: (() -> Void)? = nil
+    @State private var viewing: LibItem?
+
+    var body: some View {
+        let items = store.trashItems()
+        let undo = onUndo.map { action in
+            AnyView(RoundButton(symbol: "arrow.uturn.backward", label: T("series.undo"), action: action))
+        }
+        LPage(title: T("marked.title"), head: .sub, trailing: undo, onBack: onBack,
+              foot: items.isEmpty ? nil : AnyView(StackButton(items: items)), footRolls: false) {
+            if items.isEmpty {
+                Text(T("marked.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+            } else {
+                BigNumber(bytes: ByteSum(items).bytes, isEstimate: ByteSum(items).isEstimate, size: 64).padding(.top, 6)
+                Text(T("pass.marked.note")).lFont(.body).foregroundStyle(LStyle.mute)
+                MarkedGrid(items: items, viewing: $viewing).padding(.top, 18)
+                AfterNote()
+            }
+        }
+        .mediaViewer($viewing, onKeep: { store.keep($0.id) })
+        .onChange(of: items.isEmpty) { _, isEmpty in
+            guard isEmpty else { return }
+            if let onBack { onBack() } else { dismiss() }
+        }
+    }
+}
+
+/// Vier Bilder je Reihe. Antippen zeigt groß, dort lässt sich eines doch behalten.
+struct MarkedGrid: View {
+    let items: [LibItem]
+    @Binding var viewing: LibItem?
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
+            ForEach(items) { item in
+                Button { viewing = item } label: { Tile(item: item).frame(maxWidth: .infinity).frame(height: 108).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel([item.date.map { Fmt.day($0) }, Fmt.size(item)].compactMap { $0 }.joined(separator: ", "))
+                    .accessibilityHint(T("viewer.open"))
+            }
+        }
+    }
+}
+
+/// „12 löschen“ für den ganzen Stapel. iOS fragt danach noch einmal.
+struct StackButton: View {
+    @Environment(LibraryStore.self) private var store
+    @Environment(CoreServices.self) private var core
+    let items: [LibItem]
+    @State private var busy = false
+
+    var body: some View {
+        DeleteButton(count: items.count, busy: busy, id: "pass.delete") {
+            guard !busy else { return }
+            busy = true
+            Task {
+                _ = await deleteItems(items, area: nil, store: store, core: core)
+                busy = false
+            }
         }
     }
 }

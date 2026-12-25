@@ -1,7 +1,7 @@
 import Foundation
 
 /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`), ohne Fotozugriff.
-/// Bordkarte VIE→BER, Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,4 GB.
+/// Bordkarte VIE→BER, Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,43 GB.
 enum DemoLibrary {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
@@ -11,17 +11,17 @@ enum DemoLibrary {
         Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min, second: s)) ?? .now
     }
 
-    /// Uhrzeit der Statusleiste auf den Bildschirmfotos, damit „Stand“ und „Auszug“ dazu passen.
-    static func clock(_ day: Date = .now) -> Date { Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day }
+    /// Uhrzeit der Statusleiste auf den Bildschirmfotos, damit „Stand“ dazu passt.
+    static func clock(_ day: Date = DemoLibrary.today) -> Date { Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day }
 
     private static func shot(_ id: String, _ kb: Int64, _ date: Date, head: String) -> LibItem {
         LibItem(id: id, bytes: kb * 1000, date: date, isVideo: false, duration: 0, pixelWidth: 1179, pixelHeight: 2556,
                 isScreenshot: true, demo: DemoLook(head: head, tone: 0.8))
     }
 
-    private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double, flaw: ShotReason? = nil) -> LibItem {
+    private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double, flaw: ShotReason? = nil, motif: Int? = nil) -> LibItem {
         LibItem(id: id, bytes: bytes, date: date, isVideo: false, duration: 0, pixelWidth: 4032, pixelHeight: 3024,
-                demo: DemoLook(head: "", tone: tone, palette: palette(for: id), flaw: flaw))
+                demo: DemoLook(head: "", tone: tone, palette: motif ?? palette(for: id), flaw: flaw))
     }
 
     /// Feste Farbwelt je Motiv (Serie, Kopien-Gruppe) bzw. je Bild im Durchgang; ohne `hashValue`, damit sie bei jedem Start gleich ist.
@@ -31,7 +31,10 @@ enum DemoLibrary {
         return key.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % 7
     }
 
-    static func report(now: Date = .now) -> LibraryReport {
+    /// Fester Tag der Beispieldaten: Montag, 14. Dezember 2026, 9:41. So passen Datum, Monat und Summen auf allen Seiten zusammen.
+    static var today: Date { date(2026, 12, 14, 9, 41) }
+
+    static func report(now: Date = DemoLibrary.today) -> LibraryReport {
         var r = LibraryReport()
         let year = Calendar.current.component(.year, from: now)
         // Monat des Durchgangs: Bordkarte und Code liegen darin, damit sie dort vorkommen und sicher vorbei sind.
@@ -94,14 +97,23 @@ enum DemoLibrary {
         }
         r.series = series
 
-        // 63 exakte Kopien (ca. 640 MB)
-        r.duplicates = (0..<21).map { g in
-            let d = date(year, 1 + (g % 11), 3 + g, 9)
-            let size = Int64(13_400_000 + g * 260_000)
-            return DuplicateGroup(items: (0..<4).map { photo("demo-dup-\(g)-\($0)", size, d, tone: 0.45) })
+        // 63 exakte Kopien in 21 Gruppen, zusammen 1.008 MB: (Kopien, Kilobyte je Bild, Monat, Tag, Motiv)
+        let copies: [(extras: Int, kb: Int64, month: Int, day: Int, motif: Int)] = [
+            (5, 24400, 10, 23, 2), (4, 22400, 8, 2, 4), (3, 26100, 5, 17, 6), (6, 12200, 11, 8, 1),
+            (2, 28300, 2, 14, 0), (3, 18300, 7, 29, 3), (4, 13100, 9, 12, 5), (3, 16700, 3, 6, 2),
+            (2, 24000, 6, 21, 4), (5, 9000, 10, 3, 6), (3, 14200, 4, 25, 1), (1, 26900, 1, 9, 1),
+            (4, 9200, 8, 18, 0), (2, 17700, 11, 21, 3), (3, 11100, 5, 4, 5), (1, 28700, 7, 11, 6),
+            (4, 7600, 2, 27, 2), (2, 14500, 9, 30, 4), (1, 26300, 3, 22, 0), (3, 8200, 6, 5, 3),
+            (2, 11950, 1, 24, 5)
+        ]
+        r.duplicates = copies.enumerated().map { g, c in
+            let taken = date(year, c.month, c.day, 9 + g % 10, (g * 17) % 60)
+            return DuplicateGroup(items: (0...c.extras).map { i in
+                photo("demo-dup-\(g)-\(i)", c.kb * 1000, taken, tone: 0.45, motif: c.motif)
+            })
         }
 
-        // Alte Screenshots (älter als 1 Jahr, ohne Datum), ca. 250 MB
+        // Alte Screenshots (älter als 1 Jahr, ohne Datum), 361 MB
         let oldHeads = ["NOTIZ", "KARTE", "CHAT", "REZEPT", "SHOP", "SPIEL", "WETTER"]
         r.oldScreenshots = (0..<212).map { i in
             shot("demo-old-\(i)", 1_700 + Int64(i % 5), date(year - 2, 1 + (i % 12), 1 + (i % 28)), head: oldHeads[i % oldHeads.count])
@@ -112,7 +124,7 @@ enum DemoLibrary {
             r.items = r.oldScreenshots
         }
 
-        // Große Videos (9, zusammen 6,5 GB) – die wählt man selbst.
+        // Große Videos (9, zusammen 7,11 GB) – die wählt man selbst.
         let vids: [(String, Int64, Double, Int, Date, Bool, String)] = [
             ("vid-oma", 1_840, 252, 2160, date(year, 6, 22), false, T("demo.v.birthday")),
             ("vid-hochzeit", 1_210, 400, 2160, date(year, 9, 7), false, T("demo.v.wedding")),
@@ -136,8 +148,10 @@ enum DemoLibrary {
         let monthEnd = Calendar.current.date(byAdding: .month, value: 1, to: passStart) ?? now
         let step = min(now, monthEnd).timeIntervalSince(passStart) / 112
         for i in 0..<110 {
-            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), passStart.addingTimeInterval(Double(110 - i) * step),
-                               tone: 0.3 + Double(i % 5) * 0.1))
+            let special = monthSpecials[i]
+            month.append(photo("demo-month-\(i)", special?.bytes ?? Int64(2_200_000 + (i % 7) * 400_000),
+                               passStart.addingTimeInterval(Double(110 - i) * step),
+                               tone: 0.3 + Double(i % 5) * 0.1, flaw: special?.flaw, motif: special?.motif))
         }
         r.items += month
         r.scannedCount = 8_412
@@ -148,7 +162,7 @@ enum DemoLibrary {
     }
 
     /// Aufgeräumte Mediathek ohne einen einzigen Vorschlag (Bildschirmfoto, `-shotState empty`).
-    static func empty(now: Date = .now) -> LibraryReport {
+    static func empty(now: Date = DemoLibrary.today) -> LibraryReport {
         var r = LibraryReport()
         r.passMonth = PassMonth.preset(now: now)
         r.items = (0..<14).map { photo("demo-month-\($0)", 2_600_000, r.passMonth.addingTimeInterval(Double(14 - $0) * 3_600), tone: 0.4) }
@@ -163,8 +177,8 @@ enum DemoLibrary {
     private static let motif = ["vid-oma": 5, "vid-hochzeit": 0, "vid-kita": 4, "vid-konzert": 3, "vid-grado": 6, "vid-schulweg": 1,
                                 "vid-garten": 6, "vid-rad": 2]
 
-    /// Bilanz-Beispiel: 6,1 GB seit September.
-    static func ledger(now: Date = .now) -> Ledger {
+    /// Beispiel für „Ich“: 6,10 GB seit September.
+    static func ledger(now: Date = DemoLibrary.today) -> Ledger {
         var l = Ledger()
         let cal = Calendar.current
         let year = cal.component(.year, from: now)
@@ -177,6 +191,19 @@ enum DemoLibrary {
         return l
     }
 
-    /// Was auf dem Bildschirmfoto der Bilanz (`-shotBalance YES`) gelöscht wurde: alles sicher Abgelaufene und die Serien-Vorschläge.
-    static func deleted(_ r: LibraryReport) -> [LibItem] { r.proposal(.expired) + r.proposal(.series) }
+    /// Bilder im Durchgang, die auf den Fotos zu sehen sind: Größe, Motiv, Mangel. Zusammen mit Bordkarte und Code sind neun
+    /// Vorgemerkte 29 MB groß und alle zwölf 36 MB.
+    private static let monthSpecials: [Int: (bytes: Int64, motif: Int, flaw: ShotReason?)] = [
+        4: (3_900_000, 1, nil), 5: (4_100_000, 4, nil), 6: (3_600_000, 6, nil), 11: (3_800_000, 0, nil), 15: (3_700_000, 5, .blurry),
+        18: (3_500_000, 2, nil), 22: (3_900_000, 1, .tooDark), 23: (3_400_000, 3, nil),
+        39: (2_200_000, 3, .tooBright), 64: (2_500_000, 6, .blurry), 95: (2_300_000, 4, nil),
+    ]
+
+    /// Plätze im Durchgang, die vorgemerkt sind: nach 25 Entscheidungen neun, am Ende zwölf.
+    static let markedPlaces = [0, 1, 6, 7, 8, 13, 17, 20, 24]
+    static let markedAtTheEnd = markedPlaces + [41, 66, 97]
+    static let decidedPlaces = 25
+
+    /// Was auf dem Bildschirmfoto „Gelöscht“ (`-shotBalance YES`) gelöscht wurde: alle Vorschläge aus den Serien.
+    static func deleted(_ r: LibraryReport) -> [LibItem] { r.proposal(.series) }
 }

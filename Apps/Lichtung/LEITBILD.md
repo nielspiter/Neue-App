@@ -3,6 +3,9 @@
 Stand 14.12.2026 · Quellen mit Abrufdatum in `LEITBILD-RECHERCHE.md` (Websuche; App-Store-Seiten waren aus der Arbeitsumgebung gesperrt,
 Bildunterschriften und „Neu“-Texte deshalb noch offen → Video-Auftrag). Eigene Worte, nichts übernommen.
 
+Umsetzung, Stand 25.12.2026: Vom Leitbild bleiben Umfang und Ablauf. Die Oberfläche folgt der eigenen Leitidee „Fläche ist Speicherplatz“
+(siehe `APP.md`, Zeile „Aufbau“); der frühere „Kontoauszug“ ist abgelöst.
+
 ## 1. Warum Cleanup
 | Kennzahl | Wert | Quelle |
 |---|---|---|

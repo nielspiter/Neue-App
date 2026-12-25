@@ -1,30 +1,31 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos je Lauf.
-# -seedDemo YES zeigt Beispieldaten ohne Fotozugriff (Bordkarte VIE→BER, 41 Serien, 2,4 GB).
-1-fragebogen -shotStage 0
-1b-fragebogen-ziel -shotStage 0 -shotQuestion 1
-2-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
-3-start -shotStage 2 -seedDemo YES
-3b-start-leer -shotStage 2 -seedDemo YES -shotState empty
-4-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
-4d-loeschfehler -shotStage 2 -seedDemo YES -startTab expired -shotState failed
-5-serie -shotStage 2 -seedDemo YES -startTab serie
-5b-serien -shotStage 2 -seedDemo YES -startTab series
-6-durchgang -shotStage 2 -seedDemo YES -startTab pass -shotPassPhoto YES
-6f-durchgang-fertig -shotStage 2 -seedDemo YES -startTab pass -shotPassDone YES
-7-bilanz -shotStage 2 -seedDemo YES -shotBalance YES
-8-videos -shotStage 2 -seedDemo YES -startTab videos
-8b-duplikate -shotStage 2 -seedDemo YES -startTab duplicates
-9-ich -shotStage 2 -seedDemo YES -startTab me
-9c-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-dark
-3-start-dunkel -shotStage 2 -seedDemo YES
-5-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
-6-durchgang-dunkel -shotStage 2 -seedDemo YES -startTab pass
-9c-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+# Die Namen 01 bis 20 entsprechen den Entwurfsbildern. -seedDemo YES zeigt Beispieldaten ohne Fotozugriff (14.12.2026, 41 Serien, 2,43 GB).
 light
-3-start-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-serie-grosse-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4-abgelaufen-grosse-schrift -shotStage 2 -seedDemo YES -startTab expired -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9c-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-3-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
-9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+11-start-leer -shotStage 2 -seedDemo YES -shotState empty
+01-begruessung -shotStage 0
+01b-begruessung-ziel -shotStage 0 -shotQuestion 1
+02-start -shotStage 2 -seedDemo YES
+03-serien -shotStage 2 -seedDemo YES -startTab series
+04-serie -shotStage 2 -seedDemo YES -startTab serie
+05-geloescht -shotStage 2 -seedDemo YES -shotBalance YES
+06-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
+07-duplikate -shotStage 2 -seedDemo YES -startTab duplicates
+08-grosse-videos -shotStage 2 -seedDemo YES -startTab videos
+09-durchgang -shotStage 2 -seedDemo YES -startTab pass
+10-durchgang-fertig -shotStage 2 -seedDemo YES -startTab pass -shotPassDone YES
+12-ich -shotStage 2 -seedDemo YES -startTab me -lichtung.monthlyReminder YES
+13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+14-start-dunkel -shotStage 2 -seedDemo YES
+15-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
+09-durchgang-dunkel -shotStage 2 -seedDemo YES -startTab pass
+13-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-abgelaufen-groesste-schrift -shotStage 2 -seedDemo YES -startTab expired -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-serie-groesste-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
+04-serie-franzoesisch -shotStage 2 -seedDemo YES -startTab serie -app.language fr
+13-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR

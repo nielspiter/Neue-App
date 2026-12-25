@@ -179,7 +179,7 @@ final class DeletionSafetyTests: XCTestCase {
         XCTAssertEqual(library.deleteCalls, [["a", "b"]])
         XCTAssertEqual(store.lastDeletion?.bytes, 5_000_000)
         XCTAssertEqual(store.lastDeletion?.count, 1)
-        XCTAssertEqual(store.lastDeletion?.lines.reduce(0) { $0 + $1.bytes }, 5_000_000)
+        XCTAssertEqual(store.lastDeletion?.areas.reduce(0) { $0 + $1.freed }, 5_000_000)
         XCTAssertEqual(store.ledger.totalFreed, 5_000_000)
         XCTAssertEqual(store.freeLeft, FreeAllowance.limit - 1)
     }
@@ -321,12 +321,12 @@ final class LibraryScopeTests: XCTestCase {
         XCTAssertEqual(ReadingCache.load(from: file), readings)
     }
 
-    // MARK: Start – Balken und Hauptknopf
+    // MARK: Start – Feld und Hauptknopf
 
     @MainActor
-    func testBarSharesAddUp() {
+    func testFieldSharesAddUp() {
         let r = DemoLibrary.report()
-        // Der Balken zeigt genau die Posten der großen Zahl, in der Reihenfolge der Zeilen, der größte zuerst.
+        // Das Feld zeigt genau die Bereiche der großen Zahl, der größte zuerst.
         let rows = StartView.rows(r), shares = StartView.shares(r)
         XCTAssertEqual(Set(rows), Set(LibraryReport.counted))
         XCTAssertEqual(shares.count, rows.count)

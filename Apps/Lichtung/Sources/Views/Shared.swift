@@ -1,6 +1,12 @@
 import SwiftUI
 import PhotoCore
 
+/// Die Uhr der Ansichten: in den Beispieldaten der 14. Dezember 2026, sonst jetzt. So passen Monat, „heute“ und Abbuchungstag auf
+/// jedem Bildschirmfoto zusammen.
+enum LichtClock {
+    static var now: Date { DemoLibrary.isOn ? DemoLibrary.today : CoreClock.now }
+}
+
 /// Datum und Zahlen in der gewählten Sprache.
 enum Fmt {
     private static func formatter(_ template: String) -> DateFormatter {
@@ -16,19 +22,25 @@ enum Fmt {
     static func dayMonthShort(_ date: Date) -> String { glued(formatter("dMMM").string(from: date)) }
     /// "12. Oktober"
     static func dayMonthLong(_ date: Date) -> String { glued(formatter("dMMMM").string(from: date)) }
-    /// "Montag, 12. Okt.", in früheren Jahren mit Jahr
-    static func weekday(_ date: Date, now: Date = .now) -> String {
-        let sameYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
-        let text = formatter(sameYear ? "EEEEdMMM" : "EEEEdMMMy").string(from: date)
-        return text.prefix(1).uppercased() + text.dropFirst()
+    /// "12. Oktober", in früheren Jahren mit Jahr
+    static func day(_ date: Date, now: Date = LichtClock.now) -> String {
+        isSameYear(date, now) ? dayMonthLong(date) : glued(formatter("dMMMMy").string(from: date))
     }
+    /// "Montag, 12. Okt.", in früheren Jahren mit Jahr. Umbrochen wird höchstens nach dem Wochentag.
+    static func weekday(_ date: Date, now: Date = LichtClock.now) -> String {
+        let text = formatter(isSameYear(date, now) ? "EEEEdMMM" : "EEEEdMMMy").string(from: date)
+        let whole = text.prefix(1).uppercased() + String(text.dropFirst())
+        guard let comma = whole.range(of: ", ") else { return whole }
+        return String(whole[..<comma.upperBound]) + glued(String(whole[comma.upperBound...]))
+    }
+    private static func isSameYear(_ a: Date, _ b: Date) -> Bool { Calendar.current.isDate(a, equalTo: b, toGranularity: .year) }
     private static func glued(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
     /// "Dezember 2026"
     static func monthYear(_ date: Date) -> String { formatter("MMMMyyyy").string(from: date) }
-    /// "Dezember"
-    static func month(_ date: Date) -> String { formatter("MMMM").string(from: date) }
+    /// "Dezember"; allein stehend, darum im Polnischen im Nominativ
+    static func month(_ date: Date) -> String { formatter("LLLL").string(from: date) }
     /// "Dez."
-    static func monthShort(_ date: Date) -> String { formatter("MMM").string(from: date) }
+    static func monthShort(_ date: Date) -> String { formatter("LLL").string(from: date) }
     /// "9:40"
     static func time(_ date: Date) -> String { formatter("Hm").string(from: date) }
     /// "14.12., 10:02"
@@ -49,7 +61,9 @@ enum Fmt {
     static func size(_ item: LibItem) -> String { size(ByteSum(bytes: item.bytes, isEstimate: item.isEstimate)) }
 
     /// "9:40", an anderen Tagen "14.12., 10:02"
-    static func stamp(_ date: Date) -> String { Calendar.current.isDateInToday(date) ? time(date) : dayTime(date) }
+    static func stamp(_ date: Date) -> String {
+        Calendar.current.isDate(date, inSameDayAs: LichtClock.now) ? time(date) : dayTime(date)
+    }
 }
 
 extension ScreenshotKind {
@@ -58,6 +72,8 @@ extension ScreenshotKind {
 
 extension ShotReason {
     var label: String { T("reason.\(rawValue)") }
+    /// Der Rest von „Bleibt …“ unter dem bleibenden Bild: „als schärfstes Bild“.
+    var keeps: String { T("keeps.\(rawValue)") }
 }
 
 extension AreaKind {
@@ -65,17 +81,28 @@ extension AreaKind {
 }
 
 extension ExpiredShot {
-    /// Grund in einem Satz: „Flug am 3.11. – vorbei“.
+    /// Nur das Datum, das im Bild steht, nie eines mit zugerechneten Tagen.
+    private var day: String { Fmt.dayMonth(readDate ?? expiresOn) }
+
+    /// Grund in einem Satz, für den Durchgang: „Flug am 3.12., vorbei“.
     var reasonText: String {
-        // Nur das Datum zeigen, das im Bild steht, nie eines mit zugerechneten Tagen.
-        let day = Fmt.dayMonth(readDate ?? expiresOn)
         if kind == .oneTimeCode { return T("why.oneTimeCode") }
-        if !dateFromText { return T("why.estimated") }
         // Nur Bordkarten und Tickets können sicher sein (`SureRule`). Alles andere sagt, was im Bild steht, ohne „vorbei“ zu behaupten.
-        guard isSure else { return T("why.unsure", day) }
+        guard dateFromText, isSure else { return shortReason }
         switch kind {
         case .boardingPass: return T("why.boardingPass", day)
         case .ticket: return T("why.ticket", day)
+        default: return shortReason
+        }
+    }
+
+    /// Dasselbe unter dem Bild, wo die Überschrift „Sicher vorbei“ schon alles sagt: „Flug am 3.12.“
+    var shortReason: String {
+        guard dateFromText else { return T("why.estimated") }
+        guard isSure else { return T("why.unsure", day) }
+        switch kind {
+        case .boardingPass: return T("why.short.boardingPass", day)
+        case .ticket: return T("why.short.ticket", day)
         default: return T("why.unsure", day)
         }
     }
@@ -86,42 +113,61 @@ extension ExpiredShot {
 /// Texte mit Anzahl: Bei genau einem gilt der eigene Wortlaut „….one“ („1 Bild“ statt „1 Bilder und Videos“).
 func TCount(_ key: String, _ n: Int) -> String { String(format: T(n == 1 ? key + ".one" : key), locale: LichtLanguage.locale, arguments: [n]) }
 
-/// Fuß jeder Auswahl in einer Zeile: links der Betrag mit doppelter Linie und die Anzahl, rechts der Löschknopf.
+/// Fuß einer Auswahl: links der Betrag, rechts der Löschknopf mit Anzahl. Steht der Betrag schon auf der Seite, bleibt nur der Knopf.
 struct DeleteFoot: View {
     let items: [LibItem]
-    var title: String? = nil
+    var showsAmount = true
     let busy: Bool
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        SumFoot(value: items.isEmpty ? ByteFormat.zero() : Fmt.size(items),
-                title: title ?? (items.isEmpty ? T("bar.none") : T("total.selected", items.count))) {
+        if showsAmount, !items.isEmpty {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
+            layout {
+                Text(Fmt.size(items)).lFont(.amount).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(minWidth: 112, alignment: .leading)
+                DeleteButton(count: items.count, busy: busy, action: action)
+            }
+        } else {
             DeleteButton(count: items.count, busy: busy, action: action)
         }
     }
 }
 
-/// Der eine Löschknopf: „5 löschen“.
+/// Der eine Löschknopf: Papierkorb und „5 löschen“.
 struct DeleteButton: View {
     let count: Int
     let busy: Bool
-    var kind: LButtonStyle.Kind = .filled
+    var id = "bar.delete"
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(count == 0 ? T("action.delete") : T("delete.n", Fmt.number(count))).lineLimit(1)
+            HStack(spacing: 9) {
+                Image(systemName: "trash").accessibilityHidden(true)
+                Text(count == 0 ? T("bar.none") : T("delete.n", Fmt.number(count))).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(LButtonStyle(kind: kind))
+        .buttonStyle(LButtonStyle())
         .disabled(count == 0 || busy)
-        .accessibilityIdentifier("bar.delete")
+        .accessibilityIdentifier(id)
     }
 }
 
 /// Was nach dem Löschen kommt; steht am Ende jeder Liste, nicht im Weg.
 struct AfterNote: View {
+    var body: some View { Hint(T("expired.hint")).padding(.top, 20) }
+}
+
+/// Nebentext in Grau, bricht um.
+struct Hint: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
     var body: some View {
-        Text(T("expired.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+        Text(text).lFont(.small).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -136,7 +182,7 @@ private struct PickGesture: ViewModifier {
             .contentShape(Rectangle())
             .onTapGesture(perform: tap)
             .onLongPressGesture(minimumDuration: 0.35, perform: hold)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { tap() }
             .accessibilityAction(named: Text(T("viewer.open"))) { hold() }
@@ -144,15 +190,13 @@ private struct PickGesture: ViewModifier {
 }
 
 extension View {
+    /// `label` danach mit `accessibilityLabel` setzen: Was im Bild steht, liest VoiceOver sonst nicht.
     func pick(on: Bool, tap: @escaping () -> Void, hold: @escaping () -> Void) -> some View {
         modifier(PickGesture(on: on, tap: tap, hold: hold))
     }
-
-    /// Kann weg: blass und fast ohne Farbe, das Bleibende daneben voll.
-    func fadedAway(_ away: Bool) -> some View { saturation(away ? 0.25 : 1).opacity(away ? 0.55 : 1) }
 }
 
-/// Zeigt die Bilanz- und Limit-Blätter (je Darstellungsebene einmal, damit sie auch über dem Durchgang erscheinen).
+/// Zeigt „Gelöscht“, das Limit-Blatt und die Meldungen (je Darstellungsebene einmal, damit sie auch über dem Durchgang erscheinen).
 struct LichtSheets: ViewModifier {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -160,7 +204,7 @@ struct LichtSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: Binding(get: { active ? store.lastDeletion : nil }, set: { store.lastDeletion = $0 })) { result in
+            .fullScreenCover(item: Binding(get: { active ? store.lastDeletion : nil }, set: { store.lastDeletion = $0 })) { result in
                 BalanceView(result: result)
                     .environment(store)
                     .environment(core)
@@ -179,17 +223,11 @@ struct LichtSheets: ViewModifier {
                             pictures: warning.items.filter { warning.keep.contains($0.id) }, choices: [
                                 DialogChoice(title: T("wipe.keepOne"), kind: .filled) { answer(warning, keepOne: true) },
                                 DialogChoice(title: T("wipe.all"), kind: .danger) { answer(warning, keepOne: false) },
-                                DialogChoice(title: T("action.cancel"), kind: .outline) {}
+                                DialogChoice(title: T("action.cancel"), kind: .soft) {}
                             ])
             }
     }
-}
 
-extension View {
-    func lichtSheets(active: Bool) -> some View { modifier(LichtSheets(active: active)) }
-}
-
-extension LichtSheets {
     private func answer(_ warning: WipeWarning, keepOne: Bool) {
         Task {
             // Erst das Blatt schließen, dann fragt iOS nach.
@@ -197,6 +235,10 @@ extension LichtSheets {
             if await store.resolveWipe(warning, keepOne: keepOne) { core.notePositiveMoment() }
         }
     }
+}
+
+extension View {
+    func lichtSheets(active: Bool) -> some View { modifier(LichtSheets(active: active)) }
 }
 
 /// Gemeinsames Löschen aus allen Ansichten: Abo-Stand holen, löschen, Fehler melden.

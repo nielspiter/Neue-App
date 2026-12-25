@@ -5,10 +5,10 @@ final class ByteFormatTests: XCTestCase {
     private let de = Locale(identifier: "de_DE")
     private let en = Locale(identifier: "en_US")
 
-    func testGigabytesOneDecimal() {
-        XCTAssertEqual(ByteFormat.parts(2_400_000_000, locale: de).number, "2,4")
+    func testGigabytesTwoDecimals() {
+        XCTAssertEqual(ByteFormat.parts(2_400_000_000, locale: de).number, "2,40")
         XCTAssertEqual(ByteFormat.parts(2_400_000_000, locale: de).unit, "GB")
-        XCTAssertEqual(ByteFormat.string(2_440_000_000, locale: en), "2.4\u{00A0}GB")
+        XCTAssertEqual(ByteFormat.string(2_440_000_000, locale: en), "2.44\u{00A0}GB")
     }
 
     func testMegabytes() {
@@ -26,7 +26,7 @@ final class ByteFormatTests: XCTestCase {
     /// Nachprüfung 22.12.2026, Gestaltung 6: Französisch rechnet in Mo und Go.
     func testFrenchUnits() {
         let fr = Locale(identifier: "fr_FR")
-        XCTAssertEqual(ByteFormat.string(6_100_000_000, locale: fr), "6,1\u{00A0}Go")
+        XCTAssertEqual(ByteFormat.string(6_100_000_000, locale: fr), "6,10\u{00A0}Go")
         XCTAssertEqual(ByteFormat.string(310_000_000, locale: fr), "310\u{00A0}Mo")
         XCTAssertEqual(ByteFormat.zero(locale: fr), "0\u{00A0}Mo")
         XCTAssertEqual(ByteFormat.zero(locale: de), "0\u{00A0}MB")
@@ -202,12 +202,18 @@ final class ReportTests: XCTestCase {
     }
 
     @MainActor
-    func testDeletionLinesListExpiredFirstThenGroups() {
+    /// „Gelöscht“: Was weg ist und was bleibt, ergibt je Bereich dieselbe Fläche wie vorher.
+    func testDeletionAreasAddUp() {
         let report = DemoLibrary.report()
         let items = Array(report.expired.prefix(2).map(\.item)) + report.series[0].deletable().map(\.item)
-        let lines = LibraryStore.lines(for: items, in: report)
-        XCTAssertEqual(lines.count, 3)
-        XCTAssertEqual(lines.reduce(0) { $0 + $1.bytes }, items.reduce(0) { $0 + $1.bytes })
+        var after = report
+        after.remove(Set(items.map(\.id)))
+        let areas = LibraryStore.areas(for: items, before: report, after: after)
+        XCTAssertEqual(areas.count, 4)
+        XCTAssertEqual(areas.reduce(0) { $0 + $1.freed }, items.reduce(0) { $0 + $1.bytes })
+        XCTAssertEqual(areas.filter { $0.freed > 0 }.compactMap(\.kind).count, 2)
+        XCTAssertEqual(areas.map(\.total), areas.map(\.total).sorted(by: >))
+        for area in areas { XCTAssertEqual(area.total, area.kind.map { report.bytes($0) }) }
     }
 
     func testRemoveUpdatesSeriesAndPassOrder() {

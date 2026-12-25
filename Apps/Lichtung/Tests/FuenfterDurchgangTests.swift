@@ -2,7 +2,7 @@ import PhotoCore
 import XCTest
 @testable import Lichtung
 
-/// Durchgang 25.12.2026: Beispieldaten ohne Widerspruch, Serien nach Größe, Einzahl, Bezahlseite als Auszug.
+/// Durchgang 25.12.2026: Beispieldaten ohne Widerspruch, Serien nach Größe, Einzahl, Tage auf der Bezahlseite.
 final class FuenfterDurchgangTests: XCTestCase {
     private func bytes(_ series: PhotoSeries) -> Int64 { series.deletable().map(\.item.bytes).reduce(0, +) }
 
@@ -62,7 +62,7 @@ final class FuenfterDurchgangTests: XCTestCase {
         defer { UserDefaults.standard.set(saved, forKey: LichtLanguage.key) }
         for code in LichtLanguage.codes {
             UserDefaults.standard.set(code, forKey: LichtLanguage.key)
-            for key in ["balance.deleted", "videos.count", "old.detail", "detail.series"] {
+            for key in ["balance.deleted", "videos.count", "old.detail", "detail.series", "series.count", "dups.count", "gone.series", "pass.go", "pass.stay"] {
                 let one = TCount(key, 1), two = TCount(key, 2)
                 XCTAssertTrue(one.contains("1"), "\(code) \(key)")
                 XCTAssertTrue(two.contains("2"), "\(code) \(key)")

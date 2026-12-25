@@ -97,12 +97,16 @@ final class EchteMediathekUITests: XCTestCase {
         XCTAssertGreaterThan(Int(label("ui.count", app)) ?? 0, 0)
     }
 
-    /// „Alle Daten löschen“ ganz unten in „Ich“: Die Rückfrage nennt, was gelöscht wird und was bleibt, danach beginnt die App von vorn.
+    /// „Alle Daten löschen“ unter „Ich“, „Abo, Datenschutz und Hilfe“: Die Rückfrage nennt, was gelöscht wird und was bleibt, danach beginnt die App von vorn.
     func testAlleDatenLoeschen() {
         let app = XCUIApplication()
         app.launchArguments = ["-shotStage", "2", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         app.launch()
         app.buttons["Ich"].firstMatch.tap()
+        let about = app.buttons["me.about"].firstMatch
+        XCTAssertTrue(about.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !about.isHittable { app.swipeUp() }
+        about.tap()
         let delete = app.buttons["Alle Daten löschen"].firstMatch
         for _ in 0..<8 where !(delete.exists && delete.isHittable) { app.swipeUp() }
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
@@ -133,8 +137,11 @@ final class EchteMediathekUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["viewer.playing"].waitForExistence(timeout: 30), "Video spielt nicht")
         photo("video-spielt")
         app.buttons["viewer.close"].tap()
+        // Unterseiten zeigen kein Menü: erst zurück zum Start.
+        XCTAssertTrue(app.buttons["nav.back"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["nav.back"].firstMatch.tap()
 
-        // Erste Serie: großes Bild öffnen, dann Löschen abbrechen – nichts gezählt, kein Fehler
+        // Erste Serie: großes Bild öffnen, die übrigen vormerken. Dabei wird noch nichts gelöscht.
         app.buttons["Serien"].firstMatch.tap()
         let row = app.buttons["series.row"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
@@ -144,7 +151,18 @@ final class EchteMediathekUITests: XCTestCase {
         keeper.tap()
         XCTAssertTrue(app.buttons["viewer.close"].waitForExistence(timeout: 10))
         app.buttons["viewer.close"].tap()
-        let delete = app.buttons["bar.delete"].firstMatch
+        let mark = app.buttons["series.mark"].firstMatch
+        XCTAssertTrue(mark.waitForExistence(timeout: 10))
+        mark.tap()
+        sleep(1)
+        XCTAssertEqual(Int(label("ui.count", app)), before, "Vormerken löscht nichts")
+        app.buttons["nav.back"].firstMatch.tap()
+
+        // Weg-Stapel: Löschen abbrechen – nichts gezählt, kein Fehler
+        let open = app.buttons["marked.open"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "Vorgemerktes fehlt in der Liste")
+        open.tap()
+        let delete = app.buttons["pass.delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 10))
         delete.tap()
         answer(Self.refuse, in: app)
@@ -169,8 +187,6 @@ final class EchteMediathekUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 1, "Die alte Liste zeigt die Serie noch")
         app.buttons["Serien"].firstMatch.tap()
         XCTAssertTrue(app.buttons["series.row"].firstMatch.waitForExistence(timeout: 10))
-        app.buttons["series.row"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["series.keeper"].waitForExistence(timeout: 10))
         app.buttons["bar.delete"].firstMatch.tap()
         let changed = app.staticTexts["Nichts gelöscht"]
         XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")

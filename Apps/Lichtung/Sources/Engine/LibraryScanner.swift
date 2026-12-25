@@ -131,7 +131,7 @@ final class LibraryScanner {
         return SeriesGrouping.copies(toRead) { sums[$0] }
             .map { DuplicateGroup(items: $0.compactMap { byID[$0] }) }
             .filter { !$0.extras.isEmpty }
-            .sorted { ($0.items.first?.date ?? .distantPast) > ($1.items.first?.date ?? .distantPast) }
+            .sorted { ByteSum($0.extras).bytes > ByteSum($1.extras).bytes }
     }
 
     /// Text erkennen und Ablauf bestimmen; auch für „Weitere 400 lesen“. Gibt nur die neuen Ergebnisse zurück.

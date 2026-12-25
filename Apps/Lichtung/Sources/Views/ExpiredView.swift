@@ -1,43 +1,40 @@
 import SwiftUI
 import PhotoCore
 
-/// Abgelaufen als Auszug: zuerst, was sicher vorbei ist (vorgewählt), dann, was man selbst ansehen muss (nie vorgewählt). Summe
-/// und Löschknopf stehen in einer Zeile unter der Abrisskante.
+/// Abgelaufen: zuerst, was sicher vorbei ist (vorgewählt), dann, was man selbst ansehen muss (nie vorgewählt).
 struct ExpiredView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selected: Set<String> = []
     @State private var didPreselect = false
     @State private var busy = false
     @State private var viewing: LibItem?
 
-    private var shots: [ExpiredShot] { store.report?.expired ?? [] }
-    private var chosen: [ExpiredShot] { shots.filter { selected.contains($0.id) } }
-
     var body: some View {
-        let shots = self.shots
+        let shots = store.report?.expired ?? []
         let sure = shots.filter(\.isSure), check = shots.filter { !$0.isSure }
-        StatementPage(title: T("expired.title"), foot: shots.isEmpty ? nil : AnyView(foot)) {
+        let chosen = shots.filter { selected.contains($0.id) }
+        // Der Betrag steht schon neben „Sicher vorbei“. Unten erscheint er erst, wenn die Auswahl davon abweicht.
+        let isPreset = Set(chosen.map(\.id)) == Set(sure.map(\.id))
+        LPage(title: T("expired.title"), head: .sub,
+              foot: shots.isEmpty ? nil : AnyView(foot(chosen.map(\.item), showsAmount: !isPreset)), footRolls: false) {
             if store.report == nil {
                 ScanningBlock()
             } else if shots.isEmpty {
-                Text(T("expired.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+                Text(T("expired.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
             } else {
-                Text(T("gesture.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if !sure.isEmpty {
-                        SectionHead(title: T("expired.sureHead"), value: T("expired.sureSum", sure.count, Fmt.size(sure.map(\.item)))).padding(.top, 14)
-                        ForEach(sure) { row($0) }
-                        if !check.isEmpty { DashRule().padding(.top, 8) }
-                    }
-                    if !check.isEmpty {
-                        SectionHead(title: T("expired.checkHead"), value: Fmt.number(check.count)).padding(.top, 16)
-                        Text(T("expired.checkWhy")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        ForEach(check) { row($0) }
-                    }
-                    AfterNote()
+                if !sure.isEmpty {
+                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 10)
+                    grid(sure, height: 112).padding(.top, 10)
                 }
+                if !check.isEmpty {
+                    SectionHead(title: T("expired.checkHead"), value: TCount("series.count", check.count)).padding(.top, sure.isEmpty ? 10 : 24)
+                    Hint(T("expired.checkWhy")).padding(.top, 2)
+                    grid(check, height: 84).padding(.top, 10)
+                }
+                Hint(T("gesture.hint")).padding(.top, 20)
+                AfterNote()
             }
         }
         .mediaViewer($viewing)
@@ -45,11 +42,11 @@ struct ExpiredView: View {
         .onChange(of: shots.count) { _, _ in preselect() }
     }
 
-    private var foot: some View {
-        DeleteFoot(items: chosen.map(\.item), busy: busy) {
+    private func foot(_ chosen: [LibItem], showsAmount: Bool) -> some View {
+        DeleteFoot(items: chosen, showsAmount: showsAmount, busy: busy) {
             busy = true
             Task {
-                let ok = await deleteItems(chosen.map(\.item), area: .expired, store: store, core: core)
+                let ok = await deleteItems(chosen, area: .expired, store: store, core: core)
                 if ok { selected = [] }
                 busy = false
             }
@@ -57,21 +54,63 @@ struct ExpiredView: View {
     }
 
     private func preselect() {
+        let shots = store.report?.expired ?? []
         guard !didPreselect, !shots.isEmpty else { return }
         didPreselect = true
         selected = Set(shots.filter(\.isSure).map(\.id))
     }
 
-    private func row(_ shot: ExpiredShot) -> some View {
-        let on = selected.contains(shot.id)
-        return HStack(alignment: .center, spacing: 12) {
-            AssetThumb(item: shot.item)
-                .frame(width: 42, height: 54)
-                .lEdge(radius: 6)
-            LedgerRow(title: shot.displayTitle, value: Fmt.size(shot.item), note: shot.reasonText, minHeight: 56)
-            CheckBox(on: on)
+    @ViewBuilder private func grid(_ shots: [ExpiredShot], height: CGFloat) -> some View {
+        if typeSize.isAccessibilitySize {
+            LazyVStack(alignment: .leading, spacing: 18) { ForEach(shots) { row($0) } }
+        } else {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 14) {
+                ForEach(shots) { cell($0, height: height) }
+            }
         }
-        .padding(.vertical, 4)
-        .pick(on: on, tap: { if on { selected.remove(shot.id) } else { selected.insert(shot.id) } }, hold: { viewing = shot.item })
     }
+
+    private func cell(_ shot: ExpiredShot, height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Tile(item: shot.item, radius: 10)
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay(alignment: .topTrailing) { sign(shot).padding(6) }
+            Text(shot.kind.title).lFont(.smallStrong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 5)
+            Text(shot.shortReason).lFont(.small).foregroundStyle(LStyle.mute).lineLimit(2).minimumScaleFactor(0.8)
+        }
+        .modifier(choice(shot))
+    }
+
+    private func row(_ shot: ExpiredShot) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Tile(item: shot.item, radius: 10).frame(width: 104, height: 132)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(shot.kind.title).lFont(.strong).foregroundStyle(LStyle.fg)
+                Text(shot.shortReason).lFont(.body).foregroundStyle(LStyle.mute)
+                sign(shot).padding(.top, 4)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .modifier(choice(shot))
+    }
+
+    private func sign(_ shot: ExpiredShot) -> some View { Sign(kind: selected.contains(shot.id) ? .goes : .open, size: 26) }
+
+    private func choice(_ shot: ExpiredShot) -> some ViewModifier {
+        let on = selected.contains(shot.id)
+        return ShotChoice(on: on, label: [shot.displayTitle, shot.shortReason, Fmt.size(shot.item)].joined(separator: ", "),
+                          tap: { if on { selected.remove(shot.id) } else { selected.insert(shot.id) } }, hold: { viewing = shot.item })
+    }
+}
+
+/// Auswahl mit vorgelesenem Titel aus dem Bild, Grund und Größe.
+private struct ShotChoice: ViewModifier {
+    let on: Bool
+    let label: String
+    let tap: () -> Void
+    let hold: () -> Void
+
+    func body(content: Content) -> some View { content.pick(on: on, tap: tap, hold: hold).accessibilityLabel(label) }
 }

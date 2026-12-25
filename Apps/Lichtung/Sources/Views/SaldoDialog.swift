@@ -8,7 +8,7 @@ struct DialogChoice {
     var action: () -> Void = {}
 }
 
-/// Rückfrage oder Meldung auf deckendem Papier statt als durchscheinender Alarm: Überschrift, ein Satz, bei Bedarf die betroffenen
+/// Rückfrage oder Meldung auf deckendem Grund statt als durchscheinender Alarm: Überschrift, ein Satz, bei Bedarf die betroffenen
 /// Bilder, darunter die Antworten. So hoch wie sein Inhalt.
 struct SaldoDialog: View {
     let title: String
@@ -21,19 +21,15 @@ struct SaldoDialog: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title).lFont(.head(22)).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                Text(title).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(message).textRole(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                Text(message).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                 if !pictures.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(pictures.prefix(4)) { item in
-                            AssetThumb(item: item).frame(width: 72, height: 72).lEdge(radius: LStyle.thumbRadius)
-                        }
+                    HStack(spacing: 6) {
+                        ForEach(pictures.prefix(4)) { Tile(item: $0).frame(width: 72, height: 72) }
                     }
                     .padding(.top, 14)
                 }
-                DashRule().padding(.vertical, 18)
                 VStack(spacing: 10) {
                     ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
                         Button {
@@ -46,22 +42,19 @@ struct SaldoDialog: View {
                         .accessibilityIdentifier("dialog.\(index)")
                     }
                 }
+                .padding(.top, 24)
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.top, 30)
             .padding(.bottom, 12)
-            .background {
-                GeometryReader { geo in
-                    Color.clear
-                        .onAppear { height = geo.size.height }
-                        .onChange(of: geo.size.height) { _, new in height = new }
-                }
-            }
+            .background { HeightReader { height = $0 } }
         }
         .scrollBounceBehavior(.basedOnSize)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
-        .presentationBackground(LStyle.card)
+        .presentationBackground(LStyle.bg)
+        // Blätter übernehmen die Obergrenze der App nicht überall von selbst.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

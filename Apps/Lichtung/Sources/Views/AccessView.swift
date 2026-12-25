@@ -2,31 +2,33 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Fotozugriff erklären und erfragen. Steht nach dem Fragebogen und in jedem Bereich, solange der Zugriff fehlt.
+/// Fotozugriff erklären und erfragen. Steht nach der Begrüßung und in jedem Bereich, solange der Zugriff fehlt.
 struct AccessView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
-    /// Nach dem Fragebogen: weiter in die App. In den Bereichen: nil.
+    /// Nach der Begrüßung: weiter in die App. In den Bereichen: nil.
     var onContinue: (() -> Void)? = nil
-
-    /// Im Durchgang (Vollbild): Kreuz zum Schließen.
+    /// Im Durchgang (Vollbild): schließen.
     var onClose: (() -> Void)? = nil
 
     var body: some View {
-        StatementPage(title: T("access.title"), trailing: onClose.map { AnyView(CloseCross(action: $0)) }, allowsBack: false, foot: AnyView(buttons)) {
-            Text(T("access.body")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-            DashRule().padding(.top, 20)
-            row(T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
-            DashRule()
-            row(T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
-            DashRule()
-            row(T("access.b3")) {
-                SlipMark(size: 30, filled: true)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(LStyle.ac2)
+        let close = onClose.map { action in AnyView(RoundButton(symbol: "xmark", label: T("action.close"), action: action)) }
+        LPage(title: "", head: .bare, trailing: close, foot: AnyView(buttons), hasMenu: onContinue == nil && onClose == nil) {
+            Text(T("access.title")).lFont(.title).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("access.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8).padding(.bottom, 20)
+            ThinRule()
+            PictureRow(text: T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
+            ThinRule()
+            PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
+            ThinRule()
+            PictureRow(text: T("access.b3")) {
+                DemoThumb(look: DemoLook(palette: 2)).overlay { Sign(kind: .goes, size: 32) }
             }
-            DashRule()
+            ThinRule()
             Text(T(store.access == .denied ? "access.denied" : "access.limited"))
-                .textRole(store.access == .denied ? .bodyStrong : .note)
+                .lFont(store.access == .denied ? .strong : .small)
                 .foregroundStyle(store.access == .denied ? LStyle.fg : LStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
@@ -53,21 +55,31 @@ struct AccessView: View {
             }
             if let onContinue, store.hasAccess || store.access == .denied {
                 Button(action: onContinue) { Text(T("access.continue")).frame(maxWidth: .infinity) }
-                    .buttonStyle(LButtonStyle(kind: store.hasAccess ? .filled : .outline))
+                    .buttonStyle(LButtonStyle(kind: store.hasAccess ? .filled : .soft))
             }
         }
     }
+}
 
-    /// Kleines Beispiel links, ein Satz rechts.
-    private func row<Picture: View>(_ text: String, @ViewBuilder picture: () -> Picture) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            picture()
-                .frame(width: 48, height: 60)
-                .clipShape(RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous))
-                .accessibilityHidden(true)
-            Text(text).textRole(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+/// Bild links, ein Satz rechts; bei Bedienhilfen-Schrift untereinander.
+struct PictureRow<Picture: View>: View {
+    let text: String
+    var opens = false
+    @ViewBuilder let picture: () -> Picture
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))
+        HStack(spacing: 8) {
+            layout {
+                picture().frame(width: 76, height: 60).pictureEdge(LStyle.thumbRadius).accessibilityHidden(true)
+                Text(text).lFont(.body).foregroundStyle(LStyle.fg).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 0)
+            if opens { Chevron() }
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
+        .frame(minHeight: 84)
+        .contentShape(Rectangle())
     }
 }

@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), IBM Plex Sans, große Zahlen leicht, eine Farbe: Tinte.
-/// Alle Werte stehen nur hier, damit sich der Stil an einer Stelle tauschen lässt.
+/// Grundstil „Fläche ist Speicherplatz“ (25.12.2026): weißer Grund, die eigenen Bilder als Feld, eine Farbe. Azur heißt nur: geht weg,
+/// gewonnener Platz, Handlung. Alle Werte stehen nur hier.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
 
@@ -15,106 +15,82 @@ enum LStyle {
         })
     }
 
-    /// Grund unter dem Auszug: kühles Hellgrau / fast Schwarz
-    static let bg = dynamic(0xEDEFF3, 0x0C0D10)
-    /// Papier des Auszugs
-    static let card = dynamic(0xFFFFFF, 0x191B21)
-    /// Text
-    static let fg = dynamic(0x14171F, 0xF1F2F5)
+    static let bg = dynamic(0xFFFFFF, 0x0B0C10)
+    /// Runde Knöpfe, ruhige Nebenknöpfe, Platzhalter
+    static let card = dynamic(0xF4F5F7, 0x1A1C22)
+    static let fg = dynamic(0x12151B, 0xF2F3F6)
     /// Nebentext (≥ 4,5:1 auf `bg` und `card`)
-    static let mute = dynamic(0x5C6472, 0x9BA3B1)
-    /// Tinte, die einzige Markenfarbe (25.12.2026, vorher Azur: das war zu nah am Systemblau). Überall derselbe Ton: Text, Knöpfe, Balken.
-    static let ac = dynamic(0x27406F, 0xA9BEEA)
-    /// Fläche gefüllter Knöpfe und die Schrift darauf
-    static let acFill = ac
-    static let onFill = dynamic(0xFFFFFF, 0x10182B)
-    /// Helle Tönung der Tinte (Hinweisflächen)
-    static let ac2 = dynamic(0xE8ECF4, 0x232A3A)
-    static let line = dynamic(0xE3E6EC, 0x2A2C33)
-    /// Neutrale Fläche für Bildplatzhalter und Balken-Grund
-    static let tint = dynamic(0xDFE3EA, 0x2B2E37)
+    static let mute = dynamic(0x5E6673, 0xA0A7B4)
+    static let line = dynamic(0xE6E8EC, 0x282B33)
+    /// Pfeile und leere Kreise
+    static let ring = dynamic(0x8D95A3, 0x7E8694)
+    /// Azur für Balken, Schalter und Flächen. Trägt keine weiße Schrift (4,0:1), darum für Knöpfe und Text ein dunklerer Ton.
+    static let ac = dynamic(0x1D7CF2, 0x4C9AFF)
+    static let acFill = dynamic(0x1167D6, 0x4C9AFF)
+    static let link = dynamic(0x1167D6, 0x7DB4FF)
+    static let onFill = dynamic(0xFFFFFF, 0x07182E)
+    /// Gewonnener Platz, gewähltes Abo
+    static let tint = dynamic(0xE3EFFD, 0x17304F)
+    /// Nur für Endgültiges wie „Alle Daten löschen“
+    static let danger = dynamic(0xC62828, 0xFF7A70)
+    /// Zeichen „bleibt“ auf Bildern: in Hell und Dunkel gleich
+    static let stay = dynamic(0x12151B, 0x12151B)
+    static let openRing = dynamic(0x7A8291, 0x7A8291)
 
-    static let radius: CGFloat = 10
-    static let smallRadius: CGFloat = 12
-    /// Kleine Vorschaubilder in Zeilen
-    static let thumbRadius: CGFloat = 8
+    // MARK: Maße
+
     static let gutter: CGFloat = 20
+    static let fieldRadius: CGFloat = 16
+    static let tileRadius: CGFloat = 5
+    static let thumbRadius: CGFloat = 9
+    static let photoRadius: CGFloat = 18
 
-    /// Unterzeile zur großen Zahl
-    static let sub = dynamic(0x56606F, 0xA9B1BF)
-    /// Rand heller Knöpfe
-    static let edge = dynamic(0xC9CFDA, 0x3A3E49)
-
-    /// Akzent als Schrift
-    static let link = ac
-    /// Nur für „Alle Daten löschen“
-    static let danger = dynamic(0xC62828, 0xFF6B60)
-    /// Punkte der Führungslinie und Pfeile
-    static let leader = dynamic(0xAEB6C4, 0x50555F)
-    static let chevron = dynamic(0x9AA3AF, 0x6B7280)
-    /// Kopf jeder Seite: Abstand zum sicheren Bereich
-    static let titleTop: CGFloat = 12
-
-    /// Stufen des einen Akzents, kräftig nach hell. Der größte Posten ist der kräftigste, im Balken wie in den Zeilen.
-    static func step(_ index: Int) -> Color {
-        switch index {
-        case 0: return ac
-        case 1: return dynamic(0x6880AE, 0x7188B8)
-        case 2: return dynamic(0xA3B3D1, 0x4A5F8C)
-        default: return dynamic(0xD3DBEA, 0x303E5E)
-        }
+    /// Höhe des Bildschirms gegenüber dem Entwurf (852): Auf kleinen iPhones geben die Bilder nach, nicht der Text.
+    @MainActor static func fitted(_ height: CGFloat, least: CGFloat) -> CGFloat {
+        max(least, height + min(0, UIScreen.main.bounds.height - 852))
     }
-    /// Ruhige Stufe für frühere Monate
-    static let past = step(2)
 }
 
 // MARK: Schrift
 
-/// IBM Plex Sans (Dateien in Resources/Fonts): Ziffern gleich breit und mit eigenem Schnitt, wie auf einem Kontoauszug.
+/// IBM Plex Sans (Dateien in Resources/Fonts): Ziffern sind von Haus aus gleich breit.
 enum LType {
     static let light = "IBMPlexSans-Light"
     static let regular = "IBMPlexSans"
     static let strong = "IBMPlexSans-SmBld"
     /// Dieselbe Schrift für die Seiten und Textrollen des Kerns.
     static let core = Theme.Typeface(regular: regular, strong: strong)
-
-    static func name(_ weight: Font.Weight) -> String {
-        if weight == .light { return light }
-        return weight == .semibold || weight == .bold ? strong : regular
-    }
-
-    /// Kleine Texte neben den Textrollen: 13 (`.footnote`) und 15 (`.subheadline`).
-    static func font(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
-        .custom(name(weight), size: style == .footnote ? 13 : 15, relativeTo: style)
-    }
 }
 
-/// Schriftrollen. Alle wachsen mit der eingestellten Schriftgröße.
+/// Schriftrollen, alle wachsen mit. Überschriften wachsen flacher als Text, bleiben aber immer größer als er.
 enum LFont {
-    /// Große Zahl (Megabyte), leicht, gleich breite Ziffern.
-    case display(CGFloat)
-    /// Zahlen und kleine Werte (gleich breite Ziffern; Name bleibt aus Fassung 1).
-    case mono(CGFloat, Font.Weight)
-    /// Kleine Gruppen-Überschrift (normale Schreibung, grau).
-    case label
-    /// Überschrift einer Ansicht.
-    case head(CGFloat)
+    /// Begrüßung: 36 halbfett
+    case welcome
+    /// Seitentitel: 30 halbfett
+    case title
+    /// Abschnitt: 20 halbfett
+    case section
+    /// Text und Knöpfe: 17
+    case body, strong
+    /// Nebentext: 15
+    case small, smallStrong
+    /// Betrag im Fuß: 26 leicht
+    case amount
 }
 
 private struct LFontModifier: ViewModifier {
     let role: LFont
-    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     func body(content: Content) -> some View {
         switch role {
-        case .display(let size):
-            content.font(.custom(LType.light, fixedSize: size * scale)).monospacedDigit().tracking(-1.5)
-        case .mono(let size, let weight):
-            content.font(.custom(LType.name(weight), fixedSize: size * scale)).monospacedDigit()
-        case .label:
-            content.font(.custom(LType.strong, fixedSize: 13 * scale))
-        case .head(let size):
-            content.font(.custom(LType.strong, fixedSize: size * scale)).tracking(-0.4)
+        case .welcome: content.font(.custom(LType.strong, size: 36, relativeTo: .largeTitle)).tracking(-1)
+        case .title: content.font(.custom(LType.strong, size: 30, relativeTo: .largeTitle)).tracking(-0.6)
+        case .section: content.font(.custom(LType.strong, size: 20, relativeTo: .title)).tracking(-0.2)
+        case .body: content.font(.custom(LType.regular, size: 17, relativeTo: .body))
+        case .strong: content.font(.custom(LType.strong, size: 17, relativeTo: .body))
+        case .small: content.font(.custom(LType.regular, size: 15, relativeTo: .subheadline))
+        case .smallStrong: content.font(.custom(LType.strong, size: 15, relativeTo: .subheadline))
+        case .amount: content.font(.custom(LType.light, size: 26, relativeTo: .title)).tracking(-0.6)
         }
     }
 }
@@ -122,43 +98,32 @@ private struct LFontModifier: ViewModifier {
 extension View {
     func lFont(_ role: LFont) -> some View { modifier(LFontModifier(role: role)) }
 
-    /// Feiner Rand statt der dicken Rahmen aus Fassung 1.
-    func lEdge(_ color: Color = LStyle.line, radius: CGFloat = LStyle.smallRadius, width: CGFloat = 1) -> some View {
-        clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(color, lineWidth: width))
+    /// Rundung und feine Kante eines Bildes. Die Kante folgt genau der Rundung; so wird sie an keiner Ecke abgeschnitten.
+    func pictureEdge(_ radii: RectangleCornerRadii, strong: Bool = false) -> some View {
+        let shape = UnevenRoundedRectangle(cornerRadii: radii, style: .continuous)
+        return clipShape(shape)
+            .overlay(shape.strokeBorder(Color.black.opacity(strong ? 0.12 : 0.05), lineWidth: 1))
+    }
+
+    func pictureEdge(_ radius: CGFloat, strong: Bool = false) -> some View {
+        pictureEdge(RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius), strong: strong)
     }
 }
 
-// MARK: Bausteine
+// MARK: Knöpfe
 
-/// Feine Trennlinie.
-struct ThinRule: View {
-    var body: some View { Rectangle().fill(LStyle.line).frame(height: 1) }
-}
-
-/// Längenbalken am gemeinsamen Maßstab.
-struct LengthBar: View {
-    let fraction: Double
-    var color: Color = LStyle.fg
-    var height: CGFloat = 4
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(LStyle.tint)
-                // Bei 0 bleibt der Balken leer, ohne Punkt am Anfang.
-                if fraction > 0 { Capsule().fill(color).frame(width: max(height, geo.size.width * min(1, fraction))) }
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Knopf in Pillenform: gefüllt im Akzent (Haupthandlung) oder weiß mit feinem Rand.
+/// Knopf in Pillenform.
 struct LButtonStyle: ButtonStyle {
-    /// `danger` = heller Knopf mit roter Schrift (löscht etwas Eigenes)
-    enum Kind { case filled, outline, danger }
+    enum Kind {
+        /// Azur: die Haupthandlung, und alles, was wegkommt
+        case filled
+        /// Schwarz: bleibt
+        case stay
+        /// Hellgrau: ruhige zweite Wahl
+        case soft
+        /// Hellgrau mit roter Schrift: löscht endgültig etwas Eigenes
+        case danger
+    }
     var kind: Kind = .filled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -166,45 +131,143 @@ struct LButtonStyle: ButtonStyle {
     }
 }
 
-/// Aussehen des Knopfs; gesperrt = graue Fläche mit gut lesbarer grauer Schrift statt blasser Akzentfarbe.
+/// Aussehen des Knopfs; gesperrt = graue Fläche mit gut lesbarer grauer Schrift statt blasser Farbe.
 private struct LButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let kind: LButtonStyle.Kind
     @Environment(\.isEnabled) private var isEnabled
 
+    private var fill: Color {
+        guard isEnabled else { return LStyle.card }
+        switch kind {
+        case .filled: return LStyle.acFill
+        case .stay: return LStyle.fg
+        case .soft, .danger: return LStyle.card
+        }
+    }
+
+    private var ink: Color {
+        guard isEnabled else { return LStyle.mute }
+        switch kind {
+        case .filled: return LStyle.onFill
+        case .stay: return LStyle.bg
+        case .soft: return LStyle.fg
+        case .danger: return LStyle.danger
+        }
+    }
+
     var body: some View {
-        let isLight = kind != .filled
-        let fill: Color = isLight ? LStyle.card : (isEnabled ? LStyle.acFill : LStyle.tint)
-        let text: Color = !isEnabled ? LStyle.mute : (kind == .danger ? LStyle.danger : (isLight ? LStyle.fg : LStyle.onFill))
         configuration.label
-            .textRole(.bodyStrong)
-            // Bei sehr großer Schrift wird eher verkleinert als abgeschnitten.
-            .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 4)
-            .frame(minHeight: 52)
-            .foregroundStyle(text)
-            .background(Capsule().fill(fill))
-            .overlay(Capsule().strokeBorder(isLight ? LStyle.edge : Color.clear, lineWidth: 1))
+            .lFont(.strong)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(minHeight: 54)
+            .foregroundStyle(ink)
+            .background(RoundedRectangle(cornerRadius: 27, style: .continuous).fill(fill))
             .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
     }
 }
 
-/// Auswahl-Kreis (gefüllt = gewählt), wie in iOS Fotos.
-struct CheckBox: View {
-    let on: Bool
+/// Textknopf in Azur, 44 hoch.
+struct TextLink: View {
+    let title: String
+    var symbol: String? = nil
+    let action: () -> Void
 
     var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                if let symbol { Image(systemName: symbol) }
+                Text(title).multilineTextAlignment(.leading)
+            }
+            .lFont(.strong)
+            .foregroundStyle(LStyle.link)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Aussehen der runden Knöpfe im Kopf: überall 44 groß, bei Bedienhilfen-Schrift 52.
+struct RoundFace: View {
+    let symbol: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 52 : 44
+        Image(systemName: symbol).font(.system(size: side * 0.38, weight: .semibold)).foregroundStyle(LStyle.fg)
+            .frame(width: side, height: side)
+            .background(Circle().fill(LStyle.card))
+            .contentShape(Circle())
+    }
+}
+
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { RoundFace(symbol: symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+}
+
+// MARK: Drei Zeichen
+
+/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Azur = geht, leerer Kreis = nicht gewählt.
+struct Sign: View {
+    enum Kind { case stays, goes, open }
+    let kind: Kind
+    var size: CGFloat = 28
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let side = typeSize.isAccessibilitySize ? max(size, 38) : size
         ZStack {
-            Circle().fill(on ? LStyle.acFill : LStyle.card)
-            Circle().strokeBorder(on ? LStyle.acFill : LStyle.mute.opacity(0.6), lineWidth: 1.5)
-            if on {
-                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(LStyle.onFill)
+            switch kind {
+            case .stays:
+                Circle().fill(LStyle.stay)
+                Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
+                Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Color.white)
+            case .goes:
+                Circle().fill(LStyle.acFill)
+                Image(systemName: "trash").font(.system(size: side * 0.46, weight: .semibold)).foregroundStyle(LStyle.onFill)
+            case .open:
+                Circle().fill(Color.white.opacity(0.94))
+                Circle().strokeBorder(LStyle.openRing, lineWidth: 1.5)
             }
         }
-        .frame(width: 22, height: 22)
+        .frame(width: side, height: side)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: Linien und Balken
+
+/// Feine Trennlinie.
+struct ThinRule: View {
+    var body: some View { Rectangle().fill(LStyle.line).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Balken von links: Anteil in Azur.
+struct ShareBar: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(LStyle.line)
+                // Bei 0 bleibt der Balken leer, ohne Punkt am Anfang.
+                if fraction > 0 { Capsule().fill(LStyle.ac).frame(width: max(8, geo.size.width * min(1, fraction))) }
+            }
+        }
+        .frame(height: 8)
         .accessibilityHidden(true)
     }
 }

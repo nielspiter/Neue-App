@@ -318,6 +318,10 @@ struct LibraryReport: Codable {
         let order = r.series.indices.sorted { a, b in sizes[a] == sizes[b] ? a < b : sizes[a] > sizes[b] }
         let found = r.series
         r.series = order.map { found[$0] }
+        // Kopien ebenso: was am meisten bringt, steht oben.
+        let weights = r.duplicates.map { ByteSum($0.extras).bytes }
+        let groups = r.duplicates
+        r.duplicates = groups.indices.sorted { a, b in weights[a] == weights[b] ? a < b : weights[a] > weights[b] }.map { groups[$0] }
         return r
     }
 
@@ -378,7 +382,7 @@ struct LibraryReport: Codable {
     /// Bereiche, die in die große Zahl zählen: alles außer großen Videos (die wählt man selbst).
     static let counted: [AreaKind] = [.expired, .series, .duplicates, .oldScreenshots]
 
-    /// Die eine Rechenregel für alle Summen (Start, Balken, Zeilen, Bilanz): Jedes Bild zählt einmal, im ersten Bereich, in dem es
+    /// Die eine Rechenregel für alle Summen (Start, Feld, „Gelöscht“): Jedes Bild zählt einmal, im ersten Bereich, in dem es
     /// steht. Darum ergeben die Zeilen ohne Videos genau die große Zahl.
     func sum(_ area: AreaKind) -> ByteSum {
         guard Self.counted.contains(area) else { return ByteSum(candidates(area)) }
@@ -558,23 +562,27 @@ struct WipeWarning: Equatable, Identifiable {
     let premium: Bool
 }
 
-/// Was gerade gelöscht wurde (für die Bilanz).
+/// Was gerade gelöscht wurde.
 struct DeletionResult: Identifiable, Equatable {
+    /// Eine Fläche des Feldes: was von einem Bereich gelöscht wurde und was davon noch weg könnte.
+    struct Area: Equatable {
+        /// nil = Bilder und Videos, die in keinem gezählten Bereich standen.
+        let kind: AreaKind?
+        var freed: Int64 = 0
+        var remaining: Int64 = 0
+        var total: Int64 { freed + remaining }
+    }
+
     let id = UUID()
     let bytes: Int64
     let count: Int
     let area: AreaKind?
     let date: Date
-    /// Posten des Auszugs („Bordkarte VIE → BER −4 MB“).
-    var lines: [DeletionLine] = []
+    /// Flächen, die größte zuerst.
+    var areas: [Area] = []
+    /// Aus jeder Serie, aus der gelöscht wurde, das Bild, das geblieben ist.
+    var kept: [LibItem] = []
     /// Was danach noch als Vorschlag übrig ist („Kann noch weg“), nach derselben Rechenregel wie auf dem Start.
     var remaining = ByteSum()
-    var isEstimate = false
-}
-
-/// Ein Posten im Auszug der Bilanz.
-struct DeletionLine: Hashable {
-    let title: String
-    let bytes: Int64
     var isEstimate = false
 }

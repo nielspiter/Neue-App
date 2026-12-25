@@ -6,12 +6,12 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtung"
 
-    /// Kern-Gestaltung „premium“ mit Tinte #27406F als einziger Farbe (vorher Azur, 25.12.2026).
+    /// Kern-Gestaltung „premium“ mit Azur als einziger Farbe (vorher Tinte, 25.12.2026). #1167D6 statt #1D7CF2, damit weiße Schrift gut lesbar ist.
     static let theme: Theme = {
-        var theme = Theme.premium(accent: Color(hex: 0x27406F), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
-        // Pillen wie in der ganzen App, auch auf den Seiten des Kerns (Fragebogen, Bezahlseite).
+        var theme = Theme.premium(accent: Color(hex: 0x1167D6), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
+        // Pillen wie in der ganzen App, auch auf den Seiten des Kerns.
         theme.buttonShape = .capsule
-        // Schrift, Seitengrund und Tinte für Text wie auf den eigenen Seiten.
+        // Schrift, Seitengrund und Linkfarbe wie auf den eigenen Seiten.
         theme.typeface = LType.core
         theme.page = LStyle.bg
         theme.accentInk = LStyle.link
@@ -105,7 +105,7 @@ enum AppRecipe {
         return result
     }
 
-    /// Nur für den Kern: Die Bezahlseite selbst ist `StatementPaywall`.
+    /// Nur für den Kern: Die Bezahlseite selbst ist `SaldoPaywall`.
     static var paywall: PaywallContent {
         PaywallContent(headline: T("paywall.headline"), subheadline: T("paywall.sub"), benefits: [], freeNote: T("kern.paywall.free"))
     }

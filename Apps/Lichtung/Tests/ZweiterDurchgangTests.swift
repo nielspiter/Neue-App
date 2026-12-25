@@ -39,7 +39,7 @@ final class ReihenfolgenTests: XCTestCase {
     }
 
     private func stack(_ store: LibraryStore) -> [LibItem] {
-        store.trashItems(Dictionary((store.report?.items ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }))
+        store.trashItems()
     }
 
     // MARK: Fehler 2 – ganze Serie weg
@@ -280,7 +280,7 @@ final class ReihenfolgenTests: XCTestCase {
     }
 
     /// Fehler 7 und 9: Geschätztes ist immer als solches zu erkennen, auch in Summen und in der Bilanz.
-    func testEstimatesAreAlwaysMarked() {
+    func testEstimatesAreAlwaysMarked() async {
         var guess = item("g")
         guess.isEstimate = true
         XCTAssertTrue(ByteSum([item("a"), guess]).isEstimate)
@@ -291,7 +291,11 @@ final class ReihenfolgenTests: XCTestCase {
         var r = LibraryReport()
         r.oldScreenshots = [guess]
         XCTAssertTrue(r.proposed.isEstimate)
-        XCTAssertTrue(LibraryStore.lines(for: [guess], in: r).allSatisfy(\.isEstimate))
+        r.items = [guess]
+        let store = self.store(FakeLibrary(["g"]), r)
+        let done = await store.delete([guess], area: .oldScreenshots, premium: true)
+        XCTAssertTrue(done)
+        XCTAssertEqual(store.lastDeletion?.isEstimate, true)
     }
 
     // MARK: Fehler 15 – „Alle Daten löschen“

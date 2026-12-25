@@ -21,13 +21,12 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   Folge: wenige sichere Treffer, der Rest steht unter „Zum Prüfen“ und ist nie vorgewählt. Tests: `GegenbeispieleTests` (75 Gegenbeispiele, jede dritte Zeile
   an jedes klare Ticket gehängt). Nach Änderungen `ReadingCache.version` erhöhen.
 - **Steht irgendwo im Bild ein Tag in der Zukunft** (`ExpiryParser.furthestDay`), wird der Screenshot nirgends zum Löschen angeboten.
-- **Formensprache „Auszug“** (`Style/Statement.swift`): jede Seite ist `StatementPage` (weiße Fläche, Titel immer in gleicher Höhe, Posten = `LedgerRow`,
-  Summe = `TotalRow`), darunter `TearEdge` und der eine Knopf. Gepunktet = gehört zum Betrag, gestrichelt = neuer Abschnitt, doppelt = fertige Summe.
-  Neue Seiten nur damit bauen; Ränder, Höhen und Radien stehen in `LStyle`.
-- **Akzent** #1069DB statt #1677F2 (gleiches Azur, eine Stufe dunkler): blaue Schrift auf Weiß 5,2 : 1, auf dem Grund 4,6 : 1.
+- **Formensprache „Fläche ist Speicherplatz“** (`Style/Page.swift`, `Style/SpaceField.swift`, seit 25.12.2026): jede Seite ist `LPage`; Flächen im Feld
+  rechnet `SpaceLayout`. Neue Seiten nur damit bauen; Ränder, Radien und Farben stehen in `LStyle`.
+- **Akzent**: Fläche #1D7CF2, Knopf und blaue Schrift #1167D6, dunkel #4C9AFF.
 - **Am Kern vorbei, weil er nicht geändert wird:** eigene Begrüßung (`IntroView`, Schlüssel `core.stage`, geprüft in `EinstiegTests`) und eigenes „Ich“
   (`MeView` statt `CoreSettingsView`). Kommt im Kern ein neuer Pflicht-Eintrag dazu (Abo, Datenschutz, Hilfe), muss er in `MeView` nachgezogen werden.
-  Die Bezahlseite ist weiter die des Kerns.
+  Die Bezahlseite ist die eigene (`SaldoPaywall`), der Kauf läuft über den Kern.
 - **Durchgang:** `LibraryStore.passHistory` (Rückgängig) ist nach jedem Löschen leer. Wird Vorgemerktes in der Fotos-App zum Favoriten, fällt es vom Stapel.
 - Braucht weiter den Inhaber: Name, Anschrift, Support-E-Mail auf den Webseiten.
 

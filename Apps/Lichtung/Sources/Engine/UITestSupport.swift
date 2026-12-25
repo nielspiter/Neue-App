@@ -21,7 +21,10 @@ enum UITestSupport {
         for _ in 0..<6 {
             try? await Task.sleep(nanoseconds: 500_000_000)
             let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-            let longest = windows.flatMap(scrolls).filter { $0.window != nil && $0.contentSize.height > $0.bounds.height }
+            // Liegt etwas darüber (Bezahlseite, Durchgang), ist nur das gemeint.
+            var top = windows.first(where: \.isKeyWindow)?.rootViewController
+            while let next = top?.presentedViewController { top = next }
+            let longest = (top.map { scrolls($0.view) } ?? windows.flatMap(scrolls)).filter { $0.window != nil && $0.contentSize.height > $0.bounds.height }
                 .max { $0.contentSize.height < $1.contentSize.height }
             guard let longest else { continue }
             let end = longest.contentSize.height - longest.bounds.height + longest.adjustedContentInset.bottom

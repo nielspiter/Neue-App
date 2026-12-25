@@ -8,6 +8,8 @@ import UIKit
 /// Liegt das Original nur in iCloud, lädt iOS es dafür auf dieses iPhone.
 struct MediaViewer: View {
     let item: LibItem
+    /// Vorgemerktes Bild: von hier aus doch behalten.
+    var onKeep: ((LibItem) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
     @State private var player: AVPlayer?
@@ -26,17 +28,17 @@ struct MediaViewer: View {
             } else if let demo = item.demo {
                 demoContent(demo)
             } else if failed {
-                Text(T("viewer.failed")).textRole(.body).foregroundStyle(.white).multilineTextAlignment(.center).padding(32)
+                Text(T("viewer.failed")).lFont(.body).foregroundStyle(.white).multilineTextAlignment(.center).padding(32)
             } else {
                 VStack(spacing: 12) {
                     ProgressView().tint(.white)
-                    Text(T("viewer.loading")).textRole(.note).foregroundStyle(.white.opacity(0.8))
+                    Text(T("viewer.loading")).lFont(.small).foregroundStyle(.white.opacity(0.8))
                 }
             }
         }
         .overlay(alignment: .top) {
             HStack {
-                Text(caption).font(LType.font(.subheadline)).foregroundStyle(.white)
+                Text(caption).lFont(.small).foregroundStyle(.white)
                     .accessibilityIdentifier(isPlaying ? "viewer.playing" : "viewer.caption")
                 Spacer()
                 Button { dismiss() } label: {
@@ -49,13 +51,33 @@ struct MediaViewer: View {
             .padding(.horizontal, LStyle.gutter)
             .padding(.top, 8)
         }
+        .overlay(alignment: .bottom) {
+            if let onKeep {
+                Button {
+                    dismiss()
+                    onKeep(item)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark").accessibilityHidden(true)
+                        Text(T("marked.keep"))
+                    }
+                    .lFont(.strong).foregroundStyle(Color.black)
+                    .padding(.horizontal, 24).frame(minHeight: 54)
+                    .background(Capsule().fill(Color.white))
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, 24)
+                .accessibilityIdentifier("marked.keep")
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .task { await load() }
         .onDisappear { player?.pause() }
     }
 
     private var caption: String {
         [item.date.map(Fmt.dayMonthShort), item.isVideo ? ByteFormat.duration(item.duration) : nil, Fmt.size(item)]
-            .compactMap { $0 }.joined(separator: " · ")
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     @ViewBuilder private func demoContent(_ demo: DemoLook) -> some View {
@@ -144,7 +166,7 @@ private struct ZoomableImage: UIViewRepresentable {
 
 extension View {
     /// Öffnet das Bild oder Video bildschirmfüllend, sobald `item` gesetzt ist.
-    func mediaViewer(_ item: Binding<LibItem?>) -> some View {
-        fullScreenCover(item: item) { MediaViewer(item: $0) }
+    func mediaViewer(_ item: Binding<LibItem?>, onKeep: ((LibItem) -> Void)? = nil) -> some View {
+        fullScreenCover(item: item) { MediaViewer(item: $0, onKeep: onKeep) }
     }
 }
