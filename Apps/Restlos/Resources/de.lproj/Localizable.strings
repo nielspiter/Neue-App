@@ -300,6 +300,6 @@
 "demo.bought" = "Milch";
 "demo.cooked" = "Kichererbsen-Kürbis-Curry";
 "demo.cooked.step" = "Kürbis würfeln, mit Kichererbsen in Currysoße 20 Minuten köcheln, Spinat zum Schluss unterrühren. Mit Reis servieren.";
-"demo.cooked2" = "Spiegeleier mit Knoblauch";
-"demo.cooked2.uses" = "Eier|Knoblauch";
-"demo.cooked2.step" = "Knoblauch in Scheiben 2 Minuten rösten, 2 Eier dazuschlagen und 4 Minuten braten.";
+"demo.cooked2" = "Omelett mit Spinat und Tomate";
+"demo.cooked2.uses" = "Eier|Spinat|Tomaten";
+"demo.cooked2.step" = "2 Handvoll Spinat hacken, 1 Tomate klein würfeln. 3 Eier mit Salz verquirlen, beides unterrühren. In Öl von jeder Seite 4 Minuten braten, bis das Ei fest ist.";

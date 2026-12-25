@@ -490,7 +490,13 @@ enum Beispielbild {
         }
         // Auf den übrigen Bildern ist weder Fleisch noch Fisch.
         if drin(DietCheck.meatFish) { return nil }
-        if imTitel(["gebratener reis", "reispfanne", "fried rice"]) { return ei ? "beispiel-reis" : nil }
+        if imTitel(["gebratener reis", "reispfanne", "fried rice"]) {
+            if ei { return "beispiel-reis" }
+            // Auf dem Bild ohne Ei liegen Mais, Zucchini und Karotten; zwei davon müssen im Rezept stehen.
+            let gemuese: [[String]] = [["mais", "corn"], ["zucchini"], ["möhre", "karotte", "carrot"]]
+            return gemuese.filter { drin($0) }.count >= 2 ? "beispiel-reis-gemuese" : nil
+        }
+        if imTitel(["omelett", "omelet"]) { return drin(["spinat", "spinach"]) && drin(["tomate", "tomato"]) ? "beispiel-omelett" : nil }
         if imTitel(["curry"]) { return drin(["kichererbse", "chickpea"]) ? "beispiel-curry" : nil }
         if imTitel(["salat", "salad"]) { return ei && drin(["grünkohl", "kale"]) ? "beispiel-salat" : nil }
         if titel.hasPrefix("spiegelei") || titel.hasPrefix("fried egg") {

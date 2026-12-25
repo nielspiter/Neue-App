@@ -222,6 +222,10 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Beispielbild.datei(idea("Gebratener Reis mit Ei", uses: ["Reis", "Eier"])), "beispiel-reis")
         XCTAssertEqual(Beispielbild.datei(idea("Fried eggs with garlic", uses: ["Eggs", "Garlic"])), "beispiel-eier")
         XCTAssertEqual(Beispielbild.datei(idea("Kichererbsen-Curry", uses: ["Kichererbsen", "Spinat"])), "beispiel-curry")
+        XCTAssertEqual(Beispielbild.datei(idea("Gebratener Reis mit Gemüse", uses: ["Reis", "Zucchini", "Möhren", "Mais"])), "beispiel-reis-gemuese")
+        XCTAssertEqual(Beispielbild.datei(idea("Vegetable fried rice", uses: ["Rice", "Corn", "Carrots"])), "beispiel-reis-gemuese")
+        XCTAssertEqual(Beispielbild.datei(idea(T("demo.cooked2"), uses: T("demo.cooked2.uses").split(separator: "|").map(String.init))), "beispiel-omelett")
+        XCTAssertNil(Beispielbild.datei(idea("Omelett mit Feta", uses: ["Eier", "Feta"])))
         XCTAssertNil(Beispielbild.datei(idea("Gebratener Reis", uses: ["Reis", "Lauch"])))
         XCTAssertNil(Beispielbild.datei(idea("Gebratener Reis mit Huhn", uses: ["Reis", "Eier", "Huhn"])))
         XCTAssertNil(Beispielbild.datei(idea("Hähnchen-Curry", uses: ["Hähnchen", "Kichererbsen"])))
@@ -231,7 +235,7 @@ final class RestlosTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFridge", withExtension: "json"))
         let demo = try JSONDecoder().decode(FridgeAnalysis.self, from: Data(contentsOf: url))
         XCTAssertEqual(demo.recipes.compactMap { Beispielbild.datei($0) }, ["beispiel-reis", "beispiel-salat", "beispiel-nudeln"])
-        for name in ["reis", "salat", "nudeln", "curry", "eier"] {
+        for name in ["reis", "salat", "nudeln", "curry", "eier", "omelett", "reis-gemuese"] {
             XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-" + name, withExtension: "jpg"), name)
         }
     }

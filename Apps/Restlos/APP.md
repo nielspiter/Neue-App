@@ -24,7 +24,7 @@ Kühlschrank fotografieren, prüfen, was erkannt wurde, das Fälligste zuerst ve
   verwenden“ an die KI und werden nicht als nächstes Rezept vorgeschlagen.
 
 ## Fotos vor dem Store
-Fünf echte Gerichtefotos sind eingebaut (`Resources/Fotos`, Urheber in `BILDNACHWEISE.md`). Sie erscheinen auf Vorschlag, Rezept und Verlauf nur,
+Sieben echte Gerichtefotos sind eingebaut (`Resources/Fotos`, Urheber in `BILDNACHWEISE.md`). Sie erscheinen auf Vorschlag, Rezept und Verlauf nur,
 wenn sie zur Gerichtsart passen, und immer mit dem Schild „Beispielbild“ (`Beispielbild` in `Sources/Models.swift`). Für den Store fehlen echte eigene Aufnahmen:
 1. Offener, normal gefüllter Kühlschrank von vorn, hochkant, gutes Licht, Marken nicht lesbar (Kamera- und Auswertungsseite).
 2. Derselbe Kühlschrank fast leer.

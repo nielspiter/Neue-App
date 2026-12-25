@@ -300,6 +300,6 @@
 "demo.bought" = "Milk";
 "demo.cooked" = "Chickpea pumpkin curry";
 "demo.cooked.step" = "Dice the pumpkin, simmer it with chickpeas in curry sauce for 20 minutes, stir in the spinach at the end. Serve with rice.";
-"demo.cooked2" = "Fried eggs with garlic";
-"demo.cooked2.uses" = "Eggs|Garlic";
-"demo.cooked2.step" = "Toast sliced garlic for 2 minutes, crack in 2 eggs and fry for 4 minutes.";
+"demo.cooked2" = "Omelette with spinach and tomato";
+"demo.cooked2.uses" = "Eggs|Spinach|Tomatoes";
+"demo.cooked2.step" = "Chop 2 handfuls of spinach and finely dice 1 tomato. Whisk 3 eggs with salt and stir both in. Fry in oil for 4 minutes on each side until the egg is set.";
