@@ -97,19 +97,13 @@ enum ScreenshotSupport {
     }
 
     /// Erfundene Karten mit selbst erstellten Bildern: keine echten Karten, keine Marken. Neueste zuerst.
-    /// Drei Serien mit eigener Gestaltung: Landschaft (Solara), Figur (Silva), Sport (Liga).
+    /// Alle gezeichnet, zwei Serien: Figuren (Solara), Sport (Liga). Jede Seite zeigt genau diese Stücke.
     /// Zusammen mit der Münze 229 €, acht Stück. Die Bezahlseite zeigt genau diese fünf Bestimmungen.
     static let samples: [Sample] = [
         Sample(image: 7, name: "Vulcanus", number: "110/180", holo: true, market: 58),
-        Sample(image: 2, name: "Lepus Magus", set: "Silva", number: "14/60", quantity: 2, paid: 15, market: 21),
+        Sample(image: 2, name: "Lepus Magus", number: "114/180", quantity: 2, paid: 15, market: 21),
         Sample(image: 1, name: "Pharos Ignis", number: "112/180", holo: true, paid: 60, storage: "toploader", market: 96),
         Sample(image: 3, name: "N° 9 Rookie", set: "Liga 96/97", number: "45", game: "sports", quantity: 3, storage: "binder", market: 9)
-    ]
-
-    /// Zwei weitere Karten derselben Serie, nur für das Bildschirmfoto der Ordnerseite.
-    static let binderSamples: [Sample] = [
-        Sample(image: 5, name: "Crystallum", number: "113/180", market: 12),
-        Sample(image: 6, name: "Mons Albus", number: "116/180", holo: true, market: 18)
     ]
 
     /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
@@ -123,7 +117,7 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         #if DEBUG
         guard isOn("seedDemo") || isOn("shotEmpty") else { return }
-        let extra = sheet == "edition" ? [openSample] : startTab == "binder" ? binderSamples : []
+        let extra = sheet == "edition" ? [openSample] : []
         seed(isOn("shotEmpty") ? [] : samples + extra, context: context, badges: badges)
         #endif
     }

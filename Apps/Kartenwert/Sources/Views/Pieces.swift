@@ -144,20 +144,32 @@ struct PieceFan: View {
     }
 }
 
-/// Alle eigenen Karten als leicht gebogene Reihe (Profil).
+/// Die eigenen Karten als leicht gebogene Reihe (Profil), dahinter verdeckt je eine Rückseite für jede Auswertung, die noch gratis ist.
 struct PieceArc: View {
     let photos: [Data]
+    var hidden = 0
+
+    private static let most = 9
+
+    /// Wie viele Karten offen und wie viele verdeckt liegen, zusammen höchstens neun.
+    static func places(open: Int, hidden: Int) -> (open: Int, hidden: Int) {
+        let covered = min(max(hidden, 0), most)
+        return (min(open, most - covered), covered)
+    }
 
     var body: some View {
-        let shown = Array(photos.prefix(9))
-        let count = shown.count
+        let places = Self.places(open: photos.count, hidden: hidden)
+        let shown = Array(photos.suffix(places.open))
+        let count = places.open + places.hidden
         let middle = Double(count - 1) / 2
         GeometryReader { proxy in
             let step = count > 1 ? min((proxy.size.width - 70) / CGFloat(count - 1), 62) : 0
             let start = (proxy.size.width - 70 - step * CGFloat(max(count - 1, 0))) / 2
-            ForEach(Array(shown.enumerated()), id: \.offset) { index, data in
+            ForEach(0..<count, id: \.self) { index in
                 let away = Double(index) - middle
-                CardThumb(data: data, name: "", width: 70)
+                Group {
+                    if index < shown.count { CardThumb(data: shown[index], name: "", width: 70) } else { CardBack(width: 70) }
+                }
                     .shadow(color: KWStyle.shade.opacity(0.3), radius: 5, y: 4)
                     .rotationEffect(.degrees(away * 2.2))
                     .offset(x: start + CGFloat(index) * step, y: away * away * 1.1)

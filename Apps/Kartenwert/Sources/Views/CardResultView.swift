@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, der änderbare
-/// Zustand mit dem Weg zur Nahansicht und der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
+/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, der
+/// Zustand als Weg zur Nahansicht (ändern: Stift oben oder dort) und der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -164,7 +164,7 @@ struct CardResultView: View {
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
         KWPage(top: 0, pinsAlways: true, lift: 27) {
-            KWFirstScreen(sizes: [188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
+            KWFirstScreen(sizes: [204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
@@ -187,7 +187,7 @@ struct CardResultView: View {
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
         KWHairline().padding(.top, 8).padding(.bottom, 10)
         ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
-                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) })
         if let rank {
             KWHairline().padding(.vertical, 10)
             RankRow(rank: rank)

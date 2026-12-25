@@ -10,8 +10,8 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: AppLang.locale, arguments: args)
 }
 
-/// Bezahlseite: links im Fächer offen die eigenen Karten, rechts verdeckt der Rest. Darunter zwei Preiszeilen mit dem abgebuchten
-/// Betrag groß, Tag und Betrag der ersten Abbuchung und ein Knopf. Preise kommen immer von Apple; ohne Antwort steht keiner da.
+/// Bezahlseite: links im Fächer offen die eigenen Karten, rechts verdeckt der Rest, darunter das zuletzt bestimmte Stück.
+/// Dann zwei Preiszeilen ohne Kästen mit dem abgebuchten Betrag groß, Tag und Betrag der ersten Abbuchung und ein Knopf. Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct CardPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -154,10 +154,18 @@ struct CardPaywall: View {
         if width > 0 {
             PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
                 .padding(.top, 10)
-                .padding(.bottom, 26)
+            if let last = cards.last {
+                lastText(Self.lastLine(last)).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
+            }
+            Color.clear.frame(height: 14)
         }
         VStack(spacing: 8) {
-            Text(T("paywall.headline")).font(KWStyle.head(32)).tracking(-0.9).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            let headline = T("paywall.headline")
+            let largeSize = KWStyle.fitted(headline, size: min(KWStyle.scaled(32, .title), 38), width: KWStyle.narrowest)
+            // In sehr großer Schrift bleiben Titel und Preise so klein, dass beide Preise samt Knopf ohne Rollen zu sehen sind.
+            Text(headline)
+                .font(.system(size: isLarge ? largeSize : KWStyle.scaled(32, .title), weight: .semibold))
+                .tracking(-0.9).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
             if !isLarge {
                 Text(keepTogether(promiseLine)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }
@@ -165,7 +173,25 @@ struct CardPaywall: View {
         .multilineTextAlignment(isLarge ? .leading : .center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
-        plans.padding(.top, isLarge ? 18 : 26)
+        plans.padding(.top, isLarge ? 8 : 16)
+    }
+
+    /// „Zuletzt aufgedeckt:“ leise, das Stück selbst kräftig.
+    private func lastText(_ piece: String) -> some View {
+        let parts = T("paywall.last", "\u{1}").components(separatedBy: "\u{1}")
+        return (Text(parts.first ?? "").foregroundColor(KWStyle.mute) + Text(piece).fontWeight(.medium).foregroundColor(KWStyle.fg)
+            + Text(parts.count > 1 ? parts[1] : "").foregroundColor(KWStyle.mute))
+            .font(KWStyle.body(15, relativeTo: .subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// „Vulcanus, 58 € Marktpreis“; ohne Preis nur der Name.
+    static func lastLine(_ card: CollectedCard) -> String {
+        let basis = card.priceBasis
+        guard let unit = basis.unit else { return card.name }
+        let amount = valueText(unit, currency: card.currencyCode)
+        if case .market = basis { return card.name + ", " + amount + " " + T("price.market.word") }
+        return card.name + ", " + amount
     }
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
@@ -205,15 +231,17 @@ struct CardPaywall: View {
                 }
             }
         } else {
-            VStack(spacing: 10) {
-                ForEach(offers) { planRow($0) }
+            VStack(spacing: 0) {
+                ForEach(offers) { offer in
+                    planRow(offer)
+                    if offer.id != offers.last?.id { KWHairline() }
+                }
             }
         }
     }
 
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
-        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
@@ -222,12 +250,8 @@ struct CardPaywall: View {
                 if isLarge { largePlan(offer, isOn: isOn) } else { plan(offer, isOn: isOn) }
             }
             .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, 18)
-            .padding(.vertical, isLarge ? 14 : 8)
-            .frame(maxWidth: .infinity, minHeight: 68)
-            .background(KWStyle.bg, in: shape)
-            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
-            .kwPicked(isOn)
+            .padding(.vertical, isLarge ? 10 : 8)
+            .frame(maxWidth: .infinity, minHeight: 72)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -273,27 +297,20 @@ struct CardPaywall: View {
         .accessibilityHidden(true)
     }
 
+    /// Sehr große Schrift: Auswahl, Zeitraum und Betrag in einer Zeile, darunter was dazugehört. Höchstens 32 und 26 groß.
     private func largePlan(_ offer: Offer, isOn: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    pickMark(isOn)
-                    Text(offer.title).fontWeight(.semibold).fixedSize()
-                    Spacer(minLength: 0)
-                    Text(offer.price).monospacedDigit().fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 12) {
-                        pickMark(isOn)
-                        Text(offer.title).fontWeight(.semibold)
-                    }
-                    Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                }
+        let detail = [periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        let titleSize = min(KWStyle.scaled(17, .body), 32), detailSize = min(KWStyle.scaled(15, .subheadline), 26)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                pickMark(isOn)
+                Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+                Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
             }
-            .font(KWStyle.body(17, fitting: offer.title, width: KWStyle.narrowest - 72))
-            let detail = [periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            .font(.system(size: titleSize))
             Text(detail)
-                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: KWStyle.narrowest - 36))
+                .font(.system(size: KWStyle.fitted(detail, size: detailSize, width: KWStyle.narrowest)))
                 .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }

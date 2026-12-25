@@ -2,13 +2,13 @@
 
 Alle Bilder in diesem Ordner sind selbst erstellt (25.12.2026): Die Karten sind als Vektorgrafik gezeichnet, Tisch und
 Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist ein eigenes, selbst gerechnetes Relief.
-Die Motive der Serie „Solara“ (sample-1, 5, 6, 7) und corner-2 sind eigene 3D-Bilder, selbst gerechnet (3D-Szenen des Entwurfs vom 25.12.2026).
-Die Serien „Silva“ (sample-2) und „Liga“ (sample-3, 9) sind im Code gezeichnete Flächen (`entwuerfe/serien/serien.js`); Figur, Spieler und Vereine sind erfunden.
+Alle Vorderseiten (Serien „Solara“ und „Liga“) sind im Code gezeichnete Flächen (`entwuerfe/serien/serien.js`); Figuren, Spieler und Vereine sind erfunden.
+`entwuerfe/serien/fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan, corner-0 bis 3).
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 
 | Datei | Inhalt |
 | --- | --- |
-| sample-1, 2, 3, 5, 6, 7, 9 (.jpg) | Erfundene Beispielkarten für die Beispielsammlung (`-seedDemo YES`) |
+| sample-1, 2, 3, 7, 9 (.jpg) | Erfundene Beispielkarten für die Beispielsammlung (`-seedDemo YES`) |
 | sample-back.jpg | Rückseite der erfundenen Karten (leerer Start, leerer Wert, Bezahlseite ohne eigene Stücke) |
 | welcome.jpg | Karte „Vulcanus“ offen zwischen verdeckten Karten auf einem Tisch (erste Seite) |
 | demo-scan.jpg | Karte „Vulcanus“ auf einem Tisch (Kamerabild und Auswertung für Bildschirmfotos) |

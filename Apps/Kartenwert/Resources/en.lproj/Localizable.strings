@@ -353,7 +353,8 @@
 
 /* paywall */
 "paywall.free" = "Collection and market prices stay free without a subscription.";
-"paywall.headline" = "Now the whole box";
+"paywall.headline" = "Reveal the rest";
+"paywall.last" = "Last revealed: %@";
 "paywall.perMonth" = "%@ per month";
 "paywall.sub" = "Identify as many cards and coins by photo as you like.";
 "paywall.year" = "Yearly";
@@ -571,10 +572,11 @@
 "welcome.go" = "Let’s go";
 "welcome.sub" = "Take photos of cards and coins. For many cards you see the market price with its source.";
 "result.rank" = "No. %d by value";
-"result.rank.sub" = "in your collection";
 "price.range.title" = "Last 30 days";
 "cond.byPhoto" = "Estimated from the photo";
+"cond.byPhoto.price" = "Estimated from the photo, doesn’t change this price";
 "cond.byYou" = "Set by you";
+"cond.byYou.price" = "Set by you, doesn’t change this price";
 "kind.cards" = "Cards";
 "shell.photo" = "Photo";
 "scan.freeLeft" = "%d left";
@@ -584,7 +586,6 @@
 "paywall.noTrial" = "no free days";
 "paywall.remind" = "Optional reminder on day %d.";
 "paywall.renews" = "Renews automatically, cancel anytime.";
-"price.market.noCondition" = "Market price, condition not included";
 "cond.look" = "Look at corners and edges";
 "history.pieces" = "for %1$d of %2$d pieces";
 "value.paid.more" = "Worth more than you paid";

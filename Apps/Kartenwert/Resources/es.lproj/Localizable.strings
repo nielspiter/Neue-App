@@ -353,7 +353,8 @@
 
 /* paywall */
 "paywall.free" = "La colección y los precios de mercado siguen siendo gratis sin suscripción.";
-"paywall.headline" = "Ahora, la caja entera";
+"paywall.headline" = "Descubre el resto";
+"paywall.last" = "Última descubierta: %@";
 "paywall.perMonth" = "%@ al mes";
 "paywall.sub" = "Identifica por foto todas las cartas y monedas que quieras.";
 "paywall.year" = "Anual";
@@ -571,10 +572,11 @@
 "welcome.go" = "Empezar";
 "welcome.sub" = "Fotografía cartas y monedas. En muchas cartas ves el precio de mercado con su fuente.";
 "result.rank" = "N.º %d por valor";
-"result.rank.sub" = "en tu colección";
 "price.range.title" = "Últimos 30 días";
 "cond.byPhoto" = "Estimado según la foto";
+"cond.byPhoto.price" = "Estimado según la foto, no cambia este precio";
 "cond.byYou" = "Elegido por ti";
+"cond.byYou.price" = "Elegido por ti, no cambia este precio";
 "kind.cards" = "Cartas";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Quedan %d";
@@ -584,7 +586,6 @@
 "paywall.noTrial" = "sin días gratis";
 "paywall.remind" = "Si quieres, aviso el día %d.";
 "paywall.renews" = "Se renueva automáticamente, cancela cuando quieras.";
-"price.market.noCondition" = "Precio de mercado, sin contar el estado";
 "cond.look" = "Ver esquinas y bordes";
 "history.pieces" = "para %1$d de %2$d piezas";
 "value.paid.more" = "Valen más de lo que pagaste";

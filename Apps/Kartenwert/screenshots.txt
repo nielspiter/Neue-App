@@ -1,6 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
 # Nummern und Namen wie im Entwurf. Eigene Schalter:
-# -seedDemo YES (Beispielsammlung, ersetzt vorhandene Stücke; mit -startTab binder zwei Solara-Karten mehr), -shotEmpty YES (leere Sammlung), -shotFreeUsed YES (ohne Abo, alle Gratis-
+# -seedDemo YES (Beispielsammlung, ersetzt vorhandene Stücke), -shotEmpty YES (leere Sammlung), -shotFreeUsed YES (ohne Abo, alle Gratis-
 # Bestimmungen verbraucht), -core.devUnlock YES (mit Abo), -startTab start|binder|value|profile, -shotSheet detail|edition|coin|listing|bundle|lookup,
 # -shotInspect centering|corners|edges|surface, -shotMeasure YES, -shotFiled YES (Karte abgelegt), -shotEnd YES (Seite ganz unten), -shotEdit YES.
 # Die Store-Fotos der übrigen Sprachen stehen in store/screenshots-sprachen.txt.

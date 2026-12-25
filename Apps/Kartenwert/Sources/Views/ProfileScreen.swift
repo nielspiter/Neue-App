@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil: alle eigenen Karten als Reihe, was da ist, Stand des Abos, darunter drei kurze Gruppen ohne Kästen.
+/// Profil: die eigenen Karten als Reihe, verdeckt dahinter die Auswertungen, die noch gratis sind; was da ist, Stand des Abos, darunter drei kurze Gruppen ohne Kästen.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -23,7 +23,8 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     let photos = Array(cards.suffix(9)).compactMap(\.photo)
-                    if !photos.isEmpty { PieceArc(photos: photos).padding(.bottom, 16) }
+                    let hidden = core.purchases.hasAccess ? 0 : core.gate.freeScansLeft
+                    if !photos.isEmpty || hidden > 0 { PieceArc(photos: photos, hidden: hidden).padding(.bottom, 16) }
                     Text(headline).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.6)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)

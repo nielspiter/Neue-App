@@ -155,7 +155,7 @@ struct ValueWall<Destination: View>: View {
                 NavigationLink { destination(piece.id) } label: {
                     VStack(alignment: .leading, spacing: 9) {
                         picture(piece, sizes[index]).frame(height: height, alignment: .bottomLeading)
-                        caption(piece, width: sizes[index])
+                        caption(piece)
                     }
                     .frame(width: max(sizes[index], ValueSize.column), alignment: .leading)
                     .contentShape(Rectangle())
@@ -169,14 +169,14 @@ struct ValueWall<Destination: View>: View {
         }
     }
 
-    private func caption(_ piece: ValuePiece, width: CGFloat) -> some View {
+    private func caption(_ piece: ValuePiece) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(piece.name)
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .minimumScaleFactor(0.8)
             Text(valueText(shownAmount(piece.value), currency: currency)).font(KWStyle.price(17, relativeTo: .headline))
                 .minimumScaleFactor(0.7)
-            if let note = note(piece, isStack: ValueSize.behind(piece.count, isCoin: piece.isCoin, width: width) > 0) {
+            if let note = note(piece) {
                 Text(note).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
                     .minimumScaleFactor(0.7)
             }
@@ -184,17 +184,17 @@ struct ValueWall<Destination: View>: View {
         .lineLimit(1)
     }
 
-    /// „je 21 €“ bei Mehrfachen, deren Bild die Anzahl trägt, sonst „2 × 21 €“; „Deine Angabe“ bei einem selbst eingetragenen Preis.
-    private func note(_ piece: ValuePiece, isStack: Bool) -> String? {
+    /// „2 × 21 €“ bei Mehrfachen; „Deine Angabe“ bei einem selbst eingetragenen Preis.
+    private func note(_ piece: ValuePiece) -> String? {
         let own = piece.isOwnPrice ? T("basis.own") : ""
         let unit = valueText(piece.unit, currency: currency)
-        let times = piece.count < 2 ? "" : isStack ? T("price.each", unit) : "\(piece.count)\u{00A0}×\u{00A0}" + unit
+        let times = piece.count < 2 ? "" : "\(piece.count)\u{00A0}×\u{00A0}" + unit
         let text = [times, own].filter { !$0.isEmpty }.joined(separator: ", ")
         return text.isEmpty ? nil : text
     }
 
     private func spoken(_ piece: ValuePiece) -> String {
-        [piece.name, valueText(shownAmount(piece.value), currency: currency), note(piece, isStack: false) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        [piece.name, valueText(shownAmount(piece.value), currency: currency), note(piece) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func restLink(height: CGFloat) -> some View {
@@ -299,7 +299,7 @@ struct ValueWall<Destination: View>: View {
                     .foregroundStyle(KWStyle.mute)
                     .multilineTextAlignment(.leading)
                 BigNumber(text: valueText(shownAmount(piece.value), currency: currency), size: 46)
-                if let note = note(piece, isStack: behind > 0) {
+                if let note = note(piece) {
                     Text(note)
                         .font(KWStyle.body(13, relativeTo: .footnote, fitting: note, width: isNarrow ? width : textColumn))
                         .foregroundStyle(KWStyle.mute).multilineTextAlignment(.leading)
@@ -412,13 +412,10 @@ struct RankRow: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("result.rank", rank.rank))
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("result.rank", rank.rank)))
-                Text(T("result.rank.sub")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("result.rank", rank.rank))
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: T("result.rank", rank.rank)))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(rank.shown) { piece in
                     // Auf Schwarz bleiben dunkle Karten sonst kaum zu sehen.
@@ -433,7 +430,7 @@ struct RankRow: View {
     @ViewBuilder
     private func picture(_ piece: ValuePiece) -> some View {
         let highest = rank.shown.first?.value ?? 0
-        let width = max(37 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
+        let width = max(44 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
         if piece.isCoin {
             CoinPicture(data: piece.photo, size: width * ValueSize.coinFactor)
         } else {

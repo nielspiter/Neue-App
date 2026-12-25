@@ -35,8 +35,8 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 - **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert, dazu der Befund in einem Satz und der änderbare Zustand; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
-- **Wert:** wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben und welcher Betrag nicht darin steckt;
-  darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
+- **Wert:** wie sich die Marktpreise derselben Karten seit Beginn des Verlaufs entwickelt haben: Die Karten liegen in Wertgröße da, der blaue
+  Rand ist der Zuwachs, die Linie darunter zeigt die Monate; darunter je eine Zeile zu Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verkaufsliste und Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
 - **Verkaufen:** Inserat für eine Karte oder ein Paket; einen Preis setzt der Nutzer oder er kommt aus einem belegten Preis.
 - **Tabelle** mit Herkunft, Datum und Beleg-Link je Stück, ohne Abo.

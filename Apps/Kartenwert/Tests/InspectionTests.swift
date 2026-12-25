@@ -204,6 +204,30 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(ValueHistoryChart.moversTitle([10, -4]), "history.moved")
     }
 
+    /// Der blaue Rand ist genau das, was dazukam: Bildfläche von damals zu Fläche von heute wie Betrag von damals zu heute.
+    func testGrowthRimShowsTheChange() {
+        XCTAssertEqual(pow(GrowthCard.share(now: 96, before: 86), 2), 86.0 / 96, accuracy: 0.001)
+        XCTAssertEqual(GrowthCard.share(now: 86, before: 96), GrowthCard.share(now: 96, before: 86), accuracy: 0.001)
+        XCTAssertEqual(GrowthCard.share(now: 5, before: 5), 1)
+        XCTAssertEqual(GrowthCard.share(now: 100, before: 0), 0.4, "Die Karte bleibt erkennbar")
+        XCTAssertEqual(GrowthCard.share(now: 0, before: 0), 1)
+    }
+
+    /// Im Profil liegt für jede Auswertung, die noch gratis ist, eine verdeckte Karte hinter den eigenen.
+    func testProfileShowsWhatIsStillFree() {
+        XCTAssertTrue(PieceArc.places(open: 3, hidden: 2) == (3, 2))
+        XCTAssertTrue(PieceArc.places(open: 9, hidden: 4) == (5, 4))
+        XCTAssertTrue(PieceArc.places(open: 0, hidden: 5) == (0, 5))
+        XCTAssertTrue(PieceArc.places(open: 9, hidden: 0) == (9, 0))
+    }
+
+    /// Dass der Zustand den Preis nicht ändert, steht nur da, wo es einen Marktpreis gibt.
+    func testConditionSaysWhatItMeansForThePrice() throws {
+        let condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
+        XCTAssertEqual(ConditionRow.effect(condition, hasMarketPrice: true), T("cond.byPhoto.price"))
+        XCTAssertEqual(ConditionRow.effect(condition, hasMarketPrice: false), T("cond.byPhoto"))
+    }
+
     /// Alle vier Noten stehen in einem Satz, gleiche zusammen, die besten zuerst.
     func testScoresReadAsOneSentence() throws {
         var condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition

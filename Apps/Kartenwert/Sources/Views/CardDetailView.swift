@@ -2,11 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis und der Zustand mit den Noten in einem Satz; beim Rollen das eigene
-/// Exemplar und Grading. Randmaße stehen nur in der Nahansicht, zu der Bild und Zustand führen.
+/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis, der änderbare Zustand und die vier Noten als Reihe; beim Rollen das
+/// eigene Exemplar und Grading. Bild und Noten führen zur Nahansicht, nur dort stehen die vier Randmaße.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Bindable var card: CollectedCard
     /// Karte entfernt; wer sie noch in der Hand hat, räumt auf.
@@ -127,7 +128,7 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [230, 222, 214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
             Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
@@ -149,8 +150,12 @@ struct CardDetailView: View {
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
         KWHairline().padding(.top, 6).padding(.bottom, 12)
-        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
-                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+        // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
+        let isLarge = typeSize.isAccessibilitySize
+        let inspect: () -> Void = { inspected = InspectionPart.weakest(analysis.condition) }
+        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: isLarge,
+                     onInspect: isLarge ? inspect : nil, onEdit: { showEdit = true })
+        if !isLarge { InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }.padding(.top, 10) }
     }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {

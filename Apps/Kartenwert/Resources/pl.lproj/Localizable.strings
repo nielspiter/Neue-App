@@ -353,7 +353,8 @@
 
 /* paywall */
 "paywall.free" = "Kolekcja i ceny rynkowe są darmowe bez subskrypcji.";
-"paywall.headline" = "Teraz całe pudełko";
+"paywall.headline" = "Odkryj resztę";
+"paywall.last" = "Ostatnio odkryta: %@";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.sub" = "Rozpoznawaj ze zdjęć dowolnie wiele kart i monet.";
 "paywall.year" = "Roczny";
@@ -571,10 +572,11 @@
 "welcome.go" = "Zaczynamy";
 "welcome.sub" = "Fotografuj karty i monety. Przy wielu kartach zobaczysz cenę rynkową ze źródłem.";
 "result.rank" = "Miejsce %d według wartości";
-"result.rank.sub" = "w twojej kolekcji";
 "price.range.title" = "Ostatnie 30 dni";
 "cond.byPhoto" = "Oszacowany ze zdjęcia";
+"cond.byPhoto.price" = "Oszacowany ze zdjęcia, nie zmienia tej ceny";
 "cond.byYou" = "Ustawiony przez ciebie";
+"cond.byYou.price" = "Ustawiony przez ciebie, nie zmienia tej ceny";
 "kind.cards" = "Karty";
 "shell.photo" = "Zdjęcie";
 "scan.freeLeft" = "Jeszcze %d";
@@ -584,7 +586,6 @@
 "paywall.noTrial" = "bez darmowych dni";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
 "paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
-"price.market.noCondition" = "Cena rynkowa, bez uwzględnienia stanu";
 "cond.look" = "Zobacz rogi i krawędzie";
 "history.pieces" = "sztuki: %1$d z %2$d";
 "value.paid.more" = "Warte więcej niż zapłacono";

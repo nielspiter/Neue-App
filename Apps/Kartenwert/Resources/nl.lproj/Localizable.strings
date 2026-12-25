@@ -353,7 +353,8 @@
 
 /* paywall */
 "paywall.free" = "Verzameling en marktprijzen blijven gratis zonder abonnement.";
-"paywall.headline" = "Nu de hele doos";
+"paywall.headline" = "Draai de rest om";
+"paywall.last" = "Laatst omgedraaid: %@";
 "paywall.perMonth" = "%@ per maand";
 "paywall.sub" = "Herken zoveel kaarten en munten per foto als je wilt.";
 "paywall.year" = "Jaarlijks";
@@ -571,10 +572,11 @@
 "welcome.go" = "Aan de slag";
 "welcome.sub" = "Fotografeer kaarten en munten. Bij veel kaarten zie je de marktprijs met bron.";
 "result.rank" = "Plaats %d naar waarde";
-"result.rank.sub" = "in je verzameling";
 "price.range.title" = "Laatste 30 dagen";
 "cond.byPhoto" = "Ingeschat volgens de foto";
+"cond.byPhoto.price" = "Ingeschat volgens de foto, verandert deze prijs niet";
 "cond.byYou" = "Door jou ingesteld";
+"cond.byYou.price" = "Door jou ingesteld, verandert deze prijs niet";
 "kind.cards" = "Kaarten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Nog %d";
@@ -584,7 +586,6 @@
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
-"price.market.noCondition" = "Marktprijs, staat niet meegerekend";
 "cond.look" = "Hoeken en randen bekijken";
 "history.pieces" = "voor %1$d van %2$d stuks";
 "value.paid.more" = "Meer waard dan betaald";

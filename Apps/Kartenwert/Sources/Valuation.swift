@@ -259,6 +259,7 @@ enum Valuation {
         let card: CollectedCard
         let now: Double
         let change: Double
+        var before: Double { now - change }
         var id: UUID { card.id }
     }
 
