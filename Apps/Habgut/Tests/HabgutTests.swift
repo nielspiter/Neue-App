@@ -870,6 +870,39 @@ final class HabgutTests: XCTestCase {
         ])
     }
 
+    /// Farbe nur, wenn die Bezeichnung sie nennt, in allen acht Sprachen; sonst neutral. Jede färbbare Form hat ihre Fläche.
+    func testFurnitureShowsOnlyNamedColors() {
+        for name in ["Sofa, 2-Sitzer, Stoff grau", "Sofa, 2-seater, grey fabric", "Canapé, 2 places, tissu gris", "Sofá, 2 plazas, tela gris",
+                     "Divano, 2 posti, tessuto grigio", "Sofá, 2 lugares, tecido cinzento", "Bank, 2-zits, grijze stof", "Sofa, 2-osobowa, szara tkanina"] {
+            XCTAssertEqual(PieceColor.of(name, kind: .sofa), .grey, name)
+        }
+        for name in ["Bücherregal, weiß", "Bookcase, white", "Bibliothèque, blanche", "Estantería, blanca", "Libreria, bianca", "Estante branca",
+                     "Boekenkast, wit", "Regał na książki, biały"] {
+            XCTAssertEqual(PieceColor.of(name, kind: .shelf), .white, name)
+        }
+        XCTAssertEqual(PieceColor.of("Couchtisch, Holz", kind: .table), .wood)
+        XCTAssertEqual(PieceColor.of("Couchtisch, Holz, schwarz", kind: .table), .black)
+        XCTAssertEqual(PieceColor.of("Sofa mit Holz", kind: .sofa), .neutral, "Holzfüße machen kein Holzsofa")
+        XCTAssertEqual(PieceColor.of("Sessel dunkelgrün", kind: .armchair), .green)
+        for name in ["Stehlampe", "Teppich, etwa 160 × 230 cm", "Radio Blaupunkt", "Table with drawers", ""] {
+            XCTAssertEqual(PieceColor.of(name, kind: .other), .neutral, name)
+        }
+        for shape in Furniture.allCases where shape.takesColor {
+            for copy in 0...1 { XCTAssertNotNil(UIImage(named: "\(shape.asset(copy: copy))-farbe"), shape.rawValue) }
+        }
+    }
+
+    /// Ein Prüfstatus: Ergebnis, Liste, Filter und Summe zählen dieselben Sachen.
+    func testOneCheckCountEverywhere() throws {
+        let sample = try demo()
+        let items = sample.items.map { Item(detected: $0, photo: nil) }
+        let count = Totals(items: items).checkCount
+        XCTAssertEqual(count, 3, "Bücher und Teppich unsicher, Regale nur gezählt")
+        XCTAssertEqual(ItemSearch.results(items, query: "", filter: .check).count, count)
+        XCTAssertEqual(sample.items.filter { $0.needsCheck(countConfirmed: false) }.count, count)
+        XCTAssertEqual(Totals(items: items).openNote, T("open.note", T("n.things", count)))
+    }
+
     /// Die Form der KI ist freiwillig, übersteht die Sicherung und verschwindet, wenn der Nutzer die Art ändert.
     func testShapeIsOptionalAndKept() throws {
         let old = """

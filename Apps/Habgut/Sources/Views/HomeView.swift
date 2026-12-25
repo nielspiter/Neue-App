@@ -37,15 +37,15 @@ struct HomeView: View {
                     scanButton.padding(.top, 20)
                     roomRows.padding(.top, 14)
                 }
-                rows(all).padding(.top, big ? 0 : 14)
+                rows(all, checkCount: totals.checkCount).padding(.top, big ? 0 : 14)
                 Button(T("rooms.edit")) { editRooms = true }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
                     .frame(minHeight: 44)
                     .padding(.top, 8)
                     .accessibilityIdentifier("home.rooms")
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.horizontal, PageGrid.side)
+            .padding(.top, PageGrid.top)
             .padding(.bottom, 24)
         }
         .bottomAction(isShown: !big) { scanButton }
@@ -115,14 +115,14 @@ struct HomeView: View {
         }
     }
 
-    @ViewBuilder private func rows(_ items: [Item]) -> some View {
+    @ViewBuilder private func rows(_ items: [Item], checkCount: Int) -> some View {
         if claim.draft != nil {
             LineRow(title: T("home.claim"), detail: T("home.claim.d"), tint: Tone.hit, action: onClaim)
                 .accessibilityIdentifier("home.claim")
         }
         let open = items.filter(\.needsCheck).sorted { $0.totalRange.high > $1.totalRange.high }
         if !open.isEmpty {
-            LineRow(title: T("home.check", open.count), detail: open.prefix(3).map(\.shortName).joined(separator: ", "), action: onCheckList)
+            LineRow(title: T("home.check", checkCount), detail: open.prefix(3).map(\.shortName).joined(separator: ", "), action: onCheckList)
                 .accessibilityIdentifier("home.check")
         }
         if let soon = WarrantyReminder.endingSoon(items).first, let until = soon.warrantyUntil {

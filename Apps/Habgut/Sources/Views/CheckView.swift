@@ -3,25 +3,25 @@ import SwiftData
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Versicherung: die Liste neben der Versicherungssumme, dann Schaden, Summe, Wertsachen, Sicherung. Hauptknopf ist die Liste als PDF.
+/// Versicherung: die Liste neben der Versicherungssumme, dann Offenes, Schaden und Wertsachen. Hauptknopf ist die Liste als PDF.
+/// Sicherung, Tabelle und Fotos liegen eine Ebene tiefer (`FilesView`).
 /// Alles wird auf dem iPhone gerechnet; ob die Summe reicht, sagt Habgut bewusst nicht.
 struct CheckView: View {
-    @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @AppStorage(Household.insuredKey) private var insured: Double = 0
     @Binding var showClaim: Bool
+    let onCheckList: () -> Void
     let onValuables: () -> Void
 
     @State private var editSum = false
     @State private var sumText = ""
-    @State private var shared: SharedFile?
     @State private var previewed: SharedFile?
     @State private var showReport = false
     @State private var wantsPreview: URL?
-    @State private var importing = false
-    @State private var incoming: BackupFile?
+    @State private var showFiles = false
+    @State private var filesShown = false
     @State private var message: String?
     @State private var lastBackup = BackupFile.lastBackup
 
@@ -33,13 +33,7 @@ struct CheckView: View {
         page
             .toolbar(.hidden, for: .navigationBar)
             .planPage()
-            .shareSheet($shared) { url in
-                // Als gesichert zählt nur die vollständige Datei, nicht ein PDF.
-                if url.pathExtension == BackupFile.fileExtension {
-                    BackupFile.noteSaved()
-                    lastBackup = BackupFile.lastBackup
-                }
-            }
+            .navigationDestination(isPresented: $showFiles) { FilesView() }
             .pdfPreview($previewed)
             .sheet(isPresented: $showReport, onDismiss: openPreview) {
                 ReportSheet { options in
@@ -49,7 +43,6 @@ struct CheckView: View {
                 }
             }
             .sheet(isPresented: $showClaim) { NavigationStack { ClaimView() } }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
             .alert(T("check.insured.field"), isPresented: $editSum) {
                 TextField("45.000", text: $sumText).keyboardType(.numberPad)
                 Button(T("common.save")) { insured = Amount.parse(sumText) ?? 0 }
@@ -59,14 +52,6 @@ struct CheckView: View {
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button(T("common.ok"), role: .cancel) {}
-            }
-            .confirmationDialog(T("restore.title"), isPresented: Binding(get: { incoming != nil }, set: { if !$0 { incoming = nil } }),
-                                titleVisibility: .visible, presenting: incoming) { file in
-                Button(T("restore.new")) { apply(file, overwriting: false) }
-                Button(T("restore.all"), role: .destructive) { apply(file, overwriting: true) }
-            } message: { file in
-                let change = file.preview(existing: rooms)
-                Text(T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText))
             }
             .onAppear(perform: appear)
     }
@@ -79,14 +64,10 @@ struct CheckView: View {
                 head
                 if big { reportButton.padding(.top, 20) }
                 rows.padding(.top, 24)
-                Text(T("backup.body")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 14)
-                if let auto = AutoBackup.last {
-                    Text(T("export.auto", auto.shortText)).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 8)
-                }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.horizontal, PageGrid.side)
+            .padding(.top, PageGrid.top)
             .padding(.bottom, 24)
         }
         .bottomAction(isShown: !big) { reportButton }
@@ -106,12 +87,9 @@ struct CheckView: View {
                        number: now.totals.all.isZero ? Euro.euro(0) : now.totals.all.headline(approximate: now.totals.isApproximate))
             if insured > 0 {
                 ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, 20)
-                scale(now).padding(.top, 8)
+                scale(now)
             }
-            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, 16)
-            if let open = now.totals.openNote {
-                Text(open).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, 8)
-            }
+            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, insured > 0 ? 6 : 16)
         }
     }
 
@@ -120,48 +98,53 @@ struct CheckView: View {
         return layout {
             Text(T(now.totals.isApproximate ? "check.upto" : "check.share", now.percentText))
             if !big { Spacer(minLength: 0) }
-            Text(T("check.insured", Euro.euro(insured)))
+            Button(action: enterSum) {
+                Text(T("check.insured", Euro.euro(insured))).fontWeight(.semibold).foregroundStyle(Tone.line)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            .accessibilityHint(T("check.insured.field"))
+            .accessibilityIdentifier("check.sum")
         }
         .font(.subheadline).foregroundStyle(Tone.mute)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("check.scale")
+    }
+
+    private func enterSum() {
+        sumText = insured > 0 ? Amount.grouped(insured) : ""
+        editSum = true
     }
 
     private var rows: some View {
-        let valuables = check.totals.valuables
+        let totals = check.totals
         return VStack(spacing: 0) {
+            if insured <= 0 {
+                LineRow(title: T("check.insured.field"), value: T("check.enter"), action: enterSum)
+                    .accessibilityIdentifier("check.sum")
+            }
+            if totals.checkCount > 0 {
+                LineRow(title: T("home.check", totals.checkCount), action: onCheckList)
+                    .accessibilityIdentifier("check.open")
+            }
             LineRow(title: claim.draft == nil ? T("claim.open") : T("home.claim"), detail: claim.draft == nil ? T("claim.open.d") : T("home.claim.d"),
                     tint: Tone.hit) { showClaim = true }
                 .accessibilityIdentifier("check.claim")
-            LineRow(title: T("check.insured.field"), value: insured > 0 ? Euro.euro(insured) : T("check.enter")) {
-                sumText = insured > 0 ? Amount.grouped(insured) : ""
-                editSum = true
+            if !totals.valuables.isZero {
+                LineRow(title: T("check.valuables"), detail: T("check.valuables.d"), value: totals.valuables.compact(approximate: true), action: onValuables)
             }
-            .accessibilityIdentifier("check.sum")
-            if !valuables.isZero {
-                LineRow(title: T("check.valuables"), detail: valuablesDetail, value: valuables.compact(approximate: true), action: onValuables)
-            }
-            LineRow(title: T("export.backup"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never"),
-                    symbol: "square.and.arrow.up") { share(BackupFile.write(rooms: rooms)) }
-                .accessibilityIdentifier("check.backup")
-            LineRow(title: T("export.restore")) { importing = true }
-            LineRow(title: T("export.csv"), symbol: "square.and.arrow.up") {
-                share(Export.writeCSV(sections: Export.sections(rooms: rooms)))
-            }
-            LineRow(title: T("export.zip"), symbol: "square.and.arrow.up") {
-                share(Export.writePhotoArchive(sections: Export.sections(rooms: rooms)))
-            }
+            LineRow(title: T("files.title"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never")) { showFiles = true }
+                .accessibilityIdentifier("check.files")
             Rule()
         }
     }
 
-    private var valuablesDetail: String {
-        insured > 0 ? T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))") : T("check.valuables.d")
-    }
-
     private func appear() {
         lastBackup = BackupFile.lastBackup
-        // Nur für automatische Bildschirmfotos: `-openClaim YES` oder `-showReport YES`.
+        // Nur für automatische Bildschirmfotos: `-openClaim YES`, `-openFiles YES` oder `-showReport YES`.
+        if UserDefaults.standard.bool(forKey: "openFiles"), !filesShown {
+            filesShown = true
+            showFiles = true
+        }
         if UserDefaults.standard.bool(forKey: "openClaim") { showClaim = true }
         if UserDefaults.standard.bool(forKey: "showReport"), previewed == nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -176,6 +159,73 @@ struct CheckView: View {
         guard let url = wantsPreview else { return }
         wantsPreview = nil
         previewed = SharedFile(url: url)
+    }
+}
+
+/// Sicherung und Ausgaben: die vollständige Datei, Tabelle, Fotos und das Zurückholen.
+struct FilesView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(ClaimBook.self) private var claim
+    @Query(sort: \Room.createdAt) private var rooms: [Room]
+    @State private var shared: SharedFile?
+    @State private var importing = false
+    @State private var incoming: BackupFile?
+    @State private var message: String?
+    @State private var lastBackup = BackupFile.lastBackup
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("files.title"))
+                Text(T("backup.body")).font(.body).foregroundStyle(Tone.mute).padding(.top, 8)
+                rows.padding(.top, 20)
+                if let auto = AutoBackup.last {
+                    Text(T("export.auto", auto.shortText)).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 14)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, PageGrid.side)
+            .padding(.bottom, 24)
+        }
+        .background(Tone.page.ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .shareSheet($shared) { url in
+            // Als gesichert zählt nur die vollständige Datei, nicht Tabelle oder Fotos.
+            if url.pathExtension == BackupFile.fileExtension {
+                BackupFile.noteSaved()
+                lastBackup = BackupFile.lastBackup
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
+        .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
+        .confirmationDialog(T("restore.title"), isPresented: Binding(get: { incoming != nil }, set: { if !$0 { incoming = nil } }),
+                            titleVisibility: .visible, presenting: incoming) { file in
+            Button(T("restore.new")) { apply(file, overwriting: false) }
+            Button(T("restore.all"), role: .destructive) { apply(file, overwriting: true) }
+        } message: { file in
+            let change = file.preview(existing: rooms)
+            Text(T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText))
+        }
+    }
+
+    private var rows: some View {
+        VStack(spacing: 0) {
+            LineRow(title: T("export.backup"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never"),
+                    symbol: "square.and.arrow.up") { share(BackupFile.write(rooms: rooms)) }
+                .accessibilityIdentifier("check.backup")
+            LineRow(title: T("export.restore")) { importing = true }
+            LineRow(title: T("export.csv"), symbol: "square.and.arrow.up") {
+                share(Export.writeCSV(sections: Export.sections(rooms: rooms)))
+            }
+            LineRow(title: T("export.zip"), symbol: "square.and.arrow.up") {
+                share(Export.writePhotoArchive(sections: Export.sections(rooms: rooms)))
+            }
+            Rule()
+        }
     }
 
     private func share(_ url: URL?) {

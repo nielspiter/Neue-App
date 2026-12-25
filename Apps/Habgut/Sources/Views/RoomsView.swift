@@ -28,11 +28,7 @@ struct RoomsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 12) {
-                    Text(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
-                        .font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
+                    PageTitle(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
                     if !nothingYet {
                         RoundButton(symbol: showsSearch ? "xmark" : "magnifyingglass", label: showsSearch ? T("search.close") : T("search.open"), action: toggleSearch)
                             .accessibilityIdentifier("list.search.open")
@@ -57,8 +53,8 @@ struct RoomsView: View {
                     ForEach(loose) { item in row(item) }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
+            .padding(.horizontal, PageGrid.side)
+            .padding(.top, PageGrid.top)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.immediately)
@@ -211,7 +207,7 @@ struct RoomDetailView: View {
         let big = typeSize.isAccessibilitySize
         return List {
             VStack(alignment: .leading, spacing: 0) {
-                name
+                PageTitle(room.name).padding(.bottom, 8)
                 head(totals)
                 if big { scanButton(items.isEmpty).padding(.top, 16) }
                 RoomFrame(pieces: RoomPiece.list(items, in: room.kind), isEmpty: items.isEmpty, onTap: tapped)
@@ -264,15 +260,6 @@ struct RoomDetailView: View {
         }
     }
 
-    /// Der Name steht am selben Rand und in derselben Farbe wie auf den anderen Seiten, nicht in der Kopfzeile des Systems.
-    private var name: some View {
-        Text(room.name).font((typeSize.isAccessibilitySize ? Font.title : .largeTitle).weight(.semibold)).foregroundStyle(Tone.ink)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 8)
-            .accessibilityAddTraits(.isHeader)
-    }
-
     /// Ein Möbel antippen öffnet seinen Eintrag, ein leerer Raum die Kamera.
     private func tapped(_ piece: RoomPiece?) {
         if room.items.isEmpty {
@@ -308,7 +295,7 @@ struct RoomDetailView: View {
         if totals.itemCount > 0 {
             HeadNumber(above: totals.isApproximate ? T("home.value.about") : T("home.value"),
                        number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
-                       below: T("n.pieces", totals.pieceCount))
+                       below: T("n.things", totals.itemCount))
         }
     }
 
@@ -411,6 +398,6 @@ extension View {
     func plainRow() -> some View {
         listRowBackground(Tone.page)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowInsets(EdgeInsets(top: 0, leading: PageGrid.side, bottom: 0, trailing: PageGrid.side))
     }
 }

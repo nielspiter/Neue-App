@@ -189,7 +189,8 @@ struct RoomResultView: View {
                     }
                 }
             }
-            .frame(height: big ? 200 : 232)
+            // Verhältnis statt fester Höhe: Auf breiten iPhones schnitt sie den Rand des Fotos samt Nummer ab.
+            .aspectRatio(1.7, contentMode: .fit)
         }
     }
 
@@ -240,7 +241,7 @@ struct RoomResultView: View {
                 Button { withAnimation(.easeOut(duration: 0.2)) { expanded = expanded == index ? nil : index } } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(title(entry, index)).font(.callout).foregroundStyle(Tone.ink)
-                        Text(valueLine(entry)).font(.subheadline).foregroundStyle(Tone.mute)
+                        Text(valueLine(entry, index)).font(.subheadline).foregroundStyle(Tone.mute)
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -256,7 +257,7 @@ struct RoomResultView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressDim())
-                .accessibilityLabel("\(title(entry, index)), \(valueLine(entry))")
+                .accessibilityLabel("\(title(entry, index)), \(valueLine(entry, index))")
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
                 .accessibilityIdentifier("result.item.\(index + 1)")
             }
@@ -264,10 +265,9 @@ struct RoomResultView: View {
         }
     }
 
-    private func valueLine(_ entry: DetectedItem) -> String {
-        guard !entry.range.isZero else { return T("value.none") }
-        let value = T("value.estimated", entry.range.headline(approximate: true))
-        return entry.level == .low ? T("result.unsure", value) : value
+    private func valueLine(_ entry: DetectedItem, _ index: Int) -> String {
+        let value = entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true))
+        return entry.needsCheck(countConfirmed: counts[index] != nil) ? T("result.check", value) : value
     }
 
     private func title(_ entry: DetectedItem, _ index: Int) -> String {

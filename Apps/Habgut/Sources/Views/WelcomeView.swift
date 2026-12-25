@@ -10,15 +10,15 @@ struct WelcomeView: View {
     /// Nur vor der ersten Frage und nur, solange der Einstieg nicht gesehen wurde.
     nonisolated static func isDue(stage: Int, seen: Bool) -> Bool { stage == 0 && !seen }
 
-    /// Fest aufgestellt wie im Entwurf; das Zimmer ist etwas enger als im Grundriss.
+    /// Fest aufgestellt wie im Entwurf; das Zimmer ist etwas enger als im Grundriss. Das Sofa lässt beide Regale frei.
     private static let pieces: [PlacedPiece] = [
         PlacedPiece(piece: RoomPiece(id: "tv", kind: .tv, isHit: true), x: 3.72, depth: 0),
-        PlacedPiece(piece: RoomPiece(id: "rug", kind: .rug), x: 2.36, depth: 2.42),
-        PlacedPiece(piece: RoomPiece(id: "shelf-1", kind: .shelf), x: 0.5, depth: 0.18),
-        PlacedPiece(piece: RoomPiece(id: "shelf-2", kind: .shelf, copy: 1), x: 1.33, depth: 0.18),
-        PlacedPiece(piece: RoomPiece(id: "sofa", kind: .sofa), x: 2.42, depth: 0.62),
-        PlacedPiece(piece: RoomPiece(id: "lamp", kind: .lamp), x: 3.92, depth: 1),
-        PlacedPiece(piece: RoomPiece(id: "table", kind: .table), x: 2.36, depth: 2.3)
+        PlacedPiece(piece: RoomPiece(id: "rug", kind: .rug), x: 2.58, depth: 2.42),
+        PlacedPiece(piece: RoomPiece(id: "shelf-1", kind: .shelf), x: 0.42, depth: 0.18),
+        PlacedPiece(piece: RoomPiece(id: "shelf-2", kind: .shelf, copy: 1), x: 1.24, depth: 0.18),
+        PlacedPiece(piece: RoomPiece(id: "sofa", kind: .sofa), x: 2.64, depth: 0.62),
+        PlacedPiece(piece: RoomPiece(id: "lamp", kind: .lamp), x: 4.0, depth: 1),
+        PlacedPiece(piece: RoomPiece(id: "table", kind: .table), x: 2.58, depth: 2.3)
     ]
 
     private var big: Bool { typeSize.isAccessibilitySize }

@@ -21,6 +21,29 @@ enum Tone {
     static let hit = pair(0xC22F25, 0xFF9A8F)
     static let hitSoft = pair(0xF9CFCA, 0x4A2422)
 
+    /// Farbe eines Stücks bei vollem Licht; Schatten kommen aus dem Bild. In beiden Aussehen gleich, wie das Möbel selbst.
+    static func piece(_ color: PieceColor) -> Color {
+        let hex: UInt32
+        switch color {
+        case .neutral: hex = 0xC9D1DB
+        case .white: hex = 0xF6F7F9
+        case .grey: hex = 0xA6A9AE
+        case .black: hex = 0x3C4046
+        case .beige: hex = 0xDDCFB9
+        case .brown: hex = 0x8C6449
+        case .wood: hex = 0xC39A70
+        // Dunkles Weinrot: Das helle Rot gehört allein den roten Lücken.
+        case .red: hex = 0x7F4448
+        case .green: hex = 0x86A088
+        case .blue: hex = 0x6092D6
+        case .yellow: hex = 0xE2C36C
+        case .orange: hex = 0xD5925C
+        case .pink: hex = 0xDDB2B8
+        case .purple: hex = 0x9385B5
+        }
+        return Color(uiColor: ui(hex))
+    }
+
     private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
@@ -168,12 +191,15 @@ struct PlanRoom: Identifiable, Equatable {
         pieces = RoomPiece.list(room.items, in: room.kind, hit: hit)
     }
 
-    init(kind: RoomKind, name: String = "", value: String = "", pieces: [Furniture] = []) {
+    /// - Parameter colors: Farben für ein Bild mit Beispielsachen; ohne Angabe bleibt die Zeichnung blau.
+    init(kind: RoomKind, name: String = "", value: String = "", pieces: [Furniture] = [], colors: [Furniture: PieceColor]? = nil) {
         id = UUID()
         self.kind = kind
         self.name = name
         self.value = value
-        self.pieces = pieces.enumerated().map { RoomPiece(id: "\(kind.rawValue)-\($0.offset)", kind: $0.element) }
+        self.pieces = pieces.enumerated().map { piece in
+            RoomPiece(id: "\(kind.rawValue)-\(piece.offset)", kind: piece.element, color: colors.map { $0[piece.element] ?? .neutral })
+        }
         isEmpty = pieces.isEmpty
     }
 
@@ -203,10 +229,30 @@ struct PieceView: View {
                 MissingShape(asset: kind.asset(copy: placed.piece.copy))
             } else {
                 Image(kind.asset(copy: placed.piece.copy)).resizable().interpolation(.high)
+                    .overlay(alignment: .topLeading) { tint(kind, size) }
             }
         }
         .frame(width: box.width * size, height: box.height * size)
         .offset(x: left, y: top)
+    }
+
+    /// Bezug, Holz oder Lack in der erkannten Farbe, genau über dem Stück; der Bodenschatten bleibt.
+    @ViewBuilder private func tint(_ kind: Furniture, _ size: CGFloat) -> some View {
+        if let color = placed.piece.color, kind.takesColor {
+            ColorLayer(asset: kind.asset(copy: placed.piece.copy), color: color)
+                .frame(width: kind.body.width * size, height: kind.body.height * size)
+                .offset(x: (kind.body.left - kind.picture.left) * size, y: (kind.body.top - kind.picture.top) * size)
+        }
+    }
+}
+
+/// Farbfläche eines Stücks (`m-sofa-farbe`, Graustufen mit Licht und Schatten), eingefärbt.
+struct ColorLayer: View {
+    let asset: String
+    let color: PieceColor
+
+    var body: some View {
+        Image("\(asset)-farbe").resizable().interpolation(.high).colorMultiply(Tone.piece(color))
     }
 }
 
@@ -481,11 +527,12 @@ struct PressDim: ButtonStyle {
     }
 }
 
-/// Zwei eingerichtete Räume für die Bezahlseite.
+/// Zwei eingerichtete Räume für die Bezahlseite, in den Farben des Beispiel-Fotos.
 struct PlanPicture: View {
     private let rooms = [
-        PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .shelf, .table, .lamp, .rug]),
-        PlanRoom(kind: .kitchen, pieces: [.stove, .diningTable])
+        PlanRoom(kind: .living, pieces: [.sofa, .tv, .shelf, .shelf, .table, .lamp, .rug],
+                 colors: [.sofa: .grey, .shelf: .white, .table: .wood]),
+        PlanRoom(kind: .kitchen, pieces: [.stove, .diningTable], colors: [:])
     ]
 
     var body: some View {

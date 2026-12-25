@@ -73,7 +73,9 @@ struct RootView: View {
                 }
             },
             ShellTab(id: "check", title: T("tab.check"), systemImage: "doc.text") {
-                NavigationStack { CheckView(showClaim: $showClaim, onValuables: { openList(.valuables) }) }
+                NavigationStack {
+                    CheckView(showClaim: $showClaim, onCheckList: { openList(.check) }, onValuables: { openList(.valuables) })
+                }
             },
             ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                 NavigationStack { ProfileScreen() }

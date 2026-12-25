@@ -198,6 +198,100 @@ enum Furniture: String, CaseIterable {
     }
 }
 
+/// Farbe eines Stücks, soweit seine Bezeichnung sie nennt („Sofa, Stoff grau“). Sonst neutral: Habgut rät keine Farbe.
+enum PieceColor: String, CaseIterable {
+    case neutral, white, grey, black, beige, brown, wood, red, green, blue, yellow, orange, pink, purple
+
+    /// Farbe aus dem Namen, in jeder der acht Sprachen. Die erste genannte Farbe zählt; Holz nur, wenn keine Farbe dasteht.
+    static func of(_ name: String, kind: Furniture) -> PieceColor {
+        let words = plain(name).split { !$0.isLetter }.map(String.init)
+        for word in words {
+            if let found = match(word) { return found }
+        }
+        return kind.canBeWood && words.contains(where: isWood) ? .wood : .neutral
+    }
+
+    /// Klein, ohne Akzente: „Weiß“ wird „weiss“, „żółty“ wird „zolty“.
+    private static func plain(_ text: String) -> String {
+        text.lowercased()
+            .replacingOccurrences(of: "ß", with: "ss")
+            .replacingOccurrences(of: "ł", with: "l")
+            .folding(options: .diacriticInsensitive, locale: nil)
+    }
+
+    private static func match(_ word: String) -> PieceColor? {
+        if let found = exact(word) { return found }
+        for prefix in ["dunkel", "hell", "licht", "donker", "jasno", "ciemno"] where word.hasPrefix(prefix) {
+            return exact(String(word.dropFirst(prefix.count)))
+        }
+        return nil
+    }
+
+    private static func exact(_ word: String) -> PieceColor? {
+        for entry in stems {
+            // Stamm mit Endung („graues“, „blanca“), aber nicht „Blaupunkt“.
+            if entry.1.contains(where: { word.hasPrefix($0) && word.count <= $0.count + 3 }) { return entry.0 }
+        }
+        return words.first { $0.1.contains(word) }?.0
+    }
+
+    private static let stems: [(PieceColor, [String])] = [
+        (.white, ["weiss", "blanc", "bianc", "branc", "bial"]),
+        (.grey, ["grau", "gris", "grij", "grigi", "cinza", "cinzent", "szar", "anthrazit", "anthracit", "antracit", "antracyt"]),
+        (.black, ["schwarz", "noir", "negr", "zwart", "czarn"]),
+        (.beige, ["beige", "bezow", "kremow"]),
+        (.brown, ["braun", "marron", "castanh", "bruin", "brazow"]),
+        (.red, ["vermelh", "czerwon"]),
+        (.green, ["grun", "groen", "zielon"]),
+        (.blue, ["blau", "bleu", "azul", "niebiesk"]),
+        (.yellow, ["gelb", "jaune", "amarill", "amarel", "giall", "zolt"]),
+        (.orange, ["orange", "oranj", "naranj", "arancion", "laranj", "pomaranczow"]),
+        (.pink, ["rozow"]),
+        (.purple, ["violett", "fiolet", "morad"])
+    ]
+
+    /// Kurze Wörter nur ganz, sonst träfe „wit“ auch „with“ und „rot“ auch „Rotor“.
+    private static let words: [(PieceColor, Set<String>)] = [
+        (.white, ["white", "wit", "witte"]),
+        (.grey, ["grey", "gray", "silber", "silbern", "silver"]),
+        (.black, ["black", "nero", "nera", "neri", "nere", "preto", "preta", "pretos", "pretas"]),
+        (.beige, ["creme", "cream", "bege", "crema"]),
+        (.brown, ["brown", "brun", "brune", "bruns", "brunes"]),
+        (.red, ["rot", "rote", "roter", "rotes", "roten", "red", "rouge", "rouges", "rojo", "roja", "rojos", "rojas",
+                "rosso", "rossa", "rossi", "rosse", "rood", "rode"]),
+        (.green, ["green", "vert", "verte", "verts", "vertes", "verde", "verdes", "verdi"]),
+        (.blue, ["blue", "navy", "blu"]),
+        (.yellow, ["yellow", "geel", "gele"]),
+        (.pink, ["rosa", "rose", "pink", "roze"]),
+        (.purple, ["lila", "purple", "violet", "viola", "paars", "paarse", "roxo", "roxa"])
+    ]
+
+    private static func isWood(_ word: String) -> Bool {
+        if word.hasSuffix("holz") || word.hasPrefix("drewn") { return true }
+        return ["holztisch", "holzregal", "holzbett", "holzschrank", "holzkommode", "eiche", "buche", "kiefer", "nussbaum",
+                "wood", "wooden", "oak", "pine", "walnut", "beech", "bois", "chene", "madera", "roble", "legno", "rovere",
+                "madeira", "carvalho", "hout", "houten", "eiken", "dab", "debowy", "debowe"].contains(word)
+    }
+}
+
+extension Furniture {
+    /// Hat dieses Stück eine Fläche, die eine Farbe annimmt (`m-sofa-farbe`)? Bildschirm, Schmuck und Bücher bleiben, wie sie sind.
+    var takesColor: Bool {
+        switch self {
+        case .tv, .jewelry, .books: return false
+        default: return true
+        }
+    }
+
+    /// Holzfüße machen aus einem Stoffsofa kein Holzsofa.
+    fileprivate var canBeWood: Bool {
+        switch self {
+        case .table, .diningTable, .shelf, .bed, .wardrobe, .desk, .dresser: return true
+        default: return false
+        }
+    }
+}
+
 /// Ein Stück, das im Raum stehen soll.
 struct RoomPiece: Identifiable, Equatable {
     let id: String
@@ -209,6 +303,8 @@ struct RoomPiece: Identifiable, Equatable {
     var copies = 1
     /// Weg oder beschädigt: Das Stück lässt nur seine rote Form zurück.
     var isHit = false
+    /// Farbe laut Bezeichnung; nil nur in Bildern ohne echte Sachen (Begrüßung, leere Liste), dort bleibt alles blau.
+    var color: PieceColor?
 
     static let limit = 7
 
@@ -232,7 +328,8 @@ struct RoomPiece: Identifiable, Equatable {
             let copies = kind.showsPair ? min(item.count, 2) : 1
             for copy in 0..<copies {
                 guard out.count < limit else { return out }
-                out.append(RoomPiece(id: "\(item.id.uuidString)-\(copy)", kind: kind, spotX: item.spotX, copy: copy, copies: copies, isHit: isHit))
+                out.append(RoomPiece(id: "\(item.id.uuidString)-\(copy)", kind: kind, spotX: item.spotX, copy: copy, copies: copies, isHit: isHit,
+                                     color: PieceColor.of(item.name, kind: kind)))
             }
         }
         return out

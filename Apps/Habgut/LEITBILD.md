@@ -14,12 +14,16 @@ bleibt ihre rote Form zurück.
 - **Eine laute Stelle je Seite**, ein Hauptknopf unten, sonst Zeilen mit feinen Linien.
 - **Bewegung** nur mit Sinn: Möbel kommen nacheinander in den Raum, betroffene Sachen blenden zur roten Form.
 
+- **Ein Prüfstatus:** überall das Wort „prüfen“, gezählt in Sachen aus `Item.needsCheck`, immer antippbar.
+- **Ein Raster:** `PageGrid` (Rand 20, oben 12), Titel `PageTitle`, Linien `Rule`.
+
 ## Farbe
 | Farbe | Hell | Dunkel | Bedeutung |
 |---|---|---|---|
 | Seite | `#FFFFFF` | `#0B0F15` | überall |
-| Blau | `#1F4E8C` | `#8FB6EA` | ist in der Liste; alles zum Antippen |
+| Blau | `#1F4E8C` | `#8FB6EA` | Mauern, Knöpfe und alles zum Antippen |
 | Rot | `#C22F25` | `#FF9A8F` | weg oder beschädigt, sonst nirgends |
+| Möbel | nach Bezeichnung | wie hell | „Sofa, grau“ ist grau, „Tisch, Holz“ ist Holz; ohne Farbangabe neutral hell. Nur im Modell. Blau bleibt die Zeichnung ohne echte Sachen (Begrüßung, leere Liste) |
 | Wand / Boden | `#DDE6F1` / `#F0F4F9` | `#263649` / `#182230` | nur im Modell |
 
 Schrift: Systemschrift. Werte stehen als `Tone` in `Sources/Plan.swift`.

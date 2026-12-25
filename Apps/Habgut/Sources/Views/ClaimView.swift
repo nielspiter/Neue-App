@@ -24,7 +24,8 @@ struct ClaimView: View {
 
     var body: some View {
         page
-            .bottomAction(isShown: !big) { createButton }
+            // Linie statt weichem Rand: Sonst steht die nächste Überschrift halb verblasst über dem Knopf.
+            .bottomAction(isShown: !big, line: true) { createButton }
             .planPage()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $openRoom) { room in ClaimRoomSheet(room: room, draft: $draft) }

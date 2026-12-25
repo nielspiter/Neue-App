@@ -19,9 +19,8 @@ struct ProfileScreen: View {
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
             // Gleicher Titel wie auf den anderen Seiten statt des schwarzen Systemtitels mit Leerraum darüber.
-            Text(T("tab.profile")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+            PageTitle(T("tab.profile"))
                 .padding(.top, 8).padding(.bottom, 6)
-                .accessibilityAddTraits(.isHeader)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Tone.page)
             Section {

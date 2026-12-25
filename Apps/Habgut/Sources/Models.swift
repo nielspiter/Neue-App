@@ -52,6 +52,10 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var kind: ItemCategory { ItemCategory(rawValue: category) ?? .other }
     var level: Certainty { Certainty(rawValue: confidence) ?? .low }
     var count: Int { max(quantity, 1) }
+    /// Muss hier noch jemand hinsehen? Dieselbe Regel wie später in der Liste.
+    func needsCheck(countConfirmed: Bool) -> Bool {
+        CheckStatus.isNeeded(name: name, hasValue: !range.isZero, isUnsure: level == .low, isCountOpen: count > 1 && !countConfirmed)
+    }
     /// Spanne für alle Stücke zusammen.
     var range: ValueRange {
         ValueRange(low: min(newValueLow, newValueHigh) * Double(count), high: max(newValueLow, newValueHigh) * Double(count))

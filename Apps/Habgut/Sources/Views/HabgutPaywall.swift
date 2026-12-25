@@ -28,7 +28,7 @@ struct HabgutPaywall: View {
         let id: String
         let yearly: Bool
         let price: String
-        /// Preis je Monat beim Jahresabo.
+        /// Preis je Monat beim Jahresabo; wird nur vorgelesen, damit je Abo ein einziger Preis zu sehen ist.
         let perMonth: String?
         let trialDays: Int
 
@@ -87,8 +87,8 @@ struct HabgutPaywall: View {
                     if big { bigPage } else { page }
                 }
                 .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 16), alignment: .topLeading)
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
+                .padding(.horizontal, PageGrid.side)
+                .padding(.top, PageGrid.top)
                 .padding(.bottom, 4)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -143,11 +143,7 @@ struct HabgutPaywall: View {
     private var benefit: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("paywall.sub")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
-            if let example = AppRecipe.example {
-                Text(T("paywall.example", T("n.things", example.count), example.range.headline(approximate: true)))
-                    .font(.body).foregroundStyle(Tone.ink)
-            }
-            Text("\(freePhotos) \(T("paywall.free"))").font(.subheadline).foregroundStyle(Tone.mute).padding(.top, 4)
+            Text("\(freePhotos) \(T("paywall.free"))").font(.body).foregroundStyle(Tone.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -166,6 +162,7 @@ struct HabgutPaywall: View {
                     Rule()
                     row(offer)
                 }
+                Rule()
             }
         } else if core.purchases.isLoading {
             ProgressView().frame(maxWidth: .infinity, minHeight: 132)
@@ -204,6 +201,7 @@ struct HabgutPaywall: View {
         }
         .buttonStyle(PressDim())
         .accessibilityElement(children: .combine)
+        .accessibilityHint(offer.perMonth.map { T("paywall.perMonth", $0) } ?? "")
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(offer.yearly ? "paywall.year" : "paywall.month")
     }
@@ -222,14 +220,9 @@ struct HabgutPaywall: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            VStack(alignment: .trailing, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text(offer.price).font(.title2).monospacedDigit()
-                    Text(period(offer)).font(.subheadline).foregroundStyle(Tone.mute)
-                }
-                if let month = offer.perMonth {
-                    Text(T("paywall.perMonth", month)).font(.subheadline).foregroundStyle(Tone.mute)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(offer.price).font(.title2).monospacedDigit()
+                Text(period(offer)).font(.subheadline).foregroundStyle(Tone.mute)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -241,7 +234,6 @@ struct HabgutPaywall: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name(offer)).font(.body.weight(.semibold))
             Text("\(offer.price) \(period(offer))").font(.body)
-            if let month = offer.perMonth { Text(T("paywall.perMonth", month)).font(.subheadline).foregroundStyle(Tone.mute) }
             Text(trial(offer)).font(.subheadline).foregroundStyle(Tone.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -267,10 +259,7 @@ struct HabgutPaywall: View {
 
     @ViewBuilder private var fineprint: some View {
         if let offer = choice {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(offer.terms(now: CoreClock.now))
-                if let hint = reminder(offer) { Text(hint) }
-            }
+            Text([offer.terms(now: CoreClock.now), reminder(offer)].compactMap { $0 }.joined(separator: " "))
             .font(.footnote)
             .foregroundStyle(Tone.mute)
             .fixedSize(horizontal: false, vertical: true)

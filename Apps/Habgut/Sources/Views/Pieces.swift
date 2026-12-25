@@ -137,6 +137,29 @@ struct ActionLabel: View {
     }
 }
 
+/// Gemeinsames Raster aller Seiten: ein Seitenrand, ein Abstand über dem Titel. Zeilen trennt überall `Rule`.
+enum PageGrid {
+    static let side: CGFloat = 20
+    static let top: CGFloat = 12
+}
+
+/// Titel einer Seite: überall gleich groß, dunkelblau und am Seitenrand statt in der Kopfzeile des Systems.
+struct PageTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font((typeSize.isAccessibilitySize ? Font.title : .largeTitle).weight(.semibold))
+            .foregroundStyle(Tone.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// Die eine große Zahl einer Seite: Zeile darüber, Betrag, Zeile darunter. Bei sehr großer Schrift darf der Betrag umbrechen.
 struct HeadNumber: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -215,6 +238,7 @@ struct PartTitle: View {
 struct ItemThumb: View {
     let data: Data?
     let piece: Furniture
+    var color: PieceColor = .neutral
     var size: CGFloat = 64
 
     var body: some View {
@@ -223,7 +247,9 @@ struct ItemThumb: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Tone.soft.overlay {
-                    Image("\(piece.asset())-frei").resizable().interpolation(.high).scaledToFit().padding(size * 0.1)
+                    Image("\(piece.asset())-frei").resizable().interpolation(.high).scaledToFit()
+                        .overlay { if piece.takesColor { ColorLayer(asset: piece.asset(), color: color) } }
+                        .padding(size * 0.1)
                 }
             }
         }
@@ -233,7 +259,7 @@ struct ItemThumb: View {
     }
 }
 
-/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „unsicher“ oder „Beleg“.
+/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „prüfen“ oder „Beleg“.
 struct ItemRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: Item
@@ -241,7 +267,10 @@ struct ItemRow: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         HStack(alignment: .center, spacing: 12) {
-            if !big { ItemThumb(data: item.photo, piece: Furniture.of(item)) }
+            if !big {
+                let piece = Furniture.of(item)
+                ItemThumb(data: item.photo, piece: piece, color: PieceColor.of(item.name, kind: piece))
+            }
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.titleWithCount(item.displayName)).font(.body).foregroundStyle(Tone.ink)
                 Text(item.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
@@ -259,7 +288,7 @@ struct ItemRow: View {
 
     @ViewBuilder private var state: some View {
         if item.needsCheck {
-            Text(item.isUnsureEstimate ? T("item.unsure") : T("item.check"))
+            Text(T("item.check"))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
         } else if item.hasReceipt {
             Text(T("item.receipt")).font(.subheadline).foregroundStyle(Tone.mute)

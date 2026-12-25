@@ -101,6 +101,14 @@ enum ValueSource: String {
     var title: String { T("source.\(rawValue)") }
 }
 
+/// Der eine Prüfstatus der App, überall mit demselben Wort („prüfen“) und derselben Regel: Ergebnis, Liste, Zuhause,
+/// Versicherung und Bericht. Gezählt werden immer Sachen (Einträge), nicht Stück und nicht Gründe.
+enum CheckStatus {
+    static func isNeeded(name: String, hasValue: Bool, isUnsure: Bool, isCountOpen: Bool) -> Bool {
+        !hasValue || isUnsure || isCountOpen || name.isEmpty
+    }
+}
+
 extension Item {
     var valueSource: ValueSource {
         if let own = ownNewValue, own > 0 { return .own }
@@ -153,7 +161,9 @@ extension Item {
         return count > 1 ? "\(count) × \(name)" : name
     }
     /// Hier sollte der Nutzer noch einmal hinschauen: kein Wert, unsichere Schätzung, gezählte Menge oder kein Name.
-    var needsCheck: Bool { valueSource == .none || isUnsureEstimate || isCountEstimated || name.isEmpty }
+    var needsCheck: Bool {
+        CheckStatus.isNeeded(name: name, hasValue: valueSource != .none, isUnsure: isUnsureEstimate, isCountOpen: isCountEstimated)
+    }
     /// Name für Listen, auch wenn noch keiner eingetragen ist.
     var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? T("item.unnamed") : name }
     /// Wert mit Herkunft in Worten: "geschätzt 900 bis 1.400 €", "1.199 €", "Kaufpreis 80 €", "noch ohne Wert".
@@ -230,6 +240,8 @@ struct Totals: Equatable {
     var valuableHints = 0
     /// Einträge, deren Anzahl nur aus dem Foto gezählt ist.
     var countEstimated = 0
+    /// Einträge, bei denen der Nutzer noch hinsehen sollte (`Item.needsCheck`); die einzige Zahl, die Seiten dafür zeigen.
+    var checkCount = 0
 
     init() {}
 
@@ -256,6 +268,7 @@ struct Totals: Equatable {
             if item.isValuable { valuables = valuables + range }
             if item.isValuableByHintOnly { valuableHints += 1 }
             if item.isCountEstimated { countEstimated += 1 }
+            if item.needsCheck { checkCount += 1 }
         }
     }
 
@@ -268,15 +281,9 @@ struct Totals: Equatable {
     /// Teil der Summe aus KI-Schätzungen, gerundet.
     var estimatedText: String { estimated.isZero ? Euro.euro(0) : estimated.text(approximate: true) }
 
-    /// Was in der Summe noch offen ist, z. B. "Noch offen: 2 ohne Wert, 1 unsicher geschätzt."; nil, wenn nichts offen ist.
-    /// Eine Zeile für Übersicht, Raum, Versicherung, Schadensliste und PDF, damit überall dasselbe steht.
+    /// Satz für den Bericht, z. B. "Noch zu prüfen: 4 Sachen."; nil, wenn nichts offen ist. Warum, steht dort bei jeder Sache.
     var openNote: String? {
-        var parts: [String] = []
-        if withoutValue > 0 { parts.append(T("open.novalue", withoutValue)) }
-        if unsureCount > 0 { parts.append(T("open.unsure", unsureCount)) }
-        if countEstimated > 0 { parts.append(T("open.count", countEstimated)) }
-        guard !parts.isEmpty else { return nil }
-        return T("open.note", parts.joined(separator: ", "))
+        checkCount > 0 ? T("open.note", T("n.things", checkCount)) : nil
     }
 
 }

@@ -18,6 +18,7 @@ light
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 09-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES
 10-versicherung -shotStage 2 -seedDemo YES -startTab check
+10-sicherung -shotStage 2 -seedDemo YES -startTab check -openFiles YES
 10-bericht-pdf -shotStage 2 -seedDemo YES -startTab check -showReport YES
 11-ich -shotStage 2 -seedDemo YES -startTab profile
 
