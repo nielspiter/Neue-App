@@ -2,6 +2,7 @@
 "common.close" = "Close";
 "common.done" = "Done";
 "common.cancel" = "Cancel";
+"common.back" = "Back";
 "common.save" = "Save";
 "common.delete" = "Delete";
 
@@ -29,8 +30,8 @@
 "badge.green_30.d" = "30 days within budget in total.";
 "badge.meals_25" = "25 meals";
 "badge.meals_25.d" = "Logged 25 meals.";
-"badge.saved_100" = "100 g saved";
-"badge.saved_100.d" = "Saved 100 g of carbs with swaps.";
+"badge.saved_100" = "100 g saved";
+"badge.saved_100.d" = "Saved 100 g of carbs with swaps.";
 "badge.week_full" = "Full week";
 "badge.week_full.d" = "Logged something seven days in a row.";
 
@@ -40,15 +41,16 @@
 "q.goal.energy" = "More energy and focus";
 "q.goal.bloodSugar" = "Less sugar, steadier days";
 "q.goal.explore" = "Just try low carb";
+"q.goal.open" = "What is your box for?";
 "q.style.title" = "How big should your box be?";
-"q.style.sub" = "This is how many net carbs fit in a day; you can change it later. Every box holds the same halloumi salad with 11 g.";
-"q.style.strict" = "Strict: 20 g";
+"q.style.sub" = "This is how many net carbs fit in a day; you can change it later. Every box holds the same halloumi salad with 11 g.";
+"q.style.strict" = "Strict: 20 g";
 "q.style.strict.sub" = "Classic keto, hardly any bread, fruit or sweets";
-"q.style.standard" = "Keto: 30 g";
+"q.style.standard" = "Keto: 30 g";
 "q.style.standard.sub" = "A little more vegetables and berries";
-"q.style.moderate" = "Gentle: 50 g";
+"q.style.moderate" = "Gentle: 50 g";
 "q.style.moderate.sub" = "Good start, easier to keep up";
-"q.style.lowcarb" = "Low carb: 100 g";
+"q.style.lowcarb" = "Low carb: 100 g";
 "q.style.lowcarb.sub" = "Fewer carbs, a bit more freedom";
 "q.avoid.title" = "What don't you eat?";
 "q.avoid.sub" = "So we only suggest swaps that suit you.";
@@ -99,13 +101,13 @@
 "care.meds.title" = "Talk to your doctor first";
 "care.meds" = "With medication for diabetes or high blood pressure, eating fewer carbs can lead to low blood sugar or low blood pressure. Please discuss keto with your doctor first. Ketoblick gives no advice on medication.";
 "care.pregnant.title" = "No strict keto while pregnant or breastfeeding";
-"care.pregnant" = "That's why we set your budget to low carb with 100 g. Please talk to your midwife or doctor before changing your diet.";
+"care.pregnant" = "That's why we set your budget to low carb with 100 g. Please talk to your midwife or doctor before changing your diet.";
 "care.ed.title" = "Take good care of yourself";
 "care.ed" = "We don't show calories and don't plan a deficit. If counting feels stressful, take a break. Here you'll find people who will listen.";
 "care.lowbmi" = "Your weight is on the low side, so we don't plan a calorie deficit. Please talk to your doctor before starting a diet.";
 
 /* Units and rows */
-"unit.net" = "%@ g net";
+"unit.net" = "%@ g net";
 
 /* Manual entry */
 "manual.name" = "What did you eat or drink?";
@@ -144,7 +146,7 @@
 "result.portion" = "How much of it will you eat?";
 "result.items" = "On the plate";
 "result.mainSource" = "Main source of carbs";
-"result.item.detail" = "%@ g · %@ g fibre";
+"result.item.detail" = "%@ g · %@ g fibre";
 "result.conf.high" = "Clearly recognised";
 "result.conf.medium" = "Approximate estimate";
 "result.conf.low" = "Rough estimate";
@@ -174,7 +176,7 @@
 
 /* Profile */
 "profile.budget" = "Net carbs per day";
-"profile.budget.pregnant" = "While pregnant or breastfeeding, the budget stays at 100 g or more.";
+"profile.budget.pregnant" = "While pregnant or breastfeeding, the budget stays at 100 g or more.";
 "profile.style" = "Style";
 "profile.redo" = "Retake the questionnaire";
 "profile.reminders" = "Reminders";
@@ -189,7 +191,7 @@
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
 "result.hidden.ask" = "Was there sauce, breading or dressing you can't see?";
 "result.hidden.none" = "No";
-"result.swap.plus" = "+%@ g";
+"result.swap.plus" = "+%@ g";
 "result.items.hint" = "Tap anything you won't eat. It will be left out.";
 "result.item.in" = "eaten";
 "result.item.out" = "left out";
@@ -220,7 +222,7 @@
 "correct.title" = "Something wrong?";
 "correct.what" = "What is it really?";
 "correct.amount" = "Amount";
-"correct.amount.placeholder" = "e.g. 150 g rice, 2 slices";
+"correct.amount.placeholder" = "e.g. 150 g rice, 2 slices";
 "correct.sauce" = "Sauce, dressing, breading";
 "correct.sauce.placeholder" = "e.g. sweet chili sauce";
 "manual.when" = "When";
@@ -241,14 +243,13 @@
 "box.full" = "Your box is full";
 "box.over" = "More than planned";
 "box.over.far" = "Much more than planned";
-"box.free" = "g net carbs left";
-"box.free.short" = "g net left";
 "box.free.net" = "net carbs left";
+"box.net" = "net carbs";
 "box.free.word" = "left";
-"box.freeLine" = "Still free: %@ g net";
+"box.freeLine" = "Still free: %@ g net";
 "box.estimated" = "estimated %@ to %@";
-"box.overBy" = "%@ g over";
-"box.overBy.approx" = "≈ %@ g over";
+"box.overBy" = "%@ g over";
+"box.overBy.approx" = "≈ %@ g over";
 "box.tomorrow" = "Tomorrow your box is empty again.";
 "box.perDay" = "g net carbs a day";
 "box.a11y" = "Box: %@ of %@ grams of net carbs used";
@@ -261,7 +262,7 @@
 /* Begrüßung */
 "welcome.title" = "Does it still fit your day?";
 "welcome.body" = "Your box holds one day of carbs. Food with few carbs takes little room. A photo before you eat shows whether it fits.";
-"welcome.sample" = "Sample day with 30 g net";
+"welcome.sample" = "Sample day with 30 g net";
 "welcome.next" = "Continue";
 "welcome.privacy" = "Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
 "welcome.tofu" = "Halloumi";
@@ -289,13 +290,13 @@
 "row.described" = "estimated";
 "row.label" = "from label";
 "row.manual" = "entered yourself";
-"row.saved" = "%@ g saved";
+"row.saved" = "%@ g saved";
 
 /* Einheiten */
-"unit.g" = "%@ g";
-"unit.g.approx" = "≈ %@ g";
-"unit.of" = "%@ of %@ g";
-"unit.of.approx" = "≈ %@ of %@ g";
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ of %@ g";
+"unit.of.approx" = "≈ %@ of %@ g";
 "unit.day.one" = "1 day";
 "unit.days" = "%d days";
 
@@ -307,7 +308,7 @@
 "result.yes.maybe" = "Probably fits";
 "result.yes.sure" = "Even at the high end of the estimate.";
 "result.day" = "Today after this";
-"result.day.range" = "%@ to %@ of %@ g";
+"result.day.range" = "%@ to %@ of %@ g";
 "result.left.before" = "Left today";
 "result.over.before" = "Already over today";
 "result.left.after" = "Left after this";
@@ -321,7 +322,7 @@
 "result.asIs" = "Log as is";
 "result.undo" = "Undo swap";
 "result.swaps" = "Other swaps";
-"result.swap.saving" = "≈ %@ g less";
+"result.swap.saving" = "≈ %@ g less";
 "result.source.label.eu" = "Values read from the label and converted to your portion. European labels already exclude fibre.";
 "result.source.label.us" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
 "result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
@@ -335,7 +336,7 @@
 "step.half" = "Half the portion fits";
 "step.half.maybe" = "Half the portion probably fits";
 "step.half.do" = "Half portion";
-"step.less" = "About %@ g less.";
+"step.less" = "About %@ g less.";
 "step.over" = "There is no room for this today";
 "step.over.d" = "Choose the smallest portion or save it for tomorrow.";
 "portion.half" = "Half";
@@ -400,9 +401,9 @@
 "paywall.renews.month" = "Renews every month until you cancel. You can cancel up to 24 hours before in your iPhone settings.";
 "paywall.reminder" = "We’ll remind you on day %d.";
 "paywall.reminder.ask" = "If you allow notifications, we’ll remind you on day %d.";
-"paywall.example.dish" = "Example: spaghetti bolognese, 37–55 g";
+"paywall.example.dish" = "Example: spaghetti bolognese, 37–55 g";
 "paywall.example.fits" = "It fits with kale salad instead of spaghetti";
-"paywall.example.less" = "about 37 g less";
+"paywall.example.less" = "about 37 g less";
 "paywall.example.a11y" = "Example: spaghetti bolognese with 37 to 55 grams doesn’t fit in the box. With kale salad instead of spaghetti, about 37 grams less, it does.";
 
 /* Plan */
@@ -410,9 +411,9 @@
 "plan.levels.fits" = "Fits in your box";
 "plan.levels.over" = "More than planned";
 "plan.levels.far" = "Much more";
-"plan.levels.upTo" = "up to %@ g";
-"plan.levels.above" = "over %@ g";
-"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change budget, protein and fat under “Me”.";
+"plan.levels.upTo" = "up to %@ g";
+"plan.levels.above" = "over %@ g";
+"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change budget, protein and fat under “Me”.";
 "q.ready.sub" = "We’ll calculate your daily budget. That is the size of your box.";
 
 /* Ich */

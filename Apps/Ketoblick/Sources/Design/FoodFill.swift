@@ -30,12 +30,32 @@ struct FoodFill: View {
         if shown.isEmpty {
             Tone.plain
         } else if shown.count == 1 {
-            ZStack {
-                Food.color(for: shown[0].name)
-                if showsNames { TileName(name: shown[0].name, size: size, fontSize: fontSize, padding: padding) }
-            }
+            single(shown[0].name)
         } else {
             fields
+        }
+    }
+
+    /// Ein einzelnes Essen: Name und Zeichen, im schmalen Fach nur das Zeichen. So bleibt kein Streifen ohne Erklärung.
+    private func single(_ name: String) -> some View {
+        let hasName = showsNames && size.width >= fontSize * 5
+        let isRoomy = size.height >= fontSize * 5 && captionHeight == 0
+        return ZStack {
+            Food.color(for: name)
+            if hasName {
+                TileName(name: name, size: size, fontSize: fontSize, padding: padding)
+                if isRoomy {
+                    Image(systemName: Food.symbol(for: name))
+                        .font(.system(size: min(min(size.width, size.height) * 0.3, 44)))
+                        .foregroundStyle(Food.ink.opacity(0.4))
+                        .padding(padding)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                }
+            } else {
+                Image(systemName: Food.symbol(for: name))
+                    .font(.system(size: min(max(size.width * 0.6, 7), 18)))
+                    .foregroundStyle(Food.ink)
+            }
         }
     }
 
@@ -126,6 +146,15 @@ enum Food {
             }
         }
         return best?.hex ?? sand
+    }
+
+    /// Zeichen zum Essen; was keines hat, bekommt Gabel und Messer.
+    static func symbol(for name: String) -> String {
+        let text = " " + name.lowercased() + " "
+        func has(_ words: [String]) -> Bool { words.contains { text.contains($0) } }
+        if has(["kaffee", "coffee", "espresso", "cappuccino", "latte", " tee ", " tea "]) { return "cup.and.saucer.fill" }
+        if has(["fisch", "fish", "lachs", "salmon", "tuna"]) { return "fish.fill" }
+        return hex(for: name) == green ? "leaf.fill" : "fork.knife"
     }
 
     static func color(for name: String) -> Color { Color(hex: hex(for: name)) }

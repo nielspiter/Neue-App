@@ -2,6 +2,7 @@
 "common.close" = "Schließen";
 "common.done" = "Fertig";
 "common.cancel" = "Abbrechen";
+"common.back" = "Zurück";
 "common.save" = "Speichern";
 "common.delete" = "Löschen";
 
@@ -29,8 +30,8 @@
 "badge.green_30.d" = "Insgesamt 30 Tage im Budget.";
 "badge.meals_25" = "25 Mahlzeiten";
 "badge.meals_25.d" = "25 Mahlzeiten eingetragen.";
-"badge.saved_100" = "100 g gespart";
-"badge.saved_100.d" = "Mit Tauschen 100 g Kohlenhydrate eingespart.";
+"badge.saved_100" = "100 g gespart";
+"badge.saved_100.d" = "Mit Tauschen 100 g Kohlenhydrate eingespart.";
 "badge.week_full" = "Volle Woche";
 "badge.week_full.d" = "Sieben Tage hintereinander etwas eingetragen.";
 
@@ -40,15 +41,16 @@
 "q.goal.energy" = "Mehr Energie und Fokus";
 "q.goal.bloodSugar" = "Weniger Zucker, ruhigerer Tag";
 "q.goal.explore" = "Low-Carb einfach ausprobieren";
+"q.goal.open" = "Wofür ist deine Dose?";
 "q.style.title" = "Wie groß soll deine Dose sein?";
-"q.style.sub" = "So viele Netto-Kohlenhydrate passen in einen Tag, später änderbar. In jeder Dose liegt derselbe Halloumi-Salat mit 11 g.";
-"q.style.strict" = "Streng: 20 g";
+"q.style.sub" = "So viele Netto-Kohlenhydrate passen in einen Tag, später änderbar. In jeder Dose liegt derselbe Halloumi-Salat mit 11 g.";
+"q.style.strict" = "Streng: 20 g";
 "q.style.strict.sub" = "Klassisches Keto, kaum Brot, Obst und Süßes";
-"q.style.standard" = "Keto: 30 g";
+"q.style.standard" = "Keto: 30 g";
 "q.style.standard.sub" = "Etwas mehr Gemüse und Beeren";
-"q.style.moderate" = "Sanft: 50 g";
+"q.style.moderate" = "Sanft: 50 g";
 "q.style.moderate.sub" = "Guter Einstieg, leichter durchzuhalten";
-"q.style.lowcarb" = "Low-Carb: 100 g";
+"q.style.lowcarb" = "Low-Carb: 100 g";
 "q.style.lowcarb.sub" = "Weniger Kohlenhydrate, etwas freier";
 "q.avoid.title" = "Was isst du nicht?";
 "q.avoid.sub" = "Damit schlagen wir nur passende Tausch-Ideen vor.";
@@ -99,13 +101,13 @@
 "care.meds.title" = "Erst mit Ärztin oder Arzt sprechen";
 "care.meds" = "Mit Medikamenten gegen Diabetes oder Bluthochdruck kann weniger Kohlenhydrate zu Unterzuckerung oder zu niedrigem Blutdruck führen. Bitte besprich Keto vorher mit deiner Praxis. Ketoblick gibt keinen Rat zu Medikamenten.";
 "care.pregnant.title" = "Kein strenges Keto in Schwangerschaft und Stillzeit";
-"care.pregnant" = "Wir haben dein Budget deshalb auf Low-Carb mit 100 g gesetzt. Bitte sprich mit deiner Hebamme oder Ärztin, bevor du deine Ernährung umstellst.";
+"care.pregnant" = "Wir haben dein Budget deshalb auf Low-Carb mit 100 g gesetzt. Bitte sprich mit deiner Hebamme oder Ärztin, bevor du deine Ernährung umstellst.";
 "care.ed.title" = "Gut auf dich achten";
 "care.ed" = "Wir zeigen dir keine Kalorien und rechnen kein Defizit ein. Wenn Zählen dich belastet, mach eine Pause. Hier findest du Menschen, die dir zuhören.";
 "care.lowbmi" = "Dein Gewicht liegt eher niedrig. Wir rechnen deshalb kein Kaloriendefizit ein. Sprich vor einer Diät bitte mit deiner Ärztin oder deinem Arzt.";
 
 /* Einheiten und Zeilen */
-"unit.net" = "%@ g netto";
+"unit.net" = "%@ g netto";
 
 /* Ohne Foto eintragen */
 "manual.name" = "Was hast du gegessen oder getrunken?";
@@ -144,7 +146,7 @@
 "result.portion" = "Wie viel isst du davon?";
 "result.items" = "Auf dem Teller";
 "result.mainSource" = "Hauptquelle für Kohlenhydrate";
-"result.item.detail" = "%@ g · %@ g Ballaststoffe";
+"result.item.detail" = "%@ g · %@ g Ballaststoffe";
 "result.conf.high" = "Gut erkannt";
 "result.conf.medium" = "Ungefähre Schätzung";
 "result.conf.low" = "Grobe Schätzung";
@@ -174,7 +176,7 @@
 
 /* Profil */
 "profile.budget" = "Netto-Kohlenhydrate pro Tag";
-"profile.budget.pregnant" = "In Schwangerschaft und Stillzeit bleibt das Budget bei mindestens 100 g.";
+"profile.budget.pregnant" = "In Schwangerschaft und Stillzeit bleibt das Budget bei mindestens 100 g.";
 "profile.style" = "Stil";
 "profile.redo" = "Fragebogen neu ausfüllen";
 "profile.reminders" = "Erinnerungen";
@@ -189,7 +191,7 @@
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
 "result.hidden.ask" = "War Soße, Panade oder Dressing dabei, die man nicht sieht?";
 "result.hidden.none" = "Nein";
-"result.swap.plus" = "+%@ g";
+"result.swap.plus" = "+%@ g";
 "result.items.hint" = "Tippe an, was du nicht isst. Es wird herausgerechnet.";
 "result.item.in" = "wird gegessen";
 "result.item.out" = "weggelassen";
@@ -220,7 +222,7 @@
 "correct.title" = "Stimmt etwas nicht?";
 "correct.what" = "Was ist es wirklich?";
 "correct.amount" = "Menge";
-"correct.amount.placeholder" = "z. B. 150 g Reis, 2 Scheiben";
+"correct.amount.placeholder" = "z. B. 150 g Reis, 2 Scheiben";
 "correct.sauce" = "Soße, Dressing, Panade";
 "correct.sauce.placeholder" = "z. B. süße Chilisoße";
 "manual.when" = "Wann";
@@ -241,14 +243,13 @@
 "box.full" = "Die Dose ist voll";
 "box.over" = "Mehr als geplant";
 "box.over.far" = "Deutlich mehr als geplant";
-"box.free" = "g Netto-Kohlenhydrate frei";
-"box.free.short" = "g netto frei";
 "box.free.net" = "netto frei";
+"box.net" = "Netto-Kohlenhydrate";
 "box.free.word" = "frei";
-"box.freeLine" = "Noch frei: %@ g netto";
+"box.freeLine" = "Noch frei: %@ g netto";
 "box.estimated" = "geschätzt %@ bis %@";
-"box.overBy" = "%@ g drüber";
-"box.overBy.approx" = "≈ %@ g drüber";
+"box.overBy" = "%@ g drüber";
+"box.overBy.approx" = "≈ %@ g drüber";
 "box.tomorrow" = "Morgen ist die Dose wieder leer.";
 "box.perDay" = "g Netto-Kohlenhydrate am Tag";
 "box.a11y" = "Dose: %@ von %@ Gramm Netto-Kohlenhydraten belegt";
@@ -261,7 +262,7 @@
 /* Begrüßung */
 "welcome.title" = "Passt das noch in deinen Tag?";
 "welcome.body" = "In deine Dose passen die Kohlenhydrate für einen Tag. Was wenig davon hat, braucht wenig Platz. Ein Foto vor dem Essen zeigt, ob es passt.";
-"welcome.sample" = "Beispieltag mit 30 g netto";
+"welcome.sample" = "Beispieltag mit 30 g netto";
 "welcome.next" = "Weiter";
 "welcome.privacy" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
 "welcome.tofu" = "Halloumi";
@@ -289,13 +290,13 @@
 "row.described" = "geschätzt";
 "row.label" = "vom Etikett";
 "row.manual" = "selbst eingetragen";
-"row.saved" = "%@ g gespart";
+"row.saved" = "%@ g gespart";
 
 /* Einheiten */
-"unit.g" = "%@ g";
-"unit.g.approx" = "≈ %@ g";
-"unit.of" = "%@ von %@ g";
-"unit.of.approx" = "≈ %@ von %@ g";
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ von %@ g";
+"unit.of.approx" = "≈ %@ von %@ g";
 "unit.day.one" = "1 Tag";
 "unit.days" = "%d Tage";
 
@@ -307,7 +308,7 @@
 "result.yes.maybe" = "Passt wahrscheinlich";
 "result.yes.sure" = "Auch am oberen Ende der Schätzung.";
 "result.day" = "Danach heute";
-"result.day.range" = "%@ bis %@ von %@ g";
+"result.day.range" = "%@ bis %@ von %@ g";
 "result.left.before" = "Heute noch frei";
 "result.over.before" = "Heute schon drüber";
 "result.left.after" = "Danach noch frei";
@@ -321,21 +322,21 @@
 "result.asIs" = "So eintragen";
 "result.undo" = "Tausch zurücknehmen";
 "result.swaps" = "Andere Tausche";
-"result.swap.saving" = "≈ %@ g weniger";
+"result.swap.saving" = "≈ %@ g weniger";
 "result.source.label.eu" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Auf europäischen Etiketten sind Ballaststoffe schon abgezogen.";
 "result.source.label.us" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
 "result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
 "result.source.described.d" = "Werte von der KI aus deiner Beschreibung geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
-"step.swap" = "Mit %@ statt %@ passt es";
-"step.swap.maybe" = "Mit %@ statt %@ passt es wahrscheinlich";
+"step.swap" = "Mit %@ statt %@ passt es";
+"step.swap.maybe" = "Mit %@ statt %@ passt es wahrscheinlich";
 "step.swap.do" = "Tauschen";
-"step.leaveOut" = "Ohne %@ passt es";
-"step.leaveOut.maybe" = "Ohne %@ passt es wahrscheinlich";
+"step.leaveOut" = "Ohne %@ passt es";
+"step.leaveOut.maybe" = "Ohne %@ passt es wahrscheinlich";
 "step.leaveOut.do" = "Weglassen";
 "step.half" = "Die halbe Portion passt";
 "step.half.maybe" = "Die halbe Portion passt wahrscheinlich";
 "step.half.do" = "Halbe Portion";
-"step.less" = "Etwa %@ g weniger.";
+"step.less" = "Etwa %@ g weniger.";
 "step.over" = "Heute ist dafür kein Platz mehr";
 "step.over.d" = "Wähl die kleinste Portion oder heb es dir für morgen auf.";
 "portion.half" = "Halb";
@@ -400,9 +401,9 @@
 "paywall.renews.month" = "Verlängert sich jeden Monat, bis du kündigst. Das geht bis 24 Stunden vorher in den iPhone-Einstellungen.";
 "paywall.reminder" = "Wir erinnern dich an Tag %d.";
 "paywall.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d.";
-"paywall.example.dish" = "Beispiel: Spaghetti Bolognese, 37–55 g";
-"paywall.example.fits" = "Mit Grünkohlsalat statt Spaghetti passt es";
-"paywall.example.less" = "etwa 37 g weniger";
+"paywall.example.dish" = "Beispiel: Spaghetti Bolognese, 37–55 g";
+"paywall.example.fits" = "Mit Grünkohlsalat statt Spaghetti passt es";
+"paywall.example.less" = "etwa 37 g weniger";
 "paywall.example.a11y" = "Beispiel: Spaghetti Bolognese mit 37 bis 55 Gramm passen nicht in die Dose. Mit Grünkohlsalat statt Spaghetti, etwa 37 Gramm weniger, passt es.";
 
 /* Plan */
@@ -410,9 +411,9 @@
 "plan.levels.fits" = "Passt in die Dose";
 "plan.levels.over" = "Mehr als geplant";
 "plan.levels.far" = "Deutlich mehr";
-"plan.levels.upTo" = "bis %@ g";
-"plan.levels.above" = "über %@ g";
-"plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Budget, Eiweiß und Fett kannst du unter „Ich“ ändern.";
+"plan.levels.upTo" = "bis %@ g";
+"plan.levels.above" = "über %@ g";
+"plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Budget, Eiweiß und Fett kannst du unter „Ich“ ändern.";
 "q.ready.sub" = "Wir berechnen dein Tagesbudget. So groß wird deine Dose.";
 
 /* Ich */

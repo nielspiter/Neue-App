@@ -26,7 +26,7 @@ struct KetoblickApp: App {
     }
 }
 
-/// Erster Start: die Begrüßung mit der Dose und die Größe der Dose, danach Fragebogen, Plan und App aus dem Kern.
+/// Erster Start: die Begrüßung mit der Dose, ihre Größe und das Ziel dazu, danach Fragebogen, Plan und App aus dem Kern.
 private struct AppEntry: View {
     @Environment(PlanStore.self) private var planStore
     /// Stand des Kerns: 0 = Fragebogen, 1 = Plan, 2 = App.
@@ -34,6 +34,8 @@ private struct AppEntry: View {
     @AppStorage("keto.welcomed") private var welcomed = false
     /// Nach der Begrüßung: die Größe der Dose wählen. Bildschirmfotos: `-shotStyle YES`.
     @State private var isChoosingSize = UserDefaults.standard.bool(forKey: "shotStyle")
+    /// Nach der Größe: das Ziel. Bildschirmfotos: `-shotGoal YES`.
+    @State private var isChoosingGoal = UserDefaults.standard.bool(forKey: "shotGoal")
 
     /// Nur für Bildschirmfotos: `-shotQuestions YES` oder `-shotQuestion 2` beginnt gleich im Fragebogen.
     private var startsInQuestions: Bool {
@@ -43,11 +45,23 @@ private struct AppEntry: View {
     var body: some View {
         Group {
             if stage == 0, !welcomed, !startsInQuestions {
-                if isChoosingSize {
-                    BoxSizeView {
+                if isChoosingGoal {
+                    GoalView(onBack: {
+                        withAnimation {
+                            isChoosingSize = true
+                            isChoosingGoal = false
+                        }
+                    }, onContinue: {
                         withAnimation {
                             welcomed = true
+                            isChoosingGoal = false
+                        }
+                    })
+                } else if isChoosingSize {
+                    BoxSizeView {
+                        withAnimation {
                             isChoosingSize = false
+                            isChoosingGoal = true
                         }
                     }
                 } else {

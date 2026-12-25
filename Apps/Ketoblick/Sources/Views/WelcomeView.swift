@@ -22,19 +22,20 @@ struct WelcomeView: View {
         GeometryReader { screen in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    box(height: isLarge ? 230 : min(max(screen.size.height * 0.5, 260), 404))
-                        .padding(.top, 14)
+                    // So hoch, dass der Satz zum Datenschutz auf üblichen Geräten ganz über dem Knopf endet.
+                    box(height: isLarge ? 230 : min(max(screen.size.height - 470, 230), 404))
+                        .padding(.top, 6)
                     Text(T("welcome.sample"))
                         .font(.footnote)
                         .foregroundStyle(Tone.mute)
                         .padding(.top, 16)
-                    PageTitle(T("welcome.title")).padding(.top, isLarge ? 16 : 18)
-                    Text(T("welcome.body")).padding(.top, 12)
+                    PageTitle(T("welcome.title")).padding(.top, 14)
+                    Text(T("welcome.body")).padding(.top, 10)
                     if isLarge { button.padding(.top, 20) }
                     Text(T("welcome.privacy"))
                         .font(.footnote)
                         .foregroundStyle(Tone.mute)
-                        .padding(.top, 28)
+                        .padding(.top, 16)
                 }
                 .font(.body)
                 .foregroundStyle(Tone.text)
@@ -66,7 +67,7 @@ struct WelcomeView: View {
                 Text(T("box.free.word"))
             }
             .font(.footnote)
-            .foregroundStyle(Tone.text)
+            .foregroundStyle(Tone.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
         }

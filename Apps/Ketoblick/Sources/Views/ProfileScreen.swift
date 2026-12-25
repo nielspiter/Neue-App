@@ -25,6 +25,7 @@ struct ProfileScreen: View {
             .contentMargins(.horizontal, 4, for: .scrollContent)
             .contentMargins(.top, 8, for: .scrollContent)
             .scrollContentBackground(.hidden)
+            .bottomGround()
             .pageGround()
             .navigationTitle(T("tab.profile"))
             .toolbar(.hidden, for: .navigationBar)

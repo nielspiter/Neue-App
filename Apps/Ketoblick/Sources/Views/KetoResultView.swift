@@ -271,9 +271,9 @@ struct KetoResultView: View {
     private var freeLabel: some View {
         VStack(spacing: 1) {
             Text(T("unit.g.approx", max(remaining, 0).whole)).font(.title3.weight(.semibold))
-            Text(T("box.free.word")).font(.subheadline).foregroundStyle(Tone.mute)
+            Text(T("box.free.word")).font(.subheadline.weight(.semibold))
         }
-        .foregroundStyle(Tone.text)
+        .foregroundStyle(Tone.ink)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
     }

@@ -208,7 +208,7 @@ private struct BoxShell: View {
     }
 }
 
-/// Name in einem Fach ohne Foto. Ist es zu schmal dafür, steht dort der erste Buchstabe.
+/// Name in einem Fach ohne Foto. Für schmale Fächer nimmt `FoodFill` stattdessen ein Zeichen.
 struct TileName: View {
     let name: String
     let size: CGSize
@@ -216,21 +216,14 @@ struct TileName: View {
     var padding: CGFloat = 12
 
     var body: some View {
-        if size.width >= fontSize * 5 {
-            Text(name)
-                .font(.system(size: fontSize, weight: .semibold))
-                .lineLimit(size.height > 100 ? 4 : 2)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(Food.ink)
-                .padding(padding)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        } else if let letter = name.first {
-            Text(String(letter).uppercased())
-                .font(.system(size: fontSize, weight: .semibold))
-                .foregroundStyle(Food.ink)
-                .fixedSize()
-        }
+        Text(name)
+            .font(.system(size: fontSize, weight: .semibold))
+            .lineLimit(size.height > 100 ? 4 : 2)
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Food.ink)
+            .padding(padding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

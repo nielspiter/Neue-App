@@ -240,36 +240,43 @@ struct TodayBox: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.4)
-            .foregroundStyle(Tone.text)
+            .foregroundStyle(Tone.ink)
             .padding(.horizontal, 6)
         } else if size.width >= 200 {
             VStack(spacing: 2) {
-                digits(value.whole, size: 128)
-                Text(T("box.free")).font(.body)
+                freeUnit(value, size: 104)
+                Text(T("box.net")).font(.body).foregroundStyle(Tone.text)
                 if isEstimate { estimated }
             }
-            .foregroundStyle(Tone.text)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .padding(.horizontal, 6)
         } else if size.width >= 110 {
-            VStack(spacing: 2) {
-                digits(value.whole, size: 72)
-                Text(T("box.free.short")).font(.subheadline)
-            }
-            .foregroundStyle(Tone.text)
+            freeUnit(value, size: 60)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .padding(.horizontal, 4)
         } else if size.width >= 60 {
             VStack(spacing: 1) {
                 Text(isEstimate ? T("unit.g.approx", value.whole) : T("unit.g", value.whole)).font(.title3.weight(.semibold))
-                Text(T("box.free.word")).font(.subheadline).foregroundStyle(Tone.mute)
+                Text(T("box.free.word")).font(.subheadline.weight(.semibold))
             }
-            .foregroundStyle(Tone.text)
+            .foregroundStyle(Tone.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
         }
+    }
+
+    /// „23 g frei“ als eine Einheit in Aubergine: So steht nur, was noch frei ist, nie etwas Gegessenes.
+    private func freeUnit(_ value: Double, size: CGFloat) -> some View {
+        VStack(spacing: -size * 0.05) {
+            HStack(alignment: .firstTextBaseline, spacing: size * 0.06) {
+                digits(value.whole, size: size)
+                Text("g").font(.system(size: size * 0.42, weight: .medium))
+            }
+            Text(T("box.free.word")).font(.system(size: max(size * 0.27, 17), weight: .semibold))
+        }
+        .foregroundStyle(Tone.ink)
     }
 
     private func digits(_ text: String, size: CGFloat) -> some View {

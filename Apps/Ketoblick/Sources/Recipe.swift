@@ -97,18 +97,9 @@ enum Recipe {
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
-    /// Die Größe der Dose (`style`) fragt die App vorher auf einer eigenen Seite (`BoxSizeView`).
+    /// Die Größe der Dose (`style`) und das Ziel (`goal`) fragt die App vorher auf eigenen Seiten (`BoxSizeView`, `GoalView`).
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"),
-                kind: .choice([
-                    OnboardingOption("lose", title: T("q.goal.lose")),
-                    OnboardingOption("energy", title: T("q.goal.energy")),
-                    OnboardingOption("bloodSugar", title: T("q.goal.bloodSugar")),
-                    OnboardingOption("explore", title: T("q.goal.explore"))
-                ])
-            ),
             OnboardingQuestion(
                 id: "avoid", title: T("q.avoid.title"), subtitle: T("q.avoid.sub"),
                 kind: .multiChoice([

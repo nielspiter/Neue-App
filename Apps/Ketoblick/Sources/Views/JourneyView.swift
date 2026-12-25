@@ -37,6 +37,7 @@ struct JourneyView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
+        .bottomGround()
         .background(Tone.ground.ignoresSafeArea())
         .subpage(T("journey.road"))
     }

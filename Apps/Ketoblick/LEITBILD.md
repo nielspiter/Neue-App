@@ -7,7 +7,7 @@
 der eine Tausch dazu. Verlauf: An diesem Tag war es zu viel. Bezahlseite: Vorher wissen, ob es passt.
 
 **Farbe:** Aubergine `#5B2350` (dunkel `#8C4A80`, Schrift-Akzent `#D9A0CF`) auf Weiß bzw. `#0E0D11`. Sonst nur Grau und die Farben des Essens.
-Fach ohne Foto: ruhige Farben des Essens (`Food`), Flieder `#CFC4D0` nur für Tage im Kalender. Alle Werte: `Sources/Design/Tone.swift`.
+Was noch frei ist („23 g frei“), steht immer in Aubergine, Gegessenes nie. Fach ohne Foto: ruhige Farben des Essens (`Food`) mit Name und Zeichen, Flieder `#CFC4D0` nur für Tage im Kalender. Alle Werte: `Sources/Design/Tone.swift`.
 
 **Zeichen:** „≈“ oder Spanne = geschätzt, ohne Zeichen = genau. Beschriftete Farbfelder = kein Foto, auch nach einem Tausch; die Felder sind die Bestandteile.
 

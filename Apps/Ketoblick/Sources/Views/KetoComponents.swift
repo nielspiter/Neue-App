@@ -104,6 +104,7 @@ struct AddButtons: View {
 
 /// Eine Mahlzeit als Zeile: Tippen bearbeitet, langes Drücken bietet Wiederholen und Löschen an.
 struct MealRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -114,11 +115,15 @@ struct MealRow: View {
 
     var body: some View {
         Button(action: onEdit) {
-            ValueRow(meal.name, detail: detail(withSource: showsSource)) {
-                Text(meal.isEstimate ? T("unit.g.approx", meal.netCarbs.whole) : T("unit.g", meal.netCarbs.whole))
-                    .font(.body.monospacedDigit())
-                    .foregroundStyle(Tone.text)
+            HStack(spacing: 12) {
+                if showsSource, !typeSize.isAccessibilitySize { compartment }
+                ValueRow(meal.name, detail: detail(withSource: showsSource)) {
+                    Text(meal.isEstimate ? T("unit.g.approx", meal.netCarbs.whole) : T("unit.g", meal.netCarbs.whole))
+                        .font(.body.monospacedDigit())
+                        .foregroundStyle(Tone.text)
+                }
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -133,6 +138,22 @@ struct MealRow: View {
             Button(action: onEdit) { Label(T("meal.edit"), systemImage: "pencil") }
             Button(role: .destructive, action: delete) { Label(T("common.delete"), systemImage: "trash") }
         }
+    }
+
+    /// Im Tagebuch steht vor dem Namen das Fach aus der Dose; auf „Heute“ liegt es schon groß darüber.
+    private var compartment: some View {
+        let tile = meal.tile
+        let size = CGSize(width: 44, height: 44)
+        return Group {
+            if let image = tile.image {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                FoodFill(parts: tile.food, size: size, showsNames: false)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityHidden(true)
     }
 
     /// „12:30, vom Foto geschätzt“, nach einem Tausch zusätzlich die Ersparnis.

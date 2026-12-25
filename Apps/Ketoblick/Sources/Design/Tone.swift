@@ -238,6 +238,23 @@ struct ChoiceBar<Value: Hashable>: View {
     }
 }
 
+/// Deckender Grund hinter der Menüleiste bis zum unteren Bildrand, darüber ein weicher Übergang.
+private struct BottomGround: View {
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 1)
+            .background(Tone.ground, ignoresSafeAreaEdges: .bottom)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Tone.ground.opacity(0), Tone.ground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .offset(y: -24)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 extension View {
     /// Seitengrund; Inhalt läuft beim Rollen nicht hinter der Uhr weiter.
     func pageGround() -> some View {
@@ -273,7 +290,14 @@ extension View {
                             .offset(y: -24)
                             .allowsHitTesting(false)
                     }
+            } else {
+                BottomGround()
             }
         }
+    }
+
+    /// Seiten ohne feste Knöpfe: Zeilen laufen über der Menüleiste weich aus, statt hinter ihr durchzuscheinen.
+    func bottomGround() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) { BottomGround() }
     }
 }

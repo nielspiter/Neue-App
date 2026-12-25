@@ -16,6 +16,7 @@ z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
 11-heute-fast-voll -shotStage 2 -seedDemo YES -seedDay full -startTab today
 12-fragebogen -shotStage 0 -shotQuestions YES
 12-fragebogen-stil -shotStage 0 -shotStyle YES
+12-fragebogen-ziel -shotStage 0 -shotGoal YES
 12-fragebogen-bereit -shotStage 0 -shotQuestion 10
 13-plan -shotStage 1 -seedDemo YES
 14-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
