@@ -64,6 +64,19 @@ struct TextSizeModifier: ViewModifier {
     }
 }
 
+extension View {
+    /// Blätter und Vollbildseiten übernehmen die Schriftgröße der App nicht von selbst; ohne dies stünde dort die kleinere vom iPhone.
+    func keepsTextSize() -> some View { modifier(KeepsTextSize()) }
+}
+
+private struct KeepsTextSize: ViewModifier {
+    @AppStorage(Prefs.textSize) private var textSize = TextSize.large.rawValue
+
+    func body(content: Content) -> some View {
+        content.modifier(TextSizeModifier(size: TextSize(rawValue: textSize) ?? .large))
+    }
+}
+
 /// Nur für automatische Bildschirmfotos in der CI (Startargumente in screenshots.txt).
 @MainActor
 enum ScreenshotSupport {

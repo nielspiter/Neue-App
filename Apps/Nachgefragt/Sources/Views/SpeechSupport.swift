@@ -36,6 +36,7 @@ private struct SpeechSupportModifier: ViewModifier {
                     onContinue: { startsAfterIntro = true; asksFirst = false },
                     onCancel: { asksFirst = false }
                 )
+                .keepsTextSize()
             }
     }
 }

@@ -61,6 +61,7 @@ struct RootView: View {
                 onAgree: { asker.consentGiven(core: core, store: store) },
                 onDecline: { asker.consentDeclined() }
             )
+            .keepsTextSize()
             .interactiveDismissDisabled()
         }
         .onChange(of: language) { _, _ in

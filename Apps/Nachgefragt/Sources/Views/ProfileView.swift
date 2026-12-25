@@ -52,7 +52,7 @@ struct ProfileView: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $editsTrusted) {
-            TrustedPersonSheet(name: $trustedName, phone: $trustedPhone)
+            TrustedPersonSheet(name: $trustedName, phone: $trustedPhone).keepsTextSize()
         }
     }
 

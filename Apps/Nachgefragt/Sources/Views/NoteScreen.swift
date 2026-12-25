@@ -40,7 +40,7 @@ struct NoteScreen: View {
                         .padding(.bottom, Look.gap * 2)
                 }
                 .fixedFoot { foot(zettel) }
-                .sheet(isPresented: $showsReport) { ReportSheet(zettel: zettel) }
+                .sheet(isPresented: $showsReport) { ReportSheet(zettel: zettel).keepsTextSize() }
             } else {
                 PageScroll(pinned: { BackButton() }) { _ in
                     Text(T("note.gone"))
@@ -54,7 +54,7 @@ struct NoteScreen: View {
         .background(Look.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
-        .sheet(isPresented: $showsAftermath) { AftermathSheet() }
+        .sheet(isPresented: $showsAftermath) { AftermathSheet().keepsTextSize() }
         .onAppear {
             openNew()
             if ScreenshotSupport.showsReport { showsReport = true }

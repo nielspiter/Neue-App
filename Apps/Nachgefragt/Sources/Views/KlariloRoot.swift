@@ -27,7 +27,7 @@ struct KlariloRoot: View {
         .tint(Look.accent)
         .environment(\.theme, AppRecipe.theme)
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
-            KlariloPaywall { core.isPaywallPresented = false }
+            KlariloPaywall { core.isPaywallPresented = false }.keepsTextSize()
         }
     }
 

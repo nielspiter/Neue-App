@@ -85,7 +85,7 @@ struct NotesView: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
             .padding(.leading, NoteRow.textStart)
-            .padding(.top, isFirst ? 14 : 16)
+            .padding(.top, isFirst ? 14 : 26)
             .padding(.bottom, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .leading) { CordColumn(startsHere: isFirst) }

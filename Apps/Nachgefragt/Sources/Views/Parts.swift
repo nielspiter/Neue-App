@@ -167,7 +167,7 @@ struct ActionRow: View {
                     Image(systemName: symbol)
                         .font(Look.body)
                         .foregroundStyle(isEnabled ? Look.ink : Look.mute)
-                        .frame(minWidth: 28)
+                        .frame(minWidth: 32)
                         .accessibilityHidden(true)
                 }
                 Text(title)

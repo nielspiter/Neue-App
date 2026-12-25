@@ -13,6 +13,7 @@ struct AskView: View {
     @State private var picking = PhotoPicking()
     @State private var panel: Panel? = nil
     @State private var showsMicIntro = false
+    @State private var headHeight: CGFloat = 0
     @FocusState private var typing: Bool
 
     /// Welcher Weg außer Sprechen offen ist.
@@ -44,6 +45,7 @@ struct AskView: View {
     private func page(_ photos: Binding<[UIImage]>, height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PageHead(title: T("ask.title")) { asker.path = [.profile] }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
             notices
             if asker.isWorking {
                 WorkingBlock(question: draft).padding(.top, 28)
@@ -81,7 +83,9 @@ struct AskView: View {
     private func markScale(height: CGFloat) -> CGFloat {
         if showsCrisis || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
         let others: CGFloat = isLarge ? 510 : 416
-        return min(max((height - others) / 292, 0.42), 1.08)
+        // 416 rechnet mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
+        let extra = isLarge ? 0 : max(0, headHeight - 100)
+        return min(max((height - others - extra) / 292, 0.42), 1.08)
     }
 
     private func speakMark(height: CGFloat) -> some View {

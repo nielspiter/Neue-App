@@ -35,7 +35,7 @@ struct ScamView: View {
         .photoSources($picking, images: $asker.scamPhotos)
         .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
         .hidesMenu(typing || isHearing)
-        .sheet(isPresented: $showsAftermath) { AftermathSheet() }
+        .sheet(isPresented: $showsAftermath) { AftermathSheet().keepsTextSize() }
         .onAppear { if ScreenshotSupport.showsAftermath { showsAftermath = true } }
     }
 
@@ -176,7 +176,7 @@ struct ScamView: View {
             Button { showsHowTo.toggle() } label: {
                 HStack(spacing: 12) {
                     if !isLarge {
-                        Image(systemName: "questionmark.circle").font(Look.body).frame(minWidth: 28).accessibilityHidden(true)
+                        Image(systemName: "questionmark.circle").font(Look.body).frame(minWidth: 32).accessibilityHidden(true)
                     }
                     Text(T("scam.howto.title"))
                         .multilineTextAlignment(.leading)
@@ -185,6 +185,7 @@ struct ScamView: View {
                 }
                 .font(Look.linkFont)
                 .foregroundStyle(Look.accentText)
+                .padding(.vertical, 10)
                 .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
@@ -300,10 +301,12 @@ struct AftermathSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(Look.gutter)
             }
-            Button(T("common.close")) { dismiss() }
-                .buttonStyle(.wordOutlined)
-                .padding(.horizontal, Look.gutter)
-                .padding(.vertical, 12)
+            .fixedFoot {
+                Button(T("common.close")) { dismiss() }
+                    .buttonStyle(.wordOutlined)
+                    .padding(.horizontal, Look.gutter)
+                    .padding(.vertical, 12)
+            }
         }
         .background(Look.paper.ignoresSafeArea())
     }
