@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: ein großes Bild (die gemessene Wand und die Rechnung daraus), was mit und ohne Abo gilt, in drei kurzen Zeilen, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: oben randlos die gemessene Wand mit der Rechnung daraus, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -36,6 +36,8 @@ struct MetrivaPaywall: View {
     @State private var notice: Notice?
     @State private var promise: Reminders.Promise = .none
     @State private var edge = FooterEdge()
+    /// Der Text ist unter die Uhr gerollt; dann deckt ihn dort die Seitenfarbe ab.
+    @State private var coversTop = false
 
     /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
     private var isSample: Bool {
@@ -95,7 +97,7 @@ struct MetrivaPaywall: View {
 
     var body: some View {
         GeometryReader { proxy in
-            page(pinsTerms: typeSize < .xLarge && proxy.size.height >= Self.roomyHeight)
+            page(pinsTerms: typeSize < .xLarge && proxy.size.height >= Self.roomyHeight, top: proxy.safeAreaInsets.top)
         }
         .background(Palette.canvas.ignoresSafeArea())
         .task {
@@ -110,35 +112,64 @@ struct MetrivaPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func page(pinsTerms: Bool) -> some View {
+    private func page(pinsTerms: Bool, top: CGFloat) -> some View {
         VStack(spacing: 0) {
-            SheetHeader(title: T("more.plus"), onClose: onClose)
+            if isLarge { SheetHeader(title: T("more.plus"), onClose: onClose) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largeContent } else { content(pinsTerms: pinsTerms) }
+                    if isLarge { largeContent } else { content(pinsTerms: pinsTerms, top: top) }
                 }
                 .endsAboveFooter($edge)
                 .padding(.bottom, isLarge ? 20 : 4)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
+        .overlay(alignment: .top) { if !isLarge { closeBar } }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer(pinsTerms: pinsTerms) }
     }
 
+    /// Das Kreuz liegt fest über dem Bild, an derselben Stelle wie auf den anderen Seiten.
+    private var closeBar: some View {
+        HStack {
+            Spacer()
+            Button {
+                Haptics.tap()
+                onClose()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Palette.onLime)
+                    .frame(width: 44, height: 44)
+                    .background(Color.white, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
+        }
+        .frame(height: 60)
+        .padding(.horizontal, 20)
+        .background { Palette.canvas.ignoresSafeArea(edges: .top).opacity(coversTop ? 1 : 0) }
+    }
+
     @ViewBuilder
-    private func content(pinsTerms: Bool) -> some View {
-        WallToInvoice().padding(.top, 2)
+    private func content(pinsTerms: Bool, top: CGFloat) -> some View {
+        BilledWall(top: top)
         VStack(alignment: .leading, spacing: 0) {
-            headline(.app(.title, .semibold))
-            benefits.padding(.top, 8)
-            plans.padding(.top, 10)
+            headline(.appSize(36, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
+            benefits.padding(.top, 6)
+            plans.padding(.top, 14)
             if !pinsTerms { smallPrint.padding(.top, 16) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 10)
+        .padding(.top, 24)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.frame(in: .global).minY < top + 52, initial: true) { _, new in coversTop = new }
+            }
+        }
     }
 
-    /// Zuerst Titel und beide Preise, dann das Bild, die drei Zeilen, die Bedingungen und die Verweise als Zeilen.
+    /// Zuerst Titel und beide Preise, dann das Bild, die zwei Sätze, die Bedingungen und die Verweise als Zeilen.
     @ViewBuilder
     private var largeContent: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -146,7 +177,7 @@ struct MetrivaPaywall: View {
             plans.padding(.top, 14)
         }
         .padding(.horizontal, 20)
-        WallToInvoice().padding(.top, 28)
+        BilledWall(top: 11).padding(.top, 28)
         VStack(alignment: .leading, spacing: 20) {
             benefits
             if let offer = selected {
@@ -171,26 +202,17 @@ struct MetrivaPaywall: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Drei kurze Zeilen; die erste sagt klar, was ohne Abo und was mit Plus gilt (`freeScans` im Rezept).
+    /// Was es mit Plus noch gibt und was ohne Abo gilt (`freeScans` im Rezept).
     private var benefits: some View {
         VStack(alignment: .leading, spacing: isLarge ? 14 : 3) {
-            benefit(T("paywall.line.photos"))
-            benefit(T("paywall.line.measure"))
-            benefit(T("paywall.line.documents"))
-        }
-    }
-
-    private func benefit(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: isLarge ? 12 : 7) {
-            Image(systemName: "checkmark")
-                .font(.system(size: isLarge ? planFont * 0.7 : 12, weight: .semibold))
-                .frame(minWidth: 15)
-                .accessibilityHidden(true)
-            Text(text.keepsHyphen)
+            Text(T("paywall.line.photos"))
+                .font(isLarge ? .appFixed(planFont) : .app(.body))
+                .foregroundStyle(Palette.ink)
+            Text(T("paywall.line.free"))
                 .font(isLarge ? .appFixed(planFont) : .app(.subheadline))
-                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Palette.muted)
         }
-        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func largeLink(_ title: String, action: @escaping () -> Void) -> some View {
@@ -262,12 +284,11 @@ struct MetrivaPaywall: View {
     private func plan(_ offer: Offer, isOn: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.app(.body, .medium))
+                Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.app(.body, isOn ? .semibold : .regular))
                 if let perMonth = offer.perMonth {
-                    Text(T("paywall.perMonth", perMonth.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                }
-                if let saving = offer.saving {
-                    Text(T("paywall.saves", saving.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                    Text(offer.saving.map { T("paywall.perMonth.saves", perMonth.unbroken, $0.unbroken) } ?? T("paywall.perMonth", perMonth.unbroken))
+                        .font(.app(.subheadline))
+                        .foregroundStyle(Palette.muted)
                 }
             }
             Spacer(minLength: 0)
@@ -341,8 +362,18 @@ struct MetrivaPaywall: View {
             }
             if isSample { Text(coreText("paywall.fine.sample")).font(.app(.caption2)) }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { links }
-                VStack(spacing: 0) { links }
+                HStack(spacing: 0) {
+                    restoreLink
+                    Spacer(minLength: 16)
+                    termsLink
+                    Spacer(minLength: 16)
+                    privacyLink
+                }
+                VStack(spacing: 0) {
+                    restoreLink
+                    termsLink
+                    privacyLink
+                }
             }
         }
         .font(.app(.footnote))
@@ -367,16 +398,19 @@ struct MetrivaPaywall: View {
         return text
     }
 
-    @ViewBuilder
-    private var links: some View {
-        link(T("paywall.link.restore")) { restore() }.disabled(isRestoring)
-        link(T("paywall.link.terms")) { openURL(core.config.legal.terms) }
-        link(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) }
-    }
+    private var restoreLink: some View { link(T("paywall.link.restore")) { restore() }.disabled(isRestoring) }
+    private var termsLink: some View { link(T("paywall.link.terms")) { openURL(core.config.legal.terms) } }
+    private var privacyLink: some View { link(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) } }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).lineLimit(1).fixedSize().frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            Text(title)
+                .font(.app(.footnote, .medium))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -425,83 +459,88 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Das Bild der Bezahlseite: die grüne gemessene Wand, 4,80 × 2,50 m im Maßstab, und davor die Rechnung, zu der sie wird.
-/// Dasselbe Beispiel wie auf der ersten Seite der App: 12 m² mal 78 € sind 936 € netto.
-private struct WallToInvoice: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isBilled = false
+/// Das Bild der Bezahlseite: die gemessene grüne Wand, davor flach die Rechnung, zu der sie wird. Dasselbe Beispiel wie auf der
+/// ersten Seite: 10,11 m² mal 78 €, dazu Armatur, Anfahrt und 19 % MwSt.; gerechnet wie jede Rechnung der App.
+private struct BilledWall: View {
+    /// So weit reicht das Bild unter die Statusleiste.
+    let top: CGFloat
+    @Environment(\.colorScheme) private var scheme
 
-    private static let length: CGFloat = 4.8
-    private static let height: CGFloat = 2.5
-    private static let top: CGFloat = 6
-    private static let floor: CGFloat = 156
-    /// Punkte je Meter.
-    private static let scale: CGFloat = 60
-    private static let left: CGFloat = 44
-    private static let item = LineItem(title: "", quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800)
+    private static let area = LineItem(title: "", quantityMilli: 10_110, unit: .squareMetre, unitPriceCents: 7_800)
+    private static let lines: [LineItem] = [
+        area,
+        LineItem(title: "", quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900),
+        LineItem(title: "", quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500)
+    ]
 
     var body: some View {
-        Canvas { context, _ in draw(context) }
-            .frame(height: 194)
-            .overlay(alignment: .topTrailing) {
-                invoice
-                    .padding(.top, 24)
-                    .padding(.trailing, 20)
-                    .opacity(isBilled || reduceMotion ? 1 : 0)
-                    .offset(x: isBilled || reduceMotion ? 0 : -24)
+        invoice
+            .padding(.top, 7)
+            .padding(.leading, 20)
+            .padding(.bottom, 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .bottom) {
+                GeometryReader { proxy in
+                    Image("wand")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height + top, alignment: .bottom)
+                        .clipped()
+                        .overlay {
+                            // Dunkel: gedämpft, oben fast schwarz, damit Uhr und Akku lesbar bleiben.
+                            if scheme == .dark {
+                                LinearGradient(stops: [.init(color: .black.opacity(0.75), location: 0), .init(color: .black.opacity(0.14), location: 0.4)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                        }
+                        .offset(y: -top)
+                }
             }
-            .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.25)) { isBilled = true } }
             .accessibilityHidden(true)
     }
 
     private var invoice: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let totals = Totals(items: Self.lines, discountBasisPoints: 0, prepaidCents: 0)
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(DocumentKind.invoice.title).font(.appFixed(16, .semibold))
+                Text(DocumentKind.invoice.title).font(.appFixed(21, .semibold))
                 Spacer(minLength: 0)
-                Text(T("paper.example")).font(.appFixed(12)).foregroundStyle(Palette.onLime.opacity(0.62))
+                Text(T("paper.example")).font(.appFixed(13)).foregroundStyle(Self.quiet)
             }
-            Rectangle().fill(Palette.onLime).frame(height: 1).padding(.vertical, 8)
-            Text(T("sample.tiles")).font(.appFixed(14, .medium))
-            Text(T("item.qtyAt", Input.text(milli: Self.item.quantityMilli) + "\u{00A0}" + DocumentPDF.unitText(.squareMetre),
-                   Self.item.unitPriceCents.euro.unbroken))
-                .font(.appFixed(13))
-                .foregroundStyle(Palette.onLime.opacity(0.62))
+            Rectangle().fill(Palette.onLime).frame(height: 1).padding(.top, 5).padding(.bottom, 7)
+            row(T("sample.tiles"), Self.lines[0].netCents)
+            Text((Self.area.quantityText + " × " + Self.area.unitPriceCents.euro).unbroken).font(.appFixed(13)).foregroundStyle(Self.quiet)
+            row(T("paywall.sample.tap"), Self.lines[1].netCents).padding(.top, 5)
+            row(T("sample.travel"), Self.lines[2].netCents).padding(.top, 5)
+            Rectangle().fill(Palette.onLime.opacity(0.12)).frame(height: 1).padding(.vertical, 6)
+            HStack(spacing: 8) {
+                Text(T("sum.vat", "19", totals.taxBasisCents.euro.unbroken))
+                Spacer(minLength: 0)
+                Text(Input.text(cents: totals.taxCents)).monospacedDigit()
+            }
+            .font(.appFixed(13))
+            .foregroundStyle(Self.quiet)
             Spacer(minLength: 0)
-            Text(T("sum.net")).font(.appFixed(12)).foregroundStyle(Palette.onLime.opacity(0.62))
-            Text(Self.item.netCents.euro).font(.appFixed(27, .light)).monospacedDigit()
+            Text(totals.grossCents.euro).font(.appFixed(35, .light)).tracking(-0.9).monospacedDigit()
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .foregroundStyle(Palette.onLime)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(width: 176, height: Self.floor - 24, alignment: .leading)
-        .background(Color.white)
-        .border(Palette.tick, width: 1)
+        .padding(.horizontal, 18)
+        .padding(.top, 13)
+        .padding(.bottom, 10)
+        .frame(width: 268, height: 228, alignment: .topLeading)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
     }
 
-    private func draw(_ context: GraphicsContext) {
-        let wall = CGRect(x: Self.left, y: Self.top, width: Self.length * Self.scale, height: Self.height * Self.scale)
-        context.fill(Path(wall), with: .color(Palette.lime))
-        // Ein Strich sind 10 cm, wie im Aufmaß.
-        for index in 0...Int(Self.length * 10) {
-            ScalePen.tick(context, x: wall.minX + CGFloat(index) * Self.scale / 10, y: Self.floor + 6, length: Self.tick(index), color: Palette.muted)
+    private static let quiet = Palette.onLime.opacity(0.62)
+
+    private func row(_ title: String, _ cents: Int) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+            Spacer(minLength: 0)
+            Text(Input.text(cents: cents)).monospacedDigit().layoutPriority(1)
         }
-        for index in 0...Int(Self.height * 10) {
-            let length = Self.tick(index)
-            let y = Self.floor - CGFloat(index) * Self.scale / 10
-            context.fill(Path(CGRect(x: wall.minX - 6 - length, y: y - 0.5, width: length, height: 1)), with: .color(Palette.muted))
-        }
-        let area = Text(verbatim: "12").font(.appFixed(56, .light)) + Text(verbatim: "\u{00A0}" + DocumentPDF.unitText(.squareMetre)).font(.appFixed(24))
-        context.draw(area.foregroundColor(Palette.onLime), at: CGPoint(x: wall.minX + 16, y: wall.midY + 8), anchor: .leading)
-        context.draw(mark(Self.length, Palette.ink), at: CGPoint(x: wall.maxX, y: Self.floor + 29), anchor: .trailing)
-        context.draw(mark(Self.height, Palette.onLime), at: CGPoint(x: wall.minX + 10, y: wall.minY + 14), anchor: .leading)
+        .font(.appFixed(14))
     }
-
-    private func mark(_ metres: CGFloat, _ color: Color) -> Text {
-        Text(verbatim: SiteMeasurement.metres(Int((metres * 1000).rounded())) + "\u{00A0}m").font(.appFixed(13, .semibold)).foregroundColor(color)
-    }
-
-    private static func tick(_ index: Int) -> CGFloat { index % 10 == 0 ? 14 : (index % 5 == 0 ? 9 : 5) }
 }

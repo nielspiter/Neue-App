@@ -250,7 +250,6 @@
 "plan.step.3" = "Pilnować płatności";
 "plan.step.3.sub" = "Otwarte, po terminie, zapłacone: wszystko na pierwszej stronie";
 "plan.start" = "Zaczynamy";
-"q.welcome.title" = "Od obmiaru do oferty, jeszcze na budowie.";
 "q.trade.title" = "Jaka branża?";
 "q.trade.sub" = "Pomaga w sugestiach ze zdjęć";
 "q.trade.plumbing" = "Hydraulika i ogrzewanie";
@@ -338,9 +337,6 @@
 "item.addLong" = "Dodaj pozycję";
 "item.photoSuggest" = "Zaproponuj pozycje ze zdjęcia";
 "item.qtyAt" = "%1$@ po %2$@";
-"send.headline" = "%1$@ dla %2$@";
-"send.format.both" = "PDF i XRechnung (EN 16931)";
-"send.format.pdf" = "PDF";
 "send.advice.short" = "W sprawach podatkowych proszę pytać doradcę podatkowego.";
 "send.markSentLong" = "Już wysłane? Oznacz jako wysłane";
 "send.missingItem" = "Brakuje: %@";
@@ -476,7 +472,6 @@
 "measure.length" = "Długość";
 "measure.wall" = "Ściana";
 "measure.height" = "Wysokość";
-"measure.deduction" = "Odliczenie: drzwi lub okno";
 "measure.addWall" = "+ Ściana";
 "measure.addLength" = "+ Odcinek";
 "measure.addDeduction" = "+ Odliczenie";
@@ -484,7 +479,6 @@
 "measure.perUnit" = "%1$@ za %2$@";
 "measure.detail" = "Obmiar: %@";
 "measure.hint" = "Wymiary do wpisania";
-"measure.add" = "Dodaj";
 "new.measure" = "Zacznij od obmiaru";
 "new.measure.sub" = "Długość × wysokość i pozycja gotowa";
 "paper.example" = "Przykład";
@@ -505,10 +499,8 @@
 "more.defaults" = "Ustawienia faktur";
 "more.fact.missing" = "brak";
 "overview.andTax" = "Przegląd i księgowy";
-"paywall.title" = "3 dokumenty bez subskrypcji.\nZ Plus bez limitu.";
-"paywall.line.photos" = "Propozycje ze zdjęć: 3 gratis, z Plus bez limitu";
-"paywall.line.measure" = "Obmiar i e-faktura także bez subskrypcji";
-"paywall.line.documents" = "Gotowe dokumenty zostają zawsze do użytku";
+"paywall.title" = "Faktury i oferty\nbez limitu.";
+"paywall.line.photos" = "Także propozycje ze zdjęć, bez limitu.";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.terms" = "Pierwsza opłata %1$@: %2$@ za %3$@. Odnawia się automatycznie, rezygnacja w Apple do 24 godzin przed końcem.";
 "paywall.link.restore" = "Przywróć";
@@ -516,7 +508,6 @@
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
 "start.firstInvoice" = "Pierwsza faktura";
 "scale.today" = "Dziś";
-"scale.older" = "starsze";
 "invoices.group.drafts" = "Jeszcze niewysłane";
 "invoices.drafts.note" = "jeszcze się nie liczą";
 "doc.open" = "Otwórz";
@@ -565,7 +556,6 @@
 "measure.floor" = "Podłoga";
 "measure.strip" = "Odcinek";
 "measure.breadth" = "Szerokość";
-"measure.cutout" = "Wycięcie";
 "measure.addFloor" = "+ Podłoga";
 "measure.choose" = "Wybierz pracę";
 "measure.remove" = "Usuń";
@@ -585,7 +575,28 @@
 "photo.span" = "od %1$@ do %2$@";
 "photo.safety.watch" = "Podczas pracy uważaj: %@.";
 "photo.safety.do" = "%1$@: %2$@";
-"offer.until.one" = "jeszcze 1 dzień, do %@";
-"offer.until.days" = "jeszcze %1$d dni, do %2$@";
 "customer.call" = "Zadzwoń";
 "customer.message" = "Wiadomość";
+"welcome.title" = "Wpisz wymiary,\noferta gotowa.";
+"welcome.text" = "Metriva oblicza powierzchnię, cenę i VAT i wpisuje je do oferty.";
+"welcome.local" = "Bez konta. Klienci i faktury zostają na iPhonie.";
+"tape.legend" = "Długość = kwota";
+"tape.planned" = "jeszcze niewysłana, nie jest wliczona";
+"tape.due.today" = "termin dzisiaj";
+"tape.due.tomorrow" = "termin jutro";
+"tape.due.days" = "termin za %d dni";
+"measure.minus" = "Odliczenie";
+"measure.for" = "%1$@ dla %2$@";
+"measure.net" = "netto";
+"measure.add.invoice" = "Do faktury";
+"measure.add.offer" = "Do oferty";
+"send.to" = "dla %@";
+"send.toEmail" = "Do %@";
+"send.payBy" = "Płatne do %@";
+"send.more" = "kolejne pozycje: %d";
+"send.whole.invoice" = "Pokaż całą fakturę";
+"send.whole.offer" = "Pokaż całą ofertę";
+"send.whole.storno" = "Pokaż całą fakturę anulującą";
+"paywall.line.free" = "Bez subskrypcji: 3 dokumenty i 3 propozycje ze zdjęć.";
+"paywall.perMonth.saves" = "%1$@ mies., taniej o %2$@";
+"paywall.sample.tap" = "Bateria";

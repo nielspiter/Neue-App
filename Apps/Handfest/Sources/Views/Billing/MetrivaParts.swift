@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Bausteine der Fassung „Tagesskala“: viel Weiß, Listen ohne Karten mit feinen Linien, eine große leichte Zahl je Seite.
+/// Bausteine der Fassung „Maßband“: viel Weiß, Listen ohne Karten mit feinen Linien, eine große leichte Zahl je Seite.
 typealias Palette = AppRecipe.Palette
 
 /// Die große, leichte Zahl einer Seite (höchstens eine je Seite).
@@ -185,6 +185,22 @@ struct OutlinePillStyle: ButtonStyle {
     }
 }
 
+/// Dieselbe Kapsel in Schwarz für die eine Zeile, die zuerst dran ist.
+struct SolidPillStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.app(.subheadline, .semibold))
+            .foregroundStyle(Palette.onButton)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(Palette.button, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
 /// Der Hauptknopf: schwarze Kapsel, 56 pt hoch, über die ganze Breite; Maße und Schrift wie „Weiter“ im Fragebogen.
 struct InkPillStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
@@ -249,7 +265,11 @@ extension View {
     /// Rollt der Inhalt unter die Uhr, deckt die Seitenfarbe ihn dort ab.
     func coversStatusBar() -> some View {
         overlay(alignment: .top) {
-            Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top)
+            // Weich auslaufend, damit keine Zeile hart an der Uhr abbricht.
+            LinearGradient(colors: [Palette.canvas, Palette.canvas.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 12)
+                .background(alignment: .top) { Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top) }
+                .allowsHitTesting(false)
         }
     }
 }
@@ -272,20 +292,31 @@ struct RoundIcon: View {
 /// derselben Höhe wie auf den Hauptseiten. Deckend, damit gerollter Text nicht durchscheint.
 struct HeaderBar<Leading: View, Trailing: View>: View {
     let title: String
+    /// Zweite, leise Zeile, z. B. für wen das Aufmaß ist; bei sehr großer Schrift fehlt der Platz dafür.
+    var subtitle = ""
     @ViewBuilder let leading: () -> Leading
     @ViewBuilder let trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
-            Text(title)
-                .font(.app(.headline))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 52)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityHidden(title.isEmpty)
+            VStack(spacing: 0) {
+                Text(title)
+                    .font(.app(.headline))
+                    .foregroundStyle(Palette.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityHidden(title.isEmpty)
+                if !subtitle.isEmpty, typeSize <= .xxxLarge {
+                    Text(subtitle)
+                        .font(.app(.footnote))
+                        .foregroundStyle(Palette.muted)
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 52)
             HStack {
                 leading()
                 Spacer()
@@ -318,18 +349,21 @@ struct HeaderButton: View {
 /// Kreuz, links höchstens ein weiterer Knopf.
 struct SheetHeader<Leading: View>: View {
     let title: String
+    var subtitle = ""
     let onClose: () -> Void
     @ViewBuilder let leading: () -> Leading
 
     var body: some View {
-        HeaderBar(title: title, leading: leading) {
+        HeaderBar(title: title, subtitle: subtitle, leading: leading) {
             HeaderButton(symbol: "xmark", label: T("common.close"), action: onClose)
         }
     }
 }
 
 extension SheetHeader where Leading == EmptyView {
-    init(title: String, onClose: @escaping () -> Void) { self.init(title: title, onClose: onClose) { EmptyView() } }
+    init(title: String, subtitle: String = "", onClose: @escaping () -> Void) {
+        self.init(title: title, subtitle: subtitle, onClose: onClose) { EmptyView() }
+    }
 }
 
 /// Unterseite mit demselben Kopf wie die übrigen Seiten statt der Systemleiste; Zurückwischen bleibt.
@@ -456,7 +490,7 @@ struct FooterPage<Content: View, Footer: View>: View {
     }
 }
 
-/// Links die Summe (32 pt), rechts der Hauptknopf. Reicht der Platz nicht, steht der Knopf darunter.
+/// Links die Summe (32 pt) mit ihrem Namen darunter, rechts der Hauptknopf. Reicht der Platz nicht, steht der Knopf darunter.
 struct SumAndButton<Label: View>: View {
     let title: String
     let amount: String
@@ -467,7 +501,7 @@ struct SumAndButton<Label: View>: View {
             HStack(spacing: 16) {
                 sum.fixedSize()
                 Spacer(minLength: 0)
-                button().frame(width: 158)
+                button().frame(width: 168)
             }
             VStack(alignment: .leading, spacing: 10) {
                 sum
@@ -478,7 +512,6 @@ struct SumAndButton<Label: View>: View {
 
     private var sum: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             Text(amount)
                 .font(.appSize(32, .regular, relativeTo: .title))
                 .tracking(-0.6)
@@ -486,6 +519,7 @@ struct SumAndButton<Label: View>: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+            Text(title).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
         }
         .accessibilityElement(children: .combine)
     }
@@ -521,6 +555,12 @@ extension String {
     /// steht dahinter ein unsichtbares Zeichen, das den Umbruch verbietet.
     var keepsHyphen: String {
         replacingOccurrences(of: #"\b([Ee])-(?=\p{L})"#, with: "$1-\u{2060}", options: .regularExpression)
+    }
+
+    /// IBAN zum Ablesen: „DE02 1203 0000 0000 2020 51“.
+    var inGroupsOfFour: String {
+        let plain = Array(filter { !$0.isWhitespace })
+        return stride(from: 0, to: plain.count, by: 4).map { String(plain[$0..<Swift.min($0 + 4, plain.count)]) }.joined(separator: " ")
     }
 
     /// Barlow kennt die schmalen Leerzeichen nicht (Französisch trennt damit Tausender); eine Ersatzschrift risse dort eine

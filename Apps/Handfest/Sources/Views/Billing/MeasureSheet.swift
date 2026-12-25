@@ -7,6 +7,8 @@ struct MeasureSheet: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    let kind: DocumentKind
+    let customer: String
     let onAdd: (LineItem, Bool) -> Void
 
     private struct FieldID: Hashable {
@@ -23,7 +25,10 @@ struct MeasureSheet: View {
     @State private var remember = true
     @FocusState private var focused: FieldID?
 
-    init(start: SiteMeasurement = SiteMeasurement(), onAdd: @escaping (LineItem, Bool) -> Void) {
+    /// `kind` und `customer`: wohin das Aufmaß kommt, steht oben und auf dem Knopf.
+    init(start: SiteMeasurement = SiteMeasurement(), kind: DocumentKind, customer: String, onAdd: @escaping (LineItem, Bool) -> Void) {
+        self.kind = kind
+        self.customer = customer
         self.onAdd = onAdd
         _measurement = State(initialValue: start)
     }
@@ -55,19 +60,22 @@ struct MeasureSheet: View {
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Eine Zeile je Fläche passt nur bis zu dieser Schriftgröße; darüber stehen die Maße untereinander.
+    private var isStacked: Bool { typeSize > .xLarge }
+    private var target: String { customer.isEmpty ? kind.title : T("measure.for", kind.title, customer) }
 
     var body: some View {
         NavigationStack {
-            // Bei sehr großer Schrift bleiben Betrag und „Übernehmen“ stehen; beim Tippen gehört der Platz dem Feld.
+            // Bei sehr großer Schrift bleiben Betrag und Hauptknopf stehen; beim Tippen gehört der Platz dem Feld.
             FooterPage(showsFooter: !isLarge || focused == nil, keepsFooter: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     WallSketch(measurement)
-                        .frame(height: isLarge ? 226 : 240)
+                        .frame(height: isLarge ? 226 : 238)
                         .animation(.easeOut(duration: 0.2), value: measurement)
                     VStack(alignment: .leading, spacing: 0) {
-                        modePicker.padding(.top, 14)
-                        ForEach(measurement.walls + measurement.deductions) { partRow($0).padding(.top, 16) }
-                        addButtons.padding(.top, 4)
+                        modePicker.padding(.top, 14).padding(.bottom, 8)
+                        ForEach(measurement.walls + measurement.deductions) { partRow($0).padding(.top, isStacked ? 16 : 8) }
+                        addButtons.padding(.top, 16)
                         work
                     }
                     .padding(.horizontal, 20)
@@ -78,13 +86,23 @@ struct MeasureSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("measure.title")) { dismiss() } }
+            .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("measure.title"), subtitle: target) { dismiss() } }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
+                    if let part = focusedPart, canRemove(part) {
+                        Button(T("measure.remove")) { remove(part) }
+                    }
                     Spacer()
-                    Button(T("common.done")) { focused = nil }
+                    Button(T("common.done")) {
+                        focused = nil
+                        removeBlanks(except: nil)
+                    }
                 }
+            }
+            .onChange(of: focused) { _, new in
+                // Eine leer gelassene Zeile verschwindet, sobald woanders getippt wird.
+                if let new { removeBlanks(except: new.part) }
             }
         }
     }
@@ -151,92 +169,145 @@ struct MeasureSheet: View {
     // MARK: Maße
 
     private func partTitle(_ part: SiteMeasurement.Part) -> String {
-        guard part.isDeduction else { return Self.title(measurement.mode) }
-        return measurement.mode == .wall ? T("measure.deduction") : T("measure.cutout")
+        part.isDeduction ? T("measure.minus") : Self.title(measurement.mode)
     }
 
-    private func partRow(_ part: SiteMeasurement.Part) -> some View {
-        let isOnlyWall = !part.isDeduction && measurement.walls.count == 1
-        return VStack(alignment: .leading, spacing: 4) {
-            // Die erste Wand braucht keine Überschrift, der Umschalter darüber sagt es schon.
-            if !isOnlyWall {
-                SideBySide {
-                    Text(partTitle(part)).font(.app(.subheadline, .semibold)).foregroundStyle(Palette.ink)
-                } trailing: {
-                    Button(T("measure.remove")) {
-                        withAnimation { measurement.parts.removeAll { $0.id == part.id } }
-                    }
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Palette.muted)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityHint(partTitle(part))
-                }
-            }
-            fields(part)
+    private var focusedPart: SiteMeasurement.Part? { measurement.parts.first { $0.id == focused?.part } }
+
+    /// Eine Wand bleibt immer stehen.
+    private func canRemove(_ part: SiteMeasurement.Part) -> Bool { part.isDeduction || measurement.walls.count > 1 }
+
+    private func remove(_ part: SiteMeasurement.Part) {
+        guard canRemove(part) else { return }
+        focused = nil
+        withAnimation { measurement.parts.removeAll { $0.id == part.id } }
+    }
+
+    private func removeBlanks(except kept: UUID?) {
+        for part in measurement.parts where part.id != kept && measurement.isBlank(part) && canRemove(part) {
+            withAnimation { measurement.parts.removeAll { $0.id == part.id } }
         }
     }
 
+    /// Eine Zeile je Fläche: „Wand 4,80 × 2,50 m  12,00 m²“. Entfernen: langer Druck, Tastaturleiste oder Vorlesehilfe.
     @ViewBuilder
-    private func fields(_ part: SiteMeasurement.Part) -> some View {
+    private func partRow(_ part: SiteMeasurement.Part) -> some View {
+        if canRemove(part) {
+            partContent(part)
+                .contentShape(Rectangle())
+                .contextMenu { Button(T("measure.remove"), systemImage: "trash", role: .destructive) { remove(part) } }
+                .accessibilityAction(named: T("measure.remove")) { remove(part) }
+        } else {
+            partContent(part)
+        }
+    }
+
+    private func partContent(_ part: SiteMeasurement.Part) -> some View {
         let first = part.isDeduction && measurement.mode == .wall ? T("measure.breadth") : T("measure.length")
         let second = measurement.mode == .wall ? T("measure.height") : T("measure.breadth")
-        if isLarge {
-            VStack(alignment: .leading, spacing: 12) {
-                field(part, isHeight: false, label: first)
-                if measurement.mode.isArea { field(part, isHeight: true, label: second) }
-            }
-        } else {
-            HStack(alignment: .bottom, spacing: 16) {
-                field(part, isHeight: false, label: first)
-                if measurement.mode.isArea {
-                    Text(verbatim: "×").font(.app(.body)).foregroundStyle(Palette.muted).padding(.bottom, 10).accessibilityHidden(true)
-                    field(part, isHeight: true, label: second)
+        return Group {
+            if isStacked {
+                VStack(alignment: .leading, spacing: 10) {
+                    SideBySide(alignment: .firstTextBaseline) {
+                        Text(partTitle(part)).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                    } trailing: {
+                        partResult(part)
+                    }
+                    wideField(part, isHeight: false, label: first)
+                    if measurement.mode.isArea { wideField(part, isHeight: true, label: second) }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    Text(partTitle(part))
+                        .font(.app(.body, .medium))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.trailing, 6)
+                        .frame(width: 64, alignment: .leading)
+                    input(part, isHeight: false, label: first).frame(width: 76)
+                    if measurement.mode.isArea {
+                        Text(verbatim: "×").font(.app(.body)).foregroundStyle(Palette.muted).frame(width: 24).accessibilityHidden(true)
+                        input(part, isHeight: true, label: second).frame(width: 76)
+                    }
+                    Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).padding(.leading, 7).accessibilityHidden(true)
+                    Spacer(minLength: 8)
+                    partResult(part)
                 }
             }
         }
     }
 
-    private func field(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
-        let id = FieldID(part: part.id, isHeight: isHeight)
-        return VStack(alignment: .leading, spacing: 2) {
-            if isLarge {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        fieldLabel(label).fixedSize()
-                        input(part, isHeight: isHeight, id: id, label: label).frame(minWidth: 150)
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        fieldLabel(label)
-                        input(part, isHeight: isHeight, id: id, label: label)
-                    }
-                }
-            } else {
-                fieldLabel(label)
-                input(part, isHeight: isHeight, id: id, label: label)
-            }
-            Rectangle().fill(focused == id ? Palette.ink : Palette.tick).frame(height: focused == id ? 2 : 1)
+    /// „12,00 m²“, beim Abzug „− 1,89 m²“. Eine Strecke hat kein eigenes Ergebnis, sie steht schon im Feld.
+    @ViewBuilder
+    private func partResult(_ part: SiteMeasurement.Part) -> some View {
+        if measurement.mode.isArea, let milli = measurement.areaMilli(of: part) {
+            let number = SiteMeasurement.metres(abs(milli)) + " " + DocumentPDF.unitText(measurement.mode.unit)
+            Text(((milli < 0 ? "− " : "") + number).unbroken)
+                .font(.app(.body))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .contentShape(Rectangle())
-        .onTapGesture { focused = id }
+    }
+
+    /// Große Schrift: Beschriftung und Feld nebeneinander, sonst untereinander.
+    private func wideField(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                fieldLabel(label).fixedSize()
+                Spacer(minLength: 0)
+                input(part, isHeight: isHeight, label: label).frame(width: isLarge ? 170 : 130)
+                Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                fieldLabel(label)
+                HStack(spacing: 12) {
+                    input(part, isHeight: isHeight, label: label)
+                    Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                }
+            }
+        }
     }
 
     private func fieldLabel(_ label: String) -> some View {
-        Text(label).font(.app(isLarge ? .body : .subheadline)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+        Text(label).font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
     }
 
-    private func input(_ part: SiteMeasurement.Part, isHeight: Bool, id: FieldID, label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            TextField("0,00", text: text(part.id, isHeight: isHeight))
-                .font(isLarge ? .app(.body) : .appSize(28, .regular, relativeTo: .title))
-                .monospacedDigit()
-                .multilineTextAlignment(isLarge ? .trailing : .leading)
-                .keyboardType(.decimalPad)
-                .focused($focused, equals: id)
-                .accessibilityLabel(label)
-            Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted)
-        }
+    /// Graues Feld mit der Zahl in der Mitte; leer steht darin, was hineingehört.
+    private func input(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
+        let id = FieldID(part: part.id, isHeight: isHeight)
+        let isEmpty = (isHeight ? part.height : part.length).isEmpty
+        return TextField("", text: text(part.id, isHeight: isHeight))
+            .font(isLarge ? .app(.body) : .appSize(22, .regular, relativeTo: .title3))
+            .monospacedDigit()
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.6)
+            .keyboardType(.decimalPad)
+            .focused($focused, equals: id)
+            .accessibilityLabel(partTitle(part) + ", " + label)
+            .padding(.horizontal, 6)
+            .frame(minHeight: 48)
+            .background {
+                if isEmpty {
+                    Text(isStacked ? "0,00" : label)
+                        .font(.app(isLarge ? .body : .subheadline))
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+                        .opacity(focused == id ? 0.4 : 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            // Auch der Rand des Felds nimmt den Tipp an; im Text selbst setzt iOS die Schreibmarke.
+            .background { RoundedRectangle(cornerRadius: 14).fill(Palette.soft).onTapGesture { focused = id } }
+            .overlay {
+                RoundedRectangle(cornerRadius: 14).strokeBorder(focused == id ? Palette.ink : Color.clear, lineWidth: 1.5).allowsHitTesting(false)
+            }
     }
 
     private func text(_ id: UUID, isHeight: Bool) -> Binding<String> {
@@ -254,8 +325,8 @@ struct MeasureSheet: View {
 
     private var addButtons: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 28) { addButton(isDeduction: false); addButton(isDeduction: true) }
-            VStack(alignment: .leading, spacing: 0) { addButton(isDeduction: false); addButton(isDeduction: true) }
+            HStack(spacing: 10) { addButton(isDeduction: false); addButton(isDeduction: true) }
+            VStack(alignment: .leading, spacing: 10) { addButton(isDeduction: false); addButton(isDeduction: true) }
         }
     }
 
@@ -273,11 +344,7 @@ struct MeasureSheet: View {
             withAnimation { measurement.parts.append(part) }
             focused = FieldID(part: part.id, isHeight: false)
         }
-        .font(.app(.subheadline, .semibold))
-        .foregroundStyle(Palette.ink)
-        .buttonStyle(.plain)
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
+        .buttonStyle(OutlinePillStyle())
     }
 
     // MARK: Leistung
@@ -287,7 +354,7 @@ struct MeasureSheet: View {
         let own = title.trimmingCharacters(in: .whitespaces)
         let name = article?.item.title ?? own
         return VStack(alignment: .leading, spacing: 0) {
-            Hairline().padding(.top, 8)
+            Hairline().padding(.top, 22)
             NavigationLink {
                 MeasureWorkPage(articles: articles, selectedID: article?.id, articleID: $articleID, isOwn: $isOwn,
                                 title: $title, price: $price, remember: $remember)
@@ -310,16 +377,24 @@ struct MeasureSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            Hairline()
         }
     }
 
     // MARK: Ergebnis
 
+    /// Was unter dem Betrag steht: was noch fehlt, sonst „netto“ (ohne Umsatzsteuer der Rechenweg).
+    private var resultNote: String {
+        guard let quantity = measurement.quantityMilli else { return T("measure.hint") }
+        guard let unitPrice, item != nil else { return T("measure.choose") }
+        guard store.company.isSmallBusiness else { return T("measure.net") }
+        let unit = measurement.mode.unit
+        return (SiteMeasurement.metres(quantity) + " " + DocumentPDF.unitText(unit)).unbroken + " × " + unitPrice.euro.unbroken
+    }
+
     private var result: some View {
-        let quantity = measurement.quantityMilli.map { (Input.text(milli: $0) + " " + DocumentPDF.unitText(measurement.mode.unit)).unbroken }
-        let line = [quantity, unitPrice.map { $0.euro.unbroken }].compactMap { $0 }.joined(separator: " × ")
-        return SumAndButton(title: quantity == nil ? T("measure.hint") : line, amount: (item?.netCents ?? 0).euro) {
-            Button(T("measure.add")) {
+        SumAndButton(title: resultNote, amount: (item?.netCents ?? 0).euro) {
+            Button(kind == .offer ? T("measure.add.offer") : T("measure.add.invoice")) {
                 guard let item else { return }
                 Haptics.success()
                 onAdd(item, asksForPrice && remember)

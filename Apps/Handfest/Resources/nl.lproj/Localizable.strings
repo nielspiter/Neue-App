@@ -250,7 +250,6 @@
 "plan.step.3" = "Het geld in de gaten houden";
 "plan.step.3.sub" = "Open, te laat, betaald: alles op de eerste pagina";
 "plan.start" = "Aan de slag";
-"q.welcome.title" = "Van opmeten naar offerte, nog op de bouwplaats.";
 "q.trade.title" = "Welk vak?";
 "q.trade.sub" = "Helpt bij suggesties uit foto's";
 "q.trade.plumbing" = "Loodgieterswerk en verwarming";
@@ -338,9 +337,6 @@
 "item.addLong" = "Regel toevoegen";
 "item.photoSuggest" = "Regels voorstellen uit een foto";
 "item.qtyAt" = "%1$@ à %2$@";
-"send.headline" = "%1$@ aan %2$@";
-"send.format.both" = "PDF en XRechnung (EN 16931)";
-"send.format.pdf" = "PDF";
 "send.advice.short" = "Voor belastingvragen kunt u terecht bij uw belastingadviseur.";
 "send.markSentLong" = "Al verstuurd? Markeren als verstuurd";
 "send.missingItem" = "Ontbreekt: %@";
@@ -476,7 +472,6 @@
 "measure.length" = "Lengte";
 "measure.wall" = "Wand";
 "measure.height" = "Hoogte";
-"measure.deduction" = "Aftrek voor deur of raam";
 "measure.addWall" = "+ Wand";
 "measure.addLength" = "+ Stuk";
 "measure.addDeduction" = "+ Aftrek";
@@ -484,7 +479,6 @@
 "measure.perUnit" = "%1$@ per %2$@";
 "measure.detail" = "Opgemeten: %@";
 "measure.hint" = "Vul de maten in";
-"measure.add" = "Toevoegen";
 "new.measure" = "Beginnen met opmeten";
 "new.measure.sub" = "Lengte × hoogte en de regel is klaar";
 "paper.example" = "Voorbeeld";
@@ -505,10 +499,8 @@
 "more.defaults" = "Standaard voor facturen";
 "more.fact.missing" = "ontbreekt";
 "overview.andTax" = "Overzicht en boekhouder";
-"paywall.title" = "3 documenten zonder abonnement.\nOnbeperkt met Plus.";
-"paywall.line.photos" = "Fotovoorstellen: 3 gratis, onbeperkt met Plus";
-"paywall.line.measure" = "Opmeten en e-factuur ook zonder abonnement";
-"paywall.line.documents" = "Uw documenten blijven altijd bruikbaar";
+"paywall.title" = "Onbeperkt facturen\nen offertes.";
+"paywall.line.photos" = "Ook fotovoorstellen, zo vaak u wilt.";
 "paywall.perMonth" = "%@ per maand";
 "paywall.terms" = "Eerste afschrijving op %1$@: %2$@ per %3$@. Wordt automatisch verlengd; bij Apple opzegbaar tot 24 uur voor het einde.";
 "paywall.link.restore" = "Herstellen";
@@ -516,7 +508,6 @@
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
 "start.firstInvoice" = "Uw eerste factuur";
 "scale.today" = "Vandaag";
-"scale.older" = "ouder";
 "invoices.group.drafts" = "Nog niet verstuurd";
 "invoices.drafts.note" = "telt nog niet mee";
 "doc.open" = "Openen";
@@ -565,7 +556,6 @@
 "measure.floor" = "Vloer";
 "measure.strip" = "Lengte";
 "measure.breadth" = "Breedte";
-"measure.cutout" = "Uitsparing";
 "measure.addFloor" = "+ Vloer";
 "measure.choose" = "Werk kiezen";
 "measure.remove" = "Verwijderen";
@@ -585,7 +575,28 @@
 "photo.span" = "%1$@ tot %2$@";
 "photo.safety.watch" = "Let bij dit werk op %@.";
 "photo.safety.do" = "%1$@: %2$@";
-"offer.until.one" = "nog 1 dag, tot en met %@";
-"offer.until.days" = "nog %1$d dagen, tot en met %2$@";
 "customer.call" = "Bellen";
 "customer.message" = "Bericht";
+"welcome.title" = "Maten invoeren,\nofferte klaar.";
+"welcome.text" = "Metriva berekent oppervlakte, prijs en btw en zet ze in de offerte.";
+"welcome.local" = "Geen account. Uw klanten en facturen blijven op de iPhone.";
+"tape.legend" = "Lengte = bedrag";
+"tape.planned" = "nog niet verzonden, telt niet mee";
+"tape.due.today" = "vandaag te betalen";
+"tape.due.tomorrow" = "morgen te betalen";
+"tape.due.days" = "te betalen over %d dagen";
+"measure.minus" = "Aftrek";
+"measure.for" = "%1$@ voor %2$@";
+"measure.net" = "excl. btw";
+"measure.add.invoice" = "Op de factuur";
+"measure.add.offer" = "Op de offerte";
+"send.to" = "aan %@";
+"send.toEmail" = "Aan %@";
+"send.payBy" = "Te betalen tot %@";
+"send.more" = "en nog %d posten";
+"send.whole.invoice" = "Hele factuur bekijken";
+"send.whole.offer" = "Hele offerte bekijken";
+"send.whole.storno" = "Hele annuleringsfactuur bekijken";
+"paywall.line.free" = "Zonder abonnement: 3 documenten en 3 fotovoorstellen.";
+"paywall.perMonth.saves" = "%1$@ per maand, bespaart %2$@";
+"paywall.sample.tap" = "Mengkraan";

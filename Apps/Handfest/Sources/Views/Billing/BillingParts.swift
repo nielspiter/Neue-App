@@ -136,7 +136,7 @@ struct DocumentRow: View {
         case .draft: return number + " · " + T("row.draft")
         case .paid:
             if let last = doc.payments.map(\.date).max() {
-                return number + " · " + T("row.paidOn", last.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale)))
+                return number + " · " + T("row.paidOn", ScalePen.shortDate(last))
             }
             return number
         case .overdue:
@@ -155,9 +155,9 @@ struct DocumentRow: View {
             return number + " · " + T("status.cancelled")
         case .sent:
             if doc.kind == .offer, let due = doc.dueDate {
-                return number + " · " + T("row.validUntil", due.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale)))
+                return number + " · " + T("row.validUntil", ScalePen.shortDate(due))
             }
-            if let due = doc.dueDate { return number + " · " + T("row.dueOn", due.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale))) }
+            if let due = doc.dueDate { return number + " · " + T("row.dueOn", ScalePen.shortDate(due)) }
             return number
         }
     }

@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// „Auftrag im Verlauf“: die Arbeit als Titel, groß was der Kunde noch zahlen muss oder was noch abzurechnen ist, darunter
-/// der ganze Auftrag auf der senkrechten Tagesskala. Unten ein Hauptknopf, wenn etwas zu tun ist.
+/// der ganze Auftrag auf der senkrechten Skala. Unten ein Hauptknopf, wenn etwas zu tun ist.
 struct JobTimelineView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator

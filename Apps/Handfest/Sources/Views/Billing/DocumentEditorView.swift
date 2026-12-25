@@ -228,7 +228,7 @@ struct DocumentEditorView: View {
                 doc.wrappedValue.items.append(copy)
             }
         case .measure:
-            MeasureSheet(start: ScreenshotSupport.measurement) { item, remember in
+            MeasureSheet(start: ScreenshotSupport.measurement, kind: doc.wrappedValue.kind, customer: doc.wrappedValue.customer.name) { item, remember in
                 withAnimation(reduceMotion ? nil : .snappy) { doc.wrappedValue.items.append(item) }
                 if remember {
                     var saved = item
@@ -660,8 +660,7 @@ struct LineItemRow: View {
 
     private var detailLine: String {
         if item.unit == .lumpSum, item.quantityMilli == 1000 { return DocumentPDF.unitText(item.unit) + taxText }
-        let quantity: String = (Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)).unbroken
-        return T("item.qtyAt", quantity, item.unitPriceCents.euro.unbroken) + taxText
+        return T("item.qtyAt", item.quantityText, item.unitPriceCents.euro.unbroken) + taxText
     }
 
     /// Der Regelsatz versteht sich von selbst und steht unter den Positionen; nur Abweichungen stehen an der Zeile.

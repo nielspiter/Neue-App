@@ -1,6 +1,6 @@
 import Foundation
 
-/// Der Auftrag auf der senkrechten Tagesskala: jeder Schritt mit seinem Tag, dazwischen farbig, wann eine Rechnung im
+/// Der Auftrag auf der senkrechten Skala: jeder Schritt mit seinem Tag, dazwischen farbig, wann eine Rechnung im
 /// Zahlungsziel lief und wann sie überfällig war. Zum heutigen Tag steht, was jetzt fehlt. Ohne Oberfläche, damit
 /// getestet werden kann.
 struct JobSteps: Equatable {
@@ -164,12 +164,6 @@ struct OfferValidity: Equatable {
     var isExpired: Bool { daysLeft < 0 }
     /// Läuft in den nächsten sieben Tagen ab.
     var isSoon: Bool { (0...7).contains(daysLeft) }
-
-    /// Wie `text`, mit dem letzten gültigen Tag.
-    func text(until day: String) -> String {
-        if daysLeft <= 0 { return text }
-        return daysLeft == 1 ? T("offer.until.one", day) : T("offer.until.days", daysLeft, day)
-    }
 
     var text: String {
         if isExpired { return T("offer.state.expired") }

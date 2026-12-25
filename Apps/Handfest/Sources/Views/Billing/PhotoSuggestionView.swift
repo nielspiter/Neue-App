@@ -199,16 +199,18 @@ private struct SuggestionRow: View {
     let entry: PhotoItems.Suggestion
     /// Rechtes Ende des Maßstabs in Cent.
     let limit: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 8) {
             SideBySide(alignment: .firstTextBaseline) {
                 Text(entry.item.title.isEmpty ? T("item.untitled") : entry.item.title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
             } trailing: {
                 Text(entry.item.netCents.euro).font(.app(.body)).monospacedDigit().foregroundStyle(Palette.ink)
             }
-            EstimateScale(low: entry.low, value: entry.item.netCents, high: entry.high, limit: limit)
-            if entry.low < entry.high {
+            EstimateScale(low: entry.low, value: entry.item.netCents, high: entry.high, limit: limit, showsEnds: !isLarge)
+            if isLarge, entry.low < entry.high {
                 Text(T("photo.span", entry.low.wholeEuro, entry.high.wholeEuro))
                     .font(.app(.subheadline))
                     .monospacedDigit()
@@ -226,6 +228,10 @@ struct EstimateScale: View {
     let value: Int
     let high: Int
     let limit: Int
+    /// Die Beträge stehen unter den Enden der Spanne (bei sehr großer Schrift als Satz darunter).
+    var showsEnds = true
+
+    private var hasEnds: Bool { showsEnds && low < high }
 
     var body: some View {
         Canvas { context, size in
@@ -238,9 +244,29 @@ struct EstimateScale: View {
                 ScalePen.tick(context, x: x(index * step), y: 4, length: index % 5 == 0 ? 14 : 10, color: Palette.tick)
             }
             context.fill(Path(CGRect(x: x(value) - 1, y: 0, width: 2, height: 18)), with: .color(Palette.ink))
+            if hasEnds { drawEnds(context, from: x(low), to: x(high), width: size.width) }
         }
-        .frame(height: 18)
-        .accessibilityHidden(true)
+        .frame(height: hasEnds ? 38 : 18)
+        .accessibilityElement()
+        .accessibilityLabel(T("photo.span", low.wholeEuro, high.wholeEuro))
+        .accessibilityHidden(!hasEnds)
+    }
+
+    /// Liegen die Enden zu nah beieinander, stehen beide Beträge zusammen in der Mitte.
+    private func drawEnds(_ context: GraphicsContext, from start: CGFloat, to end: CGFloat, width: CGFloat) {
+        func draw(_ text: String, at x: CGFloat) {
+            let half = ScalePen.width(text, size: 13) / 2
+            let middle = min(max(x, half), width - half)
+            context.draw(Text(verbatim: text).font(.appFixed(13)).foregroundColor(Palette.muted), at: CGPoint(x: middle, y: 30), anchor: .center)
+        }
+        let texts = [low.wholeEuro, high.wholeEuro]
+        let room = texts.reduce(CGFloat(0)) { $0 + ScalePen.width($1, size: 13) } + 12
+        if end - start < room {
+            draw(texts.joined(separator: " – "), at: (start + end) / 2)
+        } else {
+            draw(texts[0], at: start)
+            draw(texts[1], at: end)
+        }
     }
 
     /// Ein Teilstrich in Cent: 1, 5, 10, 50, 100 € und so weiter, sodass die Striche mindestens 5 pt auseinander liegen.

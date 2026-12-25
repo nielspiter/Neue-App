@@ -249,7 +249,7 @@ struct CustomerDetailView: View {
         }
     }
 
-    /// Was dieser Kunde schuldet, als Zahl und auf derselben Tagesskala wie auf der Startseite.
+    /// Was dieser Kunde schuldet, als Zahl und am selben Maßband wie auf der Startseite.
     @ViewBuilder
     private func owed(_ docs: [BillingDocument]) -> some View {
         let outstanding = docs.filter { $0.kind != .offer && store.invoiceGroup(of: $0).countsAsOpen }
@@ -265,13 +265,26 @@ struct CustomerDetailView: View {
                 }
                 .padding(.horizontal, 20)
                 .accessibilityElement(children: .combine)
-                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) }, today: store.today) { ids in
-                    if let id = ids.first, let doc = store.document(id) { navigator.open(doc) }
+                let model = TapeModel(outstanding.map(TapeModel.Entry.init(due:)), today: store.today)
+                TapeList(model: model, today: store.today) { entry in
+                    if let doc = store.document(entry.id) { owedRow(doc) }
                 }
-                .padding(.top, 16)
+                .padding(.top, 20)
             }
             .padding(.top, 14)
         }
+    }
+
+    private func owedRow(_ doc: BillingDocument) -> some View {
+        let days = doc.dueDate.map { store.today.days(to: $0) }
+        let isLate = store.invoiceGroup(of: doc) == .overdue
+        return Button { navigator.open(doc) } label: {
+            TapeText(title: (doc.kind.title + " " + doc.number).unbroken, amount: doc.totals.dueCents.euro,
+                     details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: isLate ? .alert : .quiet)] } ?? [])
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
     }
 
     private func start(_ kind: DocumentKind, for customer: Customer) {

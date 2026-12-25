@@ -250,7 +250,6 @@
 "plan.step.3" = "Geld im Blick behalten";
 "plan.step.3.sub" = "Offen, überfällig, bezahlt: alles auf der ersten Seite";
 "plan.start" = "Los geht’s";
-"q.welcome.title" = "Vom Aufmaß zum Angebot, noch auf der Baustelle.";
 "q.trade.title" = "Welches Gewerk?";
 "q.trade.sub" = "Hilft bei Vorschlägen aus dem Foto";
 "q.trade.plumbing" = "Sanitär und Heizung";
@@ -338,9 +337,6 @@
 "item.addLong" = "Position hinzufügen";
 "item.photoSuggest" = "Positionen aus Foto vorschlagen";
 "item.qtyAt" = "%1$@ à %2$@";
-"send.headline" = "%1$@ an %2$@";
-"send.format.both" = "PDF und XRechnung (EN 16931)";
-"send.format.pdf" = "PDF";
 "send.advice.short" = "Steuerliche Fragen klärt Ihr Steuerberater.";
 "send.markSentLong" = "Schon verschickt? Als gesendet markieren";
 "send.missingItem" = "Fehlt: %@";
@@ -476,7 +472,6 @@
 "measure.length" = "Länge";
 "measure.wall" = "Wand";
 "measure.height" = "Höhe";
-"measure.deduction" = "Abzug für Tür oder Fenster";
 "measure.addWall" = "+ Wand";
 "measure.addLength" = "+ Strecke";
 "measure.addDeduction" = "+ Abzug";
@@ -484,7 +479,6 @@
 "measure.perUnit" = "%1$@ je %2$@";
 "measure.detail" = "Aufmaß: %@";
 "measure.hint" = "Maße eintragen";
-"measure.add" = "Übernehmen";
 "new.measure" = "Mit Aufmaß beginnen";
 "new.measure.sub" = "Länge × Höhe, fertig ist die Position";
 "paper.example" = "Beispiel";
@@ -505,10 +499,8 @@
 "more.defaults" = "Vorgaben für Rechnungen";
 "more.fact.missing" = "fehlt noch";
 "overview.andTax" = "Übersicht und Steuerberater";
-"paywall.title" = "Ohne Abo 3 Dokumente.\nMit Plus unbegrenzt.";
-"paywall.line.photos" = "Fotovorschläge: ohne Abo 3, mit Plus unbegrenzt";
-"paywall.line.measure" = "Aufmaß und E-Rechnung auch ohne Abo";
-"paywall.line.documents" = "Fertige Dokumente bleiben immer nutzbar";
+"paywall.title" = "Rechnungen und\nAngebote ohne Limit.";
+"paywall.line.photos" = "Auch Vorschläge aus Fotos, so oft Sie wollen.";
 "paywall.perMonth" = "%@ im Monat";
 "paywall.terms" = "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bei Apple kündbar bis 24 Stunden vor Ablauf.";
 "paywall.link.restore" = "Wiederherstellen";
@@ -516,7 +508,6 @@
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
 "start.firstInvoice" = "Ihre erste Rechnung";
 "scale.today" = "Heute";
-"scale.older" = "älter";
 "invoices.group.drafts" = "Noch nicht gesendet";
 "invoices.drafts.note" = "zählt noch nicht mit";
 "doc.open" = "Öffnen";
@@ -565,7 +556,6 @@
 "measure.floor" = "Boden";
 "measure.strip" = "Strecke";
 "measure.breadth" = "Breite";
-"measure.cutout" = "Aussparung";
 "measure.addFloor" = "+ Boden";
 "measure.choose" = "Leistung wählen";
 "measure.remove" = "Entfernen";
@@ -585,7 +575,28 @@
 "photo.span" = "%1$@ bis %2$@";
 "photo.safety.watch" = "Vorsicht bei dieser Arbeit: %@.";
 "photo.safety.do" = "%1$@: %2$@";
-"offer.until.one" = "noch 1 Tag, bis %@";
-"offer.until.days" = "noch %1$d Tage, bis %2$@";
 "customer.call" = "Anrufen";
 "customer.message" = "Nachricht";
+"welcome.title" = "Maße eintippen,\nAngebot fertig.";
+"welcome.text" = "Metriva rechnet Fläche, Preis und Steuer aus und trägt sie ins Angebot ein.";
+"welcome.local" = "Kein Konto. Ihre Kunden und Rechnungen bleiben auf dem iPhone.";
+"tape.legend" = "Länge = Betrag";
+"tape.planned" = "noch nicht gesendet, zählt nicht mit";
+"tape.due.today" = "heute fällig";
+"tape.due.tomorrow" = "morgen fällig";
+"tape.due.days" = "in %d Tagen fällig";
+"measure.minus" = "Abzug";
+"measure.for" = "%1$@ für %2$@";
+"measure.net" = "netto";
+"measure.add.invoice" = "In die Rechnung";
+"measure.add.offer" = "Ins Angebot";
+"send.to" = "an %@";
+"send.toEmail" = "An %@";
+"send.payBy" = "Zahlbar bis %@";
+"send.more" = "und %d weitere Positionen";
+"send.whole.invoice" = "Ganze Rechnung ansehen";
+"send.whole.offer" = "Ganzes Angebot ansehen";
+"send.whole.storno" = "Ganze Stornorechnung ansehen";
+"paywall.line.free" = "Ohne Abo: 3 Dokumente und 3 Fotovorschläge.";
+"paywall.perMonth.saves" = "%1$@ im Monat, spart %2$@";
+"paywall.sample.tap" = "Einhebelmischer";

@@ -86,7 +86,7 @@ E-Rechnung). Die App erzeugt zu jeder Rechnung auf Wunsch eine Datei nach EN 169
 | Bezahlt markieren, Teilzahlung/Anzahlung, Erinnerung | Abschlagsrechnung und Schlussrechnung (Handwerk) | Wochenabo |
 | PDF-Vorschau, Senden über das Teilen-Menü | Aussehen Handfest: Signal-Orange, Bernstein, kantige Knöpfe | |
 
-Umsetzung (Fassung „Tagesskala“, 25.12.2026): Der Kernablauf ist der des Leitbilds, die Gestalt ist eigen: Eine feine Skala zeigt,
+Umsetzung (Fassung „Maßband“, 25.12.2026): Der Kernablauf ist der des Leitbilds, die Gestalt ist eigen: Ein Maßband zeigt,
 wann das Geld kommt, was gemessen wurde und wie weit ein Auftrag ist. Bildschirme und Farben stehen in `APP.md`.
 
 ## 5. Offen

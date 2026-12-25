@@ -1,0 +1,50 @@
+import Foundation
+
+/// Der lesbare Auszug vor dem Senden: Empfänger, Positionen und Summen aus genau dem Dokument, das verschickt wird.
+/// Nur Anzeige; PDF und XRechnung entstehen unabhängig davon. Ohne Oberfläche, damit er getestet werden kann.
+struct SendExcerpt: Equatable {
+    struct Line: Equatable {
+        var title: String
+        /// Menge × Preis; leer bei einer einfachen Pauschale.
+        var detail: String
+        var cents: Int
+    }
+
+    /// So viele Positionen stehen da, bevor der Rest zusammengefasst wird.
+    static let limit = 4
+
+    let lines: [Line]
+    /// Positionen, die nur auf der ganzen Rechnung stehen (0 oder mindestens 2).
+    let hidden: Int
+    let sums: [DocumentSums.Row]
+    let total: DocumentSums.Row
+    /// Die große Zahl oben ist dann nicht einfach Netto plus Steuer und braucht ihren Namen.
+    let showsTotal: Bool
+
+    init(_ doc: BillingDocument) {
+        let all = doc.items.filter { !$0.isSuggestion }.map { item in
+            let isPlain = item.unit == .lumpSum && item.quantityMilli == 1000
+            return Line(title: item.title.isEmpty ? T("item.untitled") : item.title,
+                        detail: isPlain ? "" : item.quantityText + " × " + item.unitPriceCents.euro.unbroken, cents: item.netCents)
+        }
+        lines = all.count > Self.limit ? Array(all.prefix(Self.limit - 1)) : all
+        hidden = all.count - lines.count
+        let parts = DocumentSums(doc)
+        var rows = parts.head
+        if !parts.deductions.isEmpty {
+            let covered = parts.deductions.reduce(0) { $0 + $1.grossCents }
+            rows.append(DocumentSums.Row(title: T("sum.deductions"), cents: -covered))
+        }
+        sums = rows + parts.rest
+        total = parts.total
+        showsTotal = !parts.deductions.isEmpty || !parts.rest.isEmpty || parts.head.contains(where: \.strong) || doc.cancelsNumber != nil
+    }
+}
+
+extension LineItem {
+    /// „10,11 m²“, „2,5 Std.“: Flächen immer mit zwei Stellen. Nur für die Anzeige in der App.
+    var quantityText: String {
+        let number = unit == .squareMetre ? SiteMeasurement.metres(quantityMilli) : Input.text(milli: quantityMilli)
+        return (number + " " + DocumentPDF.unitText(unit)).unbroken
+    }
+}

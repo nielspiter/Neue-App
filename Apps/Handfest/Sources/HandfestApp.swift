@@ -21,7 +21,6 @@ struct HandfestApp: App {
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeSheet()))
             .font(.app(.body))
             .environment(\.locale, LanguageSettings.shared.locale)
         }

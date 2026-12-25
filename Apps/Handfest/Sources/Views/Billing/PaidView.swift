@@ -1,33 +1,33 @@
 import SwiftUI
 import PhotoCore
 
-/// Der beste Moment: „… hat bezahlt.“ Die Säule der Rechnung springt auf der Tagesskala vom Fälligkeitstag zum Zahltag.
-/// Darunter steht ehrlich, was noch offen ist.
+/// Der beste Moment: „… hat bezahlt.“ Der Rückstand am Maßband wird Limette und öffnet sich zum Block mit dem Betrag, vom
+/// Fälligkeitstag bis zum Zahltag. Darunter steht ehrlich, was noch offen ist und wann es kommt.
 struct PaidView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
+    @Environment(\.dynamicTypeSize) private var typeSize
     let moment: PaidMoment
+
+    /// So viele der nächsten Rechnungen stehen darunter; alle stehen auf der Startseite.
+    private static let shown = 3
 
     var body: some View {
         let doc = store.document(moment.id)
         FooterPage {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title(doc))
-                        .font(.app(.largeTitle, .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    BigAmount(text: moment.cents.euro).padding(.top, 10)
-                    if let doc {
-                        Text(doc.kind.title + " " + doc.number).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                    }
-                }
-                .padding(.horizontal, 20)
-                PaidHop(due: doc?.dueDate, moment: moment, open: store.outstandingEntries, today: store.today)
-                    .padding(.top, 24)
-                stillOpen.padding(.horizontal, 20).padding(.top, 20)
+                Text(title(doc))
+                    .font(.appSize(typeSize.isAccessibilitySize ? 34 : 46, .light, relativeTo: .largeTitle))
+                    .tracking(-1)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, 20)
+                PaidBlock(due: doc?.dueDate, moment: moment, number: doc.map { $0.kind.title + " " + $0.number } ?? "")
+                    .padding(.top, 44)
+                stillOpen
             }
-            .padding(.top, 40)
+            .padding(.top, 24)
         } footer: {
             VStack(spacing: 2) {
                 Button(T("common.done")) { close() }.buttonStyle(InkPillStyle())
@@ -53,23 +53,47 @@ struct PaidView: View {
         return T("paid.title", name)
     }
 
-    @ViewBuilder
+    // MARK: Was noch offen ist
+
+    /// Das Band läuft unter dem Zahltag weiter, mit den nächsten offenen Rechnungen. Schon Überfälliges steht im Satz.
     private var stillOpen: some View {
-        let open = store.outstandingInvoices
-        VStack(spacing: 0) {
-            Hairline()
-            if open.isEmpty {
-                Text(T("start.allPaid"))
-                    .font(.app(.body, .medium))
-                    .foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 63, alignment: .leading)
-            } else {
-                LedgerRow(title: T("paid.stillOpen"), subtitle: Self.countText(open.count, late: store.invoices(in: .overdue).count),
-                          amount: open.reduce(0) { $0 + $1.totals.dueCents }.euro, showsDivider: false)
-                    .accessibilityElement(children: .combine)
-            }
-            Hairline()
+        let open = store.outstandingEntries
+        let next = open.filter { entry in entry.due.map { moment.date.days(to: $0) >= 0 } ?? false }.prefix(Self.shown)
+        let isToday = store.today.days(to: moment.date) == 0
+        return TapeList(model: TapeModel(Array(next), today: moment.date), today: moment.date, showsLead: false,
+                        nowText: isToday ? nil : ScalePen.shortDate(moment.date)) { entry in
+            if let doc = store.document(entry.id) { nextRow(doc) }
+        } now: {
+            openSum(open)
         }
+    }
+
+    @ViewBuilder
+    private func openSum(_ open: [TapeModel.Entry]) -> some View {
+        if open.isEmpty {
+            Text(T("start.allPaid")).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                SideBySide(alignment: .firstTextBaseline) {
+                    Text(T("paid.stillOpen"))
+                } trailing: {
+                    Text(open.reduce(0) { $0 + $1.cents }.euro).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .font(.app(.body, .semibold))
+                .foregroundStyle(Palette.ink)
+                Text(Self.countText(open.count, late: store.invoices(in: .overdue).count))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func nextRow(_ doc: BillingDocument) -> some View {
+        let days = doc.dueDate.map { store.today.days(to: $0) }
+        return TapeText(title: doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name, amount: doc.totals.dueCents.euro,
+                        details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: $0 < 0 ? .alert : .quiet)] } ?? [])
+            .accessibilityElement(children: .combine)
     }
 
     static func countText(_ count: Int, late: Int) -> String {
@@ -79,228 +103,133 @@ struct PaidView: View {
     }
 }
 
-/// Der Sprung als Zeichnung: gestrichelt der Fälligkeitstag, Limette das eingegangene Geld, daneben, was noch kommt.
-private struct PaidHop: View {
+/// Der bezahlte Zeitraum: am Band vom Fälligkeitstag bis zum Zahltag, daneben, wie pünktlich, wie viel und welche Rechnung.
+private struct PaidBlock: View {
     let due: Date?
     let moment: PaidMoment
-    let open: [DayScaleModel.Entry]
-    let today: Date
+    let number: String
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hop: CGFloat = 0
-    @State private var check: CGFloat = 0
+    /// 0: noch rot am Band, 1: der Rückstand ist Limette.
+    @State private var turned: CGFloat = 0
+    /// Der Block hat sich nach rechts geöffnet.
+    @State private var isOpen = false
+    @State private var isChecked = false
+
+    /// Der Block beginnt ein Stück über dem Strich des Fälligkeitstags, damit das Datum darauf Platz hat.
+    private static let above: CGFloat = 22
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let model = PaidHopModel(due: due, paid: moment.date)
-        PaidHopDrawing(model: model, cents: moment.cents, paidDay: moment.date, dueDay: due, open: open,
-                       isToday: today.days(to: moment.date) == 0, isLarge: typeSize.isAccessibilitySize,
-                       hop: reduceMotion ? 1 : hop, check: reduceMotion ? 1 : check)
-            .frame(height: typeSize.isAccessibilitySize ? 288 : 272)
-            .opacity(reduceMotion ? Double(check) : 1)
-            .accessibilityElement()
-            .accessibilityLabel(model.text)
+        let span = PaidSpan(due: due, paid: moment.date)
+        content(span)
+            .padding(.leading, Tape.text(isLarge))
+            .padding(.trailing, Tape.margin)
+            .padding(.bottom, isLarge ? 44 : 20)
+            .frame(maxWidth: .infinity, minHeight: Self.above + span.height, alignment: .topLeading)
+            .background(alignment: .leading) { strip(span).frame(width: Tape.band(isLarge)) }
+            .background {
+                Palette.lime.scaleEffect(x: isOpen || reduceMotion ? 1 : 0, anchor: .leading)
+            }
+            .opacity(reduceMotion && !isChecked ? 0 : 1)
+            .accessibilityElement(children: .combine)
             .task { await play() }
+    }
+
+    private func content(_ span: PaidSpan) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(span.text).font(.app(.body, .medium)).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                check
+            }
+            .padding(.top, isLarge ? 16 : 11)
+            Spacer(minLength: isLarge ? 12 : 16)
+            Text(moment.cents.euro)
+                .font(.appFixed(isLarge ? 64 : 58, .light))
+                .tracking(-1.5)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.leading, -3)
+            if !number.isEmpty {
+                Text(number).font(.app(.subheadline)).monospacedDigit().padding(.top, 4)
+            }
+        }
+        .foregroundStyle(Palette.onLime)
+        .opacity(isOpen || reduceMotion ? 1 : 0)
+    }
+
+    private var check: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 18, weight: .bold))
+            .foregroundStyle(Palette.lime)
+            .frame(width: 40, height: 40)
+            .background(Palette.onLime, in: Circle())
+            .scaleEffect(isChecked || reduceMotion ? 1 : 0.4)
+            .opacity(isChecked ? 1 : 0)
+            .accessibilityHidden(true)
+    }
+
+    /// Das Stück Band: erst wie auf der Startseite mit rotem Rückstand, dann von oben nach unten Limette.
+    private func strip(_ span: PaidSpan) -> some View {
+        PaidStrip(span: span, due: due, above: Self.above, isLarge: isLarge, turned: reduceMotion ? 1 : turned)
+            .accessibilityHidden(true)
     }
 
     @MainActor
     private func play() async {
+        guard !isChecked else { return }
         guard !reduceMotion else {
-            withAnimation(.easeOut(duration: 0.25)) { check = 1 }
+            withAnimation(.easeOut(duration: 0.25)) { isChecked = true }
             Haptics.success()
             return
         }
         try? await Task.sleep(for: .seconds(0.35))
-        withAnimation(.easeInOut(duration: 0.5)) { hop = 1 }
+        withAnimation(.easeInOut(duration: 0.5)) { turned = 1 }
         try? await Task.sleep(for: .seconds(0.5))
-        withAnimation(.easeOut(duration: 0.25)) { check = 1 }
+        withAnimation(.easeOut(duration: 0.25)) { isOpen = true }
+        try? await Task.sleep(for: .seconds(0.25))
+        withAnimation(.snappy(duration: 0.25)) { isChecked = true }
         Haptics.success()
     }
 }
 
-private struct PaidHopDrawing: View, Animatable {
-    let model: PaidHopModel
-    let cents: Int
-    let paidDay: Date
-    let dueDay: Date?
-    let open: [DayScaleModel.Entry]
-    let isToday: Bool
+private struct PaidStrip: View, Animatable {
+    let span: PaidSpan
+    let due: Date?
+    let above: CGFloat
     let isLarge: Bool
-    var hop: CGFloat
-    var check: CGFloat
+    var turned: CGFloat
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(hop, check) }
-        set {
-            hop = newValue.first
-            check = newValue.second
-        }
+    var animatableData: CGFloat {
+        get { turned }
+        set { turned = newValue }
     }
-
-    private static let base: CGFloat = 208
-    private static let tick: CGFloat = 10
-    private static let paidX: CGFloat = 174
-    private static let bottom: CGFloat = base - 6
-    private var labelSize: CGFloat { isLarge ? 21 : 14 }
-    private var dateSize: CGFloat { isLarge ? 19 : 13 }
-    private func x(_ day: Int) -> CGFloat { Self.paidX + CGFloat(day) * 14 }
-
-    /// Offene Rechnungen, gezählt ab dem Zahltag; was links nicht mehr aufs Bild passt, bleibt weg.
-    private var others: DayScaleModel {
-        let shown = open.filter { entry in entry.due.map { paidDay.days(to: $0) > -11 } ?? true }
-        return DayScaleModel(shown, today: paidDay, firstDay: -11)
-    }
-
-    private func height(_ cents: Int, of largest: Int) -> CGFloat { max(10, CGFloat(cents) / CGFloat(max(1, largest)) * 104) }
 
     var body: some View {
         Canvas { context, size in
-            let others = self.others
-            let largest = max(cents, others.bars.map(\.cents).max() ?? 0)
-            let column = height(cents, of: largest)
-            drawRuler(context, size: size, end: others.lastDueDay)
-            drawOthers(context, others, largest: largest, column: column)
-            if model.late != 0 { drawOrigin(context, column: column) }
-            drawPaid(context, column: column)
-            drawText(context, size: size, column: column)
-            drawCapsule(context)
-        }
-    }
-
-    private func drawRuler(_ context: GraphicsContext, size: CGSize, end: Int) {
-        if end > 0 {
-            context.fill(Path(CGRect(x: x(0), y: Self.base, width: x(end) - x(0), height: Self.tick)), with: .color(Palette.term))
-        }
-        let first = -Int((Self.paidX - 6) / 14)
-        let last = Int((size.width - Self.paidX) / 14)
-        // Gestaucht: In der Mitte zwischen beiden Tagen fehlt ein Stück, dort steht „⋯“.
-        let gap = model.isSqueezed ? model.originDay / 2 : nil
-        for day in first...max(first, last) {
-            if let gap, abs(day - gap) <= 1 { continue }
-            let date = Calendar.current.date(byAdding: .day, value: day, to: paidDay) ?? paidDay
-            // Jenseits der Lücke gelten andere Tage; dort nur gleichmäßige Striche.
-            let isMonday = gap == nil && Calendar.current.component(.weekday, from: date) == 2
-            let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnTerm : Palette.tick
-            // Ein langer Strich trägt immer sein Datum: ein Montag, der Platz hat, oder der Fälligkeitstag.
-            let isNamed = isMonday && drawDate(context, ScalePen.shortDate(date), day: day, size: size)
-            let isOrigin = model.late != 0 && day == model.originDay
-            ScalePen.tick(context, x: x(day), y: Self.base, length: Self.tick + (isNamed || isOrigin ? 6 : 0), color: color)
-        }
-        if let gap {
-            context.draw(Text(verbatim: "⋯").font(.appFixed(16)).foregroundColor(Palette.muted), at: CGPoint(x: x(gap), y: Self.base + 5), anchor: .center)
-        }
-    }
-
-    /// Unter den Daten, damit kein Montag neben „Heute“ fehlt.
-    private var capsule: CGRect {
-        let text = isToday ? T("scale.today") : ScalePen.shortDate(paidDay)
-        let width = max(54, ScalePen.width(text, size: labelSize, weight: .semibold) + 18)
-        return CGRect(x: Self.paidX - width / 2, y: dateY + dateSize / 2 + 7, width: width, height: isLarge ? 32 : 24)
-    }
-
-    private var dateY: CGFloat { Self.base + Self.tick + 9 + dateSize / 2 }
-
-    /// Platz eines Datums unter der Achse, neben dem Strich des Zahltags.
-    private func dateRect(_ text: String, day: Int) -> CGRect {
-        let width = ScalePen.width(text, size: dateSize)
-        let middle = ScalePen.beside(x(day), half: width / 2, line: Self.paidX)
-        return CGRect(x: max(6, middle - width / 2), y: dateY - dateSize / 2, width: width, height: dateSize)
-    }
-
-    private var originLabel: CGRect {
-        guard model.late != 0, let dueDay else { return .null }
-        return dateRect(ScalePen.shortDate(dueDay), day: model.originDay)
-    }
-
-    /// Schreibt das Datum, wenn dafür Platz ist.
-    private func drawDate(_ context: GraphicsContext, _ text: String, day: Int, size: CGSize) -> Bool {
-        let rect = dateRect(text, day: day)
-        // Heute steht schon in der Kapsel, der Fälligkeitstag schon an seiner Säule.
-        guard day != 0, rect.maxX < size.width - 4, !rect.insetBy(dx: -6, dy: 0).intersects(originLabel) else { return false }
-        guard x(day) - rect.width / 2 > 4 else { return false }
-        context.draw(Text(text).font(.appFixed(dateSize)).foregroundColor(Palette.muted), at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
-        return true
-    }
-
-    private func drawCapsule(_ context: GraphicsContext) {
-        ScalePen.today(context, x: Self.paidX, from: Self.base, capsule: capsule,
-                       text: isToday ? T("scale.today") : ScalePen.shortDate(paidDay), size: labelSize)
-    }
-
-    private func drawOthers(_ context: GraphicsContext, _ others: DayScaleModel, largest: Int, column: CGFloat) {
-        var rects: [CGRect] = []
-        for bar in others.bars {
-            let tall = height(bar.cents, of: largest)
-            let rect = CGRect(x: x(bar.day) - 7, y: Self.bottom - tall, width: 14, height: tall)
-            // Am Zahltag selbst fällig: Die Säule stünde hinter dem eingegangenen Geld; ihr Betrag steht unten in der Zeile.
-            if bar.day != 0 {
-                context.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(bar.isOverdue ? Palette.alert : Palette.ink))
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band))
+            let length = size.height - above
+            if span.late > 0 {
+                let late = CGRect(x: size.width - Tape.late, y: above, width: Tape.late, height: length)
+                context.fill(Path(late), with: .color(Palette.alert))
             }
-            let width = ScalePen.width(bar.cents.wholeEuro, size: labelSize, weight: .medium)
-            rects.append(CGRect(x: rect.midX - width / 2, y: rect.minY - labelSize - 5, width: width, height: labelSize + 3))
+            context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * turned)), with: .color(Palette.lime))
+            guard span.late > 0, let due else { return }
+            if span.isSqueezed {
+                TapePen.gap(context, x: size.width / 2, y: above + length / 2, color: Palette.onLime)
+            } else {
+                for day in 1..<max(1, span.late) {
+                    TapePen.day(context, y: above + CGFloat(day) * length / CGFloat(span.late), width: size.width,
+                                isMonday: TapePen.isMonday(due, plus: day), color: Palette.tickOnLime)
+                }
+            }
+            if !isLarge {
+                let date = Text(ScalePen.shortDate(due)).font(.appFixed(15, .semibold)).foregroundColor(turned > 0.1 ? Palette.onLime : Palette.alert)
+                context.draw(date, at: CGPoint(x: Tape.margin, y: above), anchor: .leading)
+            }
         }
-        let fixed = CGRect(x: Self.paidX - 14, y: Self.bottom - column - 30, width: 28, height: column + 30)
-        let labels = DayScaleModel.labels(rects, cents: others.bars.map(\.cents), fixed: fixed, raises: false)
-        for (bar, place) in zip(others.bars, labels) where bar.day != 0 {
-            guard let place else { continue }
-            let text = Text(bar.cents.wholeEuro).font(.appFixed(labelSize, .medium)).foregroundColor(bar.isOverdue ? Palette.alert : Palette.ink)
-            context.draw(text, at: CGPoint(x: place.midX, y: place.midY), anchor: .center)
-        }
-    }
-
-    private func drawOrigin(_ context: GraphicsContext, column: CGFloat) {
-        let rect = CGRect(x: x(model.originDay) - 10, y: Self.bottom - column, width: 20, height: column)
-        context.stroke(Path(roundedRect: rect, cornerRadius: 6), with: .color(Palette.faint), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-        guard let dueDay else { return }
-        context.draw(Text(ScalePen.shortDate(dueDay)).font(.appFixed(dateSize)).foregroundColor(Palette.muted),
-                     at: CGPoint(x: originLabel.midX, y: originLabel.midY), anchor: .center)
-    }
-
-    private func drawPaid(_ context: GraphicsContext, column: CGFloat) {
-        let start = model.late == 0 ? Self.paidX : x(model.originDay)
-        let position = start + (Self.paidX - start) * hop
-        let lift = model.late == 0 ? 0 : 4 * 34 * hop * (1 - hop)
-        let rect = CGRect(x: position - 10, y: Self.bottom - column - lift, width: 20, height: column)
-        let color = hop >= 1 ? Palette.lime : (model.late > 0 ? Palette.alert : Palette.ink)
-        context.fill(Path(roundedRect: rect, cornerRadius: 6), with: .color(color))
-        var mark = Path()
-        let y = Self.bottom - column - 14
-        mark.move(to: CGPoint(x: Self.paidX - 7, y: y))
-        mark.addLine(to: CGPoint(x: Self.paidX - 2, y: y + 5))
-        mark.addLine(to: CGPoint(x: Self.paidX + 8, y: y - 6))
-        context.stroke(mark.trimmedPath(from: 0, to: check), with: .color(Palette.ink), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-    }
-
-    /// Der Bogen vom Fälligkeitstag zum Zahltag mit offener Spitze, darüber wie viele Tage dazwischen liegen.
-    private func drawText(_ context: GraphicsContext, size: CGSize, column: CGFloat) {
-        let top = Self.bottom - column
-        var middle = Self.paidX
-        var y = top - 38
-        if model.late != 0 {
-            let from = CGPoint(x: x(model.originDay), y: top - 8)
-            // Die Spitze endet deutlich über dem Haken auf der Säule.
-            let to = CGPoint(x: Self.paidX, y: top - 36)
-            let control = CGPoint(x: (from.x + to.x) / 2, y: top - 78)
-            var arc = Path()
-            arc.move(to: from)
-            arc.addQuadCurve(to: to, control: control)
-            context.stroke(arc.trimmedPath(from: 0, to: hop), with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
-            if hop >= 1 { drawTip(context, at: to, from: control) }
-            middle = control.x
-            y = top - 67
-        }
-        let width = ScalePen.width(model.text, size: labelSize + 1)
-        middle = min(max(middle, 20 + width / 2), max(20 + width / 2, size.width - 20 - width / 2))
-        let text = Text(model.text).font(.appFixed(labelSize + 1)).foregroundColor(Palette.muted)
-        context.draw(text, at: CGPoint(x: middle, y: max(labelSize * 0.7, y)), anchor: .center)
-    }
-
-    private func drawTip(_ context: GraphicsContext, at end: CGPoint, from control: CGPoint) {
-        let angle = atan2(end.y - control.y, end.x - control.x)
-        var tip = Path()
-        for side in [CGFloat.pi * 0.8, -CGFloat.pi * 0.8] {
-            tip.move(to: end)
-            tip.addLine(to: CGPoint(x: end.x + cos(angle + side) * 9, y: end.y + sin(angle + side) * 9))
-        }
-        context.stroke(tip, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1.7, lineCap: .round))
     }
 }

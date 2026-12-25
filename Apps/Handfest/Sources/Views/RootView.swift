@@ -173,13 +173,15 @@ enum ScreenshotSupport {
         // Bei jedem Bildschirmfoto neu anlegen, damit die Beispiel-Positionen in der Sprache des Fotos erscheinen
         // (sonst bleiben die Daten aus dem ersten Foto, z. B. englisch, für alle Sprachen gespeichert).
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
-        // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten.
+        // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten,
+        // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige.
         switch UserDefaults.standard.string(forKey: "seedSet") {
         case "empty":
             var data = BillingData()
             data.company = SampleData.company
             store.replaceAll(with: data)
         case "paywall": store.replaceAll(with: SampleData.starter())
+        case "dense": store.replaceAll(with: SampleData.dense())
         default: store.replaceAll(with: SampleData.make())
         }
     }
@@ -379,6 +381,28 @@ enum SampleData {
         tileArticle.measurement = nil
         tileArticle.quantityMilli = 1000
         data.articles = [tileArticle, labour(1000), travel, tap()].map { Article(item: $0) }
+        return data
+    }
+
+    /// Die schwierigen Fälle am Maßband: 62 und 3 Tage überfällig, drei Rechnungen am selben Tag, die nächste einen Tag später.
+    static func dense(today: Date = .now) -> BillingData {
+        let make = Maker(today: today)
+        let lenz = party("Lenz Immobilien", "Lindenallee 40", "34119", email: "post@lenz-immobilien.example")
+        let kita = party("Kita Sonnenhang", "Am Hang 8", "34121", email: "leitung@kita-sonnenhang.example")
+        let wagner = party("Petra Wagner", "Bergstraße 22", "34128")
+        let drusel = party("Hotel Drusel", "Druseltalstraße 90", "34131", email: "technik@hotel-drusel.example")
+        let brenner = party("Autohaus Brenner", "Leipziger Straße 210", "34123", email: "buero@autohaus-brenner.example")
+        var data = BillingData()
+        data.company = company
+        data.documents = [
+            make.invoice(29, brenner, [labour(10_000), tap()], issued: -76),
+            make.invoice(41, lenz, [labour(2500), travel, tiles(wall(4_800, 2_500))], issued: -17),
+            make.invoice(43, kita, [labour(2500), travel, tap()], issued: -13),
+            make.invoice(44, wagner, [labour(2500), travel, tiles(wall(4_200, 2_000))], issued: -13),
+            make.invoice(45, drusel, [labour(7000), travel], issued: -13),
+            make.invoice(46, brenner, [labour(4000), travel], issued: -12)
+        ]
+        data.customers = [lenz, kita, wagner, drusel, brenner].map { Customer(party: $0) }
         return data
     }
 

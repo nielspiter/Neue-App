@@ -4,7 +4,7 @@ import PhotoCore
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 /// Metriva (intern Handfest): Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
 enum AppRecipe {
-    /// Farben der Fassung „Tagesskala“ (hell/dunkel). Nur hier ändern. Limette heißt nur zweierlei: gemessen (Fläche)
+    /// Farben der Fassung „Maßband“ (hell/dunkel). Nur hier ändern. Limette heißt nur zweierlei: gemessen (Fläche)
     /// oder bezahlt. Laufende Fristen sind grau, Überfälliges rot. Limette steht nie auf Knöpfen, Schaltern oder als Schrift.
     enum Palette {
         static let canvas = dyn(0xFFFFFF, 0x0B0B0F)
@@ -16,6 +16,9 @@ enum AppRecipe {
         static let muted = dyn(0x5F6672, 0x9CA3AF)
         static let faint = dyn(0xA1A7B0, 0x6B7280)
         static let line = dyn(0xE8EAEE, 0x26282E)
+        /// Das Maßband links neben den Fälligkeiten und seine Tagesstriche.
+        static let band = dyn(0xEEF0F3, 0x1C1E24)
+        static let bandTick = dyn(0x8A919C, 0x6B7280)
         /// Teilstriche, Rand kleiner Knöpfe, Linie unter Feldern.
         static let tick = dyn(0xB9BEC7, 0x4B4F58)
         static let lime = dyn(0xA3E635, 0xA3E635)
@@ -142,11 +145,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"),
-                // Das Bild (`WelcomeSheet`) zeigt das Ergebnis; mehr braucht die erste Seite nicht.
-                kind: .info(systemImage: "ruler", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "trade", title: T("q.trade.title"), subtitle: T("q.trade.sub"),
                 kind: .choice([

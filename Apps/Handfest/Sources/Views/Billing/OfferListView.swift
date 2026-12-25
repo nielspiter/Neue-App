@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Angebote“: oben die Summe der Angebote, auf die der Betrieb wartet, darunter genau diese mit ihrer
-/// Gültigkeit auf einer gemeinsamen Zeitachse.
+/// Bereich „Angebote“: oben die Summe der Angebote, auf die der Betrieb wartet, darunter genau diese am
+/// Maßband, jedes an dem Tag, an dem es abläuft.
 /// Dann „Zugesagt“ (daraus wird die Rechnung), Entwürfe und Erledigtes. Beim Suchen eine flache Liste mit Zustand.
 struct OfferListView: View {
     @Environment(BillingStore.self) private var store
@@ -58,7 +58,7 @@ struct OfferListView: View {
         if isSearching { SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8) }
         if search.isEmpty {
             summary
-            ForEach(Group.allCases) { group in section(group) }
+            ForEach(Group.allCases.filter { $0 != .waiting }) { group in section(group) }
         } else {
             found
         }
@@ -92,10 +92,11 @@ struct OfferListView: View {
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 BigAmount(text: waiting.reduce(0) { $0 + $1.totals.grossCents }.euro)
-                Text(T("offers.waitingSum")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                TapeCaption(text: T("offers.waitingSum"), showsLegend: waiting.count > 1)
             }
             .padding(.top, 6)
             .accessibilityElement(children: .combine)
+            waitingTape(waiting)
         }
     }
 
@@ -106,12 +107,10 @@ struct OfferListView: View {
         let docs = self.docs(in: group)
         if !docs.isEmpty {
             GroupTitle(title: group.title)
-            let axis = OfferAxis(docs.map { OfferAxis.span(of: $0, today: store.today) })
-            if group == .waiting { OfferRuler(axis: axis, today: store.today).padding(.top, 14) }
             ForEach(docs) { doc in
                 let isLast = doc.id == docs.last?.id
                 switch group {
-                case .waiting: waitingRow(doc, axis: axis, isLast: isLast)
+                case .waiting: EmptyView()  // stehen am Maßband
                 case .accepted: acceptedRow(doc, isLast: isLast)
                 case .drafts: plainRow(doc, subtitle: work(doc), color: Palette.muted, isLast: isLast)
                 case .done: plainRow(doc, subtitle: doneText(doc), color: Palette.muted, isLast: isLast)
@@ -137,27 +136,32 @@ struct OfferListView: View {
         .buttonStyle(.plain)
     }
 
-    /// Unter Name und Betrag die Gültigkeit, für alle Angebote auf derselben Achse.
-    private func waitingRow(_ doc: BillingDocument, axis: OfferAxis, isLast: Bool) -> some View {
+    /// Angebote laufen Wochen: 8 Punkte je Tag, bis 30 Tage am Stück. Abgelaufenes ist grau, nicht rot: Hier schuldet niemand etwas.
+    private func waitingTape(_ docs: [BillingDocument]) -> some View {
+        let entries = docs.map { TapeModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.grossCents) }
+        return TapeList(model: TapeModel(entries, today: store.today, pace: 8, longest: 30), today: store.today, showsLate: false) { entry in
+            if let doc = store.document(entry.id) { waitingRow(doc) }
+        }
+        .padding(.horizontal, -20)
+        .padding(.top, 20)
+    }
+
+    private func waitingRow(_ doc: BillingDocument) -> some View {
         NavigationLink(value: DocRoute(id: doc.id)) {
-            VStack(alignment: .leading, spacing: 0) {
-                LedgerRow(title: name(doc), subtitle: work(doc), amount: doc.totals.grossCents.euro, showsDivider: false)
-                if let end = doc.dueDate {
-                    let validity = OfferValidity(end: end, today: store.today)
-                    OfferStrip(axis: axis, span: OfferAxis.span(of: doc, today: store.today), isSoon: validity.isSoon)
-                    Text(validity.text(until: ScalePen.shortDate(end)))
-                        .font(.app(.subheadline, validity.isSoon ? .semibold : .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(validity.isExpired ? Palette.alert : (validity.isSoon ? Palette.ink : Palette.muted))
-                        .padding(.top, 5)
-                        .padding(.bottom, 13)
-                }
-                if !isLast { Hairline() }
-            }
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
+            TapeText(title: name(doc), amount: doc.totals.grossCents.euro, details: waitingDetails(doc))
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
+    }
+
+    private func waitingDetails(_ doc: BillingDocument) -> [TapeText.Detail] {
+        var details = [TapeText.Detail(text: work(doc))]
+        if let end = doc.dueDate {
+            let validity = OfferValidity(end: end, today: store.today)
+            details.append(TapeText.Detail(text: validity.text, tone: validity.isExpired ? .alert : (validity.isSoon ? .strong : .quiet)))
+        }
+        return details
     }
 
     /// Zugesagt: Der Betrag ist, was noch zu berechnen ist. Tippen öffnet den Auftrag oder das Angebot, der Knopf die Rechnung.
@@ -178,7 +182,8 @@ struct OfferListView: View {
                 if let invoice = store.convertToInvoice(doc.id) { navigator.open(invoice) }
             }
             .buttonStyle(OutlinePillStyle())
-            .padding(.bottom, 14)
+            .padding(.top, 4)
+            .padding(.bottom, 16)
             if !isLast { Hairline() }
         }
     }

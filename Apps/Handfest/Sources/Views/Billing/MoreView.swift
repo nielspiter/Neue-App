@@ -106,7 +106,7 @@ private struct LetterheadCard: View {
             VStack(alignment: .leading, spacing: 7) {
                 fact(T("more.grid.taxNumber"), party.taxNumber)
                 fact(T("more.grid.vatID"), party.vatID)
-                fact("IBAN", company.iban)
+                fact("IBAN", company.iban.inGroupsOfFour)
             }
         }
         .padding(20)

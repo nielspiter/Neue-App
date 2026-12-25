@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Die Skizze zum Aufmaß, maßstäblich: Wände in Limette, Abzüge ausgespart, links und unten die Skala (ein Strich = 10 cm).
-/// Das Ergebnis steht in der Wand; passt es nicht hinein, darüber.
+/// Das Ergebnis steht in der Wand; passt es nicht hinein, daneben oder darüber. Die genauen Maße stehen in
+/// den Feldern, an der Skala nur ganze Meter.
 struct WallSketch: View {
     /// Breite und Höhe in Metern.
     let walls: [CGSize]
@@ -52,14 +53,14 @@ struct WallSketch: View {
     private func drawArea(_ context: GraphicsContext, size: CGSize) {
         let isExample = walls.isEmpty
         let shown = isExample ? [CGSize(width: 4.8, height: 2.5)] : walls
-        let left: CGFloat = isLarge ? 74 : 58
-        let top: CGFloat = isLarge ? 34 : 29
-        let below: CGFloat = 50
+        let left: CGFloat = isLarge ? 54 : 46
+        let top: CGFloat = 22
+        let below: CGFloat = 46
         let gaps = CGFloat(shown.count - 1) * Self.gap
         let total = shown.reduce(CGFloat(0)) { $0 + $1.width }
         let tallest = shown.map(\.height).max() ?? 1
         guard total > 0, tallest > 0, size.width > left + 60 + gaps, size.height > top + below + 10 else { return }
-        let free = size.width - left - 25
+        let free = size.width - left - 20
         let scale = min((free - gaps) / total, (size.height - top - below) / tallest)
         let width = total * scale + gaps
         let startX = left + (free - width) / 2
@@ -81,11 +82,8 @@ struct WallSketch: View {
         }
         if !isExample {
             holes = place(openings, in: rects, scale: scale)
-            for (hole, opening) in zip(holes, openings) {
-                context.fill(Path(hole), with: .color(background))
-                drawDeduction(context, in: hole, opening: opening, wall: rects.first { $0.intersects(hole) } ?? hole)
-            }
-            drawResult(context, walls: rects, holes: holes)
+            for hole in holes { drawDeduction(context, in: hole) }
+            drawResult(context, walls: rects, holes: holes, canvas: size)
         }
         drawScales(context, walls: rects, sizes: shown, scale: scale, floor: floor, canvasWidth: size.width, showsNumbers: !isExample)
     }
@@ -106,41 +104,43 @@ struct WallSketch: View {
         }
     }
 
-    /// „− 1,89 m²“ in einer Zeile: in der Öffnung, ist sie zu schmal, in der Wand darüber; sonst gar nicht.
-    private func drawDeduction(_ context: GraphicsContext, in hole: CGRect, opening: CGSize, wall: CGRect) {
-        let milli = Money.roundDiv(Int((opening.width * 1000).rounded()) * Int((opening.height * 1000).rounded()), 10_000) * 10
-        let text = "−\u{00A0}" + Self.quantity(milli) + "\u{00A0}" + unit
-        let sizes: [CGFloat] = isLarge ? [20, 17] : [15, 14, 13]
-        if let size = sizes.first(where: { ScalePen.width(text, size: $0) + 4 <= hole.width && $0 * 1.4 <= hole.height }) {
-            context.draw(Text(verbatim: text).font(.appFixed(size)).foregroundColor(Palette.muted), at: CGPoint(x: hole.midX, y: hole.midY), anchor: .center)
-            return
-        }
-        let size: CGFloat = isLarge ? 17 : 13
-        let half = ScalePen.width(text, size: size) / 2
-        guard hole.minY - wall.minY >= size + 4, half * 2 + 8 <= wall.width else { return }
-        let x = min(max(hole.midX, wall.minX + half + 4), wall.maxX - half - 4)
-        context.draw(Text(verbatim: text).font(.appFixed(size)).foregroundColor(Palette.onLime), at: CGPoint(x: x, y: hole.minY - size * 0.7), anchor: .center)
+    /// Gestrichelt mit dem Wort „Abzug“: Die Größe stimmt, die Lage in der Wand ist nicht gemessen.
+    private func drawDeduction(_ context: GraphicsContext, in hole: CGRect) {
+        context.fill(Path(hole), with: .color(background))
+        context.stroke(Path(hole.insetBy(dx: 0.6, dy: 0.6)), with: .color(Palette.bandTick), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+        let word = T("measure.minus")
+        guard ScalePen.width(word, size: labelSize) + 6 <= hole.width, labelSize * 1.4 <= hole.height else { return }
+        context.draw(number(word), at: CGPoint(x: hole.midX, y: hole.midY), anchor: .center)
     }
 
     /// Das Ergebnis steht im freien Teil links der Öffnungen, so groß, wie es dort passt.
-    private func drawResult(_ context: GraphicsContext, walls: [CGRect], holes: [CGRect]) {
+    private func drawResult(_ context: GraphicsContext, walls: [CGRect], holes: [CGRect], canvas: CGSize) {
         guard let result else { return }
         let spaces = walls.map { wall -> CGRect in
             let edge = holes.filter { $0.intersects(wall) }.map(\.minX).min() ?? wall.maxX
             return CGRect(x: wall.minX, y: wall.minY, width: edge - wall.minX, height: wall.height)
         }
         guard let best = spaces.max(by: { $0.width < $1.width }), let last = walls.last, let first = walls.first else { return }
-        let sizes: [CGFloat] = isLarge ? [50, 40, 30] : [52, 42, 32, 24]
+        let sizes: [CGFloat] = isLarge ? [64, 52, 40, 30] : [64, 52, 42, 32, 24]
         for size in sizes {
             let text = resultText(result, size: size, color: Palette.onLime)
             let measured = context.resolve(text).measure(in: CGSize(width: 2000, height: 200))
-            if measured.width + 16 <= best.width, size * 1.05 <= best.height {
-                context.draw(text, at: CGPoint(x: best.midX, y: best.midY), anchor: .center)
+            if measured.width + 28 <= best.width, size * 1.05 <= best.height {
+                context.draw(text, at: CGPoint(x: best.minX + 16, y: best.midY), anchor: .leading)
                 return
             }
         }
-        let top = min(first.minY, last.minY)
-        context.draw(resultText(result, size: 22, color: Palette.ink), at: CGPoint(x: last.maxX, y: top - 4), anchor: .bottomTrailing)
+        // Schmal und hoch: rechts daneben ist Platz. Lang und flach: darüber.
+        for size in [CGFloat(42), 28] {
+            let text = resultText(result, size: size, color: Palette.ink)
+            let measured = context.resolve(text).measure(in: CGSize(width: 2000, height: 200))
+            if last.maxX + 14 + measured.width <= canvas.width - 12 {
+                context.draw(text, at: CGPoint(x: last.maxX + 14, y: last.midY), anchor: .leading)
+                return
+            }
+        }
+        let top = walls.map(\.minY).min() ?? first.minY
+        context.draw(resultText(result, size: top > 40 ? 28 : 15, color: Palette.ink), at: CGPoint(x: first.minX, y: top - 3), anchor: .bottomLeading)
     }
 
     private func resultText(_ result: String, size: CGFloat, color: Color) -> Text {
@@ -161,7 +161,7 @@ struct WallSketch: View {
                 index += every
             }
         }
-        guard let first = walls.first, let last = walls.last, let height = sizes.first?.height else { return }
+        guard let first = walls.first, let height = sizes.first?.height else { return }
         var index = 0
         while CGFloat(index) / 10 <= height + 0.001 {
             let length = Self.tickLength(index)
@@ -170,44 +170,24 @@ struct WallSketch: View {
             index += every
         }
         guard showsNumbers else { return }
-        let total = sizes.reduce(CGFloat(0)) { $0 + $1.width }
-        drawMetreNumbers(context, first: first, last: last, isSingle: walls.count == 1, length: total, height: height, scale: scale,
-                         floor: floor, canvasWidth: canvasWidth)
-    }
-
-    private func drawMetreNumbers(_ context: GraphicsContext, first: CGRect, last: CGRect, isSingle: Bool, length: CGFloat, height: CGFloat,
-                                  scale: CGFloat, floor: CGFloat, canvasWidth: CGFloat) {
-        let every = max(1, Int((26 / max(scale, 0.01)).rounded(.up)))
-        let y = floor + 30
-        // Das Endmaß steht mittig unter der Kante, damit auch der letzte volle Meter seine Zahl behält.
-        let endHalf = ScalePen.width(Self.metresText(length), size: labelSize, weight: .semibold) / 2
-        let endX = min(last.maxX, canvasWidth - 4 - endHalf)
-        // Bei mehreren Wänden steht unten nur die ganze Länge, sonst wären die Zahlen durch die Lücken verschoben.
-        if isSingle {
-            let free = endX - endHalf - first.minX
-            for metre in Self.metreNumbers(scale: scale, every: every, free: free, digit: ScalePen.width("0", size: labelSize)) {
-                context.draw(number("\(metre)"), at: CGPoint(x: first.minX + CGFloat(metre) * scale, y: y), anchor: .center)
+        let step = max(1, Int((26 / max(scale, 0.01)).rounded(.up)))
+        for (rect, size) in zip(walls, sizes) {
+            let metres = Self.metreNumbers(size.width, every: step)
+            for metre in metres {
+                let text = metre == metres.last ? "\(metre)\u{00A0}m" : "\(metre)"
+                let half = ScalePen.width(text, size: labelSize) / 2
+                context.draw(number(text), at: CGPoint(x: min(rect.minX + CGFloat(metre) * scale, canvasWidth - half - 3), y: floor + 30), anchor: .center)
             }
         }
-        var metre = every
-        while CGFloat(metre) * scale < first.height - 12 {
-            context.draw(number("\(metre)"), at: CGPoint(x: first.minX - 27, y: floor - CGFloat(metre) * scale), anchor: .trailing)
-            metre += every
+        for metre in Self.metreNumbers(height, every: step) {
+            context.draw(number("\(metre)"), at: CGPoint(x: first.minX - 24, y: floor - CGFloat(metre) * scale), anchor: .trailing)
         }
-        context.draw(endMark(length), at: CGPoint(x: endX, y: y), anchor: .center)
-        context.draw(endMark(height), at: CGPoint(x: max(12, first.minX - 38), y: first.minY - 6), anchor: .bottomLeading)
     }
 
-    /// Volle Meter, deren Zahl vor dem Endmaß Platz hat. `free`: Punkte vom Anfang bis zum Endmaß, `digit`: Breite einer Ziffer.
-    nonisolated static func metreNumbers(scale: CGFloat, every: Int, free: CGFloat, digit: CGFloat) -> [Int] {
-        guard scale > 0, every > 0 else { return [] }
-        var numbers: [Int] = []
-        var metre = every
-        while CGFloat(metre) * scale + CGFloat(String(metre).count) * digit / 2 + 5 <= free {
-            numbers.append(metre)
-            metre += every
-        }
-        return numbers
+    /// Alle ganzen Meter bis zum Ende der Kante, bei sehr langen Wänden nur jeder zweite, dritte …
+    nonisolated static func metreNumbers(_ length: CGFloat, every: Int) -> [Int] {
+        guard every > 0, length >= CGFloat(every) - 0.001 else { return [] }
+        return Array(stride(from: every, through: Int(length + 0.001), by: every))
     }
 
     private static func metresText(_ metres: CGFloat) -> String { SiteMeasurement.metres(Int((metres * 1000).rounded())) + "\u{00A0}m" }

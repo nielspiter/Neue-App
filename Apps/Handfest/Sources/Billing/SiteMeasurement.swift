@@ -39,10 +39,16 @@ struct SiteMeasurement: Codable, Hashable, Sendable {
         return (length, height)
     }
 
-    private func isBlank(_ part: Part) -> Bool {
+    /// Noch nichts eingetragen; solche Zeilen zählen nicht.
+    func isBlank(_ part: Part) -> Bool {
         let length = part.length.trimmingCharacters(in: .whitespaces)
         let height = part.height.trimmingCharacters(in: .whitespaces)
         return length.isEmpty && (mode == .length || height.isEmpty)
+    }
+
+    /// Ergebnis einer Zeile in Tausendsteln, ein Abzug negativ; `nil`, solange ein Maß fehlt.
+    func areaMilli(of part: Part) -> Int? {
+        size(of: part).map { Money.roundDiv($0.length * $0.height * (part.isDeduction ? -1 : 1), 10_000) * 10 }
     }
 
     private var filled: [Part] { parts.filter { !isBlank($0) } }

@@ -16,7 +16,7 @@ enum InvoiceGroup: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Zählt in die offene Summe und auf die Skala.
+    /// Zählt in die offene Summe und steht am Maßband.
     var countsAsOpen: Bool { self == .overdue || self == .open }
 }
 
@@ -39,13 +39,18 @@ extension BillingStore {
     /// Rechnungen, die gerade Geld bringen sollen (überfällig und offen).
     var outstandingInvoices: [BillingDocument] { invoices(in: .overdue) + invoices(in: .open) }
 
-    /// Dieselben Rechnungen für die Tagesskala; ihre Summe ist die große Zahl.
-    var outstandingEntries: [DayScaleModel.Entry] {
-        outstandingInvoices.map {
-            DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents,
-                                name: $0.customer.name.isEmpty ? T("doc.noCustomer") : $0.customer.name)
-        }
+    /// Dieselben Rechnungen für das Maßband; ihre Summe ist die große Zahl.
+    var outstandingEntries: [TapeModel.Entry] { outstandingInvoices.map(TapeModel.Entry.init(due:)) }
+
+    /// Entwürfe am Maßband: gestrichelt an dem Tag, an dem sie nach dem Senden fällig wären.
+    var plannedEntries: [TapeModel.Entry] {
+        invoices(in: .drafts).map { TapeModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.claimCents, isPlanned: true) }
     }
+}
+
+extension TapeModel.Entry {
+    /// Eine Rechnung mit dem, was noch zu zahlen ist.
+    init(due doc: BillingDocument) { self.init(id: doc.id, due: doc.dueDate, cents: doc.totals.dueCents) }
 }
 
 extension BillingDocument {

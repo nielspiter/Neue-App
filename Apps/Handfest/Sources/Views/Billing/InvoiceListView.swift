@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Rechnungen“: oben groß, wie viel Geld aussteht, darunter dasselbe auf der Tagesskala. Die Zahl, die Säulen
-/// und die Zeilen unter „Überfällig“ und „Offen“ sind immer dieselben Rechnungen. Entwürfe stehen für sich unter „Noch
-/// nicht gesendet“ und zählen nicht mit.
+/// Startseite „Rechnungen“: oben groß, wie viel Geld aussteht, darunter das Maßband mit genau diesen Rechnungen an ihrem
+/// Fälligkeitstag: über „Heute“ der rote Rückstand, darunter, was noch kommt. Entwürfe stehen gestrichelt dabei und zählen
+/// nicht mit. Danach zuletzt Bezahltes und Storniertes. Beim Suchen eine flache Liste nach Gruppen.
 struct InvoiceListView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -11,10 +11,10 @@ struct InvoiceListView: View {
     @State private var search = ""
     @State private var isSearching = false
     @State private var remindID: UUID?
-    /// Zeile, die nach dem Tipp auf ihre Säule kurz hervorgehoben ist.
-    @State private var highlighted: UUID?
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Feste Kennung des Beispiels im Leer-Zustand.
+    private static let firstID = UUID()
 
     /// Wie viele bezahlte Rechnungen unter „Zuletzt bezahlt“ stehen (ältere über die Suche).
     private let recentPaidLimit = 5
@@ -22,9 +22,7 @@ struct InvoiceListView: View {
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.invoicePath) {
-            ScrollViewReader { scroller in
-                ScrollView { page(scroller) }
-            }
+            ScrollView { page }
             .scrollDismissesKeyboard(.immediately)
             .coversStatusBar()
             .background(Palette.canvas.ignoresSafeArea())
@@ -35,7 +33,7 @@ struct InvoiceListView: View {
         }
     }
 
-    private func page(_ scroller: ScrollViewProxy) -> some View {
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeader(title: T("tab.invoices")) {
@@ -48,7 +46,7 @@ struct InvoiceListView: View {
             if store.invoices.isEmpty {
                 emptyState
             } else {
-                if search.isEmpty { summary { show($0, scroller) } }
+                if search.isEmpty { summary }
                 VStack(alignment: .leading, spacing: 0) { list }.padding(.horizontal, 20)
             }
         }
@@ -63,7 +61,9 @@ struct InvoiceListView: View {
                 .foregroundStyle(Palette.muted)
                 .padding(.top, 24)
         }
-        ForEach(InvoiceGroup.allCases) { group in section(group, docs: docs(in: group)) }
+        // Ohne Suche stehen offene Rechnungen und Entwürfe schon am Maßband.
+        let groups = search.isEmpty ? [InvoiceGroup.paid, .cancelled] : InvoiceGroup.allCases
+        ForEach(groups) { group in section(group, docs: docs(in: group)) }
     }
 
     private func docs(in group: InvoiceGroup) -> [BillingDocument] {
@@ -74,34 +74,69 @@ struct InvoiceListView: View {
         }
     }
 
-    // MARK: Kopf: was aussteht, als Zahl und auf der Tagesskala
+    // MARK: Kopf: was aussteht, als Zahl und am Maßband
 
-    private func summary(onSelect: @escaping ([UUID]) -> Void) -> some View {
-        let entries = store.outstandingEntries
-        let total = entries.reduce(0) { $0 + $1.cents }
+    private var summary: some View {
+        let entries = store.outstandingEntries + store.plannedEntries
+        let model = TapeModel(entries, today: store.today)
+        let total = model.totalCents
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 BigAmount(text: total.euro)
-                Text(total > 0 ? T("start.outstanding") : T("start.allPaid"))
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Palette.muted)
+                TapeCaption(text: total > 0 ? T("start.outstanding") : T("start.allPaid"), showsLegend: entries.count > 1)
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
-            DayScale(entries: entries, today: store.today, onSelect: onSelect)
-                .padding(.top, 16)
+            if !entries.isEmpty {
+                TapeList(model: model, today: store.today) { entry in
+                    if let doc = store.document(entry.id) { tapeRow(doc, isOldest: doc.id == model.oldestLate) }
+                }
+                .padding(.top, 20)
+            }
         }
         .padding(.top, 6)
     }
 
-    private func show(_ ids: [UUID], _ scroller: ScrollViewProxy) {
-        guard let id = ids.first else { return }
-        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { scroller.scrollTo(id, anchor: .center) }
-        highlighted = id
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(0.6))
-            if highlighted == id { withAnimation(.easeOut(duration: 0.2)) { highlighted = nil } }
+    /// Tippen öffnet die Rechnung. Überfällige haben „Erinnern“ direkt darunter; nur der Knopf der ältesten ist schwarz.
+    private func tapeRow(_ doc: BillingDocument, isOldest: Bool) -> some View {
+        let group = store.invoiceGroup(of: doc)
+        let isLarge = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 10) {
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                TapeText(title: name(doc), amount: (group == .drafts ? doc.claimCents : doc.totals.dueCents).euro,
+                         details: tapeDetails(doc, in: group), isMuted: group == .drafts)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .contextMenu { paidAction(doc) }
+            if group == .overdue {
+                Group {
+                    if isOldest {
+                        remindButton(doc, isLarge: isLarge).buttonStyle(SolidPillStyle())
+                    } else {
+                        remindButton(doc, isLarge: isLarge).buttonStyle(OutlinePillStyle())
+                    }
+                }
+                .accessibilityHint(name(doc))
+            }
         }
+    }
+
+    private func remindButton(_ doc: BillingDocument, isLarge: Bool) -> some View {
+        Button { remindID = doc.id } label: {
+            Text(T("invoices.remind")).frame(maxWidth: isLarge ? .infinity : nil)
+        }
+    }
+
+    private func tapeDetails(_ doc: BillingDocument, in group: InvoiceGroup) -> [TapeText.Detail] {
+        if group == .drafts { return [TapeText.Detail(text: T("tape.planned"))] }
+        var details: [TapeText.Detail] = []
+        if let due = doc.dueDate {
+            details.append(TapeText.Detail(text: TapeModel.dueText(store.today.days(to: due)), tone: group == .overdue ? .alert : .quiet))
+        }
+        if doc.paidCents > 0 { details.append(TapeText.Detail(text: T("row.partlyPaid", doc.paidCents.euro.unbroken))) }
+        return details
     }
 
     // MARK: Gruppen
@@ -112,10 +147,6 @@ struct InvoiceListView: View {
             title(of: group)
             ForEach(docs) { doc in
                 row(doc, in: group, isLast: doc.id == docs.last?.id)
-                    .background {
-                        Palette.soft.opacity(highlighted == doc.id ? 1 : 0).padding(.horizontal, -20)
-                    }
-                    .id(doc.id)
             }
         }
     }
@@ -207,10 +238,16 @@ struct InvoiceListView: View {
         return due ?? doc.number
     }
 
-    /// Noch nichts geschrieben: die Skala zeigt, wann das erste Geld käme, dann ein Satz und ein Knopf.
+    /// Noch nichts geschrieben: das Maßband zeigt, wann das erste Geld käme, dann ein Satz und ein Knopf.
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            DayScale(entries: [], today: store.today, ghostDay: store.company.paymentDays)
+        let days = store.company.paymentDays
+        let due = Calendar.current.date(byAdding: .day, value: days, to: store.today)
+        let first = TapeModel.Entry(id: Self.firstID, due: due, cents: 1, isPlanned: true)
+        return VStack(alignment: .leading, spacing: 0) {
+            TapeList(model: TapeModel([first], today: store.today, pace: 8, longest: 30), today: store.today) { _ in
+                TapeText(title: T("start.firstInvoice"), details: [TapeText.Detail(text: TapeModel.dueText(days))])
+                    .accessibilityElement(children: .combine)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("invoices.empty.title"))
                     .font(.app(.title2, .semibold))
@@ -226,7 +263,7 @@ struct InvoiceListView: View {
             .padding(.top, 28)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, typeSize.isAccessibilitySize ? 16 : 56)
+        .padding(.top, typeSize.isAccessibilitySize ? 16 : 40)
     }
 }
 

@@ -250,7 +250,6 @@
 "plan.step.3" = "Suivre les paiements";
 "plan.step.3.sub" = "À régler, en retard, réglé : tout en première page";
 "plan.start" = "C’est parti";
-"q.welcome.title" = "Du métré au devis, encore sur le chantier.";
 "q.trade.title" = "Quel métier ?";
 "q.trade.sub" = "Aide pour les suggestions issues des photos";
 "q.trade.plumbing" = "Plomberie et chauffage";
@@ -338,9 +337,6 @@
 "item.addLong" = "Ajouter une ligne";
 "item.photoSuggest" = "Proposer des lignes à partir d’une photo";
 "item.qtyAt" = "%1$@ à %2$@";
-"send.headline" = "%1$@ à %2$@";
-"send.format.both" = "PDF et XRechnung (EN 16931)";
-"send.format.pdf" = "PDF";
 "send.advice.short" = "Pour les questions fiscales, consultez votre conseiller fiscal.";
 "send.markSentLong" = "Déjà envoyé ? Marquer comme envoyé";
 "send.missingItem" = "Manquant : %@";
@@ -476,7 +472,6 @@
 "measure.length" = "Longueur";
 "measure.wall" = "Mur";
 "measure.height" = "Hauteur";
-"measure.deduction" = "À déduire : porte ou fenêtre";
 "measure.addWall" = "+ Mur";
 "measure.addLength" = "+ Longueur";
 "measure.addDeduction" = "+ Déduction";
@@ -484,7 +479,6 @@
 "measure.perUnit" = "%1$@ par %2$@";
 "measure.detail" = "Métré : %@";
 "measure.hint" = "Saisissez les mesures";
-"measure.add" = "Ajouter";
 "new.measure" = "Commencer par le métré";
 "new.measure.sub" = "Longueur × hauteur, et la ligne est prête";
 "paper.example" = "Exemple";
@@ -505,10 +499,8 @@
 "more.defaults" = "Réglages des factures";
 "more.fact.missing" = "à compléter";
 "overview.andTax" = "Aperçu et expert-comptable";
-"paywall.title" = "3 documents sans abonnement.\nIllimité avec Plus.";
-"paywall.line.photos" = "Suggestions photo : 3 gratuites, illimité avec Plus";
-"paywall.line.measure" = "Métré et facture électronique sans abonnement";
-"paywall.line.documents" = "Vos documents restent toujours utilisables";
+"paywall.title" = "Factures et devis\nsans limite.";
+"paywall.line.photos" = "Suggestions photo aussi, sans limite.";
 "paywall.perMonth" = "%@ par mois";
 "paywall.terms" = "Premier prélèvement le %1$@ : %2$@ par %3$@. Renouvellement automatique, résiliable chez Apple jusqu’à 24 heures avant l’échéance.";
 "paywall.link.restore" = "Restaurer";
@@ -516,7 +508,6 @@
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
 "start.firstInvoice" = "Votre première facture";
 "scale.today" = "Auj.";
-"scale.older" = "avant";
 "invoices.group.drafts" = "Pas encore envoyées";
 "invoices.drafts.note" = "pas encore comptées";
 "doc.open" = "Ouvrir";
@@ -565,7 +556,6 @@
 "measure.floor" = "Sol";
 "measure.strip" = "Longueur";
 "measure.breadth" = "Largeur";
-"measure.cutout" = "Découpe";
 "measure.addFloor" = "+ Sol";
 "measure.choose" = "Choisir la prestation";
 "measure.remove" = "Supprimer";
@@ -585,7 +575,28 @@
 "photo.span" = "de %1$@ à %2$@";
 "photo.safety.watch" = "Attention pendant les travaux : %@.";
 "photo.safety.do" = "%1$@ : %2$@";
-"offer.until.one" = "encore 1 jour, jusqu’au %@";
-"offer.until.days" = "encore %1$d jours, jusqu’au %2$@";
 "customer.call" = "Appeler";
 "customer.message" = "Message";
+"welcome.title" = "Entrez les mesures,\nle devis est prêt.";
+"welcome.text" = "Metriva calcule la surface, le prix et la TVA et les reporte dans le devis.";
+"welcome.local" = "Sans compte. Vos clients et factures restent sur l’iPhone.";
+"tape.legend" = "Longueur = montant";
+"tape.planned" = "pas encore envoyée, non comptée";
+"tape.due.today" = "échéance aujourd’hui";
+"tape.due.tomorrow" = "échéance demain";
+"tape.due.days" = "échéance dans %d jours";
+"measure.minus" = "Déduction";
+"measure.for" = "%1$@ pour %2$@";
+"measure.net" = "hors taxes";
+"measure.add.invoice" = "Ajouter à la facture";
+"measure.add.offer" = "Ajouter au devis";
+"send.to" = "à %@";
+"send.toEmail" = "À %@";
+"send.payBy" = "À payer avant le %@";
+"send.more" = "et %d autres lignes";
+"send.whole.invoice" = "Voir la facture entière";
+"send.whole.offer" = "Voir le devis entier";
+"send.whole.storno" = "Voir la facture d’annulation entière";
+"paywall.line.free" = "Sans abonnement : 3 documents et 3 suggestions photo.";
+"paywall.perMonth.saves" = "%1$@ par mois, économie %2$@";
+"paywall.sample.tap" = "Mitigeur";

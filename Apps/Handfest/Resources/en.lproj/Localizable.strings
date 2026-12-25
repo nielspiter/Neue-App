@@ -250,7 +250,6 @@
 "plan.step.3" = "Keep an eye on the money";
 "plan.step.3.sub" = "Open, overdue, paid: all on the first page";
 "plan.start" = "Let's go";
-"q.welcome.title" = "From measuring to quote, still on site.";
 "q.trade.title" = "Which trade?";
 "q.trade.sub" = "Helps with suggestions from photos";
 "q.trade.plumbing" = "Plumbing and heating";
@@ -338,9 +337,6 @@
 "item.addLong" = "Add item";
 "item.photoSuggest" = "Suggest items from a photo";
 "item.qtyAt" = "%1$@ at %2$@";
-"send.headline" = "%1$@ to %2$@";
-"send.format.both" = "PDF and XRechnung (EN 16931)";
-"send.format.pdf" = "PDF";
 "send.advice.short" = "For tax questions, ask your tax advisor.";
 "send.markSentLong" = "Already sent? Mark as sent";
 "send.missingItem" = "Missing: %@";
@@ -476,7 +472,6 @@
 "measure.length" = "Length";
 "measure.wall" = "Wall";
 "measure.height" = "Height";
-"measure.deduction" = "Deduct door or window";
 "measure.addWall" = "+ Wall";
 "measure.addLength" = "+ Length";
 "measure.addDeduction" = "+ Deduction";
@@ -484,7 +479,6 @@
 "measure.perUnit" = "%1$@ per %2$@";
 "measure.detail" = "Measured: %@";
 "measure.hint" = "Enter the measurements";
-"measure.add" = "Add";
 "new.measure" = "Start with measurements";
 "new.measure.sub" = "Length × height, and the item is done";
 "paper.example" = "Example";
@@ -505,10 +499,8 @@
 "more.defaults" = "Invoice defaults";
 "more.fact.missing" = "missing";
 "overview.andTax" = "Overview and accountant";
-"paywall.title" = "3 documents without a plan.\nUnlimited with Plus.";
-"paywall.line.photos" = "Photo suggestions: 3 free, unlimited with Plus";
-"paywall.line.measure" = "Measuring and e-invoices even without a plan";
-"paywall.line.documents" = "Finished documents always stay usable";
+"paywall.title" = "Unlimited invoices\nand quotes.";
+"paywall.line.photos" = "Photo suggestions too, as often as you like.";
 "paywall.perMonth" = "%@ a month";
 "paywall.terms" = "First charge on %1$@: %2$@ per %3$@. Renews automatically; cancel with Apple up to 24 hours before it ends.";
 "paywall.link.restore" = "Restore";
@@ -516,7 +508,6 @@
 // Tagesskala: Rechnungen, Auftrag, Angebote, Bezahlt, Aufmaß, Senden, Bezahlseite
 "start.firstInvoice" = "Your first invoice";
 "scale.today" = "Today";
-"scale.older" = "older";
 "invoices.group.drafts" = "Not sent yet";
 "invoices.drafts.note" = "not counted yet";
 "doc.open" = "Open";
@@ -565,7 +556,6 @@
 "measure.floor" = "Floor";
 "measure.strip" = "Length";
 "measure.breadth" = "Width";
-"measure.cutout" = "Cut-out";
 "measure.addFloor" = "+ Floor";
 "measure.choose" = "Choose the work";
 "measure.remove" = "Remove";
@@ -585,7 +575,28 @@
 "photo.span" = "%1$@ to %2$@";
 "photo.safety.watch" = "Watch out for %@ during this job.";
 "photo.safety.do" = "%1$@: %2$@";
-"offer.until.one" = "1 day left, until %@";
-"offer.until.days" = "%1$d days left, until %2$@";
 "customer.call" = "Call";
 "customer.message" = "Message";
+"welcome.title" = "Type in the size,\nquote done.";
+"welcome.text" = "Metriva works out area, price and tax and adds them to your quote.";
+"welcome.local" = "No account. Your customers and invoices stay on your iPhone.";
+"tape.legend" = "Length = amount";
+"tape.planned" = "not sent yet, not counted";
+"tape.due.today" = "due today";
+"tape.due.tomorrow" = "due tomorrow";
+"tape.due.days" = "due in %d days";
+"measure.minus" = "Deduction";
+"measure.for" = "%1$@ for %2$@";
+"measure.net" = "net";
+"measure.add.invoice" = "Add to invoice";
+"measure.add.offer" = "Add to quote";
+"send.to" = "to %@";
+"send.toEmail" = "To %@";
+"send.payBy" = "Pay by %@";
+"send.more" = "and %d more items";
+"send.whole.invoice" = "View whole invoice";
+"send.whole.offer" = "View whole quote";
+"send.whole.storno" = "View whole cancellation invoice";
+"paywall.line.free" = "Without a plan: 3 documents and 3 photo suggestions.";
+"paywall.perMonth.saves" = "%1$@ a month, saves %2$@";
+"paywall.sample.tap" = "Mixer tap";

@@ -190,14 +190,14 @@ final class BillingStoreTests: XCTestCase {
         XCTAssertNil(steps.term(from: date(2026, 12, 9), to: today), "danach lief keine Rechnung")
     }
 
-    /// Große Zahl, Säulen und die Zeilen unter „Überfällig“ und „Offen“ sind dieselben Rechnungen; Entwürfe stehen für sich.
+    /// Große Zahl und Maßband zeigen dieselben Rechnungen; Entwürfe stehen dabei, zählen aber nicht.
     func testOpenListAndSumContainTheSameInvoices() throws {
         let store = BillingStore(fileURL: nil)
         store.replaceAll(with: SampleData.make())
         let listed = store.invoices(in: .overdue) + store.invoices(in: .open)
         XCTAssertFalse(listed.isEmpty)
         XCTAssertEqual(listed.reduce(0) { $0 + $1.totals.dueCents }, store.openSummary().open)
-        XCTAssertEqual(DayScaleModel(store.outstandingEntries, today: store.today).totalCents, store.openSummary().open)
+        XCTAssertEqual(TapeModel(store.outstandingEntries + store.plannedEntries, today: store.today).totalCents, store.openSummary().open)
         XCTAssertEqual(store.invoices(in: .overdue).reduce(0) { $0 + $1.totals.dueCents }, store.openSummary().overdue)
         XCTAssertFalse(store.invoices(in: .drafts).isEmpty)
         XCTAssertTrue(store.invoices(in: .drafts).allSatisfy { $0.sentAt == nil })
