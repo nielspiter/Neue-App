@@ -7,6 +7,9 @@ light
 01-einstieg -shotStage 0 -haarbild.welcomed NO
 frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
 frage-2 -shotStage 0 -haarbild.welcomed YES -shotQuestion 1
+frage-4 -shotStage 0 -haarbild.welcomed YES -shotQuestion 3
+frage-5 -shotStage 0 -haarbild.welcomed YES -shotQuestion 4
+frage-6 -shotStage 0 -haarbild.welcomed YES -shotQuestion 5
 frage-7 -shotStage 0 -haarbild.welcomed YES -shotQuestion 6
 gross-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 pl-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -app.language pl
@@ -61,7 +64,7 @@ light
 
 # Kamera und Ergebnis
 zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-03-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES
+03-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 z1-etwas-lichter -shotStage 2 -seedDemo YES -seedThinner YES -shotScan YES
 gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

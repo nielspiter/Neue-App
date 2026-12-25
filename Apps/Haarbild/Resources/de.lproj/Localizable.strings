@@ -69,8 +69,6 @@
 "care.doctor" = "Ärztliche Behandlung";
 "care.doctor.d" = "Abhaken, wenn du sie wie besprochen gemacht hast.";
 "care.doctor.why" = "Haarbild gibt dazu keinen Rat, es hilft nur beim Dranbleiben.";
-"care.daily" = "täglich";
-"care.perWeek" = "%d× pro Woche";
 "care.week" = "%d von %d diese Woche";
 "care.do.a11y" = "%@ abhaken";
 "care.undo.a11y" = "%@ wieder öffnen";
@@ -165,7 +163,7 @@
 "seam.hint" = "Zum Vergleichen ziehen";
 "seam.a11y" = "Naht zwischen altem und neuem Foto: %@";
 "paywall.headline" = "Sieh, was sich wirklich tut";
-"scan.tip" = "Haaransatz in die Kontur legen";
+"scan.tip" = "Leg den Kopf in die Kontur";
 "scan.extra.top.hint" = "Kopf nach vorn neigen, Handy über den Kopf halten";
 "scan.extra.crown.hint" = "Am besten fotografiert dich jemand von hinten oben";
 "scan.step.1" = "Suche den Haaransatz";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ im Monat";
 "paywall.trial" = "%d Tage gratis";
 "paywall.trial.one" = "%d Tag gratis";
-"scan.shot" = "%@, Foto %d von %d";
+"scan.shot" = "%@, %d von %d";
 "scan.tip.seam" = "Bring beide Hälften zusammen";
-"scan.now" = "Jetzt";
+"scan.private" = "Das Foto geht zur Auswertung an einen KI-Dienst";
 "scan.level.ok" = "Passt so";
 "scan.level.flat" = "Flacher halten, %d°";
 "scan.level.left" = "↺ %d° nach links drehen";

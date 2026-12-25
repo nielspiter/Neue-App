@@ -30,7 +30,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   letzten Fotos, rechts läuft das Kamerabild (`SeamTemplate`); beim ersten Mal hilft ein gezeichneter Umriss (`HeadOutline`). Die
   Wasserwaage sagt, wohin man drehen soll.
 - **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Ansatz etwas lichter“, „Etwas dichter“ oder „Nicht vergleichbar“.
-  Stufen nur in Worten, keine Zahl. Jeder Bereich zählt für sich: Ab 1,5 Punkten auf der inneren Skala wird die Veränderung gemeldet und
+  Stufen in Worten mit einer Skala aus drei Feldern (licht, mittel, dicht; „sehr licht“ füllt keines), keine Zahl. Jeder Bereich zählt für sich: Ab 1,5 Punkten auf der inneren Skala wird die Veränderung gemeldet und
   der Bereich genannt (`HairMath.change`), auch wenn die anderen gleich bleiben. Der Vergleich misst zusätzlich den ältesten gegen den
   neuesten Check, damit langsames Zurückgehen auffällt.
 - **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
@@ -76,7 +76,7 @@ des Vermittlers (Kern und Vermittler).
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
 - Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.
 - Das Beispiel-Ergebnis gibt es nur in Test-Builds. In der echten App kommt ohne eingerichteten Dienst eine Fehlermeldung, nie eine erfundene Einschätzung.
-- Beispielbilder sind selbst gezeichnet (keine echten Personen) und tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“.
+- Beispielbilder sind selbst gezeichnet (`tools/haarbilder.js`, keine echten Personen; eigener Kopf braun, in den Fragen grau, schwarz, blond) und tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“.
 
 ## Fotos vor dem Store
 Alle Beispielbilder sind gezeichnet. Vor dem Start gebraucht, von einer erwachsenen Person mit schriftlicher Einwilligung, ohne erkennbares

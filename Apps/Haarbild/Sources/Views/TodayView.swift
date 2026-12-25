@@ -67,62 +67,21 @@ struct TodayView: View {
 
     var body: some View {
         let story = latest.flatMap { HairMath.story(of: $0, in: checks) }
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if !isLarge { Text(now.longDay).font(.subheadline).foregroundStyle(Ink.muted) }
-                        Text(title(story)).headline()
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                GeometryReader { geo in
+                    ScrollView {
+                        PageStack(fold: isLarge ? nil : geo.size.height - 8) { page(story) }
+                            .padding(.top, 8)
+                            .padding(.bottom, 24)
                     }
-                    .padding(.horizontal, Ink.margin)
-                    strips.padding(.top, 16)
-                    if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(bandText).font(isLarge ? .body : .subheadline).foregroundStyle(isLarge ? Ink.text : Ink.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 14)
-                        if let reason = latest?.trendExclusion {
-                            Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 12)
-                        }
-                        if offersProbe {
-                            Button(action: onCheck) { LinkRow(title: T("today.probe"), line: false) }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("today.probe")
-                        }
-                        doctorNote.padding(.top, 24)
-                        routineList.padding(.top, 24).id("care")
-                        if isLarge {
-                            if latest != nil, !isDue {
-                                Button(T("today.new", daysLeft), action: onCheck)
-                                    .buttonStyle(InkTextButton())
-                                    .padding(.top, 14)
-                                    .accessibilityIdentifier("today.check")
-                            }
-                        }
-                        // Nur wenn gleich einer verbraucht wird; sonst steht der Stand unter „Ich“.
-                        if !core.purchases.hasAccess, isDue {
-                            Text(T("free.count", AppRecipe.freeUsed(core), core.gate.freeScans)).font(.subheadline).foregroundStyle(Ink.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 24)
-                        }
-                        Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 24)
-                    }
-                    .padding(.horizontal, Ink.margin)
                 }
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .task {
+                    guard ScreenshotSupport.scrollsToCare else { return }
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    proxy.scrollTo("care", anchor: .top)
+                }
             }
-            .task {
-                guard ScreenshotSupport.scrollsToCare else { return }
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                proxy.scrollTo("care", anchor: .top)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLarge {
                 mainButton
                     .padding(.horizontal, Ink.margin)
@@ -140,6 +99,50 @@ struct TodayView: View {
         .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         // Am neuen Tag steht im Widget sonst noch der Stand von gestern.
         .onChange(of: now) { _, _ in widgetValues?.write(to: HairWidget.store) }
+    }
+
+    /// Jeder Teil steht für sich, damit das erste Bild nie mitten in einer Zeile endet. Der Pflichthinweis kommt zuletzt.
+    @ViewBuilder private func page(_ story: HairMath.Story?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !isLarge { Text(now.longDay).font(.subheadline).foregroundStyle(Ink.muted) }
+            Text(title(story)).headline()
+        }
+        .padding(.horizontal, Ink.margin)
+        strips.padding(.top, 16)
+        if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
+        words.padding(.horizontal, Ink.margin)
+        routineList
+        if isLarge, latest != nil, !isDue {
+            Button(T("today.new", daysLeft), action: onCheck)
+                .buttonStyle(InkTextButton())
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, 14)
+                .accessibilityIdentifier("today.check")
+        }
+        Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 24)
+    }
+
+    /// Was zu den Streifen zu sagen ist: ein Satz, sonst nur, was wirklich ansteht.
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(bandText).font(isLarge ? .body : .subheadline).foregroundStyle(isLarge ? Ink.text : Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            if let reason = latest?.trendExclusion {
+                Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+            if offersProbe {
+                Button(action: onCheck) { LinkRow(title: T("today.probe"), line: false) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("today.probe")
+            }
+            doctorNote.padding(.top, 24)
+        }
     }
 
     private func title(_ story: HairMath.Story?) -> String {
@@ -270,32 +273,44 @@ struct TodayView: View {
 
     // MARK: Routine
 
-    private var routineList: some View {
-        let steps = HairMath.careOrder(routine, logs: logs, now: now)
+    private var careSteps: [CareItem] { HairMath.careOrder(routine, logs: logs, now: now) }
+
+    /// Überschrift und erste Zeile gehören zusammen, die übrigen Zeilen stehen einzeln.
+    @ViewBuilder private var routineList: some View {
+        let steps = careSteps
         let shown = showsAllSteps || steps.count <= 3 ? steps : Array(steps.prefix(2))
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(T("today.routine")).sectionTitle()
                 Spacer(minLength: 0)
                 if steps.count > 3, !isLarge { allButton(steps.count) }
             }
             .padding(.bottom, 2)
-            if routine.isEmpty {
+            if let first = shown.first {
+                careRow(first, line: false)
+            } else {
                 Text(T("today.routine.empty")).font(.body).foregroundStyle(Ink.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
-            ForEach(shown) { item in
-                CareRow(item: item,
-                        doneThisWeek: logs.count(for: item.id, inWeekOf: now),
-                        doneToday: logs.doneToday(item.id, now: now),
-                        isOpen: openStep == item.id,
-                        line: item.id != shown.first?.id,
-                        onToggle: { toggle(item) },
-                        onOpen: { openStep = openStep == item.id ? nil : item.id })
-            }
-            if steps.count > 3, isLarge { allButton(steps.count) }
         }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 24)
+        .id("care")
+        ForEach(Array(shown.dropFirst())) { item in
+            careRow(item, line: true).padding(.horizontal, Ink.margin)
+        }
+        if steps.count > 3, isLarge { allButton(steps.count).padding(.horizontal, Ink.margin) }
+    }
+
+    private func careRow(_ item: CareItem, line: Bool) -> some View {
+        CareRow(item: item,
+                doneThisWeek: logs.count(for: item.id, inWeekOf: now),
+                doneToday: logs.doneToday(item.id, now: now),
+                isOpen: openStep == item.id,
+                line: line,
+                onToggle: { toggle(item) },
+                onOpen: { openStep = openStep == item.id ? nil : item.id })
     }
 
     private func allButton(_ count: Int) -> some View {

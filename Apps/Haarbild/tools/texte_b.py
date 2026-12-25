@@ -1,7 +1,7 @@
 """Texte Teil B. Reihenfolge: de, en, fr, es, it, pt, nl, pl."""
 S = {
 "paywall.headline":["Sieh, was sich wirklich tut","See what is really changing","Vois ce qui change vraiment","Mira qué cambia de verdad","Guarda cosa cambia davvero","Vê o que muda mesmo","Zie wat er echt verandert","Zobacz, co naprawdę się zmienia"],
-"scan.tip":["Haaransatz in die Kontur legen","Line your hairline up with the outline","Aligne ta ligne frontale sur le contour","Alinea la línea frontal con el contorno","Allinea l’attaccatura al contorno","Alinha a linha frontal com o contorno","Leg je haarlijn op de contour","Dopasuj linię włosów do konturu"],
+"scan.tip":["Leg den Kopf in die Kontur","Line your head up with the outline","Place ta tête dans le contour","Coloca la cabeza en el contorno","Porta la testa nel contorno","Põe a cabeça dentro do contorno","Breng je hoofd in de contour","Ustaw głowę w konturze"],
 "scan.extra.top.hint":["Kopf nach vorn neigen, Handy über den Kopf halten","Tilt your head forward, hold the phone above it","Penche la tête, tiens le téléphone au-dessus","Inclina la cabeza y sostén el móvil encima","Inclina la testa, tieni il telefono sopra","Inclina a cabeça e segura o telemóvel por cima","Buig je hoofd en houd je telefoon erboven","Pochyl głowę, trzymaj telefon nad nią"],
 "scan.extra.crown.hint":["Am besten fotografiert dich jemand von hinten oben","Ideally someone photographs you from behind and above","L’idéal : quelqu’un te photographie de derrière, en hauteur","Mejor si alguien te fotografía desde atrás y arriba","Meglio se qualcuno ti fotografa da dietro, dall’alto","O ideal é alguém fotografar-te de trás e de cima","Laat iemand je liefst van achteren en boven fotograferen","Najlepiej, gdy ktoś zrobi zdjęcie z tyłu i z góry"],
 "scan.step.1":["Suche den Haaransatz","Finding your hairline","Repérage de la ligne frontale","Buscando la línea frontal","Cerco l’attaccatura","A procurar a linha frontal","Haarlijn zoeken","Szukam linii włosów"],
@@ -211,9 +211,9 @@ S = {
 "paywall.inMonth":["%@ im Monat","%@ a month","soit %@ par mois","%@ al mes","%@ al mese","%@ por mês","%@ per maand","%@ miesięcznie"],
 "paywall.trial":["%d Tage gratis","%d days free","%d jours gratuits","%d días gratis","%d giorni gratis","%d dias grátis","%d dagen gratis","%d dni gratis"],
 "paywall.trial.one":["%d Tag gratis","%d day free","%d jour gratuit","%d día gratis","%d giorno gratis","%d dia grátis","%d dag gratis","%d dzień gratis"],
-"scan.shot":["%@, Foto %d von %d","%@, photo %d of %d","%@, photo %d sur %d","%@, foto %d de %d","%@, foto %d di %d","%@, foto %d de %d","%@, foto %d van %d","%@, zdjęcie %d z %d"],
+"scan.shot":["%@, %d von %d","%@, %d of %d","%@, %d sur %d","%@, %d de %d","%@, %d di %d","%@, %d de %d","%@, %d van %d","%@, %d z %d"],
 "scan.tip.seam":["Bring beide Hälften zusammen","Line up both halves","Fais coïncider les deux moitiés","Haz coincidir las dos mitades","Fai combaciare le due metà","Junta as duas metades","Laat beide helften aansluiten","Dopasuj obie połowy"],
-"scan.now":["Jetzt","Now","Maintenant","Ahora","Adesso","Agora","Nu","Teraz"],
+"scan.private":["Das Foto geht zur Auswertung an einen KI-Dienst","The photo goes to an AI service for analysis","La photo est envoyée à un service d’IA pour analyse","La foto se envía a un servicio de IA para analizarla","La foto va a un servizio di IA per l’analisi","A foto vai para um serviço de IA para análise","De foto gaat voor analyse naar een AI-dienst","Zdjęcie trafia do analizy w usłudze AI"],
 "scan.level.ok":["Passt so","Level","C’est droit","Está recto","È dritto","Está direito","Zo is het recht","Jest prosto"],
 "scan.level.flat":["Flacher halten, %d°","Hold it flatter, %d°","Tiens-le plus à plat, %d°","Ponlo más plano, %d°","Tienilo più piatto, %d°","Segura mais plano, %d°","Platter houden, %d°","Trzymaj bardziej płasko, %d°"],
 "scan.level.left":["↺ %d° nach links drehen","↺ Turn %d° to the left","↺ Tourne de %d° à gauche","↺ Gira %d° a la izquierda","↺ Ruota di %d° a sinistra","↺ Roda %d° para a esquerda","↺ %d° naar links draaien","↺ Obróć o %d° w lewo"],

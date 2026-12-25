@@ -69,8 +69,6 @@
 "care.doctor" = "Behandeling van de arts";
 "care.doctor.d" = "Vink af als je het hebt gedaan zoals afgesproken.";
 "care.doctor.why" = "Haarbild geeft hier geen advies over, het helpt je alleen bijhouden.";
-"care.daily" = "dagelijks";
-"care.perWeek" = "%d× per week";
 "care.week" = "%d van %d deze week";
 "care.do.a11y" = "%@ afvinken";
 "care.undo.a11y" = "%@ weer openzetten";
@@ -165,7 +163,7 @@
 "seam.hint" = "Sleep om te vergelijken";
 "seam.a11y" = "Naad tussen oude en nieuwe foto: %@";
 "paywall.headline" = "Zie wat er echt verandert";
-"scan.tip" = "Leg je haarlijn op de contour";
+"scan.tip" = "Breng je hoofd in de contour";
 "scan.extra.top.hint" = "Buig je hoofd en houd je telefoon erboven";
 "scan.extra.crown.hint" = "Laat iemand je liefst van achteren en boven fotograferen";
 "scan.step.1" = "Haarlijn zoeken";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ per maand";
 "paywall.trial" = "%d dagen gratis";
 "paywall.trial.one" = "%d dag gratis";
-"scan.shot" = "%@, foto %d van %d";
+"scan.shot" = "%@, %d van %d";
 "scan.tip.seam" = "Laat beide helften aansluiten";
-"scan.now" = "Nu";
+"scan.private" = "De foto gaat voor analyse naar een AI-dienst";
 "scan.level.ok" = "Zo is het recht";
 "scan.level.flat" = "Platter houden, %d°";
 "scan.level.left" = "↺ %d° naar links draaien";

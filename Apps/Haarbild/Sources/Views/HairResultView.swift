@@ -139,7 +139,7 @@ struct HairResultView: View {
             VStack(spacing: 0) {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
+                        PageStack(fold: isLarge ? nil : geo.size.height + top - Self.actionsHeight) {
                             picture(story, zone: zone, top: top)
                                 .frame(height: min(352, total * (isLarge ? 0.38 : 0.415)))
                             VStack(alignment: .leading, spacing: 0) {
@@ -147,23 +147,21 @@ struct HairResultView: View {
                                 if isLarge { actions.padding(.top, 20) }
                                 if analysis.hasZones {
                                     ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
-                                        .padding(.top, 20)
+                                        .padding(.top, 18)
                                 }
-                                Button { withAnimation { proxy.scrollTo("details", anchor: .top) } } label: {
-                                    LinkRow(title: T("result.more"), symbol: "chevron.down")
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.top, 14)
-                                .accessibilityIdentifier("result.more")
-                                Hairline()
-                                Text((isDemo ? T("result.demo") + " " : "") + T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .padding(.top, 14)
-                                details(story).padding(.top, 32).id("details")
                             }
                             .padding(.horizontal, Ink.margin)
                             .padding(.top, 18)
-                            .padding(.bottom, 28)
+                            more { withAnimation { proxy.scrollTo("details", anchor: .top) } }
+                            Text((isDemo ? T("result.demo") + " " : "") + T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, Ink.margin)
+                                .padding(.top, 12)
+                            details(story)
+                                .padding(.horizontal, Ink.margin)
+                                .padding(.top, 32)
+                                .padding(.bottom, 28)
+                                .id("details")
                         }
                     }
                     .ignoresSafeArea(edges: .top)
@@ -182,6 +180,20 @@ struct HairResultView: View {
                     .padding(.top, 2)
             }
         }
+    }
+
+    /// Platz der festen Knöpfe unten: Abstand 10, Knopf 54, Reihe 44, Fugen 8.
+    private static let actionsHeight: CGFloat = 116
+
+    private func more(_ action: @escaping () -> Void) -> some View {
+        VStack(spacing: 0) {
+            Button(action: action) { LinkRow(title: T("result.more"), symbol: "chevron.down") }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("result.more")
+            Hairline()
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 12)
     }
 
     private func picture(_ story: HairMath.Story, zone: HairZone, top: CGFloat) -> some View {
@@ -227,6 +239,8 @@ struct HairResultView: View {
             let image = newImage(zone)
             return ZoneTile(zone: zone, before: image == nil ? nil : story.previousCheck?.zoneImage(zone), after: image,
                             joined: story.isComparable,
+                            change: HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone]),
+                            step: image == nil ? nil : story.levels[zone],
                             level: image == nil ? T("result.missing") : story.levels[zone]?.title ?? T("zone.notVisible"),
                             note: HairWords.note(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone]))
         }

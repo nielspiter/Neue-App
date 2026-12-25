@@ -69,8 +69,6 @@
 "care.doctor" = "Tratamento médico";
 "care.doctor.d" = "Assinala quando o tiveres feito como combinado.";
 "care.doctor.why" = "O Haarbild não dá conselhos sobre isto, só te ajuda a manter o registo.";
-"care.daily" = "todos os dias";
-"care.perWeek" = "%d× por semana";
 "care.week" = "%d de %d esta semana";
 "care.do.a11y" = "Assinalar %@";
 "care.undo.a11y" = "Desmarcar %@";
@@ -165,7 +163,7 @@
 "seam.hint" = "Arrasta para comparar";
 "seam.a11y" = "Costura entre a foto antiga e a nova: %@";
 "paywall.headline" = "Vê o que muda mesmo";
-"scan.tip" = "Alinha a linha frontal com o contorno";
+"scan.tip" = "Põe a cabeça dentro do contorno";
 "scan.extra.top.hint" = "Inclina a cabeça e segura o telemóvel por cima";
 "scan.extra.crown.hint" = "O ideal é alguém fotografar-te de trás e de cima";
 "scan.step.1" = "A procurar a linha frontal";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ por mês";
 "paywall.trial" = "%d dias grátis";
 "paywall.trial.one" = "%d dia grátis";
-"scan.shot" = "%@, foto %d de %d";
+"scan.shot" = "%@, %d de %d";
 "scan.tip.seam" = "Junta as duas metades";
-"scan.now" = "Agora";
+"scan.private" = "A foto vai para um serviço de IA para análise";
 "scan.level.ok" = "Está direito";
 "scan.level.flat" = "Segura mais plano, %d°";
 "scan.level.left" = "↺ Roda %d° para a esquerda";

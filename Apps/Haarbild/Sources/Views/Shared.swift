@@ -48,7 +48,12 @@ enum HairWords {
     /// Dritte Zeile unter einem Bereich: frühere Stufe, Richtung oder „wie zuletzt“. `nil` ohne Vergleich.
     static func note(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
         guard let trend, let old, let new else { return nil }
-        if old != new { return T("zone.before", old.title) }
+        return old == new ? change(old: old, new: new, trend: trend) : T("zone.before", old.title)
+    }
+
+    /// Nur die Richtung: „etwas dichter“, „etwas lichter“ oder „wie zuletzt“. `nil` ohne Vergleich.
+    static func change(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
+        guard let trend, old != nil, new != nil else { return nil }
         switch trend {
         case .up: return T("zone.denser")
         case .down: return T("zone.thinner")
@@ -80,6 +85,75 @@ enum HairWords {
         let weeks = HairMath.weeksBetween(start, end)
         if weeks < 1 { return change.title }
         return weeks == 1 ? T("timeline.title.week") : T("timeline.title", number(weeks, feminine: true))
+    }
+}
+
+extension DensityLevel {
+    /// Gefüllte Felder der dreistufigen Skala: licht 1, mittel 2, dicht 3. „Sehr licht“ liegt darunter und füllt keines.
+    var filledSteps: Int { rawValue - 1 }
+}
+
+/// Der Maßstab zu „licht“, „mittel“ und „dicht“: drei Felder. Das Wort steht immer daneben, für VoiceOver genügt es.
+struct LevelBar: View {
+    let level: DensityLevel
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(1...3, id: \.self) { step in
+                Rectangle().fill(step <= level.filledSteps ? Ink.text : Ink.line)
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Bereich links, rechts Skala und Stufe.
+struct LevelRow: View {
+    let title: String
+    let level: DensityLevel?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                name.lineLimit(1)
+                Spacer(minLength: 8)
+                scale
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                name
+                scale
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.body)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title).fontWeight(.semibold).foregroundStyle(Ink.text) }
+
+    @ViewBuilder private var scale: some View {
+        if let level {
+            HStack(spacing: 10) {
+                LevelBar(level: level).frame(width: 60)
+                Text(level.title).foregroundStyle(Ink.text).lineLimit(1)
+            }
+        }
+    }
+}
+
+/// Eine Woche als sieben Streifen: so viele Felder wie geplante Male, gefüllt ist, was gemacht wurde.
+struct WeekStrips: View {
+    let planned: Int
+    let done: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<7, id: \.self) { index in
+                Rectangle().fill(index < done ? Ink.text : index < planned ? Ink.line : Color.clear)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

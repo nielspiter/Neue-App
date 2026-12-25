@@ -8,6 +8,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -109,18 +110,61 @@ struct ProfileScreen: View {
         }
     }
 
-    private func rhythmRow(_ plan: HairPlan) -> some View {
-        Menu {
-            Picker(T("profile.rhythm"), selection: Binding(
-                get: { plan.rhythmWeeks },
-                set: { planStore.plan?.rhythmWeeks = $0 }
-            )) {
-                ForEach([4, 6, 8], id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
+    private static let rhythms = [4, 6, 8]
+
+    /// Der Takt als Halbjahr: ein Streifen je Check. So sieht man, was „alle 6 Wochen“ bedeutet.
+    @ViewBuilder private func rhythmRow(_ plan: HairPlan) -> some View {
+        if typeSize.isAccessibilitySize {
+            Menu {
+                Picker(T("profile.rhythm"), selection: Binding(
+                    get: { plan.rhythmWeeks },
+                    set: { planStore.plan?.rhythmWeeks = $0 }
+                )) {
+                    ForEach(Self.rhythms, id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
+                }
+            } label: {
+                LinkRow(title: T("profile.rhythm"), value: T("profile.rhythm.weeks", plan.rhythmWeeks), symbol: "chevron.up.chevron.down", line: false)
             }
-        } label: {
-            LinkRow(title: T("profile.rhythm"), value: T("profile.rhythm.weeks", plan.rhythmWeeks), symbol: "chevron.up.chevron.down", line: false)
+            .accessibilityIdentifier("profile.rhythm")
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("profile.rhythm")).font(.body).foregroundStyle(Ink.text)
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(Self.rhythms, id: \.self) { rhythmChoice($0, isOn: plan.rhythmWeeks == $0) }
+                }
+            }
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("profile.rhythm")
         }
-        .accessibilityIdentifier("profile.rhythm")
+    }
+
+    private func rhythmChoice(_ weeks: Int, isOn: Bool) -> some View {
+        Button {
+            Haptics.tick()
+            planStore.plan?.rhythmWeeks = weeks
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 2) {
+                    ForEach(0...(HairPlan.blockWeeks / weeks), id: \.self) { _ in
+                        Rectangle().fill(isOn ? Ink.text : Ink.line)
+                    }
+                }
+                .frame(height: 18)
+                Text(T("profile.rhythm.weeks", weeks))
+                    .font(.subheadline.weight(isOn ? .semibold : .regular))
+                    .foregroundStyle(isOn ? Ink.text : Ink.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("profile.rhythm.weeks", weeks))
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
     private func careRow(_ plan: HairPlan) -> some View {

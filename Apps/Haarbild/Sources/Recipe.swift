@@ -88,7 +88,8 @@ enum AppRecipe {
         let count = HairZone.allCases.count
         var config = ScanFlowConfig(
             title: T("scan.shot", HairZone.hairline.title, 1, count),
-            tips: [previous?.zoneImage(.hairline) == nil ? T("scan.tip") : T("scan.tip.seam")],
+            // Kein zweiter Hinweis oben: Es steht genau einer an der Naht, siehe `levelText`.
+            tips: [],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             extraShots: [
                 ExtraShot(title: T("scan.shot", HairZone.top.title, 2, count), hint: T("scan.extra.top.hint")),
@@ -98,17 +99,30 @@ enum AppRecipe {
             referenceImages: templates(previous),
             // Wasserwaage: gleicher Winkel bei jedem Check. Lagesensor nur auf dem Gerät, nichts davon wird gesendet.
             showsLevel: true,
-            context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
+            context: { analysisContext(plan: plan, previous: previous, treatments: treatments) },
+            // Der ganze Satz steht vor der Aufnahme (`CaptureGuideSheet`) und auf der Zustimmungs-Seite.
+            capturePrivacyLine: T("scan.private")
         )
         // Die Vorlagen sind selbst durchsichtig: links das alte Foto, rechts läuft das Kamerabild.
         config.referenceOpacity = 1
-        config.levelText = levelText
+        let ready = readyText(previous)
+        config.levelText = { levelText($0, ready: ready) }
         return config
     }
 
-    /// Sagt, wohin man das iPhone drehen soll, statt nur, dass es schief ist.
-    static func levelText(_ reading: LevelReading) -> String? {
-        if reading.isLevel { return T("scan.level.ok") }
+    /// Was zu tun ist, sobald das iPhone gerade ist. Gilt für alle drei Aufnahmen; liegt nur zu einem Teil ein altes Foto
+    /// vor, wechseln Foto und Umriss, und es bleibt beim kurzen „Passt so“.
+    static func readyText(_ previous: HairCheck?) -> String {
+        switch referenceImages(previous).count {
+        case 0: return T("scan.tip")
+        case HairZone.allCases.count: return T("scan.tip.seam")
+        default: return T("scan.level.ok")
+        }
+    }
+
+    /// Der eine Hinweis der Kamera: erst, wohin man das iPhone drehen soll, dann `ready`.
+    static func levelText(_ reading: LevelReading, ready: String = T("scan.level.ok")) -> String? {
+        if reading.isLevel { return ready }
         let degrees = Int(reading.deviation.rounded())
         if reading.isFlat { return T("scan.level.flat", degrees) }
         return reading.roll > 0 ? T("scan.level.left", degrees) : T("scan.level.right", degrees)

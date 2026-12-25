@@ -7,6 +7,8 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 - Aus vielen Fotos wird **ein Streifen je Check**: gleich breit, gleicher Ausschnitt (Heute, Termine, Ich, Bezahlseite). Leere Plätze sind
   Checks, die es noch nicht gibt.
 - **Die Stelle** wählt man in den Fragen am selben Streifen; unter „Pflege“ steht unter jedem Streifen, was seit dem Foto davor getan wurde.
+- **Felder zählen etwas:** drei für licht, mittel, dicht; sieben für die Woche einer Pflege; je eins pro Check beim Takt. Nie Schmuck.
+- Das erste Bild einer Seite endet über dem Knopf mit einer ganzen Zeile (`PageStack`). Der Pflichthinweis steht ganz unten.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
 
 ## Farbe

@@ -196,6 +196,7 @@ final class VerlaufTests: XCTestCase {
         XCTAssertEqual(AppRecipe.levelText(LevelReading(gravityX: 0, y: -1, z: 0)), T("scan.level.ok"))
         let one = LevelReading(gravityX: 0.09, y: -0.99, z: 0), other = LevelReading(gravityX: -0.09, y: -0.99, z: 0)
         XCTAssertGreaterThan(one.roll, other.roll)
+        XCTAssertEqual(AppRecipe.levelText(LevelReading(gravityX: 0, y: -1, z: 0), ready: "bereit"), "bereit")
         XCTAssertEqual(AppRecipe.levelText(one), T("scan.level.left", Int(one.deviation.rounded())))
         XCTAssertEqual(AppRecipe.levelText(other), T("scan.level.right", Int(other.deviation.rounded())))
     }
@@ -446,6 +447,23 @@ final class VerlaufTests: XCTestCase {
         XCTAssertFalse(Achievements.isSteady(from: [.top: .thin], to: [.crown: .dense]), "keine gemeinsame Zone")
         XCTAssertTrue(Achievements.isSteady(from: [.top: .thin, .crown: .dense], to: [.top: .medium]))
         XCTAssertFalse(Achievements.isSteady(from: [.top: .medium, .crown: .thin], to: [.top: .thin, .crown: .dense]))
+    }
+
+    // MARK: Seitenende und Skala
+
+    func testFirstScreenEndsWithAWholeRow() {
+        let cut = PageStack.tops(heights: [400, 60, 60, 80], fold: 500, maxGap: 96)
+        XCTAssertEqual(cut.tops, [0, 400, 500, 560], "die angeschnittene Zeile beginnt erst unter dem Rand")
+        XCTAssertEqual(cut.total, 640)
+        XCTAssertEqual(PageStack.tops(heights: [300, 400], fold: 500, maxGap: 96).tops, [0, 300], "keine große Lücke")
+        XCTAssertEqual(PageStack.tops(heights: [400, 90], fold: 500, maxGap: 96).tops, [0, 400])
+        XCTAssertEqual(PageStack.tops(heights: [490, 90], fold: nil, maxGap: 96).tops, [0, 490])
+    }
+
+    func testScaleHasThreeSteps() {
+        XCTAssertEqual(DensityLevel.allCases.map(\.filledSteps), [0, 1, 2, 3])
+        XCTAssertEqual(HairWords.change(old: .medium, new: .thin, trend: .down), T("zone.thinner"))
+        XCTAssertNil(HairWords.change(old: nil, new: .thin, trend: .stable))
     }
 
     // MARK: Kamera

@@ -69,8 +69,6 @@
 "care.doctor" = "Tratamiento médico";
 "care.doctor.d" = "Márcalo cuando lo hayas hecho como acordaste.";
 "care.doctor.why" = "Haarbild no da consejos sobre esto, solo te ayuda a llevarlo al día.";
-"care.daily" = "a diario";
-"care.perWeek" = "%d× por semana";
 "care.week" = "%d de %d esta semana";
 "care.do.a11y" = "Marcar %@";
 "care.undo.a11y" = "Desmarcar %@";
@@ -165,7 +163,7 @@
 "seam.hint" = "Arrastra para comparar";
 "seam.a11y" = "Costura entre la foto antigua y la nueva: %@";
 "paywall.headline" = "Mira qué cambia de verdad";
-"scan.tip" = "Alinea la línea frontal con el contorno";
+"scan.tip" = "Coloca la cabeza en el contorno";
 "scan.extra.top.hint" = "Inclina la cabeza y sostén el móvil encima";
 "scan.extra.crown.hint" = "Mejor si alguien te fotografía desde atrás y arriba";
 "scan.step.1" = "Buscando la línea frontal";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ al mes";
 "paywall.trial" = "%d días gratis";
 "paywall.trial.one" = "%d día gratis";
-"scan.shot" = "%@, foto %d de %d";
+"scan.shot" = "%@, %d de %d";
 "scan.tip.seam" = "Haz coincidir las dos mitades";
-"scan.now" = "Ahora";
+"scan.private" = "La foto se envía a un servicio de IA para analizarla";
 "scan.level.ok" = "Está recto";
 "scan.level.flat" = "Ponlo más plano, %d°";
 "scan.level.left" = "↺ Gira %d° a la izquierda";

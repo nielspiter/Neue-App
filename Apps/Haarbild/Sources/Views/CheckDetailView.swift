@@ -138,7 +138,10 @@ struct CheckDetailView: View {
             let image = check.zoneImage(zone)
             let level = check.isImported ? nil : story?.levels[zone]?.title ?? T("zone.notVisible")
             return ZoneTile(zone: zone, before: image == nil ? nil : story?.previousCheck?.zoneImage(zone), after: image,
-                            joined: joined(story), level: image == nil ? T("result.missing") : level,
+                            joined: joined(story),
+                            change: HairWords.change(old: story?.previous[zone], new: story?.levels[zone], trend: story?.change.trends[zone]),
+                            step: image == nil || check.isImported ? nil : story?.levels[zone],
+                            level: image == nil ? T("result.missing") : level,
                             note: HairWords.note(old: story?.previous[zone], new: story?.levels[zone], trend: story?.change.trends[zone]))
         }
     }

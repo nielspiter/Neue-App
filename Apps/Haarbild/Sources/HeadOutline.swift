@@ -93,7 +93,6 @@ enum SeamTemplate {
             UIColor(red: 0, green: 0.639, blue: 0.878, alpha: 1).setFill()
             context.fill(CGRect(x: middle - 1.5 * point, y: 0, width: 3 * point, height: size.height))
             label(date.dayMonth, point: point, y: 0.3 * size.height) { middle - 14 * point - $0 }
-            label(T("scan.now"), point: point, y: 0.3 * size.height) { _ in middle + 14 * point }
         }
     }
 

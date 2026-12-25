@@ -69,8 +69,6 @@
 "care.doctor" = "Leczenie od lekarza";
 "care.doctor.d" = "Odhacz, gdy wykonasz je zgodnie z ustaleniami.";
 "care.doctor.why" = "Haarbild nie doradza w tej sprawie, pomaga tylko pamiętać.";
-"care.daily" = "codziennie";
-"care.perWeek" = "%d× w tygodniu";
 "care.week" = "%d z %d w tym tygodniu";
 "care.do.a11y" = "Odhacz: %@";
 "care.undo.a11y" = "Cofnij: %@";
@@ -165,7 +163,7 @@
 "seam.hint" = "Przeciągnij, aby porównać";
 "seam.a11y" = "Szew między starym a nowym zdjęciem: %@";
 "paywall.headline" = "Zobacz, co naprawdę się zmienia";
-"scan.tip" = "Dopasuj linię włosów do konturu";
+"scan.tip" = "Ustaw głowę w konturze";
 "scan.extra.top.hint" = "Pochyl głowę, trzymaj telefon nad nią";
 "scan.extra.crown.hint" = "Najlepiej, gdy ktoś zrobi zdjęcie z tyłu i z góry";
 "scan.step.1" = "Szukam linii włosów";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ miesięcznie";
 "paywall.trial" = "%d dni gratis";
 "paywall.trial.one" = "%d dzień gratis";
-"scan.shot" = "%@, zdjęcie %d z %d";
+"scan.shot" = "%@, %d z %d";
 "scan.tip.seam" = "Dopasuj obie połowy";
-"scan.now" = "Teraz";
+"scan.private" = "Zdjęcie trafia do analizy w usłudze AI";
 "scan.level.ok" = "Jest prosto";
 "scan.level.flat" = "Trzymaj bardziej płasko, %d°";
 "scan.level.left" = "↺ Obróć o %d° w lewo";

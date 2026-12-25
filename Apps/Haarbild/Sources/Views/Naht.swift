@@ -337,6 +337,10 @@ struct ZoneTile: Identifiable {
     var before: UIImage?
     var after: UIImage?
     var joined = false
+    /// Was sich seit dem Vergleichsfoto getan hat; steht vor der Stufe.
+    var change: String?
+    /// Stufe für die Skala; `nil` ohne Einschätzung.
+    var step: DensityLevel?
     var level: String?
     var note: String?
 
@@ -413,8 +417,10 @@ struct ZoneTiles: View {
     private func words(_ tile: ZoneTile) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(tile.zone.title).fontWeight(.semibold).foregroundStyle(Ink.text)
-            if let level = tile.level { Text(level).foregroundStyle(Ink.text) }
-            if let note = tile.note { Text(note).foregroundStyle(Ink.muted) }
+            if let change = tile.change { Text(change).foregroundStyle(Ink.text) }
+            if let step = tile.step { LevelBar(level: step).padding(.top, 6).padding(.bottom, 3) }
+            if let level = tile.level { Text(level).foregroundStyle(Ink.muted) }
+            if let note = tile.note, note != tile.change { Text(note).foregroundStyle(Ink.muted) }
         }
         .font(.subheadline)
         .multilineTextAlignment(.leading)

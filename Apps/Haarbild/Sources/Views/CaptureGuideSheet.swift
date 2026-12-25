@@ -42,9 +42,14 @@ struct CaptureGuideSheet: View {
                         Hairline()
                     }
                     .padding(.top, 26)
+                    if !core.purchases.hasAccess {
+                        Text(T("free.count", AppRecipe.freeUsed(core), core.gate.freeScans)).font(.body).foregroundStyle(Ink.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 18)
+                    }
                     Text(T("guide.private", core.config.aiService.name)).font(.footnote).foregroundStyle(Ink.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 18)
+                        .padding(.top, core.purchases.hasAccess ? 18 : 6)
                 }
                 .padding(.horizontal, Ink.margin)
                 .padding(.bottom, 24)

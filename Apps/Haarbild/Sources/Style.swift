@@ -87,6 +87,43 @@ extension View {
     }
 }
 
+/// Senkrechte Seite, deren erstes Bild mit einer ganzen Zeile endet: Was am unteren Rand (`fold`) mitten im Text abgeschnitten
+/// wäre, beginnt erst darunter. Mehr als `maxGap` Luft entsteht dabei nie; dann läuft der Inhalt (ein Foto) einfach weiter.
+struct PageStack: Layout {
+    /// Höhe des ersten Bildes ab der Oberkante dieser Seite; `nil` = einfach untereinander.
+    var fold: CGFloat?
+    var maxGap: CGFloat = 96
+
+    /// Obere Kanten der Teile und die ganze Höhe.
+    static func tops(heights: [CGFloat], fold: CGFloat?, maxGap: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for height in heights {
+            if let fold, height > 0, y < fold, y + height > fold - 6, fold - y <= maxGap { y = fold }
+            tops.append(y)
+            y += height
+        }
+        return (tops, y)
+    }
+
+    private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
+        subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: Self.tops(heights: heights(subviews, width: width), fold: fold, maxGap: maxGap).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = Self.tops(heights: heights(subviews, width: bounds.width), fold: fold, maxGap: maxGap).tops
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
 /// Großer Knopf, einer je Seite.
 struct InkButton: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled

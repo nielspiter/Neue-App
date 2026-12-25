@@ -129,7 +129,7 @@ struct HairQuestions: View {
                     if multiple { toggle(option, in: options, for: question) } else { choose(option.id, for: question) }
                 } label: {
                     AnswerRow(option: option, isOn: chosen.contains(option.id), multiple: multiple) {
-                        if question.id == "sex", !isLarge { PatternStrips(lit: Self.pattern(option.id)) }
+                        if !isLarge { picture(question.id, option.id) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -145,6 +145,20 @@ struct HairQuestions: View {
         }
         .padding(.horizontal, Ink.margin)
     }
+
+    /// Bild rechts neben einer Antwort, nur wo es sie erklärt: Stellen am Kopf, Dauer oder Haarform.
+    @ViewBuilder private func picture(_ question: String, _ option: String) -> some View {
+        switch question {
+        case "sex": PatternStrips(lit: Self.pattern(option))
+        case "onset": if let length = Self.onsetLength[option] { SinceStrips(length: length) }
+        case "hairType": StrandShape(kind: option).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                .frame(width: 72, height: 30).accessibilityHidden(true)
+        default: EmptyView()
+        }
+    }
+
+    /// Wie weit die Antwort zurückreicht, in Feldern von sechs. „Weiß ich nicht genau“ hat kein Bild.
+    private static let onsetLength = ["sudden": 1, "months": 3, "years": 6]
 
     /// Wo Haar je nach Skala meist zuerst lichter wird (Norwood: Ansatz und Wirbel, Ludwig: Oberkopf).
     private static func pattern(_ sex: String) -> Set<HairZone> {
@@ -289,6 +303,15 @@ private struct PlaceChoice: View {
         }
     }
 
+    /// Worauf die Auswertung bei den übrigen Antworten achtet; „Nur Pflege“ meint keine Stelle.
+    private static func places(_ id: String) -> Set<HairZone>? {
+        switch id {
+        case "part": return [.top]
+        case "general": return Set(HairZone.allCases)
+        default: return nil
+        }
+    }
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -307,7 +330,9 @@ private struct PlaceChoice: View {
             VStack(spacing: 0) {
                 ForEach(others) { option in
                     Button { onChoose(option.id) } label: {
-                        AnswerRow(option: option, isOn: selected == option.id, multiple: false) { EmptyView() }
+                        AnswerRow(option: option, isOn: selected == option.id, multiple: false) {
+                            if !isLarge, let lit = Self.places(option.id) { PatternStrips(lit: lit) }
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected == option.id ? .isSelected : [])
@@ -323,7 +348,7 @@ private struct PlaceChoice: View {
         let zone = Self.zone(option.id) ?? .hairline
         return Button { onChoose(option.id) } label: {
             VStack(alignment: .leading, spacing: 9) {
-                CropPhoto(image: DemoArt.hair(zone: zone, step: 1), crop: zone.strip)
+                CropPhoto(image: DemoArt.question(zone), crop: zone.strip)
                     .frame(height: 232)
                     .overlay {
                         if selected == option.id { Rectangle().strokeBorder(Ink.text, lineWidth: 4) }
@@ -395,19 +420,61 @@ private struct PatternStrips: View {
             ForEach(HairZone.allCases) { zone in
                 Group {
                     if lit.contains(zone) {
-                        CropPhoto(image: DemoArt.hair(zone: zone, step: 1), crop: zone.strip)
+                        CropPhoto(image: DemoArt.question(zone), crop: zone.strip)
                     } else {
                         Ink.slot
                     }
                 }
-                .frame(width: 30, height: 56)
+                .frame(width: 26, height: 48)
             }
         }
         .accessibilityHidden(true)
     }
 }
 
-/// Große Zahl mit Minus und Plus.
+/// Dauer bis heute: rechts steht heute, gefüllt ist die Zeit, seit der man es bemerkt.
+private struct SinceStrips: View {
+    let length: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<6, id: \.self) { index in
+                Rectangle().fill(index >= 6 - length ? Ink.text : Ink.line).frame(width: 11, height: 28)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Drei Strähnen in der Form der Antwort: glatt, wellig, lockig oder kraus.
+private struct StrandShape: Shape {
+    let kind: String
+
+    private var form: (height: CGFloat, waves: CGFloat) {
+        switch kind {
+        case "wavy": return (0.10, 1.5)
+        case "curly": return (0.16, 4)
+        case "coily": return (0.13, 9)
+        default: return (0, 0)
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let form = self.form
+        for strand in 0..<3 {
+            let y = rect.minY + rect.height * (0.18 + 0.32 * CGFloat(strand))
+            for step in 0...120 {
+                let part = CGFloat(step) / 120
+                let point = CGPoint(x: rect.minX + rect.width * part, y: y + rect.height * form.height * sin(part * form.waves * 2 * .pi))
+                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+        }
+        return path
+    }
+}
+
+/// Große Zahl mit Minus und Plus, darunter dieselbe Zahl als Tage einer Woche.
 private struct NumberStepper: View {
     let value: Double
     let unit: String
@@ -416,6 +483,13 @@ private struct NumberStepper: View {
     let onChange: (Double) -> Void
 
     var body: some View {
+        VStack(spacing: 24) {
+            controls
+            WeekStrips(planned: 7, done: Int(value)).frame(height: 44).padding(.horizontal, Ink.margin)
+        }
+    }
+
+    private var controls: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(Int(value))").font(.system(size: 64, weight: .semibold)).monospacedDigit().foregroundStyle(Ink.text)

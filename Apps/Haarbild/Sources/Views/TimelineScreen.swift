@@ -27,33 +27,14 @@ struct TimelineScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).headline().padding(.horizontal, Ink.margin)
-                    if checks.isEmpty {
-                        Text(T("timeline.empty.none")).font(.body).foregroundStyle(Ink.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, Ink.margin)
-                            .padding(.top, 10)
+            VStack(spacing: 0) {
+                GeometryReader { geo in
+                    ScrollView {
+                        PageStack(fold: isLarge ? nil : geo.size.height - 12) { page }
+                            .padding(.top, 12)
+                            .padding(.bottom, 24)
                     }
-                    grid.padding(.top, 14)
-                    VStack(alignment: .leading, spacing: 0) {
-                        latestChange
-                        if isLarge { mainButton.padding(.top, 16) }
-                        if !checks.isEmpty { history.padding(.top, 32) }
-                        schedule.padding(.top, 36)
-                        changes.padding(.top, 36)
-                        tools.padding(.top, 32)
-                        Text(T("timeline.private")).font(.footnote).foregroundStyle(Ink.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 20)
-                    }
-                    .padding(.horizontal, Ink.margin)
                 }
-                .padding(.top, 12)
-                .padding(.bottom, 24)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !isLarge {
                     mainButton
                         .padding(.horizontal, Ink.margin)
@@ -78,6 +59,31 @@ struct TimelineScreen: View {
         }
     }
 
+    @ViewBuilder private var page: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).headline()
+            if checks.isEmpty {
+                Text(T("timeline.empty.none")).font(.body).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, Ink.margin)
+        grid
+        latestChange.padding(.horizontal, Ink.margin)
+        if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
+        if !checks.isEmpty { history.padding(.horizontal, Ink.margin).padding(.top, 32) }
+        schedule.padding(.horizontal, Ink.margin).padding(.top, 36)
+        changes.padding(.horizontal, Ink.margin).padding(.top, 36)
+        VStack(alignment: .leading, spacing: 0) {
+            tools
+            Text(T("timeline.private")).font(.footnote).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 32)
+    }
+
     // MARK: Oben
 
     /// Der ganze Zeitraum, ältester gegen neuesten Check: So fällt auch auf, was sich in kleinen Schritten verändert.
@@ -93,26 +99,28 @@ struct TimelineScreen: View {
         return last + Array(repeating: nil, count: 3 - last.count)
     }
 
-    private var grid: some View {
+    @ViewBuilder private var grid: some View {
         let columns = self.columns
         let newest = columns.lastIndex { $0 != nil } ?? 0
         let levels = columns[newest].map { HairMath.heldLevels(of: $0, in: checks) } ?? [:]
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 2) {
-                ForEach(columns.indices, id: \.self) { index in
-                    Text(columns[index]?.date.shortDay ?? " ")
-                        .font(.subheadline.weight(index == newest ? .semibold : .regular))
-                        .foregroundStyle(index == newest ? Ink.text : Ink.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.leading, index == 0 ? Ink.margin : 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+        HStack(spacing: 2) {
+            ForEach(columns.indices, id: \.self) { index in
+                Text(columns[index]?.date.shortDay ?? " ")
+                    .font(.subheadline.weight(index == newest ? .semibold : .regular))
+                    .foregroundStyle(index == newest ? Ink.text : Ink.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.leading, index == 0 ? Ink.margin : 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityHidden(true)
-            ForEach(HairZone.allCases) { zone in
-                PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true)
+        }
+        .padding(.top, 14)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityHidden(true)
+        ForEach(HairZone.allCases) { zone in
+            VStack(alignment: .leading, spacing: 0) {
+                LevelRow(title: zone.title, level: levels[zone])
+                    .padding(.vertical, 2)
                     .padding(.horizontal, Ink.margin)
                     .padding(.top, zone == .hairline ? 14 : 9)
                     .padding(.bottom, 5)

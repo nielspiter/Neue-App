@@ -171,6 +171,8 @@ struct ComparePage: View {
         let old = HairMath.heldLevels(of: pair.before, in: checks)[zone]
         let new = HairMath.heldLevels(of: pair.after, in: checks)[zone]
         return ZoneTile(zone: zone, before: pair.before.zoneImage(zone), after: pair.after.zoneImage(zone), joined: pair.isReliable,
+                        change: HairWords.change(old: old, new: new, trend: trend(pair, zone)),
+                        step: pair.after.isImported ? nil : new,
                         level: pair.after.isImported ? nil : new?.title,
                         note: HairWords.note(old: old, new: new, trend: trend(pair, zone)))
     }

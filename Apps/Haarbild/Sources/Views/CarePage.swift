@@ -5,6 +5,7 @@ import PhotoCore
 /// Pflege: was zwischen den Fotos abgehakt wurde, die Schritte der Routine und der eigene Stand.
 struct CarePage: View {
     @Environment(PlanStore.self) private var planStore
+    @Query private var logs: [CareLog]
 
     private static let rowInsets = EdgeInsets(top: 12, leading: Ink.margin, bottom: 12, trailing: Ink.margin)
 
@@ -19,7 +20,7 @@ struct CarePage: View {
                         .listRowInsets(EdgeInsets(top: 24, leading: Ink.margin, bottom: 6, trailing: Ink.margin))
                         .listRowSeparator(.hidden)
                     ForEach(plan.routine) { item in
-                        PairRow(title: item.shownTitle, value: item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek), line: false)
+                        RoutineRow(item: item, done: logs.count(for: item.id, inWeekOf: CoreClock.now))
                             .listRowInsets(Self.rowInsets)
                             // Die Trennlinie endet mit dem Wert statt daneben.
                             .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
@@ -49,6 +50,21 @@ struct CarePage: View {
         .navigationTitle(T("profile.care"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/// Ein Schritt mit seiner Woche: so viele Felder wie geplant (täglich = die ganze Breite), gefüllt ist, was abgehakt wurde.
+private struct RoutineRow: View {
+    let item: CareItem
+    let done: Int
+
+    private var planned: Int { min(max(item.timesPerWeek, 1), 7) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PairRow(title: item.shownTitle, value: T("care.week", min(done, planned), planned), line: false)
+            WeekStrips(planned: planned, done: min(done, planned)).frame(height: 10)
+        }
     }
 }
 

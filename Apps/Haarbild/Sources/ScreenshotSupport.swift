@@ -164,6 +164,19 @@ enum DemoArt {
         case .top: name = "demo-oberkopf" + ending
         case .crown: name = "demo-wirbel" + ending
         }
+        return file(name)
+    }
+
+    /// Bilder der Fragen: drei andere Köpfe (grau, schwarz, blond), damit nicht überall dasselbe Haar zu sehen ist.
+    static func question(_ zone: HairZone) -> UIImage {
+        switch zone {
+        case .hairline: return file("demo-frage-ansatz")
+        case .top: return file("demo-frage-oberkopf")
+        case .crown: return file("demo-frage-wirbel")
+        }
+    }
+
+    private static func file(_ name: String) -> UIImage {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return ImagePrep.placeholder(color: .darkGray) }
         return PhotoCache.image("beispiel." + name) { try? Data(contentsOf: url) } ?? ImagePrep.placeholder(color: .darkGray)
     }

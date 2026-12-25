@@ -69,8 +69,6 @@
 "care.doctor" = "Prescribed treatment";
 "care.doctor.d" = "Tick it off when you have done it as agreed.";
 "care.doctor.why" = "Haarbild gives no advice on this, it only helps you keep track.";
-"care.daily" = "daily";
-"care.perWeek" = "%d× a week";
 "care.week" = "%d of %d this week";
 "care.do.a11y" = "Tick off %@";
 "care.undo.a11y" = "Untick %@";
@@ -165,7 +163,7 @@
 "seam.hint" = "Drag to compare";
 "seam.a11y" = "Seam between old and new photo: %@";
 "paywall.headline" = "See what is really changing";
-"scan.tip" = "Line your hairline up with the outline";
+"scan.tip" = "Line your head up with the outline";
 "scan.extra.top.hint" = "Tilt your head forward, hold the phone above it";
 "scan.extra.crown.hint" = "Ideally someone photographs you from behind and above";
 "scan.step.1" = "Finding your hairline";
@@ -375,9 +373,9 @@
 "paywall.inMonth" = "%@ a month";
 "paywall.trial" = "%d days free";
 "paywall.trial.one" = "%d day free";
-"scan.shot" = "%@, photo %d of %d";
+"scan.shot" = "%@, %d of %d";
 "scan.tip.seam" = "Line up both halves";
-"scan.now" = "Now";
+"scan.private" = "The photo goes to an AI service for analysis";
 "scan.level.ok" = "Level";
 "scan.level.flat" = "Hold it flatter, %d°";
 "scan.level.left" = "↺ Turn %d° to the left";
