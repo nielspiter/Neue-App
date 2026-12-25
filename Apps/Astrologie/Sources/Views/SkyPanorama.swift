@@ -117,7 +117,8 @@ struct PanoramaLayout {
             offsets += [CGSize(width: side, height: 12), CGSize(width: side, height: -12), CGSize(width: -side, height: 12), CGSize(width: -side, height: -12)]
             for offset in offsets {
                 let rect = CGRect(x: p.x + offset.width - box.width / 2, y: p.y + offset.height - box.height / 2, width: box.width, height: box.height)
-                guard rect.minX >= 8, rect.maxX <= size.width - 8, rect.minY >= 0, rect.maxY <= size.height - 2 else { continue }
+                // Namen halten den Seitenrand ein; „Neptun“ stand sonst näher am Rand als die Gradzahlen.
+                guard rect.minX >= 8, rect.maxX <= size.width - Ink.gutter, rect.minY >= 0, rect.maxY <= size.height - 2 else { continue }
                 if discs.contains(where: { $0.body != row.body && $0.rect.intersects(rect) }) { continue }
                 if taken.contains(where: { $0.intersects(rect) }) { continue }
                 out[row.body] = rect
