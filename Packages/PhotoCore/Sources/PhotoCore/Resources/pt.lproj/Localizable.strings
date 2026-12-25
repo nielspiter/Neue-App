@@ -290,3 +290,4 @@
 "report.chain.ok" = "Cadeia de somas de verificação verificada: inalterada. Soma de verificação inicial %@";
 "report.chain.broken" = "Cadeia de somas de verificação verificada: alterada ou danificada a partir da linha %d.";
 "due.many" = "%d prazos";
+"paywall.restore.unreachable" = "Não é possível aceder à App Store neste momento, por isso ainda não sabemos se existe uma compra. Tente mais tarde.";

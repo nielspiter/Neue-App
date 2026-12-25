@@ -290,3 +290,4 @@
 "report.chain.ok" = "Controlesomketen gecontroleerd: ongewijzigd. Kopcontrolesom %@";
 "report.chain.broken" = "Controlesomketen gecontroleerd: vanaf regel %d gewijzigd of beschadigd.";
 "due.many" = "%d termijnen";
+"paywall.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een aankoop is. Probeer het later opnieuw.";
