@@ -443,14 +443,14 @@ struct LoadArc {
         }
         collar(x)
         // Der Schaft in vier Tönen, dann wirkt er rund.
-        let shaftEnd = x - 20 * u
+        let shaftEnd = x - 20 * u - 6 * u
         let shaftStart = left + tail + load * u + 10 * u
         let tones: [(color: UInt32, width: CGFloat, lift: CGFloat)] = [(0x525C6A, 36, 0), (0x8E98A6, 30, -1.5), (0xC9D0D9, 21, -4), (0xF7F9FB, 8, -8)]
         let shaft = curve.path(from: shaftStart, to: shaftEnd)
         // Rechts steckt der Schaft mitten im Bund: rundes Ende, darunter ein weicher Schatten auf dessen Fläche.
         let joint = tilted(at: shaftEnd)
         let jointY = curve.point(shaftEnd).y
-        joint.context.fill(joint.ellipse(shaftEnd + 3 * u, jointY + 2 * u, 21 * u), with: .color(LoadColors.hand.opacity(0.28)))
+        joint.context.fill(joint.ellipse(shaftEnd + 2 * u, jointY + 2 * u, 21 * u), with: .color(LoadColors.hand.opacity(0.28)))
         for tone in tones {
             let color = Color(hex: tone.color)
             context.stroke(shaft.offsetBy(dx: 0, dy: tone.lift * u), with: .color(color), lineWidth: tone.width * u)

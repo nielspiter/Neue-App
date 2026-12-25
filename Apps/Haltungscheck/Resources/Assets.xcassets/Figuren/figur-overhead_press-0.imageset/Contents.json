@@ -1,0 +1,24 @@
+{
+ "images": [
+  {
+   "idiom": "universal",
+   "filename": "overhead_press-0.png",
+   "scale": "3x"
+  },
+  {
+   "idiom": "universal",
+   "filename": "overhead_press-0-dunkel.png",
+   "scale": "3x",
+   "appearances": [
+    {
+     "appearance": "luminosity",
+     "value": "dark"
+    }
+   ]
+  }
+ ],
+ "info": {
+  "author": "xcode",
+  "version": 1
+ }
+}

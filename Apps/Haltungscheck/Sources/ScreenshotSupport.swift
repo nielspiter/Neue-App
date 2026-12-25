@@ -206,22 +206,9 @@ enum DemoArt {
             }
             let isDark = UITraitCollection.current.userInterfaceStyle == .dark
             let plate = (isDark ? LoadColors.dark : LoadColors.light).plate
-            for part in figure.parts(figure.frame(in: area)) {
-                let paint = part.paint(in: area, plate: plate)
-                let colors = paint.gradient.stops.map { UIColor($0.color).cgColor }
-                guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray,
-                                                locations: paint.gradient.stops.map(\.location)) else { continue }
-                cg.saveGState()
-                cg.addPath(part.path.cgPath)
-                if let line = part.line {
-                    cg.setLineWidth(line)
-                    cg.replacePathWithStrokedPath()
-                }
-                cg.clip()
-                cg.drawLinearGradient(gradient, start: CGPoint(x: 0, y: paint.top), end: CGPoint(x: 0, y: paint.bottom),
-                                      options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-                cg.restoreGState()
-            }
+            let frame = figure.frame(in: area)
+            figure.drawGround(in: cg, frame: frame)
+            BodyFigure.draw(figure.parts(frame), in: cg, area: area, plate: plate, scale: frame.scale)
         }
     }
 }

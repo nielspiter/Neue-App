@@ -180,7 +180,8 @@ struct LiftDetailView: View {
                         // Liegende Haltungen brauchen weniger Höhe, sonst stünde über der Zahl ein Loch.
                         .frame(width: 186, height: min(max(186 / BodyFigure.aspect([figure]) + 5, 100), 214))
                 }
-                .overlay(alignment: .bottom) { Rectangle().fill(Brand.oldArc).frame(height: 2) }
+                // Hinter der Figur, sonst liefe die Linie über die Schuhe.
+                .background(alignment: .bottom) { Rectangle().fill(Brand.oldArc).frame(height: 2) }
                 muscleName
             }
         } else {
@@ -229,7 +230,7 @@ struct LiftDetailView: View {
     /// Linie über alle Trainings; für lange Zeiträume und für Übungen ohne Gewicht.
     private func chart(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)], marksLast: Bool = false) -> some View {
         let unit = WeightUnit.current
-        let marked = ChartDays.marks(points.map(\.date), atMost: typeSize.isAccessibilitySize ? 2 : 3)
+        let marked = ChartDays.marks(points.map(\.date), atMost: typeSize.isAccessibilitySize ? 2 : 4)
         return VStack(alignment: .leading, spacing: 10) {
             Text(chartTitle)
                 .font(Brand.font(.subheadline))
@@ -643,12 +644,15 @@ struct AngleSpanScale: View {
 enum ChartDays {
     static func day(_ date: Date, calendar: Calendar = .current) -> Date { calendar.startOfDay(for: date) }
 
-    /// Beschriftet werden nur Tage mit einem Punkt: der erste, der letzte und der, der ihrer Mitte am nächsten liegt, wenn dort Platz ist.
+    /// Beschriftet werden nur Tage mit einem Punkt: bis `count` alle, wenn ihre Daten nebeneinander Platz haben,
+    /// sonst der erste, der letzte und der, der ihrer Mitte am nächsten liegt, wenn dort Platz ist.
     static func marks(_ dates: [Date], atMost count: Int = 3, calendar: Calendar = .current) -> [Date] {
         let days = Set(dates.map { day($0, calendar: calendar) }).sorted()
         guard let first = days.first, let last = days.last, days.count > 1 else { return days }
         let span = last.timeIntervalSince(first)
         func share(_ date: Date) -> Double { date.timeIntervalSince(first) / span }
+        let fits = zip(days, days.dropFirst()).allSatisfy { share($1) - share($0) >= 0.2 }
+        if days.count <= count, fits { return days }
         let between = days.dropFirst().dropLast().min { abs(share($0) - 0.5) < abs(share($1) - 0.5) }
         guard count > 2, let between, abs(share(between) - 0.5) <= 0.2 else { return [first, last] }
         return [first, between, last]

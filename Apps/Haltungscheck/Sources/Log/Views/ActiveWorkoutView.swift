@@ -413,7 +413,7 @@ struct ActiveWorkoutView: View {
             if !isLarge {
                 SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
                     .id(step.set.id)
-                    .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption))
+                    .frame(height: imageHeight(room: room, title: lift.name, caption: step.caption, hasReps: showsWeight(entry, step: step)))
                     .padding(.top, 4)
             }
             SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: showsWeight(entry, step: step),
@@ -422,20 +422,20 @@ struct ActiveWorkoutView: View {
                 .padding(.top, isLarge ? 8 : 0)
             adviceButton(entry, step: step)
                 .padding(.top, 6)
-            if isLarge {
-                repsNumber(entry, step: step)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 16)
-            }
+            // Direkt unter dem Gewicht, nicht am Fuß: Auf großen iPhones klaffte dazwischen sonst eine Lücke.
+            repsNumber(entry, step: step)
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
         }
     }
 
     /// So hoch, wie auf dem iPhone Platz ist, damit „Bei 65 kg bleiben“ nie unter den Fuß rutscht.
-    private func imageHeight(room: CGFloat, title: String, caption: String) -> CGFloat {
+    private func imageHeight(room: CGFloat, title: String, caption: String, hasReps: Bool) -> CGFloat {
         var texts: CGFloat = 244
         if title.count > 19 { texts += 40 }
         if caption.count > 42 { texts += 22 }
         if session.restEnd != nil { texts += 48 }
+        if hasReps { texts += 107 }
         return min(max(room - texts, 150), 236)
     }
 
@@ -487,14 +487,11 @@ struct ActiveWorkoutView: View {
         return current.entries.dropFirst(index + 1).first { other in other.sets.contains { !$0.done } }
     }
 
-    /// Daumenbereich: Wiederholungen und der eine dunkle Knopf.
+    /// Daumenbereich: der eine dunkle Knopf.
     @ViewBuilder
     private func actions(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
         if let entry = focus, let step {
-            VStack(spacing: 0) {
-                repsNumber(entry, step: step)
-                doneButton(entry, step: step)
-            }
+            doneButton(entry, step: step)
         } else if let entry = focus {
             VStack(spacing: 10) {
                 if let after = following(entry, in: current) ?? current.entries.first(where: { other in other.sets.contains { !$0.done } }) {
@@ -524,7 +521,7 @@ struct ActiveWorkoutView: View {
             AmountNumber(set: step.set, ready: step.ready, lift: step.lift, size: 64, cap: 96,
                          onChange: { session.update($0, in: entry.id) })
                 .id(step.set.id)
-                .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 20)
+                .padding(.bottom, 10)
         }
     }
 

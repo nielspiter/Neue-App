@@ -886,6 +886,7 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Hoy";
 "history.add" = "Añadir";
+"more.than.last" = "que la última vez";
 "paywall.row.notrial" = "sin prueba gratuita";
 "set.log" = "Anotar serie";
 "set.log.short" = "Anotar";

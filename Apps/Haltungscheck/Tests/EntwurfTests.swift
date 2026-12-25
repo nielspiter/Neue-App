@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 import PhotoCore
 @testable import Haltungscheck
@@ -240,7 +241,28 @@ final class EntwurfTests: XCTestCase {
         XCTAssertNil(BodyFigure.standard(.squat).muscle, "im Technik-Check zählt nur der Winkel")
     }
 
-    /// Die Ziellinie beginnt erst, wo sie das rote Glied nicht mehr berührt.
+    /// Zu jeder festen Haltung liegt ein fertiges Bild im Katalog, das genau so breit und hoch ist, wie es gezeigt wird.
+    func testEveryPoseHasItsPicture() throws {
+        let ids = ["squat", "deadlift", "bench_press", "barbell_row", "overhead_press", "lunge", "push_up", "plank", "lat_pulldown"]
+        let figures = ids.flatMap { BodyFigure.motion($0) } + Exercise.allCases.map { BodyFigure.standard($0) }
+        for figure in figures {
+            let name = try XCTUnwrap(figure.art)
+            let image = try XCTUnwrap(UIImage(named: name), name)
+            let place = figure.artRect(figure.frame(in: CGRect(x: 0, y: 0, width: 300, height: 300)))
+            XCTAssertEqual(image.size.width / image.size.height, place.width / place.height, accuracy: 0.02, name)
+        }
+        XCTAssertNil(BodyFigure.squat(kneeAngle: 110).art, "gemessene Winkel werden gezeichnet")
+    }
+
+    /// Vier Trainings mit genug Abstand tragen alle ihr Datum, dichter liegende nicht.
+    func testChartNamesEveryDayThatFits() {
+        let dates = [0, 7, 14, 20].map { Date(timeIntervalSinceReferenceDate: Double($0) * 86_400 + 43_200) }
+        XCTAssertEqual(ChartDays.marks(dates, atMost: 4), dates.map { ChartDays.day($0) })
+        let close = [0, 1, 14, 20].map { Date(timeIntervalSinceReferenceDate: Double($0) * 86_400 + 43_200) }
+        XCTAssertLessThan(ChartDays.marks(close, atMost: 4).count, 4)
+    }
+
+    /// Der helle Rand der Ziellinie beginnt erst, wo sie das rote Glied nicht mehr berührt.
     func testGoalLineStaysClearOfTheLimb() {
         let start = TargetLimb.clear(.zero, end: CGPoint(x: 100, y: 0), now: CGPoint(x: 80, y: 60), gap: 6)
         XCTAssertEqual(start.x, 14, accuracy: 0.01)

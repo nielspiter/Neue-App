@@ -248,6 +248,8 @@ struct BigNumber: View {
                             .foregroundStyle(Brand.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                            // Ziffern haben keine Unterlänge; ohne den Ausgleich stünde das Wort weit unter der Zahl.
+                            .padding(.top, -20)
                             .accessibilityHidden(true)
                     }
                 }

@@ -33,11 +33,26 @@ enum Brand {
     static let line = adaptive(light: 0xE3E8EF, dark: 0x2A323D)
     /// Felder, runde Tasten, Antworten.
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
-    /// Gezeichneter Mensch: die Haut im Licht der Hantel, oben heller, unten dunkler; Hose und hintere Glieder flach.
-    static let figureTop = adaptive(light: 0xD9DEE5, dark: 0x8A97A8)
-    static let figureBottom = adaptive(light: 0xB9C2CD, dark: 0x566273)
-    static let figureCloth = adaptive(light: 0x939EAD, dark: 0x465260)
-    static let figureBack = adaptive(light: 0xA9B3C0, dark: 0x36404D)
+    /// Mensch im Technik-Bild, im selben Licht wie die Hantel: oben heller, unten dunkler. Gedämpfte Haut, damit sie nie wie das Orange für „mehr“ wirkt.
+    static let skinTop = adaptive(light: 0xE8C0A6, dark: 0xD9AC92)
+    static let skinBottom = adaptive(light: 0xCF9F86, dark: 0xB5866E)
+    static let skinShade = adaptive(light: 0x7E4530, dark: 0x7E4530)
+    static let figureBack = adaptive(light: 0xA88372, dark: 0x6E5548)
+    static let hairTop = adaptive(light: 0x4B3931, dark: 0x6E5647)
+    static let hairBottom = adaptive(light: 0x33261F, dark: 0x4B3A30)
+    static let hairShade = adaptive(light: 0x120B08, dark: 0x120B08)
+    static let shirtTop = adaptive(light: 0xF2F5F9, dark: 0xEDF2F8)
+    static let shirtBottom = adaptive(light: 0xD3DBE6, dark: 0xBAC5D3)
+    static let shirtShade = adaptive(light: 0x5D6F8C, dark: 0x5D6F8C)
+    static let shortsTop = adaptive(light: 0x46546E, dark: 0x76859B)
+    static let shortsBottom = adaptive(light: 0x2F3B52, dark: 0x55637A)
+    static let shoeTop = adaptive(light: 0x5A6981, dark: 0xF2F5F9)
+    static let shoeBottom = adaptive(light: 0x46546B, dark: 0xC9D2DE)
+    static let soleTop = adaptive(light: 0xF7F9FB, dark: 0xC9D2DE)
+    static let soleBottom = adaptive(light: 0xD7DEE7, dark: 0x9AA6B6)
+    /// Kernschatten auf Hose, Schuh und Scheibe; Schatten des Arms auf dem Körper.
+    static let figureShade = adaptive(light: 0x1D2740, dark: 0x141B2A)
+    static let figureCast = adaptive(light: 0x33415C, dark: 0x33415C)
     /// Nur für den Muskel, der in der Übung vor allem arbeitet, und den Punkt vor seinem Namen.
     static let muscle = adaptive(light: 0x3E6FD8, dark: 0x8DB2FF)
     static let corner: CGFloat = 24

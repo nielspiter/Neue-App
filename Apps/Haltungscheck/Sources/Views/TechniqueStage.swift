@@ -26,8 +26,8 @@ enum TargetLimb {
         PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
 
-    /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten); vorher schnitte es sie an.
-    /// Höchstens 60 % des Weges, damit auch bei wenigen Grad genug Linie bleibt.
+    /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten). Erst ab dort bekommt sie
+    /// einen hellen Rand, der sonst das Glied und die Winkelfläche anschnitte. Höchstens 60 % des Weges.
     static func clear(_ pivot: CGPoint, end: CGPoint, now: CGPoint, gap: CGFloat = 7) -> CGPoint {
         let length = hypot(end.x - pivot.x, end.y - pivot.y)
         let other = hypot(now.x - pivot.x, now.y - pivot.y)
@@ -182,20 +182,20 @@ struct TechniqueStage: View {
             func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
-            // Auf dem Foto das Stück Winkel, das noch fehlt, blassrot. Auf der gezeichneten Figur bliebe davon nur ein blasser Rest.
-            if !drawn {
-                let radius = hypot(end.x - pivot.x, end.y - pivot.y)
-                var wedge = Path()
-                wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
-                wedge.closeSubpath()
-                context.fill(wedge, with: .color(Brand.miss.opacity(0.22)))
-            }
+            let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
+            // Das Stück Winkel zwischen Ist und Ziel, blassrot vom Gelenk aus: so weit fehlt es noch.
+            let radius = hypot(end.x - pivot.x, end.y - pivot.y)
+            var wedge = Path()
+            wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
+            wedge.closeSubpath()
+            context.fill(wedge, with: .color(Brand.miss.opacity(drawn ? 0.5 : 0.26)))
             var line = Path()
-            line.move(to: TargetLimb.clear(pivot, end: end, now: spot(goal.now)))
-            line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
-            if !drawn {
-                context.stroke(line, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-            }
+            line.move(to: pivot)
+            line.addLine(to: far)
+            var edge = Path()
+            edge.move(to: TargetLimb.clear(pivot, end: end, now: spot(goal.now)))
+            edge.addLine(to: far)
+            context.stroke(edge, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))
             context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [7, 8]))
         }
     }

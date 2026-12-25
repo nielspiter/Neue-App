@@ -136,6 +136,9 @@ struct TrainingScreen: View {
                         Text(more)
                             .font(Brand.action)
                             .foregroundStyle(Brand.accent)
+                        Text(T("more.than.last"))
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -221,6 +224,9 @@ struct TrainingScreen: View {
                             Text(more)
                                 .font(Brand.font(.body, weight: .medium))
                                 .foregroundStyle(Brand.accent)
+                            Text(T("more.than.last"))
+                                .font(Brand.font(.body))
+                                .foregroundStyle(Brand.muted)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)

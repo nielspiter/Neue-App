@@ -247,59 +247,54 @@ struct TimelineRow: View {
         let isLarge = typeSize >= .xxLarge
         let entries = workout.entries
         let record = Self.pictured(lifted)
-        HStack(spacing: 2) {
-            VStack(alignment: .leading, spacing: 0) {
+        let picture = isLatest && !isLarge ? record ?? lifted.first : nil
+        VStack(alignment: .leading, spacing: 0) {
+            if let picture {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        title.fixedSize(horizontal: false, vertical: true)
+                        day
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Neben dem Titel, damit die Gewichte darunter in derselben Spalte stehen wie bei jedem anderen Training.
+                    // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
+                    LiftImage(lift: lift(picture), kg: picture.kg, previous: picture.before, place: .row)
+                        .frame(width: 88, height: 88)
+                }
+            } else {
                 heading
-                VStack(alignment: .leading, spacing: isLarge ? 8 : 2) {
-                    ForEach(Self.picked(lifted)) { item in
-                        let isRecord = item.id == record?.id
-                        if isLarge {
-                            stacked(item, entries: entries, isRecord: isRecord)
-                        } else {
-                            line(item, entries: entries, isRecord: isRecord)
-                        }
+            }
+            VStack(alignment: .leading, spacing: isLarge ? 8 : 2) {
+                ForEach(Self.picked(lifted)) { item in
+                    let isRecord = item.id == record?.id
+                    if isLarge {
+                        stacked(item, entries: entries, isRecord: isRecord)
+                    } else {
+                        line(item, entries: entries, isRecord: isRecord)
                     }
                 }
-                .padding(.top, 7)
-                also(Self.others(entries, lifted: lifted))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if isLatest, !isLarge, let shown = record ?? lifted.first {
-                // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
-                LiftImage(lift: lift(shown), kg: shown.kg, previous: shown.before, place: .row)
-                    .frame(width: 104, height: 104)
-            }
+            .padding(.top, 7)
+            also(Self.others(entries, lifted: lifted))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 21)
         .padding(.bottom, 20)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Die übrigen Übungen in einer Zeile. Auf Deutsch fällt zuerst der Zusatz weg („Rudern vorgebeugt“), dann bricht der Satz um.
+    /// Die übrigen Übungen in einer Zeile, sonst umbrochen. Jede heißt überall gleich, nie einmal „Rudern“ und einmal „Rudern vorgebeugt“.
     @ViewBuilder
     private func also(_ ids: [String]) -> some View {
-        let names = ids.map { LiftLibrary.lift($0, custom: custom).name }
-        let short = AppLanguage.effective == "de" ? names.map(Self.shorter) : names
-        if let full = Self.rest(names), let brief = Self.rest(short) {
-            ViewThatFits(in: .horizontal) {
-                Text(full).lineLimit(1)
-                Text(brief).lineLimit(1)
-                Text(brief).fixedSize(horizontal: false, vertical: true)
-            }
-            .font(Brand.font(.subheadline))
-            .foregroundStyle(Brand.muted)
-            .multilineTextAlignment(.leading)
-            .padding(.top, 4)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(full)
+        if let full = Self.rest(ids.map { LiftLibrary.lift($0, custom: custom).name }) {
+            Text(full)
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
         }
-    }
-
-    /// Der Name ohne sein letztes Wort; ein einzelnes Wort bleibt ganz.
-    static func shorter(_ name: String) -> String {
-        let words = name.split(separator: " ")
-        return words.count > 1 ? words.dropLast().joined(separator: " ") : name
     }
 
     private var date: String {
@@ -340,14 +335,12 @@ struct TimelineRow: View {
 
     private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // Alle Namen gleich groß. Ein zu langer verliert erst sein letztes Wort („Schulterdrücken stehend“), dann wird er gekürzt.
-            ViewThatFits(in: .horizontal) {
-                Text(lift(item).name).lineLimit(1).fixedSize()
-                Text(Self.shorter(lift(item).name)).lineLimit(1).fixedSize()
-                Text(Self.shorter(lift(item).name)).lineLimit(1).minimumScaleFactor(0.85)
-            }
-            .foregroundStyle(Brand.ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Der ganze Name, ein langer bricht um.
+            Text(lift(item).name.softHyphens)
+                .foregroundStyle(Brand.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
                 .foregroundStyle(Brand.ink)
                 .fixedSize()
