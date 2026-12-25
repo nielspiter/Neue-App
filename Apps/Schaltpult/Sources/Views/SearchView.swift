@@ -142,10 +142,11 @@ struct SearchMetrics: Equatable {
 /// Wie lange noch gesucht wird: Ein Balken füllt sich bis zum Ende, darunter „Abbrechen“.
 private struct SearchClock: View {
     @Environment(Connector.self) private var connector
+    @Environment(\.dynamicTypeSize) private var size
     private let width: CGFloat = 160
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: size.isAccessibilitySize ? 12 : 4) {
             // Rechnet jede halbe Sekunde aus der Uhrzeit neu, ohne eine laufende Bewegung.
             TimelineView(.periodic(from: .now, by: 0.5)) { now in
                 let share = connector.progress(at: now.date)

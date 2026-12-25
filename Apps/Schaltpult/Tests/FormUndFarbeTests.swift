@@ -226,8 +226,13 @@ final class MasseTests: XCTestCase {
                 XCTAssertLessThanOrEqual(achse + breit / 2, bahn.minX - 5, "\(was) \(zahl)")
                 XCTAssertGreaterThanOrEqual(achse - breit / 2, 5, "\(was) \(zahl)")
             }
+            // Zahl und Wort zusammen lassen über und unter sich Luft bis zu den Zeichen.
+            if PillarMetrics.holdsNumberAndWord(s.height) {
+                let block = 1.2 * (PillarMetrics.number(18, s, large: large) + PillarMetrics.word(s.height, large: large))
+                XCTAssertGreaterThanOrEqual(s.height / 2 - block / 2 - rand - zeichen * 0.35, 8, was)
+            }
             for wort in worte {
-                let punkte = Fit.size([wort], in: PillarMetrics.room(s), large ? 26 : 17, least: 0.5)
+                let punkte = Fit.size([wort], in: PillarMetrics.room(s), PillarMetrics.word(s.height, large: large), least: 0.5)
                 XCTAssertGreaterThanOrEqual(punkte, 12, "\(was) „\(wort)“")
                 XCTAssertLessThanOrEqual(achse + Fit.width(wort, punkte) / 2, bahn.minX - 5, "\(was) „\(wort)“")
             }
@@ -2058,7 +2063,7 @@ final class KontrastTests: XCTestCase {
             ("Sender", Palette.onChannel, Palette.channel), ("Ton", Palette.onTone, Palette.tone), ("Steuern", Palette.onPad, Palette.pad),
             ("OK", Palette.onBlue, Palette.blue), ("Nummer am Lieblingssender", Palette.sub, Palette.channel), ("durchgestrichene Zahl", Palette.sub, Palette.tone),
             ("Wischfläche", Palette.ink, Palette.pad), ("Wischfläche klein", Palette.sub, Palette.pad), ("Antwort Sender", Palette.onEchoChannel, Palette.echoChannel),
-            ("Antwort Ton", Palette.onEchoLevel, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
+            ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
             ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle),
             ("OK ausgeschaltet", Palette.onOkOff, Palette.okOff), ("Ton einschalten auf der Tafel", Palette.onSound, Palette.sound),
             ("Einschalt-Satz", Palette.say, Palette.bg),

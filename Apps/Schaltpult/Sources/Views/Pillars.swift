@@ -107,7 +107,7 @@ struct VolumePillar: View {
     private var middle: some View {
         let word = T("pult.volume.short")
         let room = level == nil ? size.width - PillarMetrics.air : PillarMetrics.room(size)
-        let font = Fit.size([word], in: room, large ? 26 : 17, least: 0.5)
+        let font = Fit.size([word], in: room, PillarMetrics.word(size.height, large: large), least: 0.5)
         return VStack(spacing: 0) {
             // Sehr niedrig (Tastatur offen): nur eins von beiden.
             if let level {
@@ -203,8 +203,10 @@ enum PillarMetrics {
     static func aside(_ size: CGSize) -> CGFloat { (size.width - gauge(size).minX) / 2 }
     /// Platz für Zahl und Wort neben dem Pegel, mit 7 pt Luft auf jeder Seite.
     static func room(_ size: CGSize) -> CGFloat { gauge(size).minX - 14 }
+    /// Große Schrift in der niedrigen Säule (kleine iPhones): etwas kleiner, damit nichts an Plus und Minus klebt.
+    static func word(_ height: CGFloat, large: Bool) -> CGFloat { large ? (height < 215 ? 21 : 26) : 17 }
     static func number(_ level: Int, _ size: CGSize, large: Bool) -> CGFloat {
         // Ziffern sind alle gleich breit gesetzt: mit der breitesten messen.
-        Fit.size([String(repeating: "0", count: String(level).count)], in: room(size), large && size.height >= 250 ? 40 : 34, least: 0.6)
+        Fit.size([String(repeating: "0", count: String(level).count)], in: room(size), large ? (size.height >= 250 ? 40 : (size.height < 215 ? 30 : 34)) : 34, least: 0.6)
     }
 }

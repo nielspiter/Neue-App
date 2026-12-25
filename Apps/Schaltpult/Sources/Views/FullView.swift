@@ -55,7 +55,7 @@ struct FullView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .softBottom(large)
+            .softBottom(large || narrow)
             footer
         }
         .pageBackground()

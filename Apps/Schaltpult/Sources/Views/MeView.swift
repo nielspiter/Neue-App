@@ -12,6 +12,7 @@ struct MeView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.stageKey) private var stage = Prefs.stageDone
+    @Environment(\.dynamicTypeSize) private var size
     @State private var showsPlan = false
     @State private var asksDelete = false
     @State private var restored: String?
@@ -28,7 +29,7 @@ struct MeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     plan
-                    VStack(alignment: .leading, spacing: 0) { settings }.padding(.top, 8)
+                    VStack(alignment: .leading, spacing: 0) { settings }.padding(.top, size.isAccessibilitySize ? 20 : 8)
                     photos
                     help
                     legal
@@ -82,8 +83,9 @@ struct MeView: View {
     }
 
     private var planCard: some View {
-        // Fläche innen, ohne den Pfeil.
-        let room = min(Screen.size.width, 480) - 32 - 44 - 28
+        // Fläche innen. Bei sehr großer Schrift fehlt der Pfeil: Die blaue Zeile sagt dasselbe, und die Wörter brauchen den Platz.
+        let arrow = status == .free && !size.isAccessibilitySize
+        let room = min(Screen.size.width, 480) - 32 - 44 - (arrow ? 28 : 0)
         return HStack(spacing: 14) {
             if status != .free {
                 Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue).frame(width: 24).accessibilityHidden(true)
@@ -98,7 +100,7 @@ struct MeView: View {
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            if status == .free { Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.blue).accessibilityHidden(true) }
+            if arrow { Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.blue).accessibilityHidden(true) }
         }
         .padding(.horizontal, 22).padding(.vertical, 14)
         .frame(minHeight: 104)

@@ -40,13 +40,12 @@ enum Palette {
     /// Vorgabetext in leeren Feldern.
     static let hint = dyn(0x686E88, 0xA3A9C8)
     /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender, beim Ton und bei „Stumm“; `echoRest` ist der
-    /// leere Teil über dem Pegel. Die Zahl liegt auf beidem und wechselt an der Kante ihre Farbe (`TwoTone`).
+    /// leere Teil über dem Pegel, auch dunkel hell: So ist die Zahl bei jeder Lautstärke in einer Farbe auf beidem zu lesen.
     static let echoChannel = dyn(0xFFB3A6, 0xFF9F93)
     static let onEchoChannel = dyn(0x0F1430, 0x14172E)
     static let echoTone = dyn(0xFFD95A, 0xFFD84D)
-    static let onEchoLevel = dyn(0x0F1430, 0x14172E)
-    static let echoRest = dyn(0xFFFFFF, 0x0A0C16)
-    static let onEchoTone = dyn(0x0F1430, 0xFFDC4A)
+    static let echoRest = dyn(0xFFFFFF, 0xFFF6D6)
+    static let onEchoTone = dyn(0x0F1430, 0x14172E)
     static let echoSteer = dyn(0x2B55EE, 0x1E2850)
     static let onEchoSteer = dyn(0xFFFFFF, 0xA9BBFF)
     /// Stumm: bleibt im Fernseher stehen, solange er es meldet.

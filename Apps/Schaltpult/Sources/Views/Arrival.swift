@@ -80,11 +80,12 @@ private struct ArrivalStage: View {
     var body: some View {
         ZStack {
             shape(.tv).stroke(Palette.tvEdge, style: StrokeStyle(lineWidth: scheme == .dark ? 2 : 2.5, lineCap: .round))
-            // Unterwegs wird aus der Farbe des Zeichens die Farbe der Taste.
+            // Erst auf der zweiten Hälfte wird aus der Farbe des Zeichens die der Taste: Unterwegs bleibt sie klar.
+            let near = max(0, 2 * way - 1)
             shape(.channel).fill(Palette.markChannel)
-            shape(.channel).fill(Palette.channel).opacity(way)
+            shape(.channel).fill(Palette.channel).opacity(near)
             shape(.volume).fill(Palette.markTone)
-            shape(.volume).fill(Palette.tone).opacity(way)
+            shape(.volume).fill(Palette.tone).opacity(near)
             shape(.ring).fill(Palette.pad)
             shape(.disc).fill(Palette.blue)
         }
