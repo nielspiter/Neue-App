@@ -1,53 +1,62 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# 3-start zeigt eine heute fällige Pflanze (Beispielgarten, Blattkunde-P3); 5-detail-eigener-name: P8; 7-bezahlseite-polnisch: P6.
-# 5-garten-mitteilungen-verboten: Hinweis, wenn iOS Mitteilungen verbietet (Startargument täuscht „verboten“ nur vor, Blattkunde-P4).
-1-begruessung -shotStage 0
-1-haushalt -shotStage 0 -shotQuestion 1
-3-start -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES
-5-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
-5-doktor -shotStage 2 -seedDemo YES -startTab doctor
-5-garten -shotStage 2 -seedDemo YES -startTab garden
-5-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
-5-garten-mitteilungen-verboten -shotStage 2 -seedDemo YES -startTab garden -shotNotifDenied YES
-6-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-7-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
-9-start-haarlinie -shotStage 2 -seedDemo YES -grundstil haarlinie
-9-start-kuehlbogen -shotStage 2 -seedDemo YES -grundstil kuehlbogen
-9-garten-haarlinie -shotStage 2 -seedDemo YES -startTab garden -grundstil haarlinie
-9-garten-kuehlbogen -shotStage 2 -seedDemo YES -startTab garden -grundstil kuehlbogen
-# Beim Sprachwechsel legt die App den Beispielgarten in der neuen Sprache neu an. Zwei Fremdsprachen: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.
-pl-1-begruessung -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
-pl-3-start -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
-pl-5-garten -shotStage 2 -seedDemo YES -startTab garden -AppleLanguages (pl) -AppleLocale pl_PL
-pl-6-profil -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL
-fr-1-haushalt -shotStage 0 -shotQuestion 1 -AppleLanguages (fr) -AppleLocale fr_FR
-fr-3-start -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
-fr-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -AppleLanguages (fr) -AppleLocale fr_FR
-fr-5-doktor -shotStage 2 -seedDemo YES -startTab doctor -AppleLanguages (fr) -AppleLocale fr_FR
-# Größte Schrift (die App deckelt bei accessibility3).
-gross-1-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-1-haushalt -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-3-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-doktor -shotStage 2 -seedDemo YES -startTab doctor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-6-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-dark
-8-start-dunkel -shotStage 2 -seedDemo YES
-8-begruessung-dunkel -shotStage 0
-8-garten-dunkel -shotStage 2 -seedDemo YES -startTab garden
-8-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-# Zuletzt: setzt einen eigenen Namen (bleibt gespeichert), darum nach allen Garten-Bildern.
+# 01 bis 08 und z1 bis z4 heißen wie die Bilder des Meisterentwurfs „Farbe ist Wasser“ und zeigen denselben Stand.
 light
-5-detail-eigener-name -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES
-gross-5-detail -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Zuerst die Leerzustände: Die Beispieldaten bleiben gespeichert, sobald ein Bild sie einmal angelegt hat.
+01-einstieg -shotStage 0
+01b-haushalt -shotStage 0 -shotHousehold YES
+01c-standorte -shotStage 0 -shotQuestion 1
+02a-start-leer -shotStage 2
+02b-garten-leer -shotStage 2 -startTab garden
+02c-herbar-leer -shotStage 2 -startTab garden -gardenRegister herbar
+02d-doktor-leer -shotStage 2 -startTab doctor
+02e-profil-leer -shotStage 2 -startTab profile
+02f-start-leer-gross -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Hauptseiten.
+02-start -shotStage 2 -seedDemo YES
+03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+03b-kamera-verweigert -shotStage 2 -seedDemo YES -shotCamera denied
+03c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+05-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+z1-gegossen -shotStage 2 -seedDemo YES -shotWatered YES
+z2-garten -shotStage 2 -seedDemo YES -startTab garden
+z2b-garten-mitteilungen-verboten -shotStage 2 -seedDemo YES -startTab garden -shotNotifDenied YES
+z3-profil -shotStage 2 -seedDemo YES -startTab profile
+z3b-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
+d1-doktor -shotStage 2 -seedDemo YES -startTab doctor
+d2-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
+d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES
+# Größte Schrift (die App deckelt bei accessibility3).
+07-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+z4-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-haushalt -shotStage 0 -shotHousehold YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremdsprachen auf den engsten Seiten: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.
+pl-einstieg -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
+pl-start -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+pl-garten -shotStage 2 -seedDemo YES -startTab garden -AppleLanguages (pl) -AppleLocale pl_PL
+pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+fr-start -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+# Dunkel.
+dark
+08-start-dunkel -shotStage 2 -seedDemo YES
+dunkel-einstieg -shotStage 0
+dunkel-garten -shotStage 2 -seedDemo YES -startTab garden
+dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dunkel-profil -shotStage 2 -seedDemo YES -startTab profile
+light
+# Zuletzt: Pflanzenseite mit eigenem Namen.
+d4-pflanze -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES
+gross-pflanze -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

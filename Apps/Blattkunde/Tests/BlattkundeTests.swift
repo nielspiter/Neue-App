@@ -109,7 +109,7 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertNotNil(Household.householdLine(tox, members: ["dog"]))
         XCTAssertNil(Household.householdLine(tox, members: ["kids"]))
         let both = Toxicity(humans: .safe, dogs: .toxic, cats: .toxic, note: "", source: "")
-        let title = Household.warningTitle(both, members: ["dog"]) ?? ""
+        let title = Household.statements(both, members: ["dog"]).first?.text ?? ""
         let dog = T("tox.dog"), cat = T("tox.cat")
         XCTAssertLessThan(title.range(of: dog)!.lowerBound, title.range(of: cat)!.lowerBound, "Haushalt (Hund) steht zuerst")
     }
@@ -227,7 +227,7 @@ final class BlattkundeTests: XCTestCase {
     func testNumbersKeepTheirUnit() throws {
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let german = try XCTUnwrap(Bundle(path: path))
-        for key in ["label.short", "label.number.full"] {
+        for key in ["label.number.full"] {
             let text = german.localizedString(forKey: key, value: nil, table: nil)
             XCTAssertTrue(text.contains("Nr.\u{00A0}"), "\(key): \(text)")
         }
@@ -309,28 +309,165 @@ final class BlattkundeTests: XCTestCase {
 
     // MARK: Lauf 2 (koordination/pruefung-apps/nachpruefung/Blattkunde.md)
 
-    /// D7/P7: Streifen trennt „gegossen“ (vergangen), „fällig“ (ab heute) und „düngen“; Pflanze ohne Düngebedarf hat kein Blatt.
-    func testWeekMarksSeparateWateredDueAndFertilize() {
-        let calendar = vienna
-        // Mittwoch, 16.12.2026; Woche Mo 14. bis So 20.
-        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 10))!
-        func day(_ d: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: 9))! }
-        let marks = Watering.weekMarks(lastWatered: day(14), everyDays: 3, wateredDates: [day(14)],
-                                       fertilizeAnchor: day(5), fertilizeEveryDays: 14, now: now, calendar: calendar)
-        XCTAssertEqual(marks.count, 7)
-        XCTAssertEqual(marks.map(\.watered), [true, false, false, false, false, false, false])
-        XCTAssertEqual(marks.map(\.waterDue), [false, false, false, true, false, false, true], "Do 17. und So 20. fällig, Mo nur gegossen")
-        XCTAssertEqual(marks.map(\.fertilizeDue), [false, false, false, false, false, true, false], "Düngen Sa 19.")
+    /// EINE Wasserregel für alle Seiten: Es zählen nur die Resttage. Gleiche Resttage = gleiche Höhe, egal wie groß der Abstand ist.
+    @MainActor
+    func testWaterLevelDependsOnlyOnDaysLeft() throws {
+        let now = Date.now
+        func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: now)! }
+        func level(every: Int, wateredDaysAgo: Int) throws -> Double? {
+            let specimen = Specimen(number: 1, analysis: try JSONDecoder().decode(PlantID.self, from: demoData()), photo: nil, inGarden: true, createdAt: day(-60))
+            specimen.waterEveryDaysOverride = every
+            specimen.lastWatered = day(-wateredDaysAgo)
+            return Watering.waterLevel(for: specimen, now: now)
+        }
+        for left in 1...6 {
+            let short = try level(every: left + 1, wateredDaysAgo: 1)
+            let long = try level(every: left + 20, wateredDaysAgo: 20)
+            XCTAssertNotNil(short)
+            XCTAssertEqual(short, long, "\(left) Tage übrig")
+        }
+        // Frisch gegossen ist immer ganz farbig, auch bei täglichem Gießen.
+        for every in [1, 2, 7, 30] { XCTAssertEqual(try level(every: every, wateredDaysAgo: 0), 1, "alle \(every) Tage") }
+        // Heute oder längst fällig: ganz blass.
+        XCTAssertEqual(try level(every: 3, wateredDaysAgo: 3), 0)
+        XCTAssertEqual(try level(every: 3, wateredDaysAgo: 9), 0)
+        // Kein Gießplan: kein Stand, nicht etwa „trocken“.
+        XCTAssertNil(try level(every: -1, wateredDaysAgo: 3))
+    }
 
-        // Überfällig: fällig heute (Mi), dann Sa; vergangene Tage ohne Tropfen.
-        let overdue = Watering.weekMarks(lastWatered: day(10), everyDays: 3, fertilizeAnchor: nil, fertilizeEveryDays: 0, now: now, calendar: calendar)
-        XCTAssertEqual(overdue.map(\.waterDue), [false, false, true, false, false, true, false])
-        XCTAssertFalse(overdue.contains { $0.fertilizeDue })
+    func testWaterLevelNeverRisesAsTimePasses() {
+        let levels = (0...14).map { Watering.waterLevel(daysLeft: $0, wateredToday: false) ?? -1 }
+        XCTAssertEqual(levels, levels.sorted())
+        XCTAssertEqual(levels.first, 0)
+        XCTAssertGreaterThan(levels[1], 0.3, "Auch einen Tag vorher bleibt Farbe zu sehen")
+        XCTAssertLessThan(levels[1], levels[2])
+        XCTAssertEqual(levels.last, 1)
+        XCTAssertNil(Watering.waterLevel(daysLeft: nil, wateredToday: true))
+    }
 
-        // Heute gegossen, nächster Termin nächste Woche (Abnahme „Fensterblatt 29. Dez.“): Punkt heute, kein Tropfen.
-        let fresh = Watering.weekMarks(lastWatered: day(16), everyDays: 7, wateredDates: [day(16)], fertilizeAnchor: day(16), fertilizeEveryDays: 0, now: now, calendar: calendar)
-        XCTAssertEqual(fresh.map(\.watered), [false, false, true, false, false, false, false])
-        XCTAssertFalse(fresh.contains { $0.waterDue })
+    /// Text und Farbe widersprechen sich nie: ganz blass heißt „heute“ oder „seit … fällig“, am Gießtag steht „gegossen“.
+    @MainActor
+    func testDayTextMatchesWaterLevel() throws {
+        let now = Date.now
+        let specimen = Specimen(number: 1, analysis: try JSONDecoder().decode(PlantID.self, from: demoData()), photo: nil, inGarden: true,
+                                createdAt: Calendar.current.date(byAdding: .day, value: -30, to: now)!)
+        specimen.waterEveryDaysOverride = 1
+        specimen.lastWatered = Calendar.current.date(byAdding: .day, value: -4, to: now)!
+        XCTAssertEqual(Watering.waterLevel(for: specimen, now: now), 0)
+        XCTAssertEqual(Watering.dayText(for: specimen, now: now), T("water.overdue", 3))
+        XCTAssertEqual(Watering.dayText(for: specimen, short: true, now: now), T("water.today"))
+        Watering.markWatered(specimen, at: now)
+        XCTAssertEqual(Watering.waterLevel(for: specimen, now: now), 1)
+        XCTAssertEqual(Watering.dayText(for: specimen, now: now), T("water.done"))
+    }
+
+    @MainActor private static var keptContainers: [ModelContainer] = []
+
+    /// „Gegossen“ füllt das Foto und hält den Platz; „Rückgängig“ macht es wieder blass.
+    @MainActor
+    func testWaterDeskKeepsPlaceAndUndoes() throws {
+        let container = try ModelContainer(for: Specimen.self, DoctorCase.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        DemoGarden.seed(context: context)
+        let plants = try context.fetch(FetchDescriptor<Specimen>())
+        // Das Planen der Erinnerungen läuft nach dem Test noch weiter; bis dahin muss der Speicher da sein.
+        Self.keptContainers.append(container)
+        let desk = WaterDesk()
+        let first = try XCTUnwrap(desk.sorted(plants, now: .now).first)
+        XCTAssertEqual(first.id, Watering.dueToday(plants).first?.id, "Die fällige Pflanze steht vorn")
+        XCTAssertTrue(desk.sorted(plants, now: .now).allSatisfy { $0.inGarden })
+        desk.water(first, context: context, stays: true)
+        desk.water(first, context: context, stays: true)
+        XCTAssertEqual(desk.recent, [first.id], "Zweimal tippen zählt einmal")
+        XCTAssertEqual(Watering.waterLevel(for: first), 1)
+        XCTAssertEqual(desk.sorted(plants, now: .now).first?.id, first.id)
+        desk.undo(among: plants, context: context)
+        XCTAssertTrue(desk.recent.isEmpty)
+        XCTAssertEqual(Watering.waterLevel(for: first), 0)
+    }
+
+    /// Spalten auf dem Start füllen die Breite genau, die große steht links.
+    @MainActor
+    func testStartColumnsFillWidth() {
+        for count in 1...3 {
+            let widths = StartView.widths(count, total: 393)
+            XCTAssertEqual(widths.count, count)
+            XCTAssertEqual(widths.reduce(0, +) + CGFloat(count - 1) * 2, 393, accuracy: 0.01)
+            XCTAssertEqual(widths.first, widths.max())
+        }
+    }
+
+    // MARK: Giftangaben
+
+    /// „giftig“ und „leicht giftig“ werden nie zu einem Satz vermischt; unbekannt wird nie zu „ungiftig“.
+    func testToxicStatementsKeepLevelsApart() {
+        let tox = Toxicity(humans: .mild, dogs: .toxic, cats: .toxic, note: "", source: "")
+        let lines = Household.statements(tox, members: ["kids"])
+        XCTAssertEqual(lines.map { $0.level }, [.toxic, .mild])
+        XCTAssertEqual(lines.last?.text, T("tox.band.mild", T("tox.humans")))
+        XCTAssertFalse(lines[0].text.contains(T("tox.humans")))
+        XCTAssertEqual(tox.worst, .toxic)
+        let partly = Toxicity(humans: .safe, dogs: .unknown, cats: .safe, note: "", source: "")
+        XCTAssertEqual(partly.worst, .unknown)
+        XCTAssertEqual(partly.shieldText, T("tox.level.unknown"))
+        let mildPartly = Toxicity(humans: .mild, dogs: .unknown, cats: .safe, note: "", source: "")
+        XCTAssertEqual(mildPartly.shieldText, T("tox.level.mild.partly"))
+        XCTAssertEqual(Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "").worst, .safe)
+    }
+
+    /// Kopf des Profils: zählt nur, was den Haushalt betrifft, und verschweigt Unbekanntes nicht.
+    @MainActor
+    func testProfileCountsForHousehold() {
+        func plant(_ number: Int, _ tox: Toxicity) -> Specimen {
+            Specimen(number: number, analysis: PlantID(isPlant: true, commonName: "P\(number)", botanicalName: "", confidence: "high", toxicity: tox),
+                     photo: nil, inGarden: true)
+        }
+        let cat = plant(1, Toxicity(humans: .safe, dogs: .safe, cats: .toxic, note: "", source: ""))
+        let unclear = plant(2, .unknown)
+        let safe = plant(3, Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: ""))
+        let check = HouseholdCheck(garden: [safe, unclear, cat], members: ["cat"])
+        XCTAssertEqual(check.title, TN("profile.toxic", 1, 1))
+        XCTAssertEqual(check.plants.map(\.number), [1, 2])
+        XCTAssertEqual(HouseholdCheck(garden: [safe, unclear], members: ["cat"]).title, TN("profile.unknown", 1, 1))
+        XCTAssertEqual(HouseholdCheck(garden: [safe], members: ["cat"]).title, T("profile.clear"))
+        XCTAssertEqual(HouseholdCheck(garden: [cat], members: ["none"]).title, T("q.household.title"))
+    }
+
+    /// Eine Bestimmung per Foto ist nie „sicher“ und in keiner Sprache „ungiftig“ für Unbekanntes.
+    func testCertaintyIsNeverAbsolute() throws {
+        for code in PlantLanguage.options.map(\.id) {
+            let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
+            func text(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }
+            XCTAssertFalse(["sicher", "certain", "sûr", "segura", "sicura", "certa", "zeker", "pewne"].contains(text("conf.high")), code)
+            XCTAssertNotEqual(text("tox.level.unknown"), text("tox.level.safe"), code)
+        }
+    }
+
+    // MARK: Aufnahme und Bezahlseite
+
+    /// Höchstens vier Fotos, eines nach dem anderen; die eigene Aufnahme-Seite ist für beide Abläufe gesetzt.
+    @MainActor
+    func testPhotoSlots() {
+        XCTAssertEqual(PhotoSlots.next(shots: 0, slots: 4), 0)
+        XCTAssertEqual(PhotoSlots.next(shots: 3, slots: 4), 3)
+        XCTAssertNil(PhotoSlots.next(shots: 4, slots: 4))
+        XCTAssertNotNil(AppRecipe.scanConfig(answers: OnboardingAnswers()).capturePage)
+        XCTAssertNotNil(AppRecipe.doctorConfig(answers: OnboardingAnswers()).capturePage)
+    }
+
+    /// Zeitraum, Verlängerung und Kündigung stehen in jeder Sprache da, dazu Wiederherstellen, Bedingungen und Datenschutz.
+    func testPaywallTextsInEveryLanguage() throws {
+        let keys = ["paywall.per.year", "paywall.per.month", "paywall.link.restore", "paywall.link.terms", "core.paywall.privacy",
+                    "core.paywall.fine.trialDate", "core.paywall.fine.plain", "core.paywall.cta.then", "core.paywall.cta.price"]
+        for code in PlantLanguage.options.map(\.id) {
+            let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
+            for key in keys where !key.hasPrefix("core.") || AppRecipe.config.texts[String(key.dropFirst(5))] != nil {
+                let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertNotEqual(text, key, code)
+                XCTAssertFalse(text.isEmpty, "\(code) \(key)")
+            }
+        }
     }
 
     /// P7: Ohne Düngebedarf nie „seit … fällig“, sondern „kein Dünger nötig“; im Winter steht, ab wann es weitergeht.
@@ -419,7 +556,7 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertNil(specimen.lastWatered)
         XCTAssertTrue(specimen.careLog.isEmpty)
         XCTAssertEqual(Watering.daysUntilDue(specimen, now: start), 7)
-        XCTAssertFalse(Watering.weekMarks(for: specimen, now: start).contains { $0.watered })
+        XCTAssertFalse(Watering.wateredToday(specimen, now: start), "Nichts gegossen, also nicht „gegossen“")
         // Lange nur im Herbar, dann wieder im Garten: nicht „seit 90 Tagen fällig“.
         Watering.markWatered(specimen, at: start)
         specimen.setInGarden(false)
@@ -506,7 +643,7 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(PlantLanguage.pluralSuffix(24, language: "pl"), ".few")
         XCTAssertEqual(TN("care.every", 1, 1), T("care.every.one"))
         XCTAssertEqual(TN("care.every", 3, 3), T("care.every", 3))
-        for key in ["garden.summary.today", "garden.summary.day", "start.counts", "start.recognized", "doc.more.causes", "start.today.more"] {
+        for key in ["garden.summary.today", "garden.summary.day", "herbar.count", "result.water", "profile.toxic", "doc.more.causes", "start.today.more"] {
             XCTAssertNotEqual(T(key + ".one"), key + ".one", key)
         }
     }
@@ -516,7 +653,7 @@ final class BlattkundeTests: XCTestCase {
         let name = "BlattkundeTests.erase"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey]
+        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey, Household.greyKnownKey]
         for key in keys { defaults.set(1, forKey: key) }
         Household.eraseSettings(defaults: defaults)
         for key in keys { XCTAssertNil(defaults.object(forKey: key), key) }

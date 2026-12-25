@@ -18,48 +18,46 @@ enum Watering {
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: due).day
     }
 
-    /// Ein Tag im Wochenstreifen (Blattkunde-D7): gegossen (vergangen, Punkt), Gießen fällig (Tropfen), Düngen fällig (Blatt).
-    struct DayMark: Equatable {
-        var watered = false
-        var waterDue = false
-        var fertilizeDue = false
+    /// Wasserstand auf dem Foto (0 = ganz blass, 1 = ganz farbig). EINE Regel für alle Seiten: Es zählt nur, wie viele Tage bis zum
+    /// nächsten Gießen bleiben, nie der Abstand. Gleiche Resttage = gleiche Höhe. Je Tag 10 Prozent, ab sieben Tagen ganz farbig;
+    /// am Gießtag selbst immer ganz farbig. Ohne Gießplan gibt es keinen Stand (`nil`): volles Foto ohne Linie.
+    static func waterLevel(daysLeft: Int?, wateredToday: Bool) -> Double? {
+        guard let daysLeft else { return nil }
+        if wateredToday { return 1 }
+        if daysLeft <= 0 { return 0 }
+        return min(1, 0.3 + 0.1 * Double(daysLeft))
     }
 
-    /// Fällige Tage ab heute: der nächste Termin (überfällig = heute), dann alle `everyDays` Tage. Ohne Abstand: keine.
-    static func dueDays(anchor: Date?, everyDays: Int, in days: [Date], now: Date, calendar: Calendar) -> Set<Date> {
-        guard everyDays > 0, let next = nextDue(lastWatered: anchor, everyDays: everyDays, calendar: calendar) else { return [] }
-        let today = calendar.startOfDay(for: now)
-        let first = max(calendar.startOfDay(for: next), today)
-        var result = Set<Date>()
-        for day in days where day >= first {
-            guard let offset = calendar.dateComponents([.day], from: first, to: day).day else { continue }
-            if offset % everyDays == 0 { result.insert(day) }
-        }
-        return result
+    static func waterLevel(for specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Double? {
+        waterLevel(daysLeft: daysUntilDue(specimen, now: now), wateredToday: wateredToday(specimen, now: now, calendar: calendar))
     }
 
-    /// Wochenstreifen mit drei Zuständen (Blattkunde-D7, P7): „gegossen“ nur an echten Gießtagen bis heute (Verlauf),
-    /// „fällig“ nur ab heute, Düngetag nur bei Pflanzen mit Düngebedarf.
-    static func weekMarks(lastWatered: Date?, everyDays: Int, wateredDates: [Date] = [],
-                          fertilizeAnchor: Date?, fertilizeEveryDays: Int, winterPause: Bool = false,
-                          now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
-        let days = weekDays(now: now, calendar: calendar)
-        let today = calendar.startOfDay(for: now)
-        let watered = Set(wateredDates.map { calendar.startOfDay(for: $0) })
-        let waterDue = dueDays(anchor: lastWatered, everyDays: everyDays, in: days, now: now, calendar: calendar)
-        let fertDue = dueDays(anchor: fertilizeAnchor, everyDays: fertilizeEveryDays, in: days, now: now, calendar: calendar)
-        return days.map { day in
-            DayMark(watered: day <= today && watered.contains(day), waterDue: waterDue.contains(day),
-                    fertilizeDue: fertDue.contains(day) && !(winterPause && isWinter(day, calendar: calendar)))
-        }
+    static func wateredToday(_ specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        specimen.lastWatered.map { calendar.isDate($0, inSameDayAs: now) } ?? false
     }
 
-    /// Wochenstreifen einer Pflanze aus ihren gespeicherten Daten.
-    static func weekMarks(for specimen: Specimen, now: Date = .now) -> [DayMark] {
-        weekMarks(lastWatered: specimen.waterAnchor, everyDays: specimen.waterEveryDays,
-                  wateredDates: specimen.careLog.filter { $0.kind == .water }.map(\.date) + [specimen.lastWatered].compactMap { $0 },
-                  fertilizeAnchor: specimen.fertilizeAnchor, fertilizeEveryDays: specimen.fertilizeEveryDays,
-                  winterPause: specimen.pausesFeedingInWinter, now: now)
+    /// Was unter dem Namen auf dem Foto steht: am Gießtag „gegossen“, sonst der nächste Gießtag. `short` = schmale Spalte: „heute“ statt
+    /// „seit 3 Tagen fällig“.
+    static func dayText(for specimen: Specimen, short: Bool = false, now: Date = .now) -> String {
+        guard let days = daysUntilDue(specimen, now: now) else { return T("water.noplan") }
+        if wateredToday(specimen, now: now) { return T("water.done") }
+        if short, days <= 0 { return T("water.today") }
+        return dueLabel(for: specimen, now: now)
+    }
+
+    /// Düngen steht nur beim Foto, wenn es heute (oder schon länger) an der Reihe ist; die Winterpause gilt auch hier.
+    static func needsFeeding(_ specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard specimen.inGarden, let due = fertilizeDue(anchor: specimen.fertilizeAnchor, everyDays: specimen.fertilizeEveryDays,
+                                                        winterPause: specimen.pausesFeedingInWinter, now: now, calendar: calendar) else { return false }
+        return calendar.startOfDay(for: due) <= calendar.startOfDay(for: now)
+    }
+
+    /// Der nächste Gießtag nach heute mit allen Pflanzen, die dann dran sind.
+    static func nextUp(_ plants: [Specimen], now: Date = .now, calendar: Calendar = .current) -> (day: Date, plants: [Specimen])? {
+        let upcoming = plants.compactMap { plant in daysUntilDue(plant, now: now).map { (plant, $0) } }.filter { $0.1 > 0 }
+        guard let first = upcoming.map({ $0.1 }).min(),
+              let day = calendar.date(byAdding: .day, value: first, to: calendar.startOfDay(for: now)) else { return nil }
+        return (day, upcoming.filter { $0.1 == first }.map { $0.0 })
     }
 
     /// Länder der Südhalbkugel, in denen der Winter von Mai bis August dauert.
@@ -341,10 +339,12 @@ enum Household {
     static let blockedKey = "pflanzen.reminders.blocked"
     /// Zählt jede Änderung des Haushalts mit, damit offene Seiten ihre Gift-Hinweise sofort neu zeichnen.
     static let revisionKey = "pflanzen.household.revision"
+    /// „Grau heißt: gießen“ ist verstanden (nach dem ersten „Gegossen“ auf dem Start).
+    static let greyKnownKey = "pflanzen.greyKnown"
 
     /// Alle eigenen Einstellungen löschen („Alle Daten löschen“). Die Sprache bleibt: Sie ist keine Angabe über den Haushalt.
     static func eraseSettings(defaults: UserDefaults = .standard) {
-        for key in [remindersKey, reminderHourKey, blockedKey, revisionKey] { defaults.removeObject(forKey: key) }
+        for key in [remindersKey, reminderHourKey, blockedKey, revisionKey, greyKnownKey] { defaults.removeObject(forKey: key) }
     }
 
     /// Lebt jemand im Haushalt, für den Gift-Hinweise zählen?
@@ -372,16 +372,17 @@ enum Household {
             || (members.contains("cat") && flag(tox.cats))
     }
 
-    /// Kopfzeile des Giftbands: wer betroffen ist; wer im Haushalt lebt, steht zuerst.
-    static func warningTitle(_ tox: Toxicity, members: [String] = members) -> String? {
-        var entries: [(id: String, name: String, harmful: Bool)] = [
-            ("cat", T("tox.cat"), tox.cats.isHarmful),
-            ("dog", T("tox.dog"), tox.dogs.isHarmful),
-            ("kids", T("tox.humans"), tox.humans.isHarmful)
-        ].filter { $0.harmful }
-        guard !entries.isEmpty else { return nil }
-        entries.sort { members.contains($0.id) && !members.contains($1.id) }
-        return T("tox.band.title", PlantLanguage.list(entries.map { $0.name }))
+    /// Ganze Sätze, je Stufe einer: „giftig für Katze und Hund“, „leicht giftig für Kinder“. Die Stufen werden nie vermischt;
+    /// wer im Haushalt lebt, steht zuerst.
+    static func statements(_ tox: Toxicity, members: [String] = members) -> [(level: ToxicLevel, text: String)] {
+        let entries: [(id: String, name: String, level: ToxicLevel)] = [
+            ("cat", T("tox.cat"), tox.cats), ("dog", T("tox.dog"), tox.dogs), ("kids", T("tox.humans"), tox.humans)
+        ]
+        let sorted = entries.filter { members.contains($0.id) } + entries.filter { !members.contains($0.id) }
+        return [(ToxicLevel.toxic, "tox.band.title"), (ToxicLevel.mild, "tox.band.mild")].compactMap { level, key in
+            let names = sorted.filter { $0.level == level }.map { $0.name }
+            return names.isEmpty ? nil : (level: level, text: T(key, PlantLanguage.list(names)))
+        }
     }
 
     /// Zweite Zeile für den Haushalt: wen es betrifft, oder für wen die Einstufung unbekannt ist.
@@ -416,4 +417,56 @@ enum Ledger {
     static func format(_ number: Int) -> String { String(format: "%04d", max(number, 0)) }
 
     static func nextNumber(existing: [Int]) -> Int { (existing.max() ?? 0) + 1 }
+}
+
+extension Toxicity {
+    /// Schlimmste Einstufung über alle drei Gruppen, für das kleine Schild auf den Fotos. „Unbekannt“ wiegt schwerer als „ungiftig“;
+    /// steht neben einer leichten Einstufung noch etwas Unbekanntes, sagt das Schild beides (`shieldText`).
+    var worst: ToxicLevel {
+        let all = [humans, dogs, cats]
+        return [ToxicLevel.toxic, .mild, .unknown].first { all.contains($0) } ?? .safe
+    }
+
+    var shieldText: String {
+        worst == .mild && [humans, dogs, cats].contains(.unknown) ? T("tox.level.mild.partly") : worst.label
+    }
+}
+
+/// Kopf des Profils: was im Garten den eigenen Haushalt betrifft. Gezählt wird nach dem Schild der Pflanze, damit Zahl und Fotos
+/// dasselbe sagen; „unbekannt“ wird nie verschwiegen.
+struct HouseholdCheck {
+    let title: String
+    let detail: String?
+    /// Betroffene Pflanzen, die schlimmsten zuerst; danach die mit unbekannter Einstufung.
+    let plants: [Specimen]
+
+    init(garden: [Specimen], members: [String] = Household.members) {
+        guard members.contains(where: { ["kids", "dog", "cat"].contains($0) }) else {
+            title = T("q.household.title"); detail = nil; plants = []
+            return
+        }
+        guard !garden.isEmpty else {
+            title = T("tab.profile"); detail = nil; plants = []
+            return
+        }
+        func tox(_ plant: Specimen) -> Toxicity { plant.analysis?.shownToxicity ?? .unknown }
+        let harmful = garden.filter { Household.isRisk(tox($0), members: members) }
+        let toxic = harmful.filter { tox($0).worst == .toxic }
+        let mild = harmful.filter { tox($0).worst != .toxic }
+        let unknown = garden.filter { !Household.isRisk(tox($0), members: members) && Household.needsCaution(tox($0), members: members) }
+        plants = toxic + mild + unknown
+        if !toxic.isEmpty {
+            title = TN("profile.toxic", toxic.count, toxic.count)
+        } else if !mild.isEmpty {
+            title = TN("profile.mild", mild.count, mild.count)
+        } else if !unknown.isEmpty {
+            title = TN("profile.unknown", unknown.count, unknown.count)
+        } else {
+            title = T("profile.clear")
+        }
+        let affected = [("cat", "tox.cat.short"), ("dog", "tox.dog.short"), ("kids", "tox.kids")].filter { id, _ in
+            members.contains(id) && harmful.contains { Household.isRisk(tox($0), members: [id]) }
+        }.map { T($0.1) }
+        detail = affected.isEmpty ? nil : T("tox.household.harmful", PlantLanguage.list(affected))
+    }
 }

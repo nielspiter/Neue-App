@@ -48,13 +48,13 @@ struct LightMeterView: View {
                         }
                         Text(meter.lux > 0 ? T(Self.levelKeys[level]) : T("light.waiting"))
                             .font(HerbFont.text(20, weight: .bold))
-                            .foregroundStyle(Herb.violet)
+                            .foregroundStyle(Herb.jade)
                     }
                     .accessibilityElement(children: .combine)
                     HStack(spacing: 6) {
                         ForEach(0..<5, id: \.self) { index in
                             Capsule()
-                                .fill(index <= level && meter.lux > 0 ? Herb.violet : Herb.line)
+                                .fill(index <= level && meter.lux > 0 ? Herb.jade : Herb.line)
                                 .frame(height: 6)
                         }
                     }
@@ -63,7 +63,7 @@ struct LightMeterView: View {
                         if let verdict = LightMath.fits(level: level, target: target), meter.lux > 0 {
                             Text(T(verdict < 0 ? "light.plant.dark" : verdict > 0 ? "light.plant.bright" : "light.plant.fits", plantName))
                                 .font(HerbFont.text(16, weight: .bold))
-                                .foregroundStyle(verdict == 0 ? Herb.violet : Herb.warn)
+                                .foregroundStyle(verdict == 0 ? Herb.jade : Herb.warn)
                                 .padding(.bottom, 4)
                         }
                         Text(meter.lux > 0 ? T(Self.fitKeys[level]) : T("light.waiting.body"))

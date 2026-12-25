@@ -15,32 +15,33 @@ struct DoctorView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("doc.title"))
-                        .font(HerbFont.name(32))
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .foregroundStyle(Herb.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("doc.intro"))
-                        .font(HerbFont.text(15))
-                        .foregroundStyle(Herb.mute)
-                    Button(action: onNewCase) {
-                        Label(T("doc.new"), systemImage: "camera")
-                    }
-                    .buttonStyle(BlockButtonStyle())
-                    if cases.isEmpty {
-                        Sheet(dashed: true) {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PageTitle(T("doc.title"))
+                        Text(T("doc.intro"))
+                            .font(HerbFont.scaled(17))
+                            .foregroundStyle(Herb.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(action: onNewCase) { Label(T("doc.new"), systemImage: "camera") }
+                            .buttonStyle(BlockButtonStyle())
+                        if cases.isEmpty {
                             Text(T("doc.empty"))
-                                .font(HerbFont.text(14))
+                                .font(HerbFont.scaled(15))
                                 .foregroundStyle(Herb.mute)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                    } else {
-                        CaseList(cases: cases)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 20)
+                    LazyVStack(spacing: 2) {
+                        ForEach(cases) { item in
+                            NavigationLink { CaseDetailView(doctorCase: item) } label: { CaseTile(doctorCase: item) }
+                                .buttonStyle(.plain)
+                        }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 120)
+                .padding(.bottom, 110)
             }
             .herbSheet()
             .toolbar(.hidden, for: .navigationBar)
@@ -54,91 +55,80 @@ struct DoctorView: View {
     }
 }
 
-struct CaseList: View {
-    let cases: [DoctorCase]
+/// Ein Fall als breites Foto: was die Pflanze hat, welche es ist und wann das nächste Foto dran ist.
+struct CaseTile: View {
+    let doctorCase: DoctorCase
     @Environment(\.herbToday) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(cases) { item in
-                NavigationLink {
-                    CaseDetailView(doctorCase: item)
-                } label: {
-                    Adaptive(alignment: .top, spacing: 12) {
-                        SpecimenThumb(photo: item.photo, size: 46)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("doc.case.number", String(format: "%02d", item.number), item.createdAt.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
-                                .font(HerbFont.mono(11))
-                                .foregroundStyle(Herb.violet)
-                            Text(item.diagnosis?.problem ?? "")
-                                .font(HerbFont.text(15, weight: .semibold))
-                                .foregroundStyle(Herb.ink)
-                                .multilineTextAlignment(.leading)
-                            Text(item.isRecheckDue(now: today) ? T("start.case.due") : (item.diagnosis?.shownName ?? T("plant.generic")))
-                                .font(HerbFont.text(13))
-                                .foregroundStyle(item.isRecheckDue(now: today) ? Herb.warn : Herb.mute)
-                                .multilineTextAlignment(.leading)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Stamp(text: item.isOpen ? T("stamp.open") : T("stamp.closed"), color: item.isOpen ? Herb.violet : Herb.mute)
-                    }
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
+        WaterPhoto(image: PhotoCache.image(doctorCase.photo), level: nil, shade: 0.8)
+            .frame(minHeight: typeSize.isAccessibilitySize ? 380 : 250)
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(doctorCase.diagnosis?.problem ?? "").herbFont(24, cap: 36).lineLimit(3).minimumScaleFactor(0.7)
+                    Text(doctorCase.diagnosis?.shownName ?? T("plant.generic")).lineLimit(1)
+                    Text(status).fontWeight(.semibold).lineLimit(2)
                 }
-                .buttonStyle(.plain)
-                Rectangle().fill(Herb.line).frame(height: 1)
+                .font(HerbFont.scaled(17))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding(20)
             }
-        }
+            .accessibilityElement(children: .combine)
+    }
+
+    private var status: String {
+        guard doctorCase.isOpen else { return T("stamp.closed") }
+        guard !doctorCase.isRecheckDue(now: today), let day = doctorCase.recheckAt else { return T("doc.recheck.due") }
+        return T("doc.recheck", day.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
     }
 }
 
-/// Fallblatt (Soll V7): das eine, das jetzt hilft; Ursachen A–C mit Wahrscheinlichkeit und Prüfhinweis; Schritte; Nachkontrolle.
+/// Kopf eines Falls: randloses Foto, darauf das Problem und die Pflanze.
+struct CaseHeader: View {
+    let diagnosis: Diagnosis
+    let photo: UIImage?
+
+    var body: some View {
+        WaterPhoto(image: photo, level: nil, shade: 0.7)
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(diagnosis.problem)
+                        .herbFont(32, cap: 40)
+                        .tracking(-0.7)
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(diagnosis.shownName).font(HerbFont.scaled(17)).lineLimit(2)
+                }
+                .foregroundStyle(.white)
+                .padding(20)
+            }
+    }
+}
+
+/// Fallblatt (Soll V7): das eine, das jetzt hilft; Ursachen mit Wahrscheinlichkeit und Prüfhinweis; Schritte.
 struct CaseSheet: View {
     let diagnosis: Diagnosis
-    let number: Int
-    let date: Date
-    let photo: UIImage?
     @Binding var doneSteps: Set<Int>
     @State private var showsMoreCauses = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("doc.case.header", String(format: "%02d", number), diagnosis.shownName,
-                       date.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
-                    .font(HerbFont.mono(11))
-                    .foregroundStyle(Herb.violet)
-                Text(diagnosis.problem)
-                    .font(HerbFont.name(26))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .foregroundStyle(Herb.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            Adaptive(alignment: .top, spacing: 14) {
-                Group {
-                    if let photo {
-                        Image(uiImage: photo).resizable().scaledToFill()
-                    } else {
-                        LeafGlyph().padding(18)
-                    }
-                }
-                .frame(width: 96, height: 112)
-                .background(Herb.card)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        VStack(alignment: .leading, spacing: 20) {
+            if !diagnosis.quickFix.isEmpty {
                 // Sofortmaßnahme als ein kurzer Satz, groß (Blattkunde-D6).
                 VStack(alignment: .leading, spacing: 4) {
                     FieldLabel(T("doc.quickfix"))
                     Text(diagnosis.quickFix)
-                        .font(HerbFont.scaled(24, weight: .semibold))
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .herbFont(24, cap: 36)
                         .foregroundStyle(Herb.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if let first = diagnosis.causes.first {
                 VStack(alignment: .leading, spacing: 8) {
-                    FieldLabel(T("doc.cause.likely"), color: Herb.ink)
+                    FieldLabel(T("doc.cause.likely"))
                     causeRow(first)
                     if diagnosis.causes.count > 1 {
                         DisclosureGroup(isExpanded: $showsMoreCauses) {
@@ -149,15 +139,15 @@ struct CaseSheet: View {
                         } label: {
                             Text(TN("doc.more.causes", diagnosis.causes.count - 1, diagnosis.causes.count - 1))
                                 .font(HerbFont.scaled(15, weight: .medium))
-                                .foregroundStyle(Herb.violet)
+                                .foregroundStyle(Herb.jade)
                         }
-                        .tint(Herb.violet)
+                        .tint(Herb.jade)
                     }
                 }
             }
             if !diagnosis.steps.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    FieldLabel(T("doc.steps"), color: Herb.ink)
+                    SectionTitle(T("doc.steps"))
                     ForEach(Array(diagnosis.steps.enumerated()), id: \.offset) { index, step in
                         let done = doneSteps.contains(index)
                         Button {
@@ -166,15 +156,16 @@ struct CaseSheet: View {
                             HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                                     .font(.system(size: 20))
-                                    .foregroundStyle(done ? Herb.violet : Herb.mute)
+                                    .foregroundStyle(done ? Herb.jade : Herb.mute)
                                 Text(step)
-                                    .font(HerbFont.scaled(15))
+                                    .font(HerbFont.scaled(17))
                                     .foregroundStyle(done ? Herb.mute : Herb.ink)
                                     .strikethrough(done, color: Herb.mute)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 0)
                             }
                             .padding(.vertical, 6)
+                            .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -205,7 +196,7 @@ struct CaseSheet: View {
     }
 }
 
-/// Drei Kästchen für die Wahrscheinlichkeit (wie die Sicherheits-Balken).
+/// Drei Striche für die Wahrscheinlichkeit einer Ursache.
 struct LikelihoodMarks: View {
     let level: Int
 
@@ -213,12 +204,12 @@ struct LikelihoodMarks: View {
         HStack(spacing: 3) {
             ForEach(0..<3, id: \.self) { index in
                 Capsule()
-                    .fill(index < level ? Herb.violet : Herb.line)
+                    .fill(index < level ? Herb.jade : Herb.line)
                     .frame(width: 14, height: 6)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(ConfidenceBars.label(level))
+        .accessibilityLabel(Certainty.label(level))
     }
 }
 
@@ -245,6 +236,7 @@ struct DiagnosisResultView: View {
     /// Ob die Erinnerung an die Nachkontrolle wirklich kommt (Blattkunde-P5): nie „geplant“ zusagen, wenn Mitteilungen aus sind.
     @State private var promise: Reminders.Promise = .ifAllowed
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsCamera = false
     @State private var addedPhoto: UIImage?
     /// Vergebene Fallnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Fall an.
@@ -253,76 +245,38 @@ struct DiagnosisResultView: View {
     private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: cases.map(\.number)) }
 
     var body: some View {
-        GeometryReader { viewport in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // Fallblatt und Nachkontrolle füllen die erste Seite (Blattkunde-D14): „Neu aufnehmen“ beginnt erst unter dem
-                // Knopfblock, statt halb darunter zu liegen.
-                VStack(alignment: .leading, spacing: 16) {
-                if isDemo { DemoMark() }
+        PhotoPage(headerHeight: 380) { top in
+            CaseHeader(diagnosis: diagnosis, photo: image)
+                .overlay(alignment: .topLeading) { if isDemo { ExamplePill().padding(.leading, 20).padding(.top, top + 20) } }
+                .overlay(alignment: .topTrailing) { CloseCircle(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, top + 8) }
+        } content: {
+            VStack(alignment: .leading, spacing: 20) {
                 if let note {
                     Text(note)
-                        .font(HerbFont.text(14))
+                        .font(HerbFont.scaled(15))
                         .foregroundStyle(Herb.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                CaseSheet(diagnosis: diagnosis, number: nextNumber, date: .now, photo: image, doneSteps: $doneSteps)
-                // Hinweis über der Nachkontrolle (Blattkunde-D8), ganz lesbar statt halb unter dem Knopfblock.
+                CaseSheet(diagnosis: diagnosis, doneSteps: $doneSteps)
+                recheckBlock
+                if isLarge { saveButton }
+                retakeBlock
                 Text(T("doc.disclaimer"))
-                    .font(HerbFont.text(12))
+                    .font(HerbFont.scaled(15))
                     .foregroundStyle(Herb.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                Adaptive(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(T("doc.recheck", recheckDate.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
-                        .font(HerbFont.text(15, weight: .semibold))
-                        .foregroundStyle(Herb.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    switch promise {
-                    case .sure: Stamp(text: T("stamp.planned"))
-                    case .ifAllowed: Stamp(text: T("stamp.ifallowed"), color: Herb.mute)
-                    case .none: Stamp(text: T("stamp.off"), color: Herb.warn)
-                    }
-                }
-                .task { promise = await ReminderAccess.promise() }
-                }
-                .frame(minHeight: max(0, viewport.size.height - 12 - 16), alignment: .top)
-                if onAddPhoto != nil {
-                    // Das neue Foto kommt zu den vorhandenen dazu und zählt nicht als weitere Auswertung (Blattkunde-P2).
-                    Button { showsCamera = true } label: { Label(T("doc.retake"), systemImage: "camera") }
-                        .buttonStyle(OutlineButtonStyle())
-                    Text(T("more.add.body"))
-                        .font(HerbFont.text(13))
-                        .foregroundStyle(Herb.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Button(action: onRetake) { Label(T("doc.again"), systemImage: "camera") }
-                        .buttonStyle(OutlineButtonStyle())
-                }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, PlantResultView.fadeHeight + 16)
+            .padding(20)
         }
-        }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 6) {
-                Button(action: save) { Label(T("doc.save"), systemImage: "calendar.badge.clock") }
-                    .buttonStyle(BlockButtonStyle())
-                Button { onDone(false) } label: {
-                    Text(T("doc.close"))
-                        .font(HerbFont.scaled(15, weight: .medium))
-                        .foregroundStyle(Herb.violet)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.plain)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                saveButton
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 10)
+                    .bottomBarBackground()
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
-            .bottomBarBackground()
         }
-        .herbSheet()
         .onAppear(perform: onShown)
         .fullScreenCover(isPresented: $showsCamera, onDismiss: {
             guard let photo = addedPhoto else { return }
@@ -334,6 +288,45 @@ struct DiagnosisResultView: View {
                 showsCamera = false
             }
             .ignoresSafeArea()
+        }
+    }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    private var saveButton: some View {
+        Button(action: save) { Text(T("doc.save")) }
+            .buttonStyle(BlockButtonStyle())
+    }
+
+    private var recheckBlock: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("doc.recheck", recheckDate.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale))))
+                .font(HerbFont.scaled(17, weight: .semibold))
+                .foregroundStyle(Herb.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            switch promise {
+            case .sure: Stamp(text: T("stamp.planned"))
+            case .ifAllowed: Stamp(text: T("stamp.ifallowed"), color: Herb.mute)
+            case .none: Stamp(text: T("stamp.off"), color: Herb.warn)
+            }
+        }
+        .task { promise = await ReminderAccess.promise() }
+    }
+
+    @ViewBuilder private var retakeBlock: some View {
+        if onAddPhoto != nil {
+            // Das neue Foto kommt zu den vorhandenen dazu und zählt nicht als weitere Auswertung (Blattkunde-P2).
+            VStack(alignment: .leading, spacing: 8) {
+                Button { showsCamera = true } label: { Label(T("doc.retake"), systemImage: "camera") }
+                    .buttonStyle(OutlineButtonStyle())
+                Text(T("more.add.body"))
+                    .font(HerbFont.scaled(15))
+                    .foregroundStyle(Herb.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Button(action: onRetake) { Label(T("doc.again"), systemImage: "camera") }
+                .buttonStyle(OutlineButtonStyle())
         }
     }
 
@@ -370,25 +363,37 @@ struct CaseDetailView: View {
     @State private var confirmDelete = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+        PhotoPage(headerHeight: 380) { _ in
+            if let diagnosis = doctorCase.diagnosis {
+                CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo))
+            } else {
+                Herb.card
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: 20) {
                 if let diagnosis = doctorCase.diagnosis {
-                    CaseSheet(diagnosis: diagnosis, number: doctorCase.number, date: doctorCase.createdAt,
-                              photo: doctorCase.photo.flatMap(UIImage.init(data:)),
+                    CaseSheet(diagnosis: diagnosis,
                               doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }))
                 }
                 compare
-                if doctorCase.isOpen { openActions } else { closedActions }
+                VStack(alignment: .leading, spacing: 10) {
+                    if doctorCase.isOpen { openActions } else { closedActions }
+                }
+                Text(T("doc.case.number", String(format: "%02d", doctorCase.number),
+                       doctorCase.createdAt.formatted(.dateTime.day().month(.wide).year().locale(PlantLanguage.locale))))
+                    .font(HerbFont.scaled(15))
+                    .foregroundStyle(Herb.mute)
                 Button(role: .destructive) { confirmDelete = true } label: {
-                    Text(T("doc.delete")).font(HerbFont.text(14)).frame(maxWidth: .infinity, minHeight: 44)
+                    Text(T("doc.delete")).font(HerbFont.text(15)).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button(T("doc.delete"), role: .destructive, action: delete)
                 }
             }
             .padding(20)
+            .padding(.bottom, 90)
         }
-        .herbSheet()
+        .toolbarBackground(.hidden, for: .navigationBar)
         .fullScreenCover(isPresented: $showsCamera) {
             PhotoCapture { image in
                 showsCamera = false
@@ -406,8 +411,8 @@ struct CaseDetailView: View {
         let followUps = doctorCase.followUps
         if !followUps.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                FieldLabel(T("doc.compare"), color: Herb.ink)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                SectionTitle(T("doc.compare"))
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 2), GridItem(.flexible(), spacing: 2)], spacing: 12) {
                     comparePhoto(doctorCase.photo, date: doctorCase.createdAt)
                     ForEach(followUps.indices, id: \.self) { index in
                         comparePhoto(followUps[index].photo, date: followUps[index].date)
@@ -420,7 +425,7 @@ struct CaseDetailView: View {
     @ViewBuilder private var openActions: some View {
         if let recheck = doctorCase.recheckAt {
             let due = doctorCase.isRecheckDue(now: today)
-            Text(due ? T("start.case.due") : T("doc.recheck", recheck.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
+            Text(due ? T("doc.recheck.due") : T("doc.recheck", recheck.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale))))
                 .font(HerbFont.text(15, weight: .semibold))
                 .foregroundStyle(due ? Herb.warn : Herb.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -444,7 +449,7 @@ struct CaseDetailView: View {
     @ViewBuilder private var closedActions: some View {
         if let closed = doctorCase.closedAt {
             Text(T("doc.closed.on", closed.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale))))
-                .font(HerbFont.mono(12))
+                .font(HerbFont.scaled(15))
                 .foregroundStyle(Herb.mute)
         }
         Button {
@@ -480,9 +485,9 @@ struct CaseDetailView: View {
             Color.clear
                 .aspectRatio(3.0 / 4.0, contentMode: .fit)
                 .overlay {
-                    if let image = data.flatMap(UIImage.init(data:)) { Image(uiImage: image).resizable().scaledToFill() } else { Herb.ochre }
+                    if let image = PhotoCache.image(data, maxPixels: 800) { Image(uiImage: image).resizable().scaledToFill() } else { Herb.tint }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipped()
             Text(date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale)))
                 .font(HerbFont.text(13)).foregroundStyle(Herb.mute)
         }

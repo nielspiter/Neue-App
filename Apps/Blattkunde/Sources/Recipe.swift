@@ -9,7 +9,7 @@ enum AppRecipe {
     static let doctorRecipeID = "pflanzen-doktor"
     static let displayName = "Sepalio"
 
-    /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
+    /// Gestaltung „Farbe ist Wasser“: Werte zentral in `Herb` (Views/Herbar.swift). Aufbau-Zeile in APP.md.
     static let theme: Theme = {
         var theme = baseTheme
         // Ein Grund auf allen Seiten, auch Begrüßung, Zustimmung und Bezahlseite (Blattkunde-D9).
@@ -18,19 +18,19 @@ enum AppRecipe {
     }()
 
     private static let baseTheme = Theme(
-        accent: Herb.violet,
-        accentSecondary: Herb.ochre,
-        onAccent: Herb.onNight,
+        accent: Herb.jade,
+        accentSecondary: Herb.tint,
+        onAccent: Herb.onJade,
         fontDesign: .default,
         cornerRadius: 20,
-        scanSymbol: "camera.viewfinder",
+        scanSymbol: "camera",
         surface: .filled,
         buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .segments,
             onboardingOptions: .tiles,
             onboardingCentered: false,
@@ -90,7 +90,7 @@ enum AppRecipe {
             "consent.details.text": T("core.consent.details.text"),
             "consent.fine": T("core.consent.fine"),
             "capture.private": T("core.capture.private"),
-            // Auch Bezahlseite, Kamera, Fehler und Profil des Kerns in „Sie“ (Blattkunde-D13); die Rückfrage zum Löschen
+            // Auch Bezahlseite, Kamera, Fehler und Profil in „Sie“ (Blattkunde-D13); die Rückfrage zum Löschen
             // nennt, was wirklich gelöscht wird.
             "paywall.trialNote": T("core.paywall.trialNote"),
             "paywall.trialNote.ask": T("core.paywall.trialNote.ask"),
@@ -121,53 +121,61 @@ enum AppRecipe {
 
     /// Ehrlich (Soll V3): begrenzt ist nur die Zahl der KI-Auswertungen. Gift-Zeile, Grundpflege, Garten, Erinnerungen und Herbar
     /// bleiben gratis (gegen die häufigste Klage über den Marktführer: Grundinfos hinter der Bezahlschranke).
-    /// Ohne Untertitel stehen die Pläne mit Preis direkt unter der Überschrift, auch bei größter Schrift (Blattkunde-D12);
-    /// was gratis bleibt, steht als Satz unter den Plänen (`freeNote`).
+    /// Gezeigt wird immer die eigene Bezahlseite `SepalioPaywall`; dieser Inhalt gehört zum Grundgerüst des Kerns.
     static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
+        headline: T("paywall.title"),
         subheadline: nil,
-        benefits: [
-            PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.doctor"), freeValue: T("paywall.free.shared"), premiumValue: "∞"),
-            PaywallBenefit(systemImage: "exclamationmark.triangle", text: T("paywall.b.toxic"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "drop", text: T("paywall.b.garden"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.herbar"), freeValue: "✓")
-        ],
+        benefits: [],
         symbol: "leaf",
         freeNote: T("paywall.sub")
     ) }
 
     /// Bestimmen: bis zu 4 Fotos (Blatt, Blüte, ganze Pflanze, Rinde/Frucht), ein Foto reicht zum Start.
+    @MainActor
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
-        ScanFlowConfig(
+        var config = ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            extraShots: [
-                ExtraShot(title: T("scan.extra.flower"), hint: T("scan.extra.flower.hint")),
-                ExtraShot(title: T("scan.extra.whole"), hint: T("scan.extra.whole.hint")),
-                ExtraShot(title: T("scan.extra.bark"), hint: T("scan.extra.bark.hint"))
-            ],
             context: { context(answers: answers) },
             capturePrivacyLine: T("core.capture.private")
         )
+        config.capturePage = page(plantSlots, action: T("scan.button"))
+        return config
+    }
+
+    static var plantSlots: [PhotoSlot] { [
+        PhotoSlot(name: T("scan.leaf"), title: T("scan.leaf"), hint: T("scan.leaf.hint")),
+        PhotoSlot(name: T("scan.extra.flower"), title: T("scan.extra.flower.title"), hint: T("scan.extra.flower.hint")),
+        PhotoSlot(name: T("scan.extra.whole"), title: T("scan.extra.whole"), hint: T("scan.extra.whole.hint")),
+        PhotoSlot(name: T("scan.extra.bark"), title: T("scan.extra.bark"), hint: T("scan.extra.bark.hint"))
+    ] }
+
+    static var doctorSlots: [PhotoSlot] { [
+        PhotoSlot(name: T("doc.scan.spot"), title: T("doc.scan.spot"), hint: T("doc.scan.spot.hint")),
+        PhotoSlot(name: T("doc.scan.extra.whole"), title: T("doc.scan.extra.whole"), hint: T("doc.scan.extra.whole.hint")),
+        PhotoSlot(name: T("doc.scan.extra.soil"), title: T("doc.scan.extra.soil"), hint: T("doc.scan.extra.soil.hint")),
+        PhotoSlot(name: T("doc.scan.extra.under"), title: T("doc.scan.extra.under"), hint: T("doc.scan.extra.under.hint"))
+    ] }
+
+    @MainActor
+    private static func page(_ slots: [PhotoSlot], action: String) -> (@escaping ([UIImage]) -> Void, @escaping () -> Void) -> AnyView {
+        { submit, close in AnyView(PlantCapturePage(slots: slots, actionTitle: action, onImages: submit, onClose: close)) }
     }
 
     /// Pflanzen-Doktor: kranke Stelle nah, dann ganze Pflanze und Erde/Topf.
+    @MainActor
     static func doctorConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
-        ScanFlowConfig(
+        var config = ScanFlowConfig(
             title: T("doc.scan.title"),
-            tips: [T("doc.scan.tip.1"), T("doc.scan.tip.2"), T("doc.scan.tip.3")],
+            tips: [],
             analyzingSteps: [T("doc.scan.step.1"), T("doc.scan.step.2"), T("doc.scan.step.3")],
-            extraShots: [
-                ExtraShot(title: T("doc.scan.extra.whole"), hint: T("doc.scan.extra.whole.hint")),
-                ExtraShot(title: T("doc.scan.extra.soil"), hint: T("doc.scan.extra.soil.hint")),
-                ExtraShot(title: T("doc.scan.extra.under"), hint: T("doc.scan.extra.under.hint"))
-            ],
             recipeID: doctorRecipeID,
             context: { context(answers: answers) },
             capturePrivacyLine: T("core.capture.private")
         )
+        config.capturePage = page(doctorSlots, action: coreText("capture.analyzeNow"))
+        return config
     }
 
     /// Was zur Auswertung mitgeht: nur, wo die Pflanze steht (Zimmer/Garten/Spaziergang). Der Haushalt bleibt auf dem Gerät;
@@ -187,15 +195,9 @@ enum AppRecipe {
         Badge(id: "doctor_closed", title: T("badge.doctor"), detail: T("badge.doctor.d"), systemImage: "stethoscope")
     ] }
 
-    /// Kurze Begrüßung (Einstieg direkt mit Foto: höchstens drei Seiten).
+    /// Zwei Fragen nach der eigenen ersten Seite (`WelcomePage`), dann direkt die Kamera.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                // Ein Herbarblatt wie später im eigenen Herbar (`WelcomeHero`, gesetzt in BlattkundeApp) statt Verlaufs-Blatt
-                // und Häkchen-Kreisen (Blattkunde-D10).
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "leaf", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "household", title: T("q.household.title"), subtitle: T("q.household.sub"),
                 kind: .multiChoice([

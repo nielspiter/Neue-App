@@ -12,7 +12,7 @@ CAMERA = {
 }
 
 # Nur Polnisch hat eine eigene Form für 2–4; überall sonst gilt die gewöhnliche Mehrzahl.
-FEW = ["garden.summary.today", "garden.summary.day"]
+FEW = ["garden.summary.today", "garden.summary.day", "herbar.count", "profile.toxic", "profile.mild", "profile.unknown"]
 for key in FEW:
     T[key + ".few"] = T[key]
 

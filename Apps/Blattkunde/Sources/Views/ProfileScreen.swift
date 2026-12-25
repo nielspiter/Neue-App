@@ -2,13 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Haushalt für die Gift-Hervorhebung ganz oben (Entwurf), dann Sprache (9 zur Wahl), Gieß-Erinnerung, Abzeichen; Abo, Datenschutz und Löschen kommen vom Kern.
+/// Profil: oben, was im Garten den eigenen Haushalt betrifft, dann der Haushalt selbst, Erinnerungen, Sprache, Abzeichen;
+/// Abo, Datenschutz und Löschen kommen vom Kern.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Household.remindersKey) private var reminders = false
     @AppStorage(Household.reminderHourKey) private var reminderHour = 8
     @Query private var cases: [DoctorCase]
+    @Query(sort: \Specimen.number) private var specimens: [Specimen]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var household = Set(Household.members)
     @AppStorage(Household.revisionKey) private var householdRevision = 0
     /// iOS verbietet Mitteilungen (Blattkunde-P4): Hinweis mit Weg in die Einstellungen statt still „aus“.
@@ -21,21 +24,24 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
+                    summary
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Herb.sheet)
+                }
+                Section {
                     memberToggle("kids", T("q.household.kids"))
                     memberToggle("dog", T("q.household.dog"))
                     memberToggle("cat", T("q.household.cat"))
                 } header: {
-                    Text(T("profile.household"))
+                    if Household.hasMembers { Text(T("q.household.title")) }
                 } footer: {
                     Text(T("profile.household.footer"))
                 }
-                // Ohne eigene Überschrift (die Zeile heißt schon „Sprache“): So enden die Abzeichen über der Menüleiste (D14).
-                Section {
-                    LanguagePicker()
-                }
+                .listRowBackground(Herb.sheet)
                 Section {
                     Toggle(T("profile.reminders"), isOn: $reminders)
-                        .tint(Herb.violet)
+                        .tint(Herb.jade)
                         .onChange(of: reminders) { _, on in
                             Task {
                                 // Einschalten fragt jedes Mal neu; verbietet iOS es, steht ein ehrlicher Hinweis darunter.
@@ -66,27 +72,63 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.reminders.footer"))
                 }
+                .listRowBackground(Herb.sheet)
                 Section {
-                    BadgeSheets(store: badges)
+                    LanguagePicker()
+                }
+                .listRowBackground(Herb.sheet)
+                Section {
+                    BadgeList(store: badges)
                 } header: {
                     Text(T("profile.badges"))
                 }
+                .listRowBackground(Herb.sheet)
                 Section {
                     Text(T("profile.note"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                .listRowBackground(Herb.sheet)
             }
+            .listStyle(.grouped)
             // Ein Grund wie in den Reitern (Blattkunde-D9); unten Platz für die Menüleiste, nichts darunter abgeschnitten (D8).
             .scrollContentBackground(.hidden)
             .background(Herb.sheet.ignoresSafeArea())
             .contentMargins(.bottom, 110, for: .scrollContent)
-            .navigationTitle(T("tab.profile"))
+            .toolbar(.hidden, for: .navigationBar)
             .task { await checkNotifications() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await checkNotifications() } }
             }
         }
+    }
+
+    /// „2 giftige Pflanzen im Garten“ mit genau diesen Fotos.
+    private var summary: some View {
+        let check = HouseholdCheck(garden: specimens.filter(\.inGarden), members: householdRevision >= 0 ? Household.members : [])
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                PageTitle(check.title)
+                if let detail = check.detail {
+                    Text(detail).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 14)
+            if !check.plants.isEmpty {
+                if typeSize.isAccessibilitySize {
+                    VStack(spacing: 2) { ForEach(check.plants.prefix(3)) { tile($0).frame(height: 240) } }
+                } else {
+                    HStack(spacing: 2) { ForEach(check.plants.prefix(3)) { tile($0) } }.frame(height: 200)
+                }
+            }
+        }
+    }
+
+    private func tile(_ plant: Specimen) -> some View {
+        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.photo), toxicity: plant.analysis?.shownToxicity ?? .unknown,
+                   nameSize: 16)
     }
 
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.
@@ -108,7 +150,7 @@ struct ProfileScreen: View {
                 householdRevision += 1
             }
         ))
-        .tint(Herb.violet)
+        .tint(Herb.jade)
     }
 
     @MainActor private func rescheduleAll() async {
@@ -144,74 +186,31 @@ enum ReminderAccess {
     }
 }
 
-/// Abzeichen als kleine Herbarblätter (Blattkunde-D10) in EINER Reihe zu fünf (Blattkunde-D14): Der Abschnitt ist flach genug,
-/// dass er über der Menüleiste endet, statt halb darunter zu liegen. Ab großer Schrift eine Zeile je Abzeichen mit Erklärung.
-/// Kein `minimumScaleFactor` in der Liste: Damit blieb das Profil im Simulator leer (Lauf 3, Foto-Lauf 50985178715).
-struct BadgeSheets: View {
+/// Abzeichen als Zeilen: Zeichen, Name, Erklärung; noch nicht verdiente blass mit Schloss.
+struct BadgeList: View {
     let store: BadgeStore
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize > .xLarge {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(store.all) { badge in
-                    let unlocked = store.isUnlocked(badge.id)
-                    HStack(spacing: 14) {
-                        BadgeLeaf(symbol: badge.systemImage, unlocked: unlocked)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(badge.title).font(HerbFont.scaled(15, weight: .medium)).foregroundStyle(unlocked ? Herb.ink : Herb.mute)
-                            Text(badge.detail).font(HerbFont.text(13)).foregroundStyle(Herb.mute)
-                        }
-                        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(store.all) { badge in
+                let unlocked = store.isUnlocked(badge.id)
+                HStack(spacing: 14) {
+                    Image(systemName: unlocked ? badge.systemImage : "lock")
+                        .font(.system(size: 17))
+                        .foregroundStyle(unlocked ? Herb.onJade : Herb.mute)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(unlocked ? Herb.jade : Herb.card))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(badge.title).font(HerbFont.scaled(17)).foregroundStyle(unlocked ? Herb.ink : Herb.mute)
+                        Text(badge.detail).font(HerbFont.scaled(13)).foregroundStyle(Herb.mute)
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken(badge, unlocked))
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(unlocked ? "\(badge.title). \(badge.detail)" : "\(badge.title), \(T("badge.locked")). \(badge.detail)")
             }
-            .padding(.vertical, 6)
-        } else {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 5), alignment: .center, spacing: 8) {
-                ForEach(store.all) { badge in
-                    let unlocked = store.isUnlocked(badge.id)
-                    VStack(spacing: 6) {
-                        BadgeLeaf(symbol: badge.systemImage, unlocked: unlocked)
-                        Text(badge.title)
-                            .font(HerbFont.scaled(11, weight: .medium))
-                            .foregroundStyle(unlocked ? Herb.ink : Herb.mute)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken(badge, unlocked))
-                }
-            }
-            .padding(.vertical, 6)
         }
-    }
-
-    private func spoken(_ badge: Badge, _ unlocked: Bool) -> String {
-        unlocked ? "\(badge.title). \(badge.detail)" : "\(badge.title), \(T("badge.locked")). \(badge.detail)"
-    }
-}
-
-/// Ein Abzeichen: verdient als weißes Blatt mit Papierstreifen, sonst gestrichelt mit Schloss.
-private struct BadgeLeaf: View {
-    let symbol: String
-    let unlocked: Bool
-
-    var body: some View {
-        let sheet = ZStack {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(unlocked ? Herb.paper : Herb.sheet)
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .strokeBorder(unlocked ? Herb.paperLine : Herb.line, style: StrokeStyle(lineWidth: 1, dash: unlocked ? [] : [4, 3]))
-            Image(systemName: unlocked ? symbol : "lock")
-                .font(.system(size: unlocked ? 15 : 11, weight: .regular))
-                .foregroundStyle(unlocked ? Herb.violet : Herb.mute)
-        }
-        .frame(width: 30, height: 36)
-        if unlocked { sheet.tapedCorners(width: 16, height: 5) } else { sheet }
+        .padding(.vertical, 6)
     }
 }

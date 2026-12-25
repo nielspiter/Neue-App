@@ -21,22 +21,14 @@ struct BlattkundeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                // Einstieg direkt mit Foto: keine Plan-Seite, nach der Begrüßung öffnet sich die Kamera.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView(tab: $tab).id(ObjectIdentifier(core)) }
-            )
+            SepalioRoot(tab: $tab)
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, PlantLanguage.locale)
-            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfielen auch kurze Wörter in Bruchstücke.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .tint(Herb.violet)
+            .tint(Herb.jade)
             .onChange(of: language) { _, _ in
                 core = Self.services()
                 badges = BadgeStore(badges: AppRecipe.badges)

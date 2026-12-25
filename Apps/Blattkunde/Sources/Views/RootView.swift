@@ -21,7 +21,7 @@ struct ScanRound<Output> {
     static func canAdd(isExtra: Bool, photoCount: Int) -> Bool { !isExtra && photoCount < 4 }
 }
 
-/// Menüleiste nach Entwurf Platz 1: Start · Doktor · [Bestimmen] · Garten · Profil.
+/// Menüleiste, auf jeder Seite gleich: Start · Doktor · [Kamera] · Garten · Profil.
 struct RootView: View {
     @Binding var tab: String
     @Environment(CoreServices.self) private var core
@@ -34,38 +34,27 @@ struct RootView: View {
     @State private var doctorRound = ScanRound<Diagnosis>()
     /// Fall, den der Reiter „Doktor“ öffnen soll (Zeile auf dem Start).
     @State private var openCase: DoctorCase?
+    /// Garten oder Herbar im Reiter „Garten“; `-gardenRegister herbar` öffnet für Bildschirmfotos das Herbar.
+    @State private var register = UserDefaults.standard.string(forKey: "gardenRegister") ?? "garden"
+    @State private var desk = WaterDesk()
+    /// Beispieldaten liegen schon da, bevor die erste Seite sie liest (nur bei Bildschirmfotos ein Schritt vorher).
+    @State private var isReady = !UserDefaults.standard.bool(forKey: "seedDemo")
     /// Heutiger Tag für alle Seiten: Bleibt die App über Nacht offen, springt er mit (sonst stünden gestrige Aufgaben da).
     @State private var today = Date.now
     /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
     @MainActor private static var didSeed = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
-                    StartView(onScan: startScan, onDoctor: startDoctor, onOpenCase: showCase, onGarden: { tab = "garden" })
-                },
-                ShellTab(id: "doctor", title: T("tab.doctor"), systemImage: "stethoscope") {
-                    DoctorView(onNewCase: startDoctor, openCase: $openCase)
-                },
-                ShellTab(id: "garden", title: T("tab.garden"), systemImage: "drop") {
-                    GardenView(onScan: startScan)
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "list.bullet.rectangle") {
-                    ProfileScreen()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            // Start hat einen eigenen großen Knopf „Foto aufnehmen“: dort kein zweiter Kameraknopf (Blattkunde-D3).
-            hidesScanButtonOn: ["start"],
-            hidesDockScan: true,
-            labelsAllTabs: true,
-            onScan: startScan
-        )
+        Group {
+            if isReady { shell } else { Herb.sheet.ignoresSafeArea() }
+        }
         .environment(\.herbToday, today)
+        .environment(desk)
         .badgeCelebration(store: badges)
-        .onAppear { seedForScreenshots() }
+        .onAppear {
+            seedForScreenshots()
+            isReady = true
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             refreshDay()
@@ -81,12 +70,34 @@ struct RootView: View {
         }
     }
 
+    private var shell: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
+                    StartView(onScan: startScan, onOpenCase: showCase, onGarden: { register = "garden"; tab = "garden" })
+                },
+                ShellTab(id: "doctor", title: T("tab.doctor"), systemImage: "stethoscope") {
+                    DoctorView(onNewCase: startDoctor, openCase: $openCase)
+                },
+                ShellTab(id: "garden", title: T("tab.garden"), systemImage: "drop") {
+                    GardenView(onScan: startScan, register: $register)
+                },
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
+                    ProfileScreen()
+                }
+            ],
+            selection: $tab,
+            scanLabel: T("scan.button"),
+            onScan: startScan
+        )
+    }
+
     // MARK: Bestimmen
 
     @ViewBuilder private var plantFlow: some View {
         if plantRound.showsKept, let kept = plantRound.kept, let image = kept.images.first {
             PlantResultView(image: image, analysis: kept.output, isDemo: core.analysis.isDemo, note: T("more.failed"),
-                            onAddPhoto: nil, onRetake: startScan, onDone: finishScan)
+                            onAddPhoto: nil, onRetake: retakePlant, onDone: finishScan)
         } else {
             ScanFlowView<PlantID, PlantResultView>(
                 config: plantConfig,
@@ -106,7 +117,7 @@ struct RootView: View {
                 PlantResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onAddPhoto: addPlantPhoto(images: scan.images, output: scan.output),
-                    onRetake: plantRound.isExtra ? startScan : scan.retake,
+                    onRetake: retakePlant,
                     onShown: { if plantRound.isExtra { plantRound.finished = true } },
                     onDone: finishScan
                 )
@@ -130,12 +141,33 @@ struct RootView: View {
     }
 
     private func startScan() {
+        guard core.gate.canScan || isShotScan else {
+            core.isPaywallPresented = true
+            return
+        }
         plantRound = ScanRound()
         showScan = true
     }
 
+    /// Automatische Bildschirmfotos zeigen das Beispiel-Ergebnis auch nach verbrauchten Gratis-Auswertungen.
+    private var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+
+    /// Neues Foto aus dem Ergebnis. War es die letzte Gratis-Auswertung, schließt der Ablauf, und die Bezahlseite erscheint.
+    private func retakePlant() {
+        if core.gate.canScan {
+            plantRound = ScanRound()
+        } else {
+            showScan = false
+            core.offerPaywallSoon()
+        }
+    }
+
     private func finishScan(_ destination: String?) {
-        if let destination { tab = destination }
+        if let destination {
+            // Nur im Herbar gesichert: dort landet man auch.
+            register = destination
+            tab = "garden"
+        }
         showScan = false
     }
 
@@ -144,7 +176,7 @@ struct RootView: View {
     @ViewBuilder private var doctorFlow: some View {
         if doctorRound.showsKept, let kept = doctorRound.kept, let image = kept.images.first {
             DiagnosisResultView(image: image, diagnosis: kept.output, isDemo: core.analysis.isDemo, note: T("more.failed"),
-                                onAddPhoto: nil, onRetake: restartDoctor, onDone: finishDoctor)
+                                onAddPhoto: nil, onRetake: retakeDoctor, onDone: finishDoctor)
         } else {
             ScanFlowView<Diagnosis, DiagnosisResultView>(
                 config: doctorConfig,
@@ -160,7 +192,7 @@ struct RootView: View {
                 DiagnosisResultView(
                     image: scan.image, diagnosis: scan.output, isDemo: scan.isDemo,
                     onAddPhoto: addDoctorPhoto(images: scan.images, output: scan.output),
-                    onRetake: doctorRound.isExtra ? restartDoctor : scan.retake,
+                    onRetake: retakeDoctor,
                     onShown: { if doctorRound.isExtra { doctorRound.finished = true } },
                     onDone: finishDoctor
                 )
@@ -182,14 +214,21 @@ struct RootView: View {
         }
     }
 
-    private func restartDoctor() { doctorRound = ScanRound() }
+    private func retakeDoctor() {
+        if core.gate.canScan {
+            doctorRound = ScanRound()
+        } else {
+            showDoctor = false
+            core.offerPaywallSoon()
+        }
+    }
 
     private func startDoctor() {
-        guard core.gate.canScan else {
+        guard core.gate.canScan || isShotScan else {
             core.isPaywallPresented = true
             return
         }
-        restartDoctor()
+        doctorRound = ScanRound()
         showDoctor = true
     }
 
@@ -216,19 +255,23 @@ struct RootView: View {
         let defaults = UserDefaults.standard
         if !Self.didSeed, let start = defaults.string(forKey: "startTab") { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
-        // Fotos in einer anderen Sprache: Beispielgarten mit den Namen dieser Sprache neu anlegen.
-        if defaults.string(forKey: "seedLanguage") != PlantLanguage.effective {
-            try? context.delete(model: Specimen.self)
-            try? context.delete(model: DoctorCase.self)
-            defaults.set(PlantLanguage.effective, forKey: "seedLanguage")
-        }
-        guard ((try? context.fetchCount(FetchDescriptor<Specimen>())) ?? 0) == 0 else { return }
+        // Beispieldaten ersetzen, was da ist: Jedes Bildschirmfoto beginnt mit demselben Garten in der richtigen Sprache.
+        try? context.delete(model: Specimen.self)
+        try? context.delete(model: DoctorCase.self)
         Self.didSeed = true
+        // Im Beispielhaushalt lebt eine Katze: Profil und Gift-Hinweise zeigen, wen es betrifft.
+        var answers = OnboardingStore.load()
+        answers.values["household"] = "cat"
+        OnboardingStore.save(answers)
         DemoGarden.seed(context: context)
         let specimens = (try? context.fetch(FetchDescriptor<Specimen>())) ?? []
         let cases = (try? context.fetch(FetchDescriptor<DoctorCase>())) ?? []
         Achievements.evaluate(specimens: specimens, cases: cases, badges: badges)
         badges.justUnlocked = nil
+        // `-shotWatered YES`: der Start gleich nach „Gegossen“, mit „Rückgängig“.
+        if defaults.bool(forKey: "shotWatered"), let plant = Watering.dueToday(specimens).first {
+            desk.water(plant, context: context, stays: true)
+        }
     }
 }
 
@@ -243,13 +286,18 @@ enum DemoGarden {
 
     /// Fensterblatt (0): giftig für Hund und Katze, leicht für Kinder. Zitronenbaum (2): laut ASPCA giftig für Hund und Katze
     /// (ätherische Öle, Psoralene). Farn (3): zeigt „unbekannt“.
-    static func toxicity(_ index: Int) -> Toxicity {
+    nonisolated static func toxicity(_ index: Int) -> Toxicity {
         switch index {
         case 0: return Toxicity(humans: .mild, dogs: .toxic, cats: .toxic, note: "", source: "ASPCA")
         case 2: return Toxicity(humans: .safe, dogs: .toxic, cats: .toxic, note: "", source: "ASPCA")
         case 3: return Toxicity(humans: .unknown, dogs: .unknown, cats: .unknown, note: "", source: "")
         default: return Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "ASPCA")
         }
+    }
+
+    /// Namen der Beispielpflanzen in der gezeigten Sprache.
+    nonisolated static func names(_ key: String) -> [String] {
+        T(key).split(separator: "|").map { $0.split(separator: ";").first.map { String($0) } ?? "" }
     }
 
     static func seed(context: ModelContext) {
@@ -270,9 +318,9 @@ enum DemoGarden {
                 kind: "houseplant"
             )
             let specimen = Specimen(number: number, analysis: analysis, photo: photo("garden-\(index)"), inGarden: true, createdAt: day(-30 + index))
-            // Verschiedene Stände: Zitronenbaum (2) ist heute fällig (Start zeigt „Heute gießen“, Blattkunde-P3),
-            // die anderen in den nächsten Tagen. Frühere Gießtage stehen im Verlauf (Punkte im Wochenstreifen, D7).
-            let lastOffsets = [-2, -1, -4, -1]
+            // Verschiedene Stände: Der Farn (3) ist heute fällig, Basilikum morgen, Zitronenbaum in drei, Fensterblatt in sechs Tagen.
+            // Frühere Gießtage stehen im Verlauf.
+            let lastOffsets = [-1, -1, -1, -3]
             let last = day(index < lastOffsets.count ? lastOffsets[index] : 0)
             specimen.careLog = []
             for back in stride(from: 2, through: 0, by: -1) {
@@ -287,9 +335,9 @@ enum DemoGarden {
         // Zwei reine Herbar-Belege vom Spaziergang.
         for (offset, entry) in T("demo.herbar").split(separator: "|").map({ $0.split(separator: ";").map(String.init) }).enumerated() where entry.count >= 3 {
             number += 1
-            // Lupine (1): alle Teile giftig, vor allem die Samen; nur „wahrscheinlich“ bestimmt.
+            // Lupine (1): alle Teile giftig, vor allem die Samen.
             let tox: ToxicLevel = offset == 0 ? .safe : .toxic
-            let analysis = PlantID(isPlant: true, commonName: entry[0], botanicalName: entry[1], family: entry[2], confidence: offset == 0 ? "high" : "medium",
+            let analysis = PlantID(isPlant: true, commonName: entry[0], botanicalName: entry[1], family: entry[2], confidence: "high",
                                    toxicity: Toxicity(humans: tox, dogs: tox, cats: tox, note: "", source: ""), kind: "wild")
             context.insert(Specimen(number: number, analysis: analysis, photo: photo("herbar-\(offset)"), inGarden: false, createdAt: day(-2 - offset)))
         }

@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Bestimmen“ nach Entwurf Platz 1: Giftband zuerst, Nutzerfoto mit nummerierten Merkmalen, Beleg-Nummer, Name,
-/// Sicherheit in drei Balken, gezielte Foto-Bitte bei Unsicherheit, „Nicht verwechseln mit“, Grundpflege; unten Garten oder Herbar.
+/// Ergebnis „Bestimmen“: Foto randlos mit Name und Sicherheit, direkt darunter das Giftfeld, dann woran die Pflanze erkannt wurde.
+/// Pflege, Doppelgänger, Quelle und Haftungssatz folgen beim Rollen. Unten ein Hauptknopf: in den Garten oder, solange die
+/// Bestimmung unsicher ist, erst das fehlende Foto.
 struct PlantResultView: View {
     let image: UIImage
     let analysis: PlantID
@@ -15,7 +16,7 @@ struct PlantResultView: View {
     let onRetake: () -> Void
     /// Das Ergebnis ist auf dem Bildschirm.
     var onShown: () -> Void = {}
-    /// Ziel-Reiter nach dem Speichern (nil = nur schließen).
+    /// Wo der Beleg jetzt liegt, „garden“ oder „herbar“ (nil = nur schließen).
     let onDone: (String?) -> Void
 
     @Environment(\.modelContext) private var context
@@ -23,60 +24,48 @@ struct PlantResultView: View {
     @Environment(CoreServices.self) private var core
     @Query private var specimens: [Specimen]
     @Query private var cases: [DoctorCase]
-    @State private var showCare = false
     @State private var showsCamera = false
     @State private var addedPhoto: UIImage?
     /// Vergebene Belegnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Beleg an.
     @State private var savedNumber: Int?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: specimens.map(\.number)) }
 
-    /// Höhe des weichen Übergangs über dem Knopfblock (`bottomBarBackground`).
-    static let fadeHeight: CGFloat = 28
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private static let careID = "care"
 
     var body: some View {
-        GeometryReader { viewport in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                // Kopf in einer Fläche, Name höher (Blattkunde-D11): Gift, Foto 16:10 mit „Beispiel“-Marke, Name, dann Merkmale.
-                // Der Kopf füllt die erste Bildschirmseite (Blattkunde-D14): Die nächste Karte beginnt erst unter dem Knopfblock,
-                // statt halb darunter zu liegen. Ist der Kopf höher (große Schrift), läuft er einfach weiter.
-                VStack(alignment: .leading, spacing: 16) {
-                    if let note {
-                        Text(note)
-                            .font(HerbFont.text(14))
-                            .foregroundStyle(Herb.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+        ScrollViewReader { reader in
+            PhotoPage(headerHeight: 404) { top in
+                photo(top: top)
+            } content: {
+                VStack(alignment: .leading, spacing: 0) {
                     ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
-                    photo
-                    nameBlock
-                    features
+                    VStack(alignment: .leading, spacing: 16) {
+                        if let note { quiet(note) }
+                        recognised
+                        if analysis.asksForMorePhotos { morePhoto }
+                        careLink(reader)
+                        if isLarge { actions }
+                        details.id(Self.careID)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, 24)
                 }
-                .frame(minHeight: max(0, viewport.size.height - 12 - 16), alignment: .top)
-                if analysis.asksForMorePhotos { morePhotoCard }
-                if !analysis.lookalikes.isEmpty { lookalikes }
-                careRow
-                careSheet
-                if !analysis.toxicity.source.isEmpty {
-                    Text(T("tox.source", analysis.toxicity.source))
-                        .font(HerbFont.mono(11))
-                        .foregroundStyle(Herb.mute)
-                }
-                Text(T("result.disclaimer"))
-                    .font(HerbFont.text(12))
-                    .foregroundStyle(Herb.mute)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            // Unten so viel Platz wie der Übergang über dem Knopfblock plus 16 pt (der Knopfblock selbst ist über
-            // `safeAreaInset` schon abgezogen): Die letzte Zeile liegt am Ende ganz frei (Blattkunde-D14).
-            .padding(.bottom, Self.fadeHeight + 16)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                actions
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
+                    .bottomBarBackground()
+            }
         }
-        .safeAreaInset(edge: .bottom) { actions }
-        .herbSheet()
         .onAppear(perform: onShown)
         .fullScreenCover(isPresented: $showsCamera, onDismiss: {
             // Erst nach dem Schließen der Kamera weiter: Die neue Auswertung ersetzt diese Seite.
@@ -92,186 +81,166 @@ struct PlantResultView: View {
         }
     }
 
-    // MARK: Foto mit Merkmalen
+    // MARK: Foto
 
-    private var photo: some View {
-        Color.clear
-            .aspectRatio(16.0 / 10.0, contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(alignment: .topLeading) {
-                if isDemo { DemoMark(onPhoto: true).padding(10) }
-            }
+    private func photo(top: CGFloat) -> some View {
+        WaterPhoto(image: image, level: nil)
             .overlay(alignment: .bottomLeading) {
-                // Im Beispiel kein „Ihr Foto“: Das Foto ist keins des Nutzers, die Marke „Beispiel“ steht schon darauf.
-                if !isDemo {
-                Text(T("result.yourphoto"))
-                    .font(HerbFont.mono(10))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(.black.opacity(0.45)))
-                    .padding(10)
+                VStack(alignment: .leading, spacing: 3) {
+                    if isDemo { ExamplePill().padding(.bottom, 6) }
+                    Text(analysis.commonName)
+                        .herbFont(44, cap: 52)
+                        .tracking(-1)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    if !analysis.botanicalName.isEmpty { Text(analysis.botanicalName).italic() }
+                    Text(Certainty.label(analysis.confidenceLevel))
+                        .accessibilityLabel(T("conf.a11y", Certainty.label(analysis.confidenceLevel)))
                 }
+                .font(HerbFont.scaled(17))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(isDemo ? T("demo.pill") + ", " + T("result.photo.a11y") : T("result.photo.a11y"))
+            .overlay(alignment: .topTrailing) {
+                CloseCircle(onPhoto: true) { onDone(nil) }
+                    .padding(.trailing, 16)
+                    .padding(.top, top + 8)
+            }
     }
 
-    @ViewBuilder private var features: some View {
+    // MARK: Inhalt
+
+    private func quiet(_ text: String) -> some View {
+        Text(text)
+            .font(HerbFont.scaled(15))
+            .foregroundStyle(Herb.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// „Erkannt an: Löcher im Blatt, Luftwurzeln“: ein Satz, keine Nummern, denn im Foto ist nichts eingezeichnet.
+    @ViewBuilder private var recognised: some View {
         if !analysis.features.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                FieldLabel(T("result.features"), color: Herb.ink)
-                ForEach(Array(analysis.features.enumerated()), id: \.offset) { index, feature in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(index + 1)")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Herb.onNight)
-                            .frame(width: 22, height: 22)
-                            .background(Circle().fill(Herb.violet))
-                        Text(feature)
-                            .font(HerbFont.text(15))
-                            .foregroundStyle(Herb.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(T("result.features.a11y", analysis.features.joined(separator: ", ")))
+            Text(T("result.features.a11y", analysis.features.joined(separator: ", ")))
+                .font(HerbFont.scaled(17))
+                .foregroundStyle(Herb.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var nameBlock: some View {
-        Adaptive(alignment: .bottom, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("label.number.full", Ledger.format(nextNumber), Date.now.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale))))
-                    .font(HerbFont.mono(11))
-                    .foregroundStyle(Herb.violet)
-                Text(analysis.commonName)
-                    .font(HerbFont.name(30))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .foregroundStyle(Herb.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(analysis.botanicalName)
-                    .font(HerbFont.botanical(17))
-                    .foregroundStyle(Herb.mute)
-                if !analysis.family.isEmpty {
-                    Text(T("result.family", analysis.family))
-                        .font(HerbFont.mono(11))
-                        .foregroundStyle(Herb.mute)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            ConfidenceBars(level: analysis.confidenceLevel).frame(width: typeSize.isAccessibilitySize ? 220 : 110)
-        }
-    }
-
-    /// Soll V1: unter „sicher“ gezielt um den Teil bitten, der die Bestimmung entscheidet.
-    private var morePhotoCard: some View {
-        Sheet(dashed: true) {
-            FieldLabel(T("more.label"), color: Herb.violet)
+    /// Soll V1: unter der höchsten Stufe gezielt um den Teil bitten, der die Bestimmung entscheidet.
+    private var morePhoto: some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(T("more.title", partName(analysis.needMore)))
-                .font(HerbFont.text(16, weight: .semibold))
+                .font(HerbFont.scaled(20, weight: .semibold))
                 .foregroundStyle(Herb.ink)
-                .padding(.top, 4)
-            Text(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
-                .font(HerbFont.text(14))
-                .foregroundStyle(Herb.mute)
-                .padding(.top, 2)
-            Button { if onAddPhoto == nil { onRetake() } else { showsCamera = true } } label: {
-                Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
-            }
-            .buttonStyle(OutlineButtonStyle())
-            .padding(.top, 10)
+                .fixedSize(horizontal: false, vertical: true)
+            quiet(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
         }
     }
 
-    private var lookalikes: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FieldLabel(T("result.lookalike"), color: Herb.ink)
-            ForEach(analysis.lookalikes, id: \.self) { item in
-                VStack(alignment: .leading, spacing: 2) {
-                    Adaptive(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(item.commonName).font(HerbFont.text(15, weight: .bold))
-                        Text(item.botanicalName).font(HerbFont.botanical(14)).foregroundStyle(Herb.mute)
+    private func careLink(_ reader: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { reader.scrollTo(Self.careID, anchor: .top) }
+        } label: {
+            VStack(spacing: 0) {
+                HairLine()
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        if analysis.care.waterEveryDays > 0 {
+                            Text(TN("result.water", analysis.care.waterEveryDays, analysis.care.waterEveryDays))
+                                .font(HerbFont.scaled(17)).foregroundStyle(Herb.ink)
+                        }
+                        Text(analysis.lookalikes.isEmpty ? T("result.more.care") : T("result.more"))
+                            .font(HerbFont.scaled(15)).foregroundStyle(Herb.mute)
                     }
-                    Text(item.difference).font(HerbFont.text(14))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(HerbFont.scaled(13, weight: .semibold)).foregroundStyle(Herb.mute)
+                        .accessibilityHidden(true)
                 }
-                .foregroundStyle(Herb.ink)
+                .padding(.vertical, 10)
+                .frame(minHeight: 62)
+                HairLine()
             }
+            .contentShape(Rectangle())
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
+        .buttonStyle(.plain)
     }
 
-    /// Kurz untereinander: Gießen, Licht, Temperatur (immer gratis).
-    private var careRow: some View {
-        VStack(alignment: .leading, spacing: 6) { careItems }
-        .font(HerbFont.text(14))
-        .foregroundStyle(Herb.ink)
-    }
-
-    @ViewBuilder private var careItems: some View {
-        if analysis.care.waterEveryDays > 0 {
-            Label(TN("care.every", analysis.care.waterEveryDays, analysis.care.waterEveryDays), systemImage: "drop")
-        }
-        if !analysis.care.light.isEmpty { Label(analysis.care.light, systemImage: "sun.max") }
-        if !analysis.care.temperature.isEmpty { Label(analysis.care.temperature, systemImage: "thermometer.medium") }
-    }
-
-    private var careSheet: some View {
-        DisclosureGroup(isExpanded: $showCare) {
-            VStack(alignment: .leading, spacing: 10) {
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(T("care.sheet"))
                 careLine(T("care.water"), analysis.care.water)
                 careLine(T("care.light"), analysis.care.light)
                 careLine(T("care.soil"), analysis.care.soil)
                 careLine(T("care.temperature"), analysis.care.temperature)
                 careLine(T("care.fertilize"), analysis.care.fertilize)
-                if !analysis.tip.isEmpty { careLine(T("care.tip"), analysis.tip) }
+                careLine(T("care.tip"), analysis.tip)
             }
-            .padding(.top, 8)
-        } label: {
-            FieldLabel(T("care.sheet"), color: Herb.ink)
+            if !analysis.lookalikes.isEmpty { lookalikes }
+            VStack(alignment: .leading, spacing: 6) {
+                if !analysis.family.isEmpty { quiet(T("result.family", analysis.family)) }
+                if !analysis.toxicity.source.isEmpty { quiet(T("tox.source", analysis.toxicity.source)) }
+                quiet(T("result.disclaimer"))
+            }
         }
-        .tint(Herb.ink)
+        .padding(.top, 8)
+    }
+
+    private var lookalikes: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle(T("result.lookalike"))
+            ForEach(analysis.lookalikes, id: \.self) { item in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.commonName).font(HerbFont.scaled(17, weight: .semibold))
+                    if !item.botanicalName.isEmpty { Text(item.botanicalName).font(HerbFont.botanical(15)).foregroundStyle(Herb.mute) }
+                    Text(item.difference).font(HerbFont.scaled(17))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Herb.ink)
+            }
+        }
     }
 
     @ViewBuilder private func careLine(_ label: String, _ value: String) -> some View {
         if !value.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 FieldLabel(label)
-                Text(value).font(HerbFont.text(15)).foregroundStyle(Herb.ink)
+                Text(value).font(HerbFont.scaled(17)).foregroundStyle(Herb.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     // MARK: Aktionen
 
+    /// Ein Hauptknopf. Ist die Bestimmung unsicher, ist es das fehlende Foto; der Garten rückt an die zweite Stelle.
     private var actions: some View {
-        // Ein Hauptknopf, „Ins Herbar“ als Textlink darunter (Prüfung 22.12., Blattkunde-D4).
-        VStack(spacing: 6) {
-            Button { save(inGarden: true) } label: {
-                Label(T("result.garden"), systemImage: "plus")
+        VStack(spacing: 4) {
+            if analysis.asksForMorePhotos {
+                Button { if onAddPhoto == nil { onRetake() } else { showsCamera = true } } label: {
+                    Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
+                }
+                .buttonStyle(BlockButtonStyle())
+                Button { save(inGarden: true) } label: { Text(T("result.garden")) }
+                    .buttonStyle(OutlineButtonStyle())
+                    .padding(.top, 6)
+            } else {
+                Button { save(inGarden: true) } label: { Text(T("result.garden")) }
+                    .buttonStyle(BlockButtonStyle())
             }
-            .buttonStyle(BlockButtonStyle())
             Button { save(inGarden: false) } label: {
                 Text(T("result.herbar"))
-                    .font(HerbFont.scaled(15, weight: .medium))
-                    .foregroundStyle(Herb.violet)
+                    .font(HerbFont.scaled(17, weight: .semibold))
+                    .foregroundStyle(Herb.jade)
                     .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .bottomBarBackground()
     }
 
     private func save(inGarden: Bool) {
@@ -287,7 +256,7 @@ struct PlantResultView: View {
             if inGarden { await Watering.offerRemindersIfNeeded() }
             await Watering.scheduleAll(context: context)
         }
-        onDone(inGarden ? "garden" : "start")
+        onDone(inGarden ? "garden" : "herbar")
     }
 
     /// Beim Namen genannt wird nur, was die KI verlangt hat; ohne Angabe hilft die ganze Pflanze.
@@ -303,36 +272,16 @@ struct PlantResultView: View {
     }
 }
 
-/// Kleines Etikett „Beispiel“ im Demo-Modus; auf dem Foto als weiße Marke (Blattkunde-D11).
-struct DemoMark: View {
-    var onPhoto = false
-
-    var body: some View {
-        if onPhoto {
-            Text(T("demo.pill"))
-                .font(HerbFont.scaled(12, weight: .semibold))
-                // Die Marke ist auch im Dunkeln weiß, darum hier immer das dunkle Grün.
-                .foregroundStyle(Color(hex: 0x12805C))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(Color.white.opacity(0.92)))
-        } else {
-            Stamp(text: T("demo.pill"), color: Herb.violet)
-        }
-    }
-}
-
 extension View {
-    /// Ruhige Fläche unter festen Knöpfen mit kurzem weichem Übergang nach oben (Blattkunde-D8):
-    /// Inhalt läuft weich aus, statt als halbe Zeile am Knopfblock abzubrechen.
+    /// Ruhige Fläche unter festen Knöpfen mit kurzem weichem Übergang nach oben: Inhalt läuft aus, statt als halbe Zeile abzubrechen.
     func bottomBarBackground() -> some View {
         background {
             VStack(spacing: 0) {
                 LinearGradient(colors: [Herb.sheet.opacity(0), Herb.sheet], startPoint: .top, endPoint: .bottom)
-                    .frame(height: PlantResultView.fadeHeight)
+                    .frame(height: 24)
                 Herb.sheet
             }
-            .padding(.top, -PlantResultView.fadeHeight)
+            .padding(.top, -24)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }

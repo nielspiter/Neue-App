@@ -1,25 +1,9 @@
 import SwiftUI
+import ImageIO
 import PhotoCore
 
-/// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Karten,
-/// iOS-Systemschrift, EINE Akzentfarbe: Jadegrün #12805C (Prüfung 22.12., Blattkunde-D2: Violett wirkte wie KI-Standard und passte nicht zu Pflanzen).
-/// Ersetzt den Stil „Herbarbeleg“ (zu schwer).
-/// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
-///
-/// Grundstil (Entscheidung 18.12.2026 nach Blindprüfung, koordination/entscheidungen/pflanzen.md): „Lichtblatt“ = kühles Hellgrau,
-/// weiße Karten mit weichem Schatten (Blindprüfung 7,5/10, am besten lesbar). Die zwei nächstbesten Grundstile liegen fertig als Schalter
-/// bereit (Entwürfe: entwuerfe/leicht/): „Haarlinie“ (reines Weiß, nur feine Linien, 6,5/10) und „Kühlbogen“ (weißer Grund, hellgraue
-/// Flächen, 6/10). Umschalten ohne neuen Code: Startargument `-grundstil haarlinie` bzw. `-grundstil kuehlbogen` (oder `defaultStyle` ändern).
-enum HerbStyle: String, CaseIterable {
-    case haarlinie, lichtblatt, kuehlbogen
-
-    static let defaultStyle: HerbStyle = .lichtblatt
-
-    static var current: HerbStyle {
-        HerbStyle(rawValue: UserDefaults.standard.string(forKey: "grundstil") ?? "") ?? defaultStyle
-    }
-}
-
+/// Gestaltung „Farbe ist Wasser“ (Meisterentwurf 25.12.2026): Das eigene Foto ist die Anzeige, randlos und ohne Rahmen.
+/// Farben haben feste Bedeutung: Blau = gießen, Orangerot = giftig, Jade = Hauptknopf. Alle Werte stehen hier.
 enum Herb {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -27,41 +11,30 @@ enum Herb {
         })
     }
 
-    static let style = HerbStyle.current
-
-    /// Hintergrund: Weiß (Haarlinie, Kühlbogen) bzw. kühles Hellgrau (Lichtblatt).
-    static let sheet = style == .lichtblatt ? dynamic(0xF6FAF8, 0x0B0B0F) : dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Fläche: Weiß (Haarlinie, Lichtblatt) bzw. kühles Hellgrau (Kühlbogen).
-    static let card = style == .kuehlbogen ? dynamic(0xF6F7F9, 0x1A1B21) : dynamic(0xFFFFFF, 0x16171C)
-    /// Schrift.
-    static let ink = dynamic(0x10201A, 0xF2F3F5)
-    /// Nebentext: etwas dunkler als Standardgrau, damit er auch auf Hellgrau gut lesbar bleibt (Kontrast > 5:1, Blindprüfung 18.12.).
-    static let mute = dynamic(0x585E6B, 0xA7AEBA)
-    /// Feine Linien.
-    static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent Jadegrün (Name `violet` aus Fassung 1; Weiß darauf 5,0:1).
-    static let violet = dynamic(0x12805C, 0x3FBF8F)
-    /// Helle Tönung des Akzents (Name aus Fassung 1).
-    static let ochre = dynamic(0xE3F3EC, 0x12291F)
-    /// Hauptknopf: dieselbe Akzentfarbe, nur EINE Knopffarbe (D2).
-    static let night = dynamic(0x12805C, 0x3FBF8F)
-    /// Schrift auf dem Hauptknopf.
-    static let onNight = dynamic(0xFFFFFF, 0x0B1A14)
-    /// Herbarblatt (D1): weißes Blatt mit feinem grünlich-grauem Rand.
-    static let paper = dynamic(0xFFFFFF, 0x16171C)
-    static let paperLine = dynamic(0xDCE5E0, 0x2A2C33)
-    /// Gießtag-Tropfen (D5).
-    static let water = dynamic(0x1687C9, 0x5DB4E8)
-    /// Warnfläche für Gift (sachlich: Ampel), sehr hell.
-    static let warnTint = dynamic(0xFFF1EC, 0x3A1F18)
-    static let warn = dynamic(0xD9480F, 0xFF8A5C)
-    /// Gift-Kopf im Ergebnis als EINE Fläche (Blattkunde-D11): Grund und Trennlinie.
-    static let warnSoft = dynamic(0xFFF6F4, 0x2E1A15)
-    static let warnLine = dynamic(0xF3D9D3, 0x4A2A22)
-    /// Papierstreifen über den Fotoecken des Herbarblatts (Blattkunde-D1/D10/D15): hell #DCE7DF, dunkel #4A5A51, je 85 % deckend.
-    static let tape = dynamic(0xDCE7DF, 0x4A5A51)
-    static let tapeOpacity: Double = 0.85
-    static var radius: CGFloat { style == .kuehlbogen ? 24 : 20 }
+    static let sheet = dynamic(0xFFFFFF, 0x0D1110)
+    static let card = dynamic(0xF1F5F3, 0x1A201E)
+    static let ink = dynamic(0x121815, 0xF2F5F3)
+    static let mute = dynamic(0x5C6863, 0x9DAAA4)
+    static let line = dynamic(0xE6EBE8, 0x242B28)
+    static let jade = dynamic(0x12805C, 0x3FBF8F)
+    static let onJade = dynamic(0xFFFFFF, 0x06231A)
+    /// Helle Tönung des Akzents.
+    static let tint = dynamic(0xE3F3EC, 0x12291F)
+    static let water = dynamic(0x0E73AE, 0x5DB8EA)
+    static let onWater = dynamic(0xFFFFFF, 0x06202F)
+    /// Warnschrift auf dem Seitengrund.
+    static let warn = dynamic(0xC23B10, 0xFF9A78)
+    /// Giftig: Fläche mit weißer Schrift, hell wie dunkel gleich.
+    static let toxic = Color(hex: 0xC23B10)
+    static let mild = Color(hex: 0xFDEBE4)
+    static let onMild = Color(hex: 0x8F2A0A)
+    /// Schrift auf weißen Schildern, unabhängig vom Aussehen des iPhones.
+    static let shieldInk = Color(hex: 0x121815)
+    /// Abdunklung hinter weißer Schrift auf Fotos.
+    static let shade = Color(hex: 0x0A1A12)
+    /// Grund der blassen Lage.
+    static let dry = dynamic(0xF3F6F5, 0x0D1110)
+    static let radius: CGFloat = 20
 }
 
 /// Feine Trennlinie (Haarlinie).
@@ -71,37 +44,7 @@ struct HairLine: View {
     }
 }
 
-/// Waagerechte Linie als Form (für gestrichelte Haarlinien).
-struct HLineShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return path
-    }
-}
-
-/// Abschnittskopf: Titel links, Nebenangabe rechts (Haarlinie-Entwurf).
-struct SectionHead: View {
-    let title: String
-    var trailing: String = ""
-
-    var body: some View {
-        Adaptive(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title)
-                .font(HerbFont.scaled(17, weight: .semibold))
-                .foregroundStyle(Herb.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            if !trailing.isEmpty {
-                Text(trailing).font(HerbFont.scaled(13)).foregroundStyle(Herb.mute)
-            }
-        }
-    }
-}
-
-/// Schriften: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded. Alle Größen hängen an den Textstilen von iOS und wachsen
-/// mit der Schriftgröße, die der Nutzer am iPhone eingestellt hat.
+/// Schriften: iOS-Systemschrift. Alle Größen hängen an den Textstilen von iOS und wachsen mit der eingestellten Schriftgröße.
 enum HerbFont {
     /// Textstil, der der Entwurfsgröße am nächsten liegt.
     static func style(_ size: CGFloat) -> Font.TextStyle {
@@ -130,9 +73,50 @@ enum HerbFont {
     static func text(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         scaled(size, weight: weight == .regular ? .regular : (weight == .bold || weight == .heavy ? .semibold : .medium))
     }
+}
 
-    static func mono(_ size: CGFloat = 11, bold: Bool = false) -> Font {
-        scaled(size + 1, weight: bold ? .semibold : .regular, design: .rounded)
+/// Genaue Entwurfsgröße, die mitwächst, höchstens bis `cap`.
+private struct SizedFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+    private let cap: CGFloat
+
+    init(size: CGFloat, weight: Font.Weight, cap: CGFloat) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: HerbFont.style(size))
+        self.weight = weight
+        self.cap = cap
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: min(size, cap), weight: weight))
+    }
+}
+
+extension View {
+    func herbFont(_ size: CGFloat, _ weight: Font.Weight = .semibold, cap: CGFloat = .infinity) -> some View {
+        modifier(SizedFont(size: size, weight: weight, cap: cap))
+    }
+
+    /// Hintergrund der Seiten.
+    func herbSheet() -> some View {
+        background(Herb.sheet.ignoresSafeArea())
+    }
+}
+
+/// Seitentitel: 32 Punkt, zwei Zeilen möglich, wächst bis 44.
+struct PageTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .herbFont(32, cap: 44)
+            .tracking(-0.7)
+            .foregroundStyle(Herb.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -163,45 +147,36 @@ struct Adaptive<Content: View>: View {
     }
 }
 
-/// Kleine Überschrift in Grau (Satzschreibung, keine Großbuchstaben-Etiketten).
+/// Kleine Überschrift in Grau.
 struct FieldLabel: View {
     let text: String
-    var color: Color = Herb.mute
 
-    init(_ text: String, color: Color = Herb.mute) {
-        self.text = text
-        self.color = color
-    }
+    init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
             .font(HerbFont.scaled(13, weight: .medium))
-            .foregroundStyle(color == Herb.ink ? Herb.mute : color)
+            .foregroundStyle(Herb.mute)
     }
 }
 
-/// Markenzeichen 1: drei weiche Balken für die Sicherheit der Bestimmung.
-struct ConfidenceBars: View {
-    let level: Int
-    var color: Color = Herb.violet
+/// Abschnittskopf in Schriftfarbe.
+struct SectionTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                ForEach(0..<3, id: \.self) { index in
-                    Capsule()
-                        .fill(index < level ? color : Herb.line)
-                        .frame(height: 6)
-                }
-            }
-            Text(Self.label(level))
-                .font(HerbFont.scaled(13, weight: .medium))
-                .foregroundStyle(Herb.mute)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("conf.a11y", Self.label(level)))
+        Text(text)
+            .font(HerbFont.scaled(20, weight: .semibold))
+            .foregroundStyle(Herb.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
+}
 
+/// Wie sicher die Bestimmung ist, in Worten. Auch die höchste Stufe bleibt eine Einschätzung: nie „sicher“.
+enum Certainty {
     static func label(_ level: Int) -> String {
         switch level {
         case 3: return T("conf.high")
@@ -211,40 +186,14 @@ struct ConfidenceBars: View {
     }
 }
 
-/// Papierstreifen 34×9 pt (Blattkunde-D15), hält das Foto auf dem Herbarblatt: #DCE7DF zu 85 %, dunkel #4A5A51.
-struct Tape: View {
-    static let size = CGSize(width: 34, height: 9)
-    var width: CGFloat = Tape.size.width
-    var height: CGFloat = Tape.size.height
-    var angle: Double = -8
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-            .fill(Herb.tape.opacity(Herb.tapeOpacity))
-            .frame(width: width, height: height)
-            .overlay(RoundedRectangle(cornerRadius: 1.5, style: .continuous).strokeBorder(Color.black.opacity(0.08), lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.14), radius: 1.5, y: 1)
-            .rotationEffect(.degrees(angle))
-            .accessibilityHidden(true)
-    }
-}
-
-extension View {
-    /// Zwei Papierstreifen schräg (±8°) über den oberen Fotoecken, je zur Hälfte über dem Fotorand (Blattkunde-D15).
-    func tapedCorners(width: CGFloat = Tape.size.width, height: CGFloat = Tape.size.height) -> some View {
-        overlay(alignment: .topLeading) { Tape(width: width, height: height, angle: -8).offset(x: -width * 0.25, y: -height / 2) }
-            .overlay(alignment: .topTrailing) { Tape(width: width, height: height, angle: 8).offset(x: width * 0.25, y: -height / 2) }
-    }
-}
-
 /// Kleine Pille mit getönter Fläche („offen“, „geplant“).
 struct Stamp: View {
     let text: String
-    var color: Color = Herb.violet
+    var color: Color = Herb.jade
 
     var body: some View {
         Text(text)
-            .font(HerbFont.scaled(12, weight: .semibold))
+            .font(HerbFont.scaled(13, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
@@ -252,64 +201,82 @@ struct Stamp: View {
     }
 }
 
-/// Abschnitt je Grundstil: Haarlinie = ohne Fläche, unten eine feine Linie; Lichtblatt = weiße Karte mit weichem Schatten;
-/// Kühlbogen = hellgraue Fläche ohne Rand. `dashed` markiert leere/offene Abschnitte (gestrichelte Linie).
+/// Ruhige Fläche für einen Abschnitt.
 struct Sheet<Content: View>: View {
-    var dashed = false
     var padding: CGFloat = 16
     @ViewBuilder var content: Content
 
     var body: some View {
-        switch Herb.style {
-        case .haarlinie:
-            VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.vertical, padding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) {
-                    HLineShape()
-                        .stroke(Herb.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [5, 4] : []))
-                        .frame(height: 1)
-                        .accessibilityHidden(true)
-                }
-        case .lichtblatt:
-            VStack(alignment: .leading, spacing: 0) { content }
-                .padding(padding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                        .fill(Herb.card)
-                        .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                        .strokeBorder(dashed ? Herb.line : Color.clear, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                )
-        case .kuehlbogen:
-            VStack(alignment: .leading, spacing: 0) { content }
-                .padding(padding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous).fill(Herb.card))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                        .strokeBorder(dashed ? Herb.line : Color.clear, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-                )
-        }
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous).fill(Herb.card))
     }
 }
 
-/// Hauptknopf in Pillenform, immer in der Akzentfarbe.
+/// Zeile mit Pfeil, die irgendwohin führt.
+struct ArrowRow: View {
+    let title: String
+    var detail: String = ""
+    var symbol: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let symbol {
+                Image(systemName: symbol).font(HerbFont.scaled(17)).foregroundStyle(Herb.ink).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(HerbFont.scaled(17)).foregroundStyle(Herb.ink)
+                if !detail.isEmpty { Text(detail).font(HerbFont.scaled(15)).foregroundStyle(Herb.mute) }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(HerbFont.scaled(13, weight: .semibold)).foregroundStyle(Herb.mute)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Rundes Kreuz zum Schließen, auf dem Foto dunkel, sonst auf ruhiger Fläche. Wächst nicht mit, damit es nichts verdeckt.
+struct CloseCircle: View {
+    var onPhoto = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(onPhoto ? Color.white : Herb.ink)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(onPhoto ? Herb.shade.opacity(0.62) : Herb.card))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(coreText("common.close"))
+    }
+}
+
+/// Hauptknopf in Pillenform. `water` = Gießen (blau), sonst Jade.
 struct BlockButtonStyle: ButtonStyle {
+    var water = false
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(HerbFont.scaled(17, weight: .semibold))
-            .foregroundStyle(Herb.onNight)
+            .foregroundStyle(water ? Herb.onWater : Herb.onJade)
             .multilineTextAlignment(.center)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Capsule().fill(Herb.night))
-            .opacity(configuration.isPressed ? 0.85 : 1)
+            .background(Capsule().fill(water ? Herb.water : Herb.jade))
+            .opacity(configuration.isPressed ? 0.85 : (isEnabled ? 1 : 0.7))
+            .contentShape(Capsule())
     }
 }
 
@@ -317,171 +284,183 @@ struct BlockButtonStyle: ButtonStyle {
 struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(HerbFont.scaled(15, weight: .medium))
+            .font(HerbFont.scaled(17, weight: .semibold))
             .foregroundStyle(Herb.ink)
             .multilineTextAlignment(.center)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .background(Capsule().fill(Herb.card))
-            .overlay(Capsule().strokeBorder(Herb.line, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Capsule())
     }
 }
 
-/// Gift-Hinweis: erste Zeile jedes Ergebnisses (Soll P4/V2), helle Warnfläche statt dunklem Band.
+// MARK: Gift
+
+/// Das eine Giftschild für alle Fotos: schlimmste Einstufung, immer als Wort, bei allem außer „ungiftig“ mit Dreieck.
+struct ToxicShield: View {
+    let level: ToxicLevel
+    let text: String
+
+    init(_ toxicity: Toxicity) {
+        level = toxicity.worst
+        text = toxicity.shieldText
+    }
+
+    init(level: ToxicLevel, text: String) {
+        self.level = level
+        self.text = text
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if level != .safe { Image(systemName: "exclamationmark.triangle").accessibilityHidden(true) }
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(HerbFont.scaled(15, weight: .semibold))
+        .foregroundStyle(level == .toxic ? Color.white : (level == .mild ? Herb.onMild : Herb.shieldInk))
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(level == .toxic ? Herb.toxic : (level == .mild ? Herb.mild : Color.white)))
+    }
+}
+
+/// Giftfeld über die ganze Breite: Katze, Hund, Kinder, jede Stufe in ihrer Farbe; wer im Haushalt lebt, steht zuerst mit Häuschen.
+/// Darunter, was passiert und was zu tun ist.
 struct ToxicBand: View {
     let toxicity: Toxicity
     /// Bestimmung noch unsicher: „ungiftig“ wurde zurückgehalten (`PlantID.shownToxicity`), der Satz sagt warum.
     var withholdsSafe = false
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private struct Group: Identifiable {
+        let id: String
+        let name: String
+        let level: ToxicLevel
+        let isHome: Bool
+    }
+
+    private var groups: [Group] {
+        let all = [
+            Group(id: "cat", name: T("tox.cat.short"), level: toxicity.cats, isHome: Household.hasCat),
+            Group(id: "dog", name: T("tox.dog.short"), level: toxicity.dogs, isHome: Household.hasDog),
+            Group(id: "kids", name: T("tox.kids"), level: toxicity.humans, isHome: Household.hasKids)
+        ]
+        return all.filter(\.isHome) + all.filter { !$0.isHome }
+    }
+
+    private var hasUnknownAtHome: Bool { groups.contains { $0.isHome && $0.level == .unknown } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            content
-            if withholdsSafe {
-                Text(T("tox.unsure"))
-                    .font(HerbFont.text(14))
-                    .foregroundStyle(Herb.mute)
+        VStack(alignment: .leading, spacing: 0) {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 2) { ForEach(groups) { cell($0) } }
+            } else {
+                HStack(spacing: 0) { ForEach(groups) { cell($0) } }
                     .fixedSize(horizontal: false, vertical: true)
             }
+            VStack(alignment: .leading, spacing: 6) {
+                if let detail {
+                    Text(detail).foregroundStyle(Herb.ink)
+                }
+                if hasUnknownAtHome, let line = Household.householdLine(toxicity) {
+                    Text(line).foregroundStyle(Herb.warn)
+                }
+                if withholdsSafe {
+                    Text(T("tox.unsure")).foregroundStyle(Herb.mute)
+                }
+            }
+            .font(HerbFont.scaled(17))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.top, detail == nil && !hasUnknownAtHome && !withholdsSafe ? 0 : 14)
         }
         .id(householdRevision)
     }
 
-    @ViewBuilder private var content: some View {
-        if let title = Household.warningTitle(toxicity) {
-            // Eine Fläche (Blattkunde-D11): Warnung oben, darunter nach einer feinen Linie die drei Werte als Zeile.
-            // Das Raster bleibt immer sichtbar: „unbekannt“ und der eigene Haushalt dürfen nie verschwinden (Blattkunde-P1).
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(HerbFont.scaled(18))
-                        .foregroundStyle(Herb.warn)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(HerbFont.scaled(16, weight: .semibold)).foregroundStyle(Herb.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let line = Household.householdLine(toxicity) {
-                            Text(line).font(HerbFont.scaled(14, weight: .medium)).foregroundStyle(Herb.warn)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Text(detail).font(HerbFont.scaled(14)).foregroundStyle(Herb.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.bottom, 12)
-                .accessibilityElement(children: .combine)
-                Rectangle().fill(Herb.warnLine).frame(height: 1).accessibilityHidden(true)
-                ToxicRow(toxicity: toxicity)
-                    .padding(.top, 10)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.warnSoft))
-        } else {
-            if let line = Household.householdLine(toxicity) {
-                Label(line, systemImage: "questionmark.circle")
-                    .font(HerbFont.scaled(14, weight: .medium))
-                    .foregroundStyle(Herb.warn)
-            }
-            ToxicGrid(toxicity: toxicity)
-        }
-    }
-
-    private var detail: String {
-        let help = T("tox.band.help")
-        // Steht der Hinweis allein, beginnt er groß („Im Zweifel …“).
-        guard !toxicity.note.isEmpty else { return help.prefix(1).uppercased() + help.dropFirst() }
-        // Nach einem ganzen Satz beginnt der Hinweis groß („… Rachen. Im Zweifel …“).
-        let note = toxicity.note.trimmingCharacters(in: .whitespaces)
-        let endsSentence = note.last.map { ".!?".contains($0) } ?? false
-        return endsSentence ? note + " " + help.prefix(1).uppercased() + help.dropFirst() : note + " · " + help
-    }
-}
-
-/// Ein Wert je Gruppe: Name, darunter die Stufe; Haushalt mit Häuschen markiert.
-struct ToxicCell: View {
-    let who: String
-    let level: ToxicLevel
-    let highlighted: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                Text(who)
-                    .font(HerbFont.scaled(13, weight: highlighted ? .semibold : .medium))
-                    .foregroundStyle(highlighted ? Herb.ink : Herb.mute)
-                if highlighted {
-                    Image(systemName: "house.fill").font(.caption2).foregroundStyle(Herb.violet)
-                        .accessibilityLabel(T("tox.household.mark"))
+    private func cell(_ group: Group) -> some View {
+        let colors = palette(group.level)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 5) {
+                Text(group.name).font(HerbFont.scaled(15))
+                if group.isHome {
+                    Image(systemName: "house").font(HerbFont.scaled(13, weight: .semibold)).accessibilityLabel(T("tox.household.mark"))
                 }
             }
-            Text(level.label)
-                .font(HerbFont.scaled(15, weight: .semibold))
-                .foregroundStyle(level.isHarmful || (highlighted && level == .unknown) ? Herb.warn : Herb.ink)
+            Text(group.level.label)
+                .font(HerbFont.scaled(20, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(colors.text)
+        .padding(.leading, 20)
+        .padding(.trailing, 8)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 84, maxHeight: .infinity, alignment: .leading)
+        .background(colors.ground)
         .accessibilityElement(children: .combine)
     }
-}
 
-/// Kinder · Katze · Hund als eine Zeile in der Warnfläche (Blattkunde-D11); bei sehr großer Schrift untereinander.
-struct ToxicRow: View {
-    let toxicity: Toxicity
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 10) { cells(divided: false) }
-        } else {
-            HStack(alignment: .top, spacing: 0) { cells(divided: true) }
-                .fixedSize(horizontal: false, vertical: true)
+    private func palette(_ level: ToxicLevel) -> (ground: Color, text: Color) {
+        switch level {
+        case .toxic: return (Herb.toxic, .white)
+        case .mild: return (Herb.mild, Herb.onMild)
+        case .safe, .unknown: return (Herb.card, Herb.ink)
         }
     }
 
-    @ViewBuilder private func cells(divided: Bool) -> some View {
-        ToxicCell(who: T("tox.kids"), level: toxicity.humans, highlighted: Household.hasKids)
-        if divided { divider }
-        ToxicCell(who: T("tox.cat.short"), level: toxicity.cats, highlighted: Household.hasCat)
-        if divided { divider }
-        ToxicCell(who: T("tox.dog.short"), level: toxicity.dogs, highlighted: Household.hasDog)
-    }
-
-    private var divider: some View {
-        Rectangle().fill(Herb.warnLine).frame(width: 1).padding(.horizontal, 10).accessibilityHidden(true)
+    /// Was passiert, dann der Rat. Ist alles ungiftig, braucht es keinen.
+    private var detail: String? {
+        guard toxicity.worst != .safe else { return nil }
+        let help = T("tox.band.help")
+        let note = toxicity.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let last = note.last else { return help }
+        return (".!?".contains(last) ? note : note + ".") + " " + help
     }
 }
 
-/// Drei Felder Kinder · Katze · Hund, wenn nichts als giftig bekannt ist.
-struct ToxicGrid: View {
-    let toxicity: Toxicity
+// MARK: Fotos
 
-    var body: some View {
-        Adaptive(alignment: .top, spacing: Herb.style == .haarlinie ? 0 : 8) {
-            field(T("tox.kids"), toxicity.humans, highlighted: Household.hasKids)
-            field(T("tox.cat.short"), toxicity.cats, highlighted: Household.hasCat)
-            field(T("tox.dog.short"), toxicity.dogs, highlighted: Household.hasDog)
-        }
+/// Verkleinerte Fotos im Speicher: Die Fotowände zeichnen sonst bei jedem Rollen die vollen Bilder neu.
+enum PhotoCache {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(_ data: Data?, maxPixels: Int = 1200) -> UIImage? {
+        guard let data, !data.isEmpty else { return nil }
+        let key = "\(data.count)-\(data.suffix(64).hashValue)-\(maxPixels)" as NSString
+        if let found = cache.object(forKey: key) { return found }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let small = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return UIImage(data: data) }
+        let image = UIImage(cgImage: small)
+        cache.setObject(image, forKey: key)
+        return image
     }
 
-    private func field(_ who: String, _ level: ToxicLevel, highlighted: Bool) -> some View {
-        ToxicCell(who: who, level: level, highlighted: highlighted)
-            .padding(12)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.style == .haarlinie ? Color.clear : Herb.card))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Herb.style == .haarlinie ? Color.clear : Herb.line, lineWidth: 1)
-            )
+    /// Mitgeliefertes Beispielfoto.
+    static func demo(_ name: String, maxPixels: Int = 1200) -> UIImage? {
+        let key = "demo-\(name)-\(maxPixels)" as NSString
+        if let found = cache.object(forKey: key) { return found }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"), let data = try? Data(contentsOf: url),
+              let image = Self.image(data, maxPixels: maxPixels) else { return nil }
+        cache.setObject(image, forKey: key)
+        return image
     }
 }
 
 /// Feines Linien-Blatt als Platzhalter, wenn kein Foto da ist.
 struct LeafGlyph: View {
-    var color: Color = Herb.violet
+    var color: Color = Herb.jade
 
     var body: some View {
         Canvas { context, size in
@@ -500,142 +479,75 @@ struct LeafGlyph: View {
     }
 }
 
-/// Foto oder Linien-Blatt, abgerundet.
-struct SpecimenThumb: View {
-    let photo: Data?
-    var size: CGFloat = 46
-
-    var body: some View {
-        Group {
-            if let photo, let image = UIImage(data: photo) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                LeafGlyph().padding(size * 0.2)
-            }
-        }
-        .frame(width: size, height: size)
-        .background(Herb.ochre)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
-    }
-}
-
-/// Markenzeichen: das Herbarblatt (Prüfung 22.12., Blattkunde-D1). Foto 3:4 mit Papierstreifen auf weißem Blatt
-/// (feiner Rand, kleiner Radius), darunter Name, lateinischer Name und Belegnummer.
-struct PaperSheet: View {
-    let photo: UIImage?
-    let name: String
-    let botanical: String
-    let number: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Color.clear
-                .aspectRatio(3.0 / 4.0, contentMode: .fit)
-                .overlay {
-                    if let photo {
-                        Image(uiImage: photo).resizable().scaledToFill()
-                    } else {
-                        ZStack {
-                            Herb.ochre
-                            LeafGlyph().padding(28)
-                        }
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
-                .tapedCorners()
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name)
-                    .font(HerbFont.scaled(15, weight: .semibold))
-                    .foregroundStyle(Herb.ink)
-                    .lineLimit(2)
-                if !botanical.isEmpty {
-                    Text(botanical)
-                        .font(HerbFont.botanical(13))
-                        .foregroundStyle(Herb.mute)
-                        .lineLimit(2)
-                }
-                Text(T("label.short", Ledger.format(number)))
-                    .font(HerbFont.scaled(11, weight: .medium, design: .rounded))
-                    .foregroundStyle(Herb.violet)
-                    .padding(.top, 2)
-            }
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Herb.paper))
-        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Herb.paperLine, lineWidth: 1))
-        .shadow(color: .black.opacity(0.04), radius: 6, y: 3)
-    }
-}
-
-/// Herbarblatt eines gespeicherten Belegs, mit eigenem Namen, wenn es einen gibt.
-struct SpecimenSheet: View {
-    let specimen: Specimen
-    let analysis: PlantID?
-
-    var body: some View {
-        PaperSheet(photo: specimen.photo.flatMap(UIImage.init(data:)), name: specimen.displayName,
-                   botanical: analysis?.botanicalName ?? "", number: specimen.number)
-    }
-}
-
-/// Begrüßung (Blattkunde-D10): ein Herbarblatt, wie es nach der ersten Bestimmung entsteht, daneben zwei Aussagen dazu.
-struct WelcomeHero: View {
+/// Zwei Fotos nebeneinander, 60 zu 40 und umgekehrt im Wechsel; ein einzelnes füllt die Breite.
+struct PhotoWall<Item: Identifiable, Tile: View>: View {
+    let items: [Item]
+    let height: CGFloat
+    @ViewBuilder let tile: (Item) -> Tile
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg")
-        .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        LazyVStack(spacing: 2) {
             if typeSize.isAccessibilitySize {
-                sheet.frame(maxWidth: .infinity)
-                claims
+                ForEach(items) { tile($0).frame(height: height) }
             } else {
-                HStack(alignment: .center, spacing: 18) {
-                    sheet
-                    claims
+                ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { start in
+                    row(start).frame(height: height)
                 }
             }
-            Text(T("q.welcome.foot"))
-                .font(HerbFont.text(13))
-                .foregroundStyle(Herb.mute)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var sheet: some View {
-        PaperSheet(photo: Self.photo, name: T("q.welcome.l1"), botanical: "Monstera deliciosa", number: 1)
-            .frame(width: 184)
-            .accessibilityElement(children: .combine)
-    }
-
-    private var claims: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("q.welcome.l2"))
-                    .font(HerbFont.scaled(17, weight: .semibold))
-                    .foregroundStyle(Herb.warn)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("q.welcome.l2.d"))
-                    .font(HerbFont.text(14))
-                    .foregroundStyle(Herb.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private func row(_ start: Int) -> some View {
+        if start + 1 < items.count {
+            GeometryReader { proxy in
+                let share: CGFloat = start % 4 == 0 ? 0.6 : 0.4
+                let first = ((proxy.size.width - 2) * share).rounded()
+                HStack(spacing: 2) {
+                    tile(items[start]).frame(width: first)
+                    tile(items[start + 1]).frame(width: max(0, proxy.size.width - 2 - first))
+                }
             }
-            HairLine()
-            Text(T("q.welcome.l3"))
-                .font(HerbFont.text(15))
-                .foregroundStyle(Herb.ink)
-                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            tile(items[start])
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-extension View {
-    /// Hintergrund des Grundstils.
-    func herbSheet() -> some View {
-        background(Herb.sheet.ignoresSafeArea())
+/// Weicher Streifen unter Uhrzeit und Navigationsleiste, damit beides auf jedem Foto lesbar bleibt.
+struct TopVeil: View {
+    let height: CGFloat
+
+    var body: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .frame(height: height)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Seite, die mit einem randlosen Foto unter der Statusleiste beginnt.
+struct PhotoPage<Header: View, Content: View>: View {
+    let headerHeight: CGFloat
+    var showsVeil = true
+    @ViewBuilder let header: (_ top: CGFloat) -> Header
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header(proxy.safeAreaInsets.top).frame(height: headerHeight)
+                    content
+                }
+            }
+            .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .top) { if showsVeil { TopVeil(height: proxy.safeAreaInsets.top + 12) } }
+        }
+        .herbSheet()
     }
 }

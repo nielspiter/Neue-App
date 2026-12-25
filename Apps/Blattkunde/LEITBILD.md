@@ -64,3 +64,8 @@ complaintsboard.com/picturethis-plant-identifier-b149857 · justuseapp.com (Bewe
 - MSU-Test Herbst 2025: PictureThis beste Pflanzen-App (76 %), Nachtest 2026 hinter Gemini/Google Lens/ChatGPT (canr.msu.edu).
 - Diagnose: „Auto Diagnose“ bis 3 Fotos, „Ask Expert“; Erinnerungen mit Uhr-Taste und Widget, Fehler „erst nach Neustart“ (tapsmart.com). Gießmenge und Haustier-Gift laut Nutzern hinter der Bezahlschranke.
 - Weitere Videos: https://www.youtube.com/watch?v=sZC7CZx_O3M · https://www.youtube.com/watch?v=Fh4R5HgdTSA · https://www.youtube.com/watch?v=zdl60HyyQ0o
+
+## Stand der Umsetzung 25.12.2026
+Der Start ist keine Liste mehr: Die eigenen Pflanzen stehen als Fotos nebeneinander, die Farbe sinkt bis zum nächsten Gießtag, grau heißt gießen.
+Eine Handlung am Tag („Gegossen“), Bestimmen als zweiter Knopf und in der Mitte der Menüleiste. Das kennt der Marktführer nicht.
+Doktor, Lichtmesser, Herbar, Etikett, Erinnerungen und Verlauf bleiben; der Lichtmesser liegt jetzt im Garten und auf der Pflanzenseite.

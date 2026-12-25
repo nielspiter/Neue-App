@@ -76,6 +76,10 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Eigene Kamera-Seite der App statt der des Kerns. Bekommt zwei Rückrufe: `submit` mit allen Fotos (das erste ist das
+    /// Hauptfoto, höchstens vier) und `close`. Zugang, Zustimmung, Foto-Prüfung und Auswertung bleiben beim Kern.
+    /// `nil` (Standard) = Kamera-Seite des Kerns wie bisher. Nach dem Anlegen setzen.
+    public var capturePage: ((_ submit: @escaping ([UIImage]) -> Void, _ close: @escaping () -> Void) -> AnyView)?
 
     public init(
         title: String,
@@ -388,6 +392,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 case .capture where !presetImages.isEmpty && !presetUsed:
                     // Vorgegebene Bilder: Die Kamera wird gar nicht erst geöffnet.
                     Color.black.ignoresSafeArea()
+                case .capture where config.capturePage != nil:
+                    config.capturePage?({ images in begin(Array(images.prefix(4))) }, close)
+                        .transition(.opacity)
                 case .capture:
                     CaptureView(
                         title: config.title,

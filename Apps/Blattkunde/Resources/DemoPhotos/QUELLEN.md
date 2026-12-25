@@ -14,3 +14,5 @@ Alle aus Wikimedia Commons, gemeinfrei (CC0 / Public Domain), geholt mit scripts
 | doctor-0.jpg | File:Monstera deliciosa A.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_A.jpg |
 
 herbar-1.jpg zeigt trotz des Dateinamens (Ort „Sage Hills“) eine Lupine; so heißt sie auch im Beispiel-Herbar.
+
+Bearbeitet am 25.12.2026 (bei CC0 und Public Domain erlaubt): garden-2.jpg aufgehellt und etwas kräftiger; herbar-1.jpg enger auf Blüten und Hülsen beschnitten.
