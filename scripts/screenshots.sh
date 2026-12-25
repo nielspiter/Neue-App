@@ -155,6 +155,17 @@ shot() {
     done
     if "$BANNER_CHECK" "$OUT/$APP-$name.png"; then echo "::warning::Systemmeldung liegt weiter auf $APP-$name"; fi
   fi
+  # Nur Prüfstand: schwarze Kacheln auf dem kleinen Gerät, dann frisch starten und neu aufnehmen.
+  if [ -n "${KLEIN:-}" ]; then
+    for _ in 1 2 3; do
+      python3 "$ROOT/scripts/schwarz.py" "$OUT/$APP-$name.png" || break
+      echo "Schwarze Kacheln auf $APP-$name, nehme neu auf"
+      xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+      xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null || true
+      sleep 14
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null || true
+    done
+  fi
   echo "Foto: $APP-$name"
 }
 
