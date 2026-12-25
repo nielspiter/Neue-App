@@ -131,7 +131,7 @@
 "add.photo.unsupported" = "The document camera isn’t available on this device.";
 "add.screenshot" = "Screenshot";
 "add.manual" = "Write by hand";
-"add.manual.sub" = "Always free, no limit";
+"add.manual.sub" = "Free";
 "add.remaining" = "%d of %d imports left this week. Writing by hand doesn’t count.";
 "add.fast" = "Fastest: in Safari, Instagram or TikTok tap Share → Copy link, then “Paste link” here. If the recipe is only spoken in the video, please type it in.";
 "add.reading" = "Reading the recipe …";

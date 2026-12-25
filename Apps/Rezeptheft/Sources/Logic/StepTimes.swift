@@ -74,7 +74,9 @@ enum StepTimes {
                     }
                 }
             }
-            let shown = ns.substring(with: range).trimmingCharacters(in: .whitespaces)
+            var shown = ns.substring(with: range).trimmingCharacters(in: .whitespaces)
+            // „18 Minuten.“: Nach einem ausgeschriebenen Wort ist der Punkt das Satzende, nach „Min.“ gehört er dazu.
+            if shown.hasSuffix("."), shown.dropLast().reversed().prefix(while: \.isLetter).count > 4 { shown.removeLast() }
             result.append(StepTime(seconds: seconds, text: shown))
             index += 1
         }

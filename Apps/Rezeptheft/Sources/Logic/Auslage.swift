@@ -53,6 +53,8 @@ enum Zutaten {
         return nouns.contains { noun in
             let stem = noun.count >= 5 ? String(noun.dropLast()) : noun
             if stem.count < 4 { return title.contains(stem) }
+            // Kurze Stämme nur am Wortanfang oder -ende: In „Tagliatelle“ steckt „agli“, aber kein Knoblauch (aglio).
+            if stem.count == 4 { return title.contains { $0.hasPrefix(stem) || $0.hasSuffix(noun) } }
             return title.contains { $0.contains(stem) }
         }
     }

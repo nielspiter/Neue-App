@@ -131,7 +131,7 @@
 "add.photo.unsupported" = "La cámara para documentos no está disponible en este dispositivo.";
 "add.screenshot" = "Captura de pantalla";
 "add.manual" = "Escribir a mano";
-"add.manual.sub" = "Siempre gratis, sin límite";
+"add.manual.sub" = "Gratis";
 "add.remaining" = "Te quedan %d de %d importaciones esta semana. Escribir a mano no cuenta.";
 "add.fast" = "Lo más rápido: en Safari, Instagram o TikTok, toca Compartir → Copiar enlace y luego, aquí, “Pegar enlace”. Si la receta solo se dice en el vídeo, escríbela tú.";
 "add.reading" = "Leyendo la receta…";

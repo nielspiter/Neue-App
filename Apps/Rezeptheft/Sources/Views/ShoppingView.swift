@@ -737,13 +737,16 @@ struct ShoppingView: View {
             }
             FittedTitle(item.name, size: item.need.isEmpty ? 54 : 38, limit: 72)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.aisle.title + ": " + T(stand.total == 1 ? "shop.store.aisle.one" : "shop.store.aisle", stand.done, stand.total))
+                // Eine Zahl reicht: Wie viel noch fehlt, steht oben rechts. Vorgelesen wird auch der Stand der Abteilung.
+                Text(item.aisle.title)
+                    .accessibilityLabel(item.aisle.title + ": " + T(stand.total == 1 ? "shop.store.aisle.one" : "shop.store.aisle", stand.done, stand.total))
                 if item.withoutAmount { Text(T("shop.noAmount")) }
-                if let had = item.had { Text(had) }
+                // Bei sehr großer Schrift zählt nur Menge, Name und Ort; der Rest bliebe unter dem Knopf.
+                if let had = item.had, !typeSize.isAccessibilitySize { Text(had) }
                 if !item.unmerged.isEmpty {
                     Text(item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · "))
                 }
-                if !item.recipes.isEmpty {
+                if !item.recipes.isEmpty, !typeSize.isAccessibilitySize {
                     Text(item.recipes.joined(separator: " · "))
                 }
             }
@@ -760,12 +763,15 @@ struct ShoppingView: View {
     private func storeNext(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Hairline()
-            HStack(spacing: 12) {
+            // Bei sehr großer Schrift steht „Danach“ über der Zutat, sonst bliebe ihr kaum Breite.
+            let isLarge = typeSize.isAccessibilitySize
+            let row = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+            row {
                 Text(T("cook.after"))
                     .foregroundStyle(Palette.sub)
                     .lineLimit(1)
                     .fixedSize()
-                ZutatIcon(form: item.form)
+                if !isLarge { ZutatIcon(form: item.form) }
                 rowTitle(item)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)

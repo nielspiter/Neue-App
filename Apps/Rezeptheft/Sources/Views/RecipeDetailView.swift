@@ -90,12 +90,15 @@ struct RecipeDetailView: View {
         .screenBg()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                ShareLink(item: RecipeText.text(recipe, servings: servings, units: units)) {
-                    toolbarIcon("square.and.arrow.up")
+            // Zwei weiße Kreise wie auf Start und beim Kochen; iOS fasste sie sonst zu einer gelb durchscheinenden Kapsel zusammen.
+            if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarTrailing) { shareButton }.sharedBackgroundVisibility(.hidden)
+                ToolbarItem(placement: .topBarTrailing) { menu }.sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    shareButton
+                    menu
                 }
-                .accessibilityLabel(T("detail.share"))
-                menu
             }
         }
         .festerFuss {
@@ -136,22 +139,22 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// Symbol in der Navigationsleiste auf dem Bild: Den Kreis dahinter setzt iOS 26 selbst.
-    @ViewBuilder
-    private func toolbarIcon(_ symbol: String) -> some View {
-        let icon = Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(Palette.ink)
-        if #available(iOS 26, *) {
-            icon
-                .frame(minWidth: 40, minHeight: 44)
-                .contentShape(Rectangle())
-        } else {
-            icon
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(Palette.bg))
-                .contentShape(Circle())
+    private var shareButton: some View {
+        ShareLink(item: RecipeText.text(recipe, servings: servings, units: units)) {
+            toolbarIcon("square.and.arrow.up")
         }
+        .accessibilityLabel(T("detail.share"))
+    }
+
+    /// Symbol in der Navigationsleiste auf dem Bild, auf einem weißen Kreis.
+    private func toolbarIcon(_ symbol: String) -> some View {
+        // Das Bild bleibt auch im Dunklen hell, darum sind Kreis und Symbol dort dieselben.
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Color.black)
+            .frame(width: 44, height: 44)
+            .background(Circle().fill(Color.white))
+            .contentShape(Circle())
     }
 
     /// Kopf: Titel, „von Oma“, Zeit und Kochbuch, Quelle.

@@ -131,7 +131,7 @@
 "add.photo.unsupported" = "L’appareil photo pour documents n’est pas disponible sur cet appareil.";
 "add.screenshot" = "Capture d’écran";
 "add.manual" = "Écrire à la main";
-"add.manual.sub" = "Toujours gratuit, sans limite";
+"add.manual.sub" = "Gratuit";
 "add.remaining" = "Encore %d imports sur %d cette semaine. Écrire à la main ne compte pas.";
 "add.fast" = "Le plus rapide : dans Safari, Instagram ou TikTok, touchez Partager → Copier le lien, puis ici « Coller un lien ». Si la recette est seulement dite dans la vidéo, saisissez-la vous-même.";
 "add.reading" = "Lecture de la recette…";

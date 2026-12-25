@@ -252,7 +252,7 @@ struct AddRecipeSheet: View {
         .disabled(flow.busy)
     }
 
-    /// Freie Importe dieser Woche: fünf feine Striche und ein Satz.
+    /// Freie Importe dieser Woche: fünf feine Striche und ein Satz. Dunkel ist, was noch frei ist.
     private var quotaLine: some View {
         let free = ImportAllowance.freePerWeek
         let remaining = ImportAllowance.remaining()
@@ -260,7 +260,7 @@ struct AddRecipeSheet: View {
             HStack(spacing: 3) {
                 ForEach(0..<free, id: \.self) { i in
                     Capsule()
-                        .fill(i < free - remaining ? Palette.ink : Palette.line2)
+                        .fill(i < remaining ? Palette.ink : Palette.line2)
                         .frame(width: 13, height: 5)
                 }
             }

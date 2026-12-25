@@ -70,8 +70,8 @@ struct PlusView: View {
                 } else {
                     // Rechts oben liegt der Knopf zum Schließen.
                     headline.padding(.trailing, 56)
-                    fries.padding(.top, 16)
-                    benefits.padding(.top, 14)
+                    fries.padding(.top, 12)
+                    benefits.padding(.top, 12)
                     reminder(selected)
                 }
             }
@@ -133,7 +133,7 @@ struct PlusView: View {
                             Palette.soft
                         }
                     }
-                    .frame(height: 104)
+                    .frame(height: 84)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
@@ -170,7 +170,12 @@ struct PlusView: View {
                     Image(systemName: "checkmark")
                         .font(.system(.callout, design: .default, weight: .semibold))
                         .accessibilityHidden(true)
-                    Text(line.ohneWaise)
+                    // Eine Zeile je Vorteil: In langen Sprachen wird die Schrift etwas kleiner, bevor sie umbricht.
+                    ViewThatFits(in: .horizontal) {
+                        Text(line).lineLimit(1)
+                        Text(line).font(Typo.note()).lineLimit(1)
+                        Text(line.ohneWaise)
+                    }
                         .font(Typo.body())
                         .fixedSize(horizontal: false, vertical: true)
                 }

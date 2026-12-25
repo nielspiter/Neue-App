@@ -131,7 +131,7 @@
 "add.photo.unsupported" = "Aparat do dokumentów nie jest dostępny na tym urządzeniu.";
 "add.screenshot" = "Zrzut ekranu";
 "add.manual" = "Wpisz ręcznie";
-"add.manual.sub" = "Zawsze za darmo, bez limitu";
+"add.manual.sub" = "Za darmo";
 "add.remaining" = "Wolne importy w tym tygodniu: %d z %d. Ręczne wpisywanie się nie liczy.";
 "add.fast" = "Najszybciej: w Safari, Instagramie lub TikToku stuknij Udostępnij → Kopiuj link, a potem tutaj „Wklej link”. Jeśli przepis pada tylko w filmie, wpisz go ręcznie.";
 "add.reading" = "Odczytywanie przepisu…";

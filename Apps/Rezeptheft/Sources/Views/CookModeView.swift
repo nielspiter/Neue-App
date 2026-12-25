@@ -340,8 +340,9 @@ struct CookModeView: View {
         case ...45: return 42
         case ...85: return 34
         case ...140: return 30
-        case ...220: return 26
-        default: return 23
+        // Beim Kochen liegt das iPhone eine Armlänge weg: nie kleiner als 26, sehr lange Schritte rollen lieber.
+        case ...220: return 28
+        default: return 26
         }
     }
 
