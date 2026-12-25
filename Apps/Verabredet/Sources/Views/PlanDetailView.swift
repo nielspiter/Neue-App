@@ -77,7 +77,7 @@ struct PlanDetailView: View {
         .toolbar {
             if !mine, let owner {
                 ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu {
+                    MoreMenu(inBar: true) {
                         Button(T("safety.report.person", owner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
                     }
                 }
@@ -108,7 +108,8 @@ struct PlanDetailView: View {
         let parts = PlanText.parts(plan.what)
         let place = plan.district + " · " + Durations.text(plan.durationMinutes)
         return VStack(alignment: .leading, spacing: 0) {
-            DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 168, circle: 104)
+            DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 152, circle: 104,
+                       draft: state == .free ? ApplicationText.progress(text) : 0)
             Txt(parts.title, .title)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
@@ -126,23 +127,19 @@ struct PlanDetailView: View {
 
     private func personBlock(_ owner: Person) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isLarge {
+            FlowLayout(spacing: 8) {
                 Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
-                if owner.isSample { Txt(T("sample.person"), .note, Palette.sub).padding(.top, 4) } else { PersonMark(person: owner) }
-            } else {
-                HStack(spacing: 8) {
-                    Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
-                    PersonMark(person: owner)
-                }
+                // Bei erfundenen Personen steht statt der kurzen Marke gleich der ganze Satz darunter.
+                if !owner.isSample { PersonMark(person: owner) }
             }
             Txt(owner.about, .note, Palette.sub).padding(.top, 2)
+            // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden.
+            if owner.isSample { Txt(T("sample.person.note", owner.firstName), .note, Palette.sub, weight: .medium).padding(.top, 6) }
             if isLarge, !showSentences {
                 Pill(T("plan.sentences.show"), .second) { withAnimation { showSentences = true } }.padding(.top, 16)
             } else {
                 Txt(SentenceText.paragraph(owner.sentences)).padding(.top, 10)
             }
-            // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden.
-            if owner.isSample { FootLine(text: T("sample.person.note", owner.firstName)).padding(.top, 12) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -154,8 +151,8 @@ struct PlanDetailView: View {
         let left = dating.applicationsLeft(plus: plus, now: nav.now)
         if left > 0 {
             applyField(owner)
-            // Ohne Satz ist der Knopf ruhig und setzt nur den Cursor; erst mit Satz wird er grün und schickt ab.
-            Pill(T("apply.send"), ApplicationText.isValid(text) ? .main : .second) { send(plan) }
+            // Ohne Satz ist der Knopf hellgrün und setzt den Cursor; mit Satz wird er voll grün und schickt ab.
+            Pill(T("apply.send"), ApplicationText.isValid(text) ? .main : .ready) { send(plan) }
                 .accessibilityIdentifier("applyButton")
             if !focused || isLarge { FootLine(text: P("apply.left", left), centered: !isLarge) }
         } else if plus || !AppRecipe.sellsPlus {
@@ -170,7 +167,7 @@ struct PlanDetailView: View {
     private func applyField(_ owner: Person) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if text.isEmpty, focused { starters }
-            TextField(T("apply.label", owner.firstName), text: $text, axis: .vertical)
+            TextField(T("apply.label", owner.firstName), text: $text, prompt: fieldPrompt(T("apply.prompt", owner.firstName)), axis: .vertical)
                 .lineLimit(1...5)
                 .modifier(FieldBox())
                 .focused($focused)

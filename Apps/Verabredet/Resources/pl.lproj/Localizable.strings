@@ -30,6 +30,7 @@
 "apply.none" = "W tym tygodniu brak wolnych próśb";
 "apply.none.monday" = "W poniedziałek liczenie zaczyna się od nowa.";
 "apply.placeholder" = "Jedno zdanie, dlaczego chcesz iść";
+"apply.prompt" = "Napisz jedno zdanie do: %@";
 "apply.send" = "Chcę iść";
 "apply.sent.kicker" = "Wysłano: %@";
 "apply.start1" = "Od dawna mam ochotę tam pójść, bo";
@@ -409,11 +410,7 @@
 "sample.applications" = "Zobacz przykładowe prośby";
 "sample.applications.none" = "Wszystkie pasujące przykładowe osoby są zablokowane. Możesz to cofnąć w: „Ja”, „Ustawienia”, „Zablokowane osoby”.";
 "sample.chat" = "Przykład, wiadomości do nikogo nie docierają";
-"sample.mark.few" = "Przykłady";
-"sample.mark.one" = "Przykład";
-"sample.mark.other" = "Przykłady";
 "sample.meeting" = "Przykład, nie idź tam";
-"sample.person" = "Osoba przykładowa";
 "sample.person.a11y" = "Osoba przykładowa, zmyślona";
 "sample.person.note" = "%@ to zmyślony przykład. Twoja prośba do nikogo jeszcze nie dociera.";
 "sample.reply" = "Super! Czekam przy wejściu, w czerwonym szaliku.";

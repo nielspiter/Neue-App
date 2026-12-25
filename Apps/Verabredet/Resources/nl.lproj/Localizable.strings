@@ -30,6 +30,7 @@
 "apply.none" = "Deze week geen verzoeken meer";
 "apply.none.monday" = "Maandag begint de telling opnieuw.";
 "apply.placeholder" = "Eén zin waarom je mee wilt";
+"apply.prompt" = "Schrijf %@ één zin";
 "apply.send" = "Ik wil graag mee";
 "apply.sent.kicker" = "Verstuurd: %@";
 "apply.start1" = "Daar wilde ik al lang heen, omdat";
@@ -409,11 +410,7 @@
 "sample.applications" = "Voorbeeldverzoeken bekijken";
 "sample.applications.none" = "Alle passende voorbeeldpersonen zijn geblokkeerd. Je kunt dat opheffen onder ‘Ik’, ‘Instellingen’, ‘Geblokkeerde personen’.";
 "sample.chat" = "Voorbeeld, berichten bereiken niemand";
-"sample.mark.few" = "Voorbeelden";
-"sample.mark.one" = "Voorbeeld";
-"sample.mark.other" = "Voorbeelden";
 "sample.meeting" = "Voorbeeld, ga er niet heen";
-"sample.person" = "Voorbeeldpersoon";
 "sample.person.a11y" = "Voorbeeldpersoon, verzonnen";
 "sample.person.note" = "%@ is een verzonnen voorbeeld. Je verzoek bereikt nog niemand.";
 "sample.reply" = "Leuk! Ik wacht bij de ingang en draag een rode sjaal.";

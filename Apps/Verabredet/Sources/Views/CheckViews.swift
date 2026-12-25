@@ -128,50 +128,38 @@ struct CheckConsentView: View {
         .paperBackground()
     }
 
-    /// Links das Selfie von eben, rechts die Profilfotos; beim Foto-Rat nur die Profilfotos.
+    /// Alle Bilder gleich groß im Hochformat, in dem ein iPhone fotografiert: So bleibt jedes Gesicht ganz sichtbar. Links das Selfie
+    /// von eben, daneben die Profilfotos; beim Foto-Rat nur die Profilfotos.
     private var pictures: some View {
-        HStack(alignment: .top, spacing: 10) {
-            if let selfie = job.selfie {
-                VStack(alignment: .leading, spacing: 8) {
-                    tile(selfie).frame(height: 170)
-                    caption(T("consent.selfie"))
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    profilePictures(Array(job.photos.prefix(3))).frame(height: 170)
-                    caption(T("consent.photos"))
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        ForEach(Array(job.photos.enumerated()), id: \.offset) { _, photo in tile(photo) }
-                    }
-                    .frame(height: 130)
-                    Txt(T("consent.photos"), .note, weight: .semibold)
-                }
-            }
+        let count = CGFloat(max(1, job.images.count))
+        let width = min(128, (Typo.screenWidth - 2 * Palette.margin - Self.gap * (count - 1)) / count)
+        return HStack(alignment: .top, spacing: Self.gap) {
+            if let selfie = job.selfie { group([selfie], width: width, caption: T("consent.selfie")) }
+            group(job.photos, width: width, caption: T("consent.photos"))
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func caption(_ text: String) -> some View {
-        Txt(text, .note, weight: .semibold, inset: Typo.screenWidth / 2 + 25).frame(maxWidth: .infinity, alignment: .leading)
-    }
+    private static let gap: CGFloat = 10
 
-    /// Ein Foto füllt die Fläche, zwei stehen übereinander, das dritte rückt daneben.
-    private func profilePictures(_ photos: [UIImage]) -> some View {
-        VStack(spacing: 10) {
-            if let first = photos.first { tile(first) }
-            if photos.count > 1 {
-                HStack(spacing: 10) {
-                    ForEach(Array(photos.dropFirst().enumerated()), id: \.offset) { _, photo in tile(photo) }
+    private func group(_ images: [UIImage], width: CGFloat, caption: String) -> some View {
+        let count = CGFloat(max(1, images.count))
+        let total = width * count + Self.gap * (count - 1)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: Self.gap) {
+                ForEach(Array(images.enumerated()), id: \.offset) { _, image in
+                    tile(image).frame(width: width, height: width * 4 / 3)
                 }
             }
+            Txt(caption, .note, weight: .semibold, inset: Typo.screenWidth - total)
         }
+        .frame(width: total, alignment: .leading)
     }
 
+    /// Längere Bilder verlieren unten, nie oben am Kopf.
     private func tile(_ image: UIImage) -> some View {
         Palette.card
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .overlay(alignment: .top) { Image(uiImage: image).resizable().scaledToFill() }
             .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
             .accessibilityHidden(true)
     }

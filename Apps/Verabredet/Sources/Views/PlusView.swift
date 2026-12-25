@@ -100,14 +100,15 @@ struct PlusView: View {
                 }
                 .scrollForScreenshots()
             } else {
-                FootPage {
-                    MoodPicture(motif: .dinner, light: .night, height: 132).padding(.top, 8).padding(.bottom, 20)
-                    headline
-                    gains.padding(.top, 10)
-                } foot: {
-                    purchase(offers, selected: selected)
-                    links
+                // Vorteile, Preise, Bedingungen: ein Stück ohne festen Fuß, damit nie eine Zeile halb verdeckt ist. Wird es in einer
+                // Sprache zu lang, macht erst das Bild Platz; reicht auch das nicht, rollt alles gemeinsam.
+                ViewThatFits(in: .vertical) {
+                    page(offers, selected: selected, picture: 124)
+                    page(offers, selected: selected, picture: 92)
+                    page(offers, selected: selected, picture: 0)
+                    ScrollView { page(offers, selected: selected, picture: 0) }.scrollForScreenshots()
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .paperBackground()
@@ -122,6 +123,21 @@ struct PlusView: View {
         }
     }
 
+    private func page(_ offers: [PlusOffer], selected: PlusOffer?, picture: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if picture > 0 {
+                MoodPicture(motif: .dinner, light: .night, height: picture).padding(.top, 8).padding(.bottom, 18)
+            }
+            headline.padding(.top, picture > 0 ? 0 : 8)
+            gains.padding(.top, 12)
+            purchase(offers, selected: selected).padding(.top, 18)
+            links.padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Palette.margin)
+        .padding(.bottom, 8)
+    }
+
     // MARK: Was Plus bringt
 
     private var headline: some View {
@@ -133,11 +149,12 @@ struct PlusView: View {
 
     private var gains: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Genau über den Punkten, die er erklärt.
+            if !big { legend.frame(maxWidth: .infinity, alignment: .trailing) }
             gain("\(Quota.plusApplications)", T("plus.b.applications"), T("plus.free", Quota.freeApplications),
                  dots: (Quota.freeApplications, Quota.plusApplications))
             gain("\(Quota.plusPlans)", T("plus.b.plans"), T("plus.free", Quota.freePlans), dots: (Quota.freePlans, Quota.plusPlans))
             gain("∞", T("advice.title"), T("plus.free.month"), dots: nil)
-            if !big { legend.padding(.top, 8) }
             FootLine(text: T("paywall.b.noboost")).padding(.top, big ? 18 : 8)
         }
     }
@@ -157,8 +174,8 @@ struct PlusView: View {
                 }
             }
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 64)
+        .padding(.vertical, 6)
+        .frame(minHeight: 58)
         .accessibilityElement(children: .combine)
     }
 
@@ -166,7 +183,7 @@ struct PlusView: View {
         Circle().fill(plus ? Palette.accent : Palette.ink2).frame(width: 15, height: 15)
     }
 
-    /// Erklärt die Punkte.
+    /// Beschriftet die Punkte.
     private var legend: some View {
         HStack(spacing: 6) {
             dot(plus: false)
@@ -182,10 +199,11 @@ struct PlusView: View {
     @ViewBuilder
     private func purchase(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
         if !sells {
-            VStack(spacing: big ? 14 : 9) {
+            // Nichts zu kaufen: eine schlichte Zeile statt eines Knopfs, der nichts tut.
+            VStack(alignment: .leading, spacing: 0) {
                 prices(offers)
-                Pill(T("plus.locked")) {}.disabled(true).accessibilityIdentifier("buyPlus")
-                FootLine(text: T("plus.locked.note"), centered: !big)
+                Txt(T("plus.locked"), .body, weight: .semibold).padding(.top, 14)
+                Txt(T("plus.locked.note"), .note, Palette.sub).padding(.top, 2)
             }
         } else if let selected {
             VStack(spacing: big ? 14 : 9) {

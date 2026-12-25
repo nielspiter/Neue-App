@@ -30,6 +30,7 @@
 "apply.none" = "Diese Woche keine Anfrage mehr frei";
 "apply.none.monday" = "Am Montag beginnt die Zählung neu.";
 "apply.placeholder" = "Ein Satz, warum Sie mitkommen möchten";
+"apply.prompt" = "Schreiben Sie %@ einen Satz";
 "apply.send" = "Ich möchte mitkommen";
 "apply.sent.kicker" = "Gesendet: %@";
 "apply.start1" = "Da wollte ich schon lange hin, weil";
@@ -409,11 +410,7 @@
 "sample.applications" = "Beispiel-Anfragen ansehen";
 "sample.applications.none" = "Alle passenden Beispiel-Personen sind blockiert. Unter „Ich“, „Einstellungen“, „Blockierte Personen“ können Sie das aufheben.";
 "sample.chat" = "Beispiel, Nachrichten erreichen niemanden";
-"sample.mark.few" = "Beispiele";
-"sample.mark.one" = "Beispiel";
-"sample.mark.other" = "Beispiele";
 "sample.meeting" = "Beispiel, bitte nicht hingehen";
-"sample.person" = "Beispiel-Person";
 "sample.person.a11y" = "Beispiel-Person, erfunden";
 "sample.person.note" = "%@ ist ein Beispiel, frei erfunden. Ihre Anfrage erreicht noch niemanden.";
 "sample.reply" = "Gern! Ich warte beim Eingang und trage einen roten Schal.";

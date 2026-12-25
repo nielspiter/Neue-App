@@ -17,10 +17,10 @@ light
 06-treffen -shotStage 2 -seedDemo YES -startTab meetings
 06b-gespraech -shotStage 2 -seedDemo YES -shotChat YES
 07b-filter -shotStage 2 -seedDemo YES -shotFilter YES
-09-ich -shotStage 2 -seedDemo YES -startTab me
-09b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScrollEnd YES
+09-ich -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
+09b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotScrollEnd YES
 09c-steckbrief-bearbeiten -shotStage 2 -seedDemo YES -startTab me -shotEdit YES
-09d-steckbrief-vorschau -shotStage 2 -seedDemo YES -startTab me -shotPreview YES
+09d-steckbrief-vorschau -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotPreview YES
 10-echtheit-zustimmung -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
 10b-echtheit-vorher -shotStage 2 -seedDemo YES -startTab me -shotVerifyIntro YES
 10c-echtheit-beispiel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
@@ -66,7 +66,7 @@ dark
 05-von-mir-dunkel -shotStage 2 -seedDemo YES -startTab mine
 06b-gespraech-dunkel -shotStage 2 -seedDemo YES -shotChat YES
 07-leer-filter-dunkel -shotStage 2 -seedDemo YES -shotNoMatch YES
-09-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+09-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
 10-echtheit-zustimmung-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
 11-plus-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 12-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES

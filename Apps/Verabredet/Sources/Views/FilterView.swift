@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Filter der Woche: wen, Alter, Absicht, Stadtteil. Jede Änderung wirkt sofort; der Knopf nennt die Zahl der Treffer.
+/// Filter der Woche: wen, Alter, Absicht, Stadtteil (eine Auswahlzeile für alle Stadtteile). Jede Änderung wirkt sofort; der Knopf nennt die Zahl der Treffer.
 struct FilterView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
@@ -15,7 +15,7 @@ struct FilterView: View {
         VStack(spacing: 0) {
             SheetTop { dismiss() }.padding(.top, 8)
             FootPage {
-                Txt(T("filter.title"), .title).accessibilityAddTraits(.isHeader)
+                Txt(T("filter.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
                 seekingSection(filter)
                 ageSection(filter)
                 intentSection(filter)
@@ -72,15 +72,25 @@ struct FilterView: View {
     }
 
     private func districtSection(_ filter: PlanFilter) -> some View {
-        section(T("propose.district.kicker", city.name)) {
-            ChipRow {
-                Chip(title: T("filter.any"), selected: filter.districts(in: city.id).isEmpty) {
+        let chosen = filter.districts(in: city.id)
+        let shown = chosen.isEmpty ? T("filter.any") : chosen.joined(separator: ", ")
+        return section(T("propose.district.kicker", city.name)) {
+            Menu {
+                Toggle(T("filter.any"), isOn: Binding(get: { chosen.isEmpty }, set: { _ in
                     change { f in f.districts.removeAll { city.districts.contains($0) } }
-                }
+                }))
+                Divider()
                 ForEach(city.districts, id: \.self) { name in
-                    Chip(title: name, selected: filter.districts.contains(name)) { toggle(name) }
+                    Toggle(name, isOn: Binding(get: { filter.districts.contains(name) }, set: { _ in toggle(name) }))
                 }
+            } label: {
+                ChipLabel(title: shown, symbol: "chevron.up.chevron.down", wide: true)
             }
+            // Mehrere Stadtteile nacheinander antippen, ohne dass sich die Liste jedes Mal schließt.
+            .menuActionDismissBehavior(.disabled)
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("propose.district.kicker", city.name) + ": " + shown)
+            .accessibilityIdentifier("districtMenu")
         }
     }
 

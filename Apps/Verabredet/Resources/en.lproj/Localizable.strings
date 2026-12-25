@@ -30,6 +30,7 @@
 "apply.none" = "No requests left this week";
 "apply.none.monday" = "The count starts again on Monday.";
 "apply.placeholder" = "One sentence on why you'd like to come";
+"apply.prompt" = "Write %@ a sentence";
 "apply.send" = "I’d like to join";
 "apply.sent.kicker" = "Sent: %@";
 "apply.start1" = "I've wanted to go there for ages because";
@@ -409,11 +410,7 @@
 "sample.applications" = "See sample requests";
 "sample.applications.none" = "All matching sample people are blocked. You can undo this under “Me”, “Settings”, “Blocked people”.";
 "sample.chat" = "Sample, messages reach nobody";
-"sample.mark.few" = "Samples";
-"sample.mark.one" = "Sample";
-"sample.mark.other" = "Samples";
 "sample.meeting" = "Sample, please don’t go there";
-"sample.person" = "Sample person";
 "sample.person.a11y" = "Sample person, invented";
 "sample.person.note" = "%@ is a sample, entirely invented. Your request doesn’t reach anyone yet.";
 "sample.reply" = "Great! I'll wait at the entrance, wearing a red scarf.";

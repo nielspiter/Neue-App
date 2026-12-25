@@ -162,11 +162,13 @@ struct ProposeView: View {
                     Haptics.tick()
                 }
                 if !allIdeas {
-                    Chip(title: T("propose.what.more")) { withAnimation(.easeInOut(duration: 0.2)) { allIdeas = true } }
+                    // Kein weiterer Vorschlag, deshalb ohne Kapsel.
+                    LinkButton(T("propose.what.more")) { withAnimation(.easeInOut(duration: 0.2)) { allIdeas = true } }
+                        .padding(.horizontal, 6)
                 }
             }
             if ownOpen {
-                TextField(T("propose.what.placeholder"), text: $custom, axis: .vertical)
+                TextField(T("propose.what.placeholder"), text: $custom, prompt: fieldPrompt(T("propose.what.placeholder")), axis: .vertical)
                     .lineLimit(1...4)
                     .modifier(FieldBox())
                     .focused($focused)

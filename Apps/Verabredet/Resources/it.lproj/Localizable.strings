@@ -30,6 +30,7 @@
 "apply.none" = "Nessuna richiesta libera questa settimana";
 "apply.none.monday" = "Lunedì il conto riparte.";
 "apply.placeholder" = "Una frase sul perché vuoi venire";
+"apply.prompt" = "Scrivi una frase a %@";
 "apply.send" = "Vorrei venire";
 "apply.sent.kicker" = "Inviata: %@";
 "apply.start1" = "Volevo andarci da tempo, perché";
@@ -409,11 +410,7 @@
 "sample.applications" = "Vedi richieste di esempio";
 "sample.applications.none" = "Tutte le persone di esempio adatte sono bloccate. Puoi annullarlo in «Io», «Impostazioni», «Persone bloccate».";
 "sample.chat" = "Esempio, i messaggi non arrivano a nessuno";
-"sample.mark.few" = "Esempi";
-"sample.mark.one" = "Esempio";
-"sample.mark.other" = "Esempi";
 "sample.meeting" = "Esempio, non andarci";
-"sample.person" = "Persona di esempio";
 "sample.person.a11y" = "Persona di esempio, inventata";
 "sample.person.note" = "%@ è un esempio inventato. La tua richiesta non arriva ancora a nessuno.";
 "sample.reply" = "Volentieri! Aspetto all’ingresso con una sciarpa rossa.";

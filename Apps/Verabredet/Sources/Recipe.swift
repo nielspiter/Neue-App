@@ -166,12 +166,14 @@ enum Palette {
     static let sub = dynamic(0x5C6A6D, 0xA0ADAE)
     static let hair = dynamic(0xE9EDEF, 0x273034)
     static let paper = dynamic(0xFFFFFF, 0x0E1214)
-    /// Felder, Marken, Wahlkapseln, Symbolknöpfe.
+    /// Marken, Auswahlzeilen, Symbolknöpfe, fremde Nachrichten.
     static let card = dynamic(0xF5F7F9, 0x181E21)
     /// Der zweite Knopf hebt sich im Dunkeln etwas stärker ab als ein Feld.
     static let second = dynamic(0xF5F7F9, 0x20282C)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
-    /// Ring um eine nicht gewählte Auswahl.
+    /// Kontur einer freien Wahlkapsel.
+    static let line = dynamic(0xCBD4D7, 0x3D484D)
+    /// Kontur eines Eingabefelds und Ring um eine nicht gewählte Auswahl.
     static let ring = dynamic(0x7F8D90, 0x7F8D90)
 
     static let margin: CGFloat = 20

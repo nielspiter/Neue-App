@@ -55,11 +55,13 @@ struct DuoPicture: View {
     var spoken = true
     /// „heute“ und „19:30“
     var when: (day: String, time: String)?
+    /// Wie weit der eigene Satz schon ist (`DuoCircles.draft`).
+    var draft: CGFloat = 0
 
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 14) {
-                DuoCircles(left: left, right: right, state: state, size: 128, spoken: spoken)
+                DuoCircles(left: left, right: right, state: state, size: 128, draft: draft, spoken: spoken)
                 if let when {
                     VStack(alignment: .leading, spacing: 0) {
                         Txt(when.time, .time)
@@ -80,7 +82,7 @@ struct DuoPicture: View {
             PlaceScene(motif: motif, light: light)
                 .frame(height: height)
                 .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
-            DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken)
+            DuoCircles(left: left, right: right, state: state, size: circle, draft: draft, spoken: spoken)
                 .padding(.leading, 14)
                 // 58 % über, 42 % unter der Bildunterkante.
                 .padding(.top, height - circle * 0.58)
@@ -104,9 +106,9 @@ struct DuoPicture: View {
 extension DuoPicture {
     /// Das Bild eines Plans.
     init(plan: DatePlan, seats: (left: Seat, right: Seat), state: PlanState, height: CGFloat = 104, circle: CGFloat = 88,
-         spoken: Bool = true, when: (day: String, time: String)? = nil) {
+         spoken: Bool = true, when: (day: String, time: String)? = nil, draft: CGFloat = 0) {
         self.init(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state,
-                  height: height, circle: circle, spoken: spoken, when: when)
+                  height: height, circle: circle, spoken: spoken, when: when, draft: draft)
     }
 }
 

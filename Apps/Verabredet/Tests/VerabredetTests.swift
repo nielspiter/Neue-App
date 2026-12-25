@@ -194,10 +194,19 @@ final class DayStripTests: XCTestCase {
         for count in 0...9 {
             let shown = DayStrip.shown(count)
             XCTAssertEqual(shown.pairs + shown.more, count)
-            XCTAssertLessThanOrEqual(shown.pairs, 2)
+            XCTAssertLessThanOrEqual(shown.pairs, 1, "Je Tag höchstens ein Kreispaar")
         }
-        XCTAssertEqual(DayStrip.shown(2).more, 0)
+        XCTAssertEqual(DayStrip.shown(1).more, 0)
         XCTAssertEqual(DayStrip.shown(3).pairs, 1)
+    }
+
+    /// Das eine Kreispaar eines Tages zeigt, was am wichtigsten ist.
+    func testTheDayShowsItsMostImportantState() {
+        XCTAssertNil(DayStrip.lead([]))
+        XCTAssertEqual(DayStrip.lead([.free, .agreed, .applied]), .agreed)
+        XCTAssertEqual(DayStrip.lead([.free, .applied]), .applied)
+        XCTAssertEqual(DayStrip.lead([.closed, .free]), .free)
+        XCTAssertEqual(DayStrip.lead([.closed]), .closed)
     }
 }
 
@@ -688,6 +697,15 @@ final class TextGuardTests: XCTestCase {
         XCTAssertEqual(TextGuard.problem(in: "Espèce d’enculé"), .offensive)
     }
 
+    /// Der Kreis füllt sich beim Schreiben, ganz erst mit einem Satz, den man senden kann.
+    func testTheCircleFillsWhileWriting() {
+        XCTAssertEqual(ApplicationText.progress("  "), 0)
+        let long = "Da wollte ich schon immer einmal hin."
+        XCTAssertEqual(ApplicationText.progress(long), 1)
+        XCTAssertGreaterThan(ApplicationText.progress(String(long.prefix(12))), ApplicationText.progress(String(long.prefix(4))))
+        for key in ApplicationText.starterKeys { XCTAssertLessThan(ApplicationText.progress(T(key) + " "), 1, key) }
+    }
+
     func testStarterAloneIsNotASentence() {
         XCTAssertFalse(ApplicationText.isValid(T("apply.start2") + " "))
         XCTAssertTrue(ApplicationText.isValid(T("apply.start2") + " ein gutes Café."))
@@ -1098,6 +1116,15 @@ final class PlaceTests: XCTestCase {
             }
         }
     }
+
+    #if DEBUG
+    /// Die Zustimmung zeigt auf den Bildschirmfotos drei verschiedene Bilder.
+    func testScreenshotPhotosAreThreeDifferentPictures() {
+        let names = [SampleContent.selfieName] + SampleContent.photoNames
+        XCTAssertEqual(Set(names).count, 3)
+        for name in names { XCTAssertNotNil(UIImage(named: name), name) }
+    }
+    #endif
 
     func testTheSkyFollowsTheClock() {
         let cal = Fixed.calendar

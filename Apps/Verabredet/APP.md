@@ -30,7 +30,7 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Kern-Texte | `CoreWording`: alle Kern-Texte in der App-Sprache, eigene Fassung mit Vorsatz `core.` in `Localizable.strings` |
 
 ## Startargumente für Bildschirmfotos (nur Entwickler-Fassung)
-`-seedDemo YES` voller Beispielstand (28.1.2027, 9:41) · `-shotEmpty YES` alles leer · `-shotNoMatch YES` Filter ohne Treffer · `-shotNoMeeting YES` · `-shotFreeSlot YES` ·
+`-seedDemo YES` voller Beispielstand (28.1.2027, 9:41) · `-shotEmpty YES` alles leer · `-shotNoMatch YES` Filter ohne Treffer · `-shotNoMeeting YES` · `-shotFreeSlot YES` · `-shotPhotos YES` zwei gezeichnete Profilfotos ·
 `-startTab plans|mine|meetings|me` · `-openPlan free|applied` · `-shotChat YES` · `-shotCircles YES` · `-shotRules YES` · `-showPropose YES` (mit `-shotSunday YES`) · `-shotFilter YES` ·
 `-shotSettings YES` · `-shotEdit YES` · `-shotPreview YES` · `-shotVerifyIntro YES` · `-shotScan YES` (mit `-shotConsent YES`) · `-showPaywall YES` (mit `-shotPlusOpen YES`: Seite nach Verkaufsstart) ·
 `-shotScroll <Punkte>` · `-shotScrollEnd YES`

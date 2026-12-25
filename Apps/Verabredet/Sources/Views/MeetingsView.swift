@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Treffen: das nächste Treffen groß, darunter das Gespräch als eine Zeile (der Verlauf hat eine eigene Seite), „Jemandem Bescheid
-/// geben“ und die Rückmelde-Erinnerung. Selten Gebrauchtes (Absagen, Melden, Blockieren) steht im Drei-Punkte-Menü. Ein Gespräch
+/// Treffen: das nächste Treffen groß, darunter „Jemandem Bescheid geben“ und die Rückmelde-Erinnerung, dann die letzten Nachrichten
+/// (dort steht, wo man sich trifft; der Verlauf hat eine eigene Seite) und das Absagen. Melden steht im Drei-Punkte-Menü. Ein Gespräch
 /// gibt es nur mit Zusage; es schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -119,12 +119,13 @@ struct MeetingDetail: View {
         let partner = self.partner
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: MeetingText.title(meeting, name: partner?.firstName ?? "", now: nav.now)) {
-                if let partner { menu(partner).padding(.trailing, -10) }
+                if let partner { menu(partner) }
             }
             facts(partner)
             Hair().padding(.top, 14)
-            chatRow(partner)
             if meeting.status == .agreed { companion(partner) }
+            if ChatRule.isOpen(meeting, now: nav.now) { recentMessages(partner) } else { chatRow(partner) }
+            if meeting.status == .agreed, meeting.start > nav.now { cancelRow }
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -145,9 +146,6 @@ struct MeetingDetail: View {
 
     private func menu(_ partner: Person) -> some View {
         MoreMenu {
-            if meeting.status == .agreed, meeting.start > nav.now {
-                Button(T("meeting.cancel.confirm"), systemImage: "xmark.circle", role: .destructive) { confirmCancel = true }
-            }
             Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
         }
     }
@@ -170,13 +168,53 @@ struct MeetingDetail: View {
         if partner?.isSample == true { Mark(text: T("sample.meeting")).padding(.top, 8) }
     }
 
-    /// „Mara schreiben“ mit der letzten Nachricht; danach „Gespräch zum Treffen“ zum Nachlesen.
+    /// Die letzten zwei Nachrichten und „Mara schreiben“; ein Tipp öffnet das ganze Gespräch.
+    private func recentMessages(_ partner: Person?) -> some View {
+        let recent = Array(meeting.messages.suffix(2))
+        return VStack(alignment: .leading, spacing: 0) {
+            if let first = recent.first {
+                Button { nav.meetPath = [meeting.id] } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        FootLine(text: (first.fromMe ? T("chat.you") : partner?.firstName ?? "") + ", "
+                            + MeetingText.stamp(first.sentAt, now: nav.now))
+                        ForEach(recent) { message in ChatBubble(text: message.text, fromMe: message.fromMe) }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(T("chat.title"))
+            } else {
+                Txt(T("chat.empty"), .note, Palette.sub)
+            }
+            Pill(T("chat.write", partner?.firstName ?? ""), .second, height: 48) { nav.meetPath = [meeting.id] }
+                .padding(.top, 14)
+                .accessibilityIdentifier("openChat")
+        }
+        .padding(.top, 18)
+        .padding(.bottom, 10)
+    }
+
+    /// Sichtbar statt im Menü: Wer nicht kann, soll es leicht sagen können. Davor kommt immer eine Rückfrage.
+    private var cancelRow: some View {
+        VStack(spacing: 0) {
+            Hair()
+            Button { confirmCancel = true } label: {
+                Txt(T("meeting.cancel.confirm"), .body, Palette.warn)
+                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cancelMeeting")
+        }
+        .padding(.top, 8)
+    }
+
+    /// „Gespräch zum Treffen“ zum Nachlesen, wenn es geschlossen ist.
     private func chatRow(_ partner: Person?) -> some View {
-        let open = ChatRule.isOpen(meeting, now: nav.now)
         let last = meeting.messages.last.map { ($0.fromMe ? T("chat.you") : partner?.firstName ?? "") + ": " + $0.text }
         return Button { nav.meetPath = [meeting.id] } label: {
-            ListRow(title: open ? T("chat.write", partner?.firstName ?? "") : T("chat.title"),
-                    detail: last ?? (open ? T("chat.empty") : nil), icon: "bubble.left")
+            ListRow(title: T("chat.title"), detail: last, icon: "bubble.left")
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("openChat")
@@ -272,7 +310,7 @@ struct ChatView: View {
         .toolbar {
             if let partner {
                 ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu {
+                    MoreMenu(inBar: true) {
                         Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
                     }
                 }
@@ -314,15 +352,7 @@ struct ChatView: View {
     }
 
     private func bubble(_ message: ChatMessage, partner: Person?) -> some View {
-        let shape = UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: message.fromMe ? 20 : 6,
-                                           bottomTrailingRadius: message.fromMe ? 6 : 20, topTrailingRadius: 20, style: .continuous)
-        return Txt(message.text, .body, inset: 110)
-            .padding(.horizontal, 15)
-            .padding(.vertical, 10)
-            .background(message.fromMe ? Palette.soft : Palette.card, in: shape)
-            .frame(maxWidth: 290, alignment: message.fromMe ? .trailing : .leading)
-            .frame(maxWidth: .infinity, alignment: message.fromMe ? .trailing : .leading)
-            .padding(.top, 8)
+        ChatBubble(text: message.text, fromMe: message.fromMe)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(who(message, partner) + ", " + MeetingText.stamp(message.sentAt, now: nav.now) + ": " + message.text)
     }
@@ -350,6 +380,25 @@ struct ChatView: View {
     }
 }
 
+/// Eine Nachricht: links die andere Person auf Grau, rechts die eigene auf Hellgrün.
+struct ChatBubble: View {
+    let text: String
+    let fromMe: Bool
+
+    var body: some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: fromMe ? 20 : 6,
+                                           bottomTrailingRadius: fromMe ? 6 : 20, topTrailingRadius: 20, style: .continuous)
+        Txt(text, .body, inset: 110)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 15)
+            .padding(.vertical, 10)
+            .background(fromMe ? Palette.soft : Palette.card, in: shape)
+            .frame(maxWidth: 290, alignment: fromMe ? .trailing : .leading)
+            .frame(maxWidth: .infinity, alignment: fromMe ? .trailing : .leading)
+            .padding(.top, 8)
+    }
+}
+
 /// Eingabefeld fest am unteren Rand, solange das Gespräch offen ist.
 struct ChatBar: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -363,12 +412,13 @@ struct ChatBar: View {
     private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
+        let hint = T("chat.placeholder", dating.person(meeting.partnerID)?.firstName ?? "")
         VStack(alignment: .leading, spacing: 8) {
             if let chatError { Txt(chatError, .note, Palette.warn, weight: .medium) }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField(T("chat.placeholder", dating.person(meeting.partnerID)?.firstName ?? ""), text: $draft, axis: .vertical)
+                TextField(hint, text: $draft, prompt: fieldPrompt(hint), axis: .vertical)
                     .lineLimit(1...4)
-                    .modifier(FieldBox(height: 46))
+                    .modifier(FieldBox(height: 44))
                     .focused($focused)
                     .onChange(of: focused) { _, on in
                         guard on else { return }
@@ -382,10 +432,7 @@ struct ChatBar: View {
                         chatError = nil
                     }
                 Button(action: send) {
-                    Image(systemName: "arrow.up").font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(canSend ? Palette.onAccent : Palette.sub)
-                        .frame(width: 46, height: 46)
-                        .background(canSend ? Palette.accent : Palette.card, in: Circle())
+                    RoundSymbol(symbol: "arrow.up", active: canSend, muted: !canSend)
                 }
                 .buttonStyle(.plain)
                 .disabled(!canSend)
@@ -397,6 +444,7 @@ struct ChatBar: View {
         .padding(.top, 8)
         .padding(.bottom, 10)
         .background(Palette.paper)
+        .overlay(alignment: .top) { Hair() }
     }
 
     private func send() {

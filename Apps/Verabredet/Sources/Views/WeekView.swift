@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Start „Woche“ (SOLL.md V1, V2): die Pläne der kommenden Tage. Oben die Tagesleiste mit einem kleinen Kreispaar je Plan, dann
+/// Start „Woche“ (SOLL.md V1, V2): die Pläne der kommenden Tage. Oben die Tagesleiste mit einem Kreispaar je Tag, dann
 /// der nächste Plan groß mit Ortsbild, die anderen als Zeilen. Erst der Plan, dann die Person.
 struct WeekView: View {
     @Environment(CoreServices.self) private var core
@@ -72,16 +72,15 @@ struct WeekView: View {
     }
 }
 
-/// Titel, freie Anfragen und die Marke „Beispiel-Personen“ (öffnet die Erklärung), rechts der Filter.
+/// Titel und die Marke „Beispiel-Personen“ (öffnet die Erklärung), rechts der Filter. Wie viele Anfragen noch frei sind, steht dort,
+/// wo man anfragt: unter „Mitkommen“.
 private struct WeekHeader: View {
-    @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     let city: City
     let showsMark: Bool
 
     var body: some View {
-        let left = dating.applicationsLeft(plus: core.purchases.hasAccess, now: nav.now)
         let active = dating.filter.activeCount(cityID: city.id)
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: T("week.title", city.name)) {
@@ -89,30 +88,27 @@ private struct WeekHeader: View {
                             active: active > 0) { nav.showFilter = true }
                     .accessibilityIdentifier("filterButton")
             }
-            FlowLayout(spacing: 8) {
-                Txt(left == 0 ? T("apply.none") : P("week.left", left), .note, left == 0 ? Palette.warn : Palette.sub).padding(.vertical, 1)
-                if showsMark {
-                    Button { nav.showCircles = true } label: {
-                        Mark(text: T("week.samples"))
-                            // Gezeichnet 22 hoch, antippbar 44.
-                            .padding(.vertical, 11)
-                            .contentShape(Rectangle())
-                            .padding(.vertical, -11)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("week.samples"))
-                    .accessibilityHint(T("week.samples.hint"))
-                    .accessibilityIdentifier("sampleMark")
+            if showsMark {
+                Button { nav.showCircles = true } label: {
+                    Mark(text: T("week.samples"))
+                        // Gezeichnet 22 hoch, antippbar 44.
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
+                        .padding(.vertical, -11)
                 }
+                .buttonStyle(.plain)
+                .padding(.top, 1)
+                .accessibilityLabel(T("week.samples"))
+                .accessibilityHint(T("week.samples.hint"))
+                .accessibilityIdentifier("sampleMark")
             }
-            .padding(.top, 1)
         }
     }
 }
 
 // MARK: Tagesleiste
 
-/// Montag bis Sonntag, heute auf zarter Fläche, je Plan ein kleines Kreispaar. Ein Tipp springt zum ersten Plan des Tages. Stehen
+/// Montag bis Sonntag, heute auf zarter Fläche, je Tag mit Plan ein Kreispaar im wichtigsten Stand. Ein Tipp springt zum ersten Plan des Tages. Stehen
 /// schon Pläne in der nächsten Woche, wischt man seitlich weiter.
 struct DayBar: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -142,13 +138,13 @@ struct DayBar: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.paging)
-                .frame(height: plans.isEmpty ? 56 : 82)
+                .frame(height: plans.isEmpty ? 56 : 74)
             } else if let week = weeks.first {
                 row(week)
             }
         }
         .padding(.horizontal, -6)
-        .padding(.top, 12)
+        .padding(.top, 16)
     }
 
     private func row(_ week: [Date]) -> some View {
@@ -173,12 +169,12 @@ struct DayBar: View {
             VStack(spacing: 0) {
                 Txt(day.weekdayShort, .foot, today ? Palette.ink : Palette.sub)
                 Txt(day.dayPlain, .day, past ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 5)
                 if !plans.isEmpty { dots(here) }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.top, 7)
-            .padding(.bottom, 5)
+            .padding(.bottom, 7)
             .background(today ? Palette.soft : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
         }
@@ -191,13 +187,13 @@ struct DayBar: View {
 
     private func dots(_ here: [DatePlan]) -> some View {
         let shown = DayStrip.shown(here.count)
-        return VStack(spacing: 3) {
-            ForEach(here.prefix(shown.pairs)) { plan in StateDots(state: dating.state(of: plan, now: nav.now)) }
+        return HStack(spacing: 2) {
+            if let state = DayStrip.lead(here.map { dating.state(of: $0, now: nav.now) }) { StateDots(state: state) }
             if shown.more > 0 {
-                Text("+\(shown.more)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.sub).frame(height: 12)
+                Text(verbatim: "+\(shown.more)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.sub).fixedSize()
             }
         }
-        .frame(height: 25, alignment: .top)
+        .frame(height: 15)
     }
 
     /// „Samstag, 30. Januar, 2 Pläne“
@@ -210,6 +206,7 @@ struct DayBar: View {
 
 /// Der nächste Plan: Ortsbild mit den zwei Kreisen, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
 struct LeadPlan: View {
+    @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     let plan: DatePlan
@@ -233,17 +230,21 @@ struct LeadPlan: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityHint(T("plan.open.hint"))
-            action(state).padding(.top, 12).padding(.bottom, 14)
+            action(state).padding(.top, 14).padding(.bottom, 16)
         }
-        .padding(.top, 12)
+        .padding(.top, 20)
     }
 
     @ViewBuilder
     private func action(_ state: PlanState) -> some View {
         switch state {
         case .free:
-            Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
-                .accessibilityIdentifier("joinButton")
+            let left = dating.applicationsLeft(plus: core.purchases.hasAccess, now: nav.now)
+            VStack(spacing: 8) {
+                Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
+                    .accessibilityIdentifier("joinButton")
+                FootLine(text: left == 0 ? T("apply.none") : P("week.left", left), centered: true)
+            }
         case .applied:
             Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }
         case .agreed:

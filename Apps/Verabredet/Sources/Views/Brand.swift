@@ -169,6 +169,9 @@ extension View {
     func fieldFont(_ role: TextRole = .body) -> some View { modifier(FieldFont(role: role)) }
 }
 
+/// Platzhalter in Eingabefeldern: grau, aber gut lesbar (Apples eigener ist auf hellem Grund sehr blass).
+func fieldPrompt(_ text: String) -> Text { Text(verbatim: text).foregroundColor(Palette.sub) }
+
 private struct FieldFont: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
     let role: TextRole
@@ -232,6 +235,24 @@ struct PersonMark: View {
     }
 }
 
+/// Das Aussehen jedes runden Knopfs: 44 groß, Zeichen 16 halbfett, kühles Grau oder Jade.
+struct RoundSymbol: View {
+    let symbol: String
+    var active = false
+    /// Gerade nicht benutzbar (Senden ohne Text).
+    var muted = false
+    /// Ohne Fläche.
+    var plain = false
+
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(active ? Palette.onAccent : muted ? Palette.sub : Palette.ink)
+            .frame(width: 44, height: 44)
+            .background(active ? Palette.accent : plain ? Color.clear : Palette.card, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
 /// Runder Symbolknopf, 44 groß.
 struct RoundButton: View {
     let symbol: String
@@ -242,11 +263,7 @@ struct RoundButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(active ? Palette.onAccent : Palette.ink)
-                .frame(width: 44, height: 44)
-                .background(active ? Palette.accent : Palette.card, in: Circle())
-                .contentShape(Circle())
+            RoundSymbol(symbol: symbol, active: active)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -323,15 +340,15 @@ struct FootLine: View {
     }
 }
 
-/// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Absagen, Zurückziehen).
+/// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Zurückziehen). Gebaut wie `RoundButton`.
 struct MoreMenu<Items: View>: View {
+    /// In der Leiste einer geschobenen Seite: ohne eigene Fläche. Dort zeichnet iOS den Zurück-Pfeil und diesen Knopf gleich.
+    var inBar = false
     @ViewBuilder var items: Items
 
     var body: some View {
         Menu { items } label: {
-            Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            RoundSymbol(symbol: "ellipsis", plain: inBar)
         }
         .accessibilityLabel(T("mine.more"))
         .accessibilityIdentifier("moreMenu")
@@ -340,7 +357,8 @@ struct MoreMenu<Items: View>: View {
 
 /// Jade-Knopf, zweiter Knopf (kühles Grau) und kleine Knöpfe. Volle Kapsel; bei mehreren Zeilen bleibt die Ecke 36.
 struct PillButtonStyle: ButtonStyle {
-    enum Look { case main, second }
+    /// `ready`: der wichtigste Schritt, der noch auf eine Eingabe wartet. Hellgrün, nie grau wie abgeschaltet.
+    enum Look { case main, second, ready }
     var look: Look = .main
     var height: CGFloat = 54
     @Environment(\.isEnabled) private var enabled
@@ -349,14 +367,30 @@ struct PillButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: min(height / 2, 36), style: .continuous)
         configuration.label
             // Gesperrt: ruhige Fläche mit lesbarer Schrift statt eines durchscheinenden Knopfs.
-            .foregroundStyle(!enabled ? Palette.sub : look == .main ? Palette.onAccent : Palette.ink)
+            .foregroundStyle(enabled ? textColor : Palette.sub)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(!enabled ? Palette.card : look == .main ? Palette.accent : Palette.second, in: shape)
+            .background(enabled ? fill : Palette.card, in: shape)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(shape)
+    }
+
+    private var textColor: Color {
+        switch look {
+        case .main: return Palette.onAccent
+        case .second: return Palette.ink
+        case .ready: return Palette.accent
+        }
+    }
+
+    private var fill: Color {
+        switch look {
+        case .main: return Palette.accent
+        case .second: return Palette.second
+        case .ready: return Palette.soft
+        }
     }
 }
 
@@ -407,7 +441,8 @@ struct LinkButton: View {
     }
 }
 
-/// Inhalt einer Wahlkapsel, 44 hoch. Bei sehr großer Schrift eine volle Zeile.
+/// Inhalt einer Wahlkapsel, 44 hoch. Bei sehr großer Schrift eine volle Zeile. Gewählt ist sie voll grün,
+/// sonst nur eine feine Linie; auf Grau steht allein, was eine Liste öffnet (`wide`).
 struct ChipLabel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
@@ -433,7 +468,10 @@ struct ChipLabel: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(maxWidth: full ? .infinity : nil, minHeight: 44)
-        .background(selected ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(selected ? Palette.accent : wide ? Palette.card : Palette.paper, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay {
+            if !selected, !wide { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Palette.line, lineWidth: 1) }
+        }
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
@@ -478,7 +516,7 @@ struct SideBySide<Content: View>: View {
     }
 }
 
-/// Eingabefeld: graue Fläche ohne Rahmen, volle Rundung.
+/// Eingabefeld: feine Kontur auf dem Seitengrund, volle Rundung. So sieht ein Feld nie aus wie ein grauer Knopf.
 struct FieldBox: ViewModifier {
     var height: CGFloat = 52
     func body(content: Content) -> some View {
@@ -489,7 +527,8 @@ struct FieldBox: ViewModifier {
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .frame(minHeight: height)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .background(Palette.paper, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: height / 2, style: .continuous).strokeBorder(Palette.ring, lineWidth: 1) }
     }
 }
 
@@ -592,7 +631,8 @@ extension View {
     }
 }
 
-/// Fester Bereich am unteren Rand mit dem Hauptknopf. Bei sehr großer Schrift gibt es ihn nicht: Dann steht derselbe Inhalt am
+/// Fester Bereich am unteren Rand mit dem Hauptknopf: deckender Grund, oben eine Linie, damit Text dort sichtbar unter eine Kante
+/// läuft und nie halb ausgeblendet wirkt. Bei sehr großer Schrift gibt es ihn nicht: Dann steht derselbe Inhalt am
 /// Ende der Seite und rollt mit.
 struct BottomArea<Content: View>: View {
     @ViewBuilder var content: Content
@@ -604,6 +644,7 @@ struct BottomArea<Content: View>: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Palette.paper)
+            .overlay(alignment: .top) { Hair() }
     }
 }
 

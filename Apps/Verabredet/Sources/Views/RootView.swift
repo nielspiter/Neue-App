@@ -91,6 +91,11 @@ struct RootView: View {
             defaults.set(true, forKey: Prefs.rulesKey)
             circlesSeen = true
         }
+        if defaults.bool(forKey: "shotPhotos") {
+            var me = dating.me
+            me.photoFiles = SampleContent.photoNames.compactMap { UIImage(named: $0)?.pngData() }.compactMap(PhotoStore.save)
+            dating.saveProfile(me)
+        }
         if defaults.bool(forKey: "shotFreeSlot") {
             for plan in dating.myPlans where plan.status == .open { dating.withdraw(planID: plan.id) }
         }
@@ -244,8 +249,7 @@ struct CirclesView: View {
                     Hair()
                     row(people[2], .agreed, T("circles.agreed"), T("circles.agreed.body"))
                 }
-                Mark(text: T("circles.samples")).padding(.top, 14)
-                FootLine(text: T("circles.nobody")).padding(.top, 8)
+                Txt(T("circles.samples") + ". " + T("circles.nobody"), .note, Palette.sub).padding(.top, 14)
             } foot: {
                 Pill(T("circles.start", Cities.city(dating.me.cityID).name)) { dismiss() }
                     .accessibilityIdentifier("circlesDone")

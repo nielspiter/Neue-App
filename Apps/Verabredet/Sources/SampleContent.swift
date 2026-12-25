@@ -140,6 +140,10 @@ enum SampleContent {
     }
 
     #if DEBUG
+    /// Gezeichnete Bilder derselben erfundenen Person für Bildschirmfotos: Selfie, Gesicht und unterwegs.
+    static let selfieName = "foto-beispiel-selfie"
+    static let photoNames = ["foto-beispiel-gesicht", "foto-beispiel-unterwegs"]
+
     /// Heute auf allen Bildschirmfotos: Donnerstag, 28. Januar 2027, 9:41 Uhr.
     static var screenshotNow: Date {
         Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 28, hour: 9, minute: 41)) ?? .now

@@ -20,20 +20,22 @@ struct RequestsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(text: T("tab.mine")) {
-                    if hasMenu(plans, sent) { menu(plans, sent).padding(.trailing, -10) }
+                    if hasMenu(plans, sent) { menu(plans, sent) }
                 }
+                // Einmal für die ganze Seite, wie in der Woche.
+                if showsSamples(plans, sent) { Mark(text: T("week.samples")).padding(.top, 1) }
                 PausedBanner()
                 if plans.isEmpty, sent.isEmpty {
                     NoRequests()
                 } else {
                     if !plans.isEmpty {
-                        Heading(P("mine.yours", plans.count)).padding(.top, 6)
+                        Heading(P("mine.yours", plans.count)).padding(.top, 18)
                         ForEach(plans) { plan in
                             OwnPlanBlock(plan: plan) { shownPerson = $0 }
                                 .padding(.top, plan.id == plans.first?.id ? 10 : 30)
                         }
                     }
-                    if !sent.isEmpty { sentBlock(sent).padding(.top, plans.isEmpty ? 6 : 24) }
+                    if !sent.isEmpty { sentBlock(sent).padding(.top, plans.isEmpty ? 18 : 24) }
                     if plans.isEmpty {
                         Pill(T("meetings.empty.propose"), .second) { nav.showPropose = true }.padding(.top, 24)
                     }
@@ -66,6 +68,11 @@ struct RequestsView: View {
 
     private func applicants(_ plans: [DatePlan]) -> [Person] {
         plans.flatMap { dating.incoming(for: $0.id) }.compactMap { dating.person($0.applicantID) }
+    }
+
+    private func showsSamples(_ plans: [DatePlan], _ sent: [PlanApplication]) -> Bool {
+        let owners = sent.compactMap { dating.plan($0.planID) }.compactMap { dating.person($0.ownerID) }
+        return (applicants(plans) + owners).contains { $0.isSample }
     }
 
     private func canWithdraw(_ application: PlanApplication) -> Bool {
@@ -111,12 +118,8 @@ struct RequestsView: View {
         let plus = core.purchases.hasAccess
         let most = Quota.maxApplications(plus: plus)
         let used = most - dating.applicationsLeft(plus: plus, now: nav.now)
-        let samples = sent.contains { a in dating.plan(a.planID).flatMap { dating.person($0.ownerID) }?.isSample == true }
         return VStack(alignment: .leading, spacing: 0) {
-            FlowLayout(spacing: 8) {
-                Txt(P("mine.sent.title", sent.count), .heading).accessibilityAddTraits(.isHeader)
-                if samples { Mark(text: P("sample.mark", sent.count)).padding(.top, 2) }
-            }
+            Heading(P("mine.sent.title", sent.count))
             ForEach(sent) { application in
                 if let plan = dating.plan(application.planID) {
                     if application.id != sent.first?.id { Hair() }
@@ -207,10 +210,7 @@ private struct OwnPlanBlock: View {
     private func requests(_ incoming: [PlanApplication]) -> some View {
         let pending = incoming.filter { $0.status == .pending }
         return VStack(alignment: .leading, spacing: 0) {
-            FlowLayout(spacing: 8) {
-                Txt(headline(pending), .heading).accessibilityAddTraits(.isHeader)
-                Mark(text: P("sample.mark", incoming.count)).padding(.top, 2)
-            }
+            Heading(headline(pending))
             if pending.count > 1 { Txt(T("mine.accept.note"), .note, Palette.sub).padding(.top, 4) }
             ForEach(incoming) { application in
                 if let person = dating.person(application.applicantID) {

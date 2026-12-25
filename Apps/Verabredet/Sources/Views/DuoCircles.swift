@@ -73,7 +73,8 @@ struct Portrait: View {
     }
 }
 
-/// Zwei große Kreise: das Bild eines Plans. Frei gestrichelt mit „Sie?“, angefragt halb gefüllt, zugesagt voll und näher zusammen.
+/// Zwei Kreise: das Bild eines Plans, in jeder Größe gleich. Frei gestrichelt mit „Sie?“, angefragt bis zur Hälfte gefüllt mit „Sie“,
+/// zugesagt voll und näher zusammen.
 struct DuoCircles: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Fehlt der Dienst in der Umgebung (Begrüßung), steht statt des eigenen Fotos „Sie“.
@@ -82,6 +83,9 @@ struct DuoCircles: View {
     let right: Seat
     let state: PlanState
     var size: CGFloat = 88
+    /// Solange der Platz frei ist: wie weit der eigene Satz schon ist (0 bis 1). Der Kreis füllt sich dabei bis zur Hälfte, bleibt aber
+    /// gestrichelt, denn angefragt ist erst nach dem Senden.
+    var draft: CGFloat = 0
     /// Wird vorgelesen, wenn der Stand nicht daneben als Text steht.
     var spoken = true
 
@@ -96,6 +100,7 @@ struct DuoCircles: View {
             ringed { place }.zIndex(state == .agreed ? 1 : 0)
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: state)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: draft)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityHidden(!spoken)
@@ -154,8 +159,9 @@ struct DuoCircles: View {
         case .free:
             ZStack {
                 Circle().fill(Palette.paper)
+                if draft > 0 { level(0.5 * min(1, draft)) }
                 Circle().strokeBorder(Palette.accent, style: dashes)
-                if showsWord { word(right == .me ? T("circle.you.ask") : "?", Palette.accent) }
+                word(right == .me ? T("circle.you.ask") : "?", Palette.accent)
             }
         case .closed:
             ZStack {
@@ -168,22 +174,24 @@ struct DuoCircles: View {
     private func pending(fill: CGFloat) -> some View {
         ZStack {
             Circle().fill(Palette.paper)
-            Rectangle()
-                .fill(Palette.accent.opacity(fill < 1 ? 0.26 : 1))
-                .frame(height: size * fill)
-                .frame(height: size, alignment: .bottom)
-                .clipShape(Circle())
+            level(fill)
             Circle().strokeBorder(Palette.accent, lineWidth: 2)
             if fill < 1 {
-                if showsWord { word(right == .me ? T("circle.you") : "?", Palette.accent) }
+                word(right == .me ? T("circle.you") : "?", Palette.accent)
             } else {
                 filled(right)
             }
         }
     }
 
-    /// In der kleinen Zeile trägt nur der volle Kreis ein Wort.
-    private var showsWord: Bool { size >= 70 }
+    /// Füllung von unten, wie in der Tagesleiste.
+    private func level(_ fill: CGFloat) -> some View {
+        Rectangle()
+            .fill(Palette.accent.opacity(fill < 1 ? 0.26 : 1))
+            .frame(height: size * fill)
+            .frame(height: size, alignment: .bottom)
+            .clipShape(Circle())
+    }
 
     private var dashes: StrokeStyle { StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5.6, 5.2]) }
 
@@ -198,10 +206,10 @@ struct DuoCircles: View {
     }
 }
 
-/// Der Stand ganz klein in der Tagesleiste: dunkel die andere Person, in Jade mein Platz.
+/// Der Stand klein in der Tagesleiste: dunkel die andere Person, in Jade mein Platz. Füllt sich wie die großen Kreise von unten.
 struct StateDots: View {
     let state: PlanState
-    var height: CGFloat = 10
+    var height: CGFloat = 13
 
     var body: some View {
         HStack(spacing: state == .agreed ? -height * 0.35 : height * 0.12) {
@@ -212,9 +220,9 @@ struct StateDots: View {
                 } else {
                     if state == .applied {
                         Circle().fill(Palette.accent)
-                            .mask(alignment: .leading) { Rectangle().frame(width: height / 2) }
+                            .mask(alignment: .bottom) { Rectangle().frame(height: height / 2) }
                     }
-                    Circle().strokeBorder(Palette.accent, lineWidth: 1.3)
+                    Circle().strokeBorder(Palette.accent, lineWidth: 1.5)
                 }
             }
             .frame(width: height, height: height)

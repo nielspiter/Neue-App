@@ -3,7 +3,7 @@ import StoreKit
 import UserNotifications
 import PhotoCore
 
-/// Einstellungen: offene Zeilen in vier Gruppen. Erklärungen stehen auf der Seite dahinter, rechts steht nur der Stand.
+/// Einstellungen: oben das Aussehen in drei kleinen Bildern, darunter offene Zeilen in vier Gruppen. Erklärungen stehen auf der Seite dahinter, rechts steht nur der Stand.
 struct SettingsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
@@ -21,8 +21,6 @@ struct SettingsView: View {
         let title: String
         let message: String
     }
-
-    private static let appearanceKeys = ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"]
 
     var body: some View {
         ScrollView {
@@ -65,15 +63,9 @@ struct SettingsView: View {
     private var general: some View {
         let blocked = dating.blocked.count
         return VStack(alignment: .leading, spacing: 0) {
-            Menu {
-                Picker(T("settings.appearance"), selection: $appearance) {
-                    ForEach(0..<Self.appearanceKeys.count, id: \.self) { Text(T(Self.appearanceKeys[$0])).tag($0) }
-                }
-            } label: {
-                ListRow(title: T("settings.appearance"), value: T(Self.appearanceKeys[min(max(appearance, 0), 2)]),
-                        symbol: "chevron.up.chevron.down")
-            }
-            .buttonStyle(.plain)
+            Heading(T("settings.appearance")).padding(.top, 6)
+            AppearancePicker(selection: $appearance).padding(.top, 12).padding(.bottom, 16)
+            Hair()
             Menu {
                 Picker(T("settings.language"), selection: $language) {
                     Text(T("settings.language.system")).tag("")
@@ -178,6 +170,72 @@ struct SettingsView: View {
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }
             center.removePendingNotificationRequests(withIdentifiers: ids)
         }
+    }
+}
+
+/// Aussehen wählen: derselbe gezeichnete Park bei Tag, bei Nacht oder halb und halb (wie das iPhone).
+private struct AppearancePicker: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var selection: Int
+
+    /// Reihenfolge = gespeicherter Wert (`Prefs.appearanceKey`).
+    private static let keys = ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"]
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        layout {
+            ForEach(Self.keys.indices, id: \.self) { index in choice(index, big: big) }
+        }
+    }
+
+    private func choice(_ index: Int, big: Bool) -> some View {
+        let on = selection == index
+        let shape = RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous)
+        return Button {
+            Haptics.tick()
+            selection = index
+        } label: {
+            VStack(alignment: big ? .leading : .center, spacing: 8) {
+                picture(index)
+                    .frame(height: big ? 110 : 70)
+                    .clipShape(shape)
+                    .overlay { shape.strokeBorder(on ? Palette.accent : Palette.line, lineWidth: on ? 2.5 : 1) }
+                Txt(T(Self.keys[index]), .note, on ? Palette.accent : Palette.ink, weight: on ? .semibold : .regular,
+                    inset: big ? 40 : Typo.screenWidth * 0.72)
+                    .multilineTextAlignment(big ? .leading : .center)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("settings.appearance") + ": " + T(Self.keys[index]))
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder
+    private func picture(_ index: Int) -> some View {
+        switch index {
+        case 1: park(.day)
+        case 2: park(.night)
+        default:
+            park(.day).overlay {
+                park(.night).mask {
+                    HStack(spacing: 0) {
+                        Color.clear
+                        Color.black
+                    }
+                }
+            }
+        }
+    }
+
+    /// Bewusst ohne `PlaceScene`: Dort wird im dunklen Aussehen jedes Bild zur Nacht.
+    private func park(_ light: DayLight) -> some View {
+        Color.clear
+            .overlay { Image(PlaceMotif.park.imageName(light)).resizable().scaledToFill() }
+            .clipped()
     }
 }
 

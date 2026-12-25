@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 import PhotoCore
 
-/// Ich: oben Name und ein Satz, darunter die zwei Kreise für die ersten zwei Fotos, die drei Sätze als Absatz und offene Zeilen.
+/// Ich: oben die zwei Kreise für die ersten zwei Fotos, darunter der Steckbrief klein, wie andere ihn sehen, dann offene Zeilen.
 /// Name, Stadt, Absicht und Sätze ändert man auf einer Seite („Bearbeiten“). Sprache, Aussehen und Pause stehen in den Einstellungen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
@@ -34,16 +34,16 @@ struct ProfileView: View {
         NavigationStack(path: $nav.mePath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: me.displayName) {
-                        LinkButton(T("me.edit")) { showEdit = true }
+                    PageTitle(text: T("me.edit.title")) {
+                        RoundButton(symbol: "pencil", label: T("me.edit")) { showEdit = true }
                     }
-                    FlowLayout(spacing: 8) {
-                        Txt(me.about, .note, Palette.sub)
-                        if let check = me.verification, me.isVerified(at: nav.now) { VerifiedMark(date: check.checkedAt) }
-                    }
-                    ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 22)
+                    ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 14)
                     missingHints
-                    if !me.paragraph.isEmpty { Txt(me.paragraph).padding(.top, 22) }
+                    Button { showPreview = true } label: { MiniProfile(profile: me, now: nav.now) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("me.preview"))
+                        .accessibilityIdentifier("profilePreview")
+                        .padding(.top, 22)
                     if let message { Txt(message, .note, Palette.warn, weight: .medium).padding(.top, 14) }
                     rows.padding(.top, 12)
                 }
@@ -108,25 +108,25 @@ struct ProfileView: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            row(T("me.preview")) { showPreview = true }
             verifyRow
             adviceRow
             if !plus {
-                row(T("paywall.headline", T("app.name")), value: AppRecipe.sellsPlus ? nil : T("plus.later")) { showPaywall = true }
+                row(T("paywall.headline", T("app.name")), value: AppRecipe.sellsPlus ? nil : T("plus.later"), icon: "plus.circle") { showPaywall = true }
             }
-            row(T("me.settings")) { nav.mePath.append(.settings) }
+            row(T("me.settings"), icon: "gearshape") { nav.mePath.append(.settings) }
         }
     }
 
-    private func row(_ title: String, value: String? = nil, detail: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) { ListRow(title: title, value: value, detail: detail) }.buttonStyle(.plain)
+    private func row(_ title: String, value: String? = nil, detail: String? = nil, icon: String,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) { ListRow(title: title, value: value, detail: detail, icon: icon) }.buttonStyle(.plain)
     }
 
     /// Echtheits-Prüfung: rechts „ab 1 Foto“ oder „echt“, darunter nur dann etwas, wenn es einen Stand gibt.
     private var verifyRow: some View {
         let valid = me.isVerified(at: nav.now)
         let value = me.photoFiles.isEmpty ? T("verify.fromOne") : valid ? T("verified.short") : nil
-        return row(T("verify.title"), value: value, detail: verifyDetail, action: startVerify)
+        return row(T("verify.title"), value: value, detail: verifyDetail, icon: "checkmark.shield", action: startVerify)
             .accessibilityHint(valid ? T("me.verify.again") : "")
     }
 
@@ -147,7 +147,9 @@ struct ProfileView: View {
         if let first = me.advice.first(where: { $0.kind != "ok" }), let index = me.photoFiles.firstIndex(of: first.photoFile) {
             detail = T("advice.box.title", index + 1) + " " + first.advice + " " + first.because
         }
-        return row(T("advice.title"), value: left.map { T("advice.leftInMonth", $0, nav.now.monthLong) }, detail: detail) { startAdvice(left: left) }
+        return row(T("advice.title"), value: left.map { T("advice.leftInMonth", $0, nav.now.monthLong) }, detail: detail, icon: "camera") {
+            startAdvice(left: left)
+        }
     }
 
     // MARK: Abläufe
@@ -157,10 +159,9 @@ struct ProfileView: View {
         if core.wantsImmediateScan {
             core.wantsImmediateScan = false
             #if DEBUG
-            // Gezeichneter Kopf statt eines Fotos: So bleibt erkennbar, dass hier niemand Echtes geprüft wird.
-            let sample = UIImage(named: "mensch-jan")
-            let photos = [sample, sample].compactMap { $0 }
-            let example = CheckJob(mode: .verify, selfie: sample, photos: photos, photoFiles: photos.isEmpty ? [] : ["1", "2"])
+            // Gezeichnete Bilder statt Fotos: So bleibt erkennbar, dass hier niemand Echtes geprüft wird.
+            let photos = SampleContent.photoNames.compactMap { UIImage(named: $0) }
+            let example = CheckJob(mode: .verify, selfie: UIImage(named: SampleContent.selfieName), photos: photos, photoFiles: photos.isEmpty ? [] : ["1", "2"])
             if UserDefaults.standard.bool(forKey: "shotConsent") { asking = example } else { job = example }
             #endif
         }
@@ -475,16 +476,16 @@ struct ProfileEditView: View {
         VStack(spacing: 0) {
             SheetTop { dismiss() }.padding(.top, 8)
             FootPage {
-                Txt(T("me.edit.title"), .title).accessibilityAddTraits(.isHeader)
+                Txt(T("me.edit.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
                 if let hint { Txt(hint).padding(.top, 8) }
                 section(T("edit.name"), note: T("edit.name.footer")) {
-                    TextField(T("edit.name"), text: $profile.firstName)
+                    TextField(T("edit.name"), text: $profile.firstName, prompt: fieldPrompt(T("edit.name")))
                         .textContentType(.givenName)
                         .modifier(FieldBox())
                 }
                 section(T("edit.birth"), note: T("edit.birth.footer")) { birthField }
                 section(T("edit.job")) {
-                    TextField(T("edit.job.placeholder"), text: $profile.job).modifier(FieldBox())
+                    TextField(T("edit.job"), text: $profile.job, prompt: fieldPrompt(T("edit.job.placeholder"))).modifier(FieldBox())
                 }
                 section(T("edit.city"), note: T("edit.city.footer")) {
                     ChipRow {
@@ -502,7 +503,8 @@ struct ProfileEditView: View {
                 }
                 section(T("me.sentences")) {
                     ForEach(0..<3, id: \.self) { index in
-                        TextField(T("me.sentence.placeholder.\(index + 1)"), text: sentence(index), axis: .vertical)
+                        let hint = T("me.sentence.placeholder.\(index + 1)")
+                        TextField(hint, text: sentence(index), prompt: fieldPrompt(hint), axis: .vertical)
                             .lineLimit(1...4)
                             .modifier(FieldBox())
                     }
@@ -614,6 +616,41 @@ struct ProfileEditView: View {
         }
         onSave(clean)
         dismiss()
+    }
+}
+
+/// Der eigene Steckbrief klein, wie er an einem Plan steht: links Sie, rechts der freie Platz, darunter die drei Sätze.
+private struct MiniProfile: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let profile: MyProfile
+    let now: Date
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Txt(T("me.preview"), .note, Palette.accent, weight: .semibold, inset: 100).frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
+                    .accessibilityHidden(true)
+            }
+            layout {
+                DuoCircles(left: .me, right: .nobody, state: .free, size: big ? 88 : 56, spoken: false).padding(.leading, 3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Txt(profile.displayName, .heading, inset: big ? 72 : 200)
+                    Txt(profile.about, .note, Palette.sub, inset: big ? 72 : 200)
+                    if let check = profile.verification, profile.isVerified(at: now) { VerifiedMark(date: check.checkedAt) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !profile.paragraph.isEmpty { Txt(profile.paragraph, .body, inset: 72) }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay { RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1) }
+        .contentShape(RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 

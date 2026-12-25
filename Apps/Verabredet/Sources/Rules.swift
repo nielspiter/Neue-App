@@ -147,6 +147,14 @@ enum ApplicationText {
         starterKeys.contains { clean(T($0)) == clean(text) }
     }
 
+    /// Wie weit der Satz schon ist (0 bis 1), für den Kreis, der sich beim Schreiben füllt. Voll zählt er erst, wenn man ihn senden kann.
+    static func progress(_ text: String) -> CGFloat {
+        let count = clean(text).count
+        guard count > 0 else { return 0 }
+        let part = min(1, CGFloat(count) / 24)
+        return isValid(text) ? part : min(part, 0.8)
+    }
+
     /// Beim Tippen: mehr als 200 Zeichen werden abgeschnitten, kein zweiter Absatz.
     static func limited(_ text: String) -> String {
         String(text.replacingOccurrences(of: "\n", with: " ").prefix(limit))
@@ -301,8 +309,14 @@ enum DayStrip {
         return [this, days(containing: end, calendar: calendar)]
     }
 
-    /// Höchstens zwei Kreispaare je Tag; sind es mehr, eins und dazu „+n“.
-    static func shown(_ count: Int) -> (pairs: Int, more: Int) { count <= 2 ? (count, 0) : (1, count - 1) }
+    /// Je Tag ein Kreispaar, dazu „+n“, wenn mehr ansteht.
+    static func shown(_ count: Int) -> (pairs: Int, more: Int) { count <= 1 ? (max(0, count), 0) : (1, count - 1) }
+
+    /// Welcher Stand für den ganzen Tag steht: zugesagt vor angefragt vor frei vor vergeben.
+    static func lead(_ states: [PlanState]) -> PlanState? {
+        let order: [PlanState] = [.agreed, .applied, .free, .closed]
+        return order.first { states.contains($0) }
+    }
 }
 
 /// Treffen-Begleiter (SOLL.md V3): Rückmelde-Erinnerung 2 Std. nach Beginn, nur auf dem iPhone.
