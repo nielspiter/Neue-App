@@ -1,8 +1,13 @@
 /* Klarilo, pl. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Pokaż wszystkie kroki";
 "after.block" = "Zadzwoń: 116 116 (blokada, Niemcy)";
 "after.block.note" = "Ten numer blokuje karty przez całą dobę. Nie każdy bank w tym uczestniczy; wtedy proszę zadzwonić do swojego banku.";
+"after.click" = "Tylko kliknięte";
 "after.intro" = "To zdarza się wielu osobom, także ostrożnym. Im szybciej Państwo zareagują, tym lepiej.";
+"after.money" = "Pieniądze wysłane";
 "after.offline" = "Ta strona działa też bez internetu i nie liczy się jako pytanie.";
+"after.password" = "Hasło lub PIN podane";
+"after.program" = "Program zainstalowany";
 "after.row" = "Link już otwarty albo zapłacone?";
 "after.step1" = "Pieniądze wysłane albo podane dane karty? Proszę od razu zadzwonić do banku i zablokować kartę oraz bankowość internetową. Numer jest na karcie lub wyciągu, nie w wiadomości.";
 "after.step2" = "Proszę już nie odpowiadać, ale niczego nie usuwać. Proszę zrobić zrzuty ekranu wiadomości, numerów i płatności.";
@@ -10,6 +15,7 @@
 "after.step4" = "Zainstalowany program albo ktoś miał dostęp do urządzenia? Proszę odłączyć je od internetu, usunąć program i poprosić kogoś o pomoc.";
 "after.step5" = "Proszę zgłosić sprawę policji, a potem podać bankowi numer zgłoszenia.";
 "after.title" = "Co można teraz zrobić";
+"after.what" = "Co się stało?";
 "ask.freeLeft" = "Dziś jeszcze %d bezpłatne pytania";
 "ask.freeLeft.none" = "Jutro znowu 3 bezpłatne pytania";
 "ask.freeLeft.one" = "Dziś jeszcze 1 bezpłatne pytanie";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Nie podano, jaka firma dostarcza paczkę.";
 "demo.scam.reason3" = "Wiadomość nie podaje nazwiska ani numeru paczki.";
 "demo.scam.title" = "Proszę nie otwierać linku";
-"demo.scam.todo1" = "Proszę nie odpowiadać i usunąć wiadomość.";
+"demo.scam.todo1" = "Proszę nie odpowiadać i niczego nie dotykać w wiadomości.";
 "demo.scam.todo2" = "Czekają Państwo na paczkę? Proszę sprawdzić bezpośrednio na stronie firmy kurierskiej.";
 "demo.scam.todo3" = "W razie wątpliwości proszę zapytać zaufaną osobę.";
 "emergency.call" = "Zadzwoń: %@";

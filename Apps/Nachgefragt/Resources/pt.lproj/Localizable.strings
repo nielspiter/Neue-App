@@ -1,8 +1,13 @@
 /* Klarilo, pt. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Mostrar todos os passos";
 "after.block" = "Ligar 116 116 (bloqueio, Alemanha)";
 "after.block.note" = "Este número bloqueia cartões a qualquer hora. Nem todos os bancos participam; nesse caso ligue para o seu.";
+"after.click" = "Só cliquei";
 "after.intro" = "Acontece a muita gente, também a pessoas prudentes. Quanto mais depressa agir, melhor.";
+"after.money" = "Enviei dinheiro";
 "after.offline" = "Esta página funciona também sem internet e não conta como pergunta.";
+"after.password" = "Dei uma palavra-passe ou um PIN";
+"after.program" = "Instalei um programa";
 "after.row" = "Já clicou ou pagou?";
 "after.step1" = "Enviou dinheiro ou introduziu dados do cartão? Ligue já para o seu banco e peça para bloquear o cartão e o acesso online. O número está no cartão ou no extrato, não na mensagem.";
 "after.step2" = "Não responda mais, mas não apague nada. Faça capturas de ecrã das mensagens, números e pagamentos.";
@@ -10,6 +15,7 @@
 "after.step4" = "Instalou um programa ou alguém teve acesso ao seu dispositivo? Desligue-o da internet, apague o programa e peça ajuda.";
 "after.step5" = "Apresente queixa à polícia. Depois dê o número da queixa ao seu banco.";
 "after.title" = "O que pode fazer agora";
+"after.what" = "O que aconteceu?";
 "ask.freeLeft" = "Hoje ainda %d perguntas grátis";
 "ask.freeLeft.none" = "Amanhã há de novo 3 perguntas grátis";
 "ask.freeLeft.one" = "Hoje ainda 1 pergunta grátis";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Não diz que empresa traz a encomenda.";
 "demo.scam.reason3" = "A mensagem não traz o seu nome nem um número de encomenda.";
 "demo.scam.title" = "Não toque na ligação";
-"demo.scam.todo1" = "Não responda e apague a mensagem.";
+"demo.scam.todo1" = "Não responda e não toque em nada na mensagem.";
 "demo.scam.todo2" = "Está à espera de uma encomenda? Veja diretamente no site da transportadora.";
 "demo.scam.todo3" = "Se tiver dúvidas, pergunte a alguém de confiança.";
 "emergency.call" = "Ligar %@";

@@ -1,8 +1,13 @@
 /* Klarilo, es. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Ver todos los pasos";
 "after.block" = "Llamar al 116 116 (bloqueo, Alemania)";
 "after.block.note" = "Este número bloquea tarjetas a cualquier hora. No todos los bancos participan; en ese caso llame al suyo.";
+"after.click" = "Solo he hecho clic";
 "after.intro" = "Le pasa a mucha gente, también a la prudente. Cuanto antes actúe, mejor.";
+"after.money" = "He enviado dinero";
 "after.offline" = "Esta página funciona también sin internet y no cuenta como pregunta.";
+"after.password" = "He dado una contraseña o un PIN";
+"after.program" = "He instalado un programa";
 "after.row" = "¿Ya ha hecho clic o pagado?";
 "after.step1" = "¿Ha enviado dinero o introducido datos de la tarjeta? Llame enseguida a su banco y pida bloquear la tarjeta y la banca en línea. El número está en su tarjeta o en el extracto, no en el mensaje.";
 "after.step2" = "No responda más, pero no borre nada. Haga capturas de los mensajes, números y pagos.";
@@ -10,6 +15,7 @@
 "after.step4" = "¿Ha instalado un programa o alguien ha entrado en su dispositivo? Desconéctelo de internet, borre el programa y pida ayuda.";
 "after.step5" = "Denúncielo a la policía. Después dé el número de la denuncia a su banco.";
 "after.title" = "Qué puede hacer ahora";
+"after.what" = "¿Qué ha pasado?";
 "ask.freeLeft" = "Hoy quedan %d preguntas gratis";
 "ask.freeLeft.none" = "Mañana habrá otra vez 3 preguntas gratis";
 "ask.freeLeft.one" = "Hoy queda 1 pregunta gratis";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "No dice qué empresa trae el paquete.";
 "demo.scam.reason3" = "El mensaje no da su nombre ni un número de envío.";
 "demo.scam.title" = "No toque el enlace";
-"demo.scam.todo1" = "No responda y borre el mensaje.";
+"demo.scam.todo1" = "No responda y no toque nada en el mensaje.";
 "demo.scam.todo2" = "¿Espera un paquete? Mírelo directamente en la página de la empresa de envíos.";
 "demo.scam.todo3" = "Si tiene dudas, pregunte a alguien de confianza.";
 "emergency.call" = "Llamar al %@";

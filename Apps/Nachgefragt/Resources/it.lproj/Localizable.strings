@@ -1,8 +1,13 @@
 /* Klarilo, it. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Mostra tutti i passi";
 "after.block" = "Chiamare il 116 116 (blocco, Germania)";
 "after.block.note" = "Questo numero blocca le carte a ogni ora. Non tutte le banche aderiscono; in tal caso chiami la sua.";
+"after.click" = "Ho solo cliccato";
 "after.intro" = "Succede a molte persone, anche prudenti. Prima agisce, meglio è.";
+"after.money" = "Ho inviato denaro";
 "after.offline" = "Questa pagina funziona anche senza internet e non conta come domanda.";
+"after.password" = "Ho dato una password o un PIN";
+"after.program" = "Ho installato un programma";
 "after.row" = "Ha già cliccato o pagato?";
 "after.step1" = "Ha inviato denaro o inserito i dati della carta? Chiami subito la banca e faccia bloccare la carta e l’accesso online. Il numero è sulla carta o sull’estratto conto, non nel messaggio.";
 "after.step2" = "Non risponda più, ma non cancelli nulla. Faccia screenshot di messaggi, numeri e pagamenti.";
@@ -10,6 +15,7 @@
 "after.step4" = "Ha installato un programma o qualcuno ha avuto accesso al dispositivo? Lo scolleghi da internet, elimini il programma e si faccia aiutare.";
 "after.step5" = "Faccia denuncia alla polizia. Poi dia il numero della denuncia alla banca.";
 "after.title" = "Che cosa può fare ora";
+"after.what" = "Che cosa è successo?";
 "ask.freeLeft" = "Oggi ancora %d domande gratuite";
 "ask.freeLeft.none" = "Domani di nuovo 3 domande gratuite";
 "ask.freeLeft.one" = "Oggi ancora 1 domanda gratuita";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Non c’è scritto quale azienda consegna il pacco.";
 "demo.scam.reason3" = "Il messaggio non riporta né il suo nome né un numero di spedizione.";
 "demo.scam.title" = "Non tocchi il link";
-"demo.scam.todo1" = "Non risponda ed elimini il messaggio.";
+"demo.scam.todo1" = "Non risponda e non tocchi nulla nel messaggio.";
 "demo.scam.todo2" = "Aspetta un pacco? Controlli direttamente sul sito del corriere.";
 "demo.scam.todo3" = "Se ha dubbi, chieda a una persona di cui si fida.";
 "emergency.call" = "Chiamare il %@";

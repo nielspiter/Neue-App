@@ -1,8 +1,13 @@
 /* Klarilo, nl. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Alle stappen tonen";
 "after.block" = "Duits blokkeernummer 116 116 bellen";
 "after.block.note" = "Dit nummer blokkeert dag en nacht kaarten. Niet elke bank doet mee; bel dan uw eigen bank.";
+"after.click" = "Alleen geklikt";
 "after.intro" = "Dit overkomt veel mensen, ook voorzichtige. Hoe sneller u iets doet, hoe beter.";
+"after.money" = "Geld overgemaakt";
 "after.offline" = "Deze pagina werkt ook zonder internet en telt niet als vraag.";
+"after.password" = "Wachtwoord of pincode gegeven";
+"after.program" = "Programma geïnstalleerd";
 "after.row" = "Al geklikt of betaald?";
 "after.step1" = "Geld overgemaakt of kaartgegevens ingevuld? Bel meteen uw bank en laat uw kaart en internetbankieren blokkeren. Het nummer staat op uw kaart of bankafschrift, niet in het bericht.";
 "after.step2" = "Reageer niet meer, maar wis niets. Maak schermafbeeldingen van berichten, nummers en betalingen.";
@@ -10,6 +15,7 @@
 "after.step4" = "Een programma geïnstalleerd, of had iemand toegang tot uw apparaat? Haal het van het internet, verwijder het programma en vraag iemand om hulp.";
 "after.step5" = "Doe aangifte bij de politie. Geef daarna het aangiftenummer aan uw bank.";
 "after.title" = "Dit kunt u nu doen";
+"after.what" = "Wat is er gebeurd?";
 "ask.freeLeft" = "Vandaag nog %d gratis vragen";
 "ask.freeLeft.none" = "Morgen weer 3 gratis vragen";
 "ask.freeLeft.one" = "Vandaag nog 1 gratis vraag";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Er staat niet bij welk bedrijf het pakket brengt.";
 "demo.scam.reason3" = "Het bericht noemt geen naam en geen pakketnummer.";
 "demo.scam.title" = "Tik niet op de link";
-"demo.scam.todo1" = "Antwoord niet en wis het bericht.";
+"demo.scam.todo1" = "Antwoord niet en tik niets aan.";
 "demo.scam.todo2" = "Verwacht u een pakket? Kijk direct op de website van de bezorgdienst.";
 "demo.scam.todo3" = "Twijfelt u, vraag het dan aan iemand die u vertrouwt.";
 "emergency.call" = "%@ bellen";

@@ -44,7 +44,7 @@ Offene Punkte:
 ## Sicherheit und eigener Nutzen (24.12.2026)
 
 - **Kein allgemeiner Chat** (Apple 4.3): Antworten mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
-  festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet, Schicken an die Vertrauensperson ohne Betrüger-Link.
+  festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet (erst „Was ist passiert?“, dann nur die passenden Schritte, alle bleiben erreichbar), Schicken an die Vertrauensperson ohne Betrüger-Link.
 - **Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, Krisentelefon des Landes vor Zustimmung, Bezahlseite und Tagesgrenze.
 - **Nummern** (Stand Dezember 2026, vor jeder Veröffentlichung prüfen): DE 116 123, AT 142, CH 143, GB/IE 116 123, US/CA 988, FR 3114, ES 024,
   IT 02 2327 2327, PT 1411, NL 0800 0113, BE 1813 / 0800 32 123, PL 800 70 2222, BR 188, AU 13 11 14, NZ 1737; sonst findahelpline.com.

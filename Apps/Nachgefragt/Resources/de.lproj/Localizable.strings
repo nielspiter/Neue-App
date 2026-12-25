@@ -1,8 +1,13 @@
 /* Klarilo, de. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Alle Schritte zeigen";
 "after.block" = "Sperr-Notruf 116 116 anrufen";
 "after.block.note" = "Der Sperr-Notruf sperrt Karten rund um die Uhr. Nicht jede Bank macht mit; dann hilft die Nummer Ihrer Bank.";
+"after.click" = "Nur geklickt";
 "after.intro" = "Das passiert vielen, auch vorsichtigen Menschen. Je schneller Sie handeln, desto besser.";
+"after.money" = "Geld überwiesen";
 "after.offline" = "Diese Seite geht auch ohne Internet und zählt nicht als Frage.";
+"after.password" = "Passwort oder PIN genannt";
+"after.program" = "Programm installiert";
 "after.row" = "Schon geklickt oder bezahlt?";
 "after.step1" = "Geld überwiesen oder Kartendaten eingegeben? Rufen Sie sofort Ihre Bank an und lassen Sie Karte und Online-Banking sperren. Die Nummer steht auf Ihrer Karte oder auf dem Kontoauszug, nicht in der Nachricht.";
 "after.step2" = "Antworten Sie nicht mehr, aber löschen Sie nichts. Machen Sie Bildschirmfotos von Nachrichten, Nummern und Zahlungen.";
@@ -10,6 +15,7 @@
 "after.step4" = "Ein Programm installiert, oder jemand hatte Zugriff auf Ihr Gerät? Trennen Sie es vom Internet, löschen Sie das Programm und lassen Sie sich dabei helfen.";
 "after.step5" = "Erstatten Sie Anzeige bei der Polizei. Geben Sie das Aktenzeichen danach Ihrer Bank.";
 "after.title" = "Das können Sie jetzt tun";
+"after.what" = "Was ist passiert?";
 "ask.freeLeft" = "Heute noch %d Fragen gratis";
 "ask.freeLeft.none" = "Morgen gibt es wieder 3 Fragen gratis";
 "ask.freeLeft.one" = "Heute noch 1 Frage gratis";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Es steht nicht da, welche Firma das Paket bringt.";
 "demo.scam.reason3" = "Die Nachricht nennt weder Ihren Namen noch eine Paketnummer.";
 "demo.scam.title" = "Tippen Sie nicht auf den Link";
-"demo.scam.todo1" = "Antworten Sie nicht und löschen Sie die Nachricht.";
+"demo.scam.todo1" = "Antworten Sie nicht und tippen Sie nichts an.";
 "demo.scam.todo2" = "Warten Sie auf ein Paket? Schauen Sie direkt auf der Seite des Paketdienstes nach.";
 "demo.scam.todo3" = "Wenn Sie unsicher sind, fragen Sie jemanden, dem Sie vertrauen.";
 "emergency.call" = "%@ anrufen";

@@ -1,8 +1,13 @@
 /* Klarilo, fr. Erzeugt von texte/texte.py, dort ändern. */
+"after.all" = "Voir toutes les étapes";
 "after.block" = "Appeler le 116 116 (blocage, Allemagne)";
 "after.block.note" = "Ce numéro bloque les cartes jour et nuit. Toutes les banques n’y participent pas ; dans ce cas, appelez votre banque.";
+"after.click" = "J’ai seulement cliqué";
 "after.intro" = "Cela arrive à beaucoup de gens, même prudents. Plus vous agissez vite, mieux c’est.";
+"after.money" = "J’ai envoyé de l’argent";
 "after.offline" = "Cette page marche aussi sans Internet et ne compte pas comme une question.";
+"after.password" = "J’ai donné un mot de passe ou un code";
+"after.program" = "J’ai installé un programme";
 "after.row" = "Déjà cliqué ou payé ?";
 "after.step1" = "Argent envoyé ou données de carte saisies ? Appelez tout de suite votre banque et faites bloquer la carte et la banque en ligne. Le numéro est sur votre carte ou votre relevé, pas dans le message.";
 "after.step2" = "Ne répondez plus, mais n’effacez rien. Faites des captures d’écran des messages, des numéros et des paiements.";
@@ -10,6 +15,7 @@
 "after.step4" = "Un programme installé, ou quelqu’un a eu accès à votre appareil ? Coupez Internet, supprimez le programme et faites-vous aider.";
 "after.step5" = "Portez plainte à la police. Donnez ensuite le numéro du dossier à votre banque.";
 "after.title" = "Ce que vous pouvez faire";
+"after.what" = "Que s’est-il passé ?";
 "ask.freeLeft" = "Encore %d questions gratuites aujourd’hui";
 "ask.freeLeft.none" = "Demain, de nouveau 3 questions gratuites";
 "ask.freeLeft.one" = "Encore 1 question gratuite aujourd’hui";
@@ -110,7 +116,7 @@
 "demo.scam.reason2" = "Le nom du transporteur n’est pas indiqué.";
 "demo.scam.reason3" = "Le message ne donne ni votre nom ni un numéro de colis.";
 "demo.scam.title" = "Ne touchez pas le lien";
-"demo.scam.todo1" = "Ne répondez pas et supprimez le message.";
+"demo.scam.todo1" = "Ne répondez pas et ne touchez à rien dans le message.";
 "demo.scam.todo2" = "Vous attendez un colis ? Regardez directement sur le site du transporteur.";
 "demo.scam.todo3" = "En cas de doute, demandez à une personne de confiance.";
 "emergency.call" = "Appeler le %@";

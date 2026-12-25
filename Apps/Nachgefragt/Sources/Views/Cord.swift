@@ -364,6 +364,9 @@ struct KnotCord: View, Animatable {
     /// Bis zu welcher Höhe (Entwurfsmaß) gezeichnet wird.
     var depth: CGFloat = 476
     var endBead: CGFloat = 25
+    /// Die Schnur kommt hinter Kameraaussparung oder Dynamic Island hervor, statt über die Mobilfunkanzeige zu laufen. Ohne Aussparung
+    /// steht dort die Uhr; dann kommt sie rechts daneben ins Bild.
+    var entersCentered = true
 
     var animatableData: Double {
         get { pull }
@@ -377,7 +380,8 @@ struct KnotCord: View, Animatable {
     ]
 
     private var points: [CGPoint] {
-        let all = Self.shape + [(196, 330 + (depth - 330) * 0.45), (196, depth)]
+        let entry: [(CGFloat, CGFloat)] = entersCentered ? [(204, -80), (228, 40), (234, 110)] : Array(Self.shape.prefix(3))
+        let all: [(CGFloat, CGFloat)] = entry + Array(Self.shape.dropFirst(3)) + [(196, 330 + (depth - 330) * 0.45), (196, depth)]
         return all.enumerated().map { index, item in
             // Gerade gezogen liegen alle Punkte auf einer Linie, gleichmäßig verteilt.
             let share = CGFloat(index) / CGFloat(all.count - 1)

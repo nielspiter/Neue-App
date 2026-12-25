@@ -10,6 +10,9 @@ light
 03-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES
 04-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
 04b-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
+04c-geld-ueberwiesen -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened money
+04d-nur-geklickt -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened click
+04e-gross-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -prefs.textSize largest
 05-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
 05b-suche -shotStage 2 -seedDemo YES -startTab notes -shotSearch YES
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

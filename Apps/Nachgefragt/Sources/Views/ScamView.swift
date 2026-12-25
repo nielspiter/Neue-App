@@ -264,43 +264,65 @@ struct ScamView: View {
     }
 }
 
-/// „Schon geklickt oder bezahlt?“: die nächsten Schritte, fest in der App. Funktioniert ohne Internet, ohne KI und kostet keine Frage.
-/// Reihenfolge nach Verbraucherzentrale: sperren, sichern, anzeigen, der Bank schriftlich melden.
+/// Was passiert ist, und welche der festen Schritte dazu gehören. Reihenfolge nach Verbraucherzentrale: sperren, sichern, anzeigen.
+enum Aftermath: String, CaseIterable {
+    case money, password, program, click, all
+
+    /// Die vier Antworten auf „Was ist passiert?“; `all` zeigt jeden Schritt.
+    static let answers: [Aftermath] = [.money, .password, .program, .click]
+
+    var title: String { T(self == .all ? "after.title" : "after.\(rawValue)") }
+
+    var symbol: String {
+        switch self {
+        case .money: return "creditcard"
+        case .password: return "key"
+        case .program: return "arrow.down.circle"
+        case .click: return "hand.tap"
+        case .all: return "list.number"
+        }
+    }
+
+    /// Schlüssel der Schritte. Bei PIN und Fernzugriff ist oft auch das Konto in Gefahr, darum steht dort der Schritt mit der Bank dabei.
+    var steps: [String] {
+        switch self {
+        case .money: return ["after.step1", "after.step2", "after.step5"]
+        case .password: return ["after.step3", "after.step1", "after.step2", "after.step5"]
+        case .program: return ["after.step4", "after.step1", "after.step2", "after.step5"]
+        case .click: return ["after.step2"]
+        case .all: return ["after.step1", "after.step2", "after.step3", "after.step4", "after.step5"]
+        }
+    }
+
+    /// Nur geklickt: Dafür muss niemand seine Karte sperren.
+    var needsBlocking: Bool { self != .click }
+}
+
+/// „Schon geklickt oder bezahlt?“: erst die Frage, was passiert ist, dann nur die passenden Schritte, der Anruf ganz oben. Alles fest in der
+/// App: funktioniert ohne Internet, ohne KI und kostet keine Frage. „Alle Schritte zeigen“ steht auf beiden Seiten.
 struct AftermathSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(Prefs.trustedName) private var trustedName = ""
     @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
+    @State private var chosen: Aftermath?
 
     var body: some View {
-        let person = TrustedPerson(name: trustedName, phone: trustedPhone)
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Look.gap) {
-                    Text(T("after.title"))
-                        .font(Look.screenTitle)
-                        .foregroundStyle(Look.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("after.intro"))
-                        .font(Look.lead)
-                        .foregroundStyle(Look.ink)
-                    NumberedList([T("after.step1"), T("after.step2"), T("after.step3"), T("after.step4"), T("after.step5")])
-                    // Sperr-Notruf 116 116: gibt es so nur in Deutschland; nicht jede Bank nimmt teil.
-                    if Locale.current.region?.identifier == "DE" {
-                        CallButton(title: T("after.block"), url: URL(string: "tel:116116"))
-                        Text(T("after.block.note"))
-                            .smallText()
-                            .foregroundStyle(Look.mute)
-                    }
-                    if let call = person.callURL {
-                        CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined)
-                    }
+                    if let chosen { help(chosen) } else { question }
                     Text(T("after.offline"))
                         .smallText()
                         .foregroundStyle(Look.mute)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Look.gutter)
             }
+            // Nach der Antwort beginnt die Seite wieder oben.
+            .id(chosen)
             .fixedFoot {
                 Button(T("common.close")) { dismiss() }
                     .buttonStyle(.wordOutlined)
@@ -309,5 +331,90 @@ struct AftermathSheet: View {
             }
         }
         .background(Look.paper.ignoresSafeArea())
+        .onAppear { if let shot = ScreenshotSupport.aftermath { chosen = shot } }
+    }
+
+    // MARK: Frage
+
+    @ViewBuilder
+    private var question: some View {
+        heading(T("after.what"))
+        Text(T("after.intro"))
+            .font(Look.lead)
+            .foregroundStyle(Look.ink)
+        VStack(spacing: 10) {
+            ForEach(Aftermath.answers, id: \.self) { answer in
+                Button { choose(answer) } label: { answerLabel(answer) }.buttonStyle(.plain)
+            }
+        }
+        .padding(.top, 4)
+        allSteps
+    }
+
+    private func answerLabel(_ answer: Aftermath) -> some View {
+        HStack(spacing: 14) {
+            // Bei sehr großer Schrift gehört die Breite dem Wort.
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: answer.symbol).font(Look.sectionTitle).frame(minWidth: 36).accessibilityHidden(true)
+            }
+            Text(answer.title)
+                .font(Look.rowTitle)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").smallText().foregroundStyle(Look.mute).accessibilityHidden(true)
+        }
+        .foregroundStyle(Look.ink)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .frame(minHeight: 78)
+        .background(Look.card, in: RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+        .contentShape(Rectangle())
+    }
+
+    private var allSteps: some View {
+        ActionRow(symbol: Aftermath.all.symbol, title: T("after.all"), showsLine: false) { choose(.all) }
+    }
+
+    // MARK: Hilfe
+
+    @ViewBuilder
+    private func help(_ chosen: Aftermath) -> some View {
+        Button { choose(nil) } label: { PillLabel(title: T("common.back"), symbol: "chevron.left") }
+            .buttonStyle(.plain)
+        heading(chosen.title)
+        calls(chosen)
+        NumberedList(chosen.steps.map { T($0) })
+        if chosen != .all { allSteps }
+    }
+
+    /// Wen man jetzt anruft: zuerst der Sperr-Notruf, dann die Vertrauensperson. Genau ein Knopf ist kräftig.
+    @ViewBuilder
+    private func calls(_ chosen: Aftermath) -> some View {
+        // Sperr-Notruf 116 116: gibt es so nur in Deutschland; nicht jede Bank nimmt teil.
+        let blocks = chosen.needsBlocking && Locale.current.region?.identifier == "DE"
+        if blocks {
+            CallButton(title: T("after.block"), url: URL(string: "tel:116116"), showsPhone: true)
+            Text(T("after.block.note"))
+                .smallText()
+                .foregroundStyle(Look.mute)
+        }
+        let person = TrustedPerson(name: trustedName, phone: trustedPhone)
+        if let call = person.callURL {
+            CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: blocks ? .outlined : .filled)
+        }
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title)
+            .font(Look.screenTitle)
+            .foregroundStyle(Look.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func choose(_ new: Aftermath?) {
+        Haptics.tap()
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { chosen = new }
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 }

@@ -75,7 +75,7 @@ mode "scam" (the reader asks whether a message, call, letter or website is a fra
 - verdict: "caution" if there are clear fraud signs (urgent pressure, link to "verify" data, request for codes/PIN/TAN, gift cards, crypto, unknown number claiming to be a child or grandchild ("Hallo Mama/Papa"), bank, police or a computer company asking for money, passwords or remote access, parcel fee by SMS link, prize you never entered); "unclear" if you cannot tell or cannot read the message; "likely_harmless" only if nothing points to fraud. If in doubt between two, take the stricter one. Never say "safe" or "genuine" with certainty.
 - title names the message; short_answer explains the verdict in at most 2 sentences. steps: [].
 - reasons: up to 3 short concrete reasons you actually see.
-- what_to_do: 2 to 4 steps (e.g. "Nicht auf den Link tippen", "Bank selbst über die Nummer auf der Karte anrufen", "Bildschirmfoto machen, dann die Nachricht löschen", "Mit einer Vertrauensperson sprechen"). Never ask the reader to reply to the sender or to call a number from the message.
+- what_to_do: 2 to 4 steps (e.g. "Nicht auf den Link tippen", "Bank selbst über die Nummer auf der Karte anrufen", "Nicht antworten und nichts löschen", "Bildschirmfoto machen", "Mit einer Vertrauensperson sprechen"). Never tell the reader to delete the message, a number or a payment: they are evidence for the bank and the police. Never ask the reader to reply to the sender or to call a number from the message.
 - careful_topic is "none" unless there is an emergency or a crisis.
 - For mode "question" set scam.verdict "none" and empty lists.
 

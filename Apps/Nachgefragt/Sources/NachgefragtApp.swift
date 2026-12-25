@@ -94,6 +94,8 @@ enum ScreenshotSupport {
     /// `-shotReport YES`, `-shotAftermath YES`, `-shotCrisis YES`: diese Seiten öffnen bzw. zeigen.
     static var showsReport: Bool { UserDefaults.standard.bool(forKey: "shotReport") }
     static var showsAftermath: Bool { UserDefaults.standard.bool(forKey: "shotAftermath") }
+    /// `-shotHappened money|password|program|click|all`: das Hilfeblatt gleich mit dieser Antwort.
+    static var aftermath: Aftermath? { UserDefaults.standard.string(forKey: "shotHappened").flatMap(Aftermath.init(rawValue:)) }
     static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
     /// `-shotPart step.1`: dieses Stück der Antwort als „wird gerade vorgelesen“ markieren.
     static var readPart: String? { UserDefaults.standard.string(forKey: "shotPart") }

@@ -63,7 +63,7 @@ struct AskView: View {
         }
         .padding(.horizontal, Look.gutter)
         .padding(.top, 8)
-        .padding(.bottom, 14)
+        .padding(.bottom, isLarge ? 30 : 14)
         .frame(minHeight: height, alignment: .top)
     }
 
@@ -82,7 +82,7 @@ struct AskView: View {
     /// Das Fragezeichen nimmt, was neben Überschrift und Knöpfen frei ist; auf kleinen iPhones wird es kleiner.
     private func markScale(height: CGFloat) -> CGFloat {
         if showsCrisis || asker.errorMessage != nil || speech.needsNotice { return 0.42 }
-        let others: CGFloat = isLarge ? 510 : 416
+        let others: CGFloat = isLarge ? 526 : 416
         // 416 rechnet mit zwei Zeilen Überschrift (rund 96 Punkte); steht mehr da, wird das Zeichen kleiner statt die Zeile unten verdeckt.
         let extra = isLarge ? 0 : max(0, headHeight - 100)
         return min(max((height - others - extra) / 292, 0.42), 1.08)

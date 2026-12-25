@@ -429,6 +429,20 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
     }
 
+    /// Hilfeblatt: Kein Schritt geht verloren, und nirgends rät die App, die Nachricht zu löschen.
+    func testAftermathKeepsEveryStep() {
+        let every = (1...5).map { "after.step\($0)" }
+        XCTAssertEqual(Aftermath.all.steps, every)
+        XCTAssertEqual(Set(Aftermath.answers.flatMap(\.steps)), Set(every), "Jeder Schritt gehört zu mindestens einer Antwort")
+        XCTAssertEqual(Aftermath.answers.count, 4)
+        for answer in Aftermath.answers {
+            XCTAssertTrue(answer.steps.contains("after.step2"), "Beweise sichern gilt immer: \(answer)")
+            XCTAssertFalse(answer.title.hasPrefix("after."), "Text fehlt: \(answer)")
+        }
+        XCTAssertEqual(Aftermath.money.steps.first, "after.step1", "Bei Geld zuerst die Bank")
+        XCTAssertFalse(Aftermath.click.needsBlocking)
+    }
+
     func testTranscriptKeepsWordsAfterAPause() {
         var collector = TranscriptCollector()
         collector.add("Wie stelle")

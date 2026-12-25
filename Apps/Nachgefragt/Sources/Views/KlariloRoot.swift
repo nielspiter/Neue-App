@@ -63,7 +63,7 @@ struct WelcomePage: View {
             let scale = min(max(free / 502, 0.44), 1.05)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    KnotCord(pull: pull, scale: scale)
+                    KnotCord(pull: pull, scale: scale, entersCentered: top > 30)
                         .padding(.top, -(KnotCord.overhang * scale + top))
                         .frame(maxWidth: .infinity)
                     Spacer(minLength: 22)
