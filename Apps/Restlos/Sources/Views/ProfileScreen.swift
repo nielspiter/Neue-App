@@ -40,7 +40,7 @@ struct ProfileScreen: View {
     // MARK: Immer da
 
     private var staplesSection: some View {
-        let words = Kante.zeilen(Staples.parse(staples), groesse: wordSize, platz: Kante.breite - 2 * Kante.rand)
+        let words = Kante.zeilen(Staples.parse(staples), groesse: wordSize, platz: Kante.breite - 2 * Kante.rand - 24)
         return Section {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
@@ -93,8 +93,10 @@ struct ProfileScreen: View {
             .tint(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.5, alpha: 1) : UIColor(red: 0.063, green: 0.071, blue: 0.09, alpha: 1) }))
             .onChange(of: reminder) { _, on in setReminder(on) }
         } header: {
-            Text(T("profile.kitchen"))
+            Text(T("profile.kitchen")).listRowInsets(EdgeInsets(top: 0, leading: Kante.rand, bottom: 0, trailing: Kante.rand))
         }
+        // Gleicher Rand wie „Immer da“ darüber.
+        .listRowInsets(EdgeInsets(top: 8, leading: Kante.rand, bottom: 8, trailing: Kante.rand))
         .listRowBackground(Kante.grund)
     }
 
@@ -130,12 +132,12 @@ struct ProfileScreen: View {
                 ))
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 5) {
                 Text(T("profile.row.allergies")).foregroundStyle(Kante.tinte)
                 Spacer(minLength: 0)
                 Text(allergies.isEmpty ? T("q.allergies.none") : allergies.map { T("q.allergies.\($0)") }.joined(separator: ", "))
                     .multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.medium)).accessibilityHidden(true)
             }
             .foregroundStyle(Kante.grau)
             .frame(minHeight: 44)
@@ -167,8 +169,9 @@ struct ProfileScreen: View {
             }
             .disabled(pantryItems.isEmpty && savedRecipes.isEmpty)
         } footer: {
-            Text(T("export.footer"))
+            Text(T("export.footer")).listRowInsets(EdgeInsets(top: 8, leading: Kante.rand, bottom: 8, trailing: Kante.rand))
         }
+        .listRowInsets(EdgeInsets(top: 8, leading: Kante.rand, bottom: 8, trailing: Kante.rand))
         .listRowBackground(Kante.grund)
     }
 

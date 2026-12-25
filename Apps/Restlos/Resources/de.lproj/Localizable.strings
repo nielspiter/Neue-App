@@ -92,7 +92,7 @@
 "scan.tip.1" = "Tür ganz auf, alles im Bild";
 "scan.tip.2" = "Auch Vorratsschrank, Arbeitsplatte oder Kassenzettel geht";
 "scan.tip.3" = "Gutes Licht hilft beim Erkennen";
-"scan.describe" = "Noch etwas da, das man nicht sieht? (optional)";
+"scan.describe" = "Was sieht man nicht? (optional)";
 "scan.step.1" = "Schaue, was da ist …";
 "scan.step.2" = "Schaue, was zuerst weg muss …";
 "scan.step.3" = "Suche Rezepte dafür …";
@@ -168,7 +168,7 @@
 "recipe.easy" = "einfach";
 "recipe.medium" = "mittel";
 "recipe.hard" = "anspruchsvoll";
-"recipe.missing" = "%@ fehlen";
+"recipe.missing" = "es fehlen: %@";
 "recipe.youHave" = "Du hast";
 "recipe.toBuy" = "Fehlt noch";
 "recipe.steps" = "%d Schritte";
@@ -190,7 +190,7 @@
 "recipe.kcal.unknown" = "kcal unbekannt";
 "recipe.dietWarn" = "Passt nicht zu deiner Ernährung: %@";
 "recipe.servings.one" = "1 Portion";
-"recipe.missing.one" = "%@ fehlt";
+"recipe.missing.one" = "es fehlt: %@";
 "recipe.allThere" = "alles da";
 "recipe.expiredMeat" = "Nicht mehr verwenden: %@. „Zu verbrauchen bis“ ist vorbei.";
 "recipe.notSafe" = "Passt nicht zu deinen Angaben zu Ernährung oder Allergie.";
@@ -231,7 +231,7 @@
 "shopping.added" = "Aufgeschrieben: %@";
 
 /* Bilanz */
-"balance.title" = "%1$d gegessen, %2$d weggeworfen";
+"balance.title" = "%1$d gegessen, %2$d\U00A0weggeworfen";
 "balance.none" = "Diese Woche ist noch nichts weg";
 "balance.week" = "Diese Woche";
 "balance.week.value" = "Diese Woche, gerettet ca. %@ (geschätzt)";
@@ -265,7 +265,7 @@
 "badge.streak_3.d" = "3 Tage am Stück Reste verkocht";
 
 /* Bezahlseite */
-"paywall.headline" = "Jeden Abend wissen, was weg muss";
+"paywall.headline" = "Jeden Abend wissen, was weg\U00A0muss";
 "paywall.b.scans" = "Unbegrenzt Fotos vom Kühlschrank, jedes mit drei passenden Rezepten.";
 "paywall.free" = "Gratis bleiben %d Fotos, Kühlschrank, Kochmodus, Einkauf und Bilanz.";
 "paywall.example.word" = "Reis vom Vortag";

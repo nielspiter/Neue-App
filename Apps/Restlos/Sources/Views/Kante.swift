@@ -53,8 +53,8 @@ struct KippWort: View {
             wort.foregroundStyle(Kante.tinte).mask { maske(rechts: false) }
             wort.foregroundStyle(Color.white).mask { maske(rechts: true) }.accessibilityHidden(true)
         }
-        // Die Grundlinie steht knapp über dem Brett, Unterlängen bleiben frei.
-        .padding(.bottom, -0.1 * groesse)
+        // Gekippt ragt das Wort übers Brett. Gerade steht es darüber, sonst schnitte das Brett Unterlängen ab.
+        .padding(.bottom, grad == 0 ? 0 : -0.1 * groesse)
         .zIndex(1)
         .onAppear {
             guard !liegt else { return }

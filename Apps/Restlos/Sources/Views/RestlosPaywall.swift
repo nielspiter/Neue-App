@@ -137,7 +137,9 @@ struct RestlosPaywall: View {
                 Titel(text: T("paywall.headline"), size: 28).padding(.leading, Kante.rand).padding(.trailing, rot + 8).padding(.top, 16)
             } else {
                 HStack(alignment: .top, spacing: 0) {
-                    Titel(text: T("paywall.headline"), size: 30).padding(.trailing, 8)
+                    Titel(text: T("paywall.headline"), size: 30)
+                        // Der Titel endet vor dem Rot; der Knopf darin ist 44 breit.
+                        .padding(.trailing, max(rot - Kante.rand - 44, 0) + 8)
                     Spacer(minLength: 0)
                     closeButton
                 }
@@ -307,7 +309,7 @@ struct RestlosPaywall: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? .body : .footnote)
+                .font(isLarge ? .body : .caption)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(minWidth: 44, minHeight: 44)
