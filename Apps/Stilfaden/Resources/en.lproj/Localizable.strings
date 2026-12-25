@@ -133,13 +133,13 @@
 "day.title" = "Change weather and occasion";
 "day.weather" = "What is the weather like?";
 "demo.bag" = "Handbag";
-"demo.beanie" = "Wool beanie";
-"demo.blackjeans" = "Black jeans";
 "demo.blouse" = "White Oxford shirt";
+"demo.blueshirt" = "Light blue shirt";
+"demo.chinos" = "Navy chinos";
 "demo.darkjeans" = "Dark jeans";
 "demo.lightjeans" = "Light skinny jeans";
 "demo.pullover" = "Knit jumper";
-"demo.stripes" = "Striped top";
+"demo.scarf" = "Wool scarf";
 "demo.yellowdress" = "Yellow dress";
 "detail.category" = "Type";
 "detail.color" = "Colour";

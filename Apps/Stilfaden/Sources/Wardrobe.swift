@@ -178,16 +178,16 @@ extension Wardrobe {
         }
         // Herkunft der Bilder: Apps/Stilfaden/BILDNACHWEISE.md.
         let pieces: [Piece] = [
-            Piece(key: "demo.darkjeans", category: .bottom, shade: "shade.navy", hex: "#1F2A44", formality: 2, warmth: .medium,
+            Piece(key: "demo.darkjeans", category: .bottom, shade: "shade.blue", hex: "#2F4670", formality: 2, warmth: .medium,
                   occasions: [.casual, .date, .outdoor], price: 89, wears: 46, last: 3, added: 400, photo: "teil-jeans"),
-            Piece(key: "demo.stripes", category: .top, shade: "shade.white", hex: "#EFEFEC", formality: 2, warmth: .light,
-                  occasions: [.casual, .outdoor], price: 60, wears: 24, last: 3, added: 300, photo: "teil-shirt"),
-            Piece(key: "demo.pullover", category: .top, shade: "shade.beige", hex: "#D8CEBE", formality: 2, warmth: .warm,
+            Piece(key: "demo.blueshirt", category: .top, shade: "shade.blue", hex: "#A4B9DA", formality: 2, warmth: .light,
+                  occasions: [.casual, .outdoor], price: 60, wears: 24, last: 3, added: 300, photo: "teil-hemd"),
+            Piece(key: "demo.pullover", category: .top, shade: "shade.beige", hex: "#E6DCC8", formality: 2, warmth: .warm,
                   occasions: [.casual, .work], price: 49, wears: 18, last: 4, added: 210, photo: "teil-pullover"),
-            Piece(key: "demo.blackjeans", category: .bottom, shade: "shade.black", hex: "#37383C", formality: 3, warmth: .medium,
-                  occasions: [.casual, .work, .date], price: 79, wears: 15, last: 4, added: 260, photo: "teil-jeans-schwarz"),
-            Piece(key: "demo.beanie", category: .accessory, shade: "shade.navy", hex: "#1E273F", formality: 2, warmth: .warm,
-                  occasions: [.casual, .outdoor], price: 22, wears: 10, last: 101, added: 340, photo: "teil-muetze"),
+            Piece(key: "demo.chinos", category: .bottom, shade: "shade.navy", hex: "#252C42", formality: 3, warmth: .medium,
+                  occasions: [.casual, .work, .date], price: 79, wears: 15, last: 4, added: 260, photo: "teil-chino"),
+            Piece(key: "demo.scarf", category: .accessory, shade: "shade.grey", hex: "#8E8E93", formality: 2, warmth: .warm,
+                  occasions: [.casual, .outdoor], price: 22, wears: 10, last: 101, added: 340, photo: "teil-schal"),
             Piece(key: "demo.yellowdress", category: .dress, shade: "shade.yellow", hex: "#E0B24A", formality: 3, warmth: .light,
                   occasions: [.date, .festive], price: 75, wears: 5, last: 223, added: 380, photo: "teil-kleid")
         ]
@@ -205,14 +205,14 @@ extension Wardrobe {
         }
         func ids(_ keys: [String]) -> [UUID] { keys.compactMap { made[$0]?.uid } }
 
-        // Getragene Tage: abwechselnd Ringelshirt mit dunkler und Pullover mit schwarzer Jeans.
+        // Getragene Tage: abwechselnd Hemd mit dunkler Jeans und Pullover mit Chino.
         for day in [3, 7, 10, 14, 17, 21] {
-            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.stripes", "demo.darkjeans"])))
+            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.blueshirt", "demo.darkjeans"])))
         }
         for day in [4, 9, 11, 16, 18, 22] {
-            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.pullover", "demo.blackjeans"])))
+            context.insert(WearEvent(date: ago(day), occasion: .casual, garmentIDs: ids(["demo.pullover", "demo.chinos"])))
         }
-        let planned = ["demo.stripes", "demo.darkjeans"]
+        let planned = ["demo.blueshirt", "demo.darkjeans"]
         PlanStore.set(ids(planned), for: now, defaults: defaults)
         if let data = demoAnalysis(), let demo = try? JSONDecoder().decode(OutfitAnalysis.self, from: data) {
             let url = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg")

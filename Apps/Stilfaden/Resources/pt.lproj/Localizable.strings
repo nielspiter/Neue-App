@@ -133,13 +133,13 @@
 "day.title" = "Alterar tempo e ocasião";
 "day.weather" = "Como está o tempo?";
 "demo.bag" = "Mala de mão";
-"demo.beanie" = "Gorro de lã";
-"demo.blackjeans" = "Calças de ganga pretas";
 "demo.blouse" = "Camisa Oxford branca";
+"demo.blueshirt" = "Camisa azul-clara";
+"demo.chinos" = "Calças chino azul-escuras";
 "demo.darkjeans" = "Calças de ganga escuras";
 "demo.lightjeans" = "Calças de ganga claras justas";
 "demo.pullover" = "Camisola de malha";
-"demo.stripes" = "Camisola às riscas";
+"demo.scarf" = "Cachecol de lã";
 "demo.yellowdress" = "Vestido amarelo";
 "detail.category" = "Tipo";
 "detail.color" = "Cor";

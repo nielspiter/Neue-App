@@ -58,22 +58,13 @@ Behalten und Tragen, nicht beim Verkaufen.
 - Beispiel-Schrank für Bildschirmfotos (nur Testfassung): sechs Teile aus `Resources/Demo/`, dazu die Handtasche als Kauf-Beispiel; Herkunft in `BILDNACHWEISE.md`.
 - Später möglich: Wetter automatisch über WeatherKit.
 
-## Fotos vor dem Store
-Diese Bilder sind gerechnet und sollen echten Fotos weichen (ausgebreitet, von vorn, ganz im Bild, heller Grund, ohne Marke, ab 1.500 px, freie Lizenz):
-1. Ringelshirt (Einstieg, Heute), am wichtigsten
-2. heller Strickpullover
-3. gelbes Kleid (Bezahlseite)
-4. dunkle Mütze
-5. schwarze Tasche
-
-6. weiße Sneaker, als Paar gerade von oben: fehlen seit 25.12.2026 ganz, die Beispiel-Kombis kommen ohne Schuhe aus
-
-Besser neu fotografieren: Jeans, sie ist aus einem getragenen Foto ergänzt. Neue Bilder mit `python3 tools/bilder.py <Bild> <Name>` in dieselbe Form
-bringen (freistellen, Licht, Zuschnitt), Herkunft in `BILDNACHWEISE.md`. Kommen Schuhe dazu, `Wardrobe.seedDemo`, `WelcomeView` und den Test ergänzen.
-
-Teile ohne eigenes Foto, Fragebogen und leerer Schrank zeigen den neutralen Satz `stoff-<Schnitt>.png` (weißer Stoff, die App färbt ihn). Auch
-dafür reicht ein Foto: `python3 tools/bilder.py <Bild> stoff-knit` entfärbt und ersetzt genau dieses Teil, am Code ändert sich nichts. Am besten den
-ganzen Satz auf einmal tauschen, damit alle Teile gleich beleuchtet sind. Gerechnet wird der jetzige Satz mit `python3 tools/stoff.py`.
+## Kleidungsbilder
+Seit 25.12.2026 mit KI erzeugte Beispielbilder statt gerechneter Schablonen, Herkunft in `BILDNACHWEISE.md`. Teile ohne eigenes Foto, Fragebogen und
+leerer Schrank zeigen `stoff-<Schnitt>.png` (ohne Farbe); `Cloth.curve` legt die Farbe über eine Tonwertkurve hinein. Den ganzen Satz baut
+`python3 tools/kleider.py bauen <Ordner>`, alle Kombis hell und dunkel zeigt `python3 tools/kleider.py blatt <Ziel.png>`. Kurve und Maße stehen dort
+und in `Cloth`/`StagePlan` doppelt: immer beide ändern. Ein einzelnes neues Foto: `python3 tools/bilder.py <Bild> <Name>`.
+Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-Schrank hat noch keine: Kommen sie dazu, ändern sich die Zahlen in
+`Wardrobe.seedDemo` und im Test. Der Ring ist noch gerechnet.
 
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` legt den Beispiel-Schrank neu an und ersetzt alles Vorhandene; `-seedWorn YES` trägt dazu die Kombi von heute ein.

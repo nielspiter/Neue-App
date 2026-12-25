@@ -133,13 +133,13 @@
 "day.title" = "Zmień pogodę i okazję";
 "day.weather" = "Jaka jest pogoda?";
 "demo.bag" = "Torebka";
-"demo.beanie" = "Wełniana czapka";
-"demo.blackjeans" = "Czarne dżinsy";
 "demo.blouse" = "Biała koszula Oxford";
+"demo.blueshirt" = "Jasnoniebieska koszula";
+"demo.chinos" = "Granatowe chinosy";
 "demo.darkjeans" = "Ciemne dżinsy";
 "demo.lightjeans" = "Jasne wąskie dżinsy";
 "demo.pullover" = "Sweter z dzianiny";
-"demo.stripes" = "Koszulka w paski";
+"demo.scarf" = "Wełniany szalik";
 "demo.yellowdress" = "Żółta sukienka";
 "detail.category" = "Rodzaj";
 "detail.color" = "Kolor";

@@ -4,7 +4,7 @@ ohne Rand beschnitten, längste Seite 700. Die App stellt die Teile damit übera
 
     python3 tools/bilder.py <Bild> <Name>        z. B.  tools/bilder.py sneaker.png teil-sneaker
 
-    python3 tools/bilder.py <Bild> stoff-knit    ersetzt den neutralen Pullover (Farbe weg, die App färbt ihn)
+    python3 tools/bilder.py <Bild> stoff-knit    ersetzt den neutralen Pullover (Farbe weg, die App färbt ihn; ganzer Satz: tools/kleider.py)
 
 Heißt der Name wie eine Datei in Resources/Demo, wird genau dieses Teil ausgetauscht; am Code ändert sich nichts.
 Das Bild ist eine PNG mit durchsichtigem Grund oder ein Foto von oben auf gleichmäßig hellem Grau (wird freigestellt).
@@ -12,7 +12,7 @@ Herkunft und Lizenz danach in BILDNACHWEISE.md eintragen. Braucht numpy, opencv-
 import pathlib, sys
 import cv2
 import numpy as np
-from PIL import Image
+import kleider
 
 SIDE = 700
 OUT = pathlib.Path(__file__).resolve().parent.parent / "Resources" / "Demo"
@@ -80,20 +80,12 @@ def finish(image):
     return fit(trim(even_light(image)))
 
 
-def neutral(image):
-    """Stoff ohne Farbe, im Mittel fast weiß: Die App multipliziert die Farbe des Teils darüber."""
-    gray = cv2.cvtColor(image[..., :3], cv2.COLOR_BGR2GRAY).astype(np.float32)
-    middle = float(np.median(gray[image[..., 3] > 240]))
-    gray = np.clip(gray * 236 / max(middle, 1), 0, 255)
-    return np.dstack([gray, gray, gray, image[..., 3]]).astype(np.uint8)
-
-
 def write(name, image):
     """Fertig in den Beispiel-Satz legen. `stoff-…` ohne Farbe und kleiner, alles andere wie fotografiert."""
     target = OUT / (name + ".png")
     if name.startswith("stoff-"):
-        done = fit(trim(neutral(image)), 560)
-        Image.fromarray(done[..., [0, 3]], "LA").save(target, optimize=True)
+        cut = name.removeprefix("stoff-")
+        kleider.save(name, kleider.cloth(fit(trim(image), kleider.SIDE).astype(np.float32), **kleider.LOOK.get(cut, {})))
     else:
         cv2.imwrite(str(target), finish(image), [cv2.IMWRITE_PNG_COMPRESSION, 9])
     print(target)

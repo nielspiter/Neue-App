@@ -377,12 +377,42 @@ final class RundeTests: XCTestCase {
         XCTAssertEqual(StarterPiece.outfits(pick(["starter.dress", "starter.sneakers"])), 1)
     }
 
-    func testTuckCutsHemButKeepsSleeves() {
-        let shape = TuckShape(frame: CGRect(x: 0, y: 0, width: 207, height: 234), scale: 1)
-        let path = shape.path(in: CGRect(x: 0, y: 0, width: 207, height: 234))
-        XCTAssertFalse(path.contains(CGPoint(x: 47, y: 225), eoFill: true), "Zipfel neben dem Bund")
-        XCTAssertTrue(path.contains(CGPoint(x: 103, y: 225), eoFill: true))
-        XCTAssertTrue(path.contains(CGPoint(x: 15, y: 225), eoFill: true), "Ärmel bleibt")
+    /// Das Oberteil reicht über den Bund jeder Hose, sonst klaffte dazwischen eine Lücke; der Mantel deckt es nicht zu.
+    func testTopCoversWaistbandAndCoatOpens() throws {
+        for cut in [GarmentCut.tee, .shirt, .knit] {
+            for kinds in [[GarmentCategory.top, .bottom], [.outerwear, .top, .bottom]] {
+                let end = StagePlan.hemLine(.top, aspect: FigurePiece(.top, cut, "#F4F2EE").aspect, among: kinds)
+                let waist = try XCTUnwrap(StagePlan.frame(.bottom, among: kinds)).minY
+                XCTAssertGreaterThan(end - waist, 5, cut.rawValue)
+                XCTAssertLessThan(end - waist, 45, cut.rawValue)
+            }
+        }
+        XCTAssertTrue(StagePlan.opens([.outerwear, .top]))
+        XCTAssertFalse(StagePlan.opens([.outerwear]))
+        let coat = try XCTUnwrap(Cloth.dyed(.coat, "#1F2A44", open: true)), closed = try XCTUnwrap(Cloth.dyed(.coat, "#1F2A44"))
+        XCTAssertEqual(coat.size, closed.size)
+        XCTAssertFalse(coat === closed)
+        // Schuhe stecken nur unter der langen Hose und nur im Stoff-Satz.
+        XCTAssertGreaterThan(StagePlan.shoeLift([.top, .bottom, .shoes], hem: StagePlan.hem, drawn: true), 8)
+        XCTAssertEqual(StagePlan.shoeLift([.top, .bottom, .shoes], hem: StagePlan.hem, drawn: false), 0)
+        XCTAssertEqual(StagePlan.shoeLift([.top, .bottom, .shoes], hem: 364, drawn: true), 0)
+        XCTAssertEqual(StagePlan.shoeLift([.dress, .shoes], hem: 480, drawn: true), 0)
+    }
+
+    /// Falten bleiben in jeder Farbe sichtbar, Weiß wird nicht grau, und die Kurve stimmt mit `tools/kleider.py` überein.
+    func testClothCurveKeepsFoldsInEveryColour() {
+        for hex in ["#1B1B1D", "#1F2A44", "#5F83B5", "#F4F2EE"] {
+            let curve = Cloth.curve(hex), tint = Cloth.tint(hex)
+            XCTAssertEqual(curve.count, 768)
+            XCTAssertEqual(Double(curve[Cloth.middle * 3 + 1]), tint.green * 255, accuracy: 1, "\(hex): Grundfarbe")
+            for gray in 1..<256 { XCTAssertGreaterThanOrEqual(curve[gray * 3 + 1], curve[(gray - 1) * 3 + 1], "\(hex) \(gray)") }
+        }
+        let black = Cloth.curve("#1B1B1D"), white = Cloth.curve("#F4F2EE")
+        XCTAssertEqual(Double(black[240 * 3]), 105, accuracy: 1)
+        XCTAssertEqual(Double(black[100 * 3]), 23, accuracy: 1)
+        XCTAssertEqual(Double(white[100 * 3]), 144, accuracy: 1)
+        let stitch = Cloth.curve("#5F83B5", denim: true)
+        XCTAssertGreaterThan(stitch[255 * 3], stitch[255 * 3 + 2], "Ziernaht der Jeans ist hellbraun")
     }
 
     func testStageKeepsPiecesAndLabelsInside() {
@@ -392,7 +422,7 @@ final class RundeTests: XCTestCase {
             XCTAssertEqual(frame == nil, StagePlan.isBeside(category), category.rawValue)
             if let frame { XCTAssertTrue(field.contains(frame), category.rawValue) }
         }
-        XCTAssertGreaterThan(StagePlan.depth(.bottom), StagePlan.depth(.top), "die Hose liegt über dem Hemd")
+        XCTAssertGreaterThan(StagePlan.depth(.top), StagePlan.depth(.bottom), "das Oberteil fällt über den Bund")
         let sets: [[GarmentCategory]] = [[.top, .bottom, .shoes], [.dress, .shoes], [.outerwear, .top, .bottom, .shoes, .bag, .accessory], [.top]]
         for kinds in sets {
             let compact = StagePlan.isCompact(kinds), height: CGFloat = 500
@@ -406,7 +436,7 @@ final class RundeTests: XCTestCase {
         }
     }
 
-    /// Jede Hosenart hat ihren eigenen Schnitt, und die Schuhe stehen frei unter dem Saum, auch bei Shorts, Rock und Kleid.
+    /// Jede Hosenart hat ihren eigenen Schnitt, und die Schuhe gehören unter den Saum, auch bei Shorts, Rock und Kleid.
     func testShoesStandFreeBelowEveryHem() throws {
         let starter = Dictionary(uniqueKeysWithValues: StarterPiece.all.map { ($0.key, $0.cut) })
         XCTAssertEqual(starter["starter.jeans"], .jeans)
@@ -492,13 +522,13 @@ final class RundeTests: XCTestCase {
             XCTAssertEqual(demo.items[0].name, T("demo.blouse"), code)
             XCTAssertEqual(demo.items[1].name, T("demo.lightjeans"), code)
             XCTAssertEqual(demo.improvements[0].swapTo, T("demo.darkjeans"), code)
-            XCTAssertEqual(demo.pairings.map(\.ownedPiece), [T("demo.pullover"), T("demo.beanie")], code)
+            XCTAssertEqual(demo.pairings.map(\.ownedPiece), [T("demo.pullover"), T("demo.scarf")], code)
         }
     }
 
     func testCutsMatchNamesInEveryLanguage() throws {
         let expected: [(String, GarmentCategory, GarmentCut)] = [
-            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.blackjeans", .bottom, .jeans),
+            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.chinos", .bottom, .chino), ("demo.blueshirt", .top, .shirt), ("demo.scarf", .accessory, .scarf), ("demo.darkjeans", .bottom, .jeans),
             ("demo.lightjeans", .bottom, .jeans), ("starter.jeans", .bottom, .jeans), ("starter.chinos", .bottom, .chino),
             ("starter.white.tee", .top, .tee), ("starter.shirt", .top, .shirt), ("starter.knit", .top, .knit),
             ("starter.leather.shoes", .shoes, .loafer), ("starter.sneakers", .shoes, .sneaker)

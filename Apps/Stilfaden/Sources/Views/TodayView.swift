@@ -481,8 +481,9 @@ struct OutfitStage: View {
                 Color.clear
                 Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
                 ForEach(items, id: \.uid) { garment in
-                    if let frame = StagePlan.frame(garment.category, among: kinds, hem: hem)?.scaled(scale.factor) {
-                        figure(garment, frame: frame, x: scale.x, tucks: kinds.contains(.bottom), scale: scale.factor)
+                    if let frame = StagePlan.frame(garment.category, among: kinds, hem: hem) {
+                        let lift = garment.category == .shoes ? StagePlan.shoeLift(kinds, hem: hem, drawn: garment.photo == nil) : 0
+                        figure(garment, frame: frame.offsetBy(dx: 0, dy: -lift).scaled(scale.factor), x: scale.x, opens: StagePlan.opens(kinds))
                             .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
                     }
                 }
@@ -502,11 +503,10 @@ struct OutfitStage: View {
         .onChange(of: active) { _, now in if now { sew() } }
     }
 
-    private func figure(_ garment: Garment, frame: CGRect, x: CGFloat, tucks: Bool, scale: CGFloat) -> some View {
+    private func figure(_ garment: Garment, frame: CGRect, x: CGFloat, opens: Bool) -> some View {
         Button { onTap(garment) } label: {
-            GarmentPiece(garment: garment)
+            GarmentPiece(garment: garment, open: opens)
                 .frame(width: frame.width, height: frame.height, alignment: StagePlan.anchor(garment.category))
-                .tucked(garment.category == .top && tucks, frame: frame, scale: scale)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

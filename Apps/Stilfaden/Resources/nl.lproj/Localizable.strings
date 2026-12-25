@@ -133,13 +133,13 @@
 "day.title" = "Weer en gelegenheid wijzigen";
 "day.weather" = "Hoe is het weer?";
 "demo.bag" = "Handtas";
-"demo.beanie" = "Wollen muts";
-"demo.blackjeans" = "Zwarte jeans";
 "demo.blouse" = "Witte oxfordblouse";
+"demo.blueshirt" = "Lichtblauw overhemd";
+"demo.chinos" = "Donkerblauwe chino";
 "demo.darkjeans" = "Donkere jeans";
 "demo.lightjeans" = "Lichte skinny jeans";
 "demo.pullover" = "Gebreide trui";
-"demo.stripes" = "Gestreept shirt";
+"demo.scarf" = "Wollen sjaal";
 "demo.yellowdress" = "Gele jurk";
 "detail.category" = "Soort";
 "detail.color" = "Kleur";

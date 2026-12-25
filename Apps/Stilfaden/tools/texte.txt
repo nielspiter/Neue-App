@@ -503,11 +503,11 @@ export.check.ok|bestätigt|confirmed|confirmé|confirmado|confermato|confirmado|
 export.check.open|unsicher, nicht bestätigt|uncertain, not confirmed|incertain, non confirmé|dudoso, sin confirmar|incerto, non confermato|incerto, não confirmado|onzeker, niet bevestigd|niepewne, niepotwierdzone
 # Beispiel-Schrank (nur Bildschirmfotos)
 demo.blouse|Weiße Oxford-Bluse|White Oxford shirt|Chemise Oxford blanche|Camisa Oxford blanca|Camicia Oxford bianca|Camisa Oxford branca|Witte oxfordblouse|Biała koszula Oxford
-demo.stripes|Ringelshirt|Striped top|Marinière|Camiseta de rayas|Maglia a righe|Camisola às riscas|Gestreept shirt|Koszulka w paski
+demo.blueshirt|Hellblaues Hemd|Light blue shirt|Chemise bleu clair|Camisa azul claro|Camicia azzurra|Camisa azul-clara|Lichtblauw overhemd|Jasnoniebieska koszula
 demo.darkjeans|Dunkle Jeans|Dark jeans|Jean foncé|Vaqueros oscuros|Jeans scuri|Calças de ganga escuras|Donkere jeans|Ciemne dżinsy
-demo.blackjeans|Schwarze Jeans|Black jeans|Jean noir|Vaqueros negros|Jeans neri|Calças de ganga pretas|Zwarte jeans|Czarne dżinsy
+demo.chinos|Dunkelblaue Chino|Navy chinos|Chino bleu marine|Chinos azul marino|Chino blu scuro|Calças chino azul-escuras|Donkerblauwe chino|Granatowe chinosy
 demo.pullover|Strickpullover|Knit jumper|Pull en maille|Jersey de punto|Maglione a maglia|Camisola de malha|Gebreide trui|Sweter z dzianiny
 demo.bag|Handtasche|Handbag|Sac à main|Bolso de mano|Borsetta|Mala de mão|Handtas|Torebka
-demo.beanie|Wollmütze|Wool beanie|Bonnet en laine|Gorro de lana|Berretto di lana|Gorro de lã|Wollen muts|Wełniana czapka
+demo.scarf|Wollschal|Wool scarf|Écharpe en laine|Bufanda de lana|Sciarpa di lana|Cachecol de lã|Wollen sjaal|Wełniany szalik
 demo.yellowdress|Gelbes Kleid|Yellow dress|Robe jaune|Vestido amarillo|Vestito giallo|Vestido amarelo|Gele jurk|Żółta sukienka
 demo.lightjeans|Helle Skinny-Jeans|Light skinny jeans|Jean skinny clair|Vaqueros claros ajustados|Jeans chiari aderenti|Calças de ganga claras justas|Lichte skinny jeans|Jasne wąskie dżinsy

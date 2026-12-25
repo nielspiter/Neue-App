@@ -71,7 +71,7 @@ struct WelcomeView: View {
     }
 
     private func picture(height: CGFloat) -> some View {
-        let pieces = [FigurePiece(sample: "teil-shirt", category: .top), FigurePiece(sample: "teil-jeans", category: .bottom)]
+        let pieces = [FigurePiece(sample: "teil-hemd", category: .top), FigurePiece(sample: "teil-jeans", category: .bottom)]
         // Figur 430 hoch gezeichnet (mit dem Platz für Schuhe), davon bis zum Hosensaum 393.
         let factor = height / 400
         return GeometryReader { geo in

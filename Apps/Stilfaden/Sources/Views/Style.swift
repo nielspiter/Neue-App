@@ -244,12 +244,18 @@ struct PageHead<Trailing: View>: View {
 
 // MARK: - Kleidungsteile
 
-/// Der neutrale Satz `stoff-<Schnitt>.png`: weißer Stoff, gerade von oben, gleiches flaches Licht wie die Beispiel-Teile.
-/// Die Farbe des Teils liegt darüber. Echte Fotos ersetzen nur die Dateien (`tools/bilder.py`), nicht diesen Code.
+/// Der neutrale Satz `stoff-<Schnitt>.png`: Kleidungsfotos ohne Farbe, von vorn, gleiches Licht. Die Farbe des Teils kommt über eine
+/// Tonwertkurve hinein. Gebaut und auf einem Blatt geprüft wird der Satz mit `tools/kleider.py`; dort steht dieselbe Kurve noch einmal.
 enum Cloth {
+    private static let cache = NSCache<NSString, UIImage>()
+    /// Grauwert im Bild, der genau die Farbe des Teils bekommt.
+    static let middle = 200
+    /// Ziernaht der Jeans: Grauwerte über 250.
+    private static let thread: [Double] = [0.72, 0.53, 0.32]
+
     static func image(_ cut: GarmentCut) -> UIImage? { UIImage(named: "stoff-" + cut.rawValue) }
 
-    /// Farbe zum Darüberlegen. Fast Schwarzes wird etwas angehoben, sonst verschwänden Nähte und auf dunklem Grund das ganze Teil.
+    /// Farbe des Teils. Fast Schwarzes wird etwas angehoben, sonst verschwänden Nähte und auf dunklem Grund das ganze Teil.
     static func tint(_ hex: String?) -> (red: Double, green: Double, blue: Double) {
         var text = (hex ?? "").trimmingCharacters(in: .whitespaces)
         if text.hasPrefix("#") { text.removeFirst() }
@@ -259,20 +265,95 @@ enum Cloth {
         return (min(red + lift, 1), min(green + lift, 1), min(blue + lift, 1))
     }
 
-    static func color(_ hex: String?) -> Color {
+    /// 256 Grauwerte → je drei Farbwerte. Falten dunkler Stoffe heben sich durch Licht ab, die heller durch Schatten; Weiß bleibt weiß.
+    /// Jeans: Abgeriebenes wird fast weiß statt nur heller, und die Werte über 250 sind die Ziernaht.
+    static func curve(_ hex: String?, denim: Bool = false) -> [UInt8] {
         let tint = tint(hex)
-        return Color(.sRGB, red: tint.red, green: tint.green, blue: tint.blue, opacity: 1)
+        let colour = [linear(tint.red), linear(tint.green), linear(tint.blue)]
+        let light: Double = max(colour[0] * 0.2126 + colour[1] * 0.7152 + colour[2] * 0.0722, 0.0001)
+        let base = tone(light), dark = 1 - base / 100, center = tone(linear(Double(middle) / 255))
+        let rise = min(0.45 + 1.2 * dark, (99.5 - base) / 16), fall = 0.75 + 0.95 * dark
+        let white = denim ? 0.75 : 0.4
+        var out: [UInt8] = []
+        out.reserveCapacity(768)
+        for gray in 0..<256 {
+            let step = tone(linear(Double(gray) / 255)) - center
+            let folded: Double = step > 0 ? base + step * rise : base * max(1 + step / 80 * fall, 0.12)
+            let goal: Double = untone(folded)
+            for part in colour {
+                // Glanz auf Falten ist zum Teil Licht, nicht Farbe.
+                let sheen: Double = (goal - light) * ((1 - white) * part / light + white)
+                let shade: Double = step > 0 ? part + sheen : part * goal / light
+                out.append(UInt8((coded(shade) * 255).rounded()))
+            }
+        }
+        guard denim else { return out }
+        for gray in 251..<256 {
+            let share = Double(gray - 250) / 5 * 0.85
+            for channel in 0..<3 {
+                let cloth = Double(out[middle * 3 + channel])
+                out[gray * 3 + channel] = UInt8((cloth * (1 - share) + thread[channel] * 255 * share).rounded())
+            }
+        }
+        return out
     }
+
+    /// Das Bild eines Schnitts in der Farbe des Teils, einmal gerechnet. `open`: der Mantel ohne Futter, damit man die Kombi darunter sieht.
+    static func dyed(_ cut: GarmentCut, _ hex: String?, open: Bool = false) -> UIImage? {
+        let name = cut.rawValue + (open && cut == .coat ? "-offen" : "")
+        let key = "\(name) \(hex ?? "")" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let source = UIImage(named: "stoff-" + name)?.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: source.width, height: source.height, bitsPerComponent: 8, bytesPerRow: source.width * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let area = CGRect(x: 0, y: 0, width: source.width, height: source.height)
+        context.clear(area)
+        context.draw(source, in: area)
+        guard let data = context.data else { return nil }
+        let count = source.width * source.height * 4
+        let pixels = data.bindMemory(to: UInt8.self, capacity: count)
+        curve(hex, denim: cut == .jeans).withUnsafeBufferPointer { curve in
+            var index = 0
+            while index < count {
+                let alpha = Int(pixels[index + 3])
+                if alpha > 0 {
+                    let gray = min((Int(pixels[index]) * 255 + alpha / 2) / alpha, 255) * 3
+                    pixels[index] = UInt8((Int(curve[gray]) * alpha + 127) / 255)
+                    pixels[index + 1] = UInt8((Int(curve[gray + 1]) * alpha + 127) / 255)
+                    pixels[index + 2] = UInt8((Int(curve[gray + 2]) * alpha + 127) / 255)
+                }
+                index += 4
+            }
+        }
+        guard let done = context.makeImage() else { return nil }
+        let image = UIImage(cgImage: done)
+        cache.setObject(image, forKey: key)
+        return image
+    }
+
+    /// sRGB → lineares Licht und zurück.
+    private static func linear(_ value: Double) -> Double { value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+
+    private static func coded(_ value: Double) -> Double {
+        let value = min(max(value, 0), 1)
+        return value <= 0.0031308 ? value * 12.92 : 1.055 * pow(value, 1 / 2.4) - 0.055
+    }
+
+    /// Helligkeit, wie das Auge sie sieht (0 bis 100), und zurück.
+    private static func tone(_ light: Double) -> Double { light > 0.008856 ? 116 * cbrt(light) - 16 : 903.3 * light }
+    private static func untone(_ tone: Double) -> Double { tone > 8 ? pow((tone + 16) / 116, 3) : tone / 903.3 }
 }
 
 /// Teil ohne eigenes Foto: derselbe Stoff-Satz wie überall, in der Farbe des Teils.
 struct GarmentFigure: View {
     let cut: GarmentCut
     var hex: String?
+    /// Der Mantel liegt offen über einer Kombi.
+    var open = false
 
     var body: some View {
-        if let cloth = Cloth.image(cut) {
-            Image(uiImage: cloth).resizable().scaledToFit().colorMultiply(Cloth.color(hex)).accessibilityHidden(true)
+        if let cloth = Cloth.dyed(cut, hex, open: open) {
+            Image(uiImage: cloth).resizable().scaledToFit().accessibilityHidden(true)
         } else {
             outline
         }
@@ -358,8 +439,10 @@ enum PhotoCache {
 /// runde Ecken.
 struct GarmentPiece: View {
     let garment: Garment
+    /// Der gezeichnete Mantel liegt offen über einer Kombi.
+    var open = false
 
-    var body: some View { PieceImage(image: PhotoCache.image(garment.photo, id: garment.uid), cut: garment.cut, hex: garment.colorHex) }
+    var body: some View { PieceImage(image: PhotoCache.image(garment.photo, id: garment.uid), cut: garment.cut, hex: garment.colorHex, open: open) }
 }
 
 /// Teil in einem festen Feld ohne Fläche dahinter, für Auswahl und Listen.

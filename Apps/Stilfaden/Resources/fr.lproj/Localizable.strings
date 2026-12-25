@@ -133,13 +133,13 @@
 "day.title" = "Changer la météo et l’occasion";
 "day.weather" = "Quel temps fait-il ?";
 "demo.bag" = "Sac à main";
-"demo.beanie" = "Bonnet en laine";
-"demo.blackjeans" = "Jean noir";
 "demo.blouse" = "Chemise Oxford blanche";
+"demo.blueshirt" = "Chemise bleu clair";
+"demo.chinos" = "Chino bleu marine";
 "demo.darkjeans" = "Jean foncé";
 "demo.lightjeans" = "Jean skinny clair";
 "demo.pullover" = "Pull en maille";
-"demo.stripes" = "Marinière";
+"demo.scarf" = "Écharpe en laine";
 "demo.yellowdress" = "Robe jaune";
 "detail.category" = "Type";
 "detail.color" = "Couleur";
