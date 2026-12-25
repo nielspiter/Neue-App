@@ -16,7 +16,7 @@ struct RootView: View {
     @State private var today = Calendar.current.startOfDay(for: .now)
     @State private var catalog = CatalogStore.shared
     @MainActor private static var didSeed = false
-    /// Nur für automatische Bildschirmfotos (`-shotPaid YES`): die Erfolgsseite.
+    /// Nur für automatische Bildschirmfotos (`-shotPaid YES`): die Erfolgsseite, mit `-shotPaidForm YES` das Eintragen davor.
     @State private var shotPaid: CaseFile?
 
     var body: some View {
@@ -39,7 +39,7 @@ struct RootView: View {
         .sheet(item: $nav.openCase) { c in
             NavigationStack { CaseDetailView(file: c) }
         }
-        .sheet(item: $shotPaid) { c in PaidSheet(file: c, showsDone: true) }
+        .sheet(item: $shotPaid) { c in PaidSheet(file: c, showsDone: !UserDefaults.standard.bool(forKey: "shotPaidForm")) }
         .environment(nav)
         .environment(\.today, today)
         // Mitternacht, Zeitzonenwechsel, Rückkehr in die App: „noch 4 Tage“ neu rechnen.

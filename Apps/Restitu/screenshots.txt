@@ -20,7 +20,9 @@ light
 07-fristen-gross -shotStage 2 -seedDemo YES -startTab deadlines -shotRemind YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 light
 08-geld-ist-da -shotStage 2 -seedDemo YES -startTab files -shotPaid YES
+08b-geld-eintragen -shotStage 2 -seedDemo YES -startTab files -shotPaid YES -shotPaidForm YES
 09-brief -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotLetter YES
+09b-brief-gesendet-am -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotSent YES
 10-frist-um -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines
 11-pruefen-bahn -shotStage 2 -seedDemo YES -startTab check -shotMode rail
 12-akte -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES

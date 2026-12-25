@@ -65,6 +65,8 @@ struct CaseDetailView: View {
             if UserDefaults.standard.bool(forKey: "shotLetter"), file.kind != .proceeding {
                 letter = file.letterText.isEmpty ? .first : .sentFirst
             }
+            // Ebenso (`-shotSent YES`): den Tag des Briefs wählen.
+            if UserDefaults.standard.bool(forKey: "shotSent"), file.stage == .draft, file.kind != .proceeding { dating = .markSent }
         }
         .task { if file.activeDeadline != nil { remindersOff = await SentFlow.remindersBlocked() } }
         // Erstes „Als gesendet“ (hier oder im Brief): Erlaubnis für Mitteilungen erfragen und die Erinnerung planen.
@@ -618,6 +620,16 @@ struct StepDateSheet: View {
     /// Nach dem Sichern, z. B. eine neue Akte erst dann anlegen.
     var onSave: () -> Void = {}
     @State private var day = Date.now
+    @Environment(\.today) private var today
+
+    /// Welche Frist mit diesem Tag beginnt (`Deadlines`, dieselbe Rechnung wie danach in der Akte); sonst nil.
+    static func deadline(_ action: CaseAction, on day: Date) -> Date? {
+        switch action {
+        case .markSent: return Deadlines.firstDeadline(sent: day)
+        case .markReminded: return Deadlines.secondDeadline(reminded: day)
+        default: return nil
+        }
+    }
 
     /// Frühester sinnvoller Tag: nicht vor dem vorigen Schritt.
     private var earliest: Date {
@@ -632,14 +644,22 @@ struct StepDateSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                DatePicker(T("step.day"), selection: $day, in: earliest...Date.now, displayedComponents: .date)
-                Section { Text(T("step.note")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    DatePicker(T("step.day"), selection: $day, in: earliest...Date.now, displayedComponents: .date)
+                        .editorField()
+                    if let end = Self.deadline(action, on: day) { preview(end) }
+                    Text(T("step.note")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, BandMetrics.edge).padding(.bottom, 24)
             }
+            .background(Palette.paper)
+            .statusBarShield(Palette.paper)
             .navigationTitle(RegistrationFields.actionTitle(action))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
-            .formSheet {
+            .fixedFooter {
                 MainButton(title: T("common.save")) {
                     StepDateSheet.apply(action, to: file, on: day.noon)
                     onSave()
@@ -650,6 +670,20 @@ struct StepDateSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Palette.paper)
+    }
+
+    /// Der Pfeil der Akte, wie er nach dem Sichern aussieht: Mit dem Tag wandert die Frist.
+    private func preview(_ end: Date) -> some View {
+        let left = Deadlines.daysLeft(until: end, now: today)
+        let text = left < 0 ? T("band.over", end.dayMonthLong) : T("band.deadline.large", end.dayMonthLong) + ", " + CaseStatus.left(left)
+        return VStack(alignment: .leading, spacing: 8) {
+            DayArrow(look: .days(BandRule.openDays(left: left))).padding(.trailing, -BandMetrics.edge)
+            Text(text).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("stepDeadline")
     }
 
     /// Führt den Schritt aus und hält den Wortlaut des Briefs fest.

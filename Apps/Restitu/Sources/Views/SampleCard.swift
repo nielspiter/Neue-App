@@ -100,13 +100,14 @@ struct SampleCard: View {
 /// Der schlichte Pfeil zwischen Start und Ziel.
 struct PlainArrow: View {
     let length: CGFloat
+    var color: Color = Palette.accent
 
     var body: some View {
         Path { path in
             path.addLines([CGPoint(x: 1.3, y: 12), CGPoint(x: length - 1.3, y: 12)])
             path.addLines([CGPoint(x: length - 10, y: 3), CGPoint(x: length - 1.3, y: 12), CGPoint(x: length - 10, y: 21)])
         }
-        .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+        .stroke(color, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
         .frame(width: length, height: 24)
         .accessibilityHidden(true)
     }

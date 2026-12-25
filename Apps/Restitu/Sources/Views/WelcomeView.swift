@@ -28,14 +28,14 @@ struct WelcomeView: View {
                 Text(T("welcome.scope")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
-                if big { start.padding(.top, 32) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, BandMetrics.edge)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .fixedFooter(shown: !big) { start }
+        // Ein kurzes Wort: Der Knopf bleibt auch bei größter Schrift fest und immer erreichbar.
+        .fixedFooter { start }
         .background(Palette.paper.ignoresSafeArea())
         .statusBarShield(Palette.paper)
     }

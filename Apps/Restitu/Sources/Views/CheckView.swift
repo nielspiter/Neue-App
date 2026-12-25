@@ -38,12 +38,12 @@ struct CheckView: View {
                     startBlock
                 } else {
                     if let r { followBlock(r) } else { missingBlock }
+                    if let r, big, r.canClaim { reasons(r).padding(.top, 20) }
                     Hairline().padding(.top, 14)
                     detailsRow
                     // Abstand: Quelle und Provision beginnen als eigener Absatz und stehen nie halb über dem Knopf.
                     if let r { smallPrint(r).padding(.top, 22) }
                 }
-                if big, hasFooter { footer(r).padding(.top, 24) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
@@ -128,11 +128,13 @@ struct CheckView: View {
                     .padding(.top, 18)
                     .accessibilityIdentifier("notAPass")
             }
-            SampleCard(mode: input.mode).padding(.top, 14)
+            // Größte Schrift: erst Satz und Knöpfe, das Beispiel ganz unten.
+            if !big { SampleCard(mode: input.mode).padding(.top, 14) }
             Text(T("check.sentence.\(input.mode.rawValue)")).font(Typo.text(22, .regular, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 26)
                 .accessibilityIdentifier("modeSentence")
+            if big { footer(nil).padding(.vertical, 20) }
             Button { showsHowTo = true } label: {
                 HStack(spacing: 4) {
                     Text(T("check.howto")).font(Typo.text(15, .semibold, .subheadline))
@@ -143,6 +145,7 @@ struct CheckView: View {
             }
             .buttonStyle(PressStyle())
             .accessibilityIdentifier("howTo")
+            if big { SampleCard(mode: input.mode).padding(.top, 20) }
         }
     }
 
@@ -208,13 +211,17 @@ struct CheckView: View {
             } else {
                 header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
             }
-            // Haken nur für Erfülltes, Strich für Vorbehalte (Lauf 6). Die ganzen Sätze stehen in der Akte unter „Rechenweg“.
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(r.reasonKeys, id: \.self) { ReasonRow(key: $0, short: true) }
-            }
-            .padding(.top, 20)
-            .accessibilityIdentifier("resultReasons")
+            // Größte Schrift: Betrag und Hauptknopf stehen im ersten Bild, die Gründe folgen darunter.
+            if big, r.canClaim { footer(r).padding(.top, 20) } else { reasons(r).padding(.top, 20) }
         }
+    }
+
+    /// Haken nur für Erfülltes, Strich für Vorbehalte (Lauf 6). Die ganzen Sätze stehen in der Akte unter „Rechenweg“.
+    private func reasons(_ r: Assessment) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(r.reasonKeys, id: \.self) { ReasonRow(key: $0, short: true) }
+        }
+        .accessibilityIdentifier("resultReasons")
     }
 
     private func header(_ title: String, _ font: Font) -> some View {
@@ -572,41 +579,100 @@ struct CheckEditor: View {
         }
     }
 
-    /// Wie auf der Bordkarte: die Codes groß, dazwischen der Pfeil. Bei großer Schrift untereinander.
-    private var airportEnds: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
-        return layout {
-            airportEnd(T("check.f.from"), $draft.from)
-            if !big { PlainArrow(length: 40) }
-            airportEnd(T("check.need.to"), $draft.to)
+    /// Wie auf der Bordkarte: Start und Ziel an den beiden Enden eines Pfeils, darunter eine Linie. Jede Hälfte öffnet ihre Auswahl.
+    /// Der Pfeil ist hell, solange ein Ende fehlt. Bei großer Schrift stehen beide untereinander.
+    @ViewBuilder private var airportEnds: some View {
+        if big {
+            VStack(alignment: .leading, spacing: 10) {
+                airportEnd(T("check.f.from"), $draft.from, isStart: true)
+                airportEnd(T("check.need.to"), $draft.to, isStart: false)
+            }
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                airportEnd(T("check.f.from"), $draft.from, isStart: true)
+                airportEnd(T("check.need.to"), $draft.to, isStart: false)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .fieldBox()
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func airportEnd(_ title: String, _ code: Binding<String>) -> some View {
-        let isOpen = code.wrappedValue.isEmpty
+    private func airportEnd(_ title: String, _ code: Binding<String>, isStart: Bool) -> some View {
         let sign = code.wrappedValue.uppercased()
-        let name = isOpen ? T("check.choose") : Airports.find(sign)?.localCity ?? ""
+        let name = sign.isEmpty ? T("check.choose") : Airports.find(sign)?.localCity ?? ""
         return NavigationLink {
             AirportPicker(title: title, code: code)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                HStack(spacing: 6) {
-                    Text(isOpen ? "–" : sign).font(Typo.fixed(40, max: 48)).tracking(-0.8).foregroundStyle(isOpen ? Palette.subtle : Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").font(Typo.fixed(14, .semibold, max: 22)).foregroundStyle(Palette.subtle)
-                }
-                Text(name).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(isOpen ? Palette.accent : Palette.muted)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .editorField(alignment: .topLeading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel([title, name, sign].filter { !$0.isEmpty }.joined(separator: ", "))
+            endLabel(title, sign, name, isStart: isStart)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([title, name, sign].filter { !$0.isEmpty }.joined(separator: ", "))
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func endLabel(_ title: String, _ sign: String, _ name: String, isStart: Bool) -> some View {
+        if big {
+            VStack(alignment: .leading, spacing: 2) {
+                endTitle(title)
+                endCode(sign)
+                endName(name, isOpen: sign.isEmpty)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .editorField()
+        } else {
+            VStack(alignment: isStart ? .leading : .trailing, spacing: 2) {
+                endTitle(title).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: 10) {
+                    if isStart { endCode(sign) }
+                    routeHalf(isStart: isStart)
+                    if !isStart { endCode(sign) }
+                }
+                endName(name, isOpen: sign.isEmpty)
+            }
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: isStart ? .leading : .trailing)
+        }
+    }
+
+    private func endTitle(_ title: String) -> some View {
+        Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+    }
+
+    /// Der Code groß; fehlt er, ein Plus an derselben Stelle.
+    private func endCode(_ sign: String) -> some View {
+        Group {
+            if sign.isEmpty {
+                Image(systemName: "plus.circle").font(Typo.fixed(32, max: 38)).foregroundStyle(Palette.accent)
+            } else {
+                Text(sign).font(Typo.fixed(44, max: 50)).tracking(-1).foregroundStyle(Palette.ink)
+                    .lineLimit(1).fixedSize()
+            }
+        }
+        .frame(minHeight: 60)
+    }
+
+    /// Ort und kleiner Pfeil: Hier öffnet sich eine Auswahl.
+    private func endName(_ name: String, isOpen: Bool) -> some View {
+        HStack(spacing: 5) {
+            Text(name).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(isOpen ? Palette.accent : Palette.muted)
+                .multilineTextAlignment(.leading)
+            Image(systemName: "chevron.down").font(Typo.fixed(12, .semibold, max: 20)).foregroundStyle(isOpen ? Palette.accent : Palette.subtle)
+        }
+    }
+
+    /// Eine Hälfte des Streckenpfeils: beim Start der Schaft, beim Ziel die Spitze. Zusammen ein durchgehender Strich.
+    private func routeHalf(isStart: Bool) -> some View {
+        let color = Self.hasRoute(draft) ? Palette.accent : Palette.bandOpen
+        return GeometryReader { geo in
+            if isStart {
+                Rectangle().fill(color).frame(width: geo.size.width, height: 2.6).offset(y: 10.7)
+            } else {
+                PlainArrow(length: max(geo.size.width, 12), color: color)
+            }
+        }
+        .frame(height: 24)
+        .accessibilityHidden(true)
     }
 
     /// Nur bei Flughäfen, die nicht in der Liste stehen.

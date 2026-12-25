@@ -811,6 +811,17 @@ final class RechtTests: XCTestCase {
         XCTAssertTrue(CaseTimeline.steps(CaseFile(kind: .proceeding, counterparty: "HanseWerk")).isEmpty)
     }
 
+    /// Das Blatt „gesendet am“ zeigt dieselbe Frist, die danach in der Akte läuft.
+    @MainActor func testStepDatePreviewMatchesCase() {
+        let day = local(2026, 12, 20)
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        c.markSent(day)
+        XCTAssertEqual(StepDateSheet.deadline(.markSent, on: day), c.activeDeadline)
+        c.markReminded(day)
+        XCTAssertEqual(StepDateSheet.deadline(.markReminded, on: day), c.activeDeadline)
+        XCTAssertNil(StepDateSheet.deadline(.rejected, on: day))
+    }
+
     /// Eintippen in drei Schritten; jede fehlende Angabe hat genau einen Schritt, und wer ergänzt, landet dort.
     func testEditorSteps() {
         let empty = CheckInput()

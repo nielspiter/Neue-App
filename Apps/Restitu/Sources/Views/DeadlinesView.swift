@@ -341,12 +341,15 @@ struct PaidSheet: View {
     @State private var isDone: Bool
     @State private var detent: PresentationDetent
 
+    /// Hoch genug für Betrag, Pfeil, Tag und Knopf.
+    private static let short = PresentationDetent.fraction(0.65)
+
     /// - Parameter showsDone: nur für automatische Bildschirmfotos: gleich die Erfolgsseite.
     init(file: CaseFile, showsDone: Bool = false) {
         self.file = file
         _amount = State(initialValue: file.claimAmount)
         _isDone = State(initialValue: showsDone)
-        _detent = State(initialValue: showsDone ? .large : .medium)
+        _detent = State(initialValue: showsDone ? .large : Self.short)
     }
 
     var body: some View {
@@ -357,7 +360,7 @@ struct PaidSheet: View {
                 form
             }
         }
-        .presentationDetents([.medium, .large], selection: $detent)
+        .presentationDetents([Self.short, .large], selection: $detent)
         .presentationBackground(Palette.paper)
     }
 
@@ -369,18 +372,27 @@ struct PaidSheet: View {
 
     private var form: some View {
         NavigationStack {
-            Form {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
                     AmountField(title: T("paid.amount"), value: $amount)
-                        .font(Typo.value(28))
+                        .font(Typo.value(44)).foregroundStyle(Palette.ink)
+                        .padding(.vertical, 8)
+                        .fieldBox()
+                    if file.claimAmount > 0 { claimShare }
                     DatePicker(T("paid.day"), selection: $day, in: ...Date.now, displayedComponents: .date)
+                        .editorField()
+                    Text(T("paid.note")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Section { Text(T("paid.note")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted) }
+                .padding(.horizontal, BandMetrics.edge).padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.paper)
+            .statusBarShield(Palette.paper)
             .navigationTitle(file.listTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
-            .formSheet {
+            .fixedFooter {
                 if amount <= 0 {
                     Text(T("paid.amount.missing")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -394,6 +406,25 @@ struct PaidSheet: View {
                 .accessibilityIdentifier("paidSave")
             }
         }
+    }
+
+    /// Der ganze Pfeil ist die Forderung: grün, was gekommen ist, hell, was bei einer Teilzahlung fehlt.
+    private var claimShare: some View {
+        let band: CGFloat = 30, share = CGFloat(min(max(amount / file.claimAmount, 0), 1))
+        let shape = DayArrowShape(band: band)
+        return VStack(alignment: .leading, spacing: 6) {
+            shape.fill(BandTone.open.color)
+                .overlay {
+                    shape.fill(BandTone.paid.straight).mask(alignment: .leading) {
+                        GeometryReader { geo in Rectangle().frame(width: geo.size.width * share) }
+                    }
+                }
+                .frame(height: band + 2 * DayArrowShape.over(band))
+                .accessibilityHidden(true)
+            Text(T("lead.claim", file.claimAmount.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("paidShare")
     }
 }
 
