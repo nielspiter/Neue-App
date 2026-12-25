@@ -25,82 +25,155 @@ struct WheelScale: Equatable {
 /// Eine Spalte des Rads: die gewählte Zahl groß, die Nachbarn klein und blass darüber und darunter.
 struct DigitWheel: View {
     @Binding var value: Int
+    let count: Int
     let label: String
     /// Für VoiceOver, z. B. „7:00“ statt „7“.
     let spoken: String
     let size: CGFloat
     let text: (Int) -> String
-    /// Bleibt, wie es beim Öffnen war: Sonst rückten die Zahlen bei jeder Drehung weiter.
-    @State private var start: WheelScale
-    @State private var row: Int?
-    /// Zuletzt vom Rad selbst gemeldet: Nur andere Werte kommen von außen und drehen es.
-    @State private var sent: Int
 
     init(count: Int, value: Binding<Int>, label: String, spoken: String, size: CGFloat, text: @escaping (Int) -> String) {
-        let scale = WheelScale(count: count, start: value.wrappedValue)
         _value = value
+        self.count = count
         self.label = label
         self.spoken = spoken
         self.size = size
         self.text = text
-        _start = State(initialValue: scale)
-        _row = State(initialValue: scale.middle)
-        _sent = State(initialValue: value.wrappedValue)
     }
 
-    private var pitch: CGFloat { (size * 0.74).rounded() }
-    private var width: CGFloat { size * 1.2 }
+    static func pitch(size: CGFloat) -> CGFloat { (size * 0.74).rounded() }
     static func height(size: CGFloat) -> CGFloat { (size * 1.9).rounded() }
 
     var body: some View {
-        let size = self.size, pitch = self.pitch
-        let height = Self.height(size: size)
-        let small = 36 / size
-        ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(spacing: 0) {
-                ForEach(0..<start.total, id: \.self) { index in
-                    Text(text(start.value(at: index)))
-                        .font(.system(size: size, weight: .light)).monospacedDigit()
-                        .tracking(-size * 0.035)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1).fixedSize()
-                        .frame(width: width, height: pitch, alignment: .trailing)
-                        .visualEffect { content, proxy in
-                            let away = min(1, abs(proxy.frame(in: .named("rad")).midY - height / 2) / pitch)
-                            return content
-                                .scaleEffect(1 - away * (1 - small), anchor: UnitPoint(x: 0.755, y: 0.5))
-                                .opacity(1 - Double(away) * 0.4)
-                        }
-                }
+        WheelStrip(value: $value, count: count, size: size, text: text)
+            .frame(width: size * 1.2, height: Self.height(size: size))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(spoken)
+            .accessibilityAdjustableAction { direction in
+                value = (value + (direction == .increment ? 1 : -1) + count) % count
             }
-            .scrollTargetLayout()
+    }
+}
+
+/// Die rollende Spalte. In UIKit, weil dort die Rollposition selbst sagt, welche Zahl in der Mitte steht. `scrollPosition` von SwiftUI
+/// ruhte eine Reihe daneben: Das Rad zeigte 6:59, gestellt war 7:00.
+private struct WheelStrip: UIViewRepresentable {
+    @Binding var value: Int
+    let count: Int
+    let size: CGFloat
+    let text: (Int) -> String
+
+    func makeUIView(context: Context) -> WheelScrollView {
+        WheelScrollView(scale: WheelScale(count: count, start: value), size: size)
+    }
+
+    func updateUIView(_ view: WheelScrollView, context: Context) {
+        view.text = text
+        view.onChange = { value = $0 }
+        view.show(value)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: WheelScrollView, context: Context) -> CGSize? {
+        CGSize(width: size * 1.2, height: DigitWheel.height(size: size))
+    }
+}
+
+final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
+    var text: (Int) -> String = { String($0) }
+    var onChange: (Int) -> Void = { _ in }
+    private let scale: WheelScale
+    private let size: CGFloat
+    private let pitch: CGFloat
+    /// Die Reihe, die zuletzt in der Mitte stand.
+    private var row: Int
+    private var isPlaced = false
+    private let labels = (0..<5).map { _ in UILabel() }
+
+    init(scale: WheelScale, size: CGFloat) {
+        self.scale = scale
+        self.size = size
+        pitch = DigitWheel.pitch(size: size)
+        row = scale.middle
+        super.init(frame: .zero)
+        delegate = self
+        showsVerticalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+        decelerationRate = .fast
+        scrollsToTop = false
+        for label in labels {
+            label.textAlignment = .right
+            label.textColor = UIColor(Palette.ink)
+            label.layer.anchorPoint = CGPoint(x: 0.755, y: 0.5)
+            addSubview(label)
         }
-        .contentMargins(.vertical, (height - pitch) / 2, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $row, anchor: .center)
-        .defaultScrollAnchor(.center)
-        .frame(width: width, height: height)
-        .coordinateSpace(.named("rad"))
-        .onChange(of: row) { _, new in
-            guard let new else { return }
-            let next = start.value(at: new)
-            guard next != sent else { return }
-            sent = next
-            value = next
-            Haptics.tick()
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError("nur im Code") }
+
+    /// Rollposition, bei der die Reihe genau in der Mitte steht.
+    private func offset(of row: Int) -> CGFloat { (CGFloat(row) + 0.5) * pitch - bounds.height / 2 }
+    private func row(at offset: CGFloat) -> Int {
+        min(max(Int(((offset + bounds.height / 2) / pitch - 0.5).rounded()), 0), scale.total - 1)
+    }
+
+    /// Von außen geändert (AM/PM, VoiceOver): Das Rad folgt auf dem kürzeren Weg.
+    func show(_ value: Int) {
+        guard value != scale.value(at: row) else { return setNeedsLayout() }
+        row = scale.row(for: value, from: row)
+        guard isPlaced else { return }
+        setContentOffset(CGPoint(x: 0, y: offset(of: row)), animated: false)
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.height > 0 else { return }
+        if !isPlaced {
+            contentSize = CGSize(width: bounds.width, height: CGFloat(scale.total) * pitch)
+            isPlaced = true
+            contentOffset = CGPoint(x: 0, y: offset(of: row))
         }
-        // Von außen geändert (AM/PM, VoiceOver): Das Rad folgt.
-        .onChange(of: value) { _, new in
-            guard new != sent else { return }
-            sent = new
-            row = start.row(for: new, from: row ?? start.middle)
+        drawRows()
+    }
+
+    private func drawRows() {
+        let middle = contentOffset.y + bounds.height / 2
+        let nearest = row(at: contentOffset.y)
+        let small = 36 / size
+        for (index, label) in labels.enumerated() {
+            let own = nearest + index - labels.count / 2
+            label.isHidden = own < 0 || own >= scale.total
+            guard !label.isHidden else { continue }
+            let y = (CGFloat(own) + 0.5) * pitch
+            let away = min(1, abs(y - middle) / pitch)
+            let word = text(scale.value(at: own))
+            if label.attributedText?.string != word {
+                label.attributedText = NSAttributedString(string: word, attributes: [
+                    .font: UIFont.monospacedDigitSystemFont(ofSize: size, weight: .light), .kern: -size * 0.035,
+                    .foregroundColor: UIColor(Palette.ink),
+                ])
+            }
+            label.transform = .identity
+            label.bounds = CGRect(x: 0, y: 0, width: bounds.width, height: pitch)
+            label.center = CGPoint(x: bounds.width * 0.755, y: y)
+            let factor = 1 - away * (1 - small)
+            label.transform = CGAffineTransform(scaleX: factor, y: factor)
+            label.alpha = 1 - away * 0.4
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(spoken)
-        .accessibilityAdjustableAction { direction in
-            value = (value + (direction == .increment ? 1 : -1) + start.count) % start.count
-        }
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard isPlaced else { return }
+        let next = row(at: contentOffset.y)
+        guard next != row else { return }
+        row = next
+        Haptics.tick()
+        onChange(scale.value(at: next))
+    }
+
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        targetContentOffset.pointee.y = offset(of: row(at: targetContentOffset.pointee.y))
     }
 }
 
@@ -129,6 +202,8 @@ struct TimeWheel: View {
             DigitWheel(count: 60, value: $minute, label: T("wheel.minute"), spoken: String(minute), size: size) { String(format: "%02d", $0) }
             if twelve { halves.padding(.leading, 12) }
         }
+        // Einstellige Stunden stehen rechts in ihrer Spalte: etwas nach links, damit „7:00“ in der Mitte ruht.
+        .offset(x: twelve ? 0 : -size * 0.16)
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .leftToRight)
     }

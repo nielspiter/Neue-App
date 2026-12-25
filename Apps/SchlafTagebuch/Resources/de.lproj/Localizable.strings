@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Öffnet die Wecker-Einstellungen";
 "home.day.today" = "Heute, %@";
 "home.day.tomorrow" = "Morgen, %@";
-"home.free" = "Ohne Wecker schlafen";
+"home.free" = "Ohne Wecker";
 "home.last.add" = "Letzte Nacht eintragen";
 "home.sun.sub" = "Wecker stellen";
 "home.unset" = "Noch nicht gestellt";

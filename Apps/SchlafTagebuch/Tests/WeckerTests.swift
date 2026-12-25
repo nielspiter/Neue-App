@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import SwiftData
 @testable import SchlafTagebuch
 
@@ -291,4 +292,62 @@ final class WeckerTests: XCTestCase {
         XCTAssertEqual(label.split(separator: "/").count, 2)
         XCTAssertFalse(label.contains("."))
     }
+
+    /// Die große Zahl in der Mitte des Rads ist die eingestellte: beim Öffnen, nach dem Drehen und nach einer Änderung von außen.
+    /// Gemessen an der echten Rollposition, nicht an der Rechnung.
+    func testWheelRestsOnTheChosenTime() async throws {
+        for (hour, minute) in [(7, 0), (6, 40), (0, 59)] {
+            let time = WheelTime(hour: hour, minute: minute)
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = UIHostingController(rootView: WheelHost(time: time))
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            try await settle(window)
+            let wheels = Self.wheels(in: window)
+            guard wheels.count == 2 else { return XCTFail("\(wheels.count) Räder") }
+            let pitch = (112.0 * 0.74).rounded()
+            func shown(_ index: Int, count: Int, start: Int) -> Double {
+                let wheel = wheels[index]
+                let row = (wheel.contentOffset.y + wheel.bounds.height / 2) / pitch - 0.5
+                let turned = (row - Double(count * WheelScale.rounds / 2) + Double(start)).truncatingRemainder(dividingBy: Double(count))
+                return turned < -0.02 ? turned + Double(count) : turned
+            }
+            XCTAssertEqual(shown(0, count: 24, start: hour), Double(hour), accuracy: 0.05, "Öffnen, Stunde")
+            XCTAssertEqual(shown(1, count: 60, start: minute), Double(minute), accuracy: 0.05, "Öffnen, Minute")
+
+            for wheel in wheels { wheel.setContentOffset(CGPoint(x: 0, y: wheel.contentOffset.y + 3 * pitch), animated: true) }
+            try await settle(window)
+            XCTAssertEqual(time.hour, (hour + 3) % 24, "Drehen, Stunde")
+            XCTAssertEqual(time.minute, (minute + 3) % 60, "Drehen, Minute")
+            XCTAssertEqual(shown(0, count: 24, start: hour), Double(time.hour), accuracy: 0.05, "Drehen, Bild Stunde")
+            XCTAssertEqual(shown(1, count: 60, start: minute), Double(time.minute), accuracy: 0.05, "Drehen, Bild Minute")
+
+            time.hour = (time.hour + 12) % 24
+            try await settle(window)
+            XCTAssertEqual(shown(0, count: 24, start: hour), Double(time.hour), accuracy: 0.05, "Von außen")
+        }
+    }
+
+    private func settle(_ window: UIWindow) async throws {
+        for _ in 0..<10 {
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(100))
+        }
+    }
+
+    private static func wheels(in view: UIView) -> [UIScrollView] {
+        ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(wheels)
+    }
+}
+
+@Observable @MainActor
+private final class WheelTime {
+    var hour: Int
+    var minute: Int
+    init(hour: Int, minute: Int) { self.hour = hour; self.minute = minute }
+}
+
+private struct WheelHost: View {
+    @Bindable var time: WheelTime
+    var body: some View { TimeWheel(hour: $time.hour, minute: $time.minute, available: 350) }
 }

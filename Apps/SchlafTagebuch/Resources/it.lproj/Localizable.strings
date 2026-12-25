@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Apre le impostazioni della sveglia";
 "home.day.today" = "Oggi, %@";
 "home.day.tomorrow" = "Domani, %@";
-"home.free" = "Dormi senza sveglia";
+"home.free" = "Senza sveglia";
 "home.last.add" = "Annota l’ultima notte";
 "home.sun.sub" = "Imposta la sveglia";
 "home.unset" = "Non ancora impostata";

@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Abre as definições do alarme";
 "home.day.today" = "Hoje, %@";
 "home.day.tomorrow" = "Amanhã, %@";
-"home.free" = "Dormir sem alarme";
+"home.free" = "Sem alarme";
 "home.last.add" = "Registar última noite";
 "home.sun.sub" = "Definir o alarme";
 "home.unset" = "Ainda não definido";

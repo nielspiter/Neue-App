@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Ouvre les réglages du réveil";
 "home.day.today" = "Aujourd’hui, %@";
 "home.day.tomorrow" = "Demain, %@";
-"home.free" = "Dormir sans réveil";
+"home.free" = "Sans réveil";
 "home.last.add" = "Noter la nuit dernière";
 "home.sun.sub" = "Régler le réveil";
 "home.unset" = "Pas encore réglé";

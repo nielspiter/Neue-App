@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Otwiera ustawienia budzika";
 "home.day.today" = "Dziś, %@";
 "home.day.tomorrow" = "Jutro, %@";
-"home.free" = "Śpij bez budzika";
+"home.free" = "Bez budzika";
 "home.last.add" = "Wpisz ostatnią noc";
 "home.sun.sub" = "Ustaw budzik";
 "home.unset" = "Jeszcze nieustawiony";

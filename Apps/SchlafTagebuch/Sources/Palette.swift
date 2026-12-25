@@ -470,7 +470,8 @@ struct TwoLineLabel: View {
     var body: some View {
         VStack(spacing: 1) {
             Text(title)
-            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 24))
+            // Höchstens 20: Darüber stößt die zweite Zeile bei sehr großer Schrift an die Rundung.
+            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 20))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

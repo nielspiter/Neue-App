@@ -128,7 +128,8 @@ struct TrendView: View {
             PageTitle(statement.text, size: 28)
             footnote(T("diary.legend")).padding(.top, 8)
             suns(facts).padding(.top, 20)
-            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 20) }
+            if range == .month, let span = Self.span(facts) { footnote(span).padding(.top, 14) }
+            if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .month ? 2 : 20) }
             values(facts).padding(.top, 18)
             comparison.padding(.top, 34)
         }
@@ -162,6 +163,13 @@ struct TrendView: View {
         }
     }
 
+    /// „26. Nov. – 25. Dez.“: Unter den kleinen Sonnen steht kein Tag, der Zeitraum schon.
+    static func span(_ facts: [NightFacts]) -> String? {
+        let days = facts.compactMap(\.wakeTime)
+        guard let first = days.min(), let last = days.max(), first < last else { return nil }
+        return (first..<last).formatted(Date.IntervalFormatStyle(date: .abbreviated, time: .omitted).locale(AppSprache.locale))
+    }
+
     static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
         BedSpan.months(facts).map { month in
             var item = month.item
@@ -172,6 +180,12 @@ struct TrendView: View {
 
     private func values(_ facts: [NightFacts]) -> some View {
         VStack(spacing: 0) {
+            // Die Monatssonnen zeigen nicht, was die Überschrift sagt: Hier steht der Beleg.
+            if range == .all {
+                ForEach(SunGroup.make(facts)) { group in
+                    if let title = group.title, let word = group.average { valueRow(title, word) }
+                }
+            }
             if let average = SleepMath.averageInBed(facts) {
                 valueRow(T("trend.inbed"), SleepMath.durationText(average))
             }

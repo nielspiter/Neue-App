@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Opent de wekkerinstellingen";
 "home.day.today" = "Vandaag, %@";
 "home.day.tomorrow" = "Morgen, %@";
-"home.free" = "Slapen zonder wekker";
+"home.free" = "Zonder wekker";
 "home.last.add" = "Vorige nacht invullen";
 "home.sun.sub" = "Wekker zetten";
 "home.unset" = "Nog niet gezet";

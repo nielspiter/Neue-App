@@ -33,7 +33,7 @@ struct AlarmPage: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    RoundHeadButton(label: T("common.cancel"), action: close)
+                    RoundHeadButton(label: T("common.cancel"), action: close).padding(.top, 4)
                     PageTitle(T("q.wake.title"), size: 27).padding(.top, 10)
                     day
                     TimeWheel(hour: $draft.hour, minute: $draft.minute).padding(.top, 4)

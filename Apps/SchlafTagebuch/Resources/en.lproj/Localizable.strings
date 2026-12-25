@@ -76,7 +76,7 @@
 "home.alarm.hint" = "Opens the alarm settings";
 "home.day.today" = "Today, %@";
 "home.day.tomorrow" = "Tomorrow, %@";
-"home.free" = "Sleep without alarm";
+"home.free" = "No alarm";
 "home.last.add" = "Log last night";
 "home.sun.sub" = "Set the alarm";
 "home.unset" = "Not set yet";
