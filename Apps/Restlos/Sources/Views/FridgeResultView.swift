@@ -118,22 +118,17 @@ struct FridgeResultView: View {
     private var check: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
+                Group {
                     closeButton
                     Titel(text: analysis.ingredients.count == 1 ? T("result.check.title.one") : T("result.check.title", analysis.ingredients.count), size: 30)
-                        .padding(.leading, Kante.rand)
-                        .padding(.trailing, 48)
+                        .padding(.horizontal, Kante.rand)
                         .padding(.top, 16)
                     if scan.isDemo { BeispielZeile().padding(.horizontal, Kante.rand).padding(.top, 6) }
-                    VStack(spacing: 0) {
-                        ForEach(due, id: \.self) { row($0).padding(.trailing, 28) }
-                    }
-                    .padding(.top, 10)
                 }
-                .background(alignment: .trailing) {
-                    if !due.isEmpty { Kante.rot.frame(width: 28).accessibilityHidden(true) }
+                VStack(spacing: 0) {
+                    ForEach(due + later, id: \.self) { row($0) }
                 }
-                ForEach(later, id: \.self) { row($0) }
+                .padding(.top, 10)
                 addRow.padding(.horizontal, Kante.rand).padding(.top, 10)
                 if needsNewRecipes {
                     Text(T("result.refresh.sub")).font(.subheadline).foregroundStyle(Kante.grau)
@@ -157,7 +152,8 @@ struct FridgeResultView: View {
             if isOn { excluded.insert(item.name) } else { excluded.remove(item.name) }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                FachZeile(name: item.isUnsure ? item.name + "?" : item.name, rechts: Tage.kurz(item.useWithinDays), haken: isOn, gedimmt: !isOn)
+                FachZeile(name: item.isUnsure ? item.name + "?" : item.name, rechts: Tage.kurz(item.useWithinDays), haken: isOn, gedimmt: !isOn,
+                          rot: isOn && item.useWithinDays <= 0)
                 if item.isUnsure {
                     Text(T("result.unsure.hint")).font(.subheadline).foregroundStyle(Kante.grau)
                         .fixedSize(horizontal: false, vertical: true)
@@ -306,10 +302,23 @@ struct FridgeResultView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let first = ideas.first {
-                mainButton(T("recipe.start")) { opened = saved(first) }
+                cookBar(first)
             } else {
                 mainButton(T("result.none.retake"), action: scan.retake)
             }
+        }
+    }
+
+    /// Der Knopf nennt das Rezept. Bei großer Schrift steht der Name schon darüber, der Knopf bleibt kurz.
+    @ViewBuilder
+    private func cookBar(_ idea: RecipeIdea) -> some View {
+        if isLarge {
+            mainButton(T("recipe.start")) { opened = saved(idea) }
+        } else {
+            KochKnopf(rezept: idea.title, zusatz: T("recipe.start")) { opened = saved(idea) }
+                .padding(.horizontal, Kante.rand)
+                .padding(.vertical, 12)
+                .background(Kante.grund)
         }
     }
 
@@ -319,7 +328,7 @@ struct FridgeResultView: View {
         let rot = Kante.rotBreite(gross: isLarge)
         return VStack(alignment: .leading, spacing: 0) {
             closeButton
-            Titel(text: T(word == nil ? "result.recipes.title" : "result.saves"))
+            Titel(text: word.map { Rettung.satz($0.name) } ?? T("result.recipes.title"))
                 .padding(.leading, Kante.rand)
                 .padding(.trailing, isDue ? rot + 8 : Kante.rand)
                 .padding(.top, 16)

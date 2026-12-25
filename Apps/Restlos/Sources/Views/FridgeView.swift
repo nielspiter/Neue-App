@@ -63,13 +63,13 @@ struct FridgeView: View {
             // Größte Schrift: Das fällige Wort steht im ersten Bild, darum entfällt die Überschrift, sobald etwas fällig ist.
             VStack(alignment: .leading, spacing: 8) {
                 profileButton(onRed: false)
-                if due.isEmpty { Titel(text: T("fridge.title")) }
+                if due.isEmpty { Titel(text: title) }
             }
             .padding(.horizontal, Kante.rand)
             .padding(.top, 8)
         } else {
             HStack(alignment: .top, spacing: 0) {
-                Titel(text: T("fridge.title")).frame(maxWidth: titelBreite, alignment: .leading)
+                Titel(text: title).frame(maxWidth: titelBreite, alignment: .leading)
                 Spacer(minLength: 0)
                 profileButton(onRed: !due.isEmpty)
             }
@@ -77,6 +77,9 @@ struct FridgeView: View {
             .padding(.top, 8)
         }
     }
+
+    /// Ist nichts fällig, sagt die Überschrift genau das.
+    private var title: String { T(due.isEmpty && !items.isEmpty ? "fridge.title.none" : "fridge.title") }
 
     private func profileButton(onRed: Bool) -> some View {
         RunderKnopf(symbol: "person", label: T("tab.profile"), aufRot: onRed, action: onProfile)
@@ -105,9 +108,7 @@ struct FridgeView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Brett().padding(.top, 84)
-            Text(T("pantry.empty.title")).font(.title3.weight(.semibold)).padding(.horizontal, Kante.rand).padding(.top, 20)
-            Text(T("pantry.empty.body")).font(.body).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6)
+            LeeresBrett(wort: T("pantry.empty.title"), text: T("pantry.empty.body"))
             addButton.padding(.top, 12)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -149,10 +150,10 @@ struct FridgeView: View {
                     if isLarge {
                         cookButton(next)
                     } else {
-                        recipeLine(idea).padding(.bottom, 12)
+                        rescueLine(idea)
                         HStack(spacing: 10) {
-                            photoButton.frame(width: 120)
-                            cookButton(next)
+                            smallPhotoButton
+                            KochKnopf(rezept: idea.title, zusatz: cookDetail(idea)) { cooking = next }
                         }
                     }
                 } else {
@@ -174,6 +175,28 @@ struct FridgeView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    /// „Das rettet deinen Reis vom Vortag“, aus den echten Vorräten. Ohne bald Fälliges steht hier nichts.
+    @ViewBuilder
+    private func rescueLine(_ idea: RecipeIdea) -> some View {
+        if let first = RecipeOrder.rescued(idea, items.map(\.faellig)).first {
+            (Text(Rettung.satz(first.name) + " ") + Text(first.name).fontWeight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
+        }
+    }
+
+    /// „Jetzt kochen, 20 Min, alles da“.
+    private func cookDetail(_ idea: RecipeIdea) -> String {
+        T("recipe.start") + ", " + RecipeOrder.line(idea, items.map(\.faellig), namesRescued: false)
+    }
+
+    private var smallPhotoButton: some View {
+        Button(action: onScan) { Image(systemName: "camera").font(.system(size: 21, weight: .semibold)).frame(minHeight: 48) }
+            .buttonStyle(KantenKnopf(hell: true))
+            .frame(width: 64)
+            .accessibilityLabel(T("scan.title"))
     }
 
     private var photoButton: some View {

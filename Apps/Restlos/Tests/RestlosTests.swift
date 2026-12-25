@@ -210,6 +210,17 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Kante.kochRot(offen: 5, alle: 5), 109)
         XCTAssertEqual(Kante.kochRot(offen: 0, alle: 5), 0)
         XCTAssertEqual(Kante.kochRot(offen: 1, alle: 0), 0)
+        XCTAssertEqual(Kante.kochRot(offen: 2, alle: 5, breite: 390), 156, accuracy: 0.01)
+    }
+
+    func testRescueSentenceFitsTheFood() {
+        XCTAssertEqual(Rettung.satz("Reis vom Vortag"), T("result.saves.der"))
+        XCTAssertEqual(Rettung.satz("Cherrytomaten"), T("result.saves.die"))
+        XCTAssertEqual(Rettung.satz("Hackfleisch"), T("result.saves.das"))
+        // Beugung oder unbekanntes Wort: Satz ohne „dein“.
+        XCTAssertEqual(Rettung.satz("Gekochter Reis"), T("result.saves"))
+        XCTAssertEqual(Rettung.satz("Tempeh"), T("result.saves"))
+        XCTAssertEqual(Rettung.satz(""), T("result.saves"))
     }
 
     func testStaplesFillLines() {

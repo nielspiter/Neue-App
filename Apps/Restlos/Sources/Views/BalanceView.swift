@@ -48,7 +48,11 @@ struct BalanceView: View {
                 }
                 .padding(.leading, Kante.rand)
                 .padding(.trailing, rot + 8)
-                stack(rot: rot)
+                if eaten.isEmpty && wasted.isEmpty {
+                    LeeresBrett(wort: T("pantry.used"), text: T("balance.empty"), schwarz: true)
+                } else {
+                    stack(rot: rot)
+                }
                 goalRow(rot: rot)
                 if Achievements.cookedThisWeek(recipes) < Achievements.weeklyGoal {
                     Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }

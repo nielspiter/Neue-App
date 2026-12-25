@@ -32,8 +32,7 @@ struct ShoppingView: View {
                 .padding(.horizontal, Kante.rand)
                 .padding(.top, 8)
                 if items.isEmpty {
-                    Brett(dicke: 6).padding(.top, 84)
-                    Text(T("shopping.empty")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 20)
+                    LeeresBrett(wort: T("shopping.empty.title"), text: T("shopping.empty"), voll: true)
                 }
                 ForEach(open) { row($0) }
                 if !done.isEmpty {

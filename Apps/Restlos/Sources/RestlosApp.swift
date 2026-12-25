@@ -29,6 +29,11 @@ struct RestlosApp: App {
             Group {
                 if stage == 0 && !welcomed && !Self.startsAtQuestion {
                     WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                } else if stage == 0 {
+                    // Eigene Fragen auf Brettern; danach übernimmt der Kern mit dem Küchenprofil.
+                    KitchenQuestions(questions: AppRecipe.questions, onBack: { withAnimation(.easeInOut) { welcomed = false } }) {
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

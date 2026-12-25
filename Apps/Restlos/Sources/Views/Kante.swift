@@ -93,9 +93,15 @@ struct FachZeile: View {
     var gedimmt = false
     var brett: CGFloat = 4
     var betont = false
+    /// Muss heute weg: Die Tage stehen weiß im Rot.
+    var rot = false
+    var gestrichen = false
+    var brettFarbe: Color = Kante.brett
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var groesse: CGFloat = 27
+
+    private static let rotBreite: CGFloat = 84
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -106,13 +112,24 @@ struct FachZeile: View {
                 wort
                 if !isLarge {
                     Spacer(minLength: 0)
-                    tage.layoutPriority(1)
+                    if rot { tageImRot.frame(width: Self.rotBreite) } else { tage.layoutPriority(1) }
                 }
             }
-            .padding(.horizontal, Kante.rand)
+            .padding(.leading, Kante.rand)
+            .padding(.trailing, rot && !isLarge ? 0 : Kante.rand)
             .padding(.top, isLarge ? 18 : 12)
-            Brett(dicke: isLarge ? 7 : brett)
-            if isLarge { tage.padding(.horizontal, Kante.rand).padding(.top, 6) }
+            Brett(dicke: isLarge ? 7 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
+            if isLarge {
+                if rot {
+                    tageImRot.padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
+                        .padding(.leading, Kante.rand).padding(.top, 8)
+                } else if !rechts.isEmpty {
+                    tage.padding(.horizontal, Kante.rand).padding(.top, 6)
+                }
+            }
+        }
+        .background(alignment: .trailing) {
+            if rot && !isLarge { Kante.rot.frame(width: Self.rotBreite).accessibilityHidden(true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
@@ -124,11 +141,20 @@ struct FachZeile: View {
         return Text(name)
             .font(.system(size: size, weight: .semibold))
             .tracking(-0.025 * size)
+            .strikethrough(gestrichen)
             .foregroundStyle(gedimmt ? Kante.grau : Kante.tinte)
             .lineLimit(isLarge ? 3 : 2)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var tageImRot: some View {
+        Text(rechts)
+            .font(isLarge ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
+            .foregroundStyle(Color.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 
     private var tage: some View {
@@ -191,6 +217,65 @@ struct HohlWort: View {
             .lineLimit(2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Leere Seite: Ein großes Wort steht auf dem Brett, als Umriss (kommt noch) oder gefüllt (stimmt schon).
+struct LeeresBrett: View {
+    let wort: String
+    let text: String
+    var voll = false
+    var schwarz = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HohlWort(name: wort, voll: voll).padding(.horizontal, Kante.rand).padding(.top, 84)
+            Brett(dicke: schwarz ? 8 : 4, farbe: schwarz ? Kante.tinte : Kante.brett)
+            Text(text).foregroundStyle(Kante.grau)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Kante.rand)
+                .padding(.top, 20)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Fortschritt als Brett: Das schwarze Brett wächst von links. Beim Kochen schiebt es das Rot der fälligen Zutat hinaus.
+struct FortschrittsBrett: View {
+    let fertig: Int
+    let alle: Int
+    /// Fällige Zutat, die auf dem Brett steht; ohne sie bleibt der Rest grau.
+    var faellig: Faellig?
+    @ScaledMetric(relativeTo: .title2) private var groesse: CGFloat = 27
+    @ScaledMetric(relativeTo: .body) private var hoehe: CGFloat = 32
+
+    var body: some View {
+        let offen = Kante.kochRot(offen: alle - fertig, alle: alle, breite: Kante.breite)
+        VStack(alignment: .leading, spacing: 0) {
+            if let faellig {
+                let size = Kante.passend(faellig.name, groesse, platz: Kante.breite - 2 * Kante.rand)
+                Text(faellig.name)
+                    .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Kante.rand)
+            }
+            HStack(spacing: 0) {
+                Kante.tinte
+                if let faellig {
+                    Kante.rot.frame(width: offen).overlay {
+                        Text(Tage.kurz(faellig.days)).font(.body.weight(.semibold)).foregroundStyle(Color.white)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                            .padding(.horizontal, 4)
+                    }
+                } else {
+                    Kante.brett.frame(width: offen)
+                }
+            }
+            .frame(height: faellig == nil ? 6 : hoehe)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(faellig.map { "\($0.name), \(Tage.lang($0.days))" } ?? "")
+        .accessibilityHidden(faellig == nil)
     }
 }
 

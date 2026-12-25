@@ -81,10 +81,9 @@ struct RestlosPaywall: View {
                 scene
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge {
-                        plans.padding(.top, 16)
-                        buyButton.padding(.top, 16)
+                        promises.padding(.top, 16)
+                        plans.padding(.top, 20)
                         finePrint.padding(.top, 14)
-                        promises.padding(.top, 24)
                         VStack(alignment: .leading, spacing: 0) {
                             restoreLink
                             termsLink
@@ -112,6 +111,7 @@ struct RestlosPaywall: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .seite()
+        .safeAreaInset(edge: .bottom, spacing: 0) { if isLarge { largeBar } }
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -129,26 +129,50 @@ struct RestlosPaywall: View {
             .accessibilityIdentifier("paywall.close")
     }
 
-    private var scene: some View {
-        let rot = Kante.rotBreite(gross: isLarge)
-        return VStack(alignment: .leading, spacing: 0) {
-            if isLarge {
-                closeButton.padding(.leading, Kante.rand).padding(.top, 8)
-                Titel(text: T("paywall.headline"), size: 28).padding(.leading, Kante.rand).padding(.trailing, rot + 8).padding(.top, 16)
-            } else {
-                HStack(alignment: .top, spacing: 0) {
-                    Titel(text: T("paywall.headline"), size: 30)
-                        // Der Titel endet vor dem Rot; der Knopf darin ist 44 breit.
-                        .padding(.trailing, max(rot - Kante.rand - 44, 0) + 8)
-                    Spacer(minLength: 0)
-                    closeButton
-                }
-                .padding(.horizontal, Kante.rand)
-                .padding(.top, 8)
+    /// Größte Schrift: Preis und Knopf stehen fest unten, damit beides im ersten Bild ist.
+    @ViewBuilder
+    private var largeBar: some View {
+        if let selected {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(selected.priceText).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                buyButton
             }
+            .padding(.horizontal, Kante.rand)
+            .padding(.vertical, 12)
+            .background(Kante.grund)
+            .overlay(alignment: .top) { Linie() }
+        }
+    }
+
+    @ViewBuilder
+    private var scene: some View {
+        if isLarge {
+            // Ohne das Beispielbild: Nutzen, Preis und Knopf brauchen den Platz.
+            VStack(alignment: .leading, spacing: 0) {
+                closeButton.padding(.top, 8)
+                Titel(text: T("paywall.headline"), size: 28).padding(.top, 12)
+            }
+            .padding(.horizontal, Kante.rand)
+        } else {
+            exampleScene
+        }
+    }
+
+    private var exampleScene: some View {
+        let rot = Kante.rotBreite(gross: false)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                Titel(text: T("paywall.headline"), size: 30)
+                    // Der Titel endet vor dem Rot; der Knopf darin ist 44 breit.
+                    .padding(.trailing, max(rot - Kante.rand - 44, 0) + 8)
+                Spacer(minLength: 0)
+                closeButton
+            }
+            .padding(.horizontal, Kante.rand)
+            .padding(.top, 8)
             // Das Bild ist nur ein Beispiel und wächst nicht mit; Preise und Bedingungen wachsen voll mit.
             VStack(alignment: .leading, spacing: 0) {
-                KippWort(name: T("paywall.example.word"), groesse: isLarge ? 44 : 38, kante: rot, hoechsterUeberstand: isLarge ? 26 : 88, grad: isLarge ? 5 : 8)
+                KippWort(name: T("paywall.example.word"), groesse: 38, kante: rot, hoechsterUeberstand: 88)
                     .padding(.top, 20)
                 Brett().padding(.trailing, rot)
                 Text(T("demo.example")).font(.system(size: 15)).foregroundStyle(Kante.grau)

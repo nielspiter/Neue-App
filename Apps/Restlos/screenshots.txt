@@ -8,11 +8,14 @@ light
 00d-leere-bilanz -shotStage 2 -startTab balance
 01-einstieg -shotStage 0
 01b-frage -shotStage 0 -shotQuestion 1
+01d-frage-zeit -shotStage 0 -shotQuestion 3
+01e-frage-letzte -shotStage 0 -shotQuestion 5
 01c-kuechenprofil -shotStage 1
 02-kuehlschrank -shotStage 2 -seedDemo YES
 03-stimmt-das-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 04-rezepte-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes
 05-kochen -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 4
+05a-kochen-anfang -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 1
 05b-rezept -shotStage 2 -seedDemo YES -openRecipe overview
 06-gegessen -shotStage 2 -seedDemo YES -openRecipe eaten
 07-bilanz -shotStage 2 -seedDemo YES -seedEvening YES -startTab balance
@@ -35,6 +38,7 @@ light
 15b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 # Größte Schrift (Kühlschrank: 09).
 g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g1b-frage-gross -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g3-stimmt-das-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g4-rezepte-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -resultStep recipes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g5-kochen-gross -shotStage 2 -seedDemo YES -openRecipe cook -shotStep 4 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

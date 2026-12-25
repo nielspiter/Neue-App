@@ -108,11 +108,12 @@
 
 /* Kühlschrank und Zutat */
 "fridge.title" = "What needs to go first";
-"fridge.hint" = "Tap when something is gone or keeps longer. Days are estimates, the date on the pack counts.";
+"fridge.title.none" = "Nothing has to go today";
+"fridge.hint" = "Tap to change. Days are estimates, the pack counts.";
 "fridge.add" = "Add something";
 "fridge.add.button" = "Put in the fridge";
 "fridge.photo" = "Photo";
-"pantry.empty.title" = "Nothing in your fridge yet";
+"pantry.empty.title" = "Still empty";
 "pantry.empty.body" = "One photo is enough. Restlos remembers what's there and what is due soon.";
 "pantry.used" = "Eaten";
 "pantry.wasted" = "Thrown away";
@@ -158,7 +159,10 @@
 "result.check.title.one" = "Found 1 thing. Is that right?";
 "result.put" = "Put %d in the fridge";
 "result.toRecipes" = "On to the recipes";
-"result.saves" = "This saves";
+"result.saves" = "This saves your";
+"result.saves.der" = "This saves your";
+"result.saves.die" = "This saves your";
+"result.saves.das" = "This saves your";
 "result.recipes.title" = "You can cook this";
 "result.or" = "Or";
 
@@ -207,7 +211,7 @@
 "recipe.delete" = "Delete recipe";
 "recipe.delete.title" = "Delete this recipe?";
 "recipes.cooked" = "Cooked";
-"saved.empty.title" = "No recipes yet";
+"saved.empty.title" = "None yet";
 "saved.empty.body" = "Recipes you open are saved here.";
 "eaten.title" = "All gone";
 "eaten.question" = "Anything left? Then tap it.";
@@ -220,7 +224,8 @@
 /* Einkauf */
 "shopping.title" = "Still missing";
 "shopping.add" = "Write something down";
-"shopping.empty" = "Nothing is missing. What a recipe needs gets here with one tap.";
+"shopping.empty" = "What a recipe needs gets here with one tap.";
+"shopping.empty.title" = "Nothing";
 "shopping.done" = "Bought";
 "shopping.clear" = "Remove";
 "shopping.share" = "Share list";

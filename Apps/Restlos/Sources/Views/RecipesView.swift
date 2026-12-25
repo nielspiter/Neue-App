@@ -60,9 +60,7 @@ struct RecipesView: View {
                     below(entry)
                 }
                 if recipes.isEmpty {
-                    Brett(farbe: Kante.tinte).padding(.top, 84)
-                    Text(T("saved.empty.title")).font(.title3.weight(.semibold)).padding(.horizontal, Kante.rand).padding(.top, 20)
-                    Text(T("saved.empty.body")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6)
+                    LeeresBrett(wort: T("saved.empty.title"), text: T("saved.empty.body"), schwarz: true)
                 }
                 if !cooked.isEmpty {
                     Text(T("recipes.cooked")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 36)

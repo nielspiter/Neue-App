@@ -5,10 +5,12 @@ Rot. Man sieht in einer Sekunde, was zuerst gegessen werden muss, und kocht es m
 
 **Farbe.**
 - Rot `#DE1B2C` (dunkel `#D21F30`) heißt fällig oder verloren, sonst nichts. Es ist immer eine Fläche am rechten Rand, beginnt unter der
-  Uhr und endet nach dem, was heute fällig ist. Beim Kochen weicht es mit jedem Schritt, in der Bilanz ist es so breit wie der Anteil des
+  Uhr und endet nach dem, was heute fällig ist. Beim Kochen schiebt das schwarze Brett es
+  mit jedem Schritt hinaus, in der Bilanz ist es so breit wie der Anteil des
   Weggeworfenen.
 - Schwarz auf Weiß (dunkel umgekehrt) trägt alles andere, auch den Hauptknopf.
-- Graues Brett = Fach im Kühlschrank. Schwarzes Brett = Rezept oder geschafft. Umriss-Wort = fehlt noch.
+- Graues Brett = Fach im Kühlschrank. Schwarzes Brett = Rezept oder geschafft. Umriss-Wort = fehlt noch, auch auf leeren Seiten.
+- Rot trägt immer das Wort oder die Zutat, um die es geht („heute“). Eine rote Fläche ohne beides gibt es nicht.
 
 **Schrift.** Systemschrift, halbfett, eng, groß. Namen links, Tage rechts. Bei der größten Schrift schmaleres Rot, Tage unter dem Wort,
 kein Wort bricht mittendrin.

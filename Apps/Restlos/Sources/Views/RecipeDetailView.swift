@@ -32,8 +32,8 @@ struct RecipeDetailView: View {
     @State private var addedToList = false
     @State private var confirmDelete = false
     @State private var rests: [Rest] = []
-    /// Es geht um etwas, das heute weg muss: Dann weicht das Rot mit jedem Schritt.
-    @State private var savesDue = false
+    /// Was heute weg muss und hier gekocht wird: steht auf dem Brett, dessen Rot mit jedem Schritt kürzer wird.
+    @State private var rettet: Faellig?
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize: CGFloat = 42
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
 
@@ -169,7 +169,8 @@ struct RecipeDetailView: View {
     private func useRow(_ idea: RecipeIdea, index: Int, use: String) -> some View {
         let days = pantry.first { Pantry.matches(use, $0.name) }?.daysLeft()
         let isUrgent = (days ?? 99) <= 2
-        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""), betont: isUrgent)
+        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""), betont: isUrgent,
+                         rot: (days ?? 99) <= 0)
             .accessibilityElement(children: .combine)
     }
 
@@ -204,7 +205,7 @@ struct RecipeDetailView: View {
 
     private func startCooking(_ idea: RecipeIdea) {
         Haptics.tap()
-        savesDue = RecipeOrder.used(idea, pantry.map(\.faellig)).contains { $0.days <= 0 }
+        rettet = RecipeOrder.used(idea, pantry.map(\.faellig)).first { $0.days <= 0 }
         step = min(step, max(idea.steps.count - 1, 0))
         withAnimation(.easeInOut(duration: 0.25)) { phase = .cooking }
     }
@@ -212,8 +213,7 @@ struct RecipeDetailView: View {
     private func cooking(_ idea: RecipeIdea) -> some View {
         let text = idea.steps.indices.contains(step) ? idea.steps[step] : ""
         let isLast = step >= idea.steps.count - 1
-        let rot: CGFloat = savesDue ? Kante.kochRot(offen: idea.steps.count - step, alle: idea.steps.count) * (isLarge ? 0.4 : 1) : 0
-        let platz = Kante.breite - 2 * Kante.rand - rot
+        let platz = Kante.breite - 2 * Kante.rand
         let size = Kante.passend(text, min(stepSize, 72), platz: platz)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -222,11 +222,14 @@ struct RecipeDetailView: View {
                     Text(T("recipe.stepOf", step + 1, idea.steps.count)).foregroundStyle(Kante.grau)
                 }
                 .padding(.top, 8)
+                FortschrittsBrett(fertig: step, alle: idea.steps.count, faellig: rettet)
+                    .padding(.horizontal, -Kante.rand)
+                    .padding(.top, 20)
                 Text(text)
                     .font(.system(size: size, weight: .semibold))
                     .tracking(-0.025 * size)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 40)
+                    .padding(.top, 30)
                     .id(step)
                     .transition(.opacity)
                     .accessibilityAddTraits(.isHeader)
@@ -235,25 +238,21 @@ struct RecipeDetailView: View {
                     Text(T("recipe.after")).foregroundStyle(Kante.grau).padding(.top, 36)
                     Text(idea.steps[step + 1]).font(.title3).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
                 }
-                Text(T("recipe.screenOn")).font(.subheadline).foregroundStyle(Kante.grau)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 36)
+                if step == 0 {
+                    Text(T("recipe.screenOn")).font(.subheadline).foregroundStyle(Kante.grau)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 36)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, Kante.rand)
-            .padding(.trailing, rot + Kante.rand)
+            .padding(.horizontal, Kante.rand)
             .padding(.bottom, 20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             stepButtons(idea, isLast: isLast)
-                .padding(.leading, Kante.rand)
-                .padding(.trailing, rot + Kante.rand)
+                .padding(.horizontal, Kante.rand)
                 .padding(.vertical, 12)
-                // Langer Text rollt hinter den Knöpfen weg, das Rot bleibt stehen.
-                .background { Kante.grund.padding(.trailing, rot).ignoresSafeArea(edges: .bottom) }
-        }
-        .background(alignment: .trailing) {
-            Kante.rot.frame(width: rot).ignoresSafeArea(edges: .bottom).accessibilityHidden(true)
+                .background(Kante.grund)
         }
     }
 

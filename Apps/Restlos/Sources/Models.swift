@@ -331,6 +331,30 @@ struct Faellig: Equatable {
     let days: Int
 }
 
+/// „Das rettet deinen“, passend zum Geschlecht des Lebensmittels. Unbekanntes bleibt ohne „dein“: lieber schlicht als falsch.
+enum Rettung {
+    static let der = ["reis", "feta", "käse", "mozzarella", "parmesan", "joghurt", "quark", "schmand", "schinken", "speck", "lachs", "thunfisch",
+                      "fisch", "tofu", "brokkoli", "blumenkohl", "kohl", "spinat", "salat", "lauch", "kürbis", "mais", "rucola", "apfel", "teig"]
+    static let die = ["milch", "sahne", "butter", "wurst", "salami", "zucchini", "gurke", "gurken", "möhre", "möhren", "karotte", "karotten",
+                      "kartoffel", "kartoffeln", "zwiebel", "zwiebeln", "paprika", "tomate", "tomaten", "aubergine", "auberginen", "banane",
+                      "bananen", "äpfel", "birne", "birnen", "beeren", "bohnen", "erbsen", "linsen", "kichererbsen", "pilze", "champignons",
+                      "nudeln", "spaghetti", "eier", "suppe", "soße", "sauce", "reste"]
+    static let das = ["brot", "fleisch", "filet", "hähnchen", "gemüse", "obst", "pesto", "würstchen", "brötchen"]
+    /// So geht es nach dem Hauptwort weiter: „Reis vom Vortag“, „Milch (offen)“.
+    private static let danach = ["vom", "von", "aus", "mit", "in", "im"]
+
+    /// Satz vor dem Namen, z. B. „Das rettet deinen“ vor „Reis vom Vortag“.
+    static func satz(_ name: String) -> String {
+        let words = name.lowercased().split(separator: " ").map(String.init)
+        // „Gekochter Reis“ müsste gebeugt werden, darum zählt nur ein Hauptwort an erster Stelle.
+        guard let noun = words.first, words.count == 1 || danach.contains(words[1]) || words[1].hasPrefix("(") else { return T("result.saves") }
+        if der.contains(where: { noun.hasSuffix($0) }) { return T("result.saves.der") }
+        if die.contains(where: { noun.hasSuffix($0) }) { return T("result.saves.die") }
+        if das.contains(where: { noun.hasSuffix($0) }) { return T("result.saves.das") }
+        return T("result.saves")
+    }
+}
+
 /// Welches Rezept rettet am meisten? Reihenfolge und Unterzeile der Rezepte.
 enum RecipeOrder {
     /// Alles, was das Rezept von den vorhandenen Sachen nutzt, das Fälligste zuerst.

@@ -108,11 +108,12 @@
 
 /* Kühlschrank und Zutat */
 "fridge.title" = "Was zuerst weg muss";
-"fridge.hint" = "Antippen, wenn etwas weg ist oder länger hält. Tage geschätzt, das Datum auf der Packung gilt.";
+"fridge.title.none" = "Heute muss nichts weg";
+"fridge.hint" = "Antippen zum Ändern. Tage geschätzt, die Packung gilt.";
 "fridge.add" = "Etwas ergänzen";
 "fridge.add.button" = "In den Kühlschrank";
 "fridge.photo" = "Foto";
-"pantry.empty.title" = "Noch nichts im Kühlschrank";
+"pantry.empty.title" = "Noch leer";
 "pantry.empty.body" = "Ein Foto genügt. Restlos merkt sich, was da ist und was bald weg muss.";
 "pantry.used" = "Gegessen";
 "pantry.wasted" = "Weggeworfen";
@@ -159,6 +160,9 @@
 "result.put" = "%d in den Kühlschrank";
 "result.toRecipes" = "Weiter zu den Rezepten";
 "result.saves" = "Das rettet";
+"result.saves.der" = "Das rettet deinen";
+"result.saves.die" = "Das rettet deine";
+"result.saves.das" = "Das rettet dein";
 "result.recipes.title" = "Das kannst du kochen";
 "result.or" = "Oder";
 
@@ -207,7 +211,7 @@
 "recipe.delete" = "Rezept löschen";
 "recipe.delete.title" = "Dieses Rezept löschen?";
 "recipes.cooked" = "Gekocht";
-"saved.empty.title" = "Noch keine Rezepte";
+"saved.empty.title" = "Noch keins";
 "saved.empty.body" = "Rezepte, die du öffnest, werden hier gespeichert.";
 "eaten.title" = "Restlos gegessen";
 "eaten.question" = "Ist noch etwas da? Dann antippen.";
@@ -220,7 +224,8 @@
 /* Einkauf */
 "shopping.title" = "Fehlt noch";
 "shopping.add" = "Etwas aufschreiben";
-"shopping.empty" = "Es fehlt nichts. Was einem Rezept fehlt, kommt mit einem Tippen hierher.";
+"shopping.empty" = "Was einem Rezept fehlt, kommt mit einem Tippen hierher.";
+"shopping.empty.title" = "Nichts";
 "shopping.done" = "Gekauft";
 "shopping.clear" = "Entfernen";
 "shopping.share" = "Liste teilen";

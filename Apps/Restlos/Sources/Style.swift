@@ -74,10 +74,10 @@ enum Kante {
         return min(max(breite * anteil, 44), breite * 0.4)
     }
 
-    /// Breite des Rots beim Kochen: weicht mit jedem erledigten Schritt nach rechts.
-    static func kochRot(offen: Int, alle: Int) -> CGFloat {
+    /// Rot auf dem Brett beim Kochen: so breit wie der Anteil der offenen Schritte, wird mit jedem Schritt kürzer.
+    static func kochRot(offen: Int, alle: Int, breite: CGFloat = 109) -> CGFloat {
         guard alle > 0 else { return 0 }
-        return 109 * CGFloat(max(offen, 0)) / CGFloat(alle)
+        return breite * CGFloat(max(offen, 0)) / CGFloat(alle)
     }
 }
 
@@ -148,6 +148,24 @@ struct KantenKnopf: ButtonStyle {
             .background(hell || !isEnabled ? Kante.flaeche : Kante.tinte, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Hauptknopf zum Kochen: nennt das Rezept, darunter, was beim Tippen geschieht.
+struct KochKnopf: View {
+    let rezept: String
+    let zusatz: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 1) {
+                Text(rezept)
+                Text(zusatz).font(.footnote)
+            }
+            .frame(minHeight: 48)
+        }
+        .buttonStyle(KantenKnopf())
     }
 }
 
