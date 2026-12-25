@@ -77,10 +77,13 @@ private struct WelcomeScene: View {
             let center = CGPoint(x: 95 * k, y: 16 * k + height / 2)
             let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 259 * k)
             let sample = DemoData.Sample.golfDent
+            // Das Auto läuft aus, bevor die Zeilen unter der Lupe beginnen: So steht keine Schrift auf der Autokante.
+            let captionTop = focus.y + Self.lens * k / 2 + 36
+            let fadeEnd = min(0.88, captionTop / max(1, proxy.size.height))
             ZStack(alignment: .topLeading) {
                 CarPicture(paint: .blue, height: height).position(center)
                     .mask {
-                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.68), .init(color: .clear, location: 0.88)],
+                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeEnd - 0.2), .init(color: .clear, location: fadeEnd)],
                                        startPoint: .top, endPoint: .bottom)
                     }
                 Pointer(from: focus, to: CarPlace.point(sample.station.mapPoint, center: center, height: height), radius: Self.lens * k / 2 + 6)
@@ -97,7 +100,7 @@ private struct WelcomeScene: View {
                 .font(.footnote)
                 .multilineTextAlignment(.trailing)
                 .frame(width: proxy.size.width - Lupe.margin, alignment: .trailing)
-                .offset(y: focus.y + Self.lens * k / 2 + 36)
+                .offset(y: captionTop)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
