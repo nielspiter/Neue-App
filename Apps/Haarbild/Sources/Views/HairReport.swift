@@ -1,102 +1,181 @@
 import SwiftUI
 import PhotoCore
 
-/// Bericht als PDF zum Mitnehmen zur Hautärztin oder zum Hautarzt. Immer frei, auch ohne Abo.
+/// Bericht als PDF (A4, mehrere Seiten) zum Mitnehmen in die Praxis. Immer frei, auch ohne Abo.
 /// Wird nur auf dem iPhone erzeugt und nur über das Teilen-Menü weitergegeben.
-@MainActor
 enum HairReport {
+    static let pageSize = CGSize(width: 595, height: 842)
+    private static let folderPrefix = "haar-bericht-"
+
+    /// Inhalt einer Seite. Die Aufteilung ist ohne Zeichnen prüfbar.
+    struct Page: Equatable {
+        var isFirst = false
+        var treatments: Range<Int> = 0..<0
+        var checks: Range<Int> = 0..<0
+    }
+
+    static let checksPerPage = 4
+    static let checksOnFirstPage = 2
+    static let treatmentsOnFirstPage = 10
+    static let treatmentsPerPage = 36
+
+    /// Erste Seite: Kopf, bis zu zehn Einträge und zwei Checks. Danach weitere Einträge, dann je vier Checks.
+    static func pages(checks: Int, treatments: Int) -> [Page] {
+        let firstTreatments = min(treatments, treatmentsOnFirstPage)
+        var pages = [Page(isFirst: true, treatments: 0..<firstTreatments, checks: 0..<min(checks, checksOnFirstPage))]
+        var next = firstTreatments
+        while next < treatments {
+            let end = min(next + treatmentsPerPage, treatments)
+            pages.append(Page(treatments: next..<end))
+            next = end
+        }
+        next = min(checks, checksOnFirstPage)
+        while next < checks {
+            let end = min(next + checksPerPage, checks)
+            pages.append(Page(checks: next..<end))
+            next = end
+        }
+        return pages
+    }
+
+    /// `checks` und `treatments` in zeitlicher Folge, älteste zuerst.
+    @MainActor
     static func makePDF(checks: [HairCheck], treatments: [Treatment]) -> URL? {
         guard !checks.isEmpty else { return nil }
-        let page = HairReportPage(checks: Array(checks.suffix(8)), allChecks: checks, treatments: treatments)
-            .frame(width: 595)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.colorScheme, .light)
-        let renderer = ImageRenderer(content: page)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("report.file") + ".pdf")
-        var written = false
-        renderer.render { size, draw in
-            var box = CGRect(origin: .zero, size: size)
-            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
-            pdf.beginPDFPage(nil)
-            draw(pdf)
-            pdf.endPDFPage()
-            pdf.closePDF()
-            written = true
+        removeOldFiles()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(folderPrefix + UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch { return nil }
+        let url = folder.appendingPathComponent(T("report.file") + ".pdf")
+        var box = CGRect(origin: .zero, size: pageSize)
+        guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return nil }
+        let pages = Self.pages(checks: checks.count, treatments: treatments.count)
+        for (index, page) in pages.enumerated() {
+            autoreleasepool {
+                let view = HairReportPage(page: page, number: index + 1, count: pages.count, checks: checks, treatments: treatments)
+                    .frame(width: pageSize.width, height: pageSize.height)
+                    .environment(\.colorScheme, .light)
+                    .environment(\.dynamicTypeSize, .large)
+                    .environment(\.locale, AppLang.locale)
+                let renderer = ImageRenderer(content: view)
+                renderer.proposedSize = ProposedViewSize(pageSize)
+                renderer.render { _, draw in
+                    pdf.beginPDFPage(nil)
+                    draw(pdf)
+                    pdf.endPDFPage()
+                }
+            }
         }
-        return written ? url : nil
+        pdf.closePDF()
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    /// Berichte enthalten Fotos: beim Start, vor jedem neuen Bericht und bei „Alle Daten löschen“ aufräumen.
+    static func removeOldFiles(in folder: URL = FileManager.default.temporaryDirectory) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent.hasPrefix(folderPrefix) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 }
 
-/// Sicherheit der Schätzung in Worten, gleiche Texte wie im Ergebnis.
-func conf(_ value: String) -> String {
-    switch value {
-    case "high": return T("conf.high")
-    case "low": return T("conf.low")
-    default: return T("conf.medium")
-    }
-}
-
-/// Inhalt des Berichts: Checks mit Fotos je Zone, Stufen in Worten, Muster, Behandlungen.
+/// Eine Seite des Berichts.
 struct HairReportPage: View {
+    let page: HairReport.Page
+    let number: Int
+    let count: Int
+    /// Alle Checks: Die gezeigte Stufe hängt vom ganzen Verlauf ab (gleiches Wort wie in der App).
     let checks: [HairCheck]
-    /// Alle Checks: die gezeigte Stufe hängt vom ganzen Verlauf ab (gleiches Wort wie in der App).
-    let allChecks: [HairCheck]
     let treatments: [Treatment]
 
+    private let ink = Color(red: 0.09, green: 0.094, blue: 0.11)
+    private let gray = Color(red: 0.36, green: 0.384, blue: 0.42)
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("report.title")).font(.system(size: 22, weight: .semibold, design: .serif))
-            if let first = checks.first, let last = checks.last {
-                Text(T("report.range", first.date.formatted(date: .long, time: .omitted), last.date.formatted(date: .long, time: .omitted)))
-                    .font(.system(size: 11))
+        VStack(alignment: .leading, spacing: 12) {
+            if page.isFirst { header }
+            if !page.treatments.isEmpty { treatmentList }
+            ForEach(Array(page.checks), id: \.self) { index in
+                if checks.indices.contains(index) { row(checks[index]) }
             }
-            Text(T("report.note")).font(.system(size: 10)).foregroundStyle(.gray)
-
-            if !treatments.isEmpty {
-                Text(T("treat.title")).font(.system(size: 13, weight: .semibold))
-                ForEach(treatments) { item in
-                    Text("• \(item.name): \(item.start.formatted(date: .abbreviated, time: .omitted))"
-                         + (item.end.map { " – " + $0.formatted(date: .abbreviated, time: .omitted) } ?? " – " + T("report.ongoing")))
-                        .font(.system(size: 11))
-                }
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom) {
+                Text(T("disclaimer")).lineLimit(3)
+                Spacer(minLength: 24)
+                Text("\(number)/\(count)")
             }
-
-            ForEach(checks) { check in
-                VStack(alignment: .leading, spacing: 6) {
-                    Divider()
-                    Text(check.date.formatted(date: .long, time: .omitted)).font(.system(size: 13, weight: .semibold))
-                    HStack(alignment: .top, spacing: 8) {
-                        ForEach(HairZone.allCases) { zone in
-                            VStack(alignment: .leading, spacing: 3) {
-                                if let data = check.zonePhoto(zone), let image = UIImage(data: data) {
-                                    Image(uiImage: image).resizable().scaledToFill()
-                                        .frame(width: 120, height: 150).clipped()
-                                } else {
-                                    Rectangle().fill(Color.gray.opacity(0.15)).frame(width: 120, height: 150)
-                                }
-                                Text(zone.title).font(.system(size: 10, weight: .semibold))
-                                Text(HairMath.heldLevels(of: check, in: allChecks)[zone]?.title ?? T("zone.notVisible")).font(.system(size: 10))
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            if let analysis = check.analysis {
-                                Text(analysis.hasStage ? T("today.stage", analysis.hairScale.title, analysis.stageText) : T("scale.none"))
-                                    .font(.system(size: 10, weight: .semibold))
-                                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)) }
-                                if analysis.weakComparison { Text(T("result.compare.partly")).font(.system(size: 9)).foregroundStyle(.orange) }
-                                Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(.gray)
-                            }
-                            if let reason = check.trendExclusion {
-                                Text(T("report.notCounted", reason)).font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
-                            }
-                        }
-                    }
-                }
-            }
-            Text(T("disclaimer")).font(.system(size: 9)).foregroundStyle(.gray).padding(.top, 8)
+            .font(.system(size: 8)).foregroundStyle(gray)
         }
-        .padding(32)
+        .padding(36)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.white)
-        .foregroundStyle(.black)
+        .foregroundStyle(ink)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("report.title")).font(.system(size: 24))
+            if let first = checks.first, let last = checks.last {
+                Text(T("report.range", first.date.fullDay, last.date.fullDay)).font(.system(size: 11))
+            }
+            Text(T("report.note")).font(.system(size: 10)).foregroundStyle(gray)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.bottom, 6)
+    }
+
+    private var treatmentList: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("treat.title")).font(.system(size: 13, weight: .semibold))
+            ForEach(treatments[page.treatments]) { item in
+                Text("\(item.name): \(item.start.mediumDay) – \(item.end?.mediumDay ?? T("report.ongoing"))")
+                    .font(.system(size: 11)).lineLimit(1)
+            }
+        }
+        .padding(.bottom, 6)
+    }
+
+    private func row(_ check: HairCheck) -> some View {
+        let levels = HairMath.heldLevels(of: check, in: checks)
+        return VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(gray.opacity(0.4)).frame(height: 0.5)
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(HairZone.allCases) { zone in
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let data = check.zonePhoto(zone), let image = ImagePrep.downsampled(data: data, maxSide: 700) {
+                            Image(uiImage: image).resizable().scaledToFill().frame(width: 96, height: 124).clipped()
+                        } else {
+                            Rectangle().fill(gray.opacity(0.12)).frame(width: 96, height: 124)
+                        }
+                        Text(zone.title).font(.system(size: 9)).foregroundStyle(gray)
+                        Text(check.isImported ? "–" : levels[zone]?.title ?? T("zone.notVisible")).font(.system(size: 10, weight: .semibold))
+                    }
+                    .frame(width: 96, alignment: .leading)
+                }
+                details(check)
+            }
+        }
+        .frame(height: 162, alignment: .top)
+        .clipped()
+    }
+
+    private func details(_ check: HairCheck) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(check.date.fullDay).font(.system(size: 12, weight: .semibold))
+            if let analysis = check.analysis {
+                Text(analysis.hasStage ? T("result.stage.value", analysis.hairScale.title, analysis.stageText) : T("scale.none"))
+                    .font(.system(size: 10))
+                if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)).lineLimit(3) }
+                if check.countsForTrend, analysis.comparable == "partly" {
+                    Text(T("result.compare.partly")).font(.system(size: 9, weight: .semibold))
+                }
+                Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(gray)
+            }
+            if let reason = check.trendExclusion {
+                Text(reason).font(.system(size: 9, weight: .semibold)).lineLimit(3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

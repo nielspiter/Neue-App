@@ -1,18 +1,24 @@
-"""App-Symbol-Motiv für Haarbild: Kopf von oben mit drei Zonen-Bögen und Wirbel-Spirale."""
-import math
+"""App-Symbol von Haarbild: fünf Haare, die nach oben dünner werden, eines in der Signalfarbe.
+Aufruf: python3 scripts/make_icon.py Apps/Haarbild/Resources/Assets.xcassets/AppIcon.appiconset/icon.png \
+        '#1C1F26' '#1C1F26' Apps/Haarbild/icon_motif.py"""
+SIGNAL = (255, 90, 54, 255)
+
+
+def strand(d, foot, bend, tip, width, color):
+    """Ein Haar vom Ansatz zur Spitze, läuft nach oben dünn aus."""
+    for i in range(901):
+        t = i / 900
+        x = (1 - t) ** 2 * foot[0] + 2 * t * (1 - t) * bend[0] + t * t * tip[0]
+        y = (1 - t) ** 2 * foot[1] + 2 * t * (1 - t) * bend[1] + t * t * tip[1]
+        r = width / 2 * (1 - 0.82 * t ** 1.4)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=color)
 
 
 def draw(d, S, W):
-    # Kopfumriss (von oben gesehen)
-    d.ellipse((262, 182, 762, 842), outline=W, width=34)
-    # Drei Bögen: Ansatz, Oberkopf, Wirbel (abnehmend deckend)
-    for i, (top, alpha) in enumerate([(282, 255), (420, 200), (560, 150)]):
-        d.arc((330, top, 694, top + 260), start=200, end=340, fill=(255, 255, 255, alpha), width=30)
-    # Wirbel-Spirale hinten
-    cx, cy = 512, 700
-    points = []
-    for step in range(0, 260):
-        t = step / 40.0
-        r = 6 + t * 13
-        points.append((cx + r * math.cos(t), cy + r * math.sin(t)))
-    d.line(points, fill=W, width=18, joint="curve")
+    white = (246, 247, 249, 255)
+    # Fuß, Biegung und Spitze je Haar; das vierte ist das neue.
+    hairs = [((250, 760), (238, 500), (330, 300)), ((381, 780), (366, 470), (478, 236)),
+             ((512, 786), (498, 450), (622, 206)), ((643, 780), (634, 480), (752, 262)),
+             ((774, 760), (772, 540), (862, 372))]
+    for i, (foot, bend, tip) in enumerate(hairs):
+        strand(d, foot, bend, tip, 46, SIGNAL if i == 3 else white)

@@ -15,14 +15,6 @@ enum HairZone: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .hairline: return "person.crop.circle"
-        case .top: return "circle.dashed"
-        case .crown: return "tornado"
-        }
-    }
-
     /// Position des Fotos in einem Check (0 = Hauptfoto).
     var photoIndex: Int {
         switch self {
@@ -61,15 +53,6 @@ enum DensityLevel: Int, CaseIterable, Comparable {
 
     static func < (lhs: DensityLevel, rhs: DensityLevel) -> Bool { lhs.rawValue < rhs.rawValue }
 
-    /// Mittlerer Wert der Stufe auf der inneren Skala: für Kopf-Figur und Pfeile, wenn die gehaltene Stufe gezeigt wird.
-    var representative: Double {
-        switch self {
-        case .dense: return 8.5
-        case .medium: return 6.5
-        case .thin: return 4.5
-        case .veryThin: return 2
-        }
-    }
 }
 
 /// Skala für das Muster: Norwood (eher männlich, 1–7) oder Ludwig (eher weiblich, 1–3).
@@ -356,14 +339,6 @@ enum CheckCorrection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("correction.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .wet: return "drop.fill"
-        case .light: return "lightbulb.fill"
-        case .angle: return "camera.rotate"
-        case .zone: return "circle.grid.3x3"
-        }
-    }
 }
 
 extension Array where Element == HairCheck {

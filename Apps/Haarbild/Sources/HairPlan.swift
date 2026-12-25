@@ -13,6 +13,15 @@ struct CareItem: Codable, Equatable, Identifiable {
     var fromCheck: Bool = false
 
     var isDaily: Bool { timesPerWeek >= 7 }
+
+    /// Schritte der Grund-Routine folgen der gewählten Sprache; übernommene Vorschläge bleiben, wie sie entstanden sind.
+    private static let baseIDs: Set<String> = ["massage", "wash", "moisture", "loose", "heat", "doctor"]
+    var shownTitle: String { Self.baseIDs.contains(id) ? T("care.\(id)") : title }
+    var shownDetail: String {
+        guard Self.baseIDs.contains(id) else { return detail }
+        let why = id == "wash" ? T("care.wash.why", timesPerWeek) : T("care.\(id).why")
+        return T("care.\(id).d") + " " + why
+    }
 }
 
 /// Persönlicher 6-Monats-Plan aus dem Fragebogen. Wird nur auf dem iPhone gespeichert.
@@ -53,11 +62,35 @@ struct HairPlan: Codable, Equatable {
     }
 
     /// Termine im Zeitraum (erster Termin = Startbild).
-    var checkDates: [Date] {
+    var checkDates: [Date] { dates(from: startDate) }
+
+    private func dates(from start: Date) -> [Date] {
         let step = max(rhythmWeeks, 1)
         return stride(from: 0, through: Self.blockWeeks, by: step).compactMap {
-            Calendar.current.date(byAdding: .weekOfYear, value: $0, to: startDate)
+            Calendar.current.date(byAdding: .weekOfYear, value: $0, to: start)
         }
+    }
+
+    /// Termine des laufenden Halbjahres. Nach 24 Wochen beginnt von selbst das nächste.
+    func currentDates(now: Date = .now) -> [Date] {
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: now)).day ?? 0
+        let blocks = max(days - 1, 0) / (Self.blockWeeks * 7)
+        let start = calendar.date(byAdding: .weekOfYear, value: blocks * Self.blockWeeks, to: startDate) ?? startDate
+        return dates(from: start)
+    }
+
+    /// Letzter Termin des laufenden Halbjahres, liegt nie in der Vergangenheit.
+    func currentEnd(now: Date = .now) -> Date { currentDates(now: now).last ?? blockEnd }
+
+    /// Fragebogen neu beantwortet: Beginn, Rhythmus und übernommene Vorschläge bleiben erhalten.
+    func keeping(_ old: HairPlan) -> HairPlan {
+        var plan = self
+        plan.startDate = old.startDate
+        plan.rhythmWeeks = old.rhythmWeeks
+        let room = max(Self.maxRoutine - plan.routine.count, 0)
+        plan.routine += old.routine.filter(\.fromCheck).prefix(room)
+        return plan
     }
 
     func nextCheck(after last: Date?) -> Date {
@@ -310,6 +343,55 @@ enum HairMath {
             }
         }
         return points
+    }
+
+    /// Letzter belastbarer Check vor `check`: die Grundlage für Urteil und Haarfeld.
+    static func previousReliable(before check: HairCheck, in checks: [HairCheck]) -> HairCheck? {
+        checks.filter { $0 !== check && $0.date < check.date && $0.countsForTrend }.max { $0.date < $1.date }
+    }
+
+    /// Ein Check mit allem, was Heute, Vergleich und Detailseite davon zeigen.
+    struct Story {
+        let levels: [HairZone: DensityLevel]
+        /// Stufen beim letzten belastbaren Check; leer, wenn es keinen gibt oder nicht verglichen werden darf.
+        let previous: [HairZone: DensityLevel]
+        let verdict: Verdict
+        let previousDate: Date?
+    }
+
+    static func story(of check: HairCheck, in checks: [HairCheck]) -> Story? {
+        guard let analysis = check.analysis else { return nil }
+        let before = previousReliable(before: check, in: checks)
+        let verdict = verdict(from: before?.analysis, to: analysis)
+        let old = verdict == .notComparable ? nil : before
+        return Story(levels: heldLevels(of: check, in: checks),
+                     previous: old.map { heldLevels(of: $0, in: checks) } ?? [:],
+                     verdict: verdict, previousDate: before?.date)
+    }
+
+    /// Dasselbe für ein neues Ergebnis, das noch nicht gespeichert ist. `history` enthält es nicht.
+    static func story(new analysis: HairAnalysis, date: Date, history: [HairCheck]) -> Story {
+        let before = history.filter { $0.date < date && $0.countsForTrend }.max { $0.date < $1.date }
+        let verdict = verdict(from: before?.analysis, to: analysis)
+        let old = verdict == .notComparable ? nil : before
+        return Story(levels: heldLevels(new: analysis, date: date, history: history),
+                     previous: old.map { heldLevels(of: $0, in: history) } ?? [:],
+                     verdict: verdict, previousDate: before?.date)
+    }
+
+    /// Vorschlag für den Vergleich einer Zone: das älteste und das neueste Foto dieser Zone.
+    /// Belastbare und eingelesene Fotos zuerst, sonst alle mit Foto. `nil`, wenn es keine zwei gibt.
+    static func comparePair(_ checks: [HairCheck], zone: HairZone) -> (before: HairCheck, after: HairCheck)? {
+        let all = checks.filter { $0.zonePhoto(zone) != nil }.sorted { $0.date < $1.date }
+        let good = all.filter { $0.countsForTrend || $0.isImported }
+        let list = good.count >= 2 ? good : all
+        guard list.count >= 2, let first = list.first, let last = list.last else { return nil }
+        return (first, last)
+    }
+
+    /// Letzter echter Check (ohne eingelesene Fotos): Er bestimmt den nächsten Termin.
+    static func lastCheck(_ checks: [HairCheck]) -> HairCheck? {
+        checks.filter { !$0.isImported }.max { $0.date < $1.date }
     }
 
     /// Ganze Wochen zwischen zwei Tagen, gerundet (40 Tage = 6 Wochen, nicht 5).

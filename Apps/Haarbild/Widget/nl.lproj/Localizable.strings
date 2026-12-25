@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Volgende haarcheck";
+"widget.description" = "Toont wanneer de volgende check is en wat vandaag is afgevinkt.";
+"widget.setup" = "Open Haarbild en beantwoord een paar vragen.";
+"widget.setup.short" = "Haarbild instellen";
+"widget.day" = "dag tot de volgende check";
+"widget.days" = "dagen tot de volgende check";
+"widget.due" = "Haarcheck vandaag";
+"widget.inOneDay" = "Haarcheck morgen";
+"widget.inDays" = "Haarcheck over %d dagen";
+"widget.routine" = "Verzorging: %d van %d";

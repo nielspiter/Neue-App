@@ -5,37 +5,50 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "hair"
 
-    /// Zeile „Haarbild“ aus docs/VARIANTEN.md (Welle 2).
-    static let theme = Theme(
-        accent: Color(hex: 0x8E3B6B),
-        accentSecondary: Color(hex: 0xD9825B),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 22,
-        scanSymbol: "camera.aperture",
-        surface: .elevated,
-        buttonShape: .rounded,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .semibold,
-        layout: LayoutVariants(
-            shell: .floating,
-            onboardingProgress: .bar,
-            onboardingOptions: .rows,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .rings,
-            captureFrame: .portrait,
-            roadmap: .cards
+    /// Bewusst ohne Verlauf, Serifen und Kartenstapel: helle Seite, dunkle Schrift, Signalton nur für „heute“ und „verändert“.
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Ink.button,
+            accentSecondary: Ink.button,
+            onAccent: Ink.onButton,
+            fontDesign: .default,
+            cornerRadius: 14,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .rounded,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .regular,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .counter,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .none,
+                roadmap: .timeline,
+                consent: .hairline,
+                privacyLine: .belowShutter,
+                profile: .list
+            )
         )
-    )
+        theme.page = Ink.page
+        return theme
+    }()
+
+    /// Bild auf der Begrüßung und der Bezahlseite: ein Haarfeld, das neue und fehlende Striche zeigt, keine Zunahme.
+    static let heroLevels: [HairZone: DensityLevel] = [.hairline: .thin, .top: .medium, .crown: .medium]
+    static let heroPrevious: [HairZone: DensityLevel] = [.hairline: .medium, .top: .medium, .crown: .thin]
+
+    static let freeChecks = 3
 
     static let config = AppConfig(
         id: appID,
         displayName: "Haarbild",
         theme: theme,
-        freeScans: 3,
+        freeScans: freeChecks,
         subscriptions: SubscriptionConfig(
             yearlyID: "haarbild.premium.yearly",
             // Kein Wochen-Abo: Haar verändert sich über Monate (Messlatte, Bericht 03).
@@ -52,44 +65,52 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
+    @MainActor
+    static func services(plan: HairPlan?) -> CoreServices {
+        var demo: Data?
+        #if DEBUG
+        // Beispiel-Ergebnis nur beim Entwickeln und für Bildschirmfotos. In der echten App nie: Ohne eingerichteten
+        // Dienst käme sonst zu eigenen Fotos eine erfundene Einschätzung.
+        demo = Bundle.main.url(forResource: "DemoHairCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        #endif
+        return CoreServices(config: config, paywall: paywall(plan: plan), demoResult: demo)
+    }
+
     static func paywall(plan: HairPlan?) -> PaywallContent {
-        let headline: String
-        if let plan {
-            headline = T("paywall.headline.plan", plan.blockEnd.formatted(.dateTime.month(.wide).year()))
-        } else {
-            headline = T("paywall.headline")
-        }
-        return PaywallContent(
-            headline: headline,
+        PaywallContent(
+            headline: plan.map { T("paywall.headline.plan", $0.currentEnd().monthYear) } ?? T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "camera.aperture", text: T("paywall.b.checks")),
-                PaywallBenefit(systemImage: "square.2.layers.3d", text: T("paywall.b.compare")),
-                PaywallBenefit(systemImage: "list.bullet.clipboard", text: T("paywall.b.care")),
-                PaywallBenefit(systemImage: "gift", text: T("paywall.b.free")),
-                PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checks")),
+                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.care"))
             ],
-            symbol: "camera.aperture"
+            symbol: "",
+            freeNote: T("paywall.free", freeChecks)
         )
     }
 
-    /// Analyse-Ablauf: Haaransatz, dann optional Oberkopf und Wirbel.
+    /// Analyse-Ablauf: Haaransatz, dann optional Oberkopf und Wirbel. Die Frage zum Bild stellt man erst im Ergebnis.
     static func scanConfig(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = []) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: T("scan.describe"),
             extraShots: [
                 ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint")),
                 ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
             ],
             consentNote: T("scan.consent"),
-            referenceImages: referenceImages(previous),
-            // Wasserwaage: gleicher Winkel bei jedem Check (Vorbild HairKit). Lagesensor nur auf dem Gerät, nichts davon wird gesendet.
+            referenceImages: templates(previous),
+            // Wasserwaage: gleicher Winkel bei jedem Check. Lagesensor nur auf dem Gerät, nichts davon wird gesendet.
             showsLevel: true,
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
+    }
+
+    /// Vorlage je Aufnahme: das eigene Foto vom letzten Mal, sonst ein gezeichneter Umriss.
+    static func templates(_ previous: HairCheck?) -> [UIImage] {
+        let own = referenceImages(previous)
+        return own + HairZone.allCases.dropFirst(own.count).map(HeadOutline.image)
     }
 
     /// Fotos des letzten verlässlichen Checks als durchscheinende Vorlage in der Kamera, in Aufnahme-Reihenfolge.
@@ -121,7 +142,7 @@ enum AppRecipe {
         return context
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.aperture"),
         Badge(id: "all_zones", title: T("badge.all_zones"), detail: T("badge.all_zones.d"), systemImage: "circle.grid.3x3.fill"),
         Badge(id: "compare_ready", title: T("badge.compare_ready"), detail: T("badge.compare_ready.d"), systemImage: "square.2.layers.3d"),
@@ -130,51 +151,51 @@ enum AppRecipe {
         Badge(id: "care_50", title: T("badge.care_50"), detail: T("badge.care_50.d"), systemImage: "leaf.fill"),
         Badge(id: "steady", title: T("badge.steady"), detail: T("badge.steady.d"), systemImage: "equal.circle.fill"),
         Badge(id: "half_year", title: T("badge.half_year"), detail: T("badge.half_year.d"), systemImage: "flag.checkered")
-    ]
+    ] }
 
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "camera.aperture", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "camera", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "concern", title: T("q.concern.title"), subtitle: T("q.concern.sub"),
                 kind: .choice([
-                    OnboardingOption("temples", title: T("q.concern.temples"), subtitle: T("q.concern.temples.sub"), systemImage: "arrow.up.left.and.arrow.down.right"),
-                    OnboardingOption("top", title: T("q.concern.top"), subtitle: T("q.concern.top.sub"), systemImage: "circle.dashed"),
-                    OnboardingOption("crown", title: T("q.concern.crown"), subtitle: T("q.concern.crown.sub"), systemImage: "tornado"),
-                    OnboardingOption("part", title: T("q.concern.part"), subtitle: T("q.concern.part.sub"), systemImage: "line.diagonal"),
-                    OnboardingOption("general", title: T("q.concern.general"), subtitle: T("q.concern.general.sub"), systemImage: "wind"),
-                    OnboardingOption("care", title: T("q.concern.care"), subtitle: T("q.concern.care.sub"), systemImage: "leaf.fill")
+                    OnboardingOption("temples", title: T("q.concern.temples"), subtitle: T("q.concern.temples.sub")),
+                    OnboardingOption("top", title: T("q.concern.top"), subtitle: T("q.concern.top.sub")),
+                    OnboardingOption("crown", title: T("q.concern.crown"), subtitle: T("q.concern.crown.sub")),
+                    OnboardingOption("part", title: T("q.concern.part"), subtitle: T("q.concern.part.sub")),
+                    OnboardingOption("general", title: T("q.concern.general"), subtitle: T("q.concern.general.sub")),
+                    OnboardingOption("care", title: T("q.concern.care"), subtitle: T("q.concern.care.sub"))
                 ])
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([
-                    OnboardingOption("male", title: T("q.sex.male"), systemImage: "person.fill"),
-                    OnboardingOption("female", title: T("q.sex.female"), systemImage: "person.fill"),
-                    OnboardingOption("other", title: T("q.sex.other"), systemImage: "person.2.fill")
+                    OnboardingOption("male", title: T("q.sex.male")),
+                    OnboardingOption("female", title: T("q.sex.female")),
+                    OnboardingOption("other", title: T("q.sex.other"))
                 ])
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "onset", title: T("q.onset.title"), subtitle: T("q.onset.sub"),
                 kind: .choice([
-                    OnboardingOption("sudden", title: T("q.onset.sudden"), subtitle: T("q.onset.sudden.sub"), systemImage: "exclamationmark.circle.fill"),
-                    OnboardingOption("months", title: T("q.onset.months"), systemImage: "calendar"),
-                    OnboardingOption("years", title: T("q.onset.years"), systemImage: "hourglass"),
-                    OnboardingOption("unsure", title: T("q.onset.unsure"), systemImage: "questionmark.circle")
+                    OnboardingOption("sudden", title: T("q.onset.sudden"), subtitle: T("q.onset.sudden.sub")),
+                    OnboardingOption("months", title: T("q.onset.months")),
+                    OnboardingOption("years", title: T("q.onset.years")),
+                    OnboardingOption("unsure", title: T("q.onset.unsure"))
                 ]),
                 isVisible: { $0["concern"] != "care" }
             ),
             OnboardingQuestion(
                 id: "hairType", title: T("q.type.title"),
                 kind: .choice([
-                    OnboardingOption("straight", title: T("q.type.straight"), systemImage: "line.3.horizontal"),
-                    OnboardingOption("wavy", title: T("q.type.wavy"), systemImage: "water.waves"),
-                    OnboardingOption("curly", title: T("q.type.curly"), systemImage: "scribble"),
-                    OnboardingOption("coily", title: T("q.type.coily"), systemImage: "scribble.variable")
+                    OnboardingOption("straight", title: T("q.type.straight")),
+                    OnboardingOption("wavy", title: T("q.type.wavy")),
+                    OnboardingOption("curly", title: T("q.type.curly")),
+                    OnboardingOption("coily", title: T("q.type.coily"))
                 ])
             ),
             OnboardingQuestion(
@@ -184,10 +205,10 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "care", title: T("q.care.title"), subtitle: T("q.care.sub"),
                 kind: .multiChoice([
-                    OnboardingOption("shampoo", title: T("q.care.shampoo"), systemImage: "drop.fill"),
-                    OnboardingOption("massage", title: T("q.care.massage"), systemImage: "hand.raised.fingers.spread.fill"),
-                    OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub"), systemImage: "stethoscope"),
-                    OnboardingOption("nothing", title: T("q.care.nothing"), systemImage: "minus.circle")
+                    OnboardingOption("shampoo", title: T("q.care.shampoo")),
+                    OnboardingOption("massage", title: T("q.care.massage")),
+                    OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub")),
+                    OnboardingOption("nothing", title: T("q.care.nothing"), isExclusive: true)
                 ])
             )
         ]

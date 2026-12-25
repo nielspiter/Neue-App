@@ -64,7 +64,16 @@ struct NextCheckView: View {
     @Environment(\.widgetFamily) private var family
     let entry: NextCheckEntry
 
-    private static let accent = Color(red: 0x8E / 255, green: 0x3B / 255, blue: 0x6B / 255)
+    /// Signalton der App, nur wenn heute ein Check dran ist.
+    private static let signal = Color(red: 1, green: 0x5A / 255, blue: 0x36 / 255)
+
+    private var brand: some View {
+        HStack(spacing: 6) {
+            HairMark().stroke(.primary, style: StrokeStyle(lineWidth: 1.3, lineCap: .round)).frame(width: 13, height: 11)
+            Text("Haarbild").font(.caption.weight(.semibold))
+        }
+        .accessibilityElement(children: .combine)
+    }
 
     var body: some View {
         if let values = entry.values {
@@ -78,7 +87,7 @@ struct NextCheckView: View {
             case .accessoryInline: Text(W("widget.setup.short"))
             default:
                 VStack(alignment: .leading, spacing: 4) {
-                    Label("Haarbild", systemImage: "camera.aperture").font(.caption.weight(.semibold))
+                    brand
                     Text(W("widget.setup")).font(.footnote)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -99,19 +108,20 @@ struct NextCheckView: View {
     private func small(_ v: HairWidgetValues) -> some View {
         let days = v.daysLeft(now: entry.date)
         return VStack(alignment: .leading, spacing: 4) {
-            Label("Haarbild", systemImage: "camera.aperture")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Self.accent)
+            brand
             Spacer(minLength: 0)
-            Text(W("widget.next")).font(.caption2).foregroundStyle(.secondary)
             if days <= 0 {
-                Text(W("widget.due")).font(.headline).foregroundStyle(Self.accent)
+                HairMark().stroke(Self.signal, style: StrokeStyle(lineWidth: 3, lineCap: .round)).frame(width: 34, height: 30)
+                    .accessibilityHidden(true)
+                Text(W("widget.due")).font(.headline).minimumScaleFactor(0.7).lineLimit(2)
             } else {
                 Text("\(days)")
-                    .font(.system(size: 34, weight: .semibold, design: .serif))
+                    .font(.system(size: 50, weight: .light))
+                    .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text(days == 1 ? W("widget.day") : W("widget.days")).font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(2).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
             if v.routineTotal > 0 {
@@ -123,7 +133,7 @@ struct NextCheckView: View {
 
     private func rectangular(_ v: HairWidgetValues) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Label("Haarbild", systemImage: "camera.aperture").font(.caption2.weight(.semibold))
+            brand
             Text(checkText(v)).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
             if v.routineTotal > 0 {
                 Text(routineText(v)).font(.caption2).lineLimit(1)
@@ -133,8 +143,13 @@ struct NextCheckView: View {
     }
 }
 
-/// Übersetzte Texte des Widgets (eigene Localizable.strings im Widget, DE und EN).
+/// Übersetzte Texte des Widgets, in der Sprache, die in der App gewählt ist (sonst wie das iPhone).
 func W(_ key: String, _ args: CVarArg...) -> String {
-    let format = NSLocalizedString(key, comment: "")
+    var bundle = Bundle.main
+    if let code = HairWidget.store.string(HairWidget.Key.language), !code.isEmpty,
+       let path = Bundle.main.path(forResource: code, ofType: "lproj"), let chosen = Bundle(path: path) {
+        bundle = chosen
+    }
+    let format = bundle.localizedString(forKey: key, value: nil, table: nil)
     return args.isEmpty ? format : String(format: format, arguments: args)
 }

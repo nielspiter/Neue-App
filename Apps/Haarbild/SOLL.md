@@ -103,6 +103,12 @@ Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 28 von 30. Getrennt: Produkt 29 v
 3. Widget zählt erst nach dem Test am iPhone.
 4. Für die Rechtsprüfung: Der Satz in der Kamera „von uns nicht gespeichert und nicht zum Training verwendet“ sagt etwas über die Verwendung beim KI-Dienst zu. Das sollte durch dessen Bedingungen gedeckt sein, bevor es so stehen bleibt.
 
+### Umbau 24.12.2026 (noch nicht unabhängig geprüft)
+
+Neue Gestaltung mit dem Haarfeld, drei statt vier Bereiche (Fahrplan steht im Vergleich), acht Sprachen, keine schwebende Leiste mehr,
+gezeichnete Kamera-Vorlage für den ersten Check. Hinweise oben auf `PlanScreen`, Kopfkarte, Stufen-Leiste, Serifenschrift und Kurve
+beschreiben den alten Stand. Die Punktzahlen gelten nicht für den neuen Stand.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
@@ -268,7 +274,7 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | Wofür | Verlauf mit vergleichbaren Fotos, Erinnerung im Takt, Bericht für den Hautarzt |
 | Wie oft | Ein Check alle 4 bis 8 Wochen; tägliche Routine zum Abhaken |
 | Heutige Alternative | Fotoalbum (0 €), Hautarzt-Termin mit Trichoskopie (privat etwa 50–150 €, ohne Gewähr) |
-| Modell | Monats- oder Jahresabo, kein Wochenabo; 2 Checks gratis, PDF-Bericht immer frei. Prüfen: Einmalkauf „Halbjahres-Begleitung“ wäre bei 6 Checks im Jahr ehrlicher, Entscheidung beim Inhaber |
+| Modell | Monats- oder Jahresabo, kein Wochenabo; 3 Checks gratis, PDF-Bericht immer frei. Prüfen: Einmalkauf „Halbjahres-Begleitung“ wäre bei 6 Checks im Jahr ehrlicher, Entscheidung beim Inhaber |
 | Zurückstellen wenn | Freigabetest verfehlt den Zielwert für Dichte-Stufen auch nach zwei Runden, oder Menschen ziehen das Fotoalbum vor. Dann Versprechen verkleinern: nur dokumentieren (Fotos, Überblenden, Erinnerung) ohne KI-Stufe |
 
 ### Tabellen und Quellen

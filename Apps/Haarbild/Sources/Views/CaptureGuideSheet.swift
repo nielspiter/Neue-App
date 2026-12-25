@@ -1,113 +1,79 @@
 import SwiftUI
 import PhotoCore
 
-/// Vor der Kamera: zeigt die Fotos vom letzten Mal als Vorlage und die Regeln für die gleiche Perspektive.
-/// Nur so lassen sich Checks über Monate ehrlich vergleichen.
+/// Vor der Kamera: die Fotos vom letzten Mal als Vorlage und vier Regeln. Nur so lassen sich Checks ehrlich vergleichen.
 struct CaptureGuideSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
-    let last: HairCheck?
+    @Environment(CoreServices.self) private var core
+    /// Letzter belastbarer Check: seine Fotos liegen gleich als Vorlage in der Kamera.
+    let template: HairCheck?
+    /// Letzter Check überhaupt, für den Hinweis „noch etwas früh“.
+    let lastDate: Date?
+    let now: Date
     let onStart: () -> Void
 
-    private var tooSoon: Bool { HairMath.isTooSoon(last: last?.date) }
-
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                CloseButton { dismiss() }
+            }
+            .padding(.horizontal, 10)
+            .padding(.top, 14)
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(spacing: 6) {
-                        Text(last == nil ? T("guide.first.title") : T("guide.title"))
-                            .font(theme.heading(.title2))
-                            .multilineTextAlignment(.center)
-                        Text(last == nil ? T("guide.first.sub") : T("guide.sub", last!.date.formatted(.dateTime.day().month(.wide))))
-                            .font(theme.font(.subheadline))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(template.map { T("guide.title", $0.date.dayMonth) } ?? T("guide.first.title")).headline()
+                    Text(template == nil ? T("guide.first.sub") : T("guide.sub")).font(.body).foregroundStyle(Ink.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
+                    sequence.padding(.top, 26)
+                    if HairMath.isTooSoon(last: lastDate, now: now) {
+                        Text(T("guide.soon")).font(.body).foregroundStyle(Ink.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 24)
                     }
-                    .frame(maxWidth: .infinity)
-
-                    sequence
-
-                    if tooSoon, let last {
-                        Card {
-                            Label {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(T("guide.soon.title")).font(theme.font(.subheadline, weight: .semibold))
-                                    Text(T("guide.soon.d", HairMath.daysUntil(Calendar.current.date(byAdding: .day, value: 14, to: last.date) ?? .now)))
-                                        .font(theme.font(.caption))
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "hourglass").foregroundStyle(theme.accentSecondary)
-                            }
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(["light", "dry", "distance", "part"], id: \.self) { rule in
+                            Hairline()
+                            Text(T("guide.rule.\(rule)")).font(.body).foregroundStyle(Ink.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.vertical, 13)
                         }
+                        Hairline()
                     }
-
-                    Card {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(T("guide.rules")).font(theme.heading(.headline))
-                            rule("sun.max.fill", T("guide.rule.light"))
-                            rule("drop.degreesign.slash", T("guide.rule.dry"))
-                            rule("ruler", T("guide.rule.distance"))
-                            rule("line.diagonal", T("guide.rule.part"))
-                            rule("person.2.fill", T("guide.rule.crown"))
-                        }
-                    }
-                    Label(T("guide.private"), systemImage: "lock.fill")
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+                    .padding(.top, 26)
+                    Text(T("guide.private", core.config.aiService.name)).font(.footnote).foregroundStyle(Ink.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 18)
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
             }
-            .screenBackground()
-            .safeAreaInset(edge: .bottom) {
-                Button(action: onStart) {
-                    Label(T("guide.start"), systemImage: "camera.fill")
-                }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
-            }
+            Button(T("guide.start"), action: onStart)
+                .buttonStyle(InkButton())
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .accessibilityIdentifier("guide.start")
         }
+        .background(Ink.page.ignoresSafeArea())
     }
 
-    /// Drei Aufnahmen nacheinander; mit Vorlage vom letzten Mal, falls vorhanden.
+    /// Drei Aufnahmen nacheinander, mit dem eigenen Foto vom letzten Mal, falls vorhanden.
     private var sequence: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 8) {
             ForEach(HairZone.allCases) { zone in
-                VStack(spacing: 6) {
-                    ZStack(alignment: .topLeading) {
-                        ZonePhoto(data: last?.zonePhoto(zone), cornerRadius: 14)
-                            .frame(height: 128)
-                            .frame(maxWidth: .infinity)
-                        Text("\(zone.photoIndex + 1)")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(theme.onAccent)
-                            .frame(width: 22, height: 22)
-                            .background(theme.gradient, in: Circle())
-                            .padding(6)
-                    }
-                    Text(zone.title).font(theme.font(.caption, weight: .semibold))
-                    Text(zone == .hairline ? T("guide.required") : T("guide.optional"))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 3) {
+                    ZonePhoto(data: template?.zonePhoto(zone)).aspectRatio(3.0 / 4.0, contentMode: .fit)
+                        .padding(.bottom, 5)
+                    Text(zone.title).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
+                    Text(zone == .hairline ? T("guide.required") : T("guide.optional")).font(.footnote).foregroundStyle(Ink.muted)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
-        }
-    }
-
-    private func rule(_ icon: String, _ text: String) -> some View {
-        Label {
-            Text(text).font(theme.font(.subheadline))
-        } icon: {
-            Image(systemName: icon).foregroundStyle(theme.accent)
         }
     }
 }

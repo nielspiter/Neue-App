@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Próximo registo";
+"widget.description" = "Mostra quando é o próximo registo e o que assinalaste hoje.";
+"widget.setup" = "Abre o Haarbild e responde a algumas perguntas.";
+"widget.setup.short" = "Configurar Haarbild";
+"widget.day" = "dia até ao próximo registo";
+"widget.days" = "dias até ao próximo registo";
+"widget.due" = "Registo hoje";
+"widget.inOneDay" = "Registo amanhã";
+"widget.inDays" = "Registo daqui a %d dias";
+"widget.routine" = "Cuidados: %d de %d";

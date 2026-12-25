@@ -8,10 +8,39 @@ import PhotoCore
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var showGuide: Bool { UserDefaults.standard.bool(forKey: "showGuide") }
+    /// Läuft gerade das Bildschirmfoto-Werkzeug? In der ausgelieferten App immer `false`.
+    static var isShot: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "shotScan")
+        #else
+        return false
+        #endif
+    }
     /// Nur für das Bildschirmfoto-Werkzeug: Kamera statt Zustimmung oder Ergebnis zeigen. Greift nur in Test-Builds
     /// und nur, wenn alle drei Startargumente gesetzt sind (`-shotScan YES -shotConsent YES -shotCamera YES`).
     /// In der App aus dem App Store oder TestFlight (Release) ist es immer aus.
     static var showCamera: Bool { showCamera(defaults: .standard) }
+
+    /// Beispieldaten nur in Test-Builds, damit sie nie zwischen echten Checks landen.
+    private static var isSeeding: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "seedDemo")
+        #else
+        return false
+        #endif
+    }
+
+    /// Leerer Stand direkt nach dem Fragebogen (`-seedEmpty YES`), nur in Test-Builds.
+    private static var isEmptyShot: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "seedEmpty")
+        #else
+        return false
+        #endif
+    }
+
+    /// Je Start nur einmal vorbereiten (die Funktion wird von zwei Seiten gerufen).
+    private static var didSeed = false
 
     static func showCamera(defaults: UserDefaults) -> Bool {
         #if DEBUG
@@ -22,9 +51,18 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
-        let existing = (try? context.fetchCount(FetchDescriptor<HairCheck>())) ?? 0
-        guard existing == 0 else { return }
+        guard isSeeding || isEmptyShot, !didSeed else { return }
+        didSeed = true
+        // Jedes Foto beginnt frisch, sonst stünden Beispieltexte noch in der Sprache des vorigen Fotos.
+        for item in (try? context.fetch(FetchDescriptor<HairCheck>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<CareLog>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<Treatment>())) ?? [] { context.delete(item) }
+        try? context.save()
+        badges.reset()
+        guard isSeeding else {
+            planStore.plan = HairPlan.make(from: OnboardingAnswers(values: ["concern": "general", "washes": "3"]))
+            return
+        }
         let calendar = Calendar.current
         let start = calendar.date(byAdding: .day, value: -58, to: .now) ?? .now
         let year = calendar.component(.year, from: .now) - 34
@@ -66,9 +104,8 @@ enum ScreenshotSupport {
             )
             lastAnalysis = analysis
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
-            let photos = HairZone.allCases.map { zone -> Data? in
-                let density: Double = zone == .hairline ? step.hairline : zone == .top ? step.top : step.crown
-                return DemoArt.hair(zone: zone, density: density, seed: index).jpegData(compressionQuality: 0.8)
+            let photos = HairZone.allCases.map { zone in
+                DemoArt.hair(zone: zone, earlier: index == 0).jpegData(compressionQuality: 0.8)
             }
             context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
         }
@@ -91,62 +128,19 @@ enum ScreenshotSupport {
     }
 }
 
-/// Gezeichnete Haar-Ansicht als Platzhalter-Foto für Bildschirmfotos (keine echten Fotos im Repo).
+/// Gezeichnete Haar-Ansichten für Bildschirmfotos und das Beispiel-Ergebnis (selbst erzeugt, keine echten Personen).
 enum DemoArt {
-    static func hair(zone: HairZone, density: Double, seed: Int, size: CGSize = CGSize(width: 600, height: 800)) -> UIImage {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            let cg = context.cgContext
-            let w = size.width, h = size.height
-            // Hintergrund und Kopfhaut
-            UIColor(red: 0.93, green: 0.90, blue: 0.88, alpha: 1).setFill()
-            cg.fill(CGRect(origin: .zero, size: size))
-            UIColor(red: 0.89, green: 0.74, blue: 0.64, alpha: 1).setFill()
-            let head = CGRect(x: w * 0.1, y: zone == .hairline ? h * 0.18 : h * 0.08, width: w * 0.8, height: h * 0.9)
-            cg.fillEllipse(in: head)
-            // Haare: kurze Striche, Anzahl nach Dichte; beim Ansatz bleibt Stirn frei (Ecken je nach Dichte).
-            var generator = SeededGenerator(seed: UInt64(seed * 31 + zone.photoIndex * 7 + 1))
-            let count = Int(220 + density * 140)
-            UIColor(red: 0.30, green: 0.20, blue: 0.14, alpha: 0.85).setStroke()
-            cg.setLineWidth(3)
-            cg.setLineCap(.round)
-            for _ in 0..<count {
-                let x = CGFloat.random(in: head.minX...head.maxX, using: &generator)
-                let y = CGFloat.random(in: head.minY...head.maxY, using: &generator)
-                let dx = (x - head.midX) / (head.width / 2), dy = (y - head.midY) / (head.height / 2)
-                guard dx * dx + dy * dy < 0.92 else { continue }
-                if zone == .hairline {
-                    // Stirn unten frei, Ecken links und rechts je nach Dichte zurückgesetzt.
-                    let recede = CGFloat(10 - density) * 0.035
-                    let limit = head.minY + head.height * (0.55 - abs(dx) * 0.1 - (abs(dx) > 0.4 ? recede * 3 : 0))
-                    if y > limit { continue }
-                } else if zone == .crown {
-                    // Lichtere Mitte am Wirbel
-                    let r = sqrt(dx * dx + dy * dy)
-                    if r < 0.2 * CGFloat(10 - density) / 5, Double.random(in: 0...1, using: &generator) < 0.7 { continue }
-                } else {
-                    // Scheitel in der Mitte
-                    if abs(dx) < 0.03 { continue }
-                }
-                let angle = atan2(dy, dx) + .pi / 2 + CGFloat.random(in: -0.4...0.4, using: &generator)
-                let length: CGFloat = 18
-                cg.move(to: CGPoint(x: x, y: y))
-                cg.addLine(to: CGPoint(x: x + cos(angle) * length, y: y + sin(angle) * length))
-                cg.strokePath()
-            }
+    static func hair(zone: HairZone, earlier: Bool) -> UIImage {
+        let name: String
+        switch zone {
+        case .hairline: name = earlier ? "demo-ansatz-frueher" : "demo-scan"
+        case .top: name = earlier ? "demo-oberkopf-frueher" : "demo-oberkopf"
+        case .crown: name = earlier ? "demo-wirbel-frueher" : "demo-wirbel"
         }
-    }
-}
-
-/// Einfacher, wiederholbarer Zufall (gleiche Bilder bei jedem Lauf).
-struct SeededGenerator: RandomNumberGenerator {
-    private var state: UInt64
-    init(seed: UInt64) { state = seed == 0 ? 0x9E3779B97F4A7C15 : seed }
-    mutating func next() -> UInt64 {
-        state ^= state << 13
-        state ^= state >> 7
-        state ^= state << 17
-        return state
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
+              let image = UIImage(contentsOfFile: url.path) else {
+            return ImagePrep.placeholder(color: .darkGray)
+        }
+        return image
     }
 }

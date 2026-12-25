@@ -1,17 +1,45 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
-1-fragebogen -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES -startTab today
-5-zeitreise -shotStage 2 -seedDemo YES -startTab timeline
-6-fahrplan -shotStage 2 -seedDemo YES -startTab plan
-7-vorlage -shotStage 2 -seedDemo YES -showGuide YES
+# Fotos mit Kamera und Ergebnis kommen zuletzt: Die Kamera-Frage von iOS bliebe sonst auf den folgenden Fotos.
+1-fragebogen -shotStage 0 -shotQuestion 0
+2-frage -shotStage 0 -shotQuestion 1
+3-plan -shotStage 1 -seedDemo YES
+4-heute -shotStage 2 -seedDemo YES -startTab today
+5-vergleich -shotStage 2 -seedDemo YES -startTab timeline
+6-ich -shotStage 2 -seedDemo YES -startTab profile
+7-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-profil -shotStage 2 -seedDemo YES -startTab profile
+9-heute-leer -shotStage 2 -seedEmpty YES -startTab today
+10-vergleich-leer -shotStage 2 -seedEmpty YES -startTab timeline
+
+# Größte Schrift
+gross-heute -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-vergleich -shotStage 2 -seedDemo YES -startTab timeline -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-plan -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Andere Sprachen
+pl-heute -shotStage 2 -seedDemo YES -startTab today -app.language pl
+pl-vergleich -shotStage 2 -seedDemo YES -startTab timeline -app.language pl
+pl-ich -shotStage 2 -seedDemo YES -startTab profile -app.language pl
+pl-plan -shotStage 1 -seedDemo YES -app.language pl
+fr-heute -shotStage 2 -seedDemo YES -startTab today -app.language fr
+fr-vor-der-kamera -shotStage 2 -seedDemo YES -showGuide YES -app.language fr
+fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+
+# Dunkel
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
+dunkel-heute -shotStage 2 -seedDemo YES -startTab today
+dunkel-vergleich -shotStage 2 -seedDemo YES -startTab timeline
+dunkel-ich -shotStage 2 -seedDemo YES -startTab profile
+dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3b-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES
+
+# Kamera und Ergebnis
+20-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+21-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES
+22-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+23-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES
+gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+light

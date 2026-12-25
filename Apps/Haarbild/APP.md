@@ -11,23 +11,29 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 | Bundle-ID | `com.nielspiter.haarbild` |
 | Proxy-ID | `hair` (`proxy/src/recipes/hair.ts`) |
 | Abos | `haarbild.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haarbild.premium.monthly` (7,99 €). Bewusst kein Wochen-Abo (Haar ändert sich über Monate) |
-| Gratis | 2 Haar-Checks |
-| Aufbau | Zeile „Haarbild“ aus `docs/VARIANTEN.md` (Welle 2): schwebende Menüleiste, Balken, Zeilen, mittig, Plan dann App, Bezahlseite „Zeitleiste“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Karten, erhabene Karten, abgerundete Verlaufs-Knöpfe, gruppierter Hintergrund, Serifenschrift halbfett |
-| Farben | Pflaume `#8E3B6B`, Kupfer `#D9825B` |
+| Gratis | 3 Haar-Checks; Verlauf, Vergleich und Bericht bleiben immer frei |
+| Aufbau | flache Leiste mit drei Wörtern (Heute, Vergleich, Ich), Fragebogen mit Zähler, Zeilen, links, Plan dann App, Bezahlseite „ruhig“, Analyse ruhig, Kamera ohne Rahmen mit Umriss, eine Schrift ohne Serifen, keine Karten, kein Verlauf |
+| Farben | Seite `#F6F7F9`, Schrift `#17181C`, Knopf `#1C1F26`, Signalton `#FF5A36` nur für „heute dran“ und „verändert“ |
+| Sprachen | DE, EN, FR, ES, IT, PT, NL, PL, Umschalter unter „Ich“. Texte nur in `tools/texte_a.py` und `tools/texte_b.py` ändern, dann `python3 tools/texte.py` |
 
 ## Eigener Nutzen
-- **Gleiche Perspektive:** Vor jeder Aufnahme zeigt die „Vorlage“ die drei Fotos vom letzten Mal und fünf Regeln
-  (Ort, Licht, trockenes Haar, Abstand, Scheitel). Die Kamera nutzt den Hochformat-Rahmen.
-- **Drei Zonen:** Haaransatz (Pflicht), Oberkopf und Wirbel (freiwillig). Dichte je Zone 1–10 auf einer eigenen
-  „Kopfkarte“ (Kopf von oben, je dichter, desto kräftiger).
-- **Stufe als Schätzung:** Norwood 1–7 (eher männlich) oder Ludwig I–III (eher weiblich) als Leiste mit Spanne und
-  kurzer Erklärung; „keine Skala“, wenn kein Muster zu sehen ist.
-- **Zeitreise:** zwei Checks derselben Zone überblenden (Schieberegler) oder nebeneinander; Veränderung je Zone,
-  unter einem Punkt gilt als „gleich“ (Licht und Winkel).
-- **Verlauf alle 4 Wochen** (wählbar 4/6/8) über ein Halbjahr: Kalenderblatt mit Countdown, Termine als Karten,
-  Kurve je Zone, Erinnerung am Tag des Checks.
-- **Pflegeplan:** Grund-Routine aus dem Fragebogen (Massage, mild waschen, je nach Haar Locken-Pflege, lockere Frisur),
-  nach jedem Check Vorschläge der KI übernehmen; Wochen-Punkte, Serien, Abzeichen.
+- **Das Haarfeld:** drei Felder aus feinen Strichen (Ansatz, Oberkopf, Wirbel). Je Stufe 12, 24, 42 oder 68 Striche. Neue Striche
+  stehen im Signalton, fehlende gestrichelt. Es ist Urteil, Verlauf und Zeichen der App zugleich (`Sources/Haarfeld.swift`,
+  feste Plätze aus `tools/haarfeld.py`).
+- **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal und vier Regeln. In der Kamera liegt das eigene letzte Foto
+  oder beim ersten Mal ein gezeichneter Umriss (`Sources/HeadOutline.swift`), dazu die Wasserwaage.
+- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Etwas dichter“, „Etwas lichter“ oder „Nicht vergleichbar“.
+  Stufen nur in Worten, keine Zahl. Eine Veränderung zählt erst ab 1,5 Punkten auf der inneren Skala.
+- **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
+- **Vergleich:** zwei Fotos derselben Zone überblenden oder nebeneinander, darunter alle Checks als kleine Haarfelder, die Termine
+  des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
+- **Pflege zum Abhaken** aus dem Fragebogen und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
+
+## Abstand zu den Geschwistern (Apple 4.3)
+- **Stilfaden** bewertet Kleidung und baut einen Kleiderschrank, **Farbsaison** bestimmt einmal den Farbtyp und zeigt Paletten.
+  Haarbild bewertet kein Aussehen und gibt keine Stil-Tipps: Es misst denselben Kopf über Monate an drei festen Stellen und lebt vom
+  Vergleich zweier gleicher Fotos. Eigene Daten (Checks mit Zonen, Termine, Behandlungen), eigene Kamera-Vorlage, eigener Bericht,
+  eigenes Bild (Haarfeld statt Fäden oder Farbflächen), andere Leiste, andere Farben und andere Schrift.
 
 ## Datenblatt (was das Gerät verlässt)
 
@@ -42,9 +48,9 @@ Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenA
 | `hair_type`, `washes_per_week` | Fragebogen | Pflege-Vorschläge mit Grund |
 | `has_previous` (nur „yes“) | Gerät | Vergleichbarkeit der Aufnahme beurteilen |
 | `photos` (fester Satz zur Reihenfolge) | App | Zuordnung der Fotos |
-| `description` (freiwillig) | Eingabe vor der Auswertung | Frage oder Hinweis wie „Sind das Schuppen?“, „Haar war nass“ |
 | `user_correction` (freiwillig) | „Nachfragen“ im Ergebnis | Frage zum Ergebnis oder Ergänzung; dieselben Fotos werden neu ausgewertet |
-| Sprache, App-Kennung | App | Antwortsprache, Rezept |
+| Sprache, Region, App-Kennung | App | Antwortsprache, Rezept |
+| zufällige Gerätekennung (Kopfzeile) | App | Grenze der Anfragen je Minute |
 
 Nicht gesendet: frühere Werte und Stufen, Behandlungen, Pflege-Protokoll, Korrekturen, Name, Kontaktdaten. Behandlungen
 würden das Urteil färben (Messlatte 3.0). Prüfung am gebauten Stand: `Tests/DataSheetTests.swift` fängt eine echte Anfrage ab
@@ -58,7 +64,10 @@ des Vermittlers (Kern und Vermittler).
 - Hautarzt-Hinweis bei Angabe „plötzlich“ im Fragebogen und wenn die KI kreisrunde Stellen, Rötung, Schuppung,
   Wunden oder büschelweisen Ausfall sieht.
 - Check früher als zwei Wochen nach dem letzten: freundlicher Hinweis, dass man noch kaum etwas sieht.
-- Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten. Fotos nur auf dem iPhone.
+- Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
+- Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.
+- Das Beispiel-Ergebnis gibt es nur in Test-Builds. In der echten App kommt ohne eingerichteten Dienst eine Fehlermeldung, nie eine erfundene Einschätzung.
+- Beispielbilder sind selbst gezeichnet (keine echten Personen).
 
 ## Offene Punkte
 - Name „Haarbild“ ist ein Arbeitsname (Markenrecherche vor dem Start).
@@ -67,12 +76,6 @@ des Vermittlers (Kern und Vermittler).
   sein (DSGVO Art. 9): Einwilligungstext vor dem Start rechtlich prüfen.
 - App-ID und App in App Store Connect anlegen (macht der Apple-Thread).
 
-## Wünsche an den Kern
-- Neigungs-Hilfe in der Kamera (Wasserwaage aus dem Lagesensor, Vorbild HairKit), zusammen mit dem halb durchsichtigen letzten Foto als Vorlage je Zusatzfoto: macht P1 „deckungsgleiche Aufnahme“ erst vollständig. Haarbild kann das nicht selbst bauen, die Kamera liegt im Kern.
-- Halbdurchsichtiges „Geisterbild“ des letzten Fotos im Kamerabild (`ScanFlowConfig.overlayImages`), damit Abstand und
-  Winkel exakt gleich werden. Haarbild löst es vorerst mit der Vorlage-Seite vor der Kamera.
-- Eigene Beschriftung je Zusatzfoto im Ergebnis (`ScanResult` liefert die Titel der `extraShots` mit).
-
 ## Widget
 
-Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts verlässt das iPhone. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).
+Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts davon wird verschickt. Zeigt die Tage bis zum nächsten Check als große Zahl, am Tag selbst das Zeichen im Signalton, und spricht die in der App gewählte Sprache. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).

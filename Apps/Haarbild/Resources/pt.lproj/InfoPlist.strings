@@ -1,0 +1,3 @@
+/* Erzeugt mit tools/texte.py */
+"CFBundleDisplayName" = "Haarbild";
+"NSCameraUsageDescription" = "O Haarbild usa a câmara para fotos da linha frontal, do topo e da coroa. Só são enviadas para a análise.";

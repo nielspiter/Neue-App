@@ -5,6 +5,15 @@ import PhotoCore
 /// Prüft nach jeder Änderung, ob neue Abzeichen verdient sind.
 @MainActor
 enum Achievements {
+    /// Mindestens eine Zone beide Male im Bild und keine davon lichter geworden.
+    nonisolated static func isSteady(from first: [HairZone: DensityLevel], to last: [HairZone: DensityLevel]) -> Bool {
+        let shared = HairZone.allCases.filter { first[$0] != nil && last[$0] != nil }
+        return !shared.isEmpty && shared.allSatisfy { zone in
+            guard let old = first[zone], let new = last[zone] else { return false }
+            return new >= old
+        }
+    }
+
     static func evaluate(context: ModelContext, badges: BadgeStore, plan: HairPlan?) {
         let checks = ((try? context.fetch(FetchDescriptor<HairCheck>(sortBy: [SortDescriptor(\.date)]))) ?? []).filter { !$0.isImported }
         let logs = (try? context.fetch(FetchDescriptor<CareLog>())) ?? []
@@ -17,11 +26,13 @@ enum Achievements {
         badges.evaluate("checks_4", when: trend.count >= 4)
         badges.evaluate("care_7", when: Streaks.compute(dates: logs.map(\.date)).current >= 7)
         badges.evaluate("care_50", when: logs.count >= 50)
+        // „Stabil“ nach denselben gehaltenen Stufen wie in der App: keine Zone ist lichter als beim ersten Check.
         if trend.count >= 3, let first = trend.first, let last = trend.last {
-            badges.evaluate("steady", when: last.densityIndex - first.densityIndex > -1)
+            badges.evaluate("steady", when: isSteady(from: HairMath.heldLevels(of: first, in: checks),
+                                                     to: HairMath.heldLevels(of: last, in: checks)))
         }
         if let plan {
-            let weeks = Calendar.current.dateComponents([.weekOfYear], from: plan.startDate, to: .now).weekOfYear ?? 0
+            let weeks = HairMath.weeksBetween(plan.startDate, .now)
             badges.evaluate("half_year", when: weeks >= HairPlan.blockWeeks && trend.count >= 4)
         }
     }

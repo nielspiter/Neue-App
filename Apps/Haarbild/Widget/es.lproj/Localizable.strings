@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Próxima revisión";
+"widget.description" = "Muestra cuándo toca la próxima revisión y lo marcado hoy.";
+"widget.setup" = "Abre Haarbild y responde unas preguntas.";
+"widget.setup.short" = "Configura Haarbild";
+"widget.day" = "día hasta la próxima revisión";
+"widget.days" = "días hasta la próxima revisión";
+"widget.due" = "Revisión hoy";
+"widget.inOneDay" = "Revisión mañana";
+"widget.inDays" = "Revisión en %d días";
+"widget.routine" = "Cuidados: %d de %d";

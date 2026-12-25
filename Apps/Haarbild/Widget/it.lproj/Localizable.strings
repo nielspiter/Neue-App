@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Prossimo controllo";
+"widget.description" = "Mostra quando è il prossimo controllo e cosa hai segnato oggi.";
+"widget.setup" = "Apri Haarbild e rispondi ad alcune domande.";
+"widget.setup.short" = "Configura Haarbild";
+"widget.day" = "giorno al prossimo controllo";
+"widget.days" = "giorni al prossimo controllo";
+"widget.due" = "Controllo oggi";
+"widget.inOneDay" = "Controllo domani";
+"widget.inDays" = "Controllo tra %d giorni";
+"widget.routine" = "Cura oggi: %d su %d";

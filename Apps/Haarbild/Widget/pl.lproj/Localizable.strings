@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Następna kontrola";
+"widget.description" = "Pokazuje termin następnej kontroli i co dziś odhaczono.";
+"widget.setup" = "Otwórz Haarbild i odpowiedz na kilka pytań.";
+"widget.setup.short" = "Skonfiguruj Haarbild";
+"widget.day" = "dzień do następnej kontroli";
+"widget.days" = "dni do następnej kontroli";
+"widget.due" = "Kontrola dziś";
+"widget.inOneDay" = "Kontrola jutro";
+"widget.inDays" = "Kontrola za %d dni";
+"widget.routine" = "Pielęgnacja: %d z %d";

@@ -3,204 +3,152 @@ import SwiftData
 import PhotoCore
 import PhotoCoreShared
 
-/// Start: Pflege-Routine für heute, Kalenderblatt mit dem nächsten Check, letzter Stand als Kopfkarte.
+/// Heute: das Urteil zuerst, darunter das Haarfeld, ein Knopf und die Routine zum Abhaken.
 struct TodayView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
     @Query(sort: \CareLog.date, order: .reverse) private var logs: [CareLog]
+    @State private var openStep: String?
 
+    let now: Date
     let onCheck: () -> Void
-    let onTimeline: () -> Void
+    let onCompare: () -> Void
 
     private var plan: HairPlan? { planStore.plan }
-    private var latest: HairCheck? { checks.first { !$0.isImported } }
+    private var latest: HairCheck? { HairMath.lastCheck(checks) }
     private var routine: [CareItem] { plan?.routine ?? [] }
+    private var nextCheck: Date { plan?.nextCheck(after: latest?.date) ?? now }
+    private var daysLeft: Int { HairMath.daysUntil(nextCheck, now: now) }
+    private var isDue: Bool { latest == nil || daysLeft <= 0 }
 
-    /// Für das Startbildschirm-Widget: nächster Check und heute Abgehaktes, gleiche Rechnung wie die Karten hier.
+    /// Für das Startbildschirm-Widget: nächster Check und heute Abgehaktes, gleiche Rechnung wie hier.
     private var widgetValues: HairWidgetValues? {
-        guard let plan else { return nil }
-        let doneToday = Set(logs.filter { Calendar.current.isDateInToday($0.date) }.map(\.itemID))
-        return HairWidgetValues(nextCheck: plan.nextCheck(after: latest?.date),
-                                routineDone: routine.filter { doneToday.contains($0.id) }.count,
+        guard plan != nil else { return nil }
+        return HairWidgetValues(nextCheck: nextCheck,
+                                routineDone: routine.filter { logs.doneToday($0.id, now: now) }.count,
                                 routineTotal: routine.count)
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    greeting
-                    calendarCard
-                    if let reason = latest?.analysis.flatMap({ $0.seeDoctor ? $0.doctorReason : nil }) {
-                        DoctorCard(text: reason.isEmpty ? T("doctor.generic") : reason)
-                    } else if plan?.suggestsDoctor == true {
-                        DoctorCard(text: T("doctor.sudden"))
-                    }
-                    if let latest {
-                        snapshot(latest)
-                    }
-                    routineCard
-                    MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
+        let story = latest.flatMap { HairMath.story(of: $0, in: checks) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(now.longDay).font(.subheadline).foregroundStyle(Ink.muted)
+                Text(story?.verdict.title ?? T("today.first.title")).headline().padding(.top, 6)
+                LiveHaarfeld(levels: story?.levels ?? [:], previous: story?.previous ?? [:])
+                    .id(latest?.id)
+                    .padding(.top, 26)
+                if let story {
+                    ZoneLevels(levels: story.levels).padding(.top, 12)
+                    ChangeKey(story: story).padding(.top, 12)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                doctorNote.padding(.top, 24)
+                nextStep.padding(.top, 28)
+                routineList.padding(.top, 28)
+                Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.today"))
-            .navigationBarTitleDisplayMode(.inline)
-            .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 32)
+        }
+        .inkPage()
+        .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
+        // Am neuen Tag steht im Widget sonst noch der Stand von gestern.
+        .onChange(of: now) { _, _ in widgetValues?.write(to: HairWidget.store) }
+    }
+
+    @ViewBuilder private var doctorNote: some View {
+        if let analysis = latest?.analysis, analysis.seeDoctor {
+            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+        } else if plan?.suggestsDoctor == true {
+            DoctorNote(text: T("doctor.sudden"))
         }
     }
 
-    private var greeting: some View {
-        VStack(spacing: 4) {
-            Text(Date.now.longDay)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
-            Text(T("today.hello"))
-                .font(theme.heading(.title))
-                .multilineTextAlignment(.center)
+    // MARK: Nächster Schritt
+
+    private var nextStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(nextLine).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            if isDue {
+                Button(latest == nil ? T("today.first.cta") : T("today.due.cta"), action: onCheck)
+                    .buttonStyle(InkButton(signal: true))
+                    .accessibilityIdentifier("today.check")
+                if latest != nil { quietButton(compareTitle, id: "today.compare", action: onCompare) }
+            } else {
+                Button(compareTitle, action: onCompare)
+                    .buttonStyle(InkButton())
+                    .accessibilityIdentifier("today.compare")
+                quietButton(T("today.early"), id: "today.check", action: onCheck)
+            }
             if !core.purchases.hasAccess {
-                InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera.aperture", tint: .secondary)
-                    .padding(.top, 2)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 6)
-    }
-
-    /// Kalenderblatt: Tag des nächsten Checks groß, daneben Countdown und Knopf.
-    private var calendarCard: some View {
-        let next = plan?.nextCheck(after: latest?.date) ?? .now
-        let days = HairMath.daysUntil(next)
-        let due = latest == nil || days <= 0
-        return Card(padding: 0) {
-            HStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    Text(next.formatted(.dateTime.month(.abbreviated)).uppercased())
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background(theme.gradient)
-                    Text(due ? "✓" : next.formatted(.dateTime.day()))
-                        .font(.system(size: 46, weight: .semibold, design: theme.fontDesign))
-                        .monospacedDigit()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Text(due ? T("today.now") : next.formatted(.dateTime.weekday(.abbreviated)))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.bottom, 8)
-                }
-                .frame(width: 96)
-                .background(Color.secondary.opacity(0.06))
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("today.next")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(latest == nil ? T("today.first.title") : due ? T("today.due.title") : T("today.wait.title", days))
-                        .font(theme.heading(.title3))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(latest == nil ? T("today.first.d") : due ? T("today.due.d") : T("today.wait.d", plan?.rhythmWeeks ?? 4))
-                        .font(theme.font(.caption))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Kein eigener Knopf: der schwebende Haar-Check-Knopf unten ist der einzige Hauptknopf.
-                    if due {
-                        Label(T("today.due.hint"), systemImage: "arrow.down")
-                            .font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                            .padding(.top, 2)
-                    }
-                }
-                .padding(16)
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    private var routineCard: some View {
-        let progress = HairMath.weekProgress(routine: routine, logs: logs)
-        let streak = Streaks.compute(dates: logs.map(\.date)).current
-        return Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("today.routine")).font(theme.heading(.headline))
-                        Text(T("today.routine.week", Int((progress * 100).rounded())))
-                            .font(theme.font(.caption))
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if streak > 1 {
-                        InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary)
-                    }
-                }
-                ProgressView(value: progress)
-                    .tint(theme.accent)
-                    .accessibilityLabel(T("today.routine"))
-                if routine.isEmpty {
-                    Text(T("today.routine.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                ForEach(routine) { item in
-                    CareRow(item: item,
-                            doneThisWeek: logs.count(for: item.id, inWeekOf: .now),
-                            doneToday: logs.doneToday(item.id)) {
-                        toggle(item)
-                    }
-                    if item.id != routine.last?.id { Divider() }
-                }
+                Text(T("today.free", core.gate.freeScansLeft)).font(.subheadline).foregroundStyle(Ink.muted)
+                    .frame(maxWidth: .infinity)
             }
         }
     }
 
-    private func snapshot(_ check: HairCheck) -> some View {
-        Button(action: onTimeline) {
-            Card {
-                HStack(spacing: 16) {
-                    ZonePhoto(data: check.photo, cornerRadius: 14)
-                        .frame(width: 72, height: 96)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        if let analysis = check.analysis {
-                            VerdictText(verdict: HairMath.verdict(from: checks.filter { $0.date < check.date }.latestReliable?.analysis, to: analysis))
-                                .font(.system(.title3, design: theme.fontDesign).weight(.semibold))
-                                .foregroundStyle(theme.gradient)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if let analysis = check.analysis, analysis.hasStage {
-                            InfoPill(T("today.stage", analysis.hairScale.title, analysis.stageText), systemImage: "chart.bar.xaxis", tint: theme.accent)
-                        }
-                        Label(T("today.last.open"), systemImage: "square.2.layers.3d")
-                            .font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                }
+    private func quietButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(InkTextButton())
+            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier(id)
+    }
+
+    private var compareTitle: String {
+        checks.count >= 2 ? T("today.compare") : T("today.open")
+    }
+
+    private var nextLine: String {
+        if latest == nil { return T("today.first.d") }
+        if daysLeft <= 0 { return T("today.due.d") }
+        return T("today.wait", daysLeft)
+    }
+
+    // MARK: Routine
+
+    @ViewBuilder private var routineList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("today.routine")).sectionTitle().padding(.bottom, 10)
+            if routine.isEmpty {
+                Text(T("today.routine.empty")).font(.body).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(routine) { item in
+                CareRow(item: item,
+                        doneThisWeek: logs.count(for: item.id, inWeekOf: now),
+                        doneToday: logs.doneToday(item.id, now: now),
+                        isOpen: openStep == item.id,
+                        onToggle: { toggle(item) },
+                        onOpen: { openStep = openStep == item.id ? nil : item.id })
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("today.last.hint"))
     }
 
     private func toggle(_ item: CareItem) {
-        if let existing = logs.first(where: { $0.itemID == item.id && Calendar.current.isDateInToday($0.date) }) {
-            context.delete(existing)
+        let calendar = Calendar.current
+        let moment = CoreClock.now
+        let done = logs.filter { $0.itemID == item.id && calendar.isDate($0.date, inSameDayAs: moment) }
+        if !done.isEmpty {
+            done.forEach { context.delete($0) }
             try? context.save()
-            let stillDone = logs.contains { $0 !== existing && Calendar.current.isDateInToday($0.date) }
+            let stillDone = logs.contains { log in
+                calendar.isDate(log.date, inSameDayAs: moment) && !done.contains { $0 === log }
+            }
             Task { await CareReminder.refresh(doneToday: stillDone) }
             return
         }
-        let before = HairMath.weekProgress(routine: routine, logs: logs)
-        let log = CareLog(itemID: item.id)
+        let before = HairMath.weekProgress(routine: routine, logs: logs, now: moment)
+        let log = CareLog(date: moment, itemID: item.id)
         context.insert(log)
         try? context.save()
         Haptics.success()
-        if before < 1, HairMath.weekProgress(routine: routine, logs: logs + [log]) >= 1 {
+        if before < 1, HairMath.weekProgress(routine: routine, logs: logs + [log], now: moment) >= 1 {
             core.notePositiveMoment()
         }
         Achievements.evaluate(context: context, badges: badges, plan: plan)

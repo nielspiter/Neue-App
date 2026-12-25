@@ -9,10 +9,17 @@ enum HairWidget {
     static let kind = "HaarbildNextCheck"
     static var store: SharedSnapshot { SharedSnapshot(appGroup: appGroup) }
 
+    /// Sprachwahl der App ("" = wie das iPhone), damit das Widget dieselbe Sprache spricht. Schreibt nur bei Änderung.
+    static func shareLanguage(_ code: String) {
+        guard (store.string(Key.language) ?? "") != code else { return }
+        store.update { $0.set(code, for: Key.language) }
+    }
+
     enum Key {
         static let nextCheck = "hair.nextCheck"
         static let routineDone = "hair.routineDone"
         static let routineTotal = "hair.routineTotal"
+        static let language = "hair.language"
     }
 }
 

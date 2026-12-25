@@ -1,0 +1,3 @@
+/* Erzeugt mit tools/texte.py */
+"CFBundleDisplayName" = "Haarbild";
+"NSCameraUsageDescription" = "Haarbild używa aparatu do zdjęć linii włosów, czubka i wiru. Są wysyłane tylko do analizy.";

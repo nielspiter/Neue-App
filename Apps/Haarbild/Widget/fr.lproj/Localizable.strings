@@ -1,0 +1,11 @@
+/* Erzeugt mit tools/texte.py */
+"widget.name" = "Prochain bilan";
+"widget.description" = "Montre la date du prochain bilan et ce qui est coché aujourd’hui.";
+"widget.setup" = "Ouvre Haarbild et réponds à quelques questions.";
+"widget.setup.short" = "Configurer Haarbild";
+"widget.day" = "jour avant le prochain bilan";
+"widget.days" = "jours avant le prochain bilan";
+"widget.due" = "Bilan aujourd’hui";
+"widget.inOneDay" = "Bilan demain";
+"widget.inDays" = "Bilan dans %d jours";
+"widget.routine" = "Soins : %d sur %d";
