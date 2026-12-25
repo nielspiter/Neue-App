@@ -34,25 +34,6 @@ enum Allergen: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .gluten: return "laurel.leading"
-        case .crustaceans: return "water.waves"
-        case .eggs: return "oval.portrait.fill"
-        case .fish: return "fish.fill"
-        case .peanuts: return "allergens"
-        case .soy: return "leaf.fill"
-        case .milk: return "drop.fill"
-        case .nuts: return "tree.fill"
-        case .celery: return "carrot.fill"
-        case .mustard: return "circle.hexagongrid.fill"
-        case .sesame: return "circle.grid.3x3.fill"
-        case .sulphites: return "wineglass.fill"
-        case .lupin: return "camera.macro"
-        case .molluscs: return "tortoise.fill"
-        }
-    }
-
     /// Begriff für die KI.
     var promptValue: String { rawValue }
 }
@@ -65,13 +46,6 @@ enum Severity: String, CaseIterable, Identifiable, Codable {
 
     var title: String { T("severity.\(rawValue)") }
     var subtitle: String { T("severity.\(rawValue).sub") }
-    var symbol: String {
-        switch self {
-        case .intolerance: return "stomach"
-        case .allergy: return "allergens"
-        case .severe: return "exclamationmark.octagon.fill"
-        }
-    }
     var promptValue: String {
         switch self {
         case .intolerance: return "intolerance (small amounts may be tolerated)"

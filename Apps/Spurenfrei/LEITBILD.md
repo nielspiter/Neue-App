@@ -1,0 +1,25 @@
+# Spurenfrei: Leitbild
+
+Stand 25.12.2026 (Meisterentwurf)
+
+## Leitidee
+**Fest = enthält. Krümel = Spuren. Weiß = nichts davon gefunden.** Eine geschlossene Beeren-Fläche trägt groß und weiß die Wörter, um die es
+geht. Nach unten zerbricht sie zu Krümeln, dort stehen die Spuren. Wer einmal hinsieht, versteht den Unterschied ohne Symbol und ohne Ampel.
+Dieselbe Fläche trägt auf „Prüfen“ und „Ich“, was ich meide, und auf der Karte, was das Personal wissen muss.
+
+## Farbe
+- Beere `#99168D`, dunkel `#A8249B`; als Schrift im Dunkeln `#F08BE4`. Sie steht nur für Allergene.
+- Schwarz `#14121A` (dunkel `#F5F4F8`) für Schrift und den einen Hauptknopf, Grau `#676472` für Nebentexte, Grund Weiß (dunkel `#0B0B0F`).
+- Alle Werte in `Sources/Palette.swift`, die Krümel in `Sources/Views/CrumblePlane.swift`.
+
+## Schrift und Aufbau
+- Systemschrift. Allergene 38 bis 46 Punkt halbfett, Spuren 34 normal, Gesuchtes ohne Fund 46 leicht. Titel 34, Text 17, Nebentext 15.
+- Keine Karten, nur feine Linien. Ein schwarzer Knopf je Seite, 56 hoch. Bei größter Schrift rollt er mit.
+- Bewegung: Nur im Ergebnis bricht die Kante einmal auf (halbe Sekunde), bei „Bewegung reduzieren“ steht sie sofort.
+
+## Verbote
+- Kein Grün, kein Haken, kein Schild; nie „sicher“ oder „frei von“ als Zusage.
+- Die weiße Seite „Nichts davon gefunden“ nur bei ganz gelesener Packung und ausgewählten Zutaten, nie bei Gericht oder Speisekarte.
+- Beere nie für Knöpfe, Werbung oder Schmuck; Krümel nie über Text.
+- Die englische Zeile auf der Karte bleibt. Notruf 112, „keine Garantie“ und „Es gilt immer die Packung“ bleiben.
+- Keine Preise, die nicht von Apple kommen. Karte, Personen und Verlauf bleiben gratis.

@@ -11,36 +11,36 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Ordner / Anzeigename | `Apps/Spurenfrei` / „Spurenfrei“ |
 | Bundle-ID | `com.nielspiter.spurenfrei` |
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
-| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
+| Abos | `spurenfrei.premium.yearly` (29,99 €, 7 Tage gratis; frühere Notiz 24,99 € war nie im Code), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
-| Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
-| Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |
+| Aufbau | Meisterentwurf (25.12.2026, siehe `LEITBILD.md`): klassische Leiste mit vier Reitern (Prüfen, Produkte, Karte, Ich) ohne schwebenden Knopf, eigene Begrüßung und Bezahlseite, zwei Fragen, Schutzplan, dann Kamera; weißer Grund ohne Karten, schwarze Kapsel-Knöpfe, Systemschrift |
+| Farben | Beere `#99168D` (dunkel `#A8249B`) nur für Allergene, Knöpfe Schwarz (dunkel Weiß), Grund Weiß; kein Ampel-Grün: nichts soll nach „sicher“ aussehen |
 
 ## Eigener Nutzen
 - Eigenes Allergenprofil: die 14 EU-Hauptallergene mit Beispielen und den Buchstaben A bis R (wie auf vielen
   Speisekarten in Österreich und Deutschland), dazu bis zu 12 eigene Einträge (z. B. „Kiwi“) und die Stärke der
   Reaktion (Unverträglichkeit, Allergie, schwere Allergie).
-- Prüfbericht: großes Urteil oben (enthält / Spuren / unklar / nichts gefunden), eigene Treffer mit Fundstelle,
-  „Spuren von“ als eigener Abschnitt mit dem Originalsatz, „möglich“ getrennt. Bei schwerer Allergie werden Spuren
-  als „meiden“ gewertet.
-- Zutatenliste Zeile für Zeile mit Buchstaben der gefundenen Allergene, Markierung der eigenen Allergene und Übersetzung bei fremder Sprache.
-- Gerichte und Speisekarten: Gerichte mit den eigenen Allergenen zuerst, der Rest mit „bitte nachfragen“.
-- Weitere Allergene im Produkt (für andere einkaufen oder kochen), aufklappbar.
+- Ergebnis: Was drin ist, steht groß auf der Beeren-Fläche, mit dem Wort von der Packung („Haselnüsse, gehört zu: Nüsse“). „Spuren
+  möglich“ steht getrennt zwischen den Krümeln. Vermutungen tragen ein Fragezeichen und den Grund. Bei schwerer Allergie zählen Spuren
+  als „nicht für dich“. Neu Hinzugekommenes steht direkt am Wort („neu seit 27. August“).
+- Gelesene Liste Zeile für Zeile, eigene Treffer auf der Fläche mit Grund, Übersetzung darunter, Text berichtigen.
+- Gerichte und Speisekarten: Gerichte mit den eigenen Allergenen zuerst, der Rest unter „Nichts erkannt“ mit „bitte nachfragen“.
+- Weitere Allergene im Produkt (für andere einkaufen oder kochen), unter der gelesenen Liste.
 - Allergie-Karte in neun Sprachen (DE, EN, FR, ES, IT, PT, NL, TR, EL), fest in der App, also ohne Internet;
-  Vollbild mit heller Anzeige, englische Zeile als Rückfall. Bei schwerer Allergie mit Satz zu Spuren und sauberen Geräten.
+  Vollbild für den Tisch: zum Gegenüber gedreht, heller Bildschirm, englische Zeile als Rückfall (Schutzfunktion, bleibt). Bei schwerer Allergie mit Satz zu Spuren und sauberen Geräten.
 - Rezeptur-Wächter: Wird ein Produkt erneut geprüft, zeigt Spurenfrei, ob sich die Allergene geändert haben.
-  Produkte, die älter als drei Monate geprüft sind, erscheinen unter „Erneut prüfen“.
+  Produkte, die älter als drei Monate geprüft sind, tragen in „Produkte“ den Knopf „Nachprüfen“.
 - Mehrere Personen (ich plus bis zu fünf, z. B. Kind oder Partner), jede mit eigenem Profil und eigener Allergie-Karte;
   jede Prüfung wird für alle ausgewertet, oben wählt man, für wen man schaut.
 - Merkliste „passt für mich“ (Stern), „Fehler melden“ und Hinweis auf Hersteller/Allergie-Praxis bei roten oder unklaren Ergebnissen.
-- Produktliste mit Suche und Filter (Alle, Meiden, Ohne Treffer, Merkliste); alte Prüfungen werden mit dem aktuellen Profil
-  neu bewertet, ohne neues Foto.
+- Produktliste in vier Gruppen (Enthält, Spuren möglich, Unklar, Nichts davon gefunden) mit Suche und Merkliste, jedes Produkt einmal mit
+  seiner neuesten Prüfung, frühere darunter; alte Prüfungen werden mit dem aktuellen Profil neu bewertet, ohne neues Foto.
 
 ## Besonderheiten (Sicherheit)
-- Nie „sicher“: das beste Urteil heißt „Keine deiner Allergene gefunden“, mit dem Hinweis „keine Garantie“.
+- Nie „sicher“: das beste Urteil heißt „Nichts davon gefunden“, mit dem Satz „Das ist keine Garantie.“.
   Kein grünes Häkchen.
 - „Nichts gefunden“ gibt es nur bei vollständig lesbarer Zutatenliste auf einer Packung. Bei Gerichten,
-  Speisekarten oder abgeschnittenen Listen lautet das Urteil „unklar, bitte prüfen/nachfragen“.
+  Speisekarten oder abgeschnittenen Listen lautet das Urteil „Unklar“. Ohne ausgewählte Zutaten gibt es gar kein Urteil.
 - Hinweis überall: KI kann Fehler machen, keine medizinische Beratung, maßgeblich ist die Packung.
   Bei schwerer Allergie: Notfall-Medikamente, Notruf 112 (EU).
 - Kein Mindestalter (keine Körperfotos). Das Allergenprofil verlässt das iPhone nie: Die KI liest nur den Text
@@ -55,7 +55,14 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 - Übersetzungen der Allergie-Karte (FR, ES, IT, PT, NL, TR, EL) folgen den amtlichen EU-Bezeichnungen; vor dem Start
   einmal gegenlesen lassen, wenn sich die Gelegenheit ergibt.
 
+## Fotos vor dem Store
+Die App braucht für ihre Seiten keine Fotos. Nur für Store-Bilder, mit geprüfter Lizenz oder selbst aufgenommen:
+- Hand mit einer Packung, Zutatenliste zum Betrachter, Tageslicht (Beispielname, keine echte Marke).
+- iPhone mit gedrehter Karte auf einem Restauranttisch.
+Die Beispielbilder in `Resources/Samples` sind selbst erzeugt und erscheinen nur bei Bildschirmfotos.
+
 ## Wünsche an den Kern
+- Zutatenlisten schärfer hochladen (`sendsFineDetail`) ist noch aus; mit echten Packungen vergleichen, Kosten je Foto steigen.
 - Ein Texteingabe-Schritt im Fragebogen (für eigene Allergene schon beim Einstieg).
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21), Abbuchungstag als Datum auf der Bezahlseite (A3),
   „so kündigst du“ im Profil (A6).

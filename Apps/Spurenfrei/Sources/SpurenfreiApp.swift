@@ -8,24 +8,53 @@ struct SpurenfreiApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        let defaults = UserDefaults.standard
+        // Nur für Bildschirmfotos: `-shotStage 0` ohne Frage zeigt wieder die Begrüßung.
+        if defaults.string(forKey: "shotStage") == "0", defaults.object(forKey: "shotQuestion") == nil {
+            defaults.removeObject(forKey: Keys.welcomed)
+        }
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.json()))
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in ShieldPlanView(profile: AllergyProfile(answers: answers), onContinue: next) },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
+            EntryView()
+                .environment(core)
+                .environment(badges)
+                .environment(\.theme, AppRecipe.config.theme)
+                .environment(\.paywallPage, { close in AnyView(PaywallPage(onClose: close)) })
         }
         .modelContainer(for: Check.self)
+    }
+}
+
+/// Beim ersten Start die Begrüßung, danach der Ablauf des Kerns: zwei Fragen, Plan, App.
+private struct EntryView: View {
+    @AppStorage("core.stage") private var stage = 0
+    @AppStorage(Keys.welcomed) private var welcomed = false
+
+    private var showsWelcome: Bool {
+        stage == 0 && !welcomed && UserDefaults.standard.object(forKey: "shotQuestion") == nil
+    }
+
+    var body: some View {
+        Group {
+            if showsWelcome {
+                WelcomeView { withAnimation(.easeInOut) { welcomed = true } }.transition(.opacity)
+            } else {
+                CoreRoot(
+                    questions: AppRecipe.questions,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { _ in },
+                    plan: { answers, next in ShieldPlanView(profile: AllergyProfile(answers: answers), onContinue: next) },
+                    main: { RootView() }
+                )
+            }
+        }
+        // „Einführung erneut zeigen“ und „Alles löschen“ beginnen wieder bei der Begrüßung.
+        .onChange(of: stage) { old, new in
+            if new == 0 && old != 0 { welcomed = false }
+        }
     }
 }
 
@@ -33,6 +62,11 @@ struct SpurenfreiApp: App {
 enum Keys {
     static let cardShown = "spurenfrei.cardShown"
     static let cardLanguage = "spurenfrei.cardLanguage"
+    /// Die große Karte zeigt zum Gegenüber (gedreht) oder zu mir.
+    static let cardFacing = "spurenfrei.cardFacing"
+    static let welcomed = "spurenfrei.welcomed"
+
+    static let all = [cardShown, cardLanguage, cardFacing, welcomed]
 }
 
 /// Abzeichen auswerten.

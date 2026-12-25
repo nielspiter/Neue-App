@@ -2,9 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis direkt nach dem Foto: Prüfbericht, darunter genau ein klarer nächster Schritt.
+/// Ergebnis direkt nach dem Foto: speichern, mit der letzten Prüfung desselben Produkts vergleichen, zeigen.
 struct CheckResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -18,113 +17,129 @@ struct CheckResultView: View {
 
     @State private var check: Check?
     @State private var corrected: AllergenAnalysis?
-    @State private var correcting = false
+    @State private var previous: Check?
+    private let household = HouseholdState()
 
     /// Gelesener Stand: berichtigt, sonst so wie von der KI gelesen.
     private var current: AllergenAnalysis { corrected ?? analysis }
-    @State private var previous: Check?
-    @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
-    @AppStorage(Household.extrasKey) private var extrasData = Data()
-    @AppStorage(Household.activeKey) private var activeID = Person.meID
-    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
-    private var person: Person { Household.active(people, id: activeID) }
-    private var profile: AllergyProfile { person.profile }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if current.isUsable {
-                    content
-                } else {
-                    EmptyStateView(systemImage: current.isWrongSide ? "arrow.uturn.backward.circle" : "text.viewfinder",
-                                   title: current.isWrongSide ? T("result.wrongside.title") : T("result.none.title"),
-                                   message: current.isWrongSide ? T("result.wrongside.body")
-                                       : (analysis.tip.isEmpty ? T("result.none.body") : analysis.tip),
-                                   actionTitle: T("result.retake"), action: onRetake)
-                }
-            }
-            .screenBackground()
-            .navigationTitle(T("result.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close"), action: onDone)
-                }
-                if let check {
-                    ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check) }
-                }
+        Group {
+            if current.isUsable {
+                ReportScreen(
+                    analysis: current, mode: .fresh(isDemo: isDemo), photos: images, check: check, previous: previous,
+                    onClose: onDone, onScan: onRetake, onShowCard: onShowCard,
+                    onCorrected: { new in
+                        corrected = new
+                        check?.update(new)
+                        try? context.save()
+                    }
+                )
+            } else {
+                unusable
             }
         }
         .onAppear(perform: save)
-        .sheet(isPresented: $correcting) {
-            CorrectionView(photo: images.first, analysis: current) { new in
-                corrected = new
-                check?.update(new)
-                try? context.save()
-            }
-        }
     }
 
-    private var content: some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                PersonPicker(people: people, activeID: $activeID)
-                CheckReport(
-                    analysis: current, profile: profile,
-                    productName: current.product.name, brand: current.product.brand,
-                    photos: images,
-                    changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
-                    previousDate: previous?.date,
-                    personName: person.isMe ? nil : person.name,
-                    onCorrect: current.kind == .label ? { correcting = true } : nil
-                )
-                if isDemo { DemoPill() }
+    /// Kein Lebensmittel oder die Vorderseite der Packung: zählt nicht als Prüfung.
+    private var unusable: some View {
+        NavigationStack {
+            Page {
+                VStack(alignment: .leading, spacing: 10) {
+                    Big(current.isWrongSide ? T("result.wrongside.title") : T("result.none.title"), 34).accessibilityAddTraits(.isHeader)
+                    Text(current.isWrongSide ? T("result.wrongside.body") : (analysis.tip.isEmpty ? T("result.none.body") : analysis.tip))
+                        .font(.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, sideMargin)
+                .padding(.top, 8)
+            } actions: {
+                Button(action: onRetake) { Label(T("result.retake"), systemImage: "camera") }.buttonStyle(.ink)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-        }
-        .onAppear {
-            // Nur für Bildschirmfotos: `-shotIngredients YES` zeigt die gelesene Zutatenliste (Beleg für B2.1).
-            if UserDefaults.standard.bool(forKey: "shotIngredients") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(CheckReport.ingredientsID, anchor: .top) }
-            }
-        }
-        }
-        .safeAreaInset(edge: .bottom) { actions }
-    }
-
-    private var actions: some View {
-        VStack(spacing: 10) {
-            switch current.kind {
-            case .dish, .menu:
-                Button(action: onShowCard) { Label(T("result.card"), systemImage: "person.text.rectangle.fill") }
-                    .buttonStyle(.primary)
-                Button(T("result.done"), action: onDone).buttonStyle(.secondary)
-            default:
-                if current.listReadable != .full {
-                    Button(action: onRetake) { Label(T("result.retakeBetter"), systemImage: "camera.fill") }
-                        .buttonStyle(.primary)
-                    Button(T("result.done"), action: onDone).buttonStyle(.secondary)
-                } else {
-                    Button(T("result.done"), action: onDone).buttonStyle(.primary)
+            .pageBar(onBerry: false)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(action: onDone) { Image(systemName: "xmark").foregroundStyle(Palette.ink) }
+                        .accessibilityLabel(T("common.close"))
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
 
     private func save() {
         guard check == nil, analysis.isUsable else { return }
         let new = Check(analysis: analysis, photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
         context.insert(new)
+        let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
+        let last = ShelfInsights.previous(of: new, in: all)
+        // Die Merkliste gehört zum Produkt: Eine neue Prüfung behält den Stern.
+        if let last { new.takeFavorites(from: last) }
         try? context.save()
         check = new
-        let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
-        previous = ShelfInsights.previous(of: new, in: all)
-        if AllergenCheck.verdict(for: analysis, profile: profile).level == .nothingFound { core.notePositiveMoment() }
+        previous = last
+        let verdict = AllergenCheck.verdict(for: analysis, profile: household.profile)
+        if ReportPage(verdict, profile: household.profile) == .nothingFound { core.notePositiveMoment() }
         Achievements.evaluate(checks: all, badges: badges)
+    }
+}
+
+/// Eine gespeicherte Prüfung, neu bewertet mit dem heutigen Profil. Frühere Prüfungen desselben Produkts stehen darunter.
+struct CheckDetailView: View {
+    @Environment(\.modelContext) private var context
+    @Query private var all: [Check]
+    let first: Check
+    let onClose: () -> Void
+    let onScan: () -> Void
+    let onShowCard: () -> Void
+
+    @State private var older: Check?
+    @State private var photo: UIImage?
+
+    init(check: Check, onClose: @escaping () -> Void, onScan: @escaping () -> Void, onShowCard: @escaping () -> Void) {
+        first = check
+        self.onClose = onClose
+        self.onScan = onScan
+        self.onShowCard = onShowCard
+    }
+
+    private var check: Check { older ?? first }
+
+    var body: some View {
+        let check = self.check
+        let age = ShelfInsights.daysSince(check.date)
+        Group {
+            if let analysis = check.analysis {
+                ReportScreen(
+                    analysis: analysis,
+                    mode: .saved(isDue: check.kind == .label && age >= ShelfInsights.recheckDays),
+                    photos: photo.map { [$0] } ?? [], check: check,
+                    previous: ShelfInsights.previous(of: check, in: all),
+                    earlier: ShelfInsights.earlier(than: check, in: all),
+                    onClose: onClose, onScan: onScan, onShowCard: onShowCard,
+                    onCorrected: { new in
+                        check.update(new)
+                        try? context.save()
+                    },
+                    onOpenEarlier: { older = $0 },
+                    onDelete: { delete(check) }
+                )
+                .id(ObjectIdentifier(check))
+            } else {
+                Color.clear.onAppear(perform: onClose)
+            }
+        }
+        .task(id: ObjectIdentifier(check)) { photo = check.photo.flatMap(UIImage.init(data:)) }
+    }
+
+    /// Erst schließen, dann löschen: Die Seite liest die Prüfung noch, solange sie zu sehen ist.
+    private func delete(_ check: Check) {
+        onClose()
+        let context = self.context
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            context.delete(check)
+            try? context.save()
+        }
     }
 }

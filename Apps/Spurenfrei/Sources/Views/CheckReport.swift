@@ -1,88 +1,522 @@
 import SwiftUI
+import SwiftData
 import PhotoCore
 
-/// Der Prüfbericht: Urteil groß, dann eigene Treffer getrennt nach "enthält", "Spuren" und "möglich",
-/// dann die Zutatenliste mit Markierungen. Wird im Ergebnis direkt nach dem Foto und im Verlauf genutzt.
-struct CheckReport: View {
-    @Environment(\.theme) private var theme
+/// Ergebnis einer Prüfung, für das frische Foto und für gespeicherte Produkte gleich: Was drin ist, steht weiß auf der Fläche,
+/// Spuren stehen zwischen den Krümeln, und wenn nichts gefunden wurde, ist die Seite leer und sagt, dass das keine Garantie ist.
+struct ReportScreen: View {
+    /// Welche Knöpfe unten stehen.
+    enum Mode: Equatable {
+        case fresh(isDemo: Bool)
+        case saved(isDue: Bool)
+    }
+
+    let analysis: AllergenAnalysis
+    let mode: Mode
+    let photos: [UIImage]
+    let check: Check?
+    /// Die letzte frühere Prüfung desselben Produkts.
+    let previous: Check?
+    var earlier: [Check] = []
+    let onClose: () -> Void
+    let onScan: () -> Void
+    let onShowCard: () -> Void
+    let onCorrected: (AllergenAnalysis) -> Void
+    var onOpenEarlier: (Check) -> Void = { _ in }
+    var onDelete: (() -> Void)?
+
+    private enum Route: Hashable { case ingredients }
+
+    private let household = HouseholdState()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var path: [Route] = []
+    @State private var broken = false
+    @State private var correcting = false
+    @State private var choosing = false
+    @State private var confirmDelete = false
+
+    private var profile: AllergyProfile { household.profile }
+    private var personName: String? { household.person.isMe ? nil : household.person.name }
+
+    /// Alles, was die Seite braucht, einmal je Aufbau gerechnet.
+    private struct Facts {
+        let verdict: Verdict
+        let page: ReportPage
+        let changes: [RecipeChange]?
+        let since: String
+        let contained: [FoundWord]
+        let traces: [FoundWord]
+        /// Gerichte einer Speisekarte mit eigenen Allergenen.
+        let dishes: [(dish: MenuDish, hits: [String])]
+        /// Eigene Wörter ohne jeden Fund.
+        let rest: [String]
+        var onBerry: Bool { !contained.isEmpty || !dishes.isEmpty }
+    }
+
+    private var facts: Facts {
+        let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
+        let changes = previous?.analysis.map { ShelfInsights.changes(from: $0, to: analysis, custom: profile.custom) }
+        let since = previous?.date.dayMonth ?? ""
+        let hitKeys = Set(verdict.hits.map(\.key))
+        let restAllergens = profile.allergens.filter { !hitKeys.contains($0.rawValue) }.map(\.short)
+        let restCustom = profile.custom.filter { !hitKeys.contains("custom:" + Matching.key($0)) }
+        let dishes = analysis.kind == .menu
+            ? analysis.dishes.map { (dish: $0, hits: AllergenCheck.personalHits($0, profile: profile)) }.filter { !$0.hits.isEmpty }
+            : []
+        return Facts(
+            verdict: verdict, page: ReportPage(verdict, profile: profile), changes: changes, since: since,
+            contained: FoundWord.list(verdict.contains, in: analysis, changes: changes ?? [], since: since),
+            traces: FoundWord.list(verdict.traces, in: analysis, changes: changes ?? [], since: since),
+            dishes: dishes, rest: restAllergens + restCustom
+        )
+    }
+
+    var body: some View {
+        let facts = self.facts
+        NavigationStack(path: $path) {
+            Page {
+                if facts.onBerry {
+                    plane(facts)
+                    underPlane(facts)
+                } else {
+                    head(facts, title: title(facts))
+                }
+                rest(facts)
+            } actions: {
+                actions(facts)
+            }
+            .pageBar(onBerry: facts.onBerry)
+            .toolbar { barItems(onBerry: facts.onBerry) }
+            .navigationDestination(for: Route.self) { _ in
+                IngredientsPage(analysis: analysis, profile: profile, photos: photos, changes: facts.changes, since: facts.since,
+                                verdict: facts.verdict, onCorrect: analysis.kind == .label ? { correcting = true } : nil)
+            }
+        }
+        .tint(Palette.ink)
+        .onAppear(perform: start)
+        .sheet(isPresented: $correcting) {
+            CorrectionView(photo: photos.first, analysis: analysis) { onCorrected($0) }
+        }
+        .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
+        .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("common.delete"), role: .destructive) { onDelete?() }
+        }
+    }
+
+    private func start() {
+        // Nur für Bildschirmfotos: `-shotIngredients YES` zeigt gleich die gelesene Zutatenliste.
+        if UserDefaults.standard.bool(forKey: "shotIngredients"), path.isEmpty { path = [.ingredients] }
+        guard !broken else { return }
+        if reduceMotion || UserDefaults.standard.object(forKey: "shotStage") != nil {
+            broken = true
+        } else {
+            withAnimation(.easeOut(duration: 0.5).delay(0.35)) { broken = true }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private func barItems(onBerry: Bool) -> some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(action: onClose) {
+                Image(systemName: "xmark").foregroundStyle(onBerry ? Color.white : Palette.ink)
+            }
+            .accessibilityLabel(T("common.close"))
+        }
+        if household.people.count > 1 {
+            ToolbarItem(placement: .principal) { PersonMenu(household: household, onBerry: onBerry) }
+        }
+        if let check {
+            ToolbarItem(placement: .primaryAction) { FavoriteButton(check: check, onBerry: onBerry) }
+        }
+    }
+
+    // MARK: Kopf
+
+    private func title(_ facts: Facts) -> String {
+        switch facts.page {
+        case .notForYou:
+            return personName.map { T("result.notfor", $0) } ?? T("result.notforyou")
+        case .tracesOnly:
+            return T("verdict.traces")
+        case .nothingFound:
+            return T("result.none")
+        case .noProfile:
+            return T("result.noProfile")
+        case .unclear:
+            if analysis.kind != .label { return T("result.unclear.ask") }
+            return analysis.listReadable == .full ? T("result.unclear.read") : T("result.unclear.list")
+        }
+    }
+
+    private var productLine: String {
+        [check?.displayName ?? analysis.product.name, analysis.product.brand].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private func head(_ facts: Facts, title: String) -> some View {
+        let soft = facts.onBerry ? Color.white : Palette.soft
+        VStack(alignment: .leading, spacing: 4) {
+            Big(title, 34).accessibilityAddTraits(.isHeader)
+            if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(soft) }
+            if case .saved(let isDue) = mode, let check {
+                Text(isDue ? T("detail.old", check.date.dayMonth) : T("detail.date", check.date.dayMonth))
+                    .font(.subheadline)
+                    .foregroundStyle(soft)
+            }
+            if case .fresh(isDemo: true) = mode {
+                Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, sideMargin)
+        .padding(.top, 8)
+    }
+
+    // MARK: Fläche
+
+    private func plane(_ facts: Facts) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head(facts, title: title(facts))
+            VStack(alignment: .leading, spacing: 8) {
+                if !facts.contained.isEmpty {
+                    Lead(T("report.contains"))
+                    ForEach(facts.contained) { word in FoundWordRow(word: word, size: 40, weight: .semibold) }
+                }
+                if !facts.dishes.isEmpty {
+                    Lead(T("report.dishes.flagged"))
+                    ForEach(Array(facts.dishes.enumerated()), id: \.offset) { _, entry in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Big(entry.dish.name, 28)
+                            Text(T("report.dish.hits", entry.hits.joined(separator: ", "))).font(.subheadline)
+                            if !entry.dish.note.isEmpty { Text(entry.dish.note).font(.subheadline) }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 8)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            .padding(.horizontal, sideMargin)
+            .padding(.top, 24)
+            .padding(.bottom, 20)
+        }
+        .berryPlane()
+    }
+
+    /// Unter der Fläche: die Spuren zwischen den Krümeln, ohne Spuren nur die kurze Bruchkante.
+    @ViewBuilder
+    private func underPlane(_ facts: Facts) -> some View {
+        if facts.traces.isEmpty {
+            CrumbleEdge(recipe: .short(seed: 5)).padding(.bottom, 4)
+        } else {
+            tracesSection(facts).padding(.top, 72).crumbsBehind(.long(170, seed: 11), shown: broken)
+        }
+    }
+
+    private func tracesSection(_ facts: Facts) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Lead(T("verdict.traces")).keepsCrumbsAway()
+            ForEach(facts.traces) { word in FoundWordRow(word: word, size: 34, weight: .regular).keepsCrumbsAway() }
+            Text(facts.verdict.tracesMatter
+                 ? (facts.contained.isEmpty ? T("verdict.traces.severe") : T("result.severe")) : T("verdict.traces.sub"))
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .keepsCrumbsAway()
+        }
+        .padding(.horizontal, sideMargin)
+        .padding(.bottom, 20)
+        .accessibilityElement(children: .contain)
+    }
+
+    // MARK: Weiße Seite
+
+    @ViewBuilder
+    private func rest(_ facts: Facts) -> some View {
+        if !facts.onBerry && !facts.traces.isEmpty {
+            tracesSection(facts).padding(.top, 28)
+                .crumbsBehind(Crumbs.Recipe(fall: 170, seed: 7, keep: 1.4, loose: 0.3), shown: broken)
+        }
+        VStack(alignment: .leading, spacing: 24) {
+            possible(facts)
+            searched(facts)
+            explanation(facts)
+            if analysis.kind == .menu { otherDishes(facts) }
+            if facts.page == .noProfile { allFound }
+        }
+        .padding(.horizontal, sideMargin)
+        .padding(.top, facts.onBerry ? 8 : 24)
+        listRow(facts).padding(.top, 20)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("result.foot")).font(.footnote).foregroundStyle(Palette.soft)
+            if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
+                Text(T("report.severe")).font(.footnote.weight(.semibold))
+            }
+            if analysis.kind != .label {
+                ReportNotes(analysis: analysis, profile: profile, verdict: facts.verdict, changes: facts.changes, since: facts.since, photos: photos)
+            }
+            if !earlier.isEmpty { earlierChecks }
+            if onDelete != nil {
+                Button(T("detail.delete")) { confirmDelete = true }.buttonStyle(.textLink)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, sideMargin)
+        .padding(.top, 14)
+    }
+
+    /// Vermutungen, je mit Grund. Bei Speisekarten stehen sie schon bei den Gerichten.
+    @ViewBuilder
+    private func possible(_ facts: Facts) -> some View {
+        let hits = facts.verdict.possible
+        if !hits.isEmpty && facts.dishes.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Lead(analysis.kind == .label ? T("report.possible") : T("result.suspected"))
+                ForEach(hits) { hit in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Big(hit.short + "?", facts.onBerry ? 28 : 40)
+                        Text(hit.reason).font(.subheadline).foregroundStyle(Palette.soft)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    /// Wörter ohne Fund: bei leerer Seite groß und leicht, sonst als eine Zeile.
+    @ViewBuilder
+    private func searched(_ facts: Facts) -> some View {
+        if !facts.rest.isEmpty && !facts.onBerry {
+            VStack(alignment: .leading, spacing: 4) {
+                switch facts.page {
+                case .nothingFound:
+                    Lead(T("result.searched"))
+                    lightWords(facts.rest)
+                case _ where analysis.kind != .label:
+                    Lead(T("result.unseen"))
+                    Big(facts.rest.joined(separator: ", "), 34, .light)
+                case _ where analysis.listReadable != .full:
+                    // Auch neben gefundenen Spuren: Halb gelesen heißt nie „nicht gefunden“.
+                    Lead(T("result.notExcluded"))
+                    lightWords(facts.rest)
+                default:
+                    Lead(T("result.restNone"))
+                    Text(facts.rest.joined(separator: ", ")).font(.body)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func lightWords(_ words: [String]) -> some View {
+        let size: CGFloat = words.count <= 5 ? 46 : (words.count <= 9 ? 34 : 26)
+        return ForEach(Array(words.enumerated()), id: \.offset) { _, word in Big(word, size, .light) }
+    }
+
+    @ViewBuilder
+    private func explanation(_ facts: Facts) -> some View {
+        switch facts.page {
+        case .nothingFound:
+            VStack(alignment: .leading, spacing: 4) {
+                Lead(T("result.none.g"))
+                sentence(T("result.none.d"))
+            }
+        case .noProfile:
+            sentence(T("report.noProfile"))
+        case .unclear, .notForYou, .tracesOnly:
+            if analysis.kind != .label {
+                sentence(T("result.ask.d"))
+            } else if analysis.listReadable != .full {
+                sentence(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial"))
+            } else if facts.page == .unclear {
+                sentence(T("report.possible.footer"))
+            }
+        }
+    }
+
+    private func sentence(_ text: String) -> some View {
+        Text(text).font(.body).fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func otherDishes(_ facts: Facts) -> some View {
+        let others = analysis.dishes.filter { AllergenCheck.personalHits($0, profile: profile).isEmpty }
+        if !others.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Lead(T("report.dishes.rest"))
+                ForEach(Array(others.enumerated()), id: \.offset) { _, dish in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(dish.name).font(.body)
+                        if !dish.note.isEmpty { Text(dish.note).font(.subheadline).foregroundStyle(Palette.soft) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                }
+                sentence(T("report.dishes.ask"))
+            }
+        }
+    }
+
+    /// Ohne eigene Auswahl: alles, was auf der Packung steht, in Worten.
+    @ViewBuilder
+    private var allFound: some View {
+        let found = AllergenCheck.others(in: analysis, profile: profile)
+        if !found.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Lead(T("result.allFound"))
+                sentence(found.map { "\($0.allergen.short) (\($0.detection.status.title))" }.joined(separator: ", "))
+            }
+        }
+    }
+
+    // MARK: Gelesene Liste und frühere Prüfungen
+
+    @ViewBuilder
+    private func listRow(_ facts: Facts) -> some View {
+        if analysis.kind == .label || !analysis.ingredients.isEmpty {
+            let count = analysis.ingredients.count
+            let amount = count == 1 ? T("result.count.one") : T("result.count", count)
+            let hasHits = facts.verdict.hits.contains(where: \.fromText)
+            Button { path = [.ingredients] } label: {
+                RowLabel(analysis.listReadable == .full ? T("result.listfull") : T("result.listpart")) {
+                    Text(hasHits ? T("result.count.reason", amount) : T("result.count.compare", amount))
+                }
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .top) { HairLine() }
+            .overlay(alignment: .bottom) { HairLine() }
+            .padding(.horizontal, sideMargin)
+        }
+    }
+
+    private var earlierChecks: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Lead(T("detail.earlier")).padding(.top, 10)
+            ForEach(earlier) { old in
+                if let item = ShelfItem(old, profile: profile) {
+                    Button { onOpenEarlier(old) } label: {
+                        RowLabel(old.date.dayMonth) { Text(item.summary) }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: Knöpfe
+
+    @ViewBuilder
+    private func actions(_ facts: Facts) -> some View {
+        if facts.page == .noProfile {
+            Button(T("result.done"), action: onClose).buttonStyle(.quiet)
+            Button(T("home.choose")) { choosing = true }.buttonStyle(.ink)
+        } else if analysis.kind != .label {
+            Button(T("result.done"), action: onClose).buttonStyle(.quiet)
+            Button(action: onShowCard) { Label(T("home.card"), systemImage: "doc.text") }.buttonStyle(.ink)
+        } else if case .saved(let isDue) = mode {
+            Button(action: onScan) { Label(isDue ? T("shelf.recheck.short") : T("result.retake"), systemImage: "camera") }.buttonStyle(.ink)
+        } else if analysis.listReadable != .full {
+            Button(T("result.done"), action: onClose).buttonStyle(.quiet)
+            Button(action: onScan) { Label(T("result.retakeBetter"), systemImage: "camera") }.buttonStyle(.ink)
+        } else {
+            Button(action: onScan) { Label(T("result.next"), systemImage: "camera") }.buttonStyle(.ink)
+        }
+    }
+}
+
+/// Ein Treffer groß, daneben oder darunter, wozu er gehört und seit wann er neu ist.
+private struct FoundWordRow: View {
+    let word: FoundWord
+    let size: CGFloat
+    let weight: Font.Weight
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let change = word.change {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Big(word.word, size, weight).fixedSize()
+                        Text(change).font(.subheadline).lineLimit(1).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Big(word.word, size, weight)
+                        Text(change).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            } else {
+                Big(word.word, size, weight)
+            }
+            if let belongsTo = word.belongsTo {
+                Text(T("result.belongs", belongsTo)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Alles Weitere zur Prüfung: Änderungen, Angaben des Herstellers, andere Allergene, Hinweise, Fotos.
+struct ReportNotes: View {
     @Environment(CoreServices.self) private var core
     let analysis: AllergenAnalysis
     let profile: AllergyProfile
-    let productName: String
-    let brand: String
-    let photos: [UIImage]
-    /// Unterschiede zur letzten Prüfung desselben Produkts (nil = keine frühere Prüfung).
+    let verdict: Verdict
     let changes: [RecipeChange]?
-    let previousDate: Date?
-    /// Name der Person, wenn nicht "ich".
-    var personName: String? = nil
-    /// Berichtigung des gelesenen Texts (nil = nicht möglich).
-    var onCorrect: (() -> Void)? = nil
-
-    @State private var showOthers = false
-    @State private var showTranslations = true
-
-    private var verdict: Verdict { AllergenCheck.verdict(for: analysis, profile: profile) }
-
-    static let ingredientsID = "ingredients"
+    let since: String
+    let photos: [UIImage]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VerdictBanner(verdict: verdict, productName: productName, brand: brand)
-            nextStepCard
-            if analysis.kind == .label { readingLine }
-            if let claims = analysis.claims, !claims.isEmpty { claimsLine(claims) }
+        VStack(alignment: .leading, spacing: 16) {
+            if let changes { changeBlock(changes) }
+            if let claims = analysis.claims, !claims.isEmpty { note(T("report.claims", claims.joined(separator: ", "))) }
+            if !profile.isEmpty { othersBlock }
+            if !analysis.note.isEmpty { note(analysis.note) }
+            if !analysis.tip.isEmpty { note(analysis.tip) }
+            if profile.severity == .severe && analysis.kind == .label { Text(T("report.severe")).font(.subheadline.weight(.semibold)) }
+            if verdict.level != .nothingFound { note(T("report.ask.source")) }
             if !photos.isEmpty { photoStrip }
-            if let changes { changeCard(changes) }
-            if profile.isEmpty { emptyProfileCard }
-            if analysis.kind == .label && analysis.listReadable != .full { readabilityCard }
-            hitSection(T("report.contains"), hits: verdict.contains, footer: nil)
-            hitSection(T("report.traces"), hits: verdict.traces,
-                       footer: analysis.tracesStatement.isEmpty ? nil : "„\(analysis.tracesStatement)“")
-            hitSection(T("report.possible"), hits: verdict.possible, footer: T("report.possible.footer"))
-            if analysis.kind == .menu && !analysis.dishes.isEmpty { dishesSection }
-            if !analysis.ingredients.isEmpty { ingredientsSection.id(CheckReport.ingredientsID) }
-            let others = AllergenCheck.others(in: analysis, profile: profile)
-            if !others.isEmpty { othersSection(others) }
-            notes
-        }
-    }
-
-    // MARK: Hauptschritt und Lesestand
-
-    private var nextStepCard: some View {
-        Label {
-            Text(AllergenCheck.nextStep(verdict, personName: personName))
-                .font(theme.font(.headline, weight: .semibold))
-        } icon: {
-            Image(systemName: "arrow.right.circle.fill").foregroundStyle(theme.accent)
-        }
-        .padding(.horizontal, 4)
-    }
-
-    private var readingLine: some View {
-        let (symbol, text): (String, String) = {
-            switch analysis.listReadable {
-            case .full: return ("checkmark.circle", T("report.read.full", analysis.ingredients.count))
-            case .partial: return ("circle.lefthalf.filled", T("report.read.partial"))
-            case .none: return ("xmark.circle", T("report.read.none"))
+            if let support = core.config.legal.support {
+                Link(destination: support) {
+                    Text(T("report.wrong")).font(.subheadline.weight(.semibold)).underline().frame(minHeight: 44).contentShape(Rectangle())
+                }
             }
-        }()
-        return Label(text, systemImage: symbol)
-            .font(theme.font(.footnote, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+            Text(T("report.disclaimer")).font(.footnote).foregroundStyle(Palette.soft)
+        }
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Was der Hersteller selbst angibt (z. B. "glutenfrei"). Wie bei Is It GF: Information, du entscheidest selbst.
-    private func claimsLine(_ claims: [String]) -> some View {
-        Label(T("report.claims", claims.joined(separator: ", ")), systemImage: "tag")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+    private func note(_ text: String) -> some View { Text(text).font(.subheadline) }
+
+    @ViewBuilder
+    private func changeBlock(_ changes: [RecipeChange]) -> some View {
+        if changes.isEmpty {
+            note(T("report.same", since))
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Lead(T("report.changed", since))
+                ForEach(changes) { change in
+                    let before = change.before?.title ?? T("status.none")
+                    let after = change.after?.title ?? T("status.none")
+                    Text(T("report.change", change.title, before, after))
+                        .font(.subheadline.weight(change.isWorse ? .semibold : .regular))
+                }
+                note(T("report.changed.hint")).foregroundStyle(Palette.soft)
+            }
+        }
     }
 
-    // MARK: Fotos
+    @ViewBuilder
+    private var othersBlock: some View {
+        let others = AllergenCheck.others(in: analysis, profile: profile)
+        if !others.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Lead(T("report.others"))
+                note(others.map { "\($0.allergen.short) (\($0.detection.status.title))" }.joined(separator: ", "))
+                note(T("report.others.hint")).foregroundStyle(Palette.soft)
+            }
+        }
+    }
 
     private var photoStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -90,265 +524,11 @@ struct CheckReport: View {
                 ForEach(Array(photos.enumerated()), id: \.offset) { _, image in
                     Image(uiImage: image)
                         .resizable().scaledToFill()
-                        .frame(width: 64, height: 64)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .frame(width: 88, height: 110)
+                        .clipShape(RoundedRectangle(cornerRadius: 3))
                 }
             }
         }
         .accessibilityHidden(true)
-    }
-
-    // MARK: Rezeptur geändert?
-
-    private func changeCard(_ changes: [RecipeChange]) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                if changes.isEmpty {
-                    Label(T("report.same", previousText), systemImage: "equal.circle.fill")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                } else {
-                    Label(T("report.changed", previousText), systemImage: "arrow.triangle.2.circlepath.circle.fill")
-                        .font(theme.font(.headline, weight: .semibold))
-                        .foregroundStyle(FindingStatus.traces.color)
-                    ForEach(changes) { change in
-                        HStack(spacing: 8) {
-                            Image(systemName: change.isWorse ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                                .foregroundStyle(change.isWorse ? FindingStatus.contains.color : .secondary)
-                            Text(change.title).font(theme.font(.subheadline, weight: .semibold))
-                            Spacer()
-                            Text("\(change.before?.title ?? T("status.none")) → \(change.after?.title ?? T("status.none"))")
-                                .font(theme.font(.footnote))
-                                .foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    Text(T("report.changed.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    private var previousText: String {
-        previousDate?.formatted(date: .abbreviated, time: .omitted) ?? ""
-    }
-
-    private var emptyProfileCard: some View {
-        Card {
-            Label(T("report.noProfile"), systemImage: "person.crop.circle.badge.exclamationmark")
-                .font(theme.font(.subheadline))
-        }
-    }
-
-    private var readabilityCard: some View {
-        Label {
-            Text(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial"))
-        } icon: {
-            Image(systemName: "eye.trianglebadge.exclamationmark").foregroundStyle(FindingStatus.possible.color)
-        }
-        .font(theme.font(.subheadline))
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(FindingStatus.possible.color.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-    }
-
-    // MARK: Treffer
-
-    @ViewBuilder
-    private func hitSection(_ title: String, hits: [Hit], footer: String?) -> some View {
-        if !hits.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title, trailing: "\(hits.count)")
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(hits) { hit in
-                            HStack(alignment: .top, spacing: 12) {
-                                if let allergen = hit.allergen {
-                                    AllergenLetter(allergen: allergen, tint: hit.status.color)
-                                } else {
-                                    Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(hit.status.color).frame(width: 26)
-                                }
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(hit.title).font(theme.font(.headline, weight: .semibold))
-                                    Text(hit.reason).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                                    if !hit.fromText {
-                                        Text(T("report.fromAI")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.secondary)
-                                    }
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: hit.status.symbol).foregroundStyle(hit.status.color)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                        if let footer {
-                            Text(footer).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: Speisekarte
-
-    private var dishesSection: some View {
-        let flagged = analysis.dishes.filter { !AllergenCheck.personalHits($0, profile: profile).isEmpty }
-        let rest = analysis.dishes.filter { AllergenCheck.personalHits($0, profile: profile).isEmpty }
-        return VStack(alignment: .leading, spacing: 10) {
-            if !flagged.isEmpty {
-                SectionHeader(T("report.dishes.flagged"), trailing: "\(flagged.count)")
-                ForEach(flagged, id: \.self) { dish in dishRow(dish, hits: AllergenCheck.personalHits(dish, profile: profile)) }
-            }
-            if !rest.isEmpty {
-                SectionHeader(T("report.dishes.rest"), trailing: "\(rest.count)")
-                ForEach(rest, id: \.self) { dish in dishRow(dish, hits: []) }
-                Text(T("report.dishes.ask")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private func dishRow(_ dish: MenuDish, hits: [String]) -> some View {
-        Card(padding: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(dish.name).font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    HStack(spacing: 3) {
-                        ForEach(dish.allergens, id: \.self) { allergen in
-                            AllergenLetter(allergen: allergen, tint: profile.contains(allergen) ? FindingStatus.contains.color : .secondary,
-                                           filled: profile.contains(allergen))
-                        }
-                    }
-                }
-                if !hits.isEmpty {
-                    Text(T("report.dish.hits", hits.joined(separator: ", ")))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(FindingStatus.contains.color)
-                }
-                if !dish.note.isEmpty {
-                    Text(dish.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Zutatenliste
-
-    private var ingredientsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                SectionHeader(T("report.ingredients"))
-                if analysis.ingredients.contains(where: { $0.shownTranslation != nil }) {
-                    Toggle(T("report.translate"), isOn: $showTranslations)
-                        .toggleStyle(.button)
-                        .font(theme.font(.caption, weight: .semibold))
-                        .tint(theme.accent)
-                }
-            }
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(analysis.ingredients.enumerated()), id: \.offset) { _, ingredient in
-                        ingredientRow(ingredient)
-                    }
-                    if !analysis.tracesStatement.isEmpty {
-                        Divider()
-                        Text(analysis.tracesOriginal.isEmpty ? analysis.tracesStatement : analysis.tracesOriginal)
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                }
-            }
-            Text(T("report.matching", AllergenTable.stand)).font(theme.font(.caption)).foregroundStyle(.secondary)
-            if let onCorrect {
-                Button(action: onCorrect) { Label(T("report.correct"), systemImage: "pencil.line") }
-                    .buttonStyle(.secondary)
-            }
-        }
-    }
-
-    private func ingredientRow(_ ingredient: Ingredient) -> some View {
-        let personal = AllergenCheck.isPersonal(ingredient, profile: profile)
-        let found = Detector.allergens(in: ingredient)
-        return HStack(alignment: .top, spacing: 10) {
-            Circle()
-                .fill(personal ? FindingStatus.contains.color : (found.isEmpty ? Color.secondary.opacity(0.3) : Color.secondary))
-                .frame(width: 8, height: 8)
-                .padding(.top, 7)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ingredient.text)
-                    .font(theme.font(.body, weight: personal ? .bold : .regular))
-                    .foregroundStyle(personal ? FindingStatus.contains.color : .primary)
-                if showTranslations, let translation = ingredient.shownTranslation {
-                    Text(translation).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 3) {
-                ForEach(found, id: \.self) { allergen in
-                    AllergenLetter(allergen: allergen, tint: profile.contains(allergen) ? FindingStatus.contains.color : .secondary,
-                                   filled: profile.contains(allergen))
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(personal ? T("report.ingredient.a11y", ingredient.text) : ingredient.text)
-    }
-
-    // MARK: Weitere Allergene
-
-    private func othersSection(_ others: [OtherFinding]) -> some View {
-        Card {
-            DisclosureGroup(isExpanded: $showOthers) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(others) { other in
-                        HStack(spacing: 10) {
-                            AllergenLetter(allergen: other.allergen, tint: .secondary, filled: false)
-                            Text(other.allergen.title).font(theme.font(.subheadline))
-                            Spacer()
-                            Text(other.detection.status.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        }
-                    }
-                    Text(T("report.others.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                .padding(.top, 8)
-            } label: {
-                Text(T("report.others", others.count)).font(theme.font(.subheadline, weight: .semibold))
-            }
-            .tint(theme.accent)
-        }
-    }
-
-    // MARK: Hinweise
-
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if !analysis.note.isEmpty {
-                Label(analysis.note, systemImage: "text.bubble.fill")
-                    .font(theme.font(.subheadline))
-            }
-            if !analysis.tip.isEmpty {
-                Label(analysis.tip, systemImage: "lightbulb.fill")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
-            if profile.severity == .severe {
-                Label(T("report.severe"), systemImage: "cross.case.fill")
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(FindingStatus.contains.color)
-            }
-            if verdict.level != .nothingFound {
-                Label(T("report.ask.source"), systemImage: "person.fill.questionmark")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
-            if let support = core.config.legal.support {
-                Link(destination: support) {
-                    Label(T("report.wrong"), systemImage: "exclamationmark.bubble")
-                        .font(theme.font(.footnote, weight: .semibold))
-                }
-                .tint(theme.accent)
-            }
-            MedicalDisclaimer(text: T("report.disclaimer"))
-        }
     }
 }

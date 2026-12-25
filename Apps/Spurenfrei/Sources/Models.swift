@@ -272,22 +272,6 @@ enum AllergenCheck {
         let allergens = Allergen.allCases.filter { fromAI.contains($0) || fromText.contains($0) }
         return allergens.map(\.title) + profile.custom.filter { Detector.findCustom($0, in: dish.name + " " + dish.note) }
     }
-
-    /// Ein Hauptschritt, der sagt, was jetzt zu tun ist.
-    static func nextStep(_ verdict: Verdict, personName: String?) -> String {
-        let who = personName ?? T("person.you")
-        let names = verdict.hits.prefix(2).map(\.title).joined(separator: ", ")
-        switch verdict.level {
-        case .contains: return T("next.contains", who, names)
-        case .traces: return verdict.tracesMatter ? T("next.traces.severe", who, names) : T("next.traces", names)
-        case .unclear:
-            switch verdict.kind {
-            case .dish, .menu: return verdict.hits.isEmpty ? T("next.ask.general") : T("next.ask", names)
-            default: return verdict.readable == .full ? T("next.check", names) : T("next.retake")
-            }
-        case .nothingFound: return T("next.none")
-        }
-    }
 }
 
 // MARK: - Gespeicherte Prüfung (nur auf dem iPhone)
@@ -340,6 +324,12 @@ final class Check {
         var ids = favoritePeople.split(separator: ",").map(String.init)
         if let index = ids.firstIndex(of: personID) { ids.remove(at: index) } else { ids.append(personID) }
         favoritePeople = ids.joined(separator: ",")
+    }
+
+    /// Merkliste einer früheren Prüfung desselben Produkts übernehmen.
+    func takeFavorites(from other: Check) {
+        isFavorite = other.isFavorite
+        favoritePeople = other.favoritePeople
     }
 
     var displayName: String {

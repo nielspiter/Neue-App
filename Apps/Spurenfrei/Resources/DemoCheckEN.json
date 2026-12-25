@@ -1,0 +1,84 @@
+{
+  "is_food": true,
+  "kind": "label",
+  "product": {
+    "name": "Crunchy Berry Muesli",
+    "brand": "Hofgold"
+  },
+  "list_readable": "full",
+  "label_language": "en",
+  "ingredients": [
+    {
+      "text": "Oat flakes (52%)",
+      "translation": ""
+    },
+    {
+      "text": "Spelt flakes",
+      "translation": ""
+    },
+    {
+      "text": "Sugar",
+      "translation": ""
+    },
+    {
+      "text": "Hazelnuts (8%)",
+      "translation": ""
+    },
+    {
+      "text": "Fruit mix (strawberry, kiwi, raspberry)",
+      "translation": ""
+    },
+    {
+      "text": "Sweet whey powder",
+      "translation": ""
+    },
+    {
+      "text": "Sunflower oil",
+      "translation": ""
+    },
+    {
+      "text": "Honey",
+      "translation": ""
+    },
+    {
+      "text": "Emulsifier: lecithins",
+      "translation": ""
+    },
+    {
+      "text": "Salt",
+      "translation": ""
+    }
+  ],
+  "findings": [
+    {
+      "allergen": "gluten",
+      "status": "contains",
+      "evidence": "Oat flakes, spelt flakes"
+    },
+    {
+      "allergen": "nuts",
+      "status": "contains",
+      "evidence": "Hazelnuts"
+    },
+    {
+      "allergen": "milk",
+      "status": "contains",
+      "evidence": "Sweet whey powder"
+    },
+    {
+      "allergen": "peanuts",
+      "status": "traces",
+      "evidence": "May contain traces of peanuts"
+    },
+    {
+      "allergen": "sesame",
+      "status": "traces",
+      "evidence": "May contain traces of sesame"
+    }
+  ],
+  "traces_original": "May contain traces of peanuts and sesame.",
+  "traces_statement": "May contain traces of peanuts and sesame.",
+  "dishes": [],
+  "note": "The ingredient list is fully readable. The maker warns about traces of peanuts and sesame.",
+  "tip": "Muesli mixes often change their recipe. Take a quick look at the pack each time you buy it."
+}

@@ -2,240 +2,195 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start "Prüfen": das eigene Schutzprofil, der Knopf zum Prüfen, was ansteht und die letzten Prüfungen.
+/// Start „Prüfen“: was ich meide, groß auf der Fläche, darunter die letzten Prüfungen und der Knopf zur Kamera.
 struct ShieldView: View {
-    @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
-    @AppStorage(Keys.cardShown) private var cardShown = false
+    private let household = HouseholdState()
     let onScan: () -> Void
-    let onShowCard: () -> Void
+    let onOpen: (Check) -> Void
     let onShowShelf: () -> Void
+    let onShowProfile: () -> Void
 
-    @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
-    @AppStorage(Household.extrasKey) private var extrasData = Data()
-    @AppStorage(Household.activeKey) private var activeID = Person.meID
-    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
-    private var person: Person { Household.active(people, id: activeID) }
-    private var profile: AllergyProfile { person.profile }
+    @State private var showsCard = false
 
-    private var due: [Check] { ShelfInsights.dueForRecheck(checks) }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        let profile = household.profile
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    PersonPicker(people: people, activeID: $activeID)
-                    shieldCard
-                    scanCard
-                    if !due.isEmpty { recheckCard }
-                    if let last = checks.first { lastCheck(last) }
-                    if !startSteps.allSatisfy({ $0.state == .done }) {
-                        SectionHeader(T("home.start"))
-                        RoadmapView(steps: startSteps)
+            Group {
+                if isLarge {
+                    Page {
+                        plane(profile)
+                        CrumbleEdge(recipe: .short(seed: 5))
+                        // Größte Schrift: beide Wege gleich unter der Fläche, danach die Liste.
+                        VStack(spacing: 10) {
+                            mainButton(profile)
+                            if !profile.isEmpty { Button(T("home.card")) { showCard() }.buttonStyle(.quiet) }
+                            freeLine
+                        }
+                        .padding(.horizontal, sideMargin)
+                        recent(profile)
                     }
-                    if profile.severity == .severe { emergencyCard }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
-            }
-            .screenBackground()
-            .navigationTitle(T("home.title"))
-        }
-    }
-
-    // MARK: Schutzprofil
-
-    private var shieldCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Label(person.isMe ? T("home.profile") : T("home.profile.for", person.name), systemImage: "checkmark.shield.fill")
-                        .font(theme.font(.headline, weight: .semibold))
-                        .foregroundStyle(theme.accent)
-                    Spacer()
-                    InfoPill(profile.severity.title, systemImage: profile.severity.symbol,
-                             tint: profile.severity == .severe ? FindingStatus.contains.color : .secondary)
-                }
-                if profile.isEmpty {
-                    Text(T("home.profile.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 } else {
-                    FlowLayout(spacing: 8) {
-                        ForEach(profile.allergens) { allergen in
-                            HStack(spacing: 6) {
-                                AllergenLetter(allergen: allergen, tint: theme.accent)
-                                Text(allergen.title).font(theme.font(.subheadline, weight: .semibold))
-                            }
-                            .padding(.trailing, 10)
-                            .padding(3)
-                            .background(Capsule().fill(theme.accent.opacity(0.1)))
-                        }
-                        ForEach(profile.custom, id: \.self) { entry in
-                            Label(entry, systemImage: "plus.circle.fill")
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(theme.accentSecondary.opacity(0.18)))
-                        }
+                    Page {
+                        plane(profile)
+                        CrumbleEdge(recipe: .short(seed: 5))
+                        recent(profile)
+                    } actions: {
+                        freeLine
+                        mainButton(profile)
                     }
                 }
-                Text(T("home.profile.change")).font(theme.font(.caption)).foregroundStyle(.secondary)
             }
+            .pageBar(onBerry: true)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: true) } }
+        }
+        .fullScreenCover(isPresented: $showsCard) {
+            FullCardView(profile: profile, name: household.person.isMe ? nil : household.person.name) { showsCard = false }
         }
     }
 
-    // MARK: Prüfen
-
-    private var scanCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("home.scan.title")).font(theme.heading(.title2))
-                    Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                // Die drei Arten öffnen die Kamera; der große Knopf zum Prüfen ist der schwebende Knopf unten,
-                // damit es keinen doppelten Hauptknopf gibt.
-                HStack(spacing: 10) {
-                    mode("list.bullet.rectangle.portrait.fill", T("home.mode.label"))
-                    mode("fork.knife", T("home.mode.dish"))
-                    mode("menucard.fill", T("home.mode.menu"))
-                }
-                if !core.purchases.hasAccess {
-                    InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
-                }
-            }
-        }
+    private func showCard() {
+        showsCard = true
+        Achievements.noteCardShown(context: context, badges: badges)
     }
 
-    private func mode(_ symbol: String, _ title: String) -> some View {
+    // MARK: Fläche
+
+    private func plane(_ profile: AllergyProfile) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if isLarge {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(profile.severity.title).font(.body)
+                    Text(T("home.avoid")).font(.body.weight(.semibold))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    if !profile.isEmpty { Text(profile.severity.title).font(.subheadline) }
+                }
+            }
+            if profile.isEmpty {
+                Big(T("home.profile.empty"), 34)
+                Button(T("home.choose"), action: onShowProfile).buttonStyle(PillButtonStyle(onBerry: true)).padding(.top, 14)
+            } else {
+                // Die Pille steht neben dem letzten Wort, bei langem Wort darunter.
+                let beside = (profile.words.last?.count ?? 0) <= 8
+                ZStack(alignment: .bottomTrailing) {
+                    AvoidWords(words: profile.words).frame(maxWidth: .infinity, alignment: .leading)
+                    if !isLarge && beside { cardPill }
+                }
+                if !isLarge && !beside { cardPill.padding(.top, 14) }
+            }
+        }
+        .padding(.horizontal, sideMargin)
+        .padding(.top, 8)
+        .padding(.bottom, 20)
+        .berryPlane()
+    }
+
+    private var cardPill: some View {
+        Button { showCard() } label: {
+            Label(T("home.card"), systemImage: "doc.text").lineLimit(1).fixedSize()
+        }
+        .buttonStyle(PillButtonStyle(onBerry: true))
+    }
+
+    // MARK: Knopf
+
+    private func mainButton(_ profile: AllergyProfile) -> some View {
         Button(action: onScan) {
-        VStack(spacing: 6) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(theme.accent)
-            Text(title).font(theme.font(.caption, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Label(isLarge ? T("home.scan.short") : (checks.isEmpty ? T("home.first") : T("home.scan")), systemImage: "camera")
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.accent.opacity(0.07)))
-        .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .buttonStyle(.ink)
+        .accessibilityLabel(T("home.scan"))
     }
 
-    // MARK: Erneut prüfen
-
-    private var recheckCard: some View {
-        Button(action: onShowShelf) {
-            Card {
-                HStack(spacing: 14) {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.title2)
-                        .foregroundStyle(FindingStatus.traces.color)
-                        .frame(width: 40)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(due.count == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due.count)).font(theme.font(.headline, weight: .semibold))
-                        Text(T("home.recheck.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                }
-            }
+    /// Wie viele Gratis-Prüfungen übrig sind, klein beim Knopf.
+    @ViewBuilder
+    private var freeLine: some View {
+        if !core.purchases.hasAccess && core.gate.paidScansLeft == 0 {
+            let left = core.gate.freeScansLeft
+            Text(left == 0 ? T("home.free.none") : (left == 1 ? T("home.free.one") : T("home.free", left)))
+                .font(.footnote)
+                .foregroundStyle(Palette.soft)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
     }
 
     // MARK: Zuletzt
 
-    private func lastCheck(_ check: Check) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("home.last"))
-            NavigationLink { CheckDetailView(check: check) } label: { CheckRow(check: check, profile: profile) }
-                .buttonStyle(.plain)
-            Button(T("home.last.all"), action: onShowShelf)
-                .font(theme.font(.subheadline, weight: .semibold))
-        }
-    }
-
-    // MARK: Erste Schritte (Fahrplan)
-
-    private var startSteps: [RoadmapStep] {
-        let hasCheck = !checks.isEmpty
-        let rechecked = ShelfInsights.recheckedProducts(checks) > 0
-        let raw: [(String, String, String, Bool, String?, (() -> Void)?)] = [
-            ("profile", T("step.profile"), T("step.profile.d"), !profile.isEmpty, nil, nil),
-            ("check", T("step.check"), T("step.check.d"), hasCheck, T("scan.button"), onScan),
-            ("card", T("step.card"), T("step.card.d"), cardShown, T("step.card.action"), onShowCard),
-            ("recheck", T("step.recheck"), T("step.recheck.d"), rechecked, T("step.recheck.action"), onShowShelf)
-        ]
-        let firstOpen = raw.firstIndex { !$0.3 }
-        return raw.enumerated().map { index, step in
-            let state: RoadmapStep.Status = step.3 ? .done : (index == firstOpen ? .current : .upcoming)
-            return RoadmapStep(id: step.0, title: step.1, detail: step.2, state: state,
-                               actionTitle: state == .current ? step.4 : nil, action: state == .current ? step.5 : nil)
-        }
-    }
-
-    // MARK: Notfall
-
-    private var emergencyCard: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("home.emergency.title")).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("home.emergency.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+    @ViewBuilder
+    private func recent(_ profile: AllergyProfile) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if checks.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("home.empty.title")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text(T("home.empty.body")).font(.body).foregroundStyle(Palette.soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(T("home.last")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader).padding(.bottom, 4)
+                let items = checks.prefix(2).compactMap { ShelfItem($0, profile: profile) }
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { HairLine() }
+                    Button { onOpen(item.check) } label: {
+                        RowLabel(item.check.displayName) { CheckSummaryText(item: item) }
+                    }
+                    .buttonStyle(.plain)
+                }
+                let due = ShelfInsights.dueForRecheck(checks).count
+                if due > 0 {
+                    HairLine()
+                    Button(action: onShowShelf) {
+                        RowLabel(due == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due)) { Text(T("home.recheck.sub")) }
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-        } icon: {
-            Image(systemName: "cross.case.fill").foregroundStyle(FindingStatus.contains.color)
+            if household.profile.severity == .severe && !household.profile.isEmpty { emergency.padding(.top, 24) }
         }
-        .padding(.top, 4)
+        .padding(.horizontal, sideMargin)
+        .padding(.top, 20)
+    }
+
+    private var emergency: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("home.emergency.title")).font(.body.weight(.semibold))
+            Text(T("home.emergency.body")).font(.subheadline).foregroundStyle(Palette.soft)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Zeile für eine Prüfung.
-struct CheckRow: View {
-    @Environment(\.theme) private var theme
-    let check: Check
-    let profile: AllergyProfile
+/// „Enthält Haselnüsse, Kiwi, dazu Spuren“: die Treffer in Beere, der Rest ruhig.
+struct CheckSummaryText: View {
+    let item: ShelfItem
 
     var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                Group {
-                    if let data = check.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        ZStack { theme.accent.opacity(0.12); Image(systemName: symbol).foregroundStyle(theme.accent) }
-                    }
-                }
-                .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(check.displayName).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    if let verdict {
-                        Text(summary(verdict)).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(2)
-                    }
-                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.tertiary)
-                }
-                Spacer()
-                if let verdict { VerdictDot(verdict: verdict) }
-            }
+        if item.verdict.contains.isEmpty || item.page == .noProfile {
+            Text(item.page == .nothingFound ? T("shelf.none") : item.summary)
+        } else {
+            sentence
         }
     }
 
-    private var verdict: Verdict? {
-        check.analysis.map { AllergenCheck.verdict(for: $0, profile: profile) }
-    }
-
-    private var symbol: String {
-        switch check.kind {
-        case .dish: return "fork.knife"
-        case .menu: return "menucard"
-        default: return "list.bullet.rectangle.portrait"
+    private var sentence: Text {
+        var text = Text(T("report.contains") + " ")
+        for (index, word) in item.containedWords.enumerated() {
+            if index > 0 { text = text + Text(verbatim: ", ") }
+            text = text + Text(word).fontWeight(.semibold).foregroundStyle(Palette.berryText)
         }
-    }
-
-    private func summary(_ verdict: Verdict) -> String {
-        if verdict.hits.isEmpty { return VerdictStyle(verdict, theme: theme).title }
-        return verdict.hits.prefix(3).map(\.title).joined(separator: ", ")
+        return item.verdict.traces.isEmpty ? text : text + Text(T("shelf.andTraces"))
     }
 }

@@ -4,7 +4,6 @@ import PhotoCore
 /// Gelesenen Text berichtigen: eine Zutat pro Zeile, dazu der Spuren-Satz. Danach prüft das iPhone neu,
 /// ohne neues Foto und ohne KI.
 struct CorrectionView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let photo: UIImage?
     let analysis: AllergenAnalysis
@@ -30,7 +29,7 @@ struct CorrectionView: View {
                 Section {
                     TextEditor(text: $text)
                         .frame(minHeight: 200)
-                        .font(theme.font(.body))
+                        .font(.body)
                 } header: {
                     Text(T("correct.ingredients"))
                 } footer: {
@@ -60,5 +59,6 @@ struct CorrectionView: View {
                 traces = analysis.tracesStatement
             }
         }
+        .tint(Palette.ink)
     }
 }

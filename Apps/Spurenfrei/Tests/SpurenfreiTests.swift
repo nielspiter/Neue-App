@@ -95,7 +95,7 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertTrue(verdict.contains.contains { $0.title == "KIWI" })
         XCTAssertEqual(verdict.traces.map(\.allergen), [.sesame])
         XCTAssertTrue(verdict.avoid)
-        XCTAssertFalse(AllergenCheck.nextStep(verdict, personName: "Mia").isEmpty)
+        XCTAssertEqual(ReportPage(verdict, profile: profile), .notForYou)
     }
 
     func testTracesOnlyAndSeverity() throws {
@@ -215,6 +215,9 @@ final class SpurenfreiTests: XCTestCase {
         for language in CardLanguage.all {
             XCTAssertEqual(language.names.count, Allergen.allCases.count, language.code)
             XCTAssertFalse(language.intro.isEmpty)
+            XCTAssertNotEqual(language.introSevere, language.intro, language.code)
+            XCTAssertEqual(language.opening(for: .severe), language.introSevere)
+            XCTAssertEqual(language.opening(for: .intolerance), language.intro)
             XCTAssertFalse(language.severe.isEmpty)
             XCTAssertFalse(language.ask.isEmpty)
         }

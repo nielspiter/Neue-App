@@ -1,16 +1,30 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-allergene -shotStage 0 -shotQuestion 1
-1-fragebogen-staerke -shotStage 0 -shotQuestion 2
-1-schutzplan -shotStage 1 -seedDemo YES
-2-pruefen -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-3-ergebnis-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
-4-produkte -shotStage 2 -seedDemo YES -startTab shelf
-5-karte -shotStage 2 -seedDemo YES -startTab card
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
+# 01 bis 11 heißen wie die Bilder des Meisterentwurfs. Leere Seiten zuerst: Danach liegen Beispielprüfungen auf dem Gerät.
+light
+01-einstieg -shotStage 0
+01b-fragebogen-allergene -shotStage 0 -shotQuestion 0
+02b-pruefen-leer -shotStage 2
+05b-produkte-leer -shotStage 2 -startTab shelf
+01c-schutzplan -shotStage 1 -seedDemo YES
+02-pruefen -shotStage 2 -seedDemo YES
+03-karte -shotStage 2 -seedDemo YES -startTab card -shotCard YES -spurenfrei.cardLanguage es -spurenfrei.cardFacing YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+05-produkte -shotStage 2 -seedDemo YES -startTab shelf
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-nichts-gefunden -shotStage 2 -seedDemo YES -shotOpen none
+10-gericht-unklar -shotStage 2 -seedDemo YES -shotOpen dish
+11-liste-unvollstaendig -shotStage 2 -seedDemo YES -shotOpen partial
+12-gelesene-liste -shotStage 2 -seedDemo YES -shotScan YES -shotIngredients YES
+13-karte-reiter -shotStage 2 -seedDemo YES -startTab card -spurenfrei.cardLanguage es
+14-ich -shotStage 2 -seedDemo YES -startTab profile
+15-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+16-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+16-ergebnis-englisch -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+07-pruefen-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8-karte-dunkel -shotStage 2 -seedDemo YES -startTab card
+08-pruefen-dunkel -shotStage 2 -seedDemo YES -startTab check
+18-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+18-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

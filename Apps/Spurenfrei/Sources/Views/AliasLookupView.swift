@@ -56,7 +56,7 @@ struct AliasLookupView: View {
                         }
                     } label: {
                         HStack(spacing: 10) {
-                            AllergenLetter(allergen: allergen, tint: AppRecipe.theme.accent)
+                            AllergenLetter(allergen: allergen)
                             Text(allergen.title)
                             Spacer()
                             Text("\(names(of: allergen).count)").font(.caption).foregroundStyle(.secondary)
@@ -82,6 +82,9 @@ struct AliasLookupView: View {
                 Text(T("lookup.footer"))
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.page.ignoresSafeArea())
+        .pageBar(onBerry: false)
         .searchable(text: $search, prompt: T("lookup.search"))
         .navigationTitle(T("lookup.title"))
     }

@@ -5,34 +5,37 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "allergy"
 
-    /// Pflaume und Pfirsich: ruhig und schützend, bewusst kein "Ampel-Grün", damit nichts nach "sicher" aussieht.
-    static let theme = Theme(
-        // Im dunklen Modus heller, damit Beschriftungen in der Pflaumenfarbe lesbar bleiben.
-        accent: Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-            ? UIColor(red: 0xB0 / 255, green: 0x6C / 255, blue: 0xC8 / 255, alpha: 1)
-            : UIColor(red: 0x7A / 255, green: 0x2E / 255, blue: 0x8E / 255, alpha: 1) }),
-        accentSecondary: Color(hex: 0xFF8A65),
-        onAccent: .white,
-        fontDesign: .default,
-        cornerRadius: 18,
-        scanSymbol: "text.viewfinder",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .semibold,
-        layout: LayoutVariants(
-            shell: .floating,
-            onboardingProgress: .counter,
-            onboardingOptions: .rows,
-            onboardingCentered: false,
-            entry: .planThenPaywall,
-            paywall: .spotlight,
-            discovery: .checklist,
-            captureFrame: .none,
-            roadmap: .timeline
+    /// Schwarze Knöpfe (dunkel weiß) auf schlichtem Grund. Beere steht nur für Allergene, siehe `Palette`.
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Palette.ink,
+            accentSecondary: Palette.ink,
+            onAccent: Palette.onInk,
+            fontDesign: .default,
+            cornerRadius: 12,
+            scanSymbol: "camera",
+            surface: .filled,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .counter,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenPaywall,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .none,
+                roadmap: .timeline,
+                consent: .hairline,
+                profile: .list
+            )
         )
-    )
+        theme.page = Palette.page
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -54,16 +57,12 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
+    /// Die Bezahlseite ist `PaywallPage`; der Kern braucht den Inhalt nur als Rückfall.
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "person.text.rectangle.fill", text: T("paywall.b.card"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.recheck"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "plus.circle.fill", text: T("paywall.b.custom"), freeValue: "✓", premiumValue: "✓")
-        ],
-        symbol: "checkmark.shield.fill"
+        subheadline: T("paywall.benefit"),
+        benefits: [PaywallBenefit(systemImage: "camera", text: T("paywall.free"), freeValue: "3×", premiumValue: "∞")],
+        symbol: "camera"
     )
 
     /// Das Allergenprofil wird nicht mitgeschickt: Die KI liest nur den Text, der Abgleich läuft auf dem iPhone.
@@ -76,7 +75,8 @@ enum AppRecipe {
             extraShots: [
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint")),
                 ExtraShot(title: T("scan.extra.more"), hint: T("scan.extra.more.hint"))
-            ]
+            ],
+            consentNote: T("scan.consent")
         )
     }
 
@@ -90,23 +90,19 @@ enum AppRecipe {
         Badge(id: "menu", title: T("badge.menu"), detail: T("badge.menu.d"), systemImage: "menucard.fill")
     ]
 
-    /// Kurz vor dem ersten Foto: Begrüßung, eigene Allergene, Stärke (drei Seiten).
+    /// Nach der Begrüßung (`WelcomeView`) zwei Fragen: eigene Allergene und Stärke.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "checkmark.shield.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
                 id: "allergens", title: T("q.allergens.title"), subtitle: T("q.allergens.sub"),
                 kind: .multiChoice(Allergen.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.examples, systemImage: $0.symbol)
-                } + [OnboardingOption("none", title: T("q.allergens.none"), systemImage: "questionmark.circle")])
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.examples)
+                } + [OnboardingOption("none", title: T("q.allergens.none"))])
             ),
             OnboardingQuestion(
                 id: "severity", title: T("q.severity.title"), subtitle: T("q.severity.sub"),
                 kind: .choice(Severity.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle, systemImage: $0.symbol)
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: $0.subtitle)
                 })
             )
         ]
