@@ -9,6 +9,8 @@ light
 02b-fristen-ueberfaellig -shotStage 2 -seedDemo YES -shotState overdue -startTab deadlines
 03-pruefen -shotStage 2 -seedDemo YES -startTab check
 03b-pruefen-eingeben -shotStage 2 -seedDemo YES -startTab check -shotEditor YES
+03c-pruefen-vorfall -shotStage 2 -seedDemo YES -startTab check -shotEditor YES -shotStep 2
+03d-pruefen-flugdaten -shotStage 2 -seedDemo YES -startTab check -shotEditor YES -shotStep 3
 04-pruefen-bahn -shotStage 2 -seedDemo YES -startTab check -shotMode rail
 04b-pruefen-bus -shotStage 2 -seedDemo YES -startTab check -shotMode bus
 05-ergebnis -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES

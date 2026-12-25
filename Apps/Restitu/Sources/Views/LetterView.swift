@@ -84,15 +84,17 @@ struct LetterView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Palette.card, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
             ToolbarItem(placement: .primaryAction) {
                 if gaps.isEmpty {
-                    Button(copied ? T("letter.copied") : T("letter.copy")) {
+                    Button {
                         UIPasteboard.general.string = text
                         copied = true
                         handedOver = true
                         askOnReturn = !mode.isSent
-                    }
+                        Haptics.tick()
+                    } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
+                    .accessibilityLabel(copied ? T("letter.copied") : T("letter.copy"))
                     .accessibilityIdentifier("copyLetter")
                 }
             }

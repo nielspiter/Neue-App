@@ -46,8 +46,6 @@ struct FilesView: View {
     private var emptyBlock: some View {
         VStack(alignment: .leading, spacing: 28) {
             Text(T("files.empty")).font(Typo.sentence()).sentenceStyle()
-            // Die offene Bahn ohne Inhalt: Hier kommt etwas zurück.
-            ReturnLane(metrics: .file, value: 0)
             MainButton(title: T("deadlines.check")) { nav.tab = .check }
                 .accessibilityIdentifier("filesCheck")
         }

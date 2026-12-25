@@ -63,13 +63,13 @@ struct RootView: View {
         if now != today { today = now }
     }
 
+    /// Alle Beschriftungen gleich groß: Lange Wörter bekommen mehr Breite, statt einzeln zu schrumpfen. Passt es nicht (schmales
+    /// iPhone, große Schrift), werden alle zusammen kleiner.
     private var bar: some View {
-        HStack(spacing: 0) {
-            tabButton(.deadlines, "tab.deadlines", nil)
-            tabButton(.check, "tab.check", "viewfinder")
-            tabButton(.proceedings, "tab.proceedings", "list.bullet")
-            tabButton(.files, "tab.files", "folder")
-            tabButton(.me, "tab.me", "person")
+        ViewThatFits(in: .horizontal) {
+            tabs(maxSize: 15)
+            tabs(maxSize: 11.5)
+            tabs(maxSize: 9.5)
         }
         .padding(.horizontal, 6)
         .padding(.top, 6)
@@ -78,8 +78,19 @@ struct RootView: View {
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 
-    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String?) -> some View {
+    private func tabs(maxSize: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            tabButton(.deadlines, "tab.deadlines", nil, maxSize)
+            tabButton(.check, "tab.check", "viewfinder", maxSize)
+            tabButton(.proceedings, "tab.proceedings", "list.bullet", maxSize)
+            tabButton(.files, "tab.files", "folder", maxSize)
+            tabButton(.me, "tab.me", "person", maxSize)
+        }
+    }
+
+    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String?, _ maxSize: CGFloat) -> some View {
         let on = nav.tab == tab
+        let size = min(11.5, maxSize)
         return Button {
             if !on { Haptics.tick() }
             nav.tab = tab
@@ -94,9 +105,10 @@ struct RootView: View {
                     }
                 }
                 .frame(height: 25)
-                Text(T(key)).font(Typo.fixed(11.5, on ? .semibold : .regular, max: 15)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(T(key)).font(Typo.fixed(size, on ? .semibold : .regular, max: maxSize)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(on ? Palette.accent : Palette.muted)
+            .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }

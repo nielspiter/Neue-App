@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Akte“: Name, die Kehre mit dem Betrag und dem Stand, dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt.
+/// „Akte“: Name, der Betrag und der Verlauf (`CaseTimeline`), dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt.
 /// Darunter Zeilen zu Brief, Rechenweg, Angaben und Verjährung.
 @MainActor
 struct CaseDetailView: View {
@@ -16,7 +16,6 @@ struct CaseDetailView: View {
     @State private var dating: CaseAction?
     @State private var confirmBack = false
     @Environment(\.today) private var today
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paying = false
     @State private var showsOther = false
     @State private var confirmDelete = false
@@ -36,7 +35,7 @@ struct CaseDetailView: View {
                 if file.kind == .proceeding {
                     RegistrationBody(file: file, paying: $paying)
                 } else {
-                    lane
+                    overview
                     nextStep
                     if remindersOff, file.activeDeadline != nil { remindersHint }
                     rows
@@ -55,7 +54,7 @@ struct CaseDetailView: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
         .fullScreenCover(item: $letter) { mode in NavigationStack { LetterView(file: file, mode: mode) } }
         .sheet(isPresented: $editingDetails) { DetailsSheet(file: file) }
         .sheet(item: $dating) { a in StepDateSheet(file: file, action: a) }
@@ -118,7 +117,7 @@ struct CaseDetailView: View {
         if file.stage != .paid {
             VStack(alignment: .leading, spacing: 14) {
                 if !showsOnlyQuestion {
-                    // Ohne laufende Frist sagt die Kehre nicht, wer am Zug ist.
+                    // Ohne laufende Frist sagt der Verlauf nicht, wer am Zug ist.
                     if file.activeDeadline == nil { TurnLine(party: file.counterparty, yours: TurnLine.isYours(file, now: today)) }
                     Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -152,75 +151,34 @@ struct CaseDetailView: View {
         }
     }
 
-    /// Die Frist läuft noch: Kehre und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
+    /// Die Frist läuft noch: Verlauf und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
     private var showsOnlyQuestion: Bool {
         guard let d = file.activeDeadline else { return false }
         return Deadlines.daysLeft(until: d, now: today) > 0
     }
 
-    // MARK: Kehre
+    // MARK: Betrag und Verlauf
 
-    /// Laufende Frist in Tagen; sonst der Stand: offen (Entwurf), bei der Schlichtung, abgelehnt oder ausgezahlt.
-    @ViewBuilder private var lane: some View {
-        let big = typeSize.isAccessibilitySize
-        VStack(alignment: .leading, spacing: 4) {
-            if let span = DeadlineSpan(file: file, now: today) {
-                DeadlineLane(span: span, metrics: .file, trailing: T(span.overdue ? "turn.a11y.you" : "turn.a11y.party", file.counterparty).withoutPeriod,
-                             keepsInner: true) {
-                    amountLine
-                    if !big { stateLine }
+    private var overview: some View {
+        let steps = CaseTimeline.steps(file, now: today)
+        return VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 2) {
+                BigNumber(text: shownAmount.money(), size: 52)
+                if file.kind == .flight, file.persons > 1, file.stage != .paid {
+                    Text(T("case.amount.persons", file.persons, file.amountHigh.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            } else {
-                let m = big ? LaneMetrics.largeAmount : .file
-                ZStack(alignment: .topLeading) {
-                    GeometryReader { geo in stageLane(m, half: Double(m.half(geo.size.width))) }
-                    LaneInner(metrics: m) {
-                        amountLine
-                        if !big { stateLine }
-                    }
-                }
-                .frame(height: m.height)
             }
-            if big { stateLine }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(laneLabel)
-        .accessibilityIdentifier("caseLane")
-    }
-
-    @ViewBuilder private func stageLane(_ m: LaneMetrics, half: Double) -> some View {
-        switch file.stage {
-        case .paid: ReturnLane(metrics: m, value: 1, color: Palette.paid, head: Palette.paid)
-        case .rejected: ReturnLane(metrics: m, value: half, color: Palette.muted)
-        case .conciliation: ReturnLane(metrics: m, value: 1, head: Palette.accent)
-        default: ReturnLane(metrics: m, value: 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(amountLabel)
+            .accessibilityIdentifier("caseAmount")
+            if !steps.isEmpty { TimelineTrack(steps: steps, color: file.stage == .paid ? Palette.paid : Palette.accent) }
         }
     }
 
-    private var amountLine: some View { BigNumber(text: shownAmount.money(), size: 52) }
-
-    @ViewBuilder private var stateLine: some View {
-        Text(stateText).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(file.activeDeadline == nil ? Palette.muted : Palette.accent)
-            .fixedSize(horizontal: false, vertical: true)
-        if file.kind == .flight, file.persons > 1, file.stage != .paid {
-            Text(T("case.amount.persons", file.persons, file.amountHigh.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// „noch 4 Tage“ oder der Stand der Akte.
-    private var stateText: String {
-        guard let d = file.activeDeadline else { return CaseStatus.text(file, now: today) }
-        let left = Deadlines.daysLeft(until: d, now: today)
-        if left < 0 { return T("stage.overdue") }
-        if left == 0 { return T("proc.lastDay") }
-        return T("case.left", left == 1 ? T("deadlines.day1") : T("deadlines.days", left))
-    }
-
-    private var laneLabel: String {
+    private var amountLabel: String {
         var parts = [T(file.stage == .paid ? "case.amount.paid" : "case.amount") + ": " + shownAmount.money()]
         if file.kind == .flight, file.persons > 1, file.stage != .paid { parts.append(T("case.amount.persons", file.persons, file.amountHigh.money())) }
-        parts.append(DeadlineSpan(file: file, now: today)?.a11y ?? stateText)
         return parts.joined(separator: ". ")
     }
 
@@ -231,8 +189,8 @@ struct CaseDetailView: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline()
-            if file.stage != .draft, !file.letterText.isEmpty { letterRow(.sentFirst, "case.yourLetter", file.sentAt) }
-            if file.stage != .draft, !file.reminderText.isEmpty { letterRow(.sentReminder, "letter.title.reminder", file.remindedAt) }
+            if file.stage != .draft, !file.letterText.isEmpty { letterRow(.sentFirst, "case.yourLetter") }
+            if file.stage != .draft, !file.reminderText.isEmpty { letterRow(.sentReminder, "letter.title.reminder") }
             if !file.reasonKeys.isEmpty {
                 NavigationLink { ReasonsPage(file: file) } label: {
                     LinkRow(title: T("case.why"), value: TPlural("case.reasons", count: file.reasonKeys.count, file.reasonKeys.count))
@@ -254,8 +212,9 @@ struct CaseDetailView: View {
         }
     }
 
-    @ViewBuilder private func letterRow(_ mode: LetterMode, _ key: String, _ day: Date?) -> some View {
-        Button { letter = mode } label: { LinkRow(title: T(key), value: day?.dayMonthYear ?? "") }
+    /// Ohne Datum: Der Tag steht schon im Verlauf.
+    @ViewBuilder private func letterRow(_ mode: LetterMode, _ key: String) -> some View {
+        Button { letter = mode } label: { LinkRow(title: T(key)) }
             .buttonStyle(.plain)
             .accessibilityIdentifier(mode.rawValue)
         Hairline()
@@ -307,6 +266,136 @@ struct CaseDetailView: View {
         case .rejected: return T("case.step.notLost") + " " + T(file.isGerman ? "case.step.rejected" : "case.step.abroad")
         case .paid: return T("case.step.paid", file.paidAmount.money())
         case .registered: return RegistrationFields.stepText(file)
+        }
+    }
+}
+
+/// Der Verlauf einer Akte: was geschehen ist, wo heute liegt, was als Nächstes kommt.
+enum CaseTimeline {
+    enum State: Equatable { case done, today, open }
+
+    struct Step: Equatable {
+        let title: String
+        var value = ""
+        let state: State
+    }
+
+    static func steps(_ c: CaseFile, now: Date = .now, calendar: Calendar = .current) -> [Step] {
+        // Verbandsklagen haben keinen Brief und keine Zahlfrist.
+        guard c.kind != .proceeding else { return [] }
+        if c.stage == .draft {
+            return [Step(title: T("case.tl.send"), state: .open),
+                    Step(title: T("case.tl.answerTime"), value: T("deadlines.days", Deadlines.firstDays), state: .open)]
+        }
+        func day(_ d: Date) -> String {
+            calendar.component(.year, from: d) == calendar.component(.year, from: now) ? d.dayMonth : d.dayMonthYear
+        }
+        let body = T(c.isGerman ? "case.tl.body" : "case.tl.body.abroad")
+        typealias Event = (title: String, date: Date?)
+        let rejected: Event = (T("case.rejected"), c.rejectedAt), applied: Event = (T("case.tl.applied"), c.conciliationAt)
+        // Liegt der Fall bei der Schlichtung, kam die Absage vorher; sonst war sie das Ende.
+        var events: [Event] = [(T("case.tl.sent"), c.sentAt), (T("case.tl.reminded"), c.remindedAt)]
+        events += c.stage == .conciliation ? [rejected, applied] : [applied, rejected]
+        events.append((T("deadlines.paid"), c.paidAt))
+        var out: [Step] = []
+        for event in events {
+            if let date = event.date { out.append(Step(title: event.title, value: day(date), state: .done)) }
+        }
+        if let end = c.activeDeadline {
+            let left = Deadlines.daysLeft(until: end, now: now)
+            let second = c.stage == .waitingSecond
+            if left < 0 {
+                out.append(Step(title: T("case.tl.end"), value: day(end), state: .done))
+                if second, !CaseFlow.canConciliate(c, now: now), let from = c.conciliationFrom {
+                    out.append(Step(title: T("band.today"), state: .today))
+                    out.append(Step(title: body, value: T("case.tl.from", day(from)), state: .open))
+                } else {
+                    out.append(Step(title: T("band.today"), value: T("turn.a11y.you").withoutPeriod, state: .today))
+                }
+                return out
+            }
+            if left == 0 {
+                out.append(Step(title: T("band.today"), value: T("case.tl.end"), state: .today))
+            } else {
+                out.append(Step(title: T("band.today"), value: T("case.left", left == 1 ? T("deadlines.day1") : T("deadlines.days", left)), state: .today))
+                out.append(Step(title: T("case.tl.end"), value: day(end), state: .open))
+            }
+            out.append(Step(title: second ? body : T("deadlines.remind"), value: T("case.tl.noAnswer"), state: .open))
+        } else if c.stage == .conciliation {
+            out.append(Step(title: T("case.tl.result"), state: .open))
+        } else if c.stage == .rejected, c.conciliationAt == nil {
+            out.append(Step(title: body, state: .open))
+        }
+        return out
+    }
+}
+
+/// Der Verlauf als gerade Bahn nach unten: dunkel vergangen, hell steht aus, der schwarze Strich ist heute.
+struct TimelineTrack: View {
+    let steps: [CaseTimeline.Step]
+    var color: Color = Palette.accent
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(steps.indices, id: \.self) { row($0) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("caseTimeline")
+    }
+
+    private func row(_ i: Int) -> some View {
+        let step = steps[i], isToday = step.state == .today, isLast = i == steps.count - 1
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(step.title).font(Typo.text(17, isToday ? .semibold : .regular))
+                .foregroundStyle(step.state == .open ? Palette.muted : Palette.ink)
+            if !big { Spacer(minLength: 0) }
+            if !step.value.isEmpty {
+                Text(step.value).font(Typo.text(17, isToday ? .semibold : .regular))
+                    .foregroundStyle(isToday ? Palette.accent : Palette.muted)
+                    .multilineTextAlignment(big ? .leading : .trailing)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 8)
+        .padding(.leading, 40)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(alignment: .leading) { piece(step.state, isLast: isLast).frame(width: 24).accessibilityHidden(true) }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Ein Stück der Bahn, so hoch wie seine Zeile. Beim heutigen Tag wechselt die Farbe genau am Strich.
+    private func piece(_ state: CaseTimeline.State, isLast: Bool) -> some View {
+        let shape = TrackPiece(isTip: isLast)
+        let mark = state == .today
+        return ZStack {
+            // Nach „Heute“ folgt nichts mehr: Dann ist alles vergangen, auch die Spitze.
+            shape.fill(state == .open || (mark && !isLast) ? Palette.bandOpen : color)
+            if mark {
+                if !isLast { shape.fill(color).mask(alignment: .top) { GeometryReader { geo in Rectangle().frame(height: geo.size.height / 2) } } }
+                Capsule().fill(Palette.ink).frame(width: 24, height: 3)
+            }
+        }
+    }
+}
+
+/// 12 breit; das letzte Stück läuft in eine Pfeilspitze nach unten aus, als ein Umriss.
+struct TrackPiece: Shape {
+    let isTip: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let half: CGFloat = 6
+        guard isTip else { return Path(CGRect(x: rect.midX - half, y: rect.minY, width: 2 * half, height: rect.height)) }
+        let neck = max(rect.maxY - 16, rect.minY)
+        return Path { path in
+            path.addLines([
+                CGPoint(x: rect.midX - half, y: rect.minY), CGPoint(x: rect.midX + half, y: rect.minY), CGPoint(x: rect.midX + half, y: neck),
+                CGPoint(x: rect.maxX, y: neck), CGPoint(x: rect.midX, y: rect.maxY), CGPoint(x: rect.minX, y: neck),
+                CGPoint(x: rect.midX - half, y: neck)
+            ])
+            path.closeSubpath()
         }
     }
 }
@@ -389,7 +478,11 @@ struct RegistrationBody: View {
         let answers = actions.filter { $0 == .paid || $0 == .proceedingEnded }
         VStack(alignment: .leading, spacing: 18) {
             if hasDate, let p = proceeding {
-                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p, isSmall: true) } else { RegistrationDeadline(proceeding: p) }
+                if let left = p.daysLeft(now: today), left > 0, let until = p.registrationUntil.flatMap({ DayKey.date($0) }) {
+                    remaining(left, until)
+                } else {
+                    RegistrationDeadline(proceeding: p)
+                }
             }
             // Der letzte Tag steht schon darüber; dann folgt nur noch, wie man sich anmeldet.
             if RegistrationFields.showsSteps(file, proceeding, now: today) {
@@ -435,6 +528,15 @@ struct RegistrationBody: View {
         case .paid: paying = true
         default: break
         }
+    }
+
+    /// „13 Tage, bis 7. Jan. 2027“: eine Zeile, denn hier zählt, was zu tun ist.
+    private func remaining(_ left: Int, _ until: Date) -> some View {
+        let days = left == 1 ? T("deadlines.day1") : T("deadlines.days", left)
+        return Text(T("reg.daysUntil", days, until.dayMonthYear)).font(Typo.text(22, .semibold, .title3)).foregroundStyle(Palette.accent)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(T("proc.until", until.longDay) + ", " + RegistrationDeadline.daysText(left))
+            .accessibilityIdentifier("registrationUntil")
     }
 
     /// Eigene Angaben zum Eintippen, Angaben zum Verfahren zum Kopieren.
@@ -523,17 +625,15 @@ struct StepDateSheet: View {
             }
             .navigationTitle(RegistrationFields.actionTitle(action))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        StepDateSheet.apply(action, to: file, on: day.noon)
-                        onSave()
-                        Haptics.success()
-                        dismiss()
-                    }
-                    .accessibilityIdentifier("stepSave")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+            .formSheet {
+                MainButton(title: T("common.save")) {
+                    StepDateSheet.apply(action, to: file, on: day.noon)
+                    onSave()
+                    Haptics.success()
+                    dismiss()
                 }
+                .accessibilityIdentifier("stepSave")
             }
         }
         .presentationDetents([.medium, .large])
@@ -602,8 +702,8 @@ struct DetailsSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("details.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() }.accessibilityIdentifier("detailsDone") }
+            .formSheet {
+                MainButton(title: T("common.done")) { dismiss() }.accessibilityIdentifier("detailsDone")
             }
         }
     }

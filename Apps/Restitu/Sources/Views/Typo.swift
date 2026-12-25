@@ -20,9 +20,9 @@ enum Typo {
         scaled(size, weight, uiStyle(style), max: size >= 26 ? size * 1.3 : size <= 14 ? 23 : 27)
     }
 
-    /// Beträge und Tage: gleich breite Ziffern. Große Zahlen wachsen nicht weiter, sie sind schon das Größte auf der Seite.
+    /// Beträge und Tage, ohne tabellarische Ziffern (sonst klafft „1 3 Tage“). Große Zahlen wachsen nicht weiter, sie sind schon das Größte auf der Seite.
     static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        scaled(size, size >= 40 ? .regular : .semibold, uiStyle(style), max: max(size, 40)).monospacedDigit()
+        scaled(size, size >= 40 ? .regular : .semibold, uiStyle(style), max: max(size, 40))
     }
 
     /// Für Leiste und Beschriftungen an den Bahnen: wächst nur wenig mit, der Platz ist fest.
@@ -39,9 +39,9 @@ enum Typo {
         ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
-    /// Wie weit die erste Ziffer eines großen Betrags von der Textkante wegsteht (eine „1“ sitzt mitten in ihrem Feld).
+    /// Wie weit die erste Ziffer eines großen Betrags von der Textkante wegsteht (jede Ziffer hat links etwas eigene Luft).
     static func leadingGap(_ text: String, size: CGFloat) -> CGFloat {
-        let font = UIFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        let font = UIFont.systemFont(ofSize: size, weight: .regular)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let box = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         return box.isNull || box.isInfinite ? 0 : max(box.minX, 0)

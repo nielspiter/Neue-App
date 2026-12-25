@@ -101,7 +101,8 @@ struct CheckView: View {
     }
 
     /// Nur für automatische Bildschirmfotos: `-shotMode rail|bus` wählt das Verkehrsmittel, `-shotCheckDemo YES` zeigt den
-    /// Beispielfall (Eurowings HAM → PMI, 3:40 h später), `-shotEditor YES` öffnet das Eintippen.
+    /// Beispielfall (Eurowings HAM → PMI, 3:40 h später), `-shotEditor YES` öffnet das Eintippen, `-shotStep 2|3` dort den Schritt
+    /// mit dem Beispielfall.
     private func shotDemo() {
         let defaults = UserDefaults.standard
         guard !hasInput else { return }
@@ -110,6 +111,7 @@ struct CheckView: View {
             input = DemoData.newCheck()
             hasInput = true
         }
+        if defaults.integer(forKey: "shotStep") > 0 { input = DemoData.newCheck() }
         if defaults.bool(forKey: "shotEditor") { editing = true }
     }
 
@@ -419,28 +421,62 @@ struct ExceptionsSheet: View {
             .background(Palette.paper)
             .navigationTitle(T("check.exceptions"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }
 }
 
-/// „Ihr Flug“: Start und Ziel am Pfeil, die Verspätung als große Zahl, darunter einfache Zeilen; auch zum Ändern des Gelesenen.
-/// Das Verkehrsmittel steht schon auf „Prüfen“ fest. Nichts ist still vorausgewählt: Offenes steht als „bitte wählen“ in Akzentfarbe da.
+/// Die Schritte beim Eintippen: je Seite eine Frage und ein Hauptknopf.
+enum EditorStep: Equatable {
+    case route, what, details
+
+    /// Welcher Schritt nach einer fehlenden Angabe fragt.
+    static func of(_ need: CheckInput.Need) -> EditorStep {
+        switch need {
+        case .from, .to, .distance, .departsEU, .arrivesEU, .busLong: return .route
+        case .delay, .notice, .reroute, .rerouteTimes, .choice: return .what
+        case .carrierEU, .price: return .details
+        }
+    }
+
+    /// Nach dem Scan ist die Strecke gelesen: Sie wird nur noch gefragt, wenn etwas daran offen ist.
+    static func all(_ input: CheckInput, afterScan: Bool) -> [EditorStep] {
+        guard afterScan else { return [.route, .what, .details] }
+        return input.missing.contains { of($0) == .route } ? [.what, .route, .details] : [.what, .details]
+    }
+
+    /// Wer Fehlendes ergänzt, landet gleich bei der ersten offenen Angabe.
+    static func start(_ input: CheckInput, steps: [EditorStep], hasInput: Bool, afterScan: Bool) -> Int {
+        guard hasInput, !afterScan else { return 0 }
+        return steps.firstIndex { step in input.missing.contains { of($0) == step } } ?? 0
+    }
+}
+
+/// „Ihr Flug“ in Schritten: Strecke, Vorfall, Flugdaten; auch zum Ändern des Gelesenen. Das Verkehrsmittel steht schon auf
+/// „Prüfen“ fest. Offenes steht als „bitte wählen“ in Akzentfarbe da.
 struct CheckEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var input: CheckInput
     @Binding var hasInput: Bool
-    /// Nach dem Scan: „Was war“ steht oben, die Flugdaten sind schon gelesen.
-    var afterScan = false
     @State private var draft: CheckInput
+    @State private var steps: [EditorStep]
+    @State private var index: Int
+    private enum Place { case from, to }
+    @FocusState private var place: Place?
 
     init(input: Binding<CheckInput>, hasInput: Binding<Bool>, afterScan: Bool = false) {
         _input = input
         _hasInput = hasInput
-        self.afterScan = afterScan
-        _draft = State(initialValue: Self.start(input.wrappedValue))
+        let draft = Self.start(input.wrappedValue)
+        let steps = EditorStep.all(draft, afterScan: afterScan)
+        // Nur für automatische Bildschirmfotos (`-shotStep 2`).
+        let shot = UserDefaults.standard.integer(forKey: "shotStep")
+        let first = EditorStep.start(draft, steps: steps, hasInput: hasInput.wrappedValue, afterScan: afterScan)
+        _draft = State(initialValue: draft)
+        _steps = State(initialValue: steps)
+        _index = State(initialValue: shot > 0 ? min(shot, steps.count) - 1 : first)
     }
 
     /// Ein Vorfall, den es bei diesem Verkehrsmittel nicht gibt, wird zur Verspätung.
@@ -452,117 +488,146 @@ struct CheckEditor: View {
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
+    private var question: String {
+        switch steps[index] {
+        case .route: return T("check.step.route")
+        case .what: return T("check.intro")
+        case .details: return T(draft.mode == .flight ? "check.step.flight" : "check.step.trip")
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if afterScan {
-                        whatBlock
-                        routeBlock
-                    } else {
-                        routeBlock
-                        whatBlock
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("check.step", index + 1, steps.count)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        .accessibilityIdentifier("editorStep")
+                    Text(question).font(Typo.sentence()).sentenceStyle()
+                        .padding(.top, 2)
+                        .accessibilityAddTraits(.isHeader)
+                    Group {
+                        switch steps[index] {
+                        case .route: routeBlock
+                        case .what: whatBlock
+                        case .details: detailBlock
+                        }
                     }
-                    detailBlock
-                    if big { submit.padding(.top, 6) }
+                    .padding(.top, 20)
+                    if big { forward.padding(.top, 24) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
                 .padding(.bottom, 24)
             }
+            // Jeder Schritt beginnt oben, und eine offene Tastatur schließt sich.
+            .id(index)
             .scrollDismissesKeyboard(.interactively)
-            .fixedFooter(shown: !big) { submit }
+            .fixedFooter(shown: !big) { forward }
             .background(Palette.paper)
-            .navigationTitle(T(afterScan ? "check.intro" : "check.title.\(draft.mode.rawValue)"))
+            .navigationTitle(T("check.title.\(draft.mode.rawValue)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if index == 0 {
+                        CloseButton { dismiss() }
+                    } else {
+                        Button { index -= 1 } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel(T("common.back"))
+                            .accessibilityIdentifier("editorBack")
+                    }
+                }
             }
         }
     }
 
-    private var submit: some View {
-        MainButton(title: T("check.submit")) {
+    /// Der eine Hauptknopf: „Weiter“, am Ende „Anspruch prüfen“.
+    private var forward: some View {
+        let isLast = index == steps.count - 1
+        return MainButton(title: T(isLast ? "check.submit" : "common.next")) {
+            guard isLast else { index += 1; return }
             input = draft
             hasInput = true
             dismiss()
         }
-        .accessibilityIdentifier("editorDone")
+        .accessibilityIdentifier(isLast ? "editorDone" : "editorNext")
     }
 
     // MARK: Strecke
 
     private var routeBlock: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         let isKnown = !draft.from.isEmpty && !draft.to.isEmpty
         return VStack(alignment: .leading, spacing: 0) {
             layout {
                 if draft.mode == .flight {
-                    airportEnd(T("check.f.from"), $draft.from, isStart: true)
-                    airportEnd(T("check.need.to"), $draft.to, isStart: false)
+                    airportEnd(T("check.f.from"), $draft.from)
+                    airportEnd(T("check.need.to"), $draft.to)
                 } else {
-                    placeEnd(T("check.f.fromPlace"), $draft.from, hint: "Hamburg", isStart: true)
-                    placeEnd(T("check.f.toPlace"), $draft.to, hint: "Köln", isStart: false)
+                    placeEnd(T("check.f.fromPlace"), $draft.from, hint: "Hamburg", .from)
+                    placeEnd(T("check.f.toPlace"), $draft.to, hint: "Köln", .to)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             TripArrow().fill(isKnown ? Palette.accent : Palette.bandOpen)
                 .frame(height: 22)
-                .padding(.top, 10)
+                .padding(.top, 14)
                 .accessibilityHidden(true)
-            if draft.mode == .flight {
-                NavigationLink {
-                    AirportPicker(title: T("check.f.via"), code: $draft.via, optional: true)
-                } label: {
-                    EditorRow(title: T("check.f.via"), value: draft.via.isEmpty ? T("check.f.via.none") : Airports.label(draft.via))
+            Group {
+                if draft.mode == .flight {
+                    NavigationLink {
+                        AirportPicker(title: T("check.f.via"), code: $draft.via, optional: true)
+                    } label: {
+                        EditorRow(title: T("check.f.via"), value: draft.via.isEmpty ? T("check.f.via.none") : Airports.label(draft.via))
+                    }
+                    .buttonStyle(.plain)
+                    flightQuestions
+                } else if draft.mode == .bus {
+                    AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong)
                 }
-                .buttonStyle(.plain)
-                flightQuestions
             }
+            .padding(.top, 8)
         }
     }
 
-    /// Rechts steht das Ziel rechtsbündig unter der Pfeilspitze; bei großer Schrift beide untereinander.
-    private func side(_ isStart: Bool) -> (stack: HorizontalAlignment, text: TextAlignment, frame: Alignment) {
-        if isStart || big { return (.leading, .leading, .leading) }
-        return (.trailing, .trailing, .trailing)
-    }
-
-    private func airportEnd(_ title: String, _ code: Binding<String>, isStart: Bool) -> some View {
-        let side = self.side(isStart)
+    private func airportEnd(_ title: String, _ code: Binding<String>) -> some View {
         let known = Airports.find(code.wrappedValue)
         let isOpen = code.wrappedValue.isEmpty
         let name = isOpen ? T("check.choose") : known?.localCity ?? code.wrappedValue.uppercased()
         return NavigationLink {
             AirportPicker(title: title, code: code)
         } label: {
-            VStack(alignment: side.stack, spacing: 2) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 Text(name).font(Typo.text(20, .semibold, .title3)).foregroundStyle(isOpen ? Palette.accent : Palette.ink)
                 if known != nil { Text(code.wrappedValue.uppercased()).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted) }
             }
-            .multilineTextAlignment(side.text)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: side.frame)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
+            .fieldBox()
+            .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
     }
 
-    private func placeEnd(_ title: String, _ text: Binding<String>, hint: String, isStart: Bool) -> some View {
-        let side = self.side(isStart)
-        return VStack(alignment: side.stack, spacing: 2) {
+    private func placeEnd(_ title: String, _ text: Binding<String>, hint: String, _ end: Place) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .accessibilityHidden(true)
             TextField(title, text: text, prompt: Text(hint).foregroundColor(Palette.placeholder))
                 .font(Typo.text(20, .semibold, .title3)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(side.text)
+                .focused($place, equals: end)
                 .frame(minHeight: 32)
         }
-        .frame(maxWidth: .infinity, alignment: side.frame)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
+        .fieldBox(isOn: place == end)
+        .onTapGesture { place = end }
     }
 
-    /// Nur bei Flughäfen, die nicht in der Liste stehen, oder wenn der Sitz der Gesellschaft zählt.
+    /// Nur bei Flughäfen, die nicht in der Liste stehen.
     @ViewBuilder private var flightQuestions: some View {
         let noStart = !draft.from.isEmpty && Airports.find(draft.from) == nil
         let noEnd = !draft.to.isEmpty && Airports.find(draft.to) == nil
@@ -571,15 +636,13 @@ struct CheckEditor: View {
         }
         if noStart { AnswerPicker(title: T("check.f.departsEU"), answer: $draft.departsEU) }
         if noEnd { AnswerPicker(title: T("check.f.arrivesEU"), answer: $draft.arrivesEU) }
-        if draft.needsCarrierQuestion { AnswerPicker(title: T("check.f.carrierEU"), answer: $draft.carrierEU) }
     }
 
     // MARK: Was ist passiert
 
     private var whatBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ChoiceRow(title: T("check.f.what"), selection: $draft.disruption,
-                      options: CheckInput.disruptions(for: draft.mode).map { ($0, T("disruption.\($0.rawValue)")) })
+            RowStack(items: CheckInput.disruptions(for: draft.mode)) { disruptionRow($0) }
             if draft.asksDelay {
                 DurationField(title: T(draft.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), minutes: $draft.delayMinutes, isLarge: true)
                     .padding(.top, 12)
@@ -604,7 +667,30 @@ struct CheckEditor: View {
                 }
             }
             if draft.mode == .bus { AnswerPicker(title: T("check.f.choice"), answer: $draft.choiceOffered) }
+            if draft.asksCause {
+                ChoiceRow(title: T("check.f.cause"), selection: $draft.cause,
+                          options: Cause.allCases.map { ($0, T(draft.mode == .flight ? "cause.\($0.rawValue)" : "cause.rail.\($0.rawValue)")) })
+                    .padding(.top, 8)
+            }
         }
+    }
+
+    private func disruptionRow(_ value: Disruption) -> some View {
+        let on = draft.disruption == value
+        return Button { Haptics.tick(); draft.disruption = value } label: {
+            HStack(spacing: 14) {
+                RadioMark(isOn: on)
+                Text(T("disruption.\(value.rawValue)")).font(Typo.text(17, on ? .medium : .regular)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier("disruption.\(value.rawValue)")
     }
 
     private var hint: String? {
@@ -617,28 +703,21 @@ struct CheckEditor: View {
 
     private var detailBlock: some View {
         let isFlight = draft.mode == .flight
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 20))
         let company = isFlight ? T("check.f.carrier.hint") : draft.mode == .rail ? "Deutsche Bahn" : "FlixBus"
         let number = isFlight ? "1172" : draft.mode == .rail ? "ICE 597" : "N42"
         return VStack(alignment: .leading, spacing: 0) {
             LabeledField(title: T(isFlight ? "check.f.carrier" : "check.f.company"), text: $draft.carrier, hint: company)
                 .autocorrectionDisabled()
                 .editorLine()
-            layout {
-                LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number)
-                    .keyboardType(isFlight ? .numbersAndPunctuation : .default)
-                    .editorLine()
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("check.f.date")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                        .accessibilityHidden(true)
-                    DatePicker(T("check.f.date"), selection: $draft.date, in: ...Date.now, displayedComponents: .date)
-                        .labelsHidden()
-                        .fixedSize()
-                }
-                .padding(.top, 9).padding(.bottom, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number)
+                .keyboardType(isFlight ? .numbersAndPunctuation : .default)
+                .editorLine()
+            // Eigene Zeile: Neben der Flugnummer säße der Datumsknopf immer auf einer anderen Höhe.
+            DatePicker(T("check.f.date"), selection: $draft.date, in: ...Date.now, displayedComponents: .date)
+                .font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .frame(minHeight: 58)
                 .overlay(alignment: .bottom) { Hairline() }
-            }
+            if draft.needsCarrierQuestion { AnswerPicker(title: T("check.f.carrierEU"), answer: $draft.carrierEU) }
             if draft.mode == .rail {
                 ChoiceRow(title: T("check.f.ticket"), selection: $draft.ticket, options: TicketKind.allCases.map { ($0, T("ticket.\($0.rawValue)")) })
             }
@@ -646,11 +725,6 @@ struct CheckEditor: View {
                 ChoiceRow(title: T("check.f.season"), selection: $draft.seasonRate, options: SeasonRate.allCases.map { ($0, T("season.\($0.rawValue)")) })
             } else if !isFlight {
                 AmountField(title: T("check.f.price"), value: $draft.ticketPrice).editorLine()
-            }
-            if draft.mode == .bus { AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong) }
-            if draft.asksCause {
-                ChoiceRow(title: T("check.f.cause"), selection: $draft.cause,
-                          options: Cause.allCases.map { ($0, T(isFlight ? "cause.\($0.rawValue)" : "cause.rail.\($0.rawValue)")) })
             }
         }
     }
@@ -824,12 +898,10 @@ struct DurationField: View {
         .onChange(of: minutesText) { _, _ in minutes = Self.total(hours: hoursText, minutes: minutesText) }
     }
 
-    /// Ein sichtbares Feld, bündig mit dem Seitenrand; ein Tipp irgendwo darauf öffnet die Tastatur.
+    /// Ein Tipp irgendwo auf das Feld öffnet die Tastatur. Zahl und Einheit stehen auf derselben Mitte.
     private func part(_ text: Binding<String>, _ unit: String, _ field: Part) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        let isOn = focus == field
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            TextField(unit, text: text, prompt: Text("–").foregroundColor(Palette.placeholder))
+        HStack(alignment: .center, spacing: 8) {
+            TextField(unit, text: text, prompt: Text("0").foregroundColor(Palette.placeholder))
                 .font(Typo.value(isLarge ? 40 : 24, .largeTitle)).foregroundStyle(Palette.ink)
                 .keyboardType(.numberPad)
                 .focused($focus, equals: field)
@@ -842,9 +914,7 @@ struct DurationField: View {
         }
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, minHeight: isLarge ? 64 : 50)
-        .background(Palette.card, in: shape)
-        .overlay(shape.strokeBorder(isOn ? Palette.accent : Palette.bandOpen, lineWidth: isOn ? 2 : 1))
-        .contentShape(Rectangle())
+        .fieldBox(isOn: focus == field)
         .onTapGesture { focus = field }
     }
 }
@@ -900,7 +970,7 @@ struct PassScanner: UIViewControllerRepresentable {
             recognizedDataTypes: [.barcode(symbologies: [.pdf417, .aztec, .qr, .dataMatrix])],
             qualityLevel: .accurate, recognizesMultipleItems: false, isHighlightingEnabled: true)
         scanner.delegate = context.coordinator
-        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { _ in onCancel() })
+        scanner.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { _ in onCancel() })
         scanner.navigationItem.title = T("check.scan.title")
         try? scanner.startScanning()
         return UINavigationController(rootViewController: scanner)

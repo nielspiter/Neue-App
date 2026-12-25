@@ -12,15 +12,11 @@ struct LaneMetrics: Equatable {
     var bleed: CGFloat = 0
 
     static let deadline = LaneMetrics(band: 18, radius: 64, headLength: 26, headHalf: 20)
-    static let file = LaneMetrics(band: 18, radius: 72, headLength: 26, headHalf: 20)
     static let empty = LaneMetrics(band: 22, radius: 124, headLength: 34, headHalf: 26)
     static let result = LaneMetrics(band: 18, radius: 74, headLength: 28, headHalf: 21)
     static let claim = LaneMetrics(band: 26, radius: 70, headLength: 28, headHalf: 23)
-    /// Klage in der eigenen Akte: klein, dort zählen die Schritte.
-    static let claimSmall = LaneMetrics(band: 18, radius: 44, headLength: 24, headHalf: 18)
     static let welcome = LaneMetrics(band: 42, radius: 88, headLength: 48, headHalf: 42, bleed: 20)
     static let paid = LaneMetrics(band: 44, radius: 104, headLength: 54, headHalf: 46, bleed: 20)
-    static let plus = LaneMetrics(band: 36, radius: 72, headLength: 42, headHalf: 34, bleed: 20)
     /// Größte Schrift: ohne Text in der Kehre, höchstens mit dem Betrag.
     static let largeEmpty = LaneMetrics(band: 20, radius: 34, headLength: 28, headHalf: 21)
     static let largeAmount = LaneMetrics(band: 24, radius: 52, headLength: 32, headHalf: 25)
@@ -174,9 +170,10 @@ struct ReturnLane: View {
         let moves = run > 0
         let shown = moves && !reduceMotion ? (running ?? 0) : value
         ZStack(alignment: .topLeading) {
+            // Der helle Pfeil liegt zuunterst: Läge er über der dunklen Bahn, bliebe an ihrem Ende eine helle Naht.
+            LaneHead(metrics: metrics).fill(Palette.bandOpen)
             LaneFill(metrics: metrics, pieces: pieces, strands: strands, done: false, value: shown).fill(Palette.bandOpen)
             LaneFill(metrics: metrics, pieces: pieces, strands: strands, done: true, value: shown).fill(color)
-            LaneHead(metrics: metrics).fill(Palette.bandOpen)
             LaneHead(metrics: metrics).fill(head).opacity(!moves || reduceMotion || headOn ? 1 : 0)
             if showsToday { LaneMark(metrics: metrics, share: CGFloat(value) / CGFloat(max(pieces, 1))).fill(Palette.ink) }
         }
@@ -212,7 +209,7 @@ struct LaneInner<Content: View>: View {
     }
 }
 
-/// Text in einer Bahn (Begrüßung, „Geld ist da“, Bezahlseite), senkrecht genau mittig. Schrumpft bis auf 70 %.
+/// Text in einer Bahn (Begrüßung, „Geld ist da“), senkrecht genau mittig. Schrumpft bis auf 70 %.
 struct LaneCaption: View {
     let text: String
     let metrics: LaneMetrics
@@ -241,7 +238,7 @@ struct BigNumber: View {
         Text(text).font(Typo.value(size, .largeTitle)).tracking(-0.03 * size)
             .foregroundStyle(Palette.ink)
             .lineLimit(1).minimumScaleFactor(0.45)
-            // Alle Beträge und Tage beginnen an derselben Kante wie der Text, auch mit einer „1“ vorn.
+            // Alle Beträge und Tage beginnen an derselben Kante wie der Text.
             .offset(x: 1.5 - Typo.leadingGap(text, size: size))
     }
 }
@@ -302,10 +299,6 @@ struct DeadlineSpan: Equatable {
 struct DeadlineLane<Inner: View>: View {
     let span: DeadlineSpan
     var metrics: LaneMetrics = .deadline
-    /// Oben rechts, z. B. „Lufthansa ist am Zug“.
-    var trailing = ""
-    /// Steht in der Kehre auch bei größter Schrift etwas (der Betrag)?
-    var keepsInner = false
     var run: Double = 0
     @ViewBuilder let inner: Inner
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -320,13 +313,8 @@ struct DeadlineLane<Inner: View>: View {
     }
 
     private var large: some View {
-        let m = keepsInner ? LaneMetrics.largeAmount : LaneMetrics.largeEmpty
-        return VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .topLeading) {
-                lane(m)
-                if keepsInner { LaneInner(metrics: m) { inner } }
-            }
-            if !trailing.isEmpty { Text(trailing).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
+        VStack(alignment: .leading, spacing: 8) {
+            lane(.largeEmpty)
             Text(T("band.deadline.large", span.end.dayMonthLong)).font(Typo.text(17)).foregroundStyle(Palette.muted)
             if !span.overdue, span.elapsed > 0 {
                 Text(T("band.today.large", span.elapsed, span.total)).font(Typo.text(17)).foregroundStyle(Palette.muted)
@@ -337,14 +325,9 @@ struct DeadlineLane<Inner: View>: View {
 
     private var normal: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T(span.isReminder ? "band.reminder" : "band.sent", span.start.dayMonth))
-                    .font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
-                    .layoutPriority(1)
-                Spacer(minLength: 0)
-                if !trailing.isEmpty { Text(trailing).font(Typo.fixed(13, .semibold, max: 18)).foregroundStyle(Palette.ink) }
-            }
-            .lineLimit(1).minimumScaleFactor(0.7)
+            Text(T(span.isReminder ? "band.reminder" : "band.sent", span.start.dayMonth))
+                .font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
             ZStack(alignment: .topLeading) {
                 lane(metrics)
                 LaneInner(metrics: metrics) { inner }
@@ -391,7 +374,6 @@ struct DeadlineLane<Inner: View>: View {
 /// Dreifache Bahn einer Klage: verstrichene Zeit seit Öffnung des Registers, in der Kehre die Tage bis zum letzten Anmeldetag.
 struct ClaimLane: View {
     let proceeding: Proceeding
-    var isSmall = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -402,7 +384,7 @@ struct ClaimLane: View {
         if let share = proceeding.progress(now: today), let left = proceeding.daysLeft(now: today),
            let since = proceeding.openSince.flatMap({ DayKey.date($0) }), let until = proceeding.registrationUntil.flatMap({ DayKey.date($0) }) {
             let big = typeSize.isAccessibilitySize
-            let m = big ? LaneMetrics.largeAmount : isSmall ? .claimSmall : .claim
+            let m = big ? LaneMetrics.largeAmount : .claim
             VStack(alignment: .leading, spacing: 2) {
                 if !big {
                     Text(T("proc.openSinceShort", since.dayMonthYear)).font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
@@ -410,9 +392,9 @@ struct ClaimLane: View {
                 ZStack(alignment: .topLeading) {
                     ReturnLane(metrics: m, strands: 3, value: share)
                     LaneInner(metrics: m) {
-                        BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left),
-                                  size: isSmall && !big ? 36 : 52)
-                        if !big { caption(15) }
+                        BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left))
+                        // Eine Zeile: Eine zweite stünde über der Pfeilspitze.
+                        if !big { caption(15).lineLimit(1).minimumScaleFactor(0.7) }
                     }
                 }
                 if big { caption(17) }
@@ -553,31 +535,34 @@ struct ReturnSymbol: Shape {
 /// Gerader Pfeil nach rechts: der Hinweg einer Reise (Eingabe von Start und Ziel).
 struct TripArrow: Shape {
     func path(in rect: CGRect) -> Path {
-        let head: CGFloat = 16, half: CGFloat = 4
-        var path = Path()
-        path.addRect(CGRect(x: rect.minX, y: rect.midY - half, width: max(rect.width - head, 0) + 0.5, height: 2 * half))
-        path.move(to: CGPoint(x: rect.maxX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.maxX - head, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - head, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        let half: CGFloat = 4, neck = max(rect.maxX - 16, rect.minX)
+        // Ein einziger Umriss: Zwei Teile übereinander ergäben eine sichtbare Naht.
+        return Path { path in
+            path.addLines([
+                CGPoint(x: rect.minX, y: rect.midY - half), CGPoint(x: neck, y: rect.midY - half), CGPoint(x: neck, y: rect.minY),
+                CGPoint(x: rect.maxX, y: rect.midY),
+                CGPoint(x: neck, y: rect.maxY), CGPoint(x: neck, y: rect.midY + half), CGPoint(x: rect.minX, y: rect.midY + half)
+            ])
+            path.closeSubpath()
+        }
     }
 }
 
-/// Gerader Pfeil nach links bis zu einem Anteil der Breite: was mit einem Portal zurückkommt.
+/// Gerader Pfeil nach links über einen Anteil der Breite: was von einem Betrag zurückkommt (Vergleich auf der Bezahlseite).
 struct BackArrow: Shape {
     let share: Double
 
     func path(in rect: CGRect) -> Path {
-        let head: CGFloat = 20, half: CGFloat = 6
-        let end = rect.minX + max(rect.width * CGFloat(min(max(share, 0), 1)), head)
-        var path = Path()
-        path.addRect(CGRect(x: rect.minX + head - 0.5, y: rect.midY - half, width: end - rect.minX - head + 0.5, height: 2 * half))
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX + head, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX + head, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        let half: CGFloat = 7, neck = rect.minX + 22
+        let end = rect.minX + max(rect.width * CGFloat(min(max(share, 0), 1)), 22)
+        return Path { path in
+            path.addLines([
+                CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: neck, y: rect.minY), CGPoint(x: neck, y: rect.midY - half),
+                CGPoint(x: end, y: rect.midY - half), CGPoint(x: end, y: rect.midY + half),
+                CGPoint(x: neck, y: rect.midY + half), CGPoint(x: neck, y: rect.maxY)
+            ])
+            path.closeSubpath()
+        }
     }
 }
 

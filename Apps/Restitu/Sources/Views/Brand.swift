@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// Der heutige Tag (0 Uhr). RootView setzt ihn neu um Mitternacht und bei der Rückkehr in die App; alle Bildschirme, die ihn
 /// lesen, zeichnen sich dann neu („noch 4 Tage“ bleibt nicht über Nacht stehen).
@@ -126,6 +127,56 @@ struct MainButton: View {
             .background(Palette.accent, in: Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Runder Knopf oben links in jedem Blatt: überall dasselbe Zeichen, dieselbe Größe.
+struct CloseButton: View {
+    var id = "close"
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { Image(systemName: "xmark") }
+            .accessibilityLabel(T("common.close"))
+            .accessibilityIdentifier(id)
+    }
+}
+
+/// Auswahlpunkt vor einer Zeile (Vorfall, Tarif).
+struct RadioMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        Circle().strokeBorder(isOn ? Palette.accent : Palette.muted, lineWidth: isOn ? 7 : 1.5)
+            .frame(width: 22, height: 22)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Schalter der App: endet genau an der Trennlinie (der Schalter von iOS ragt darüber hinaus). Vorgelesen wird er wie jeder andere.
+struct LineSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy(duration: 0.2)) { configuration.isOn.toggle() }
+        } label: {
+            HStack(spacing: 14) {
+                configuration.label.multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Capsule().fill(configuration.isOn ? Palette.accent : Palette.bandOpen)
+                    .frame(width: 51, height: 31)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle().fill(configuration.isOn ? Palette.onAccent : Color.white).frame(width: 27, height: 27).padding(2)
+                    }
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
     }
 }
 
@@ -283,6 +334,19 @@ struct ScreenHeader: View {
 }
 
 extension View {
+    /// Sichtbares Eingabefeld, bündig mit dem Seitenrand.
+    func fieldBox(isOn: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return background(Palette.card, in: shape)
+            .overlay(shape.strokeBorder(isOn ? Palette.accent : Palette.bandOpen, lineWidth: isOn ? 2 : 1))
+            .contentShape(Rectangle())
+    }
+
+    /// Formular in den Farben der App, mit einem Hauptknopf darunter.
+    func formSheet<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> some View {
+        scrollContentBackground(.hidden).background(Palette.card).fixedFooter(color: Palette.card, footer)
+    }
+
     /// Der große Satz: enge Laufweite, etwas Luft zwischen den Zeilen.
     func sentenceStyle() -> some View {
         tracking(-0.7).lineSpacing(1.5).foregroundStyle(Palette.ink)

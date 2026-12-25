@@ -212,9 +212,7 @@ struct ProfileView: View {
                 Text(T("settings.reminders")).font(Typo.text(16)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .tint(Palette.accent)
-            .padding(.vertical, 8)
-            .overlay(alignment: .bottom) { Hairline() }
+            .toggleStyle(LineSwitchStyle())
             .accessibilityIdentifier("remindersToggle")
             .onChange(of: reminders) { _, on in
                 Task {

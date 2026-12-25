@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UIKit
 @testable import Restitu
 
 /// Prüfbericht 24.12.2026 (M1–M25): je geänderter Funktion ein Test.
@@ -699,11 +700,66 @@ final class RechtTests: XCTestCase {
         }
     }
 
-    /// Eine „1“ vorn sitzt weiter rechts als andere Ziffern und wird darum an die Textkante gerückt.
+    /// „13 Tage“ steht ohne Lücke hinter der „1“ (keine tabellarischen Ziffern) und beginnt an der Textkante.
     func testLeadingOneIsFlush() {
-        XCTAssertGreaterThan(Typo.leadingGap("13 Tage", size: 52), Typo.leadingGap("400,00 €", size: 52))
-        XCTAssertLessThan(Typo.leadingGap("13 Tage", size: 52), 15)
+        for text in ["13 Tage", "400,00 €"] { XCTAssertLessThan(Typo.leadingGap(text, size: 52), 8, text) }
         XCTAssertEqual(Typo.leadingGap("", size: 52), 0)
+        let plain = UIFont.systemFont(ofSize: 52), tabular = UIFont.monospacedDigitSystemFont(ofSize: 52, weight: .regular)
+        XCTAssertLessThan(Typo.width("13", plain), Typo.width("13", tabular))
+    }
+
+    /// Der Verlauf einer Akte: Vergangenes, heute, was aussteht; je Stand der passende nächste Schritt.
+    func testCaseTimeline() {
+        inLanguage("de") {
+            let c = completeCase(.flight)
+            XCTAssertEqual(CaseTimeline.steps(c, now: local(2026, 12, 25)).map(\.state), [.open, .open])
+            c.markSent(local(2026, 11, 29))
+            let running = CaseTimeline.steps(c, now: local(2026, 12, 25))
+            XCTAssertEqual(running.map(\.state), [.done, .today, .open, .open])
+            XCTAssertEqual(running.map(\.title), [T("case.tl.sent"), T("band.today"), T("case.tl.end"), T("deadlines.remind")])
+            XCTAssertTrue(running[1].value.contains("4\u{00A0}Tage"), running[1].value)
+            // Am letzten Tag steht das Fristende bei „Heute“ und nicht noch einmal darunter.
+            let last = CaseTimeline.steps(c, now: local(2026, 12, 29))
+            XCTAssertEqual(last.map(\.state), [.done, .today, .open])
+            XCTAssertEqual(last[1].value, T("case.tl.end"))
+            // Frist um: Das Letzte ist heute, der nächste Schritt ist der Hauptknopf.
+            let over = CaseTimeline.steps(c, now: local(2027, 1, 2))
+            XCTAssertEqual(over.map(\.state), [.done, .done, .today])
+            XCTAssertEqual(over[2].value, "Sie sind am Zug")
+            c.markRejected(local(2026, 12, 24))
+            XCTAssertEqual(CaseTimeline.steps(c, now: local(2026, 12, 25)).map(\.state), [.done, .done, .open])
+            c.markConciliation(local(2026, 12, 25))
+            let applied = CaseTimeline.steps(c, now: local(2026, 12, 25))
+            XCTAssertEqual(applied.map(\.title), [T("case.tl.sent"), T("case.rejected"), T("case.tl.applied"), T("case.tl.result")])
+            c.markPaid(amount: 400, local(2026, 12, 25))
+            XCTAssertTrue(CaseTimeline.steps(c, now: local(2026, 12, 25)).allSatisfy { $0.state == .done })
+        }
+        XCTAssertTrue(CaseTimeline.steps(CaseFile(kind: .proceeding, counterparty: "HanseWerk")).isEmpty)
+    }
+
+    /// Eintippen in drei Schritten; jede fehlende Angabe hat genau einen Schritt, und wer ergänzt, landet dort.
+    func testEditorSteps() {
+        let empty = CheckInput()
+        XCTAssertEqual(EditorStep.all(empty, afterScan: false), [.route, .what, .details])
+        XCTAssertEqual(EditorStep.all(empty, afterScan: true), [.what, .route, .details])
+        var input = DemoData.newCheck()
+        XCTAssertEqual(EditorStep.all(input, afterScan: true), [.what, .details])
+        let steps = EditorStep.all(input, afterScan: false)
+        XCTAssertEqual(EditorStep.start(input, steps: steps, hasInput: true, afterScan: false), 0)
+        input.delayMinutes = nil
+        XCTAssertEqual(EditorStep.start(input, steps: steps, hasInput: true, afterScan: false), 1)
+        XCTAssertEqual(EditorStep.start(input, steps: steps, hasInput: false, afterScan: false), 0)
+        for need in CheckInput.Need.allCases { XCTAssertTrue(steps.contains(EditorStep.of(need)), need.rawValue) }
+    }
+
+    /// Schaft und Spitze sind ein Umriss: Genau am Übergang ist der Pfeil gefüllt, und die Länge folgt dem Anteil.
+    func testStraightArrowsHaveNoSeam() {
+        let rect = CGRect(x: 0, y: 0, width: 200, height: 24)
+        let there = TripArrow().path(in: rect), back = BackArrow(share: 0.7).path(in: rect)
+        for x in stride(from: 183.0, through: 185, by: 0.25) { XCTAssertTrue(there.contains(CGPoint(x: x, y: 12)), "\(x)") }
+        for x in stride(from: 21.0, through: 23, by: 0.25) { XCTAssertTrue(back.contains(CGPoint(x: x, y: 12)), "\(x)") }
+        XCTAssertEqual(back.boundingRect.maxX, 140, accuracy: 0.01)
+        XCTAssertEqual(there.boundingRect.width, 200, accuracy: 0.01)
     }
 
     /// Auf „Ich“ steht genau der Absender, den der nächste Brief bekommt.

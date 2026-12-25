@@ -279,7 +279,7 @@ struct ProceedingDetail: View {
         }
         .background(Palette.paper)
         .fixedFooter(shown: state != .closed && !big) { prepareButton }
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+        .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
     }
 
     /// Stand der Anmeldung laut Quelle, mit „offen seit …“, falls bekannt.

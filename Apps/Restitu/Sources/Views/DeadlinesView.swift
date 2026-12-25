@@ -321,16 +321,16 @@ struct PaidSheet: View {
             }
             .navigationTitle(file.listTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        file.markPaid(amount: amount, day.noon)
-                        detent = .large
-                        withAnimation(.easeInOut(duration: 0.3)) { isDone = true }
-                    }
-                    .disabled(amount <= 0)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
+            .formSheet {
+                MainButton(title: T("common.save")) {
+                    file.markPaid(amount: amount, day.noon)
+                    detent = .large
+                    withAnimation(.easeInOut(duration: 0.3)) { isDone = true }
                 }
+                .disabled(amount <= 0)
+                .opacity(amount <= 0 ? 0.4 : 1)
+                .accessibilityIdentifier("paidSave")
             }
         }
     }
@@ -373,7 +373,7 @@ struct OtherAnswerSheet: View {
             .background(Palette.paper)
             .navigationTitle(T("other.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
         }
         .sheet(isPresented: $paying, onDismiss: { if file.stage == .paid { dismiss() } }) { PaidSheet(file: file) }
     }
