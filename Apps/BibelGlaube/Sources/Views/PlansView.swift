@@ -540,6 +540,8 @@ struct DayDoneView: View {
         TakeawayVerse.pick(plan?.days[safe: day]?.chapters ?? [], marks: marks.filter(\.isHighlighted).map(\.ref))
     }
 
+    /// Die Zeile „Als Nächstes“ steht ganz über dem Knopf, wo der Bildschirm dafür hoch genug ist; das Bild verliert nur leeren Rand.
+    private func nextRoom(_ height: CGFloat) -> CGFloat { height > 640 && enrollment?.progress.currentDay != nil ? 58 : 0 }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var hasThought: Bool { !thought.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -547,7 +549,7 @@ struct DayDoneView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !isLarge { book(width: geo.size.width, room: geo.size.height - textRoom) }
+                    if !isLarge { book(width: geo.size.width, room: geo.size.height - textRoom - nextRoom(geo.size.height)) }
                     headline.padding(.top, isLarge ? 20 : 4)
                     verse
                     if isLarge {
@@ -711,6 +713,8 @@ struct DayDoneView: View {
             }
             .frame(minHeight: 54)
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            // Beginnt unter dem festen Fuß, sonst stünden dort zwei Linien dicht übereinander.
+            .padding(.top, 14)
         }
     }
 }

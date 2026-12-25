@@ -133,15 +133,18 @@ struct PlusPage: View {
         planBook.padding(.horizontal, -24)
         headline.padding(.top, 8)
         offerRows.padding(.top, 14)
-        facts.padding(.top, 20)
+        // Beginnt ganz unter dem festen Kaufbereich: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
+        facts.padding(.top, 72)
     }
 
-    /// Große Schrift: erst Titel und Nutzen, dann beide Preise und die Bedingungen, zuletzt das Bild. Der Preis des gewählten
+    /// Große Schrift: erst Titel und beide Preise, dann Nutzen und Bedingungen, zuletzt das Bild. Der Preis des gewählten
     /// Abos steht dabei immer im festen Knopf.
     @ViewBuilder
     private var largeContent: some View {
+        // Beide Preise vor dem Absatz: Sonst stünde bei größter Schrift im ersten Bild nur Text.
         headline.padding(.top, 12)
-        offerRows.padding(.top, 20)
+        offerRows.padding(.top, 14)
+        benefit.padding(.top, 20)
         finePrint.padding(.top, 20)
         planList.padding(.top, 24)
         facts.padding(.top, 20)
@@ -158,11 +161,16 @@ struct PlusPage: View {
                 .accessibilityAddTraits(.isHeader)
                 // Neben dem Titel steht bei großer Schrift das Kreuz.
                 .padding(.trailing, isLargeType ? 44 : 0)
-            Text(T("plus.text") + " " + T("plus.sub"))
-                .font(.body)
-                .foregroundStyle(Palette.ink)
+            if !isLargeType { benefit }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var benefit: some View {
+        Text(T("plus.text") + " " + T("plus.sub"))
+            .font(.body)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {
@@ -205,7 +213,7 @@ struct PlusPage: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
                     .dynamicTypeSize(...DynamicTypeSize.large)
-                    .frame(width: 197 * scale, alignment: .leading)
+                    .frame(width: 189 * scale, alignment: .leading)
                     .offset(x: 180 * scale, y: 140 * scale)
                 }
             }

@@ -169,7 +169,6 @@ private struct BookCell: View {
             .minimumScaleFactor(0.65)
             .foregroundStyle(share >= 1 ? Palette.onGold : (share > 0 ? Palette.ink : Palette.muted))
             .padding(.horizontal, 3)
-            .offset(y: colors.isEmpty ? 0 : 2)
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .background(alignment: .bottom) { Palette.gold.frame(height: gold) }
             .background(Palette.leaf)
@@ -436,7 +435,7 @@ struct MarkEntryRow: View {
                 Text(Bible.textOrNote(mark.ref, in: translation))
                     .font(AppFont.scripture(17))
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(3)
+                    .lineLimit(6)
                     .multilineTextAlignment(.leading)
                 if mark.hasNote {
                     Text(mark.note).font(.callout).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
@@ -444,6 +443,8 @@ struct MarkEntryRow: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+        // Volle Breite: Sonst endete jede Trennlinie dort, wo der Text aufhört.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -528,6 +529,8 @@ struct MarkEntries: View {
                 } label: {
                     MarkEntryRow(mark: m, translation: translation)
                 }
+                // Endet an der rechten Textkante, nicht ein Stück dahinter.
+                .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
                 .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
                 .listRowBackground(Palette.paper)
                 .listRowSeparatorTint(Palette.line)
