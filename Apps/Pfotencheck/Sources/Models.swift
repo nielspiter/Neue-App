@@ -104,16 +104,10 @@ enum BodyArea: String, CaseIterable, Identifiable {
     case skin, eye, ear, mouth, coat, figure, paw, other
     var id: String { rawValue }
 
-    init(raw: String?) { self = BodyArea(rawValue: raw ?? "") ?? .other }
-}
+    /// Reihenfolge auf der Seite „Wo ist es?“: von Kopf bis Pfote, „Etwas anderes“ zuletzt.
+    static let choices: [BodyArea] = [.eye, .ear, .mouth, .coat, .skin, .paw, .figure, .other]
 
-/// Fellfarbe für die gezeichnete Figur, damit sie dem eigenen Tier ähnelt.
-enum Coat: String, CaseIterable, Identifiable {
-    case white, cream, ginger, brown, grey, black
-    var id: String { rawValue }
-    var title: String { T("coat.\(rawValue)") }
-    var isDark: Bool { self == .brown || self == .black }
-    init(raw: String?) { self = Coat(rawValue: raw ?? "") ?? .white }
+    init(raw: String?) { self = BodyArea(rawValue: raw ?? "") ?? .other }
 }
 
 // MARK: - Gespeicherte Daten (nur auf dem iPhone)
@@ -133,8 +127,14 @@ final class Pet {
     var conditions: String = ""
     /// Monatsblick „Wie geht es …?“ (Appetit, Trinken, Energie, Gewicht), neueste zuletzt.
     var checkInsData: Data?
-    /// Fellfarbe der gezeichneten Figur.
-    var coatRaw: String = "white"
+    /// Foto des Tiers, daran werden Stellen gezeigt. Bleibt auf dem iPhone und geht nie an den KI-Dienst.
+    @Attribute(.externalStorage) var portrait: Data?
+    /// Dasselbe Foto freigestellt; `nil` = das ganze Foto zeigen.
+    @Attribute(.externalStorage) var cutout: Data?
+    /// Erkannte Punkte im Foto (`PetAnchors`).
+    var anchorsJSON: String?
+    /// Kennung des Fotos: Angetippte Stellen gelten nur für das Foto, auf dem getippt wurde.
+    var portraitID: String = ""
 
     init(name: String, species: Species, ageGroup: AgeGroup, lastCheckup: Date? = nil) {
         self.name = name
@@ -145,7 +145,28 @@ final class Pet {
 
     var species: Species { Species(raw: speciesRaw) }
     var ageGroup: AgeGroup { AgeGroup(raw: ageGroupRaw) }
-    var coat: Coat { Coat(raw: coatRaw) }
+    var anchors: PetAnchors? {
+        guard portrait != nil else { return nil }
+        return anchorsJSON.flatMap { try? JSONDecoder().decode(PetAnchors.self, from: Data($0.utf8)) }
+    }
+
+    /// Neues Foto: Punkte auf dem alten Foto gelten nicht mehr (siehe `photoPoint`), verschoben wird nichts.
+    func apply(_ new: Portrait) {
+        portrait = new.photo
+        cutout = new.cutout
+        anchorsJSON = (try? JSONEncoder().encode(new.anchors)).flatMap { String(data: $0, encoding: .utf8) }
+        portraitID = UUID().uuidString
+    }
+
+    /// Wo ein Check auf dem heutigen Foto sitzt: der angetippte Punkt, wenn es noch dasselbe Foto ist, sonst der erkannte Punkt
+    /// des Bereichs. `nil` = nicht sicher, dann gibt es keinen Ring.
+    func photoPoint(area: BodyArea, side: BodySide?, spot: PhotoSpot?) -> PhotoPoint? {
+        guard let anchors else { return nil }
+        if let spot, spot.portrait == portraitID { return spot.point }
+        return anchors.point(area, side: side)
+    }
+
+    func photoPoint(_ check: HealthCheck) -> PhotoPoint? { photoPoint(area: check.area, side: check.side, spot: check.photoSpot) }
 
     var checkIns: [CheckIn] {
         get { checkInsData.flatMap { try? JSONDecoder().decode([CheckIn].self, from: $0) } ?? [] }
@@ -256,10 +277,12 @@ final class HealthCheck {
     var generalRaw: String = ""
     /// Angekreuzte Warnzeichen, kommagetrennt.
     var flagsRaw: String = ""
-    /// Stelle am Tier: Seite ("left", "right", leer) und Punkt auf der Körperlinie (-1 = keiner).
+    /// Stelle am Tier: Seite ("left", "right", leer) und Punkt auf der früheren Körperlinie (-1 = keiner), aus dem die Gegend folgt.
     var sideRaw: String = ""
     var spotX: Double = -1
     var spotY: Double = -1
+    /// Angetippter Punkt auf dem Foto des Tiers (`PhotoSpot`), leer = keiner.
+    var photoSpotJSON: String = ""
     /// Dies ist das Kontrollfoto zu einem früheren Check.
     var followUpOfID: UUID?
     /// Ein neueres Kontrollfoto hat diesen Check abgelöst.
@@ -288,12 +311,17 @@ final class HealthCheck {
 
     var side: BodySide? { BodySide(rawValue: sideRaw) }
     var spot: CGPoint? { spotX >= 0 && spotY >= 0 ? CGPoint(x: spotX, y: spotY) : nil }
-    var spotKey: SpotKey { SpotKey(id: id, followUpOf: followUpOfID, area: area, side: side, point: spot) }
+    var photoSpot: PhotoSpot? {
+        get { photoSpotJSON.isEmpty ? nil : try? JSONDecoder().decode(PhotoSpot.self, from: Data(photoSpotJSON.utf8)) }
+        set { photoSpotJSON = newValue.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? "" }
+    }
+    var spotKey: SpotKey { SpotKey(id: id, followUpOf: followUpOfID, area: area, side: side, point: spot, photo: photoSpot) }
 
     func place(_ session: CheckSession) {
         sideRaw = session.side?.rawValue ?? ""
         spotX = session.spot.map { Double($0.x) } ?? -1
         spotY = session.spot.map { Double($0.y) } ?? -1
+        photoSpot = session.photoSpot
         followUpOfID = session.followUpOf
     }
 

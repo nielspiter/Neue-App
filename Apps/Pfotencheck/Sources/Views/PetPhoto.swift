@@ -1,0 +1,268 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Bild des Tiers mit seinen Punkten, bereit zum Zeichnen.
+struct PetLook {
+    let image: UIImage
+    let isCutout: Bool
+    let anchors: PetAnchors
+
+    init(image: UIImage, isCutout: Bool, anchors: PetAnchors) {
+        self.image = image
+        self.isCutout = isCutout
+        self.anchors = anchors
+    }
+
+    init?(_ pet: Pet?) {
+        guard let pet, let anchors = pet.anchors else { return nil }
+        if let cut = PictureCache.image(pet.portraitID + ".cut", data: { pet.cutout }) {
+            self.init(image: cut, isCutout: true, anchors: anchors)
+        } else if let photo = PictureCache.image(pet.portraitID, data: { pet.portrait }) {
+            self.init(image: photo, isCutout: false, anchors: anchors)
+        } else {
+            return nil
+        }
+    }
+
+    init?(_ portrait: Portrait) {
+        if let cut = portrait.cutout.flatMap({ UIImage(data: $0) }) {
+            self.init(image: cut, isCutout: true, anchors: portrait.anchors)
+        } else if let photo = UIImage(data: portrait.photo) {
+            self.init(image: photo, isCutout: false, anchors: portrait.anchors)
+        } else {
+            return nil
+        }
+    }
+}
+
+/// Entpackte Bilder, damit beim Zeichnen nicht jedes Mal neu entpackt wird. Jedes Foto hat eine eigene Kennung.
+enum PictureCache {
+    private static let store = NSCache<NSString, UIImage>()
+
+    static func image(_ key: String, data: () -> Data?) -> UIImage? {
+        if let known = store.object(forKey: key as NSString) { return known }
+        guard let image = data().flatMap({ UIImage(data: $0) }) else { return nil }
+        store.setObject(image, forKey: key as NSString)
+        return image
+    }
+
+    static func photo(_ check: HealthCheck) -> UIImage? { image("check." + check.id.uuidString) { check.photo } }
+    static func clear() { store.removeAllObjects() }
+}
+
+/// Wo das Foto auf der Seite liegt. Rechnet Punkte des Fotos in Punkte der Seite um und zurück.
+struct PhotoStage: Equatable {
+    /// Lage des ganzen Fotos; darf über den sichtbaren Teil hinausgehen.
+    var frame: CGRect
+    /// Sichtbarer Teil bei einem Foto ohne Ausschnitt (Radius 24); `nil` = freigestellt, nichts abschneiden.
+    var clip: CGRect?
+
+    func place(_ point: PhotoPoint) -> CGPoint {
+        CGPoint(x: frame.minX + frame.width * CGFloat(point.x), y: frame.minY + frame.height * CGFloat(point.y))
+    }
+
+    func point(_ place: CGPoint) -> PhotoPoint {
+        PhotoPoint(x: Double((place.x - frame.minX) / max(frame.width, 1)), y: Double((place.y - frame.minY) / max(frame.height, 1)))
+    }
+
+    /// Kopf groß: füllt drei Viertel der Breite, der Körper läuft unten aus dem Feld.
+    static func head(_ anchors: PetAnchors, isCutout: Bool, in size: CGSize) -> PhotoStage {
+        let head: CGRect = anchors.face.rect, subject: CGRect = anchors.subject.rect
+        let aspect = CGFloat(anchors.aspect)
+        guard isCutout else {
+            let top: CGFloat = min(60, size.height * 0.16)
+            let clip = CGRect(x: 24, y: top, width: size.width - 48, height: size.height - top - 16)
+            return cover(clip, box: anchors.face, aspect: anchors.aspect)
+        }
+        let wanted: CGFloat = min(size.width * 0.738, size.height * 0.66) / max(head.width, 0.02)
+        let tallest: CGFloat = size.height * 0.6 / max(head.height, 0.02) * aspect
+        let width: CGFloat = min(wanted, tallest)
+        let height: CGFloat = width / aspect
+        let x: CGFloat = size.width * 0.605 - width * head.midX
+        // Reicht der Körper nicht bis zum unteren Rand, rückt das Tier nach unten: Es soll nie in der Luft hängen.
+        let y: CGFloat = max(size.height * 0.152 - height * head.minY, size.height - height * subject.maxY)
+        return PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height))
+    }
+
+    /// Ganzes Tier so groß wie möglich in den Rahmen, unten bündig.
+    static func whole(_ anchors: PetAnchors, isCutout: Bool, in box: CGRect, alignment: HorizontalAlignment = .trailing) -> PhotoStage {
+        let subject: CGRect = isCutout ? anchors.subject.rect : PhotoBox.full.rect
+        let aspect = CGFloat(anchors.aspect)
+        let width: CGFloat = min(box.width / max(subject.width, 0.02), box.height / max(subject.height, 0.02) * aspect)
+        let height: CGFloat = width / aspect
+        let free: CGFloat = box.width - width * subject.width
+        let shift: CGFloat = alignment == .trailing ? free : (alignment == .leading ? 0 : free / 2)
+        let x: CGFloat = box.minX + shift - width * subject.minX
+        let frame = CGRect(x: x, y: box.maxY - height * subject.maxY, width: width, height: height)
+        return PhotoStage(frame: frame, clip: isCutout ? nil : frame)
+    }
+
+    /// Füllt `clip` ganz aus und hält die Mitte von `box` so mittig, wie es das Foto zulässt.
+    static func cover(_ clip: CGRect, box: PhotoBox, aspect: Double) -> PhotoStage {
+        let rect: CGRect = box.rect, aspect = CGFloat(aspect)
+        let wanted: CGFloat = min(clip.width / max(rect.width, 0.02), clip.height / max(rect.height, 0.02) * aspect)
+        let width: CGFloat = max(wanted, clip.width, clip.height * aspect)
+        let height: CGFloat = width / aspect
+        let x: CGFloat = min(clip.minX, max(clip.maxX - width, clip.midX - width * rect.midX))
+        let y: CGFloat = min(clip.minY, max(clip.maxY - height, clip.midY - height * rect.midY))
+        return PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height), clip: clip)
+    }
+}
+
+extension PhotoBox {
+    var rect: CGRect { CGRect(x: CGFloat(x), y: CGFloat(y), width: CGFloat(width), height: CGFloat(height)) }
+}
+
+extension PetAnchors {
+    /// Kopf im Foto; nicht erkannt: das obere, quadratische Stück des Tiers.
+    var face: PhotoBox {
+        if let head { return head }
+        return PhotoBox(x: subject.x, y: subject.y, width: subject.width, height: min(subject.height, subject.width * aspect))
+    }
+}
+
+/// Das eigene Tier auf der Seite. Tippen liefert den Punkt im Foto.
+struct PetPhoto: View {
+    let look: PetLook
+    let stage: PhotoStage
+    var onTap: ((PhotoPoint) -> Void)?
+
+    var body: some View {
+        Color.clear
+            .overlay(alignment: .topLeading) { picture }
+            .contentShape(Rectangle())
+            .gesture(SpatialTapGesture().onEnded { value in
+                let point = stage.point(value.location)
+                if point.x >= 0, point.x <= 1, point.y >= 0, point.y <= 1 { onTap?(point) }
+            }, including: onTap == nil ? .none : .all)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        let image = Image(uiImage: look.image).resizable()
+            .frame(width: stage.frame.width, height: stage.frame.height)
+            .offset(x: stage.frame.minX, y: stage.frame.minY)
+        if let clip = stage.clip {
+            image.mask(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .frame(width: clip.width, height: clip.height)
+                    .offset(x: clip.minX, y: clip.minY)
+            }
+        } else {
+            image
+        }
+    }
+}
+
+/// Der Ring: hier ist die Stelle. Seine Farbe ist die Dringlichkeit, Grau heißt erledigt, Blau gerade gewählt.
+struct SpotRing: View {
+    let color: Color
+    let diameter: CGFloat
+    var width: CGFloat = 4.5
+
+    var body: some View {
+        ZStack {
+            Circle().strokeBorder(Color.white, lineWidth: width + 5)
+            Circle().strokeBorder(color, lineWidth: width).padding(2.5)
+        }
+        .frame(width: diameter + 5, height: diameter + 5)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Runder Fotoausschnitt mit Ring: das Foto dieser Stelle.
+struct SpotPhoto: View {
+    let image: UIImage?
+    let color: Color
+    let diameter: CGFloat
+    var width: CGFloat = 4.5
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: diameter, height: diameter)
+                    .clipShape(Circle())
+            } else {
+                Circle().fill(Palette.field)
+                Circle().fill(color).frame(width: diameter * 0.2, height: diameter * 0.2)
+            }
+            SpotRing(color: color, diameter: diameter, width: width)
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kreis ohne Ring: das Gesicht eines Tiers. Ohne Foto eine Pfote.
+struct PetFace: View {
+    let pet: Pet
+    let diameter: CGFloat
+
+    var body: some View {
+        ZStack {
+            if let anchors = pet.anchors, let image = PictureCache.image(pet.portraitID, data: { pet.portrait }) {
+                let stage = PhotoStage.cover(CGRect(x: 0, y: 0, width: diameter, height: diameter), box: anchors.face, aspect: anchors.aspect)
+                Color.clear.overlay(alignment: .topLeading) {
+                    Image(uiImage: image).resizable()
+                        .frame(width: stage.frame.width, height: stage.frame.height)
+                        .offset(x: stage.frame.minX, y: stage.frame.minY)
+                }
+            } else {
+                Palette.field
+                Image(systemName: "pawprint").font(.system(size: diameter * 0.34)).foregroundStyle(Palette.muted)
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
+}
+
+/// Feld hinter dem Tier. Im Dunkeln ein ruhiger Lichtkreis, sonst verschwindet dunkles Fell.
+struct StageBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if scheme == .dark {
+            Palette.stage.overlay {
+                RadialGradient(stops: [
+                    .init(color: Color(hex: 0x5B6E84), location: 0), .init(color: Color(hex: 0x2A3746), location: 0.7),
+                    .init(color: Color(hex: 0x1B2530), location: 1)
+                ], center: UnitPoint(x: 0.62, y: 0.58), startRadius: 0, endRadius: 235)
+            }
+        } else {
+            Palette.stage
+        }
+    }
+}
+
+/// Linie zwischen zwei zusammengehörenden Dingen; endet am Rand der Kreise und wächst beim Erscheinen.
+struct LinkLine: View {
+    let from: CGPoint
+    let to: CGPoint
+    var startGap: CGFloat = 0
+    var endGap: CGFloat = 0
+    let color: Color
+    var width: CGFloat = 2
+    var delay: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    var body: some View {
+        Path { path in
+            let length = max(hypot(to.x - from.x, to.y - from.y), 1)
+            let dx = (to.x - from.x) / length, dy = (to.y - from.y) / length
+            guard length > startGap + endGap else { return }
+            path.move(to: CGPoint(x: from.x + dx * startGap, y: from.y + dy * startGap))
+            path.addLine(to: CGPoint(x: to.x - dx * endGap, y: to.y - dy * endGap))
+        }
+        .trim(from: 0, to: shown || reduceMotion ? 1 : 0)
+        .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { withAnimation(.easeOut(duration: 0.25).delay(delay)) { shown = true } }
+    }
+}

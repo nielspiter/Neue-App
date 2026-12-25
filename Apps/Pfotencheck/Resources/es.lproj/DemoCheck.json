@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "La zona es pequeña, seca y no está abierta. Si sigue ahí, conviene que la vean en los próximos días.",
-  "headline": "Zona roja y algo descamada en el costado",
+  "urgency_reason": "La zona es pequeña y no está abierta. Si sigue ahí, conviene que la vea un veterinario en los próximos días.",
+  "headline": "Zona enrojecida en el labio",
   "observations": [
-    "Zona rosada del tamaño de una moneda, con pelo corto y escaso.",
-    "Escamas finas y claras en el borde, nada abierto ni húmedo.",
-    "No se ve hinchazón."
+    "Pequeña zona roja en el borde del labio.",
+    "No está abierta ni sangra.",
+    "No se ve una hinchazón clara."
   ],
   "possible_causes": [
     {
-      "name": "Piel irritada por rascarse o lamerse",
+      "name": "Pequeña herida",
       "likelihood": "likely",
-      "explanation": "Suele venir después del picor, por ejemplo por pulgas o piel seca."
+      "explanation": "Por ejemplo, por un palo, un hueso o un juguete."
     },
     {
-      "name": "Alergia",
+      "name": "Mucosa irritada",
       "likelihood": "possible",
-      "explanation": "La comida o el entorno pueden irritar la piel en algunos puntos."
+      "explanation": "La comida, los comederos o las plantas pueden irritar el labio."
     },
     {
-      "name": "Hongos o bacterias",
+      "name": "Inflamación por sarro",
       "likelihood": "less_likely",
-      "explanation": "Se parece, pero solo el veterinario puede confirmarlo."
+      "explanation": "Los dientes enfermos pueden inflamar el tejido de al lado."
     }
   ],
   "warning_signs": [
-    "La zona se humedece, supura o huele.",
-    "Crece deprisa o aparecen otras.",
-    "Tu perro se lame sin parar o está decaído."
+    "La zona supura, sangra o crece rápido.",
+    "Tu perro deja de comer."
   ],
   "until_vet": [
-    "Evita que se lama o se rasque, por ejemplo con un body o un collar isabelino.",
-    "Mantén la zona limpia y seca y no apliques nada."
+    "Dale comida blanda y evita palos y mordedores duros.",
+    "No apliques nada ni aprietes la zona."
   ],
   "vet_questions": [
-    "¿Desde cuándo está la zona y se rasca más a menudo?",
-    "¿Ha habido comida nueva, un champú nuevo o hierba alta?",
-    "¿Tiene sentido hacer una prueba de la piel?"
+    "¿Desde cuándo está ahí?",
+    "¿Hay que revisar los dientes?",
+    "¿Puede deberse a la comida o a un juguete?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "Una foto no muestra el picor ni el dolor."
+  "confidence_reason": "Una foto no muestra el dolor."
 }

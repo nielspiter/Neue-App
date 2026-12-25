@@ -10,14 +10,14 @@ enum AppRecipe {
             accent: Palette.action,
             accentSecondary: Palette.action,
             onAccent: Palette.onAction,
-            fontDesign: .rounded,
+            fontDesign: .default,
             cornerRadius: 18,
             scanSymbol: "camera",
             surface: .outlined,
             buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
-            headingWeight: .bold,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,
                 onboardingProgress: .segments,
@@ -68,11 +68,7 @@ enum AppRecipe {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checks")),
-                PaywallBenefit(systemImage: "fork.knife", text: T("paywall.b.food")),
-                PaywallBenefit(systemImage: "pawprint", text: T("paywall.b.allpets"))
-            ],
+            benefits: [],
             symbol: "pawprint",
             freeNote: T("paywall.free")
         )
@@ -93,6 +89,8 @@ enum AppRecipe {
             title: T("food.camera"),
             tips: [T("food.tip.near"), T("scan.tip.light")],
             analyzingSteps: [T("food.reading"), T("food.step.list")],
+            // Vor dem ersten Foto steht, wohin es geht.
+            consentNote: T("welcome.privacy"),
             recipeID: FoodChecker.recipeID,
             sendsFineDetail: true,
             context: { context }
@@ -113,6 +111,7 @@ enum AppRecipe {
                     ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                     ExtraShot(title: T("scan.extra.compare"), hint: T("scan.extra.compare.hint"))
                 ],
+            consentNote: T("welcome.privacy"),
             // Kontrollfotos und Fotos bei Warnzeichen: immer frei, auch nach den Gratis-Checks (Bezahlseite verspricht das).
             isFreeOfCharge: Triage.isFree(session),
             context: {
@@ -179,12 +178,9 @@ enum AppRecipe {
         Badge(id: "family", title: T("badge.family"), detail: T("badge.family.d"), systemImage: "pawprint.fill")
     ] }
 
+    /// Die Begrüßung zeigt die App selbst (`WelcomeView`), danach kommen diese Fragen.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "pawprint", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "species", title: T("q.species.title"),
                 kind: .choice(Species.allCases.map { OnboardingOption($0.rawValue, title: T("species.\($0.rawValue)")) })

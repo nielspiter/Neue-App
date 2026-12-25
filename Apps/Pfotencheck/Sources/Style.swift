@@ -2,18 +2,22 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben: Papierweiß, ein zartes Blau als Boden für das Tier, dunkles Tintenblau für Schrift und Linie, ein kräftiges Blau für Aktionen.
-/// Farbe trägt sonst nur die Dringlichkeit, immer als Punkt neben dem Wort.
+/// Farben: Weiß, eine kühle helle Fläche hinter dem Tier, dunkles Tintenblau für Schrift, ein kräftiges Blau für Aktionen.
+/// Farbe trägt sonst nur die Dringlichkeit, als Ring oder Punkt, und das Wort steht immer dabei. Rot ist nur für den Notfall da.
 enum Palette {
-    static let page = dynamic(0xFFFFFF, 0x0B1622)
-    static let field = dynamic(0xEFF6FD, 0x14273B)
-    static let ink = dynamic(0x10233A, 0xEAF2FB)
-    static let muted = dynamic(0x56677C, 0xA3B4C6)
-    static let line = dynamic(0xDCE6F0, 0x25394E)
+    static let page = dynamic(0xFFFFFF, 0x0B1016)
+    static let field = dynamic(0xF1F5F9, 0x18212C)
+    /// Rand des Feldes hinter dem Tier; im Dunkeln heller als die Seite, sonst verschwindet dunkles Fell.
+    static let stage = dynamic(0xF1F5F9, 0x1B2530)
+    static let ink = dynamic(0x10233A, 0xEEF3F9)
+    static let muted = dynamic(0x56677C, 0xA3B1C1)
+    static let line = dynamic(0xE1E8F0, 0x24303D)
     static let action = dynamic(0x1467C8, 0x7DB8FF)
     static let onAction = dynamic(0xFFFFFF, 0x0B1622)
     static let alarm = dynamic(0xCC2B2B, 0xFF8A83)
     static let onAlarm = dynamic(0xFFFFFF, 0x2A0A08)
+    /// Ring einer erledigten Stelle.
+    static let done = Color(hex: 0x8796A8)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: uiDynamic(light, dark))
@@ -29,14 +33,14 @@ enum Palette {
 }
 
 enum AppFont {
-    static func rounded(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
-        .system(style, design: .rounded, weight: weight)
+    static func text(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
+        .system(style, design: .default, weight: weight)
     }
-    static let body = rounded(.body)
-    static let strong = rounded(.body, .semibold)
-    static let small = rounded(.subheadline)
-    static let title = rounded(.title, .bold)
-    static let section = rounded(.title3, .bold)
+    static let body = text(.body)
+    static let strong = text(.body, .semibold)
+    static let small = text(.subheadline)
+    static let title = text(.title, .semibold)
+    static let section = text(.title3, .semibold)
 }
 
 extension Urgency {
@@ -44,7 +48,7 @@ extension Urgency {
         switch self {
         case .emergency: return Palette.dynamic(0xCC2B2B, 0xFF6F68)
         case .today: return Palette.dynamic(0xE0620D, 0xFF9145)
-        case .soon: return Palette.dynamic(0xD08A00, 0xF0B02E)
+        case .soon: return Palette.dynamic(0xE39A00, 0xF0B02E)
         case .watch: return Palette.dynamic(0x1E9E57, 0x46C782)
         }
     }
@@ -52,21 +56,6 @@ extension Urgency {
     var title: String { T("urgency.\(rawValue)") }
     var short: String { T("urgency.\(rawValue).short") }
     var advice: String { T("urgency.\(rawValue).advice") }
-}
-
-extension Coat {
-    var color: Color {
-        switch self {
-        case .white: return Palette.dynamic(0xFFFFFF, 0xF4F7FA)
-        case .cream: return Color(hex: 0xF3E3C8)
-        case .ginger: return Color(hex: 0xE3A567)
-        case .brown: return Color(hex: 0x8E5E41)
-        case .grey: return Color(hex: 0xAEB6BF)
-        case .black: return Color(hex: 0x3B414B)
-        }
-    }
-    /// Striche auf dem Fell.
-    var detail: Color { isDark ? Color.white : Color(hex: 0x10233A) }
 }
 
 /// Punkt in der Farbe der Dringlichkeit; das Wort steht immer daneben.
@@ -98,33 +87,39 @@ struct Hairline: View {
     var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Zeile einer Liste: Titel, Zusatz, Pfeil. Oben eine feine Linie, keine Karte.
+/// Zeile einer Liste: Titel, rechts der Wert, Pfeil. Oben eine feine Linie, keine Karte. Bei großer Schrift steht der Wert darunter.
 struct LinkRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
-    var detail: String?
-    var chevron = true
+    var value = ""
+    /// Zweite Zeile unter dem Titel.
+    var detail = ""
+    var minHeight: CGFloat = 50
 
     var body: some View {
         VStack(spacing: 0) {
             Hairline()
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(AppFont.strong).foregroundStyle(Palette.ink)
-                    if let detail, !detail.isEmpty {
-                        Text(detail).font(AppFont.small).foregroundStyle(Palette.muted)
-                    }
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(AppFont.text(.body, .medium)).foregroundStyle(Palette.ink)
+                    if !detail.isEmpty { Text(detail).font(AppFont.small).foregroundStyle(Palette.muted) }
+                    if typeSize.isAccessibilitySize, !value.isEmpty { Text(value).font(AppFont.body).foregroundStyle(Palette.muted) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
                 Spacer(minLength: 0)
-                if chevron {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                        .accessibilityHidden(true)
+                if !typeSize.isAccessibilitySize, !value.isEmpty {
+                    Text(value).font(AppFont.body).foregroundStyle(Palette.muted).lineLimit(2).multilineTextAlignment(.trailing)
                 }
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .accessibilityHidden(true)
             }
-            .padding(.vertical, 15)
+            .padding(.vertical, 8)
+            .frame(minHeight: minHeight)
             .contentShape(Rectangle())
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -136,7 +131,7 @@ struct TextSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(title).font(AppFont.rounded(.subheadline, .bold)).foregroundStyle(tint)
+            Text(title).font(AppFont.strong).foregroundStyle(tint)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             content()
@@ -171,7 +166,7 @@ struct WordChip: View {
             action()
         } label: {
             Text(title)
-                .font(AppFont.rounded(.callout, selected ? .semibold : .medium))
+                .font(AppFont.text(.callout, selected ? .semibold : .medium))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(selected ? Palette.page : Palette.ink)
@@ -211,22 +206,54 @@ struct WordQuestion: View {
     }
 }
 
-/// Knopf für den Notfall: rot gefüllt oder mit rotem Rand.
+/// Knopf für den Notfall. Rot gefüllt ist nur der Anruf, alles andere daneben bleibt ruhig.
 struct AlarmButtonStyle: ButtonStyle {
     var filled = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AppFont.rounded(.title3, .bold))
+            .font(AppFont.text(filled ? .title3 : .body, .semibold))
             .multilineTextAlignment(.center)
-            .foregroundStyle(filled ? Palette.onAlarm : Palette.alarm)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .foregroundStyle(filled ? Palette.onAlarm : Palette.ink)
+            .padding(.vertical, 8)
             .padding(.horizontal, 18)
-            .background(filled ? Palette.alarm : Color.clear, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-            .overlay {
-                if !filled { RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Palette.alarm, lineWidth: 2) }
-            }
+            .frame(maxWidth: .infinity, minHeight: filled ? 64 : 54)
+            .background(filled ? Palette.alarm : Palette.field, in: RoundedRectangle(cornerRadius: filled ? 32 : 27, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Zweiter Knopf: helle Fläche, dunkle Schrift.
+struct SoftButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppFont.strong)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.ink)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Palette.field, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Runder Knopf mit einem Zeichen, z. B. Schließen.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(Palette.field, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -252,13 +279,13 @@ extension View {
     }
 
     /// Fester Knopf am unteren Rand auf der Seitenfarbe.
-    func bottomAction<Actions: View>(@ViewBuilder _ actions: () -> Actions) -> some View {
-        let bar = VStack(spacing: 10) { actions() }
+    func bottomAction<Actions: View>(when shown: Bool = true, @ViewBuilder _ actions: () -> Actions) -> some View {
+        let bar = VStack(spacing: 6) { actions() }
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .background(Palette.page, ignoresSafeAreaEdges: .bottom)
-        return safeAreaInset(edge: .bottom, spacing: 0) { bar }
+        return safeAreaInset(edge: .bottom, spacing: 0) { if shown { bar } }
     }
 }

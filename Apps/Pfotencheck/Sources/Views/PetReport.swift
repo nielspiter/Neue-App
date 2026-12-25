@@ -131,7 +131,7 @@ private struct ReportHead: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("report.title", pet.displayName, T("species.\(pet.speciesRaw)")))
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+                .font(.system(size: 20, weight: .bold))
             Group {
                 Text(T("age.\(pet.ageGroupRaw)") + " · " + Dates.medium(.now))
                 if pet.weightKg > 0 { Text(T("report.weight", Weight.text(pet.weightKg))) }
@@ -172,7 +172,7 @@ private struct ReportCheck: View {
     }
 
     private var head: String {
-        let place = Spots.name(area: check.area, side: check.side, point: check.spot, species: species)
+        let place = Spots.name(check, species: species)
         return "\(Dates.medium(check.date)) · \(place) · \(check.urgency.short)"
     }
 

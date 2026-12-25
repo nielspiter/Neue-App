@@ -40,7 +40,7 @@ struct RootView: View {
             if !ScreenshotSupport.isRunning { CareReminders.refresh(context) }
             openSetupForShot()
         }
-        .sheet(item: $setup, onDismiss: {
+        .fullScreenCover(item: $setup, onDismiss: {
             guard startAfterSetup else { return }
             startAfterSetup = false
             showScan = true
@@ -60,7 +60,8 @@ struct RootView: View {
             core.wantsImmediateScan = false
             // Für Bildschirmfotos: Beispiel-Check direkt zeigen, sonst erst die Kurz-Abfrage.
             if UserDefaults.standard.bool(forKey: "shotScan") {
-                session = CheckSession(petID: pets.first?.id, area: .skin, side: .left, spot: CGPoint(x: 206, y: 118))
+                // Ohne Kennung: Die Beispieltiere entstehen erst jetzt, `pet(for:)` nimmt dann das erste.
+                session = CheckSession(area: .mouth)
                 previous = nil
                 showScan = true
             } else {
@@ -105,14 +106,14 @@ struct RootView: View {
     /// Der Check, zu dem dieses Kontrollfoto gehört, sonst der letzte an derselben Stelle.
     private func previousCheck(for session: CheckSession) -> HealthCheck? {
         if let original = session.followUpOf { return checks.first { $0.id == original } }
-        let key = SpotKey(id: UUID(), followUpOf: nil, area: session.area, side: session.side, point: session.spot)
+        let key = SpotKey(id: UUID(), followUpOf: nil, area: session.area, side: session.side, point: session.spot, photo: session.photoSpot)
         return checks.first { $0.petID == session.petID && Spots.same($0.spotKey, key) }
     }
 
     /// Bildschirmfotos der Kurz-Abfrage: `-shotSetup what|flags|general|emergency`.
     private func openSetupForShot() {
         guard UserDefaults.standard.string(forKey: "shotSetup") != nil, setup == nil else { return }
-        setup = SetupRequest(area: .skin, side: .left, spot: CGPoint(x: 206, y: 118))
+        setup = SetupRequest(area: .mouth)
     }
 }
 
@@ -123,14 +124,16 @@ struct SetupRequest: Identifiable {
     var area: BodyArea?
     var side: BodySide?
     var spot: CGPoint?
+    var photoSpot: PhotoSpot?
     /// Kontrollfoto zu diesem Check.
     var followUpOf: UUID?
 
-    init(petID: UUID? = nil, area: BodyArea? = nil, side: BodySide? = nil, spot: CGPoint? = nil) {
+    init(petID: UUID? = nil, area: BodyArea? = nil, side: BodySide? = nil, spot: CGPoint? = nil, photoSpot: PhotoSpot? = nil) {
         self.petID = petID
         self.area = area
         self.side = side
         self.spot = spot
+        self.photoSpot = photoSpot
     }
 
     /// Kontrollfoto: Tier und Stelle stehen schon fest.
@@ -139,6 +142,7 @@ struct SetupRequest: Identifiable {
         area = check.area
         side = check.side
         spot = check.spot
+        photoSpot = check.photoSpot
         followUpOf = check.id
     }
 }

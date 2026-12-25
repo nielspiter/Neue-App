@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "Miejsce jest małe, suche i nie ma rany. Jeśli nie zniknie, niech ktoś je obejrzy w najbliższych dniach.",
-  "headline": "Zaczerwienione, lekko łuszczące się miejsce na boku",
+  "urgency_reason": "Miejsce jest małe i nie jest otwarte. Jeśli nie zniknie, w najbliższych dniach powinien je obejrzeć weterynarz.",
+  "headline": "Zaczerwienione miejsce na wardze",
   "observations": [
-    "Różowe miejsce wielkości monety, z krótką, rzadką sierścią.",
-    "Na brzegu drobne jasne łuski, nic nie jest otwarte ani mokre.",
-    "Nie widać obrzęku."
+    "Małe czerwone miejsce na brzegu wargi.",
+    "Nie jest otwarte i nie krwawi.",
+    "Nie widać wyraźnego obrzęku."
   ],
   "possible_causes": [
     {
-      "name": "Skóra podrażniona drapaniem lub lizaniem",
+      "name": "Drobna rana",
       "likelihood": "likely",
-      "explanation": "Często pojawia się po świądzie, na przykład przez pchły lub suchą skórę."
+      "explanation": "Na przykład od patyka, kości lub zabawki."
     },
     {
-      "name": "Alergia",
+      "name": "Podrażniona śluzówka",
       "likelihood": "possible",
-      "explanation": "Karma lub otoczenie mogą miejscami podrażniać skórę."
+      "explanation": "Karma, miski lub rośliny mogą podrażniać wargę."
     },
     {
-      "name": "Grzyby lub bakterie",
+      "name": "Stan zapalny od kamienia nazębnego",
       "likelihood": "less_likely",
-      "explanation": "Wygląda podobnie, ale pewność da tylko badanie w lecznicy."
+      "explanation": "Chore zęby mogą wywołać stan zapalny obok."
     }
   ],
   "warning_signs": [
-    "Miejsce robi się mokre, ropieje lub pachnie.",
-    "Szybko się powiększa lub pojawiają się nowe.",
-    "Pies ciągle się liże lub jest osowiały."
+    "Miejsce ropieje, krwawi lub szybko rośnie.",
+    "Twój pies przestaje jeść."
   ],
   "until_vet": [
-    "Nie pozwól lizać ani drapać, pomoże ubranko lub kołnierz.",
-    "Utrzymuj miejsce czyste i suche, niczym go nie smaruj."
+    "Podawaj miękką karmę i odstaw patyki oraz twarde gryzaki.",
+    "Niczego nie nakładaj i nie uciskaj tego miejsca."
   ],
   "vet_questions": [
-    "Od kiedy jest to miejsce i czy pies częściej się drapie?",
-    "Czy była nowa karma, nowy szampon lub wysoka trawa?",
-    "Czy warto zbadać skórę?"
+    "Od kiedy to jest?",
+    "Czy trzeba zbadać zęby?",
+    "Czy przyczyną może być karma lub zabawka?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "Zdjęcie nie pokazuje świądu ani bólu."
+  "confidence_reason": "Zdjęcie nie pokazuje bólu."
 }

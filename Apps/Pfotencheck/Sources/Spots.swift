@@ -8,47 +8,63 @@ enum BodySide: String, CaseIterable, Identifiable {
     var title: String { T("side.\(rawValue)") }
 }
 
-/// Alles, was eine Stelle am Tier ausmacht. Der Punkt liegt im Feld der Körperlinie (320 x 230).
+/// Alles, was eine Stelle am Tier ausmacht. `point` liegt im Feld 320 x 230 der früheren Körperlinie und steht für eine Gegend,
+/// `photo` auf dem eigenen Foto des Tiers.
 struct SpotKey: Equatable {
     var id: UUID
     var followUpOf: UUID?
     var area: BodyArea
     var side: BodySide?
     var point: CGPoint?
+    var photo: PhotoSpot?
 }
 
-/// Wo etwas am Tier sitzt: Punkte auf der Körperlinie, Namen der Gegend, Zusammenfassen gleicher Stellen.
+/// Wo etwas am Tier sitzt: Namen der Gegend, Antippen auf dem Foto, Zusammenfassen gleicher Stellen.
 enum Spots {
-    /// Fester Punkt je Bereich; bei Haut, Fell und „etwas anderes“ nur der Vorschlag, bis jemand auf die Linie tippt.
-    static func anchor(_ area: BodyArea, _ species: Species) -> CGPoint {
-        let line = BodyLine.of(species)
-        switch (area, species) {
-        case (.eye, _): return line.eye ?? CGPoint(x: 160, y: 128)
-        case (_, .other): return CGPoint(x: 160, y: 160)
-        case (.ear, .dog): return CGPoint(x: 98, y: 64)
-        case (.ear, .cat): return CGPoint(x: 78, y: 54)
-        case (.ear, .rabbit): return CGPoint(x: 101, y: 48)
-        case (.ear, .small_pet): return CGPoint(x: 104, y: 125)
-        case (.ear, .bird): return CGPoint(x: 97, y: 70)
-        case (.mouth, .dog): return CGPoint(x: 38, y: 90)
-        case (.mouth, .cat): return CGPoint(x: 38, y: 96)
-        case (.mouth, .rabbit): return CGPoint(x: 53, y: 142)
-        case (.mouth, .small_pet): return CGPoint(x: 44, y: 173)
-        case (.mouth, .bird): return CGPoint(x: 44, y: 84)
-        case (.paw, .dog): return CGPoint(x: 126, y: 211)
-        case (.paw, .cat): return CGPoint(x: 118, y: 211)
-        case (.paw, .rabbit): return CGPoint(x: 107, y: 212)
-        case (.paw, .small_pet): return CGPoint(x: 104, y: 212)
-        case (.paw, .bird): return CGPoint(x: 157, y: 217)
-        case (.coat, .rabbit): return CGPoint(x: 206, y: 112)
-        case (.coat, .small_pet): return CGPoint(x: 176, y: 108)
-        case (.coat, .bird): return CGPoint(x: 176, y: 128)
-        case (.coat, _): return CGPoint(x: 172, y: 92)
-        case (.figure, _): return CGPoint(x: 190, y: 140)
-        case (.skin, .bird), (.other, .bird): return CGPoint(x: 118, y: 158)
-        case (.skin, .rabbit), (.other, .rabbit): return CGPoint(x: 158, y: 146)
-        case (.skin, .small_pet), (.other, .small_pet): return CGPoint(x: 160, y: 150)
-        case (.skin, _), (.other, _): return CGPoint(x: 206, y: 118)
+    /// Gegenden, die man ohne Foto als Wort wählen kann.
+    static func regions(_ species: Species) -> [String] {
+        switch species {
+        case .dog, .cat: return ["head", "neck", "back", "chest", "flank", "belly", "leg", "hind", "tail"]
+        case .rabbit: return ["head", "back", "chest", "flank", "belly", "leg", "hind", "tail"]
+        case .small_pet: return ["head", "back", "flank", "belly", "leg", "hind"]
+        case .bird: return ["head", "wing", "chest", "belly", "leg", "tail"]
+        case .other: return []
+        }
+    }
+
+    /// Mitte einer Gegend im Feld 320 x 230 (gleiches Format wie die Punkte älterer Checks).
+    static func regionPoint(_ region: String, species: Species) -> CGPoint? {
+        switch (region, species) {
+        case ("head", .dog), ("head", .cat): return CGPoint(x: 70, y: 70)
+        case ("neck", .dog), ("neck", .cat): return CGPoint(x: 126, y: 90)
+        case ("chest", .dog), ("chest", .cat): return CGPoint(x: 120, y: 140)
+        case ("back", .dog), ("back", .cat): return CGPoint(x: 190, y: 88)
+        case ("flank", .dog), ("flank", .cat): return CGPoint(x: 190, y: 118)
+        case ("belly", .dog), ("belly", .cat): return CGPoint(x: 190, y: 152)
+        case ("leg", .dog), ("leg", .cat): return CGPoint(x: 130, y: 190)
+        case ("hind", .dog), ("hind", .cat): return CGPoint(x: 246, y: 130)
+        case ("tail", .dog), ("tail", .cat): return CGPoint(x: 285, y: 80)
+        case ("head", .rabbit): return CGPoint(x: 80, y: 130)
+        case ("back", .rabbit): return CGPoint(x: 190, y: 100)
+        case ("chest", .rabbit): return CGPoint(x: 120, y: 175)
+        case ("flank", .rabbit): return CGPoint(x: 180, y: 146)
+        case ("belly", .rabbit): return CGPoint(x: 180, y: 190)
+        case ("leg", .rabbit): return CGPoint(x: 160, y: 210)
+        case ("hind", .rabbit): return CGPoint(x: 245, y: 150)
+        case ("tail", .rabbit): return CGPoint(x: 285, y: 170)
+        case ("head", .small_pet): return CGPoint(x: 70, y: 160)
+        case ("back", .small_pet): return CGPoint(x: 170, y: 100)
+        case ("flank", .small_pet): return CGPoint(x: 160, y: 150)
+        case ("belly", .small_pet): return CGPoint(x: 160, y: 196)
+        case ("leg", .small_pet): return CGPoint(x: 150, y: 212)
+        case ("hind", .small_pet): return CGPoint(x: 250, y: 150)
+        case ("head", .bird): return CGPoint(x: 90, y: 70)
+        case ("wing", .bird): return CGPoint(x: 180, y: 130)
+        case ("chest", .bird): return CGPoint(x: 110, y: 150)
+        case ("belly", .bird): return CGPoint(x: 150, y: 180)
+        case ("leg", .bird): return CGPoint(x: 160, y: 205)
+        case ("tail", .bird): return CGPoint(x: 260, y: 170)
+        default: return nil
         }
     }
 
@@ -56,16 +72,35 @@ enum Spots {
     static func isFree(_ area: BodyArea) -> Bool { area == .skin || area == .coat || area == .other }
     static func hasSide(_ area: BodyArea) -> Bool { area != .figure && area != .mouth && area != .coat }
 
-    /// Bereich und Punkt zu einem Fingertipp auf die Körperlinie. Ein schon gewählter freier Bereich bleibt.
-    static func hit(_ point: CGPoint, species: Species, current: BodyArea) -> (area: BodyArea, point: CGPoint) {
-        let clamped = CGPoint(x: min(max(point.x, 12), 308), y: min(max(point.y, 14), 218))
-        if species != .other {
-            let near = [BodyArea.eye, .ear, .mouth, .paw]
-                .map { (area: $0, distance: distance(anchor($0, species), clamped)) }
-                .min { $0.distance < $1.distance }
-            if let near, near.distance <= 17 { return (near.area, anchor(near.area, species)) }
+    /// So nah (in Höhen des Tiers) gelten zwei Punkte als dieselbe Stelle.
+    static let reach = 0.08
+
+    /// Was an einer angetippten Stelle des Fotos liegt.
+    struct Hit: Equatable {
+        var area: BodyArea
+        var side: BodySide?
+        /// Der getippte Punkt; `nil` = der erkannte Punkt des Bereichs genügt.
+        var point: PhotoPoint?
+    }
+
+    /// Bereich und Punkt zu einem Tippen auf das Foto: ein erkannter Punkt in der Nähe gewinnt, sonst ist es eine freie Stelle.
+    /// Noch einmal auf den schon gewählten Bereich getippt, rückt der Punkt genau dorthin.
+    static func hit(_ tap: PhotoPoint, anchors: PetAnchors, current: BodyArea, side: BodySide?, reach: Double = Spots.reach) -> Hit {
+        let clamped = PhotoPoint(x: min(max(tap.x, 0), 1), y: min(max(tap.y, 0), 1))
+        let near = anchors.points
+            .compactMap { key, point -> (area: BodyArea, side: BodySide?, back: Bool, distance: Double)? in
+                let parts = key.split(separator: ".").map(String.init)
+                guard let area = BodyArea(rawValue: parts[0]) else { return nil }
+                return (area, parts.count > 1 ? BodySide(rawValue: parts[1]) : nil, parts.count > 2, anchors.distance(point, clamped))
+            }
+            .min { $0.distance < $1.distance }
+        if let near, near.distance <= reach {
+            let again = near.area == current && (side == nil || side == near.side)
+            return Hit(area: near.area, side: near.side, point: again || near.back ? clamped : nil)
         }
-        return (isFree(current) ? current : .skin, clamped)
+        // „Auge“ gewählt, aber auf diesem Foto nicht erkannt: Der Nutzer zeigt selbst, wo es ist.
+        if !isFree(current), current != .figure, anchors.point(current, side: side) == nil { return Hit(area: current, side: side, point: clamped) }
+        return Hit(area: isFree(current) ? current : .skin, side: isFree(current) ? side : nil, point: clamped)
     }
 
     /// Gegend am Körper als Text-Schlüssel („back“, „flank“ …); `nil`, wenn keine sinnvoll ist.
@@ -111,12 +146,22 @@ enum Spots {
         return T("area.\(area.rawValue)")
     }
 
-    /// „Haut · Flanke“, „Ohr · rechts“.
-    static func name(area: BodyArea, side: BodySide?, point: CGPoint?, species: Species) -> String {
-        var parts = [areaName(area, species)]
-        if isFree(area), let point, let region = region(point, species: species) { parts.append(T("region.\(region)")) }
-        if let side { parts.append(side.title) }
-        return parts.joined(separator: " · ")
+    /// „Haut, Flanke“, „Ohr rechts“.
+    static func name(area: BodyArea, side: BodySide?, region: String?, species: Species) -> String {
+        var name = areaName(area, species)
+        if isFree(area), let region { name += ", " + T("region.\(region)") }
+        guard let side else { return name }
+        // Im Deutschen und Niederländischen gehört die Seite ohne Komma dazu.
+        let glued = !name.contains(",") && ["de", "nl"].contains(AppLang.current)
+        return name + (glued ? " " : ", ") + side.title
+    }
+
+    static func name(area: BodyArea, side: BodySide?, point: CGPoint?, photo: PhotoSpot?, species: Species) -> String {
+        name(area: area, side: side, region: photo?.region ?? point.flatMap { region($0, species: species) }, species: species)
+    }
+
+    static func name(_ check: HealthCheck, species: Species) -> String {
+        name(area: check.area, side: check.side, point: check.spot, photo: check.photoSpot, species: species)
     }
 
     static func same(_ a: SpotKey, _ b: SpotKey) -> Bool {
@@ -124,9 +169,13 @@ enum Spots {
         guard a.area == b.area else { return false }
         if let first = a.side, let second = b.side, first != second { return false }
         guard isFree(a.area) else { return true }
+        if let first = a.photo, let second = b.photo { return first.distance(to: second).map { $0 <= reach } ?? false }
         // Haut und „etwas anderes“ ohne Punkt: nie behaupten, es sei dieselbe Stelle. Beim Fell gilt ohne Punkt der ganze Körper.
-        guard let p = a.point, let q = b.point else { return a.area == .coat && a.point == nil && b.point == nil }
-        return distance(p, q) <= 36
+        guard let p = a.point, let q = b.point else {
+            return a.area == .coat && a.point == nil && b.point == nil && a.photo == nil && b.photo == nil
+        }
+        // Zweimal dieselbe Gegend als Wort gewählt ist noch nicht dieselbe Stelle.
+        return p != q && distance(p, q) <= 36
     }
 
     /// Fasst Checks derselben Stelle zusammen. Eingabe neueste zuerst; Ausgabe: Stellen und Einträge neueste zuerst.

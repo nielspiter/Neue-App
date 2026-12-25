@@ -16,20 +16,21 @@ struct PfotencheckApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in
-                    PetSetupView(answers: answers, onContinue: next)
-                },
-                main: { RootView(tab: $tab) }
-            )
+            WelcomeGate {
+                CoreRoot(
+                    questions: AppRecipe.questions,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { _ in },
+                    plan: { answers, next in
+                        PetSetupView(answers: answers, onContinue: next)
+                    },
+                    main: { RootView(tab: $tab) }
+                )
+            }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeFigure()))
-            .environment(\.paywallHero, AnyView(PaywallFigure()))
+            .environment(\.paywallPage, { close in AnyView(PaywallPage(onClose: close)) })
             .environment(\.locale, AppLang.locale)
             .id(language)
             .onChange(of: language) { _, new in
@@ -45,47 +46,6 @@ struct PfotencheckApp: App {
             }
         }
         .modelContainer(for: [Pet.self, HealthCheck.self])
-    }
-}
-
-/// Begrüßung: ein Hund mit drei Stellen in drei Stufen und den Wörtern dazu. Zeigt, was die App tut, ohne es zu erklären.
-struct WelcomeFigure: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            BodyFigure(species: .dog, coat: .ginger, marks: [
-                BodyMark(id: "ear", point: Spots.anchor(.ear, .dog), kind: .finding(.watch)),
-                BodyMark(id: "skin", point: Spots.anchor(.skin, .dog), kind: .finding(.soon)),
-                BodyMark(id: "paw", point: Spots.anchor(.paw, .dog), kind: .finding(.today))
-            ])
-            .padding(.horizontal, 18)
-            .padding(.top, 22)
-            .background(Palette.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            VStack(alignment: .leading, spacing: 10) {
-                DotLine(level: .watch, text: T("welcome.ear"))
-                DotLine(level: .soon, text: T("welcome.skin"))
-                DotLine(level: .today, text: T("welcome.paw"))
-            }
-            Text(T("welcome.privacy")).font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Bezahlseite: das eigene Tier mit den Stellen, die man im Blick behält.
-struct PaywallFigure: View {
-    @Query(sort: \Pet.createdAt) private var pets: [Pet]
-    @AppStorage("pfote.selectedPet") private var selectedRaw = ""
-
-    var body: some View {
-        let pet = pets.first { $0.id.uuidString == selectedRaw } ?? pets.first
-        let species = pet?.species ?? .dog
-        BodyFigure(species: species, coat: pet?.coat ?? .ginger, marks: [
-            BodyMark(id: "ear", point: Spots.anchor(.ear, species), kind: .finding(.watch)),
-            BodyMark(id: "skin", point: Spots.anchor(.skin, species), kind: .finding(.soon)),
-            BodyMark(id: "paw", point: Spots.anchor(.paw, species), kind: .finding(.watch))
-        ])
-        .frame(maxWidth: 200)
     }
 }
 

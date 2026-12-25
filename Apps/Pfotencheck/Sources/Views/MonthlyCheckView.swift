@@ -63,8 +63,8 @@ struct MonthlyCheckView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 TextField(pet.weightKg > 0 ? Weight.text(pet.weightKg) : T("pet.weight.placeholder"), text: $weight)
                     .keyboardType(.decimalPad)
-                    .font(AppFont.rounded(.title3))
-                Text(verbatim: "kg").font(AppFont.rounded(.title3)).foregroundStyle(Palette.muted)
+                    .font(AppFont.text(.title3))
+                Text(verbatim: "kg").font(AppFont.text(.title3)).foregroundStyle(Palette.muted)
             }
             .padding(.vertical, 10)
             .overlay(alignment: .bottom) { Rectangle().fill(weightIsUsable ? Palette.muted : Palette.alarm).frame(height: 1) }

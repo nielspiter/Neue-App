@@ -18,8 +18,15 @@ struct CheckResultView: View {
     /// Schließen; `true` = danach die Akte zeigen.
     let onDone: (Bool) -> Void
 
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @State private var saved: HealthCheck?
+    @State private var isGrown = false
+    @State private var showPhoto = false
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var species: Species { pet?.species ?? Species(raw: analysis.speciesSeen) }
     private var floor: Urgency {
         Triage.floor(session: session, species: species, ageGroup: pet?.ageGroup ?? .adult)
@@ -29,18 +36,14 @@ struct CheckResultView: View {
     private var isPoor: Bool { analysis.photoQuality == "poor" }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if analysis.isUsable { content } else { notRecognized }
-            }
-            .background(Palette.page.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(false) }
-                }
-            }
+        Group {
+            if analysis.isUsable { content } else { notRecognized }
         }
+        .paper()
+        .overlay(alignment: .topLeading) {
+            CloseButton { onDone(false) }.padding(.leading, 16).padding(.top, 8)
+        }
+        .fullScreenCover(isPresented: $showPhoto) { WholePhoto(image: images[0]) { showPhoto = false } }
         // Ein unklares Foto landet nur auf Wunsch in der Akte, sonst sofort, damit nichts verloren geht.
         .onAppear { if !isPoor { save() } }
     }
@@ -59,82 +62,138 @@ struct CheckResultView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(24)
+            .padding(.top, 48)
         }
         .bottomAction { Button(T("result.retake"), action: onRetake).buttonStyle(.primary) }
     }
 
     private var content: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                photo
-                VStack(alignment: .leading, spacing: 26) {
-                    verdict
-                    if level == .emergency { EmergencyActions() }
-                    if isPoor { poorPhoto }
-                    seen
-                    todo
-                    if !analysis.warningSigns.isEmpty {
-                        TextSection(title: T("result.warning"), tint: Palette.alarm) { Sentences(items: analysis.warningSigns) }
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        photo(diameter: isLarge || level == .emergency ? 200 : min(324, geo.size.height * 0.52, geo.size.width * 0.83))
+                        VStack(alignment: .leading, spacing: 16) {
+                            verdict
+                            if level == .emergency { EmergencyActions() }
+                            if isPoor { poorPhoto }
+                            if !analysis.warningSigns.isEmpty {
+                                TextSection(title: T("result.warning"), tint: Palette.alarm) {
+                                    Text(analysis.warningSigns.map(\.sentence).joined(separator: " ")).font(AppFont.body).foregroundStyle(Palette.ink)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
+                                Button {
+                                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("more", anchor: .top) }
+                                } label: { LinkRow(title: T("result.more")) }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 14)
+                        details
+                            .padding(.horizontal, 24)
+                            .padding(.top, 26)
                     }
-                    if let previous { CompareView(previous: previous, image: images[0], level: level) }
-                    BodyScale(score: analysis.bodyCondition.valid(for: species), summary: analysis.bodyCondition.summary)
-                    if !analysis.possibleCauses.isEmpty { CausesView(causes: analysis.possibleCauses) }
-                    if !analysis.vetQuestions.isEmpty { forTheVet }
-                    if let saved { FollowUpLine(check: saved) }
-                    small
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 24)
             }
-            .padding(.bottom, 24)
         }
-        .bottomAction {
-            if isPoor {
-                Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
-                Button(T("result.poor.keep")) {
-                    save()
-                    onDone(true)
-                }
-                .buttonStyle(QuietButtonStyle())
-            } else {
-                Button(T("result.done")) { onDone(true) }.buttonStyle(.primary)
+        .bottomAction { actions }
+    }
+
+    /// Alles Weitere: was zu tun ist, was zu sehen war, Vergleich, Ursachen, Fragen, Kontrollfoto.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            todo
+            if !analysis.observations.isEmpty {
+                TextSection(title: T("result.seen")) { Sentences(items: analysis.observations) }
             }
+            if let previous { CompareView(previous: previous, image: images[0], level: level) }
+            BodyScale(score: analysis.bodyCondition.valid(for: species), summary: analysis.bodyCondition.summary)
+            VStack(alignment: .leading, spacing: 26) {
+                if !analysis.possibleCauses.isEmpty { CausesView(causes: analysis.possibleCauses) }
+                if !analysis.vetQuestions.isEmpty { forTheVet }
+            }
+            // Platz für den Schließen-Knopf, der oben stehen bleibt.
+            .padding(.top, 34)
+            .id("more")
+            if let saved { FollowUpLine(check: saved) }
+            small
+            if isLarge, !isPoor, level == .soon || level == .today { recordButton.buttonStyle(QuietButtonStyle()) }
         }
     }
+
+    @ViewBuilder
+    private var actions: some View {
+        if isPoor {
+            Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("result.poor.keep")) {
+                save()
+                onDone(true)
+            }
+            .buttonStyle(QuietButtonStyle())
+        } else if level == .soon || level == .today {
+            if let url = Contact.phoneURL(vetPhone) {
+                Button { openURL(url) } label: { Label(T("result.call"), systemImage: "phone") }.buttonStyle(.primary)
+            } else {
+                Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
+            }
+            if !isLarge { recordButton.buttonStyle(QuietButtonStyle()) }
+        } else {
+            recordButton.buttonStyle(.primary)
+        }
+    }
+
+    private var recordButton: some View { Button(T("result.done")) { onDone(true) } }
 
     // MARK: Teile
 
-    private var photo: some View {
-        Color.clear
-            .frame(height: 260)
-            .overlay { Image(uiImage: images[0]).resizable().scaledToFill() }
-            .clipped()
-            .accessibilityHidden(true)
+    /// Das Foto im Ring der Dringlichkeit, läuft etwas über den rechten Rand. Antippen zeigt es ganz.
+    private func photo(diameter: CGFloat) -> some View {
+        Button { showPhoto = true } label: {
+            SpotPhoto(image: images[0], color: level.color, diameter: diameter, width: 7)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("result.photo"))
+        .scaleEffect(isGrown || reduceMotion ? 1 : 0.35)
+        .opacity(isGrown ? 1 : 0)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .offset(x: isLarge ? -16 : 23)
+        .padding(.top, 4)
+        .onAppear { withAnimation(.easeOut(duration: 0.45)) { isGrown = true } }
     }
 
     private var verdict: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(caption).font(AppFont.small).foregroundStyle(Palette.muted)
-                DotLine(level: level, text: level.title, font: AppFont.title)
+                Text(level.title).font(AppFont.text(.largeTitle, .semibold)).foregroundStyle(Palette.ink)
+                    .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             }
-            UrgencyScale(level: level)
-            if !analysis.urgencyReason.isEmpty, !Triage.raisedByAnswers(analysis: analysis, floor: floor) {
-                Text(analysis.urgencyReason).font(AppFont.body).foregroundStyle(Palette.ink)
-            }
+            Text(finding).font(AppFont.body).foregroundStyle(Palette.ink)
             if Triage.raisedByAnswers(analysis: analysis, floor: floor) {
                 Text(T("result.raised")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
-            Text(certainty).font(AppFont.small).foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var caption: String {
-        let place = Spots.name(area: area, side: session.side, point: session.spot, species: species)
-        return pet.map { "\($0.displayName) · \(place)" } ?? place
+    /// Befund und wie sicher er ist: „Gerötete Stelle an der Lefze. Schmerz zeigt ein Foto nicht.“
+    private var finding: String {
+        let reason = analysis.confidenceReason ?? ""
+        return analysis.headline.sentence + " " + (reason.isEmpty ? certainty : reason.sentence)
     }
+
+    private var caption: String {
+        return pet.map { "\($0.displayName), \(place)" } ?? place
+    }
+
+    private var place: String { Spots.name(area: area, side: session.side, point: session.spot, photo: session.photoSpot, species: species) }
 
     /// Wie sicher die Einschätzung ist, als Satz.
     private var certainty: String {
@@ -144,8 +203,7 @@ struct CheckResultView: View {
         case .medium: key = "sure.medium"
         default: key = "sure.low"
         }
-        let reason = analysis.confidenceReason ?? ""
-        return reason.isEmpty ? T(key) : T(key) + " " + reason
+        return T(key)
     }
 
     private var poorPhoto: some View {
@@ -157,17 +215,16 @@ struct CheckResultView: View {
         }
     }
 
-    private var seen: some View {
-        TextSection(title: T("result.seen")) {
-            Sentences(items: [analysis.headline.sentence] + analysis.observations)
+    private var todo: some View {
+        TextSection(title: level == .watch ? T("result.care") : T("result.now")) {
+            Sentences(items: [reason, level.advice].filter { !$0.isEmpty } + analysis.untilVet)
+            Text(certainty).font(AppFont.small).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var todo: some View {
-        TextSection(title: level == .watch ? T("result.care") : T("result.now")) {
-            Sentences(items: [level.advice] + analysis.untilVet)
-        }
-    }
+    /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.
+    private var reason: String { Triage.raisedByAnswers(analysis: analysis, floor: floor) ? "" : analysis.urgencyReason }
 
     private var forTheVet: some View {
         TextSection(title: T("result.vet")) {
@@ -182,12 +239,12 @@ struct CheckResultView: View {
             Hairline().padding(.bottom, 6)
             if !isPoor, !analysis.note.isEmpty || analysis.photoQuality != "good" {
                 Text(analysis.note.isEmpty ? T("result.photoLimited") : analysis.note)
-                    .font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+                    .font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             VetDisclaimer()
             if isDemo {
-                Text(T("result.demo")).font(AppFont.rounded(.footnote, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("result.demo")).font(AppFont.text(.footnote, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             SourceLink(title: T("result.reportError"), url: AppRecipe.supportURL)
@@ -196,7 +253,7 @@ struct CheckResultView: View {
 
     private var shareText: String {
         var lines = [T("share.title", pet?.displayName ?? T("pet.yours"),
-                       Spots.name(area: area, side: session.side, point: session.spot, species: species), Dates.medium(.now))]
+                       place, Dates.medium(.now))]
         lines.append(level.title)
         lines.append(analysis.headline)
         lines += analysis.observations.map { "– " + $0 }
@@ -244,6 +301,20 @@ extension String {
     }
 }
 
+/// Das ganze Foto, ohne Kreis.
+struct WholePhoto: View {
+    let image: UIImage
+    let onClose: () -> Void
+
+    var body: some View {
+        Image(uiImage: image).resizable().scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.page.ignoresSafeArea())
+            .overlay(alignment: .topLeading) { CloseButton(action: onClose).padding(.leading, 16).padding(.top, 8) }
+            .accessibilityLabel(T("result.photo"))
+    }
+}
+
 /// Vorher und jetzt nebeneinander, darunter ein Satz.
 struct CompareView: View {
     let previous: HealthCheck
@@ -276,7 +347,7 @@ struct CompareView: View {
                 .accessibilityHidden(true)
             // „Gestern“, „Heute“: steht allein als Bildunterschrift.
             Text(title.prefix(1).uppercased() + title.dropFirst()).font(AppFont.small).foregroundStyle(Palette.muted)
-            DotLine(level: level, text: level.short, font: AppFont.rounded(.subheadline, .semibold))
+            DotLine(level: level, text: level.short, font: AppFont.text(.subheadline, .semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -304,7 +375,7 @@ struct CausesView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(T("result.causes.note")).font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+            Text(T("result.causes.note")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -331,7 +402,7 @@ struct BodyScale: View {
                                 .fill((4...5).contains(value) ? Urgency.watch.color : Palette.line)
                                 .frame(width: (4...5).contains(value) ? 6 : 3, height: 22)
                             Text(verbatim: "\(value)")
-                                .font(AppFont.rounded(.footnote, value == score ? .bold : .regular)).monospacedDigit()
+                                .font(AppFont.text(.footnote, value == score ? .bold : .regular)).monospacedDigit()
                                 .foregroundStyle(value == score ? Palette.ink : Palette.muted)
                                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         }
@@ -351,6 +422,16 @@ struct BodyScale: View {
 }
 
 enum BodyScore {
+    /// Ein Wort für die Zeile in der Akte: „gut“, „zu dünn“.
+    static func short(_ score: Int) -> String {
+        switch score {
+        case ..<4: return T("body.thin.short")
+        case 4...5: return T("body.ideal.short")
+        case 6...7: return T("body.over.short")
+        default: return T("body.obese.short")
+        }
+    }
+
     static func label(_ score: Int) -> String {
         switch score {
         case ..<1: return ""

@@ -1,5 +1,5 @@
 """App-Symbol von Pfotencheck: der Hund aus der App als Körperlinie, Kopf groß im Bild, mit dem Punkt an einer Stelle.
-Die Punkte stammen aus tools/koerperlinien.py (Hund). Aufruf: python3 scripts/make_icon.py <icon.png> 1467C8 1467C8 Apps/Pfotencheck/icon_motif.py"""
+Zeigt noch das frühere gezeichnete Motiv (siehe APP.md, Offene Punkte). Aufruf: python3 scripts/make_icon.py <icon.png> 1467C8 1467C8 Apps/Pfotencheck/icon_motif.py"""
 import math
 
 from PIL import Image, ImageDraw

@@ -2,63 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Vier Stufen nebeneinander, die aktuelle gefüllt. Bei großer Schrift stehen die Wörter untereinander.
-struct UrgencyScale: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let level: Urgency
-
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Urgency.allCases, id: \.self) { step in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Circle().fill(step == level ? step.color : Palette.line).frame(width: 14, height: 14)
-                            word(step)
-                        }
-                    }
-                }
-            } else {
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(Urgency.allCases, id: \.self) { step in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Capsule().fill(step == level ? step.color : Palette.line).frame(height: 6)
-                            word(step)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("urgency.a11y", level.title))
-    }
-
-    private func word(_ step: Urgency) -> some View {
-        Text(step.short)
-            .font(AppFont.rounded(.footnote, step == level ? .bold : .regular))
-            .foregroundStyle(step == level ? Palette.ink : Palette.muted)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-    }
-}
-
-/// Foto eines Checks; ohne Foto der Punkt der Stufe auf dem zarten Blau.
+/// Foto eines Checks im Ring seiner Dringlichkeit; erledigt grau. Ohne Foto der Punkt der Stufe.
 struct CheckThumb: View {
     let check: HealthCheck
-    var size: CGFloat = 68
+    var size: CGFloat = 60
 
     var body: some View {
-        Group {
-            if let data = check.photo, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Palette.field.overlay { UrgencyDot(level: check.urgency) }
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityHidden(true)
+        SpotPhoto(image: PictureCache.photo(check), color: check.isOpen ? check.urgency.color : Palette.done, diameter: size, width: 3)
     }
 }
 
@@ -66,68 +16,123 @@ struct CheckThumb: View {
 struct VetDisclaimer: View {
     var body: some View {
         Text(T("disclaimer.vet"))
-            .font(AppFont.rounded(.footnote))
+            .font(AppFont.text(.footnote))
             .foregroundStyle(Palette.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Die Namen der Tiere als große Überschrift; der gewählte dunkel, die anderen blass.
-struct PetTabs: View {
+/// Ein Tier: nichts. Zwei Tiere: das andere als Kapsel. Ab drei: ein Menü.
+struct PetSwitch: View {
     let pets: [Pet]
     let selected: UUID?
     let onSelect: (Pet) -> Void
     var onAdd: (() -> Void)?
+    /// Fläche der Kapsel: auf dem Feld weiß, auf der weißen Seite grau.
+    var tint: Color = Palette.page
+
+    private var others: [Pet] { pets.filter { $0.id != selected } }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .firstTextBaseline, spacing: 18) {
-                ForEach(pets) { pet in
-                    let isOn = pet.id == selected
-                    Button {
-                        Haptics.tick()
-                        onSelect(pet)
-                    } label: {
-                        Text(pet.displayName)
-                            .font(AppFont.rounded(.largeTitle, .bold))
-                            .foregroundStyle(isOn ? Palette.ink : Palette.muted.opacity(0.75))
-                            .lineLimit(1)
-                            .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? [.isSelected, .isHeader] : [])
+        if others.count > 1 {
+            Menu {
+                ForEach(others) { pet in
+                    Button(pet.displayName) { choose(pet) }
                 }
-                if let onAdd {
-                    Button(action: onAdd) {
-                        Image(systemName: "plus")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(Palette.action)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                if let onAdd { Button(action: onAdd) { Label(T("pet.add"), systemImage: "plus") } }
+            } label: {
+                HStack(spacing: 6) {
+                    HStack(spacing: -10) {
+                        ForEach(Array(others.prefix(2))) { PetFace(pet: $0, diameter: 36) }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("pet.add"))
-                    .accessibilityIdentifier("pet.add")
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                }
+                .padding(.leading, 4)
+                .padding(.trailing, 14)
+                .frame(minHeight: 44)
+                .background(tint, in: Capsule())
+            }
+            .accessibilityLabel(T("profile.pets"))
+        } else if let other = others.first {
+            Button { choose(other) } label: {
+                HStack(spacing: 8) {
+                    PetFace(pet: other, diameter: 36)
+                    Text(other.displayName).font(AppFont.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                }
+                .padding(.leading, 4)
+                .padding(.trailing, 16)
+                .frame(minHeight: 44)
+                .background(tint, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } else if let onAdd {
+            Button(action: onAdd) {
+                Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(Palette.page, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("pet.add"))
+            .accessibilityIdentifier("pet.add")
+        }
+    }
+
+    private func choose(_ pet: Pet) {
+        Haptics.tick()
+        onSelect(pet)
+    }
+}
+
+/// Kopf von Start und Akte: der Name groß, das andere Tier rechts.
+struct PetHeader: View {
+    let pet: Pet
+    let pets: [Pet]
+    var detail = ""
+    let onSelect: (Pet) -> Void
+    var onAdd: (() -> Void)?
+    var tint: Color = Palette.page
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(pet.displayName).font(AppFont.text(.title, .semibold)).foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(minHeight: 44)
+                    .accessibilityAddTraits(.isHeader)
+                if !detail.isEmpty {
+                    Text(detail).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 24)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Spacer(minLength: 0)
+            PetSwitch(pets: pets, selected: pet.id, onSelect: onSelect, onAdd: onAdd, tint: tint)
         }
-        // Namen sind Überschriften: ab hier bricht oder verschluckt größere Schrift nur noch Buchstaben.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.leading, 24)
+        .padding(.trailing, 14)
     }
 }
 
 extension Pet {
     var displayName: String { name.isEmpty ? T("species.\(speciesRaw)") : name }
 
-    /// Punkte aller Stellen auf der Körperlinie, eine je Stelle.
-    func marks(_ groups: [SpotGroup]) -> [BodyMark] {
-        groups.filter { $0.latest.area != .figure }.map { group in
-            let check = group.relevant
-            let point = check.spot ?? Spots.anchor(check.area, species)
-            let name = Spots.name(area: check.area, side: check.side, point: check.spot, species: species)
-            return BodyMark(id: group.id.uuidString, point: point, kind: .finding(group.urgency), label: "\(name), \(group.urgency.short)")
-        }
+    /// Angetippter Punkt mit der Kennung des heutigen Fotos.
+    func spot(at point: PhotoPoint) -> PhotoSpot? {
+        anchors.map { PhotoSpot(point, portrait: portraitID, anchors: $0) }
+    }
+
+    /// Name samt „Hund, erwachsen“.
+    var kind: String { "\(T("species.\(speciesRaw)")), \(T("age.\(ageGroupRaw)").lowercased(with: AppLang.locale))" }
+}
+
+extension SpotGroup {
+    var ringColor: Color { isOpen ? urgency.color : Palette.done }
+
+    /// Stand als kurzer Satz.
+    var state: String {
+        if isOpen { return urgency.title }
+        return latest.vetVisited ? T("next.vet.done") : T("history.done")
     }
 }
 
@@ -141,7 +146,7 @@ struct EmergencyActions: View {
         VStack(spacing: 10) {
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: {
-                    Text(vetName.isEmpty ? T("emergency.callVet") : T("emergency.callNamed", vetName))
+                    Label(vetName.isEmpty ? T("emergency.callVet") : T("emergency.callNamed", vetName), systemImage: "phone")
                 }
                 .buttonStyle(AlarmButtonStyle())
                 Button { openURL(Contact.emergencyMapURL) } label: { Text(T("emergency.find")) }
@@ -190,7 +195,7 @@ struct SourceLink: View {
 
     var body: some View {
         Link(destination: url) {
-            Text(title).underline().font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+            Text(title).underline().font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.leading)
                 .frame(minHeight: 44, alignment: .leading)
         }

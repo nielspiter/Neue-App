@@ -128,13 +128,13 @@ struct FoodCheckView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 TextField(T("food.typed"), text: $typed, axis: .vertical)
-                    .font(AppFont.rounded(.title3))
+                    .font(AppFont.text(.title3))
                     .focused($typing)
                     .lineLimit(1...4)
                     .padding(.vertical, 12)
                     .overlay(alignment: .bottom) { Rectangle().fill(typing ? Palette.action : Palette.muted).frame(height: typing ? 2 : 1) }
                     .accessibilityIdentifier("food.typed")
-                Text(T("food.sub")).font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+                Text(T("food.sub")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Toggle(isOn: $ateAlready) {
@@ -155,7 +155,7 @@ struct FoodCheckView: View {
                 if let product = result?.product, !product.isEmpty {
                     Text(product).font(AppFont.small).foregroundStyle(Palette.muted)
                 }
-                DotLine(level: verdict.level.dot, text: verdict.level.title, font: AppFont.rounded(.title2, .bold))
+                DotLine(level: verdict.level.dot, text: verdict.level.title, font: AppFont.text(.title2, .semibold))
                     .accessibilityAddTraits(.isHeader)
                 if let summary = result?.summary, !summary.isEmpty, verdict.listHits.isEmpty || result?.verdict == "dangerous" {
                     Text(summary).font(AppFont.body).foregroundStyle(Palette.ink)
@@ -177,7 +177,7 @@ struct FoodCheckView: View {
                 Text(note).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
             if isDemo, result != nil {
-                Text(T("result.demo")).font(AppFont.rounded(.footnote, .semibold)).foregroundStyle(Palette.ink)
+                Text(T("result.demo")).font(AppFont.text(.footnote, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

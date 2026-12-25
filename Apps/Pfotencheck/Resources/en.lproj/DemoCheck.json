@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "The patch is small, dry and not open. If it stays, have it looked at in the next few days.",
-  "headline": "Red, slightly flaky patch on the flank",
+  "urgency_reason": "The spot is small and not open. If it stays, a vet should look at it in the next few days.",
+  "headline": "Red spot on the lip",
   "observations": [
-    "A pink patch about the size of a coin with short, thin fur.",
-    "Fine pale flakes at the edge, nothing open or wet.",
-    "No swelling visible."
+    "Small red spot on the edge of the lip.",
+    "It isn’t open and isn’t bleeding.",
+    "No clear swelling visible."
   ],
   "possible_causes": [
     {
-      "name": "Skin irritated by scratching or licking",
+      "name": "Small injury",
       "likelihood": "likely",
-      "explanation": "Often follows itching, for example from fleas or dry skin."
+      "explanation": "For example from a stick, a bone or a toy."
     },
     {
-      "name": "Allergy",
+      "name": "Irritated lining of the mouth",
       "likelihood": "possible",
-      "explanation": "Food or surroundings can irritate the skin in single spots."
+      "explanation": "Food, bowls or plants can irritate the lip."
     },
     {
-      "name": "Fungi or bacteria",
+      "name": "Inflammation from tartar",
       "likelihood": "less_likely",
-      "explanation": "Looks similar but can only be confirmed at the vet’s."
+      "explanation": "Diseased teeth can inflame the tissue next to them."
     }
   ],
   "warning_signs": [
-    "The patch becomes wet, oozes pus or smells.",
-    "It grows quickly or new ones appear.",
-    "Your dog licks constantly or seems listless."
+    "The spot oozes pus, bleeds or grows quickly.",
+    "Your dog stops eating."
   ],
   "until_vet": [
-    "Prevent licking and scratching, for example with a body suit or cone.",
-    "Keep the patch clean and dry and don’t put anything on it."
+    "Give soft food and leave out sticks and hard chews.",
+    "Don’t put anything on it and don’t press on it."
   ],
   "vet_questions": [
-    "How long has the patch been there, and does he scratch more often?",
-    "Has there been new food, a new shampoo or long grass?",
-    "Does it make sense to test the skin?"
+    "How long has the spot been there?",
+    "Do the teeth need checking?",
+    "Could food or a toy be the cause?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "A photo doesn’t show itching or pain."
+  "confidence_reason": "A photo doesn’t show pain."
 }

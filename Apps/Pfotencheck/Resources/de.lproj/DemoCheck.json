@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "Die Stelle ist klein, trocken und nicht offen. Bleibt sie, sollte sie sich in den nächsten Tagen jemand ansehen.",
-  "headline": "Gerötete, leicht schuppige Stelle an der Flanke",
+  "urgency_reason": "Die Stelle ist klein und nicht offen. Bleibt sie, sollte sie in den nächsten Tagen eine Praxis ansehen.",
+  "headline": "Gerötete Stelle an der Lefze",
   "observations": [
-    "Etwa münzgroße, rosa gerötete Stelle mit kurzem, dünnem Fell.",
-    "Am Rand feine helle Schuppen, nichts ist offen oder nass.",
-    "Keine Schwellung zu sehen."
+    "Kleine rote Stelle am Rand der Lefze.",
+    "Sie ist nicht offen und blutet nicht.",
+    "Keine deutliche Schwellung zu sehen."
   ],
   "possible_causes": [
     {
-      "name": "Gereizte Haut durch Kratzen oder Lecken",
+      "name": "Kleine Verletzung",
       "likelihood": "likely",
-      "explanation": "Kommt oft nach Juckreiz vor, zum Beispiel durch Flöhe oder trockene Haut."
+      "explanation": "Zum Beispiel durch ein Stöckchen, einen Knochen oder Spielzeug."
     },
     {
-      "name": "Allergie",
+      "name": "Gereizte Schleimhaut",
       "likelihood": "possible",
-      "explanation": "Futter oder Umwelt können die Haut an einzelnen Stellen reizen."
+      "explanation": "Futter, Näpfe oder Pflanzen können die Lefze reizen."
     },
     {
-      "name": "Pilze oder Bakterien",
+      "name": "Entzündung durch Zahnstein",
       "likelihood": "less_likely",
-      "explanation": "Sieht ähnlich aus, lässt sich aber nur in der Praxis sicher feststellen."
+      "explanation": "Kranke Zähne können das Gewebe daneben mit entzünden."
     }
   ],
   "warning_signs": [
-    "Die Stelle wird nass, eitert oder riecht.",
-    "Sie wird schnell größer oder es kommen neue dazu.",
-    "Dein Hund leckt ununterbrochen oder wirkt matt."
+    "Die Stelle eitert, blutet oder wächst schnell.",
+    "Dein Hund frisst nicht mehr."
   ],
   "until_vet": [
-    "Verhindere Lecken und Kratzen, zum Beispiel mit einem Body oder Halskragen.",
-    "Halte die Stelle sauber und trocken und trage nichts auf."
+    "Gib weiches Futter und lass Stöckchen und harte Kauartikel weg.",
+    "Trage nichts auf und drücke nicht an der Stelle."
   ],
   "vet_questions": [
-    "Seit wann ist die Stelle da, und kratzt er sich öfter?",
-    "Gab es neues Futter, ein neues Shampoo oder hohes Gras?",
-    "Ist eine Untersuchung der Haut sinnvoll?"
+    "Seit wann ist die Stelle da?",
+    "Müssen die Zähne untersucht werden?",
+    "Hängt es mit Futter oder Spielzeug zusammen?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "Juckreiz und Schmerz zeigt ein Foto nicht."
+  "confidence_reason": "Schmerz zeigt ein Foto nicht."
 }

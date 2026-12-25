@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Tiere, eigene Tierarztpraxis, Erinnerungen, Sprache, dazu die gemeinsamen Einstellungen.
+/// Profil: Tiere als runde Fotos, eigene Tierarztpraxis, Erinnerungen, Sprache; Abo, Daten und Rechtliches liegen eine Ebene tiefer.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -19,15 +19,51 @@ struct ProfileScreen: View {
     @State private var showAdd = false
     @State private var showVet = false
     @State private var refused = false
+    @State private var path: [Page] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    enum Page: Hashable { case data, badges }
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: { PetStore.deleteEverything(context: context, badges: badges) }) {
-                petSection
-                careSection
-                languageSection
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tab.profile")).font(AppFont.text(.title, .semibold)).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 12)
+                        .padding(.bottom, 18)
+                    animals
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button(T("pet.add")) { showAdd = true }
+                            .buttonStyle(QuietButtonStyle())
+                            .accessibilityIdentifier("pet.add")
+                            .padding(.vertical, 8)
+                        Button { showVet = true } label: {
+                            LinkRow(title: vetName.isEmpty ? T("vet.title") : vetName, detail: vetPhone.isEmpty ? T("vet.none") : vetPhone, minHeight: 58)
+                        }
+                        .buttonStyle(.plain)
+                        care
+                        languageRow
+                        NavigationLink(value: Page.data) { LinkRow(title: T("profile.data"), minHeight: 58) }.buttonStyle(.plain)
+                        Hairline()
+                    }
+                    .padding(.horizontal, 24)
+                }
+                .padding(.bottom, 28)
             }
-            .navigationTitle(T("tab.profile"))
+            .paper()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .badges: BadgePage()
+                case .data: settings
+                }
+            }
+            .onAppear {
+                // Bildschirmfoto (`-shotScrollTo subscription`): Abo-Block eine Ebene tiefer.
+                if UserDefaults.standard.string(forKey: "shotScrollTo") != nil, path.isEmpty { path = [.data] }
+            }
             .sheet(item: $editing) { PetEditor(pet: $0) }
             .sheet(isPresented: $showAdd) { PetEditor(pet: nil) }
             .sheet(isPresented: $showVet) { VetContactEditor() }
@@ -54,64 +90,106 @@ struct ProfileScreen: View {
         }
     }
 
-    private var petSection: some View {
-        Section {
-            ForEach(pets) { pet in
-                Button { editing = pet } label: {
-                    HStack(spacing: 14) {
-                        BodyFigure(species: pet.species, coat: pet.coat).frame(width: 58)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(pet.displayName).font(AppFont.strong).foregroundStyle(Palette.ink)
-                            Text("\(T("species.\(pet.speciesRaw)")), \(T("age.\(pet.ageGroupRaw)"))")
-                                .font(AppFont.small).foregroundStyle(Palette.muted)
-                        }
-                    }
-                }
-                .swipeActions {
-                    // Erst fragen: Mit dem Tier geht seine ganze Akte.
-                    Button(T("pet.delete.short")) { deleting = pet }.tint(Palette.alarm)
-                }
+    private var settings: some View {
+        CoreSettingsView(appSectionFirst: false, onDeleteAllData: { PetStore.deleteEverything(context: context, badges: badges) }) {
+            Section { NavigationLink(value: Page.badges) { Text(T("progress.badges")) } }
+        }
+        .navigationTitle(T("profile.data"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    // MARK: Tiere
+
+    @ViewBuilder
+    private var animals: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 22) {
+                ForEach(pets) { animal($0, diameter: 164, alignment: .leading) }
             }
-            Button(T("pet.add")) { showAdd = true }
-        } header: {
-            Text(T("profile.pets"))
+            .padding(.horizontal, 24)
+        } else if pets.count > 2 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 17) {
+                    ForEach(pets) { animal($0, diameter: 140, alignment: .center).frame(width: 140) }
+                }
+                .padding(.horizontal, 24)
+            }
+        } else {
+            HStack(alignment: .top, spacing: 17) {
+                ForEach(pets) { animal($0, diameter: 156, alignment: .center).frame(maxWidth: 170) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
         }
     }
 
-    private var careSection: some View {
-        Section {
-            Button { showVet = true } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(vetName.isEmpty ? T("vet.title") : vetName).foregroundStyle(Palette.ink)
-                    Text(vetPhone.isEmpty ? T("vet.none") : vetPhone).font(AppFont.small).foregroundStyle(Palette.muted)
-                }
+    private func animal(_ pet: Pet, diameter: CGFloat, alignment: HorizontalAlignment) -> some View {
+        Button { editing = pet } label: {
+            VStack(alignment: alignment, spacing: 2) {
+                PetFace(pet: pet, diameter: diameter).padding(.bottom, 6)
+                Text(pet.displayName).font(AppFont.strong).foregroundStyle(Palette.ink)
+                Text(pet.kind).font(AppFont.small).foregroundStyle(Palette.muted)
             }
+            .multilineTextAlignment(alignment == .leading ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("pet.edit"))
+        // Erst fragen: Mit dem Tier geht seine ganze Akte.
+        .contextMenu {
+            Button(T("pet.edit")) { editing = pet }
+            Button(T("pet.delete.short"), role: .destructive) { deleting = pet }
+        }
+    }
+
+    // MARK: Erinnerungen und Sprache
+
+    private var care: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            Text(T("profile.reminders")).font(AppFont.section).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 20)
+                .padding(.bottom, 4)
             reminder(T("profile.reminder"), isOn: $weekly)
+            Hairline()
             reminder(T("profile.reminder.monthly"), isOn: $monthly)
-            reminder(T("profile.reminder.checkup"), isOn: $checkup)
-            NavigationLink { BadgePage() } label: { Text(T("progress.badges")) }
-        } header: {
-            Text(T("profile.care"))
-        } footer: {
-            Text(T("profile.care.footer"))
+            Hairline()
+            reminder(checkupTitle, isOn: $checkup)
+            Text(T("profile.care.footer")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 16)
         }
     }
 
-    private var languageSection: some View {
-        Section {
+    /// „Vorsorge, nächste im Dezember“: der früheste Termin aller Tiere.
+    private var checkupTitle: String {
+        let next = pets.compactMap { Triage.nextCheckup(last: $0.lastCheckup, ageGroup: $0.ageGroup) }.filter { $0 > .now }.min()
+        return next.map { T("profile.reminder.checkup.next", Dates.monthName($0)) } ?? T("profile.reminder.checkup")
+    }
+
+    private var languageRow: some View {
+        Menu {
             Picker(T("profile.language"), selection: $language) {
                 Text(T("profile.language.device")).tag("")
                 ForEach(AppLang.codes, id: \.self) { code in
                     Text(verbatim: AppLang.nativeName(code)).tag(code)
                 }
             }
-            .accessibilityIdentifier("profile.language")
+        } label: {
+            LinkRow(title: T("profile.language"), value: AppLang.nativeName(AppLang.current), minHeight: 58)
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.language")
     }
 
     /// Schalter, der erst beim Einschalten um Erlaubnis fragt und bei einem Nein ehrlich wieder ausgeht.
     private func reminder(_ title: String, isOn: Binding<Bool>) -> some View {
-        Toggle(title, isOn: Binding(get: { isOn.wrappedValue }, set: { on in
+        Toggle(isOn: Binding(get: { isOn.wrappedValue }, set: { on in
             isOn.wrappedValue = on
             Task { @MainActor in
                 if on {
@@ -123,7 +201,13 @@ struct ProfileScreen: View {
                 }
                 CareReminders.refresh(context)
             }
-        }))
+        })) {
+            Text(title).font(AppFont.text(.body, .medium)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(Palette.dynamic(0x1467C8, 0x3B82D6))
+        .padding(.vertical, 8)
+        .frame(minHeight: 52)
     }
 }
 
@@ -138,7 +222,7 @@ struct BadgePage: View {
                 Text(badge.title).font(AppFont.strong).foregroundStyle(date == nil ? Palette.muted : Palette.ink)
                 Text(badge.detail).font(AppFont.small).foregroundStyle(Palette.muted)
                 Text(date.map { T("badge.since", Dates.medium($0)) } ?? T("badge.open"))
-                    .font(AppFont.rounded(.footnote, .semibold)).foregroundStyle(date == nil ? Palette.muted : Palette.action)
+                    .font(AppFont.text(.footnote, .semibold)).foregroundStyle(date == nil ? Palette.muted : Palette.action)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)

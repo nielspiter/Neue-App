@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "La zona è piccola, asciutta e non aperta. Se resta, falla vedere nei prossimi giorni.",
-  "headline": "Zona arrossata e un po’ squamosa sul fianco",
+  "urgency_reason": "La zona è piccola e non aperta. Se resta, conviene farla vedere al veterinario nei prossimi giorni.",
+  "headline": "Zona arrossata sul labbro",
   "observations": [
-    "Zona rosata grande come una moneta, con pelo corto e rado.",
-    "Squame sottili e chiare sul bordo, niente di aperto o umido.",
-    "Nessun gonfiore visibile."
+    "Piccola zona rossa sul bordo del labbro.",
+    "Non è aperta e non sanguina.",
+    "Nessun gonfiore evidente."
   ],
   "possible_causes": [
     {
-      "name": "Pelle irritata da graffi o leccamenti",
+      "name": "Piccola ferita",
       "likelihood": "likely",
-      "explanation": "Spesso segue il prurito, per esempio per pulci o pelle secca."
+      "explanation": "Per esempio per un bastoncino, un osso o un giocattolo."
     },
     {
-      "name": "Allergia",
+      "name": "Mucosa irritata",
       "likelihood": "possible",
-      "explanation": "Cibo o ambiente possono irritare la pelle in singoli punti."
+      "explanation": "Cibo, ciotole o piante possono irritare il labbro."
     },
     {
-      "name": "Funghi o batteri",
+      "name": "Infiammazione da tartaro",
       "likelihood": "less_likely",
-      "explanation": "L’aspetto è simile, ma solo il veterinario può confermarlo."
+      "explanation": "I denti malati possono infiammare il tessuto vicino."
     }
   ],
   "warning_signs": [
-    "La zona diventa umida, fa pus o ha cattivo odore.",
-    "Si allarga in fretta o ne compaiono altre.",
-    "Il cane si lecca di continuo o sembra abbattuto."
+    "La zona fa pus, sanguina o cresce in fretta.",
+    "Il tuo cane non mangia più."
   ],
   "until_vet": [
-    "Evita che si lecchi o si gratti, per esempio con un body o un collare.",
-    "Tieni la zona pulita e asciutta e non applicare nulla."
+    "Dai cibo morbido ed evita bastoncini e masticativi duri.",
+    "Non applicare nulla e non premere sulla zona."
   ],
   "vet_questions": [
-    "Da quando c’è la zona e si gratta più spesso?",
-    "C’è stato cibo nuovo, uno shampoo nuovo o erba alta?",
-    "Ha senso un esame della pelle?"
+    "Da quanto tempo c’è?",
+    "Bisogna controllare i denti?",
+    "Può dipendere dal cibo o da un giocattolo?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "Una foto non mostra prurito né dolore."
+  "confidence_reason": "Una foto non mostra il dolore."
 }

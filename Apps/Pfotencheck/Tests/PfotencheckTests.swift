@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import Vision
 @testable import Pfotencheck
 
 final class PfotencheckTests: XCTestCase {
@@ -44,8 +45,18 @@ final class PfotencheckTests: XCTestCase {
         return check
     }
 
-    private func spot(_ area: BodyArea, _ side: BodySide? = nil, _ point: CGPoint? = nil, after: UUID? = nil) -> SpotKey {
-        SpotKey(id: UUID(), followUpOf: after, area: area, side: side, point: point)
+    private func spot(_ area: BodyArea, _ side: BodySide? = nil, _ point: CGPoint? = nil, photo: PhotoSpot? = nil, after: UUID? = nil) -> SpotKey {
+        SpotKey(id: UUID(), followUpOf: after, area: area, side: side, point: point, photo: photo)
+    }
+
+    private func tapped(_ x: Double, _ y: Double, on portrait: String = "A") -> PhotoSpot {
+        PhotoSpot(PhotoPoint(x: x, y: y), portrait: portrait, anchors: DemoPet.dogAnchors)
+    }
+
+    private func bello() throws -> Pet {
+        let pet = Pet(name: "Bello", species: .dog, ageGroup: .adult)
+        pet.apply(try XCTUnwrap(DemoPet.portrait(.dog)))
+        return pet
     }
 
     func testDemoDecodes() throws {
@@ -223,7 +234,8 @@ final class PfotencheckTests: XCTestCase {
             for name in names { keys.append(prefix + "." + name) }
         }
         add("region", ["head", "tail", "leg", "neck", "chest", "back", "hind", "belly", "flank", "wing"])
-        add("coat", Coat.allCases.map(\.rawValue))
+        add("sign", ["breathing", "belly", "fracture"])
+        for score in 1...9 { XCTAssertFalse(BodyScore.short(score).hasPrefix("body."), "\(score)") }
         add("side", BodySide.allCases.map(\.rawValue))
         add("report.since", ["today", "days", "week"])
         add("report.general", ["normal", "quiet", "ill"])
@@ -259,26 +271,209 @@ final class PfotencheckTests: XCTestCase {
 
     // MARK: - Stellen am Tier
 
-    func testTapFindsAreaAndRegion() {
-        for species in Species.allCases where species != .other {
-            for area in [BodyArea.eye, .ear, .mouth, .paw] {
-                XCTAssertEqual(Spots.hit(Spots.anchor(area, species), species: species, current: .skin).area, area, "\(species) \(area)")
+    func testTapFindsAreaAndSide() throws {
+        let anchors = DemoPet.dogAnchors
+        for (key, point) in anchors.points where ["eye", "ear", "paw", "mouth"].contains(String(key.prefix { $0 != "." })) {
+            let hit = Spots.hit(point, anchors: anchors, current: .skin, side: nil, reach: 0.03)
+            let parts = key.split(separator: ".").map(String.init)
+            XCTAssertEqual(hit.area.rawValue, parts[0], key)
+            XCTAssertEqual(hit.side?.rawValue, parts.count > 1 ? parts[1] : nil, key)
+            XCTAssertNil(hit.point, "der erkannte Punkt genügt: \(key)")
+        }
+        // Mitten auf der Flanke liegt kein Punkt: eine freie Hautstelle genau dort.
+        let flank = PhotoPoint(x: 0.6, y: 0.5)
+        XCTAssertEqual(Spots.hit(flank, anchors: anchors, current: .eye, side: nil), Spots.Hit(area: .skin, side: nil, point: flank))
+        XCTAssertEqual(Spots.hit(flank, anchors: anchors, current: .coat, side: nil).area, .coat)
+        XCTAssertEqual(Spots.hit(PhotoPoint(x: -1, y: 4), anchors: anchors, current: .skin, side: nil).point, PhotoPoint(x: 0, y: 1))
+    }
+
+    func testSecondTapMovesThePoint() throws {
+        let anchors = DemoPet.dogAnchors
+        let mouth = try XCTUnwrap(anchors.points["mouth"])
+        let beside = PhotoPoint(x: mouth.x + 0.01, y: mouth.y + 0.005)
+        XCTAssertEqual(Spots.hit(beside, anchors: anchors, current: .mouth, side: nil).point, beside)
+    }
+
+    func testUnknownPointIsShownByTheUser() {
+        // Vogel und Katze ohne erkannte Punkte: Es wird nichts geraten, der Nutzer zeigt selbst.
+        let plain = PetAnchors(aspect: 1, subject: .full, head: nil, points: [:])
+        XCTAssertNil(plain.point(.eye, side: .left))
+        let tap = PhotoPoint(x: 0.4, y: 0.2)
+        XCTAssertEqual(Spots.hit(tap, anchors: plain, current: .eye, side: .left), Spots.Hit(area: .eye, side: .left, point: tap))
+        XCTAssertEqual(Spots.hit(tap, anchors: plain, current: .figure, side: nil).area, .skin)
+    }
+
+    func testLeftIsTheAnimalsLeft() throws {
+        // Der Hund schaut in die Kamera: Sein linkes Ohr ist im Bild rechts.
+        let anchors = DemoPet.dogAnchors
+        let left = try XCTUnwrap(anchors.point(.ear, side: .left)), right = try XCTUnwrap(anchors.point(.ear, side: .right))
+        XCTAssertGreaterThan(left.x, right.x)
+    }
+
+    func testRegionWordsMatchTheirPoints() {
+        for species in Species.allCases {
+            for region in Spots.regions(species) {
+                let point = Spots.regionPoint(region, species: species)
+                XCTAssertEqual(point.flatMap { Spots.region($0, species: species) }, region, "\(species) \(region)")
             }
         }
-        let flank = Spots.hit(CGPoint(x: 190, y: 118), species: .dog, current: .eye)
-        XCTAssertEqual(flank.area, .skin)
-        XCTAssertEqual(Spots.region(flank.point, species: .dog), "flank")
-        XCTAssertEqual(Spots.hit(CGPoint(x: 190, y: 118), species: .dog, current: .coat).area, .coat)
         XCTAssertEqual(Spots.region(CGPoint(x: 190, y: 90), species: .dog), "back")
         XCTAssertEqual(Spots.region(CGPoint(x: 180, y: 120), species: .bird), "wing")
         XCTAssertNil(Spots.region(CGPoint(x: 160, y: 120), species: .other))
-        XCTAssertEqual(Spots.hit(CGPoint(x: -50, y: 900), species: .other, current: .skin).point, CGPoint(x: 12, y: 218))
     }
 
     func testSpotNames() {
-        XCTAssertEqual(Spots.name(area: .ear, side: .right, point: nil, species: .dog), "\(T("area.ear")) · \(T("side.right"))")
-        XCTAssertEqual(Spots.name(area: .skin, side: nil, point: CGPoint(x: 190, y: 118), species: .cat), "\(T("area.skin")) · \(T("region.flank"))")
+        inLanguage("de") {
+            XCTAssertEqual(Spots.name(area: .ear, side: .right, point: nil, photo: nil, species: .dog), "Ohr rechts")
+            XCTAssertEqual(Spots.name(area: .skin, side: nil, point: CGPoint(x: 190, y: 118), photo: nil, species: .cat), "Haut, Flanke")
+        }
+        inLanguage("en") {
+            XCTAssertEqual(Spots.name(area: .ear, side: .right, point: nil, photo: nil, species: .dog), "Ear, right")
+        }
         XCTAssertEqual(Spots.areaName(.paw, .bird), T("area.paw.bird"))
+    }
+
+    func testPhotoSpotsAreComparedOnTheSamePhotoOnly() {
+        XCTAssertTrue(Spots.same(spot(.skin, photo: tapped(0.6, 0.5)), spot(.skin, photo: tapped(0.62, 0.53))))
+        XCTAssertFalse(Spots.same(spot(.skin, photo: tapped(0.6, 0.5)), spot(.skin, photo: tapped(0.6, 0.8))))
+        XCTAssertFalse(Spots.same(spot(.skin, photo: tapped(0.6, 0.5)), spot(.skin, photo: tapped(0.6, 0.5, on: "B"))))
+        XCTAssertFalse(Spots.same(spot(.skin, photo: tapped(0.6, 0.5)), spot(.skin)))
+        let belly = Spots.regionPoint("belly", species: .dog)
+        XCTAssertFalse(Spots.same(spot(.skin, nil, belly), spot(.skin, nil, belly)), "gleiches Wort heißt nicht gleiche Stelle")
+    }
+
+    // MARK: - Foto des Tiers
+
+    func testOldChecksWithoutPhotoPoint() throws {
+        let pet = try bello()
+        let ear = try check(.ear, .soon)
+        ear.sideRaw = "right"
+        XCTAssertEqual(pet.photoPoint(ear), DemoPet.dogAnchors.points["ear.right"], "fester Punkt des Bereichs")
+        let skin = try check(.skin, .soon)
+        skin.spotX = 190
+        skin.spotY = 118
+        XCTAssertNil(pet.photoPoint(skin), "freie Stelle von der alten Körperlinie: kein Ring geraten")
+        XCTAssertNil(Pet(name: "Mia", species: .cat, ageGroup: .adult).photoPoint(ear), "ohne Foto kein Punkt")
+    }
+
+    func testNewPortraitNeverMovesAnOldSpot() throws {
+        let pet = try bello()
+        let entry = try check(.skin, .soon)
+        entry.photoSpot = pet.spot(at: PhotoPoint(x: 0.6, y: 0.5))
+        XCTAssertEqual(pet.photoPoint(entry), PhotoPoint(x: 0.6, y: 0.5))
+        pet.apply(try XCTUnwrap(DemoPet.portrait(.dog)))
+        XCTAssertNil(pet.photoPoint(entry))
+        XCTAssertNotNil(entry.photoSpot, "der alte Punkt bleibt gespeichert")
+    }
+
+    func testExamplePicturesLoad() throws {
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-auge"] {
+            XCTAssertNotNil(DemoPet.image(name), name)
+        }
+        let cut = try XCTUnwrap(DemoPet.image("demo-hund-frei", "webp"))
+        XCTAssertEqual(Double(cut.size.width / cut.size.height), DemoPet.dogAnchors.aspect, accuracy: 0.01)
+        XCTAssertEqual(DemoPet.dogLook()?.isCutout, true)
+        XCTAssertEqual(DemoPet.portrait(.cat).flatMap { PetLook($0) }?.isCutout, false)
+    }
+
+    func testStageMapsPointsThereAndBack() {
+        let anchors = DemoPet.dogAnchors
+        let size = CGSize(width: 393, height: 441)
+        let box = CGRect(x: 163, y: 0, width: 230, height: 470)
+        let stages = [PhotoStage.head(anchors, isCutout: true, in: size), .head(anchors, isCutout: false, in: size),
+                      .whole(anchors, isCutout: true, in: box), .whole(anchors, isCutout: false, in: box)]
+        for stage in stages {
+            let back = stage.point(stage.place(PhotoPoint(x: 0.3, y: 0.7)))
+            XCTAssertEqual(back.x, 0.3, accuracy: 0.0001)
+            XCTAssertEqual(back.y, 0.7, accuracy: 0.0001)
+            XCTAssertEqual(Double(stage.frame.width / stage.frame.height), anchors.aspect, accuracy: 0.001, "nie verzerrt")
+        }
+        // Der Kopf ist etwa 290 breit, der Körper reicht bis zum unteren Rand.
+        XCTAssertEqual(stages[0].frame.width * anchors.face.rect.width, 290, accuracy: 3)
+        XCTAssertGreaterThanOrEqual(stages[0].frame.minY + stages[0].frame.height * anchors.subject.rect.maxY, 440)
+        let whole = stages[2]
+        XCTAssertLessThanOrEqual(whole.frame.minX + whole.frame.width * anchors.subject.rect.maxX, box.maxX + 0.5)
+    }
+
+    func testPictureShowsOpenSpotsFirst() throws {
+        let pet = try bello()
+        let entries = [try check(.eye, .watch), try check(.ear, .watch, daysAgo: 1), try check(.paw, .watch, daysAgo: 2), try check(.mouth, .soon, daysAgo: 3)]
+        entries.prefix(3).forEach { $0.followUpDone = true }
+        let groups = SpotGroup.make(entries)
+        let shown = SpotGroup.onPicture(groups, pet: pet)
+        XCTAssertEqual(shown.count, 3)
+        XCTAssertTrue(shown.contains { $0.latest.area == .mouth }, "die offene Stelle ist immer dabei")
+        let heights = shown.compactMap { pet.photoPoint($0.relevant)?.y }
+        XCTAssertEqual(heights, heights.sorted(), "von oben nach unten, damit sich keine Linien kreuzen")
+        inLanguage("de") {
+            XCTAssertEqual(SpotGroup.summary(groups), "1 Stelle offen, 3 erledigt")
+            XCTAssertEqual(SpotGroup.summary(groups.filter { !$0.isOpen }), "3 Stellen, alle erledigt")
+        }
+    }
+
+    func testRecognisedPointsBecomeAnchors() throws {
+        let joints: [VNAnimalBodyPoseObservation.JointName: PhotoPoint] = [
+            .leftEye: PhotoPoint(x: 0.55, y: 0.2), .rightEye: PhotoPoint(x: 0.45, y: 0.2), .nose: PhotoPoint(x: 0.5, y: 0.28),
+            .leftFrontPaw: PhotoPoint(x: 0.6, y: 0.9)
+        ]
+        let anchors = PortraitMaker.anchors(joints, aspect: 0.75, subject: PhotoBox(x: 0.2, y: 0.05, width: 0.6, height: 0.9))
+        let mouth = try XCTUnwrap(anchors.point(.mouth, side: nil))
+        XCTAssertGreaterThan(mouth.y, 0.28, "das Maul liegt unter der Nase")
+        XCTAssertNil(anchors.point(.paw, side: .right), "nicht erkannt heißt fehlt")
+        XCTAssertNotNil(anchors.head)
+        XCTAssertNil(PortraitMaker.anchors([:], aspect: 1, subject: .full).head)
+        XCTAssertTrue(SignMap.signs(anchors, .dog).contains { $0.id == "breathing" })
+        XCTAssertTrue(SignMap.signs(anchors, .bird).isEmpty)
+        XCTAssertFalse(SignMap.signs(DemoPet.dogAnchors, .cat).contains { $0.id == "belly" }, "steht bei Katzen nicht in der Liste")
+        XCTAssertEqual(SignMap.signs(DemoPet.dogAnchors, .dog).count, 3)
+    }
+
+    func testMaskPicksTheAnimal() throws {
+        func mask(_ filled: Range<Int>) throws -> PortraitMaker.Mask {
+            var pixels = [UInt8](repeating: 0, count: 100)
+            for x in filled { for y in 2..<8 { pixels[y * 10 + x] = 255 } }
+            return try XCTUnwrap(PortraitMaker.Mask(pixels: pixels, width: 10, height: 10))
+        }
+        let person = try mask(0..<5), dog = try mask(6..<9)
+        XCTAssertEqual(dog.bounds.x, 0.6, accuracy: 0.001)
+        XCTAssertEqual(PortraitMaker.pick([person, dog], joints: [PhotoPoint(x: 0.75, y: 0.5)])?.bounds, dog.bounds, "Gelenkpunkte schlagen Größe")
+        XCTAssertEqual(PortraitMaker.pick([person, dog], joints: [])?.bounds, person.bounds)
+        XCTAssertNil(PortraitMaker.Mask(pixels: [UInt8](repeating: 0, count: 4), width: 2, height: 2))
+        let everything = try XCTUnwrap(PortraitMaker.Mask(pixels: [UInt8](repeating: 255, count: 4), width: 2, height: 2))
+        XCTAssertNil(PortraitMaker.pick([everything], joints: []), "das ganze Foto ist kein Ausschnitt")
+    }
+
+    @MainActor
+    func testDeletingAPetDeletesItsPhoto() throws {
+        let context = try XCTUnwrap(store).mainContext
+        let pet = try bello()
+        context.insert(pet)
+        try context.save()
+        PetStore.delete(pet, context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Pet>()), 0)
+    }
+
+    // MARK: - Bezahlseite
+
+    func testPaywallSaysWhatHappens() {
+        let year = PlanLine(id: "y", isYearly: true, price: "35,99 €", perMonth: "3,00 €", trialDays: 7)
+        let month = PlanLine(id: "m", isYearly: false, price: "4,49 €", perMonth: nil, trialDays: 0)
+        inLanguage("de") {
+            XCTAssertEqual(year.action, "7 Tage gratis testen")
+            XCTAssertEqual(month.action, "Monatlich abonnieren")
+            let now = Date(timeIntervalSince1970: 1_807_790_400) // 15. April 2027
+            XCTAssertTrue(year.terms(now: now).hasPrefix("Ab 22. April 35,99 € pro Jahr"), year.terms(now: now))
+            XCTAssertTrue(month.terms(now: now).hasPrefix("4,49 € pro Monat ab heute"))
+        }
+        // Ohne Gratis-Tage verspricht auch das Jahresabo keine.
+        let plain = PlanLine(id: "y", isYearly: true, price: "35,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(plain.action, T("paywall.cta.year"))
+        for code in AppLang.codes {
+            inLanguage(code) {
+                XCTAssertTrue(year.terms(now: .now).contains("35,99"), code)
+                XCTAssertTrue(month.terms(now: .now).contains("4,49"), code)
+            }
+        }
     }
 
     func testOnlyTheSameSpotIsCompared() {

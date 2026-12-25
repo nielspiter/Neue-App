@@ -11,9 +11,10 @@ struct RedFlag: Identifiable, Hashable {
 struct CheckSession: Equatable {
     var petID: UUID?
     var area: BodyArea = .skin
-    /// Seite und Punkt auf der Körperlinie; beides bleibt auf dem iPhone.
+    /// Seite, Gegend (Punkt im Feld 320 x 230) und Punkt auf dem Foto des Tiers; alles bleibt auf dem iPhone.
     var side: BodySide?
     var spot: CGPoint?
+    var photoSpot: PhotoSpot?
     /// "today", "days", "week"
     var since: String = "days"
     /// "normal", "quiet", "ill"
@@ -140,7 +141,7 @@ enum Triage {
         if !pet.conditions.isEmpty { lines.append(T("report.conditions", pet.conditions)) }
         lines.append("")
         for check in checks.sorted(by: { $0.date > $1.date }) {
-            let place = Spots.name(area: check.area, side: check.side, point: check.spot, species: pet.species)
+            let place = Spots.name(check, species: pet.species)
             lines.append("• \(Dates.medium(check.date)) · \(place) · \(check.urgency.short)")
             lines.append("  \(check.headline)")
             let answers = answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)

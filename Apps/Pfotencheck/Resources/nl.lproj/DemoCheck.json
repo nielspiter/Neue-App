@@ -1,46 +1,45 @@
 {
   "is_animal": true,
   "species_seen": "dog",
-  "area_seen": "skin",
+  "area_seen": "mouth",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "De plek is klein, droog en niet open. Blijft hij, laat er dan de komende dagen iemand naar kijken.",
-  "headline": "Rode, licht schilferige plek op de flank",
+  "urgency_reason": "De plek is klein en niet open. Blijft hij, laat er dan de komende dagen een dierenarts naar kijken.",
+  "headline": "Rode plek op de lip",
   "observations": [
-    "Roze plek ter grootte van een munt, met kort, dun haar.",
-    "Fijne lichte schilfers aan de rand, niets open of nat.",
-    "Geen zwelling te zien."
+    "Kleine rode plek aan de rand van de lip.",
+    "Hij is niet open en bloedt niet.",
+    "Geen duidelijke zwelling te zien."
   ],
   "possible_causes": [
     {
-      "name": "Huid geïrriteerd door krabben of likken",
+      "name": "Klein wondje",
       "likelihood": "likely",
-      "explanation": "Komt vaak na jeuk, bijvoorbeeld door vlooien of droge huid."
+      "explanation": "Bijvoorbeeld door een stok, een bot of speelgoed."
     },
     {
-      "name": "Allergie",
+      "name": "Geïrriteerd slijmvlies",
       "likelihood": "possible",
-      "explanation": "Voer of omgeving kan de huid op enkele plekken irriteren."
+      "explanation": "Voer, bakjes of planten kunnen de lip irriteren."
     },
     {
-      "name": "Schimmels of bacteriën",
+      "name": "Ontsteking door tandsteen",
       "likelihood": "less_likely",
-      "explanation": "Ziet er hetzelfde uit, maar alleen de dierenarts kan het vaststellen."
+      "explanation": "Zieke tanden kunnen het weefsel ernaast laten ontsteken."
     }
   ],
   "warning_signs": [
-    "De plek wordt nat, ettert of ruikt.",
-    "Hij wordt snel groter of er komen nieuwe bij.",
-    "Je hond likt voortdurend of lijkt futloos."
+    "De plek ettert, bloedt of groeit snel.",
+    "Je hond eet niet meer."
   ],
   "until_vet": [
-    "Voorkom likken en krabben, bijvoorbeeld met een pakje of een kap.",
-    "Houd de plek schoon en droog en smeer er niets op."
+    "Geef zacht voer en laat stokken en harde kauwsnacks weg.",
+    "Smeer er niets op en druk niet op de plek."
   ],
   "vet_questions": [
-    "Sinds wanneer zit de plek er, en krabt hij vaker?",
-    "Was er nieuw voer, een nieuwe shampoo of hoog gras?",
-    "Is een onderzoek van de huid zinvol?"
+    "Sinds wanneer zit de plek er?",
+    "Moeten de tanden worden nagekeken?",
+    "Kan het door voer of speelgoed komen?"
   ],
   "follow_up_days": 3,
   "body_condition": {
@@ -49,5 +48,5 @@
   },
   "note": "",
   "confidence": "medium",
-  "confidence_reason": "Jeuk en pijn zie je niet op een foto."
+  "confidence_reason": "Een foto laat geen pijn zien."
 }

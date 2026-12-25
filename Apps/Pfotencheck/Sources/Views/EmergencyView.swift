@@ -2,11 +2,20 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Notfall: zuerst die zwei Knöpfe, dann die Warnzeichen. Immer frei, ohne Abo, ohne Foto, ohne Netz lesbar.
+/// Notfall: zuerst die zwei Knöpfe, dann drei Zeichen am eigenen Tier und die vollständige Liste. Immer frei, ohne Abo, ohne Foto, ohne Netz lesbar.
 struct EmergencyView: View {
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @State private var species: Species?
+    @State private var showFood = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Das Tier im Bild: das gewählte, wenn es zur gezeigten Tierart gehört.
+    private var pictured: Pet? {
+        let own = pets.first { $0.id.uuidString == selectedRaw } ?? pets.first
+        return own?.species == shown ? own : pets.first { $0.species == shown }
+    }
 
     private var shown: Species {
         species ?? (pets.first { $0.id.uuidString == selectedRaw } ?? pets.first)?.species ?? .dog
@@ -14,40 +23,81 @@ struct EmergencyView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("emergency.headline")).font(AppFont.rounded(.largeTitle, .bold)).foregroundStyle(Palette.ink)
-                            .accessibilityAddTraits(.isHeader)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        Text(T("emergency.sub")).font(AppFont.body).foregroundStyle(Palette.muted)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("emergency.headline")).font(AppFont.text(.title, .semibold)).foregroundStyle(Palette.ink)
+                                .accessibilityAddTraits(.isHeader)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                            Text(T("emergency.sub")).font(AppFont.body).foregroundStyle(Palette.muted)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                        VStack(spacing: 6) {
+                            EmergencyActions()
+                            VetContactHint()
+                        }
+                        if !typeSize.isAccessibilitySize, let pet = pictured, let look = PetLook(pet), !SignMap.signs(look.anchors, pet.species).isEmpty {
+                            VStack(alignment: .leading, spacing: 6) {
+                                signsTitle
+                                SignMap(look: look, signs: SignMap.signs(look.anchors, pet.species)).frame(height: 380)
+                                quickLinks(proxy)
+                            }
+                        } else {
+                            quickLinks(proxy)
+                        }
+                        signs.id("signs")
+                        TextSection(title: T("emergency.onTheWay")) {
+                            Sentences(items: (1...4).map { T("emergency.way.\($0)") })
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            VetDisclaimer()
+                            SourceLink(title: T("emergency.source"), url: Triage.sourceURL)
+                        }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
-                    VStack(spacing: 6) {
-                        EmergencyActions()
-                        VetContactHint()
-                    }
-                    signs
-                    TextSection(title: T("emergency.onTheWay")) {
-                        Sentences(items: (1...4).map { T("emergency.way.\($0)") })
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        VetDisclaimer()
-                        SourceLink(title: T("emergency.source"), url: Triage.sourceURL)
-                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
             }
             .paper()
+            .sheet(isPresented: $showFood) { FoodCheckView(petID: pictured?.id) }
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
+    private var signsTitle: some View {
+        Text(T("emergency.signs")).font(AppFont.section).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Zur vollständigen Liste weiter unten und zur Gift-Liste.
+    private func quickLinks(_ proxy: ScrollViewProxy) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 16))
+        return layout {
+            Button { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("signs", anchor: .top) } } label: {
+                quickLabel(T("emergency.allSigns", Triage.redFlags(for: shown).count), "chevron.down")
+            }
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            Button { showFood = true } label: { quickLabel(T("emergency.food"), "chevron.right") }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func quickLabel(_ title: String, _ symbol: String) -> some View {
+        HStack(spacing: 8) {
+            Text(title).font(AppFont.text(.body, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+            Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
     private var signs: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("emergency.signs")).font(AppFont.section).foregroundStyle(Palette.ink)
+            Text(T("emergency.allSigns", Triage.redFlags(for: shown).count)).font(AppFont.section).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: 8) {
@@ -65,6 +115,59 @@ struct EmergencyView: View {
             }
             .padding(.top, 4)
         }
+    }
+}
+
+/// Bis zu drei Warnzeichen direkt am Tier. Nur wo der Punkt sicher erkannt ist; die vollständige Liste steht immer darunter.
+struct SignMap: View {
+    let look: PetLook
+    let signs: [Sign]
+
+    struct Sign: Identifiable, Equatable {
+        let id: String
+        let point: PhotoPoint
+        /// Beschriftung auf der Seite, auf der der Punkt liegt.
+        let isLeft: Bool
+    }
+
+    static func signs(_ anchors: PetAnchors, _ species: Species) -> [Sign] {
+        guard species == .dog || species == .cat else { return [] }
+        let wanted: [(String, PhotoPoint?)] = [
+            ("breathing", anchors.points["nose"] ?? anchors.points["mouth"]),
+            // Magendrehung ist ein Zeichen beim Hund und steht nur in seiner Liste.
+            ("belly", species == .dog ? anchors.points["belly"] : nil),
+            ("fracture", anchors.points["leg"])
+        ]
+        return wanted.compactMap { id, point in point.map { Sign(id: id, point: $0, isLeft: $0.x < anchors.subject.midX) } }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let label: CGFloat = min(92, size.width * 0.27)
+            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout,
+                                         in: CGRect(x: label * 0.8, y: 4, width: size.width - label * 1.6, height: size.height - 12), alignment: .center)
+            ZStack(alignment: .topLeading) {
+                PetPhoto(look: look, stage: stage)
+                ForEach(signs) { sign in
+                    let ring = stage.place(sign.point)
+                    // Unter dem Kopf ist das Tier breiter, dort rückt die Beschriftung etwas höher als der Punkt.
+                    let y: CGFloat = sign.id == "fracture" ? ring.y - 30 : ring.y
+                    let x: CGFloat = sign.isLeft ? label : size.width - label
+                    LinkLine(from: CGPoint(x: x + (sign.isLeft ? 4 : -4), y: y), to: ring, endGap: 15, color: Palette.alarm)
+                    SpotRing(color: Palette.alarm, diameter: 24, width: 4).position(ring)
+                    Text(T("sign.\(sign.id)")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(sign.isLeft ? .trailing : .leading)
+                        .frame(width: label, height: 84, alignment: sign.isLeft ? .trailing : .leading)
+                        .position(x: sign.isLeft ? label / 2 : size.width - label / 2, y: y)
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(signs.map { T("sign.\($0.id)") }.joined(separator: ", "))
     }
 }
 

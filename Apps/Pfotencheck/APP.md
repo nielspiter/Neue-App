@@ -14,9 +14,9 @@ ob etwas harmlos ist oder in die Praxis gehört.
 | Abos | `pfotencheck.premium.yearly` (Vorschlag 35,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (4,49 €), siehe `docs/PREISE.md` |
 | Gratis | 3 Foto-Checks. Immer frei: Kontrollfotos, Fotos bei angekreuztem Warnzeichen, Notfall-Bereich, Gift-Liste zum Eintippen, Akte, Monatsblick, Praxis-Bericht |
 | Sprachen | DE EN FR ES IT PT NL PL, Umschalter im Profil (`Sources/L10n.swift`); Texte nur über `tools/texte.py`, Beispielantworten über `tools/beispiele.py` ändern |
-| Motiv | Die Körperlinie des eigenen Tiers (Hund, Katze, Kaninchen, Kleintier, Vogel) in seiner Fellfarbe. Punkte zeigen, wo etwas war und wie dringend es ist. Antippen wählt die Stelle. Erzeugt mit `tools/koerperlinien.py` |
-| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: Körperlinie und genau ein nächster Schritt. Akte: Stellen statt Einzelfotos, mit Verlauf. Flächen statt Karten |
-| Farben | Blau `#1467C8` (dunkel `#7DB8FF`), warmes Papier; Rot, Orange, Gelb, Grün nur für die Dringlichkeit, immer mit Wort |
+| Motiv | Das eigene Tier, freigestellt vom Hintergrund. Ein Ring sitzt an der Stelle, seine Farbe ist die Dringlichkeit; das Wort steht immer dabei. Antippen wählt die Stelle. Regeln: `LEITBILD.md` |
+| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: das Tier groß und genau ein nächster Schritt. Ergebnis: rundes Foto, Dringlichkeit, „Sofort zum Tierarzt, wenn …“ ohne Rollen. Akte: bis zu drei Stellen am Tier, der Rest als Zeilen. Keine Karten |
+| Farben | Weiß, kühles Hellgrau `#F1F5F9` hinter dem Tier, Tinte `#10233A`, Blau `#1467C8` (dunkel `#7DB8FF`) für Aktionen; Rot, Orange, Gelb, Grün nur für die Dringlichkeit, Grau = erledigt |
 | Datenschutz | `docs/pfotencheck/privacy.html`, `docs/pfotencheck/support.html` |
 
 ## Eigener Nutzen (anders als die anderen Apps)
@@ -44,7 +44,16 @@ ob etwas harmlos ist oder in die Praxis gehört.
 - App-Store-Hinweis für Niels: In der Beschreibung „Einschätzung, keine Diagnose“ schreiben. Kategorie Lifestyle
   oder Gesundheit (nicht Medizin).
 
+## Fotos vor dem Store
+Die Beispielbilder sind bearbeitet und in der App als „Beispiel“ beschriftet. Vor dem Einreichen durch echte, frei nutzbare Fotos ersetzen
+(Punkte danach in `Sources/DemoPet.swift` neu setzen):
+- Nahaufnahme einer echten geröteten Lefze oder Hautstelle, mindestens 1600 Pixel. Heute ist die Rötung in `demo-hund.jpg` und `demo-lefze.jpg` gemalt.
+- Ein Hund im Sitzen, ganzer Körper, ohne Namensmarke. Heute ist die Marke unkenntlich gemacht.
+- Eine Katze im Sitzen, ganzer Körper. Heute ist nur der Kopf zu sehen, deshalb ohne Ausschnitt.
+- Ohr und Pfote in höherer Auflösung (heute Ausschnitte aus dem Hundefoto).
+
 ## Offene Punkte (Niels)
+- App-Symbol zeigt noch die alte gezeichnete Linie (`icon_motif.py`); neues Motiv passend zum Ring nötig.
 - Name prüfen (Markenrecht, App Store). „Pfotencheck“ ist ein Arbeitsname.
 - Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
 - App-ID, App in App Store Connect und die zwei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
@@ -68,12 +77,13 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | Wann | Feld | An wen | Wozu |
 | --- | --- | --- | --- |
 | Je Auswertung | 1 bis 3 Fotos des Tiers | Proxy → KI-Dienst (OpenAI) | Orientierung |
-| Je Auswertung | Körperbereich (`area`; Seite und Punkt auf der Körperlinie bleiben auf dem iPhone), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
+| Je Auswertung | Körperbereich (`area`; Seite, Gegend und angetippter Punkt bleiben auf dem iPhone), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
 | Je Auswertung, wenn angekreuzt | Warnzeichen als englische Stichworte (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
 | Je Auswertung, wenn ein Tier angelegt ist | Tierart (`species`), Altersgruppe (`age_group`), Gewicht (`weight_kg`), Vorerkrankungen (`conditions`, freier Text, höchstens 200 Zeichen) | Proxy → KI-Dienst | Einordnung. **Nicht** gesendet: Name des Tiers (seit Runde 1) |
 | Nur beim Kontrollfoto | Früherer Befund: vor wie vielen Tagen, Überschrift, Stufe (`previous`) | Proxy → KI-Dienst | Vergleich. **Kann das Urteil färben** (Anker): offen, ob nur „vorher-Foto vorhanden“ gesendet werden soll; Prüfung im Freigabetest mit und ohne `previous` |
 | Je Auswertung, wenn eingetragen | Freie Notiz (`description`) | Proxy → KI-Dienst | Zusatzinfo |
 | Nur bei „Darf mein Tier das?“ mit Foto | 1 Foto des Etiketts, Lebensmittels oder der Pflanze, Tierart (`species`), Gewicht (`weight_kg`), „schon gefressen“ (`ate_already`), eingetippter Text (`description`) | Proxy (Rezept `petfood`) → KI-Dienst | Zutaten lesen, Giftiges nennen. Eintippen allein bleibt auf dem iPhone (feste Gift-Liste); nichts davon wird gespeichert |
+| Nie | Foto des Tiers für Start und Akte (`Pet.portrait`, `cutout`), erkannte Punkte, angetippte Stellen | bleibt auf dem iPhone | Freistellen und Erkennen macht iOS selbst (Vision); wird mit dem Tier gelöscht |
 | Immer (Kern) | App-Kennung, gewählte Sprache der App, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
 

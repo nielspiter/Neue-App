@@ -1,8 +1,9 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Nach dem Fragebogen: das Tier bekommt Namen und Fellfarbe, darunter steht, was die App ab jetzt tut.
+/// Nach dem Fragebogen: das Tier bekommt einen Namen und auf Wunsch ein Foto; dazwischen steht, was die App ab jetzt tut.
 struct PetSetupView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -11,7 +12,8 @@ struct PetSetupView: View {
     let onContinue: () -> Void
 
     @State private var name = ""
-    @State private var coat: Coat = .cream
+    /// Das eben angelegte Tier; danach kommt sein Foto.
+    @State private var created: Pet?
     @FocusState private var nameFocused: Bool
 
     private var species: Species { Species(raw: answers["species"]) }
@@ -20,48 +22,53 @@ struct PetSetupView: View {
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
+        if let created {
+            PetPhotoStep(name: created.displayName, species: created.species, skipTitle: T("pet.photo.skip")) { made in
+                if let made {
+                    created.apply(made)
+                    try? context.save()
+                }
+                onContinue()
+            }
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                FigureField(maxWidth: 260) {
-                    BodyFigure(species: species, coat: coat, marks: concerns.filter { $0 != .figure }.map {
-                        BodyMark(id: $0.rawValue, point: Spots.anchor($0, species), kind: .due)
-                    })
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("setup.pet.title"))
+                        .font(AppFont.title).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    TextField(T("pet.namePlaceholder"), text: $name)
+                        .font(AppFont.text(.title2, .semibold))
+                        .textInputAutocapitalization(.words)
+                        .submitLabel(.done)
+                        .focused($nameFocused)
+                        .padding(.vertical, 12)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(nameFocused ? Palette.action : Palette.muted).frame(height: nameFocused ? 2 : 1)
+                        }
                 }
-                .padding(.top, 20)
-                .background(Palette.field)
-                VStack(alignment: .leading, spacing: 26) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("setup.pet.title"))
-                            .font(AppFont.title).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        TextField(T("pet.namePlaceholder"), text: $name)
-                            .font(AppFont.rounded(.title2, .semibold))
-                            .textInputAutocapitalization(.words)
-                            .submitLabel(.done)
-                            .focused($nameFocused)
-                            .padding(.vertical, 12)
-                            .overlay(alignment: .bottom) {
-                                Rectangle().fill(nameFocused ? Palette.action : Palette.muted).frame(height: nameFocused ? 2 : 1)
-                            }
-                    }
-                    CoatPicker(coat: $coat, species: species)
-                    VStack(alignment: .leading, spacing: 18) {
-                        planItem(T("setup.plan.checkup"), checkupText)
-                        planItem(T("setup.plan.round"), concerns.isEmpty ? T("setup.plan.round.d")
-                                 : T("setup.plan.round.first", concerns.map { Spots.areaName($0, species) }.joined(separator: ", ")))
-                        if age != .adult || species.isFragile { planItem(T("setup.plan.careful"), T("setup.plan.careful.d")) }
-                        planItem(T("setup.plan.emergency"), T("setup.plan.emergency.d"))
-                    }
-                    VetDisclaimer()
+                VStack(alignment: .leading, spacing: 18) {
+                    planItem(T("setup.plan.checkup"), checkupText)
+                    planItem(T("setup.plan.round"), concerns.isEmpty ? T("setup.plan.round.d")
+                             : T("setup.plan.round.first", concerns.map { Spots.areaName($0, species) }.joined(separator: ", ")))
+                    if age != .adult || species.isFragile { planItem(T("setup.plan.careful"), T("setup.plan.careful.d")) }
+                    planItem(T("setup.plan.emergency"), T("setup.plan.emergency.d"))
                 }
-                .padding(.horizontal, 24)
+                VetDisclaimer()
             }
+            .padding(.horizontal, 24)
+            .padding(.top, 32)
             .padding(.bottom, 20)
         }
         .scrollDismissesKeyboard(.interactively)
-        .paper(top: Palette.field)
-        .bottomAction { Button(T("setup.pet.cta"), action: finish).buttonStyle(.primary) }
+        .paper()
+        .bottomAction { Button(T("setup.next"), action: finish).buttonStyle(.primary) }
     }
 
     private var checkupText: String {
@@ -87,13 +94,15 @@ struct PetSetupView: View {
         if PetSetup.addsPet(name: trimmed, species: species, existing: pets.map { ($0.name, $0.species) }) {
             let pet = Pet(name: trimmed.isEmpty ? T("species.\(species.rawValue)") : trimmed, species: species, ageGroup: age,
                           lastCheckup: Triage.estimatedLastCheckup(answer: answers["checkup"]))
-            pet.coatRaw = coat.rawValue
             context.insert(pet)
             try? context.save()
             UserDefaults.standard.set(pet.id.uuidString, forKey: "pfote.selectedPet")
             Achievements.evaluate(context: context, badges: badges)
+            nameFocused = false
+            created = pet
+        } else {
+            onContinue()
         }
-        onContinue()
     }
 }
 
@@ -102,38 +111,6 @@ enum PetSetup {
     static func addsPet(name: String, species: Species, existing: [(String, Species)]) -> Bool {
         if existing.isEmpty { return true }
         return !name.isEmpty && !existing.contains { $0.0 == name && $0.1 == species }
-    }
-}
-
-/// Fellfarbe der gezeichneten Figur als Farbtupfer.
-struct CoatPicker: View {
-    @Binding var coat: Coat
-    let species: Species
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T(species == .bird ? "coat.label.bird" : "coat.label")).font(AppFont.strong).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) {
-                ForEach(Coat.allCases) { item in
-                    Button {
-                        Haptics.tick()
-                        coat = item
-                    } label: {
-                        Circle().fill(item.color)
-                            .overlay(Circle().strokeBorder(Palette.muted.opacity(0.6), lineWidth: 1))
-                            .frame(width: 30, height: 30)
-                            .padding(4)
-                            .overlay(Circle().strokeBorder(coat == item ? Palette.action : Color.clear, lineWidth: 2.5))
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(item.title)
-                    .accessibilityAddTraits(coat == item ? .isSelected : [])
-                }
-            }
-        }
     }
 }
 
@@ -147,7 +124,8 @@ struct PetEditor: View {
     @State private var name = ""
     @State private var species: Species = .dog
     @State private var age: AgeGroup = .adult
-    @State private var coat: Coat = .cream
+    @State private var portrait: Portrait?
+    @State private var showPhoto = false
     @State private var lastCheckup = Date.now
     @State private var knowsCheckup = false
     @State private var weight = ""
@@ -161,10 +139,15 @@ struct PetEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    BodyFigure(species: species, coat: coat)
-                        .frame(maxWidth: 200)
+                    Button { showPhoto = true } label: {
+                        VStack(spacing: 10) {
+                            face
+                            Text(T(hasPhoto ? "pet.photo.change" : "pet.photo.add")).font(AppFont.strong).foregroundStyle(Palette.action)
+                        }
                         .frame(maxWidth: .infinity)
-                        .listRowBackground(Palette.field)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     TextField(T("pet.namePlaceholder"), text: $name)
                         .textInputAutocapitalization(.words)
                     Picker(T("pet.species"), selection: $species) {
@@ -173,7 +156,6 @@ struct PetEditor: View {
                     Picker(T("pet.age"), selection: $age) {
                         ForEach(AgeGroup.allCases, id: \.self) { Text(T("age.\($0.rawValue)")).tag($0) }
                     }
-                    CoatPicker(coat: $coat, species: species)
                 }
                 Section {
                     LabeledContent(T("pet.weight")) {
@@ -229,6 +211,28 @@ struct PetEditor: View {
                 Text(T("pet.delete.message"))
             }
             .onAppear(perform: load)
+            .sheet(isPresented: $showPhoto) {
+                PetPhotoStep(name: trimmed.isEmpty ? T("pet.yours") : trimmed, species: species) { made in
+                    if let made { portrait = made }
+                    showPhoto = false
+                }
+                .overlay(alignment: .topLeading) { CloseButton { showPhoto = false }.padding(.leading, 16).padding(.top, 12) }
+            }
+        }
+    }
+
+    private var hasPhoto: Bool { portrait != nil || pet?.portrait != nil }
+
+    /// Neues Foto schon vor dem Sichern zeigen.
+    @ViewBuilder
+    private var face: some View {
+        if let image = portrait.flatMap({ UIImage(data: $0.photo) }) {
+            Image(uiImage: image).resizable().scaledToFill().frame(width: 120, height: 120).clipShape(Circle())
+        } else if let pet {
+            PetFace(pet: pet, diameter: 120)
+        } else {
+            Circle().fill(Palette.field).frame(width: 120, height: 120)
+                .overlay { Image(systemName: "camera").font(.system(size: 28)).foregroundStyle(Palette.action) }
         }
     }
 
@@ -237,7 +241,6 @@ struct PetEditor: View {
         name = pet.name
         species = pet.species
         age = pet.ageGroup
-        coat = pet.coat
         weight = pet.weightKg > 0 ? Weight.text(pet.weightKg) : ""
         conditions = pet.conditions
         if let last = pet.lastCheckup {
@@ -258,7 +261,7 @@ struct PetEditor: View {
         target.name = trimmed
         target.speciesRaw = species.rawValue
         target.ageGroupRaw = age.rawValue
-        target.coatRaw = coat.rawValue
+        if let portrait { target.apply(portrait) }
         target.lastCheckup = knowsCheckup ? lastCheckup : nil
         target.weightKg = Weight.parse(weight) ?? 0
         target.conditions = conditions.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -287,6 +290,7 @@ enum PetStore {
         ((try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<Pet>())) ?? []).forEach { context.delete($0) }
         try? context.save()
+        PictureCache.clear()
         badges.reset()
         CareReminders.removeAll()
         PetReportPDF.removeFiles()
