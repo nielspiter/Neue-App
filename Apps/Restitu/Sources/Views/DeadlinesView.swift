@@ -11,6 +11,7 @@ struct DeadlinesView: View {
     @Query(sort: \CaseFile.createdAt, order: .reverse) private var cases: [CaseFile]
     @State private var paying: CaseFile?
     @State private var rejecting: CaseFile?
+    @State private var otherFor: CaseFile?
     @State private var letterFor: CaseFile?
     @State private var catalog = CatalogStore.shared
     /// Die Kehre läuft nur beim ersten Erscheinen je Start durch, nicht bei jedem Wechsel der Leiste.
@@ -60,6 +61,7 @@ struct DeadlinesView: View {
         .onAppear { Self.didRun = true }
         .sheet(item: $paying) { c in PaidSheet(file: c) }
         .sheet(item: $rejecting) { c in StepDateSheet(file: c, action: .rejected) }
+        .sheet(item: $otherFor) { c in OtherAnswerSheet(file: c) }
         .sheet(item: $letterFor) { c in NavigationStack { LetterView(file: c, mode: .reminder) } }
     }
 
@@ -101,6 +103,9 @@ struct DeadlinesView: View {
                     .init(title: T("deadlines.paid"), id: "leadPaid") { paying = c },
                     .init(title: T("case.rejected"), id: "leadRejected") { rejecting = c }
                 ])
+                TextLink(title: T("other.title")) { otherFor = c }
+                    .padding(.top, -6)
+                    .accessibilityIdentifier("leadOther")
                 // Bei großer Schrift hat die Kehre keinen Platz für Text: Der Weg zur Akte steht als eigene Zeile da.
                 if big {
                     Button { nav.openCase = c } label: { LinkRow(title: T("deadlines.open"), value: LeadSentence.routeLine(c)) }
@@ -328,6 +333,59 @@ struct PaidSheet: View {
                 }
             }
         }
+    }
+}
+
+/// „Etwas anderes“ auf die Frage nach der Antwort: Teilzahlung, Gutschein oder Rückfrage. Die Frist läuft in jedem Fall weiter;
+/// nur eine Teilzahlung, die genügt, schließt die Akte.
+@MainActor
+struct OtherAnswerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let file: CaseFile
+    @State private var paying = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    block("other.part")
+                    Button { paying = true } label: {
+                        Text(T("other.part.close")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 6)
+                    .accessibilityIdentifier("partClose")
+                    Hairline()
+                    block("other.voucher").padding(.bottom, 14)
+                    Hairline()
+                    block("other.question").padding(.bottom, 14)
+                    Hairline()
+                    Text(T("other.note")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20).padding(.bottom, 24)
+            }
+            .background(Palette.paper)
+            .navigationTitle(T("other.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+        }
+        .sheet(isPresented: $paying, onDismiss: { if file.stage == .paid { dismiss() } }) { PaidSheet(file: file) }
+    }
+
+    private func block(_ key: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T(key + ".title")).font(Typo.question).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(T(key)).font(Typo.text(17)).foregroundStyle(Palette.ink)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
     }
 }
 

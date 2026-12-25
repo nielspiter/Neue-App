@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
 # Nummern 01 bis 17 heißen wie die Entwurfsbilder; Leerzustände zuerst, solange es noch keine Beispielakten gibt.
+# „Sammelklagen“ (10, 18) ohne Akten: Begonnene Klagen stehen nur unter „Akten“.
 light
 11-fristen-leer -shotStage 2 -shotEmpty YES -startTab deadlines
 11b-akten-leer -shotStage 2 -shotEmpty YES -startTab files
@@ -18,7 +19,7 @@ light
 07d-angemeldet -shotStage 2 -seedDemo YES -shotState registered -startTab files -shotOpenProceeding YES
 08-geld-ist-da -shotStage 2 -seedDemo YES -startTab files -shotPaid YES
 09-akten -shotStage 2 -seedDemo YES -startTab files
-10-verfahren -shotStage 2 -seedDemo YES -startTab proceedings
+10-verfahren -shotStage 2 -shotEmpty YES -startTab proceedings
 12-ich -shotStage 2 -seedDemo YES -startTab me -shotPlus YES
 13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
@@ -35,5 +36,5 @@ light
 15e-brief-gross -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotLetter YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-bezahlseite-gross-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-fr-verfahren -shotStage 2 -seedDemo YES -startTab proceedings -app.language fr
+18-fr-verfahren -shotStage 2 -shotEmpty YES -startTab proceedings -app.language fr
 19-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl

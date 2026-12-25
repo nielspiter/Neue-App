@@ -18,6 +18,7 @@ struct CaseDetailView: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paying = false
+    @State private var showsOther = false
     @State private var confirmDelete = false
     /// Mitteilungen abgelehnt: kurzer Hinweis, dass keine Erinnerung kommt (Sammelklagen-P3).
     @State private var remindersOff = false
@@ -63,6 +64,7 @@ struct CaseDetailView: View {
             Button(T("common.cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $paying) { PaidSheet(file: file) }
+        .sheet(isPresented: $showsOther) { OtherAnswerSheet(file: file) }
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotLetter YES`): Brief direkt zeigen.
             if UserDefaults.standard.bool(forKey: "shotLetter"), file.kind != .proceeding {
@@ -139,6 +141,10 @@ struct CaseDetailView: View {
                         AnswerPair(choices: answers.map { a in
                             AnswerPair.Choice(title: RegistrationFields.actionTitle(a), id: (a == main ? "main." : "action.") + a.rawValue) { perform(a) }
                         })
+                        if answers.count > 1 {
+                            TextLink(title: T("other.title")) { showsOther = true }
+                                .accessibilityIdentifier("otherAnswer")
+                        }
                     }
                     .padding(.top, showsOnlyQuestion ? 0 : 6)
                 }
@@ -383,13 +389,21 @@ struct RegistrationBody: View {
         let answers = actions.filter { $0 == .paid || $0 == .proceedingEnded }
         VStack(alignment: .leading, spacing: 18) {
             if hasDate, let p = proceeding {
-                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
+                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p, isSmall: true) } else { RegistrationDeadline(proceeding: p) }
             }
             // Der letzte Tag steht schon darüber; dann folgt nur noch, wie man sich anmeldet.
-            Text(hasDate && proceeding?.state(now: today) == .open ? T("reg.step.draft") : RegistrationFields.stepText(file, proceeding, now: today))
-                .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            if RegistrationFields.showsSteps(file, proceeding, now: today) {
+                VStack(alignment: .leading, spacing: 10) {
+                    let steps = RegistrationFields.steps
+                    ForEach(steps.indices, id: \.self) { StepRow(number: $0 + 1, text: steps[$0]) }
+                }
                 .accessibilityIdentifier("registrationStep")
+            } else {
+                Text(RegistrationFields.stepText(file, proceeding, now: today))
+                    .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("registrationStep")
+            }
             if let main = actions.first {
                 MainButton(title: RegistrationFields.actionTitle(main)) { perform(main) }
                     .accessibilityIdentifier("main.\(main.rawValue)")

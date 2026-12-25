@@ -3,7 +3,7 @@ import Combine
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: eigene flache Leiste Fristen · Prüfen · Verfahren · Akten · Ich (Entwurf v2, Platz 1).
+/// Hauptbereich: eigene flache Leiste Fristen · Prüfen · Sammelklagen · Akten · Ich (Entwurf v2, Platz 1).
 /// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
 @MainActor
 struct RootView: View {

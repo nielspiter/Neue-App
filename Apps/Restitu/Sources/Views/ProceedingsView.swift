@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Verfahren“: Endet eine Anmeldung bald, steht sie groß oben. Darunter die übrigen Klagen nach Stand der Anmeldung; der Stand
+/// „Sammelklagen“: nur Klagen, zu denen es noch keine Akte gibt; begonnene stehen allein unter „Akten“ (und „Fristen“).
+/// Endet eine Anmeldung bald, steht sie groß oben. Darunter die übrigen Klagen nach Stand der Anmeldung; der Stand
 /// steht einmal als Überschrift, jede Zeile sagt kurz, wer betroffen sein kann. Die Liste wird nachgeladen (Sammelklagen-P4).
 @MainActor
 struct ProceedingsView: View {
@@ -19,15 +20,15 @@ struct ProceedingsView: View {
 
     private var joined: Set<String> { Set(cases.map(\.proceedingID).filter { !$0.isEmpty }) }
 
-    /// Die Klage ganz oben: Ihre Anmeldung endet in höchstens 30 Tagen, und Sie sind noch nicht angemeldet.
+    /// Die Klage ganz oben: Ihre Anmeldung endet in höchstens 30 Tagen, und Sie haben noch keine Akte dazu.
     static func featured(_ list: [Proceeding], cases: [CaseFile], now: Date) -> Proceeding? {
-        ProceedingCatalog.endingSoon(list, now: now).first { p in !cases.contains { $0.proceedingID == p.id && $0.stage != .draft } }
+        ProceedingCatalog.endingSoon(list, now: now).first { p in !cases.contains { $0.proceedingID == p.id } }
     }
 
     var body: some View {
         let list = store.proceedings
         let top = Self.featured(list, cases: cases, now: today)
-        let mine = list.filter { joined.contains($0.id) && $0.id != top?.id }
+        let begun = list.filter { joined.contains($0.id) }.count
         let shown = ProceedingCatalog.filtered(list.filter { !joined.contains($0.id) && $0.id != top?.id }, country: country, now: today)
         // Endet eine Anmeldung bald, steht sie in ihrer Gruppe zuerst.
         let ending = ProceedingCatalog.endingSoon(shown, now: today)
@@ -45,12 +46,16 @@ struct ProceedingsView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                if !mine.isEmpty { group(T("proc.yours"), mine) }
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
                 ForEach(groups.indices, id: \.self) { i in
                     let state = groups[i].0
                     group(T(state == .open && top != nil ? "proc.more" : "proc.reg.\(state.rawValue)"), groups[i].1,
                           note: state == .open ? T("proc.deadline.short") : "")
+                }
+                if begun > 0 {
+                    Button { nav.tab = .files } label: { LinkRow(title: T("proc.begun"), value: String(begun)) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("begunClaims")
                 }
                 Link(destination: ProceedingCatalog.registerURL) {
                     Text(T("proc.register.all")).multilineTextAlignment(.leading).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
@@ -83,8 +88,7 @@ struct ProceedingsView: View {
     // MARK: Bald zu Ende
 
     private func featuredBlock(_ p: Proceeding) -> some View {
-        let own = cases.first { $0.proceedingID == p.id }
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(p.localTitle()).font(Typo.text(22, .semibold, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -97,7 +101,7 @@ struct ProceedingsView: View {
                 if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
             }
             .padding(.top, 20)
-            MainButton(title: T("proc.go")) { if let own { nav.openCase = own } else { selected = p } }
+            MainButton(title: T("proc.go")) { selected = p }
                 .accessibilityIdentifier("goRegister")
                 .padding(.top, 20)
             Text(T("proc.freeShort")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
@@ -105,15 +109,14 @@ struct ProceedingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
-            TextLink(title: T("reg.markRegistered")) { alreadyRegistered(p, own) }
+            TextLink(title: T("reg.markRegistered")) { alreadyRegistered(p) }
                 .accessibilityIdentifier("alreadyRegistered")
                 .padding(.top, 2)
         }
     }
 
-    /// „Schon angemeldet“: Tag wählen; ohne eigene Akte entsteht beim Sichern eine.
-    private func alreadyRegistered(_ p: Proceeding, _ own: CaseFile?) {
-        if let own { registering = own; return }
+    /// „Schon angemeldet“: Tag wählen; beim Sichern entsteht die Akte.
+    private func alreadyRegistered(_ p: Proceeding) {
         guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
             core.isPaywallPresented = true
             return

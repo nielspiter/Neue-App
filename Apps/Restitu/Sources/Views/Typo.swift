@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreText
 
 /// Schriften: nur die iOS-Systemschrift (SF Pro). Jede Größe wächst mit der Textgröße des iPhones mit, bis zu der Grenze aus
 /// dem Entwurf für die größte Bedienungshilfe-Stufe (Titel 28, Hauptsatz 36, Frage 29, Text 27).
@@ -36,6 +37,14 @@ enum Typo {
 
     static func width(_ text: String, _ font: UIFont) -> CGFloat {
         ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// Wie weit die erste Ziffer eines großen Betrags von der Textkante wegsteht (eine „1“ sitzt mitten in ihrem Feld).
+    static func leadingGap(_ text: String, size: CGFloat) -> CGFloat {
+        let font = UIFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+        let box = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        return box.isNull || box.isInfinite ? 0 : max(box.minX, 0)
     }
 
     private static func scaled(_ size: CGFloat, _ weight: Font.Weight, _ style: UIFont.TextStyle, max limit: CGFloat) -> Font {

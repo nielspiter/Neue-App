@@ -1,6 +1,6 @@
 "tab.deadlines" = "Fristen";
 "tab.check" = "Prüfen";
-"tab.proceedings" = "Verfahren";
+"tab.proceedings" = "Sammelklagen";
 "tab.files" = "Akten";
 "tab.me" = "Ich";
 "common.cancel" = "Abbrechen";
@@ -44,7 +44,6 @@
 "check.manual" = "Angaben eintippen";
 "check.private" = "Der Strichcode wird auf dem iPhone gelesen und nirgends hingeschickt.";
 "check.read" = "Ihre Angaben";
-"check.edit" = "Bearbeiten";
 "check.missing" = "Dafür fehlen noch diese Angaben";
 "check.source" = "Grundlage: %1$@ · %2$@";
 "check.create" = "Brief erstellen";
@@ -117,7 +116,6 @@
 "proc.kind.finance" = "Bank und Versicherung";
 "proc.kind.travel" = "Reisen";
 "proc.kind.consumer" = "Einkaufen";
-"proc.yours" = "betrifft Sie";
 "proc.kindof.abhilfe" = "Abhilfeklage: Das Gericht kann direkt einen Ausgleich für alle Angemeldeten anordnen.";
 "proc.kindof.muster" = "Musterfeststellungsklage: Das Gericht klärt die Rechtsfrage; Geld fordern Sie danach selbst.";
 "proc.unverified.long" = "Diese Angaben stammen aus Berichten des Verbands. Prüfen Sie Aktenzeichen und Stand vor der Anmeldung im Register.";
@@ -210,7 +208,7 @@
 "ds.reminders" = "Erinnerungen";
 "ds.reminders.where" = "Mitteilungen des iPhones, ohne Server.";
 "ds.catalog" = "Liste der Verfahren";
-"ds.catalog.where" = "Mitgeliefert und beim Öffnen von „Verfahren“ als öffentliche Datei nachgeladen (GitHub). Dabei wird nichts über Sie gesendet.";
+"ds.catalog.where" = "Mitgeliefert und beim Öffnen von „Sammelklagen“ als öffentliche Datei nachgeladen (GitHub). Dabei wird nichts über Sie gesendet.";
 "ds.purchase" = "Abo";
 "ds.purchase.where" = "Läuft über Apple; Restitu sieht keine Zahlungsdaten.";
 "demo.heating" = "Fernwärme-Preise";
@@ -480,7 +478,6 @@
 "check.overMin" = "über %d Min.";
 "check.upToKm" = "bis %@ km";
 "check.overKm" = "über %@ km";
-"check.later" = "%1$@, %2$@ später";
 "check.notClaimed" = "noch nicht gefordert";
 "check.sentence.flight" = "Ab **3 Stunden** Verspätung stehen Ihnen oft 250 bis 600 € zu.";
 "check.sentence.rail" = "Ab **60 Minuten** Verspätung gibt es einen Teil des Ticketpreises zurück.";
@@ -570,3 +567,25 @@
 "why.rail.refund.short" = "Nicht gefahren? Dann Fahrpreis zurückverlangen";
 "why.bus.distanceUnknown.short" = "Offen: ob die Strecke mindestens 250 km lang ist";
 "why.bus.choiceUnknown.short" = "Offen: ob Sie Weiterfahrt oder Erstattung wählen durften";
+"check.late" = "%@ später";
+"check.title.flight" = "Ihr Flug";
+"check.title.rail" = "Ihre Bahnfahrt";
+"check.title.bus" = "Ihre Busfahrt";
+"check.submit" = "Anspruch prüfen";
+"check.exceptions" = "Ausnahmen";
+"check.short.flight" = "Je Person. In der EU höchstens 400 €, bis 4 Stunden Verspätung teils nur 300 €.";
+"check.short.flight2026" = "Je Person. In der EU höchstens 400 €, bis 4 Stunden Verspätung teils nur die Hälfte.";
+"other.title" = "Etwas anderes";
+"other.part.title" = "Nur ein Teil ist da";
+"other.part" = "Fordern Sie den Rest schriftlich ein und lassen Sie die Akte offen. Genügt Ihnen der Teil, schließen Sie sie mit diesem Betrag ab.";
+"other.part.close" = "Mit Teilbetrag abschließen";
+"other.voucher.title" = "Ein Gutschein statt Geld";
+"other.voucher" = "Sie müssen ihn nicht annehmen. Schreiben Sie zurück, dass Sie das Geld möchten.";
+"other.question.title" = "Eine Rückfrage";
+"other.question" = "Das ist noch keine Absage. Antworten Sie schriftlich und behalten Sie einen Nachweis.";
+"other.note" = "Restitu zählt die Frist weiter, bis Sie die Akte abschließen.";
+"proc.begun" = "Begonnene, unter „Akten“";
+"reg.s1" = "Register öffnen";
+"reg.s2" = "Angaben von unten dort eintragen";
+"reg.s3" = "Hier auf „%@“ tippen";
+"me.sender" = "Absender in Ihrem nächsten Brief";

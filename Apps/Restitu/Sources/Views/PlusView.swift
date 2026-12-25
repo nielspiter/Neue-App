@@ -35,8 +35,8 @@ enum PlusBill {
     static func withPlus(yearly: Double) -> Double { example - yearly }
 }
 
-/// Bezahlseite. Das Bild ist die Kehre mit einer ehrlichen Rechnung: Der Preis des Abos ist schon abgezogen. Fest unten
-/// stehen nur der Knopf und die Zeile zu Abbuchung und Verlängerung; alles andere rollt mit. Käufe laufen über `core.purchases`.
+/// Bezahlseite. Das Bild ist die Kehre mit einer ehrlichen Rechnung: Der Preis des Abos ist schon abgezogen. Unter
+/// beiden Preisen stehen der Knopf und die Zeile zu Abbuchung und Verlängerung. Käufe laufen über `core.purchases`.
 @MainActor
 struct RestituPlusView: View {
     let onClose: () -> Void
@@ -52,34 +52,28 @@ struct RestituPlusView: View {
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
+    /// Reihenfolge: Satz, Pfeil mit dem Betrag, Portal zum Vergleich, beide Preise, Knopf, Rechtslinks. Alles rollt zusammen, nichts
+    /// wird von einem festen Fuß verdeckt.
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHeader(title: T("paywall.headline")).padding(.trailing, 48).padding(.top, 8)
                 Text(T("paywall.sub")).font(Typo.sentence()).sentenceStyle()
+                    .padding(.top, 6)
                     .accessibilityIdentifier("plusSentence")
                 Text(T("plus.b.cases")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    .padding(.top, 8)
+                    .padding(.top, 6)
                     .accessibilityIdentifier("plusBenefit")
-                if big {
-                    // Größte Schrift: beide Preise ohne Rollen, der Rest darunter.
-                    bill.padding(.top, 12)
-                    planList.padding(.top, 14)
-                    VStack(alignment: .leading, spacing: 14) {
-                        portalRow
-                        freeLine
-                        smallPrint
-                        links
-                    }
-                    .padding(.top, 16)
-                } else {
-                    freeLine.padding(.top, 2)
-                    bill.padding(.top, 16)
-                    portalRow
-                    planList.padding(.top, 6)
-                    links
-                    smallPrint.padding(.top, 10)
+                bill.padding(.top, 12)
+                if !big { portal.padding(.top, 10) }
+                planList.padding(.top, big ? 14 : 12)
+                buyBlock.padding(.top, 12)
+                links.padding(.top, big ? 8 : 2)
+                VStack(alignment: .leading, spacing: 14) {
+                    if big { portal }
+                    freeLine
+                    smallPrint
                 }
+                .padding(.top, big ? 14 : 10)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,10 +82,8 @@ struct RestituPlusView: View {
         }
         // Nur für automatische Bildschirmfotos (`-shotBottom YES`): zeigt das untere Ende der Seite.
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil)
-        .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
-        .overlay(alignment: .topTrailing) { closeButton }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .background(Palette.paper.ignoresSafeArea())
-        .statusBarShield(Palette.paper)
         .task { await purchases.loadProducts() }
         .task { promise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
@@ -100,17 +92,26 @@ struct RestituPlusView: View {
         }
     }
 
+    /// Titel und Schließen bleiben stehen; die feine Linie zeigt, wo die Seite darunter durchläuft.
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            ScreenHeader(title: T("paywall.headline"))
+            closeButton
+        }
+        .padding(.leading, 20).padding(.trailing, 7).padding(.vertical, 2)
+        .background(Palette.paper)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
     private var closeButton: some View {
         Button(action: onClose) {
             Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
-                .background(Palette.paper, in: Circle())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.close"))
         .accessibilityIdentifier("plusClose")
-        .padding(.top, 8).padding(.trailing, 7)
     }
 
     // MARK: Die Rechnung
@@ -153,21 +154,23 @@ struct RestituPlusView: View {
         .accessibilityIdentifier("plusBill")
     }
 
-    private var portalRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("plus.bill.portal")).lineLimit(1)
-                Spacer(minLength: 0)
-                Text(PlusBill.withPortal.money()).monospacedDigit().lineLimit(1)
+    /// Der zweite Pfeil: was von demselben Betrag mit einem Portal zurückkommt; hell der Teil, den es behält.
+    private var portal: some View {
+        let amount = Text(PlusBill.withPortal.money()).font(Typo.fixed(28, max: 34)).monospacedDigit().foregroundColor(Palette.ink)
+        let label = Text(T("plus.bill.portal")).font(Typo.text(15, .regular, .subheadline)).foregroundColor(Palette.muted)
+        return VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) { amount.lineLimit(1); label.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 0) { amount; label }
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("plus.bill.portal"))
-                Text(PlusBill.withPortal.money()).monospacedDigit()
+            ZStack {
+                BackArrow(share: 1).fill(Palette.line)
+                BackArrow(share: PlusBill.withPortal / PlusBill.example).fill(Palette.muted)
             }
+            .frame(height: 24)
         }
-        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-        .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("plus.bill.portal") + ": " + PlusBill.withPortal.money())
         .accessibilityIdentifier("plusPortal")
     }
 
@@ -304,9 +307,9 @@ struct RestituPlusView: View {
             .buttonStyle(.plain)
     }
 
-    // MARK: Fuß
+    // MARK: Kaufen
 
-    private var buyBar: some View {
+    private var buyBlock: some View {
         VStack(spacing: 8) {
             Button { Task { await buy() } } label: {
                 Group {
@@ -331,15 +334,7 @@ struct RestituPlusView: View {
                     .accessibilityIdentifier("plusCharge")
             }
         }
-        // Der Fuß wächst nur bis 25/18 mit und bleibt so unter einem Viertel der Höhe.
-        .padding(.horizontal, 20)
-        .padding(.top, 8).padding(.bottom, 4)
         .frame(maxWidth: .infinity)
-        .background(Palette.paper)
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
-        }
     }
 
     // MARK: Preise

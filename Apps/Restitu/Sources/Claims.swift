@@ -744,6 +744,15 @@ enum RegistrationFields {
         }
     }
 
+    /// Die drei Schritte der Anmeldung, solange sie möglich ist.
+    static var steps: [String] { [T("reg.s1"), T("reg.s2"), T("reg.s3", T("reg.markRegistered"))] }
+
+    static func showsSteps(_ c: CaseFile, _ p: Proceeding?, now: Date = .now) -> Bool {
+        guard c.stage == .draft else { return false }
+        let state = p?.state(now: now)
+        return state != .closed && state != .soon
+    }
+
     /// Satz zum Stand der Anmeldung.
     static func stepText(_ c: CaseFile, _ p: Proceeding? = nil, now: Date = .now) -> String {
         switch c.stage {
@@ -782,7 +791,7 @@ enum RegistrationFields {
     static func screenTexts(_ c: CaseFile, _ p: Proceeding?) -> [String] {
         var out = fields(c, p).flatMap { [$0.label, $0.value] }
         out += [text(c, p), stepText(c, p), LetterBuilder.full(c)]
-        out += CaseFlow.actions(c).map(actionTitle)
+        out += CaseFlow.actions(c).map(actionTitle) + steps
         out += ["reg.title", "reg.hint", "reg.copy", "reg.copied", "reg.copyAll", "reg.unknown", "reg.f.empty", "stage.registered",
                 "stage.draft.proceeding"].map { T($0) }
         if let p { out += [p.localTitle(), p.localAffected()] }

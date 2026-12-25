@@ -32,6 +32,7 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     head
+                    senderCard
                     plusGroup
                     settingsGroup
                     dataGroup
@@ -88,6 +89,27 @@ struct ProfileView: View {
                 .accessibilityAction { nav.tab = .files }
                 .accessibilityIdentifier("meFiles")
             }
+        }
+    }
+
+    /// Der Briefkopf, mit dem der nächste Brief beginnt (`Ledger.prefill`), als kleines Blatt wie der Brief selbst.
+    @ViewBuilder private var senderCard: some View {
+        if let own = Ledger.sender(cases) {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionTitle(T("me.sender"))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(own.passengerName).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
+                    ForEach(LetterBuilder.addressLines(own.address), id: \.self) { line in
+                        Text(line).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .overlay(Rectangle().strokeBorder(Palette.line, lineWidth: 1))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("meSender")
         }
     }
 

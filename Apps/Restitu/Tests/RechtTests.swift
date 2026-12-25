@@ -602,7 +602,10 @@ final class RechtTests: XCTestCase {
         let now = day(2026, 12, 25)
         XCTAssertEqual(ProceedingsView.featured(list, cases: [], now: now)?.id, "vzbv-hansewerk-fernwaerme")
         let c = ProceedingDetail.newCase(try XCTUnwrap(ProceedingsView.featured(list, cases: [], now: now)))
-        XCTAssertNotNil(ProceedingsView.featured(list, cases: [c], now: now), "vorbereitet, aber noch nicht angemeldet")
+        // Vorbereitet, aber noch nicht angemeldet: Die Klage steht nur noch bei den eigenen Akten, dort mit ihrer Frist ganz oben.
+        XCTAssertNil(ProceedingsView.featured(list, cases: [c], now: now))
+        let agenda = Agenda([c], now: now) { id in list.first { $0.id == id } }
+        XCTAssertEqual(agenda.leadProceeding?.id, c.proceedingID)
         c.markRegistered(now)
         XCTAssertNil(ProceedingsView.featured(list, cases: [c], now: now))
         XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .claimRegistered)
@@ -635,7 +638,7 @@ final class RechtTests: XCTestCase {
         }
     }
 
-    func testMarkedSentenceAndTripEnds() {
+    func testMarkedSentenceAndTripLines() {
         XCTAssertEqual(Sentence.parts("Ab **3 Stunden** gilt").map(\.text), ["Ab ", "3 Stunden", " gilt"])
         XCTAssertEqual(Sentence.parts("Ab **3 Stunden** gilt").map(\.strong), [false, true, false])
         inLanguage("de") {
@@ -644,11 +647,72 @@ final class RechtTests: XCTestCase {
                 XCTAssertFalse(NestedLanes.rows(mode).isEmpty)
             }
             var input = DemoData.newCheck()
-            XCTAssertEqual(CheckView.tripEnds(input).from, "Hamburg")
-            XCTAssertTrue(CheckView.tripEnds(input).to.hasSuffix("später"))
+            XCTAssertTrue(CheckView.tripLines(input).route.hasPrefix("Hamburg →\u{00A0}"), CheckView.tripLines(input).route)
+            XCTAssertGreaterThan(CheckView.tripLines(input).route.count, "Hamburg → ".count)
+            XCTAssertEqual(CheckView.tripLines(input).detail, "3\u{00A0}Std.\u{00A0}40\u{00A0}Min. später")
             input.disruption = .cancellation
-            XCTAssertTrue(CheckView.tripEnds(input).to.hasSuffix(T("disruption.cancellation")))
+            XCTAssertEqual(CheckView.tripLines(input).detail, T("disruption.cancellation"))
+            input.to = ""
+            XCTAssertEqual(CheckView.tripLines(input).route, "Hamburg")
+            // Beim Fernbus zählt die Abfahrt: keine Verspätung am Ziel behaupten.
+            input.mode = .bus; input.disruption = .delay
+            XCTAssertEqual(CheckView.tripLines(input).detail, "")
         }
+    }
+
+    /// Unter den Bahnen stehen beide Grenzen in jeder Sprache; „Ausnahmen“ nennt sie in ganzen Sätzen, auch die Kürzung.
+    func testLimitsOnTheStartAreAlwaysNamed() {
+        let now = day(2026, 12, 25)
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                let short = CheckView.shortNote(.flight, on: now)
+                for part in ["400", "300", "4"] { XCTAssertTrue(short.contains(part), "\(lang): \(short)") }
+                XCTAssertTrue(CheckView.shortNote(.flight, on: day(2027, 11, 1)).contains("400"), lang)
+                XCTAssertTrue(CheckView.exceptions(.flight, on: now).contains(CheckView.reductionNote(on: now)), lang)
+                XCTAssertEqual(CheckView.shortNote(.bus, on: now), T("check.note.bus"), lang)
+            }
+        }
+    }
+
+    /// Ein Vorfall, den es beim Verkehrsmittel nicht gibt, wird beim Eintippen zur Verspätung.
+    func testEditorStartsWithAPossibleDisruption() {
+        var input = CheckInput()
+        input.mode = .rail; input.disruption = .deniedBoarding
+        XCTAssertEqual(CheckEditor.start(input).disruption, .delay)
+        input.mode = .flight
+        XCTAssertEqual(CheckEditor.start(input).disruption, .deniedBoarding)
+    }
+
+    /// Die drei Schritte stehen nur da, solange man sich anmelden kann.
+    func testRegistrationSteps() throws {
+        let p = try proceeding(until: "2027-01-07")
+        let c = ProceedingDetail.newCase(p)
+        XCTAssertTrue(RegistrationFields.showsSteps(c, p, now: day(2026, 12, 25)))
+        XCTAssertFalse(RegistrationFields.showsSteps(c, p, now: day(2027, 1, 9)))
+        c.markRegistered(day(2026, 12, 25))
+        XCTAssertFalse(RegistrationFields.showsSteps(c, p, now: day(2026, 12, 25)))
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                XCTAssertEqual(RegistrationFields.steps.count, 3)
+                XCTAssertTrue(RegistrationFields.steps[2].contains(T("reg.markRegistered")), lang)
+            }
+        }
+    }
+
+    /// Eine „1“ vorn sitzt weiter rechts als andere Ziffern und wird darum an die Textkante gerückt.
+    func testLeadingOneIsFlush() {
+        XCTAssertGreaterThan(Typo.leadingGap("13 Tage", size: 52), Typo.leadingGap("400,00 €", size: 52))
+        XCTAssertLessThan(Typo.leadingGap("13 Tage", size: 52), 15)
+        XCTAssertEqual(Typo.leadingGap("", size: 52), 0)
+    }
+
+    /// Auf „Ich“ steht genau der Absender, den der nächste Brief bekommt.
+    func testSenderIsTheOneTheNextLetterGets() {
+        XCTAssertNil(Ledger.sender([CaseFile(kind: .flight, counterparty: "Lufthansa")]))
+        let old = completeCase(.flight), next = CaseFile(kind: .rail, counterparty: "Deutsche Bahn")
+        Ledger.prefill(next, from: [old])
+        XCTAssertEqual(Ledger.sender([old])?.passengerName, next.passengerName)
+        XCTAssertEqual(Ledger.sender([old])?.address, next.address)
     }
 
     func testMarksOnTheProfileStayFew() {

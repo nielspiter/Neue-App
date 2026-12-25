@@ -329,10 +329,15 @@ enum Ledger {
         return Array(Set(paid + [calendar.component(.year, from: now)])).sorted(by: >)
     }
 
+    /// Jüngste Akte mit Name und Anschrift: der Absender des nächsten Briefs.
+    static func sender(_ cases: [CaseFile]) -> CaseFile? {
+        cases.sorted { $0.createdAt > $1.createdAt }.first { !$0.address.isEmpty && !$0.passengerName.isEmpty }
+    }
+
     /// Eigene Angaben aus der letzten Akte (Name, Anschrift, IBAN), damit man sie nur einmal eintippt.
     static func prefill(_ c: CaseFile, from cases: [CaseFile]) {
         let earlier = cases.filter { $0 !== c }.sorted { $0.createdAt > $1.createdAt }
-        guard let own = earlier.first(where: { !$0.address.isEmpty && !$0.passengerName.isEmpty }) else { return }
+        guard let own = sender(earlier) else { return }
         // Bordkarte einer anderen Person: deren Name bleibt, fremde Kontodaten kommen nicht dazu.
         let same = c.passengerName.isEmpty || Airports.fold(c.passengerName) == Airports.fold(own.passengerName)
         guard same else { return }

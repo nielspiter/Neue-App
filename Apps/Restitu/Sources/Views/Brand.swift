@@ -90,6 +90,23 @@ struct ReasonRow: View {
     }
 }
 
+/// Nummerierter Schritt: die Zahl in Akzentfarbe, daneben, was zu tun ist.
+struct StepRow: View {
+    let number: Int
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(String(number)).font(Typo.text(17, .semibold)).monospacedDigit().foregroundStyle(Palette.accent)
+                .frame(minWidth: 14, alignment: .leading)
+            Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Breiter Hauptknopf in Pillenform (Auflage 3: ein Hauptknopf + Textlink statt Knopfpaar).
 struct MainButton: View {
     let title: String
@@ -272,20 +289,17 @@ extension View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Fester Fuß über der Leiste oder dem Bildschirmrand; die Seite läuft darüber weich aus. Bei Bedienungshilfe-Schriftgrößen
+    /// Fester Fuß über der Leiste oder dem Bildschirmrand: deckend mit feiner Linie, damit kein Satz halb ausgeblendet dasteht. Bei Bedienungshilfe-Schriftgrößen
     /// stehen die Knöpfe stattdessen im Inhalt (`shown: false`) und rollen mit.
     func fixedFooter<Footer: View>(shown: Bool = true, color: Color = Palette.paper, @ViewBuilder _ footer: () -> Footer) -> some View {
         let content = footer()
         return safeAreaInset(edge: .bottom, spacing: 0) {
             if shown {
                 content
-                    .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 14)
+                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 14)
                     .frame(maxWidth: .infinity)
                     .background(color)
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
-                    }
+                    .overlay(alignment: .top) { Hairline() }
             }
         }
     }

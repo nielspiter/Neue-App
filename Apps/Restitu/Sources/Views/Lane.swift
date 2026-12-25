@@ -16,9 +16,11 @@ struct LaneMetrics: Equatable {
     static let empty = LaneMetrics(band: 22, radius: 124, headLength: 34, headHalf: 26)
     static let result = LaneMetrics(band: 18, radius: 74, headLength: 28, headHalf: 21)
     static let claim = LaneMetrics(band: 26, radius: 70, headLength: 28, headHalf: 23)
+    /// Klage in der eigenen Akte: klein, dort zählen die Schritte.
+    static let claimSmall = LaneMetrics(band: 18, radius: 44, headLength: 24, headHalf: 18)
     static let welcome = LaneMetrics(band: 42, radius: 88, headLength: 48, headHalf: 42, bleed: 20)
     static let paid = LaneMetrics(band: 44, radius: 104, headLength: 54, headHalf: 46, bleed: 20)
-    static let plus = LaneMetrics(band: 36, radius: 82, headLength: 42, headHalf: 34, bleed: 20)
+    static let plus = LaneMetrics(band: 36, radius: 72, headLength: 42, headHalf: 34, bleed: 20)
     /// Größte Schrift: ohne Text in der Kehre, höchstens mit dem Betrag.
     static let largeEmpty = LaneMetrics(band: 20, radius: 34, headLength: 28, headHalf: 21)
     static let largeAmount = LaneMetrics(band: 24, radius: 52, headLength: 32, headHalf: 25)
@@ -239,6 +241,8 @@ struct BigNumber: View {
         Text(text).font(Typo.value(size, .largeTitle)).tracking(-0.03 * size)
             .foregroundStyle(Palette.ink)
             .lineLimit(1).minimumScaleFactor(0.45)
+            // Alle Beträge und Tage beginnen an derselben Kante wie der Text, auch mit einer „1“ vorn.
+            .offset(x: 1.5 - Typo.leadingGap(text, size: size))
     }
 }
 
@@ -387,6 +391,7 @@ struct DeadlineLane<Inner: View>: View {
 /// Dreifache Bahn einer Klage: verstrichene Zeit seit Öffnung des Registers, in der Kehre die Tage bis zum letzten Anmeldetag.
 struct ClaimLane: View {
     let proceeding: Proceeding
+    var isSmall = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -397,7 +402,7 @@ struct ClaimLane: View {
         if let share = proceeding.progress(now: today), let left = proceeding.daysLeft(now: today),
            let since = proceeding.openSince.flatMap({ DayKey.date($0) }), let until = proceeding.registrationUntil.flatMap({ DayKey.date($0) }) {
             let big = typeSize.isAccessibilitySize
-            let m = big ? LaneMetrics.largeAmount : .claim
+            let m = big ? LaneMetrics.largeAmount : isSmall ? .claimSmall : .claim
             VStack(alignment: .leading, spacing: 2) {
                 if !big {
                     Text(T("proc.openSinceShort", since.dayMonthYear)).font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
@@ -405,7 +410,8 @@ struct ClaimLane: View {
                 ZStack(alignment: .topLeading) {
                     ReturnLane(metrics: m, strands: 3, value: share)
                     LaneInner(metrics: m) {
-                        BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left))
+                        BigNumber(text: left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left),
+                                  size: isSmall && !big ? 36 : 52)
                         if !big { caption(15) }
                     }
                 }
@@ -540,6 +546,37 @@ struct ReturnSymbol: Shape {
         path.move(to: p(11, 13))
         path.addLine(to: p(7, 17))
         path.addLine(to: p(11, 21))
+        return path
+    }
+}
+
+/// Gerader Pfeil nach rechts: der Hinweg einer Reise (Eingabe von Start und Ziel).
+struct TripArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        let head: CGFloat = 16, half: CGFloat = 4
+        var path = Path()
+        path.addRect(CGRect(x: rect.minX, y: rect.midY - half, width: max(rect.width - head, 0) + 0.5, height: 2 * half))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX - head, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - head, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Gerader Pfeil nach links bis zu einem Anteil der Breite: was mit einem Portal zurückkommt.
+struct BackArrow: Shape {
+    let share: Double
+
+    func path(in rect: CGRect) -> Path {
+        let head: CGFloat = 20, half: CGFloat = 6
+        let end = rect.minX + max(rect.width * CGFloat(min(max(share, 0), 1)), head)
+        var path = Path()
+        path.addRect(CGRect(x: rect.minX + head - 0.5, y: rect.midY - half, width: end - rect.minX - head + 0.5, height: 2 * half))
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.minX + head, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + head, y: rect.maxY))
+        path.closeSubpath()
         return path
     }
 }
