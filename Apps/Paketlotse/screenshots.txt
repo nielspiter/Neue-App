@@ -136,3 +136,4 @@ klein
 151-klein-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 152-klein-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 153-klein-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl
+154-klein-retouren-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns weg -shotUndo retoure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
