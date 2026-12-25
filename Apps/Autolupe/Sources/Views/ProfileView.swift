@@ -19,8 +19,8 @@ struct ProfileView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         head
-                        if !store.activeCars.isEmpty { cars.padding(.top, 18) }
-                        rows.padding(.top, 14)
+                        if !store.activeCars.isEmpty { cars.padding(.top, 20) }
+                        rows.padding(.top, 20)
                         deleteRow.padding(.top, Lupe.groupGap)
                         Color.clear.frame(height: 1).id("end")
                     }
@@ -83,7 +83,7 @@ struct ProfileView: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(store.activeCars.prefix(3)) { car in
                 VStack(spacing: 4) {
-                    CarPicture(paint: car.paint, height: 136)
+                    CarPicture(paint: car.paint, height: 150)
                     Text(car.shortName).font(.subheadline).foregroundStyle(Lupe.fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

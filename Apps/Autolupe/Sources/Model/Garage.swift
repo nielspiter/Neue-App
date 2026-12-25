@@ -31,6 +31,8 @@ struct Car: Codable, Identifiable, Hashable, Sendable {
 
     /// „VW Golf VII 1.4 TSI“ → „Golf VII“: In schmalen Spalten reicht das Modell.
     var shortName: String {
+        // „Auto ohne Namen“ ist kein Modell und bleibt ganz.
+        guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return displayName }
         let words = displayName.split(separator: " ")
         return words.count > 2 ? words.dropFirst().prefix(2).joined(separator: " ") : displayName
     }

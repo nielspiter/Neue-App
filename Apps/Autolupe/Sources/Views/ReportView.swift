@@ -102,7 +102,7 @@ struct ReportView: View {
     private func content(_ inspection: Inspection, _ car: Car) -> some View {
         let sums = CarSums(inspection, car)
         return VStack(alignment: .leading, spacing: 0) {
-            if inspection.hasSample { SampleTag().padding(.bottom, 6) }
+            if inspection.hasSample, isLarge || !sums.hasRange { SampleTag().padding(.bottom, 6) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
             if isLarge {
                 amounts(sums).padding(.top, 14)
@@ -124,6 +124,10 @@ struct ReportView: View {
                         .padding(.top, 8)
                 }
                 amounts(sums).padding(.top, 12)
+                    .overlay(alignment: .topTrailing) {
+                        // Neben der Summe: Dort zählt am meisten, dass sie nur ein Beispiel ist.
+                        if inspection.hasSample, sums.hasRange { SampleTag().padding(.top, 28) }
+                    }
             }
             stations(inspection).padding(.top, 14)
             Text(T(inspection.hasSample ? "demo.note" : "report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
@@ -161,7 +165,8 @@ struct ReportView: View {
         VStack(alignment: .leading, spacing: 8) {
             if sums.hasRange {
                 AmountBlock(text: sums.rangeText, caption: T("report.range"))
-                if let asking = sums.askingText, let after = sums.afterText {
+                // Die Spanne bleibt in einer Zeile zusammen.
+                if let asking = sums.askingText, let after = sums.afterText?.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}") {
                     Text(afterLine(asking, after)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -169,6 +174,8 @@ struct ReportView: View {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
             }
         }
+        // Volle Breite: Das Schild „Beispiel“ daneben rückte sonst über die Summe.
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// „Angebot 12.900 €, danach 12.050–12.450 €“, der neue Preis halbfett.

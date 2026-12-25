@@ -42,6 +42,7 @@ struct LensItem: Identifiable {
     let id: UUID
     let image: UIImage?
     let spot: CGPoint?
+    var zoom: CGFloat = 3
     /// Stelle im Raster der Stationen.
     let map: CGPoint
     let name: String
@@ -57,7 +58,7 @@ struct LensItem: Identifiable {
             used[finding.station] = nth + 1
             var map = finding.station.mapPoint
             map.y = map.y < 150 ? min(map.y + CGFloat(nth) * 27, 214) : max(map.y - CGFloat(nth) * 27, 6)
-            return LensItem(id: finding.id, image: image(finding), spot: finding.spot, map: map, name: finding.kindTitle,
+            return LensItem(id: finding.id, image: image(finding), spot: finding.spot, zoom: finding.lensZoom, map: map, name: finding.kindTitle,
                             price: finding.discountHigh > 0 ? finding.amountText : nil)
         }
     }
@@ -126,13 +127,14 @@ struct LensView: View {
     let size: CGFloat
     /// Schmaler Rand für kleine Fotos.
     var isSmall = false
+    var zoom: CGFloat = 3
 
     var body: some View {
         let ring: CGFloat = isSmall ? 2 : 3
         ZStack(alignment: .topLeading) {
             Lupe.soft
             if let image {
-                let rect = LensView.imageRect(image: image.size, lens: size, spot: spot)
+                let rect = LensView.imageRect(image: image.size, lens: size, spot: spot, zoom: zoom)
                 Image(uiImage: image).resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
@@ -152,9 +154,9 @@ struct LensView: View {
         .accessibilityHidden(true)
     }
 
-    /// Mit Fundstelle dreifach vergrößert, sonst das ganze Foto; immer ohne leeren Rand.
-    static func imageRect(image: CGSize, lens: CGFloat, spot: CGPoint?) -> CGRect {
-        let zoom: CGFloat = spot == nil ? 1 : 3
+    /// Mit Fundstelle vergrößert, sonst das ganze Foto; immer ohne leeren Rand.
+    static func imageRect(image: CGSize, lens: CGFloat, spot: CGPoint?, zoom wanted: CGFloat = 3) -> CGRect {
+        let zoom: CGFloat = spot == nil ? 1 : wanted
         let full = SpotCrop.imageRect(image: image, box: CGSize(width: lens, height: lens), spot: spot)
         let size = CGSize(width: full.width * zoom, height: full.height * zoom)
         let focus = spot ?? CGPoint(x: 0.5, y: 0.5)
@@ -228,7 +230,7 @@ struct FindingsCar: View {
             Haptics.tick()
             onTap(item.id)
         } label: {
-            LensView(image: item.image, spot: item.spot, size: Self.lens)
+            LensView(image: item.image, spot: item.spot, size: Self.lens, zoom: item.zoom)
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 2) {
                         if let price = item.price { PriceTag(text: price) }
@@ -292,7 +294,7 @@ struct ParkedCar: View {
                 CarPicture(paint: paint, height: height).position(x: area.width / 2, y: height / 2)
                 ForEach(slots, id: \.id) { slot in
                     if let item = items.first(where: { $0.id == slot.id }) {
-                        LensView(image: item.image, spot: item.spot, size: lens, isSmall: true).position(slot.center)
+                        LensView(image: item.image, spot: item.spot, size: lens, isSmall: true, zoom: item.zoom).position(slot.center)
                     }
                 }
             }

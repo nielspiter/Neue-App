@@ -20,7 +20,7 @@
 "q.seller.dealer" = "Concessionario";
 "q.seller.unknown" = "Non lo so ancora";
 "paywall.headline" = "Controlla ogni auto che vedi";
-"paywall.b.walks" = "Circa %1$ld auto al giorno (%2$ld analisi)";
+"paywall.b.walks" = "Circa %ld auto al giorno (%ld analisi)";
 "paywall.free" = "un'ispezione completa, numero di telaio, checklist";
 "garage.label" = "Garage";
 "garage.label.count" = "Garage · %ld di %ld";

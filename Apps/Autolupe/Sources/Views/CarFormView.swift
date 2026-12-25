@@ -43,6 +43,7 @@ struct CarFormView: View {
 
     @Environment(GarageStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let mode: Mode
     /// Auto gespeichert; `true` = gleich den Rundgang starten.
     let onDone: (Car, Bool) -> Void
@@ -106,12 +107,17 @@ struct CarFormView: View {
                         field(T("form.make"), text: $car.listingMake, prompt: "VW")
                         field(T("form.model"), text: $car.listingModel, prompt: "Golf")
                     }
-                    buttons.padding(.top, 8)
+                    if typeSize.isAccessibilitySize { buttons.padding(.top, 8) }
                     if case .edit(let original) = mode {
                         editActions(original)
                     }
                 }
                 .padding(Lupe.margin)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !typeSize.isAccessibilitySize {
+                    buttons.padding(.horizontal, Lupe.margin).padding(.top, 10).padding(.bottom, 4).background(Lupe.bg)
+                }
             }
             .lupeScreen()
             .confirmationDialog(T("form.leave.title"), isPresented: $askLeave, titleVisibility: .visible) {

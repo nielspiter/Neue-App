@@ -69,13 +69,18 @@ struct VinView: View {
                         FinLegend(vin: vin, registrationYear: listed?.registrationYear)
                         comparison
                         hints
-                        actions
+                        if typeSize.isAccessibilitySize { actions.padding(.top, 6) }
                     } else {
                         Text(T("vin.where")).lupe(.body).foregroundStyle(Lupe.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(Lupe.margin)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if vin.isWellFormed, !typeSize.isAccessibilitySize {
+                    actions.padding(.horizontal, Lupe.margin).padding(.top, 10).padding(.bottom, 4).background(Lupe.bg)
+                }
             }
             .lupeScreen()
             .toolbar {
@@ -269,7 +274,6 @@ struct VinView: View {
                 .frame(minHeight: 44)
                 .disabled(isSaving)
         }
-        .padding(.top, 6)
         .confirmationDialog(T("vin.other.title"), isPresented: $askOwner, titleVisibility: .visible) {
             Button(T("vin.other.fix", car?.displayName ?? "")) { save(for: car, walk: walkAfterSave) }
             Button(T("vin.other.new")) { save(for: nil, walk: walkAfterSave) }

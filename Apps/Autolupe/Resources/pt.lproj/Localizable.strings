@@ -20,7 +20,7 @@
 "q.seller.dealer" = "Stand";
 "q.seller.unknown" = "Ainda não sei";
 "paywall.headline" = "Verifique cada carro que vê";
-"paywall.b.walks" = "Cerca de %1$ld carros por dia (%2$ld análises)";
+"paywall.b.walks" = "Cerca de %ld carros por dia (%ld análises)";
 "paywall.free" = "uma inspeção completa, número do quadro, listas";
 "garage.label" = "Garagem";
 "garage.label.count" = "Garagem · %ld de %ld";

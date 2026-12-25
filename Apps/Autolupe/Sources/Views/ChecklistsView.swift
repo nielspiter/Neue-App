@@ -12,10 +12,7 @@ struct ChecklistsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Lupe.groupGap) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
-                        TitleText(text: T("tab.lists"))
-                    }
+                    head
                     ForEach(Checklist.allCases) { list in
                         section(list)
                     }
@@ -32,6 +29,21 @@ struct ChecklistsView: View {
         }
         .onAppear {
             if UserDefaults.standard.bool(forKey: "shotOpenFinding") { openKey = Checklist.drive.itemKeys.first }
+        }
+    }
+
+    /// Darunter das Auto, für das die Häkchen gelten, liegend und ohne Funde.
+    private var head: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
+            TitleText(text: T("tab.lists"))
+            if !typeSize.isAccessibilitySize {
+                CarPicture(paint: store.currentCar?.paint, height: 230, hasShadow: false)
+                    .rotationEffect(.degrees(90))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 230 * CarPlace.aspect)
+                    .padding(.top, 14)
+            }
         }
     }
 

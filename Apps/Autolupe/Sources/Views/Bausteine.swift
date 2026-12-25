@@ -215,13 +215,13 @@ struct FindingRow: View {
             Group {
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 12) {
-                        LensView(image: image, spot: finding.spot, size: 96, isSmall: true)
+                        LensView(image: image, spot: finding.spot, size: 96, isSmall: true, zoom: finding.lensZoom)
                         words
                     }
                     .padding(.vertical, 16)
                 } else {
                     HStack(spacing: 14) {
-                        LensView(image: image, spot: finding.spot, size: 68, isSmall: true)
+                        LensView(image: image, spot: finding.spot, size: 68, isSmall: true, zoom: finding.lensZoom)
                         words
                         Spacer(minLength: 0)
                         Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
@@ -270,7 +270,13 @@ extension Finding {
     }
 
     /// „Kotflügel vorn rechts · recht sicher“
-    var placeText: String { station.title + " · " + confidence.title }
+    var placeText: String {
+        let sure = confidence.title
+        return station.title + " · " + sure.prefix(1).lowercased() + sure.dropFirst()
+    }
+
+    /// Vergrößerung im runden Foto: Ein Reifen braucht seine Ränder, sonst sieht man nur Gummi.
+    var lensZoom: CGFloat { kind == "tire" ? 2 : 3 }
 }
 
 // MARK: - Foto mit Fundstelle

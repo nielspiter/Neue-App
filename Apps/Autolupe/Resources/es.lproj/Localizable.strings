@@ -20,7 +20,7 @@
 "q.seller.dealer" = "Concesionario";
 "q.seller.unknown" = "Aún no lo sé";
 "paywall.headline" = "Revisa cada coche que veas";
-"paywall.b.walks" = "Unos %1$ld coches al día (%2$ld análisis)";
+"paywall.b.walks" = "Unos %ld coches al día (%ld análisis)";
 "paywall.free" = "una inspección completa, número de bastidor, listas";
 "garage.label" = "Garaje";
 "garage.label.count" = "Garaje · %ld de %ld";

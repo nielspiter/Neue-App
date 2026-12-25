@@ -78,6 +78,8 @@ struct WalkView: View {
                         } else {
                             WalkScene(inspection: inspection, paint: car?.paint, station: current) { select($0) }
                                 .padding(.horizontal, -Lupe.margin)
+                                // Das Auto nimmt den Platz, den Titel und Hinweise übrig lassen.
+                                .containerRelativeFrame(.vertical) { length, _ in min(480, max(WalkScene.height, length - 180)) }
                         }
                         words(inspection)
                         tips.padding(.top, 12)
@@ -295,6 +297,7 @@ struct WalkScene: View {
     let station: StationID
     let onTap: (StationID) -> Void
 
+    /// Mindesthöhe; auf hohen Bildschirmen mehr.
     static let height: CGFloat = 400
     private static let car: CGFloat = 600
     private static let circle: CGFloat = 132
@@ -302,9 +305,10 @@ struct WalkScene: View {
     var body: some View {
         GeometryReader { proxy in
             let width: CGFloat = proxy.size.width
+            let height: CGFloat = proxy.size.height
             // Stationen rechts am Auto: Das Auto steht links, der Kreis rechts. Sonst umgekehrt.
             let isRight = station.mapPoint.x > 50
-            let focus = CGPoint(x: isRight ? width - 92 : 92, y: Self.height * 0.46)
+            let focus = CGPoint(x: isRight ? width - 92 : 92, y: height * 0.46)
             let center = CGPoint(x: isRight ? width * 0.206 : width * 0.794,
                                  y: focus.y - (station.mapPoint.y - 110) * Self.car / 220)
             ZStack(alignment: .topLeading) {
@@ -316,7 +320,9 @@ struct WalkScene: View {
                     }
                 ForEach(StationID.allCases.filter { $0 != station }) { other in
                     let place = CarPlace.point(other.mapPoint, center: center, height: Self.car)
-                    if place.y >= 30, place.y <= Self.height - 30, place.x >= 18, place.x <= width - 18 {
+                    // Unter dem Schild „Vorn“ wäre ein Punkt nur halb zu sehen.
+                    let top: CGFloat = abs(place.x - center.x) < 64 ? 56 : 30
+                    if place.y >= top, place.y <= height - 30, place.x >= 18, place.x <= width - 18 {
                         Button {
                             Haptics.tick()
                             onTap(other)
@@ -335,9 +341,8 @@ struct WalkScene: View {
                     .position(x: focus.x, y: focus.y + Self.circle / 2 + 26)
                 front.position(x: center.x, y: 24)
             }
-            .frame(width: width, height: Self.height, alignment: .topLeading)
+            .frame(width: width, height: height, alignment: .topLeading)
         }
-        .frame(height: Self.height)
         .clipped()
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

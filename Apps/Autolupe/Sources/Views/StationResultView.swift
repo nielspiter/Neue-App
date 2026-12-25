@@ -62,6 +62,8 @@ struct StationResultView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        // Auf dem dunklen Foto wäre die schwarze Uhr nicht lesbar, wie an der Kamera entfällt sie.
+        .statusBarHidden()
         .overlay(alignment: .topLeading) {
             PhotoCloseButton(action: onClose).padding(.leading, Lupe.margin).padding(.top, 4)
         }

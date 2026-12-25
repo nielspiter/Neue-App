@@ -20,7 +20,7 @@
 "q.seller.dealer" = "Komis / dealer";
 "q.seller.unknown" = "Jeszcze nie wiem";
 "paywall.headline" = "Sprawdzaj każde oglądane auto";
-"paywall.b.walks" = "Około %1$ld aut dziennie (analizy: %2$ld)";
+"paywall.b.walks" = "Około %ld aut dziennie (analizy: %ld)";
 "paywall.free" = "jedne pełne oględziny, numer VIN, listy kontrolne";
 "garage.label" = "Garaż";
 "garage.label.count" = "Garaż · %ld z %ld";

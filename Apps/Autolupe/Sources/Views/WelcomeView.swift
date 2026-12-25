@@ -138,12 +138,16 @@ private struct SellerView: View {
                 Text(priceHint).font(.subheadline).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)
-                Button { finish(nil) } label: { Text(CoreText.current("onboarding.skip")) }
-                    .buttonStyle(QuietButtonStyle())
-                    .padding(.top, 20)
             }
             .padding(.horizontal, Lupe.margin)
             .padding(.vertical, 8)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button { finish(nil) } label: { Text(CoreText.current("onboarding.skip")) }
+                .buttonStyle(QuietButtonStyle())
+                .padding(.horizontal, Lupe.margin)
+                .padding(.vertical, 8)
+                .background(Lupe.bg)
         }
         .lupeTopBar()
         .task { await core.purchases.loadProducts() }
