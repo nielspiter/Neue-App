@@ -558,6 +558,8 @@ struct ClimbRow: View {
             if showsPlates {
                 LiftImage(lift: lift, kg: step.kg, previous: isLast ? step.before : nil, place: .step)
                     .frame(width: 96, height: 62)
+                    // Die Zeichnung lässt links Platz für den Stangenstumpf; so stehen die Scheiben mittig über ihrer Zahl.
+                    .offset(x: -9)
                     .padding(.bottom, 4)
             }
             NumberUnit(value: WeightUnit.current.number(step.kg), unit: WeightUnit.current.symbol, size: 28, cap: 56,

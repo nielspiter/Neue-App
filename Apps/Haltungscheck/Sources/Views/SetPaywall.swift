@@ -215,9 +215,7 @@ struct SetPaywall: View {
         } else {
             let isLarge = typeSize.isAccessibilitySize
             VStack(alignment: .leading, spacing: isLarge ? 0 : 8) {
-                // Größte Schrift: Der gewählte Preis steht schon groß über dem Knopf; hier bleibt nur der andere zum Tauschen.
-                let shown = isLarge ? offers.filter { $0.id != selected?.id } : offers
-                ForEach(shown) { offer in planRow(offer) }
+                ForEach(offers) { offer in planRow(offer) }
                 if isSample {
                     Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted)
                 }
@@ -249,17 +247,20 @@ struct SetPaywall: View {
                                 .foregroundStyle(Brand.muted)
                         }
                     }
-                    Spacer(minLength: 8)
-                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: -2) {
-                        Text(Self.keepTogether(offer.price))
-                            .font(Brand.big(isLarge ? 28 : 26))
-                            .foregroundStyle(Brand.ink)
-                        Text(offer.isYearly ? T("paywall.per.year") : T("paywall.per.month"))
-                            .font(Brand.font(.footnote))
-                            .foregroundStyle(Brand.muted)
+                    // Größte Schrift: Der gewählte Preis steht schon groß über dem Knopf, hier genügt der Haken.
+                    if !(isLarge && isOn) {
+                        Spacer(minLength: 8)
+                        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: -2) {
+                            Text(Self.keepTogether(offer.price))
+                                .font(Brand.big(isLarge ? 28 : 26))
+                                .foregroundStyle(Brand.ink)
+                            Text(offer.isYearly ? T("paywall.per.year") : T("paywall.per.month"))
+                                .font(Brand.font(.footnote))
+                                .foregroundStyle(Brand.muted)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -197,19 +197,14 @@ struct TechniqueStage: View {
             let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
             let now = spot(goal.now)
             // Das Stück Winkel zwischen Ist und Ziel: blassrote Fläche vom Gelenk aus, außen der Bogen. So weit fehlt es noch.
-            let bow = TargetLimb.arc(center: pivot, from: now, to: end, radius: 1.3 * hypot(end.x - pivot.x, end.y - pivot.y))
+            let bow = TargetLimb.arc(center: pivot, from: now, to: end, radius: hypot(end.x - pivot.x, end.y - pivot.y))
             var wedge = Path()
             wedge.addLines([pivot] + bow)
             wedge.closeSubpath()
             context.fill(wedge, with: .color(Brand.miss.opacity(drawn ? 0.4 : 0.26)))
-            if let outer = bow.first {
-                var reach = Path()
-                reach.addLines([now, outer])
-                context.stroke(reach, with: .color(Brand.miss), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-            }
             // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
             var line = Path()
-            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 8), to: far) { line.addLines([dash.from, dash.to]) }
+            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) { line.addLines([dash.from, dash.to]) }
             context.stroke(line, with: .color(Brand.page.opacity(0.9)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
             context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
             var arc = Path()
