@@ -169,8 +169,6 @@ struct FirstPaper: View {
             }
             .buttonStyle(.slabScan)
             .padding(.top, 20)
-            // Bei sehr großer Schrift zuerst der Knopf, dann das Beispiel als Zeile in der Klammer.
-            if isLarge { SampleStage(height: 220, isCentered: false).padding(.top, 28) }
             Menu {
                 Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
                 Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
@@ -178,6 +176,8 @@ struct FirstPaper: View {
                 QuietLabel(title: T("archive.empty.import"))
             }
             .padding(.top, 2)
+            // Bei sehr großer Schrift zuerst beide Wege, dann das Beispiel als Zeile in der Klammer.
+            if isLarge { SampleStage(height: 220, isCentered: false).padding(.top, 20) }
             SectionLabel(title: T("archive.folders")).padding(.top, 20)
             FolderGrid(onEnter: { _ in }).padding(.top, isLarge ? 0 : 12)
         }

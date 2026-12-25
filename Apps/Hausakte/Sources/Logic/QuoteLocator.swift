@@ -436,6 +436,15 @@ enum PaperSpot {
             let box = CGRect(x: mark.minX * scale, y: mark.minY * scale, width: mark.width * scale, height: mark.height * scale)
             ctx.cgContext.addPath(UIBezierPath(roundedRect: box, cornerRadius: 10).cgPath)
             ctx.cgContext.fillPath()
+            // Passt nur das Ende hinein, läuft die Zeile links weich aus, statt mitten im Buchstaben abzubrechen.
+            guard mark.minX < 0 else { return }
+            ctx.cgContext.setBlendMode(.normal)
+            let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                  colors: [UIColor.white.cgColor, UIColor.white.cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray,
+                                  locations: [0, 0.25, 1])
+            if let fade {
+                ctx.cgContext.drawLinearGradient(fade, start: .zero, end: CGPoint(x: size.width * 0.3, y: 0), options: [])
+            }
         }
     }
 }
