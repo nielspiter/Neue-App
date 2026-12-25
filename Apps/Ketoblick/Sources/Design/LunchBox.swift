@@ -111,7 +111,8 @@ struct LunchBox<Caption: View, Free: View>: View {
                 .frame(width: size.width, height: size.height)
         } else {
             Tone.plain
-            if style.isMini { TileName(name: tile.name, size: size, fontSize: 11, padding: 6) }
+            // In den schmalen Dosen im Verlauf nur ein ganzer Name, kein einzelner Buchstabe.
+            if style.isMini, size.width >= 55 { TileName(name: tile.name, size: size, fontSize: 11, padding: 6) }
         }
     }
 
