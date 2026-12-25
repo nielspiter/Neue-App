@@ -61,9 +61,13 @@ struct RootView: View {
         }
         .fullScreenCover(item: $shotCheck) { check in
             NavigationStack {
-                CheckDetailView(check: check, onRest: { _ in })
+                CheckDetailView(check: check, onScan: {}, onRest: { _ in })
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { shotCheck = nil } }
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button { shotCheck = nil } label: { ZKRoundLabel(symbol: "xmark") }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(T("common.close"))
+                        }
                     }
             }
         }
@@ -87,10 +91,7 @@ struct RootView: View {
                         restOf = check
                         scan.retake()
                     },
-                    onDone: { toShelf in
-                        if toShelf { tab = "shelf" }
-                        scan.close()
-                    }
+                    onDone: { scan.close() }
                 )
             }
         }
@@ -120,69 +121,67 @@ struct RootView: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// Ein erfundenes Beispiel-Produkt. `days` = Tage zurück; Zutaten stehen je Sprache in `DemoIngredients.json`.
+    struct Sample {
+        let key: String
+        let days: Int
+        var kept = false
+        /// Vor so vielen Tagen beim Hersteller gefragt.
+        var asked: Int?
+        var answered = false
+        var complete = true
+        var onList = false
+        var done = false
+    }
+
+    static let samples = [
+        Sample(key: "fruchtgummi", days: 1, kept: true, asked: 1),
+        Sample(key: "muesli", days: 2, complete: false),
+        Sample(key: "kekse", days: 3, kept: true, onList: true),
+        Sample(key: "joghurt", days: 6, kept: true, onList: true),
+        Sample(key: "pizza", days: 10),
+        Sample(key: "riegel", days: 15, kept: true, asked: 14, answered: true, onList: true),
+        Sample(key: "bruehe", days: 22, kept: true, onList: true, done: true)
+    ]
+
+    /// `-seedDemo YES` ersetzt immer, was da ist: Die Bildschirmfotos laufen nacheinander im selben Simulator, und jedes Bild
+    /// soll seine eigenen Beispiele in seiner Sprache zeigen.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        let defaults = UserDefaults.standard
-        // Store-Bilder je Sprache (`-reseedDemo YES`): die Bildschirmfotos laufen nacheinander im selben Simulator,
-        // darum die Beispiel-Produkte vorher löschen, damit sie in der Sprache dieses Bildes neu entstehen.
-        if defaults.bool(forKey: "reseedDemo") {
-            try? context.delete(model: Check.self)
-            try? context.save()
-        }
-        guard defaults.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
-              let demo = DemoData.reading() else { return }
-        // Erfundene Beispiel-Produkte: Schlüssel (Bild, -openCheck), Name, Marke, Tage zurück, Zutaten (gedruckt),
-        // im Regal, gefragt, beantwortet, ganz gelesen.
-        let samples: [(String, String, String, Int, [String], Bool, Bool, Bool, Bool)] = [
-            ("fruchtgummi", "Waldbeer-Fruchtgummi", "Beispielmarke", 0, [], true, true, false, true),
-            ("muesli", "Nuss-Müsliriegel", "Beispielmarke", 1, ["Haferflocken", "Haselnüsse", "Glukosesirup", "Honig", "Zucker"], false, false, false, false),
-            ("kekse", "Haferkekse Zimt", "Beispielmarke", 2, ["Haferflocken", "Weizenmehl", "Zucker", "Palmfett", "Zimt", "Backtriebmittel: Natron", "Salz"], true, false, false, true),
-            ("joghurt", "Rahmjoghurt Vanille", "Beispielmarke", 5, ["Joghurt", "Sahne", "Zucker", "Vanilleextrakt", "Aroma", "Verdickungsmittel: Pektin"], true, false, false, true),
-            ("pizza", "Salami-Pizza", "Beispielmarke", 9, ["Weizenmehl", "Tomaten", "Käse", "Salami (Schweinefleisch, Speck, Salz)", "Hefe", "Olivenöl"], false, false, false, true),
-            ("riegel", "Schoko-Riegel", "Beispielmarke", 14, ["Zucker", "Kakaobutter", "Vollmilchpulver", "Emulgator: Mono- und Diglyceride von Speisefettsäuren", "Lecithine (Soja)", "Aroma"], true, true, true, true),
-            ("bruehe", "Gemüsebrühe", "Beispielmarke", 21, ["Salz", "Maltodextrin", "Gemüse (Karotten, Sellerie, Lauch)", "Hefeextrakt", "Sonnenblumenöl", "Kurkuma"], true, false, false, true)
-        ]
-        for sample in samples {
-            var reading = demo
-            reading.product = ProductInfo(name: DemoData.name(sample.0) ?? sample.1, brand: DemoData.name("marke") ?? sample.2,
-                                          labelLanguage: AppLanguageChoice.current)
-            if !sample.4.isEmpty {
-                reading.ingredients = sample.4.map { DemoData.guess($0) }
-                reading.rawText = sample.4.joined(separator: ", ") + (sample.8 ? "" : " …")
-                reading.seals = []
-                reading.mayContain = []
-            }
-            if !sample.8 {
-                reading.readable = .partial
-                reading.photoTip = T("demo.partial.tip")
-            }
-            let check = Check(reading: reading, photo: photoData("pack-\(sample.0)"))
-            check.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
-            check.onShelf = sample.5
-            // Einkaufsliste für das Bildschirmfoto: drei Produkte, eines schon abgehakt.
-            check.onList = ["kekse", "joghurt", "riegel", "bruehe"].contains(sample.0)
-            check.listDone = sample.0 == "bruehe"
-            if sample.6 { check.askedMakerAt = Calendar.current.date(byAdding: .day, value: -1, to: check.date) }
-            if sample.7 {
-                check.makerAnswered = true
-                if let e471 = reading.ingredients.first(where: { Lexicon.shared.match($0)?.e == "E471" }) {
-                    check.overrides = [Rules.key(e471): Override(source: .plant, alcoholFree: true)]
-                }
-            }
-            context.insert(check)
-        }
-        try? context.save()
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), let demo = DemoData.reading() else { return }
+        seed(context: context, demo: demo)
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
     }
 
+    static func seed(context: ModelContext, demo: LabelReading, now: Date = .now) {
+        ProfileScreen.deleteChecks(in: context)
+        for sample in samples {
+            var reading = demo
+            if sample.key != "fruchtgummi" { reading = DemoData.reading(sample.key, complete: sample.complete) }
+            reading.product = ProductInfo(name: DemoData.title(sample.key), brand: DemoData.title("marke"), labelLanguage: AppLanguageChoice.current)
+            let check = Check(reading: reading, photo: photoData("pack-\(sample.key)"))
+            check.date = daysAgo(sample.days, now)
+            check.onShelf = sample.kept
+            check.onList = sample.onList
+            check.listDone = sample.done
+            check.askedMakerAt = sample.asked.map { daysAgo($0, now) }
+            check.makerAnswered = sample.answered
+            if sample.answered, let e471 = reading.ingredients.first(where: { Lexicon.shared.match($0)?.e == "E471" }) {
+                check.overrides = [Rules.key(e471): Override(source: .plant, alcoholFree: true)]
+            }
+            context.insert(check)
+        }
+        try? context.save()
+    }
+
+    private static func daysAgo(_ days: Int, _ now: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: -days, to: now) ?? now
+    }
+
     /// `-openCheck pizza`: öffnet das Ergebnis eines Beispiel-Produkts direkt (Bildschirmfotos "passt nicht" usw.).
     static func checkToOpen(context: ModelContext, key argument: String = "openCheck") -> Check? {
-        guard let key = UserDefaults.standard.string(forKey: argument), !key.isEmpty else { return nil }
-        let names = ["fruchtgummi": "Waldbeer-Fruchtgummi", "muesli": "Nuss-Müsliriegel", "kekse": "Haferkekse Zimt",
-                     "joghurt": "Rahmjoghurt Vanille", "pizza": "Salami-Pizza", "riegel": "Schoko-Riegel", "bruehe": "Gemüsebrühe"]
-        guard let german = names[key] else { return nil }
-        let name = DemoData.name(key) ?? german
+        guard let key = UserDefaults.standard.string(forKey: argument), samples.contains(where: { $0.key == key }) else { return nil }
+        let name = DemoData.title(key)
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         return all.first { $0.productName == name }
     }
@@ -205,13 +204,34 @@ enum DemoData {
         return (try? JSONDecoder().decode(LabelReading.self, from: data))?.cleaned
     }
 
-    /// Name eines Beispiel-Produkts (Schlüssel wie in `ScreenshotSupport`, „marke“ für die Marke) in der App-Sprache; nil = deutsch.
-    static func name(_ key: String) -> String? {
-        let code = AppLanguageChoice.current
-        guard code != "de", let url = Bundle.main.url(forResource: "DemoNames", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let all = try? JSONDecoder().decode([String: [String: String]].self, from: data) else { return nil }
-        return all[code]?[key]
+    /// Name eines Beispiel-Produkts (Schlüssel wie in `ScreenshotSupport`, „marke“ für die Marke) in der App-Sprache.
+    static func title(_ key: String) -> String {
+        let names: [String: [String: String]] = table("DemoNames")
+        return names[AppLanguageChoice.current]?[key] ?? names["de"]?[key] ?? key
+    }
+
+    /// Zutaten eines Beispiel-Produkts in der App-Sprache.
+    static func ingredients(_ key: String) -> [String] {
+        let lists: [String: [String: [String]]] = table("DemoIngredients")
+        return lists[AppLanguageChoice.current]?[key] ?? lists["de"]?[key] ?? []
+    }
+
+    /// Gelesenes Etikett eines Beispiel-Produkts.
+    static func reading(_ key: String, complete: Bool = true) -> LabelReading {
+        let printed = ingredients(key)
+        return LabelReading(isIngredientList: true, readable: complete ? .full : .partial,
+                            product: ProductInfo(name: title(key), brand: title("marke"), labelLanguage: AppLanguageChoice.current),
+                            rawText: printed.joined(separator: ", ") + (complete ? "" : " …"),
+                            ingredients: printed.map { guess($0) }, seals: [], mayContain: [], photoTip: complete ? "" : T("demo.partial.tip"))
+    }
+
+    static func results(_ key: String, profile: DietProfile) -> [IngredientResult] {
+        Rules.results(for: reading(key), overrides: [:], profile: profile)
+    }
+
+    private static func table<Content: Decodable>(_ name: String) -> [String: Content] {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: Content].self, from: data)) ?? [:]
     }
 
     /// Für Beispiel-Produkte: Herkunft wie die KI sie liefern würde (grob nach der Tabelle).

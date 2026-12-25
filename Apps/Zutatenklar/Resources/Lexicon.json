@@ -12,7 +12,16 @@
     "cochenille",
     "carmine",
     "cochineal",
-    "carminic acid"
+    "carminic acid",
+    "koszenil",
+    "cochonilha",
+    "cocciniglia",
+    "cochinilla",
+    "acide carminique",
+    "ácido carmínico",
+    "acido carminico",
+    "karmijnzuur",
+    "natural red 4"
    ],
    "de": "Karmin (Echtes Karmin)",
    "en": "Carmine (cochineal)",
@@ -61,8 +70,8 @@
    "vegan": "no",
    "why_de": "Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
    "why_en": "Usually from pork or beef, sometimes fish. The animal is often not stated on the pack.",
-   "ask_de": "Aus welchem Tier stammt die Gelatine in Ihrem Produkt, und ist sie halal oder koscher zertifiziert?",
-   "ask_en": "Which animal is the gelatine in your product made from, and is it halal or kosher certified?",
+   "ask_de": "Aus welchem Tier stammt die Gelatine in Ihrem Produkt?",
+   "ask_en": "Which animal is the gelatine in your product made from?",
    "group": "additive"
   },
   {
@@ -2565,7 +2574,7 @@
     "plant",
     "alcohol"
    ],
-   "halal": "ok_strict_unclear",
+   "halal": "unclear_strict_no",
    "kosher": "ok",
    "vegetarian": "ok",
    "vegan": "ok",

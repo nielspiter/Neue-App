@@ -131,9 +131,8 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(aroma.perDiet[.halal]?.verdict, .fits)
         XCTAssertTrue(aroma.perDiet[.halal]?.disputed ?? false)
         XCTAssertEqual(Rules.product(.halal, results: normal, reading: reading).verdict, .unclear)
-        // Was die Begrüßung als Beispiel zeigt, muss genau so herauskommen.
         XCTAssertEqual(normal.first { $0.entry?.e == "E120" }?.perDiet[.halal]?.verdict, .unclear)
-        XCTAssertEqual(MakerQuestion.uniqueQuestions(normal).count, 3)
+        XCTAssertEqual(MakerQuestion.uniqueQuestions(normal).count, 2, "Karmin: Herkunft bekannt, da kann der Hersteller nichts klären")
 
         let strict = Rules.results(for: reading, overrides: [:], profile: halalStrict)
         let carmine = try XCTUnwrap(strict.first { $0.entry?.e == "E120" })
@@ -183,8 +182,8 @@ final class ZutatenklarTests: XCTestCase {
 
     func testAlcoholCarrierDependsOnStrictness() {
         let aroma = item("Aroma (mit Alkohol)", alcohol: true)
-        XCTAssertEqual(verdict(aroma, .halal, .normal), .fits)
-        XCTAssertEqual(verdict(aroma, .halal, .strict), .unclear)
+        XCTAssertEqual(verdict(aroma, .halal, .normal), .unclear, "Alkohol steht auf der Packung: nie eine Entwarnung")
+        XCTAssertEqual(verdict(aroma, .halal, .strict), .conflicts)
         XCTAssertEqual(verdict(aroma, .vegetarian, .normal), .fits)
         let rum = item("Rum", source: .alcohol, stated: true, alcohol: true)
         XCTAssertEqual(verdict(rum, .halal), .conflicts)

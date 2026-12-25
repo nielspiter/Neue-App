@@ -240,10 +240,10 @@ final class Z2CoverageRulesTests: XCTestCase {
     func testAlcoholCarrierRules() {
         let aroma = item("Xqzvb", source: .plant, stated: true, alcohol: true)
         let normal = eval(aroma, .halal, .normal)
-        XCTAssertEqual(normal.verdict, .fits)
-        XCTAssertTrue(normal.disputed, "Hinweis auf Trägerstoff bleibt sichtbar")
+        XCTAssertEqual(normal.verdict, .unclear, "angegebener Alkohol ist nie eine Entwarnung")
+        XCTAssertTrue(normal.disputed)
         XCTAssertEqual(normal.reason, T("why.alcohol_carrier"))
-        XCTAssertEqual(eval(aroma, .halal, .strict).verdict, .unclear)
+        XCTAssertEqual(eval(aroma, .halal, .strict).verdict, .conflicts)
         XCTAssertEqual(eval(aroma, .halal, .normal, topics: [.alcoholCarrier: .avoid]).verdict, .conflicts)
         let acceptable = eval(aroma, .halal, .strict, topics: [.alcoholCarrier: .acceptable])
         XCTAssertEqual(acceptable.verdict, .fits)
@@ -276,7 +276,7 @@ final class Z2CoverageRulesTests: XCTestCase {
         XCTAssertEqual(free.verdict, .fits)
         XCTAssertFalse(free.disputed)
         let notFree = eval(aroma, .halal, .strict, override: Override(source: .plant, alcoholFree: false))
-        XCTAssertEqual(notFree.verdict, .unclear)
+        XCTAssertEqual(notFree.verdict, .conflicts)
         // Ohne Alkohol-Merkmal auf der Zutat bewirkt "alkoholfrei" nichts.
         XCTAssertEqual(eval(item("Xqzvb", source: .plant, stated: true), .halal, .strict, override: Override(source: .plant, alcoholFree: false)).verdict, .fits)
     }
@@ -555,7 +555,7 @@ final class Z2CoverageRulesTests: XCTestCase {
         XCTAssertTrue(lines.contains("1. \(T("ask.generic", "Alpha"))"))
         XCTAssertTrue(lines.contains("2. \(T("ask.generic", "Beta"))"))
         XCTAssertEqual(lines.last, T("ask.thanks"))
-        XCTAssertTrue(lines.contains(T("ask.seal")))
+        XCTAssertTrue(lines.contains("3. " + T("ask.seal", Diet.halal.title)), "Zertifikat nur für die Ernährungsweisen des Profils")
     }
 
     func testMakerQuestionWithoutNameOrBrand() {

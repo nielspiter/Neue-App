@@ -10,7 +10,16 @@ struct ZutatenklarApp: App {
     /// Gewählte Sprache (Profil → Sprache): zeichnet alles neu, auch Abzeichen und Bezahlseite.
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
+    /// Einstieg gesehen; `core.stage` ist der Stand im Kern (0 = noch vor der ersten Frage).
+    @AppStorage(IntroView.storageKey) private var introSeen = false
+    @AppStorage("core.stage") private var stage = 0
+
     init() {
+        // Bildschirmfotos: `-shotStage 0` zeigt den Einstieg, mit `-shotQuestion n` gleich die Fragen danach.
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "shotStage") == "0" {
+            defaults.set(defaults.object(forKey: "shotQuestion") != nil, forKey: IntroView.storageKey)
+        }
         AppLanguageChoice.syncCore()
         let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
@@ -20,21 +29,26 @@ struct ZutatenklarApp: App {
         WindowGroup {
             // Vor dem Zeichnen: Nach einem Sprachwechsel sprechen auch die gemeinsamen Bildschirme sofort die neue Sprache.
             let _ = AppLanguageChoice.syncCore()
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in DietProfile(answers: answers).save() },
-                plan: { answers, next in
-                    PlanView(profile: DietProfile(answers: answers), onContinue: next)
-                },
-                main: { RootView() }
-            )
+            Group {
+                if IntroView.isDue(stage: stage, seen: introSeen) {
+                    IntroView { withAnimation(.easeInOut(duration: 0.25)) { introSeen = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { answers in DietProfile(answers: answers).save() },
+                        plan: { answers, next in
+                            PlanView(profile: DietProfile(answers: answers), onContinue: next)
+                        },
+                        main: { RootView() }
+                    )
+                }
+            }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguageChoice.locale)
-            .environment(\.paywallHero, AnyView(AppMark(size: 64)))
-            .environment(\.onboardingHero, AnyView(AppMark(size: 64)))
+            .environment(\.paywallPage, { close in AnyView(ListintaPaywall(onClose: close)) })
             // Darüber passen lange Zutatennamen in keine Zeile mehr und brächen mitten im Wort um.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .onChange(of: language) { _, _ in

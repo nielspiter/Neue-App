@@ -1,0 +1,328 @@
+import StoreKit
+import SwiftUI
+import PhotoCore
+
+/// Text aus dem Kern in der gewählten Sprache (Kauf-Meldungen, „Erneut versuchen“).
+func coreText(_ key: String) -> String { CoreText.current(key) }
+
+func coreText(_ key: String, _ args: CVarArg...) -> String {
+    String(format: CoreText.current(key), locale: AppLanguageChoice.locale, arguments: args)
+}
+
+/// Bezahlseite: eine angestrichene Beispiel-Liste, beide Abos, was frei bleibt, die erste Abbuchung mit Tag und Betrag, ein Knopf.
+/// Preise kommen immer von Apple; ohne Antwort steht keiner da.
+struct ListintaPaywall: View {
+    let onClose: () -> Void
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var chosen: String?
+    @State private var buying = false
+    @State private var restoring = false
+    @State private var notice: Notice?
+    @State private var promise: Reminders.Promise = .none
+
+    private struct Notice { let title: String; let text: String }
+
+    struct Offer: Identifiable, Equatable {
+        let id: String
+        let yearly: Bool
+        let price: String
+        /// Preis je Monat beim Jahresabo.
+        let perMonth: String?
+        let trialDays: Int
+
+        /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
+        func terms(now: Date) -> String {
+            guard trialDays > 0 else { return yearly ? T("paywall.plain.year", price) : T("paywall.plain.month", price) }
+            let day = (Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now).fullDay.replacingOccurrences(of: " ", with: "\u{00A0}")
+            return yearly ? T("paywall.terms.year", day, price) : T("paywall.terms.month", day, price)
+        }
+    }
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
+    private var sample: Bool {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        let products = core.purchases.products
+        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
+        #else
+        return false
+        #endif
+    }
+
+    private static func samplePrice(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLanguageChoice.locale)) }
+
+    private var offers: [Offer] {
+        let purchases = core.purchases
+        if sample {
+            let config = purchases.config
+            return [
+                Offer(id: config.yearlyID, yearly: true, price: Self.samplePrice(config.sampleYearlyPrice),
+                      perMonth: Self.samplePrice(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
+                Offer(id: config.monthlyID ?? "monthly", yearly: false, price: Self.samplePrice(config.sampleMonthlyPrice),
+                      perMonth: nil, trialDays: 0)
+            ]
+        }
+        var list: [Offer] = []
+        if let year = purchases.yearly {
+            list.append(Offer(id: year.id, yearly: true, price: year.displayPrice,
+                              perMonth: (year.price / 12).formatted(year.priceFormatStyle), trialDays: purchases.trialDays(for: year)))
+        }
+        if let month = purchases.monthly {
+            list.append(Offer(id: month.id, yearly: false, price: month.displayPrice, perMonth: nil, trialDays: purchases.trialDays(for: month)))
+        }
+        return list
+    }
+
+    private var choice: Offer? { offers.first { $0.id == chosen } ?? offers.first }
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    head
+                    if !big { example.padding(.top, 24) }
+                    if !big { Spacer(minLength: 20) }
+                    plans.padding(.top, big ? 16 : 0)
+                    if !big { free.padding(.top, 14) }
+                    if !big { fineprint.padding(.top, 6) }
+                    buy.padding(.top, 14)
+                    if big { free.padding(.top, 20) }
+                    if big { fineprint.padding(.top, 12) }
+                    links.padding(.top, big ? 12 : 4)
+                    if big { example.padding(.top, 24) }
+                }
+                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 16), alignment: .topLeading)
+                .padding(.horizontal, ZKStyle.margin)
+                .padding(.top, 12)
+                .padding(.bottom, 4)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(ZKStyle.page.ignoresSafeArea())
+        .task {
+            await core.purchases.loadProducts()
+            promise = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, active in if active { onClose() } }
+        .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { _ in
+            Button(coreText("common.ok"), role: .cancel) {}
+        } message: { Text($0.text) }
+    }
+
+    private var head: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(T("paywall.headline")).font(.system(size: ZKStyle.fitting(T("paywall.headline"), size: 34, largest: 48, width: ZKStyle.contentWidth - 60), weight: .semibold))
+                .tracking(-0.8).foregroundStyle(ZKStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button(action: onClose) { ZKRoundLabel(symbol: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+                .accessibilityIdentifier("paywall.close")
+        }
+    }
+
+    /// Als Beispiel benannt und mit denselben Regeln gerechnet wie jedes Ergebnis.
+    @ViewBuilder private var example: some View {
+        let results = DemoData.results("pizza", profile: IntroView.exampleProfile)
+        if !results.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                MarkedText(words: MarkedWord.split(results), size: big ? 23 : 28, line: big ? 39 : 47)
+                Text(T("mark.example", DemoData.title("pizza"), IntroView.exampleProfile.diets.map(\.title).joined(separator: ", "))
+                     + ": " + (results.map(\.worst).max() ?? .fits).word)
+                    .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var free: some View {
+        Text(T("paywall.b.free")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Abos
+
+    @ViewBuilder private var plans: some View {
+        if !offers.isEmpty {
+            VStack(spacing: 0) {
+                ZKRule()
+                ForEach(offers) { offer in
+                    row(offer)
+                    ZKRule()
+                }
+            }
+        } else if core.purchases.isLoading {
+            ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(coreText("paywall.unavailable")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(coreText("common.retry")) { Task { await core.purchases.reloadProducts() } }.buttonStyle(ZKBlockButtonStyle(kind: .soft))
+                if core.purchases.canUseDeveloperUnlock {
+                    Button(coreText("paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }.buttonStyle(ZKLinkButtonStyle())
+                }
+            }
+        }
+    }
+
+    private func row(_ offer: Offer) -> some View {
+        let on = offer.id == choice?.id
+        let name = offer.yearly ? T("paywall.year") : T("paywall.month")
+        let trial = offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.trial.none")
+        let period = offer.perMonth.map { "\(T("paywall.yearly")), \(T("paywall.perMonth", $0))" } ?? T("paywall.monthly")
+        return Button {
+            Haptics.tick()
+            chosen = offer.id
+        } label: {
+            HStack(alignment: big ? .top : .center, spacing: 12) {
+                Circle()
+                    .strokeBorder(on ? ZKStyle.ink : ZKStyle.quiet, lineWidth: on ? 7.5 : 1.8)
+                    .frame(width: 24, height: 24)
+                    .padding(.top, big ? 10 : 0)
+                if big {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(ZKStyle.text(17, weight: .semibold))
+                        Text(offer.price).font(ZKStyle.text(17, weight: .semibold))
+                        Text(period).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                        Text(trial).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(name).font(ZKStyle.text(17, weight: .semibold))
+                        Text(trial).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(offer.price).font(ZKStyle.text(22)).monospacedDigit()
+                        Text(period).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    .layoutPriority(1)
+                }
+            }
+            .foregroundStyle(ZKStyle.ink)
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    @ViewBuilder private var buy: some View {
+        if let offer = choice {
+            Button { purchase(offer) } label: {
+                if buying {
+                    ProgressView().tint(ZKStyle.onInk)
+                } else {
+                    Text(offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start"))
+                }
+            }
+            .buttonStyle(ZKBlockButtonStyle())
+            .disabled(buying)
+            .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    // MARK: Kleingedrucktes
+
+    @ViewBuilder private var fineprint: some View {
+        if let offer = choice {
+            VStack(alignment: .leading, spacing: big ? 10 : 4) {
+                Text(offer.terms(now: CoreClock.now))
+                if let hint = reminder(offer) { Text(hint) }
+            }
+            .font(ZKStyle.text(big ? 15 : 13))
+            .foregroundStyle(ZKStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Nur versprechen, was die Mitteilungen hergeben.
+    private func reminder(_ offer: Offer) -> String? {
+        guard offer.trialDays > 1 else { return nil }
+        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
+        switch promise {
+        case .sure: return coreText("paywall.trialNote", day)
+        case .ifAllowed: return coreText("paywall.trialNote.ask", day)
+        case .none: return nil
+        }
+    }
+
+    private var links: some View {
+        let legal = core.config.legal
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            link(T("paywall.link.restore")) { restore() }
+            if !big { Spacer(minLength: 0) }
+            link(T("paywall.link.terms")) { openURL(legal.terms) }
+            if !big { Spacer(minLength: 0) }
+            link(T("paywall.link.privacy")) { openURL(legal.privacy) }
+        }
+    }
+
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(ZKStyle.text(big ? 17 : 13))
+                .foregroundStyle(ZKStyle.ink)
+                .lineLimit(big ? nil : 1)
+                .minimumScaleFactor(0.75)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(restoring)
+    }
+
+    // MARK: Kauf
+
+    private func restore() {
+        guard !restoring else { return }
+        restoring = true
+        Task { @MainActor in
+            let outcome = await core.purchases.restorePurchases()
+            restoring = false
+            switch outcome {
+            case .restored, .cancelled: break
+            case .notFound: notice = Notice(title: coreText("paywall.restore.none.title"), text: coreText("paywall.restore.none.message"))
+            case .unreachable: notice = Notice(title: coreText("paywall.restore"), text: coreText("paywall.restore.unreachable"))
+            }
+        }
+    }
+
+    private func purchase(_ offer: Offer) {
+        // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
+        guard !sample, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
+        buying = true
+        Task { @MainActor in
+            defer { buying = false }
+            do {
+                switch try await core.purchases.purchase(product) {
+                case .active:
+                    Haptics.success()
+                    if offer.trialDays > 1, await Reminders.requestPermission() {
+                        await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: offer.trialDays), hour: 10,
+                                                     title: core.config.displayName, body: coreText("trial.notification"))
+                    }
+                    onClose()
+                case .pending:
+                    notice = Notice(title: coreText("paywall.pending.title"), text: coreText("paywall.pending.message"))
+                case .cancelled:
+                    break
+                }
+            } catch {
+                notice = Notice(title: coreText("paywall.error.title"), text: error.localizedDescription)
+            }
+        }
+    }
+}

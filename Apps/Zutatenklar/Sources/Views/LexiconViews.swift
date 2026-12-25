@@ -5,6 +5,7 @@ import PhotoCore
 struct LexiconView: View {
     @Binding var query: String
     @State private var filter: Filter = .mine
+    @State private var opened: LexiconEntry?
 
     enum Filter: String, CaseIterable, Identifiable {
         case all, mine, additives, ingredients
@@ -44,68 +45,81 @@ struct LexiconView: View {
     }
 
     var body: some View {
+        let found = entries
+        let profile = self.profile
         NavigationStack {
             List {
-                Section {
-                    Picker(T("lex.filter"), selection: $filter) {
-                        ForEach(Filter.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(ZKStyle.page)
-                    .listRowSeparator(.hidden)
-                }
-                Section {
-                    if entries.isEmpty {
+                Group {
+                    Text(T("tab.lexicon")).font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                        .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 0, trailing: 20))
+                    ZKSearchField(prompt: T("lex.search"), text: $query)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 0, trailing: 20))
+                    ZKFilterRow(options: Filter.allCases.map { (value: $0, title: $0.title) }, selection: filter) { filter = $0 }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 0, trailing: 0))
+                    if found.isEmpty {
                         Text(T("lex.empty")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                            .listRowBackground(ZKStyle.page).listRowSeparator(.hidden)
-                    }
-                    ForEach(entries) { entry in
-                        NavigationLink { LexiconDetailView(entry: entry) } label: { LexiconRow(entry: entry, profile: profile) }
-                            .listRowBackground(ZKStyle.page)
-                            .listRowSeparatorTint(ZKStyle.line)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
                     }
                 }
-                Section {
-                    Text(T("lex.footer", Lexicon.shared.version, Lexicon.shared.entries.count))
-                        .font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
-                        .listRowBackground(ZKStyle.page).listRowSeparator(.hidden)
+                .listRowSeparator(.hidden)
+                .listRowBackground(ZKStyle.page)
+                ForEach(found) { entry in
+                    Button { opened = entry } label: { LexiconRow(entry: entry, profile: profile) }
+                        .buttonStyle(.plain)
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                        .listRowBackground(ZKStyle.page)
+                        .listRowSeparatorTint(ZKStyle.line)
                 }
+                Text(T("lex.footer", Lexicon.shared.version, Lexicon.shared.entries.count))
+                    .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                    .listRowInsets(EdgeInsets(top: 20, leading: 20, bottom: 20, trailing: 20))
+                    .listRowBackground(ZKStyle.page).listRowSeparator(.hidden)
             }
             .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
-            .background(ZKStyle.page)
-            .contentMargins(.bottom, 24, for: .scrollContent)
-            .searchable(text: $query, prompt: T("lex.search"))
+            .scrollDismissesKeyboard(.immediately)
+            .background(ZKStyle.page.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.lexicon"))
+            .navigationDestination(item: $opened) { LexiconDetailView(entry: $0) }
         }
     }
 }
 
+/// Ein Eintrag: Name mit Strich nach dem eigenen Profil, darunter die mögliche Herkunft, rechts die E-Nummer.
 struct LexiconRow: View {
     let entry: LexiconEntry
     let profile: DietProfile
 
+    /// Strengste Stufe über das Profil und das Wort in der Lücke. Reine Rechenlogik, getestet.
+    static func mark(_ entry: LexiconEntry, profile: DietProfile) -> (verdict: Verdict, field: String?) {
+        let verdicts = profile.diets.map { (diet: $0, verdict: Rules.verdict(entry, diet: $0, profile: profile)) }
+        let worst = verdicts.map(\.verdict).max() ?? .fits
+        guard worst != .fits else { return (.fits, nil) }
+        if verdicts.contains(where: { $0.verdict == worst && entry.rule($0.diet).isDisputed }) { return (worst, T("mark.disputed")) }
+        let item = ReadIngredient(printed: entry.name, name: entry.name, eNumber: "", source: .unknown, sourceStated: false, alcohol: false, note: "")
+        return (worst, Rules.knownOrigins(item, override: nil, entries: [entry]).isEmpty ? T("mark.origin") : nil)
+    }
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            // Feste Spalte, damit alle Namen auf einer Linie beginnen; auch Einträge ohne Nummer.
-            Text(entry.e)
-                .font(ZKStyle.text(15, weight: .semibold)).monospacedDigit()
-                .foregroundStyle(ZKStyle.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: ZKStyle.scaled(56), alignment: .leading)
-                .accessibilityHidden(!entry.isAdditive)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(entry.name).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+        let mark = Self.mark(entry, profile: profile)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                MarkedText(words: MarkedWord.name(entry.name, verdict: mark.verdict, field: mark.field), size: 19, line: 28)
+                Text(entry.origins.map(\.title).joined(separator: ", "))
+                    .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-                FlowLayout(spacing: 12) {
-                    ForEach(profile.diets) { diet in
-                        DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile), showsDiet: profile.diets.count > 1)
-                    }
-                }
+            }
+            Spacer(minLength: 0)
+            if entry.isAdditive {
+                Text(entry.e).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize()
             }
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 9)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
@@ -125,7 +139,9 @@ struct LexiconDetailView: View {
                     if entry.isAdditive {
                         Text(entry.e).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.mute)
                     }
-                    Text(entry.name).font(ZKStyle.head(28, relativeTo: .title)).foregroundStyle(ZKStyle.ink)
+                    let mark = LexiconRow.mark(entry, profile: profile)
+                    MarkedText(words: MarkedWord.name(entry.name, verdict: mark.verdict, field: mark.field), size: 28, line: 44)
+                        .accessibilityAddTraits(.isHeader)
                     Text(entry.why).font(ZKStyle.text(16)).foregroundStyle(ZKStyle.ink)
                     Text(T("lex.origins", entry.origins.map(\.title).joined(separator: ", ")))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
@@ -168,7 +184,7 @@ struct LexiconDetailView: View {
                 Text(T("lex.source", Lexicon.shared.version)).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
             }
         }
-        .tint(ZKStyle.accentInk)
+        .tint(ZKStyle.ink)
         .scrollContentBackground(.hidden)
         .background(ZKStyle.paper)
         .navigationTitle(entry.isAdditive ? entry.e : entry.name)

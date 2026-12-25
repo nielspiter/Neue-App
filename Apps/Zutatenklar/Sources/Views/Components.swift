@@ -1,25 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-extension Verdict {
-    /// Schriftfarbe der Stufe, in hell und dunkel gut lesbar; immer zusammen mit dem Wort (nie nur Farbe).
-    var color: Color {
-        switch self {
-        case .fits: return ZKStyle.fits
-        case .unclear: return ZKStyle.unclear
-        case .conflicts: return ZKStyle.conflicts
-        }
-    }
-
-    /// Farbe des kleinen Punkts neben dem Wort.
-    var dot: Color { self == .unclear ? ZKStyle.unclearDot : color }
-}
-
 extension CheckStatus {
-    var color: Color { tone.color }
-
     /// Wort am Satzanfang („Fraglich“).
-    var headline: String { word.prefix(1).uppercased() + word.dropFirst() }
+    var headline: String { shortWord.prefix(1).uppercased() + shortWord.dropFirst() }
 }
 
 extension Check {
@@ -29,42 +13,59 @@ extension Check {
     var shortName: String { productName.isEmpty ? T("product.unknown") : productName }
 }
 
-/// Punkt und Wort: Stufe einer Zutat oder eines Produkts. Der günstige Fall heißt „nichts Fragliches“, nie pauschal „passt“ (A12).
-struct DotWord: View {
-    let text: String
-    let color: Color
+/// Zeichen der Stufe: Fragezeichen auf Gelb, Kreuz auf Rot, Haken ohne Farbe.
+struct VerdictGlyph: View {
+    let verdict: Verdict
+    var size: CGFloat = 18
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
-            Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(text).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.ink)
+        Image(systemName: verdict.symbol)
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(verdict == .fits ? ZKStyle.ink : ZKStyle.onMark, verdict == .fits ? ZKStyle.soft : verdict.stroke)
+            .font(.system(size: ZKStyle.scaled(size) * 0.92))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zeichen und Wort einer Stufe. Der günstige Fall heißt „nichts Fragliches“, nie pauschal „passt“ (A12).
+struct VerdictMark: View {
+    let verdict: Verdict
+    var text: String?
+    var size: CGFloat = 15
+
+    var body: some View {
+        HStack(spacing: 6) {
+            VerdictGlyph(verdict: verdict, size: size + 3)
+            Text(text ?? verdict.word).font(ZKStyle.text(size, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-struct VerdictMark: View {
-    let verdict: Verdict
-    var body: some View { DotWord(text: verdict.word, color: verdict.dot) }
-}
-
-/// Zustand eines Produkts in Listen; überall dasselbe Wort (A12).
+/// Zustand eines Produkts in Listen; überall dasselbe Wort. „Unvollständig“ hat kein Zeichen, weil es kein Urteil ist.
 struct StatusMark: View {
     let status: CheckStatus
-    var body: some View { DotWord(text: status.word, color: status.tone.dot) }
-}
-
-/// Einstufung je Ernährungsweise im Lexikon.
-struct DietDot: View {
-    let diet: Diet
-    let verdict: Verdict
-    var showsDiet = false
+    /// Zusatz hinter dem Wort, z. B. „gefragt“.
+    var extra: String?
+    var size: CGFloat = 15
 
     var body: some View {
-        DotWord(text: showsDiet ? "\(diet.title): \(verdict.word)" : verdict.word, color: verdict.dot)
-            .accessibilityLabel("\(diet.title): \(verdict.word)")
+        let word = [status.shortWord, extra].compactMap { $0 }.joined(separator: ", ")
+        if status == .incomplete {
+            Text(word).font(ZKStyle.text(size, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+        } else {
+            VerdictMark(verdict: status.tone, text: word, size: size)
+        }
     }
+}
+
+/// Einstufung je Ernährungsweise in einer Erklärung.
+struct DietMark: View {
+    let diet: Diet
+    let verdict: Verdict
+
+    var body: some View { VerdictMark(verdict: verdict, text: "\(diet.title): \(verdict.word)") }
 }
 
 /// Zeile „Siegel gesehen“ (P5): nie eine eigene Bestätigung.
@@ -73,11 +74,69 @@ struct SealRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(T("seal.seen", seal.label)).font(ZKStyle.text(15, weight: .semibold))
-            Text(T("seal.hint")).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
+            Text(T("seal.seen", seal.label)).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+            Text(T("seal.hint")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
         }
-        .foregroundStyle(ZKStyle.ink)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Zeile für ein geprüftes Produkt (Start und Verlauf): Name und Zustand, darunter die Liste mit dem Auffälligen zuerst.
+struct CheckLine: View {
+    let check: Check
+    let profile: DietProfile
+
+    var body: some View {
+        let status = Rules.status(check, profile: profile)
+        let reading = check.reading ?? LabelReading.empty
+        let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    name.lineLimit(1).fixedSize()
+                    Spacer(minLength: 0)
+                    StatusMark(status: status, extra: extra(status)).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    name.lineLimit(2)
+                    StatusMark(status: status, extra: extra(status))
+                }
+            }
+            if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(status, results))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var name: some View {
+        Text(check.shortName).font(ZKStyle.text(17, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+    }
+
+    private func extra(_ status: CheckStatus) -> String? {
+        status == .unclear && check.waitsForAnswer ? T("shelf.asked") : nil
+    }
+
+    private func spoken(_ status: CheckStatus, _ results: [IngredientResult]) -> String {
+        var parts = [check.displayName, status.word, check.date.dayMonth]
+        if check.waitsForAnswer { parts.append(T("shelf.asked")) }
+        if check.makerAnswered { parts.append(T("shelf.answered")) }
+        if check.onShelf { parts.append(T("shelf.kept")) }
+        return (parts + results.filter { $0.worst != .fits }.map(\.listLabel)).joined(separator: ", ")
+    }
+}
+
+/// Abschnittstitel in ruhiger, normaler Schreibweise.
+struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(ZKStyle.text(20, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -92,7 +151,7 @@ struct ProductThumb: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
-                    ZKStyle.paper
+                    ZKStyle.soft
                     Image(systemName: "text.alignleft").foregroundStyle(ZKStyle.mute)
                 }
             }

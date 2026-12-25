@@ -14,8 +14,8 @@ Hersteller, wenn die Herkunft unklar ist.
 | Proxy-ID | `halal` (`proxy/src/recipes/halal.ts`) |
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
 | Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Verlauf immer frei |
-| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „ruhig“ mit dem Zeichen der App, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, schwarze runde Knöpfe ohne Verlauf, weiße Seiten ohne Kartenstapel, Systemschrift, Menüleiste nur mit den vier Bereichen; die Kamera ist der große Knopf auf „Start“ |
-| Farben | Schwarz auf Weiß wie die Zutatenliste. Farbe tragen nur der Leuchtstift (passt nicht `#FFC9C4`, fraglich `#FFE0A8`), das Urteil und das Zeichen (Mandarine `#F05A1A`). Werte in `ZKStyle` |
+| Aufbau | Erste Seite `IntroView` mit dem Beispiel im Leuchtstift, dann zwei Fragen (Kacheln) → Prüfprofil → App. Menüleiste nur mit den vier Bereichen, der Fotografieren-Knopf steht fest über der Leiste. Eigene Bezahlseite `ListintaPaywall` (Kern-Haken `paywallPage`). Weiße Seiten ohne Kartenstapel, Systemschrift |
+| Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Kein Grün. Werte in `ZKStyle` |
 
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
@@ -33,19 +33,23 @@ Hersteller, wenn die Herkunft unklar ist.
   Meeresfrüchte.
 - Fertige Frage an den Hersteller (kopieren, teilen), Erinnerung nach einer Woche, Antwort eintragen („Ich weiß
   mehr“) und sofort neu abgleichen.
-- Der Leuchtstift: die gelesene Zutatenliste groß als Fließtext, Auffälliges angestrichen. Tippen klappt den Grund unter der
-  Zeile auf. Text, Name und Marke lassen sich berichtigen.
+- Der Leuchtstift: die gelesene Zutatenliste als Fließtext, Auffälliges mit einem Strich je Zeile. In einer Lücke im Strich steht,
+  was offen ist: „woher?“ (Herkunft steht nirgends) oder „strittig“ (Auslegungen gehen auseinander). Bei „Salami
+  (Schweinefleisch, Speck, Salz)“ bleibt das Salz frei. Tippen klappt den Grund unter der Zeile auf. Text, Name und Marke lassen sich berichtigen.
 - Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt. Ob dann alles da ist, bestätigt der Nutzer nach dem
   Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen.
 - Antworten von Herstellern aus einer früheren Prüfung desselben Produkts werden zum Übernehmen angeboten, nie still übernommen.
 - E-Nummern- und Zutaten-Lexikon ohne Netz und ohne Abo, mit Stand und Quelle.
-- Verlauf: alle Prüfungen, gemerkte Produkte, „Warten auf Antwort“.
+- Verlauf: alle Prüfungen mit ihrer Liste, Auswahl Alle, Offen, Passt nicht, Gemerkt. Offene Herstellerfragen stehen groß auf „Start“.
 - Koscher: erkennt nur unpassende Zutaten (und Fleisch mit Milch), sagt immer, dass nur ein Siegel koscher belegt.
 - Siegel auf der Packung werden als „Siegel gesehen, nicht von uns geprüft“ genannt und ändern die Stufe nicht.
 - Unvollständig lesbare Liste: Das Ergebnis bleibt offen.
 - Kennt die Tabelle eine Zutat nicht, gilt die Einschätzung der KI höchstens als „fraglich“, nie als unbedenklich. Schlichte
   Lebensmittel (Zucker, Mehl, Salz …) stehen dafür in acht Sprachen in der Tabelle.
-- Bei Zutaten wie „Aroma“ steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist.
+- Keine falsche Entwarnung: Vanilleextrakt und auf der Packung angegebener Alkohol sind bei halal „fraglich“, streng „passt
+  nicht“, auch wenn „pflanzlich“ dabeisteht. Karmin ist bei vegan und vegetarisch immer „passt nicht“
+  (`Tests/NoFalseClearanceTests.swift`).
+- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist.
 
 ## Besonderheiten
 - Kein Mindestalter, keine Gesundheits-Hinweise nötig. Kein religiöses Urteil (Text auf jedem Ergebnis).
@@ -115,7 +119,12 @@ dass Spurenfrei oder Bauchgefühl Zutatenklar-Inhalte übernehmen:
 Vorgehen: Erst nach Wiederwert, Rotstift und GainPlate; dann die Teile ohne App-Texte und ohne App-Tabelle schneiden
 und als Vorschlag an den Kern-Strang geben (Kern ändern nur dort).
 
+## Fotos vor dem Store
+- Echte Rückseite eines Fruchtgummi-Beutels ohne Marke, Tageslicht, leicht schräg, Liste mit dem Text aus `DemoLabel.json`,
+  3000 px breit. Bis dahin zeigt die App nur Schrift und selbst gezeichnete Beispiele (`Resources/DemoPhotos`).
+
 ## Offene Punkte
+- Die Herstellerfragen zu Rind, Geflügel und Fleisch nennen halal und koscher zusammen, auch wenn nur eines gewählt ist.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/zutatenklar/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 

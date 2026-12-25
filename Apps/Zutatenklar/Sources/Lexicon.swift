@@ -23,7 +23,7 @@ enum RuleValue: String, Codable {
 }
 
 /// Ein Eintrag der Zutaten-Tabelle (Resources/Lexicon.json), auf dem Gerät, ohne Netz.
-struct LexiconEntry: Codable, Identifiable, Equatable {
+struct LexiconEntry: Codable, Identifiable, Hashable {
     let id: String
     let e: String
     let keys: [String]
@@ -251,6 +251,14 @@ final class Lexicon {
             folded.replaceSubrange(range, with: "#")
             add(item.entry)
         }
+        // Vanilleextrakt in jeder Schreibweise („Vanille-Extrakt“, „extrait naturel de vanille“): Alkohol ist üblich, also nie
+        // stillschweigend als schlichtes Lebensmittel durchgehen lassen.
+        if !list.contains(where: { $0.id == "vanillaextract" }),
+           Self.vanillaRoots.contains(where: { folded.contains($0) }),
+           Self.extractRoots.contains(where: { folded.contains($0) }),
+           let vanilla = entries.first(where: { $0.id == "vanillaextract" }) {
+            add(vanilla)
+        }
         // Käse mit ausdrücklich mikrobiellem Lab: Die Frage nach dem Lab ist beantwortet, es bleibt Milch.
         if list.contains(where: { $0.id == "microrennet" }), let cheese = list.firstIndex(where: { $0.id == "cheese" }) {
             list.remove(at: cheese)
@@ -261,6 +269,10 @@ final class Lexicon {
         if carried { list.removeAll { $0.origins == [.alcohol] } }
         return Hits(entries: list, carrierAlcohol: carried)
     }
+
+    /// Wortstämme in allen acht Sprachen (so wie `fold` sie liefert).
+    private static let vanillaRoots = ["vanil", "vainill", "vanigl", "baunilh", "wanili"]
+    private static let extractRoots = ["extrak", "extrac", "extrai", "extrat", "ekstrak", "estratt"]
 
     private static func range(of key: String, in text: String, wholeWord: Bool) -> Range<String.Index>? {
         guard wholeWord else { return text.range(of: key, options: .literal) }

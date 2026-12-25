@@ -135,7 +135,7 @@ final class ListintaResultTests: XCTestCase {
         let pork = results([item("Zucker"), item("Schweinefleisch")], halal)
         XCTAssertEqual(ResultWording.reason(results: pork, products: [], status: .conflicts), T("result.contains", "Schweinefleisch"))
         let open = results([item("Gelatine")], halal)
-        XCTAssertEqual(ResultWording.reason(results: open, products: [], status: .unclear), T("result.open", open[0].displayName))
+        XCTAssertEqual(ResultWording.reason(results: open, products: [], status: .unclear), T("result.origin", open[0].displayName))
         XCTAssertEqual(ResultWording.reason(results: [], products: [], status: .fits), T("result.fits.d"))
     }
 
@@ -247,12 +247,14 @@ final class ListintaResultTests: XCTestCase {
     // MARK: Verlauf
 
     func testFilterOptionsCountAndInclude() {
-        let options = ShelfFilter.options(statuses: [.fits, .unclear, .unclear, .conflicts], kept: 1)
-        XCTAssertEqual(options.map(\.filter), [.all, .status(.conflicts), .status(.unclear), .status(.fits), .kept])
-        XCTAssertEqual(options.map(\.count), [4, 1, 2, 1, 1])
+        let options = ShelfFilter.options([(status: .fits, kept: true), (status: .unclear, kept: false),
+                                           (status: .incomplete, kept: false), (status: .conflicts, kept: false)])
+        XCTAssertEqual(options.map(\.filter), [.all, .open, .conflicts, .kept])
+        XCTAssertEqual(options.map(\.count), [4, 2, 1, 1])
+        XCTAssertEqual(ShelfFilter.options([(status: .fits, kept: false)]).map(\.filter), [.all], "leere Auswahlen fehlen")
+        XCTAssertFalse(ShelfFilter.open.includes(status: .conflicts, kept: true))
         XCTAssertTrue(ShelfFilter.kept.includes(status: .fits, kept: true))
         XCTAssertFalse(ShelfFilter.kept.includes(status: .fits, kept: false))
-        XCTAssertFalse(ShelfFilter.status(.fits).includes(status: .unclear, kept: true))
         XCTAssertTrue(ShelfFilter.all.includes(status: .incomplete, kept: false))
     }
 

@@ -1,35 +1,122 @@
 import SwiftUI
 
-/// Knöpfe nach dem Projektstandard Design: Pillenform, `filled` = schwarzer Hauptknopf, sonst weiße Pille mit feiner Linie.
-/// Mindesthöhe 52 pt (Bedienung im Laden mit einer Hand).
+/// Breite Knöpfe. Schwarz = Hauptknopf, Mandarine = nur Fotografieren, sonst graue Pille. 56 pt, wächst mit der Schrift.
 struct ZKBlockButtonStyle: ButtonStyle {
-    var filled = true
-    var height: CGFloat = 52
+    enum Kind { case main, camera, soft }
+    var kind = Kind.main
+    /// `false` = nur so breit wie der Text.
+    var wide = true
+    var height: CGFloat = 56
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(ZKStyle.text(16, weight: .semibold))
+            .font(ZKStyle.text(17, weight: .semibold))
             .multilineTextAlignment(.center)
-            .foregroundStyle(filled ? ZKStyle.onInk : ZKStyle.ink)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: height)
-            .background(filled ? ZKStyle.ink : ZKStyle.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(ZKStyle.line, lineWidth: filled ? 0 : 1))
+            .foregroundStyle(text)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: height)
+            .background(fill, in: RoundedRectangle(cornerRadius: 38, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : (isEnabled ? 1 : 0.6))
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .main: return ZKStyle.ink
+        case .camera: return ZKStyle.accent
+        case .soft: return ZKStyle.soft
+        }
+    }
+
+    private var text: Color {
+        switch kind {
+        case .main: return ZKStyle.onInk
+        case .camera: return ZKStyle.onMark
+        case .soft: return ZKStyle.ink
+        }
     }
 }
 
-/// Textknopf in Akzentfarbe (Nebenwege wie „Ich weiß mehr“), mindestens 44 pt hoch.
+/// Textknopf für Nebenwege („Ich weiß mehr“), mindestens 44 pt hoch.
 struct ZKLinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(ZKStyle.text(15, weight: .semibold))
-            .foregroundStyle(ZKStyle.accentInk)
+            .foregroundStyle(ZKStyle.ink)
+            .multilineTextAlignment(.leading)
             .frame(minHeight: 44, alignment: .leading)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())
+    }
+}
+
+/// Zeichen im Kreis für Kopfzeile und Fußleiste.
+struct ZKRoundLabel: View {
+    let symbol: String
+    var size: CGFloat = 44
+    var fill = ZKStyle.soft
+    var tint = ZKStyle.ink
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.39, weight: .medium))
+            .foregroundStyle(tint)
+            .frame(width: size, height: size)
+            .background(fill, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Zeile mit Pfeil (Text berichtigen, Fehler melden).
+struct ZKArrowRow: View {
+    let title: String
+    var symbol = "chevron.right"
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(title).font(ZKStyle.text(17, weight: .semibold)).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(ZKStyle.ink)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Auswahlzeile: Wörter nebeneinander, das gewählte fett und unterstrichen.
+struct ZKFilterRow<Value: Hashable>: View {
+    let options: [(value: Value, title: String)]
+    let selection: Value
+    let onSelect: (Value) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 20) {
+                ForEach(options, id: \.value) { option in
+                    let on = option.value == selection
+                    Button { onSelect(option.value) } label: {
+                        Text(option.title)
+                            .font(ZKStyle.text(17, weight: on ? .semibold : .regular))
+                            .foregroundStyle(on ? ZKStyle.ink : ZKStyle.mute)
+                            .padding(.bottom, 4)
+                            .overlay(alignment: .bottom) {
+                                if on { Rectangle().fill(ZKStyle.ink).frame(height: 2.5) }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, ZKStyle.margin)
+        }
     }
 }

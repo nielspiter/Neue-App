@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil:
-/// Ernährungsweisen als Ankreuzfelder (≥ 44 pt), Auslegung als Zweiwahl mit Erklärsatz, strittige Punkte, Sprache,
+/// Profil: Ernährungsweisen als Ankreuzfelder (≥ 44 pt), Auslegung als Zweiwahl mit Erklärsatz, strittige Punkte, Sprache,
 /// dazu die gemeinsamen Einstellungen (Abo, Datensatz). Änderungen gleichen sofort alle Prüfungen neu ab.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -23,8 +22,10 @@ struct ProfileScreen: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
+                    .listRowBackground(ZKStyle.page)
+                    .listRowSeparatorTint(ZKStyle.line)
                 } header: {
-                    Text(T("profile.section.diets"))
+                    Text(T("profile.sub")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).textCase(nil)
                 } footer: {
                     Text(T("profile.diets.footer"))
                 }
@@ -32,13 +33,16 @@ struct ProfileScreen: View {
                     ForEach(Strictness.allCases) { strictness in
                         let on = profile.strictness == strictness
                         Button { profile.strictness = strictness } label: {
-                            ZKChoiceRow(title: strictness.title, detail: strictness.subtitle, selected: on, square: false)
+                            ZKChoiceRow(title: strictness.title, detail: strictness.subtitle, selected: on, square: false,
+                                        example: Self.example(strictness))
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? [.isSelected] : [])
                     }
+                    .listRowBackground(ZKStyle.page)
+                    .listRowSeparatorTint(ZKStyle.line)
                 } header: {
-                    Text(T("profile.strict"))
+                    SectionTitle(T("profile.strict")).textCase(nil)
                 }
                 if !profile.relevantTopics.isEmpty {
                     Section {
@@ -75,8 +79,8 @@ struct ProfileScreen: View {
             }
             .contentMargins(.bottom, 24, for: .scrollContent)
             .scrollContentBackground(.hidden)
-            .background(ZKStyle.paper.ignoresSafeArea())
-            .tint(ZKStyle.accentInk)
+            .background(ZKStyle.page.ignoresSafeArea())
+            .tint(ZKStyle.ink)
             .navigationTitle(T("tab.profile"))
             // Das Profil kann inzwischen woanders geändert worden sein (Blatt im Ergebnis).
             .onAppear {
@@ -86,6 +90,13 @@ struct ProfileScreen: View {
             .onChange(of: profile) { _, new in new.save() }
             .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
         }
+    }
+
+    /// Dieselben zwei Zutaten in beiden Einstellungen: so sieht ein Ergebnis dann aus.
+    private static func example(_ strictness: Strictness) -> [MarkedWord] {
+        let gelatine = Lexicon.shared.entries.first { $0.id == "e441" }?.name ?? "Gelatine"
+        return MarkedWord.name(T("mark.sugar"), verdict: .fits, field: nil, owner: 0, tail: ",")
+            + MarkedWord.name(gelatine, verdict: strictness == .strict ? .conflicts : .unclear, field: T("mark.origin"), owner: 1)
     }
 
     private func binding(for diet: Diet) -> Binding<Bool> {
@@ -133,10 +144,11 @@ struct ProfileScreen: View {
         try? context.save()
     }
 
-    /// Profil und Sprachwahl vergessen.
+    /// Profil, Sprachwahl und gesehenen Einstieg vergessen.
     static func resetSettings(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: DietProfile.dietsKey)
         defaults.removeObject(forKey: DietProfile.strictKey)
+        defaults.removeObject(forKey: IntroView.storageKey)
         AppLanguageChoice.save(.system, defaults: defaults)
     }
 }
@@ -148,36 +160,38 @@ struct ZKChoiceRow: View {
     let selected: Bool
     /// `true` = Ankreuzfeld (mehrere wählbar), `false` = Zweiwahl (genau eine).
     let square: Bool
+    /// Beispielzeile mit Leuchtstift zwischen Titel und Erklärung.
+    var example: [MarkedWord] = []
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                if square {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(selected ? ZKStyle.accent : Color.clear)
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(selected ? ZKStyle.accent : ZKStyle.mute.opacity(0.5), lineWidth: 1.5)
-                    if selected {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                    }
-                } else {
-                    Circle().strokeBorder(selected ? ZKStyle.accent : ZKStyle.mute.opacity(0.5), lineWidth: 1.5)
-                    if selected { Circle().fill(ZKStyle.accent).padding(6) }
-                }
-            }
-            .frame(width: 26, height: 26)
-            .padding(.top, 1)
-            .accessibilityHidden(true)
+            box
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(ZKStyle.text(16, weight: .semibold))
+                Text(title).font(ZKStyle.text(17, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                if !example.isEmpty { MarkedText(words: example, size: 19, line: 32, tint: ZKStyle.mute) }
                 Text(detail).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(ZKStyle.ink)
+        .padding(.vertical, 6)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var box: some View {
+        if square {
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            ZStack {
+                shape.fill(selected ? ZKStyle.ink : Color.clear)
+                shape.strokeBorder(selected ? ZKStyle.ink : ZKStyle.quiet, lineWidth: 1.8)
+                if selected { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(ZKStyle.onInk) }
+            }
+        } else {
+            Circle().strokeBorder(selected ? ZKStyle.ink : ZKStyle.quiet, lineWidth: selected ? 7.5 : 1.8)
+        }
     }
 }

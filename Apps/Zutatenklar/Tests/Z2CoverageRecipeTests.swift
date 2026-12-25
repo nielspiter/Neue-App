@@ -64,13 +64,11 @@ final class Z2CoverageRecipeTests: XCTestCase {
 
     func testQuestionnaireIsTheProfile() {
         let questions = AppRecipe.questions
-        XCTAssertEqual(questions.map(\.id), ["welcome", "diets", "strictness"])
-        guard case .multiChoice(let diets) = questions[1].kind else { return XCTFail("diets ist Mehrfachauswahl") }
+        XCTAssertEqual(questions.map(\.id), ["diets", "strictness"])
+        guard case .multiChoice(let diets) = questions[0].kind else { return XCTFail("diets ist Mehrfachauswahl") }
         XCTAssertEqual(diets.map(\.id), Diet.allCases.map(\.rawValue))
-        guard case .choice(let strict) = questions[2].kind else { return XCTFail("strictness ist Einzelauswahl") }
+        guard case .choice(let strict) = questions[1].kind else { return XCTFail("strictness ist Einzelauswahl") }
         XCTAssertEqual(strict.map(\.id), Strictness.allCases.map(\.rawValue))
-        guard case .showcase(_, let lines, _) = questions[0].kind else { return XCTFail("welcome zeigt ein Beispiel") }
-        XCTAssertEqual(lines.count, 3)
     }
 
     func testQuestionnaireAnswersBecomeAProfile() {

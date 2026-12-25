@@ -13,7 +13,7 @@ def fat(id, e, keys, de, en):
         f"Stammt die Zutat „{de}“ ({e}) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
         f"Is the ingredient “{en}” ({e}) in your product made from plant or animal fats, and if animal, from which animal?")
 
-add("e120", "E120", ["karmin", "karminsäure", "echtes karmin", "cochenille", "carmine", "cochineal", "carminic acid"],
+add("e120", "E120", ["karmin", "karminsäure", "echtes karmin", "cochenille", "carmine", "cochineal", "carminic acid", "koszenil", "cochonilha", "cocciniglia", "cochinilla", "acide carminique", "ácido carmínico", "acido carminico", "karmijnzuur", "natural red 4"],
     "Karmin (Echtes Karmin)", "Carmine (cochineal)", ["insect"], US, NO, NO, NO,
     "Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch.",
     "Red colour made from scale insects. Schools of thought differ on insects. Not vegetarian.")
@@ -21,8 +21,8 @@ add("e441", "", ["gelatine", "gelatin", "speisegelatine", "kollagen", "collagen"
     "Gelatine", "Gelatine", ["pork", "beef", "fish"], UN, UN, NO, NO,
     "Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
     "Usually from pork or beef, sometimes fish. The animal is often not stated on the pack.",
-    "Aus welchem Tier stammt die Gelatine in Ihrem Produkt, und ist sie halal oder koscher zertifiziert?",
-    "Which animal is the gelatine in your product made from, and is it halal or kosher certified?")
+    "Aus welchem Tier stammt die Gelatine in Ihrem Produkt?",
+    "Which animal is the gelatine in your product made from?")
 fat("e470a", "E470a", ["natrium-, kalium- und calciumsalze von speisefettsäuren"], "Salze von Speisefettsäuren", "Salts of fatty acids")
 fat("e470b", "E470b", ["magnesiumsalze von speisefettsäuren"], "Magnesiumsalze von Speisefettsäuren", "Magnesium salts of fatty acids")
 fat("e471", "E471", ["mono- und diglyceride", "mono- und diglyceride von speisefettsäuren", "mono- and diglycerides", "mono and diglycerides"],
@@ -190,7 +190,7 @@ safe("e965", "E965", ["maltit", "maltitol"], "Maltit", "Maltitol", "Zuckeraustau
 safe("e1442", "E1442", ["hydroxypropyliertes distärkephosphat", "modifizierte stärke", "modified starch"], "Modifizierte Stärke", "Modified starch", "Aus Mais-, Kartoffel- oder Weizenstärke.", "From maize, potato or wheat starch.")
 
 # Runde 2: häufige Zutaten, die sonst nur als KI-Vermutung erscheinen würden
-add("vanillaextract", "", ["vanilleextrakt", "bourbon-vanilleextrakt", "vanilla extract"], "Vanilleextrakt", "Vanilla extract", ["plant", "alcohol"], OS, OK, OK, OK,
+add("vanillaextract", "", ["vanilleextrakt", "bourbon-vanilleextrakt", "vanilla extract"], "Vanilleextrakt", "Vanilla extract", ["plant", "alcohol"], US, OK, OK, OK,
     "Wird meist mit Alkohol ausgezogen; im fertigen Produkt bleibt wenig davon. Die Auslegungen unterscheiden sich.",
     "Usually extracted with alcohol; little remains in the finished product. Interpretations differ.",
     "Enthält der Vanilleextrakt in Ihrem Produkt Alkohol?", "Does the vanilla extract in your product contain alcohol?", group="ingredient")

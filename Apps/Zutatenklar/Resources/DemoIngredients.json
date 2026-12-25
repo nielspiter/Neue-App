@@ -1,0 +1,402 @@
+{
+ "de": {
+  "muesli": [
+   "Haferflocken",
+   "Haselnüsse",
+   "Glukosesirup",
+   "Honig",
+   "Zucker"
+  ],
+  "kekse": [
+   "Haferflocken",
+   "Weizenmehl",
+   "Zucker",
+   "Palmfett",
+   "Zimt",
+   "Backtriebmittel: Natron",
+   "Salz"
+  ],
+  "joghurt": [
+   "Joghurt",
+   "Sahne",
+   "Zucker",
+   "Vanilleextrakt",
+   "Aroma",
+   "Verdickungsmittel: Pektin"
+  ],
+  "pizza": [
+   "Weizenmehl",
+   "Tomaten",
+   "Käse",
+   "Salami (Schweinefleisch, Speck, Salz)",
+   "Hefe",
+   "Olivenöl"
+  ],
+  "riegel": [
+   "Zucker",
+   "Kakaobutter",
+   "Vollmilchpulver",
+   "Emulgator: Mono- und Diglyceride von Speisefettsäuren",
+   "Lecithine (Soja)",
+   "Aroma"
+  ],
+  "bruehe": [
+   "Salz",
+   "Maltodextrin",
+   "Gemüse (Karotten, Sellerie, Lauch)",
+   "Hefeextrakt",
+   "Sonnenblumenöl",
+   "Kurkuma"
+  ]
+ },
+ "en": {
+  "muesli": [
+   "Oat flakes",
+   "Hazelnuts",
+   "Glucose syrup",
+   "Honey",
+   "Sugar"
+  ],
+  "kekse": [
+   "Oat flakes",
+   "Wheat flour",
+   "Sugar",
+   "Palm fat",
+   "Cinnamon",
+   "Raising agent: baking soda",
+   "Salt"
+  ],
+  "joghurt": [
+   "Yogurt",
+   "Cream",
+   "Sugar",
+   "Vanilla extract",
+   "Flavouring",
+   "Thickener: pectin"
+  ],
+  "pizza": [
+   "Wheat flour",
+   "Tomatoes",
+   "Cheese",
+   "Salami (pork, bacon, salt)",
+   "Yeast",
+   "Olive oil"
+  ],
+  "riegel": [
+   "Sugar",
+   "Cocoa butter",
+   "Whole milk powder",
+   "Emulsifier: mono- and diglycerides of fatty acids",
+   "Lecithins (soya)",
+   "Flavouring"
+  ],
+  "bruehe": [
+   "Salt",
+   "Maltodextrin",
+   "Vegetables (carrots, celery, leek)",
+   "Yeast extract",
+   "Sunflower oil",
+   "Turmeric"
+  ]
+ },
+ "fr": {
+  "muesli": [
+   "Flocons d'avoine",
+   "Noisettes",
+   "Sirop de glucose",
+   "Miel",
+   "Sucre"
+  ],
+  "kekse": [
+   "Flocons d'avoine",
+   "Farine de blé",
+   "Sucre",
+   "Graisse de palme",
+   "Cannelle",
+   "Poudre à lever : bicarbonate",
+   "Sel"
+  ],
+  "joghurt": [
+   "Yaourt",
+   "Crème",
+   "Sucre",
+   "Extrait de vanille",
+   "Arôme",
+   "Épaississant : pectine"
+  ],
+  "pizza": [
+   "Farine de blé",
+   "Tomates",
+   "Fromage",
+   "Salami (porc, lardons, sel)",
+   "Levure",
+   "Huile d'olive"
+  ],
+  "riegel": [
+   "Sucre",
+   "Beurre de cacao",
+   "Lait entier en poudre",
+   "Émulsifiant : mono- et diglycérides d'acides gras",
+   "Lécithines (soja)",
+   "Arôme"
+  ],
+  "bruehe": [
+   "Sel",
+   "Maltodextrine",
+   "Légumes (carottes, céleri, poireau)",
+   "Extrait de levure",
+   "Huile de tournesol",
+   "Curcuma"
+  ]
+ },
+ "es": {
+  "muesli": [
+   "Copos de avena",
+   "Avellanas",
+   "Jarabe de glucosa",
+   "Miel",
+   "Azúcar"
+  ],
+  "kekse": [
+   "Copos de avena",
+   "Harina de trigo",
+   "Azúcar",
+   "Grasa de palma",
+   "Canela",
+   "Gasificante: bicarbonato",
+   "Sal"
+  ],
+  "joghurt": [
+   "Yogur",
+   "Nata",
+   "Azúcar",
+   "Extracto de vainilla",
+   "Aroma",
+   "Espesante: pectina"
+  ],
+  "pizza": [
+   "Harina de trigo",
+   "Tomate",
+   "Queso",
+   "Salami (cerdo, panceta, sal)",
+   "Levadura",
+   "Aceite de oliva"
+  ],
+  "riegel": [
+   "Azúcar",
+   "Manteca de cacao",
+   "Leche entera en polvo",
+   "Emulgente: mono- y diglicéridos de ácidos grasos",
+   "Lecitinas (soja)",
+   "Aroma"
+  ],
+  "bruehe": [
+   "Sal",
+   "Maltodextrina",
+   "Verduras (zanahoria, apio, puerro)",
+   "Extracto de levadura",
+   "Aceite de girasol",
+   "Cúrcuma"
+  ]
+ },
+ "it": {
+  "muesli": [
+   "Fiocchi d'avena",
+   "Nocciole",
+   "Sciroppo di glucosio",
+   "Miele",
+   "Zucchero"
+  ],
+  "kekse": [
+   "Fiocchi d'avena",
+   "Farina di frumento",
+   "Zucchero",
+   "Grasso di palma",
+   "Cannella",
+   "Agente lievitante: bicarbonato",
+   "Sale"
+  ],
+  "joghurt": [
+   "Yogurt",
+   "Panna",
+   "Zucchero",
+   "Estratto di vaniglia",
+   "Aroma",
+   "Addensante: pectina"
+  ],
+  "pizza": [
+   "Farina di frumento",
+   "Pomodoro",
+   "Formaggio",
+   "Salame (maiale, pancetta, sale)",
+   "Lievito",
+   "Olio di oliva"
+  ],
+  "riegel": [
+   "Zucchero",
+   "Burro di cacao",
+   "Latte intero in polvere",
+   "Emulsionante: mono- e digliceridi degli acidi grassi",
+   "Lecitine (soia)",
+   "Aroma"
+  ],
+  "bruehe": [
+   "Sale",
+   "Maltodestrina",
+   "Verdure (carote, sedano, porro)",
+   "Estratto di lievito",
+   "Olio di girasole",
+   "Curcuma"
+  ]
+ },
+ "pt": {
+  "muesli": [
+   "Flocos de aveia",
+   "Avelãs",
+   "Xarope de glucose",
+   "Mel",
+   "Açúcar"
+  ],
+  "kekse": [
+   "Flocos de aveia",
+   "Farinha de trigo",
+   "Açúcar",
+   "Gordura de palma",
+   "Canela",
+   "Levedante: bicarbonato",
+   "Sal"
+  ],
+  "joghurt": [
+   "Iogurte",
+   "Natas",
+   "Açúcar",
+   "Extrato de baunilha",
+   "Aroma",
+   "Espessante: pectina"
+  ],
+  "pizza": [
+   "Farinha de trigo",
+   "Tomate",
+   "Queijo",
+   "Salame (porco, toucinho, sal)",
+   "Levedura",
+   "Azeite"
+  ],
+  "riegel": [
+   "Açúcar",
+   "Manteiga de cacau",
+   "Leite inteiro em pó",
+   "Emulsionante: mono- e diglicéridos de ácidos gordos",
+   "Lecitinas (soja)",
+   "Aroma"
+  ],
+  "bruehe": [
+   "Sal",
+   "Maltodextrina",
+   "Legumes (cenoura, aipo, alho-francês)",
+   "Extrato de levedura",
+   "Óleo de girassol",
+   "Curcuma"
+  ]
+ },
+ "nl": {
+  "muesli": [
+   "Havervlokken",
+   "Hazelnoten",
+   "Glucosestroop",
+   "Honing",
+   "Suiker"
+  ],
+  "kekse": [
+   "Havervlokken",
+   "Tarwebloem",
+   "Suiker",
+   "Palmvet",
+   "Kaneel",
+   "Rijsmiddel: bakpoeder",
+   "Zout"
+  ],
+  "joghurt": [
+   "Yoghurt",
+   "Room",
+   "Suiker",
+   "Vanille-extract",
+   "Aroma",
+   "Verdikkingsmiddel: pectine"
+  ],
+  "pizza": [
+   "Tarwebloem",
+   "Tomaten",
+   "Kaas",
+   "Salami (varkensvlees, spek, zout)",
+   "Gist",
+   "Olijfolie"
+  ],
+  "riegel": [
+   "Suiker",
+   "Cacaoboter",
+   "Vollemelkpoeder",
+   "Emulgator: mono- en diglyceriden van vetzuren",
+   "Lecithinen (soja)",
+   "Aroma"
+  ],
+  "bruehe": [
+   "Zout",
+   "Maltodextrine",
+   "Groenten (wortel, selderij, prei)",
+   "Gistextract",
+   "Zonnebloemolie",
+   "Kurkuma"
+  ]
+ },
+ "pl": {
+  "muesli": [
+   "Płatki owsiane",
+   "Orzechy laskowe",
+   "Syrop glukozowy",
+   "Miód",
+   "Cukier"
+  ],
+  "kekse": [
+   "Płatki owsiane",
+   "Mąka pszenna",
+   "Cukier",
+   "Tłuszcz palmowy",
+   "Cynamon",
+   "Substancja spulchniająca: soda",
+   "Sól"
+  ],
+  "joghurt": [
+   "Jogurt",
+   "Śmietanka",
+   "Cukier",
+   "Ekstrakt z wanilii",
+   "Aromat",
+   "Substancja zagęszczająca: pektyna"
+  ],
+  "pizza": [
+   "Mąka pszenna",
+   "Pomidory",
+   "Ser",
+   "Salami (wieprzowina, boczek, sól)",
+   "Drożdże",
+   "Oliwa"
+  ],
+  "riegel": [
+   "Cukier",
+   "Masło kakaowe",
+   "Mleko pełne w proszku",
+   "Emulgator: mono- i diglicerydy kwasów tłuszczowych",
+   "Lecytyny (soja)",
+   "Aromat"
+  ],
+  "bruehe": [
+   "Sól",
+   "Maltodekstryna",
+   "Warzywa (marchew, seler, por)",
+   "Ekstrakt drożdżowy",
+   "Olej słonecznikowy",
+   "Kurkuma"
+  ]
+ }
+}

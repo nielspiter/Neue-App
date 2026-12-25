@@ -96,6 +96,24 @@ struct IngredientResult: Identifiable, Equatable {
     /// Herkünfte, die feststehen (Tabelle, Packung oder eigene Angabe), nie eine Vermutung der KI.
     var knownOrigins: Set<Source> = []
 
+    /// Eigene Angabe zur Herkunft (z. B. Antwort des Herstellers).
+    var ownSource: Source? = nil
+    /// Angestrichene Abschnitte des gedruckten Textes (`PrintedWord.segment`); `nil` = die ganze Zutat.
+    var flagged: Set<Int>? = nil
+
+    /// Was das Urteil bestimmt, wird unterschiedlich ausgelegt.
+    var disputed: Bool { perDiet.values.contains { $0.verdict == worst && $0.disputed } }
+    /// Auffällig, weil die Herkunft nirgends steht.
+    var originOpen: Bool { worst != .fits && !disputed && knownOrigins.isEmpty }
+
+    /// Wort in der Lücke des Strichs: eigene Angabe, „strittig“ oder „woher?“.
+    var field: String? {
+        if let ownSource, ownSource != .unknown { return ownSource.title }
+        guard worst != .fits else { return nil }
+        if disputed { return T("mark.disputed") }
+        return knownOrigins.isEmpty ? T("mark.origin") : nil
+    }
+
     /// Schlechteste Stufe über alle gewählten Ernährungsweisen.
     var worst: Verdict { perDiet.values.map(\.verdict).max() ?? .fits }
 
@@ -103,6 +121,8 @@ struct IngredientResult: Identifiable, Equatable {
     var question: String? {
         guard worst == .unclear else { return nil }
         if let ask = entry?.ask, !ask.isEmpty { return ask }
+        // Herkunft bekannt, nur die Auslegungen gehen auseinander (Karmin): Da kann der Hersteller nichts klären.
+        if disputed, !knownOrigins.isEmpty { return nil }
         return T("ask.generic", ingredient.name)
     }
 
@@ -172,7 +192,7 @@ enum Rules {
             // Eigene Angabe (z. B. Antwort des Herstellers) gilt vor Packung und Tabelle.
             candidates = [judge(sourceRule(own, diet), T("why.\(own.rawValue)"), .user, entry: nil, source: own, open: false)]
         } else {
-            for entry in entries where !(stated && entry.isAmbiguous) {
+            for entry in entries where !(stated && entry.isAmbiguous && !asksAboutAlcohol(entry, diet)) {
                 candidates.append(judge(entry.rule(diet), entry.why, .table, entry: entry, source: .unknown, open: entry.isAmbiguous))
             }
             if stated {
@@ -211,11 +231,12 @@ enum Rules {
             let choice = topics[.alcoholCarrier] ?? .auto
             let carrier: Verdict
             switch choice {
-            case .auto: carrier = RuleValue.okStrictUnclear.verdict(strictness)
+            // Steht Alkohol auf der Packung, gibt es nie eine Entwarnung ohne eigene Wahl.
+            case .auto: carrier = RuleValue.unclearStrictNo.verdict(strictness)
             case .acceptable: carrier = .fits
             case .avoid: carrier = .conflicts
             }
-            if carrier > result.verdict || (result.verdict == .fits && choice == .auto) {
+            if carrier > result.verdict {
                 let reason = choice == .auto ? T("why.alcohol_carrier")
                     : T("why.alcohol_carrier") + " " + T("topic.applied.\(choice.rawValue)", Topic.alcoholCarrier.title)
                 result = DietVerdict(verdict: max(carrier, result.verdict), reason: reason, basis: result.basis, disputed: true,
@@ -241,8 +262,14 @@ enum Rules {
         return known
     }
 
-    /// Zu welchem strittigen Punkt eine Zutat gehört (Alkohol als Trägerstoff wird oben getrennt behandelt).
+    /// Vanilleextrakt: Für halal geht es um den Alkohol, nicht um die Herkunft. „Pflanzlich“ auf der Packung klärt das nicht.
+    private static func asksAboutAlcohol(_ entry: LexiconEntry, _ diet: Diet) -> Bool {
+        diet == .halal && entry.id == "vanillaextract"
+    }
+
+    /// Zu welchem strittigen Punkt eine Zutat gehört (angegebener Alkohol als Trägerstoff wird oben getrennt behandelt).
     static func topic(source: Source, entry: LexiconEntry?) -> Topic? {
+        if entry?.id == "vanillaextract" { return .alcoholCarrier }
         let origins = entry?.origins ?? []
         if source == .insect || origins.contains(.insect) { return .insect }
         if source == .shellfish || origins.contains(.shellfish) { return .shellfish }
@@ -299,8 +326,30 @@ enum Rules {
             return IngredientResult(index: index, ingredient: ingredient,
                                     entry: entries.first { $0.id == deciding } ?? entries.first,
                                     perDiet: perDiet, overridden: override != nil,
-                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries))
+                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries),
+                                    ownSource: override?.source,
+                                    flagged: worst == .fits ? nil : flaggedSegments(ingredient, profile: profile, lexicon: lexicon))
         }
+    }
+
+    /// Welche Teile einer Zutat mit Klammer angestrichen werden: „Salami (Schweinefleisch, Speck, Salz)“ ohne „Salz“.
+    /// Nur eine Anzeige; das Urteil über die ganze Zutat steht schon fest. `nil` = alles anstreichen.
+    static func flaggedSegments(_ ingredient: ReadIngredient, profile: DietProfile, lexicon: Lexicon) -> Set<Int>? {
+        guard !ingredient.alcohol, !lexicon.mentionsCarrierAlcohol(ingredient) else { return nil }
+        let words = PrintedWord.split(ingredient.printed)
+        let segments = Dictionary(grouping: words, by: \.segment)
+        guard segments.count > 1 else { return nil }
+        var flagged = Set<Int>()
+        for (number, words) in segments {
+            let text = words.map(\.text).joined(separator: " ")
+            let part = ReadIngredient(printed: text, name: text, eNumber: "", source: .unknown, sourceStated: false, alcohol: false, note: "")
+            guard !lexicon.matches(part).isEmpty else { continue }
+            let suspicious = profile.diets.contains {
+                evaluate(part, override: nil, diet: $0, strictness: profile.strictness, topics: profile.topics, lexicon: lexicon).verdict != .fits
+            }
+            if suspicious { flagged.insert(number) }
+        }
+        return flagged.isEmpty ? nil : flagged
     }
 
     static func product(_ diet: Diet, results: [IngredientResult], reading: LabelReading,
@@ -366,16 +415,88 @@ enum Rules {
     }
 }
 
+/// Ein Wort des gedruckten Zutatentextes mit seinem Abschnitt. Klammern und Satzzeichen trennen Abschnitte.
+struct PrintedWord: Equatable {
+    var lead = ""
+    var text: String
+    var trail = ""
+    var segment: Int
+
+    /// Die letzten Zeichen, solange sie zur Bedingung passen.
+    static func ending(_ text: Substring, while matches: (Character) -> Bool) -> String {
+        var start = text.endIndex
+        while start > text.startIndex, matches(text[text.index(before: start)]) { start = text.index(before: start) }
+        return String(text[start...])
+    }
+
+    static func split(_ printed: String) -> [PrintedWord] {
+        let opening: Set<Character> = ["(", "["]
+        let closing: Set<Character> = [")", "]", ",", ";", ":"]
+        var segment = 0
+        var words: [PrintedWord] = []
+        for token in printed.split(whereSeparator: \.isWhitespace) {
+            let lead = String(token.prefix(while: { opening.contains($0) }))
+            let trail = ending(token) { closing.contains($0) }
+            guard token.count > lead.count + trail.count else {
+                // Nur Satzzeichen: Es bleibt als Wort stehen und trennt.
+                segment += 1
+                words.append(PrintedWord(text: String(token), segment: segment))
+                segment += 1
+                continue
+            }
+            if !lead.isEmpty, !words.isEmpty { segment += 1 }
+            words.append(PrintedWord(lead: lead, text: String(token.dropFirst(lead.count).dropLast(trail.count)), trail: trail, segment: segment))
+            if !trail.isEmpty { segment += 1 }
+        }
+        return words
+    }
+}
+
 /// Fertige Frage an den Hersteller (A16: entsteht auf dem Gerät).
 enum MakerQuestion {
-    static func text(productName: String, brand: String, results: [IngredientResult]) -> String {
-        let product = [productName, brand].filter { !$0.isEmpty }.joined(separator: ", ")
-        let questions = uniqueQuestions(results)
-        var lines = [T("ask.greeting"), "", product.isEmpty ? T("ask.intro.noname") : T("ask.intro", product), ""]
-        for (number, question) in questions.enumerated() {
-            lines.append("\(number + 1). \(question)")
+    /// Eine Frage und das Wort darin, das angestrichen wird.
+    struct Item: Equatable {
+        let text: String
+        let mark: String?
+    }
+
+    /// Alle Fragen der Reihe nach. Die letzte fragt einmal nach einem Zertifikat, nur für die Ernährungsweisen des Profils.
+    static func items(_ results: [IngredientResult]) -> [Item] {
+        var seen = Set<String>()
+        var items: [Item] = results.compactMap { result in
+            guard let question = result.question, seen.insert(question).inserted else { return nil }
+            let names = [result.entry?.name, result.ingredient.name, result.ingredient.printed].compactMap { $0 }
+            let mark = names.first { !$0.isEmpty && question.range(of: $0, options: .caseInsensitive) != nil }
+            return Item(text: question, mark: mark)
         }
-        lines += ["", T("ask.seal"), "", T("ask.thanks")]
+        let diets = Diet.allCases.filter { diet in results.contains { $0.perDiet[diet] != nil } }
+        if !diets.isEmpty {
+            items.append(Item(text: T("ask.seal", diets.map(\.title).joined(separator: ", ")), mark: nil))
+        }
+        return items
+    }
+
+    /// Überschrift mit der richtigen Anzahl, ausgeschrieben bis drei.
+    static func title(count: Int) -> String {
+        switch count {
+        case 1: return T("ask.title.one")
+        case 2: return T("ask.title.two")
+        case 3: return T("ask.title.three")
+        default: return T("ask.title.many")
+        }
+    }
+
+    static func intro(productName: String, brand: String) -> String {
+        let product = [productName, brand].filter { !$0.isEmpty }.joined(separator: ", ")
+        return product.isEmpty ? T("ask.intro.noname") : T("ask.intro", product)
+    }
+
+    static func text(productName: String, brand: String, results: [IngredientResult]) -> String {
+        var lines = [T("ask.greeting"), "", intro(productName: productName, brand: brand), ""]
+        for (number, item) in items(results).enumerated() {
+            lines.append("\(number + 1). \(item.text)")
+        }
+        lines += ["", T("ask.thanks")]
         return lines.joined(separator: "\n")
     }
 
@@ -383,6 +504,7 @@ enum MakerQuestion {
         productName.isEmpty ? T("ask.subject.noname") : T("ask.subject", productName)
     }
 
+    /// Fragen zu den Zutaten (ohne die Zertifikatsfrage). Leer = es gibt nichts zu fragen.
     static func uniqueQuestions(_ results: [IngredientResult]) -> [String] {
         var seen = Set<String>()
         return results.compactMap(\.question).filter { seen.insert($0).inserted }

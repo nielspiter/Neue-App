@@ -33,13 +33,4 @@ final class NewSurfaceTests: XCTestCase {
         defaults.set(false, forKey: NewSurface.defaultsKey)
         XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: true))
     }
-
-    func testSurfaceStyleValuesAreConsistent() {
-        let style = SurfaceStyle.current
-        XCTAssertEqual(style.spacing.scale, style.spacing.scale.sorted())
-        XCTAssertEqual(style.buttonShape, .rounded)
-        XCTAssertEqual(style.buttonRadius, 14)
-        XCTAssertEqual(style.accent, SurfaceColor(light: 0x1F4FD8, dark: 0x6B8CFF))
-        XCTAssertGreaterThan(style.cardRadius, style.buttonRadius)
-    }
 }

@@ -30,7 +30,7 @@ struct OverrideSheet: View {
                     if let entry = result.entry { Text(entry.why).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
                 }
                 if Self.asksAboutAlcohol(result) {
-                    Section { Toggle(T("override.alcoholfree"), isOn: $alcoholFree).tint(ZKStyle.accent) }
+                    Section { Toggle(T("override.alcoholfree"), isOn: $alcoholFree).tint(ZKStyle.ink) }
                 }
                 Section {
                     ForEach(Self.choices, id: \.self) { choice in
@@ -39,7 +39,7 @@ struct OverrideSheet: View {
                                 Text(choice.title).foregroundStyle(ZKStyle.ink)
                                 Spacer(minLength: 8)
                                 if source == choice {
-                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(ZKStyle.accentInk)
+                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                                 }
                             }
                             .contentShape(Rectangle())
@@ -80,7 +80,7 @@ struct OverrideSheet: View {
                 alcoholFree = current?.alcoholFree ?? false
             }
         }
-        .tint(ZKStyle.accentInk)
+        .tint(ZKStyle.ink)
         .presentationDetents([.large])
     }
 }
@@ -117,7 +117,7 @@ struct EditTextSheet: View {
                 }
                 if reading.readable != .full {
                     Section {
-                        Toggle(T("edit.complete"), isOn: $complete).tint(ZKStyle.accent)
+                        Toggle(T("edit.complete"), isOn: $complete).tint(ZKStyle.ink)
                     } footer: {
                         Text(T("edit.complete.d"))
                     }
@@ -146,7 +146,7 @@ struct EditTextSheet: View {
                 newBrand = brand
             }
         }
-        .tint(ZKStyle.accentInk)
+        .tint(ZKStyle.ink)
     }
 }
 
@@ -189,51 +189,85 @@ struct AskMakerSheet: View {
     /// `nil` = in diesem Blatt noch nichts geplant; sonst, ob die Erinnerung wirklich steht.
     @State private var reminded: Bool?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var message: String { MakerQuestion.text(productName: check.productName, brand: check.brand, results: results) }
     private var subject: String { MakerQuestion.subject(productName: check.productName) }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("ask.intro.hint")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(subject).font(ZKStyle.text(17, weight: .semibold))
-                        Text(message).font(ZKStyle.text(16)).textSelection(.enabled)
-                    }
-                    .foregroundStyle(ZKStyle.ink)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(ZKStyle.card, in: RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
-                    Button {
-                        UIPasteboard.general.string = "\(subject)\n\n\(message)"
-                        copied = true
-                        markAsked()
-                        Haptics.success()
-                    } label: {
-                        Label(copied ? T("ask.copied") : T("ask.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                    }
-                    .buttonStyle(ZKBlockButtonStyle())
-                    ShareLink(item: message, subject: Text(subject)) {
-                        Label(T("ask.share"), systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(ZKBlockButtonStyle(filled: false))
-                    .simultaneousGesture(TapGesture().onEnded { markAsked() })
-                    if check.waitsForAnswer {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(statusLine).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
-                            Button(T("ask.undo"), action: undo).buttonStyle(ZKLinkButtonStyle())
-                        }
-                    }
-                    Text(T("ask.where")).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
-                }
-                .padding(20)
+        let items = MakerQuestion.items(results)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { dismiss() } label: { ZKRoundLabel(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+                Text(MakerQuestion.title(count: items.count))
+                    .font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 20)
+                letter(items).padding(.top, 18)
+                if big { actions.padding(.top, 24) }
+                Text(T("ask.where")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 24)
             }
-            .background(ZKStyle.paper.ignoresSafeArea())
-            .navigationTitle(T("ask.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, ZKStyle.margin)
+            .padding(.top, 16)
+            .padding(.bottom, 28)
+        }
+        .background(ZKStyle.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !big {
+                actions.padding(.horizontal, ZKStyle.margin).padding(.top, 10).padding(.bottom, 10).background(ZKStyle.page)
+            }
+        }
+    }
+
+    /// Der Brief, wie er kopiert wird; nur hier ist die Zutat in jeder Frage angestrichen.
+    private func letter(_ items: [MakerQuestion.Item]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("ask.greeting") + "\n" + MakerQuestion.intro(productName: check.productName, brand: check.brand))
+                .foregroundStyle(ZKStyle.mute)
+            ForEach(Array(items.enumerated()), id: \.offset) { number, item in
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(number + 1)").fontWeight(.semibold).foregroundStyle(ZKStyle.ink)
+                        .frame(minHeight: ZKStyle.scaled(26))
+                    MarkedText(words: MarkedWord.sentence(item.text, mark: item.mark), size: 17, line: 26)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("ask.thanks")).foregroundStyle(ZKStyle.mute)
+        }
+        .font(ZKStyle.text(17))
+        .lineSpacing(3)
+    }
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if check.waitsForAnswer {
+                HStack(alignment: .center, spacing: 12) {
+                    Text(statusLine).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(T("ask.undo"), action: undo).buttonStyle(ZKLinkButtonStyle())
+                }
+            } else {
+                Text(T("ask.own")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    UIPasteboard.general.string = "\(subject)\n\n\(message)"
+                    copied = true
+                    markAsked()
+                    Haptics.success()
+                } label: {
+                    Label(copied ? T("ask.copied") : T("ask.copy"), systemImage: copied ? "checkmark" : "doc.on.doc").labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(ZKBlockButtonStyle())
+                ShareLink(item: message, subject: Text(subject)) { ZKRoundLabel(symbol: "square.and.arrow.up", size: 56) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("ask.share"))
+                    .simultaneousGesture(TapGesture().onEnded { markAsked() })
             }
         }
     }

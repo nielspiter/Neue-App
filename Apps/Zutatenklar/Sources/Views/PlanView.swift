@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Seite nach dem Fragebogen (Gestaltungsbericht D6): das Zeichen, worauf geprüft wird, was mit den Daten passiert und
+/// Seite nach dem Fragebogen (Gestaltungsbericht D6): worauf geprüft wird, was mit den Daten passiert und
 /// was es kostet. Danach geht es direkt in die App (keine Bezahlseite vor dem ersten Ergebnis).
 struct PlanView: View {
     @Environment(CoreServices.self) private var core
@@ -11,21 +11,19 @@ struct PlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                AppMark(size: 64)
                 Text(T("plan.headline", profile.diets.map(\.title).joined(separator: ", ")))
-                    .font(ZKStyle.head(28)).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 24)
+                    .font(ZKStyle.head(34)).accessibilityAddTraits(.isHeader)
                 Text("\(T("profile.strict")): \(profile.strictness.title)")
                     .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.mute)
                     .padding(.top, 8)
                 if profile.diets.contains(.kosher) {
-                    Text(T("plan.kosher")).font(ZKStyle.text(15)).padding(.top, 24)
+                    Text(T("plan.kosher")).font(ZKStyle.text(17)).padding(.top, 24)
                 }
-                Text(T("plan.data.line")).font(ZKStyle.text(15)).padding(.top, 24)
+                Text(T("plan.data.line")).font(ZKStyle.text(17)).padding(.top, 24)
                 Text(priceText).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).padding(.top, 12)
             }
             .foregroundStyle(ZKStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 48)
@@ -36,7 +34,7 @@ struct PlanView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.start"), action: onContinue)
-                .buttonStyle(ZKBlockButtonStyle(height: 60))
+                .buttonStyle(ZKBlockButtonStyle())
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .background(ZKStyle.page)

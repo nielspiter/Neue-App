@@ -1,68 +1,81 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-ernaehrung -shotStage 0 -shotQuestion 1
-1-fragebogen-strenge -shotStage 0 -shotQuestion 2
-2-pruefprofil -shotStage 1
-3-pruefen -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-ergebnis-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
-4-ergebnis-fraglich -shotStage 2 -seedDemo YES -openCheck fruchtgummi
-4-ergebnis-aufgeklappt -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES
-4-ergebnis-nichts-fragliches -shotStage 2 -seedDemo YES -openCheck joghurt
-4-ergebnis-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
-5-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
-6-verlauf -shotStage 2 -seedDemo YES -startTab shelf
-6-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
-6-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-# App-Store-Bilder je Sprache (17.12.2026): Sprachwahl der App über -appLanguage, Kern-Texte über -AppleLanguages.
-s-en-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage en -AppleLanguages (en)
-s-en-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage en -AppleLanguages (en)
-s-fr-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage fr -AppleLanguages (fr)
-s-fr-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage fr -AppleLanguages (fr)
-s-es-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage es -AppleLanguages (es)
-s-es-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage es -AppleLanguages (es)
-s-it-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage it -AppleLanguages (it)
-s-it-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage it -AppleLanguages (it)
-s-pt-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage pt -AppleLanguages (pt)
-s-pt-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage pt -AppleLanguages (pt)
-s-nl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage nl -AppleLanguages (nl)
-s-nl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl)
-s-pl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage pl -AppleLanguages (pl)
-s-pl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl)
+# 01 bis 08 heißen wie die Bilder des Meisterentwurfs. Leere Zustände zuerst: Danach liegen Beispiele im Simulator.
+light
+01-einstieg -shotStage 0
+01b-ernaehrung -shotStage 0 -shotQuestion 0
+01c-strenge -shotStage 0 -shotQuestion 1
+01d-pruefprofil -shotStage 1
+02-leer -shotStage 2
+05-leer -shotStage 2 -startTab shelf
+02-start -shotStage 2 -seedDemo YES
+03-hersteller-fragen -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotAsk YES
+04-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi
+04-nach-dem-foto -shotStage 2 -seedDemo YES -shotScan YES
+04-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+04-aufgeklappt -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES
+04-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
+04-vanille-fraglich -shotStage 2 -seedDemo YES -openCheck joghurt
+04-geklaert -shotStage 2 -seedDemo YES -openCheck riegel
+04-nichts-fragliches -shotStage 2 -seedDemo YES -openCheck kekse
+04-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
+04-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
+05-verlauf -shotStage 2 -seedDemo YES -startTab shelf
+05-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
+05-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
+05-profil -shotStage 2 -seedDemo YES -startTab profile
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 # Größte Schrift
+07-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-pruefprofil -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-start -shotStage 2 -seedDemo YES -reseedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-aufgeklappt -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -shotExpand YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Zwei Fremdsprachen, weitere Seiten
-f-fr-pruefprofil -shotStage 1 -appLanguage fr -AppleLanguages (fr)
-f-fr-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -appLanguage fr -AppleLanguages (fr)
-f-fr-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -appLanguage fr -AppleLanguages (fr)
-f-fr-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -appLanguage fr -AppleLanguages (fr)
-f-fr-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -appLanguage fr -AppleLanguages (fr)
-f-fr-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -appLanguage fr -AppleLanguages (fr)
-f-pl-pruefprofil -shotStage 1 -appLanguage pl -AppleLanguages (pl)
-f-pl-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -appLanguage pl -AppleLanguages (pl)
-f-pl-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -appLanguage pl -AppleLanguages (pl)
-f-pl-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -appLanguage pl -AppleLanguages (pl)
-f-pl-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -appLanguage pl -AppleLanguages (pl)
-f-pl-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -appLanguage pl -AppleLanguages (pl)
+g-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-aufgeklappt -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-fragen -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotAsk YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-verlauf -shotStage 2 -seedDemo YES -startTab shelf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-lexikon -shotStage 2 -seedDemo YES -startTab lexicon -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Engste Seiten auf Französisch und Polnisch
+f-fr-einstieg -shotStage 0 -appLanguage fr -AppleLanguages (fr)
+f-fr-fragen -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotAsk YES -appLanguage fr -AppleLanguages (fr)
+f-fr-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli -appLanguage fr -AppleLanguages (fr)
+f-fr-verlauf -shotStage 2 -seedDemo YES -startTab shelf -appLanguage fr -AppleLanguages (fr)
+f-fr-lexikon -shotStage 2 -seedDemo YES -startTab lexicon -appLanguage fr -AppleLanguages (fr)
+f-fr-profil -shotStage 2 -seedDemo YES -startTab profile -appLanguage fr -AppleLanguages (fr)
+f-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage fr -AppleLanguages (fr)
+f-pl-einstieg -shotStage 0 -appLanguage pl -AppleLanguages (pl)
+f-pl-fragen -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotAsk YES -appLanguage pl -AppleLanguages (pl)
+f-pl-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli -appLanguage pl -AppleLanguages (pl)
+f-pl-verlauf -shotStage 2 -seedDemo YES -startTab shelf -appLanguage pl -AppleLanguages (pl)
+f-pl-lexikon -shotStage 2 -seedDemo YES -startTab lexicon -appLanguage pl -AppleLanguages (pl)
+f-pl-profil -shotStage 2 -seedDemo YES -startTab profile -appLanguage pl -AppleLanguages (pl)
+f-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pl -AppleLanguages (pl)
+# App-Store-Bilder je Sprache
+s-en-start -shotStage 2 -seedDemo YES -appLanguage en -AppleLanguages (en)
+s-en-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage en -AppleLanguages (en)
+s-fr-start -shotStage 2 -seedDemo YES -appLanguage fr -AppleLanguages (fr)
+s-fr-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage fr -AppleLanguages (fr)
+s-es-start -shotStage 2 -seedDemo YES -appLanguage es -AppleLanguages (es)
+s-es-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage es -AppleLanguages (es)
+s-it-start -shotStage 2 -seedDemo YES -appLanguage it -AppleLanguages (it)
+s-it-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage it -AppleLanguages (it)
+s-pt-start -shotStage 2 -seedDemo YES -appLanguage pt -AppleLanguages (pt)
+s-pt-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage pt -AppleLanguages (pt)
+s-nl-start -shotStage 2 -seedDemo YES -appLanguage nl -AppleLanguages (nl)
+s-nl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl)
+s-pl-start -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl)
+s-pl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl)
 dark
-d-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -shotScan YES
-d-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf
+08-start-dunkel -shotStage 2 -seedDemo YES
+d-einstieg -shotStage 0
 d-pruefprofil -shotStage 1
-d-start -shotStage 2 -seedDemo YES -reseedDemo YES
-d-fraglich -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -shotExpand YES
-d-passt-nicht -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck pizza
-d-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli
-d-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon
-d-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile
-d-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES
+d-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi
+d-aufgeklappt -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES
+d-fragen -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotAsk YES
+d-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
+d-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
+d-verlauf -shotStage 2 -seedDemo YES -startTab shelf
+d-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
+d-profil -shotStage 2 -seedDemo YES -startTab profile
+d-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

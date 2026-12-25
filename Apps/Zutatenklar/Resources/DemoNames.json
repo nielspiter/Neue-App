@@ -1,4 +1,14 @@
 {
+  "de": {
+    "fruchtgummi": "Waldbeer-Fruchtgummi",
+    "muesli": "Nuss-Müsliriegel",
+    "kekse": "Haferkekse Zimt",
+    "joghurt": "Rahmjoghurt Vanille",
+    "pizza": "Salami-Pizza",
+    "riegel": "Schoko-Riegel",
+    "bruehe": "Gemüsebrühe",
+    "marke": "Beispielmarke"
+  },
   "en": {
     "fruchtgummi": "Wild Berry Gummies",
     "muesli": "Nut Muesli Bar",
