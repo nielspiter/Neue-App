@@ -68,9 +68,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 // Inzwischen abgebrochen: nichts mehr starten.
                 guard let self, self.antwort != nil else { return }
                 self.netz = kennung
-                if Versuchspause.ablehnen(Versuchspause.laden(), netz: kennung, vonHand: hand, notbremse: bremse, automatisch: automatisch,
-                                          jetzt: Date()) {
-                    self.antworten(TunnelStartFehler.pause)
+                let pause = Versuchspause.laden()
+                if Versuchspause.ablehnen(pause, netz: kennung, vonHand: hand, notbremse: bremse, automatisch: automatisch, jetzt: Date()) {
+                    self.antworten(pause?.anmeldung == true ? .anmeldung : .pause)
                 } else {
                     self.starten(tunnelKonfig)
                 }

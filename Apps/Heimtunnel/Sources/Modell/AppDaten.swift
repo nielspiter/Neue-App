@@ -17,6 +17,8 @@ final class AppDaten: ObservableObject {
     var messen: (String?, AutoSchutzEinstellungen) async -> WLANBefund = { adresse, einstellungen in
         await WLANPruefung.pruefen(zuhauseAdresse: adresse, einstellungen: einstellungen)
     }
+    /// Nach jeder fertigen Prüfung, egal wer sie startete: Hier endet zum Beispiel die Ausnahme für eine Anmeldeseite.
+    var nachPruefung: (@MainActor (WLANBefund) async -> Void)?
     /// Während der laufenden Prüfung hat das Netz gewechselt: danach noch einmal messen (Wert = Tunnel an).
     private var nochEinmal: Bool?
 
@@ -169,6 +171,14 @@ final class AppDaten: ObservableObject {
            Tagebuch.sollUngeschuetztVermerken(name: name, letzter: tagebuch.eintraege.first, jetzt: Date()) {
             eintragen(TagebuchEintrag(beginn: Date(), wlanName: name, dauer: 0, geschuetzt: false))
         }
+        await nachPruefung?(befund)
+    }
+
+    /// Anderes Netz: Bis die neue Prüfung fertig ist, steht nur da, was schon sicher ist. Sonst hieße es im Mobilfunk noch „Ungeschütztes WLAN“.
+    func netzGewechselt(_ art: NetzArt?) {
+        guard let art, let alt = letzterBefund else { return }
+        let neu = alt.imNetz(art)
+        if neu != alt { letzterBefund = neu }
     }
 
     // MARK: Tagebuch
@@ -217,9 +227,11 @@ final class AppDaten: ObservableObject {
             TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3,
                             zuhauseName: $0.3 ? wien.name : nil, automatisch: $0.4)
         })
-        let zeigtAnmeldeseite = UserDefaults.standard.string(forKey: "demoZustand") == "anmeldeseite"
+        let demo = UserDefaults.standard.string(forKey: "demoZustand")
+        let zeigtAnmeldeseite = demo == "anmeldeseite" || demo == "ruht"
         letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine,
                                    zuhause: .adresseGefunden, vertraut: false)
+        if demo == "mobilfunk" { letzterBefund = letzterBefund?.imNetz(.mobilfunk) }
         letztePruefung = jetzt
     }
 }

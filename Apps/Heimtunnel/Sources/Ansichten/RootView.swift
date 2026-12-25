@@ -22,8 +22,29 @@ struct TagWechsel: ViewModifier {
     }
 }
 
+/// Bittet iOS um etwas Zeit, wenn die App in den Hintergrund geht (höchstens etwa 30 Sekunden).
+@MainActor
+final class HintergrundZeit {
+    private var kennung = UIBackgroundTaskIdentifier.invalid
+
+    func beginnen() {
+        beenden()
+        kennung = UIApplication.shared.beginBackgroundTask { [weak self] in
+            guard let self else { return }
+            MainActor.assumeIsolated { self.beenden() }
+        }
+    }
+
+    func beenden() {
+        guard kennung != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(kennung)
+        kennung = .invalid
+    }
+}
+
 /// Eigene Menüleiste Unterwegs · Zuhause · Tagebuch · Ich (Linien-Symbole, aktiver Reiter mit kurzem Strich).
 /// Die WLAN-Prüfung öffnet sich innerhalb von „Unterwegs“; Einrichten und Bezahlseite öffnen als Blatt.
+@MainActor
 struct RootView: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -37,6 +58,7 @@ struct RootView: View {
     @StateObject private var netz = NetzWaechter()
     /// Welcher Tag „Heute“ heißt; wechselt um Mitternacht mit.
     @State private var heute = Date()
+    @State private var hintergrundZeit = HintergrundZeit()
 
     let reiter: [MenueEintrag] = [
         MenueEintrag(id: "start", titelKey: "tab.start", symbol: .weg),
@@ -102,8 +124,22 @@ struct RootView: View {
                                             dauerUnbekannt: ende.dauer == nil ? true : nil,
                                             nurHeimnetz: home?.nurHeimnetz == true ? true : nil))
             }
+            daten.nachPruefung = { [weak d, weak p, weak t] befund in
+                guard let d, let p, let t else { return }
+                t.anmeldepauseLoesen(befund)
+                await TunnelBedienung.anmeldungAbschliessen(autoSchutz: p.hatPlus ? d.autoSchutz : nil, zuhause: d.zuhause, tunnel: t, befund: befund)
+            }
             await tunnel.laden()
             await plus.laden()
+            // Eine Prüfung kann fertig gewesen sein, bevor die Regeln geladen waren.
+            if tunnel.anmeldung != nil { await neuPruefen() }
+        }
+        // Auch wenn die App offen bleibt und niemand etwas tut, endet die Ausnahme für die Anmeldung.
+        .task(id: tunnel.anmeldung) {
+            guard let rest = tunnel.anmeldung?.bis.timeIntervalSinceNow else { return }
+            if rest > 0 { try? await Task.sleep(nanoseconds: UInt64((rest + 1) * 1_000_000_000)) }
+            guard !Task.isCancelled else { return }
+            await neuPruefen()
         }
         .onAppear {
             // Startargumente für Bildschirmfotos: -startTab check|homes|diary|profile, -showPaywall YES, -showSetup YES.
@@ -121,19 +157,22 @@ struct RootView: View {
             if d.bool(forKey: "showSetup") { zeigeEinrichten = true }
         }
         .onChange(of: phase) { _, neu in
-            if neu == .background { tunnel.imHintergrund = true }
+            if neu == .background {
+                tunnel.imHintergrund = true
+                if tunnel.anmeldung != nil { anmeldungBeobachten() }
+            }
             if neu == .active {
                 Task {
                     await tunnel.laden()
                     tunnel.imHintergrund = false
                     await neuPruefen()
-                    await tunnel.anmeldungVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, befund: daten.letzterBefund)
                     await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
                 }
             }
         }
         .onChange(of: netz.wechsel) { _, _ in
             tunnel.netzGewechselt()
+            if !UserDefaults.standard.bool(forKey: "seedDemo") { daten.netzGewechselt(netz.art) }
             guard phase == .active else { return }
             Task { await neuPruefen() }
         }
@@ -145,8 +184,22 @@ struct RootView: View {
 
     /// Nach Netzwechsel oder Rückkehr in die App: Name, Befund und „geprüft um“ sollen zum jetzigen Ort gehören.
     private func neuPruefen() async {
-        guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil || daten.pruefungLaeuft else { return }
+        guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil || daten.pruefungLaeuft || tunnel.anmeldung != nil else { return }
         await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
+    }
+
+    /// Während Safari offen ist, lässt iOS der App noch kurz Zeit. So kommt der Auto-Schutz nach einer schnellen Anmeldung von selbst zurück;
+    /// danach übernehmen die Erinnerung und das nächste Öffnen.
+    private func anmeldungBeobachten() {
+        hintergrundZeit.beginnen()
+        Task {
+            let schluss = Date().addingTimeInterval(20)
+            while tunnel.anmeldung != nil, tunnel.imHintergrund, Date() < schluss {
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                await neuPruefen()
+            }
+            hintergrundZeit.beenden()
+        }
     }
 
     private func einrichten() {

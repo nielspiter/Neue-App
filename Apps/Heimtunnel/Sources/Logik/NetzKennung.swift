@@ -12,21 +12,24 @@ enum NetzKennung {
         pfad.availableInterfaces.filter { $0.type != .other && $0.type != .loopback }.map(\.name)
     }
 
-    /// Kennung des jetzigen Netzes, höchstens eine halbe Sekunde lang gesucht.
-    static func jetzt() async -> String {
+    /// Kennung des jetzigen Netzes.
+    static func jetzt() async -> String { await pfad().map(aus) ?? "" }
+
+    /// Das jetzige Netz, höchstens eine halbe Sekunde lang gesucht.
+    static func pfad() async -> NWPath? {
         let monitor = NWPathMonitor()
-        let strom = AsyncStream<String> { fortsetzung in
-            monitor.pathUpdateHandler = { fortsetzung.yield(aus($0)) }
+        let strom = AsyncStream<NWPath> { fortsetzung in
+            monitor.pathUpdateHandler = { fortsetzung.yield($0) }
             let schlange = DispatchQueue(label: "heimtunnel.kennung")
             monitor.start(queue: schlange)
             schlange.asyncAfter(deadline: .now() + 0.5) { fortsetzung.finish() }
         }
-        var kennung = ""
+        var pfad: NWPath?
         for await neu in strom {
-            kennung = neu
+            pfad = neu
             break
         }
         monitor.cancel()
-        return kennung
+        return pfad
     }
 }

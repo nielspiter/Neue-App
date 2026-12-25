@@ -17,6 +17,8 @@
 1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite
 1i-bescheid -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
 1j-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel
+1k-anmeldung-ruht -seedDemo YES -plus YES -demoZustand ruht
+1l-mobilfunk -seedDemo YES -plus YES -demoZustand mobilfunk
 3b-zuhause-verbunden -seedDemo YES -plus YES -startTab homes -demoVerbunden YES
 1e-ohne-zuhause -seedDemo YES -demoLeer YES
 4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1

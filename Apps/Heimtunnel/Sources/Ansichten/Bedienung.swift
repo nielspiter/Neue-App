@@ -9,7 +9,8 @@ enum TunnelBedienung {
     static func verbinden(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         vonHandGestartet = true
         let auto = plus.hatPlus ? daten.autoSchutz : nil
-        if tunnel.eingerichteteID != home.id {
+        // Auch nach einer Anmeldung alles neu schreiben: Dann gelten Notbremse und alle Regeln wieder, bevor der Tunnel startet.
+        if tunnel.eingerichteteID != home.id || tunnel.anmeldung != nil {
             guard await tunnel.uebernehmen(home, autoSchutz: auto) else {
                 vonHandGestartet = false
                 return
@@ -71,7 +72,7 @@ enum TunnelBedienung {
 
     /// Was über den Auto-Schutz gesagt werden darf (N2). Solange kein Tunnel steht, nennt das Wort den Grund und nie „an“.
     enum AutoStand: Equatable {
-        case aus, nochAn, pausiert, nichtEingerichtet, an, startetGleich, versucht, vertraut, nurWLAN, bereit
+        case aus, nochAn, pausiert, nichtEingerichtet, an, startetGleich, versucht, vertraut, nurWLAN, amKabel, ruht, bereit
 
         var key: String {
             switch self {
@@ -84,6 +85,8 @@ enum TunnelBedienung {
             case .versucht: return "route.phone.autoretry"
             case .vertraut: return "route.phone.autotrusted"
             case .nurWLAN: return "route.phone.autowifi"
+            case .amKabel: return "route.phone.autocable"
+            case .ruht: return "route.phone.autorests"
             case .bereit: return "route.phone.autoready"
             }
         }
@@ -91,8 +94,8 @@ enum TunnelBedienung {
         /// Wort oben rechts: an, aus oder pausiert. Warum gerade kein Tunnel da ist, steht im Satz unter dem Titel (`grundKey`).
         var kopfKey: String {
             switch self {
-            case .aus, .nochAn, .pausiert, .nichtEingerichtet: return key
-            case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .bereit: return "route.phone.autoon"
+            case .aus, .nochAn, .pausiert, .nichtEingerichtet, .ruht: return key
+            case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .bereit: return "route.phone.autoon"
             }
         }
 
@@ -102,6 +105,8 @@ enum TunnelBedienung {
             case .startetGleich: return "start.auto.soon"
             case .versucht: return "start.auto.retry"
             case .nurWLAN: return "start.auto.wifi"
+            case .amKabel: return "start.auto.cable"
+            case .ruht: return "start.auto.rests"
             case .aus, .nochAn, .pausiert, .nichtEingerichtet, .an, .vertraut, .bereit: return nil
             }
         }
@@ -112,14 +117,21 @@ enum TunnelBedienung {
 
     /// „an“ nur, wenn der Tunnel steht und iOS die Regeln eines eingerichteten Zuhauses wirklich eingeschaltet hat; „aus“ nur, wenn iOS keine mehr hat.
     static func autoStand(plus: Bool, schalter: Bool, eingerichtet: UUID?, regelnAktiv: Bool, pausiert: Bool,
-                          zustand: TunnelZustand = .verbunden, befund: WLANBefund? = nil, mobilfunk: Bool = false, fehler: Bool = false) -> AutoStand {
+                          zustand: TunnelZustand = .verbunden, befund: WLANBefund? = nil, mobilfunk: Bool = false, fehler: Bool = false,
+                          ruht: Bool = false) -> AutoStand {
         let beiIOS = regelnAktiv && eingerichtet != nil
         guard plus, schalter else { return beiIOS ? .nochAn : .aus }
         if pausiert { return .pausiert }
         guard beiIOS else { return .nichtEingerichtet }
         if zustand == .verbunden { return .an }
+        if ruht { return .ruht }
         if befund?.vertraut == true { return .vertraut }
-        if befund?.sicherheit == .keinWLAN, !mobilfunk { return .nurWLAN }
+        if let befund, befund.sicherheit == .keinWLAN {
+            // Für das Kabel gibt es bei iOS keine Regel; ohne Netz gibt es nichts zu versuchen.
+            if befund.netz == .kabel { return .amKabel }
+            if befund.netz == .keines { return .bereit }
+            if !mobilfunk { return .nurWLAN }
+        }
         if fehler { return .versucht }
         guard zustand == .aus, let befund, befund.sicherheit != .unbekannt else { return .bereit }
         return .startetGleich
@@ -139,9 +151,17 @@ enum TunnelBedienung {
     }
 
     /// Erst den Weg frei machen, dann Safari: Dort erscheint die Anmeldeseite des WLANs.
-    static func anmeldeseiteOeffnen(tunnel: TunnelController, oeffnen: (URL) -> Void) async {
-        await tunnel.fuerAnmeldungFreigeben()
+    static func anmeldeseiteOeffnen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore, oeffnen: (URL) -> Void) async {
+        await tunnel.fuerAnmeldungFreigeben(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, befund: daten.letzterBefund)
         if let seite = WLANPruefung.pruefSeite { oeffnen(seite) }
+    }
+
+    /// Nach jeder fertigen Prüfung: Ist die Anmeldung vorbei, schreibt die App alles so, wie es in den Einstellungen steht. Gelingt das nicht,
+    /// bleibt die Ausnahme gemerkt, und die nächste Prüfung versucht es wieder.
+    static func anmeldungAbschliessen(autoSchutz e: AutoSchutzEinstellungen?, zuhause: [HomeTunnel], tunnel: any RegelSchreiber,
+                                      befund: WLANBefund?, jetzt: Date = Date()) async {
+        guard let ausnahme = tunnel.anmeldung, ausnahme.istVorbei(befund, jetzt: jetzt), let e else { return }
+        await regelnSchreiben(e, zuhause: zuhause, tunnel: tunnel)
     }
 
     static func pruefen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
@@ -155,11 +175,51 @@ enum TunnelBedienung {
 protocol RegelSchreiber: AnyObject {
     var eingerichteteID: UUID? { get }
     var autoPausiert: Bool { get }
+    /// Ausnahme für eine Anmeldeseite; `uebernehmen` hebt sie auf.
+    var anmeldung: AnmeldeAusnahme? { get }
     @discardableResult
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool
 }
 
+extension RegelSchreiber {
+    var anmeldung: AnmeldeAusnahme? { nil }
+}
+
 extension TunnelController: RegelSchreiber {}
+
+/// „Anmeldeseite öffnen“ auf allen Bildschirmen gleich. Ruht dafür etwas, bietet die App einmal eine Erinnerung an.
+struct AnmeldeKnopf: View {
+    @EnvironmentObject private var daten: AppDaten
+    @EnvironmentObject private var tunnel: TunnelController
+    @EnvironmentObject private var plus: PlusStore
+    @Environment(\.openURL) private var openURL
+    @State private var fragt = false
+
+    var body: some View {
+        Button(T("check.portal.step1")) { Task { await tippen() } }
+            .alert(T("portal.remind.title"), isPresented: $fragt) {
+                Button(T("portal.remind.yes")) { antworten(true) }
+                Button(T("portal.remind.no"), role: .cancel) { antworten(false) }
+            } message: {
+                Text(T("portal.remind.text"))
+            }
+    }
+
+    private func tippen() async {
+        if await tunnel.fragtNachErinnerung(daten.letzterBefund) { fragt = true } else { await oeffnen() }
+    }
+
+    private func antworten(_ ja: Bool) {
+        Task {
+            await tunnel.erinnerungBeantworten(ja)
+            await oeffnen()
+        }
+    }
+
+    private func oeffnen() async {
+        await TunnelBedienung.anmeldeseiteOeffnen(daten: daten, tunnel: tunnel, plus: plus) { openURL($0) }
+    }
+}
 
 /// Der Hauptknopf „Nach Hause tunneln“ mit Zustand des Tunnels (Unterwegs und WLAN-Prüfung). Das Ziel steht in der Röhre.
 struct TunnelWippe: View {

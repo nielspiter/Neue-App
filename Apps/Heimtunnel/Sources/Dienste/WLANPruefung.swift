@@ -115,11 +115,9 @@ enum WLANPruefung {
         let w = await wlan
         let p = await portal
         let h = await heim
-        return WLANBefund(name: w?.name,
-                          sicherheit: w?.sicherheit ?? .unbekannt,
-                          anmeldeseite: p,
-                          zuhause: h,
-                          vertraut: einstellungen.istVertraut(w?.name))
+        let netz = await NetzArt.jetzt()
+        return WLANBefund.gemessen(netz: netz, name: w?.name, sicherheit: w?.sicherheit ?? .unbekannt, anmeldeseite: p, zuhause: h,
+                                   einstellungen: einstellungen)
     }
 }
 

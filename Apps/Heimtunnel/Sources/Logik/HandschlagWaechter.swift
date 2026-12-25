@@ -146,7 +146,7 @@ struct HandschlagWaechter {
 
 /// Warum die Erweiterung den Tunnel nicht aufbauen konnte. App und Erweiterung kennen dieselben Nummern.
 enum TunnelStartFehler: Int, Error, CustomNSError {
-    case keineKonfiguration = 1, schluesselbund, ungueltig, start, keineAntwort, adresse, abgebrochen, pause
+    case keineKonfiguration = 1, schluesselbund, ungueltig, start, keineAntwort, adresse, abgebrochen, pause, anmeldung
 
     static let errorDomain = "HomeviaTunnel"
     var errorCode: Int { rawValue }
@@ -159,7 +159,8 @@ enum TunnelStartFehler: Int, Error, CustomNSError {
         // In der Pause zwischen zwei Versuchen gilt weiter, was der letzte ergab.
         case .keineAntwort, .pause: return "error.server.noanswer"
         case .adresse: return "error.server.notfound"
-        case .abgebrochen: return nil
+        // Abgelehnt, weil sich gerade jemand beim WLAN anmeldet: Niemand hat es versucht, also ist nichts gescheitert.
+        case .abgebrochen, .anmeldung: return nil
         }
     }
 }

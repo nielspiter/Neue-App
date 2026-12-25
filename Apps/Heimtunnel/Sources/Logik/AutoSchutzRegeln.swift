@@ -12,6 +12,10 @@ enum SchutzRegel: Equatable {
     case verbindenImMobilfunk
     /// Im Mobilfunk nichts ändern (weder auf- noch abbauen).
     case mobilfunkIgnorieren
+    /// In diesen WLANs (nil: in jedem) Tunnel aufbauen, wenn Apples Prüfseite antwortet, also niemand mehr eine Anmeldung verlangt.
+    case verbindenWennFrei([String]?)
+    /// In diesen WLANs (nil: in jedem) nichts ändern.
+    case ruhenImWLAN([String]?)
 }
 
 /// Baut aus den Einstellungen die iOS-Regeln „bei Bedarf verbinden“ (SOLL „Technik“, Auto-Schutz).
@@ -26,6 +30,22 @@ enum AutoSchutzRegeln {
         regeln.append(e.mobilfunkSchuetzen ? .verbindenImMobilfunk : .mobilfunkIgnorieren)
         return regeln
     }
+
+    /// Regeln, solange sich jemand im WLAN `wlan` anmeldet (nil: Name unbekannt, dann gilt es für jedes fremde WLAN). Nur dieses WLAN ruht,
+    /// und nur, bis Apples Prüfseite antwortet; alle anderen Regeln bleiben. iOS sieht bei jedem Netzwechsel nach und nimmt die erste passende
+    /// Regel (developer.apple.com, NEOnDemandRule.probeURL und .ssidMatch, gelesen 25.12.2026).
+    static func waehrendAnmeldung(_ e: AutoSchutzEinstellungen, wlan: String?) -> [SchutzRegel] {
+        let namen = wlan.map { [$0] }
+        var regeln = beschreibung(e)
+        guard let stelle = regeln.firstIndex(of: .verbindenImWLAN) else { return regeln }
+        regeln.insert(contentsOf: [.verbindenWennFrei(namen), .ruhenImWLAN(namen)], at: stelle)
+        return regeln
+    }
+
+    static func hatAusnahme(_ regeln: [NEOnDemandRule]?) -> Bool { regeln?.contains { $0.probeURL != nil } == true }
+
+    /// Verschlüsselt, anders als `WLANPruefung.pruefSeite`: Eine Anmeldeseite kann diese Antwort nicht vortäuschen.
+    static let freiProbe = URL(string: "https://captive.apple.com/hotspot-detect.html")
 
     /// Dieselben Regeln als NetworkExtension-Objekte für `NEVPNManager.onDemandRules`.
     static func regeln(_ e: AutoSchutzEinstellungen) -> [NEOnDemandRule] {
@@ -50,6 +70,19 @@ enum AutoSchutzRegeln {
         case .mobilfunkIgnorieren:
             let rule = NEOnDemandRuleIgnore()
             rule.interfaceTypeMatch = .cellular
+            return rule
+        case .verbindenWennFrei(let namen):
+            // Ohne Prüfseite wäre es eine gewöhnliche Verbinden-Regel, und die Anmeldung hinge fest.
+            guard let probe = freiProbe else { return onDemandRegel(.ruhenImWLAN(namen)) }
+            let rule = NEOnDemandRuleConnect()
+            rule.interfaceTypeMatch = .wiFi
+            rule.ssidMatch = namen
+            rule.probeURL = probe
+            return rule
+        case .ruhenImWLAN(let namen):
+            let rule = NEOnDemandRuleIgnore()
+            rule.interfaceTypeMatch = .wiFi
+            rule.ssidMatch = namen
             return rule
         }
     }

@@ -13,6 +13,8 @@ enum Schutzlage: String, CaseIterable {
     case direkt
     /// Kein Tunnel in einem WLAN ohne Kennwort, mit alter Verschlüsselung, mit Kennwort, in einem vertrauten WLAN, im Mobilfunk.
     case offen, schwach, kennwort, vertraut, mobilfunk
+    /// Kein Tunnel, das iPhone hängt an einem Kabel.
+    case kabel
     /// Kein Tunnel, Netz unbekannt.
     case ohne
     case keinNetz
@@ -24,7 +26,7 @@ enum Schutzlage: String, CaseIterable {
         switch self {
         case .offen, .schwach: return "schutz.kurz.ungeschuetzt"
         case .angehalten: return "schutz.kurz.angehalten"
-        case .kennwort, .mobilfunk, .vertraut, .ohne: return "schutz.ohne"
+        case .kennwort, .mobilfunk, .kabel, .vertraut, .ohne: return "schutz.ohne"
         case .still, .unterbrochen, .direkt, .keinNetz: return key
         }
     }
@@ -33,7 +35,7 @@ enum Schutzlage: String, CaseIterable {
     var istRot: Bool {
         switch self {
         case .offen, .schwach, .unterbrochen: return true
-        case .angehalten, .still, .direkt, .kennwort, .vertraut, .mobilfunk, .ohne, .keinNetz: return false
+        case .angehalten, .still, .direkt, .kennwort, .vertraut, .mobilfunk, .kabel, .ohne, .keinNetz: return false
         }
     }
 
@@ -58,7 +60,12 @@ enum Schutzlage: String, CaseIterable {
             case .offen: return .offen
             case .wep: return .schwach
             case .wpaPersonal, .wpaEnterprise: return befund?.vertraut == true ? .vertraut : .kennwort
-            case .keinWLAN: return .mobilfunk
+            case .keinWLAN:
+                switch befund?.netz {
+                case .kabel: return .kabel
+                case .keines: return .keinNetz
+                case .mobilfunk, .wlan, nil: return .mobilfunk
+                }
             case .unbekannt, nil: return .ohne
             }
         }

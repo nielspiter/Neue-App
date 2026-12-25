@@ -53,7 +53,7 @@ struct StreckeAnsicht: View {
             if mitNamen, !schriftGroesse.isAccessibilitySize {
                 NamenReihe {
                     name(T("route.phone"), .leading)
-                    name(befund?.name ?? T("route.network"), .center)
+                    name(ortName, .center)
                     name(zuhauseName ?? T("route.home"), .trailing)
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
@@ -62,6 +62,9 @@ struct StreckeAnsicht: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(vorleseText)
     }
+
+    /// Name des WLANs, sonst was es ist: „WLAN“, „Mobilfunk“, „Kabel“, „Kein Netz“.
+    private var ortName: String { befund?.name ?? T(befund?.netzKey ?? "route.network") }
 
     private var bewegung: Animation? {
         switch art {

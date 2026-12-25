@@ -20,6 +20,8 @@ struct Versuchspause: Codable, Equatable {
     var zuletzt: Date
     /// Kennung des Netzes beim letzten Versuch.
     var netz: String
+    /// true = kein Fehlversuch: Hier meldet sich gerade jemand beim WLAN an. nil bei allen anderen (und in älteren Merkzetteln).
+    var anmeldung: Bool? = nil
 
     var dauer: TimeInterval { Self.stufen[min(max(fehlversuche, 1), Self.stufen.count) - 1] }
 
@@ -35,7 +37,7 @@ struct Versuchspause: Codable, Equatable {
 
     /// Stand nach einem Fehlversuch. `stand`: so lange stand der Tunnel davor (0 = kam gar nicht zustande).
     static func nachFehlversuch(_ p: Versuchspause?, netz: String, stand: TimeInterval, jetzt: Date) -> Versuchspause {
-        let zaehltWeiter = p.map { $0.netz == netz && abs(jetzt.timeIntervalSince($0.zuletzt)) < Self.verfall } ?? false
+        let zaehltWeiter = p.map { $0.anmeldung != true && $0.netz == netz && abs(jetzt.timeIntervalSince($0.zuletzt)) < Self.verfall } ?? false
         let bisher = zaehltWeiter && stand < Self.stabil ? p?.fehlversuche ?? 0 : 0
         return Versuchspause(fehlversuche: min(bisher + 1, Self.stufen.count), zuletzt: jetzt, netz: netz)
     }
@@ -43,7 +45,17 @@ struct Versuchspause: Codable, Equatable {
     /// Vor dem Öffnen der Anmeldeseite: Der Auto-Schutz lässt das Internet in diesem Netz die längste Pause lang in Ruhe, sonst hinge die Seite
     /// während eines Versuchs fest. Danach versucht er es von selbst.
     static func fuerAnmeldung(netz: String, jetzt: Date) -> Versuchspause {
-        Versuchspause(fehlversuche: stufen.count, zuletzt: jetzt, netz: netz)
+        Versuchspause(fehlversuche: stufen.count, zuletzt: jetzt, netz: netz, anmeldung: true)
+    }
+
+    /// Meldet sich gerade jemand an? Dann ist ein abgelehnter Start kein Fehler.
+    static func anmeldungLaeuft(_ p: Versuchspause?, jetzt: Date) -> Bool { p?.anmeldung == true && p?.laeuftNoch(jetzt) == true }
+
+    /// Was die App beim Öffnen mit dem Merkzettel tut. Nach einem Fehlversuch sagt sie es und gibt gleich einen neuen frei. Die Pause für die
+    /// Anmeldung bleibt, bis das WLAN frei ist: Wer nur kurz zurückschaut, dem hinge die Seite sonst wieder fest.
+    static func beimOeffnen(_ p: Versuchspause, tunnelAus: Bool, regelnAktiv: Bool, jetzt: Date) -> (fehler: Bool, loeschen: Bool) {
+        if p.anmeldung == true { return (false, !p.laeuftNoch(jetzt)) }
+        return (tunnelAus && regelnAktiv && p.laeuftNoch(jetzt), true)
     }
 
     // MARK: Ablage (gemeinsamer Schlüsselbund von App und Erweiterung)

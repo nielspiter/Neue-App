@@ -214,7 +214,7 @@ struct TagebuchAnsicht: View {
                 }
             }
             if gross { tagSatz(g) }
-            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60), mitUhrzeiten: gross) { stelle in
+            Tagesstrahl(teile: g.abschnitte(), uhrzeiten: gross ? Tagesstrahl.uhrzeiten(g) : []) { stelle in
                 if let e = Tagesstrahl.eintrag(bei: stelle, in: g) { springen(e) }
             }
                 .padding(.top, gross ? 10 : 6)
@@ -358,10 +358,20 @@ struct TagebuchAnsicht: View {
 struct Tagesstrahl: View {
     let teile: [TagesAbschnitt]
     /// „0:00 … 24:00“ steht einmal, beim obersten Tag; die Röhren darunter haben denselben Maßstab.
-    var mitUhrzeiten = true
+    var uhrzeiten: [Uhrzeit] = []
     /// Angetippte Stelle, 0…1 des Tages.
     var tippen: (CGPoint) -> Void = { _ in }
     @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
+
+    /// Eine beschriftete Uhrzeit und ihre Stelle, 0…1 des Tages.
+    struct Uhrzeit: Equatable {
+        let stunde: Int
+        let stelle: Double
+    }
+
+    static func uhrzeiten(_ g: TagesGruppe, kalender: Calendar = .current) -> [Uhrzeit] {
+        [0, 6, 12, 18, 24].map { Uhrzeit(stunde: $0, stelle: g.stelle(stunde: $0, kalender: kalender)) }
+    }
 
     /// Höhe der Röhre und die Luft darüber, durch die es ohne Tunnel entweicht.
     static let hoehe: CGFloat = 20
@@ -378,11 +388,9 @@ struct Tagesstrahl: View {
 
     /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Mehr als 16 pt daneben: keiner.
     static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .current) -> UUID? {
-        let beginn = kalender.startOfDay(for: gruppe.tag), breite = stelle.y
+        let breite = stelle.y
         func abstand(_ e: TagebuchEintrag) -> CGFloat {
-            let von = e.beginn.timeIntervalSince(beginn) / 86_400
-            let teil = TagesAbschnitt(von: von, bis: min(1, von + max(e.dauer, 60) / 86_400), geschuetzt: e.geschuetzt)
-            let (x, laenge) = lage(teil, breite: breite)
+            let (x, laenge) = lage(gruppe.abschnitt(e, kalender: kalender), breite: breite)
             return max(x - stelle.x, stelle.x - x - laenge, 0)
         }
         guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= 16 else { return nil }
@@ -405,13 +413,13 @@ struct Tagesstrahl: View {
                 .onTapGesture { tippen(CGPoint(x: $0.x, y: platz.size.width)) }
             }
             .frame(height: Self.hoehe + Self.luft)
-            if mitUhrzeiten {
+            if !uhrzeiten.isEmpty {
                 // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
                 Canvas { ctx, groesse in
-                    for stunde in [0, 6, 12, 18, 24] {
-                        let wort = Text(verbatim: "\(stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
-                        let anker: UnitPoint = stunde == 0 ? .topLeading : (stunde == 24 ? .topTrailing : .top)
-                        ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(stunde) / 24, y: 0), anchor: anker)
+                    for zeit in uhrzeiten {
+                        let wort = Text(verbatim: "\(zeit.stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
+                        let anker: UnitPoint = zeit.stunde == 0 ? .topLeading : (zeit.stunde == 24 ? .topTrailing : .top)
+                        ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(zeit.stelle), y: 0), anchor: anker)
                     }
                 }
                 .frame(height: min(zeilenhoehe, 24))

@@ -162,11 +162,9 @@ final class Runde7Tests: XCTestCase {
     func testWegZurAnmeldeseite() {
         XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: false, wireGuard: true, notbremse: false), .frei)
         XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: true, wireGuard: true, notbremse: false), .wartet)
-        XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: true, wireGuard: true, notbremse: true), .ruht, "die Notbremse sperrt auch Safari")
-        XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: true, wireGuard: false, notbremse: false), .ruht, "iOS hält sich an keine Pause")
-        XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: false, wireGuard: false, notbremse: false, ruhtSchon: true), .ruht, "nach dem Zurückkommen derselbe Satz")
-        let saetze = [TunnelController.AnmeldeWeg.frei, .wartet, .ruht].map { T($0.satzKey) }
-        XCTAssertEqual(Set(saetze).count, 3)
+        // Runde 8, I1: Es ruht nicht mehr alles, sondern nur dieses WLAN. Der Weg sagt darum dazu, was ruht (mehr in `AnmeldeAusnahmeTests`).
+        XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: true, wireGuard: true, notbremse: true), .ruht(ueberall: false, notbremse: true), "die Notbremse sperrt auch Safari")
+        XCTAssertEqual(TunnelController.anmeldeWeg(regelnAktiv: true, wireGuard: false, notbremse: false), .ruht(ueberall: false, notbremse: false), "iOS hält sich an keine Pause")
         XCTAssertTrue(T("start.portal.free").contains(T("start.portal.done")), "der Satz nennt den Knopf beim Namen")
         // Die Erweiterung lehnt Starts des Auto-Schutzes in diesem Netz zwei Minuten lang ab, danach nicht mehr; ein Tipp gilt sofort.
         let pause = Versuchspause.fuerAnmeldung(netz: "hotel", jetzt: um(0))
@@ -179,16 +177,21 @@ final class Runde7Tests: XCTestCase {
         XCTAssertEqual(WLANPruefung.pruefSeite?.host, "captive.apple.com")
     }
 
-    /// Eine andere Pause hebt die für die Anmeldung auf, sonst endete eine selbst gewählte Pause zu früh.
-    func testAnmeldePauseEndetMitJederAnderen() {
+    /// Runde 8, I1: Die Anmeldung ist keine Pause mehr, sondern eine eigene Ausnahme. Eine selbst gewählte Pause bleibt davon unberührt, und
+    /// ein Neustart der App vergisst die Ausnahme nicht (sonst bliebe sie bei iOS stehen).
+    func testAnmeldungUndPauseSindZweiDinge() {
         let werte = UserDefaults.standard
         defer {
-            werte.removeObject(forKey: AutoPause.anmeldeSchluessel)
+            AnmeldeAusnahme.loeschen()
             werte.removeObject(forKey: AutoPause.speicherSchluessel)
         }
-        werte.set(true, forKey: AutoPause.anmeldeSchluessel)
-        TunnelController().pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
-        XCTAssertFalse(werte.bool(forKey: AutoPause.anmeldeSchluessel))
+        let ausnahme = AnmeldeAusnahme(wlan: "Hotel", jetzt: Date(), notbremse: true)
+        ausnahme.sichern()
+        let tunnel = TunnelController()
+        XCTAssertEqual(tunnel.anmeldung, ausnahme)
+        tunnel.pauseAbgleichen(regelnVorhanden: true, eingeschaltet: true)
+        XCTAssertFalse(tunnel.autoPausiert)
+        XCTAssertEqual(AnmeldeAusnahme.laden(), ausnahme)
     }
 
     func testTuerIstEinEigenesBild() {

@@ -139,6 +139,8 @@ final class SchutzlageTests: XCTestCase {
             Fall(z: .aus, gescheitert: true, befund: befund(.wpaPersonal, vertraut: true), soll: .vertraut),
             Fall(z: .aus, gescheitert: true, befund: befund(.offen, vertraut: true), soll: .offen),
             Fall(z: .aus, gescheitert: true, befund: befund(.keinWLAN), soll: .mobilfunk),
+            Fall(z: .aus, gescheitert: true, befund: befund(.offen).imNetz(.kabel), soll: .kabel),
+            Fall(z: .aus, gescheitert: true, befund: befund(.offen).imNetz(.keines), soll: .keinNetz),
             Fall(z: .aus, gescheitert: true, befund: befund(.unbekannt), soll: .ohne),
             Fall(z: .aus, gescheitert: true, befund: nil, soll: .ohne),
             Fall(z: .nichtEingerichtet, gescheitert: true, befund: offen, soll: .offen),

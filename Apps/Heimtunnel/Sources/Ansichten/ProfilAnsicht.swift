@@ -75,6 +75,12 @@ struct ProfilAnsicht: View {
                     .font(HTStyle.Schrift.zeile)
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
+                if !daten.zuhause.isEmpty, !tunnel.kannBescheidGeben {
+                    Text(T("profile.auto.nonotice"))
+                        .font(HTStyle.Schrift.zeile)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         } else {
             VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
@@ -131,7 +137,7 @@ struct ProfilAnsicht: View {
                 .toggleStyle(HTSchiebeschalter())
                 .padding(.vertical, 6)
                 if daten.autoSchutz.notbremse {
-                    Text(T(daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : "profile.auto.killswitch.help"))
+                    Text(T(notbremseKey))
                         .font(HTStyle.Schrift.mini)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
@@ -143,11 +149,18 @@ struct ProfilAnsicht: View {
         }
     }
 
+    private var notbremseKey: String {
+        if tunnel.anmeldung?.notbremse == true { return "profile.killswitch.rests" }
+        return daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : "profile.auto.killswitch.help"
+    }
+
+    private var tunnelNurHeimnetz: Bool { daten.zuhause.first { $0.id == tunnel.eingerichteteID }?.nurHeimnetz == true }
+
     /// Mitteilung, wenn der Tunnel aufgibt. Nur bei WireGuard: Das iOS-eigene VPN sagt keiner App Bescheid.
     @ViewBuilder private var bescheidZeile: some View {
         Haarlinie()
         Toggle(isOn: Binding(get: { tunnel.bescheidAn }, set: { an in Task { await tunnel.bescheidSetzen(an) } })) {
-            zeilenText(T("lost.row"), unter: T("lost.row.sub"))
+            zeilenText(T(tunnelNurHeimnetz ? "lost.row.homeonly" : "lost.row"), unter: T("lost.row.sub"))
         }
         .toggleStyle(HTSchiebeschalter())
         .padding(.vertical, 6)

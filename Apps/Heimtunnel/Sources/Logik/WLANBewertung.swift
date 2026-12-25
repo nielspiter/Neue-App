@@ -44,6 +44,41 @@ struct WLANBefund: Equatable {
     var anmeldeseite: AnmeldeseitenBefund
     var zuhause: ZuhauseBefund
     var vertraut: Bool = false
+    /// Gemessenes Netz; nil: nicht gemessen.
+    var netz: NetzArt? = nil
+
+    /// Baut den Befund aus dem Gemessenen. Außerhalb eines WLANs gibt es weder WLAN-Namen noch Anmeldeseite: Kommt dort statt Apples Prüfseite
+    /// etwas anderes, ist das Internet gerade nicht frei.
+    static func gemessen(netz: NetzArt, name: String?, sicherheit: WLANSicherheit, anmeldeseite: AnmeldeseitenBefund, zuhause: ZuhauseBefund,
+                         einstellungen: AutoSchutzEinstellungen) -> WLANBefund {
+        if netz == .wlan {
+            return WLANBefund(name: name, sicherheit: sicherheit, anmeldeseite: anmeldeseite, zuhause: zuhause,
+                              vertraut: einstellungen.istVertraut(name), netz: .wlan)
+        }
+        // Internet ohne erkennbaren Anschluss: Dann ist nur sicher, dass eines da ist.
+        if netz == .keines, anmeldeseite == .keine {
+            return WLANBefund(name: nil, sicherheit: .unbekannt, anmeldeseite: .keine, zuhause: zuhause)
+        }
+        return WLANBefund(name: nil, sicherheit: .keinWLAN, anmeldeseite: anmeldeseite == .keine ? .keine : .keinInternet, zuhause: zuhause,
+                          netz: netz)
+    }
+
+    /// Das Netz hat gewechselt, die neue Prüfung läuft noch: Vom alten Ort bleibt nichts stehen.
+    func imNetz(_ neu: NetzArt) -> WLANBefund {
+        guard (netz ?? (sicherheit == .keinWLAN ? .mobilfunk : .wlan)) != neu else { return self }
+        return WLANBefund(name: nil, sicherheit: neu == .wlan ? .unbekannt : .keinWLAN, anmeldeseite: neu == .keines ? .keinInternet : .keine,
+                          zuhause: zuhause, netz: neu)
+    }
+
+    /// Wort für den Ort, wenn es kein WLAN ist.
+    var netzKey: String? {
+        guard sicherheit == .keinWLAN else { return nil }
+        switch netz {
+        case .kabel: return "start.place.cable"
+        case .keines: return "start.place.none"
+        case .mobilfunk, .wlan, nil: return "start.place.cellular"
+        }
+    }
 }
 
 enum ZeugnisThema: Equatable { case verschluesselung, anmeldeseite, zuhause }

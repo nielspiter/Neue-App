@@ -20,3 +20,4 @@
 | 15.12.2026 ~07:55 Wien | Konto 2 (VPN Teil 6) | Stündliche Runde (4 Wecker gesammelt nach Neustart) | Keine neuen Aufträge; Bildschirmfotos (DE + EN, mit Aufklärung) gestartet: Lauf 49482847509 |
 | 24.12.2026 | Zugang 1 | Runde 6 (Funktionsprüfung H1–H6, Design D1–D6) | Abgerissener Tunnel gibt das Internet nach 60 s frei, wachsende Pausen, Schutz-Zeile, Röhre in allen Zuständen gleich, kleine Bezahlseite ganz lesbar |
 | 24.12.2026 | Zugang 1 | Runde 7 (Funktionsprüfung H7–H11, Design D1–D4) | Mitteilung, wenn der Schutz endet, Knopf zur Anmeldeseite mit Tür im Bild, Tagebuch als Tunnel, größte Schrift und Einrichten auf dem kleinen iPhone geordnet |
+| 25.12.2026 | Zugang 1 | Runde 8, Funktion (I1–I6) | Bei der Anmeldung ruht nur noch dieses WLAN und kommt sicher zurück, Netz wird gemessen, Tagebuch über Mitternacht geteilt, alle Kombinationen der Sätze als Test |

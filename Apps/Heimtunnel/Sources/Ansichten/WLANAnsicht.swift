@@ -12,7 +12,6 @@ struct WLANAnsicht: View {
     /// Aufgeklappte Prüfpunkte (Titel).
     @State private var offen: Set<String> = []
     @State private var wieOffen = false
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
@@ -128,7 +127,13 @@ struct WLANAnsicht: View {
     /// Anmeldeseite erkannt und kein Tunnel: Der Hauptknopf öffnet sie. Beim Zurückkommen prüft die App von selbst neu, oben rechts geht es auch.
     private var zuerstAnmelden: Bool {
         guard let b = daten.letzterBefund, !daten.pruefungLaeuft else { return false }
-        return b.anmeldeseite == .vermutet && tunnel.zustand != .verbunden && tunnel.zustand != .verbindet
+        return StartAnsicht.anmeldenZuerst(tunnel.zustand, befund: b)
+    }
+
+    /// Ruht oder wartet dafür der Auto-Schutz, steht es vor dem Tipp da.
+    private var anmeldeText: String {
+        let weg = tunnel.anmeldeWeg(daten.letzterBefund)
+        return weg == .frei || daten.aktivesZuhause == nil ? "check.portal.first.text" : weg.satzKey
     }
 
     @ViewBuilder
@@ -139,15 +144,13 @@ struct WLANAnsicht: View {
                     .font(HTStyle.Schrift.zeilenTitel)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .accessibilityAddTraits(.isHeader)
-                Text(T("check.portal.first.text"))
+                Text(T(anmeldeText))
                     .font(HTStyle.Schrift.klein)
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 6)
-                Button(T("check.portal.step1")) {
-                    Task { await TunnelBedienung.anmeldeseiteOeffnen(tunnel: tunnel) { openURL($0) } }
-                }
-                .buttonStyle(HTHauptKnopf())
+                AnmeldeKnopf()
+                    .buttonStyle(HTHauptKnopf())
                 if let home = daten.aktivesZuhause {
                     Button(T("check.portal.anyway")) {
                         Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
@@ -174,7 +177,8 @@ struct WLANAnsicht: View {
 
     /// „Café Hawelka · geprüft um 9:41“; bei sehr großer Schrift untereinander.
     private var ortZeile: String {
-        let name = daten.letzterBefund?.name ?? T("check.unknownNetwork")
+        let befund = daten.letzterBefund
+        let name = befund?.name ?? T(befund?.netzKey ?? "check.unknownNetwork")
         guard let zeit = daten.letztePruefung else { return name }
         return name + (schrift.isAccessibilitySize ? "\n" : " · ") + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
     }

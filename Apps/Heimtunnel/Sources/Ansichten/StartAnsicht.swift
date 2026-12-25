@@ -20,7 +20,6 @@ struct StartAnsicht: View {
     /// Wächst mit der Schrift (1 bei normaler Einstellung).
     @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var schrift
-    @Environment(\.openURL) private var openURL
     /// Sehr große Schrift: niedrigere Röhre, der ganze Text darüber in derselben Reihenfolge wie sonst.
     private var gross: Bool { schrift.isAccessibilitySize }
 
@@ -198,7 +197,14 @@ struct StartAnsicht: View {
                                   eingerichtet: tunnel.eingerichteteID ?? (UserDefaults.standard.bool(forKey: "seedDemo") ? daten.aktivesZuhause?.id : nil),
                                   regelnAktiv: tunnel.regelnAktiv, pausiert: tunnel.autoPausiert,
                                   zustand: tunnel.zustand, befund: daten.letzterBefund,
-                                  mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil)
+                                  mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil, ruht: tunnel.anmeldung != nil)
+    }
+
+    /// Alle Sätze der Seite, als Schlüssel (`StartLage`).
+    private var lage: StartLage {
+        StartLage(zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil,
+                  wireGuard: ziel?.art == .wireGuard, nurHeimnetz: nurHeimnetz, belegt: belegt, notbremse: tunnel.notbremseAktiv,
+                  netzDa: netzDa, befund: daten.letzterBefund, auto: autoStand, weg: tunnel.anmeldeWeg(daten.letzterBefund))
     }
 
     // MARK: Titel und Satz
@@ -226,22 +232,14 @@ struct StartAnsicht: View {
 
     private var belegt: Bool { Self.istBelegt(ziel, notbremseAktiv: tunnel.notbremseAktiv) }
 
-    private var haelt: Bool {
-        Schutzlage.haelt(notbremse: tunnel.notbremseAktiv, nurHeimnetz: nurHeimnetz, zustand: tunnel.zustand, auto: autoStand)
-    }
-
-    private var schutz: Schutzlage? {
-        guard daten.aktivesZuhause != nil else { return nil }
-        return Schutzlage.von(tunnel.zustand, unterbrochen: tunnel.unterbrochen, gescheitert: gescheitert, haelt: haelt, belegt: belegt,
-                              nurHeimnetz: nurHeimnetz, netzDa: netzDa, befund: daten.letzterBefund)
-    }
+    private var schutz: Schutzlage? { lage.schutz }
 
     /// Vor dem Tunnel wartet hier vermutlich eine Anmeldeseite (Hotel, Zug): Die geht vor.
     static func anmeldenZuerst(_ z: TunnelZustand, befund: WLANBefund?) -> Bool {
-        (z == .aus || z == .nichtEingerichtet) && befund?.anmeldeseite == .vermutet
+        (z == .aus || z == .nichtEingerichtet) && befund?.anmeldeseite == .vermutet && befund?.sicherheit != .keinWLAN
     }
 
-    private var anmelden: Bool { daten.aktivesZuhause != nil && Self.anmeldenZuerst(tunnel.zustand, befund: daten.letzterBefund) }
+    private var anmelden: Bool { lage.anmelden }
 
     /// Der Satz zu „Unterbrochen“: was gerade geht und was als Nächstes passiert. Bei WireGuard gibt die Erweiterung nach einer Minute auf
     /// (`HandschlagWaechter.sollAufgeben`); mit Notbremse bleibt das Internet auch dann angehalten.
@@ -257,7 +255,7 @@ struct StartAnsicht: View {
         case .offen: return "start.title.open"
         case .wep: return "start.title.weak"
         case .wpaPersonal, .wpaEnterprise: return "start.title.locked"
-        case .keinWLAN: return "start.place.cellular"
+        case .keinWLAN: return b?.netzKey ?? "start.place.cellular"
         case .unbekannt, nil: return "start.title.off"
         }
     }
@@ -271,7 +269,7 @@ struct StartAnsicht: View {
 
     /// Was der Tunnel hier ändert, soweit es nicht schon in Titel und Ort steht. Führt er nur ins Heimnetz, verspricht der Satz auch nicht mehr.
     static func grundKey(_ b: WLANBefund?, nurHeimnetz: Bool) -> String? {
-        guard let b else { return nil }
+        guard let b, b.netz != .keines else { return nil }
         if nurHeimnetz { return "start.why.homeonly" }
         switch b.sicherheit {
         case .wep: return "start.why.weak"
@@ -285,9 +283,7 @@ struct StartAnsicht: View {
         fehlerKey != nil && hatZuhause && (z == .aus || z == .nichtEingerichtet)
     }
 
-    private var gescheitert: Bool {
-        Self.istGescheitert(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil)
-    }
+    private var gescheitert: Bool { lage.gescheitert }
 
     /// Kleine rote Zeile für einen Fehler, den Titel und Satz nicht schon nennen. Nie, während ein Tunnel steht oder gebaut wird.
     static func roteZeile(_ z: TunnelZustand, fehlerKey: String?, hatZuhause: Bool) -> String? {
@@ -301,38 +297,12 @@ struct StartAnsicht: View {
         return ("start.fail.noanswer", wireGuard ? "start.fail.noanswer.wg" : "start.fail.noanswer.why")
     }
 
-    private func fehlerSatz(_ key: String) -> String { T(Self.fehlerTexte(key, wireGuard: ziel?.art == .wireGuard).satz) }
+    private var hotel: Bool { lage.hotel }
 
-    /// Mit Notbremse kann die Anmeldeseite eines Hotels der Grund sein.
-    private var hotel: Bool { Schutzlage.fragtNachHotel(schutz, gescheitert: gescheitert, befund: daten.letzterBefund) }
+    private var titelText: String { T(lage.titelKey) }
 
-    private var titelText: String {
-        if anmelden { return T("check.portal.first") }
-        if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key).titel) }
-        switch tunnel.zustand {
-        case .verbunden: return T("start.title.on")
-        case .verbindet: return T(tunnel.unterbrochen ? "start.title.lost" : "start.state.connecting")
-        case .trennt: return T("start.state.disconnecting")
-        case .aus, .nichtEingerichtet: return T(Self.lageKey(daten.letzterBefund))
-        }
-    }
-
-    /// Satz nur, wo er etwas Neues sagt: Der getrennte Zustand steht schon in Titel und Röhre.
-    private var titelSatz: String? {
-        guard daten.aktivesZuhause != nil else { return T("start.title.sub.nohome") }
-        if anmelden { return T(tunnel.anmeldeWeg.satzKey) }
-        if hotel { return T("start.fail.brake") }
-        if gescheitert, let key = tunnel.fehlerKey { return fehlerSatz(key) }
-        switch tunnel.zustand {
-        case .verbunden: return T(belegt ? "start.sentence.on" : "start.sentence.tunnel", zielName)
-        case .verbindet:
-            guard tunnel.unterbrochen else { return T("start.title.sub.connecting", zielName) }
-            let key = Self.unterbrochenKey(netzDa: netzDa, haelt: haelt, wireGuard: ziel?.art == .wireGuard, nurHeimnetz: nurHeimnetz)
-            return key == "start.lost.release" || key == "start.lost.nonet" ? T(key) : T(key, zielName)
-        case .trennt: return nil
-        case .aus, .nichtEingerichtet: return Self.grundKey(daten.letzterBefund, nurHeimnetz: nurHeimnetz).map { T($0) }
-        }
-    }
+    /// Der Name des Ziels steht in einigen Sätzen; die anderen lassen ihn aus.
+    private var titelSatz: String? { lage.satzKey.map { T($0, zielName) } }
 
     /// Was über der Röhre steht: höchstens ein Text von zwei Zeilen. Alles Weitere und alles Längere kommt darunter.
     static let zweiZeilen = 80
@@ -351,7 +321,7 @@ struct StartAnsicht: View {
 
     /// Ort nur, solange kein Tunnel steht (danach steht er unter der Röhre).
     private var ort: String? {
-        let auto = daten.aktivesZuhause == nil || anmelden ? nil : autoStand.grundKey
+        let auto = lage.autoKey
         if gescheitert { return nil }
         switch tunnel.zustand {
         case .aus, .nichtEingerichtet: return Self.lageZeile(ort: Self.ortZeile(daten.letzterBefund), autoKey: auto)
@@ -508,6 +478,10 @@ struct StartAnsicht: View {
         let stand = pruefStand(b, verbunden: verbunden, nurHeimnetz: nurHeimnetz, belegt: belegt)
         if kurz, stand.farbe == .gruen { return T(belegt ? "start.check.safe" : "start.check.safe.tunnel") }
         guard stand.key == "start.check.problems" else { return T(stand.key) }
+        // Nicht in einem WLAN: Dann nennt die Zeile das Problem selbst statt „in diesem WLAN“.
+        if b.sicherheit == .keinWLAN, let erste = WLANBewertung.zeugnis(b).zeilen.first(where: { $0.ampel == .rot }) {
+            return T(WLANBewertung.kurzKey(erste))
+        }
         let zahl = WLANBewertung.zeugnis(b).zeilen.filter { $0.ampel == .rot }.count
         return zahl == 1 ? T("start.check.problem.one") : T(stand.key, zahl)
     }
@@ -567,7 +541,7 @@ struct StartAnsicht: View {
     private var bescheidFrage: some View {
         VStack(alignment: .leading, spacing: 4) {
             Haarlinie()
-            Text(T("lost.ask"))
+            Text(T(nurHeimnetz ? "lost.ask.homeonly" : "lost.ask"))
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -602,8 +576,8 @@ struct StartAnsicht: View {
             hinweis(T("start.auto.other", altes.name))
         }
         // Der Satz oben gilt dem Hotel; die gewöhnliche Ursache bleibt hier stehen.
-        if hotel, let key = tunnel.fehlerKey { hinweis(fehlerSatz(key)) }
-        if gescheitert, !anmelden, !hotel, let key = autoStand.grundKey { hinweis(T(key)) }
+        if hotel, let key = lage.fehlerSatzKey { hinweis(T(key)) }
+        if let key = lage.autoHinweisKey { hinweis(T(key)) }
         if tunnel.zustand == .verbunden, nurHeimnetz { hinweis(T("start.why.homeonly")) }
         // Mit gewähltem Ende steht die Pause oben unter dem Titel; hier nur die Zeitwahl.
         if plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis == nil, !anmelden {
@@ -641,17 +615,15 @@ struct StartAnsicht: View {
     private var unten: some View {
         VStack(spacing: 0) {
             if anmelden, let home = daten.aktivesZuhause {
-                Button(T("check.portal.step1")) {
-                    Task { await TunnelBedienung.anmeldeseiteOeffnen(tunnel: tunnel) { openURL($0) } }
-                }
-                .buttonStyle(HTHauptKnopf())
+                AnmeldeKnopf()
+                    .buttonStyle(HTHauptKnopf())
                 textKnopf("start.portal.done") {
                     Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
                 }
             } else {
                 TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: autoStand == .startetGleich)
                 if hotel {
-                    textKnopf("start.fail.brake.open", zeigeEinstellungen)
+                    AnmeldeKnopf().modifier(ZweiterWeg())
                 } else if gescheitert, let home = daten.aktivesZuhause {
                     textKnopf("start.fail.access") { zeigeZugang(home) }
                 }
@@ -665,15 +637,22 @@ struct StartAnsicht: View {
 
     /// Zweiter Weg unter dem Hauptknopf.
     private func textKnopf(_ key: String, _ tun: @escaping () -> Void) -> some View {
-        Button(T(key), action: tun)
-            .font(HTStyle.Schrift.zeileMittel)
-            .foregroundStyle(HTStyle.Farbe.text)
-            .frame(minHeight: HTStyle.Mass.minZiel)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        Button(T(key), action: tun).modifier(ZweiterWeg())
     }
 
     private func pruefen() async {
         await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
+    }
+}
+
+/// Aussehen des zweiten Wegs unter dem Hauptknopf.
+private struct ZweiterWeg: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(HTStyle.Schrift.zeileMittel)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .frame(minHeight: HTStyle.Mass.minZiel)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

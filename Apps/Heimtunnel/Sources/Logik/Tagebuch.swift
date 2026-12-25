@@ -17,6 +17,39 @@ struct TagebuchEintrag: Codable, Identifiable, Equatable {
     var nurHeimnetz: Bool? = nil
 }
 
+extension TagebuchEintrag {
+    /// Teilt an jeder Mitternacht. Ohne bekannte Dauer gehört der Eintrag nur zu seinem Tag. Ein Rest unter einer Minute nach Mitternacht
+    /// macht keinen eigenen Tag auf.
+    func jeTag(kalender: Calendar = .current) -> [TagebuchEintrag] {
+        guard dauer > 0, dauerUnbekannt != true else { return [self] }
+        let ende = beginn.addingTimeInterval(dauer)
+        var stuecke: [TagebuchEintrag] = []
+        var ab = beginn
+        while ab < ende {
+            let nr = stuecke.count
+            if nr > 0, ende.timeIntervalSince(ab) < 60 { break }
+            let mitternacht = TagesGruppe.grenzen(kalender.startOfDay(for: ab), kalender).ende
+            let bis = Swift.min(ende, mitternacht > ab ? mitternacht : ende)
+            var stueck = self
+            stueck.id = Self.stueckID(id, nr)
+            stueck.beginn = ab
+            stueck.dauer = bis.timeIntervalSince(ab)
+            stuecke.append(stueck)
+            ab = bis
+        }
+        return stuecke
+    }
+
+    /// Jedes Stück braucht eine eigene, bei jedem Zeichnen gleiche Kennung: das erste die des Eintrags, die weiteren davon abgeleitet.
+    static func stueckID(_ id: UUID, _ nr: Int) -> UUID {
+        guard nr > 0 else { return id }
+        var b = id.uuid
+        b.14 ^= UInt8(truncatingIfNeeded: nr >> 8)
+        b.15 ^= UInt8(truncatingIfNeeded: nr)
+        return UUID(uuid: b)
+    }
+}
+
 /// Tagebuch mit fester Obergrenze; neueste Einträge zuerst.
 struct Tagebuch: Codable, Equatable {
     static let maximum = 500
@@ -118,23 +151,11 @@ struct Besuche: Equatable {
 }
 
 extension Tagebuch {
-    /// Abschnitte eines Kalendertags für die Tagesbänder. Einträge ohne Dauer (fremdes WLAN ohne Tunnel)
-    /// werden mit `mindestens` Sekunden gezeigt, damit sie sichtbar sind.
+    /// Abschnitte eines Kalendertags, aus denselben Stücken wie Liste und Tagessumme (`nachTagen`).
     func abschnitte(am tag: Date, kalender: Calendar = .current, mindestens: TimeInterval = 1_800) -> [TagesAbschnitt] {
         let beginn = kalender.startOfDay(for: tag)
-        let ende = kalender.date(byAdding: .day, value: 1, to: beginn) ?? beginn.addingTimeInterval(86_400)
-        let laenge = ende.timeIntervalSince(beginn)
-        guard laenge > 0 else { return [] }
-        var out: [TagesAbschnitt] = []
-        for e in eintraege {
-            let s = e.beginn
-            let t = e.beginn.addingTimeInterval(Swift.max(e.dauer, mindestens))
-            if t <= beginn || s >= ende { continue }
-            let von = Swift.max(s, beginn).timeIntervalSince(beginn) / laenge
-            let bis = Swift.min(t, ende).timeIntervalSince(beginn) / laenge
-            out.append(TagesAbschnitt(von: von, bis: bis, geschuetzt: e.geschuetzt))
-        }
-        return out.sorted { $0.von < $1.von }
+        let gruppe = nachTagen(kalender: kalender).first { $0.tag == beginn }
+        return gruppe?.abschnitte(kalender: kalender, mindestens: mindestens) ?? []
     }
 
     /// Verschiedene WLANs der letzten `tage` Kalendertage (heute eingeschlossen): wie viele davon mindestens einmal geschützt.
@@ -204,11 +225,39 @@ extension Tagebuch {
     }
 }
 
-/// Einträge eines Kalendertags (Tagebuch nach Astra 5-a), neueste zuerst.
+/// Einträge eines Kalendertags (Tagebuch nach Astra 5-a), neueste zuerst; Verbindungen über Mitternacht nur mit ihrem Stück dieses Tages.
 struct TagesGruppe: Equatable, Identifiable {
     let tag: Date
     let eintraege: [TagebuchEintrag]
     var id: Date { tag }
+
+    /// Beginn und Ende des Kalendertags: bei der Zeitumstellung 23 oder 25 Stunden auseinander.
+    static func grenzen(_ tag: Date, _ kalender: Calendar) -> (beginn: Date, ende: Date) {
+        let beginn = kalender.startOfDay(for: tag)
+        let naechster = kalender.date(byAdding: .day, value: 1, to: beginn) ?? beginn.addingTimeInterval(86_400)
+        return (beginn, kalender.startOfDay(for: naechster))
+    }
+
+    /// Lage eines Eintrags im Tag (0…1). Einträge ohne Dauer werden mit `mindestens` Sekunden gezeigt, damit sie sichtbar sind.
+    func abschnitt(_ e: TagebuchEintrag, kalender: Calendar = .current, mindestens: TimeInterval = 60) -> TagesAbschnitt {
+        let (beginn, ende) = Self.grenzen(tag, kalender)
+        let laenge = Swift.max(ende.timeIntervalSince(beginn), 1)
+        let schluss = Swift.min(e.beginn.addingTimeInterval(Swift.max(e.dauer, mindestens)), ende)
+        return TagesAbschnitt(von: Swift.max(e.beginn.timeIntervalSince(beginn), 0) / laenge, bis: schluss.timeIntervalSince(beginn) / laenge,
+                              geschuetzt: e.geschuetzt)
+    }
+
+    func abschnitte(kalender: Calendar = .current, mindestens: TimeInterval = 60) -> [TagesAbschnitt] {
+        eintraege.map { abschnitt($0, kalender: kalender, mindestens: mindestens) }.sorted { $0.von < $1.von }
+    }
+
+    /// Wo eine volle Stunde im Tag liegt (0…1). Am Tag der Zeitumstellung ist 6 Uhr nicht nach einem Viertel.
+    func stelle(stunde: Int, kalender: Calendar = .current) -> Double {
+        let (beginn, ende) = Self.grenzen(tag, kalender)
+        guard stunde < 24 else { return 1 }
+        guard stunde > 0, let zeit = kalender.date(bySettingHour: stunde, minute: 0, second: 0, of: beginn) else { return 0 }
+        return zeit.timeIntervalSince(beginn) / Swift.max(ende.timeIntervalSince(beginn), 1)
+    }
 
     /// Summe der aufgezeichneten Tunnel-Zeit an diesem Tag (keine Datenmengen: iOS liefert sie nicht).
     var geschuetzteDauer: TimeInterval {
@@ -226,26 +275,18 @@ struct TagesGruppe: Equatable, Identifiable {
 }
 
 extension Tagebuch {
-    /// Einträge nach Kalendertagen gruppiert, neuester Tag zuerst (die Einträge sind schon neueste zuerst sortiert).
+    /// Einträge nach Kalendertagen, neuester Tag und neuester Eintrag zuerst. Eine Verbindung über Mitternacht steht an jedem Tag mit ihrem
+    /// Stück dieses Tages; Balken, Summe, Liste und Tipp nehmen alle diese Stücke.
     func nachTagen(kalender: Calendar = .current) -> [TagesGruppe] {
-        var gruppen: [TagesGruppe] = []
-        var aktuellerTag: Date?
-        var sammlung: [TagebuchEintrag] = []
+        var tage: [Date: [TagebuchEintrag]] = [:]
         for e in eintraege {
-            let tag = kalender.startOfDay(for: e.beginn)
-            if tag != aktuellerTag {
-                if let t = aktuellerTag, !sammlung.isEmpty {
-                    gruppen.append(TagesGruppe(tag: t, eintraege: sammlung))
-                }
-                aktuellerTag = tag
-                sammlung = []
+            for stueck in e.jeTag(kalender: kalender) {
+                tage[kalender.startOfDay(for: stueck.beginn), default: []].append(stueck)
             }
-            sammlung.append(e)
         }
-        if let t = aktuellerTag, !sammlung.isEmpty {
-            gruppen.append(TagesGruppe(tag: t, eintraege: sammlung))
+        return tage.keys.sorted(by: >).map { tag in
+            TagesGruppe(tag: tag, eintraege: (tage[tag] ?? []).sorted { $0.beginn > $1.beginn })
         }
-        return gruppen
     }
 
     /// Wie eine Verbindung gestartet wurde: von Hand in der App → false; sonst mit eingeschaltetem Auto-Schutz → true;

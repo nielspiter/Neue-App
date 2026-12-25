@@ -37,6 +37,8 @@ final class TunnelController: ObservableObject {
     @Published private(set) var regelnAktiv = false
     /// Auto-Schutz nach Trennen von Hand pausiert (bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var autoPausiert = false
+    /// Läuft gerade eine Anmeldung beim WLAN? Dann ruhen Teile des Auto-Schutzes (`AnmeldeAusnahme`).
+    @Published private(set) var anmeldung: AnmeldeAusnahme? = AnmeldeAusnahme.laden()
     /// Ende einer Pause mit Zeitwahl (nil = bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var pauseBis: Date? = UserDefaults.standard.object(forKey: AutoPause.speicherSchluessel) as? Date
 
@@ -59,7 +61,7 @@ final class TunnelController: ObservableObject {
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
-    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | anmeldeseite | hotel | bescheid`.
+    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | mobilfunk | anmeldeseite | ruht | hotel | bescheid`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
@@ -71,7 +73,7 @@ final class TunnelController: ObservableObject {
         if demoZustand == "verbindet" { zustand = .verbindet }
         if demoZustand == "unterbrochen" || demoZustand == "notbremse" { zustand = .verbindet; unterbrochen = true }
         if demoZustand == "notbremse" || demoZustand == "hotel" { notbremseAktiv = true }
-        if demoZustand == "fehler" || demoZustand == "anmeldeseite" || demoZustand == "hotel" { fehlerKey = "error.server.noanswer" }
+        if demoZustand == "fehler" || demoZustand == "anmeldeseite" || demoZustand == "hotel" || demoZustand == "mobilfunk" { fehlerKey = "error.server.noanswer" }
         if beispiel {
             regelnAktiv = true
             if zustand == .nichtEingerichtet { zustand = .aus }
@@ -114,6 +116,10 @@ final class TunnelController: ObservableObject {
             eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
             // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
             pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
+            // iOS kennt noch eine Ausnahme, die App nicht mehr: als abgelaufen merken, dann räumt die nächste Prüfung sie weg.
+            if anmeldung == nil, AutoSchutzRegeln.hatAusnahme(manager.onDemandRules) {
+                anmeldungSetzen(AnmeldeAusnahme(wlan: nil, jetzt: .distantPast, notbremse: false))
+            }
             regelnLesen()
             statusUebernehmen()
             protokollUebernehmen()
@@ -127,8 +133,9 @@ final class TunnelController: ObservableObject {
     // MARK: Einrichten
 
     /// Schreibt das Zuhause als iOS-VPN. Beim ersten Mal fragt iOS „VPN-Konfiguration hinzufügen?“ (Code/Face ID).
+    /// `pausiert`: Die Regeln werden geschrieben, bleiben aber aus, bis die Pause endet. Schreibt alles so, wie es in der App steht: Eine Ausnahme
+    /// für eine Anmeldeseite ist danach weg, Notbremse und alle Regeln gelten wieder.
     @discardableResult
-    /// `pausiert`: Die Regeln werden geschrieben, bleiben aber aus, bis die Pause endet.
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool = false) async -> Bool {
         fehlerKey = nil
         do {
@@ -152,9 +159,12 @@ final class TunnelController: ObservableObject {
             }
             geladen = true
             eingerichteteID = home.id
+            anmeldungSetzen(nil)
             pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
             statusUebernehmen()
+            // Der Satz der Mitteilung hängt am Zuhause (nur Heimnetz oder alles).
+            await bescheidAbgleichen()
             return true
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
@@ -206,6 +216,7 @@ final class TunnelController: ObservableObject {
                 }
             }
             eingerichteteID = nil
+            anmeldungSetzen(nil)
             regelnAktiv = false
             notbremseAktiv = false
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
@@ -229,6 +240,8 @@ final class TunnelController: ObservableObject {
 
     func verbinden(autoSchutz: AutoSchutzEinstellungen?) async {
         fehlerKey = nil
+        // Ein Tipp beendet die Pause für die Anmeldung.
+        if Versuchspause.laden()?.anmeldung == true { Versuchspause.loeschen() }
         do {
             if !geladen { try await ladenRoh(); geladen = true }
             // Hat zwischendurch eine andere VPN-App übernommen, ist Homevia abgewählt: wieder wählen.
@@ -339,8 +352,6 @@ final class TunnelController: ObservableObject {
 
     private func pauseSetzen(_ ende: Date?) {
         pauseBis = ende
-        // Jede andere Pause und jedes Ende hebt die Pause für die Anmeldeseite auf.
-        UserDefaults.standard.removeObject(forKey: AutoPause.anmeldeSchluessel)
         if let ende {
             UserDefaults.standard.set(ende, forKey: AutoPause.speicherSchluessel)
         } else {
@@ -352,58 +363,115 @@ final class TunnelController: ObservableObject {
     // MARK: Anmeldeseite
 
     /// Was der Auto-Schutz tut, während sich jemand in Safari beim WLAN anmeldet. Ein Versuch, den Tunnel aufzubauen, oder die Notbremse
-    /// hielten die Seite sonst fest.
+    /// hielten die Seite sonst fest. Der Satz dazu steht vor dem Tipp da: was ruht und bis wann.
     enum AnmeldeWeg: Equatable {
-        /// Kein Auto-Schutz: Es stört nichts.
+        /// Hier greift kein Auto-Schutz: Es stört nichts.
         case frei
-        /// WireGuard: Die Erweiterung lehnt Starts 2 Minuten lang ab, danach kommt der Tunnel von selbst.
+        /// WireGuard: Die Erweiterung lehnt Starts in diesem Netz 2 Minuten lang ab, danach kommt der Tunnel von selbst. Die Regeln bleiben an.
         case wartet
-        /// iOS-eigenes VPN oder Notbremse: Die Regeln ruhen, bis der Nutzer zurück in der App ist (nur sie kann sie wieder einschalten).
-        case ruht
+        /// iOS-eigenes VPN oder Notbremse: eine Ausnahme bei iOS (`AnmeldeAusnahme`), bis der Nutzer zurück in der App ist.
+        /// `ueberall`: iOS nennt den Namen des WLANs nicht, darum ruht der Auto-Schutz in jedem fremden WLAN.
+        case ruht(ueberall: Bool, notbremse: Bool)
 
         var satzKey: String {
             switch self {
             case .frei: return "start.portal.free"
             case .wartet: return "start.portal.text"
-            case .ruht: return "start.portal.back"
+            case .ruht(let ueberall, let notbremse):
+                return "start.portal.back" + (ueberall ? ".all" : "") + (notbremse ? ".brake" : "")
             }
         }
     }
 
-    static func anmeldeWeg(regelnAktiv: Bool, wireGuard: Bool, notbremse: Bool, ruhtSchon: Bool = false) -> AnmeldeWeg {
-        if ruhtSchon { return .ruht }
+    static func anmeldeWeg(regelnAktiv: Bool, wireGuard: Bool, notbremse: Bool, nameBekannt: Bool = true, vertraut: Bool = false,
+                           laeuft: AnmeldeAusnahme? = nil) -> AnmeldeWeg {
         guard regelnAktiv else { return .frei }
-        return wireGuard && !notbremse ? .wartet : .ruht
+        if let laeuft { return .ruht(ueberall: laeuft.wlan == nil, notbremse: laeuft.notbremse) }
+        if notbremse { return .ruht(ueberall: !nameBekannt, notbremse: true) }
+        // Im vertrauten WLAN baut iOS von selbst keinen Tunnel.
+        if vertraut { return .frei }
+        return wireGuard ? .wartet : .ruht(ueberall: !nameBekannt, notbremse: false)
     }
 
-    var anmeldeWeg: AnmeldeWeg {
-        Self.anmeldeWeg(regelnAktiv: regelnAktiv, wireGuard: manager is NETunnelProviderManager || beispiel, notbremse: notbremseAktiv, ruhtSchon: ruhtFuerAnmeldung)
+    func anmeldeWeg(_ befund: WLANBefund?) -> AnmeldeWeg {
+        let wireGuard = manager is NETunnelProviderManager || (beispiel && demoZustand != "ruht")
+        return Self.anmeldeWeg(regelnAktiv: regelnAktiv, wireGuard: wireGuard, notbremse: notbremseAktiv,
+                               nameBekannt: befund?.name?.isEmpty == false, vertraut: befund?.vertraut == true, laeuft: anmeldung)
     }
-
-    private var ruhtFuerAnmeldung: Bool { autoPausiert && UserDefaults.standard.bool(forKey: AutoPause.anmeldeSchluessel) }
 
     /// Macht den Weg zur Anmeldeseite frei, bevor Safari sie öffnet.
-    func fuerAnmeldungFreigeben() async {
+    func fuerAnmeldungFreigeben(autoSchutz: AutoSchutzEinstellungen?, befund: WLANBefund?) async {
         guard !beispiel else { return }
-        switch anmeldeWeg {
+        switch anmeldeWeg(befund) {
         case .frei:
             break
         case .wartet:
             Versuchspause.fuerAnmeldung(netz: await NetzKennung.jetzt(), jetzt: Date()).sichern()
-        case .ruht:
-            if !autoPausiert { await trennen() }
-            guard autoPausiert, fehlerKey == nil else { return }
-            pauseSetzen(AutoPause.ende(ab: Date(), dauer: AutoPause.wahl[0]))
-            UserDefaults.standard.set(true, forKey: AutoPause.anmeldeSchluessel)
-            // Erinnerung, falls niemand zurückkommt. Nur mit schon erteilter Erlaubnis, hier wird nicht gefragt.
-            if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized { await pauseMelden() }
+        case .ruht(_, let notbremse):
+            guard let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
+            let name = await WLANPruefung.aktuellesWLAN()?.name ?? befund?.name
+            await ausnahmeSchreiben(AnmeldeAusnahme(wlan: name, jetzt: Date(), notbremse: notbremse), e)
         }
     }
 
-    /// Zurück in der App und das WLAN ist frei: Der Auto-Schutz greift wieder.
-    func anmeldungVorbei(autoSchutz: AutoSchutzEinstellungen?, befund: WLANBefund?) async {
-        guard ruhtFuerAnmeldung, befund?.anmeldeseite == .keine, let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
-        await regelnEinschalten(e)
+    /// Erst merken, dann schreiben: Wird die App dazwischen beendet, räumt der nächste Start trotzdem auf.
+    private func ausnahmeSchreiben(_ a: AnmeldeAusnahme, _ e: AutoSchutzEinstellungen) async {
+        anmeldungSetzen(a)
+        fehlerKey = nil
+        do {
+            if !geladen { try await ladenRoh(); geladen = true }
+            manager.onDemandRules = AutoSchutzRegeln.waehrendAnmeldung(e, wlan: a.wlan).map(AutoSchutzRegeln.onDemandRegel)
+            if a.notbremse, let p = manager.protocolConfiguration {
+                TunnelVerkehr.normal.anwenden(auf: p)
+                manager.protocolConfiguration = p
+            }
+            autoSetzen(true)
+            try await speichernRoh()
+            try await ladenRoh()
+            regelnLesen()
+            // Ein begonnener Versuch hinge sonst noch bis zu 15 Sekunden vor der Seite.
+            if ![.disconnected, .invalid].contains(manager.connection.status) { manager.connection.stopVPNTunnel() }
+            await anmeldungErinnern(a)
+        } catch {
+            anmeldungSetzen(nil)
+            fehlerKey = Fehlertexte.schluessel(fuer: error)
+        }
+    }
+
+    private func anmeldungSetzen(_ neu: AnmeldeAusnahme?) {
+        guard neu != nil || anmeldung != nil else { return }
+        anmeldung = neu
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [AnmeldeAusnahme.mitteilungsID])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [AnmeldeAusnahme.mitteilungsID])
+        if let neu { neu.sichern() } else { AnmeldeAusnahme.loeschen() }
+    }
+
+    /// Soll die App vor dem Öffnen der Seite fragen, ob sie erinnern darf? Einmal, und nur, wenn etwas ruht und iOS noch keine Antwort hat.
+    func fragtNachErinnerung(_ befund: WLANBefund?) async -> Bool {
+        guard !beispiel, case .ruht = anmeldeWeg(befund), !UserDefaults.standard.bool(forKey: AnmeldeAusnahme.gefragtSchluessel) else { return false }
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
+    }
+
+    /// Nur ein Ja führt zur Abfrage von iOS.
+    func erinnerungBeantworten(_ ja: Bool) async {
+        UserDefaults.standard.set(true, forKey: AnmeldeAusnahme.gefragtSchluessel)
+        if ja { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+    }
+
+    /// Kommt niemand zurück, erinnert eine Mitteilung: iOS weckt die App nicht, und nur sie kann alles wieder einschalten.
+    private func anmeldungErinnern(_ a: AnmeldeAusnahme) async {
+        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized else { return }
+        let inhalt = UNMutableNotificationContent()
+        inhalt.title = T("portal.notif.title")
+        inhalt.body = T(a.notbremse ? "portal.notif.body.brake" : "portal.notif.body")
+        let ausloeser = UNTimeIntervalNotificationTrigger(timeInterval: max(60, a.bis.timeIntervalSinceNow), repeats: false)
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: AnmeldeAusnahme.mitteilungsID, content: inhalt, trigger: ausloeser))
+    }
+
+    /// WireGuard: Das WLAN ist frei, der Auto-Schutz muss nicht länger warten.
+    func anmeldepauseLoesen(_ befund: WLANBefund) {
+        guard befund.anmeldeseite == .keine || befund.sicherheit == .keinWLAN, Versuchspause.laden()?.anmeldung == true else { return }
+        Versuchspause.loeschen()
     }
 
     // MARK: Bescheid, wenn der Schutz endet
@@ -437,12 +505,23 @@ final class TunnelController: ObservableObject {
             return
         }
         let erlaubt = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
-        if erlaubt { Ausfallmeldung.einschalten(Self.bescheidText) }
+        if erlaubt { Ausfallmeldung.einschalten(bescheidText) }
         bescheidAn = erlaubt
         bescheidGesperrt = !erlaubt
     }
 
-    static var bescheidText: Ausfallmeldung.Text { Ausfallmeldung.Text(titel: T("lost.notif.title"), satz: T("lost.notif.body")) }
+    /// Steht so in der VPN-Konfiguration: Der Tunnel führt nur ins Heimnetz.
+    nonisolated static let heimnetzMerker = "nurHeimnetz"
+
+    /// Führte der Tunnel nur ins Heimnetz, war das Surfen nie geschützt: Dann fehlt jetzt nur der Weg nach Hause.
+    static func bescheidText(nurHeimnetz: Bool) -> Ausfallmeldung.Text {
+        Ausfallmeldung.Text(titel: T("lost.notif.title"), satz: T(nurHeimnetz ? "lost.notif.body.homeonly" : "lost.notif.body"))
+    }
+
+    private var bescheidText: Ausfallmeldung.Text {
+        let p = manager.protocolConfiguration as? NETunnelProviderProtocol
+        return Self.bescheidText(nurHeimnetz: (p?.providerConfiguration?[Self.heimnetzMerker] as? NSNumber)?.boolValue == true)
+    }
 
     /// Beim Öffnen: Sprache kann gewechselt haben, und die Erlaubnis kann in den iOS-Einstellungen weg sein.
     private func bescheidAbgleichen() async {
@@ -451,7 +530,7 @@ final class TunnelController: ObservableObject {
             return
         }
         bescheidGesperrt = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
-        if bescheidGesperrt { Ausfallmeldung.ausschalten() } else { Ausfallmeldung.einschalten(Self.bescheidText) }
+        if bescheidGesperrt { Ausfallmeldung.ausschalten() } else { Ausfallmeldung.einschalten(bescheidText) }
         bescheidAn = !bescheidGesperrt
     }
 
@@ -473,13 +552,17 @@ final class TunnelController: ObservableObject {
 
     /// Nach einem Fehlversuch fragt iOS immer wieder an, und die Erweiterung lehnt in der Pause sofort ab. Solche Blitzversuche bleiben
     /// unsichtbar, sonst flackerte der Bildschirm zwischen „Verbindet …“ und dem Fehler.
-    static func erstAbwarten(_ neu: TunnelZustand, vorher: TunnelZustand, fehlerKey: String?) -> Bool {
-        neu == .verbindet && vorher == .aus && fehlerKey != nil
+    /// Dasselbe gilt, während sich jemand beim WLAN anmeldet.
+    static func erstAbwarten(_ neu: TunnelZustand, vorher: TunnelZustand, fehlerKey: String?, anmeldung: Bool = false) -> Bool {
+        neu == .verbindet && vorher == .aus && (fehlerKey != nil || anmeldung)
     }
 
     private func statusUebernehmen(abgewartet: Bool = false) {
         guard !demoVerbunden, !beispiel else { return }
-        if !abgewartet, Self.erstAbwarten(TunnelZustand(manager.connection.status), vorher: zustand, fehlerKey: fehlerKey) {
+        let neu = TunnelZustand(manager.connection.status)
+        // Der Merkzettel liegt im Schlüsselbund: nur nachsehen, wo er zählt.
+        let anmeldePause = neu == .verbindet && zustand == .aus && Versuchspause.anmeldungLaeuft(Versuchspause.laden(), jetzt: Date())
+        if !abgewartet, Self.erstAbwarten(neu, vorher: zustand, fehlerKey: fehlerKey, anmeldung: anmeldePause) {
             guard !wartetAufVersuch else { return }
             wartetAufVersuch = true
             Task { @MainActor [weak self] in
@@ -538,8 +621,9 @@ final class TunnelController: ObservableObject {
     /// Versuch, ohne auf das Ende der Pause zu warten (zum Beispiel nach der Anmeldung im Hotel).
     private func versuchspauseUebernehmen() {
         guard manager is NETunnelProviderManager, let pause = Versuchspause.laden() else { return }
-        if zustand == .aus, regelnAktiv, pause.laeuftNoch(Date()) { fehlerMelden("error.server.noanswer") }
-        Versuchspause.loeschen()
+        let tun = Versuchspause.beimOeffnen(pause, tunnelAus: zustand == .aus, regelnAktiv: regelnAktiv, jetzt: Date())
+        if tun.fehler { fehlerMelden("error.server.noanswer") }
+        if tun.loeschen { Versuchspause.loeschen() }
     }
 
     /// Tagebuch geleert: auch die gemerkte Verbindung vergessen, außer sie läuft noch.

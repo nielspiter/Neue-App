@@ -5,23 +5,24 @@ import Network
 @MainActor
 final class NetzWaechter: ObservableObject {
     @Published private(set) var wechsel = 0
-    /// WLAN, Mobilfunk oder Kabel ist da (der Tunnel allein zählt nicht).
-    @Published private(set) var netzDa = true
+    /// WLAN, Mobilfunk, Kabel oder nichts (der Tunnel allein zählt nicht). nil: noch nicht gemessen.
+    @Published private(set) var art: NetzArt?
+    var netzDa: Bool { art != .keines }
     private let monitor = NWPathMonitor()
     private var letztes: String?
 
     init() {
         monitor.pathUpdateHandler = { [weak self] pfad in
-            let kennung = NetzKennung.aus(pfad), da = !NetzKennung.namen(pfad).isEmpty
-            Task { @MainActor in self?.melden(kennung, netzDa: da) }
+            let kennung = NetzKennung.aus(pfad), art = NetzArt.aus(pfad)
+            Task { @MainActor in self?.melden(kennung, art: art) }
         }
         monitor.start(queue: DispatchQueue(label: "heimtunnel.netz"))
     }
 
     deinit { monitor.cancel() }
 
-    private func melden(_ kennung: String, netzDa da: Bool) {
-        if netzDa != da { netzDa = da }
+    private func melden(_ kennung: String, art neu: NetzArt) {
+        if art != neu { art = neu }
         guard kennung != letztes else { return }
         if letztes != nil { wechsel += 1 }
         letztes = kennung
