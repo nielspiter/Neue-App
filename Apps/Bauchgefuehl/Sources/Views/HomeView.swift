@@ -37,6 +37,7 @@ struct HomeView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                .clearTop()
                 .ignoresSafeArea(edges: .top)
                 .background(Pass.background.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)
@@ -224,9 +225,11 @@ struct HomeView: View {
                 Text(Pregnancy.countdown(due, now: day.now)).font(Pass.head(26, relativeTo: .title2)).foregroundStyle(Pass.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Neben dem Bauch ist die Spalte schmal; größer liefe die Schrift in die Linie.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 140).padding(.trailing, Pass.side)
-            .padding(.top, top + 2).padding(.bottom, 96)
+            .padding(.top, top + 2).padding(.bottom, 116)
             .background {
                 GeometryReader { box in
                     BellyPicture(girth: girth, apexY: box.size.height - 72, unit: 2.26, showsGrowing: comparison != nil)

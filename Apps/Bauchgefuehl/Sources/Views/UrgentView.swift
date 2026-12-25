@@ -73,12 +73,15 @@ struct NumberSection: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(Warning.numberKey) private var number = ""
     @FocusState private var editing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Section {
             TextField(T("urgent.number"), text: $number)
                 .keyboardType(.phonePad)
                 .focused($editing)
+                // Das Feld kürzt statt umzubrechen: In den größten Schriften so groß, dass die ganze Nummer dasteht.
+                .font(typeSize.isAccessibilitySize ? .system(size: 28) : .body)
                 .frame(minHeight: 44)
                 .toolbar {
                     ToolbarItemGroup(placement: .keyboard) {

@@ -101,6 +101,7 @@ struct TrinotaPaywall: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) {
                 Button(action: onClose) { PassRound(symbol: "xmark") }
@@ -147,7 +148,7 @@ struct TrinotaPaywall: View {
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.leading, 120 * size.width / 393).padding(.trailing, 70)
+                .padding(.leading, 130 * size.width / 393).padding(.trailing, 62)
                 .padding(.top, top + 5)
             PlatePhoto(image: UIImage(named: "ExamplePasta"), size: plate, ring: 0)
                 .position(x: line.apex.x + plate * 0.31, y: line.apexY - 6)

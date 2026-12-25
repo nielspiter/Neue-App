@@ -50,6 +50,7 @@ struct WeekView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
         }
         .background(Pass.background.ignoresSafeArea())

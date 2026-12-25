@@ -23,6 +23,7 @@ struct WelcomePage: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
         }
         .background(Pass.background.ignoresSafeArea())

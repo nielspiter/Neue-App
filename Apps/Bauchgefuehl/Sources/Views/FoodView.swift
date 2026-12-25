@@ -32,6 +32,7 @@ struct FoodView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                .clearTop()
                 .ignoresSafeArea(edges: .top)
                 .background(Pass.background.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)

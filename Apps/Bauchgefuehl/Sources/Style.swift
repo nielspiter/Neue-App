@@ -105,6 +105,8 @@ struct PassButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Pass.head(17, relativeTo: .headline))
+            // Größer bräche schon ein kurzer Knopf in drei Zeilen um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .multilineTextAlignment(.center)
             // Gesperrt: graue Fläche mit gut lesbarer Schrift.
             .foregroundStyle(isEnabled ? Pass.onButton : Pass.mute)
@@ -244,5 +246,23 @@ extension View {
     /// Für Seiten ohne Titelleiste: Beim Rollen läuft nichts unter Uhr und Akku durch.
     func coversStatusBar() -> some View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(Pass.background, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Seiten, deren Bild bis unter die Uhr reicht: Der weiche Rand des Systems würde Titel und Bauch oben verwischen.
+    /// Er erscheint erst, wenn gerollt wird und wirklich Text unter Uhr und Leiste liegt.
+    func clearTop() -> some View { modifier(ClearTop()) }
+}
+
+private struct ClearTop: ViewModifier {
+    @State private var isAtTop = true
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 8 } action: { _, top in isAtTop = top }
+                .scrollEdgeEffectHidden(isAtTop, for: .top)
+        } else {
+            content
+        }
     }
 }

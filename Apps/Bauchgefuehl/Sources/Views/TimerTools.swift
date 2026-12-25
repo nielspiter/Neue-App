@@ -44,6 +44,7 @@ struct KickCounterView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
         }
         .background(Pass.background.ignoresSafeArea())
@@ -323,6 +324,7 @@ struct ContractionTimerView: View {
                 .padding(.bottom, 28)
             }
             .scrollIndicators(.hidden)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
         }
         .background(Pass.background.ignoresSafeArea())
@@ -369,17 +371,17 @@ struct ContractionTimerView: View {
             let start: CGFloat = top - Pass.bar
             let wide: CGFloat = width / 393
             ZStack(alignment: .topLeading) {
-                rings(apexY: start + 59 + 64.8 * 2.7, unitX: 3.2 * wide)
+                rings(apexY: start + 73 + 64.8 * 2.7, unitX: 3.2 * wide)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("tool.contractions")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.trailing, 48)
+                        .padding(.trailing, 58)
                     clock
                 }
                 .padding(.leading, 166 * wide).padding(.trailing, 10).padding(.top, start + 3)
             }
-            .frame(width: width, height: start + 316, alignment: .topLeading)
+            .frame(width: width, height: start + 326, alignment: .topLeading)
             .clipped()
         }
     }
@@ -448,7 +450,7 @@ struct ContractionTimerView: View {
         let duration = ContractionMath.averageDuration(hour).map(DurationText.clock) ?? "–"
         // Große Schrift / lange Sprachen: untereinander statt nebeneinander (Blindtest v2).
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 0) {
                 field(T("ctr.avg.interval"), interval)
                 Rectangle().fill(Pass.rule).frame(width: 1)
                 field(T("ctr.avg.duration"), duration)

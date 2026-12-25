@@ -63,6 +63,7 @@ struct FoodResultView: View {
                 .padding(.bottom, 20)
             }
             .scrollIndicators(.hidden)
+            .clearTop()
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2) }
             .safeAreaInset(edge: .bottom) { if !isLarge { actions.background(Pass.background) } }
@@ -86,6 +87,8 @@ struct FoodResultView: View {
                 .accessibilityLabel(T("common.close"))
         }
         .buttonStyle(.plain)
+        // Das Beispiel-Schild wüchse sonst über das Urteil.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private var more: some View {
@@ -405,7 +408,6 @@ struct CheckDetailContent: View {
             Button(T("answer.no")) { set(question.key, false) }
         }
         .buttonStyle(PassButtonStyle(height: 52))
-        .padding(.leading, typeSize.isAccessibilitySize ? 0 : 14)
         .padding(.top, 4)
     }
 
