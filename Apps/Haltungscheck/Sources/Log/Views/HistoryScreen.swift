@@ -252,8 +252,8 @@ struct TimelineRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !isLarge, let first = lifted.first {
-                // Ohne Orange: Der Zuwachs steht schon als Zahl daneben.
-                LiftImage(lift: lift(first), kg: first.kg, place: .row)
+                // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
+                LiftImage(lift: lift(first), kg: first.kg, previous: first.before, place: .row)
                     .frame(width: 96, height: 96)
             }
         }

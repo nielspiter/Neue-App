@@ -196,7 +196,7 @@ struct TrainingScreen: View {
         session.startEmpty()
     }
 
-    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit. Darunter, was das je Seite heißt.
+    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit. Was das je Seite heißt, steht beim Gewicht.
     private func dueLarge(_ next: NextUp, planned: [PlannedLift]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -229,6 +229,12 @@ struct TrainingScreen: View {
                                 .font(Brand.font(.body))
                                 .foregroundStyle(Brand.muted)
                         }
+                        if let side = main.side {
+                            Text(side)
+                                .font(Brand.font(.body))
+                                .foregroundStyle(Brand.muted)
+                                .padding(.top, 6)
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .combine)
@@ -237,13 +243,6 @@ struct TrainingScreen: View {
                 startButton(next)
                     .padding(.top, 20)
                     .padding(.bottom, 12)
-                if let side = planned.first?.side {
-                    Text(side)
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 12)
-                }
                 ForEach(planned.dropFirst()) { item in
                     Hairline()
                     PlannedRow(item: item)

@@ -164,7 +164,7 @@ struct TechniqueStage: View {
             var wedge = Path()
             wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
             wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.ink.opacity(0.10)))
+            context.fill(wedge, with: .color(Brand.ink.opacity(0.22)))
             var line = Path()
             line.move(to: pivot)
             line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
