@@ -8,25 +8,58 @@ struct MenuewahlApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoMenu", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoMenu.data))
+        ScreenshotSupport.seedProfileIfRequested()
     }
 
     var body: some Scene {
         WindowGroup {
+            AppRoot()
+                .environment(core)
+                .environment(badges)
+                .environment(\.theme, AppRecipe.theme)
+                // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
+                .environment(\.paywallPage, { close in AnyView(MenuPaywall(onClose: close)) })
+        }
+        .modelContainer(for: Visit.self)
+    }
+}
+
+/// Beispiel-Auswertung der Karte „Trattoria da Lucia“, Deutsch oder Englisch.
+enum DemoMenu {
+    static var data: Data? {
+        let isGerman = Bundle.main.preferredLocalizations.first?.hasPrefix("de") ?? true
+        return Bundle.main.url(forResource: isGerman ? "DemoMenu" : "DemoMenu-en", withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Allergien, nach denen der Beispielsatz fragt.
+    static let askedAllergies: [Restriction] = [.nuts]
+}
+
+/// Einstieg: Begrüßung, zwei Fragen, dann der Hauptbereich.
+struct AppRoot: View {
+    /// Stand des Kerns (0 = Fragen, 2 = fertig); „Einführung noch einmal zeigen“ und Löschen setzen ihn zurück.
+    @AppStorage("core.stage") private var stage = 0
+    @AppStorage("menuewahl.welcomeSeen") private var welcomeSeen = false
+
+    /// Bildschirmfotos der Fragen (`-shotQuestion 0`) überspringen die Begrüßung.
+    private let showsQuestions = UserDefaults.standard.object(forKey: "shotQuestion") != nil
+
+    var body: some View {
+        if stage == 0 && !welcomeSeen && !showsQuestions {
+            WelcomeView { withAnimation(.easeInOut) { welcomeSeen = true } }
+        } else {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { _ in },
+                // Beim nächsten Einstieg beginnt es wieder mit der Begrüßung.
+                onAnswers: { _ in welcomeSeen = false },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach dem Fragebogen öffnet sich sofort die Kamera.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
             )
-            .environment(core)
-            .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: Visit.self)
     }
 }
 

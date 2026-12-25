@@ -1,0 +1,187 @@
+import SwiftUI
+import PhotoCore
+
+/// Ein vorgeschlagenes Gericht als Zeile der Karte: Kreis, Name, Preis. Ausgewählt zeigt es, warum es passt.
+struct GerichtZeile: View {
+    let dish: TopDish
+    let currency: String
+    let selected: Bool
+    let onSelect: () -> Void
+
+    @State private var showsMore = false
+
+    var body: some View {
+        if selected {
+            row
+        } else {
+            Button(action: onSelect) { row }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var row: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Wahlkreis(an: selected)
+            VStack(alignment: .leading, spacing: 4) {
+                Speisezeile(name: dish.showsOriginal ? dish.originalName : dish.dish,
+                            wert: MenuInsights.priceText(dish.price, currency: currency), gewicht: .semibold)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                if selected { details } else { short }
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var short: some View {
+        Text(dish.showsOriginal ? dish.dish + ", " + MenuInsights.fitWord(dish.fitScore).lowercasedFirst : MenuInsights.fitWord(dish.fitScore))
+            .font(.body)
+            .foregroundStyle(Farbe.neben)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var firstLine: String {
+        guard let tip = dish.orderTips.first else { return dish.summary }
+        return dish.summary + " " + T("dish.tip", tip.trimmingCharacters(in: CharacterSet(charactersIn: ". ")))
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(firstLine).font(.body)
+            // Was oft drin ist, aber nicht auf der Karte steht, bleibt immer sichtbar.
+            if !dish.watchOut.isEmpty { Warnzeile(text: T("dish.watch", dish.watchOut.joined(separator: ", "))) }
+            Button { withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() } } label: {
+                HStack(spacing: 6) {
+                    Text(T(showsMore ? "dish.less" : "dish.more")).fontWeight(.semibold)
+                    Pfeil(symbol: showsMore ? "chevron.up" : "chevron.down")
+                }
+                .font(.body)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showsMore { more }
+        }
+        .foregroundStyle(Farbe.tinte)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var more: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if dish.showsOriginal { Text(dish.dish).fontWeight(.semibold) }
+            if !dish.why.isEmpty { Text(dish.why) }
+            if !dish.tags.isEmpty { Text(dish.tags.joined(separator: ", ")).foregroundStyle(Farbe.neben) }
+            if dish.orderTips.count > 1 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("dish.tips")).fontWeight(.semibold)
+                    ForEach(dish.orderTips, id: \.self) { Text($0) }
+                }
+            }
+            Text(MenuInsights.kcalText(dish))
+            certainty
+        }
+        .font(.body)
+        .padding(.bottom, 6)
+    }
+
+    /// Wie sicher die Einschätzung ist, mit kurzem Grund (z. B. „Soße unbekannt“).
+    private var certainty: some View {
+        let level = ["high", "medium", "low"].contains(dish.certainty) ? dish.certainty : "medium"
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("certainty.\(level)")).fontWeight(.semibold)
+            if !dish.certaintyReason.isEmpty { Text(dish.certaintyReason).foregroundStyle(Farbe.neben) }
+        }
+    }
+}
+
+/// Die vorgeschlagenen Gerichte einer Karte, eines davon ausgewählt. Mit Allergie steht oben, dass sie überall offen ist.
+struct GerichteListe: View {
+    let analysis: MenuAnalysis
+    let allergies: [Restriction]
+    @Binding var selectedRank: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !allergies.isEmpty {
+                Warnzeile(text: T("result.unclear", Restriction.list(allergies))).padding(.bottom, 6)
+            }
+            ForEach(analysis.top) { dish in
+                GerichtZeile(dish: dish, currency: analysis.currency, selected: dish.rank == selectedRank) {
+                    guard dish.rank != selectedRank else { return }
+                    Haptics.tick()
+                    withAnimation(.easeInOut(duration: 0.25)) { selectedRank = dish.rank }
+                }
+            }
+        }
+    }
+}
+
+/// Alle gelesenen Gerichte nach Passung. So sieht man, ob die Karte richtig gelesen wurde.
+struct AllDishesView: View {
+    let analysis: MenuAnalysis
+    /// `nil` = im Verlauf, dort gibt es kein neues Foto.
+    let onRetake: (() -> Void)?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                let groups = analysis.groupedDishes()
+                if groups.isEmpty {
+                    lines(analysis.dishesRead)
+                } else {
+                    ForEach(groups) { entry in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(entry.group.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                            lines(entry.names, leise: entry.group == .clash || entry.group == .poor)
+                        }
+                    }
+                }
+                if !analysis.avoid.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("result.avoid")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        ForEach(analysis.avoid, id: \.self) { item in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.dish).fontWeight(.semibold)
+                                Text(item.reason).foregroundStyle(Farbe.neben)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+                Text(T("result.allergen.ask")).foregroundStyle(Farbe.neben)
+                if let onRetake {
+                    Button(T("result.read.wrong"), action: onRetake).buttonStyle(.secondary)
+                }
+            }
+            .font(.body)
+            .foregroundStyle(Farbe.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .seitengrund()
+        .navigationTitle(T("result.all.title", analysis.dishesRead.count))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    private func lines(_ names: [String], leise: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(names, id: \.self) { Text($0).foregroundStyle(leise ? Farbe.neben : Farbe.tinte) }
+        }
+    }
+}
+
+extension View {
+    /// Fenster „Wie heißt das Restaurant?“.
+    func restaurantUmbenennen(_ isPresented: Binding<Bool>, name: Binding<String>, onSave: @escaping () -> Void) -> some View {
+        alert(T("result.rename.title"), isPresented: isPresented) {
+            TextField(T("result.rename.placeholder"), text: name)
+            Button(T("common.save"), action: onSave)
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+}

@@ -5,17 +5,14 @@
 "tab.table" = "At the table";
 "tab.places" = "Restaurants";
 "tab.record" = "Record";
-"tab.profile" = "Profile";
+"tab.profile" = "Me";
 
-"q.welcome.title" = "Order what suits you";
-"q.welcome.sub" = "Take a photo of the menu. Menüwahl shows you the three best dishes for your goal.";
-"q.welcome.b1" = "Your top 3 at the table, with reasons";
-"q.welcome.b2" = "Ordering tips and a sentence for the waiter";
-"q.welcome.b3" = "The menu photo only goes to an AI service for the analysis; we don't store it or use it for training (the service may keep requests briefly). Your visits stay on your iPhone";
+"q.welcome.title" = "Order what suits you.";
+"q.welcome.sub" = "Photograph the menu. You get three dishes and the sentence to order with.";
 "q.goal.title" = "What matters to you when eating out?";
-"q.goal.sub" = "Menüwahl picks for you based on this. You can change it any time in your profile.";
+"q.goal.sub" = "Menüwahl picks for you based on this. You can change it any time under “Me”.";
 "q.restrictions.title" = "What should I watch out for?";
-"q.restrictions.sub" = "I sort by your answers. With allergies, always ask the staff.";
+"q.restrictions.sub" = "Dishes are sorted by this. With allergies, always ask the staff.";
 "q.restrictions.none" = "None of these";
 "q.finish" = "Photograph my first menu";
 
@@ -53,25 +50,18 @@
 "scan.extra.page3" = "One more page";
 "scan.extra.page3.hint" = "For example sides or desserts.";
 
-"result.best" = "Your best choice";
-"result.alternatives" = "Also good";
 "result.avoid" = "Better skip";
 "result.allergen.ask" = "If you have allergies, always ask the staff.";
 "result.estimate" = "Fit and calories are rough estimates based on the menu, not nutrition advice.";
-"result.enjoy" = "Enjoy your meal!";
-"result.done" = "Done";
 "result.rename.title" = "What is the restaurant called?";
 "result.rename.placeholder" = "Restaurant name";
 "result.none.title" = "No menu found";
 "result.none.body" = "Photograph the menu straight on and in good light so the dishes are readable.";
 "result.none.retake" = "New photo";
 
-"dish.rank" = "Rank %d";
-"dish.fit.label" = "Fit with your goal";
-"dish.fit.a11y" = "Fit: %@";
 "dish.kcal.range" = "approx. %d–%d kcal";
 "dish.kcal.unknown" = "Calories unknown";
-"dish.tips" = "How to order it better";
+"dish.tips" = "How to order it";
 "dish.watch" = "Not on the menu, but often in it: %@. Please ask.";
 "dish.choose" = "I'll have this";
 "dish.chosen" = "Chosen";
@@ -87,48 +77,23 @@
 "fit.low" = "Poor fit";
 
 "waiter.speak" = "Read aloud";
-"waiter.hint" = "Show this screen to the waiter or let your iPhone read it aloud.";
+"waiter.hint" = "Staff read the top, you read the bottom.";
 
-"table.morning" = "Good morning";
-"table.lunch" = "Lunchtime";
-"table.afternoon" = "Hello";
-"table.evening" = "Good evening";
 "table.scan.title" = "What are you ordering today?";
-"table.scan.sub" = "Tap how hungry you are and the camera opens. Your top 3 in seconds.";
-"table.hunger" = "HOW HUNGRY ARE YOU? TAP TO OPEN THE CAMERA";
-"table.hunger.hint" = "Opens the camera for the menu";
-"table.free" = "%d free menus left";
-"table.open.title" = "Still deciding?";
-"table.open.sub" = "Your top 3 from %@ are waiting.";
-"table.goal" = "Goal: %@";
-"table.goal.change" = "You can change this in your profile.";
-"table.recent" = "Recently";
-"table.recent.all" = "See all restaurants";
+"table.scan.sub" = "Pick the plate that fits your hunger.";
+"table.hunger" = "How hungry?";
+"table.open.title" = "Still open: %@";
 
-"tip.0" = "Order sauces and dressings on the side so you decide how much.";
-"tip.1" = "Vegetables or salad instead of fries often costs nothing extra, just ask.";
-"tip.2" = "Grilled, steamed or braised is usually lighter than fried or gratinated.";
-"tip.3" = "A starter as your main is often just the right amount.";
-"tip.4" = "Ordering water with your meal helps you notice when you're full.";
-"tip.5" = "Sharing is allowed: one dessert, two spoons.";
-"tip.6" = "Ask about today's specials: fresh dishes are often the better choice.";
-
-"visit.notChosen" = "Nothing chosen yet";
+"visit.notChosen" = "What did you have?";
 "visit.delete" = "Delete visit";
 "visit.delete.confirm" = "Really delete this visit?";
 
 "places.empty.title" = "No restaurants yet";
 "places.empty.body" = "Photograph your first menu. Here you'll see where you've been and what you ordered.";
-"places.count" = "%d restaurants, %d menus";
-"places.visits" = "visited %d×";
-"places.favourite" = "Your favourite: %@";
 "places.unnamed" = "Without a name";
 "place.unknown" = "Restaurant";
 "place.stat.visits" = "Visits";
 "place.stat.fit" = "Avg. fit";
-"place.again" = "BACK AGAIN?";
-"place.again.sub" = "This is what you've chosen here most often.";
-"place.history" = "Visits";
 
 "record.fit" = "Avg. fit of your choices";
 "record.fit.empty" = "Choose a dish and you'll see here how well it fits your goal.";
@@ -137,18 +102,17 @@
 "record.top" = "Took no. 1";
 "record.path" = "Your path";
 "record.badges" = "Badges";
-"record.bars.a11y" = "Fit of your last %d choices";
 
 "path.first" = "First menu";
 "path.first.d" = "Photograph a menu and see your top 3.";
 "path.pick" = "First choice";
-"path.pick.d" = "Tap “I'll have this” on a dish.";
+"path.pick.d" = "Order a dish or add it later under Restaurants.";
 "path.waiter" = "Use the order card";
 "path.waiter.d" = "Show the order sentence at the table, especially handy on holiday.";
 "path.places" = "Three restaurants";
 "path.places.d" = "Try Menüwahl in three different restaurants.";
 "path.good" = "Ten good decisions";
-"path.good.d" = "Chose a dish with a fit of at least 70 ten times.";
+"path.good.d" = "Chose a dish that fits your goal well ten times.";
 
 "badge.first_menu" = "First menu";
 "badge.first_menu.d" = "Analysed your first menu.";
@@ -165,32 +129,22 @@
 "badge.abroad" = "Globetrotter";
 "badge.abroad.d" = "Read a menu in another language.";
 
-"paywall.headline" = "The best choice at every meal";
-"paywall.sub" = "Analyse unlimited menus, anywhere in the world.";
+"paywall.headline" = "Every menu, as often as you like";
+"paywall.sub" = "Your three free menus are used up. Premium has no limit.";
 "paywall.b.scans" = "Menu analyses";
-"paywall.b.phrase" = "Order sentence in the menu's language";
-"paywall.b.pages" = "Several pages per menu";
-"paywall.b.places" = "History of your restaurants";
 
 "profile.section.goal" = "Your goal";
-"profile.goal" = "Goal";
-"profile.section.restrictions" = "What I watch out for";
 "profile.restrictions.footer" = "Applies from the next menu. If you have allergies, always ask the staff anyway.";
 
 /* Runde 1 (Soll-Konzept) */
 "heaviness.light" = "Rather light";
-"heaviness.medium" = "Medium";
+"heaviness.medium" = "Medium-heavy";
 "heaviness.heavy" = "Rather heavy";
 "certainty.high" = "Easy to judge";
 "certainty.medium" = "Roughly judged";
 "certainty.low" = "Hard to judge";
-"result.read" = "%d dishes read, see all";
 "result.read.wrong" = "Not right? Take a new photo of the menu";
-"result.dislike" = "No %@";
-"dish.kcal.hint" = "Tap to see the rough calorie range.";
-"waiter.allergy.title" = "Please ask";
 "waiter.allergy.fallback" = "I have an allergy: %@. Does this dish contain it?";
-"record.fit.good" = "%d of %d good choices";
 "profile.section.dislikes" = "I don't like";
 "profile.dislikes.placeholder" = "e.g. coriander, mushrooms, olives";
 "profile.dislikes.footer" = "Separate with commas. Dishes whose main ingredient is listed here move down.";
@@ -216,3 +170,126 @@
 "taste.liked" = "Yes, again";
 "taste.disliked" = "Not really";
 "taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not.";
+
+/* Entwurf „Der gedeckte Tisch“ */
+"common.next" = "Continue";
+
+"example.label" = "Example";
+"example.a11y" = "Example: a photo of an Italian menu becomes a ready sentence to order with.";
+
+"welcome.example" = "The sea bass, please.";
+
+"paywall.example" = "The grilled sea bass, please.";
+"paywall.sub.open" = "Three menus are free. Premium has no limit.";
+"paywall.year" = "Yearly";
+"paywall.month" = "Monthly";
+"paywall.perYear" = "%@ per year";
+"paywall.perMonth" = "%@ per month";
+"paywall.inMonth" = "%@ a month";
+"paywall.trial" = "%d days free";
+"paywall.trial.none" = "no free days";
+"paywall.cta.trial" = "Try free for %d days";
+"paywall.cta.start" = "Start subscription";
+"paywall.terms" = "Terms";
+"paywall.terms.trial" = "First charge on %1$@: %2$@. Renews automatically until you cancel in iPhone Settings, at least 24 hours before it ends.";
+"paywall.terms.today" = "%@, first charge today. Renews automatically until you cancel in iPhone Settings, at least 24 hours before it ends.";
+"paywall.reminder" = "Reminder on day %d.";
+"paywall.reminder.ask" = "Reminder on day %d if you allow notifications.";
+
+"q.welcome.free" = "Three menus free, no account.";
+
+"hunger.big.short" = "Big";
+
+"profile.without" = "no %@";
+"profile.rather" = "rather no %@";
+"profile.title" = "How you like to eat";
+"profile.sub" = "Menüwahl picks dishes based on this.";
+"profile.row.goal" = "Change goal";
+"profile.row.restrictions" = "Allergies and diet";
+"profile.row.premium" = "Premium";
+"profile.row.privacy" = "Data and privacy";
+"profile.row.help" = "Help";
+"profile.premium.on" = "active";
+"profile.premium.free" = "%d free left";
+"profile.ask" = "With allergies, always ask the staff.";
+
+"table.hunger.a11y" = "Hunger: %@";
+"table.edit" = "Edit";
+"table.last" = "Last time at %@";
+"table.free.none" = "Premium: menus without a limit";
+"table.free.one" = "1 free menu left";
+"table.free.many" = "%d free menus left";
+
+"scan.button.short" = "Take photo";
+
+"waiter.title" = "Put your iPhone on the table.";
+"waiter.hint.straight" = "Show the top part to the staff.";
+"waiter.turn" = "Turn";
+"waiter.turn.hint" = "Turns the top part towards you or the staff.";
+"waiter.saved" = "Saved in Restaurants";
+"waiter.uncovered" = "Not translated, please ask yourself: %@";
+
+"result.bestToday" = "Best fit today";
+"result.alternative" = "Also fits";
+"result.count" = "%d of %d dishes for you";
+"result.all" = "See all %d dishes";
+"result.all.title" = "%d dishes read";
+"result.order" = "Order %@";
+"result.order.plain" = "Order";
+"result.photo" = "Photo of the menu";
+"result.unclear" = "Unclear for all dishes, please ask: %@";
+"result.nofit.title" = "Nothing here matches your settings";
+"result.nofit.body" = "The menu was read, but the suggestions contain something you avoid. Ask the staff whether the kitchen can adapt a dish, or photograph another page.";
+
+"dish.tip" = "Tip: %@.";
+"dish.more" = "More";
+"dish.less" = "Less";
+
+"date.today" = "Today";
+"date.yesterday" = "Yesterday";
+
+"record.empty.title" = "Nothing chosen yet";
+"record.title.single.good" = "Your last dish was a good fit";
+"record.title.single.bad" = "Your last dish was not a great fit";
+"record.title.none" = "None of your last %d dishes were a good fit";
+"record.title.one" = "1 of your last %d dishes was a good fit";
+"record.title.many" = "%d of your last %d dishes were a good fit";
+"record.note" = "This counts what you chose. Fit is a rough estimate based on the menu, not nutrition advice.";
+"record.of" = "%d of %d";
+
+"badge.done" = "Earned";
+"badge.open" = "Not yet";
+
+"places.legend" = "What you had last.";
+"places.when" = "%@, %d visits";
+
+"place.favourite" = "Chosen most often";
+
+"visit.liked" = "%@, would have again";
+
+"restriction.short.vegetarian" = "vegetarian";
+"restriction.short.vegan" = "vegan";
+"restriction.short.gluten" = "gluten";
+"restriction.short.lactose" = "lactose";
+"restriction.short.nuts" = "tree nuts";
+"restriction.short.peanuts" = "peanuts";
+"restriction.short.seafood" = "fish and seafood";
+"restriction.short.egg" = "egg";
+"restriction.short.soy" = "soy";
+"restriction.short.sesame" = "sesame";
+"restriction.short.celery" = "celery";
+"restriction.short.mustard" = "mustard";
+"restriction.short.lupin" = "lupin";
+"restriction.short.sulphites" = "sulphites";
+"restriction.short.pork" = "pork";
+
+"demo.mushrooms" = "mushrooms";
+"demo.pho" = "Chicken phở";
+"demo.potato" = "Baked potato";
+"demo.moussaka" = "Moussaka";
+"demo.chickenburger" = "Chicken burger";
+"demo.veggieburger" = "Veggie burger";
+"demo.cuisine.vietnamese" = "Vietnamese";
+"demo.cuisine.german" = "German";
+"demo.cuisine.greek" = "Greek";
+"demo.cuisine.burger" = "Burgers";

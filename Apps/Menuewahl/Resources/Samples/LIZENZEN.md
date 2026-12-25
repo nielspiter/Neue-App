@@ -2,7 +2,7 @@
 
 | Datei | Inhalt | Herkunft | Rechte |
 |---|---|---|---|
-| menu-1.jpg | Speisekarte „Trattoria da Lucia“ (erfunden) auf Holztisch | selbst erzeugt am 28.11.2026 mit einem Skript (Schrift Liberation Serif, SIL Open Font License) | eigene Arbeit, frei nutzbar |
+| menu-1.jpg | Speisekarte „Trattoria da Lucia“ (erfunden), neutral weiß | selbst gezeichnet am 25.12.2026 mit einem Skript (Schrift Inter, SIL Open Font License) | eigene Arbeit, frei nutzbar |
 
-Die Karte passt zu `DemoMenu.json` (gleiche Gerichte und Preise). Sie dient als Beispiel auf Bildschirmfotos und im
-Verlauf und als Testkarte für `qa/testfotos`.
+Die Karte passt zu `DemoMenu.json` und `DemoMenu-en.json` (gleiche Gerichte und Preise). Sie ist kein Foto und trägt im
+Einstieg und auf der Bezahlseite das Wort „Beispiel“.

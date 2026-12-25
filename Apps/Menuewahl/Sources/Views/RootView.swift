@@ -15,26 +15,29 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "table", title: T("tab.table"), systemImage: "fork.knife") {
-                    TableView(onScan: { showScan = true }, onShowPlaces: { tab = "places" })
+                    TableView(onScan: { showScan = true }, onShowProfile: { tab = "profile" })
                 },
                 ShellTab(id: "places", title: T("tab.places"), systemImage: "mappin.and.ellipse") {
                     PlacesView(onScan: { showScan = true })
                 },
-                ShellTab(id: "record", title: T("tab.record"), systemImage: "chart.bar.xaxis") {
+                ShellTab(id: "record", title: T("tab.record"), systemImage: "chart.bar") {
                     RecordView(onScan: { showScan = true })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()
                 }
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Kein schwebender Kamera-Knopf: „Am Tisch“ führt groß zur Kamera, die leeren Seiten haben einen eigenen Knopf.
+            hidesScanButtonOn: ["table", "places", "record", "profile"],
+            reservesBarInStacks: true,
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
         .onAppear {
-            if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if let start = ScreenshotSupport.startTab { tab = start }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MenuAnalysis, MenuResultView>(
@@ -80,38 +83,70 @@ enum ScreenshotSupport {
             .flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 
+    /// Profil der Beispielperson (nur Bildschirmfotos).
+    static let person = DinerProfile(goal: .lighter, restrictions: [.nuts], dislikes: [T("demo.mushrooms")])
+
+    /// Vor der ersten Ansicht: Das Profil der Beispielperson ersetzt das eigene (`-seedDemo YES`).
+    static func seedProfileIfRequested() {
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        var answers = OnboardingStore.load()
+        person.apply(to: &answers)
+        OnboardingStore.save(answers)
+    }
+
+    /// `-seedDemo YES` ersetzt den Bestand durch die Beispielbesuche; `-seedBefore YES` lässt den heutigen weg
+    /// (Hauptseite vor dem Essen). Ohne `-seedDemo` bleibt alles, wie es ist.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<Visit>())) ?? 0) == 0,
-              let url = Bundle.main.url(forResource: "DemoMenu", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let demo = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return }
-        // Erfundene Beispiel-Restaurants: Name, Küche, Sprache, Tage zurück, gewählter Rang, Passung.
-        let samples: [(String, String, String, Int, Int?, Int, Bool)] = [
-            ("Trattoria da Lucia", "Italienisch", "it", 1, 1, 91, true),
-            ("Saigon Kitchen", "Vietnamesisch", "de", 4, 1, 88, false),
-            ("Brauhaus am Markt", "Deutsch", "de", 8, 2, 74, false),
-            ("Trattoria da Lucia", "Italienisch", "it", 15, 2, 84, false),
-            ("Taverna Mykonos", "Griechisch", "de", 22, 3, 68, false),
-            ("Burger Werk", "Burger", "de", 29, nil, 0, false)
-        ]
-        let goal = DinerProfile(answers: OnboardingStore.load()).goal
-        for sample in samples {
-            var analysis = demo
-            analysis.restaurant = RestaurantInfo(name: sample.0, cuisine: sample.1, menuLanguage: sample.2)
-            // Nur die Besuche der Trattoria passen zum Beispielfoto der Karte.
-            let visit = Visit(analysis: analysis, goal: goal, photo: sample.0 == demo.restaurant.name ? sampleThumbnail : nil)
-            visit.date = Calendar.current.date(byAdding: .day, value: -sample.3, to: .now) ?? .now
-            if let rank = sample.4, let dish = analysis.top.first(where: { $0.rank == rank }) {
-                visit.choose(dish)
-                visit.chosenFit = sample.5
-            }
-            visit.usedWaiterCard = sample.6
+        guard defaults.bool(forKey: "seedDemo"), let data = DemoMenu.data,
+              let trattoria = try? JSONDecoder().decode(MenuAnalysis.self, from: data).cleaned else { return }
+        try? context.delete(model: Visit.self)
+        badges.reset()
+        for sample in samples(trattoria: trattoria) where !(defaults.bool(forKey: "seedBefore") && sample.daysAgo == 0) {
+            let isTrattoria = sample.analysis.restaurant.name == trattoria.restaurant.name
+            // Nur die Besuche der Trattoria passen zum Beispielbild der Karte.
+            let visit = Visit(analysis: sample.analysis, goal: person.goal, photo: isTrattoria ? sampleThumbnail : nil,
+                              askedAllergies: isTrattoria ? DemoMenu.askedAllergies : nil)
+            visit.date = Calendar.current.date(byAdding: .day, value: -sample.daysAgo, to: CoreClock.now) ?? CoreClock.now
+            if let rank = sample.rank, let dish = sample.analysis.top.first(where: { $0.rank == rank }) { visit.choose(dish) }
+            visit.tasteRaw = sample.liked ? "liked" : ""
+            visit.usedWaiterCard = sample.daysAgo == 0
             context.insert(visit)
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    struct Sample {
+        let analysis: MenuAnalysis
+        let daysAgo: Int
+        let rank: Int?
+        var liked = false
+    }
+
+    /// Erfundene Restaurants, jedes mit eigenen Gerichten.
+    static func samples(trattoria: MenuAnalysis) -> [Sample] {
+        [
+            Sample(analysis: trattoria, daysAgo: 0, rank: 1),
+            Sample(analysis: menu("Saigon Kitchen", "demo.cuisine.vietnamese", [("demo.pho", "Phở gà", 13.5, 88, 420, 560)]), daysAgo: 3, rank: 1, liked: true),
+            Sample(analysis: menu("Brauhaus am Markt", "demo.cuisine.german", [("demo.potato", "Ofenkartoffel", 11.9, 76, 480, 640)]), daysAgo: 7, rank: 1),
+            Sample(analysis: trattoria, daysAgo: 20, rank: 2, liked: true),
+            Sample(analysis: menu("Taverna Mykonos", "demo.cuisine.greek", [("demo.moussaka", "Moussaka", 15.9, 61, 720, 950)]), daysAgo: 27, rank: 1),
+            Sample(analysis: menu("Burger Werk", "demo.cuisine.burger", [
+                ("demo.chickenburger", "Chicken Burger", 12.9, 72, 560, 740), ("demo.veggieburger", "Veggie Burger", 11.9, 66, 540, 720)
+            ]), daysAgo: 34, rank: nil)
+        ]
+    }
+
+    private static func menu(_ name: String, _ cuisine: String,
+                             _ dishes: [(key: String, original: String, price: Double, fit: Int, low: Int, high: Int)]) -> MenuAnalysis {
+        let top = dishes.enumerated().map { index, item in
+            TopDish(rank: index + 1, dish: T(item.key), originalName: item.original, price: item.price, fitScore: item.fit, why: "", tags: [],
+                    kcalLow: item.low, kcalHigh: item.high, protein: "medium", orderTips: [], orderPhrase: "", orderPhraseTranslation: "",
+                    watchOut: [], shortName: T(item.key))
+        }
+        return MenuAnalysis(isMenu: true, restaurant: RestaurantInfo(name: name, cuisine: T(cuisine), menuLanguage: "de"), currency: "EUR",
+                            top: top, avoid: [], allergenNote: "", tip: "", dishesRead: dishes.map { $0.original })
     }
 }

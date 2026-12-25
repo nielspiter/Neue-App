@@ -13,20 +13,19 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 | Proxy-ID | `menu` (`proxy/src/recipes/menu.ts`) |
 | Abos | `menuewahl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `menuewahl.premium.monthly` (5,99 €) (Wochenabo seit Runde 1 entfernt: Menüwahl braucht man selten, ein günstiges Jahr passt besser) |
 | Gratis | 3 Speisekarten |
-| Aufbau | Menü klassisch, Fragebogen mit Zähler, Kacheln, Titel links, direkt zur Kamera, Bezahlseite „Zeitleiste“, Analyse mit Scan-Strahl, runder Rahmen, Fahrplan als Karten, Karten gefüllt, Knöpfe Kapsel einfarbig, Hintergrund schlicht, Schrift rund/halbfett |
-| Farben | Weinrot `#9B1D4C`, Safran `#E8A33D` |
+| Aufbau | „Der gedeckte Tisch“ (`LEITBILD.md`): Menüleiste klassisch, eigene Begrüßung, zwei Fragen als Zeilen, direkt zur Kamera, eigene Bezahlseite (`MenuPaywall`), eigene Hauptseite, Ergebnis, Bestellkarte, Restaurants, Bilanz, Ich |
+| Farben | Schwarz `#14151A` für Schrift und Knöpfe (dunkel Weiß), Zitronengelb `#FFDC14` nur im Tischtuch |
 
 ## Eigener Nutzen
-- Persönliche Top 3 vom Tisch: Platz 1 groß mit Passung (0 bis 100), Begründung, Kalorien als Spanne (Schätzung),
-  Eiweiß-Einordnung; Platz 2 und 3 aufklappbar.
-- Bestell-Tipps je Gericht („Dressing extra“, „Gemüse statt Pommes“) und „Lieber nicht“ mit Grund.
-- Bestell-Karte: der Satz für das Personal groß in der Sprache der Speisekarte, mit Übersetzung und Vorlesen
-  (Sprachausgabe des iPhones, nichts wird verschickt). Praktisch im Urlaub.
-- Hunger-Regler vor dem Foto (wenig, normal, großer Hunger) verändert die Auswahl.
-- Bis zu drei Seiten pro Karte (Zusatzfotos).
-- Verlauf der Restaurants: Besuche je Restaurant, Lieblingsgericht („Wieder hier?“), Name änderbar, nachträglich wählen.
-- Bilanz: durchschnittliche Passung der gewählten Gerichte, Verlauf als Säulen, Meilensteine, Abzeichen.
-- Ziel und Einschränkungen jederzeit im Profil änderbar.
+- Hauptseite: Teller nach Hunger wählen (wenig, normal, großer Hunger), dann ein Knopf zur Kamera. Bis zu drei Seiten pro Karte.
+- Ergebnis: das beste Gericht als Überschrift, drei Gerichte mit Preis und Passung in Worten. „Mehr dazu“ zeigt Begründung,
+  Bestell-Tipps, Kalorien als Spanne und wie sicher die Schätzung ist. Dazu „Lieber nicht“ und alle gelesenen Gerichte.
+- Bestellkarte zum Hinlegen: oben, zur Bedienung gedreht, der Satz in der Sprache der Karte mit der Allergie-Nachfrage, unten die
+  Übersetzung. Vorlesen läuft auf dem iPhone. Ergebnis und Verlauf bauen sie auf demselben Weg (`OrderCard`); Allergien, die der
+  gespeicherte Satz nicht nennt, stehen zusätzlich in der eigenen Sprache darauf.
+- Restaurants: letztes Restaurant als gedeckter Tisch, übrige als Zeilen; Name änderbar, nachträglich wählen, „Hat es geschmeckt?“.
+- Bilanz: letzte fünf Gerichte als Teller, Haken ab Passung 70; „Dein Weg“ und Abzeichen auf Unterseiten.
+- Ich: Ziel, Allergien und Ernährung, „Mag ich nicht“; Premium, Datenschutz und Hilfe aus dem Kern.
 
 ## Besonderheiten
 - Ziel „Leichter essen“: im Profil Hilfe-Adressen bei Essstörungen und Hinweis „keine Ernährungsberatung“.
@@ -39,8 +38,12 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/menuewahl/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 
+## Fotos vor dem Store
+- Echtes, freigegebenes Foto einer gedruckten Speisekarte statt der gezeichneten Karte „Trattoria da Lucia“ (`Resources/Samples/menu-1.jpg`,
+  im Einstieg und auf der Bezahlseite mit „Beispiel“ gekennzeichnet).
+
 ## Wünsche an den Kern
-- Keine.
+- Keine. Benutzt den Haken `paywallPage` (wie Autolupe) für die eigene Bezahlseite.
 
 ## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
 

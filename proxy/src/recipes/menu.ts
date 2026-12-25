@@ -23,6 +23,7 @@ export const recipe: AnalysisRecipe = {
       obj({
         rank: int,
         dish: str,
+        short_name: str,
         original_name: str,
         price: num,
         fit_score: int,
@@ -52,6 +53,8 @@ export const recipe: AnalysisRecipe = {
 The photo shows a restaurant menu (one or more pages). Read the dishes and pick the 3 best choices for the user's goal and restrictions.
 Rules:
 - "top" has exactly 3 dishes, rank 1 is the best fit. Only dishes that are really on the menu.
+- dish: the full name in ${languageName(language)}. short_name: the same dish in one or two words for a button and a plate,
+  at most 18 characters (e.g. "Wolfsbarsch", "Hähnchensalat"); no price, no side dishes, never an allergy claim.
 - fit_score 0 to 100: how well the dish fits the goal and restrictions as ordered with the tips.
 - Goal "lighter": prefer vegetables, grilled or steamed, lean protein, sauces on the side; avoid fried, creamy, cheese-heavy.
   Goal "muscle": prefer high protein with a solid portion of carbs. Goal "balanced": good balance and enjoyment, nothing extreme.

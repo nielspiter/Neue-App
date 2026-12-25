@@ -1,15 +1,39 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-ziel -shotStage 0 -shotQuestion 1
-1-fragebogen-achten -shotStage 0 -shotQuestion 2
-3-am-tisch -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-alle-gerichte -shotStage 2 -seedDemo YES -shotScan YES -shotAllDishes YES
-4-restaurants -shotStage 2 -seedDemo YES -startTab places
-5-bilanz -shotStage 2 -seedDemo YES -startTab record
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# 01 bis 10 heißen wie die Bilder des Entwurfs „Der gedeckte Tisch“.
+light
+# Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
+00-leer-am-tisch -shotStage 2 -startTab table
+00b-leere-restaurants -shotStage 2 -startTab places
+00c-leere-bilanz -shotStage 2 -startTab record
+01-einstieg -shotStage 0
+01b-frage-ziel -shotStage 0 -shotQuestion 0
+01c-frage-achten -shotStage 0 -shotQuestion 1
+02-am-tisch -shotStage 2 -seedDemo YES -seedBefore YES
+02b-zustimmung -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotConsent YES
+03-ergebnis -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
+03b-ergebnis-alle-gerichte -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotAllDishes YES
+04-bestellen -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES
+05-restaurants -shotStage 2 -seedDemo YES -startTab places
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-ich -shotStage 2 -seedDemo YES -startTab profile
+10-bilanz -shotStage 2 -seedDemo YES -startTab record
+# Größte Schrift, die iOS anbietet.
+07-am-tisch-grosse-schrift -shotStage 2 -seedDemo YES -seedBefore YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07b-grosse-schrift-gerollt -shotStage 2 -seedDemo YES -seedBefore YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g3-ergebnis-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-bestellen-gross -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5-restaurants-gross -shotStage 2 -seedDemo YES -startTab places -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g6-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g9-ich-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g10-bilanz-gross -shotStage 2 -seedDemo YES -startTab record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8-am-tisch-dunkel -shotStage 2 -seedDemo YES -startTab table
+08-am-tisch-dunkel -shotStage 2 -seedDemo YES -seedBefore YES
+d1-einstieg-dunkel -shotStage 0
+d3-ergebnis-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES
+d4-bestellen-dunkel -shotStage 2 -seedDemo YES -seedBefore YES -shotScan YES -shotOrder YES
+d5-restaurants-dunkel -shotStage 2 -seedDemo YES -startTab places
+d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+d9-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+d10-bilanz-dunkel -shotStage 2 -seedDemo YES -startTab record
+light

@@ -65,6 +65,9 @@ struct MenuAnalysis: Codable, Equatable {
     /// Brauchbar = eine Speisekarte mit mindestens einem Vorschlag. Sonst kostet das Foto keine Gratis-Analyse.
     var isUsable: Bool { isMenu && documentType != "not_menu" && !top.isEmpty }
 
+    /// Die Karte wurde gelesen, aber alle Vorschläge widersprechen den eigenen Angaben.
+    var hasNoFittingDish: Bool { isMenu && documentType != "not_menu" && top.isEmpty && !avoid.isEmpty }
+
     /// Zweite Prüfung auf dem Gerät: Ein Vorschlag, dessen erkannte Bestandteile einer Einschränkung widersprechen
     /// (z. B. Wurst bei "vegetarisch"), fliegt aus den Top 3 und landet unter "Lieber nicht". Die KI kann sich irren,
     /// diese Regel nicht. Was nicht auf der Karte steht, kann auch sie nicht sehen: deshalb bleibt "nachfragen".
@@ -200,18 +203,20 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
     var certaintyReason: String
     /// Erkennbare Bestandteile laut Karte und Gerichtsname (z. B. "meat", "pork", "dairy"); leer = unbekannt.
     var contains: [String]
+    /// Kurzer Name für Knopf und Teller, z. B. „Wolfsbarsch“; leer, solange der Dienst ihn nicht liefert.
+    var shortName: String
 
     enum CodingKeys: String, CodingKey {
         case rank, dish, price, why, tags, protein, certainty, contains
         case originalName = "original_name", fitScore = "fit_score", kcalLow = "kcal_low", kcalHigh = "kcal_high"
         case orderTips = "order_tips", orderPhrase = "order_phrase", orderPhraseTranslation = "order_phrase_translation"
-        case watchOut = "watch_out", certaintyReason = "certainty_reason"
+        case watchOut = "watch_out", certaintyReason = "certainty_reason", shortName = "short_name"
     }
 
     init(rank: Int, dish: String, originalName: String, price: Double, fitScore: Int, why: String, tags: [String],
          kcalLow: Int, kcalHigh: Int, protein: String, orderTips: [String], orderPhrase: String,
          orderPhraseTranslation: String, watchOut: [String], certainty: String = "medium", certaintyReason: String = "",
-         contains: [String] = []) {
+         contains: [String] = [], shortName: String = "") {
         self.rank = rank
         self.dish = dish
         self.originalName = originalName
@@ -229,6 +234,7 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         self.certainty = certainty
         self.certaintyReason = certaintyReason
         self.contains = contains
+        self.shortName = shortName
     }
 
     init(from decoder: Decoder) throws {
@@ -250,6 +256,24 @@ struct TopDish: Codable, Equatable, Hashable, Identifiable {
         certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "medium"
         certaintyReason = try c.decodeIfPresent(String.self, forKey: .certaintyReason) ?? ""
         contains = try c.decodeIfPresent([String].self, forKey: .contains) ?? []
+        shortName = try c.decodeIfPresent(String.self, forKey: .shortName) ?? ""
+    }
+
+    /// Kurzer Name, der auf einen Knopf passt: vom Dienst, sonst der ganze Name, wenn er kurz ist. `nil` = zu lang.
+    var buttonName: String? {
+        for name in [shortName, dish] {
+            let text = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty, text.count <= 18 { return text }
+        }
+        return nil
+    }
+
+    /// Eine Zeile zur Einordnung: „Passt super, eher leicht, viel Eiweiß.“
+    var summary: String {
+        var parts = [MenuInsights.fitWord(fitScore)]
+        if let heaviness { parts.append(heaviness.title.lowercasedFirst) }
+        parts.append(T("protein.\(["low", "medium", "high"].contains(protein) ? protein : "medium")").lowercasedFirst)
+        return parts.joined(separator: ", ") + "."
     }
 
     /// Grobe Stufe statt Scheinzahl: leicht, mittel oder schwer (aus der Mitte der Spanne).
@@ -332,6 +356,10 @@ enum Restriction: String, CaseIterable, Identifiable {
     }
 
     var title: String { T("restriction.\(rawValue)") }
+    /// Kurzes Wort für Sätze: „Nüsse“, „Gluten“; bei Ernährungsweisen „vegetarisch“.
+    var short: String { T("restriction.short.\(rawValue)") }
+    /// Kurze Wörter mit Komma, z. B. „Nüsse, Sesam“.
+    static func list(_ items: [Restriction]) -> String { items.map(\.short).joined(separator: ", ") }
     var symbol: String {
         switch self {
         case .vegetarian: return "carrot.fill"
@@ -377,13 +405,8 @@ enum Hunger: String, CaseIterable, Identifiable {
     case light, normal, big
     var id: String { rawValue }
     var title: String { T("hunger.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .light: return "cup.and.saucer.fill"
-        case .normal: return "fork.knife"
-        case .big: return "flame.fill"
-        }
-    }
+    /// Kurz für die Liste bei großer Schrift: „Groß“ statt „Großer Hunger“.
+    var shortTitle: String { self == .big ? T("hunger.big.short") : title }
     var promptValue: String {
         switch self {
         case .light: return "only a little hungry, a small dish or starter is fine"
@@ -413,6 +436,20 @@ struct DinerProfile: Equatable {
     }
 
     var allergies: [Restriction] { restrictions.filter(\.isAllergy) }
+
+    /// Alles, was wegbleiben soll, in Worten: „vegetarisch, ohne Nüsse, Sesam“. Leer ohne Einschränkung.
+    var restrictionText: String {
+        let diets = restrictions.filter { $0 == .vegetarian || $0 == .vegan }
+        let without = restrictions.filter { $0 != .vegetarian && $0 != .vegan }
+        var parts = diets.map(\.short)
+        if !without.isEmpty { parts.append(T("profile.without", Restriction.list(without))) }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Ziel und Einschränkungen in einer Zeile: „Leichter essen, ohne Nüsse“.
+    var summary: String {
+        restrictionText.isEmpty ? goal.title : goal.title + ", " + restrictionText
+    }
 
     /// Kommagetrennte Eingabe in saubere Einträge zerlegen (höchstens zehn, je höchstens 40 Zeichen).
     static func parseDislikes(_ text: String) -> [String] {
@@ -460,12 +497,14 @@ final class Visit {
     var chosenFit: Int = 0
     var usedWaiterCard: Bool = false
     var goalRaw: String = DinerGoal.balanced.rawValue
+    /// Allergien, nach denen der gespeicherte Satz fragt (Kennungen mit Komma); `nil` = unbekannt (ältere Besuche).
+    var askedAllergiesRaw: String?
     /// „liked“ oder „disliked“ nach dem Essen; leer = nicht bewertet. Fließt in die nächste Empfehlung.
     var tasteRaw: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
-    init(analysis: MenuAnalysis, goal: DinerGoal, photo: Data?) {
+    init(analysis: MenuAnalysis, goal: DinerGoal, photo: Data?, askedAllergies: [Restriction]? = nil) {
         self.restaurantName = analysis.restaurant.name.trimmingCharacters(in: .whitespacesAndNewlines)
         self.cuisine = analysis.restaurant.cuisine
         self.menuLanguage = analysis.restaurant.menuLanguage.lowercased()
@@ -473,6 +512,18 @@ final class Visit {
         self.goalRaw = goal.rawValue
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        self.askedAllergiesRaw = askedAllergies.map { $0.map(\.rawValue).joined(separator: ",") }
+    }
+
+    var askedAllergies: [Restriction]? {
+        askedAllergiesRaw.map { $0.split(separator: ",").compactMap { Restriction(rawValue: String($0)) } }
+    }
+
+    /// Bestellkarte aus dem Verlauf: immer mit der Nachfrage zu den heute eingestellten Allergien.
+    func orderCard(for dish: TopDish, allergies: [Restriction]) -> OrderCard {
+        OrderCard(dish: dish, language: menuLanguage, question: analysis?.allergyQuestion ?? "",
+                  questionTranslation: analysis?.allergyQuestionTranslation ?? "",
+                  askedAllergies: askedAllergies, allergies: allergies)
     }
 
     var analysis: MenuAnalysis? {
@@ -490,7 +541,77 @@ final class Visit {
         chosenFit = dish.fitScore
     }
 
+    /// Name auf dem Teller: der kurze, sonst der ganze.
+    var plateName: String { chosen?.buttonName ?? chosenDish }
+
     var displayName: String { restaurantName.isEmpty ? T("place.unknown") : restaurantName }
+}
+
+// MARK: - Bestellkarte
+
+/// Inhalt der Bestellkarte. Ergebnis und Verlauf bauen sie auf demselben Weg, damit die Allergie-Nachfrage nirgends fehlt.
+struct OrderCard: Identifiable, Equatable {
+    let dish: TopDish
+    /// Sprache der Speisekarte (z. B. „it“); leer = unbekannt.
+    let language: String
+    /// Nachfrage zu den Allergien in der Sprache der Karte, dazu die Übersetzung. Leer ohne eingestellte Allergie.
+    let question: String
+    let questionTranslation: String
+    /// Eingestellte Allergien, nach denen die übersetzte Nachfrage nicht (oder nicht sicher) fragt: Sie stehen
+    /// zusätzlich in der eigenen Sprache auf der Karte.
+    let uncovered: [Restriction]
+    let allergies: [Restriction]
+
+    var id: Int { dish.rank }
+
+    /// - Parameter askedAllergies: Allergien, die bei der Auswertung eingestellt waren; `nil` = unbekannt.
+    init(dish: TopDish, language: String, question: String, questionTranslation: String,
+         askedAllergies: [Restriction]?, allergies: [Restriction]) {
+        self.dish = dish
+        self.language = language
+        self.allergies = allergies
+        let asked = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !allergies.isEmpty else {
+            self.question = ""
+            self.questionTranslation = ""
+            uncovered = []
+            return
+        }
+        self.question = asked
+        self.questionTranslation = asked.isEmpty ? "" : questionTranslation.trimmingCharacters(in: .whitespacesAndNewlines)
+        if asked.isEmpty {
+            uncovered = allergies
+        } else {
+            let known = Set(askedAllergies ?? [])
+            uncovered = allergies.filter { !known.contains($0) }
+        }
+    }
+
+    /// Der Satz zum Bestellen; ohne Satz der Name von der Karte.
+    var sentence: String {
+        if !dish.orderPhrase.isEmpty { return dish.orderPhrase }
+        return dish.showsOriginal ? dish.originalName : dish.dish
+    }
+
+    /// Übersetzung des Satzes, wenn sie etwas Neues sagt.
+    var translation: String? {
+        let text = dish.orderPhraseTranslation
+        return text.isEmpty || text == sentence ? nil : text
+    }
+
+    /// Nachfrage in der eigenen Sprache für Allergien, die der übersetzte Satz nicht nennt.
+    var ownQuestion: String? {
+        uncovered.isEmpty ? nil : T("waiter.allergy.fallback", Restriction.list(uncovered))
+    }
+
+    /// Zum Vorlesen: erst Satz und Nachfrage in der Sprache der Karte, dann der Rest in der eigenen Sprache (`nil`).
+    var spoken: [(text: String, language: String?)] {
+        var parts: [(text: String, language: String?)] = [
+            (text: question.isEmpty ? sentence : sentence + " " + question, language: language.isEmpty ? nil : language)
+        ]
+        if let ownQuestion { parts.append((text: ownQuestion, language: nil)) }
+        return parts
+    }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
@@ -545,6 +666,33 @@ enum MenuInsights {
         chosen(visits).filter { $0.chosenFit >= goodFit }.count
     }
 
+    /// Überschrift der Bilanz über die letzten Wahlen, mit Einzahl und Mehrzahl.
+    static func recordTitle(good: Int, of total: Int) -> String {
+        if total <= 0 { return T("record.empty.title") }
+        if total == 1 { return T(good == 1 ? "record.title.single.good" : "record.title.single.bad") }
+        if good <= 0 { return T("record.title.none", total) }
+        return good == 1 ? T("record.title.one", total) : T("record.title.many", good, total)
+    }
+
+    /// „Noch 2 Speisekarten gratis“, mit Einzahl und Null.
+    static func freeText(_ left: Int) -> String {
+        switch left {
+        case ..<1: return T("table.free.none")
+        case 1: return T("table.free.one")
+        default: return T("table.free.many", left)
+        }
+    }
+
+    /// Tag eines Besuchs: „Heute“, „Gestern“ oder „5. Januar“, bei älteren mit Jahr.
+    static func dayText(_ date: Date, now: Date = CoreClock.now, calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return T("date.today") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return T("date.yesterday")
+        }
+        let isOld = now.timeIntervalSince(date) > 300 * 86_400
+        return isOld ? date.formatted(.dateTime.day().month(.wide).year()) : date.formatted(.dateTime.day().month(.wide))
+    }
+
     /// Wie oft die Empfehlung Nummer 1 genommen wurde (Anteil 0 bis 1).
     static func topPickShare(_ visits: [Visit]) -> Double {
         let picks = chosen(visits)
@@ -573,21 +721,6 @@ enum MenuInsights {
 
     private static func roundTen(_ value: Double) -> Int { Int((value / 10).rounded()) * 10 }
 
-    /// Grobe Stufe mit Wort, z. B. "Eher leicht".
-    static func heavinessText(_ dish: TopDish) -> String {
-        dish.heaviness?.title ?? T("dish.kcal.unknown")
-    }
-
-    /// Anteil der Passung als Stufe 1 bis 4 (für Balken ohne Zahl).
-    static func fitLevel(_ score: Int) -> Int {
-        switch score {
-        case 85...: return 4
-        case goodFit..<85: return 3
-        case 50..<goodFit: return 2
-        default: return 1
-        }
-    }
-
     static func priceText(_ price: Double, currency: String) -> String? {
         guard price > 0 else { return nil }
         return price.formatted(.currency(code: currency.isEmpty ? "EUR" : currency))
@@ -604,6 +737,10 @@ enum MenuInsights {
     }
 }
 
+extension String {
+    /// Nur der erste Buchstabe klein: „Viel Eiweiß“ wird „viel Eiweiß“.
+    var lowercasedFirst: String { self.prefix(1).lowercased() + self.dropFirst() }
+}
 
 /// Was geschmeckt hat (und was nicht), als kurze Liste für die nächste Empfehlung. Bleibt auf dem iPhone,
 /// nur die Gerichtnamen gehen mit der nächsten Auswertung an den KI-Dienst.

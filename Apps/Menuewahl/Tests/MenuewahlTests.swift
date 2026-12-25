@@ -220,4 +220,164 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(context["not_liked_before"], analysis.top[1].dish)
         XCTAssertTrue(TasteMemory.context(visits: []).isEmpty)
     }
+
+    // MARK: Bestellkarte und Allergie
+
+    /// Sperrfehler: Aus dem Verlauf geöffnet, fehlte auf der Bestellkarte die Nachfrage zur Allergie.
+    @MainActor
+    func testOrderCardFromHistoryAsksAboutAllergy() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.allergyQuestion = "Ho un'allergia alla frutta a guscio."
+        analysis.allergyQuestionTranslation = "Ich habe eine Nussallergie."
+        let visit = Visit(analysis: analysis, goal: .lighter, photo: nil, askedAllergies: [.nuts])
+        container.mainContext.insert(visit)
+        visit.date = Date.now.addingTimeInterval(-20 * 86_400)
+        visit.choose(analysis.top[0])
+
+        let card = visit.orderCard(for: analysis.top[0], allergies: [.nuts])
+        XCTAssertEqual(card.question, "Ho un'allergia alla frutta a guscio.")
+        XCTAssertEqual(card.questionTranslation, "Ich habe eine Nussallergie.")
+        XCTAssertNil(card.ownQuestion)
+        XCTAssertTrue(card.spoken[0].text.contains("Ho un'allergia"))
+        XCTAssertEqual(card.language, "it")
+    }
+
+    /// Allergie erst nach dem Besuch eingetragen, oder der KI-Dienst lieferte keine Nachfrage: Die Karte fragt trotzdem.
+    @MainActor
+    func testOrderCardAsksEvenWithoutSavedQuestion() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var analysis = try demo()
+        analysis.allergyQuestion = ""
+        analysis.allergyQuestionTranslation = ""
+        let visit = Visit(analysis: analysis, goal: .lighter, photo: nil)
+        container.mainContext.insert(visit)
+        let card = visit.orderCard(for: analysis.top[0], allergies: [.nuts, .sesame])
+        XCTAssertEqual(card.uncovered, [.nuts, .sesame])
+        XCTAssertEqual(card.ownQuestion, T("waiter.allergy.fallback", Restriction.list([.nuts, .sesame])))
+        XCTAssertEqual(card.spoken.count, 2)
+
+        analysis.allergyQuestion = "Ho un'allergia alla frutta a guscio."
+        let later = Visit(analysis: analysis, goal: .lighter, photo: nil, askedAllergies: [.nuts])
+        container.mainContext.insert(later)
+        XCTAssertEqual(later.orderCard(for: analysis.top[0], allergies: [.nuts, .sesame]).uncovered, [.sesame])
+        XCTAssertNil(later.orderCard(for: analysis.top[0], allergies: []).ownQuestion)
+        XCTAssertEqual(later.orderCard(for: analysis.top[0], allergies: []).question, "")
+    }
+
+    // MARK: Entwurf „Der gedeckte Tisch“
+
+    private func dish(_ name: String, short: String = "") -> TopDish {
+        TopDish(rank: 1, dish: name, originalName: "", price: 0, fitScore: 90, why: "", tags: [], kcalLow: 0, kcalHigh: 0, protein: "high",
+                orderTips: [], orderPhrase: "", orderPhraseTranslation: "", watchOut: [], shortName: short)
+    }
+
+    /// Ohne `short_name` (ältere Auswertungen, älterer Dienst) hilft der ganze Name, wenn er kurz ist, sonst nur „Bestellen“.
+    func testButtonNameWithoutShortName() throws {
+        XCTAssertEqual(dish("Gegrillter Wolfsbarsch mit Gemüse", short: "Wolfsbarsch").buttonName, "Wolfsbarsch")
+        XCTAssertEqual(dish("Gemüsesuppe").buttonName, "Gemüsesuppe")
+        XCTAssertNil(dish("Gegrillter Wolfsbarsch mit Gemüse").buttonName)
+        XCTAssertNil(dish("", short: " ").buttonName)
+        let json = #"{"rank":1,"dish":"Suppe"}"#
+        XCTAssertEqual(try JSONDecoder().decode(TopDish.self, from: Data(json.utf8)).shortName, "")
+    }
+
+    func testSummaryNamesFitWeightAndProtein() {
+        var light = dish("Fisch")
+        XCTAssertEqual(light.summary, T("fit.great") + ", " + T("protein.high").lowercasedFirst + ".")
+        light.kcalLow = 400
+        light.kcalHigh = 500
+        XCTAssertEqual(light.summary, [T("fit.great"), T("heaviness.light").lowercasedFirst, T("protein.high").lowercasedFirst].joined(separator: ", ") + ".")
+    }
+
+    func testRecordTitleSingularAndPlural() {
+        XCTAssertEqual(MenuInsights.recordTitle(good: 0, of: 0), T("record.empty.title"))
+        XCTAssertEqual(MenuInsights.recordTitle(good: 1, of: 1), T("record.title.single.good"))
+        XCTAssertEqual(MenuInsights.recordTitle(good: 0, of: 1), T("record.title.single.bad"))
+        XCTAssertEqual(MenuInsights.recordTitle(good: 0, of: 3), T("record.title.none", 3))
+        XCTAssertEqual(MenuInsights.recordTitle(good: 1, of: 3), T("record.title.one", 3))
+        XCTAssertEqual(MenuInsights.recordTitle(good: 4, of: 5), T("record.title.many", 4, 5))
+    }
+
+    func testFreeTextSingularAndPlural() {
+        XCTAssertEqual(MenuInsights.freeText(0), T("table.free.none"))
+        XCTAssertEqual(MenuInsights.freeText(1), T("table.free.one"))
+        XCTAssertEqual(MenuInsights.freeText(3), T("table.free.many", 3))
+        XCTAssertEqual(AppRecipe.config.freeScans, 3, "Begrüßung und Bezahlseite nennen drei Gratis-Karten")
+    }
+
+    func testProfileInWords() {
+        XCTAssertEqual(DinerProfile(goal: .lighter, restrictions: []).summary, T("goal.lighter"))
+        let profile = DinerProfile(goal: .lighter, restrictions: [.vegetarian, .nuts, .sesame])
+        let without = T("profile.without", T("restriction.short.nuts") + ", " + T("restriction.short.sesame"))
+        XCTAssertEqual(profile.restrictionText, T("restriction.short.vegetarian") + ", " + without)
+        for item in Restriction.allCases { XCTAssertFalse(item.short.hasPrefix("restriction."), item.rawValue) }
+    }
+
+    /// Karte gelesen, aber alle Vorschläge fallen durch die eigenen Angaben: eigene Seite statt „keine Speisekarte erkannt“.
+    func testNothingFitsIsNotAnUnreadableMenu() throws {
+        var analysis = try demo()
+        for index in analysis.top.indices { analysis.top[index].contains = ["tree_nuts"] }
+        let filtered = analysis.respecting(DinerProfile(goal: .balanced, restrictions: [.nuts]))
+        XCTAssertFalse(filtered.isUsable)
+        XCTAssertTrue(filtered.hasNoFittingDish)
+        analysis.documentType = "not_menu"
+        analysis.top = []
+        XCTAssertFalse(analysis.hasNoFittingDish)
+    }
+
+    /// Beide Beispiele: gleiche Karte, kurze Namen für Knopf und Teller, Nachfrage zur Allergie in der Sprache der Karte.
+    func testDemoFilesInBothLanguages() throws {
+        var menus: [MenuAnalysis] = []
+        for name in ["DemoMenu", "DemoMenu-en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
+            let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url)).cleaned
+            XCTAssertEqual(analysis.dishesRead.count, 12, name)
+            XCTAssertTrue(analysis.top.allSatisfy { !$0.shortName.isEmpty && $0.buttonName == $0.shortName }, name)
+            XCTAssertFalse(analysis.allergyQuestion.isEmpty, name)
+            XCTAssertFalse(analysis.allergyQuestionTranslation.isEmpty, name)
+            menus.append(analysis)
+        }
+        XCTAssertEqual(menus[0].dishesRead, menus[1].dishesRead)
+        XCTAssertEqual(menus[0].top.map(\.orderPhrase), menus[1].top.map(\.orderPhrase))
+        XCTAssertNotEqual(menus[0].top[0].dish, menus[1].top[0].dish)
+    }
+
+    @MainActor
+    func testSampleVisitsHaveTheirOwnDishes() throws {
+        let samples = ScreenshotSupport.samples(trattoria: try demo().cleaned)
+        XCTAssertEqual(samples.map(\.daysAgo), [0, 3, 7, 20, 27, 34])
+        XCTAssertEqual(samples.filter { $0.rank != nil }.count, 5)
+        for sample in samples {
+            for dish in sample.analysis.top {
+                XCTAssertFalse(dish.dish.hasPrefix("demo."), dish.dish)
+                XCTAssertNotNil(dish.buttonName)
+            }
+        }
+    }
+
+    func testTableclothIsCentred() {
+        for width in [CGFloat(320), 393, 430] {
+            let starts = Tischtuch.anfaenge(laenge: width, karo: 36)
+            XCTAssertTrue(starts.contains { abs($0 + 18 - width / 2) < 0.01 }, "ein Streifen liegt in der Mitte")
+            XCTAssertLessThanOrEqual(starts.first ?? 1, 0)
+        }
+        XCTAssertTrue(Tischtuch.anfaenge(laenge: 0, karo: 36).isEmpty)
+    }
+
+    func testPaywallTermsNameDayAndAmount() throws {
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 8, hour: 12)))
+        let charge = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: now)).formatted(.dateTime.day().month(.wide).year())
+        let yearly = PlanLine(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        XCTAssertEqual(yearly.terms(now: now), T("paywall.terms.trial", charge, T("paywall.perYear", "29,99 €")))
+        let monthly = PlanLine(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(monthly.terms(now: now), T("paywall.terms.today", T("paywall.perMonth", "5,99 €")))
+    }
+
+    func testRestoreAlwaysSaysWhatHappened() {
+        XCTAssertNil(PurchaseNotice.restored(.restored))
+        XCTAssertNil(PurchaseNotice.restored(.cancelled))
+        XCTAssertNotNil(PurchaseNotice.restored(.notFound))
+        XCTAssertNotNil(PurchaseNotice.restored(.unreachable))
+    }
 }

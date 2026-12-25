@@ -2,71 +2,123 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz: wie gut die Wahl zum Ziel passt, Verlauf der letzten Wahlen, Meilensteine und Abzeichen.
+/// Bilanz: die letzten fünf gewählten Gerichte als Teller, ein Haken heißt „passte gut“.
 struct RecordView: View {
-    @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
     let onScan: () -> Void
 
-    private var picks: [Visit] { MenuInsights.chosen(visits) }
+    private var recent: [Visit] { Array(MenuInsights.chosen(visits).prefix(5)) }
 
     var body: some View {
+        let recent = self.recent
+        let good = MenuInsights.goodChoices(visits)
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    fitCard
-                    HStack(spacing: 10) {
-                        StatTile(value: "\(MenuInsights.places(visits).count)", label: T("record.places"), systemImage: "mappin.and.ellipse")
-                        StatTile(value: "\(MenuInsights.goodChoices(visits))", label: T("record.good"), systemImage: "target")
-                        StatTile(value: (MenuInsights.topPickShare(visits)).formatted(.percent.precision(.fractionLength(0))),
-                                 label: T("record.top"), systemImage: "1.circle.fill")
+                VStack(alignment: .leading, spacing: 0) {
+                    Seitentitel(titel: MenuInsights.recordTitle(good: MenuInsights.goodChoices(recent), of: recent.count))
+                        .padding(.horizontal, 24)
+                        .padding(.top, 8)
+                        .padding(.bottom, 20)
+                    plates(recent)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if recent.isEmpty {
+                            Text(T("record.fit.empty")).font(.body).foregroundStyle(Farbe.tinte).padding(.bottom, 16)
+                            Button(T("scan.button"), action: onScan).buttonStyle(.primary).padding(.bottom, 16)
+                        } else {
+                            ForEach(recent) { line($0) }
+                                .padding(.vertical, 9)
+                            Spacer().frame(height: 14)
+                        }
+                        NavigationLink { PathView(onScan: onScan) } label: {
+                            Zeile(titel: T("path.good"), wert: T("record.of", min(good, 10), 10))
+                        }
+                        Haarlinie()
+                        NavigationLink { BadgesView() } label: {
+                            Zeile(titel: T("record.badges"), wert: T("record.of", badges.unlocked.count, badges.all.count))
+                        }
+                        Text(T("record.note"))
+                            .font(.footnote)
+                            .foregroundStyle(Farbe.neben)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
                     }
-                    SectionHeader(T("record.path"))
-                    RoadmapView(steps: milestones)
-                    SectionHeader(T("record.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 18)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.record"))
+            .seitengrund()
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
-    // MARK: Passung
-
-    private var fitCard: some View {
-        Card(padding: 20) {
-            HStack(alignment: .bottom, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("record.fit")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                    if let average = MenuInsights.averageFit(visits) {
-                        Text(MenuInsights.fitWord(average))
-                            .font(.system(size: 36, weight: .bold, design: theme.fontDesign))
-                            .foregroundStyle(theme.accent)
-                            .minimumScaleFactor(0.6)
-                            .lineLimit(1)
-                        Text(T("record.fit.good", MenuInsights.goodChoices(visits), picks.count))
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    } else {
-                        Text("–").font(.system(size: 54, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
-                        Text(T("record.fit.empty")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+    /// Fünf Teller, wie in der Liste darunter das Neueste zuerst.
+    private func plates(_ recent: [Visit]) -> some View {
+        GeometryReader { geo in
+            let seite = max(min(64, (geo.size.width - 48) / 5 - 4), 1)
+            ZStack {
+                Tischtuch()
+                HStack(spacing: 0) {
+                    ForEach(0..<5, id: \.self) { index in
+                        if index > 0 { Spacer(minLength: 0) }
+                        Teller(durchmesser: seite) {
+                            if index < recent.count, recent[index].chosenFit >= MenuInsights.goodFit {
+                                Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold))
+                            }
+                        }
                     }
                 }
-                Spacer(minLength: 0)
-                if !picks.isEmpty { FitBars(values: picks.prefix(8).reversed().map(\.chosenFit)) }
+                .padding(.horizontal, 24)
             }
         }
+        .frame(height: 172)
+        .accessibilityHidden(true)
     }
 
-    // MARK: Meilensteine
+    private func line(_ visit: Visit) -> some View {
+        Speisezeile(name: visit.plateName, zusatz: Self.shortDay(visit.date), wert: MenuInsights.fitWord(visit.chosenFit).lowercasedFirst,
+                    leise: visit.chosenFit < MenuInsights.goodFit)
+    }
+
+    private static func shortDay(_ date: Date) -> String {
+        Calendar.current.isDate(date, inSameDayAs: CoreClock.now)
+            ? T("date.today").lowercasedFirst
+            : date.formatted(.dateTime.day().month(.defaultDigits))
+    }
+}
+
+/// Dein Weg: Zahlen über alle Besuche und die nächsten Schritte.
+struct PathView: View {
+    @Query(sort: \Visit.date, order: .reverse) private var visits: [Visit]
+    let onScan: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Seitentitel(titel: T("record.path"))
+                VStack(spacing: 12) {
+                    Speisezeile(name: T("record.places"), wert: "\(MenuInsights.places(visits).count)")
+                    Speisezeile(name: T("record.good"), wert: "\(MenuInsights.goodChoices(visits))")
+                    if let fit = MenuInsights.averageFit(visits) {
+                        Speisezeile(name: T("record.fit"), wert: MenuInsights.fitWord(fit).lowercasedFirst)
+                        Speisezeile(name: T("record.top"), wert: MenuInsights.topPickShare(visits).formatted(.percent.precision(.fractionLength(0))))
+                    }
+                }
+                RoadmapView(steps: milestones)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .seitengrund()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
 
     private var milestones: [RoadmapStep] {
         let goals: [(String, Bool)] = [
             ("first", !visits.isEmpty),
-            ("pick", !picks.isEmpty),
+            ("pick", !MenuInsights.chosen(visits).isEmpty),
             ("waiter", visits.contains { $0.usedWaiterCard }),
             ("places", MenuInsights.places(visits).count >= 3),
             ("good", MenuInsights.goodChoices(visits) >= 10)
@@ -87,22 +139,35 @@ struct RecordView: View {
     }
 }
 
-/// Kleine Säulen: Passung der letzten Wahlen (älteste links).
-struct FitBars: View {
-    @Environment(\.theme) private var theme
-    let values: [Int]
+/// Abzeichen als Liste: erreicht mit Haken, offen mit leerem Kreis.
+struct BadgesView: View {
+    @Environment(BadgeStore.self) private var badges
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 5) {
-            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(value >= MenuInsights.goodFit ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.3)))
-                    .frame(width: 12, height: max(8, CGFloat(value) * 0.8))
-                    .opacity(index == values.count - 1 ? 1 : 0.85)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Seitentitel(titel: T("record.badges"), satz: T("record.of", badges.unlocked.count, badges.all.count)).padding(.bottom, 18)
+                ForEach(badges.all) { badge in
+                    Haarlinie()
+                    HStack(alignment: .top, spacing: 14) {
+                        Wahlkreis(an: badges.isUnlocked(badge.id))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(badge.title).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                            Text(badge.detail).font(.body).foregroundStyle(Farbe.neben)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityValue(T(badges.isUnlocked(badge.id) ? "badge.done" : "badge.open"))
+                }
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
-        .frame(height: 80, alignment: .bottom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("record.bars.a11y", values.count))
+        .seitengrund()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 }

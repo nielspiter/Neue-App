@@ -13,7 +13,7 @@
       "original_name": "Branzino alla griglia",
       "price": 24.5,
       "fit_score": 91,
-      "why": "Gegrillter Fisch liefert viel Eiweiß bei wenig Fett. Mit Gemüse statt Kartoffeln bleibt das Gericht leicht und macht trotzdem satt.",
+      "why": "Gegrillter Fisch liefert viel Eiweiß bei wenig Fett. Mit dem Gemüse bleibt das Gericht leicht und macht trotzdem satt.",
       "tags": [
         "Viel Eiweiß",
         "Gegrillt",
@@ -23,22 +23,22 @@
       "kcal_high": 560,
       "protein": "high",
       "order_tips": [
-        "Gemüse statt Bratkartoffeln",
-        "Olivenöl separat dazu",
+        "Öl separat bestellen",
         "Brotkorb lieber weglassen"
       ],
-      "order_phrase": "Il branzino alla griglia, per favore, con verdure al posto delle patate e l'olio a parte.",
-      "order_phrase_translation": "Den gegrillten Wolfsbarsch bitte, mit Gemüse statt Kartoffeln und dem Öl separat.",
+      "order_phrase": "Il branzino alla griglia, per favore, con l'olio a parte.",
+      "order_phrase_translation": "Den gegrillten Wolfsbarsch bitte, das Öl separat.",
       "watch_out": [],
       "certainty": "high",
       "certainty_reason": "Zubereitung steht auf der Karte: gegrillt, mit Gemüse.",
       "contains": [
         "fish"
-      ]
+      ],
+      "short_name": "Wolfsbarsch"
     },
     {
       "rank": 2,
-      "dish": "Minestrone",
+      "dish": "Gemüsesuppe",
       "original_name": "Minestrone di verdure",
       "price": 8.9,
       "fit_score": 84,
@@ -54,7 +54,7 @@
         "Ohne Parmesan obendrauf",
         "Dazu ein Salat statt Brot"
       ],
-      "order_phrase": "Una minestrone, per favore, senza parmigiano.",
+      "order_phrase": "Un minestrone, per favore, senza parmigiano.",
       "order_phrase_translation": "Eine Minestrone bitte, ohne Parmesan.",
       "watch_out": [
         "Sellerie",
@@ -65,7 +65,8 @@
       "contains": [
         "gluten",
         "celery"
-      ]
+      ],
+      "short_name": "Minestrone"
     },
     {
       "rank": 3,
@@ -96,7 +97,8 @@
         "poultry",
         "gluten",
         "mustard"
-      ]
+      ],
+      "short_name": "Hähnchensalat"
     }
   ],
   "avoid": [
@@ -128,8 +130,8 @@
     "Tiramisù",
     "Panna cotta"
   ],
-  "allergy_question": "",
-  "allergy_question_translation": "",
+  "allergy_question": "Ho un'allergia alla frutta a guscio. Ce n'è in questo piatto?",
+  "allergy_question_translation": "Ich habe eine Nussallergie. Sind Nüsse in diesem Gericht?",
   "tip": "In italienischen Restaurants sind Vorspeisen oft groß genug für ein leichtes Hauptgericht.",
   "document_type": "menu",
   "dish_fits": [
