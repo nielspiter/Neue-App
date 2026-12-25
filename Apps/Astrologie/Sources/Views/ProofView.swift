@@ -58,7 +58,7 @@ struct ProofView: View {
                     }
                     // Dieselbe Zeichnung wie auf „Heute“; ohne Ort gibt es keinen Horizont, dann genügen die Zahlen.
                     if let place, let birth {
-                        AngleDome(scene: AngleScene(proof: proof, place: place), year: DateText.year(birth))
+                        AngleDome(scene: AngleScene(proof: proof, place: place), year: DateText.year(birth), showsSigns: true)
                             .padding(.horizontal, -Ink.gutter)
                     }
                     VStack(alignment: .leading, spacing: 0) {

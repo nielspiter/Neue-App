@@ -154,16 +154,46 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertEqual(first.key, "moon.square.sun")
         XCTAssertLessThan(first.difference, -1.5)
         XCTAssertEqual(PatternView.dots(report, finding: first, birth: .demo).filter(\.isCounted).count, first.days)
-        XCTAssertEqual(PatternText.headline(first), "Stand der Mond quer, war dein Tag schwerer.")
-        XCTAssertEqual(PatternText.white(first), "Weiß: \(first.days) Tage, Mond quer (90°)")
-        XCTAssertEqual(PatternText.line(report, isOpen: true), "Mond quer: schwerere Tage")
-        XCTAssertFalse(PatternText.line(report, isOpen: false).contains("quer"), "Ohne Plus verrät die Zeile nichts")
+        XCTAssertEqual(PatternText.headline(first), "Stand der Mond im rechten Winkel, war dein Tag schwerer.")
+        XCTAssertEqual(PatternText.white(first), "Weiß: \(first.days) Tage, Mond im rechten Winkel (90°)")
+        XCTAssertEqual(PatternText.line(report, isOpen: true), "Schwerere Tage: Mond im rechten Winkel")
+        XCTAssertFalse(PatternText.line(report, isOpen: false).contains("Winkel"), "Ohne Plus verrät die Zeile nichts")
     }
 
     func testEqualFindingsStartWithTheSun() {
         func finding(_ key: String) -> PatternReport.Finding { PatternReport.Finding(key: key, days: 4, moodWith: 1.5, moodWithout: 3.8, chance: 0.002) }
         XCTAssertTrue(PatternReport.isStronger(finding("moon.square.sun"), finding("moon.square.jupiter")))
         XCTAssertFalse(PatternReport.isStronger(finding("moon.square.jupiter"), finding("moon.square.sun")))
+    }
+
+    // MARK: Vergleich
+
+    /// Zuerst drei Verbindungen: Ihre Linien enden an den gerechneten Stellen, die Nummern verdecken sich nicht.
+    func testComparisonShowsTheThreeClosestLinks() {
+        let me = NatalChart(birth: .demo), them = NatalChart(birth: .demoFriend)
+        let result = Synastry(me, them)
+        XCTAssertEqual(result.top.count, Synastry.shown)
+        func key(_ link: Aspect) -> String { "\(link.a.rawValue).\(link.b.rawValue)" }
+        XCTAssertEqual(Set(result.top.map(key)), Set(result.links.prefix(Synastry.shown).map(key)))
+        let center = CGPoint(x: 196.5, y: 134)
+        let layout = LinkLayout(links: result.top, mine: me, theirs: them, center: center, radius: 132)
+        XCTAssertEqual(layout.lines.count, Synastry.shown)
+        for (i, line) in layout.lines.enumerated() {
+            XCTAssertEqual(Double(hypot(line.mine.x - center.x, line.mine.y - center.y)), Double(layout.inner), accuracy: 0.01)
+            XCTAssertEqual(Double(hypot(line.theirs.x - center.x, line.theirs.y - center.y)), Double(layout.outer), accuracy: 0.01)
+            for other in layout.lines[(i + 1)...] {
+                XCTAssertGreaterThanOrEqual(hypot(line.mark.x - other.mark.x, line.mark.y - other.mark.y), 2 * LinkLayout.markRadius)
+            }
+        }
+    }
+
+    /// Das Abo heißt überall gleich, auch in den Texten des Kerns.
+    func testSubscriptionHasOneName() {
+        inEveryLanguage { language in
+            for (key, text) in AppRecipe.coreTexts { XCTAssertFalse(text.contains("Premium"), "\(language) \(key)") }
+            XCTAssertTrue(T("paywall.sub").contains("Aspekta Plus"), language)
+            XCTAssertTrue(T("core.onboarding.price.trial").contains("Aspekta Plus"), language)
+        }
     }
 
     // MARK: Aszendent an der Grenze

@@ -23,11 +23,11 @@ enum Ink {
 
     /// Himmel über dem Horizont, darunter die blasse Hälfte, dazwischen die Horizontlinie.
     static let sky = dynamic(0x1B2350, 0x232F75)
-    static let below = dynamic(0xE9EDF7, 0x15182A)
-    static let horizon = dynamic(0xC3CADF, 0x363C5C)
+    static let below = dynamic(0xD9E0F2, 0x1D2342)
+    static let horizon = dynamic(0x9CA8CC, 0x56608F)
     /// Auf dem Himmel: Schrift und Linien; leise.
     static let onSky = Color.white
-    static let skyMute = dynamic(0xB9C2E6, 0xC6CEF2)
+    static let skyMute = dynamic(0xCBD3F3, 0xD2D9F6)
 
     /// Geburt: als Punkt und Linie, als Schrift (dunkler, damit sie lesbar bleibt).
     static let birth = Color(hex: 0xF47B2B)
@@ -201,6 +201,26 @@ struct InkButton: View {
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(isEnabled ? Ink.midnight : Ink.disabledFill, in: Capsule())
             .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Zweitweg neben dem Hauptknopf: gleiche Höhe, leise Fläche.
+struct SoftButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).multilineTextAlignment(.center)
+                .font(InkFont.text(17, weight: .semibold))
+                .foregroundStyle(Ink.midnight)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(Ink.card, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

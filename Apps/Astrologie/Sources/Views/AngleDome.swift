@@ -164,6 +164,8 @@ struct AngleDome: View {
     let scene: AngleScene
     /// Jahr der Geburt für „Stand von 1992“.
     let year: String
+    /// Tierkreiszeichen am Rand: nur in der Rechnung, wo die Zahlen dazu stehen. Auf „Heute“ verlangten sie Vorwissen.
+    var showsSigns = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var picked: Sign?
 
@@ -188,12 +190,24 @@ struct AngleDome: View {
     /// Unter dem Horizont, auf der Seite des orangen Punkts.
     private var caption: some View {
         let trailing = cos(scene.birthTurn * .pi / 180) >= 0
-        return VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
+        return HStack(alignment: .top, spacing: 12) {
+            if trailing { horizonLabel }
+            birthLabel(trailing: trailing).frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
+            if !trailing { horizonLabel }
+        }
+        .padding(.horizontal, Ink.gutter)
+    }
+
+    /// Benennt die Waagrechte; unter der ganzen Scheibe stünde das Wort an der falschen Stelle.
+    @ViewBuilder private var horizonLabel: some View {
+        if !scene.needsWholeDisc { Text(T("dome.horizon")).font(InkFont.small()).foregroundStyle(Ink.mute) }
+    }
+
+    private func birthLabel(trailing: Bool) -> some View {
+        VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
             Text(T("your.\(scene.natal.rawValue)")).font(InkFont.text(15, weight: .semibold)).foregroundStyle(Ink.birthText)
             Text(T("dome.year", year)).font(InkFont.small()).foregroundStyle(Ink.mute)
         }
-        .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
-        .padding(.horizontal, Ink.gutter)
     }
 
     private var spoken: String {
@@ -203,7 +217,7 @@ struct AngleDome: View {
     }
 
     private func pick(_ location: CGPoint, _ layout: DomeLayout) {
-        guard !big else { return }
+        guard !big, showsSigns else { return }
         let near = layout.signs.map { (sign: $0.sign, distance: hypot($0.point.x - location.x, $0.point.y - location.y)) }.min { $0.distance < $1.distance }
         guard let near, near.distance < 28 else { picked = nil; return }
         picked = picked == near.sign ? nil : near.sign
@@ -217,7 +231,7 @@ struct AngleDome: View {
             context.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(Ink.below))
         }
         context.fill(HalfDisc.path(center: c, radius: r), with: .color(Ink.sky))
-        if !big { drawZodiac(context, layout) }
+        if !big, showsSigns { drawZodiac(context, layout) }
         context.stroke(line(CGPoint(x: 0, y: c.y), CGPoint(x: layout.size.width, y: c.y)), with: .color(Ink.horizon), lineWidth: 1.5)
 
         // Bogen des Winkels, dann die beiden Linien.
@@ -257,7 +271,7 @@ struct AngleDome: View {
                 $0.move(to: DomeLayout.point(layout.center, layout.radius, turn))
                 $0.addLine(to: DomeLayout.point(layout.center, layout.radius * 0.88, turn))
             }
-            context.stroke(tick, with: .color(isUp ? Ink.skyMute.opacity(0.55) : Ink.horizon), lineWidth: 1)
+            context.stroke(tick, with: .color(isUp ? Ink.skyMute.opacity(0.7) : Ink.horizon), lineWidth: 1)
         }
         for item in layout.signs {
             GlyphData.draw(GlyphData.signs[item.sign] ?? "", in: context, at: item.point, size: 14 * layout.scale,
@@ -275,14 +289,20 @@ struct AngleDome: View {
         let nameSpot = big && scene.transiting == .moon ? nil : layout.nameSpot(nameBox)
         if let nameSpot { context.draw(name.foregroundColor(tone(nameSpot)), at: CGPoint(x: nameSpot.midX, y: nameSpot.midY)) }
 
-        let number = text("\(Int(scene.angle.rounded()))°", .system(size: InkFont.scaled(30), weight: .medium)).tracking(-0.6)
-        let word = text(T("word.\(scene.kind)" + (big ? ".short" : "")), InkFont.text(big ? 17 : 15))
-        let a = context.resolve(number).measure(in: limit), b = context.resolve(word).measure(in: limit)
-        let both = CGSize(width: max(a.width, b.width), height: a.height + b.height - 2)
-        if let spot = layout.numberSpot(both, name: nameSpot) {
-            context.draw(number.foregroundColor(tone(spot)), at: CGPoint(x: spot.midX, y: spot.minY + a.height / 2))
-            context.draw(word.foregroundColor(tone(spot)), at: CGPoint(x: spot.midX, y: spot.maxY - b.height / 2))
-        } else if let spot = layout.numberSpot(a, name: nameSpot) {
+        // Zuerst das Alltagswort, darunter klein die Zahl. Passt es nicht frei hin, wird das Wort kleiner, zuletzt bleibt die Zahl.
+        let number = text("\(Int(scene.angle.rounded()))°", InkFont.text(15))
+        let a = context.resolve(number).measure(in: limit)
+        let choices: [(key: String, size: CGFloat)] = big ? [(".short", 17), (".short", 15)] : [("", 20), ("", 17), ("", 15), (".short", 15)]
+        for choice in choices {
+            let word = text(T("word.\(scene.kind)" + choice.key), InkFont.text(choice.size, weight: .semibold))
+            let b = context.resolve(word).measure(in: limit)
+            let both = CGSize(width: max(a.width, b.width), height: a.height + b.height)
+            guard let spot = layout.numberSpot(both, name: nameSpot) else { continue }
+            context.draw(word.foregroundColor(tone(spot)), at: CGPoint(x: spot.midX, y: spot.minY + b.height / 2))
+            context.draw(number.foregroundColor(tone(spot)), at: CGPoint(x: spot.midX, y: spot.maxY - a.height / 2))
+            return
+        }
+        if let spot = layout.numberSpot(a, name: nameSpot) {
             context.draw(number.foregroundColor(tone(spot)), at: CGPoint(x: spot.midX, y: spot.midY))
         }
     }

@@ -103,10 +103,7 @@ struct SkyScreen: View {
                     if showsBelow { ForEach(below) { row($0, sight: nil) } }
                 }
                 InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 12)
-                InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }
-                    .frame(maxWidth: .infinity)
-                locationProblem
-                facts(place, now: now).padding(.top, 14)
+                facts(place, now: now).padding(.top, 28)
             }
             .padding(.horizontal, Ink.gutter)
             .padding(.bottom, 24)
@@ -149,7 +146,10 @@ struct SkyScreen: View {
             ForEach([Planet.sun, Planet.moon], id: \.self) { body in
                 Text(SkyText.pass(body, at: now, place: place)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
             }
+            // Der Standort steht bei dem Ort, für den der Himmel gerade gilt, nicht eng über der Menüleiste.
             if let note = place.note { Text(note).font(InkFont.small()).foregroundStyle(Ink.mute) }
+            InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }
+            locationProblem
             Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
             Text(T("sky.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
         }

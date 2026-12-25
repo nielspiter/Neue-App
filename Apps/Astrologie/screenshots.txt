@@ -37,6 +37,8 @@
 09-himmel-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 11-profil-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 03-tag-eintragen-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+10-vergleich-alle -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES -shotAllLinks YES
+10-vergleich-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-vergleich-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 02-rechnung-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-tag-eintragen-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

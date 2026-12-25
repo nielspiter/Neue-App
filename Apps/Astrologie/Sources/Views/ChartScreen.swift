@@ -54,7 +54,7 @@ struct ChartScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Ink.gutter)
-        BirthWheel(chart: chart, selected: $selected).padding(.top, 14)
+        BirthWheel(chart: chart, showsAll: showAll, selected: $selected).padding(.top, 14)
         VStack(alignment: .leading, spacing: 0) {
             meaning(chart).padding(.bottom, 8)
             BigThree(chart: chart, birth: birth)
@@ -76,7 +76,7 @@ struct ChartScreen: View {
                 Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected))))
                     .font(InkFont.text(15)).foregroundStyle(Ink.ink)
             } else {
-                Text(T(chart.ascendant == nil ? "chart.wheel.hint.notime" : "chart.wheel.hint"))
+                Text(T("chart.wheel.hint"))
                     .font(InkFont.small()).foregroundStyle(Ink.mute)
             }
         }
@@ -358,6 +358,15 @@ struct Synastry {
     }
 
     var groups: [Group] {
+        Self.groups(links)
+    }
+
+    /// Wie viele Verbindungen zuerst zu sehen sind.
+    static let shown = 3
+    /// Die engsten Verbindungen in der Reihenfolge, in der sie unter der Zeichnung stehen: Platz 0 trägt dort die 1.
+    var top: [Aspect] { Self.groups(Array(links.prefix(Self.shown))).flatMap(\.links) }
+
+    static func groups(_ links: [Aspect]) -> [Group] {
         var order: [AspectKind] = []
         for link in links where !order.contains(link.kind) { order.append(link.kind) }
         return order.map { kind in Group(kind: kind, links: links.filter { $0.kind == kind }) }
@@ -375,7 +384,8 @@ struct Synastry {
     }
 }
 
-/// Ergebnis eines Vergleichs: gemeinsamer Kreis, Sonne/Mond/Aszendent der Person und die stärksten Verbindungen mit Satz.
+/// Ergebnis eines Vergleichs: die drei engsten Verbindungen als Zeichnung mit Satz. Einen Tipp tiefer: ganzer Kreis, Sonne/Mond/Aszendent
+/// der Person und alle übrigen Verbindungen.
 struct CompareDetail: View {
     let mine: BirthData
     let companion: Companion
@@ -384,6 +394,8 @@ struct CompareDetail: View {
     @State private var selected: Planet?
     @State private var confirmDelete = false
     @State private var isGone = false
+    @State private var showsAll = UserDefaults.standard.bool(forKey: "shotAllLinks")
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -392,34 +404,12 @@ struct CompareDetail: View {
                 let result = Synastry(me, them)
                 VStack(alignment: .leading, spacing: 20) {
                     Headline(text: T(result.key, companion.displayName))
-                    VStack(spacing: 8) {
-                        BirthWheel(chart: me, other: them, selected: $selected)
-                            // Die Scheibe reicht bis an den Rand, der Text nicht.
-                            .padding(.horizontal, -Ink.gutter)
-                        Text(T("compare.rings", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute)
-                            .frame(maxWidth: .infinity)
-                    }
-                    BigThree(chart: them, birth: theirBirth)
-                    if !theirBirth.timeKnown { Text(T("compare.notime", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute) }
-                    ForEach(result.groups) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                // Erst, was es im Alltag heißt, dann das Fachwort.
-                                Text(T("compare.kind.\(group.kind)")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(TransitText.term(group.kind)).font(InkFont.small()).foregroundStyle(Ink.mute)
-                            }
-                            ForEach(Array(group.links.enumerated()), id: \.offset) { _, link in
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(Synastry.topics(link)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
-                                    Text(T("compare.pair", TransitText.body(link.a), TransitText.body(link.b), companion.displayName))
-                                        .font(InkFont.small()).foregroundStyle(Ink.mute)
-                                }
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                    }
+                    LinkDisc(links: result.top, mine: me, theirs: them, name: companion.displayName)
+                        .padding(.horizontal, -Ink.gutter)
+                    linkList(Synastry.groups(result.top), isNumbered: true)
+                    Text(T("compare.limit")).font(InkFont.small()).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
+                    allLinksToggle
+                    if showsAll { everything(result, me: me, them: them, theirBirth: theirBirth) }
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Text(T("compare.delete")).font(InkFont.text(15)).foregroundStyle(.red).frame(minHeight: 44).contentShape(Rectangle())
                     }
@@ -442,5 +432,74 @@ struct CompareDetail: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
+    }
+
+    // MARK: Teile
+
+    private var allLinksToggle: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            Button {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsAll.toggle() }
+            } label: {
+                HStack {
+                    Text(T("compare.all")).font(InkFont.text(17)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    RowArrow(systemImage: showsAll ? "chevron.up" : "chevron.down")
+                }
+                .frame(minHeight: 54)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Hairline()
+        }
+    }
+
+    /// Der ganze Kreis beider Menschen und die Verbindungen, die oben fehlen.
+    private func everything(_ result: Synastry, me: NatalChart, them: NatalChart, theirBirth: BirthData) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            linkList(Synastry.groups(Array(result.links.dropFirst(Synastry.shown))), isNumbered: false)
+            VStack(spacing: 8) {
+                BirthWheel(chart: me, other: them, selected: $selected)
+                    // Die Scheibe reicht bis an den Rand, der Text nicht.
+                    .padding(.horizontal, -Ink.gutter)
+                Text(T("compare.rings", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    .frame(maxWidth: .infinity)
+            }
+            BigThree(chart: them, birth: theirBirth)
+            if !theirBirth.timeKnown { Text(T("compare.notime", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+        }
+    }
+
+    /// Verbindungen nach Art: erst, was es im Alltag heißt, dann das Fachwort. Die Nummern stehen auch in der Zeichnung.
+    private func linkList(_ groups: [Synastry.Group], isNumbered: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(Array(groups.enumerated()), id: \.element.id) { place, group in
+                let before = groups.prefix(place).reduce(0) { $0 + $1.links.count }
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("compare.kind.\(group.kind)")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                        Text(TransitText.term(group.kind)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(group.links.enumerated()), id: \.offset) { i, link in
+                        linkRow(link, number: isNumbered ? before + i + 1 : nil)
+                    }
+                }
+            }
+        }
+    }
+
+    private func linkRow(_ link: Aspect, number: Int?) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            if let number { NumberMark(number: number) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Synastry.topics(link)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                Text(T("compare.pair", TransitText.body(link.a), TransitText.body(link.b), companion.displayName))
+                    .font(InkFont.small()).foregroundStyle(Ink.mute)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }

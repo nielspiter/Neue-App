@@ -64,16 +64,24 @@ struct AspektaPaywall: View {
         }
     }
 
-    /// Große Schrift: Überschrift, Preise und Knopf zuerst, alles rollt.
+    /// Große Schrift: Nutzen, Preise und Knopf zuerst, alles rollt.
     private func bigPage(_ plans: [AspektaPlan], _ selected: AspektaPlan?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            head
+            // Ein Satz Nutzen statt der Frage, sonst rutscht der Knopf aus dem ersten Bild.
+            HStack(alignment: .top, spacing: 12) {
+                Text(T("paywall.sub")).font(InkFont.title(20)).foregroundStyle(Ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                closeButton
+            }
+            .padding(.horizontal, Ink.gutter)
+            .padding(.top, 8)
             VStack(alignment: .leading, spacing: 0) {
                 planList(plans, selected).padding(.top, 8)
                 charge(selected).padding(.top, 14)
                 buyButton(selected).padding(.top, 16)
-                promise.padding(.top, 24)
-                more.padding(.top, 12)
+                more.padding(.top, 24)
             }
             .padding(.horizontal, Ink.gutter)
             example(120).padding(.top, 20)
@@ -85,10 +93,14 @@ struct AspektaPaywall: View {
     private var head: some View {
         HStack(alignment: .top, spacing: 12) {
             Headline(text: T("paywall.headline"))
-            RoundButton(systemImage: "xmark", label: CoreText.current("common.close"), action: onClose)
+            closeButton
         }
         .padding(.horizontal, Ink.gutter)
         .padding(.top, 8)
+    }
+
+    private var closeButton: some View {
+        RoundButton(systemImage: "xmark", label: CoreText.current("common.close"), action: onClose)
     }
 
     private func example(_ radius: CGFloat) -> some View {

@@ -96,7 +96,7 @@ struct PanoramaLayout {
     /// Höhenlinien mit Zahl am rechten Rand.
     var altitudes: [Double] { [15, 30, 45, 60, 75].filter { y($0) > 14 } }
 
-    static func radius(_ body: Planet) -> CGFloat { body == .moon ? 28 : (body == .sun ? 14 : 5) }
+    static func radius(_ body: Planet) -> CGFloat { body == .moon ? 28 : (body == .sun ? 14 : 7) }
 
     /// Namen neben die Körper, ohne Überdeckung. Was mit bloßem Auge zu sehen ist, kommt zuerst dran; findet ein Name keinen Platz, steht
     /// er nur in der Liste darunter.
@@ -168,7 +168,7 @@ struct SkyPanorama: View {
         for altitude in layout.altitudes {
             let y = layout.y(altitude)
             context.stroke(Path { $0.move(to: CGPoint(x: 0, y: y)); $0.addLine(to: CGPoint(x: size.width - 56, y: y)) },
-                           with: .color(Ink.skyMute.opacity(0.24)), lineWidth: 1)
+                           with: .color(Ink.skyMute.opacity(0.45)), lineWidth: 1)
             context.draw(FitText.line("\(Int(altitude))°", in: context, size: 13, weight: .regular, width: 34, color: Ink.skyMute),
                          at: CGPoint(x: size.width - Ink.gutter, y: y), anchor: .trailing)
         }
@@ -194,7 +194,7 @@ struct SkyPanorama: View {
                     context.fill(circle, with: .color(Ink.onSky))
                 } else {
                     context.fill(circle, with: .color(Ink.sky))
-                    context.stroke(circle, with: .color(Ink.skyMute), lineWidth: 1.6)
+                    context.stroke(circle, with: .color(Ink.skyMute), lineWidth: 2)
                 }
             }
         }

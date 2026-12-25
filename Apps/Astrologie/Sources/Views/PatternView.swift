@@ -72,11 +72,17 @@ struct PatternView: View {
                 Hairline()
                 Button { shown = i } label: {
                     HStack {
-                        Text(T("pattern.other", PatternText.subject(report.findings[i].key))).font(InkFont.text(17)).foregroundStyle(Ink.ink)
-                            .multilineTextAlignment(.leading)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("pattern.other", PatternText.result(report.findings[i]))).font(InkFont.small()).foregroundStyle(Ink.mute)
+                            // Der ganze Satz: Er nennt die andere Geburtsstelle, sonst klänge es wie der Fund oben.
+                            Text(TransitText.label(key: report.findings[i].key)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         RowArrow()
                     }
+                    .padding(.vertical, 8)
                     .frame(minHeight: 54)
                     .contentShape(Rectangle())
                 }
@@ -120,28 +126,31 @@ enum PatternText {
     /// „Noch 1 Tag …“ oder „Noch 5 Tage …“.
     static func wait(_ days: Int) -> String { days == 1 ? T("pattern.wait.one") : T("pattern.wait", days) }
 
-    /// Zeile im Tagebuch: „Mond quer: schwerere Tage“.
+    /// Zeile im Tagebuch: „Schwerere Tage: Mond im rechten Winkel“. Zuerst das Ergebnis.
     static func line(_ report: PatternReport, isOpen: Bool) -> String {
         guard report.isReady else { return wait(max(PatternReport.minimumDays - report.days, 0)) }
         guard isOpen else { return T("pattern.locked", report.checkedDays) }
         guard let first = report.findings.first else { return T("pattern.none.title") }
-        return T("pattern.line", subject(first.key), T(first.difference < 0 ? "pattern.heavier" : "pattern.lighter"))
+        return T("pattern.line", result(first).firstUpper, subject(first.key))
     }
 
-    /// „Mond quer“, „Überwiegend günstige Winkel“.
+    /// „schwerere Tage“ oder „hellere Tage“.
+    static func result(_ finding: PatternReport.Finding) -> String { T(finding.difference < 0 ? "pattern.heavier" : "pattern.lighter") }
+
+    /// „Mond im rechten Winkel“, „Überwiegend günstige Winkel“.
     static func subject(_ key: String) -> String {
         guard let p = TransitText.parts(key) else { return TransitText.label(key: key) }
         return T("pattern.subject", TransitText.body(p.transiting), T("word.\(p.kind).short"))
     }
 
-    /// „Stand der Mond quer, war dein Tag schwerer.“
+    /// „Stand der Mond im rechten Winkel, war dein Tag schwerer.“
     static func headline(_ finding: PatternReport.Finding) -> String {
         let result = T(finding.difference < 0 ? "pattern.result.down" : "pattern.result.up")
         guard let p = TransitText.parts(finding.key) else { return T("pattern.when.\(finding.key)") + " " + result }
         return T("pattern.when.\(p.kind)", T("the.\(p.transiting.rawValue)")) + " " + result
     }
 
-    /// „Weiß: 4 Tage, Mond quer (90°)“.
+    /// „Weiß: 4 Tage, Mond im rechten Winkel (90°)“.
     static func white(_ finding: PatternReport.Finding) -> String {
         guard let p = TransitText.parts(finding.key) else { return T("pattern.white.tone", finding.days, subject(finding.key)) }
         return T("pattern.white", finding.days, subject(finding.key), Int(p.kind.rawValue))

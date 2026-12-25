@@ -71,6 +71,15 @@ enum AppRecipe {
     /// Eigene Wortlaute für Texte des Kerns.
     static var coreTexts: [String: String] {
         [
+            // Das Abo heißt überall wie im App Store: „Aspekta Plus“.
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.trial": T("core.onboarding.price.trial"),
+            "onboarding.price.free": T("core.onboarding.price.free"),
+            "paywall.pending.message": T("core.paywall.pending.message"),
+            "settings.premiumActive": T("core.settings.premiumActive"),
+            "settings.getPremium": T("core.settings.getPremium"),
+            "settings.getPremium.card": T("core.settings.getPremium.card"),
+            "settings.cancel.help": T("core.settings.cancel.help"),
             "consent.title": T("core.consent.title"),
             "consent.send.title": T("core.consent.send.title"),
             "consent.send.detail": T("core.consent.send.detail"),

@@ -89,10 +89,14 @@ struct TodayView: View {
         }
         VStack(alignment: .leading, spacing: 0) {
             reason(reading, natal: natal)
-            hints(reading).padding(.top, big ? 8 : 4)
-            InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto).padding(.top, big ? 20 : 2)
-            InkLink(title: T("today.diary.text"), action: onText).frame(maxWidth: .infinity).padding(.top, 2)
-            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 20)
+            // Große Schrift: Der Hauptknopf steht vor Rechnung und Tipps, damit er im ersten Bild liegt.
+            if big {
+                entryButtons.padding(.top, 8)
+                proofRow(reading, natal: natal).padding(.top, 20)
+            }
+            hints(reading).padding(.top, big ? 8 : 0)
+            if !big { entryButtons.padding(.top, 2) }
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
             transits(reading, natal: natal).padding(.top, 16)
             share(reading, now: now, place: place).padding(.top, 8)
             // Für welchen Ort der Horizont im Bild gilt, solange es nicht der eigene Standort ist.
@@ -112,7 +116,13 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                        // Erst das Thema im Alltagswort, dann woher es kommt, klein der Fachbegriff.
+                        if let lead = reading.lead {
+                            Text(T("today.topic", T("topic.\(lead.natal.rawValue)"))).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                            Text(TransitText.plain(lead)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                        } else {
+                            Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                        }
                         if let lead = reading.lead, !big {
                             Text(TransitText.fine(lead, timeKnown: birth?.timeKnown == true))
                                 .font(InkFont.small()).foregroundStyle(Ink.mute)
@@ -124,7 +134,20 @@ struct TodayView: View {
                     if reading.lead != nil, !big { RowArrow() }
                 }
                 .padding(.vertical, 12)
-                if big, reading.lead != nil {
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(reading.lead == nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(reading.lead == nil ? "" : T("proof.open"))
+    }
+
+    /// Große Schrift: eigene Zeile zur Rechnung.
+    @ViewBuilder private func proofRow(_ reading: DailyReading, natal: [Planet: EclipticPosition]) -> some View {
+        if let lead = reading.lead {
+            Button { show(lead, natal: natal, reference: reading.reference) } label: {
+                VStack(spacing: 0) {
                     Hairline()
                     HStack {
                         Text(T("proof.title")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
@@ -134,13 +157,26 @@ struct TodayView: View {
                     .frame(minHeight: 54)
                     Hairline()
                 }
+                .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
-        .disabled(reading.lead == nil)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(reading.lead == nil ? "" : T("proof.open"))
+    }
+
+    // MARK: Tag eintragen
+
+    /// Foto oder nur Text nebeneinander; sind die Wörter zu lang, untereinander.
+    private var entryButtons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto)
+                SoftButton(title: T("today.diary.text"), action: onText).fixedSize(horizontal: true, vertical: false)
+            }
+            VStack(spacing: 10) {
+                InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto)
+                SoftButton(title: T("today.diary.text"), action: onText)
+            }
+        }
     }
 
     // MARK: Tun und Lassen
@@ -169,7 +205,7 @@ struct TodayView: View {
                 .padding(.top, big ? 0 : 6)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(hints.prefix(showAllHints ? 3 : 2)) { hint in hintLine(hint) }
+                ForEach(hints.prefix(showAllHints ? 3 : 1)) { hint in hintLine(hint) }
             }
         }
         .padding(.vertical, 6)
@@ -191,7 +227,7 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 5)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Zwei kurze Tipps stehen eng untereinander: Die Tippfläche reicht über die Zeile hinaus.
+            // Kurze Tipps stehen eng untereinander: Die Tippfläche reicht über die Zeile hinaus.
             .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(.plain)

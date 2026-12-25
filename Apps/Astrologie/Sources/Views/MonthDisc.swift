@@ -102,7 +102,7 @@ struct MonthDisc: View {
         func line(_ a: CGPoint, _ b: CGPoint) -> Path { Path { $0.move(to: a); $0.addLine(to: b) } }
 
         context.fill(circle(c, r), with: .color(Ink.sky))
-        for (mood, strength) in [(1.0, 0.34), (3.0, 0.16), (5.0, 0.34)] {
+        for (mood, strength) in [(1.0, 0.5), (3.0, 0.28), (5.0, 0.5)] {
             context.stroke(circle(c, r * MonthLayout.ring(mood)), with: .color(Ink.skyMute.opacity(strength)), lineWidth: 1)
         }
 
@@ -120,13 +120,19 @@ struct MonthDisc: View {
             }
         }
 
+        if let kind, radius > 120, kind != .conjunction {
+            // Innerhalb des innersten Rings liegen keine Tage: Hier steht der Winkel direkt an der Zeichnung.
+            let at = DomeLayout.point(c, r * 0.2, 90 - kind.rawValue / 2)
+            context.draw(FitText.line("\(Int(kind.rawValue))°", in: context, size: 13, width: r * 0.2, color: Ink.onSky), at: at)
+        }
+
         for i in layout.photos {
             context.stroke(line(layout.points[i], DomeLayout.point(c, r + 10 * s, 90 + dots[i].turn)), with: .color(Ink.onSky), lineWidth: 1.5)
         }
         // Zuerst die übrigen Tage, darüber die gezählten mit dunklem Rand.
         for i in dots.indices where !dots[i].isCounted {
             let size = CGFloat(2 + dots[i].mood * 0.9) * s * (radius > 120 ? 1 : 0.8)
-            context.fill(circle(layout.points[i], size), with: .color(hasCounted ? Ink.skyMute.opacity(0.62) : Ink.onSky))
+            context.fill(circle(layout.points[i], size), with: .color(hasCounted ? Ink.skyMute.opacity(0.7) : Ink.onSky))
         }
         for i in dots.indices where dots[i].isCounted {
             context.fill(circle(layout.points[i], layout.countedRadius + 2.5), with: .color(Ink.sky))
