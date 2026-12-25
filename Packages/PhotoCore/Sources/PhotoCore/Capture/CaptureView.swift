@@ -49,6 +49,11 @@ struct CaptureView: View {
     @State private var loadFailed = false
     @State private var showsReference = true
     @State private var wantsMoreShots = false
+    /// Zusatzoptionen (Textzusatz, Blitz, Vorlage, weitere Fotos) sind aufgeklappt.
+    @State private var showsOptions = false
+    /// Höhe der Flächen über und unter dem Sucher. Rahmen, Wasserwaage und Hinweise stehen in dem freien Bereich dazwischen.
+    @State private var topInset: CGFloat = 0
+    @State private var bottomInset: CGFloat = 0
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -90,29 +95,25 @@ struct CaptureView: View {
                     .accessibilityHidden(true)
             }
             frameOverlay
-            if showsLevel { LevelGuide() }
+                .padding(.top, topInset)
+                .padding(.bottom, bottomInset)
+            if showsLevel {
+                LevelGuide()
+                    .padding(.top, topInset)
+                    .padding(.bottom, bottomInset)
+            }
             VStack(spacing: 0) {
                 topBar
-                if currentReference != nil {
-                    HStack {
-                        Spacer()
-                        Button {
-                            Haptics.tick()
-                            withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
-                        } label: {
-                            Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
-                                  systemImage: "square.on.square.dashed")
-                                .font(.footnote.weight(.semibold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(Self.scrim, in: Capsule())
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                }
-                Spacer()
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity)
+                    .background { Self.scrim.ignoresSafeArea(edges: .top) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topInset = $0 }
+                Spacer(minLength: 0)
                 bottomControls
+                    .padding(.top, 14)
+                    .frame(maxWidth: .infinity)
+                    .background { Self.scrim.ignoresSafeArea(edges: .bottom) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomInset = $0 }
             }
             if flashScreen {
                 Color.white.ignoresSafeArea().transition(.opacity)
@@ -128,6 +129,10 @@ struct CaptureView: View {
             camera.wantsFront = startsWithFrontCamera
             camera.wantsDepth = measuresDepth
             camera.start()
+            // Ein schon geschriebener Zusatz (z. B. nach „Neues Foto") bleibt sichtbar, statt unbemerkt mitzugehen.
+            if !userDescription.isEmpty { showsOptions = true }
+            // Nur für Bildschirmfotos: `-shotCameraOptions YES` zeigt die Kamera mit offenen Optionen.
+            if UserDefaults.standard.bool(forKey: "shotCameraOptions") { showsOptions = true }
         }
         .onDisappear { camera.stop() }
         .task {
@@ -187,14 +192,23 @@ struct CaptureView: View {
                         .onEnded { camera.zoom(scale: $0, ended: true) }
                 )
         case .denied:
-            VStack(spacing: 14) {
+            cameraMessage {
                 Image(systemName: "camera.fill").font(.system(size: 40))
                 Text(L("capture.denied")).multilineTextAlignment(.center)
-                Button(L("capture.openSettings")) {
+                // Weiß auf dunkel: Der Knopf der App nimmt deren Farbe, und eine schwarze wäre hier unsichtbar.
+                Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text(L("capture.openSettings"))
+                        .font(theme.font(.headline, weight: .semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: 260, minHeight: 50)
+                        .background(Self.control, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.secondary)
-                .frame(maxWidth: 260)
+                .buttonStyle(.plain)
                 // Ohne Kamera bleibt ein anderer Weg erreichbar (Leitfaden A6).
                 if let alternateEntry {
                     Button(alternateEntry.title) { alternateEntry.action() }
@@ -202,9 +216,8 @@ struct CaptureView: View {
                         .frame(maxWidth: 260)
                 }
             }
-            .padding(32)
         case .unavailable:
-            VStack(spacing: 12) {
+            cameraMessage {
                 Image(systemName: "photo.on.rectangle").font(.system(size: 40))
                 Text(L("capture.unavailable")).multilineTextAlignment(.center)
                 if let alternateEntry {
@@ -213,19 +226,33 @@ struct CaptureView: View {
                         .frame(maxWidth: 260)
                 }
             }
-            .padding(32)
         case .unknown:
             // Mit Wasserwaage sitzt der Lade-Kreisel tiefer, damit er die Linie in der Bildmitte nicht überdeckt.
             ProgressView().tint(.white).offset(y: showsLevel ? 110 : 0)
+                .padding(.top, topInset)
+                .padding(.bottom, bottomInset)
         }
+    }
+
+    /// Hinweis ohne Kamerabild (keine Erlaubnis, keine Kamera) im freien Bereich; bei großer Schrift scrollbar.
+    private func cameraMessage<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let message = VStack(spacing: 14) { content() }.padding(.horizontal, 32).padding(.vertical, 16)
+        return ViewThatFits(in: .vertical) {
+            message
+            ScrollView(.vertical) { message }
+        }
+        .padding(.top, topInset)
+        .padding(.bottom, bottomInset)
     }
 
     private var frameOverlay: some View {
         GeometryReader { proxy in
             let style = theme.layout.captureFrame
-            let width = min(proxy.size.width - 64, proxy.size.height * 0.5)
-            let height = style == .portrait ? min(width * 4 / 3, proxy.size.height * 0.52) : width
-            let frameWidth = style == .portrait ? height * 3 / 4 : width
+            // Der Bereich reicht genau von der oberen bis zur unteren Fläche: Nichts liegt über dem Rahmen.
+            let space = max(proxy.size.height - 32, 0)
+            let width = max(min(proxy.size.width - 64, 560), 0)
+            let height = min(style == .portrait ? width * 4 / 3 : width, space)
+            let frameWidth = style == .portrait ? height * 3 / 4 : height
             Group {
                 switch style {
                 case .corners, .portrait:
@@ -239,7 +266,7 @@ struct CaptureView: View {
                 }
             }
             .frame(width: frameWidth, height: height)
-            .position(x: proxy.size.width / 2, y: proxy.size.height * 0.44)
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .allowsHitTesting(false)
         .opacity(camera.status == .ready ? 1 : 0)
@@ -582,48 +609,181 @@ struct CaptureView: View {
         .padding(.horizontal, 8)
     }
 
+    /// Obere Fläche: Schließen, Titel, ein Knopf für Zusatzoptionen, darunter ein kurzer Hinweis.
     private var topBar: some View {
-        VStack(spacing: 12) {
-            HStack {
+        VStack(spacing: 4) {
+            HStack(spacing: 8) {
                 circleButton("xmark", label: L("common.close"), action: onClose)
-                Spacer()
-                if let freeScansLeft {
-                    Text(L("capture.freeLeft", freeScansLeft))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Self.scrim, in: Capsule())
+                if dynamicTypeSize.isAccessibilitySize {
+                    Spacer()
+                } else {
+                    heading.frame(maxWidth: .infinity)
                 }
-                Spacer()
-                circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash.fill", label: L("capture.flash")) {
-                    camera.flashOn.toggle()
-                }
-                .opacity(camera.status == .ready && !camera.isFront ? 1 : 0)
+                optionsButton
             }
-            Text(currentExtra?.title ?? title)
-                .font(theme.font(.headline, weight: .semibold))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(Self.scrim, in: Capsule())
-            if loadFailed {
-                hint(L("capture.loadFailed"))
-            } else if let extra = currentExtra {
-                hint(extra.hint)
-            } else if !tips.isEmpty {
-                hint(tips[tipIndex])
-                    .id(tipIndex)
-                    .transition(.opacity)
+            if dynamicTypeSize.isAccessibilitySize {
+                // Sehr große Schrift: Titel und Hinweis in voller Breite, notfalls scrollbar, damit der Sucher frei bleibt.
+                ViewThatFits(in: .vertical) {
+                    headingAndTip
+                    ScrollView(.vertical) { headingAndTip }
+                }
+                .frame(maxHeight: 140)
+            } else {
+                tipLine
             }
             if theme.layout.privacyLine == .belowTitle, shots.isEmpty { privacyLine }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    private var headingAndTip: some View {
+        VStack(spacing: 4) {
+            heading
+            tipLine
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var heading: some View {
+        VStack(spacing: 2) {
+            Text(currentExtra?.title ?? title)
+                .font(theme.font(.headline, weight: .semibold))
+                .foregroundStyle(.white)
+            if let freeScansLeft {
+                Text(L("capture.freeLeft", freeScansLeft))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Self.quietText)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var tipLine: some View {
+        if loadFailed {
+            hint(L("capture.loadFailed"))
+        } else if let extra = currentExtra {
+            hint(extra.hint)
+        } else if !tips.isEmpty {
+            // Platz für den längsten Tipp freihalten: Der Sucher springt nicht, wenn der Tipp wechselt.
+            ZStack {
+                ForEach(tips.indices, id: \.self) { index in
+                    hint(tips[index]).hidden()
+                }
+                hint(tips[tipIndex])
+                    .id(tipIndex)
+                    // Erst geht der alte Tipp, dann kommt der neue: Nie stehen zwei Sätze übereinander.
+                    .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.25).delay(0.25)),
+                                            removal: .opacity.animation(.easeOut(duration: 0.2))))
+            }
+        }
+    }
+
+    // MARK: Zusatzoptionen
+
+    private var canFlash: Bool { camera.status == .ready && !camera.isFront }
+    private var canAddDescription: Bool { shots.isEmpty && descriptionPrompt != nil }
+    private var canChooseMoreShots: Bool { shots.isEmpty && analyzesAfterFirstShot && !extraShots.isEmpty }
+    /// Mehr als nur der Blitz: Dann stehen alle Optionen hinter einem Knopf.
+    private var hasOptions: Bool { canAddDescription || canChooseMoreShots || currentReference != nil }
+    /// Eine Option ist eingeschaltet oder ausgefüllt; der Knopf zeigt das auch zugeklappt mit einem Punkt.
+    private var hasActiveOption: Bool {
+        (canFlash && camera.flashOn) || (canChooseMoreShots && wantsMoreShots) || (canAddDescription && !userDescription.isEmpty)
+    }
+
+    @ViewBuilder
+    private var optionsButton: some View {
+        if hasOptions {
+            circleButton("slider.horizontal.3", label: L("capture.options")) {
+                Haptics.tick()
+                descriptionFocused = false
+                withAnimation(.easeInOut(duration: 0.2)) { showsOptions.toggle() }
+            }
+            .overlay(alignment: .topTrailing) {
+                if hasActiveOption {
+                    Circle().fill(.white).frame(width: 8, height: 8).padding(4).allowsHitTesting(false)
+                }
+            }
+            .accessibilityAddTraits(showsOptions ? .isSelected : [])
+        } else if canFlash {
+            circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash.fill", label: L("capture.flash")) {
+                camera.flashOn.toggle()
+            }
+            .accessibilityAddTraits(camera.flashOn ? .isSelected : [])
+        } else {
+            // Platzhalter, damit der Titel in der Mitte bleibt.
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+        }
+    }
+
+    /// Aufgeklappte Optionen über dem Auslöser: Textzusatz, darunter Blitz, Vorlage und weitere Fotos.
+    private var optionsPanel: some View {
+        VStack(spacing: 10) {
+            if shots.isEmpty, let descriptionPrompt { descriptionInput(descriptionPrompt) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { optionChips }
+                VStack(spacing: 8) { optionChips }
+            }
+        }
+        .padding(.horizontal, 24)
+        .transition(.opacity)
+    }
+
+    @ViewBuilder
+    private var optionChips: some View {
+        if canFlash {
+            optionChip(L("capture.flash"), symbol: camera.flashOn ? "bolt.fill" : "bolt.slash.fill", isOn: camera.flashOn) {
+                camera.flashOn.toggle()
+            }
+        }
+        if currentReference != nil {
+            optionChip(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
+                       symbol: "square.on.square.dashed", isOn: false) {
+                withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
+            }
+        }
+        if canChooseMoreShots { moreShotsChip }
+    }
+
+    private func optionChip(_ title: String, symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(theme.font(.subheadline, weight: .medium))
+                .foregroundStyle(isOn ? theme.onAccent : .white)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background {
+                    if isOn {
+                        Capsule().fill(theme.actionFill)
+                    } else {
+                        Capsule().fill(Self.control)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func descriptionInput(_ prompt: String) -> some View {
+        // Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe wie bisher.
+        TextField("", text: $userDescription, prompt: Text(prompt).foregroundStyle(Self.quietText), axis: .vertical)
+            .lineLimit(1...3)
+            .focused($descriptionFocused)
+            .submitLabel(.done)
+            .onChange(of: userDescription) { _, text in
+                guard text.contains("\n") else { return }
+                userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                descriptionFocused = false
+            }
+            .accessibilityLabel(prompt)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Self.control, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     /// Dunkle, undurchsichtige Fläche hinter weißer Schrift und Knöpfen auf dem Kamerabild. Undurchsichtig, damit der
@@ -633,6 +793,10 @@ struct CaptureView: View {
     /// geerbt von außen: Der Bedienhilfen-Audit wertete nur den Text mit eigener Farbe als ausreichend (Wiederwert-Lauf
     /// 48258616740).
     static let scrim = Color(red: 0.08, green: 0.08, blue: 0.09)
+    /// Etwas hellere Fläche für Knöpfe und Textfeld auf `scrim`.
+    static let control = Color(red: 0.18, green: 0.18, blue: 0.20)
+    /// Ruhiger Nebentext auf `scrim` und `control` (deckend, auf beiden über 7:1).
+    static let quietText = Color(red: 0.80, green: 0.80, blue: 0.82)
 
     /// Wie viel Höhe der Datenschutz-Satz bekommt. Normale Schrift: so viel er braucht (wie bisher). Ab den
     /// Bedienungshilfe-Größen höchstens `maxHeight`; passt der Satz nicht hinein, wird er in dieser Fläche gescrollt.
@@ -670,14 +834,16 @@ struct CaptureView: View {
 
     private var privacyLabel: some View {
         Label(privacyLineText, systemImage: "lock.fill")
-            .font(theme.font(.caption2, weight: .medium))
-            .foregroundStyle(.white)
+            .font(theme.font(.caption2))
+            .foregroundStyle(Self.quietText)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(Self.scrim, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .padding(.horizontal, 18)
+            // Ganz im Bild statt mitten in der letzten Zeile abgeschnitten.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func hint(_ text: String) -> some View {
@@ -695,18 +861,14 @@ struct CaptureView: View {
         VStack(spacing: 16) {
             if !shots.isEmpty {
                 shotStrip
-            } else if analyzesAfterFirstShot, !extraShots.isEmpty {
-                moreShotsChip
             }
-            if shots.isEmpty, let descriptionPrompt {
-                descriptionField(descriptionPrompt)
-            }
+            if showsOptions, hasOptions { optionsPanel }
             HStack {
                 PhotosPicker(selection: $pickerItem, matching: .images) {
                     Image(systemName: "photo.on.rectangle")
                         .font(.title2)
                         .frame(width: 56, height: 56)
-                        .background(Self.scrim, in: Circle())
+                        .background(Self.control, in: Circle())
                 }
                 .accessibilityLabel(L("capture.library"))
                 Spacer()
@@ -729,7 +891,7 @@ struct CaptureView: View {
                         Image(systemName: "arrow.triangle.2.circlepath.camera")
                             .font(.title2)
                             .frame(width: 56, height: 56)
-                            .background(Self.scrim, in: Circle())
+                            .background(Self.control, in: Circle())
                     }
                     .opacity(camera.status == .ready ? 1 : 0)
                     .accessibilityLabel(L("capture.switch"))
@@ -749,7 +911,7 @@ struct CaptureView: View {
             }
             .padding(.horizontal, 32)
             // Anderer Weg ohne Foto, als gut sichtbare Zeile unter dem Auslöser.
-            if shots.isEmpty, let alternateEntry {
+            if shots.isEmpty, !descriptionFocused, let alternateEntry {
                 Button {
                     alternateEntry.action()
                 } label: {
@@ -761,7 +923,7 @@ struct CaptureView: View {
                 }
             }
             // Weitere Wege ohne Foto als Reihe (z. B. Strichcode, Suchen, Gemerkte), ein Tipp bis zum Ziel.
-            if shots.isEmpty, !alternateEntries.isEmpty { alternateRow }
+            if shots.isEmpty, !descriptionFocused, !alternateEntries.isEmpty { alternateRow }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
@@ -815,25 +977,9 @@ struct CaptureView: View {
 
     /// Freiwillig mehr Fotos, wenn sonst gleich nach dem ersten ausgewertet wird.
     private var moreShotsChip: some View {
-        Button {
-            Haptics.tick()
+        optionChip(L("capture.moreShots"), symbol: wantsMoreShots ? "checkmark" : "plus", isOn: wantsMoreShots) {
             withAnimation(.spring(response: 0.3)) { wantsMoreShots.toggle() }
-        } label: {
-            Label(L("capture.moreShots"), systemImage: wantsMoreShots ? "checkmark" : "plus")
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(wantsMoreShots ? theme.onAccent : .white)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background {
-                    if wantsMoreShots {
-                        Capsule().fill(theme.actionFill)
-                    } else {
-                        Capsule().fill(Self.scrim)
-                    }
-                }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
     /// Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe.
