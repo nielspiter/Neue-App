@@ -207,7 +207,7 @@ struct MorningEntryView: View {
     private var feelingSuns: some View {
         // Alle fünf Wörter gleich groß, auch in Sprachen mit langen Wörtern.
         let column = (UIScreen.main.bounds.width - 2 * Metrics.side) / 5
-        let size = Typo.uniformSize(Feeling.range.map { Feeling.title($0) }, width: column - 14, size: 15)
+        let size = Typo.uniformLine(Feeling.range.map { Feeling.title($0) }, width: column - 8, size: 15, minimum: 12.5)
         return HStack(alignment: .top, spacing: 0) {
             ForEach(Array(Feeling.range), id: \.self) { value in
                 let on = draft.feeling == value
@@ -219,7 +219,7 @@ struct MorningEntryView: View {
                             .foregroundStyle(on ? Palette.onPick : Palette.muted)
                             .lineLimit(2).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 5).padding(.vertical, 5)
+                            .padding(.horizontal, 2).padding(.vertical, 5)
                             .frame(maxWidth: .infinity, minHeight: 30)
                             .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                             .padding(.horizontal, 1)
@@ -241,9 +241,10 @@ struct MorningEntryView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
+    /// Dieselbe Reihenfolge wie bei den Sonnen nebeneinander: von „Schlecht“ bis „Sehr gut“.
     private var feelingList: some View {
         VStack(spacing: 6) {
-            ForEach(Array(Feeling.range).reversed(), id: \.self) { value in
+            ForEach(Array(Feeling.range), id: \.self) { value in
                 let on = draft.feeling == value
                 Button { choose(value) } label: {
                     HStack(spacing: 20) {
@@ -280,7 +281,7 @@ struct MorningEntryView: View {
                 } else {
                     VStack(spacing: 12) {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(inBed).font(Typo.title(21)).monospacedDigit().multilineTextAlignment(.leading)
+                            Text(inBed).font(Typo.title(21)).multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             Text(T("morning.times.hint")).font(Typo.text(16, bold: true)).fixedSize()

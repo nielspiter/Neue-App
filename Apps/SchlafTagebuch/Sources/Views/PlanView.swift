@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Zusammenfassung nach dem Einstieg. Die Erinnerung ist ein echter Schalter: an ist sie nur, wenn iOS sie angenommen hat.
+/// Zusammenfassung nach dem Einstieg: das Versprechen samt Bedingung, der Plan, eine Handlung. Die Erinnerung ist ein echter Schalter: an ist sie nur, wenn iOS sie angenommen hat.
 struct PlanView: View {
     let onContinue: () -> Void
 
@@ -18,14 +18,13 @@ struct PlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("plan.title")).padding(.top, 24)
+                PageTitle(T("plan.promise", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute))).padding(.top, 24)
                 PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
                              reminder: reminderOn ? reminderHour * 60 + reminderMinute : nil)
                     .padding(.top, 28)
-                Text(T("home.rule")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 26)
-                WakePoints(alarm: hour * 60 + minute).padding(.top, 18)
                 Hairline().padding(.top, 22)
                 ReminderToggle()
                 Hairline()
@@ -44,45 +43,6 @@ struct PlanView: View {
     }
 
     private var startButton: some View { Button(T("plan.start"), action: onContinue).buttonStyle(MainButtonStyle()) }
-}
-
-/// Worauf es nachts ankommt: drei Punkte und was geschieht, wenn die App beendet wird. Der System-Wecker wird nur dort genannt,
-/// wo es ihn gibt (ab iOS 26), und immer mit der nötigen Erlaubnis.
-struct WakePoints: View {
-    /// Weckzeit in Minuten ab Mitternacht.
-    let alarm: Int
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    static func backup(alarm: Int, hasSystemAlarm: Bool = SystemWake.isSupported) -> String {
-        guard hasSystemAlarm else { return T("plan.backup.message") }
-        return T("plan.backup.system", SleepMath.clockLabel(minutesOfDay: alarm + Int(SystemWake.delay / 60)))
-    }
-
-    var body: some View {
-        let isBig = typeSize.isAccessibilitySize
-        let layout = isBig ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        VStack(alignment: .leading, spacing: 14) {
-            layout {
-                point("powerplug", T("plan.point.charge"))
-                point("iphone", T("plan.point.open"))
-                point("lock", T("plan.point.lock"))
-            }
-            Text(Self.backup(alarm: alarm)).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func point(_ symbol: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol).font(Typo.scaled(20, weight: .regular, limit: 32)).foregroundStyle(Palette.ink)
-                .frame(minHeight: 26, alignment: .bottom)
-                .accessibilityHidden(true)
-            Text(text).font(Typo.text(15, bold: true)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// Schalter „Erinnerung an die Schlafenszeit“ mit Uhrzeit. Bei verweigerter Erlaubnis bleibt er aus und sagt, wo man sie ändert.

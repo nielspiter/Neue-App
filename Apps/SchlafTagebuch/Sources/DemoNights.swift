@@ -77,10 +77,10 @@ enum DemoNights {
         return six.addingTimeInterval(Double(minute) * 60)
     }
 
-    /// Ersetzt alle vorhandenen Nächte durch die Beispiele. `skipping: 1` = am Vorabend, die jüngste Nacht fehlt noch.
-    static func insert(into context: ModelContext, skipping: Int = 0, now: Date = .now, calendar: Calendar = .current) {
+    /// Ersetzt alle vorhandenen Nächte durch die Beispiele.
+    static func insert(into context: ModelContext, now: Date = .now, calendar: Calendar = .current) {
         for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
-        for (index, sample) in month.reversed().dropFirst(max(0, skipping)).enumerated() {
+        for (index, sample) in month.reversed().enumerated() {
             guard let sample, let bed = bedtime(back: index, minute: sample.bed, now: now, calendar: calendar) else { continue }
             let wake = bed.addingTimeInterval(Double(sample.length) * 60)
             let night = Night(bedtime: bed, alarmTime: wake, windowMinutes: 20, notes: sample.notes)

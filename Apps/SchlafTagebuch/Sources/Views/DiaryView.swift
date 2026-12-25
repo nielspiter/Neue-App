@@ -124,7 +124,6 @@ struct DiaryView: View {
             Group {
                 if isBig { bigRow(night) } else { lineRow(night, axis: axis) }
             }
-            .keepsWhole()
             .contentShape(Rectangle())
             .overlay(alignment: .top) { Hairline() }
         }

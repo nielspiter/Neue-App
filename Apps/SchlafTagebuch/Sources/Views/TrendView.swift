@@ -187,7 +187,6 @@ struct TrendView: View {
             .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
-        .keepsWhole()
     }
 
     private func footnote(_ text: String) -> some View {

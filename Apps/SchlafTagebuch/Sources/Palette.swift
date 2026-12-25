@@ -39,6 +39,13 @@ enum Palette {
     static let nightCard = Color(hex: 0x1A1B21)
     static let nightDot = Color(hex: 0x7A818E)
     static let nightAccent = Color(hex: 0xF59E1B)
+
+    /// Helle Startseite als feste Werte, nur für den Übergang in die Nacht.
+    static let dayGround = Color(hex: 0xFFFFFF)
+    static let dayInk = Color(hex: 0x191C23)
+    static let dayMuted = Color(hex: 0x5F6672)
+    static let dayHorizon = Color(hex: 0x8C95A3)
+    static let dayCard = Color(hex: 0xF5F6F8)
 }
 
 /// Seitenrand aller Seiten.
@@ -69,6 +76,13 @@ enum Typo {
         let widest = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
         guard widest > width, width > 0 else { return size }
         return max(9, size * width / widest)
+    }
+
+    /// Wie `uniformSize`, aber möglichst ohne Umbruch: Solange dafür mindestens `minimum` bleibt, passt jeder Text in eine Zeile.
+    /// Sonst darf er zwischen Wörtern umbrechen.
+    static func uniformLine(_ texts: [String], width: CGFloat, size: CGFloat, minimum: CGFloat) -> CGFloat {
+        let unbroken = uniformSize(texts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }, width: width, size: size)
+        return unbroken >= minimum ? unbroken : uniformSize(texts, width: width, size: size)
     }
 }
 
@@ -180,14 +194,6 @@ extension View {
     /// Nur für Bildschirmfotos: `-shotScroll bottom` zeigt das Ende der Seite.
     func shotScroll() -> some View {
         defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? UnitPoint.bottom : nil)
-    }
-
-    /// Zeile einer Seite, die unter die Menüleiste läuft: Sie erscheint erst, wenn sie fast ganz zu sehen ist. So steht unten
-    /// nie eine halbe Textzeile. Ganz unsichtbar wird sie nicht, damit VoiceOver sie weiter findet.
-    func keepsWhole() -> some View {
-        scrollTransition(.animated(.easeOut(duration: 0.15)).threshold(.visible(0.9))) { content, phase in
-            content.opacity(phase == .bottomTrailing ? 0.02 : 1)
-        }
     }
 }
 
@@ -446,7 +452,7 @@ struct TwoLineLabel: View {
     var body: some View {
         VStack(spacing: 1) {
             Text(title)
-            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 24)).monospacedDigit()
+            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 24))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

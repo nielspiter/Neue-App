@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“: Die Weckzeit steht grau, solange sie nur geplant ist, darunter groß der leere Kreis „Noch nicht gestellt“.
+/// Startseite „Nacht“: Die Weckzeit steht grau, solange sie nur geplant ist, darunter groß „Noch nicht gestellt“.
 /// Volle Farbe, Haken und gefüllte Rampe gibt es erst auf dem Nachtbildschirm. Die Regel „jeden Abend“ steht nur im Einstieg.
 struct NightHomeView: View {
     /// `true` = mit Wecker, `false` = nur diese Nacht ohne.
@@ -45,9 +45,9 @@ struct NightHomeView: View {
                 RampEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 20)
                 VStack(alignment: .leading, spacing: 0) {
                     SafetyLine()
-                    if isBig { changeRow.keepsWhole() }
-                    eveningRow.keepsWhole()
-                    lastNightRow.keepsWhole()
+                    if isBig { changeRow }
+                    eveningRow
+                    lastNightRow
                 }
                 .padding(.top, 18)
                 ReminderOffer().padding(.top, 8)
@@ -119,12 +119,9 @@ struct NightHomeView: View {
     }
 
     private var state: some View {
-        HStack(spacing: 12) {
-            StateCircle(on: false, size: isBig ? 34 : 28)
-            Text(T("home.unset")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+        // Ohne Kreis davor: Er sähe aus wie ein Kästchen zum Antippen. Den Haken gibt es erst nach „Gute Nacht“.
+        Text(T("home.unset")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var changeRow: some View {

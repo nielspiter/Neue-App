@@ -86,17 +86,16 @@ struct ProfileScreen: View {
                     .padding(.top, 4)
                 VStack(spacing: 0) {
                     link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
-                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }.keepsWhole()
+                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
                 }
                 .padding(.top, 20)
-                protocolRow.keepsWhole().padding(.top, 8)
+                protocolRow.padding(.top, 8)
                 VStack(spacing: 0) {
-                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil, line: false) }.keepsWhole()
+                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil, line: false) }
                     link(.language) {
                         ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                     }
-                    .keepsWhole()
-                    link(.data) { ListRow(T("profile.section.privacy")) }.keepsWhole()
+                    link(.data) { ListRow(T("profile.section.privacy")) }
                 }
                 .padding(.top, 14)
             }

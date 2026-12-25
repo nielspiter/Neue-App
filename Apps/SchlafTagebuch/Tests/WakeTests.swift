@@ -78,6 +78,18 @@ final class WakeTests: XCTestCase {
         XCTAssertNil(EvenRow.widths([100, 100], total: 150, spacing: 6), "Passt nicht: zwei Spalten statt kleiner Schrift")
         XCTAssertEqual(Typo.uniformSize(["Gut"], width: 300, size: 15), 15)
         XCTAssertLessThan(Typo.uniformSize(["Gut", "Benissimobenissimo"], width: 60, size: 15), 15)
+        // Zwei kurze Wörter bleiben in einer Zeile, lange dürfen umbrechen statt winzig zu werden.
+        let line = Typo.uniformLine(["Bien", "Très bien"], width: 60, size: 15, minimum: 12)
+        XCTAssertGreaterThanOrEqual(line, 12)
+        XCTAssertLessThan(line, 15)
+        XCTAssertGreaterThan(Typo.uniformLine(["Mais ou menos"], width: 60, size: 15, minimum: 12), 12)
+    }
+
+    func testDayStaysWithItsMonth() {
+        XCTAssertEqual("2. Januar 2027".keepingDayAndMonth, "2.\u{00A0}Januar 2027")
+        XCTAssertEqual("Saturday, December 26".keepingDayAndMonth, "Saturday, December\u{00A0}26")
+        XCTAssertEqual("Dezember 2026".keepingDayAndMonth, "Dezember 2026")
+        XCTAssertFalse(SleepMath.durationText(7 * 3600).contains(" "), "„7 h 00“ bricht nicht um")
     }
 
     func testShotClockIsNineFortyOne() {
@@ -87,9 +99,12 @@ final class WakeTests: XCTestCase {
     }
 
     func testBackupTextNamesTheSystemAlarmOnlyWhereItExists() {
-        let time = SleepMath.clockLabel(minutesOfDay: 421)
-        XCTAssertTrue(WakePoints.backup(alarm: 420, hasSystemAlarm: true).contains(time), "Eine Minute nach der Weckzeit")
-        XCTAssertFalse(WakePoints.backup(alarm: 420, hasSystemAlarm: false).contains(time))
+        let alarm = date(14, 7, 0), system = date(14, 7, 1)
+        func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
+        XCTAssertNil(NightScreen.backup(AlarmEngine.Safety()), "Vor der Antwort von iOS steht nichts da")
+        XCTAssertNil(NightScreen.backup(AlarmEngine.Safety(checked: true)), "Nichts gestellt, nichts behauptet")
+        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, system: system)), T("safety.system", clock(system)))
+        XCTAssertEqual(NightScreen.backup(AlarmEngine.Safety(checked: true, notification: alarm)), T("night.safety.notification", clock(alarm)))
     }
 
     func testSunRisesWithTheFeeling() {
@@ -132,10 +147,10 @@ final class WakeTests: XCTestCase {
         let all = DemoNights.month.compactMap { $0 }.count + DemoNights.older.count
         DemoNights.insert(into: context, now: now, calendar: calendar)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Night>()), all)
-        DemoNights.insert(into: context, skipping: 1, now: now, calendar: calendar)
+        DemoNights.insert(into: context, now: now, calendar: calendar)
         let nights = try context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)]))
-        XCTAssertEqual(nights.count, all - 1)
-        XCTAssertEqual(nights.first?.wakeTime, date(26, 8, 20), "Am Vorabend endete die zweitjüngste Beispielnacht heute Morgen")
+        XCTAssertEqual(nights.count, all, "Ein zweites Mal ersetzt, nicht ergänzt")
+        XCTAssertEqual(nights.first?.wakeTime, date(26, 7, 1), "Die jüngste Beispielnacht endete heute Morgen")
     }
 
     // MARK: Neustart in der Nacht

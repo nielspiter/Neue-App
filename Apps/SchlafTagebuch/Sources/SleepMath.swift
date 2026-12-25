@@ -129,13 +129,6 @@ enum SleepMath {
         return date.local(date: .omitted, time: .shortened)
     }
 
-    /// Volle Stunde kurz, z. B. „0 Uhr“ oder „12 AM“.
-    static func hourLabel(_ hour: Int, calendar: Calendar = .current) -> String {
-        let h = ((hour % 24) + 24) % 24
-        guard let date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: h)) else { return "\(h)" }
-        return date.local(.dateTime.hour())
-    }
-
     /// Minuten ab 18:00 als Uhrzeit, z. B. 327 → „23:27“.
     static func clockText(eveningMinutes: Int) -> String {
         clockText(minutesOfDay: (eveningMinutes + 18 * 60) % (24 * 60))

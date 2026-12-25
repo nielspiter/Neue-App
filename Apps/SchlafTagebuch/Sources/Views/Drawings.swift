@@ -193,7 +193,7 @@ struct NightColumns: View {
                 }
                 .stroke(isMidnight ? Palette.horizon : Palette.line,
                         style: StrokeStyle(lineWidth: isMidnight ? 1.5 : 1, lineCap: .round, dash: dash))
-                Text(SleepMath.hourLabel(Int(hour) + 18))
+                Text(SleepMath.clockLabel(minutesOfDay: (Int(hour) + 18) * 60))
                     .font(Typo.scaled(14, weight: .regular, limit: 16)).foregroundStyle(Palette.muted)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: Self.axisWidth - 6, alignment: .leading)
@@ -245,6 +245,8 @@ struct MonthOfNights: View {
     var height: CGFloat = 126
 
     static let days = 30
+    /// Platz links für die Uhrzeiten.
+    private static let axisWidth: CGFloat = 44
 
     private struct Slot {
         let feeling: Int
@@ -273,23 +275,37 @@ struct MonthOfNights: View {
         let low: Double = min(4.17, places.compactMap { $0?.start }.min() ?? 4.17)
         let high: Double = max(14.83, places.compactMap { $0?.end }.max() ?? 14.83)
         GeometryReader { proxy in
-            let step = proxy.size.width / CGFloat(Self.days)
+            let lead = Self.axisWidth
+            let step = (proxy.size.width - lead) / CGFloat(Self.days)
+            let sun = min(10, step * 0.94)
+            // Mitternacht und 6 Uhr, beschriftet wie in der Wochenansicht.
+            ForEach([6.0, 12.0], id: \.self) { hour in
+                let level = 12 + height * CGFloat(1 - (hour - low) / (high - low))
+                Rectangle().fill(Palette.line).frame(width: proxy.size.width - lead, height: 1)
+                    .position(x: (lead + proxy.size.width) / 2, y: level)
+                Text(SleepMath.clockLabel(minutesOfDay: (Int(hour) + 18) * 60))
+                    .font(Typo.scaled(13, weight: .regular, limit: 15)).foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: lead - 6, alignment: .leading)
+                    .position(x: (lead - 6) / 2, y: level)
+            }
             ForEach(0..<Self.days, id: \.self) { index in
                 if let slot = places[index] {
                     let free = !showsFree || index >= Self.days - 7
                     let color = free ? Palette.ink : Palette.horizon
                     let top = 12 + height * CGFloat(1 - (slot.end - low) / (high - low))
                     let bottom = 12 + height * CGFloat(1 - (slot.start - low) / (high - low))
-                    let x = step * (CGFloat(index) + 0.5)
+                    let x = lead + step * (CGFloat(index) + 0.5)
                     Capsule().fill(color).frame(width: 2, height: max(4, bottom - top)).position(x: x, y: (top + bottom) / 2)
-                    Capsule().fill(color).frame(width: 9, height: 1.8).position(x: x, y: top)
+                    Capsule().fill(color).frame(width: sun, height: 1.8).position(x: x, y: top)
                     SunShape(visible: SunShape.visible(Double(slot.feeling))).fill(Palette.accent)
-                        .frame(width: 10, height: 10).position(x: x, y: top - 6.8)
+                        .frame(width: sun, height: sun).position(x: x, y: top - 1.8 - sun / 2)
                 }
             }
             if showsFree {
-                let edge = step * CGFloat(Self.days - 7)
-                Capsule().fill(Palette.horizon).frame(width: edge - 5, height: 1.5).position(x: (edge - 5) / 2, y: height + 26)
+                let edge = lead + step * CGFloat(Self.days - 7)
+                Capsule().fill(Palette.horizon).frame(width: edge - 5 - lead, height: 1.5)
+                    .position(x: (lead + edge - 5) / 2, y: height + 26)
                 Capsule().fill(Palette.ink).frame(width: proxy.size.width - edge, height: 1.5)
                     .position(x: (edge + proxy.size.width) / 2, y: height + 26)
             }
@@ -460,11 +476,9 @@ struct CompareSuns: View {
     let item: SleepMath.NoteComparison
     /// Vorschau ohne Zahlen (gesperrt).
     var locked = false
-    /// Nur „mit“ und „ohne“, kleiner (Bezahlseite).
-    var isSmall = false
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: isSmall ? 10 : 28) {
+        HStack(alignment: .bottom, spacing: 28) {
             side(T("trend.compare.on"), item.withNote)
             side(T("trend.compare.off"), item.withoutNote)
         }
@@ -472,10 +486,10 @@ struct CompareSuns: View {
 
     private func side(_ title: String, _ value: Double) -> some View {
         VStack(spacing: 8) {
-            SunMark(average: value, radius: isSmall ? 19 : 22, color: locked ? Palette.quiet : Palette.accent, width: isSmall ? 60 : 80)
+            SunMark(average: value, radius: 22, color: locked ? Palette.quiet : Palette.accent, width: 80)
             HStack(spacing: 6) {
                 Text(title).foregroundStyle(Palette.muted)
-                if !locked, !isSmall { Text(value.oneDecimal).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink) }
+                if !locked { Text(value.oneDecimal).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink) }
             }
             .font(Typo.text(15))
         }

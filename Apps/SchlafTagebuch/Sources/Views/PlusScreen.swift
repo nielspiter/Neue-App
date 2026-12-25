@@ -36,8 +36,7 @@ struct PlusOffer: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite von Tintono Plus: oben, was man bekommt (ein Vergleich der Abende, ein Ausschnitt des Protokolls, der Verlauf),
-/// als Beispiel benannt, darunter zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
+/// Bezahlseite von Tintono Plus: ein großes Bild (30 Nächte im Verlauf, als Beispiel benannt), ein Satz zum Rest, zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
 /// Preis, Laufzeit, erste Abbuchung, Kündigung, Wiederherstellen und Schließen sind immer da.
 struct PlusScreen: View {
     let onClose: () -> Void
@@ -100,7 +99,10 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
-                    still
+                    still(chart: 260)
+                    still(chart: 215)
+                    still(chart: 175)
+                    still(chart: 140)
                     scrolling
                 }
             }
@@ -120,10 +122,10 @@ struct PlusScreen: View {
     // MARK: Aufbau
 
     /// Alles auf einen Blick, nichts ist angeschnitten.
-    private var still: some View {
+    private func still(chart: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             offerHead
-            picture.padding(.top, 18)
+            picture(height: chart).padding(.top, 14)
             Spacer(minLength: 16)
             plans
             buyButton.padding(.top, 14)
@@ -133,25 +135,15 @@ struct PlusScreen: View {
         .padding(.bottom, 4)
     }
 
+    /// Erst der Nutzen mit Bild, dann die Preise, ganz am Ende Wiederherstellen, Bedingungen und Datenschutz.
     private var scrolling: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
-                if isBig {
-                    // Erst der Nutzen in einem Satz, dann Preis und Knopf, danach das Beispiel.
-                    Text(T("paywall.b.history") + " · " + T("paywall.b.compare") + " · " + T("paywall.b.pdf"))
-                        .font(Typo.text(17))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 12)
-                    plans.padding(.top, 20)
-                    buyButton.padding(.top, 16)
-                    finePrint.padding(.top, 20)
-                    picture.padding(.top, 34)
-                } else {
-                    picture.padding(.top, 18)
-                    plans.padding(.top, 24)
-                    finePrint.padding(.top, 16)
-                }
+                picture(height: 170).padding(.top, 14)
+                plans.padding(.top, 24)
+                InlineAction { buyButton.padding(.top, 16) }
+                finePrint.padding(.top, isBig ? 20 : 16)
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 20)
@@ -192,37 +184,17 @@ struct PlusScreen: View {
         .overlay(alignment: .bottom) { if isBig { Hairline() } }
     }
 
-    private var picture: some View {
-        let example = PlusPreview.paywallExample()
-        return VStack(alignment: .leading, spacing: 14) {
-            if let comparison = example.comparison {
-                if isBig {
-                    statement(comparison)
-                    CompareSuns(item: comparison, isSmall: true)
-                } else {
-                    HStack(alignment: .center, spacing: 12) {
-                        statement(comparison)
-                        Spacer(minLength: 0)
-                        CompareSuns(item: comparison, isSmall: true).fixedSize()
-                    }
-                }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("profile.pdf.title")).font(Typo.text(17, bold: true))
-                    .fixedSize(horizontal: false, vertical: true)
-                if !isBig { ProtocolExcerpt(facts: example.facts) }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("paywall.b.history")).font(Typo.text(17, bold: true))
-                Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+    /// Das eine Bild der Seite: 30 Nächte, wie sie der Verlauf mit Plus zeichnet. Immer erfunden und direkt darunter so benannt.
+    private func picture(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MonthOfNights(facts: PlusPreview.example(days: MonthOfNights.days, step: 1), showsFree: false, height: height)
+            Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            Text(T("plus.includes")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
         }
-    }
-
-    private func statement(_ item: SleepMath.NoteComparison) -> some View {
-        Text(T("plus.example.better", item.note.title)).font(Typo.title(21))
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var plans: some View {
@@ -263,7 +235,7 @@ struct PlusScreen: View {
         let on = offer.id == selected?.id
         let circle = StateCircle(on: on, size: isBig ? 32 : 24, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
         let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: true))
-        let price = Text(offer.price).font(Typo.text(17, bold: true)).monospacedDigit()
+        let price = Text(offer.price).font(Typo.text(17, bold: true))
         return Button {
             Haptics.tick()
             selectedID = offer.id
@@ -316,7 +288,7 @@ struct PlusScreen: View {
 
     @ViewBuilder private func detailText(_ offer: PlusOffer) -> some View {
         if let text = detail(offer) {
-            Text(text).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
+            Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

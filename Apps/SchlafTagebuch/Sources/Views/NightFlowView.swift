@@ -12,6 +12,8 @@ struct NightFlowView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(AlarmEngine.self) private var engine
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
@@ -21,12 +23,15 @@ struct NightFlowView: View {
 
     private var shot: String? { UserDefaults.standard.string(forKey: "shotOpen") }
 
+    /// Eine neue Nacht beginnt so hell wie die Startseite und wird dann dunkel.
+    private var startsLight: Bool { running == nil && colorScheme == .light && !reduceMotion }
+
     var body: some View {
         Group {
             if let night {
-                NightScreen(snooze: snooze, isNew: running == nil, onStop: { finish(night) }, onCancel: { cancel(night) })
+                NightScreen(snooze: snooze, isNew: running == nil, startsLight: startsLight, onStop: { finish(night) }, onCancel: { cancel(night) })
             } else {
-                Palette.night.ignoresSafeArea()
+                (startsLight ? Palette.dayGround : Palette.night).ignoresSafeArea()
             }
         }
         .onAppear {
@@ -146,7 +151,7 @@ struct NoteChips: View {
     }
 }
 
-/// Nachtbildschirm: „Wecker 7:00“ mit Haken und gefüllter Rampe. Klingelt es, steigt die Sonne mit der Lautstärke.
+/// Nachtbildschirm, aufgebaut wie die Startseite: Weckzeit am größten, Haken „Wecker gestellt“, gefüllte Rampe. Klingelt es, steigt die Sonne mit der Lautstärke.
 struct NightScreen: View {
     let snooze: Int
     /// Gerade mit „Gute Nacht“ begonnen: Die Umrisse füllen sich, dann kommt der Haken.
@@ -154,13 +159,32 @@ struct NightScreen: View {
     let onStop: () -> Void
     let onCancel: () -> Void
 
+    init(snooze: Int, isNew: Bool, startsLight: Bool, onStop: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        self.snooze = snooze
+        self.isNew = isNew
+        self.onStop = onStop
+        self.onCancel = onCancel
+        _isDark = State(initialValue: !startsLight)
+    }
+
     @Environment(AlarmEngine.self) private var engine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var dimmed = false
     @State private var dimTask: Task<Void, Never>?
     @State private var confirmEnd = false
     @State private var filled = 0
+    @State private var isDark: Bool
 
+    // Vor dem Dunkelwerden die Farben der hellen Startseite; feste Werte, damit sie weich ineinander übergehen.
+    private var ground: Color { isDark ? Palette.night : Palette.dayGround }
+    private var ink: Color { isDark ? Palette.nightInk : Palette.dayInk }
+    private var muted: Color { isDark ? Palette.nightMuted : Palette.dayMuted }
+    private var clockInk: Color { isDark ? Palette.nightInk : Palette.dayHorizon }
+    private var card: Color { isDark ? Palette.nightCard : Palette.dayCard }
+    private var isSet: Bool { filled >= RampScale.bars }
+
+    private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isShot: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
     private func isRinging(_ now: Date) -> Bool {
@@ -177,16 +201,15 @@ struct NightScreen: View {
             let ringing = isRinging(now)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(now.local(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(Typo.text(17)).foregroundStyle(Palette.nightMuted)
-                        .frame(minHeight: 44)
                     if let alarm = engine.currentAlarm {
                         if ringing {
+                            today(now)
                             ringingPage(alarm: alarm, now: now)
                         } else {
                             setPage(alarm: alarm, now: now)
                         }
                     } else {
+                        today(now)
                         freePage(now: now)
                     }
                 }
@@ -202,20 +225,20 @@ struct NightScreen: View {
                     .padding(.horizontal, Metrics.side)
                     .padding(.top, 10)
                     .padding(.bottom, 16)
-                    .background(Palette.night)
+                    .background(ground)
             }
-            .coversStatusBar(Palette.night)
-            .background(Palette.night.ignoresSafeArea())
+            .coversStatusBar(ground)
+            .background(ground.ignoresSafeArea())
             .opacity(dimmed && !ringing ? 0.35 : 1)
             .contentShape(Rectangle())
             .onTapGesture { brighten() }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(ground.ignoresSafeArea())
         .statusBarHidden(dimmed)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(isDark ? .dark : nil)
         .onAppear(perform: brighten)
         .onDisappear { dimTask?.cancel() }
-        .task { await fillRamp() }
+        .task { await nightfall() }
         .confirmationDialog(endTitle, isPresented: $confirmEnd, titleVisibility: .visible) {
             Button(T("night.end.up"), action: onStop)
             Button(T("night.end.discard"), role: .destructive, action: onCancel)
@@ -227,75 +250,96 @@ struct NightScreen: View {
         engine.currentAlarm.map { T("night.wake.confirm", clock($0)) } ?? T("night.end.title")
     }
 
-    /// Umrisse füllen sich von links nach rechts (0,6 s), danach wird der Kreis zum Haken.
-    private func fillRamp() async {
-        guard isNew, !reduceMotion, engine.currentAlarm != nil else {
+    /// Die Startseite wird zur Nacht: Die Fläche wird dunkel, die Umrisse füllen sich von links nach rechts, dann kommt der Haken.
+    private func nightfall() async {
+        guard isNew, !reduceMotion else {
             filled = RampScale.bars
+            isDark = true
             return
         }
-        while filled < RampScale.bars, !Task.isCancelled {
+        // Ein Bild lang die Farben der Startseite, damit der Übergang sichtbar beginnt.
+        try? await Task.sleep(nanoseconds: 60_000_000)
+        withAnimation(.easeInOut(duration: 0.7)) { isDark = true }
+        guard engine.currentAlarm != nil else { return }
+        while !isSet, !Task.isCancelled {
             withAnimation(.easeOut(duration: 0.12)) { filled += 1 }
             try? await Task.sleep(nanoseconds: 30_000_000)
         }
         Haptics.success()
     }
 
+    private func today(_ now: Date) -> some View {
+        Text(now.local(.dateTime.weekday(.wide).day().month(.wide)))
+            .font(Typo.text(17)).foregroundStyle(muted)
+            .frame(minHeight: 44)
+    }
+
     // MARK: Gestellt
 
-    /// Das Erste, was man nach „Gute Nacht“ wissen will: gestellt, und auf wann.
+    /// Gleiche Plätze wie auf der Startseite: Tag, Weckzeit, Zustand, Rampe. Die jetzige Uhrzeit steht klein rechts oben.
     private func setPage(alarm: Date, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BigClock(text: clock(now), size: 64, color: Palette.nightInk)
-            HStack(alignment: .top, spacing: 12) {
-                StateCircle(on: filled >= RampScale.bars, size: 34, fill: Palette.nightAccent, ring: Palette.nightInk)
-                    .padding(.top, 5)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("night.alarm", clock(alarm)))
-                        .font(Typo.scaled(38, weight: .semibold, limit: 42)).monospacedDigit().foregroundStyle(Palette.nightInk)
-                        .minimumScaleFactor(0.6)
-                    Text(T("night.for", alarm.local(.dateTime.weekday(.wide)))).foregroundStyle(Palette.nightMuted)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+        let day = NightHomeView.dayTitle(alarm: alarm, now: now)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(day).font(Typo.title(21)).foregroundStyle(ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                Text(clock(now)).font(Typo.scaled(28, weight: .light, limit: 34)).monospacedDigit().foregroundStyle(muted)
+                    .fixedSize()
             }
-            .padding(.top, 36)
-            .accessibilityElement(children: .combine)
+            .frame(minHeight: 44)
+            BigClock(text: clock(alarm), color: clockInk).accessibilityHidden(true)
+            HStack(spacing: 12) {
+                StateCircle(on: true, size: isBig ? 34 : 28, fill: Palette.nightAccent)
+                Text(T("night.set")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .scaleEffect(isSet ? 1 : 0.9, anchor: .leading)
+            .opacity(isSet ? 1 : 0)
+            .padding(.top, 10)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([T("night.set"), day, clock(alarm)].joined(separator: ", "))
             .accessibilityAddTraits(.isHeader)
             StepRamp(levels: StepRamp.levels(window: engine.currentWindow), filled: filled,
                      color: Palette.nightAccent, dot: Palette.nightDot)
-                .frame(height: 130)
-                .padding(.top, 36)
+                .frame(height: isBig ? 86 : 130)
+                .padding(.top, 20)
             RampLabels(window: engine.currentWindow,
                        start: clock(AlarmPlan.windowStart(alarm: alarm, windowMinutes: engine.currentWindow)),
-                       ink: Palette.nightInk, muted: Palette.nightMuted)
-                .padding(.top, 20)
+                       ink: ink, muted: muted)
+                .padding(.top, 22)
             notices.padding(.top, 28)
         }
     }
 
-    /// Nur, was wirklich gestellt ist. Warnungen, die gerade zutreffen, stehen vor dem Hinweis.
+    /// Statuszeile zur Sicherung: nur, was iOS wirklich angenommen hat, sonst nichts.
+    static func backup(_ safety: AlarmEngine.Safety) -> String? {
+        func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
+        if let system = safety.system { return T("safety.system", clock(system)) }
+        return safety.notification.map { T("night.safety.notification", clock($0)) }
+    }
+
+    /// Eine Handlung und der Stand der Sicherung. Warnungen, die gerade zutreffen, stehen davor.
     private var notices: some View {
         VStack(alignment: .leading, spacing: 12) {
             if engine.volumeTooLow, !isShot { warning(T("night.warn.volume")) }
             if engine.playsElsewhere, !isShot { warning(T("night.warn.route")) }
             if engine.safety.checked, engine.safety.isEmpty { warning(T("night.safety.none")) }
-            Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(Palette.nightInk)
+            Text(T("evening.tip")).font(Typo.text(17)).foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if let system = engine.safety.system {
-                detail(T("safety.system", clock(system)))
-            } else if let message = engine.safety.notification {
-                detail(T("night.safety.notification", clock(message)))
-            }
+            if let status = Self.backup(engine.safety) { detail(status) }
         }
     }
 
     private func detail(_ text: String) -> some View {
-        Text(text).font(Typo.text(15)).foregroundStyle(Palette.nightMuted).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(Typo.text(15)).foregroundStyle(muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func warning(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.nightAccent)
-            Text(text).foregroundStyle(Palette.nightInk).fixedSize(horizontal: false, vertical: true)
+            Text(text).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
         }
         .font(Typo.text(17))
     }
@@ -304,13 +348,13 @@ struct NightScreen: View {
 
     private func freePage(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            BigClock(text: clock(now), size: 64, color: Palette.nightInk)
+            BigClock(text: clock(now), size: 64, color: ink)
             Text(T("home.without"))
-                .font(Typo.title(30)).foregroundStyle(Palette.nightInk)
+                .font(Typo.title(30)).foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 36)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("night.free.detail")).font(Typo.text(17)).foregroundStyle(Palette.nightMuted)
+            Text(T("night.free.detail")).font(Typo.text(17)).foregroundStyle(muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
         }
@@ -322,14 +366,14 @@ struct NightScreen: View {
         let share = AlarmPlan.progress(at: now, alarm: alarm, windowMinutes: engine.currentWindow)
         let rising = AlarmPlan.isRising(at: now, alarm: alarm, windowMinutes: engine.currentWindow)
         return VStack(alignment: .leading, spacing: 0) {
-            BigClock(text: clock(now), color: Palette.nightInk)
+            BigClock(text: clock(now), color: ink)
             // Auf kleinen iPhones eine kleinere Sonne, damit der Gruß ohne Rollen über den Knöpfen steht.
             ToneSun(share: rising ? share : 1, radius: UIScreen.main.bounds.height < 700 ? 84 : 112)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: share)
                 .padding(.top, 26)
             PageTitleNight(text: T("alarm.backup.title")).padding(.top, 24)
             if rising {
-                Text(T("night.rising", clock(alarm))).font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.nightMuted)
+                Text(T("night.rising", clock(alarm))).font(Typo.text(17)).foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
             }
@@ -345,7 +389,7 @@ struct NightScreen: View {
             VStack(spacing: 24) {
                 Button(T("night.up.off"), action: onStop).buttonStyle(MainButtonStyle(height: 72, size: 21))
                 Button(T("night.snooze.until", clock(now.addingTimeInterval(Double(snooze) * 60)))) { engine.snooze(minutes: snooze) }
-                    .buttonStyle(QuietButtonStyle(fill: Palette.nightCard, ink: Palette.nightInk))
+                    .buttonStyle(QuietButtonStyle(fill: card, ink: ink))
             }
         } else {
             // Laufende Nacht: zurückhaltend und mit Rückfrage, sonst verschläft man durch einen Fehltipp.
@@ -353,7 +397,7 @@ struct NightScreen: View {
                 brighten()
                 confirmEnd = true
             }
-            .buttonStyle(QuietButtonStyle(fill: Palette.nightCard, ink: Palette.nightInk))
+            .buttonStyle(QuietButtonStyle(fill: card, ink: ink))
         }
     }
 

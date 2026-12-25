@@ -34,11 +34,12 @@ final class EhrlichkeitTests: XCTestCase {
         for code in AppSprache.supported {
             let table = try texts(code)
             let button = try XCTUnwrap(table["sleep.button"])
-            for key in ["home.rule", "facts.start.title", "diary.empty.body"] {
+            for key in ["plan.promise", "facts.start.title", "diary.empty.body"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
             }
             let awake = try XCTUnwrap(table["night.awake"])
             XCTAssertTrue(table["night.free.detail"]?.contains(awake) == true, code)
+            XCTAssertTrue(table["plan.promise"]?.contains("%@") == true, code)
             XCTAssertFalse(table["home.unset"]?.contains("%") ?? true, "\(code): Der Zustand nennt keine Uhrzeit")
             for key in ["safety.allowed.system", "safety.allowed.notification", "safety.open", "safety.none"] {
                 XCTAssertFalse(table[key]?.contains("%") ?? true, "\(code): \(key)")
@@ -240,10 +241,12 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertTrue(few.isExample, "Ohne ältere Nächte ein Beispiel, das so heißt")
         XCTAssertEqual(few.facts.count, DemoNights.month.compactMap { $0 }.count, "Tage ohne Eintrag bleiben leer")
         XCTAssertNotNil(few.comparison)
-        // Der Beispielsatz der Bezahlseite („ging es besser“) muss zu den gezeigten Beispielnächten passen.
-        let paywall = PlusPreview.paywallExample(now: now, calendar: calendar())
-        XCTAssertGreaterThan(paywall.comparison?.withNote ?? 0, (paywall.comparison?.withoutNote ?? 5) + TrendStatement.minimumDifference)
-        let table = ProtocolExcerpt.table(paywall.facts)
+        // Bild der Bezahlseite: ein ganzer Monat, und der Vergleich in der Vorschau zeigt wirklich einen Unterschied.
+        let example = PlusPreview.example(days: MonthOfNights.days, step: 1, now: now, calendar: calendar())
+        XCTAssertGreaterThanOrEqual(example.count, 28)
+        let sport = SleepMath.compare(example, note: .sport)
+        XCTAssertGreaterThan(sport?.withNote ?? 0, (sport?.withoutNote ?? 5) + TrendStatement.minimumDifference)
+        let table = ProtocolExcerpt.table(example)
         XCTAssertEqual(table.count, 1 + ProtocolExcerpt.nights)
         XCTAssertTrue(table.allSatisfy { $0.count == ProtocolExcerpt.columns })
     }

@@ -32,7 +32,7 @@ struct RootView: View {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
             case "trend": TrendView(onNight: { tab = "night" })
             case "me": ProfileScreen()
-            default: NightHomeView(onSleep: { evening = NightEntry(withAlarm: $0) }, onOpenNight: { morning = MorningDraft(night: $0) })
+            default: NightHomeView(onSleep: { startNight(withAlarm: $0) }, onOpenNight: { morning = MorningDraft(night: $0) })
             }
         }
         .fullScreenCover(item: $evening) { entry in
@@ -68,6 +68,13 @@ struct RootView: View {
         .task { await BedtimeReminder.refresh() }
     }
 
+    /// Ohne Hereinfahren: Der Nachtbildschirm liegt auf der Startseite und wird dort dunkel.
+    private func startNight(withAlarm: Bool) {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { evening = NightEntry(withAlarm: withAlarm) }
+    }
+
     /// Wurde die App nachts beendet, ist noch eine Nacht ohne Aufstehzeit da: weitermachen oder abschließen, nie verlieren.
     private func continueOpenNight() {
         guard evening == nil, morning == nil, !AlarmEngine.shared.isRunning else { return }
@@ -98,9 +105,10 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { tab = start }
         let shot = defaults.string(forKey: "shotOpen")
         if defaults.bool(forKey: "seedDemo") {
-            // Ersetzt immer alles, auch Beispiele eines früheren Fotos. `-shotEvening YES` = Vorabend, ohne die jüngste Nacht.
+            // Ersetzt immer alles, auch Beispiele eines früheren Fotos. Auf jedem Foto gelten dieselben Nächte, damit „Letzte
+            // Nacht“ zum Tagebuch passt; `-shotEvening YES` trägt nur die Abend-Notiz ein.
             let isEvening = defaults.bool(forKey: "shotEvening")
-            DemoNights.insert(into: context, skipping: isEvening ? 1 : 0)
+            DemoNights.insert(into: context)
             defaults.set(isEvening ? EveningDraft.encode([.sport]) : "", forKey: AlarmSettings.eveningKey)
             for (key, value) in [(AlarmSettings.hourKey, 7), (AlarmSettings.minuteKey, 0), (AlarmSettings.windowKey, 20), (SleepPlan.needKey, 450)] {
                 defaults.set(value, forKey: key)

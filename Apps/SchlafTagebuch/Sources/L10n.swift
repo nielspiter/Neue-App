@@ -103,11 +103,19 @@ extension Double {
 extension Date {
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     func local(_ style: Date.FormatStyle) -> String {
-        formatted(style.locale(AppSprache.locale))
+        formatted(style.locale(AppSprache.locale)).keepingDayAndMonth
     }
 
     /// Wie `formatted(date:time:)`, aber in der gewählten Sprache.
     func local(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
+        formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale)).keepingDayAndMonth
+    }
+}
+
+extension String {
+    /// Geschütztes Leerzeichen zwischen Tag und Monat („2. Januar“, „January 2“), damit keine Zahl allein am Zeilenende steht.
+    var keepingDayAndMonth: String {
+        replacingOccurrences(of: "(?<=\\d)(\\.?) (?=\\p{L})", with: "$1\u{00A0}", options: .regularExpression)
+            .replacingOccurrences(of: "(?<=\\p{L}) (?=\\d{1,2}(?!\\d))", with: "\u{00A0}", options: .regularExpression)
     }
 }
