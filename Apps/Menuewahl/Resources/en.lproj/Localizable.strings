@@ -304,6 +304,8 @@
 "bild.fried-rice" = "fried rice, fried egg, vegetables, sesame";
 "bild.fried-eggs" = "fried eggs, garlic, chilli";
 "bild.curry" = "chickpeas, pumpkin, spinach, rice";
+"bild.bruschetta" = "bread, tomatoes, olives, parsley, light spread";
+"bild.halloumi" = "halloumi, tomatoes, cucumber, carrots, olives";
 "demo.falafel" = "Falafel bowl";
 "demo.chickenbowl" = "Chicken bowl";
 "demo.friedrice" = "Egg fried rice";

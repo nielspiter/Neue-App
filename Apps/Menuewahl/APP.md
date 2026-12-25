@@ -46,7 +46,7 @@ ausgewogen) oder etwas meiden müssen (vegetarisch, vegan, Allergien), auch im U
   im Einstieg und auf der Bezahlseite mit „Beispiel“ gekennzeichnet).
 
 ## Bilder von Speisen (Stand 25.12.2026)
-Acht echte Fotos (`Resources/Samples/dish-*.jpg`, Nachweis in `LIZENZEN.md`), rund freigestellt. Sie stehen für die Art des Gerichts, nie
+Zehn echte Fotos (`Resources/Samples/dish-*.jpg`, Nachweis in `LIZENZEN.md`), rund freigestellt. Sie stehen für die Art des Gerichts, nie
 für das Restaurant: überall als „Beispielbild“ gekennzeichnet. `Sources/Beispielbild.swift` ordnet sie über Stichwörter im Namen zu (DE, EN, IT,
 FR, ES), prüft die erkannten Bestandteile und zeigt nichts, was jemand meidet. Ohne passendes Bild bleibt der Teller mit den Zutaten aus dem Namen.
 Es fehlen noch Bilder für häufige Gerichte: gegrillter Fisch, Gemüsesuppe, Pizza, Steak, Schnitzel, Risotto, Burger.

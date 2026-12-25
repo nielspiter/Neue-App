@@ -12,6 +12,8 @@ enum Beispielbild: String, CaseIterable {
     case reisMitEi = "fried-rice"
     case spiegeleier = "fried-eggs"
     case curry
+    case bruschetta
+    case halloumi
 
     /// Was auf dem Foto zu sehen ist, z. B. „Grünkohl, Ei, Tomaten“.
     var zutaten: String { T("bild.\(rawValue)") }
@@ -39,6 +41,8 @@ enum Beispielbild: String, CaseIterable {
         case .reisMitEi: return [["reis", "rice", "riso", "riz", "arroz", "bratreis", "eierreis", "nasi"], Self.ei]
         case .spiegeleier: return [["spiegelei", "fried egg", "fried eggs", "occhio di bue", "uova fritte", "oeufs au plat", "huevos fritos"]]
         case .curry: return [["curry"], ["kichererbse", "chickpea", "ceci", "pois chiche", "garbanzo", "chana"]]
+        case .bruschetta: return [["bruschetta", "bruschette"], ["tomate", "tomato", "pomodor"]]
+        case .halloumi: return [["halloumi"], ["salat", "salad"]]
         }
     }
 
@@ -53,6 +57,9 @@ enum Beispielbild: String, CaseIterable {
         case .reisMitEi: return [Self.huhn, Self.suppe, ["vegan", "sushi", "nigiri", "maki", "salat", "salad", "curry"]].flatMap { $0 }
         case .spiegeleier: return [Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.andereEier].flatMap { $0 }
         case .curry: return [Self.huhn, Self.suppe, Self.andereFleisch, ["lamm", "lamb", "rind", "beef", "wurst"]].flatMap { $0 }
+        case .bruschetta: return [Self.huhn, Self.schinken, Self.andereFleisch, Self.andereBruschetta].flatMap { $0 }
+        case .halloumi:
+            return [Self.huhn, Self.ei, Self.imBrot, Self.nudeln, Self.kartoffel, Self.schinken, Self.andereFleisch, Self.andereHalloumi].flatMap { $0 }
         }
     }
 
@@ -63,7 +70,10 @@ enum Beispielbild: String, CaseIterable {
     private static let andereFleisch = ["fisch", "fish", "pesce", "lachs", "salmon", "garnele", "prawn", "shrimp", "wildschwein", "cinghiale"]
     private static let andereHaehnchen = ["bowl", "curry", "salat", "salad", "wok", "schnitzel", "nugget", "wing", "flugel", "spiess", "skewer",
                                           "brust", "breast", "petto", "pechuga", "filet", "risotto", "pizza"]
-    private static let andereSalate = ["vegan", "reis", "rice", "riso", "thunfisch", "tuna", "tonno", "thon", "atun", "nicoise", "nizza", "eiersalat"]
+    private static let andereSalate = ["vegan", "reis", "rice", "riso", "thunfisch", "tuna", "tonno", "thon", "atun", "nicoise", "nizza", "eiersalat", "halloumi"]
+    private static let andereBruschetta = ["vegan", "pilz", "champignon", "mushroom", "fungh", "seta", "avocado", "wurst", "salami", "nduja", "salsiccia", "thunfisch",
+                                           "tuna", "tonno", "sardelle", "anchov", "acciug", "suppe", "soup", "pasta", "burger"]
+    private static let andereHalloumi = ["vegan", "burger", "reis", "rice", "couscous", "bulgur", "quinoa", "linse", "lentil", "melone", "melon", "bowl", "falafel", "rind", "beef"]
     private static let andereEier = ["reis", "rice", "nasi", "schnitzel", "steak", "spinat", "spinach", "pizza", "salat", "salad", "bohnen", "beans"]
     private static let huhn = ["huhn", "brathuhn", "hahnchen", "hendl", "poulet", "pollo", "chicken"]
     private static let ei = ["ei", "eier", "eiern", "spiegelei", "egg", "eggs", "uovo", "uova", "oeuf", "oeufs", "huevo", "huevos"]
@@ -74,7 +84,7 @@ enum Beispielbild: String, CaseIterable {
     /// Tierische Bestandteile auf dem Foto (Kennungen wie in `TopDish.contains`).
     private var tierisches: Set<String> {
         switch self {
-        case .falafel, .curry: return []
+        case .falafel, .curry, .bruschetta, .halloumi: return []
         case .hackfleisch: return ["meat"]
         case .haehnchenBowl, .haehnchen: return ["poultry"]
         case .salatMitEi, .reisMitEi, .spiegeleier: return ["egg"]
@@ -88,6 +98,9 @@ enum Beispielbild: String, CaseIterable {
         case .hackfleisch: return ["meat", "gluten", "dairy"]
         case .reisMitEi: return ["egg", "sesame", "soy"]
         case .haehnchenBowl: return ["poultry", "dairy"]
+        // Auf dem Brot liegt etwas Helles, das wie Käse aussieht.
+        case .bruschetta: return ["gluten", "dairy"]
+        case .halloumi: return ["dairy"]
         case .haehnchen, .salatMitEi, .spiegeleier, .curry: return tierisches
         }
     }

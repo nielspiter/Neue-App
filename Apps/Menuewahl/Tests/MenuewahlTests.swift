@@ -424,13 +424,20 @@ final class MenuewahlTests: XCTestCase {
         for name in ["Gegrilltes Hähnchen mit Reis", "Grilled chicken", "Pollo alla griglia", "Poulet rôti", "Pollo asado"] {
             XCTAssertEqual(bild(name), .haehnchen, name)
         }
+        for name in ["Bruschetta mit Tomaten", "Tomato bruschetta", "Bruschetta al pomodoro", "Bruschetta à la tomate", "Bruschetta con tomate"] {
+            XCTAssertEqual(bild(name), .bruschetta, name)
+        }
+        for name in ["Salat mit gegrilltem Halloumi", "Halloumi salad", "Insalata con halloumi", "Salade au halloumi", "Ensalada con halloumi"] {
+            XCTAssertEqual(bild(name), .halloumi, name)
+        }
     }
 
     /// Lieber kein Bild als eines, das etwas anderes zeigt.
     func testNoPictureWhenItWouldShowSomethingElse() {
         for name in ["Gegrillter Wolfsbarsch mit Gemüse", "Spaghetti Carbonara", "Vegane Spaghetti Bolognese", "Eisbergsalat mit Wein", "Kartoffelsalat mit Ei",
                      "Eggplant salad", "Salat ohne Ei", "Hähnchenbrust vom Grill", "Hähnchen vom Grill mit Pommes", "Falafel im Wrap", "Chicken curry",
-                     "Schnitzel mit Spiegelei", "Spaghetti Bolognese ohne Käse", ""] {
+                     "Schnitzel mit Spiegelei", "Spaghetti Bolognese ohne Käse", "Bruschetta ai funghi",
+                     "Bruschetta mit Tomaten und Schinken", "Halloumi-Burger mit Salat", "Halloumi-Salat mit Hähnchen", "Halloumi-Salat mit Ei", ""] {
             XCTAssertNil(bild(name), name)
         }
         XCTAssertNil(bild("Spaghetti al ragù", enthaelt: ["gluten", "fish"]), "erkannte Bestandteile widersprechen")
@@ -442,6 +449,10 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertNil(bild("Insalata con uova", profil: DinerProfile(goal: .balanced, restrictions: [.egg])))
         XCTAssertNil(bild("Falafel-Teller", profil: DinerProfile(goal: .balanced, restrictions: [.sesame])))
         XCTAssertNotNil(bild("Falafel-Teller", profil: DinerProfile(goal: .balanced, restrictions: [.nuts])))
+        for tabu in [Restriction.gluten, .lactose, .vegan] {
+            XCTAssertNil(bild("Bruschetta al pomodoro", profil: DinerProfile(goal: .balanced, restrictions: [tabu])))
+        }
+        XCTAssertNil(bild("Halloumi-Salat", profil: DinerProfile(goal: .balanced, restrictions: [.lactose])))
         XCTAssertNil(bild("Spaghetti al ragù", profil: DinerProfile(goal: .balanced, restrictions: [], dislikes: [Beispielbild.hackfleisch.zutaten.components(separatedBy: ", ")[0]])))
     }
 
