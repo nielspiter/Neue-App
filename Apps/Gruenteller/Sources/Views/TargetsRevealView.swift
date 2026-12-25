@@ -96,7 +96,10 @@ struct TargetsRevealView: View {
             FlexRow(minHeight: 30) {
                 Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
             } trailing: {
-                Text(T("plan.perDay", nutrient.format(targets.daily[nutrient]))).monospacedDigit().foregroundStyle(Gruen.ink)
+                // Sonst steht die Zahl schon auf dem Teller darüber.
+                if typeSize.isAccessibilitySize {
+                    Text(T("plan.perDay", nutrient.format(targets.daily[nutrient]))).monospacedDigit().foregroundStyle(Gruen.ink)
+                }
             }
             Text(nutrient.why).font(.footnote).foregroundStyle(Gruen.mute).fixedSize(horizontal: false, vertical: true)
         }

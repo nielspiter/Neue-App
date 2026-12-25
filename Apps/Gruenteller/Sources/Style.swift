@@ -24,6 +24,10 @@ enum Gruen {
     static let outline = pair(0xE1E4EA, 0x444853)
     static let hole = pair(0xDDE2EA, 0x121318)
 
+    /// Unterseiten mit Eingaben: zarter Grund, Zeilen auf Porzellan (wie die Zeilen des Kerns in den Einstellungen).
+    static let ground = pair(0xF3F4F7, 0x0E0F13)
+    static let row = pair(0xFFFFFF, 0x1B1D24)
+
     static func shade(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? Color.black.opacity(0.6) : Color(hex: 0x1C2230, opacity: 0.17)
     }
@@ -206,6 +210,7 @@ struct SmallPrint: View {
 /// Feste Knöpfe am unteren Rand auf ruhiger Fläche; bei großer Schrift mit Linie, weil dort Inhalt darunter durchläuft.
 struct BottomBar<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    var ground: Color = Gruen.page
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -214,13 +219,13 @@ struct BottomBar<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity)
-            .background(Gruen.page)
+            .background(ground)
             .overlay(alignment: .top) {
                 if typeSize.isAccessibilitySize {
                     Rule()
                 } else {
                     // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
-                    LinearGradient(colors: [Gruen.page.opacity(0), Gruen.page], startPoint: .top, endPoint: .bottom)
+                    LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
                         .frame(height: 16)
                         .offset(y: -16)
                         .allowsHitTesting(false)

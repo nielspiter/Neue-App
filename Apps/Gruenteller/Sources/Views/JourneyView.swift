@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Verlauf: vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet. Darunter alle Teller nach Tagen,
-/// der Weg zur vollen Woche und die Abzeichen.
+/// der Weg zur vollen Woche; Schritte und Abzeichen liegen eine Seite tiefer.
 struct JourneyView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
@@ -54,8 +54,17 @@ struct JourneyView: View {
                             plateGrid(four, marked: PlateStory.emptyForWeeks(weeks))
                             SmallPrint(T("journey.blood")).padding(.top, 18)
                         }
-                        dayList
-                        path(weeks)
+                        dayList(days.prefix(2))
+                        if days.count > 2 {
+                            Rule()
+                            PageLink(title: T("journey.allPlates")) { allPlates }
+                        }
+                        if plates.isEmpty {
+                            // Der leere Teller oben sagt schon, was als Nächstes kommt.
+                            PageLink(title: T("journey.steps")) { stepsPage(roadmapSteps(weeks)) }.padding(.top, 16)
+                        } else {
+                            road(four)
+                        }
                         SmallPrint(T("disclaimer")).padding(.top, 24)
                     }
                     .padding(.horizontal, Gruen.margin)
@@ -120,9 +129,22 @@ struct JourneyView: View {
 
     // MARK: Alle Teller
 
-    @ViewBuilder
-    private var dayList: some View {
-        ForEach(days) { entry in
+    private var allPlates: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("journey.allPlates"))
+                dayList(days[...])
+            }
+            .padding(.horizontal, Gruen.margin)
+            .padding(.bottom, 28)
+        }
+        .background(Gruen.page.ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func dayList(_ shown: ArraySlice<DayGroup>) -> some View {
+        ForEach(shown) { entry in
             PartTitle(AppClock.isToday(entry.day) ? T("week.today") : entry.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                 .padding(.top, 24)
                 .id(entry.id == days.first?.id ? "plates" : entry.day.formatted(.iso8601))
@@ -136,16 +158,114 @@ struct JourneyView: View {
 
     // MARK: Weg und Abzeichen
 
-    private func path(_ weeks: [WeekStatus]) -> some View {
-        let streak = Streaks.compute(dates: plates.map(\.date), now: AppClock.now).current
-        return VStack(alignment: .leading, spacing: 12) {
-            PartTitle(T("journey.road")).id("road")
-            if streak > 1 { SmallPrint(T("week.streak", streak)) }
-            RoadmapView(steps: roadmapSteps(weeks))
-            PartTitle(T("journey.badges", badges.unlocked.count, badges.all.count)).padding(.top, 16)
-            BadgeGrid(store: badges)
+    /// Eine Aussage, die sechs Plätze der besten Woche als kleine Teller, der nächste Schritt. Alles Weitere eine Seite tiefer.
+    private func road(_ four: [WeekPlate]) -> some View {
+        let weeks = four.map(\.week)
+        let best = PlateStory.best(weeks)
+        let steps = roadmapSteps(weeks)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(PlateStory.road(full: best.map { weeks[$0].greenCount }))
+                .font(.title.weight(.semibold))
+                .tracking(-0.5)
+                .foregroundStyle(Gruen.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .id("road")
+            if let best {
+                Text(T("journey.best.range", WeekLabel.range(from: weeks[best].weekStart, wide: true)))
+                    .font(.subheadline)
+                    .foregroundStyle(Gruen.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
+            if let shown = best.map({ four[$0] }) ?? four.last { places(shown).padding(.top, 22) }
+            if let next = steps.first(where: { $0.state == .current }) {
+                nextStep(next, gaps: best.map { missing(four[$0]) } ?? []).padding(.top, 24)
+            }
+            PageLink(title: T("journey.steps")) { stepsPage(steps) }.padding(.top, 6)
         }
-        .padding(.top, 36)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 40)
+    }
+
+    private func missing(_ plate: WeekPlate) -> [Nutrient] {
+        Nutrient.plateOrder.filter { (plate.levels[$0] ?? 0) < 2 }
+    }
+
+    @ViewBuilder
+    private func places(_ plate: WeekPlate) -> some View {
+        if isLarge {
+            NutrientList(levels: plate.levels, words: plate.words, order: Nutrient.plateOrder)
+        } else {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 18) {
+                ForEach(Nutrient.plateOrder) { nutrient in
+                    VStack(spacing: 6) {
+                        MiniPlate(nutrient: nutrient, level: plate.levels[nutrient] ?? 0, size: 72)
+                        Text(nutrient.title).font(.subheadline.weight(.semibold)).foregroundStyle(Gruen.ink)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(nutrient.title), \(plate.words[nutrient] ?? "")")
+                }
+            }
+        }
+    }
+
+    private func nextStep(_ step: RoadmapStep, gaps: [Nutrient]) -> some View {
+        let names = gaps.map(\.inSentence).formatted(.list(type: .and))
+        let detail = step.id == "green6" && !gaps.isEmpty ? T("room.for", names) : step.detail
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("journey.next")).font(.footnote).foregroundStyle(Gruen.mute)
+            RowText(title: step.title, detail: detail)
+            if let title = step.actionTitle, let action = step.action {
+                Button(title, action: action).buttonStyle(PlateButtonStyle()).padding(.top, 14)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    // MARK: Schritte und Abzeichen
+
+    private func stepsPage(_ steps: [RoadmapStep]) -> some View {
+        let streak = Streaks.compute(dates: plates.map(\.date), now: AppClock.now).current
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("journey.road"))
+                if streak > 1 { SmallPrint(T("week.streak", streak)).padding(.top, 6) }
+                VStack(spacing: 0) {
+                    ForEach(steps) { step in
+                        checkRow(step.title, step.detail, done: step.state == .done)
+                        if step.id != steps.last?.id { Rule() }
+                    }
+                }
+                .padding(.top, 12)
+                PartTitle(T("journey.badges", badges.unlocked.count, badges.all.count)).padding(.top, 32)
+                VStack(spacing: 0) {
+                    ForEach(badges.all) { badge in
+                        checkRow(badge.title, badge.detail, done: badges.isUnlocked(badge.id))
+                        if badge.id != badges.all.last?.id { Rule() }
+                    }
+                }
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, Gruen.margin)
+            .padding(.bottom, 28)
+        }
+        .background(Gruen.page.ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func checkRow(_ title: String, _ detail: String, done: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            CheckDot(on: done)
+            RowText(title: title, detail: detail)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(done ? .isSelected : [])
     }
 
     private func roadmapSteps(_ weeks: [WeekStatus]) -> [RoadmapStep] {
@@ -211,5 +331,27 @@ struct JourneyView: View {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
         try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
         return url
+    }
+}
+
+/// Zeile, die eine Unterseite öffnet.
+private struct PageLink<Page: View>: View {
+    let title: String
+    @ViewBuilder var page: () -> Page
+
+    var body: some View {
+        NavigationLink {
+            page()
+        } label: {
+            HStack(spacing: 12) {
+                Text(title).foregroundStyle(Gruen.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

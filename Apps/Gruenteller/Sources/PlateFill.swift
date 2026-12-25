@@ -131,6 +131,26 @@ enum PlateStory {
         }
     }
 
+    /// Vollste der gezeigten Wochen mit mindestens drei erfassten Tagen, bei Gleichstand die jüngste (älteste Woche zuerst übergeben).
+    static func best(_ weeks: [WeekStatus]) -> Int? {
+        var best: Int?
+        for (index, week) in weeks.enumerated() where week.loggedDays >= 3 {
+            if let known = best, weeks[known].greenCount > week.greenCount { continue }
+            best = index
+        }
+        return best
+    }
+
+    /// Eine Aussage zum Weg: „Deine beste Woche: vier von sechs Plätzen voll.“
+    static func road(full: Int?, language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
+        switch full {
+        case nil, 0: return T("journey.road")
+        case 1: return T("journey.best.one")
+        case 6: return T("journey.best.full")
+        case let count?: return T("journey.best.many", number(count, language: language).lowercased())
+        }
+    }
+
     /// Überschrift im Einkauf: „Zwei Dinge für die leeren Plätze.“
     static func shopping(open count: Int, language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
         switch count {

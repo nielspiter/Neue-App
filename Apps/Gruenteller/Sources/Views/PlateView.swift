@@ -245,7 +245,10 @@ struct NamedPlate: View {
         let radius = plate.radius
         ZStack(alignment: .top) {
             plate.padding(.top, rowHeight)
-            label(.protein, .center).frame(maxWidth: .infinity)
+            // Unten bündig: Ohne kleines Wort säße der Name sonst zu weit über dem Teller.
+            label(.protein, .center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(height: rowHeight - 5, alignment: .bottom)
             label(.iron, .leading).padding(.top, rowHeight + radius * 0.22 - 15)
             label(.b12, .trailing).padding(.top, rowHeight + radius * 0.22 - 15)
             label(.omega3, .leading).padding(.top, rowHeight + radius * 1.84 - 15)
@@ -301,29 +304,40 @@ struct TargetPlate: View {
     let targets: NutrientTargets
     /// So viele Felder sind schon beschriftet (Aufbau nach dem Fragebogen).
     var shown = 6
+    var radius: CGFloat = 134
+    /// Was eine Ergänzung deckt: Das Feld ist grün mit Haken statt mit Zahl.
+    var covered: Set<Nutrient> = []
+
+    private var fields: [Nutrient: PlateField] {
+        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, covered.contains($0) ? PlateField(level: 2, source: .own) : .empty) })
+    }
 
     var body: some View {
-        NamedPlate(plate: PlateView(radius: 134, words: values))
+        NamedPlate(plate: PlateView(radius: radius, fields: fields, words: values))
             .overlay(alignment: .top) {
                 ZStack {
                     ForEach(Array(Nutrient.plateOrder.prefix(shown).enumerated()), id: \.element) { index, nutrient in
                         let parts = nutrient.parts(targets.daily[nutrient])
                         VStack(spacing: -1) {
-                            Text(parts.0).font(.system(size: 24)).foregroundStyle(Gruen.ink)
+                            Text(parts.0).font(.system(size: radius * 0.18)).foregroundStyle(Gruen.ink)
                             Text(parts.1).font(.system(size: 13)).foregroundStyle(Gruen.mute)
                         }
-                        .offset(PlateWedge.place(PlateWedge.angle(index), 80))
+                        .offset(PlateWedge.place(PlateWedge.angle(index), radius * 0.6))
+                        .opacity(covered.contains(nutrient) ? 0 : 1)
                         .transition(.opacity)
                     }
                 }
-                .frame(width: 268, height: 268)
+                .frame(width: radius * 2, height: radius * 2)
                 .padding(.top, 26)
                 .accessibilityHidden(true)
             }
     }
 
     private var values: [Nutrient: String] {
-        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, $0.format(targets.daily[$0])) })
+        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { nutrient -> (Nutrient, String) in
+            let value = nutrient.format(targets.daily[nutrient])
+            return (nutrient, covered.contains(nutrient) ? value + ", " + T("plate.legend.own") : value)
+        })
     }
 }
 
@@ -338,26 +352,29 @@ struct NutrientList: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(order) { nutrient in
-                Button {
-                    onTap?(nutrient)
-                } label: {
-                    HStack(spacing: 16) {
-                        MiniPlate(nutrient: nutrient, level: levels[nutrient] ?? 0, size: typeSize.isAccessibilitySize ? 54 : 36)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
-                            Text(words[nutrient] ?? "").font(typeSize.isAccessibilitySize ? .callout : .footnote).foregroundStyle(Gruen.mute)
-                        }
-                        .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
+                if let onTap {
+                    Button { onTap(nutrient) } label: { row(nutrient) }.buttonStyle(.plain)
+                } else {
+                    // Kein gesperrter Knopf: der würde die Zeile blass machen.
+                    row(nutrient)
                 }
-                .buttonStyle(.plain)
-                .disabled(onTap == nil)
-                .accessibilityElement(children: .combine)
                 Rule()
             }
         }
+    }
+
+    private func row(_ nutrient: Nutrient) -> some View {
+        HStack(spacing: 16) {
+            MiniPlate(nutrient: nutrient, level: levels[nutrient] ?? 0, size: typeSize.isAccessibilitySize ? 54 : 36)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
+                Text(words[nutrient] ?? "").font(typeSize.isAccessibilitySize ? .callout : .footnote).foregroundStyle(Gruen.mute)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

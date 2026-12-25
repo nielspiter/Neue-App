@@ -355,9 +355,7 @@
 "quick.search.ph" = "Search foods";
 "quick.picked" = "On your plate";
 "quick.portions" = "%@ × %@";
-"quick.result" = "How much it covers (of your daily target)";
 "quick.source" = "Values from the table in the app: averages from USDA FoodData Central (public domain) and typical labels, as of Nov 2026, to be rechecked by Nov 2027. Not an AI estimate.";
-"quick.save" = "Save";
 "week.plants" = "%d of %d different plants this week.";
 "meal.breakfast" = "breakfast";
 "meal.lunch" = "lunch";
@@ -458,3 +456,15 @@
 "me.rem.on" = "on";
 "me.rem.off" = "off";
 "me.rem.shopHint" = "Choose a shopping day under “Me” and the app reminds you the evening before. Reminders only appear on this iPhone.";
+"journey.best.one" = "Your best week: one of six spots full.";
+"journey.best.many" = "Your best week: %@ of six spots full.";
+"journey.best.full" = "Your best week: all six spots full.";
+"journey.best.range" = "%@, best of the last four weeks";
+"journey.next" = "Next";
+"journey.steps" = "Steps and badges";
+"journey.allPlates" = "All plates from recent days";
+"me.person.legend" = "Green: covered by a supplement you take";
+"me.settings.title" = "Settings";
+"me.stored" = "%d meals saved";
+"me.stored.one" = "One meal saved";
+"me.stored.d" = "Only your iPhone stores your history and targets. You can delete them further down.";

@@ -120,4 +120,19 @@ final class PlateTests: XCTestCase {
         let noTrial = PlanLine(id: "a", isYearly: true, price: "29,99 €", perMonth: nil, trialDays: 0)
         XCTAssertEqual(noTrial.terms(now: day), T("paywall.terms.today", T("paywall.perYear", "29,99 €")))
     }
+
+    /// Der Weg zeigt die vollste Woche mit mindestens drei Tagen; bei Gleichstand die jüngste.
+    func testRoadNamesTheBestWeek() {
+        func status(days: Int, full: Int) -> WeekStatus {
+            let coverage = Nutrient.allCases.enumerated().map { index, nutrient in
+                Coverage(nutrient: nutrient, ratio: index < full ? 1 : 0, light: index < full ? .green : .red, averagePerDay: 0)
+            }
+            return WeekStatus(weekStart: day, loggedDays: days, coverage: coverage)
+        }
+        XCTAssertNil(PlateStory.best([status(days: 2, full: 6)]), "zwei Tage reichen nicht")
+        XCTAssertEqual(PlateStory.best([status(days: 3, full: 4), status(days: 1, full: 6), status(days: 4, full: 4), status(days: 3, full: 2)]), 2)
+        XCTAssertEqual(PlateStory.road(full: nil), T("journey.road"))
+        XCTAssertEqual(PlateStory.road(full: 4, language: "de"), T("journey.best.many", "vier"))
+        XCTAssertEqual(PlateStory.road(full: 6), T("journey.best.full"))
+    }
 }

@@ -79,6 +79,9 @@ struct WeekPlate {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, (week.coverage(for: $0)?.light ?? .empty).label) })
     }
 
+    /// Nur wo noch Platz ist, steht ein Wort am Teller; volle Felder sprechen für sich.
+    var openWords: [Nutrient: String] { words.filter { (levels[$0.key] ?? 0) < 2 } }
+
     /// Größte Lücke zuerst.
     var order: [Nutrient] {
         week.coverage.sorted { $0.ratio == $1.ratio ? $0.nutrient.rawValue < $1.nutrient.rawValue : $0.ratio < $1.ratio }.map(\.nutrient)

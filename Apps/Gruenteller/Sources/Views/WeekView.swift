@@ -71,7 +71,7 @@ struct WeekView: View {
             .font(.subheadline)
             .foregroundStyle(Gruen.mute)
         PageTitle(title(plate.week)).padding(.top, 2)
-        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
+        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.openWords)
             .padding(.top, 10)
         PlateLegend(sample: plate.pictures[.iron] ?? plate.pictures[.protein] ?? plate.pictures[.calcium]).padding(.top, 12)
         VStack(spacing: 0) {

@@ -355,9 +355,7 @@
 "quick.search.ph" = "Lebensmittel suchen";
 "quick.picked" = "Auf deinem Teller";
 "quick.portions" = "%@ × %@";
-"quick.result" = "So viel steckt drin (vom Tagesziel)";
 "quick.source" = "Werte aus der Tabelle in der App: Durchschnitt aus USDA FoodData Central (gemeinfrei) und typischen Etiketten, Stand Nov 2026, neu geprüft bis Nov 2027. Keine KI-Schätzung.";
-"quick.save" = "Sichern";
 "week.plants" = "%d von %d Pflanzen in dieser Woche.";
 "meal.breakfast" = "dein Frühstück";
 "meal.lunch" = "dein Mittagessen";
@@ -458,3 +456,15 @@
 "me.rem.on" = "an";
 "me.rem.off" = "aus";
 "me.rem.shopHint" = "Wähle unter „Ich“ einen Einkaufstag, dann erinnert dich die App am Abend davor. Erinnerungen kommen nur auf dieses iPhone.";
+"journey.best.one" = "Deine beste Woche: ein Platz von sechs voll.";
+"journey.best.many" = "Deine beste Woche: %@ von sechs Plätzen voll.";
+"journey.best.full" = "Deine beste Woche: alle sechs Plätze voll.";
+"journey.best.range" = "%@, beste der letzten vier Wochen";
+"journey.next" = "Als Nächstes";
+"journey.steps" = "Schritte und Abzeichen";
+"journey.allPlates" = "Alle Teller der letzten Tage";
+"me.person.legend" = "Grün: deckst du mit einer Ergänzung";
+"me.settings.title" = "Einstellungen";
+"me.stored" = "%d Mahlzeiten gespeichert";
+"me.stored.one" = "Eine Mahlzeit gespeichert";
+"me.stored.d" = "Verlauf und Ziele speichert nur dein iPhone. Löschen kannst du sie weiter unten.";

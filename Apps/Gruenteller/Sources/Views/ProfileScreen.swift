@@ -16,6 +16,7 @@ struct ProfileScreen: View {
     @AppStorage("gruen.bloodCheckDone") private var bloodCheckDone = false
     @AppStorage(MealReminder.settingKey) private var mealReminder = false
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
+    @Query private var logs: [SupplementLog]
 
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
@@ -186,62 +187,107 @@ struct ProfileScreen: View {
             } footer: {
                 Text(T(shopWeekday > 0 ? "profile.reminders.footer" : "me.rem.shopHint")).foregroundStyle(Gruen.mute)
             }
-            .listRowBackground(Gruen.soft)
+            .listRowBackground(Gruen.row)
         }
         .modifier(SubPage(title: T("profile.reminders")))
     }
 
+    /// Der Teller oben antwortet auf jede Einstellung: Was eine Ergänzung deckt, wird grün; Protein und Eisen ändern ihre Zahl.
     private var personPage: some View {
         Form {
-            Section {
-                Stepper(value: dailyBinding(\.protein), in: 30...250, step: 5) {
-                    LabeledContent(Nutrient.protein.title, value: Nutrient.protein.format(targets.daily.protein))
+            if !typeSize.isAccessibilitySize {
+                Section {
+                    VStack(spacing: 12) {
+                        TargetPlate(targets: targets, radius: 104, covered: Set(targets.supplements.map(\.covers)))
+                        Text(T("me.person.legend"))
+                            .font(.footnote)
+                            .foregroundStyle(Gruen.mute)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
-                Stepper(value: dailyBinding(\.iron), in: 5...30, step: 1) {
-                    LabeledContent(Nutrient.iron.title, value: Nutrient.iron.format(targets.daily.iron))
-                }
-                ForEach([Nutrient.calcium, .iodine, .b12, .omega3]) { nutrient in
-                    LabeledContent(nutrient.title, value: nutrient.format(targets.daily[nutrient]))
-                }
-            } header: {
-                Text(T("profile.targets"))
-            } footer: {
-                Text(T("plan.source")).foregroundStyle(Gruen.mute)
             }
-            .listRowBackground(Gruen.soft)
-            Section {
-                ForEach(Supplement.allCases) { supplement in
-                    Toggle(supplement.title, isOn: supplementBinding(supplement))
-                }
-                if targets.supplements.contains(.b12) {
-                    Toggle(T("profile.b12weekly"), isOn: Binding(
-                        get: { targets.b12Weekly },
-                        set: { on in
-                            var next = targets
-                            next.b12Weekly = on
-                            targetsStore.targets = next
-                            if supplementReminder { Task { await updateSupplementReminder(true) } }
-                        }
-                    ))
-                }
-            } header: {
-                Text(T("profile.supplements"))
-            } footer: {
-                Text(T("profile.supplements.footer")).foregroundStyle(Gruen.mute)
-            }
-            .listRowBackground(Gruen.soft)
+            supplementSection
+            targetSection
             Section {
                 Button(T("profile.redo")) { OnboardingStore.reset() }.foregroundStyle(Gruen.ink)
             }
-            .listRowBackground(Gruen.soft)
+            .listRowBackground(Gruen.row)
         }
         .modifier(SubPage(title: T("me.person")))
     }
 
+    private var supplementSection: some View {
+        Section {
+            ForEach(Supplement.allCases) { supplement in
+                Toggle(supplement.title, isOn: supplementBinding(supplement))
+                if supplement == .b12, targets.supplements.contains(.b12) { weeklyToggle }
+            }
+        } header: {
+            Text(T("profile.supplements"))
+        } footer: {
+            Text(T("profile.supplements.footer")).foregroundStyle(Gruen.mute)
+        }
+        .listRowBackground(Gruen.row)
+    }
+
+    private var weeklyToggle: some View {
+        Toggle(T("profile.b12weekly"), isOn: Binding(
+            get: { targets.b12Weekly },
+            set: { on in
+                var next = targets
+                next.b12Weekly = on
+                targetsStore.targets = next
+                if supplementReminder { Task { await updateSupplementReminder(true) } }
+            }
+        ))
+    }
+
+    private var targetSection: some View {
+        Section {
+            Stepper(value: dailyBinding(\.protein), in: 30...250, step: 5) {
+                RowText(title: Nutrient.protein.title, detail: T("plan.perDay", Nutrient.protein.format(targets.daily.protein)))
+            }
+            Stepper(value: dailyBinding(\.iron), in: 5...30, step: 1) {
+                RowText(title: Nutrient.iron.title, detail: T("plan.perDay", Nutrient.iron.format(targets.daily.iron)))
+            }
+            if typeSize.isAccessibilitySize {
+                // Ohne Teller stehen die übrigen Richtwerte als Zeilen da.
+                ForEach([Nutrient.calcium, .iodine, .b12, .omega3]) { nutrient in
+                    RowText(title: nutrient.title, detail: T("plan.perDay", nutrient.format(targets.daily[nutrient])))
+                }
+            }
+        } header: {
+            Text(T("profile.targets"))
+        } footer: {
+            Text(T("plan.source")).foregroundStyle(Gruen.mute)
+        }
+        .listRowBackground(Gruen.row)
+    }
+
     private var settingsPage: some View {
-        CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
-            .navigationTitle(T("me.settings"))
-            .navigationBarTitleDisplayMode(.inline)
+        CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
+            Section { storedRow }.listRowBackground(Gruen.row)
+        }
+        .modifier(SubPage(title: T("me.settings.title")))
+    }
+
+    /// Was auf dem iPhone liegt: der Teller dieser Woche und wie viele Mahlzeiten gespeichert sind.
+    private var storedRow: some View {
+        let week = WeekPlate(plates: plates, logs: logs, targets: targets)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+        return layout {
+            week.view(radius: 44, gap: 2.5).accessibilityHidden(true)
+            RowText(title: plates.count == 1 ? T("me.stored.one") : T("me.stored", plates.count), detail: T("me.stored.d"))
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func dailyBinding(_ key: WritableKeyPath<NutrientAmounts, Double>) -> Binding<Double> {
@@ -307,14 +353,14 @@ struct ProfileScreen: View {
     }
 }
 
-/// Unterseiten mit Formular: Seite wie überall, Zeilen auf zarter Fläche.
+/// Unterseiten mit Formular: zarter Grund, Zeilen auf Porzellan, überall gleich.
 private struct SubPage: ViewModifier {
     let title: String
 
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background(Gruen.page.ignoresSafeArea())
+            .background(Gruen.ground.ignoresSafeArea())
             .toggleStyle(SwitchToggleStyle(tint: Gruen.green))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

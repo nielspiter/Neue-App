@@ -13,6 +13,10 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 **Farbe** (`Sources/Style.swift`): Porzellan und Tinte. Seite Weiß `#FFFFFF`, dunkel `#0E0F13`; Schrift und Hauptknopf Tinte `#14161B`,
 dunkel umgekehrt. Grün `#BFE08F` (Feld) und `#74B72B` (Haken, Schalter) ist die einzige Buntfarbe. Alles andere Bunte kommt aus den Fotos.
 
+**Unterseiten mit Eingaben** (Angaben, Erinnerungen, Einstellungen, Ohne Foto): zarter Grund `Gruen.ground`, Zeilen `Gruen.row`. Der Teller oben
+antwortet auf die Eingabe: grün, was eine Ergänzung deckt; beim Eintragen füllt er sich mit. Der Weg im Verlauf ist eine Aussage zur besten
+Woche und sechs kleine Teller, keine Schrittliste.
+
 **Schrift:** Systemschrift. Eine große Überschrift je Seite, die einen Satz über den Teller sagt.
 
 **Verbote**
