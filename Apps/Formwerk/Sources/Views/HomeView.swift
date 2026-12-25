@@ -73,8 +73,8 @@ struct HomeView: View {
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 9)
         }
-        // So hoch, dass die Trainingswoche gerade noch über den Knöpfen steht.
-        stage(story, width: size.width, height: min(max(size.height - 84 - 68, 470), 620), showsHeader: careText == nil)
+        // So hoch, dass die Trainingswoche noch über dem Auslauf der Knöpfe steht.
+        stage(story, width: size.width, height: min(max(size.height - 84 - 86, 470), 620), showsHeader: careText == nil)
         belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 16)
     }
 
@@ -141,7 +141,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if showsHeader { header.frame(maxWidth: min(width - 100, 290), alignment: .leading) }
                 Spacer(minLength: 20)
-                exercises.frame(width: max(width - 243, 132), alignment: .leading)
+                exercises.frame(width: max(width - 256, 132), alignment: .leading)
                 Spacer(minLength: 20)
                 if let since = sinceText(story) { sinceLabel(since).frame(width: 110, alignment: .leading) }
             }
@@ -214,6 +214,8 @@ struct HomeView: View {
                 Text(isDue ? T("home.focus") : T("home.until"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Ink.text)
+                    // Darf etwas breiter stehen als die Übungen: Hier oben ist die Figur noch weit weg.
+                    .padding(.trailing, -16)
                     .padding(.bottom, 10)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(focus) { area in

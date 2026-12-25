@@ -92,6 +92,10 @@ struct FormPaywall: View {
             // Größte Schrift: Preis und Knopf bleiben immer im Bild, ganz gleich, wie lang der Rest wird.
             .safeAreaInset(edge: .bottom, spacing: 0) { if isLarge { pinnedButton } }
         }
+        // Auch unter dem festen Knopf deckend: Sonst läuft der Text darunter wieder hervor.
+        .overlay(alignment: .bottom) {
+            if isLarge { Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false) }
+        }
         .coversStatusBar()
         .background(Ink.ground.ignoresSafeArea())
         .task {
@@ -140,7 +144,8 @@ struct FormPaywall: View {
             titleRow
             // Doppelt so groß wie normal: So brechen die Preise nicht mitten im Betrag um.
             plans.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            finePrint.padding(.top, 14)
+            // Wie die Preise begrenzt: Kleingedrucktes steht nie größer da als der Betrag.
+            finePrint.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             promises.padding(.top, 20)
             Text(example.title).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 24)
             ForEach(example.labels) { label in

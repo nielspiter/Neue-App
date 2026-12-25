@@ -94,7 +94,7 @@ struct CompareView: View {
             if hasTimeline {
                 LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers,
                              // Figur, Zeitleiste und Satz passen zusammen auf eine Bildschirmhöhe.
-                             figureHeight: min(max(height - 178, 300), 560)) { index in
+                             figureHeight: min(max(height - 200, 300), 560)) { index in
                     dateMenu(isBefore: index == 0, before, after)
                 }
                 .id("\(before.id)\(after.id)")
