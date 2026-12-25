@@ -161,6 +161,8 @@ struct ReportScreen: View {
         let soft = facts.onBerry ? Color.white : Palette.soft
         VStack(alignment: .leading, spacing: 4) {
             Big(title, 34).accessibilityAddTraits(.isHeader)
+            // Größte Schrift: Die Nebenzeilen wachsen nur bis zur ersten großen Stufe, damit alle Treffer ins erste Bild passen.
+            Group {
             if !productLine.isEmpty { Text(productLine).font(.subheadline).foregroundStyle(soft) }
             if case .saved(let isDue) = mode, let check {
                 Text(isDue ? T("detail.old", check.date.dayMonth) : T("detail.date", check.date.dayMonth))
@@ -170,6 +172,8 @@ struct ReportScreen: View {
             if case .fresh(isDemo: true) = mode {
                 Text(CoreText.current("demo.pill")).font(.subheadline).foregroundStyle(soft)
             }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, sideMargin)
@@ -465,14 +469,14 @@ private struct FoundWordRow: View {
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         Big(word.word, size, weight)
-                        Text(change).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                        Text(change).font(.subheadline).fixedSize(horizontal: false, vertical: true).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     }
                 }
             } else {
                 Big(word.word, size, weight)
             }
             if let belongsTo = word.belongsTo {
-                Text(T("result.belongs", belongsTo)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                Text(T("result.belongs", belongsTo)).font(.subheadline).fixedSize(horizontal: false, vertical: true).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .accessibilityElement(children: .combine)
