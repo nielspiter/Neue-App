@@ -1,3 +1,10 @@
+# Runde 3, Ursachen (geht allem darunter vor; umgesetzt)
+- Orange = genau der Zuwachs. Die Scheiben vom letzten Mal bleiben dunkel, dazu kommt je Seite eine orange, die so viel wiegt wie der Zuwachs (65 auf 70: 20 + 2,5 + **2,5**). Nie eine getauschte Scheibe. Technik-Check, Pause und Sperrbildschirm ohne Orange.
+- 03: Übung, Hantel, Gewicht, Wiederholungen, Knopf. Neben der Hantel nur „Je Seite 20 + 2,5 + 2,5 kg“. Wiederholungen 64 mit − und +, Tippen öffnet die Tastatur; fünf Kapseln, „Andere Zahl“, „2,5 kg mehr“ und „Stange 20 kg“ entfallen.
+- 11/12: Figur als eine Form in Stahlgrau, davor die Scheibe der App von vorn. Ziel gestrichelt in Tinte, daneben liegende Werte mit offenem Punkt.
+- 07: keine Hantel. Eigene Routinen 1 bis 3 mit „gratis“, groß die 4 mit dem Beispiel. Zeilen 40 hoch, Nummern in 34 breiter Spalte.
+- 02/08: „Andere Routine“ links, „Leeres Training“ rechts unter dem Knopf. 09: „Je Seite 2,5 kg mehr“ unter „Starten“.
+
 # Nachtrag vor dem Bau (Urteile Runde 2, geht allem darunter vor)
 - Satz überall „Je Seite 2,5 kg mehr“ (Unterschied je Seite, nicht die neue Scheibe); die Fassungen „%@ statt %@“ und „%@ dazu“ entfallen. 03: unter „20 + 5 kg“ steht „2,5 kg mehr“.
 - 02, 03, 08, 09, 05: Scheiben liegen bündig aneinander (Lücke 3 mm). Zahl auf großen Scheiben nah am Rand, damit die kleinere sie nicht verdeckt.

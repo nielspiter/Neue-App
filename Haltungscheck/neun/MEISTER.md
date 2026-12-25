@@ -1,15 +1,15 @@
 # Setfolio, Meisterentwurf
-Leitidee, Akzent #BE450F und Schrift bleiben. Orange heißt: Diese Scheibe ist heute neu auf der Stange. Sie ist ganz orange, nie als Ring. Wo sie eine kleinere ersetzt, steht überall derselbe Satz dabei: „Je Seite 2,5 kg mehr“.
+Leitidee, Akzent #BE450F und Schrift bleiben. Orange heißt nur: so viel mehr als letztes Mal. Die orange Scheibe wiegt genau den Zuwachs je Seite, die alten bleiben dunkel liegen. Dazu überall derselbe Satz: „Je Seite 2,5 kg mehr“. Stand der einzelnen Seiten: BAUPLAN.md, Runde 3.
 
 | Bild | Satz | groß |
 |---|---|---|
 | 01 Einstieg | Setfolio zeigt, was heute auf die Stange kommt. | Hantelende |
-| 02 / 08 Training hell, dunkel | Heute 70 kg, 5 mehr als letztes Mal, je Seite 5 statt 2,5. | Hantelende mit 70 |
-| 03 Satz | Je Seite 20 + 5, dann 8 Wiederholungen eintragen. | 70 |
+| 02 / 08 Training hell, dunkel | Heute 70 kg, 5 mehr als letztes Mal, je Seite 2,5 mehr. | Hantelende mit 70 |
+| 03 Satz | Je Seite 20 + 2,5 + 2,5, dann 8 Wiederholungen eintragen. | 70 |
 | 04 Pause | Noch 1:12, danach Satz 2. | Scheibe von vorn, ihr Rand läuft ab |
 | 05 Geschafft | So schwer war deine Kniebeuge noch nie. | +5 kg |
 | 06 Verlauf | Noch ein Training diese Woche. | Wochentage |
-| 07 Bezahlseite | Eine vierte Routine, so sieht sie aus. | Beine und Gesäß mit dem Gerät der ersten Übung |
+| 07 Bezahlseite | Drei sind gratis, das ist die vierte. | 4, Beine und Gesäß |
 | 09 Training, größte Schrift | wie 02 | 70 |
 | 10 Satz, größte Schrift | 70 kg, 8 Wiederholungen, eintragen. | beide Zahlen |
 
