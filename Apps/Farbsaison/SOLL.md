@@ -3,7 +3,7 @@
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: nicht nach Fassung 3.0 bewertet (Selbstbewertung nach 1.2: 87, gibt nichts frei) · Code-Stand: Zweig claude/project-thread-npwn79
 
 > **Nachtrag 22.12.2026 (Umbau, Zweig `claude/pruefung-farbsaison`):** Aufbau, Menü, Farben und „Kleidung prüfen“ unten sind
-> überholt; es gilt `APP.md`. Bewertung und Prüfung unten beziehen sich auf den Stand vor dem Umbau.
+> überholt; es gilt `APP.md`. Neu am 24.12.2026: Tücher-Test mit neun Paaren (eigener Weg zum Typ ohne KI), Musterbuch als Motiv, eigene Schrift. Bewertung und Prüfung unten beziehen sich auf den Stand vor dem Umbau.
 
 ## Geprüft (unabhängige Gegenprüfung)
 

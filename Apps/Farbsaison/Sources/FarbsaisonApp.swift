@@ -10,6 +10,9 @@ struct FarbsaisonApp: App {
     init() {
         let demo = try? JSONEncoder().encode(ColorAnalysis.example)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        // Nach dem Kern: Er setzt beim Start seine eigenen Texte in der Sprache des iPhones.
+        SeasonLanguage.applyToCore()
+        Face.applyToNavigationBar()
     }
 
     var body: some Scene {

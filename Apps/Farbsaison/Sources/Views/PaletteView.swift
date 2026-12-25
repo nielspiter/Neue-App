@@ -9,25 +9,26 @@ struct PaletteView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
+    @AppStorage(FavoriteColors.key) private var favorites = ""
     @State private var shown: NamedColor?
     @State private var payload: SharePayload?
     let onScan: () -> Void
     let onCheck: () -> Void
+    let onTest: () -> Void
 
     var body: some View {
         if let type = readings.first?.type {
             NavigationStack { content(type).toolbar(.hidden, for: .navigationBar) }.tint(Ink.text)
         } else {
-            StartScreen(title: T("palette.empty.title"), text: T("palette.empty.body"), onScan: onScan)
+            StartScreen(title: T("palette.empty.title"), text: T("palette.empty.body"), onScan: onScan, onTest: onTest)
         }
     }
 
     private func content(_ type: SeasonType) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
-                VStack(alignment: .leading, spacing: 12) {
-                    InteractiveFan(colors: type.palette).id(type).padding(.horizontal, -14)
-                    Text(type.title).heroText(34)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(type.title).heroText()
                     Text(type.season.rules).bodyText(Ink.quiet)
                 }
                 grid(type)
@@ -40,9 +41,10 @@ struct PaletteView: View {
                 Button(T("palette.pass.share")) { share(type) }.buttonStyle(InkButtonStyle())
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 12)
+            .padding(.top, 20)
             .padding(.bottom, Ink.gap)
         }
+        .clockGuard()
         .inkGround()
         .fullScreenCover(item: $shown) { ColorShowView(colors: type.palette, start: $0) }
         .sheet(item: $payload) { payload in
@@ -55,8 +57,8 @@ struct PaletteView: View {
     }
 
     private func grid(_ type: SeasonType) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3), spacing: 16) {
-            ForEach(type.palette) { color in
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 18) {
+            ForEach(FavoriteColors.sorted(type.palette, stored: favorites)) { color in
                 NamedSwatch(color: color) { shown = color }
             }
         }
@@ -66,7 +68,7 @@ struct PaletteView: View {
     private func avoid(_ type: SeasonType) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("palette.avoid")).sectionText()
-            AvoidStrips(colors: type.avoid, height: 48, showsNames: true)
+            AvoidStrips(colors: type.avoid, height: 64, showsNames: true)
             Text(T("palette.avoid.sub")).bodyText(Ink.quiet)
         }
     }

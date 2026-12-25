@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import PhotosUI
 import PhotoCore
 
 /// Kleidung prüfen: Foto machen oder wählen, das iPhone misst die Farbe in der Bildmitte (oder wo man hintippt) und
@@ -11,7 +10,6 @@ struct ColorCheckView: View {
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
     let type: SeasonType
 
-    @State private var pickerItem: PhotosPickerItem?
     @State private var showPicker = false
     @State private var showCamera = false
     @State private var image: UIImage?
@@ -49,19 +47,7 @@ struct ColorCheckView: View {
             }
         }
         .tint(Ink.text)
-        .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task {
-                defer { pickerItem = nil }
-                guard let data = try? await item.loadTransferable(type: Data.self),
-                      let loaded = ImagePrep.downsampled(data: data, maxSide: 1400) else { return }
-                show(loaded)
-            }
-        }
-        .fullScreenCover(isPresented: $showCamera) {
-            LocalCamera { show($0) }.ignoresSafeArea()
-        }
+        .photoSource(picker: $showPicker, camera: $showCamera) { show($0) }
         .fullScreenCover(item: $shown) { ColorShowView(colors: type.palette, start: $0) }
         .onAppear {
             if image == nil, let demo = ScreenshotSupport.checkPhoto { show(demo) }
@@ -73,7 +59,14 @@ struct ColorCheckView: View {
     private var start: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(T("check.empty.title")).heroText(34).padding(.top, 24)
+                HStack(alignment: .top, spacing: 6) {
+                    ForEach(Array(type.palette.prefix(6).enumerated()), id: \.offset) { index, color in
+                        SwatchFace(color: color.hex).frame(height: index % 2 == 0 ? 120 : 100)
+                    }
+                }
+                .accessibilityHidden(true)
+                .padding(.top, 16)
+                Text(T("check.empty.title")).heroText(38).padding(.top, 8)
                 Text(T("check.sub")).bodyText(Ink.quiet)
                 if LocalCamera.isAvailable {
                     Button(T("check.camera")) { showCamera = true }.buttonStyle(InkButtonStyle()).padding(.top, 8)
@@ -105,7 +98,7 @@ struct ColorCheckView: View {
                     }
                     comparison(verdict)
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(verdict.stage.title).heroText(28)
+                        Text(verdict.stage.title).heroText(32)
                         if let text = verdict.differenceText { Text(text).bodyText() }
                         if let avoid = verdict.avoid { Text(T("check.avoid", avoid.name)).bodyText() }
                         if verdict.stage != .near { Text(T("check.away")).bodyText(Ink.quiet) }
@@ -161,12 +154,10 @@ struct ColorCheckView: View {
     private func comparison(_ verdict: ColorVerdict) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 0) {
-                Color(hex: verdict.color)
-                Color(hex: verdict.nearest.hex).onTapGesture { shown = verdict.nearest }
+                SwatchFace(color: verdict.color, teeth: 17, isWoven: false)
+                SwatchFace(color: verdict.nearest.hex, teeth: 17, isWoven: false).onTapGesture { shown = verdict.nearest }
             }
-            .frame(height: 84)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Ink.line, lineWidth: 0.75) }
+            .frame(height: 104)
             HStack(alignment: .top) {
                 Text(T("check.measured", ColorMath.word(verdict.color))).quietText(14)
                 Spacer(minLength: 12)

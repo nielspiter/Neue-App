@@ -289,6 +289,29 @@ enum ColorInsights {
         return days.count
     }
 
+    /// Vor dem Löschen eines Eintrags: Der gültige Typ und das Tücher-Foto gehen nicht still verloren, sondern
+    /// wandern zum nächsten Eintrag. `readings` ist nach Datum sortiert, neueste zuerst.
+    static func prepareDeletion(of reading: TypeReading, in readings: [TypeReading]) {
+        guard let current = readings.first?.type, let next = readings.first(where: { $0 !== reading }) else { return }
+        if let photo = reading.photo {
+            reading.photo = nil
+            next.photo = photo
+        }
+        guard readings.first === reading, next.type != current else { return }
+        if next.isManual {
+            next.detectedRaw = current.rawValue
+            next.chosenRaw = current.rawValue
+        } else {
+            next.chosenRaw = current.rawValue == next.detectedRaw ? "" : current.rawValue
+        }
+    }
+
+    /// Selbst gewählt und von keinem Selfie gestützt. Zeigt ein Selfie denselben Typ, zählt das Selfie.
+    static func isOnlyChosen(_ readings: [TypeReading]) -> Bool {
+        guard let current = readings.first else { return false }
+        return confirmations(readings, for: current.type) == 0
+    }
+
     /// Sicherheit: "hoch" erst, wenn mindestens zwei Selfies den Typ bestätigen (Messlatte A12).
     static func certainty(ai: String, confirmations: Int) -> Certainty {
         let base = Certainty(rawValue: ai) ?? .low
@@ -334,7 +357,7 @@ enum ColorInsights {
     /// damit ein unbestätigter Typ nirgends als sicher erscheint (Messlatte Nr. 37).
     static func status(_ readings: [TypeReading]) -> String {
         guard let current = readings.first else { return T("status.none") }
-        if current.isManual { return T("status.manual") }
+        if isOnlyChosen(readings) { return T("status.manual") }
         let count = confirmations(readings, for: current.type)
         let level = (currentCertainty(readings) ?? .low).title
         return count >= 2 ? T("status.confirmed", count, level) : T("status.open", level)
@@ -343,7 +366,7 @@ enum ColorInsights {
     /// Kurzform für die Zeile unter dem Namen: „Bestätigt · Sicherheit mittel“.
     static func shortStatus(_ readings: [TypeReading]) -> String {
         guard let current = readings.first else { return T("status.none") }
-        if current.isManual { return T("palette.manual") }
+        if isOnlyChosen(readings) { return T("palette.manual") }
         let level = T("line.certainty", (currentCertainty(readings) ?? .low).title)
         return (confirmations(readings, for: current.type) >= 2 ? T("line.confirmed") : T("line.open")) + " · " + level
     }

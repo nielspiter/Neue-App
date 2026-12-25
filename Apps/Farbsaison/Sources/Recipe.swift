@@ -29,10 +29,12 @@ enum AppRecipe {
                 discovery: .calm,
                 captureFrame: .rounded,
                 roadmap: .stepper,
-                consent: .rows
+                consent: .hairline
             )
         )
         theme.system = .premium
+        theme.typeface = Theme.Typeface(regular: Face.regular, strong: Face.semibold)
+        theme.page = Ink.ground
         return theme
     }()
 
@@ -60,11 +62,13 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
         // Genau sagen, was hier gesendet wird.
-        texts: [
-            "consent.what.title": T("consent.what.title"),
-            "consent.what.lead": T("consent.what.lead")
-        ]
+        texts: coreTexts
     )
+
+    /// Eigene Wortlaute für Kern-Seiten, immer in der gewählten Sprache.
+    static var coreTexts: [String: String] {
+        ["consent.what.title": T("consent.what.title"), "consent.what.lead": T("consent.what.lead")]
+    }
 
     /// Inhalt für den Kern; gezeigt wird die eigene Bezahlseite `SeasonPaywall`.
     static let paywall = PaywallContent(

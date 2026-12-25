@@ -514,6 +514,7 @@ final class FarbsaisonTests: XCTestCase {
         for value in ["good", "ok", "poor"] { keys.append("lighting.\(value)") }
         for value in ["gold", "silver", "both"] { keys.append("metal.\(value)") }
         for index in 1...4 { keys.append(contentsOf: ["light.\(index)", "light.\(index).d"]) }
+        for problem in ["camera.denied", "photo.failed"] { keys.append(contentsOf: ["\(problem).title", "\(problem).text"]) }
         for index in 1...3 { keys.append(contentsOf: ["plan.step.\(index)", "plan.step.\(index).d"]) }
         var titles = Set<String>()
         for option in SeasonLanguage.options {
@@ -533,5 +534,196 @@ final class FarbsaisonTests: XCTestCase {
 
     func testEnglishTypeNamesAreReplaced() {
         XCTAssertEqual(SeasonType.localized("Das spricht für Soft Summer."), "Das spricht für \(SeasonType.softSummer.title).")
+    }
+
+    // MARK: Musterbuch, Tücher-Test, Löschen, Sprache
+
+    func testCornerFanFillsWidthAndKeepsStripsVisible() {
+        let pose = FanPose.corner
+        XCTAssertEqual(pose.angle(0, of: 12), -3, accuracy: 0.001)
+        XCTAssertEqual(pose.angle(11, of: 12), 87, accuracy: 0.001)
+        let reach = pose.strip.height - pose.inset
+        for index in 0..<12 {
+            let angle = pose.angle(index, of: 12) * .pi / 180
+            let tipX = Double(pose.pivot.x) + sin(angle) * Double(reach)
+            let tipY = Double(pose.pivot.y) - cos(angle) * Double(reach)
+            XCTAssertGreaterThan(tipX, 0)
+            XCTAssertLessThan(tipX, Double(pose.size.width))
+            XCTAssertGreaterThan(tipY, 0)
+            XCTAssertLessThan(tipY, Double(pose.size.height))
+        }
+        // Zwischen zwei Streifen bleiben außen mindestens 40 Punkte zum Antippen.
+        XCTAssertGreaterThan(Double(reach) * (90.0 / 11) * .pi / 180, 40)
+        // Der halb geöffnete Fächer rechnet wie bisher.
+        XCTAssertEqual(FanPose.half.angle(0, of: 12), FanGeometry.angle(0, of: 12), accuracy: 0.001)
+        XCTAssertEqual(FanPose.half.angle(11, of: 12), FanGeometry.angle(11, of: 12), accuracy: 0.001)
+    }
+
+    func testSwatchStaysInItsFrame() {
+        let rect = CGRect(x: 0, y: 0, width: 50, height: 100)
+        let box = SwatchShape().path(in: rect).boundingRect
+        XCTAssertEqual(box.minX, 0, accuracy: 0.5)
+        XCTAssertEqual(box.maxX, 50, accuracy: 0.5)
+        XCTAssertEqual(box.minY, 0, accuracy: 0.5)
+        XCTAssertEqual(box.maxY, 100, accuracy: 0.5)
+    }
+
+    /// Ein Paar darf sich nur in der gefragten Eigenschaft deutlich unterscheiden, sonst misst der Test etwas anderes.
+    func testClothPairsDifferInOneProperty() {
+        XCTAssertEqual(DrapeTest.pairs.count, 9)
+        for axis in ColorAxis.allCases { XCTAssertEqual(DrapeTest.pairs.filter { $0.axis == axis }.count, 3) }
+        for pair in DrapeTest.pairs {
+            let plus = ColorMath.lab(pair.plus), minus = ColorMath.lab(pair.minus)
+            let name = ColorMath.hexString(pair.plus)
+            switch pair.axis {
+            case .warmth:
+                XCTAssertGreaterThan(plus.b - minus.b, 20, name)
+                XCTAssertLessThan(abs(plus.l - minus.l), 7, name)
+                XCTAssertLessThan(abs(plus.chroma - minus.chroma), 12, name)
+            case .depth:
+                XCTAssertGreaterThan(plus.l - minus.l, 40, name)
+                XCTAssertLessThan(abs(plus.b - minus.b), 9, name)
+            case .chroma:
+                XCTAssertGreaterThan(plus.chroma - minus.chroma, 20, name)
+                XCTAssertLessThan(abs(plus.l - minus.l), 5, name)
+            }
+        }
+    }
+
+    /// Wer immer nach demselben Muster wählt, bekommt genau den Typ, dessen Eigenschaften er bevorzugt.
+    func testDrapeTestFindsType() {
+        func run(_ wish: [ColorAxis: Bool?]) -> DrapeTestResult {
+            var test = DrapeTest()
+            while let pair = test.current {
+                if let wanted = wish[pair.axis] ?? nil {
+                    test.answer(wanted == pair.plusFirst ? 0 : 1)
+                } else {
+                    test.answer(nil)
+                }
+            }
+            XCTAssertTrue(test.isDone)
+            return test.result()
+        }
+        let soft = run([.warmth: false, .chroma: false])
+        XCTAssertEqual(soft.warmth, -3)
+        XCTAssertEqual(soft.chroma, -3)
+        XCTAssertEqual(soft.depth, 0)
+        XCTAssertTrue(soft.types.allSatisfy { $0.season == .summer })
+        XCTAssertFalse(soft.types.isEmpty)
+        // Nur „hell“ entschieden: warm und kühl liegen gleichauf, beide werden genannt.
+        XCTAssertEqual(Set(run([.depth: true]).types), [.lightSpring, .lightSummer])
+        XCTAssertTrue(run([:]).types.isEmpty)
+        XCTAssertEqual(DrapeTestResult(date: .now, warmth: -1, depth: 0, chroma: -3).types, [.softSummer])
+        XCTAssertEqual(DrapeTestResult(date: .now, warmth: 1, depth: -3, chroma: 0).types, [.deepAutumn])
+        XCTAssertEqual(DrapeTestResult(date: .now, warmth: 1, depth: 0, chroma: 3).types, [.brightSpring])
+    }
+
+    /// Jeder der zwölf Typen ist erreichbar.
+    func testDrapeTestReachesEveryType() {
+        var found = Set<SeasonType>()
+        for warmth in -3...3 {
+            for depth in -3...3 {
+                for chroma in -3...3 {
+                    let types = DrapeTestResult(date: .now, warmth: warmth, depth: depth, chroma: chroma).types
+                    XCTAssertLessThanOrEqual(types.count, 2)
+                    if types.count == 1 { found.insert(types[0]) }
+                }
+            }
+        }
+        XCTAssertEqual(found.count, 12)
+    }
+
+    func testDrapeTestGoesBackAndSaves() throws {
+        var test = DrapeTest()
+        test.back()
+        XCTAssertEqual(test.index, 0)
+        test.answer(0)
+        test.answer(nil)
+        test.back()
+        XCTAssertEqual(test.index, 1)
+        XCTAssertEqual(test.score(.warmth), 1)
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "farbsaison.tests"))
+        defer { defaults.removePersistentDomain(forName: "farbsaison.tests") }
+        XCTAssertNil(DrapeTestResult.load(defaults))
+        let result = DrapeTestResult(date: Date(timeIntervalSince1970: 1_000), warmth: 1, depth: -2, chroma: 0)
+        result.save(defaults)
+        XCTAssertEqual(DrapeTestResult.load(defaults), result)
+    }
+
+    @MainActor
+    func testDeletingEntryKeepsTypeAndPhoto() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let old = TypeReading(analysis: try demo(), photoHash: "a")
+        old.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -3, to: .now))
+        let new = TypeReading(manual: .deepWinter)
+        new.photo = Data([1])
+        [old, new].forEach { container.mainContext.insert($0) }
+        ColorInsights.prepareDeletion(of: new, in: [new, old])
+        XCTAssertEqual(old.type, .deepWinter)
+        XCTAssertEqual(old.detected, .softSummer)
+        XCTAssertEqual(old.photo, Data([1]))
+        XCTAssertNil(new.photo)
+        // Ein älterer Eintrag ändert am gültigen Typ nichts.
+        ColorInsights.prepareDeletion(of: old, in: [new, old])
+        XCTAssertEqual(new.type, .deepWinter)
+    }
+
+    /// Selbst gewählt, aber zwei Selfies zeigen denselben Typ: Dann ist er bestätigt und nicht „nur gewählt“.
+    @MainActor
+    func testChosenTypeBackedBySelfiesIsConfirmed() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let first = TypeReading(analysis: try demo(), photoHash: "a")
+        let second = TypeReading(analysis: try demo(), photoHash: "b")
+        first.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -4, to: .now))
+        second.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -2, to: .now))
+        let manual = TypeReading(manual: .softSummer)
+        [first, second, manual].forEach { container.mainContext.insert($0) }
+        XCTAssertFalse(ColorInsights.isOnlyChosen([manual, second, first]))
+        XCTAssertNotEqual(ColorInsights.status([manual, second, first]), T("status.manual"))
+        XCTAssertTrue(ColorInsights.isOnlyChosen([TypeReading(manual: .coolWinter), second, first]))
+    }
+
+    func testRestoreNoticeSaysOnlyWhatIsKnown() {
+        XCTAssertNil(RestoreNotice(.restored))
+        XCTAssertNil(RestoreNotice(.cancelled))
+        XCTAssertEqual(RestoreNotice(.notFound)?.message, coreText("paywall.restore.none.message"))
+        XCTAssertEqual(RestoreNotice(.unreachable)?.message, coreText("paywall.restore.unreachable"))
+    }
+
+    /// Apple verlangt die Kündigung spätestens 24 Stunden vor dem Ende: Die Erinnerung kommt zwei Tage vorher.
+    func testTrialReminderLeavesTimeToCancel() {
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: 7), 5)
+    }
+
+    func testFavoritesComeFirst() {
+        let palette = SeasonType.softSummer.palette
+        let stored = FavoriteColors.toggled(palette[4], in: "")
+        let sorted = FavoriteColors.sorted(palette, stored: stored)
+        XCTAssertEqual(sorted.first, palette[4])
+        XCTAssertEqual(Set(sorted), Set(palette))
+        XCTAssertEqual(FavoriteColors.sorted(palette, stored: ""), palette)
+    }
+
+    /// Schrift auf Stoff ist überall lesbar.
+    func testTextOnClothIsReadable() {
+        XCTAssertTrue(ColorMath.carriesWhiteText(0x7E4F63))
+        XCTAssertFalse(ColorMath.carriesWhiteText(0xD9C1C4))
+        XCTAssertFalse(ColorMath.carriesWhiteText(0xFFF044))
+    }
+
+    func testHouseFontIsBundled() {
+        for name in [Face.regular, Face.medium, Face.semibold] { XCTAssertNotNil(UIFont(name: name, size: 17), name) }
+    }
+
+    @MainActor
+    func testLanguageReachesCoreAtOnce() {
+        let old = SeasonLanguage.selected
+        defer { SeasonLanguage.choose(old) }
+        SeasonLanguage.choose("fr")
+        XCTAssertEqual(AppLanguage.current, "fr")
+        XCTAssertEqual(CoreText.current("consent.what.title"), T("consent.what.title"))
+        SeasonLanguage.choose("pl")
+        XCTAssertEqual(AppLanguage.current, "pl")
+        XCTAssertEqual(CoreText.current("paywall.restore"), coreText("paywall.restore"))
     }
 }

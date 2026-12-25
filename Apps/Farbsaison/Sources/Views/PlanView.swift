@@ -12,11 +12,13 @@ struct PlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("plan.guess.\(guess.rawValue)")).heroText(34)
+                    Text(T("plan.guess.\(guess.rawValue)")).heroText(38)
                     Text(T("plan.guess.note")).bodyText(Ink.quiet)
                 }
-                HStack(spacing: 6) {
-                    ForEach(samples) { StripFace(color: $0).frame(height: 96) }
+                HStack(alignment: .bottom, spacing: 6) {
+                    ForEach(Array(samples.enumerated()), id: \.offset) { index, color in
+                        SwatchFace(color: color.hex).frame(height: index % 2 == 0 ? 150 : 128)
+                    }
                 }
                 .accessibilityHidden(true)
                 ForEach(1...3, id: \.self) { step in
@@ -25,9 +27,10 @@ struct PlanView: View {
                 Text(T("privacy.selfie")).quietText(13)
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 48)
+            .padding(.top, 36)
             .padding(.bottom, 24)
         }
+        .clockGuard()
         .inkGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar { Button(T("plan.continue"), action: onContinue).buttonStyle(InkButtonStyle()) }

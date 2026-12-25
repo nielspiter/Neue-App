@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import PhotosUI
 import PhotoCore
 
 /// Reiter „Tücher“: das eigene Foto groß, darunter die Tuchfarbe als große Fläche direkt unter dem Kinn.
@@ -9,14 +8,16 @@ struct DrapeScreen: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     let onScan: () -> Void
+    let onTest: () -> Void
 
     var body: some View {
         if let reading = readings.first {
-            DrapeView(type: reading.type, neighbour: neighbour(of: reading.type), photoData: readings.lazy.compactMap(\.photo).first) { image in
-                store(image)
+            DrapeView(type: reading.type, neighbour: neighbour(of: reading.type), photoData: readings.lazy.compactMap(\.photo).first,
+                      onTest: onTest) { image in
+                DrapePhoto.store(image, readings: readings, context: context)
             }
         } else {
-            StartScreen(title: T("drape.empty.title"), text: T("drape.empty.body"), onScan: onScan)
+            StartScreen(title: T("drape.empty.title"), text: T("drape.empty.body"), onScan: onScan, onTest: onTest)
         }
     }
 
@@ -24,9 +25,12 @@ struct DrapeScreen: View {
         let other = ColorInsights.latestAnalysis(readings)?.runnerUpType
         return other == type ? nil : other
     }
+}
 
-    /// Genau ein Foto wird behalten, verkleinert und neu gezeichnet (ohne Ort und Kameradaten).
-    private func store(_ image: UIImage?) {
+/// Genau ein Tücher-Foto wird behalten, verkleinert und neu gezeichnet (ohne Ort und Kameradaten).
+@MainActor
+enum DrapePhoto {
+    static func store(_ image: UIImage?, readings: [TypeReading], context: ModelContext) {
         readings.forEach { $0.photo = nil }
         if let image {
             readings.first?.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
@@ -40,18 +44,22 @@ struct StartScreen: View {
     let title: String
     let text: String
     let onScan: () -> Void
+    let onTest: () -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ColorFan(colors: SeasonType.overview).frame(maxWidth: 460).frame(maxWidth: .infinity).padding(.top, 24)
-                Text(title).heroText(34).padding(.top, 16)
+                CoverFan(colors: SeasonType.overview)
+                Text(title).heroText()
                 Text(text).bodyText(Ink.quiet)
                 Button(T("welcome.start"), action: onScan).buttonStyle(InkButtonStyle()).padding(.top, 8)
+                Button(T("test.entry.new"), action: onTest).linkText().frame(maxWidth: .infinity)
             }
             .padding(.horizontal, Ink.margin)
+            .padding(.top, 8)
             .padding(.bottom, Ink.gap)
         }
+        .clockGuard()
         .inkGround()
     }
 }
@@ -67,6 +75,7 @@ struct DrapeView: View {
     let type: SeasonType
     let neighbour: SeasonType?
     let photoData: Data?
+    let onTest: () -> Void
     let onPhoto: (UIImage?) -> Void
 
     @State private var choice: Choice = .own
@@ -76,7 +85,6 @@ struct DrapeView: View {
     @State private var photo: UIImage?
     @State private var face: FaceSpot?
     @State private var searched = false
-    @State private var pickerItem: PhotosPickerItem?
     @State private var showPicker = false
     @State private var showCamera = false
 
@@ -99,7 +107,7 @@ struct DrapeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     stage(size: CGSize(width: proxy.size.width, height: max(320, (proxy.size.height + proxy.safeAreaInsets.top) * 0.62)))
-                    controls.padding(.top, 14)
+                    controls.padding(.top, 10)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -107,19 +115,7 @@ struct DrapeView: View {
         }
         .inkGround()
         .task(id: photoData) { await load() }
-        .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task {
-                defer { pickerItem = nil }
-                guard let data = try? await item.loadTransferable(type: Data.self),
-                      let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return }
-                onPhoto(image)
-            }
-        }
-        .fullScreenCover(isPresented: $showCamera) {
-            LocalCamera(front: true) { onPhoto($0) }.ignoresSafeArea()
-        }
+        .photoSource(picker: $showPicker, camera: $showCamera, front: true) { onPhoto($0) }
     }
 
     private func load() async {
@@ -141,70 +137,41 @@ struct DrapeView: View {
     // MARK: Foto und Tuch
 
     private func stage(size: CGSize) -> some View {
-        let layout = DrapeLayout(image: photo?.size ?? .zero, view: size, face: face)
-        let clothTop = photo == nil ? size.height * 0.62 : layout.clothTop
-        return ZStack(alignment: .topLeading) {
-            if let photo {
-                Color(hex: current.hex)
-                Image(uiImage: photo)
-                    .resizable()
-                    .frame(width: layout.imageFrame.width, height: layout.imageFrame.height)
-                    .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
-            } else {
-                Ink.second
-                placeholder(clothTop: clothTop, width: size.width)
+        DrapeStage(photo: photo, face: face, size: size, color: current.hex, other: pinned?.hex,
+                   label: photo == nil ? T("drape.none") : T("drape.a11y", current.name))
+            .overlay(alignment: .topTrailing) {
+                if photo != nil { photoMenu.padding(.top, 56) }
             }
-            cloth(size: CGSize(width: size.width, height: size.height - clothTop), center: layout.clothCenter)
-                .offset(y: clothTop)
-        }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
-        .clipped()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(photo == nil ? T("drape.none") : T("drape.a11y", current.name))
-        .overlay(alignment: .topTrailing) {
-            if photo != nil { photoMenu.padding(.top, 56) }
-        }
-        .overlay(alignment: .bottom) {
+            .overlay(alignment: .bottom) { names }
+    }
+
+    /// Farbname groß auf dem Tuch; im Vergleich steht jeder Name auf seiner Hälfte.
+    private var names: some View {
+        VStack(alignment: .leading, spacing: 6) {
             if photo != nil, searched, face == nil {
                 Text(T("drape.noface"))
-                    .font(.footnote)
-                    .foregroundStyle(ColorMath.luminance(current.hex) > 0.6 ? Color.black : Color.white)
-                    .multilineTextAlignment(.center)
-                    .padding(16)
+                    .font(Face.font(14, relativeTo: .footnote))
+                    .foregroundStyle(Ink.on(current.hex))
+            }
+            HStack(alignment: .lastTextBaseline, spacing: 0) {
+                if let pinned { name(pinned).frame(maxWidth: .infinity, alignment: .leading) }
+                name(current).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .padding(.leading, Ink.margin)
+        .padding(.trailing, 12)
+        .padding(.bottom, 14)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    /// Ohne Foto: ein gestricheltes Oval zeigt, wo das eigene Gesicht hinkommt. Kein gezeichnetes Gesicht.
-    private func placeholder(clothTop: CGFloat, width: CGFloat) -> some View {
-        let height = clothTop * 0.68
-        return Ellipse()
-            .strokeBorder(Ink.quiet, style: StrokeStyle(lineWidth: 1.5, dash: [7, 6]))
-            .frame(width: height * 0.76, height: height)
-            .overlay {
-                Text(T("drape.yourface")).quietText(15).multilineTextAlignment(.center).padding(24)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            }
-            .position(x: width / 2, y: clothTop - height / 2 + 8)
-            .frame(width: width, height: clothTop + 40)
-    }
-
-    /// Das Tuch; mit festgehaltener Farbe links die eine, rechts die andere.
-    private func cloth(size: CGSize, center: CGFloat) -> some View {
-        // Der Ausschnitt ragt oben über die Fläche hinaus, deshalb malt die Füllung etwas höher als das Tuch.
-        ZStack(alignment: .bottom) {
-            DrapeShape(center: center).fill(Color(hex: current.hex))
-            if let pinned {
-                DrapeShape(center: center).fill(Color(hex: pinned.hex))
-                    .mask(alignment: .leading) {
-                        Rectangle().frame(width: size.width / 2, height: size.height * 2)
-                    }
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.22), radius: 7, y: -1)
-        .animation(.easeInOut(duration: 0.2), value: current)
+    private func name(_ color: NamedColor) -> some View {
+        Text(color.name)
+            .font(Face.font(pinned == nil ? 30 : 20, .semibold, relativeTo: .title))
+            .tracking(-0.4)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(Ink.on(color.hex))
+            .padding(.trailing, 8)
     }
 
     private var photoMenu: some View {
@@ -227,44 +194,78 @@ struct DrapeView: View {
     // MARK: Farben
 
     private var controls: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(pinned.map { "\($0.name) | \(current.name)" } ?? current.name)
-                    .bodyText(weight: .semibold)
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-                Button(pinned == nil ? T("drape.pin") : T("drape.unpin")) {
-                    Haptics.tick()
-                    withAnimation(.easeInOut(duration: 0.2)) { pinned = pinned == nil ? current : nil }
-                }
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Ink.text)
-                .frame(minHeight: 44)
-            }
-            .padding(.horizontal, Ink.margin)
+        VStack(alignment: .leading, spacing: 8) {
             strips
-            Picker(T("tab.drape"), selection: $choice) {
-                ForEach(sets) { Text(title($0)).tag($0) }
+            choices
+            if photo == nil {
+                choosePhoto.padding(.top, 10)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    Button(pinned == nil ? T("drape.pin") : T("drape.unpin"), action: togglePin).linkText()
+                    Button(T("test.entry"), action: onTest).linkText()
+                }
+                .padding(.horizontal, Ink.margin)
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Ink.margin)
-            .onChange(of: choice) { _, new in
-                selected = nil
-                if new == .neighbour { Achievements.mark(Achievements.neighbourKey, context: context, badges: badges) }
-            }
-            if photo == nil { choosePhoto }
         }
         .padding(.bottom, 20)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Welche Farben: nur Wörter, das gewählte ist unterstrichen. Passt es nicht in die Breite, wird gewischt.
+    private var choices: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 22) {
+                ForEach(sets) { value in
+                    let isOn = value == choice
+                    Button {
+                        Haptics.tick()
+                        select(value)
+                    } label: {
+                        Text(title(value))
+                            .bodyText(isOn ? Ink.text : Ink.quiet, weight: isOn ? .semibold : .regular)
+                            .padding(.vertical, 8)
+                            .overlay(alignment: .bottom) {
+                                if isOn { Rectangle().fill(Ink.text).frame(height: 2) }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? [.isSelected] : [])
+                }
+            }
+            .padding(.horizontal, Ink.margin)
+        }
+    }
+
+    private func select(_ value: Choice) {
+        guard value != choice else { return }
+        choice = value
+        selected = nil
+        if value == .neighbour { Achievements.mark(Achievements.neighbourKey, context: context, badges: badges) }
+    }
+
+    /// Hält die Farbe links fest und legt rechts gleich eine andere daneben, damit man den Unterschied sieht.
+    private func togglePin() {
+        Haptics.tick()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            if pinned != nil {
+                pinned = nil
+            } else {
+                let left = current
+                pinned = left
+                if let index = colors.firstIndex(of: left) { selected = colors[(index + 1) % colors.count] }
+            }
+        }
     }
 
     private var strips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(colors) { color in
-                    StripFace(color: color)
-                        .frame(width: 52, height: color == current ? 84 : 66)
-                        .frame(height: 84, alignment: .bottom)
+                    SwatchFace(color: color.hex)
+                        .frame(width: 50, height: color == current ? 100 : 80)
+                        .frame(height: 100, alignment: .bottom)
                         .contentShape(Rectangle())
                         .onTapGesture { choose(color) }
                         .accessibilityElement()

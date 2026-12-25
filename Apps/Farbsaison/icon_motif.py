@@ -1,29 +1,39 @@
-"""App-Symbol für Farbsaison: der Farbfächer mit vier Streifen (Frühling, Herbst, Sommer, Winter) auf Weiß.
-Aufruf im App-Ordner: `python3 icon_motif.py` (braucht Pillow), schreibt das Symbol neu."""
-from PIL import Image, ImageDraw
+"""App-Symbol für Farbsaison: das aufgeschlagene Musterbuch, vier Stoffstreifen mit Zickzackrand (Frühling, Herbst, Sommer,
+Winter), unten links vernietet. Aufruf im App-Ordner: `python3 icon_motif.py` (braucht Pillow), schreibt das Symbol neu."""
+from PIL import Image, ImageDraw, ImageFilter
 
-SCALE = 4
+SCALE = 3
 SIDE = 1024 * SCALE
 COLORS = [(0xFF, 0x7F, 0x50), (0xF9, 0xC4, 0x32), (0x3A, 0x8F, 0x8A), (0x19, 0x1E, 0x4F)]
+PIVOT = (178 * SCALE, 846 * SCALE)
 
 
-def strip(grow, angle):
-    length, width, radius, below, gap = 640 * SCALE, 172 * SCALE, 40 * SCALE, 70 * SCALE, grow * SCALE
-    x, y = SIDE / 2, 756 * SCALE
+def strip(angle):
+    """Maske eines Streifens, um die Niete gedreht."""
+    width, length, below, teeth, depth = 262 * SCALE, 800 * SCALE, 104 * SCALE, 7, 27 * SCALE
+    x, y = PIVOT
+    left, top, bottom = x - width / 2, y - length + below, y + below
+    step = width / teeth
+    points = [(left, bottom), (left, top + depth)]
+    for index in range(teeth):
+        points += [(left + (index + 0.5) * step, top), (left + (index + 1) * step, top + depth)]
+    points.append((left + width, bottom))
     layer = Image.new("L", (SIDE, SIDE), 0)
-    ImageDraw.Draw(layer).rounded_rectangle(
-        (x - width / 2 - gap, y - length + below - gap, x + width / 2 + gap, y + below + gap), radius + gap, fill=255)
-    return layer.rotate(-angle, center=(x, y), resample=Image.BICUBIC)
+    ImageDraw.Draw(layer).polygon(points, fill=255)
+    return layer.rotate(-angle, center=PIVOT, resample=Image.BICUBIC)
 
 
 def main():
     image = Image.new("RGB", (SIDE, SIDE), (255, 255, 255))
     for index, color in enumerate(COLORS):
-        angle = -43 + 86 * index / 3
-        image.paste((255, 255, 255), (0, 0), strip(9, angle))
-        image.paste(color, (0, 0), strip(0, angle))
-    x, y, r = SIDE / 2, 756 * SCALE, 24 * SCALE
-    ImageDraw.Draw(image).ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255))
+        mask = strip(3 + 84 * index / 3)
+        shade = mask.filter(ImageFilter.GaussianBlur(9 * SCALE)).point(lambda v: v * 0.30)
+        image.paste((20, 20, 26), (0, 0), shade)
+        image.paste(color, (0, 0), mask)
+    x, y = PIVOT
+    draw = ImageDraw.Draw(image)
+    for radius, color in ((34 * SCALE, (255, 255, 255)), (13 * SCALE, (206, 208, 214))):
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
     image.resize((1024, 1024), Image.LANCZOS).save("Resources/Assets.xcassets/AppIcon.appiconset/icon.png")
 
 

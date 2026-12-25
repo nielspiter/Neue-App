@@ -10,6 +10,9 @@
 5-farben -shotStage 2 -seedDemo YES -startTab palette
 5-farben-leer -shotStage 2 -startTab palette
 5-tuecher -shotStage 2 -seedDemo YES -startTab drape
+5-tuecher-test -shotStage 2 -seedDemo YES -shotTest intro
+5-tuecher-test-paar -shotStage 2 -seedDemo YES -shotTest pair
+5-tuecher-test-ergebnis -shotStage 2 -seedDemo YES -shotTest result
 6-kleidung-start -shotStage 2 -seedDemo YES -shotCheck YES
 6-kleidung-pruefen -shotStage 2 -seedDemo YES -shotCheck photo
 7-ich -shotStage 2 -seedDemo YES -startTab profile
@@ -17,10 +20,17 @@
 7-ich-unten -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo bottom
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9-typ-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-tuecher-gross -shotStage 2 -seedDemo YES -startTab drape -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-tuecher-test-paar-gross -shotStage 2 -seedDemo YES -shotTest pair -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+9-tuecher-test-paar-pl -shotStage 2 -seedDemo YES -shotTest pair -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 9-farben-fr -shotStage 2 -seedDemo YES -startTab palette -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 9-ich-nl -shotStage 2 -seedDemo YES -startTab profile -farbsaison.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 dark
+9-typ-dunkel -shotStage 2 -seedDemo YES
+9-tuecher-test-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotTest result
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 9-tuecher-dunkel -shotStage 2 -seedDemo YES -startTab drape

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Rechenregeln des Farbfächers (getestet): Streifen 46 × 210, um einen Punkt unten in der Mitte über 120 Grad gedreht.
+/// Rechenregeln des halb geöffneten Fächers (getestet): Streifen 46 × 210, um einen Punkt unten in der Mitte über 120 Grad gedreht.
 enum FanGeometry {
     static let strip = CGSize(width: 46, height: 210)
     static let spread: Double = 120
@@ -24,11 +24,111 @@ enum FanGeometry {
     }
 }
 
-/// Das Markenzeichen: ein aufgeschlagener Farbfächer aus echten Palettenfarben. Antippen hebt einen Streifen an,
+/// Wie das Musterbuch aufgeschlagen liegt (getestet).
+struct FanPose: Equatable {
+    /// Größe eines Streifens in Entwurfsgröße.
+    let strip: CGSize
+    /// Winkel des ersten und letzten Streifens in Grad (0 = senkrecht).
+    let first: Double
+    let last: Double
+    /// Lage der Niete in der Fläche und ihr Abstand zur Unterkante der Streifen.
+    let pivot: CGPoint
+    let inset: CGFloat
+    let size: CGSize
+
+    /// Klein und symmetrisch: Listen, Vergleich, Teilbild.
+    static let half = FanPose(
+        strip: FanGeometry.strip, first: -FanGeometry.spread / 2, last: FanGeometry.spread / 2,
+        pivot: CGPoint(x: FanGeometry.size.width / 2, y: FanGeometry.lift + FanGeometry.strip.height - FanGeometry.pivotInset),
+        inset: FanGeometry.pivotInset, size: FanGeometry.size
+    )
+    /// Groß, in der linken unteren Ecke vernietet: Der Bogen füllt die Breite, links ragt er über den Rand.
+    static let corner = FanPose(
+        strip: CGSize(width: 62, height: 350), first: -3, last: 87,
+        pivot: CGPoint(x: 38, y: 344), inset: 22, size: CGSize(width: 393, height: 388)
+    )
+
+    func angle(_ index: Int, of count: Int) -> Double {
+        guard count > 1 else { return (first + last) / 2 }
+        return first + (last - first) * Double(index) / Double(count - 1)
+    }
+
+    /// Zusammengeklappt: alle Streifen liegen übereinander.
+    var closed: Double { self == .corner ? first : 0 }
+}
+
+/// Stoffstreifen: oben mit der Zickzackschere geschnitten, unten leicht gerundet.
+struct SwatchShape: Shape {
+    var teeth = 7
+
+    func path(in rect: CGRect) -> Path {
+        let count = max(teeth, 2)
+        let step = rect.width / CGFloat(count)
+        let depth = min(step * 0.72, rect.height * 0.12)
+        let radius = min(rect.width * 0.1, 6, rect.height / 3)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + depth))
+        for index in 0..<count {
+            let x = rect.minX + CGFloat(index) * step
+            path.addLine(to: CGPoint(x: x + step / 2, y: rect.minY))
+            path.addLine(to: CGPoint(x: x + step, y: rect.minY + depth))
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - radius, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - radius), control: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Feines Gewebe über einer Farbe. Hell und dunkel gleichen sich aus, der Farbton bleibt derselbe.
+struct Weave: View {
+    var body: some View {
+        Canvas { context, size in
+            var weft = Path()
+            var warp = Path()
+            for y in stride(from: CGFloat(0.5), to: size.height, by: 3) {
+                weft.move(to: CGPoint(x: 0, y: y))
+                weft.addLine(to: CGPoint(x: size.width, y: y))
+            }
+            for x in stride(from: CGFloat(0.5), to: size.width, by: 3) {
+                warp.move(to: CGPoint(x: x, y: 0))
+                warp.addLine(to: CGPoint(x: x, y: size.height))
+            }
+            context.stroke(weft, with: .color(.white.opacity(0.07)), lineWidth: 0.8)
+            context.stroke(warp, with: .color(.black.opacity(0.04)), lineWidth: 0.8)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Stoffmuster in einer Farbe: das Grundmotiv der ganzen App.
+struct SwatchFace: View {
+    let color: UInt32
+    var teeth = 7
+    var isWoven = true
+
+    var body: some View {
+        let shape = SwatchShape(teeth: teeth)
+        shape
+            .fill(Color(hex: color))
+            .overlay { if isWoven { Weave().clipShape(shape) } }
+            .overlay { shape.stroke(edge, lineWidth: 0.5) }
+    }
+
+    private var edge: Color {
+        ColorMath.luminance(color) > 0.25 ? Color.black.opacity(0.14) : Color.white.opacity(0.22)
+    }
+}
+
+/// Das Markenzeichen: ein aufgeschlagenes Musterbuch aus echten Palettenfarben. Antippen zieht einen Streifen heraus,
 /// noch einmal tippen zeigt die Farbe bildschirmfüllend.
 struct ColorFan: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let colors: [NamedColor]
+    var pose: FanPose = .half
     var lifted: NamedColor? = nil
     /// `true`: Der Fächer klappt beim Erscheinen auf.
     var opens = true
@@ -39,16 +139,16 @@ struct ColorFan: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let scale = proxy.size.width / FanGeometry.size.width
-            ZStack(alignment: .top) {
+            let scale = proxy.size.width / pose.size.width
+            ZStack(alignment: .topLeading) {
                 ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
                     strip(color, index: index, scale: scale)
                 }
                 rivet(scale)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .aspectRatio(FanGeometry.size.width / FanGeometry.size.height, contentMode: .fit)
+        .aspectRatio(pose.size.width / pose.size.height, contentMode: .fit)
         .onAppear {
             guard opens, !reduceMotion else { return }
             withAnimation(.spring(response: 0.8, dampingFraction: 0.82).delay(0.1)) { isOpen = true }
@@ -59,11 +159,15 @@ struct ColorFan: View {
 
     private func strip(_ color: NamedColor, index: Int, scale: CGFloat) -> some View {
         let isLifted = lifted == color
-        let angle = unfolded ? FanGeometry.angle(index, of: colors.count) : 0
-        let height = FanGeometry.strip.height * scale
-        let anchor = UnitPoint(x: 0.5, y: 1 - FanGeometry.pivotInset / FanGeometry.strip.height)
-        return StripFace(color: color, radius: 10 * scale)
-            .frame(width: FanGeometry.strip.width * scale, height: height)
+        let angle = unfolded ? pose.angle(index, of: colors.count) : pose.closed
+        let width = pose.strip.width * scale
+        let height = pose.strip.height * scale
+        let anchor = UnitPoint(x: 0.5, y: 1 - pose.inset / pose.strip.height)
+        let left = pose.pivot.x * scale - width / 2
+        let top = (pose.pivot.y + pose.inset - pose.strip.height) * scale
+        return SwatchFace(color: color.hex, isWoven: scale > 0.7)
+            .shadow(color: .black.opacity(0.26), radius: 1.6 * scale, x: -1.2 * scale, y: 0.5 * scale)
+            .frame(width: width, height: height)
             .contentShape(Rectangle())
             .onTapGesture { tapped(color) }
             .allowsHitTesting(onTap != nil)
@@ -74,18 +178,18 @@ struct ColorFan: View {
             .accessibilityAction { tapped(color) }
             .offset(y: isLifted ? -FanGeometry.lift * scale : 0)
             .rotationEffect(.degrees(angle), anchor: anchor)
-            .offset(y: FanGeometry.lift * scale)
+            .offset(x: left, y: top)
     }
 
-    /// Niete im Drehpunkt, wie bei einem echten Farbfächer.
+    /// Niete im Drehpunkt, wie bei einem echten Musterbuch.
     private func rivet(_ scale: CGFloat) -> some View {
-        let side = 9 * scale
-        let y = (FanGeometry.lift + FanGeometry.strip.height - FanGeometry.pivotInset) * scale - side / 2
+        let side: CGFloat = (pose == .corner ? 12 : 9) * scale
         return Circle()
             .fill(Color.white)
-            .overlay { Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: 0.5) }
+            .overlay { Circle().strokeBorder(Color.black.opacity(0.2), lineWidth: 0.5) }
+            .overlay { Circle().fill(Color.black.opacity(0.16)).padding(side * 0.3) }
             .frame(width: side, height: side)
-            .offset(y: y)
+            .offset(x: pose.pivot.x * scale - side / 2, y: pose.pivot.y * scale - side / 2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -96,49 +200,50 @@ struct ColorFan: View {
     }
 }
 
-/// Ein Streifen: volle Farbe, feine Kante, damit auch Weiß und Nachbartöne getrennt bleiben.
-struct StripFace: View {
-    let color: NamedColor
-    var radius: CGFloat = 10
-
+/// Der große Fächer am Seitenanfang, randlos. Die Seite selbst hat Ränder, darum wird er darüber hinausgezogen.
+struct CoverFan: View {
+    let colors: [NamedColor]
     var body: some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(Color(hex: color.hex))
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(edge, lineWidth: 0.75)
-            }
-    }
-
-    private var edge: Color {
-        ColorMath.luminance(color.hex) > 0.25 ? Color.black.opacity(0.14) : Color.white.opacity(0.28)
+        ColorFan(colors: colors, pose: .corner)
+            .frame(maxWidth: 460, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, -Ink.margin)
     }
 }
 
-/// Fächer mit Namenszeile und Vollbild: überall dort, wo man die eigenen Farben erkundet.
+/// Großer Fächer mit Farbnamen in der freien Ecke und Vollbild: überall dort, wo man die eigenen Farben erkundet.
 struct InteractiveFan: View {
     let colors: [NamedColor]
+    /// Platz rechts oben für ein Schließen-Kreuz.
+    var topInset: CGFloat = 0
     @State private var lifted: NamedColor?
     @State private var shown: NamedColor?
 
     var body: some View {
-        VStack(spacing: 4) {
-            ColorFan(colors: colors, lifted: lifted) { color in
-                if lifted == color {
-                    shown = color
-                } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { lifted = color }
-                }
+        ColorFan(colors: colors, pose: .corner, lifted: lifted) { color in
+            if lifted == color {
+                shown = color
+            } else {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { lifted = color }
             }
-            .frame(maxWidth: 460)
-            Text(lifted?.name ?? " ")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Ink.text)
-                .lineLimit(1)
-                .frame(minHeight: 22)
+        }
+        .frame(maxWidth: 460, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            Text(lifted?.name ?? T("fan.hint"))
+                .font(Face.font(15, lifted == nil ? .regular : .semibold, relativeTo: .subheadline))
+                .foregroundStyle(lifted == nil ? Ink.quiet : Ink.text)
+                .multilineTextAlignment(.trailing)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .frame(width: 124, alignment: .trailing)
+                .padding(.top, topInset)
+                .padding(.trailing, Ink.margin)
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, -Ink.margin)
         .fullScreenCover(item: $shown) { color in
             ColorShowView(colors: colors, start: color)
         }
@@ -155,7 +260,7 @@ struct AvoidStrips: View {
         HStack(alignment: .top, spacing: 8) {
             ForEach(colors) { color in
                 VStack(spacing: 6) {
-                    StripFace(color: color, radius: 8)
+                    SwatchFace(color: color.hex, teeth: 9)
                         .frame(height: height)
                         .overlay { StrikeLine().stroke(strike(color), style: StrokeStyle(lineWidth: 2, lineCap: .round)) }
                     if showsNames {
@@ -193,6 +298,11 @@ enum FavoriteColors {
         stored.split(separator: ",").contains(Substring(color.id))
     }
 
+    /// Gemerkte Farben zuerst, sonst bleibt die Reihenfolge der Palette.
+    static func sorted(_ colors: [NamedColor], stored: String) -> [NamedColor] {
+        colors.filter { contains($0, in: stored) } + colors.filter { !contains($0, in: stored) }
+    }
+
     static func toggled(_ color: NamedColor, in stored: String) -> String {
         var ids = stored.split(separator: ",").map(String.init)
         if let index = ids.firstIndex(of: color.id) { ids.remove(at: index) } else { ids.append(color.id) }
@@ -215,7 +325,7 @@ struct ColorShowView: View {
         _current = State(initialValue: start)
     }
 
-    private var tint: Color { ColorMath.luminance(current.hex) > 0.6 ? .black : .white }
+    private var tint: Color { Ink.on(current.hex) }
     private var isFavorite: Bool { FavoriteColors.contains(current, in: favorites) }
 
     var body: some View {
@@ -240,8 +350,8 @@ struct ColorShowView: View {
     private var caption: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(current.name).font(.title.weight(.semibold))
-                Text(T("show.hint")).font(.footnote)
+                Text(current.name).font(Face.font(34, .semibold, relativeTo: .largeTitle)).tracking(-0.6)
+                Text(T("show.hint")).font(Face.font(15, relativeTo: .subheadline))
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 16)

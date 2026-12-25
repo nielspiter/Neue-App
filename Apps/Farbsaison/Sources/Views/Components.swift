@@ -1,3 +1,5 @@
+import AVFoundation
+import PhotosUI
 import SwiftUI
 import UIKit
 import PhotoCore
@@ -6,7 +8,7 @@ import PhotoCore
 struct NamedSwatch: View {
     @AppStorage(FavoriteColors.key) private var favorites = ""
     let color: NamedColor
-    var height: CGFloat = 72
+    var height: CGFloat = 88
     let onTap: () -> Void
 
     var body: some View {
@@ -16,13 +18,13 @@ struct NamedSwatch: View {
             onTap()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                StripFace(color: color)
+                SwatchFace(color: color.hex, teeth: 13)
                     .frame(height: height)
                     .overlay(alignment: .topTrailing) {
                         if isFavorite {
                             Image(systemName: "heart.fill")
                                 .font(.footnote)
-                                .foregroundStyle(ColorMath.luminance(color.hex) > 0.6 ? Color.black : Color.white)
+                                .foregroundStyle(Ink.on(color.hex))
                                 .padding(8)
                         }
                     }
@@ -126,24 +128,24 @@ struct ColorPassCard: View {
             ColorFan(colors: type.palette, opens: false)
                 .frame(width: 344, height: 344 * FanGeometry.size.height / FanGeometry.size.width)
             Text(type.title)
-                .font(.system(size: 34, weight: .semibold))
+                .font(Face.fixed(34, .semibold))
                 .tracking(-0.5)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .padding(.top, 20)
-            Text(status).font(.system(size: 13)).foregroundStyle(Color(hex: 0x5B6070)).padding(.top, 6)
+            Text(status).font(Face.fixed(13)).foregroundStyle(Color(hex: 0x5B6070)).padding(.top, 6)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .topLeading), count: 3), alignment: .leading, spacing: 6) {
                 ForEach(type.palette) { color in
                     HStack(spacing: 6) {
-                        StripFace(color: color, radius: 3).frame(width: 10, height: 20)
-                        Text(color.name).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.7)
+                        SwatchFace(color: color.hex, teeth: 3, isWoven: false).frame(width: 12, height: 20)
+                        Text(color.name).font(Face.fixed(11)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
             }
             .padding(.top, 18)
-            Text(T("pass.avoid")).font(.system(size: 13, weight: .medium)).padding(.top, 20)
+            Text(T("pass.avoid")).font(Face.fixed(13, .medium)).padding(.top, 20)
             AvoidStrips(colors: type.avoid, height: 34).padding(.top, 8)
-            Text("Farbsaison").font(.system(size: 13, weight: .semibold)).padding(.top, 22)
+            Text("Farbsaison").font(Face.fixed(13, .semibold)).padding(.top, 22)
         }
         .foregroundStyle(Color(hex: 0x16161A))
         .padding(18)
@@ -180,6 +182,70 @@ struct SharePayload: Identifiable {
     }
 }
 
+/// Foto holen: Mediathek oder Kamera, mit Hinweis, wenn die Kamera gesperrt ist oder das Bild nicht lädt.
+/// Das Bild bleibt in der App.
+private struct PhotoSource: ViewModifier {
+    enum Problem: String, Identifiable {
+        case denied = "camera.denied", failed = "photo.failed"
+        var id: String { rawValue }
+    }
+
+    @Environment(\.openURL) private var openURL
+    @Binding var picker: Bool
+    @Binding var camera: Bool
+    let front: Bool
+    let onPhoto: (UIImage) -> Void
+    @State private var item: PhotosPickerItem?
+    @State private var showsCamera = false
+    @State private var problem: Problem?
+
+    func body(content: Content) -> some View {
+        content
+            .photosPicker(isPresented: $picker, selection: $item, matching: .images)
+            .onChange(of: item) { _, new in
+                guard let new else { return }
+                Task { await load(new) }
+            }
+            .onChange(of: camera) { _, wants in
+                guard wants else { return }
+                camera = false
+                Task {
+                    if await LocalCamera.isAllowed() { showsCamera = true } else { problem = .denied }
+                }
+            }
+            .fullScreenCover(isPresented: $showsCamera) {
+                LocalCamera(front: front, onPhoto: onPhoto).ignoresSafeArea()
+            }
+            .alert(problem.map { T("\($0.rawValue).title") } ?? "",
+                   isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }), presenting: problem) { value in
+                if value == .denied {
+                    Button(T("settings.open")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                }
+                Button(T("common.close"), role: .cancel) {}
+            } message: { value in
+                Text(T("\(value.rawValue).text"))
+            }
+    }
+
+    @MainActor
+    private func load(_ new: PhotosPickerItem) async {
+        defer { item = nil }
+        if let data = try? await new.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1400) {
+            onPhoto(image)
+        } else {
+            problem = .failed
+        }
+    }
+}
+
+extension View {
+    func photoSource(picker: Binding<Bool>, camera: Binding<Bool>, front: Bool = false, onPhoto: @escaping (UIImage) -> Void) -> some View {
+        modifier(PhotoSource(picker: picker, camera: camera, front: front, onPhoto: onPhoto))
+    }
+}
+
 /// Einfaches Foto mit der Kamera von iOS. Das Bild bleibt in der App und wird nirgends hingeschickt.
 struct LocalCamera: UIViewControllerRepresentable {
     @Environment(\.dismiss) private var dismiss
@@ -187,6 +253,15 @@ struct LocalCamera: UIViewControllerRepresentable {
     let onPhoto: (UIImage) -> Void
 
     static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+
+    /// Fragt beim ersten Mal nach der Erlaubnis. `false`: Die Kamera ist für Farbsaison gesperrt.
+    static func isAllowed() async -> Bool {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: return true
+        case .notDetermined: return await AVCaptureDevice.requestAccess(for: .video)
+        default: return false
+        }
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -235,7 +310,7 @@ struct HintCorrectionSheet: View {
                         dismiss()
                         onReanalyse()
                     }
-                    .fontWeight(.semibold)
+                    .font(Face.font(17, .semibold))
                 }
             }
             .navigationTitle(T("correct.title"))

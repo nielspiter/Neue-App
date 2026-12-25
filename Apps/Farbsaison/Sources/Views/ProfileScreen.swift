@@ -15,7 +15,8 @@ struct ProfileScreen: View {
     @State private var hints = SelfHints(answers: OnboardingStore.load())
     @State private var confirmDelete = false
     @State private var showManage = false
-    @State private var restoreFailed = false
+    @State private var restoreNotice: RestoreNotice?
+    @State private var isRestoring = false
     @State private var versionTaps = 0
     let onScan: () -> Void
 
@@ -36,6 +37,8 @@ struct ProfileScreen: View {
                     version.id(Self.bottomID)
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .font(Face.font(17))
                 .environment(\.defaultMinListRowHeight, 48)
                 .task { await scrollForShot(proxy) }
             }
@@ -50,11 +53,10 @@ struct ProfileScreen: View {
         } message: {
             Text(T("delete.message"))
         }
-        .alert(coreText("paywall.restore.none.title"), isPresented: $restoreFailed) {
+        .alert(restoreNotice?.title ?? "", isPresented: Binding(get: { restoreNotice != nil }, set: { if !$0 { restoreNotice = nil } }),
+               presenting: restoreNotice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
-        } message: {
-            Text(coreText("paywall.restore.none.message"))
-        }
+        } message: { Text($0.message) }
     }
 
     // MARK: Farbtyp
@@ -85,6 +87,9 @@ struct ProfileScreen: View {
     private var recordSection: some View {
         Section {
             NavigationLink { HistoryView() } label: { row(T("history.title"), "\(readings.count)") }
+            if let last = DrapeTestResult.load() {
+                Text(T("test.last", last.date.dayMonth, last.shortTitle)).quietText()
+            }
             if let type = readings.first?.type {
                 NavigationLink { CheckedItemsView(type: type) } label: { row(T("items.title"), "\(items.count)") }
             }
@@ -115,8 +120,13 @@ struct ProfileScreen: View {
                 Button(T("profile.premium")) { core.isPaywallPresented = true }
             }
             Button(coreText("paywall.restore")) {
-                Task { if await core.purchases.restore() == false { restoreFailed = true } }
+                isRestoring = true
+                Task {
+                    restoreNotice = RestoreNotice(await core.purchases.restorePurchases())
+                    isRestoring = false
+                }
             }
+            .disabled(isRestoring)
             Button(coreText("settings.cancel")) { showManage = true }
         } header: {
             header(coreText("settings.subscription")).id(Self.subscriptionID)
@@ -235,10 +245,32 @@ struct ProfileScreen: View {
     }
 }
 
+/// Rückmeldung nach „Käufe wiederherstellen“ (Bezahlseite und „Ich“). Nur was wirklich feststeht, wird behauptet.
+struct RestoreNotice: Identifiable, Equatable {
+    let title: String
+    let message: String
+    var id: String { message }
+
+    /// `nil`, wenn nichts zu sagen ist: gefunden (die Seite zeigt es selbst) oder vom Nutzer abgebrochen.
+    init?(_ outcome: Purchases.RestoreOutcome) {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            title = coreText("paywall.restore.none.title")
+            message = coreText("paywall.restore.none.message")
+        case .unreachable:
+            title = coreText("paywall.restore")
+            message = coreText("paywall.restore.unreachable")
+        }
+    }
+}
+
 /// Löscht alles, was die App selbst auf dem iPhone ablegt (getestet).
 @MainActor
 enum LocalData {
-    static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey]
+    static let keys = [Achievements.sharedKey, Achievements.drapeKey, Achievements.neighbourKey, FavoriteColors.key, SeasonRoot.welcomedKey,
+                       SeasonLanguage.key, DrapeTestResult.key]
 
     static func deleteAll(context: ModelContext) {
         // Einzeln löschen, damit auch die ausgelagerten Bilder verschwinden.
@@ -246,6 +278,7 @@ enum LocalData {
         ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }
         try? context.save()
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        SeasonLanguage.choose("")
         Reminders.cancel([ConfirmReminder.id])
         let folder = FileManager.default.temporaryDirectory
         ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])

@@ -313,6 +313,13 @@ enum ColorMath {
         return 0.299 * r + 0.587 * g + 0.114 * b
     }
 
+    /// `true`: Auf dieser Farbe ist weiße Schrift gut lesbar (Kontrast mindestens 4,5), sonst dunkle nehmen.
+    static func carriesWhiteText(_ value: UInt32) -> Bool {
+        let (r, g, b) = rgb(value)
+        let light = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        return 1.05 / (light + 0.05) >= 4.5
+    }
+
     /// Name einer gemessenen Farbe: ein Palettenname, wenn sie ihm sehr nahe kommt, sonst ein grobes Farbwort.
     static func word(_ value: UInt32) -> String {
         let known = SeasonType.allCases.flatMap { $0.palette + $0.avoid }

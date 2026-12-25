@@ -16,7 +16,8 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
 | Aufbau | Eigene Hülle: vier Textreiter ohne Symbole, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
 | Menü | Typ · Farben · Tücher · Ich (Verlauf, gemerkte Teile, Sprache und Abo unter „Ich“) |
-| Markenzeichen | Farbfächer mit 12 Streifen aus der eigenen Palette (`Views/ColorFan.swift`): Begrüßung, Start, Ergebnis, Farben, Bezahlseite, Teilbild; vier Streifen im App-Symbol (`icon_motif.py`) |
+| Markenzeichen | Musterbuch: Stoffstreifen mit Zickzackrand und Gewebe, unten links vernietet (`Views/ColorFan.swift`), Tuch mit Falten (`Views/ClothView.swift`), Preise als hängende Stoffmuster; vier Streifen im App-Symbol (`icon_motif.py`) |
+| Schrift | Bricolage Grotesque (OFL, `Resources/Fonts`), auch auf den Seiten des Kerns |
 | Farben | Bedienung farblos (Weiß, `#F4F5F7`, Schrift `#16161A`, Linie `#E3E5E9`); Farbe nur aus den Paletten |
 | Sprachen | de, en, fr, es, it, pt, nl, pl; in der App wählbar |
 | Mindestalter | 16 (Geburtsjahr im Fragebogen) |
@@ -30,6 +31,9 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Berichtigen:** „Haar oder Augen stimmen nicht?“ wertet dasselbe Selfie neu aus, ohne ein Gratis-Selfie zu verbrauchen.
 - **Tücher:** Das eigene Foto groß, das Tuch sitzt unter dem Kinn (Vision, nur auf dem iPhone). Eigene Farben,
   Nachbartyp und Meide-Farben; zwei Farben nebeneinander. Das Foto wird nie übertragen.
+- **Tücher-Test:** neun Paare Tücher unter dem eigenen Gesicht, je Paar unterscheidet sich nur Wärme, Helligkeit oder
+  Leuchtkraft. Der Mensch entscheidet, die App zählt (`DrapeTest.swift`). Ergibt einen oder zwei Farbtypen oder ehrlich
+  „kein klares Ergebnis“. Ohne KI, ohne Netz: So kommt man auch zu einem Farbtyp, ohne ein Selfie zu senden.
 - **Kleidung prüfen:** Foto oder Bild aus dem Online-Shop, das iPhone misst die Farbe an der Stelle und rechnet den
   Abstand zur Palette (CIEDE2000): „passt“, „knapp daneben“, „weit weg“, dazu worin sie sich unterscheidet. Muster
   werden gemeldet, Ladenlicht lässt sich an einer weißen Stelle ausgleichen, Teile lassen sich merken. Ohne KI.
@@ -61,12 +65,18 @@ nichts) → KI-Dienst (derzeit OpenAI).
 | `context.hints` | natürliche Haarfarbe, gefärbt ja/nein, Reaktion auf Sonne, Farbe der Adern, berichtigte Augenfarbe (nur wenn angegeben) | je Auswertung | ja, gewollt als Hinweis zur Naturfarbe; die KI-Anweisung sagt, dass das Foto entscheidet |
 | Kopfzeile `X-Device-Id` | zufällige Kennung ohne Personenbezug, nur gegen Missbrauch | je Auswertung | nein |
 
-Nicht übertragen: Geburtsjahr, Verlauf, gewählter Typ, Fotos für die Tücher, Fotos von Kleidung, gemerkte Teile und Farben.
+Nicht übertragen: Geburtsjahr, Verlauf, gewählter Typ, Antworten und Ergebnis des Tücher-Tests, Fotos für die Tücher, Fotos von Kleidung, gemerkte Teile und Farben.
 Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, keine Fotos in Fehlerprotokollen) steht aus.
+
+## Abstand zu den Schwester-Apps
+- **Stilfaden** beantwortet „Was ziehe ich heute an?“ (Schrank, Outfits, Anlass). Farbsaison kennt keinen Schrank und keine Outfits.
+- **Haarbild** verfolgt Dichte und Ansatz der Haare über Wochen. Farbsaison nutzt die Haarfarbe nur als Hinweis zum Typ.
+- Farbsaison beantwortet eine Frage: welche Farben zum Gesicht passen, mit eigenem Test, Tüchern und Farbmessung auf dem iPhone.
 
 ## Offene Punkte
 - Porträtfoto mit Rechten für „Tücher“ (Store-Bilder und Beispiel), braucht den Inhaber.
 - KI-Rezept `colortype.ts` ist geändert und muss veröffentlicht werden.
+- Das Abo bringt nur unbegrenzte Selfies; alles andere ist frei. Ob das zum Bezahlen reicht, entscheidet der Inhaber.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/farbsaison/privacy.html`, Support-Adresse in `support.html` (Niels).
 
@@ -74,6 +84,6 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 - ~~Zustimmung vor dem ersten Foto (A21)~~: kommt seit Kern-Runde 1 aus dem Kern.
 - ~~Frontkamera~~: vorhanden, Farbsaison startet mit `startsWithFrontCamera: true`.
 - `languageName` in `proxy/src/recipes/types.ts` kennt nl und pl nicht (hier im eigenen Rezept gelöst).
-- Texte des Kerns zur Laufzeit umschaltbar (Kamera, Zustimmung und Fragebogen wechseln die Sprache erst beim nächsten Start).
+- ~~Texte des Kerns zur Laufzeit umschaltbar~~: erledigt über `CoreText.apply` (`SeasonLanguage.applyToCore`).
 - **Zuschnitt prüfen und verschieben** vor der Auswertung (Soll P6), im Kern als Wunsch notiert.
 - Optional: Weißabgleich-Hinweis im Kamerabild (zu gelbes Licht erkennen), bevor ausgelöst wird.

@@ -30,13 +30,13 @@ struct HistoryView: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(T("badge.\(badge.id).d")).bodyText(badges.isUnlocked(badge.id) ? Ink.text : Ink.quiet)
                             Spacer()
-                            if badges.isUnlocked(badge.id) { Image(systemName: "checkmark").foregroundStyle(Ink.text) }
+                            if badges.isUnlocked(badge.id) { Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.text) }
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityValue(badges.isUnlocked(badge.id) ? T("history.done") : T("history.todo"))
                     }
                 } header: {
-                    Text(T("history.badges")).textCase(nil)
+                    Text(T("history.badges")).sectionText().textCase(nil)
                 }
             } else {
                 Text(T("history.empty")).bodyText(Ink.quiet).listRowSeparator(.hidden)
@@ -52,6 +52,8 @@ struct HistoryView: View {
         .confirmationDialog(T("history.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
                             titleVisibility: .visible, presenting: toDelete) { reading in
             Button(T("common.delete"), role: .destructive) { delete(reading) }
+        } message: { _ in
+            if readings.count == 1 { Text(T("history.delete.last")) }
         }
         .sheet(item: $payload, onDismiss: nil) { payload in
             ShareSheet(items: payload.items) { _ in
@@ -67,7 +69,7 @@ struct HistoryView: View {
         HStack(spacing: 14) {
             ColorFan(colors: reading.detected.palette, opens: false).frame(width: 64).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(reading.detected.title).bodyText(weight: .medium)
+                Text(reading.detected.title).bodyText(weight: .semibold)
                 Text(detail(reading, current: current)).quietText(14)
             }
         }
@@ -82,8 +84,11 @@ struct HistoryView: View {
     }
 
     private func delete(_ reading: TypeReading) {
+        ColorInsights.prepareDeletion(of: reading, in: readings)
+        let isLast = readings.count == 1
         context.delete(reading)
         try? context.save()
+        if isLast { ConfirmReminder.cancel() }
         Achievements.evaluate(context: context, badges: badges)
     }
 

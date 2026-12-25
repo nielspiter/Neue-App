@@ -13,6 +13,7 @@ struct TypeView: View {
 
     let onScan: () -> Void
     let onCheck: () -> Void
+    let onTest: () -> Void
     let onShow: (SeasonTab) -> Void
 
     var body: some View {
@@ -30,9 +31,10 @@ struct TypeView: View {
                 }
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 12)
+            .padding(.top, 8)
             .padding(.bottom, Ink.gap)
         }
+        .clockGuard()
         .inkGround()
         .sheet(isPresented: $showManual) {
             ManualTypePicker { type in
@@ -48,13 +50,14 @@ struct TypeView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ColorFan(colors: SeasonType.overview).frame(maxWidth: 460).frame(maxWidth: .infinity).padding(.horizontal, -14)
-            Text(T("welcome.title")).heroText().padding(.top, 20)
+            CoverFan(colors: SeasonType.overview)
+            Text(T("welcome.title")).heroText()
             Text(T("welcome.sub")).bodyText(Ink.quiet)
             Button(T("welcome.start"), action: onScan).buttonStyle(InkButtonStyle()).padding(.top, 8)
             if !core.purchases.hasAccess {
                 Text(T("welcome.free", core.gate.freeScansLeft)).quietText().frame(maxWidth: .infinity)
             }
+            Button(T("test.entry.new"), action: onTest).linkText().frame(maxWidth: .infinity).padding(.top, 6)
             Button(T("welcome.manual")) { showManual = true }.linkText().frame(maxWidth: .infinity)
         }
     }
@@ -62,12 +65,12 @@ struct TypeView: View {
     // MARK: Mit Farbtyp
 
     private func header(_ reading: TypeReading) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            InteractiveFan(colors: reading.type.palette).id(reading.type).padding(.horizontal, -14)
-            Text(reading.type.title).heroText().padding(.top, 8)
-            StatusLine(readings: readings)
+        VStack(alignment: .leading, spacing: 8) {
+            InteractiveFan(colors: reading.type.palette).id(reading.type)
+            Text(reading.type.title).heroText(44)
             Text(reading.type.short).bodyText()
-            Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle()).padding(.top, 10)
+            StatusLine(readings: readings)
+            Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle()).padding(.top, 12)
         }
     }
 
@@ -81,6 +84,7 @@ struct TypeView: View {
             switch step {
             case .confirm:
                 Button(T("next.confirm.go"), action: onScan).linkText()
+                Button(T("test.entry"), action: onTest).linkText()
                 ReminderRow()
             case .drape:
                 Button(T("next.drape.go")) { onShow(.drape) }.linkText()
@@ -145,7 +149,7 @@ struct ManualTypePicker: View {
         HStack(spacing: 14) {
             ColorFan(colors: type.palette, opens: false).frame(width: 76).allowsHitTesting(false).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(type.title).bodyText(weight: .medium)
+                Text(type.title).bodyText(weight: .semibold)
                 Text(type.short).quietText(14)
             }
         }

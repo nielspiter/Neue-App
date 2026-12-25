@@ -1,12 +1,15 @@
 import SwiftUI
 import StoreKit
+import SwiftData
 import PhotoCore
 
-/// Bezahlseite: der Fächer auf Weiß, was Premium bringt, zwei Preise, ein Knopf. Preise kommen immer von Apple;
+/// Bezahlseite: Überschrift, ein Satz und die Preise auf zwei Stoffmustern an einer Stange, ein Knopf. Preise kommen immer von Apple;
 /// ohne Antwort stehen keine da. Gratis-Tage werden nur genannt, wenn Apple sie diesem Nutzer wirklich gibt.
 struct SeasonPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     let onClose: () -> Void
 
     /// Was in einer Preiszeile steht.
@@ -22,20 +25,18 @@ struct SeasonPaywall: View {
     }
 
     private enum Notice: Identifiable {
-        case failed, pending, nothingToRestore
+        case failed, pending
         var id: Self { self }
         var title: String {
             switch self {
             case .failed: return coreText("paywall.error.title")
             case .pending: return coreText("paywall.pending.title")
-            case .nothingToRestore: return coreText("paywall.restore.none.title")
             }
         }
         var message: String {
             switch self {
             case .failed: return T("paywall.error.text")
             case .pending: return coreText("paywall.pending.message")
-            case .nothingToRestore: return coreText("paywall.restore.none.message")
             }
         }
     }
@@ -43,6 +44,8 @@ struct SeasonPaywall: View {
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var notice: Notice?
+    @State private var restoreNotice: RestoreNotice?
+    @State private var isRestoring = false
     @State private var promise: Reminders.Promise = .none
 
     /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`): Beispielpreise, sichtbar so benannt.
@@ -82,20 +85,19 @@ struct SeasonPaywall: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                ColorFan(colors: SeasonType.overview)
-                    .frame(height: 200)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 24)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("paywall.headline")).heroText(34)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("paywall.headline")).heroText(44).padding(.trailing, 40)
                     Text(T("paywall.sub")).bodyText(Ink.quiet)
                 }
+                .padding(.top, 48)
+                .padding(.bottom, 6)
                 plans
             }
             .padding(.horizontal, Ink.margin)
             .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .clockGuard()
         .inkGround()
         .overlay(alignment: .topTrailing) { CloseButton(action: onClose) }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
@@ -107,6 +109,10 @@ struct SeasonPaywall: View {
             if active { onClose() }
         }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { _ in
+            Button(coreText("common.ok"), role: .cancel) {}
+        } message: { Text($0.message) }
+        .alert(restoreNotice?.title ?? "", isPresented: Binding(get: { restoreNotice != nil }, set: { if !$0 { restoreNotice = nil } }),
+               presenting: restoreNotice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
     }
@@ -123,57 +129,74 @@ struct SeasonPaywall: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(spacing: 10) {
-                ForEach(offers) { row($0) }
+            VStack(spacing: 0) {
+                // Die Stange, an der die Muster hängen.
+                Rectangle().fill(Ink.text).frame(height: 2)
+                if typeSize >= .xxxLarge {
+                    VStack(spacing: 10) { ForEach(offers) { swatch($0, hangs: false) } }.padding(.top, 10)
+                } else {
+                    HStack(alignment: .top, spacing: 10) { ForEach(offers) { swatch($0, hangs: true) } }
+                }
             }
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected?.id)
             if isSample { Text(coreText("paywall.fine.sample")).quietText(13) }
         }
     }
 
-    private func row(_ offer: Offer) -> some View {
+    /// Zwei Farben aus der eigenen Palette: die dunkelste für das Jahr, eine helle für den Monat.
+    private var cloths: (yearly: UInt32, monthly: UInt32) {
+        let palette = (readings.first?.type ?? .softSummer).palette.map(\.hex)
+        let byLight = palette.sorted { ColorMath.lab($0).l < ColorMath.lab($1).l }
+        let dark = byLight.first { ColorMath.lab($0).l > 22 } ?? byLight[0]
+        // Nicht die allerhellste: Ein fast weißes Muster verschwindet auf Weiß.
+        let light = byLight.last { ColorMath.lab($0).l < 88 } ?? byLight[byLight.count - 1]
+        return (dark, light)
+    }
+
+    /// Ein Preis als Stoffmuster mit Öse. Das gewählte hängt tiefer und trägt den Haken.
+    private func swatch(_ offer: Offer, hangs: Bool) -> some View {
         let isOn = offer.id == selected?.id
+        let cloth = offer.isYearly ? cloths.yearly : cloths.monthly
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    names(offer)
-                    Spacer(minLength: 12)
-                    price(offer, alignment: .trailing)
+            VStack(alignment: .leading, spacing: 4) {
+                if hangs {
+                    Circle().fill(Ink.ground).frame(width: 13, height: 13)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 18)
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    names(offer)
-                    price(offer, alignment: .leading)
+                Text(offer.title).font(Face.font(17, .medium))
+                Text(offer.price)
+                    .font(Face.font(34, .semibold, relativeTo: .title))
+                    .tracking(-0.8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                Text(offer.perMonth.map { T("paywall.permonth", $0) } ?? T("paywall.everymonth"))
+                    .font(Face.font(15, relativeTo: .subheadline))
+                if offer.trialDays > 0 {
+                    Text(T("paywall.trial", offer.trialDays)).font(Face.font(15, relativeTo: .subheadline))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Label(T("paywall.selected"), systemImage: "checkmark")
+                    .font(Face.font(15, .semibold, relativeTo: .subheadline))
+                    .padding(.top, 12)
+                    .opacity(isOn ? 1 : 0)
+                    .accessibilityHidden(true)
             }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Ink.on(cloth))
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .padding(.top, 14)
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, minHeight: hangs ? (isOn ? 268 : 240) : 120, alignment: .topLeading)
+            // Der Zickzackrand hängt unten.
+            .background { SwatchFace(color: cloth, teeth: hangs ? 17 : 34).scaleEffect(y: -1) }
             .contentShape(Rectangle())
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(isOn ? Ink.text : Ink.line, lineWidth: isOn ? 2 : 1)
-            }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
-    }
-
-    private func names(_ offer: Offer) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(offer.title).bodyText(weight: .semibold)
-            if offer.trialDays > 0 { Text(T("paywall.trial", offer.trialDays)).quietText(14) }
-        }
-    }
-
-    private func price(_ offer: Offer, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(offer.price).bodyText(weight: .semibold).monospacedDigit()
-            if let perMonth = offer.perMonth { Text(T("paywall.permonth", perMonth)).quietText(14).monospacedDigit() }
-        }
     }
 
     private var footer: some View {
@@ -195,7 +218,7 @@ struct SeasonPaywall: View {
             }
             links
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func terms(_ offer: Offer) -> String {
@@ -204,8 +227,8 @@ struct SeasonPaywall: View {
         var text = T("paywall.fine", charge.dayMonth, offer.price, offer.period)
         if offer.trialDays > 1 {
             switch promise {
-            case .sure: text += " " + coreText("paywall.trialNote", offer.trialDays - 1)
-            case .ifAllowed: text += " " + coreText("paywall.trialNote.ask", offer.trialDays - 1)
+            case .sure: text += " " + coreText("paywall.trialNote", Reminders.trialReminderDay(trialDays: offer.trialDays))
+            case .ifAllowed: text += " " + coreText("paywall.trialNote.ask", Reminders.trialReminderDay(trialDays: offer.trialDays))
             case .none: break
             }
         }
@@ -223,9 +246,11 @@ struct SeasonPaywall: View {
     @ViewBuilder
     private var linkButtons: some View {
         link(T("paywall.link.restore")) {
+            guard !isRestoring else { return }
+            isRestoring = true
             Task {
-                let active = await core.purchases.restore()
-                if !active { notice = .nothingToRestore }
+                restoreNotice = RestoreNotice(await core.purchases.restorePurchases())
+                isRestoring = false
             }
         }
         link(T("paywall.link.terms")) { openURL(core.config.legal.terms) }
@@ -248,7 +273,7 @@ struct SeasonPaywall: View {
                 case .active:
                     Haptics.success()
                     if offer.trialDays > 1, await Reminders.requestPermission() {
-                        await Reminders.scheduleOnce(id: "core.trial", afterDays: offer.trialDays - 1, hour: 10,
+                        await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: offer.trialDays), hour: 10,
                                                      title: core.config.displayName, body: coreText("trial.notification"))
                     }
                     onClose()

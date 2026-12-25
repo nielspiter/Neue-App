@@ -10,8 +10,13 @@ enum Ink {
     static let quiet = dynamic(0x5B6070, 0xA9ADB9)
     static let line = dynamic(0xE3E5E9, 0x34343A)
 
-    static let margin: CGFloat = 20
-    static let gap: CGFloat = 32
+    /// Schriftfarbe auf einem Stoff: Weiß oder Tinte, je nachdem, was gut lesbar ist.
+    static func on(_ cloth: UInt32) -> Color {
+        ColorMath.carriesWhiteText(cloth) ? .white : Color(hex: 0x16161A)
+    }
+
+    static let margin: CGFloat = 22
+    static let gap: CGFloat = 36
 
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? color(dark) : color(light) })
@@ -25,56 +30,79 @@ enum Ink {
     }
 }
 
-/// Feste Schriftgröße aus dem Entwurf, die mit der Schriftgröße des iPhones mitwächst.
-private struct ScaledText: ViewModifier {
-    @ScaledMetric private var size: CGFloat
-    let weight: Font.Weight
-    let tracking: CGFloat
+/// Hausschrift „Bricolage Grotesque“ (OFL, liegt in Resources/Fonts). Alle Größen wachsen mit der Schriftgröße des iPhones.
+enum Face {
+    static let regular = "BricolageGrotesque-Regular"
+    static let medium = "BricolageGrotesque-Medium"
+    static let semibold = "BricolageGrotesque-SemiBold"
 
-    init(size: CGFloat, weight: Font.Weight, tracking: CGFloat, style: Font.TextStyle) {
-        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
-        self.weight = weight
-        self.tracking = tracking
+    static func name(_ weight: Font.Weight) -> String {
+        switch weight {
+        case .medium: return medium
+        case .semibold, .bold: return semibold
+        default: return regular
+        }
     }
 
-    func body(content: Content) -> some View {
-        content.font(.system(size: size, weight: weight)).tracking(tracking)
+    static func font(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom(name(weight), size: size, relativeTo: style)
+    }
+
+    /// Wächst nicht mit: nur für Menüleiste und Teilbild.
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom(name(weight), fixedSize: size)
+    }
+
+    /// Titel in Apples Navigationsleiste in derselben Schrift.
+    @MainActor static func applyToNavigationBar() {
+        let bar = UINavigationBar.appearance()
+        if let small = UIFont(name: semibold, size: 17) { bar.titleTextAttributes = [.font: small] }
+        if let large = UIFont(name: semibold, size: 38) { bar.largeTitleTextAttributes = [.font: large] }
     }
 }
 
 extension View {
-    /// Name des Farbtyps (38 bis 40).
-    func heroText(_ size: CGFloat = 38) -> some View {
-        modifier(ScaledText(size: size, weight: .semibold, tracking: -0.5, style: .largeTitle))
+    /// Name des Farbtyps und Seitentitel.
+    func heroText(_ size: CGFloat = 42) -> some View {
+        font(Face.font(size, .semibold, relativeTo: .largeTitle))
+            .tracking(size * -0.02)
             .foregroundStyle(Ink.text)
             .minimumScaleFactor(0.55)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityAddTraits(.isHeader)
     }
 
     /// Überschrift eines Abschnitts.
     func sectionText() -> some View {
-        modifier(ScaledText(size: 20, weight: .semibold, tracking: -0.2, style: .title3))
+        font(Face.font(22, .semibold, relativeTo: .title3))
+            .tracking(-0.3)
             .foregroundStyle(Ink.text)
             .accessibilityAddTraits(.isHeader)
     }
 
     func bodyText(_ color: Color = Ink.text, weight: Font.Weight = .regular) -> some View {
-        modifier(ScaledText(size: 16, weight: weight, tracking: 0, style: .body)).foregroundStyle(color)
+        font(Face.font(17, weight)).foregroundStyle(color)
     }
 
     /// Nebenzeile 15 pt.
     func quietText(_ size: CGFloat = 15) -> some View {
-        modifier(ScaledText(size: size, weight: .regular, tracking: 0, style: .subheadline)).foregroundStyle(Ink.quiet)
+        font(Face.font(size, relativeTo: .subheadline)).foregroundStyle(Ink.quiet)
     }
 
     /// Text-Knopf ohne Fläche, gut antippbar.
     func linkText() -> some View {
-        modifier(ScaledText(size: 16, weight: .medium, tracking: 0, style: .body))
+        font(Face.font(17, .medium))
             .foregroundStyle(Ink.text)
             .underline(true, color: Ink.line)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
+    }
+
+    /// Beim Scrollen läuft nichts unter die Uhr.
+    func clockGuard() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .top)
+        }
     }
 
     func inkGround() -> some View { background(Ink.ground.ignoresSafeArea()) }
@@ -86,13 +114,13 @@ struct InkButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Ink.onText)
+            .font(Face.font(17, .semibold))
+            .foregroundStyle(isEnabled ? Ink.onText : Ink.quiet)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Ink.text.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+            .background(isEnabled ? Ink.text : Ink.second, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -101,7 +129,7 @@ struct InkButtonStyle: ButtonStyle {
 struct QuietButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(Face.font(17, .medium))
             .foregroundStyle(Ink.text)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)

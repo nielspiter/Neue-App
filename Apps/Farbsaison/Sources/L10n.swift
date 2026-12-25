@@ -32,15 +32,23 @@ enum SeasonLanguage {
         return Locale(identifier: effective)
     }
 
-    /// Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die Seiten des Kerns und die Antworten
-    /// der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    /// Sprache wählen ("" = wie das iPhone). Eigene Seiten, Seiten des Kerns und Antworten der KI wechseln sofort;
+    /// `AppleLanguages` sorgt dafür, dass auch Apples eigene Seiten (Kamera, Fotos) beim nächsten Start folgen.
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code.isEmpty {
+            defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: "AppleLanguages")
         } else {
+            defaults.set(code, forKey: key)
             defaults.set([code], forKey: "AppleLanguages")
         }
+        applyToCore()
+    }
+
+    /// Kern auf dieselbe Sprache stellen, samt eigenen Wortlauten.
+    static func applyToCore() {
+        CoreText.apply(language: effective, overrides: AppRecipe.coreTexts)
     }
 
     /// Bundle der gezeigten Sprache; fehlt es, das Haupt-Bundle.
@@ -114,18 +122,19 @@ extension Date {
 /// Zeile „Sprache“ unter „Ich“.
 struct LanguagePicker: View {
     @AppStorage(SeasonLanguage.key) private var language = ""
-    /// Sprache beim Start: Zustimmung und Kamera (Kern) wechseln erst nach einem Neustart.
-    private static let atLaunch = UserDefaults.standard.string(forKey: SeasonLanguage.key) ?? ""
 
     var body: some View {
-        Picker(T("profile.language"), selection: Binding(get: { language }, set: { SeasonLanguage.choose($0); language = $0 })) {
+        Picker(T("profile.language"), selection: Binding(get: { language }, set: { change($0) })) {
             Text(T("profile.language.system")).tag("")
             ForEach(SeasonLanguage.options, id: \.id) { option in
                 Text(option.name).tag(option.id)
             }
         }
-        if language != Self.atLaunch {
-            Text(T("profile.language.restart")).font(.footnote).foregroundStyle(.secondary)
-        }
+    }
+
+    private func change(_ code: String) {
+        SeasonLanguage.choose(code)
+        language = code
+        Task { await ConfirmReminder.updateLanguage() }
     }
 }

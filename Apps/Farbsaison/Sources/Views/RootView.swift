@@ -74,15 +74,16 @@ struct WelcomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ColorFan(colors: SeasonType.overview).frame(maxWidth: 460).frame(maxWidth: .infinity).padding(.horizontal, -14)
-                Text(T("intro.title")).heroText(40).padding(.top, 28)
+                CoverFan(colors: SeasonType.overview)
+                Text(T("intro.title")).heroText(44)
                 Text(T("intro.sub")).bodyText(Ink.quiet)
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 72)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .clockGuard()
         .inkGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
@@ -107,15 +108,16 @@ struct RootView: View {
     @State private var showLightCheck = false
     @State private var scanAfterLightCheck = false
     @State private var showCheck = false
+    @State private var showTest = false
     @State private var paywallAfterScan = false
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
                 switch tab {
-                case .type: TypeView(onScan: startScan, onCheck: { showCheck = true }, onShow: { tab = $0 })
-                case .palette: PaletteView(onScan: startScan, onCheck: { showCheck = true })
-                case .drape: DrapeScreen(onScan: startScan)
+                case .type: TypeView(onScan: startScan, onCheck: { showCheck = true }, onTest: { showTest = true }, onShow: { tab = $0 })
+                case .palette: PaletteView(onScan: startScan, onCheck: { showCheck = true }, onTest: { showTest = true })
+                case .drape: DrapeScreen(onScan: startScan, onTest: { showTest = true })
                 case .profile: ProfileScreen(onScan: startScan)
                 }
             }
@@ -129,6 +131,7 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             if ScreenshotSupport.opensCheck { showCheck = true }
             if ScreenshotSupport.opensLightCheck { showLightCheck = true }
+            if ScreenshotSupport.opensTest { showTest = true }
         }
         .sheet(isPresented: $showLightCheck, onDismiss: {
             // Kamera erst öffnen, wenn das Blatt ganz zu ist.
@@ -142,12 +145,18 @@ struct RootView: View {
         .sheet(isPresented: $showCheck) {
             if let type = readings.first?.type { ColorCheckView(type: type) }
         }
+        .fullScreenCover(isPresented: $showTest) {
+            DrapeTestView(currentType: readings.first?.type, photoData: readings.lazy.compactMap(\.photo).first,
+                          onAdopt: adopt, onFinish: keepPhoto)
+                .environment(\.locale, SeasonLanguage.locale)
+                .tint(Ink.text)
+        }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             if paywallAfterScan { paywallAfterScan = false; core.isPaywallPresented = true }
         }) {
             scanFlow
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .reviewPrompt(core: core, isBusy: showScan || showTest)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -181,6 +190,25 @@ struct RootView: View {
         }
     }
 
+    /// Im Tücher-Test selbst bestimmter Typ: gilt ab jetzt, der bisherige Verlauf bleibt.
+    private func adopt(_ type: SeasonType, photo: UIImage?) {
+        let new = TypeReading(manual: type)
+        context.insert(new)
+        if let photo {
+            DrapePhoto.store(photo, readings: [new] + readings, context: context)
+        } else {
+            try? context.save()
+        }
+        Achievements.evaluate(context: context, badges: badges)
+        tab = .type
+    }
+
+    /// Ein im Test gemachtes Foto wird das Tücher-Foto, sobald es einen Farbtyp gibt.
+    private func keepPhoto(_ photo: UIImage?) {
+        guard let photo, !readings.isEmpty else { return }
+        DrapePhoto.store(photo, readings: readings, context: context)
+    }
+
     /// Vor jedem Selfie der Licht-Check; sind die Gratis-Auswertungen verbraucht, vorher die Bezahlseite.
     private func startScan() {
         if core.gate.canScan { showLightCheck = true } else { core.isPaywallPresented = true }
@@ -208,14 +236,14 @@ struct TextTabBar: View {
                     selection = tab
                 } label: {
                     Text(tab.title)
-                        .font(.system(size: 15, weight: isOn ? .semibold : .regular))
+                        .font(Face.fixed(16, isOn ? .semibold : .regular))
                         .foregroundStyle(isOn ? Ink.text : Ink.quiet)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .overlay(alignment: .top) {
                             if isOn {
-                                Capsule().fill(marker.map { Color(hex: $0.hex) } ?? Ink.text).frame(width: 34, height: 3)
+                                Rectangle().fill(marker.map { Color(hex: $0.hex) } ?? Ink.text).frame(width: 34, height: 4)
                             }
                         }
                         .contentShape(Rectangle())
@@ -237,6 +265,7 @@ enum ScreenshotSupport {
     static var startTab: SeasonTab? { UserDefaults.standard.string(forKey: "startTab").flatMap { SeasonTab(rawValue: $0) } }
     static var opensCheck: Bool { UserDefaults.standard.string(forKey: "shotCheck") != nil }
     static var opensLightCheck: Bool { UserDefaults.standard.bool(forKey: "shotLight") }
+    static var opensTest: Bool { UserDefaults.standard.string(forKey: "shotTest") != nil }
     static var isShot: Bool { UserDefaults.standard.string(forKey: "shotStage") != nil }
 
     /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines grünen Pullovers.

@@ -27,7 +27,6 @@ struct ReadingResultView: View {
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
     @State private var showCorrection = false
-    @State private var showsAllReasons = false
 
     private var result: ColorAnalysis { stored ?? analysis }
     private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
@@ -88,9 +87,10 @@ struct ReadingResultView: View {
                 }
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 36)
+            .padding(.top, 8)
             .padding(.bottom, Ink.gap)
         }
+        .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
         }
@@ -98,18 +98,13 @@ struct ReadingResultView: View {
 
     private var top: some View {
         VStack(alignment: .leading, spacing: 12) {
-            InteractiveFan(colors: type.palette).id(type).padding(.horizontal, -14)
-            Text(type.title).heroText(40)
-            StatusLine(readings: readings)
+            InteractiveFan(colors: type.palette, topInset: 48).id(type)
+            Text(type.title).heroText(44)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
             if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium) }
-            Text(SeasonType.localized(result.why.isEmpty ? type.short : result.why))
-                .bodyText()
-                .lineLimit(showsAllReasons ? nil : 2)
-            if !result.why.isEmpty, !showsAllReasons {
-                Button(T("reading.more")) { withAnimation { showsAllReasons = true } }.linkText()
-            }
-            AvoidStrips(colors: type.avoid, height: 36).padding(.top, 6)
+            Text(SeasonType.localized(result.why.isEmpty ? type.short : result.why)).bodyText()
+            StatusLine(readings: readings)
+            AvoidStrips(colors: type.avoid, height: 52).padding(.top, 8)
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(T("palette.avoid"))
         }
@@ -284,4 +279,10 @@ enum ConfirmReminder {
     }
 
     static func cancel() { Reminders.cancel([id]) }
+
+    /// Nach einem Sprachwechsel: dieselbe Zeit, neuer Text.
+    static func updateLanguage() async {
+        guard case .planned(let date) = await current() else { return }
+        await Reminders.scheduleOnce(id: id, at: date, title: T("reminder.title"), body: T("reminder.body"))
+    }
 }
