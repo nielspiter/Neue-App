@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import PhotoCoreShared
 
-/// Heute: das Urteil zuerst, darunter das Haarfeld, ein Knopf und die Routine zum Abhaken.
+/// Heute: das Urteil, darunter dieselbe Stelle als ein Streifen je Check, die Pflege zum Abhaken und ein Knopf.
 struct TodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -11,7 +11,9 @@ struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
     @Query(sort: \CareLog.date, order: .reverse) private var logs: [CareLog]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openStep: String?
+    @State private var showsAllSteps = false
 
     let now: Date
     let onCheck: () -> Void
@@ -32,34 +34,176 @@ struct TodayView: View {
                                 routineTotal: routine.count)
     }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Die letzten drei Checks, die für den Verlauf zählen, ältester zuerst.
+    private var band: [HairCheck] { Array(checks.filter(\.countsForTrend).prefix(3).reversed()) }
+
+    /// Bereich aus dem Fragebogen, sonst der Ansatz (das einzige Pflichtfoto).
+    private var zone: HairZone {
+        let wanted = plan?.focusZone ?? .hairline
+        return band.contains { $0.zonePhoto(wanted) != nil } ? wanted : .hairline
+    }
+
     var body: some View {
         let story = latest.flatMap { HairMath.story(of: $0, in: checks) }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(now.longDay).font(.subheadline).foregroundStyle(Ink.muted)
-                Text(story?.verdict.title ?? T("today.first.title")).headline().padding(.top, 6)
-                LiveHaarfeld(levels: story?.levels ?? [:], previous: story?.previous ?? [:])
-                    .id(latest?.id)
-                    .padding(.top, 26)
-                if let story {
-                    ZoneLevels(levels: story.levels).padding(.top, 12)
-                    ChangeKey(story: story).padding(.top, 12)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !isLarge { Text(now.longDay).font(.subheadline).foregroundStyle(Ink.muted) }
+                        Text(title(story)).headline()
+                    }
+                    .padding(.horizontal, Ink.margin)
+                    strips.padding(.top, 16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(bandText).font(isLarge ? .body : .subheadline).foregroundStyle(isLarge ? Ink.text : Ink.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                        if let reason = latest?.trendExclusion {
+                            Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 12)
+                        }
+                        doctorNote.padding(.top, 24)
+                        routineList.padding(.top, 24).id("care")
+                        if isLarge {
+                            mainButton.padding(.top, 20)
+                            if latest != nil, !isDue {
+                                Button(T("today.new", daysLeft), action: onCheck)
+                                    .buttonStyle(InkTextButton())
+                                    .padding(.top, 14)
+                                    .accessibilityIdentifier("today.check")
+                            }
+                        }
+                        if !core.purchases.hasAccess {
+                            Text(T("today.free", core.gate.freeScansLeft)).font(.subheadline).foregroundStyle(Ink.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 20)
+                        }
+                        Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    }
+                    .padding(.horizontal, Ink.margin)
                 }
-                doctorNote.padding(.top, 24)
-                nextStep.padding(.top, 28)
-                routineList.padding(.top, 28)
-                Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .task {
+                guard ScreenshotSupport.scrollsToCare else { return }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                proxy.scrollTo("care", anchor: .top)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                mainButton
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 10)
+                    .padding(.bottom, 14)
+                    .background(Ink.page)
+            }
         }
         .inkPage()
         .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         // Am neuen Tag steht im Widget sonst noch der Stand von gestern.
         .onChange(of: now) { _, _ in widgetValues?.write(to: HairWidget.store) }
+    }
+
+    private func title(_ story: HairMath.Story?) -> String {
+        guard let story else { return T("today.first.title") }
+        return story.verdict == .first && latest?.countsForTrend == true ? T("today.start.title") : story.change.title
+    }
+
+    // MARK: Streifen
+
+    @ViewBuilder private var strips: some View {
+        let band = self.band, zone = self.zone
+        let images = band.map { $0.zoneImage(zone) }
+        if isLarge {
+            if !images.isEmpty {
+                Button(action: onCompare) { StripBand(images: images, zone: zone, height: 236).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(stripsLabel)
+            }
+        } else {
+            VStack(spacing: 7) {
+                HStack(spacing: 2) {
+                    ForEach(0...band.count, id: \.self) { index in
+                        day(index).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .accessibilityHidden(true)
+                StripBand(images: images + [nil], zone: zone, height: 266, due: isDue && !band.isEmpty ? band.count : nil)
+                    .overlay {
+                        HStack(spacing: 2) {
+                            ForEach(0...band.count, id: \.self) { index in
+                                if index == band.count {
+                                    slot.frame(maxWidth: .infinity)
+                                } else {
+                                    Color.clear.contentShape(Rectangle()).onTapGesture(perform: onCompare)
+                                        .frame(maxWidth: .infinity)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                        }
+                    }
+            }
+        }
+    }
+
+    private func day(_ index: Int) -> some View {
+        let band = self.band
+        let isNewest = isDue ? index == band.count : index == band.count - 1
+        let text = index < band.count ? band[index].date.shortDay : isDue ? now.shortDay : nextCheck.shortDay
+        return Text(text)
+            .font(.subheadline.weight(isNewest ? .semibold : .regular))
+            .foregroundStyle(isNewest ? Ink.text : Ink.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.leading, index == 0 ? Ink.margin : 8)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Der nächste Platz: öffnet die Kamera, auch vor dem Termin.
+    private var slot: some View {
+        Button(action: onCheck) {
+            VStack(spacing: 8) {
+                Image(systemName: "camera")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Ink.text)
+                    .frame(width: 44, height: 44)
+                    .background(Ink.page, in: Circle())
+                Text(isDue ? T("today.slot.now") : T("today.slot", daysLeft))
+                    .font(.subheadline)
+                    .foregroundStyle(Ink.muted)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isDue ? T("today.due.cta") : T("today.new", daysLeft))
+        .accessibilityHint(T("today.early"))
+        .accessibilityIdentifier("today.slot")
+    }
+
+    private var stripsLabel: String {
+        guard let first = band.first, let last = band.last, first !== last else { return zone.title }
+        return "\(zone.title), " + T("today.range", first.date.dayMonth, last.date.dayMonth)
+    }
+
+    /// Ein Satz unter den Streifen; bei größter Schrift die Zeitspanne, weil dort keine Tage über den Streifen stehen.
+    private var bandText: String {
+        guard let first = band.first, let last = band.last else {
+            return latest == nil ? T("today.first.d") : T("today.noband")
+        }
+        if first === last { return T("today.start.d") }
+        return isLarge ? T("today.range", first.date.shortDay, last.date.shortDay) : T("today.strips.\(zone.rawValue)")
     }
 
     @ViewBuilder private var doctorNote: some View {
@@ -72,62 +216,62 @@ struct TodayView: View {
 
     // MARK: Nächster Schritt
 
-    private var nextStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(nextLine).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            if isDue {
-                Button(latest == nil ? T("today.first.cta") : T("today.due.cta"), action: onCheck)
-                    .buttonStyle(InkButton(signal: true))
-                    .accessibilityIdentifier("today.check")
-                if latest != nil { quietButton(compareTitle, id: "today.compare", action: onCompare) }
-            } else {
-                Button(compareTitle, action: onCompare)
-                    .buttonStyle(InkButton())
-                    .accessibilityIdentifier("today.compare")
-                quietButton(T("today.early"), id: "today.check", action: onCheck)
-            }
-            if !core.purchases.hasAccess {
-                Text(T("today.free", core.gate.freeScansLeft)).font(.subheadline).foregroundStyle(Ink.muted)
-                    .frame(maxWidth: .infinity)
-            }
-        }
+    private var mainButton: some View {
+        Button(mainTitle, action: isDue ? onCheck : onCompare)
+            .buttonStyle(InkButton())
+            .accessibilityIdentifier(isDue ? "today.check" : "today.compare")
     }
 
-    private func quietButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
-            .buttonStyle(InkTextButton())
-            .frame(maxWidth: .infinity)
-            .accessibilityIdentifier(id)
-    }
-
-    private var compareTitle: String {
-        checks.count >= 2 ? T("today.compare") : T("today.open")
-    }
-
-    private var nextLine: String {
-        if latest == nil { return T("today.first.d") }
-        if daysLeft <= 0 { return T("today.due.d") }
-        return T("today.wait", daysLeft)
+    private var mainTitle: String {
+        if latest == nil { return T("today.first.cta") }
+        if isDue { return T("today.due.cta") }
+        if checks.count < 2 { return T("today.open") }
+        return isLarge ? T("today.compare.short") : T("today.compare")
     }
 
     // MARK: Routine
 
-    @ViewBuilder private var routineList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("today.routine")).sectionTitle().padding(.bottom, 10)
+    private var routineList: some View {
+        let steps = HairMath.careOrder(routine, logs: logs, now: now)
+        let shown = showsAllSteps || steps.count <= 3 ? steps : Array(steps.prefix(2))
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("today.routine")).sectionTitle()
+                Spacer(minLength: 0)
+                if steps.count > 3, !isLarge { allButton(steps.count) }
+            }
+            .padding(.bottom, 2)
             if routine.isEmpty {
                 Text(T("today.routine.empty")).font(.body).foregroundStyle(Ink.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
-            ForEach(routine) { item in
+            ForEach(shown) { item in
                 CareRow(item: item,
                         doneThisWeek: logs.count(for: item.id, inWeekOf: now),
                         doneToday: logs.doneToday(item.id, now: now),
                         isOpen: openStep == item.id,
+                        line: item.id != shown.first?.id,
                         onToggle: { toggle(item) },
                         onOpen: { openStep = openStep == item.id ? nil : item.id })
             }
+            if steps.count > 3, isLarge { allButton(steps.count) }
         }
+    }
+
+    private func allButton(_ count: Int) -> some View {
+        Button { showsAllSteps.toggle() } label: {
+            HStack(spacing: 6) {
+                Text(showsAllSteps ? T("today.less") : T("today.all", count))
+                Image(systemName: showsAllSteps ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
+            }
+            .font(isLarge ? .body : .subheadline)
+            .foregroundStyle(Ink.muted)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.all")
     }
 
     private func toggle(_ item: CareItem) {

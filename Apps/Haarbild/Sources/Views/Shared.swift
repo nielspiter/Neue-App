@@ -24,37 +24,62 @@ extension HairMath.Verdict {
     }
 }
 
-/// Erklärt die Signalfarbe unter dem Haarfeld, nur wenn sie vorkommt.
-struct ChangeKey: View {
-    let story: HairMath.Story
+extension HairMath.Change {
+    /// Das Urteil in einem Satz, mit dem Bereich, den es betrifft.
+    var title: String {
+        guard let zone else { return verdict.title }
+        switch verdict {
+        case .denser: return T("verdict.zone.denser", zone.title)
+        case .thinner: return T("verdict.zone.thinner", zone.title)
+        default: return verdict.title
+        }
+    }
+}
 
-    private var hasAdded: Bool { changed(>) }
-    private var hasMissing: Bool { changed(<) }
+/// Worte zu Bereichen, Stufen und Wochen, überall gleich.
+enum HairWords {
+    /// „Ansatz: licht, Oberkopf: mittel, Wirbel: nicht im Bild“
+    static func summary(_ levels: [HairZone: DensityLevel]) -> String {
+        HairZone.allCases
+            .map { "\($0.title): \(levels[$0]?.title ?? T("zone.notVisible"))" }
+            .joined(separator: ", ")
+    }
 
-    private func changed(_ compare: (DensityLevel, DensityLevel) -> Bool) -> Bool {
-        HairZone.allCases.contains { zone in
-            guard let level = story.levels[zone], let old = story.previous[zone] else { return false }
-            return compare(level, old)
+    /// Dritte Zeile unter einem Bereich: frühere Stufe, Richtung oder „wie zuletzt“. `nil` ohne Vergleich.
+    static func note(old: DensityLevel?, new: DensityLevel?, trend: HairMath.Trend?) -> String? {
+        guard let trend, let old, let new else { return nil }
+        if old != new { return T("zone.before", old.title) }
+        switch trend {
+        case .up: return T("zone.denser")
+        case .down: return T("zone.thinner")
+        case .stable: return T("zone.same")
         }
     }
 
-    var body: some View {
-        if hasAdded || hasMissing {
-            VStack(alignment: .leading, spacing: 4) {
-                if hasAdded { entry(T("key.added"), dash: []) }
-                if hasMissing { entry(T("key.missing"), dash: [1, 4]) }
-            }
-        }
+    /// Zahlen bis zwölf als Wort, wie im Satz. Polnisch behält Ziffern, dort hängt die Form am Fall.
+    /// - Parameter feminine: Portugiesisch unterscheidet „dois“ und „duas“.
+    static func number(_ value: Int, feminine: Bool = false, language: String = AppLang.current) -> String {
+        guard (2...12).contains(value), language != "pl" else { return "\(value)" }
+        if language == "pt", value == 2, feminine { return "duas" }
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: language)
+        formatter.numberStyle = .spellOut
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 
-    private func entry(_ text: String, dash: [CGFloat]) -> some View {
-        HStack(spacing: 10) {
-            HairMark()
-                .stroke(Ink.signal, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, dash: dash))
-                .frame(width: 18, height: 14)
-            Text(text).font(.subheadline).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+    /// „Dieselbe Stelle, vier Wochen auseinander.“
+    static func apart(_ start: Date, _ end: Date) -> String {
+        let weeks = HairMath.weeksBetween(start, end)
+        if weeks < 1 { return T("result.apart.days") }
+        return weeks == 1 ? T("result.apart.week") : T("result.apart", number(weeks, feminine: true))
+    }
+
+    /// Titel im Vergleich: „Kein Unterschied in acht Wochen“, bei einer Veränderung das Urteil mit Bereich.
+    static func overall(_ change: HairMath.Change, from start: Date, to end: Date) -> String {
+        guard change.verdict == .unchanged else { return change.title }
+        let weeks = HairMath.weeksBetween(start, end)
+        if weeks < 1 { return change.title }
+        return weeks == 1 ? T("timeline.title.week") : T("timeline.title", number(weeks, feminine: true))
     }
 }
 
@@ -74,38 +99,49 @@ struct DoctorNote: View {
     }
 }
 
-/// Entpackte Fotos im Arbeitsspeicher, damit der Überblend-Regler nicht bei jedem Schritt neu lädt.
+/// Entpackte Fotos im Arbeitsspeicher, damit Naht und Streifen nicht bei jedem Neuzeichnen neu laden.
 enum PhotoCache {
-    private static let cache: NSCache<NSData, UIImage> = {
-        let cache = NSCache<NSData, UIImage>()
-        cache.countLimit = 24
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        // Höchstens etwa 160 MB; iOS räumt bei Platzmangel selbst auf.
+        cache.totalCostLimit = 160_000_000
         return cache
     }()
 
-    static func image(_ data: Data) -> UIImage? {
-        let key = data as NSData
-        if let hit = cache.object(forKey: key) { return hit }
-        guard let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return nil }
-        cache.setObject(image, forKey: key)
+    static func image(_ key: String, maxSide: CGFloat = 1280, load: () -> Data?) -> UIImage? {
+        let name = key as NSString
+        if let hit = cache.object(forKey: name) { return hit }
+        guard let data = load(), let image = ImagePrep.downsampled(data: data, maxSide: maxSide) else { return nil }
+        let cost = image.size.width * image.scale * image.size.height * image.scale * 4
+        cache.setObject(image, forKey: name, cost: Int(cost))
         return image
     }
 
     static func removeAll() { cache.removeAllObjects() }
 }
 
+extension HairCheck {
+    /// Foto einer Zone, fertig entpackt. Der Schlüssel ändert sich, wenn ein Foto gelöscht wird.
+    func zoneImage(_ zone: HairZone) -> UIImage? {
+        let bytes = zone == .hairline ? photo?.count ?? 0 : extraPhotos?.count ?? 0
+        guard bytes > 0 else { return nil }
+        return PhotoCache.image("\(id.uuidString).\(zone.rawValue).\(bytes)") { zonePhoto(zone) }
+    }
+}
+
 /// Foto einer Zone, füllt den angebotenen Platz; ohne Foto eine ruhige Fläche mit dem Zeichen der App.
 struct ZonePhoto: View {
-    let data: Data?
-    var cornerRadius: CGFloat = 4
+    let image: UIImage?
+    var cornerRadius: CGFloat = 12
 
     var body: some View {
         Color.clear
             .overlay {
-                if let data, let image = PhotoCache.image(data) {
+                if let image {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
                     ZStack {
-                        Ink.soft
+                        Ink.slot
                         HairMark().stroke(Ink.muted, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
                             .frame(width: 22, height: 18)
                     }
@@ -122,33 +158,39 @@ struct CareRow: View {
     let doneThisWeek: Int
     let doneToday: Bool
     let isOpen: Bool
+    var line = true
     let onToggle: () -> Void
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Hairline()
-            HStack(alignment: .top, spacing: 6) {
-                Button(action: onToggle) {
-                    ZStack {
-                        Circle().strokeBorder(Ink.muted, lineWidth: 1.5).opacity(doneToday ? 0 : 1)
-                        Circle().fill(Ink.button).opacity(doneToday ? 1 : 0)
-                        Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Ink.onButton)
-                            .opacity(doneToday ? 1 : 0)
-                    }
-                    .frame(width: 26, height: 26)
-                    .frame(width: 44, height: 52, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(doneToday ? T("care.undo.a11y", item.shownTitle) : T("care.do.a11y", item.shownTitle))
+            if line { Hairline() }
+            HStack(alignment: .top, spacing: isLarge ? 12 : 0) {
+                Button(action: onToggle) { check }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(doneToday ? T("care.undo.a11y", item.shownTitle) : T("care.do.a11y", item.shownTitle))
 
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.shownTitle).font(.body).foregroundStyle(Ink.text)
-                        if !item.isDaily {
-                            Text(T("care.week", min(doneThisWeek, item.timesPerWeek), item.timesPerWeek))
-                                .font(.subheadline).foregroundStyle(Ink.muted)
+                        if let week {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                    title.lineLimit(1)
+                                    Spacer(minLength: 4)
+                                    Text(week).font(.subheadline).foregroundStyle(Ink.muted).lineLimit(1)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    title
+                                    Text(week).font(.subheadline).foregroundStyle(Ink.muted)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        } else {
+                            title
                         }
                         if isOpen {
                             Text(item.shownDetail).font(.subheadline).foregroundStyle(Ink.muted)
@@ -160,7 +202,7 @@ struct CareRow: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 15)
+                    .padding(.vertical, 14)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -168,55 +210,33 @@ struct CareRow: View {
             }
         }
     }
-}
 
-/// Termine des laufenden Halbjahres als Punkte; beschriftet sind nur der erste und der letzte.
-struct PlanDots: View {
-    let dates: [Date]
-    /// Punkte mit gemachtem Check.
-    var done: Set<Int> = []
-    /// Punkt in der Signalfarbe (heute fällig oder als Nächstes dran).
-    var current: Int?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 0) {
-                ForEach(dates.indices, id: \.self) { index in
-                    dot(index)
-                    if index < dates.count - 1 { Rectangle().fill(Ink.line).frame(height: 1) }
-                }
-            }
-            .frame(height: 16)
-            HStack(alignment: .firstTextBaseline) {
-                Text(dates.first?.shortDay ?? "")
-                Spacer(minLength: 12)
-                Text(dates.last?.shortDay ?? "")
-            }
-            .font(.body)
-            .foregroundStyle(Ink.text)
-        }
-        .accessibilityElement(children: .combine)
+    private var title: some View {
+        Text(item.shownTitle).font(.body).foregroundStyle(doneToday ? Ink.muted : Ink.text)
     }
 
-    @ViewBuilder private func dot(_ index: Int) -> some View {
-        if index == current {
-            Circle().fill(Ink.signal).frame(width: 14, height: 14)
-        } else if done.contains(index) {
-            Circle().fill(Ink.text).frame(width: 9, height: 9)
-        } else {
-            Circle().strokeBorder(Ink.muted, lineWidth: 1.2).frame(width: 9, height: 9)
+    private var week: String? {
+        item.isDaily ? nil : T("care.week", min(doneThisWeek, item.timesPerWeek), item.timesPerWeek)
+    }
+
+    private var check: some View {
+        let side: CGFloat = isLarge ? 40 : 28
+        return ZStack {
+            Circle().strokeBorder(Ink.quiet, lineWidth: 1.8).opacity(doneToday ? 0 : 1)
+            Circle().fill(Ink.button).opacity(doneToday ? 1 : 0)
+            Image(systemName: "checkmark").font(.system(size: side * 0.46, weight: .bold)).foregroundStyle(Ink.onButton)
+                .opacity(doneToday ? 1 : 0)
         }
+        .frame(width: side, height: side)
+        .frame(width: 44, height: isLarge ? 72 : 50, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 
 extension HairPlan {
-    /// Welche Termine schon einen Check haben: ab einer Woche vorher bis eine Woche vor dem nächsten Termin.
-    static func doneDates(_ dates: [Date], checks: [Date], calendar: Calendar = .current) -> Set<Int> {
+    /// In welcher Zeit ein Check zu einem Termin zählt: ab einer Woche vorher bis eine Woche vor dem nächsten Termin.
+    static func window(of index: Int, in dates: [Date], calendar: Calendar = .current) -> (start: Date, end: Date) {
         func weekBefore(_ date: Date) -> Date { calendar.date(byAdding: .day, value: -7, to: date) ?? date }
-        return Set(dates.indices.filter { index in
-            let start = weekBefore(dates[index])
-            let end = index + 1 < dates.count ? weekBefore(dates[index + 1]) : Date.distantFuture
-            return checks.contains { $0 >= start && $0 < end }
-        })
+        return (weekBefore(dates[index]), index + 1 < dates.count ? weekBefore(dates[index + 1]) : Date.distantFuture)
     }
 }

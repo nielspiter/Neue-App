@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis eines Haar-Checks: Urteil, Haarfeld mit der Veränderung, ein Satz dazu, dann Einzelheiten und Pflege.
+/// Ergebnis eines Haar-Checks: die Naht zwischen dem letzten und dem neuen Foto, das Urteil, ein Satz, drei Bereiche.
+/// Muster, Kopfhaut und Pflege stehen darunter.
 struct HairResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -19,6 +20,9 @@ struct HairResultView: View {
     let onDone: () -> Void
     let onRetake: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Bereich im großen Bild; ohne Auswahl der, den das Urteil nennt.
+    @State private var picked: HairZone?
     @State private var adoptCare = true
     @State private var saved = false
     @State private var saveFailed = false
@@ -38,14 +42,15 @@ struct HairResultView: View {
     /// Im Beispiel-Modus kommt vom Kern nur ein Bild: dann die gezeichneten Zonen-Ansichten zeigen, passend zur Auswertung.
     private var shownImages: [UIImage] {
         guard isDemo, images.count == 1 else { return images }
-        return HairZone.allCases.map { DemoArt.hair(zone: $0, earlier: false) }
+        return HairZone.allCases.map { DemoArt.hair(zone: $0, step: 2) }
     }
 
     var body: some View {
         Group {
             if analysis.isUsable { content } else { unusable }
         }
-        .inkPage()
+        .background(Ink.page.ignoresSafeArea())
+        .statusBarHidden()
         .onAppear {
             // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
             if isDemo, UserDefaults.standard.bool(forKey: "showAsk") { showAsk = true }
@@ -70,13 +75,13 @@ struct HairResultView: View {
                 Spacer()
                 CloseButton(action: onDone)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Ink.margin)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let first = shownImages.first {
                         Color.clear.frame(width: 150, height: 200)
                             .overlay { Image(uiImage: first).resizable().scaledToFill() }
-                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .accessibilityHidden(true)
                     }
                     Text(issueTitle).headline().padding(.top, 12)
@@ -87,14 +92,14 @@ struct HairResultView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Ink.margin)
             }
             if analysis.issue != "looks_underage" {
                 Button(T("result.retake"), action: onRetake).buttonStyle(InkButton())
-                    .padding(.horizontal, 24).padding(.vertical, 12)
+                    .padding(.horizontal, Ink.margin).padding(.vertical, 12)
             } else {
                 Button(T("common.close"), action: onDone).buttonStyle(InkButton())
-                    .padding(.horizontal, 24).padding(.vertical, 12)
+                    .padding(.horizontal, Ink.margin).padding(.vertical, 12)
             }
         }
     }
@@ -112,51 +117,129 @@ struct HairResultView: View {
 
     // MARK: Ergebnis
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    private func newImage(_ zone: HairZone) -> UIImage? {
+        shownImages.indices.contains(zone.photoIndex) ? shownImages[zone.photoIndex] : nil
+    }
+
+    /// Großes Bild: die Wahl, sonst der veränderte Bereich, sonst der aus dem Fragebogen, sonst der Ansatz.
+    private func shownZone(_ story: HairMath.Story) -> HairZone {
+        if let picked { return picked }
+        let wishes = [story.change.zone, planStore.plan?.focusZone].compactMap { $0 }
+        return wishes.first { newImage($0) != nil } ?? .hairline
+    }
+
     private var content: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    if let answer = analysis.answer, !answer.isEmpty { answerBlock(answer).padding(.top, 24) }
-                    if analysis.hasZones {
-                        LiveHaarfeld(levels: story.levels, previous: story.previous).padding(.top, 26)
-                        ZoneLevels(levels: story.levels).padding(.top, 12)
-                        ChangeKey(story: story).padding(.top, 12)
+        let story = self.story
+        let zone = shownZone(story)
+        return GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            let total = geo.size.height + top + geo.safeAreaInsets.bottom
+            VStack(spacing: 0) {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            picture(story, zone: zone, top: top)
+                                .frame(height: min(380, total * (isLarge ? 0.38 : 0.446)))
+                            VStack(alignment: .leading, spacing: 0) {
+                                answer(story)
+                                if analysis.hasZones {
+                                    ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
+                                        .padding(.top, 20)
+                                }
+                                Button { withAnimation { proxy.scrollTo("details", anchor: .top) } } label: {
+                                    LinkRow(title: T("result.more"), symbol: "chevron.down")
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.top, 14)
+                                .accessibilityIdentifier("result.more")
+                                Hairline()
+                                Text((isDemo ? T("result.demo") + " " : "") + T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 14)
+                                if isLarge { actions.padding(.top, 20) }
+                                details(story).padding(.top, 32).id("details")
+                            }
+                            .padding(.horizontal, Ink.margin)
+                            .padding(.top, 18)
+                            .padding(.bottom, 28)
+                        }
                     }
-                    if analysis.seeDoctor {
-                        DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
-                            .padding(.top, 24)
-                    }
-                    texts.padding(.top, 22)
-                    photos.padding(.top, 28)
-                    Findings(analysis: analysis).padding(.top, 28)
-                    if !analysis.carePlan.isEmpty { care.padding(.top, 32) }
-                    Text((isDemo ? T("result.demo") + " " : "") + T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 24)
+                    .ignoresSafeArea(edges: .top)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                if !isLarge {
+                    actions
+                        .padding(.horizontal, Ink.margin)
+                        .padding(.top, 10)
+                        .background(Ink.page.ignoresSafeArea(edges: .bottom))
+                }
             }
-            actions
+            .overlay(alignment: .topTrailing) {
+                CloseButton(onPhoto: true) { if saved { onDone() } else { confirmsDiscard = true } }
+                    .padding(.trailing, Ink.margin)
+                    .padding(.top, 2)
+            }
         }
     }
 
-    private var head: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(story.previousDate.map { T("result.vs", $0.dayMonth) } ?? resultDate.dayMonth)
-                    .font(.subheadline).foregroundStyle(Ink.muted)
-                Text(analysis.hasZones ? story.verdict.title : T("result.closeUp")).headline()
-            }
-            Spacer(minLength: 0)
-            CloseButton { if saved { onDone() } else { confirmsDiscard = true } }
-                .padding(.trailing, -14)
+    private func picture(_ story: HairMath.Story, zone: HairZone, top: CGFloat) -> some View {
+        ZoneCompare(zone: zone, before: story.previousCheck?.zoneImage(zone), after: newImage(zone),
+                    joined: story.isComparable, labelTop: top + 13, plays: true) {
+            PhotoLabel(text: story.previousDate?.dayMonth ?? "")
+        } trailing: {
+            PhotoLabel(text: T("tab.today"))
         }
     }
 
-    private var texts: some View {
+    /// Urteil, ein Satz und was ärztlich angesehen gehört. Danach die Antwort auf eine Nachfrage.
+    @ViewBuilder private func answer(_ story: HairMath.Story) -> some View {
+        Text(analysis.hasZones ? story.change.title : T("result.closeUp")).headline(29)
+        if let sentence = sentence(story) {
+            Text(sentence).font(.body).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+        }
+        if analysis.seeDoctor {
+            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+                .padding(.top, 20)
+        }
+        if let answer = analysis.answer, !answer.isEmpty { answerBlock(answer).padding(.top, 20) }
+    }
+
+    private func sentence(_ story: HairMath.Story) -> String? {
+        guard analysis.hasZones else { return nil }
+        guard let before = story.previousDate else { return T("result.first") }
+        switch story.verdict {
+        case .thinner: return T("result.thinner", before.dayMonth)
+        case .denser: return T("result.denser", before.dayMonth)
+        case .notComparable: return analysis.comparableNote.isEmpty ? T("result.compare.d") : analysis.comparableNote
+        case .first, .unchanged: return HairWords.apart(before, resultDate)
+        }
+    }
+
+    private func tiles(_ story: HairMath.Story) -> [ZoneTile] {
+        HairZone.allCases.map { zone in
+            let image = newImage(zone)
+            return ZoneTile(zone: zone, before: image == nil ? nil : story.previousCheck?.zoneImage(zone), after: image,
+                            joined: story.isComparable,
+                            level: image == nil ? T("result.missing") : story.levels[zone]?.title ?? T("zone.notVisible"),
+                            note: HairWords.note(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone]))
+        }
+    }
+
+    private func details(_ story: HairMath.Story) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            texts(story).padding(.bottom, 28)
+            Findings(analysis: analysis)
+            if !analysis.carePlan.isEmpty { care.padding(.top, 32) }
+            Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 24)
+        }
+    }
+
+    private func texts(_ story: HairMath.Story) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if !analysis.summary.isEmpty { Text(analysis.summary).font(.body).foregroundStyle(Ink.text) }
             if story.verdict == .unchanged, analysis.hasZones {
@@ -182,34 +265,6 @@ struct HairResultView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var photos: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach(HairZone.allCases) { zone in
-                VStack(alignment: .leading, spacing: 4) {
-                    Color.clear
-                        .aspectRatio(3.0 / 4.0, contentMode: .fit)
-                        .overlay {
-                            if shownImages.indices.contains(zone.photoIndex) {
-                                Image(uiImage: shownImages[zone.photoIndex]).resizable().scaledToFill()
-                            } else {
-                                Ink.soft
-                            }
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    Text(zone.title).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    if !shownImages.indices.contains(zone.photoIndex) {
-                        Text(T("result.missing")).font(.footnote).foregroundStyle(Ink.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
     private var care: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("result.care")).sectionTitle().padding(.bottom, 12)
@@ -227,7 +282,7 @@ struct HairResultView: View {
             Hairline()
             Toggle(T("result.adopt"), isOn: $adoptCare)
                 .font(.body).foregroundStyle(Ink.text)
-                .tint(Ink.muted)
+                .tint(Ink.toggle)
                 .padding(.vertical, 12)
                 .disabled(saved)
         }
@@ -244,7 +299,7 @@ struct HairResultView: View {
     /// Kurzer Text zum Teilen (Nachricht an Friseur oder Hautarzt); Fotos bleiben dabei auf dem iPhone.
     private var shareText: String {
         var lines = ["Haarbild, \(resultDate.fullDay)"]
-        if analysis.hasZones { lines.append(story.verdict.title + ". " + HaarfeldText.summary(story.levels)) }
+        if analysis.hasZones { lines.append(story.change.title + ". " + HairWords.summary(story.levels)) }
         if !analysis.summary.isEmpty { lines.append(analysis.summary) }
         if analysis.hasStage { lines.append(T("result.stage.value", analysis.hairScale.title, analysis.stageText)) }
         if story.previousDate != nil, analysis.weakComparison {
@@ -258,16 +313,14 @@ struct HairResultView: View {
         return lines.joined(separator: "\n")
     }
 
-    private var actions: some View {
-        VStack(spacing: 4) {
-            Hairline()
+    @ViewBuilder private var actions: some View {
+        VStack(spacing: 2) {
             Button(saved ? T("result.saved") : T("result.save"), action: save)
                 .buttonStyle(InkButton())
                 .disabled(saved)
-                .padding(.top, 12)
-                .padding(.horizontal, 24)
                 .accessibilityIdentifier("result.save")
-            HStack(spacing: 12) {
+            let row = isLarge ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+            row {
                 if canAsk, !isDemo || ScreenshotSupport.isShot {
                     Button(T("ask.button")) { showAsk = true }
                         .buttonStyle(InkTextButton()).frame(maxWidth: .infinity)
@@ -279,12 +332,9 @@ struct HairResultView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, 24)
             .disabled(saved)
         }
         .padding(.bottom, 6)
-        .background(Ink.page.ignoresSafeArea(edges: .bottom))
     }
 
     private func save() {

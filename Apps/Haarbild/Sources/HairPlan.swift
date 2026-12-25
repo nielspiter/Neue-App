@@ -45,6 +45,15 @@ struct HairPlan: Codable, Equatable {
     var routine: [CareItem]
     var startDate: Date
 
+    /// Bereich, den „Heute“ zeigt: der aus der Sorge im Fragebogen, sonst der Ansatz.
+    var focusZone: HairZone {
+        switch concern {
+        case "top", "part": return .top
+        case "crown": return .crown
+        default: return .hairline
+        }
+    }
+
     /// Plötzlicher Ausfall gehört ärztlich abgeklärt.
     var suggestsDoctor: Bool { onset == .sudden }
 
@@ -230,25 +239,47 @@ enum HairMath {
     /// Kleine Unterschiede kommen oft von Licht und Winkel: erst ab 1,5 Punkten auf der internen Skala
     /// wird eine Veränderung gemeldet, sonst "unverändert".
     static func trend(_ delta: Double) -> Trend {
-        if delta >= 1.5 { return .up }
-        if delta <= -1.5 { return .down }
+        // Auf Hundertstel gerundet: 6,6 minus 5,1 ist im Rechner etwas weniger als 1,5.
+        let rounded = (delta * 100).rounded() / 100
+        if rounded >= 1.5 { return .up }
+        if rounded <= -1.5 { return .down }
         return .stable
     }
 
     enum Trend { case up, stable, down }
 
-    /// Gesamturteil zum letzten Check: Durchschnitt der Veränderung aller Zonen, die beide Male sichtbar waren.
-    static func verdict(from before: HairAnalysis?, to after: HairAnalysis) -> Verdict {
-        guard let before else { return .first }
-        if after.comparable == "no" { return .notComparable }
+    /// Veränderung zwischen zwei Checks. Jeder Bereich zählt für sich: Geht nur der Ansatz deutlich zurück, darf ein
+    /// Durchschnitt über alle Bereiche das nicht verdecken.
+    struct Change: Equatable {
+        let verdict: Verdict
+        /// Bereich, den das Urteil nennt. `nil`: nichts verändert oder alle Bereiche in dieselbe Richtung.
+        var zone: HairZone?
+        /// Richtung je Bereich, der beide Male im Bild war.
+        var trends: [HairZone: Trend] = [:]
+    }
+
+    /// Urteil je Bereich, genannt wird die stärkste Veränderung. Bei Gleichstand geht „lichter“ vor.
+    static func change(from before: HairAnalysis?, to after: HairAnalysis) -> Change {
+        guard let before else { return Change(verdict: .first) }
+        if after.comparable == "no" { return Change(verdict: .notComparable) }
         let deltas = zoneDeltas(from: before, to: after)
-        guard !deltas.isEmpty else { return .notComparable }
-        let mean = deltas.reduce(0) { $0 + $1.change } / Double(deltas.count)
-        switch trend(mean) {
-        case .up: return .denser
-        case .down: return .thinner
-        case .stable: return .unchanged
+        guard !deltas.isEmpty else { return Change(verdict: .notComparable) }
+        var trends: [HairZone: Trend] = [:]
+        for delta in deltas { trends[delta.zone] = trend(delta.change) }
+        let changed = deltas.filter { trends[$0.zone] != .stable }
+        guard var strongest = changed.first else { return Change(verdict: .unchanged, trends: trends) }
+        for delta in changed.dropFirst() {
+            let size = abs(delta.change), best = abs(strongest.change)
+            if size > best || (size == best && delta.change < 0 && strongest.change > 0) { strongest = delta }
         }
+        let isDown = strongest.change < 0
+        let everywhere = deltas.count > 1 && changed.count == deltas.count && changed.allSatisfy { ($0.change < 0) == isDown }
+        return Change(verdict: isDown ? .thinner : .denser, zone: everywhere ? nil : strongest.zone, trends: trends)
+    }
+
+    /// Nur das Urteil, ohne Bereich.
+    static func verdict(from before: HairAnalysis?, to after: HairAnalysis) -> Verdict {
+        change(from: before, to: after).verdict
     }
 
     enum Verdict { case first, unchanged, denser, thinner, notComparable }
@@ -271,8 +302,8 @@ enum HairMath {
 
     /// Die eine Quelle für die gezeigte Stufe je Check und Zone (Messlatte Nr. 37/38). Ergebnis, Heute, Liste,
     /// Zeitreise, Fahrplan, Arzt-Blatt und Teilen zeigen alle dieses Wort.
-    /// Eine Zone wechselt die Stufe nur, wenn das Gesamturteil dieses Checks gegenüber dem vorigen belastbaren Check
-    /// „dichter“ oder „lichter“ ist und die Zone sich in dieselbe Richtung deutlich (ab 1,5) verändert hat.
+    /// Eine Zone wechselt die Stufe nur, wenn sie sich gegenüber dem vorigen belastbaren Check deutlich (ab 1,5) verändert
+    /// hat. Jede Zone zählt für sich, genau wie beim Urteil.
     /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks behalten die bisherige Stufe.
     /// - Parameter entries: in zeitlicher Reihenfolge (älteste zuerst). Rückgabe: eine Zuordnung je Eintrag.
     static func heldLevels(_ entries: [LevelEntry]) -> [[HairZone: DensityLevel]] {
@@ -290,15 +321,14 @@ enum HairMath {
                 result.append(held.filter { analysis.density($0.key) != nil || shown[$0.key] != nil })
                 continue
             }
-            let verdict = verdict(from: lastReliable, to: analysis)
             var current: [HairZone: DensityLevel] = [:]
             for zone in HairZone.allCases {
                 guard let density = analysis.density(zone) else { continue }
                 if let held = shown[zone], let before = lastReliable?.density(zone) {
                     let zoneTrend = trend(density - before)
                     let candidate = DensityLevel(density)
-                    if verdict == .denser, zoneTrend == .up, candidate > held { shown[zone] = candidate }
-                    if verdict == .thinner, zoneTrend == .down, candidate < held { shown[zone] = candidate }
+                    if zoneTrend == .up, candidate > held { shown[zone] = candidate }
+                    if zoneTrend == .down, candidate < held { shown[zone] = candidate }
                 } else if shown[zone] == nil || lastReliable?.density(zone) == nil {
                     shown[zone] = DensityLevel(density)
                 }
@@ -345,7 +375,7 @@ enum HairMath {
         return points
     }
 
-    /// Letzter belastbarer Check vor `check`: die Grundlage für Urteil und Haarfeld.
+    /// Letzter belastbarer Check vor `check`: die Grundlage für Urteil und Naht.
     static func previousReliable(before check: HairCheck, in checks: [HairCheck]) -> HairCheck? {
         checks.filter { $0 !== check && $0.date < check.date && $0.countsForTrend }.max { $0.date < $1.date }
     }
@@ -355,28 +385,34 @@ enum HairMath {
         let levels: [HairZone: DensityLevel]
         /// Stufen beim letzten belastbaren Check; leer, wenn es keinen gibt oder nicht verglichen werden darf.
         let previous: [HairZone: DensityLevel]
-        let verdict: Verdict
-        let previousDate: Date?
+        let change: Change
+        /// Letzter belastbarer Check davor, auch wenn nicht verglichen werden darf.
+        let previousCheck: HairCheck?
+
+        var verdict: Verdict { change.verdict }
+        var previousDate: Date? { previousCheck?.date }
+        /// Fotos dürfen aneinandergelegt werden (Naht); sonst stehen sie getrennt nebeneinander.
+        var isComparable: Bool { previousCheck != nil && verdict != .notComparable }
     }
 
     static func story(of check: HairCheck, in checks: [HairCheck]) -> Story? {
         guard let analysis = check.analysis else { return nil }
         let before = previousReliable(before: check, in: checks)
-        let verdict = verdict(from: before?.analysis, to: analysis)
-        let old = verdict == .notComparable ? nil : before
+        let change = Self.change(from: before?.analysis, to: analysis)
+        let old = change.verdict == .notComparable ? nil : before
         return Story(levels: heldLevels(of: check, in: checks),
                      previous: old.map { heldLevels(of: $0, in: checks) } ?? [:],
-                     verdict: verdict, previousDate: before?.date)
+                     change: change, previousCheck: before)
     }
 
     /// Dasselbe für ein neues Ergebnis, das noch nicht gespeichert ist. `history` enthält es nicht.
     static func story(new analysis: HairAnalysis, date: Date, history: [HairCheck]) -> Story {
         let before = history.filter { $0.date < date && $0.countsForTrend }.max { $0.date < $1.date }
-        let verdict = verdict(from: before?.analysis, to: analysis)
-        let old = verdict == .notComparable ? nil : before
+        let change = Self.change(from: before?.analysis, to: analysis)
+        let old = change.verdict == .notComparable ? nil : before
         return Story(levels: heldLevels(new: analysis, date: date, history: history),
                      previous: old.map { heldLevels(of: $0, in: history) } ?? [:],
-                     verdict: verdict, previousDate: before?.date)
+                     change: change, previousCheck: before)
     }
 
     /// Vorschlag für den Vergleich einer Zone: das älteste und das neueste Foto dieser Zone.
@@ -398,6 +434,15 @@ enum HairMath {
     static func weeksBetween(_ start: Date, _ end: Date, calendar: Calendar = .current) -> Int {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
         return max(Int((Double(days) / 7).rounded()), 0)
+    }
+
+    /// Pflege für heute: tägliche Schritte zuerst, dann was diese Woche noch offen ist, zuletzt was schon geschafft ist.
+    static func careOrder(_ routine: [CareItem], logs: [CareLog], now: Date = .now) -> [CareItem] {
+        func rank(_ item: CareItem) -> Int {
+            if item.isDaily { return 0 }
+            return logs.count(for: item.id, inWeekOf: now) < item.timesPerWeek ? 1 : 2
+        }
+        return routine.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
     static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {

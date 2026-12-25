@@ -219,7 +219,7 @@ final class HairCheck {
         self.analysisData = try? JSONEncoder().encode(analysis)
     }
 
-    /// Älteres Foto aus der Mediathek, ohne KI-Einschätzung: nur zum Ansehen und Überblenden.
+    /// Älteres Foto aus der Mediathek, ohne KI-Einschätzung: nur zum Ansehen und Vergleichen.
     init(importedOn date: Date, photos: [HairZone: Data]) {
         self.date = date
         self.photo = photos[.hairline]

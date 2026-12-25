@@ -1,16 +1,20 @@
 import SwiftUI
+import UIKit
 import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Ein gespeicherter Check: Urteil, Haarfeld, die eigenen Fotos und was man daran ändern kann.
+/// Ein gespeicherter Check: die Naht zum Check davor, Urteil, drei Bereiche und was man daran ändern kann.
 struct CheckDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Bindable var check: HairCheck
+    /// Bereich, mit dem die Seite öffnet.
+    var zone: HairZone?
     @State private var pendingPhoto: HairZone?
     @State private var confirmsDelete = false
     @State private var gone = false
+    @State private var picked: HairZone?
     @Query(sort: \HairCheck.date) private var allChecks: [HairCheck]
 
     var body: some View {
@@ -18,46 +22,64 @@ struct CheckDetailView: View {
         if gone { Ink.page.ignoresSafeArea() } else { page }
     }
 
+    /// Großes Bild: die Wahl, sonst der veränderte Bereich, sonst der erste mit Foto.
+    private func shownZone(_ story: HairMath.Story?) -> HairZone {
+        if let picked { return picked }
+        if let zone, check.zonePhoto(zone) != nil { return zone }
+        if let zone = story?.change.zone, check.zonePhoto(zone) != nil { return zone }
+        return HairZone.allCases.first { check.zonePhoto($0) != nil } ?? .hairline
+    }
+
     private var page: some View {
-        ScrollView {
+        let story = HairMath.story(of: check, in: allChecks)
+        let zone = shownZone(story)
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let story = HairMath.story(of: check, in: allChecks), let analysis = check.analysis {
-                    if let date = story.previousDate {
-                        Text(T("result.vs", date.dayMonth)).font(.subheadline).foregroundStyle(Ink.muted).padding(.bottom, 6)
-                    }
-                    Text(story.verdict.title).headline()
-                    LiveHaarfeld(levels: story.levels, previous: story.previous).padding(.top, 26)
-                    ZoneLevels(levels: story.levels).padding(.top, 12)
-                    ChangeKey(story: story).padding(.top, 12)
-                    if let reason = check.trendExclusion {
-                        Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
-                    }
-                    if analysis.seeDoctor {
-                        DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
-                            .padding(.top, 24)
-                    }
-                    if !analysis.summary.isEmpty {
-                        Text(analysis.summary).font(.body).foregroundStyle(Ink.text)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
-                    }
-                    photos.padding(.top, 28)
-                    Findings(analysis: analysis).padding(.top, 28)
-                    correction.padding(.top, 28)
-                } else {
-                    Text(T("import.detail")).font(.body).foregroundStyle(Ink.text)
-                        .fixedSize(horizontal: false, vertical: true).padding(.bottom, 20)
-                    photos
+                ZoneCompare(zone: zone, before: story?.previousCheck?.zoneImage(zone), after: check.zoneImage(zone),
+                            joined: joined(story), labelTop: 16) {
+                    PhotoLabel(text: story?.previousDate?.dayMonth ?? "")
+                } trailing: {
+                    PhotoLabel(text: check.date.dayMonth)
                 }
-                Button { confirmsDelete = true } label: { LinkRow(title: T("check.delete")) }
-                    .buttonStyle(.plain)
+                .frame(height: 340)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let story, let analysis = check.analysis {
+                        verdict(story, analysis)
+                    } else {
+                        Text(T("import.detail")).font(.body).foregroundStyle(Ink.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
+                        .padding(.top, 20)
+                    if let analysis = check.analysis {
+                        if !analysis.summary.isEmpty {
+                            Text(analysis.summary).font(.body).foregroundStyle(Ink.text)
+                                .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                        }
+                        Findings(analysis: analysis).padding(.top, 28)
+                        correction.padding(.top, 28)
+                    }
+                    VStack(spacing: 0) {
+                        if check.zonePhoto(zone) != nil, check.photoCount > 1 {
+                            Button { pendingPhoto = zone } label: { LinkRow(title: T("photo.delete", zone.title), symbol: "trash") }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("photo.delete")
+                        }
+                        Button { confirmsDelete = true } label: { LinkRow(title: T("check.delete"), symbol: "trash") }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("check.delete")
+                        Hairline()
+                    }
                     .padding(.top, 28)
-                    .accessibilityIdentifier("check.delete")
-                Hairline()
+                    if check.analysis != nil {
+                        Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
+                    }
+                }
+                .padding(.horizontal, Ink.margin)
+                .padding(.top, 18)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
         }
         .background(Ink.page.ignoresSafeArea())
         .navigationTitle(check.date.mediumDay)
@@ -80,33 +102,50 @@ struct CheckDetailView: View {
         }
     }
 
+    /// Naht nur zwischen zwei Checks, die beide zählen.
+    private func joined(_ story: HairMath.Story?) -> Bool { story?.isComparable == true && check.countsForTrend }
+
+    @ViewBuilder private func verdict(_ story: HairMath.Story, _ analysis: HairAnalysis) -> some View {
+        Text(analysis.hasZones ? story.change.title : T("result.closeUp")).headline(29)
+        if let sentence = sentence(story) {
+            Text(sentence).font(.body).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+        }
+        if let reason = check.trendExclusion {
+            Text(reason).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        }
+        if analysis.seeDoctor {
+            DoctorNote(text: analysis.doctorReason.isEmpty ? T("doctor.generic") : analysis.doctorReason)
+                .padding(.top, 20)
+        }
+    }
+
+    private func sentence(_ story: HairMath.Story) -> String? {
+        guard let before = story.previousDate else { return nil }
+        switch story.verdict {
+        case .thinner: return T("result.thinner", before.dayMonth)
+        case .denser: return T("result.denser", before.dayMonth)
+        case .unchanged: return HairWords.apart(before, check.date)
+        case .first, .notComparable: return nil
+        }
+    }
+
+    private func tiles(_ story: HairMath.Story?) -> [ZoneTile] {
+        HairZone.allCases.map { zone in
+            let image = check.zoneImage(zone)
+            let level = check.isImported ? nil : story?.levels[zone]?.title ?? T("zone.notVisible")
+            return ZoneTile(zone: zone, before: image == nil ? nil : story?.previousCheck?.zoneImage(zone), after: image,
+                            joined: joined(story), level: image == nil ? T("result.missing") : level,
+                            note: HairWords.note(old: story?.previous[zone], new: story?.levels[zone], trend: story?.change.trends[zone]))
+        }
+    }
+
     private func deleteCheck() {
         gone = true
         context.delete(check)
         try? context.save()
         dismiss()
-    }
-
-    private var photos: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach(HairZone.allCases) { zone in
-                VStack(alignment: .leading, spacing: 4) {
-                    ZonePhoto(data: check.zonePhoto(zone)).aspectRatio(3.0 / 4.0, contentMode: .fit)
-                    Text(zone.title).font(.footnote).foregroundStyle(Ink.muted)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    if check.zonePhoto(zone) != nil, check.photoCount > 1 {
-                        Button { pendingPhoto = zone } label: {
-                            Image(systemName: "trash").font(.footnote).foregroundStyle(Ink.text)
-                                .frame(width: 44, height: 44, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("photo.delete", zone.title))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
     }
 
     /// Ergebnis nachträglich korrigieren: Der Check bleibt gespeichert, zählt aber nicht mehr für Vergleiche.
@@ -241,7 +280,7 @@ struct ImportPhotosSheet: View {
                 }
             ), matching: .images) {
                 HStack(spacing: 14) {
-                    ZonePhoto(data: photos[zone]).frame(width: 48, height: 64)
+                    ZonePhoto(image: photos[zone].flatMap(UIImage.init(data:)), cornerRadius: 8).frame(width: 48, height: 64)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(zone.title).font(.body).foregroundStyle(Ink.text)
                         Text(photos[zone] == nil ? T("import.pick") : T("import.picked"))

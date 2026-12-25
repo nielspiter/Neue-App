@@ -18,7 +18,7 @@ struct CaptureGuideSheet: View {
                 Spacer()
                 CloseButton { dismiss() }
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Ink.margin)
             .padding(.top, 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -46,12 +46,12 @@ struct CaptureGuideSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 18)
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Ink.margin)
                 .padding(.bottom, 24)
             }
             Button(T("guide.start"), action: onStart)
                 .buttonStyle(InkButton())
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Ink.margin)
                 .padding(.vertical, 12)
                 .accessibilityIdentifier("guide.start")
         }
@@ -63,7 +63,7 @@ struct CaptureGuideSheet: View {
         HStack(alignment: .top, spacing: 8) {
             ForEach(HairZone.allCases) { zone in
                 VStack(alignment: .leading, spacing: 3) {
-                    ZonePhoto(data: template?.zonePhoto(zone)).aspectRatio(3.0 / 4.0, contentMode: .fit)
+                    ZonePhoto(image: template?.zoneImage(zone)).aspectRatio(3.0 / 4.0, contentMode: .fit)
                         .padding(.bottom, 5)
                     Text(zone.title).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
                     Text(zone == .hairline ? T("guide.required") : T("guide.optional")).font(.footnote).foregroundStyle(Ink.muted)

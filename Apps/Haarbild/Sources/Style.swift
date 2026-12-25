@@ -1,19 +1,29 @@
 import SwiftUI
 import UIKit
 
-/// Farben von Haarbild: helle Seite, fast schwarze Schrift, ein Signalton nur für „heute“ und „verändert“.
+/// Farben von Haarbild: weiße Seite, fast schwarze Schrift. Hellblau heißt genau eins: Hier beginnt das neueste Foto.
+/// Nie Knopf, nie Warnung.
 enum Ink {
-    static let page = shade(0xF6F7F9, 0x101114)
-    static let sheet = shade(0xFFFFFF, 0x17181C)
+    static let page = shade(0xFFFFFF, 0x0F1013)
+    static let sheet = shade(0xFFFFFF, 0x0F1013)
     static let text = shade(0x17181C, 0xF2F3F5)
     static let muted = shade(0x5C626B, 0xA9AEB7)
-    static let line = shade(0xD5D9E0, 0x33363D)
-    static let soft = shade(0xE9EBEF, 0x24262B)
-    static let button = shade(0x1C1F26, 0xF2F3F5)
+    static let line = shade(0xE3E6EB, 0x2A2D33)
+    static let soft = shade(0xF1F3F6, 0x1E2025)
+    /// Platz für ein Foto, das es noch nicht gibt.
+    static let slot = shade(0xEEF1F5, 0x1B1D22)
+    /// Ring eines leeren Kreises.
+    static let quiet = shade(0x858B95, 0x7D838E)
+    static let button = shade(0x17181C, 0xF2F3F5)
     static let onButton = shade(0xFFFFFF, 0x17181C)
-    static let signal = shade(0xFF5A36, 0xFF7352)
-    /// Schrift auf dem Signalton: in beiden Darstellungen dunkel (mindestens 5,5:1).
-    static let onSignal = shade(0x17181C, 0x17181C)
+    /// Schalter: dunkel genug, dass der weiße Knopf darauf auch im Dunkelmodus zu sehen ist.
+    static let toggle = shade(0x17181C, 0x7D838E)
+    static let signal = shade(0x00A3E0, 0x3DBCEF)
+    /// Runde Knöpfe auf Fotos.
+    static let glass = Color(red: 0.08, green: 0.082, blue: 0.098).opacity(0.62)
+
+    /// Seitenrand.
+    static let margin: CGFloat = 20
 
     private static func shade(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? uiColor(dark) : uiColor(light) })
@@ -25,14 +35,16 @@ enum Ink {
     }
 }
 
-/// Hauptaussage einer Seite: groß, normal schwer. Wächst mit der Schriftgröße, aber nur so weit, dass Wörter ganz bleiben.
+/// Hauptaussage einer Seite: groß und halbfett. Wächst mit der Schriftgröße, aber nur so weit, dass Wörter ganz bleiben.
 private struct Headline: ViewModifier {
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 32
+    var base: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
     func body(content: Content) -> some View {
         content
-            .font(.system(size: min(size, 44)))
-            .tracking(-0.4)
+            .font(.system(size: min(base * scale, 46), weight: .semibold))
+            .tracking(-0.7)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
@@ -50,7 +62,7 @@ private struct SectionTitle: ViewModifier {
 }
 
 extension View {
-    func headline() -> some View { modifier(Headline()) }
+    func headline(_ base: CGFloat = 34) -> some View { modifier(Headline(base: base)) }
     func sectionTitle() -> some View { modifier(SectionTitle()) }
 
     /// Seitenfarbe auch hinter Uhr und Statusleiste, damit gescrollter Inhalt nicht hineinläuft.
@@ -62,9 +74,8 @@ extension View {
     }
 }
 
-/// Großer Knopf. `signal`: heute ist der Check dran.
+/// Großer Knopf, einer je Seite.
 struct InkButton: ButtonStyle {
-    var signal = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -72,12 +83,11 @@ struct InkButton: ButtonStyle {
             .font(.headline)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .foregroundStyle(isEnabled ? (signal ? Ink.onSignal : Ink.onButton) : Ink.muted)
+            .foregroundStyle(isEnabled ? Ink.onButton : Ink.muted)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(isEnabled ? (signal ? Ink.signal : Ink.button) : Ink.soft,
-                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(isEnabled ? Ink.button : Ink.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -104,18 +114,20 @@ struct PairRow: View {
     let title: String
     let value: String
     var line = true
+    /// Bezeichnung halbfett.
+    var strong = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if line { Hairline() }
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    Text(title).foregroundStyle(Ink.text).lineLimit(1)
+                    Text(title).fontWeight(strong ? .semibold : .regular).foregroundStyle(Ink.text).lineLimit(1)
                     Spacer(minLength: 8)
                     Text(value).foregroundStyle(Ink.muted).lineLimit(1)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).foregroundStyle(Ink.text)
+                    Text(title).fontWeight(strong ? .semibold : .regular).foregroundStyle(Ink.text)
                     Text(value).foregroundStyle(Ink.muted)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -128,38 +140,73 @@ struct PairRow: View {
     }
 }
 
-/// Zeile, die etwas öffnet.
+/// Zeile, die etwas öffnet, auf Wunsch mit einem Wert rechts. Passt beides nicht nebeneinander, steht der Wert darunter.
 struct LinkRow: View {
     let title: String
+    var value: String?
+    var symbol = "chevron.right"
+    /// Obere Linie; die erste Zeile unter einem Bild braucht keine.
+    var line = true
+
     var body: some View {
         VStack(spacing: 0) {
-            Hairline()
+            if line { Hairline() }
             HStack(spacing: 12) {
-                Text(title).font(.body).foregroundStyle(Ink.text).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted)
+                if let value {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            name.lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(value).foregroundStyle(Ink.muted).lineLimit(1)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            name
+                            Text(value).foregroundStyle(Ink.muted)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    name.fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                }
+                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Ink.muted)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, 14)
-            .frame(minHeight: 52)
+            .font(.body)
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 12)
+            .frame(minHeight: 51)
             .contentShape(Rectangle())
         }
+    }
+
+    private var name: some View { Text(title).foregroundStyle(Ink.text) }
+}
+
+/// Runder Knopf mit Zeichen, 44 pt. `onPhoto`: dunkler Grund, damit er auf jedem Foto zu sehen ist.
+struct RoundIcon: View {
+    let symbol: String
+    var onPhoto = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(onPhoto ? Color.white : Ink.text)
+            .frame(width: 44, height: 44)
+            .background(onPhoto ? Ink.glass : Ink.soft, in: Circle())
+            .contentShape(Circle())
     }
 }
 
 /// Schließen-Kreuz mit voller Tippfläche.
 struct CloseButton: View {
+    var onPhoto = false
     let action: () -> Void
+
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Ink.text)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("common.close"))
+        Button(action: action) { RoundIcon(symbol: "xmark", onPhoto: onPhoto) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
     }
 }

@@ -9,6 +9,9 @@ struct HaarbildApp: App {
     @State private var badges: BadgeStore
     /// Sprachauswahl unter „Ich“: Der Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Stand des Einstiegs, wie ihn der Kern speichert (0 = Fragebogen).
+    @AppStorage("core.stage") private var stage = 0
+    @State private var showsWelcome = !UserDefaults.standard.bool(forKey: Welcome.seenKey)
 
     @MainActor init() {
         AppLang.applyToCore()
@@ -22,31 +25,45 @@ struct HaarbildApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let fresh = HairPlan.make(from: answers)
-                    // Wer den Fragebogen wiederholt, behält Beginn, Rhythmus und übernommene Vorschläge.
-                    let plan = planStore.plan.map(fresh.keeping) ?? fresh
-                    planStore.plan = plan
-                    core.paywall = AppRecipe.paywall(plan: plan)
-                },
-                plan: { _, next in
-                    PlanRevealView(onContinue: next)
-                },
-                main: {
-                    RootView()
+            Group {
+                if showsWelcome, stage == 0 {
+                    WelcomeView {
+                        UserDefaults.standard.set(true, forKey: Welcome.seenKey)
+                        withAnimation(.easeInOut) { showsWelcome = false }
+                    }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { answers in
+                            let fresh = HairPlan.make(from: answers)
+                            // Wer den Fragebogen wiederholt, behält Beginn, Rhythmus und übernommene Vorschläge.
+                            let plan = planStore.plan.map(fresh.keeping) ?? fresh
+                            planStore.plan = plan
+                            core.paywall = AppRecipe.paywall(plan: plan)
+                        },
+                        plan: { _, next in
+                            PlanRevealView(onContinue: next)
+                        },
+                        main: {
+                            RootView()
+                        }
+                    )
                 }
-            )
+            }
             .environment(core)
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(Haarfeld(levels: AppRecipe.heroLevels, height: 190)))
-            .environment(\.paywallHero, AnyView(Haarfeld(levels: AppRecipe.heroLevels, previous: AppRecipe.heroPrevious, height: 130)))
+            .environment(\.paywallPage, { close in AnyView(HairPaywall(onClose: close)) })
             .environment(\.locale, AppLang.locale)
             .id(language)
+            // Neubeginn (alles gelöscht, Begrüßung neu gestartet): wieder mit der Begrüßung anfangen.
+            .onChange(of: stage) { _, new in
+                guard new == 0 else { return }
+                UserDefaults.standard.removeObject(forKey: Welcome.seenKey)
+                showsWelcome = true
+            }
             .onChange(of: language) { _, new in
                 // Auch Fenster von iOS (Kauf, Kamera-Frage) folgen ab dem nächsten Start der gewählten Sprache.
                 if new.isEmpty {

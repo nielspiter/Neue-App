@@ -12,28 +12,32 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 | Proxy-ID | `hair` (`proxy/src/recipes/hair.ts`) |
 | Abos | `haarbild.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haarbild.premium.monthly` (7,99 €). Bewusst kein Wochen-Abo (Haar ändert sich über Monate) |
 | Gratis | 3 Haar-Checks; Verlauf, Vergleich und Bericht bleiben immer frei |
-| Aufbau | flache Leiste mit drei Wörtern (Heute, Vergleich, Ich), Fragebogen mit Zähler, Zeilen, links, Plan dann App, Bezahlseite „ruhig“, Analyse ruhig, Kamera ohne Rahmen mit Umriss, eine Schrift ohne Serifen, keine Karten, kein Verlauf |
-| Farben | Seite `#F6F7F9`, Schrift `#17181C`, Knopf `#1C1F26`, Signalton `#FF5A36` nur für „heute dran“ und „verändert“ |
+| Aufbau | flache Leiste mit drei Wörtern (Heute, Vergleich, Ich), Einstieg mit der Naht, Fragebogen mit Zähler, Plan auf einer Seite, eigene Bezahlseite `HairPaywall`, Kamera ohne Rahmen mit dem halben alten Foto, eine Schrift ohne Serifen, keine Karten, kein Verlauf als Schmuck |
+| Farben | Seite `#FFFFFF` (dunkel `#0F1013`), Schrift und Knopf `#17181C` (dunkel `#F2F3F5`), Hellblau `#00A3E0` (dunkel `#3DBCEF`) nur für „hier beginnt das neueste Foto“. Regeln in `LEITBILD.md` |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL, Umschalter unter „Ich“. Texte nur in `tools/texte_a.py` und `tools/texte_b.py` ändern, dann `python3 tools/texte.py` |
 
 ## Eigener Nutzen
-- **Das Haarfeld:** drei Felder aus feinen Strichen (Ansatz, Oberkopf, Wirbel). Je Stufe 12, 24, 42 oder 68 Striche. Neue Striche
-  stehen im Signalton, fehlende gestrichelt. Es ist Urteil, Verlauf und Zeichen der App zugleich (`Sources/Haarfeld.swift`,
-  feste Plätze aus `tools/haarfeld.py`).
-- **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal und vier Regeln. In der Kamera liegt das eigene letzte Foto
-  oder beim ersten Mal ein gezeichneter Umriss (`Sources/HeadOutline.swift`), dazu die Wasserwaage.
-- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Etwas dichter“, „Etwas lichter“ oder „Nicht vergleichbar“.
-  Stufen nur in Worten, keine Zahl. Eine Veränderung zählt erst ab 1,5 Punkten auf der inneren Skala.
+- **Die Naht:** dieselbe Stelle des Kopfes aus zwei Zeiten, links das alte, rechts das neue Foto, dazwischen eine hellblaue Kante zum
+  Ziehen. Einstieg, Kamera, Ergebnis, Vergleich und Detailseite (`Sources/Views/Naht.swift`). Aus vielen Fotos wird ein Streifen je Check:
+  Heute, Termine, Ich und Bezahlseite. Naht und Streifen gibt es nur für Checks, die für den Verlauf zählen; sonst stehen zwei Fotos mit
+  Abstand da und der Satz „Nicht vergleichbar“.
+- **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal und vier Regeln. In der Kamera steht links die Hälfte des
+  letzten Fotos, rechts läuft das Kamerabild (`SeamTemplate`); beim ersten Mal hilft ein gezeichneter Umriss (`HeadOutline`). Die
+  Wasserwaage sagt, wohin man drehen soll.
+- **Ehrliches Urteil in einem Satz:** „Kein Unterschied erkennbar“, „Ansatz etwas lichter“, „Etwas dichter“ oder „Nicht vergleichbar“.
+  Stufen nur in Worten, keine Zahl. Jeder Bereich zählt für sich: Ab 1,5 Punkten auf der inneren Skala wird die Veränderung gemeldet und
+  der Bereich genannt (`HairMath.change`), auch wenn die anderen gleich bleiben. Der Vergleich misst zusätzlich den ältesten gegen den
+  neuesten Check, damit langsames Zurückgehen auffällt.
 - **Stufe als Schätzung:** ähnelt Norwood 1–7 oder Ludwig I–III, als Spanne; sonst „kein typisches Muster“.
-- **Vergleich:** zwei Fotos derselben Zone überblenden oder nebeneinander, darunter alle Checks als kleine Haarfelder, die Termine
-  des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
+- **Vergleich:** drei Bereiche mal drei Checks, auf Wunsch zwei beliebige Checks im Großen mit Naht oder nebeneinander, darunter alle
+  Checks, die Termine des Halbjahres (alle 4, 6 oder 8 Wochen, danach beginnt das nächste) und was sich geändert hat (neues Shampoo, Behandlung).
 - **Pflege zum Abhaken** aus dem Fragebogen und aus dem letzten Check, Bericht für die Praxis als PDF (A4, mehrere Seiten).
 
 ## Abstand zu den Geschwistern (Apple 4.3)
 - **Stilfaden** bewertet Kleidung und baut einen Kleiderschrank, **Farbsaison** bestimmt einmal den Farbtyp und zeigt Paletten.
   Haarbild bewertet kein Aussehen und gibt keine Stil-Tipps: Es misst denselben Kopf über Monate an drei festen Stellen und lebt vom
   Vergleich zweier gleicher Fotos. Eigene Daten (Checks mit Zonen, Termine, Behandlungen), eigene Kamera-Vorlage, eigener Bericht,
-  eigenes Bild (Haarfeld statt Fäden oder Farbflächen), andere Leiste, andere Farben und andere Schrift.
+  eigenes Bild (Naht und Streifen aus eigenen Fotos statt Fäden oder Farbflächen), andere Leiste, andere Farben und andere Schrift.
 
 ## Datenblatt (was das Gerät verlässt)
 
@@ -67,9 +71,21 @@ des Vermittlers (Kern und Vermittler).
 - Hinweis „keine ärztliche Beratung“ auf jeder Seite mit Werten.
 - Keine Zusage zu Haarwuchs: Beim Schritt Massage steht ausdrücklich, dass Haarwuchs dadurch nicht belegt ist.
 - Das Beispiel-Ergebnis gibt es nur in Test-Builds. In der echten App kommt ohne eingerichteten Dienst eine Fehlermeldung, nie eine erfundene Einschätzung.
-- Beispielbilder sind selbst gezeichnet (keine echten Personen).
+- Beispielbilder sind selbst gezeichnet (keine echten Personen) und tragen im Einstieg und auf der Bezahlseite das Wort „Beispiel“.
+
+## Fotos vor dem Store
+Alle Beispielbilder sind gezeichnet. Vor dem Start gebraucht, von einer erwachsenen Person mit schriftlicher Einwilligung, ohne erkennbares
+Gesicht, 3:4 hochkant, mindestens 1200 × 1600, Tageslicht von vorn, trockenes Haar:
+1. Ansatz von vorn, Haare zurückgestrichen, beide Schläfen im Bild, unten bis knapp über die Brauen: 3 Aufnahmen im Abstand von Tagen
+   (ersetzen `demo-ansatz-frueher`, `demo-ansatz-mitte`, `demo-scan`).
+2. Oberkopf von oben, gerade Scheitellinie in der Mitte: 3 Aufnahmen (`demo-oberkopf-…`).
+3. Wirbel von hinten oben, Wirbel in der Bildmitte: 3 Aufnahmen (`demo-wirbel-…`).
+4. Ansatz einer zweiten Person mit deutlich höherem Ansatz, nur für „etwas lichter“ in Werbung und Test.
 
 ## Offene Punkte
+- Preise: Die App zeigt immer die Preise von Apple. Vorschlag oben 34,99 € und 7,99 €; auf Bildschirmfotos ohne Apple-Antwort stehen
+  die Beispielpreise des Kerns (29,99 € und 4,99 €). Der Inhaber legt sie in App Store Connect fest.
+- 7 Gratis-Tage enthalten beim Takt von 4 Wochen oft keinen fälligen Check. Entscheidung des Inhabers.
 - Name „Haarbild“ ist ein Arbeitsname (Markenrecherche vor dem Start).
 - App-Store-Einstufung 18+ und Fragebogen „Medizinische Informationen“ in App Store Connect.
 - Datenschutzseite: Name und Anschrift eintragen (`docs/haarbild/privacy.html`). Kopffotos können Gesundheitsdaten
@@ -78,4 +94,4 @@ des Vermittlers (Kern und Vermittler).
 
 ## Widget
 
-Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts davon wird verschickt. Zeigt die Tage bis zum nächsten Check als große Zahl, am Tag selbst das Zeichen im Signalton, und spricht die in der App gewählte Sprache. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).
+Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts davon wird verschickt. Zeigt die Tage bis zum nächsten Check als große Zahl, am Tag selbst das Zeichen in Hellblau, und spricht die in der App gewählte Sprache. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).

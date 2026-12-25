@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Vergleich: zwei Fotos derselben Zone überblenden oder nebeneinander, darunter alle Checks als Haarfelder,
-/// die Termine und was sich in der Zeit geändert hat.
+/// Vergleich: Zeilen sind Bereiche, Spalten die letzten drei Checks. Darunter alle Checks, die Termine
+/// und was sich in der Zeit geändert hat. Zwei Checks im Großen zeigt `ComparePage`.
 struct TimelineScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -14,68 +14,56 @@ struct TimelineScreen: View {
     let now: Date
     let onCheck: () -> Void
 
-    enum Mode: String, CaseIterable, Identifiable {
-        case blend, side
-        var id: String { rawValue }
-        var title: String { T("timeline.mode.\(rawValue)") }
-    }
-
-    @State private var zone: HairZone = .hairline
-    @State private var beforeID: UUID?
-    @State private var afterID: UUID?
-    @State private var blend: Double = 1
-    @State private var mode: Mode = .blend
+    @State private var showCompare = false
     @State private var showImport = false
     @State private var showAddTreatment = false
-    @State private var report: ReportFile?
-    @State private var makingReport = false
-    @State private var reportFailed = false
 
-    private struct ReportFile: Identifiable {
-        let url: URL
-        var id: String { url.path }
-    }
-
-    /// Checks mit Foto dieser Zone; nur daraus lässt sich wählen.
-    private var choices: [HairCheck] { checks.filter { $0.zonePhoto(zone) != nil } }
-
-    /// Gewähltes Paar, immer in zeitlicher Folge; ohne Auswahl der Vorschlag aus `HairMath`.
-    private var pair: (before: HairCheck, after: HairCheck)? {
-        guard let standard = HairMath.comparePair(checks, zone: zone) else { return nil }
-        let list = choices
-        let first = list.first { $0.id == beforeID } ?? standard.before
-        let second = list.first { $0.id == afterID } ?? standard.after
-        guard first !== second else { return standard }
-        return first.date <= second.date ? (first, second) : (second, first)
-    }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Checks, die für den Verlauf zählen, älteste zuerst.
+    private var trend: [HairCheck] { checks.filter(\.countsForTrend) }
+    private var canCompare: Bool { HairZone.allCases.contains { HairMath.comparePair(checks, zone: $0) != nil } }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    Text(title).headline().padding(.horizontal, Ink.margin)
                     if checks.isEmpty {
-                        empty
-                    } else {
-                        controls
-                        comparison
-                        history.padding(.top, 40)
+                        Text(T("timeline.empty.none")).font(.body).foregroundStyle(Ink.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, Ink.margin)
+                            .padding(.top, 10)
                     }
-                    schedule.padding(.top, 40)
-                    changes.padding(.top, 40)
-                    tools.padding(.top, 32)
-                    Text(T("timeline.private")).font(.footnote).foregroundStyle(Ink.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 20)
+                    grid.padding(.top, 14)
+                    VStack(alignment: .leading, spacing: 0) {
+                        latestChange
+                        if isLarge { mainButton.padding(.top, 16) }
+                        if !checks.isEmpty { history.padding(.top, 32) }
+                        schedule.padding(.top, 36)
+                        changes.padding(.top, 36)
+                        tools.padding(.top, 32)
+                        Text(T("timeline.private")).font(.footnote).foregroundStyle(Ink.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 20)
+                    }
+                    .padding(.horizontal, Ink.margin)
                 }
-                .padding(.horizontal, 24)
                 .padding(.top, 12)
-                .padding(.bottom, 32)
+                .padding(.bottom, 24)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !isLarge {
+                    mainButton
+                        .padding(.horizontal, Ink.margin)
+                        .padding(.top, 10)
+                        .padding(.bottom, 14)
+                        .background(Ink.page)
+                }
             }
             .inkPage()
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(item: $report) { file in
-                ShareSheet(items: [file.url]).presentationDetents([.medium, .large])
-            }
+            .fullScreenCover(isPresented: $showCompare) { ComparePage() }
+            .onAppear { if ScreenshotSupport.showCompare, canCompare { showCompare = true } }
             .sheet(isPresented: $showImport) { ImportPhotosSheet().presentationBackground(Ink.page) }
             .sheet(isPresented: $showAddTreatment) {
                 AddTreatmentSheet { name, start in
@@ -84,145 +72,121 @@ struct TimelineScreen: View {
                 }
                 .presentationBackground(Ink.page)
             }
-            .alert(T("report.failed"), isPresented: $reportFailed) {
-                Button(T("common.ok"), role: .cancel) {}
-            }
         }
     }
 
     // MARK: Oben
 
-    private var empty: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("timeline.empty.title")).headline()
-            Haarfeld(levels: [:]).padding(.top, 26)
-            Text(T("timeline.empty.none")).font(.body).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 20)
-            Button(T("today.first.cta"), action: onCheck).buttonStyle(InkButton(signal: true))
-        }
+    /// Der ganze Zeitraum, ältester gegen neuesten Check: So fällt auch auf, was sich in kleinen Schritten verändert.
+    private var title: String {
+        guard let first = trend.first, let last = trend.last else { return T("timeline.empty.title") }
+        guard first !== last, let analysis = last.analysis else { return T("today.start.title") }
+        return HairWords.overall(HairMath.change(from: first.analysis, to: analysis), from: first.date, to: last.date)
     }
 
-    private var controls: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FlowLayout(spacing: 20) {
-                ForEach(HairZone.allCases) { item in
-                    Button { zone = item } label: {
-                        Text(item.title)
-                            .font(.body.weight(zone == item ? .semibold : .regular))
-                            .foregroundStyle(zone == item ? Ink.text : Ink.muted)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(zone == item ? .isSelected : [])
-                    .accessibilityIdentifier("zone.\(item.rawValue)")
-                }
-            }
-            Picker(T("timeline.mode"), selection: $mode) {
-                ForEach(Mode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .frame(minHeight: 36)
-            .padding(.bottom, 16)
-        }
+    /// Drei Spalten, neueste rechts. Solange es weniger Checks gibt, bleiben die Plätze rechts leer.
+    private var columns: [HairCheck?] {
+        let last: [HairCheck?] = trend.suffix(3).map { $0 }
+        return last + Array(repeating: nil, count: 3 - last.count)
     }
 
-    @ViewBuilder private var comparison: some View {
-        if let pair {
-            photos(pair.before, pair.after)
-                .padding(.horizontal, -24)
-            if mode == .blend {
-                Slider(value: $blend, in: 0...1)
-                    .tint(Ink.text)
-                    .frame(minHeight: 44)
-                    .padding(.top, 8)
-                    .accessibilityLabel(T("timeline.blend.a11y"))
-                    .accessibilityIdentifier("timeline.blend")
-            }
-            dates(pair.before, pair.after).padding(.top, mode == .blend ? 0 : 12)
-            Text(sentence(pair.before, pair.after)).font(.body).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-        } else {
-            VStack(alignment: .leading, spacing: 14) {
-                if let only = choices.first {
-                    photo(only).padding(.horizontal, -24)
-                    Text(T("timeline.empty.one")).font(.body).foregroundStyle(Ink.text)
-                } else {
-                    photo(nil).padding(.horizontal, -24)
-                    Text(T("timeline.noZone.body", zone.title)).font(.body).foregroundStyle(Ink.text)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func photo(_ check: HairCheck?) -> some View {
-        ZonePhoto(data: check?.zonePhoto(zone), cornerRadius: 0)
-            .aspectRatio(4.0 / 5.0, contentMode: .fit)
-    }
-
-    @ViewBuilder private func photos(_ before: HairCheck, _ after: HairCheck) -> some View {
-        switch mode {
-        case .blend:
-            photo(before).overlay { photo(after).opacity(blend) }
-        case .side:
+    private var grid: some View {
+        let columns = self.columns
+        let newest = columns.lastIndex { $0 != nil } ?? 0
+        let levels = columns[newest].map { HairMath.heldLevels(of: $0, in: checks) } ?? [:]
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 2) {
-                photo(before)
-                photo(after)
+                ForEach(columns.indices, id: \.self) { index in
+                    Text(columns[index]?.date.shortDay ?? " ")
+                        .font(.subheadline.weight(index == newest ? .semibold : .regular))
+                        .foregroundStyle(index == newest ? Ink.text : Ink.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.leading, index == 0 ? Ink.margin : 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityHidden(true)
+            ForEach(HairZone.allCases) { zone in
+                PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 7)
+                    .padding(.bottom, 4)
+                HStack(spacing: 2) {
+                    ForEach(columns.indices, id: \.self) { index in
+                        cell(columns[index], zone: zone, isNewest: index == newest && index > 0)
+                    }
+                }
+                .frame(height: 113)
             }
         }
     }
 
-    private func dates(_ before: HairCheck, _ after: HairCheck) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            dateMenu(T("timeline.before"), selected: before) { choose(before: $0.id, after: after.id) }
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            dateMenu(T("timeline.after"), selected: after) { choose(before: before.id, after: $0.id) }
+    @ViewBuilder private func cell(_ check: HairCheck?, zone: HairZone, isNewest: Bool) -> some View {
+        if let check {
+            NavigationLink {
+                CheckDetailView(check: check, zone: zone)
+            } label: {
+                ZStack(alignment: .leading) {
+                    if let image = check.zoneImage(zone) { CropPhoto(image: image, crop: zone.tile) } else { Ink.slot }
+                    if isNewest { Rectangle().fill(Ink.signal).frame(width: 3) }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("\(zone.title), \(check.date.fullDay)")
+            .accessibilityHint(T("timeline.open.hint"))
+        } else {
+            Ink.slot.frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityHidden(true)
         }
     }
 
-    private func choose(before: UUID, after: UUID) {
-        beforeID = before
-        afterID = after
-    }
-
-    private func dateMenu(_ title: String, selected: HairCheck, choose: @escaping (HairCheck) -> Void) -> some View {
-        Menu {
-            ForEach(choices) { check in
-                Button(check.date.mediumDay) { choose(check) }
+    private var latestChange: some View {
+        Button { showAddTreatment = true } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    Text(latestText).foregroundStyle(Ink.text).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(T("treat.enter")).fontWeight(.semibold).foregroundStyle(Ink.text).lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(latestText).foregroundStyle(Ink.text)
+                    Text(T("treat.enter")).fontWeight(.semibold).foregroundStyle(Ink.text)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-        } label: {
-            HStack(spacing: 6) {
-                Text(selected.date.shortDay).font(.body.weight(.medium))
-                Image(systemName: "chevron.down").font(.caption.weight(.semibold))
-            }
-            .foregroundStyle(Ink.text)
-            .frame(minHeight: 44)
+            .font(.body)
+            .padding(.vertical, 12)
+            .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel("\(title): \(selected.date.fullDay)")
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("treat.enter")
     }
 
-    /// Ein Satz unter dem Bild: Sind die Fotos vergleichbar, und was hat sich in dieser Zone getan?
-    private func sentence(_ before: HairCheck, _ after: HairCheck) -> String {
-        let weeks = T("timeline.weeks", HairMath.weeksBetween(before.date, after.date))
-        if before.isImported || after.isImported { return T("timeline.imported") + " " + weeks }
-        guard before.countsForTrend, after.countsForTrend else { return T("timeline.notComparable") + " " + weeks }
-        guard let old = HairMath.heldLevels(of: before, in: checks)[zone],
-              let new = HairMath.heldLevels(of: after, in: checks)[zone] else { return weeks }
-        let change = new == old ? T("timeline.same") : new > old ? T("timeline.denser") : T("timeline.thinner")
-        return change + " " + weeks
+    private var latestText: String {
+        guard let item = treatments.first else { return T("treat.title") }
+        return "\(item.name) " + (item.end.map { T("treat.until", $0.shortDay) } ?? T("treat.since", item.start.shortDay))
+    }
+
+    private var mainButton: some View {
+        Button(canCompare ? T("timeline.compare") : checks.isEmpty ? T("today.first.cta") : T("today.due.cta"),
+               action: { if canCompare { showCompare = true } else { onCheck() } })
+            .buttonStyle(InkButton())
+            .accessibilityIdentifier(canCompare ? "timeline.compare" : "timeline.check")
     }
 
     // MARK: Alle Checks
 
     private var history: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("timeline.all")).sectionTitle().padding(.bottom, 14)
+            Text(T("timeline.all")).sectionTitle().padding(.bottom, 12)
             ForEach(Array(checks.reversed())) { check in
                 NavigationLink {
                     CheckDetailView(check: check)
@@ -231,6 +195,7 @@ struct TimelineScreen: View {
                 }
                 .buttonStyle(.plain)
             }
+            Hairline()
         }
     }
 
@@ -238,13 +203,16 @@ struct TimelineScreen: View {
 
     @ViewBuilder private var schedule: some View {
         if let plan = planStore.plan {
-            let dates = plan.currentDates(now: now)
-            let real = checks.filter { !$0.isImported }.map(\.date)
-            let done = HairPlan.doneDates(dates, checks: real)
+            let half = HalfYear(plan: plan, checks: checks, now: now)
+            let zone = half.zone(preferring: plan.focusZone)
             let next = plan.nextCheck(after: HairMath.lastCheck(checks)?.date)
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text(T("plan.road")).sectionTitle()
-                PlanDots(dates: dates, done: done, current: dates.indices.first { !done.contains($0) && dates[$0] >= now.addingTimeInterval(-7 * 86_400) })
+                VStack(spacing: 7) {
+                    StripBand(images: half.images(zone), zone: zone, height: 84)
+                    StripDates(dates: half.dates, newest: half.checks.lastIndex { $0 != nil })
+                }
+                .padding(.horizontal, -Ink.margin)
                 Text(HairMath.daysUntil(next, now: now) <= 0 ? T("road.due") : T("road.next", next.longDay))
                     .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             }
@@ -282,47 +250,67 @@ struct TimelineScreen: View {
             Button { showImport = true } label: { LinkRow(title: T("import.title")) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("import.open")
-            if !checks.isEmpty {
-                Button(action: makeReport) { LinkRow(title: makingReport ? T("report.making") : T("report.share")) }
-                    .buttonStyle(.plain)
-                    .disabled(makingReport)
-                    .accessibilityIdentifier("report.open")
-            }
+            if !checks.isEmpty { ReportRow() }
             Hairline()
-        }
-    }
-
-    /// PDF erst auf Tipp erzeugen: Mit vielen Fotos dauert das einen Moment.
-    private func makeReport() {
-        makingReport = true
-        Task { @MainActor in
-            await Task.yield()
-            if let url = HairReport.makePDF(checks: checks, treatments: treatments.reversed()) {
-                report = ReportFile(url: url)
-            } else {
-                reportFailed = true
-            }
-            makingReport = false
         }
     }
 }
 
-/// Zeile je Check: Datum, kurzes Urteil und das kleine Haarfeld. So ist der Verlauf auf einen Blick zu sehen.
+/// Öffnet den Bericht für die Praxis. Im Vergleich und unter „Ich“ gleich.
+struct ReportRow: View {
+    var value: String?
+    @Query(sort: \HairCheck.date) private var checks: [HairCheck]
+    @Query(sort: \Treatment.start) private var treatments: [Treatment]
+    @State private var report: ReportFile?
+    @State private var isMaking = false
+    @State private var failed = false
+
+    private struct ReportFile: Identifiable {
+        let url: URL
+        var id: String { url.path }
+    }
+
+    var body: some View {
+        Button(action: make) { LinkRow(title: isMaking ? T("report.making") : T("report.share"), value: isMaking ? nil : value) }
+            .buttonStyle(.plain)
+            .disabled(isMaking || checks.isEmpty)
+            .opacity(checks.isEmpty ? 0.5 : 1)
+            .accessibilityIdentifier("report.open")
+            .sheet(item: $report) { file in
+                ShareSheet(items: [file.url]).presentationDetents([.medium, .large])
+            }
+            .alert(T("report.failed"), isPresented: $failed) {
+                Button(T("common.ok"), role: .cancel) {}
+            }
+    }
+
+    /// PDF erst auf Tipp erzeugen: Mit vielen Fotos dauert das einen Moment.
+    private func make() {
+        isMaking = true
+        Task { @MainActor in
+            await Task.yield()
+            if let url = HairReport.makePDF(checks: checks, treatments: treatments) {
+                report = ReportFile(url: url)
+            } else {
+                failed = true
+            }
+            isMaking = false
+        }
+    }
+}
+
+/// Zeile je Check: Datum und kurzes Urteil, dazu der Grund, wenn er nicht mitzählt.
 struct CheckRow: View {
     let check: HairCheck
     let story: HairMath.Story?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PairRow(title: check.date.mediumDay, value: story?.verdict.short ?? T("import.row"))
-            if let story {
-                Haarfeld(levels: story.levels, previous: story.previous, height: 66)
+            LinkRow(title: check.date.mediumDay, value: story?.verdict.short ?? T("import.row"))
+            if let reason = story == nil ? nil : check.trendExclusion {
+                Text(reason).font(.subheadline).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 14)
-                if let reason = check.trendExclusion {
-                    Text(reason).font(.subheadline).foregroundStyle(Ink.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 14)
-                }
             }
         }
         .contentShape(Rectangle())

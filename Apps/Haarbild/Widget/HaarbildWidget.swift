@@ -65,7 +65,7 @@ struct NextCheckView: View {
     let entry: NextCheckEntry
 
     /// Signalton der App, nur wenn heute ein Check dran ist.
-    private static let signal = Color(red: 1, green: 0x5A / 255, blue: 0x36 / 255)
+    private static let signal = Color(red: 0, green: 0xA3 / 255, blue: 0xE0 / 255)
 
     private var brand: some View {
         HStack(spacing: 6) {

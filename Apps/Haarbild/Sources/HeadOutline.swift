@@ -1,6 +1,7 @@
 import UIKit
 
-/// Kamera-Vorlage für den ersten Check: ein feiner weißer Kopfumriss je Aufnahme. Ab dem zweiten Check liegt dort das eigene Foto.
+/// Kamera-Vorlage für den ersten Check: ein feiner weißer Kopfumriss je Aufnahme. Ab dem zweiten Check
+/// steht dort die linke Hälfte des eigenen Fotos (`SeamTemplate`).
 enum HeadOutline {
     static func image(_ zone: HairZone) -> UIImage {
         let size = CGSize(width: 393, height: 852)
@@ -9,8 +10,8 @@ enum HeadOutline {
         format.scale = 2
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
-            // Der Kern zeigt Vorlagen mit 35 % Deckkraft; mit 3 pt bleibt die Linie auf hellem Grund sichtbar.
-            cg.setStrokeColor(UIColor.white.cgColor)
+            // Der Kern zeigt die Vorlagen von Haarbild voll deckend; der Umriss bringt seine Durchsicht selbst mit.
+            cg.setStrokeColor(UIColor.white.withAlphaComponent(0.6).cgColor)
             cg.setLineWidth(3)
             cg.setLineCap(.round)
             cg.setLineJoin(.round)
@@ -72,5 +73,39 @@ enum HeadOutline {
         ear.addCurve(to: CGPoint(x: x + side * -6, y: 420),
                      controlPoint1: CGPoint(x: x + side * 26, y: 338), controlPoint2: CGPoint(x: x + side * 20, y: 410))
         return ear
+    }
+}
+
+/// Kamera-Vorlage ab dem zweiten Check: links das Foto vom letzten Mal, rechts durchsichtig, dazwischen die Naht.
+/// Bringt man das Kamerabild daran, ist die Aufnahme vergleichbar.
+enum SeamTemplate {
+    static func image(from photo: UIImage, date: Date) -> UIImage {
+        let size = CGSize(width: photo.size.width * photo.scale, height: photo.size.height * photo.scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            photo.draw(in: CGRect(origin: .zero, size: size))
+            let middle = size.width / 2
+            context.cgContext.clear(CGRect(x: middle, y: 0, width: size.width - middle, height: size.height))
+            // Maße wie auf einem 852 pt hohen Bildschirm, den die Vorlage der Höhe nach füllt.
+            let point = size.height / 852
+            UIColor(red: 0, green: 0.639, blue: 0.878, alpha: 1).setFill()
+            context.fill(CGRect(x: middle - 1.5 * point, y: 0, width: 3 * point, height: size.height))
+            label(date.dayMonth, point: point, y: 0.3 * size.height) { middle - 14 * point - $0 }
+            label(T("scan.now"), point: point, y: 0.3 * size.height) { _ in middle + 14 * point }
+        }
+    }
+
+    private static func label(_ text: String, point: CGFloat, y: CGFloat, x: (CGFloat) -> CGFloat) {
+        let words = NSAttributedString(string: text, attributes: [
+            .font: UIFont.systemFont(ofSize: 17 * point, weight: .semibold), .foregroundColor: UIColor.white
+        ])
+        let box = words.size()
+        let width = box.width + 20 * point, height = box.height + 10 * point
+        let frame = CGRect(x: x(width), y: y, width: width, height: height)
+        UIColor(white: 0.08, alpha: 0.72).setFill()
+        UIBezierPath(roundedRect: frame, cornerRadius: height / 2).fill()
+        words.draw(at: CGPoint(x: frame.minX + 10 * point, y: frame.minY + 5 * point))
     }
 }

@@ -8,6 +8,12 @@ import PhotoCore
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var showGuide: Bool { UserDefaults.standard.bool(forKey: "showGuide") }
+    /// Öffnet auf der Seite „Vergleich“ gleich die große Naht (`-shotCompare YES`).
+    static var showCompare: Bool { UserDefaults.standard.bool(forKey: "shotCompare") }
+    /// Öffnet unter „Ich“ eine Unterseite (`-shotProfilePage care` oder `data`).
+    static var profilePage: String? { UserDefaults.standard.string(forKey: "shotProfilePage") }
+    /// Rollt „Heute“ gleich bis zur Pflege (`-shotScrollCare YES`).
+    static var scrollsToCare: Bool { UserDefaults.standard.bool(forKey: "shotScrollCare") }
     /// Läuft gerade das Bildschirmfoto-Werkzeug? In der ausgelieferten App immer `false`.
     static var isShot: Bool {
         #if DEBUG
@@ -39,6 +45,11 @@ enum ScreenshotSupport {
         #endif
     }
 
+    /// Nur das Startbild von vor zwei Tagen (`-seedStart YES`).
+    private static var startOnly: Bool { UserDefaults.standard.bool(forKey: "seedStart") }
+    /// Der Ansatz war früher deutlich dichter (`-seedThinner YES`): Das Ergebnis meldet dann eine Veränderung.
+    private static var thinner: Bool { UserDefaults.standard.bool(forKey: "seedThinner") }
+
     /// Je Start nur einmal vorbereiten (die Funktion wird von zwei Seiten gerufen).
     private static var didSeed = false
 
@@ -64,7 +75,7 @@ enum ScreenshotSupport {
             return
         }
         let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: -58, to: .now) ?? .now
+        let start = calendar.date(byAdding: .day, value: startOnly ? -2 : -58, to: .now) ?? .now
         let year = calendar.component(.year, from: .now) - 34
         var plan = HairPlan.make(
             from: OnboardingAnswers(values: [
@@ -73,12 +84,18 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein deutlicher Unterschied“.
-        let steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
-            (-58, 5, 5.5, 6.5),
-            (-30, 5, 6, 6.5),
+        // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein Unterschied“.
+        var steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
+            (-58, thinner ? 7.5 : 5, 5.5, 6.5),
+            (-30, thinner ? 7.5 : 5, 6, 6.5),
             (-2, 5.5, 6.5, 7)
         ]
+        if startOnly {
+            steps = [(-2, 5, 5.5, 6.5)]
+        } else if isShot {
+            // Das neue Ergebnis ist hier selbst der dritte Check, vier Wochen nach dem zweiten.
+            steps.removeLast()
+        }
         var lastAnalysis: HairAnalysis?
         for (index, step) in steps.enumerated() {
             let analysis = HairAnalysis(
@@ -93,7 +110,7 @@ enum ScreenshotSupport {
                 pattern: T("demo.pattern"), hairType: T("demo.hairType"),
                 scalp: "healthy", scalpNote: "",
                 carePlan: [
-                    CareSuggestion(title: T("demo.care.1"), detail: T("demo.care.1.d"), reason: T("demo.care.1.r"), frequency: "daily"),
+                    CareSuggestion(title: T("demo.care.1"), detail: T("demo.care.1.d"), reason: T("demo.care.1.r"), frequency: "weekly"),
                     CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), reason: T("demo.care.2.r"), frequency: "per_wash"),
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
@@ -104,15 +121,16 @@ enum ScreenshotSupport {
             )
             lastAnalysis = analysis
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
-            let photos = HairZone.allCases.map { zone in
-                DemoArt.hair(zone: zone, earlier: index == 0).jpegData(compressionQuality: 0.8)
+            let photos = HairZone.allCases.map { zone -> Data? in
+                let image = DemoArt.hair(zone: zone, step: index)
+                return (thinner && zone == .hairline ? DemoArt.lower(image) : image).jpegData(compressionQuality: 0.8)
             }
             context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
         }
         if let lastAnalysis { plan.adopt(lastAnalysis.carePlan) }
         planStore.plan = plan
         // Pflege der letzten Tage abgehakt (heute noch nicht alles).
-        for day in 0...9 {
+        for day in 0...(startOnly ? 2 : 9) {
             let date = calendar.date(byAdding: .day, value: -day, to: .now) ?? .now
             for item in plan.routine where item.isDaily && (day > 0 || item.id == "massage") {
                 context.insert(CareLog(date: date, itemID: item.id))
@@ -128,19 +146,28 @@ enum ScreenshotSupport {
     }
 }
 
-/// Gezeichnete Haar-Ansichten für Bildschirmfotos und das Beispiel-Ergebnis (selbst erzeugt, keine echten Personen).
+/// Gezeichnete Haar-Ansichten für Begrüßung, Bezahlseite und Beispiel-Ergebnis (selbst erzeugt, keine echten Personen).
+/// Überall mit dem Wort „Beispiel“ gekennzeichnet.
 enum DemoArt {
-    static func hair(zone: HairZone, earlier: Bool) -> UIImage {
+    /// - Parameter step: 0 = ältestes Bild, 1 = mittleres, 2 = neuestes.
+    static func hair(zone: HairZone, step: Int) -> UIImage {
+        let ending = ["-frueher", "-mitte", ""][min(max(step, 0), 2)]
         let name: String
         switch zone {
-        case .hairline: name = earlier ? "demo-ansatz-frueher" : "demo-scan"
-        case .top: name = earlier ? "demo-oberkopf-frueher" : "demo-oberkopf"
-        case .crown: name = earlier ? "demo-wirbel-frueher" : "demo-wirbel"
+        case .hairline: name = ending.isEmpty ? "demo-scan" : "demo-ansatz" + ending
+        case .top: name = "demo-oberkopf" + ending
+        case .crown: name = "demo-wirbel" + ending
         }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
-              let image = UIImage(contentsOfFile: url.path) else {
-            return ImagePrep.placeholder(color: .darkGray)
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return ImagePrep.placeholder(color: .darkGray) }
+        return PhotoCache.image("beispiel." + name) { try? Data(contentsOf: url) } ?? ImagePrep.placeholder(color: .darkGray)
+    }
+
+    /// Der Ansatz sitzt tiefer: dasselbe Bild nach unten gestreckt. Nur für das Bildschirmfoto „etwas lichter“.
+    static func lower(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.draw(in: CGRect(x: 0, y: 0, width: image.size.width, height: image.size.height * 1.08))
         }
-        return image
     }
 }

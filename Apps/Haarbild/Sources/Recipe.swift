@@ -5,7 +5,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "hair"
 
-    /// Bewusst ohne Verlauf, Serifen und Kartenstapel: helle Seite, dunkle Schrift, Signalton nur für „heute“ und „verändert“.
+    /// Bewusst ohne Verlauf, Serifen und Kartenstapel: weiße Seite, dunkle Schrift, Hellblau nur für „hier beginnt das neueste Foto“.
     static let theme: Theme = {
         var theme = Theme(
             accent: Ink.button,
@@ -15,10 +15,10 @@ enum AppRecipe {
             cornerRadius: 14,
             scanSymbol: "camera",
             surface: .outlined,
-            buttonShape: .rounded,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
-            headingWeight: .regular,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,
                 onboardingProgress: .counter,
@@ -37,10 +37,6 @@ enum AppRecipe {
         theme.page = Ink.page
         return theme
     }()
-
-    /// Bild auf der Begrüßung und der Bezahlseite: ein Haarfeld, das neue und fehlende Striche zeigt, keine Zunahme.
-    static let heroLevels: [HairZone: DensityLevel] = [.hairline: .thin, .top: .medium, .crown: .medium]
-    static let heroPrevious: [HairZone: DensityLevel] = [.hairline: .medium, .top: .medium, .crown: .thin]
 
     static let freeChecks = 3
 
@@ -76,28 +72,21 @@ enum AppRecipe {
         return CoreServices(config: config, paywall: paywall(plan: plan), demoResult: demo)
     }
 
+    /// Inhalt für den Kern. Zu sehen ist überall die eigene Seite `HairPaywall`.
     static func paywall(plan: HairPlan?) -> PaywallContent {
-        PaywallContent(
-            headline: plan.map { T("paywall.headline.plan", $0.currentEnd().monthYear) } ?? T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checks")),
-                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.care"))
-            ],
-            symbol: "",
-            freeNote: T("paywall.free", freeChecks)
-        )
+        PaywallContent(headline: T("paywall.headline"), subheadline: "", benefits: [], symbol: "")
     }
 
     /// Analyse-Ablauf: Haaransatz, dann optional Oberkopf und Wirbel. Die Frage zum Bild stellt man erst im Ergebnis.
     static func scanConfig(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = []) -> ScanFlowConfig {
-        ScanFlowConfig(
-            title: T("scan.title"),
-            tips: [T("scan.tip")],
+        let count = HairZone.allCases.count
+        var config = ScanFlowConfig(
+            title: T("scan.shot", HairZone.hairline.title, 1, count),
+            tips: [previous?.zoneImage(.hairline) == nil ? T("scan.tip") : T("scan.tip.seam")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             extraShots: [
-                ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint")),
-                ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
+                ExtraShot(title: T("scan.shot", HairZone.top.title, 2, count), hint: T("scan.extra.top.hint")),
+                ExtraShot(title: T("scan.shot", HairZone.crown.title, 3, count), hint: T("scan.extra.crown.hint"))
             ],
             consentNote: T("scan.consent"),
             referenceImages: templates(previous),
@@ -105,21 +94,34 @@ enum AppRecipe {
             showsLevel: true,
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
+        // Die Vorlagen sind selbst durchsichtig: links das alte Foto, rechts läuft das Kamerabild.
+        config.referenceOpacity = 1
+        config.levelText = levelText
+        return config
     }
 
-    /// Vorlage je Aufnahme: das eigene Foto vom letzten Mal, sonst ein gezeichneter Umriss.
+    /// Sagt, wohin man das iPhone drehen soll, statt nur, dass es schief ist.
+    static func levelText(_ reading: LevelReading) -> String? {
+        if reading.isLevel { return T("scan.level.ok") }
+        let degrees = Int(reading.deviation.rounded())
+        if reading.isFlat { return T("scan.level.flat", degrees) }
+        return reading.roll > 0 ? T("scan.level.left", degrees) : T("scan.level.right", degrees)
+    }
+
+    /// Vorlage je Aufnahme: die linke Hälfte des eigenen Fotos vom letzten Mal, sonst ein gezeichneter Umriss.
     static func templates(_ previous: HairCheck?) -> [UIImage] {
-        let own = referenceImages(previous)
+        let date = previous?.date ?? .now
+        let own = referenceImages(previous).map { SeamTemplate.image(from: $0, date: date) }
         return own + HairZone.allCases.dropFirst(own.count).map(HeadOutline.image)
     }
 
-    /// Fotos des letzten verlässlichen Checks als durchscheinende Vorlage in der Kamera, in Aufnahme-Reihenfolge.
+    /// Fotos des letzten verlässlichen Checks für die Vorlage in der Kamera, in Aufnahme-Reihenfolge.
     /// Fehlt eine Zone, endet die Reihe dort, damit kein Foto über der falschen Aufnahme liegt. Bleibt auf dem Gerät.
     static func referenceImages(_ previous: HairCheck?) -> [UIImage] {
         guard let previous else { return [] }
         var images: [UIImage] = []
         for zone in HairZone.allCases {
-            guard let data = previous.zonePhoto(zone), let image = UIImage(data: data) else { break }
+            guard let image = previous.zoneImage(zone) else { break }
             images.append(image)
         }
         return images
@@ -155,10 +157,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "camera", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "concern", title: T("q.concern.title"), subtitle: T("q.concern.sub"),
                 kind: .choice([

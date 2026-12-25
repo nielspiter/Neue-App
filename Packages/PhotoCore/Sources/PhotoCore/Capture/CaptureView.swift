@@ -31,6 +31,10 @@ struct CaptureView: View {
     var measuresDepth = false
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
+    /// Deckkraft der Vorlage (siehe `ScanFlowConfig.referenceOpacity`).
+    var referenceOpacity: Double = 0.35
+    /// Eigener Text der Wasserwaage (siehe `ScanFlowConfig.levelText`).
+    var levelText: ((LevelReading) -> String?)?
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -74,12 +78,12 @@ struct CaptureView: View {
                     }
                     .clipped()
                     .ignoresSafeArea()
-                    .opacity(0.35)
+                    .opacity(min(max(referenceOpacity, 0), 1))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
             frameOverlay
-            if showsLevel { LevelGuide() }
+            if showsLevel { LevelGuide(ownText: levelText) }
             VStack(spacing: 0) {
                 topBar
                 if currentReference != nil {

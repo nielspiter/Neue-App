@@ -1,0 +1,403 @@
+import StoreKit
+import SwiftData
+import SwiftUI
+import PhotoCore
+
+/// Ein Abo, wie es die Bezahlseite zeigt. Preise kommen immer von Apple.
+struct HairOffer: Identifiable, Equatable {
+    let id: String
+    let isYearly: Bool
+    let price: String
+    /// Preis je Monat beim Jahresabo.
+    let perMonth: String?
+    let trialDays: Int
+
+    var priceText: String { isYearly ? T("paywall.perYear", price) : T("paywall.perMonth", price) }
+
+    /// Erster Abbuchungstag, Betrag, Verlängerung und Kündigung im Wortlaut des Kerns.
+    func terms(now: Date) -> String {
+        let period = CoreText.current(isYearly ? "period.year" : "period.month")
+        guard trialDays > 0 else { return String(format: CoreText.current("paywall.fine.plain"), price, period) }
+        let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
+        return String(format: CoreText.current("paywall.fine.trialDate"), trialDays, charge.fullDay, price, period)
+    }
+}
+
+/// Bezahlseite: das eigene Halbjahr mit den Plätzen, die noch leer sind, beide Abos mit vollem Preis, ein Knopf und die
+/// erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
+struct HairPaywall: View {
+    let onClose: () -> Void
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \HairCheck.date) private var checks: [HairCheck]
+    @State private var selectedID: String?
+    @State private var isBuying = false
+    @State private var isRestoring = false
+    @State private var notice: PurchaseNotice?
+    @State private var promise: Reminders.Promise = .none
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
+    private var isSample: Bool {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        let products = core.purchases.products
+        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
+        #else
+        return false
+        #endif
+    }
+
+    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
+
+    private var offers: [HairOffer] {
+        let purchases = core.purchases
+        if isSample {
+            let config = purchases.config
+            return [
+                HairOffer(id: config.yearlyID, isYearly: true, price: Self.sample(config.sampleYearlyPrice),
+                          perMonth: Self.sample(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
+                HairOffer(id: config.monthlyID ?? "monthly", isYearly: false, price: Self.sample(config.sampleMonthlyPrice), perMonth: nil,
+                          trialDays: 0)
+            ]
+        }
+        var list: [HairOffer] = []
+        if let yearly = purchases.yearly {
+            list.append(HairOffer(id: yearly.id, isYearly: true, price: yearly.displayPrice,
+                                  perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+        }
+        if let monthly = purchases.monthly {
+            list.append(HairOffer(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+                                  trialDays: purchases.trialDays(for: monthly)))
+        }
+        return list
+    }
+
+    private var selected: HairOffer? { offers.first { $0.id == selectedID } ?? offers.first }
+
+    private var half: HalfYear? { planStore.plan.map { HalfYear(plan: $0, checks: checks, now: CoreClock.now) } }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if isLarge { largePage } else { page }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .inkPage()
+        .task {
+            await core.purchases.loadProducts()
+            promise = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, active in
+            if active { onClose() }
+        }
+        .purchaseNotice($notice)
+    }
+
+    // MARK: Aufbau
+
+    @ViewBuilder private var page: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(title).headline()
+            Spacer(minLength: 0)
+            closeButton
+        }
+        .padding(.horizontal, Ink.margin)
+        strips.padding(.top, 18)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            plans.padding(.top, 8)
+            finePrint.padding(.top, 8)
+            buyButton.padding(.top, 14)
+            HStack(spacing: 8) {
+                restoreLink
+                Spacer(minLength: 0)
+                termsLink
+                Spacer(minLength: 0)
+                privacyLink
+            }
+            .padding(.top, 2)
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 16)
+    }
+
+    /// Größte Schrift: Preise und Knopf zuerst, das Halbjahr darunter.
+    @ViewBuilder private var largePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Spacer()
+                closeButton
+            }
+            Text(title).headline(26)
+            plans.padding(.top, 8)
+            buyButton.padding(.top, 16)
+            finePrint.padding(.top, 14)
+            Text(offerText).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 20)
+        }
+        .padding(.horizontal, Ink.margin)
+        strips.padding(.top, 20)
+        VStack(alignment: .leading, spacing: 0) {
+            restoreLink
+            termsLink
+            privacyLink
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, 12)
+    }
+
+    private var closeButton: some View {
+        CloseButton(action: onClose).accessibilityIdentifier("paywall.close")
+    }
+
+    /// „Noch vier Checks bis April“, gezählt an den eigenen Terminen.
+    private var title: String {
+        guard let half, half.open > 0, let end = half.dates.last else { return T("paywall.headline") }
+        // Polnisch braucht den Monat im zweiten Fall, den liefert iOS nur zusammen mit dem Tag.
+        let until = AppLang.current == "pl" ? end.dayMonth : end.formatted(.dateTime.month(.wide).locale(AppLang.locale))
+        return half.open == 1 ? T("paywall.title.last", until) : T("paywall.title", HairWords.number(half.open), until)
+    }
+
+    private var offerText: String {
+        let left = core.gate.freeScansLeft
+        return left > 0 ? T("paywall.left", left) : T("paywall.used", HairWords.number(core.gate.freeScans))
+    }
+
+    /// Alle Termine des Halbjahres. Ohne eigenen Check stehen gezeichnete Bilder da, als Beispiel gekennzeichnet.
+    @ViewBuilder private var strips: some View {
+        if let half {
+            let zone = half.zone(preferring: planStore.plan?.focusZone ?? .hairline)
+            let isExample = half.done == 0
+            VStack(spacing: 7) {
+                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: isLarge ? 160 : 176)
+                    .overlay(alignment: .bottomLeading) {
+                        if isExample { ExampleTag().padding(.leading, Ink.margin).padding(.bottom, 12) }
+                    }
+                StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
+            }
+        }
+    }
+
+    private func examples(_ count: Int, _ zone: HairZone) -> [UIImage?] {
+        (0..<count).map { $0 < 3 ? DemoArt.hair(zone: zone, step: $0) : nil }
+    }
+
+    // MARK: Abos
+
+    @ViewBuilder private var plans: some View {
+        if offers.isEmpty {
+            if core.purchases.isLoading {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 114)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(CoreText.current("paywall.unavailable")).font(.body).foregroundStyle(Ink.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(CoreText.current("common.retry")) { Task { await core.purchases.reloadProducts() } }
+                        .buttonStyle(InkButton())
+                    if core.purchases.canUseDeveloperUnlock {
+                        Button(CoreText.current("paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
+                            .buttonStyle(InkTextButton())
+                    }
+                }
+                .padding(.top, 8)
+            }
+        } else {
+            VStack(spacing: 0) {
+                ForEach(offers) { offer in
+                    if offer.id != offers.first?.id { Hairline() }
+                    row(offer)
+                }
+            }
+        }
+    }
+
+    /// Ein Abo als Zeile: Ring, Name, rechts der volle Preis; bei großer Schrift alles untereinander.
+    private func row(_ offer: HairOffer) -> some View {
+        let isOn = offer.id == selected?.id
+        return Button {
+            Haptics.tick()
+            selectedID = offer.id
+        } label: {
+            HStack(alignment: isLarge ? .top : .center, spacing: 14) {
+                ring(isOn).padding(.top, isLarge ? 12 : 0)
+                if isLarge {
+                    VStack(alignment: .leading, spacing: 2) {
+                        name(offer)
+                        Text(offer.priceText).font(.body.weight(.semibold))
+                        if let perMonth = offer.perMonth { Text(T("paywall.inMonth", perMonth)).foregroundStyle(Ink.muted) }
+                        if offer.trialDays > 0 { Text(T("paywall.trial", offer.trialDays)).foregroundStyle(Ink.muted) }
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    VStack(alignment: .leading, spacing: 1) {
+                        name(offer)
+                        if offer.trialDays > 0 {
+                            Text(T("paywall.trial", offer.trialDays)).font(.subheadline).foregroundStyle(Ink.muted)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(offer.priceText).font(.body.weight(.semibold))
+                        if let perMonth = offer.perMonth {
+                            Text(T("paywall.inMonth", perMonth)).font(.subheadline).foregroundStyle(Ink.muted)
+                        }
+                    }
+                    .multilineTextAlignment(.trailing)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Ink.text)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: offer.isYearly ? 62 : 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier(offer.isYearly ? "paywall.yearly" : "paywall.monthly")
+    }
+
+    private func name(_ offer: HairOffer) -> some View {
+        Text(offer.isYearly ? T("paywall.year") : T("paywall.month")).font(.body.weight(.semibold))
+    }
+
+    private func ring(_ isOn: Bool) -> some View {
+        Circle()
+            .strokeBorder(isOn ? Ink.button : Ink.quiet, lineWidth: isOn ? 7.5 : 1.8)
+            .frame(width: 24, height: 24)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var buyButton: some View {
+        if let offer = selected {
+            Button { buy(offer) } label: {
+                if isBuying {
+                    ProgressView()
+                } else {
+                    Text(offer.trialDays > 0 ? String(format: CoreText.current("paywall.cta.trial"), offer.trialDays)
+                         : CoreText.current("paywall.cta.start"))
+                }
+            }
+            .buttonStyle(InkButton())
+            .disabled(isBuying)
+            .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    // MARK: Kleingedrucktes
+
+    @ViewBuilder private var finePrint: some View {
+        if let offer = selected {
+            Text([offer.terms(now: CoreClock.now), reminderNote(offer), T("paywall.keeps")].compactMap { $0 }.joined(separator: " "))
+                .font(isLarge ? .subheadline : .footnote)
+                .foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(T("paywall.keeps")).font(.footnote).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Erinnerung nur versprechen, wenn sie kommen kann; der Tag ist der, an dem der Kern sie wirklich plant.
+    private func reminderNote(_ offer: HairOffer) -> String? {
+        guard offer.trialDays > 1 else { return nil }
+        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
+        switch promise {
+        case .sure: return String(format: CoreText.current("paywall.trialNote"), day)
+        case .ifAllowed: return String(format: CoreText.current("paywall.trialNote.ask"), day)
+        case .none: return nil
+        }
+    }
+
+    private var restoreLink: some View { link(CoreText.current("paywall.restore")) { restore() } }
+    private var termsLink: some View { link(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) } }
+    private var privacyLink: some View { link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) } }
+
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(isLarge ? .body : .footnote)
+                .foregroundStyle(Ink.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isRestoring)
+    }
+
+    // MARK: Kauf
+
+    private func restore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task { @MainActor in
+            let outcome = await core.purchases.restorePurchases()
+            isRestoring = false
+            notice = PurchaseNotice.restored(outcome)
+        }
+    }
+
+    private func buy(_ offer: HairOffer) {
+        // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
+        guard !isSample, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
+        isBuying = true
+        Task { @MainActor in
+            defer { isBuying = false }
+            do {
+                switch try await core.purchases.purchase(product) {
+                case .active:
+                    Haptics.success()
+                    if offer.trialDays > 1, await Reminders.requestPermission() {
+                        await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: offer.trialDays), hour: 10,
+                                                     title: core.config.displayName, body: CoreText.current("trial.notification"))
+                    }
+                    onClose()
+                case .pending:
+                    notice = PurchaseNotice(title: CoreText.current("paywall.pending.title"), message: CoreText.current("paywall.pending.message"))
+                case .cancelled:
+                    break
+                }
+            } catch {
+                notice = PurchaseNotice(title: CoreText.current("paywall.error.title"), message: error.localizedDescription)
+            }
+        }
+    }
+}
+
+/// Rückmeldung zu Kauf und Wiederherstellen.
+struct PurchaseNotice: Equatable {
+    let title: String
+    let message: String
+
+    /// `nil` = nichts zu sagen: gefunden oder mit Absicht abgebrochen.
+    static func restored(_ outcome: Purchases.RestoreOutcome) -> PurchaseNotice? {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            return PurchaseNotice(title: CoreText.current("paywall.restore.none.title"), message: CoreText.current("paywall.restore.none.message"))
+        case .unreachable:
+            return PurchaseNotice(title: CoreText.current("paywall.error.title"), message: CoreText.current("paywall.restore.unreachable"))
+        }
+    }
+}
+
+private extension View {
+    func purchaseNotice(_ notice: Binding<PurchaseNotice?>) -> some View {
+        alert(notice.wrappedValue?.title ?? "", isPresented: Binding(get: { notice.wrappedValue != nil }, set: { if !$0 { notice.wrappedValue = nil } }),
+              presenting: notice.wrappedValue) { _ in
+            Button(T("common.ok"), role: .cancel) {}
+        } message: { Text($0.message) }
+    }
+}

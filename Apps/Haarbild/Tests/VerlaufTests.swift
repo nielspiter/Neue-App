@@ -5,7 +5,7 @@ import PhotoCore
 import PhotoCoreShared
 @testable import Haarbild
 
-/// Haarfeld, Vergleich, Termine, Erinnerungen, Sprache und Bericht.
+/// Urteil je Bereich, Naht, Vergleich, Termine, Erinnerungen, Sprache und Bericht.
 @MainActor
 final class VerlaufTests: XCTestCase {
     private let calendar = Calendar.current
@@ -44,30 +44,160 @@ final class VerlaufTests: XCTestCase {
         HairPlan.make(from: OnboardingAnswers(values: values), now: start)
     }
 
-    // MARK: Haarfeld
+    // MARK: Urteil je Bereich
 
-    func testHaarfeldShowsMoreStrokesForDenserHair() {
-        XCTAssertEqual(DensityLevel.allCases.map(HaarfeldMath.count), [12, 24, 42, 68])
-        for zone in HairZone.allCases {
-            let size = CGSize(width: 110, height: 200)
-            for index in 0..<68 {
-                let stroke = HaarfeldMath.stroke(index, zone: zone, size: size, length: 34)
-                XCTAssertEqual(stroke, HaarfeldMath.stroke(index, zone: zone, size: size, length: 34), "jeder Strich hat seinen festen Platz")
-                XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -12, dy: -6).contains(stroke.start))
-                XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -12, dy: -6).contains(stroke.end))
-            }
-        }
+    /// Auswertung mit eigener Dichte je Bereich.
+    private func rated(_ hairline: Double, _ top: Double, _ crown: Double) -> HairAnalysis {
+        var result = analysis()
+        result.zones = [ZoneRating(zone: "hairline", density: hairline, comment: ""),
+                        ZoneRating(zone: "top", density: top, comment: ""),
+                        ZoneRating(zone: "crown", density: crown, comment: "")]
+        return result
     }
 
-    func testHaarfeldMarksOnlyTheChange() {
-        XCTAssertTrue(HaarfeldMath.kinds(level: .thin, previous: nil).allSatisfy { $0 == .standing })
-        XCTAssertTrue(HaarfeldMath.kinds(level: .thin, previous: .thin).allSatisfy { $0 == .standing })
-        let more = HaarfeldMath.kinds(level: .medium, previous: .thin)
-        XCTAssertEqual(more.count, 42)
-        XCTAssertEqual(more.filter { $0 == .added }.count, 18)
-        let less = HaarfeldMath.kinds(level: .thin, previous: .medium)
-        XCTAssertEqual(less.filter { $0 == .missing }.count, 18)
-        XCTAssertEqual(less.filter { $0 == .standing }.count, 24)
+    func testAClearChangeInOneZoneIsReported() {
+        let before = rated(7, 7, 7)
+        let thinner = HairMath.change(from: before, to: rated(4, 7, 7))
+        XCTAssertEqual(thinner.verdict, .thinner, "im Durchschnitt nur minus 1,0: Früher hieß das „kein Unterschied“")
+        XCTAssertEqual(thinner.zone, .hairline)
+        XCTAssertEqual(thinner.trends, [.hairline: .down, .top: .stable, .crown: .stable])
+        XCTAssertEqual(HairMath.verdict(from: before, to: rated(4, 7, 7)), .thinner)
+        XCTAssertTrue(thinner.title.contains(HairZone.hairline.title), "der Satz nennt den Bereich")
+
+        let denser = HairMath.change(from: rated(7, 7, 4), to: before)
+        XCTAssertEqual(denser.verdict, .denser)
+        XCTAssertEqual(denser.zone, .crown)
+    }
+
+    func testOppositeChangesDoNotCancelOut() {
+        let before = rated(6, 6, 6)
+        XCTAssertEqual(HairMath.change(from: before, to: rated(4, 9, 6)).zone, .top, "die stärkste Veränderung wird genannt")
+        XCTAssertEqual(HairMath.change(from: before, to: rated(4, 9, 6)).verdict, .denser)
+        let tie = HairMath.change(from: before, to: rated(8, 6, 4))
+        XCTAssertEqual(tie.verdict, .thinner, "bei Gleichstand geht „lichter“ vor")
+        XCTAssertEqual(tie.zone, .crown)
+        XCTAssertEqual(tie.trends[.hairline], .up, "die andere Richtung steht weiter am Bereich")
+    }
+
+    func testSameChangeEverywhereNamesNoZone() {
+        let all = HairMath.change(from: rated(7, 7, 7), to: rated(5, 4, 5))
+        XCTAssertEqual(all.verdict, .thinner)
+        XCTAssertNil(all.zone)
+        XCTAssertEqual(all.title, T("verdict.thinner"))
+    }
+
+    func testSmallDifferencesStayUnchanged() {
+        let noise = HairMath.change(from: rated(6, 6, 6), to: rated(4.6, 7.4, 6))
+        XCTAssertEqual(noise.verdict, .unchanged)
+        XCTAssertNil(noise.zone)
+        XCTAssertEqual(HairMath.trend(6.6 - 5.1), .up, "ein Rechenrest unter 1,5 ändert das Urteil nicht")
+        XCTAssertEqual(HairMath.trend(5.1 - 6.6), .down)
+        XCTAssertEqual(HairMath.trend(1.49), .stable)
+    }
+
+    func testZonesNotInBothPhotosDoNotCount() {
+        var hairlineOnly = rated(6, 6, 6)
+        hairlineOnly.zones = [ZoneRating(zone: "hairline", density: 3, comment: "")]
+        let change = HairMath.change(from: rated(6, 6, 6), to: hairlineOnly)
+        XCTAssertEqual(change.verdict, .thinner)
+        XCTAssertEqual(change.zone, .hairline)
+        XCTAssertNil(change.trends[.top])
+        var crownOnly = hairlineOnly
+        crownOnly.zones = [ZoneRating(zone: "crown", density: 3, comment: "")]
+        XCTAssertEqual(HairMath.verdict(from: hairlineOnly, to: crownOnly), .notComparable, "kein gemeinsamer Bereich")
+    }
+
+    /// Titel und Stufe dürfen sich nicht widersprechen: Ändert sich nur ein Bereich, wechselt auch nur dessen Stufe.
+    func testShownLevelFollowsTheSingleZone() {
+        let entries = [HairMath.LevelEntry(date: day(-30), analysis: rated(7, 7, 7), counts: true),
+                       HairMath.LevelEntry(date: day(0), analysis: rated(4, 7, 7), counts: true)]
+        XCTAssertEqual(HairMath.heldLevels(entries), [
+            [.hairline: .medium, .top: .medium, .crown: .medium],
+            [.hairline: .thin, .top: .medium, .crown: .medium]
+        ])
+    }
+
+    /// Langsames Zurückgehen: Von Check zu Check fällt es nicht auf, über den ganzen Zeitraum schon.
+    func testSlowLossShowsOverTheWholePeriod() {
+        let steps = [rated(7, 7, 7), rated(6, 7, 7), rated(5, 7, 7)]
+        XCTAssertEqual(HairMath.verdict(from: steps[0], to: steps[1]), .unchanged)
+        XCTAssertEqual(HairMath.verdict(from: steps[1], to: steps[2]), .unchanged)
+        let whole = HairMath.change(from: steps[0], to: steps[2])
+        XCTAssertEqual(whole.zone, .hairline)
+        XCTAssertEqual(HairWords.overall(whole, from: day(-56), to: day(0)), T("verdict.zone.thinner", HairZone.hairline.title))
+        let calm = HairMath.change(from: steps[0], to: steps[1])
+        XCTAssertEqual(HairWords.overall(calm, from: day(-56), to: day(0)), T("timeline.title", HairWords.number(8, feminine: true)))
+    }
+
+    func testNoteUnderAZone() {
+        XCTAssertNil(HairWords.note(old: .thin, new: .thin, trend: nil), "ohne Vergleich keine Aussage")
+        XCTAssertEqual(HairWords.note(old: .medium, new: .thin, trend: .down), T("zone.before", DensityLevel.medium.title))
+        XCTAssertEqual(HairWords.note(old: .thin, new: .thin, trend: .down), T("zone.thinner"))
+        XCTAssertEqual(HairWords.note(old: .thin, new: .thin, trend: .stable), T("zone.same"))
+    }
+
+    func testNumbersAsWords() {
+        XCTAssertEqual(HairWords.number(4, language: "de"), "vier")
+        XCTAssertEqual(HairWords.number(8, language: "en"), "eight")
+        XCTAssertEqual(HairWords.number(2, feminine: true, language: "pt"), "duas")
+        XCTAssertEqual(HairWords.number(4, language: "pl"), "4")
+        XCTAssertEqual(HairWords.number(13, language: "de"), "13")
+    }
+
+    // MARK: Naht und Streifen
+
+    func testEveryCropFillsItsFrame() {
+        let photos = [CGSize(width: 300, height: 400), CGSize(width: 900, height: 1200), CGSize(width: 400, height: 300)]
+        let frames = [CGSize(width: 393, height: 470), CGSize(width: 48, height: 212), CGSize(width: 118, height: 72), CGSize(width: 353, height: 90)]
+        for zone in HairZone.allCases {
+            for crop in [zone.strip, zone.tile, zone.thumb, zone.wide] {
+                for photo in photos {
+                    for frame in frames {
+                        let rect = SeamMath.imageRect(image: photo, crop: crop, in: frame)
+                        XCTAssertLessThanOrEqual(rect.minX, 0.01)
+                        XCTAssertLessThanOrEqual(rect.minY, 0.01)
+                        XCTAssertGreaterThanOrEqual(rect.maxX, frame.width - 0.01)
+                        XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
+                        XCTAssertEqual(rect.width / rect.height, photo.width / photo.height, accuracy: 0.001, "nichts wird verzerrt")
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(SeamMath.imageRect(image: .zero, crop: HairZone.top.wide, in: frames[0]), .zero)
+    }
+
+    func testSeamStaysInReach() {
+        XCTAssertEqual(SeamMath.clamp(-1), 0.08)
+        XCTAssertEqual(SeamMath.clamp(0.5), 0.5)
+        XCTAssertEqual(SeamMath.clamp(2), 0.92)
+    }
+
+    /// Kamera-Vorlage: links das alte Foto, rechts durchsichtig für das Kamerabild.
+    func testTemplateIsClearOnTheRight() throws {
+        let photo = try XCTUnwrap(UIImage(data: self.photo()))
+        let template = SeamTemplate.image(from: photo, date: .now)
+        XCTAssertEqual(template.size.width, photo.size.width * photo.scale)
+        XCTAssertGreaterThan(try alpha(of: template, x: 0.1, y: 0.8), 250)
+        XCTAssertLessThan(try alpha(of: template, x: 0.9, y: 0.8), 5)
+    }
+
+    private func alpha(of image: UIImage, x: CGFloat, y: CGFloat) throws -> UInt8 {
+        let source = try XCTUnwrap(image.cgImage)
+        let context = try XCTUnwrap(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                              space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let width = CGFloat(source.width), height = CGFloat(source.height)
+        context.draw(source, in: CGRect(x: -(width * x).rounded(.down), y: -(height * (1 - y)).rounded(.down), width: width, height: height))
+        let bytes = try XCTUnwrap(context.data)
+        return bytes.load(fromByteOffset: 3, as: UInt8.self)
+    }
+
+    func testLevelTextNamesTheDirection() {
+        XCTAssertEqual(AppRecipe.levelText(LevelReading(gravityX: 0, y: -1, z: 0)), T("scan.level.ok"))
+        let one = LevelReading(gravityX: 0.09, y: -0.99, z: 0), other = LevelReading(gravityX: -0.09, y: -0.99, z: 0)
+        XCTAssertGreaterThan(one.roll, other.roll)
+        XCTAssertEqual(AppRecipe.levelText(one), T("scan.level.left", Int(one.deviation.rounded())))
+        XCTAssertEqual(AppRecipe.levelText(other), T("scan.level.right", Int(other.deviation.rounded())))
     }
 
     // MARK: Urteil und Vergleich
@@ -151,14 +281,55 @@ final class VerlaufTests: XCTestCase {
         XCTAssertGreaterThan(p.currentEnd(now: day(400, from: start)), day(400, from: start))
     }
 
-    func testDatesAreDoneOnlyWithARealCheck() {
+    func testHalfYearHasOneSlotPerDate() throws {
+        let (container, context) = try store()
         let start = day(-56)
-        let dates = plan(start: start).currentDates()
-        XCTAssertEqual(HairPlan.doneDates(dates, checks: []), [])
-        let done = HairPlan.doneDates(dates, checks: [start, day(29, from: start)])
-        XCTAssertTrue(done.contains(0))
-        XCTAssertTrue(done.contains(1), "einen Tag später zählt auch")
-        XCTAssertFalse(done.contains(dates.count - 1))
+        let first = check(-56), later = check(-27), wet = check(-1, comparable: "no")
+        let imported = HairCheck(importedOn: day(-55), photos: [.hairline: photo()])
+        [first, later, wet, imported].forEach { context.insert($0) }
+        let empty = HalfYear(plan: plan(start: start), checks: [], now: .now)
+        XCTAssertEqual(empty.dates.count, 7)
+        XCTAssertEqual(empty.done, 0)
+        let half = HalfYear(plan: plan(start: start), checks: [wet, later, imported, first], now: .now)
+        XCTAssertTrue(half.checks[0] === first, "eingelesene Fotos füllen keinen Termin")
+        XCTAssertTrue(half.checks[1] === later, "einen Tag später zählt auch")
+        XCTAssertNil(half.checks[2], "ein nicht vergleichbarer Check bekommt keinen Streifen")
+        XCTAssertEqual(half.done, 2)
+        XCTAssertEqual(half.open, 5)
+        withExtendedLifetime(container) {}
+    }
+
+    func testMissedDatesAreNotOpenAnyMore() {
+        // Termine heute vor 8 und vor 4 Wochen, heute und später: Die ersten beiden sind vorbei.
+        XCTAssertEqual(HalfYear(plan: plan(start: day(-56)), checks: [], now: .now).open, 5)
+    }
+
+    func testBandShowsTheHairlineWhenTheWantedZoneHasNoPhoto() throws {
+        let (container, context) = try store()
+        let hairlineOnly = check(0, zones: 1)
+        context.insert(hairlineOnly)
+        let half = HalfYear(plan: plan(["concern": "crown"]), checks: [hairlineOnly], now: .now)
+        XCTAssertEqual(half.zone(preferring: .crown), .hairline)
+        XCTAssertNotNil(half.images(.hairline)[0])
+        withExtendedLifetime(container) {}
+    }
+
+    func testFocusZoneFollowsTheConcern() {
+        XCTAssertEqual(plan(["concern": "crown"]).focusZone, .crown)
+        XCTAssertEqual(plan(["concern": "part"]).focusZone, .top)
+        XCTAssertEqual(plan(["concern": "temples"]).focusZone, .hairline)
+        XCTAssertEqual(plan().focusZone, .hairline)
+    }
+
+    func testCareStartsWithDailyStepsAndEndsWithDoneOnes() throws {
+        let (container, context) = try store()
+        let log = CareLog(itemID: "a")
+        context.insert(log)
+        func item(_ id: String, _ times: Int) -> CareItem { CareItem(id: id, title: id, detail: "", timesPerWeek: times) }
+        let routine = [item("a", 1), item("b", 3), item("c", 7)]
+        XCTAssertEqual(HairMath.careOrder(routine, logs: []).map(\.id), ["c", "a", "b"])
+        XCTAssertEqual(HairMath.careOrder(routine, logs: [log]).map(\.id), ["c", "b", "a"])
+        withExtendedLifetime(container) {}
     }
 
     // MARK: Erinnerungen
@@ -193,7 +364,9 @@ final class VerlaufTests: XCTestCase {
         defaults.set(false, forKey: CheckReminder.enabledKey)
         defaults.set(true, forKey: CareReminder.enabledKey)
         defaults.set("fr", forKey: AppLang.key)
+        defaults.set(true, forKey: Welcome.seenKey)
         LocalData.clearSettings(defaults)
+        XCTAssertNil(defaults.object(forKey: Welcome.seenKey), "nach dem Löschen beginnt es wieder mit der Begrüßung")
         XCTAssertNil(defaults.object(forKey: CheckReminder.enabledKey))
         XCTAssertNil(defaults.object(forKey: CareReminder.enabledKey))
         XCTAssertEqual(defaults.string(forKey: AppLang.key), "fr", "die Sprache bleibt")

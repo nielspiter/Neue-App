@@ -1,7 +1,7 @@
 """App-Symbol von Haarbild: fünf Haare, die nach oben dünner werden, eines in der Signalfarbe.
 Aufruf: python3 scripts/make_icon.py Apps/Haarbild/Resources/Assets.xcassets/AppIcon.appiconset/icon.png \
         '#1C1F26' '#1C1F26' Apps/Haarbild/icon_motif.py"""
-SIGNAL = (255, 90, 54, 255)
+SIGNAL = (0, 163, 224, 255)
 
 
 def strand(d, foot, bend, tip, width, color):

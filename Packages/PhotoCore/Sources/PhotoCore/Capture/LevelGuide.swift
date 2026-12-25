@@ -67,8 +67,15 @@ final class LevelModel: ObservableObject {
 /// Wasserwaage über dem Kamerabild: eine Linie, die mit der Neigung kippt und grün wird, wenn das iPhone gerade ist.
 /// Ohne Lagesensor (z. B. im Simulator) bleibt sie unsichtbar.
 struct LevelGuide: View {
+    /// Eigener Text der App zur Lage; `nil` = Text des Kerns.
+    var ownText: ((LevelReading) -> String?)?
     @StateObject private var model = LevelModel()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static func text(for reading: LevelReading, own: ((LevelReading) -> String?)?) -> String {
+        if let text = own?(reading) { return text }
+        return reading.isLevel ? L("capture.level.ok") : L("capture.level.tilt", Int(reading.deviation.rounded()))
+    }
 
     var body: some View {
         // Die durchsichtige Fläche ist immer da: Nur so löst `onAppear` aus und der Sensor startet,
@@ -89,7 +96,7 @@ struct LevelGuide: View {
                         }
                     }
                     .frame(height: 70)
-                    Text(reading.isLevel ? L("capture.level.ok") : L("capture.level.tilt", Int(reading.deviation.rounded())))
+                    Text(Self.text(for: reading, own: ownText))
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(reading.isLevel ? Color.black : Color.white)
                         .padding(.horizontal, 12)
@@ -98,7 +105,7 @@ struct LevelGuide: View {
                 }
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: reading)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(reading.isLevel ? L("capture.level.ok") : L("capture.level.tilt", Int(reading.deviation.rounded())))
+                .accessibilityLabel(Self.text(for: reading, own: ownText))
             }
         }
         .allowsHitTesting(false)

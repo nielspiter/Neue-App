@@ -99,7 +99,7 @@ struct RootView: View {
         case .timeline:
             TimelineScreen(now: now, onCheck: requestScan)
         case .profile:
-            ProfileScreen()
+            ProfileScreen(now: now)
         }
     }
 
@@ -109,21 +109,15 @@ struct RootView: View {
             HStack(spacing: 0) {
                 ForEach(Area.allCases) { item in
                     Button { open(item) } label: {
-                        VStack(spacing: 5) {
-                            HairMark()
-                                .stroke(Ink.text, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
-                                .frame(width: 15, height: 11)
-                                .opacity(area == item ? 1 : 0)
-                            Text(item.title)
-                                .font(.subheadline.weight(area == item ? .semibold : .regular))
-                                .foregroundStyle(area == item ? Ink.text : Ink.muted)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        // Drei Wörter in einer Zeile: Die Leiste wächst nur so weit, dass keines bricht.
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .contentShape(Rectangle())
+                        Text(item.title)
+                            .font(.subheadline.weight(area == item ? .semibold : .regular))
+                            .foregroundStyle(area == item ? Ink.text : Ink.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            // Drei Wörter in einer Zeile: Die Leiste wächst nur so weit, dass keines bricht.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(area == item ? .isSelected : [])

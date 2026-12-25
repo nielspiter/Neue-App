@@ -76,6 +76,12 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Deckkraft der Vorlagen (`referenceImages`) in der Kamera, 0 bis 1. Standard 0,35 wie bisher; 1 für Vorlagen, die
+    /// selbst durchsichtige Stellen haben (z. B. nur eine Bildhälfte).
+    public var referenceOpacity: Double = 0.35
+    /// Eigener Text der Wasserwaage zur gemessenen Lage, z. B. „3° nach links drehen“. `nil` (Standard) oder die
+    /// Rückgabe `nil` = Text des Kerns („Gerade“, „3° schief“).
+    public var levelText: ((LevelReading) -> String?)?
 
     public init(
         title: String,
@@ -258,6 +264,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.paywallPage) private var paywallPage
 
     let config: ScanFlowConfig
     let presetImages: [UIImage]
@@ -370,9 +377,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     public var body: some View {
         Group {
             if needsPaywall {
-                PaywallView(content: core.paywall, onClose: {
-                    if !core.gate.canScan { close() }
-                })
+                if let paywallPage {
+                    paywallPage { if !core.gate.canScan { close() } }
+                } else {
+                    PaywallView(content: core.paywall, onClose: {
+                        if !core.gate.canScan { close() }
+                    })
+                }
             } else if needsConsent {
                 AIConsentView(
                     appName: core.config.displayName,
@@ -403,6 +414,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         alternateEntries: config.alternateEntries,
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
+                        referenceOpacity: config.referenceOpacity,
+                        levelText: config.levelText,
                         onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },

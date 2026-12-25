@@ -3,13 +3,14 @@ import SwiftData
 import PhotoCore
 import PhotoCoreShared
 
-/// Ich: Rhythmus, Routine, Erinnerungen, Sprache, eigener Stand und die gemeinsamen Einstellungen.
+/// Ich: das eigene Halbjahr als Streifen, darunter schlichte Zeilen. Pflege und Datenschutz haben eigene Seiten.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \HairCheck.date, order: .reverse) private var checks: [HairCheck]
     @Query private var logs: [CareLog]
     @AppStorage(CheckReminder.enabledKey) private var checkReminder = true
@@ -17,102 +18,172 @@ struct ProfileScreen: View {
     @AppStorage(AppLang.key) private var language = ""
     @State private var notificationsBlocked = false
     @State private var deleteFailed = false
+    @State private var path: [Page] = []
+
+    let now: Date
+
+    private enum Page: Hashable { case care, data }
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal, .health]),
-                             onDeleteAllData: deleteAll) {
-                Group {
-                    planSection
-                    routineSection
-                    remindersSection
-                    languageSection
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let plan = planStore.plan { head(plan) }
+                    rows
+                        .padding(.horizontal, Ink.margin)
+                        .padding(.top, 8)
                 }
-                .listRowBackground(Ink.sheet)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .scrollContentBackground(.hidden)
-            .background(Ink.page.ignoresSafeArea())
-            .tint(Ink.text)
-            .navigationTitle(T("tab.profile"))
-            .navigationBarTitleDisplayMode(.inline)
+            .inkPage()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .care: CarePage()
+                case .data: settings
+                }
+            }
         }
+        .tint(Ink.text)
         .task(id: scenePhase) { notificationsBlocked = await Reminders.promise() == .none }
+        .onAppear {
+            switch ScreenshotSupport.profilePage {
+            case "care": path = [.care]
+            case "data": path = [.data]
+            default: break
+            }
+        }
         .alert(T("profile.deleteFailed"), isPresented: $deleteFailed) {
             Button(T("common.ok"), role: .cancel) {}
         }
     }
 
-    @ViewBuilder
-    private var planSection: some View {
-        if let plan = planStore.plan {
-            Section {
-                Picker(T("profile.rhythm"), selection: Binding(
-                    get: { plan.rhythmWeeks },
-                    set: { planStore.plan?.rhythmWeeks = $0 }
-                )) {
-                    ForEach([4, 6, 8], id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
-                }
-                NavigationLink(T("progress.title")) { ProgressPage() }
-                Button(T("profile.redo")) { OnboardingStore.reset() }
-            } header: {
-                Text(T("profile.plan"))
+    // MARK: Halbes Jahr
+
+    private func head(_ plan: HairPlan) -> some View {
+        let half = HalfYear(plan: plan, checks: checks, now: now)
+        let zone = half.zone(preferring: .crown)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("profile.title")).headline()
+                Text(T("profile.sub", half.done, half.dates.count, plan.currentEnd(now: now).dayMonth))
+                    .font(.body).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, Ink.margin)
+            StripBand(images: half.images(zone), zone: zone, height: 120).padding(.top, 14)
         }
     }
 
-    @ViewBuilder
-    private var routineSection: some View {
-        if let plan = planStore.plan {
-            Section {
-                ForEach(plan.routine) { item in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.shownTitle)
-                        Text(item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek))
-                            .font(.subheadline).foregroundStyle(Ink.muted)
+    // MARK: Zeilen
+
+    @ViewBuilder private var rows: some View {
+        VStack(spacing: 0) {
+            if let plan = planStore.plan {
+                Menu {
+                    Picker(T("profile.rhythm"), selection: Binding(
+                        get: { plan.rhythmWeeks },
+                        set: { planStore.plan?.rhythmWeeks = $0 }
+                    )) {
+                        ForEach([4, 6, 8], id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
                     }
-                    .accessibilityElement(children: .combine)
+                } label: {
+                    LinkRow(title: T("profile.rhythm"), value: T("profile.rhythm.weeks", plan.rhythmWeeks), symbol: "chevron.up.chevron.down", line: false)
                 }
-                .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
-                Button(T("profile.routine.reset")) {
-                    planStore.plan?.routine = HairPlan.baseRoutine(hairType: plan.hairType, washes: plan.washesPerWeek,
-                                                                  concern: plan.concern, currentCare: plan.currentCare, sex: plan.sex)
+                .accessibilityIdentifier("profile.rhythm")
+                NavigationLink(value: Page.care) {
+                    LinkRow(title: T("profile.care"), value: T("profile.care.steps", plan.routine.count))
                 }
-            } header: {
-                Text(T("profile.routine"))
-            } footer: {
-                Text(T("profile.routine.footer"))
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("profile.care")
             }
+            reminders
+            ReportRow(value: "PDF")
+            Button {
+                // Mit Abo führt die Zeile zum Verwalten und Kündigen, sonst zur Bezahlseite.
+                if core.purchases.hasAccess { path = [.data] } else { core.isPaywallPresented = true }
+            } label: {
+                LinkRow(title: T("profile.plan"), value: planValue)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("profile.plan")
+            Menu {
+                Picker(T("profile.language"), selection: Binding(get: { language }, set: { AppLang.choose($0) })) {
+                    Text(T("profile.language.system")).tag("")
+                    ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
+                }
+            } label: {
+                LinkRow(title: T("profile.language"),
+                        value: AppLang.codes.contains(language) ? AppLang.nativeName(language) : T("profile.language.system"),
+                        symbol: "chevron.up.chevron.down")
+            }
+            .accessibilityIdentifier("profile.language")
+            Button { OnboardingStore.reset() } label: { LinkRow(title: T("profile.redo")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("profile.redo")
+            NavigationLink(value: Page.data) { LinkRow(title: T("profile.data")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("profile.data")
+            Hairline()
         }
     }
 
-    private var remindersSection: some View {
-        Section {
-            Toggle(T("profile.rem.check"), isOn: $checkReminder)
-                .onChange(of: checkReminder) { _, on in Task { await update(asking: on) } }
-            Toggle(T("profile.rem.care"), isOn: $careReminder)
-                .onChange(of: careReminder) { _, on in Task { await update(asking: on) } }
-            if notificationsBlocked, checkReminder || careReminder {
+    private var planValue: String {
+        if core.purchases.hasAccess { return T("profile.plan.active") }
+        let used = core.gate.freeScans - core.gate.freeScansLeft
+        return T("profile.plan.free", min(max(used, 0), core.gate.freeScans), core.gate.freeScans)
+    }
+
+    @ViewBuilder private var reminders: some View {
+        toggle(T("profile.rem.check"), isOn: $checkReminder)
+            .onChange(of: checkReminder) { _, on in Task { await update(asking: on) } }
+        toggle(T("profile.rem.care"), isOn: $careReminder)
+            .onChange(of: careReminder) { _, on in Task { await update(asking: on) } }
+        if careReminder {
+            Text(T("profile.reminders.footer")).font(.footnote).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 14)
+        }
+        if notificationsBlocked, checkReminder || careReminder {
+            VStack(alignment: .leading, spacing: 0) {
+                Hairline()
                 Text(T("profile.rem.blocked")).font(.subheadline).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
                 Button(T("profile.rem.settings")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
+                .buttonStyle(InkTextButton())
+                .padding(.bottom, 6)
             }
-        } header: {
-            Text(T("profile.reminders"))
-        } footer: {
-            Text(T("profile.reminders.footer"))
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .tint(Ink.muted)
     }
 
-    private var languageSection: some View {
-        Section {
-            Picker(T("profile.language"), selection: Binding(get: { language }, set: { AppLang.choose($0) })) {
-                Text(T("profile.language.system")).tag("")
-                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-            }
-            .accessibilityIdentifier("profile.language")
+    private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
+        VStack(spacing: 0) {
+            Hairline()
+            Toggle(title, isOn: isOn)
+                .font(.body)
+                .foregroundStyle(Ink.text)
+                .tint(Ink.toggle)
+                .padding(.vertical, 8)
+                .frame(minHeight: 51)
         }
+    }
+
+    // MARK: Daten und Datenschutz
+
+    private var settings: some View {
+        CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .privacy, .help, .legal, .health]),
+                         onDeleteAllData: deleteAll) { EmptyView() }
+            .scrollContentBackground(.hidden)
+            .background(Ink.page.ignoresSafeArea())
+            .navigationTitle(T("profile.data"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
     }
 
     /// Erinnerungen neu stellen; beim Einschalten vorher um Erlaubnis fragen.
@@ -149,7 +220,51 @@ struct ProfileScreen: View {
 enum LocalData {
     static func clearSettings(_ defaults: UserDefaults = .standard) {
         // Schlüssel entfernen statt auf „aus“ setzen: Sonst bliebe die Check-Erinnerung nach einem Neubeginn stumm.
-        for key in [CheckReminder.enabledKey, CareReminder.enabledKey] { defaults.removeObject(forKey: key) }
+        for key in [CheckReminder.enabledKey, CareReminder.enabledKey, Welcome.seenKey] { defaults.removeObject(forKey: key) }
+    }
+}
+
+/// Pflege: die Schritte der Routine und der eigene Stand.
+struct CarePage: View {
+    @Environment(PlanStore.self) private var planStore
+
+    var body: some View {
+        List {
+            if let plan = planStore.plan {
+                Section {
+                    ForEach(plan.routine) { item in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.shownTitle)
+                            Text(item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek))
+                                .font(.subheadline).foregroundStyle(Ink.muted)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
+                    Button(T("profile.routine.reset")) {
+                        planStore.plan?.routine = HairPlan.baseRoutine(hairType: plan.hairType, washes: plan.washesPerWeek,
+                                                                      concern: plan.concern, currentCare: plan.currentCare, sex: plan.sex)
+                    }
+                    .fontWeight(.medium)
+                } header: {
+                    Text(T("profile.routine"))
+                } footer: {
+                    Text(T("profile.routine.footer"))
+                }
+                .listRowBackground(Ink.page)
+            }
+            Section {
+                NavigationLink { ProgressPage() } label: { Text(T("progress.title")) }
+            }
+            .listRowBackground(Ink.page)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .foregroundStyle(Ink.text)
+        .background(Ink.page.ignoresSafeArea())
+        .navigationTitle(T("profile.care"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 }
 
@@ -195,7 +310,7 @@ struct ProgressPage: View {
                 }
                 Hairline()
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Ink.margin)
             .padding(.top, 12)
             .padding(.bottom, 32)
         }

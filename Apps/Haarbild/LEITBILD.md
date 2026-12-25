@@ -1,0 +1,35 @@
+# Leitbild Haarbild
+
+## Leitidee: die Naht
+Haarbild legt dieselbe Stelle deines Kopfes aus zwei Zeiten so aneinander, dass man die Antwort sieht. Laufen die Haare über die Naht
+weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
+- Aus zwei Fotos wird die **Naht**: links alt, rechts neu (Einstieg, Kamera, Ergebnis, Vergleich, Detailseite).
+- Aus vielen Fotos wird **ein Streifen je Check**: gleich breit, gleicher Ausschnitt (Heute, Termine, Ich, Bezahlseite). Leere Plätze sind
+  Checks, die es noch nicht gibt.
+- Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
+
+## Farbe
+| | Hell | Dunkel |
+|---|---|---|
+| Seite | `#FFFFFF` | `#0F1013` |
+| Schrift, Knopf | `#17181C` | `#F2F3F5` |
+| Nebentext | `#5C626B` | `#A9AEB7` |
+| Leerer Platz | `#EEF1F5` | `#1B1D22` |
+| Hellblau | `#00A3E0` | `#3DBCEF` |
+
+**Hellblau heißt genau eins: Hier beginnt das neueste Foto.** 3 Punkt breite Kante, im Widget und im App-Symbol ein Haar.
+
+## Maße
+Rand 20, Fuge zwischen Streifen 2, Titel 34 halbfett (Ergebnis 29), Text 17, Knopf 54 hoch und rund. Schrift auf Fotos steht immer auf einem
+dunklen Verlauf. Die Leiste unten hat nur Wörter.
+
+## Bewegung
+Im Ergebnis fährt die Naht einmal hin und her und bleibt in der Mitte stehen. Bei „Bewegung reduzieren“ steht sie still, dazu ein kurzer Hinweis.
+
+## Verbote
+- Hellblau nie als Knopf, Warnung, Lob oder Schmuck.
+- Keine Naht und kein Streifen für Checks, die nicht zählen (nass, anderes Licht, korrigiert).
+- Kein Überblenden, keine Ringe, Kurven, Punkte oder Prozentzahlen für die Haardichte.
+- Keine gezeichneten Haare neben dem Foto. Das Foto selbst ist das Bild.
+- Keine Karten, kein Schatten auf Flächen, kein Orange (liegt zu nah an einer Schwester-App).
+- Kein Versprechen zu Haarwuchs, keine Mittel, keine Diagnose. Gezeichnete Bilder tragen das Wort „Beispiel“.

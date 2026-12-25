@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Zeichen von Haarbild: drei feine, leicht geneigte Striche. Steht im Widget und über dem gewählten Bereich.
+/// Zeichen von Haarbild: drei feine, leicht geneigte Striche. Steht im Widget, im App-Symbol und dort, wo ein Foto fehlt.
 struct HairMark: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()

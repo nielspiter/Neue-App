@@ -16,13 +16,12 @@ struct SheetFrame<Content: View>: View {
                 Spacer(minLength: 0)
                 CloseButton(action: onClose)
             }
-            .padding(.leading, 24)
-            .padding(.trailing, 10)
+            .padding(.horizontal, Ink.margin)
             .padding(.top, 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) { content() }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, Ink.margin)
                     .padding(.top, 24)
                     .padding(.bottom, 24)
             }
@@ -30,7 +29,7 @@ struct SheetFrame<Content: View>: View {
             Button(button, action: onButton)
                 .buttonStyle(InkButton())
                 .disabled(disabled)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Ink.margin)
                 .padding(.vertical, 12)
                 .accessibilityIdentifier("sheet.confirm")
         }
