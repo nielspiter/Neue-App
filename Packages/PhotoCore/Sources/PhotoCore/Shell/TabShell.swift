@@ -197,8 +197,9 @@ public struct TabShell: View {
             VStack(spacing: 3) {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 20, weight: .regular))
+                    .frame(height: TabTitle.symbolHeight)
                     .symbolVariant(isSelected ? .fill : .none)
-                TabTitle(tab.title)
+                TabTitle(tab.title, alongside: tabs.map(\.title))
                     .font(theme.font(.caption2, weight: isSelected ? .semibold : .regular))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -222,8 +223,9 @@ public struct TabShell: View {
             VStack(spacing: 4) {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
+                    .frame(height: TabTitle.symbolHeight)
                     .symbolVariant(isSelected ? .fill : .none)
-                TabTitle(tab.title)
+                TabTitle(tab.title, alongside: tabs.map(\.title))
                     .font(.system(.caption2, design: theme.fontDesign, weight: .medium))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -259,8 +261,9 @@ public struct TabShell: View {
                             VStack(spacing: 2) {
                                 Image(systemName: tab.systemImage)
                                     .font(.system(size: 17, weight: .semibold))
+                                    .frame(height: TabTitle.symbolHeight)
                                     .symbolVariant(isSelected ? .fill : .none)
-                                TabTitle(tab.title)
+                                TabTitle(tab.title, alongside: tabs.map(\.title))
                                     .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                     .lineLimit(2)
                                     .multilineTextAlignment(.center)
@@ -390,7 +393,8 @@ public struct TabShell: View {
                                 .frame(width: 26, height: 3)
                             Image(systemName: tab.systemImage)
                                 .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
-                            TabTitle(tab.title)
+                                .frame(height: TabTitle.symbolHeight)
+                            TabTitle(tab.title, alongside: tabs.map(\.title))
                                 .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
@@ -525,11 +529,28 @@ public extension View {
 struct TabTitle: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let text: String
+    /// Beschriftungen aller Reiter der Leiste (leer = keine Abstimmung).
+    let all: [String]
 
-    init(_ text: String) { self.text = text }
+    /// Feste Höhe der Zeichen über den Wörtern: SF-Symbole sind verschieden hoch, die Wörter stehen trotzdem auf einer Linie.
+    static let symbolHeight: CGFloat = 25
+
+    /// `alongside`: Bricht eines dieser Wörter in zwei Zeilen um, halten alle Reiter so viel Platz frei. So beginnen
+    /// auch kurze und lange Wörter (z. B. Französisch, Polnisch) auf derselben Höhe.
+    init(_ text: String, alongside all: [String] = []) {
+        self.text = text
+        self.all = all
+    }
 
     var body: some View {
-        if TabTitle.isShown(at: dynamicTypeSize) { Text(text) }
+        if TabTitle.isShown(at: dynamicTypeSize) {
+            ZStack(alignment: .top) {
+                ForEach(all.indices, id: \.self) { index in
+                    Text(all[index]).fontWeight(.semibold).hidden()
+                }
+                Text(text)
+            }
+        }
     }
 
     static func isShown(at size: DynamicTypeSize) -> Bool { !size.isAccessibilitySize }
