@@ -431,8 +431,8 @@ struct WatchDetailView: View {
         case "preis": showManual = true
         case "kauf": showBought = true
         case "wunsch":
+            // Seite und Eingabefenster zusammen: Das Foto entsteht, sobald sich nichts mehr bewegt.
             tippeWunsch()
-            try? await Task.sleep(for: .milliseconds(1500))
             wartetAufsFoto = false
         default: break
         }
