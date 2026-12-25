@@ -416,12 +416,12 @@
   "en": "Standard"
  },
  "map.kind.hybrid": {
-  "de": "Hybrid",
-  "en": "Hybrid"
+  "de": "Luftbild mit Namen",
+  "en": "Aerial with names"
  },
  "map.kind.imagery": {
-  "de": "Satellit",
-  "en": "Satellite"
+  "de": "Luftbild",
+  "en": "Aerial"
  },
  "map.layers": {
   "de": "Ebenen",
@@ -1607,33 +1607,25 @@
   "de": "Aussehen und Sprache",
   "en": "Appearance and language"
  },
- "me.sittings.none": {
-  "de": "Noch kein Ansitz im Jagdjahr",
-  "en": "No sittings yet this season"
+ "me.wins.title": {
+  "de": "Wind bei deinen Erfolgen",
+  "en": "Wind on your successful days"
  },
- "me.sittings.one": {
-  "de": "1 Ansitz im Jagdjahr",
-  "en": "1 sitting this season"
+ "me.wins.dot": {
+  "de": "Erfolg",
+  "en": "Success"
  },
- "me.sittings.many": {
-  "de": "%d Ansitze im Jagdjahr",
-  "en": "%d sittings this season"
+ "me.wins.none": {
+  "de": "noch kein Erfolg mit Wind",
+  "en": "no success with wind yet"
  },
- "me.unit.hectares": {
-  "de": "Hektar",
-  "en": "hectares"
+ "me.wins.empty": {
+  "de": "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht hier bei diesem Sitz ein Punkt.",
+  "en": "Still empty: once you log a harvest with a stand and wind, a dot appears at that stand."
  },
- "me.unit.seat": {
-  "de": "Sitz",
-  "en": "stand"
- },
- "me.unit.seats": {
-  "de": "Sitze",
-  "en": "stands"
- },
- "me.unit.harvest": {
-  "de": "Stück Strecke",
-  "en": "harvested"
+ "me.wins.noWind": {
+  "de": "Ohne Windangabe: %d",
+  "en": "Without wind noted: %d"
  },
  "pay.perYear": {
   "de": "pro Jahr",

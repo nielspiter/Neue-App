@@ -180,6 +180,12 @@ enum WeightInput {
     }
 }
 
+/// An so vielen Tagen gab es an einem Sitz Erfolg bei Wind aus dieser Richtung.
+struct WindWin: Equatable {
+    var wind: WindDir
+    var days: Int
+}
+
 /// Auswertungen ohne Datenbank (testbar).
 enum Tally {
     struct Line: Identifiable, Equatable {
@@ -214,6 +220,18 @@ enum Tally {
         }
         out.append("\(T("csv.total"));;;\(lines.map(\.count).reduce(0, +))")
         return out.joined(separator: "\n")
+    }
+
+    /// Bei welchem Wind es an einem Sitz Erfolg gab, der häufigste zuerst. Gezählt werden Tage, nicht Stück: Kitz und Ricke am selben Abend sind ein Erfolg.
+    /// Nur eigene Einträge mit Sitz und Wind; nichts wird geschätzt.
+    static func wins(_ entries: [(seat: UUID?, wind: WindDir?, date: Date)], at seat: UUID, calendar: Calendar = .current) -> [WindWin] {
+        var days: [WindDir: Set<Date>] = [:]
+        for entry in entries where entry.seat == seat {
+            if let wind = entry.wind { days[wind, default: []].insert(calendar.startOfDay(for: entry.date)) }
+        }
+        // Reihenfolge der Windrose bei gleicher Zahl.
+        let order = WindDir.allCases.compactMap { wind in days[wind].map { WindWin(wind: wind, days: $0.count) } }
+        return order.enumerated().sorted { ($1.element.days, $0.offset) < ($0.element.days, $1.offset) }.map(\.element)
     }
 
     /// Stück je Einrichtung (für die Wärmekarte der Sitze).

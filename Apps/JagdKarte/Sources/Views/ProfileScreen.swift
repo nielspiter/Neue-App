@@ -4,7 +4,7 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“: das eigene Revier als Ausschnitt; an jedem Sitz steht, wie oft man dieses Jagdjahr dort saß. Darunter drei Zahlen und drei Einstellungen.
+/// Profil „Ich“: das eigene Revier als Ausschnitt; an jedem Sitz steht, bei welchem Wind es dort Erfolg gab. Darunter drei Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     /// Unterseiten.
@@ -13,7 +13,6 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
-    @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query private var facilities: [Facility]
@@ -60,7 +59,6 @@ struct ProfileScreen: View {
                 if ScreenshotSupport.open == "about", path.isEmpty { path = [.about] }
                 if ScreenshotSupport.open == "data", path.isEmpty { path = [.data] }
             }
-            .onChange(of: facilities.count, initial: true) { _, _ in showSampleSittings() }
         }
         .tint(AppRecipe.ink)
         .manageSubscriptionsSheet(isPresented: $manage)
@@ -110,37 +108,61 @@ struct ProfileScreen: View {
 
     private func ground(_ r: Revier) -> some View {
         let seats = facilities.filter { $0.revierID == r.id && $0.kind.isSeat }
-        let year = HuntingYear.range(startYear: HuntingYear.startYear(of: ScreenshotSupport.now))
-        let pieces = harvests.filter { $0.revierID == r.id && year.contains($0.date) }.count
-        // Beendete Ansitze dieses Jagdjahres, auch an Sitzen, die es nicht mehr gibt.
         let ids = Set(seats.map(\.id))
-        let sat = sittings.finished.filter { year.contains($0.start) && ($0.revierID == r.id || ids.contains($0.seatID)) }
-        let tallies: [Int] = seats.map { seat in sat.filter { $0.seatID == seat.id }.count }
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        let here = harvests.filter { entry in entry.facilityID.map { ids.contains($0) } ?? false }
+        let entries = here.map { (seat: $0.facilityID, wind: $0.wind, date: $0.date) }
+        let wins: [[WindWin]] = seats.map { Tally.wins(entries, at: $0.id) }
         return VStack(alignment: .leading, spacing: 0) {
             nameMenu(r)
-            Button { focus.logPart = .sittings; open(r, "log") } label: {
-                VStack(spacing: 8) {
-                    RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, tallies: tallies)
-                        .frame(width: 280, height: 276)
-                    Text(Self.sittingLine(sat.count)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+            Button { focus.logPart = .harvests; open(r, "log") } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, wins: wins)
+                        .aspectRatio(326.0 / 322.0, contentMode: .fit)
+                        .frame(maxWidth: 326)
+                        .frame(maxWidth: .infinity)
+                    winWords(seats, wins, withoutWind: here.filter { $0.wind == nil }.count)
                 }
-                .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken(seats, sat))
+            .accessibilityLabel(spoken(seats, wins))
             .accessibilityAddTraits(.isButton)
-            MapCredit().padding(.top, 4)
-            layout {
-                figure(r.hectares.whole, T("me.unit.hectares")) { open(r, "map") }
-                figure("\(seats.count)", T(seats.count == 1 ? "me.unit.seat" : "me.unit.seats")) { open(r, "sit") }
-                figure("\(pieces)", T("me.unit.harvest")) { focus.logPart = .harvests; open(r, "log") }
+            MapCredit().padding(.top, 8)
+        }
+    }
+
+    /// Unter dem Revier: was die Punkte heißen. Ohne Erfolg mit Wind steht ehrlich da, dass noch nichts zu sehen ist.
+    @ViewBuilder private func winWords(_ seats: [Facility], _ wins: [[WindWin]], withoutWind: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("me.wins.title")).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+            if wins.allSatisfy(\.isEmpty) {
+                Text(T("me.wins.empty")).jk(15).foregroundStyle(AppRecipe.caption)
+            } else {
+                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 18))
+                layout {
+                    legend(T("me.wins.dot")) { Circle().fill(AppRecipe.ink).frame(width: 11, height: 11) }
+                    legend(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
+                }
+                // Bei sehr großer Schrift ist der Kranz klein: Dann steht jeder Sitz auch in Worten da.
+                if big {
+                    ForEach(Array(seats.enumerated()), id: \.element.id) { item in
+                        Text(item.element.name + ": " + Self.winLine(wins[item.offset])).jk(17).foregroundStyle(AppRecipe.ink)
+                    }
+                }
             }
-            .padding(.top, 10)
+            if withoutWind > 0 { Text(T("me.wins.noWind", withoutWind)).jk(13).foregroundStyle(AppRecipe.muted) }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func legend<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(spacing: 7) {
+            mark()
+            Text(text).jk(15).foregroundStyle(AppRecipe.caption)
         }
     }
 
@@ -159,49 +181,22 @@ struct ProfileScreen: View {
         }
     }
 
-    /// „10 Ansitze im Jagdjahr“
-    static func sittingLine(_ count: Int) -> String {
-        count == 0 ? T("me.sittings.none") : count == 1 ? T("me.sittings.one") : T("me.sittings.many", count)
+    /// „W 2, S 1“ oder „noch kein Erfolg“
+    static func winLine(_ wins: [WindWin]) -> String {
+        wins.isEmpty ? T("me.wins.none") : wins.map { "\($0.wind.title)\u{00A0}\($0.days)" }.joined(separator: ", ")
     }
 
-    /// Vorgelesen: die Summe, dann jeder Sitz mit seiner Zahl.
-    private func spoken(_ seats: [Facility], _ sat: [Sitting]) -> String {
-        let each = seats.map { seat in "\(seat.name) \(sat.filter { $0.seatID == seat.id }.count)" }
-        return ([Self.sittingLine(sat.count)] + each).joined(separator: ", ")
-    }
-
-    /// Nur für das Foto dieser Seite: beendete Ansitze an den Beispiel-Sitzen. Gespeichert wird dabei nichts.
-    private func showSampleSittings() {
-        guard ScreenshotSupport.isShot, ScreenshotSupport.startTab == "me", sittings.finished.isEmpty else { return }
-        let plan: [(String, Int)] = [("demo.oak", 5), ("demo.thicket", 3), ("demo.stream", 2)]
-        var days = 30
-        for (key, count) in plan {
-            guard let seat = facilities.first(where: { $0.name == T(key) }) else { continue }
-            for _ in 0..<count {
-                let start = ScreenshotSupport.now.addingTimeInterval(-Double(days) * 86_400)
-                days -= 2
-                sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: start)
-                sittings.finish(at: start.addingTimeInterval(110 * 60))
-            }
+    /// Vorgelesen: jeder Sitz mit seinen Winden, ausgeschrieben.
+    private func spoken(_ seats: [Facility], _ wins: [[WindWin]]) -> String {
+        let each = zip(seats, wins).map { seat, wins -> String in
+            seat.name + ": " + (wins.isEmpty ? T("me.wins.none") : wins.map { "\($0.wind.longTitle) \($0.days)" }.joined(separator: ", "))
         }
+        return ([T("me.wins.title")] + each).joined(separator: ". ")
     }
 
     private func open(_ r: Revier, _ tab: String) {
         revierRaw = r.id.uuidString
         focus.tab = tab
-    }
-
-    private func figure(_ value: String, _ unit: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value).jk(30, .light).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
-                Text(unit).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Zeilen

@@ -36,6 +36,11 @@ struct PlacePicker: View {
     @State private var center: Coord?
     /// Sichtbare Höhe in Grad: erst ab etwa 5 km Ausschnitt lässt sich ein Ort übernehmen (keine Mitte einer Landkarte).
     @State private var span: Double = 1
+    /// Kartenart der Hauptkarte, hier mit einem Tipp gegen das Luftbild zu tauschen. Gilt nur für diese Auswahl.
+    @AppStorage("map.kind") private var mainKind = MapKind.standard.rawValue
+    @State private var ownKind: MapKind?
+
+    private var kind: MapKind { ownKind ?? MapKind(rawValue: mainKind) ?? .standard }
 
     var body: some View {
         NavigationStack {
@@ -47,7 +52,7 @@ struct PlacePicker: View {
                     ForEach(reviere) { r in
                         if r.boundary.count >= 3 {
                             MapPolyline(coordinates: (r.boundary + [r.boundary[0]]).map(\.clCoordinate))
-                                .stroke(AppRecipe.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                                .stroke(kind == .standard ? AppRecipe.ink : .white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                         }
                     }
                     ForEach(facilities.filter(\.kind.isSeat)) { f in
@@ -56,12 +61,13 @@ struct PlacePicker: View {
                         }
                     }
                 }
-                .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
+                .mapStyle(kind.style(relief: false))
                 .onMapCameraChange(frequency: .continuous) { ctx in
                     center = Coord(ctx.camera.centerCoordinate)
                     span = ctx.region.span.latitudeDelta
                 }
                 .overlay { Crosshair().allowsHitTesting(false) }
+                .overlay(alignment: .topLeading) { aerialButton }
                 JKLine()
                 VStack(spacing: PremiumMetrics.tight) {
                     Text(T(span < 0.05 ? "place.hint" : "place.zoom")).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
@@ -87,5 +93,21 @@ struct PlacePicker: View {
                 }
             }
         }
+    }
+
+    /// Auf dem Luftbild sieht man Waldkanten, Schneisen und einzelne Bäume: Das hilft, die Stelle zu treffen.
+    private var aerialButton: some View {
+        let isAerial = kind != .standard
+        return Button { Haptics.tick(); ownKind = isAerial ? .standard : .hybrid } label: {
+            Label(T(isAerial ? "tab.map" : "map.kind.imagery"), systemImage: isAerial ? "map" : "mountain.2")
+                .jk(15, .semibold).foregroundStyle(AppRecipe.ink)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .jkFloat(Capsule())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(12)
     }
 }

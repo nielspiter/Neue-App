@@ -261,9 +261,9 @@ struct MapCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte. Der empfohlene Sitz trägt Hochsitz, Haken und schwarzen Ring; alle anderen nur ihr Urteil als Zeichen,
-/// einen kurzen Pfeil für den Zug des Geruchs und den Namen; was sich heute noch ändert, erst aus der Nähe. Andere Einrichtungen sind ein kleiner Ring,
-/// bei sehr großer Schrift eine Scheibe mit ihrem Zeichen. Die Tippfläche ist größer als das Zeichen (Handschuhe).
+/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils, Namen und eine Zeile dazu; der empfohlene
+/// dazu Hochsitz, Haken und schwarzen Ring. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
+/// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
     let wind: WindDir?
@@ -271,14 +271,12 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
-    /// Nah genug für die zweite Zeile und die Namen der anderen Einrichtungen.
-    var isNear = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
     var plume: ScentPlumeView?
-    /// Alle anderen Sitze: nur wohin der Geruch zieht, `nil` = kein Pfeil.
-    var drift: CGVector?
+    /// So weit rückt das Zeichen zur Seite, wenn es sonst auf einem Nachbarn läge.
+    var shift = CGPoint.zero
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
@@ -290,7 +288,7 @@ struct FacilityPin: View {
 
     /// Halber Durchmesser mit Ring oder Rand.
     static func radius(isSeat: Bool, isChosen: Bool, hasFit: Bool, large: Bool) -> CGFloat {
-        guard isSeat else { return large ? 16 : 6.5 }
+        guard isSeat else { return large ? 16 : 11 }
         return disc(isChosen: isChosen, hasFit: hasFit, large: large) + (isChosen ? 6 : 2)
     }
 
@@ -306,12 +304,12 @@ struct FacilityPin: View {
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isNear: Bool, large: Bool) -> [Line] {
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
-        // Kirrung, Suhle und Kamera heißen erst aus der Nähe: Von weitem zählen nur die Sitze.
-        guard f.kind.isSeat else { return !isNear ? [] : [Line(text: f.name, size: large ? 18 : 11.5)] }
+        // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas leiser als die Sitze.
+        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5, isNote: !large)] }
         var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
-        if !isChosen, !large, isNear, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
@@ -335,14 +333,13 @@ struct FacilityPin: View {
         let disc = Self.disc(isChosen: isChosen, hasFit: fit != .unknown, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
-            if !isSeat, large {
-                // Findet der Name keinen Platz, sagt das Zeichen, was hier steht.
-                Image(systemName: facility.kind.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(AppRecipe.ink)
-                    .frame(width: 30, height: 30)
+            if !isSeat {
+                // Nie ein stummer Punkt: Findet der Name keinen Platz, sagt das Zeichen, was hier steht.
+                let side: CGFloat = large ? 30 : 21
+                Image(systemName: facility.kind.symbol).font(.system(size: large ? 14 : 10, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                    .frame(width: side, height: side)
                     .background(AppRecipe.page, in: Circle())
-                    .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2))
-            } else if !isSeat {
-                Circle().fill(AppRecipe.page).overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: 2)).frame(width: 13, height: 13)
+                    .overlay(Circle().strokeBorder(AppRecipe.ink, lineWidth: large ? 2 : 1.5))
             } else if isChosen || fit == .unknown {
                 SeatPin(fit: fit, radius: disc, markLeads: SeatPin.markLeads(wind), isChosen: isChosen)
             } else {
@@ -352,17 +349,15 @@ struct FacilityPin: View {
         }
         .frame(width: touch, height: touch)
         .contentShape(Circle())
-        .background {
-            plume
-            if let drift { DriftArrow(reach: drift, start: Self.radius(isSeat: isSeat, isChosen: false, hasFit: fit != .unknown, large: large), color: AppRecipe.flagColor(fit)) }
-        }
+        .background { plume }
         .overlay { if let name { caption(name, large) } }
+        .offset(x: shift.x, y: shift.y)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(isSeat, fit))
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isNear: isNear, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -392,6 +387,8 @@ struct ScentPlumeView: View {
     let reach: CGVector
     let color: Color
     let threadColor: Color
+    /// Deckkraft: Neben dem gewählten Sitz treten die übrigen Fahnen etwas zurück.
+    var strength = 1.0
 
     /// Kürzer ist nichts zu erkennen. Ganz nah wäre die Zeichnung größer als nötig, dann zeigt sie nur die ersten 900 Punkte.
     static let shortest: CGFloat = 6
@@ -432,6 +429,7 @@ struct ScentPlumeView: View {
                 .stroke(threadColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
             }
         }
+        .opacity(strength)
         .frame(width: size.width, height: size.height)
         .offset(x: reach.dx / 2, y: reach.dy / 2)
         .fixedSize()
@@ -440,51 +438,27 @@ struct ScentPlumeView: View {
     }
 }
 
-/// Kurzer Pfeil statt der Fahne an jedem Sitz, von dem gerade nicht die Rede ist: Er zeigt, wohin der Geruch zieht, und verdeckt nichts.
-struct DriftArrow: View {
-    /// Richtung auf dem Bildschirm; die Länge zählt nicht.
-    let reach: CGVector
-    /// Rand des Zeichens, vom Mittelpunkt aus.
-    let start: CGFloat
-    let color: Color
+/// Platz für die Fahnen bei dicht stehenden Sitzen.
+enum PlumeRoom {
+    /// Kürzer wird keine Fahne: So weit schaut sie über den Rand ihres Zeichens hinaus.
+    static let least: CGFloat = 16
 
-    static let gap: CGFloat = 5
-    static let length: CGFloat = 15
-
-    /// So weit reicht der Pfeil vom Sitz aus: Dort steht kein Name.
-    static func reach(_ direction: CGVector, from start: CGFloat) -> CGVector {
-        let whole = max(hypot(direction.dx, direction.dy), 0.1), far = start + gap + length + 3
-        return CGVector(dx: direction.dx / whole * far, dy: direction.dy / whole * far)
-    }
-
-    var body: some View {
-        let line = Line(angle: atan2(reach.dy, reach.dx), start: start + Self.gap, end: start + Self.gap + Self.length)
-        ZStack {
-            line.stroke(AppRecipe.page, style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round))
-            line.stroke(color, style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
+    /// Die Fahne eines Sitzes, gekürzt vor dem ersten Zeichen, das sie sonst verdecken würde. Richtung und Farbe bleiben.
+    /// `start`: Rand des eigenen Zeichens, vom Mittelpunkt aus.
+    static func trimmed(_ reach: CGVector, from seat: CGPoint, start: CGFloat, others: [(point: CGPoint, radius: CGFloat)]) -> CGVector {
+        let whole = hypot(reach.dx, reach.dy)
+        guard whole > 0.1 else { return reach }
+        let ux = reach.dx / whole, uy = reach.dy / whole
+        let slope = CGFloat(tan(ScentFlag.halfAngle * .pi / 180))
+        var length = whole
+        for other in others {
+            let dx = other.point.x - seat.x, dy = other.point.y - seat.y
+            let along = dx * ux + dy * uy, across = abs(dx * uy - dy * ux)
+            guard along > 0, across < along * slope + other.radius + 3 else { continue }
+            length = min(length, along - other.radius - 4)
         }
-        .frame(width: 2, height: 2)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private struct Line: Shape {
-        let angle: CGFloat
-        let start: CGFloat
-        let end: CGFloat
-
-        func path(in rect: CGRect) -> Path {
-            func point(_ length: CGFloat, _ turn: CGFloat, from p: CGPoint) -> CGPoint {
-                CGPoint(x: p.x + length * cos(angle + turn), y: p.y + length * sin(angle + turn))
-            }
-            let mid = CGPoint(x: rect.midX, y: rect.midY)
-            let tip = point(end, 0, from: mid)
-            var path = Path()
-            path.move(to: point(start, 0, from: mid))
-            path.addLine(to: tip)
-            path.addLines([point(-7, 0.73, from: tip), tip, point(-7, -0.73, from: tip)])
-            return path
-        }
+        length = max(length, min(whole, start + least))
+        return CGVector(dx: ux * length, dy: uy * length)
     }
 }
 
@@ -567,13 +541,22 @@ enum NameLayout {
             return plumes.contains { covers($0, box) } || borders.contains { crosses($0, box) }
         }.map(\.id))
         guard !tight.isEmpty else { return full.mapValues { Spot(offset: $0) } }
-        let second = items.map { item -> Item in
-            var item = item
-            if tight.contains(item.id) { item.size = short[item.id] ?? item.size }
-            return item
+        func shortened(_ ids: Set<UUID>) -> [UUID: Spot] {
+            let smaller = items.map { item -> Item in
+                var item = item
+                if ids.contains(item.id) { item.size = short[item.id] ?? item.size }
+                return item
+            }
+            let placed = place(smaller, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
+            return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: ids.contains($0.key))) })
         }
-        let placed = place(second, in: bounds, avoiding: borders, plumes: plumes, strict: strict)
-        return Dictionary(uniqueKeysWithValues: placed.map { ($0.key, Spot(offset: $0.value, isShort: tight.contains($0.key))) })
+        let some = shortened(tight)
+        // Stehen die Sitze so dicht, dass einer ohne Namen bliebe, zählen die Namen mehr als die Zeilen darunter.
+        let seats = items.filter(\.isSeat).map(\.id)
+        guard seats.contains(where: { some[$0] == nil }) else { return some }
+        let all = shortened(Set(items.map(\.id)))
+        func named(_ spots: [UUID: Spot]) -> Int { seats.filter { spots[$0] != nil }.count }
+        return named(all) > named(some) ? all : some
     }
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
@@ -588,9 +571,11 @@ enum NameLayout {
         for item in named.filter(\.isSeat) + named.filter({ !$0.isSeat }) {
             let down = item.radius + 5 + item.size.height / 2
             let side = max(item.size.width / 2 - item.radius, 0)
+            let beside = item.radius + 8 + item.size.width / 2, half = item.size.height / 2
             let tries = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
                          CGPoint(x: side, y: down), CGPoint(x: 0, y: -down - 4), CGPoint(x: -side, y: -down - 4), CGPoint(x: side, y: -down - 4),
-                         CGPoint(x: -item.radius - 8 - item.size.width / 2, y: 0), CGPoint(x: item.radius + 8 + item.size.width / 2, y: 0)]
+                         CGPoint(x: -beside, y: 0), CGPoint(x: beside, y: 0), CGPoint(x: -beside, y: half), CGPoint(x: beside, y: half),
+                         CGPoint(x: -beside, y: -half), CGPoint(x: beside, y: -half)]
             func box(_ offset: CGPoint) -> CGRect {
                 CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
                        width: item.size.width, height: item.size.height)

@@ -20,12 +20,13 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 | Leitbild | Jagdgefährte (DACH), Abgleich onX Hunt, Gegner Waidly (`LEITBILD.md`); Entwürfe `entwuerfe/`, Seite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT |
 
 ## Eigener Nutzen (Apple 4.3)
-- **„Beste Wahl heute“:** Karte mit der Geruchsfahne am empfohlenen Sitz und einem kurzen Pfeil (Zug des Geruchs) an den übrigen, darunter genau eine Empfehlung und das maßstäbliche Band des
-  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, die übrigen ihr Zeichen und den Namen; erst aus der Nähe (etwa 1 km) steht eine Zeile in derselben
-  Richtung wie das Zeichen darunter und die anderen Einrichtungen tragen ihren Namen: beim Haken „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet).
+- **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz in der Farbe seines Urteils, darunter genau eine Empfehlung und das maßstäbliche Band des
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht eine Zeile in derselben Richtung wie das Zeichen: beim Haken
+  „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet). Kirrung, Suhle und Co. tragen Zeichen und Namen.
+  Dicht stehende Sitze: Zeichen rücken höchstens 16 Punkte zur Seite, eine Fahne endet vor dem nächsten Zeichen (`PlumeRoom`), Namen gehen vor Zeilen.
   Unter dem Lichtband steht der Wind nur dort, wo er dreht.
   „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, darüber der eigene Moos- bzw. Waldton (`MapTone`);
-  außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler. Hybrid und Satellit bleiben wählbar.
+  außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler. Luftbild mit und ohne Namen bleiben wählbar (auch beim Wählen einer Stelle, mit einem Tipp), beides Apple-Karten.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
@@ -36,7 +37,8 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
   Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.
-- **Ich:** das Revier als Ausschnitt, an jedem Sitz die Zahl der Ansitze in diesem Jagdjahr.
+- **Ich:** das Revier als Ausschnitt, an jedem Sitz ein Kranz mit den guten Winden und einem Punkt je Wind, bei dem es dort Erfolg gab (`Tally.wins`: Tage aus
+  eigenen Einträgen mit Sitz und Wind, alle Jahre). Ohne Einträge steht dort, dass noch nichts da ist; Einträge ohne Wind werden gezählt genannt.
 - **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
   als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.
 - **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und, wo Platz ist, ihren Namen.

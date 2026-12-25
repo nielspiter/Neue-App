@@ -230,8 +230,7 @@ struct MapScreen: View {
     private var map: some View {
         MapReader { proxy in
             let chosen = best?.id, day = timeline.starting(at: hour)
-            let reach = plumeReach(proxy)
-            let names = nameSpots(proxy, chosen: chosen, day: day, plumes: reach)
+            let drawn = marks(proxy, chosen: chosen, day: day)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
                 // Der eigene Ton der Karte: am Tag Moosgrün, nachts Waldgrün statt Apples Petrol. Unter den Namen, damit sie klar bleiben.
@@ -268,7 +267,7 @@ struct MapScreen: View {
                     ForEach(facilities) { f in
                         Annotation(f.name, coordinate: f.coord.clCoordinate) {
                             Button { focus.seatID = f.id } label: {
-                                pin(f, day: day, isChosen: f.id == chosen, name: names[f.id], reach: reach[f.id])
+                                pin(f, day: day, chosen: chosen, marks: drawn)
                             }
                             .buttonStyle(.plain)
                             .allowsHitTesting(!drawing && moving == nil)
@@ -406,51 +405,66 @@ struct MapScreen: View {
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
 
-    /// Nur der Sitz, von dem unten die Rede ist, trägt die ganze Fahne; die anderen einen kurzen Pfeil.
-    private func pin(_ f: Facility, day: WindTimeline, isChosen: Bool, name: NameLayout.Spot?, reach: CGVector?) -> FacilityPin {
-        let plume: ScentPlumeView? = isChosen ? reach.map { plumeView(f, $0) } : nil
-        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: isChosen, isNear: near, name: name,
-                           plume: plume, drift: isChosen ? nil : reach)
+    /// Was die Karte für die Zeichen ausrechnet: Namen, Fahnen und kleine Verschiebungen dicht stehender Zeichen.
+    private struct Marks {
+        var names: [UUID: NameLayout.Spot] = [:]
+        var plumes: [UUID: CGVector] = [:]
+        var shifts: [UUID: CGPoint] = [:]
     }
 
-    private func plumeView(_ f: Facility, _ reach: CGVector) -> ScentPlumeView {
-        let color = scentColor(f, slot?.direction)
-        return ScentPlumeView(reach: reach, color: color, threadColor: kind == .standard ? color.opacity(0.85) : .white.opacity(0.9))
+    /// Jeder Sitz trägt seine Fahne; der, von dem unten die Rede ist, die kräftigste und den Ring.
+    private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
+        let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, name: marks.names[f.id],
+                           plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
-    /// Wie weit und wohin die Fahne jedes Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
-    private func plumeReach(_ proxy: MapProxy) -> [UUID: CGVector] {
-        guard let slot, showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return [:] }
-        let meters = ScentFlag.length(slot.strength) * max(growth, 0.05)
-        var result: [UUID: CGVector] = [:]
-        for f in facilities where f.kind.isSeat {
-            let tip = f.coord.offset(meters: meters, bearing: slot.direction.scentDegrees)
-            guard let from = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)),
-                  let to = proxy.convert(tip.clCoordinate, to: .named(Self.space)) else { continue }
-            result[f.id] = ScentPlumeView.capped(CGVector(dx: to.x - from.x, dy: to.y - from.y))
-        }
-        return result
+    private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
+        let color = scentColor(f, slot?.direction), isDrawn = kind == .standard
+        // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter.
+        return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? 0.8 : 1)
     }
 
-    /// Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
-    private func nameSpots(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline, plumes: [UUID: CGVector]) -> [UUID: NameLayout.Spot] {
-        guard showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return [:] }
-        var short: [UUID: CGSize] = [:], flags: [[CGPoint]] = []
-        // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
-        let grown = max(growth, 0.05)
-        let items = facilities.compactMap { f -> NameLayout.Item? in
-            guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { return nil }
+    /// Wie weit und wohin die Fahne eines Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
+    private func plumeReach(_ f: Facility, from: CGPoint, _ proxy: MapProxy) -> CGVector? {
+        guard let slot else { return nil }
+        let tip = f.coord.offset(meters: ScentFlag.length(slot.strength), bearing: slot.direction.scentDegrees)
+        guard let to = proxy.convert(tip.clCoordinate, to: .named(Self.space)) else { return nil }
+        return ScentPlumeView.capped(CGVector(dx: to.x - from.x, dy: to.y - from.y))
+    }
+
+    /// Fahnen und Beschriftungen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Hat ein Name keinen Platz, bleibt das Zeichen antippbar.
+    private func marks(_ proxy: MapProxy, chosen: UUID?, day: WindTimeline) -> Marks {
+        guard showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return Marks() }
+        var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
+        // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz.
+        for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
+            guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isNear: near, large: big)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
-            let radius = FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big)
-            if let r = plumes[f.id] {
-                let whole = isChosen ? CGVector(dx: r.dx / grown, dy: r.dy / grown) : DriftArrow.reach(r, from: radius)
-                flags.append(ScentPlumeView.outline(at: p, reach: whole))
+            if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
+            items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
+                                         radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big),
+                                         size: FacilityPin.size(lines)))
+        }
+        let points = SpotLayout.nudged(items.map(\.point), radii: items.map(\.radius), fixed: items.firstIndex { $0.id == chosen })
+        for i in items.indices {
+            result.shifts[items[i].id] = CGPoint(x: points[i].x - items[i].point.x, y: points[i].y - items[i].point.y)
+            items[i].point = points[i]
+        }
+        var flags: [[CGPoint]] = []
+        for item in items {
+            guard var reach = reaches[item.id] else { continue }
+            if item.id != chosen {
+                let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
+                reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
             }
-            return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: radius,
-                                   size: FacilityPin.size(lines))
+            // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
+            flags.append(ScentPlumeView.outline(at: item.point, reach: reach))
+            let grown = max(growth, 0.05)
+            result.plumes[item.id] = ScentPlumeView.capped(CGVector(dx: reach.dx * grown, dy: reach.dy * grown))
         }
         let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
@@ -459,7 +473,8 @@ struct MapScreen: View {
         let top = headBottom + (big ? 30 : 0)
         let open = CGRect(x: 8, y: top, width: mapSize.width - 16, height: max(mapSize.height - top - mapBottom - (big ? 44 : 0), 1))
         // Bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
-        return NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+        result.names = NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+        return result
     }
 
     // MARK: Kopf

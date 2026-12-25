@@ -1167,25 +1167,62 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertTrue(SeatText.atPresent(.borderline, slot: slots[1]).hasPrefix(SeatText.hour(four)))
     }
 
-    /// Von weitem nur die Namen der Sitze; ein Zeichen ohne Namen hält nur seinen eigenen Platz frei.
+    /// Jeder Sitz trägt Namen und Zeile, Kirrung und Suhle ihren Namen; beim gewählten Sitz steht der Rest im Blatt.
     @MainActor
-    func testFewerNamesFromAfar() {
+    func testEveryPlaceIsNamed() {
         let place = Coord(lat: 50.5, lon: 9.2)
         let seat = Facility(name: "Bachsitz", kind: .highSeat, at: place, goodWinds: [.w], revierID: nil)
         let bait = Facility(name: "Kirrung", kind: .bait, at: place, goodWinds: [], revierID: nil)
         let outlook = SeatOutlook(fit: .borderline)
-        func count(_ f: Facility, near: Bool) -> Int {
-            FacilityPin.lines(f, outlook: outlook, wind: .sw, isChosen: false, isNear: near, large: false).count
+        func lines(_ f: Facility, chosen: Bool = false, large: Bool = false) -> [String] {
+            FacilityPin.lines(f, outlook: outlook, wind: .sw, isChosen: chosen, large: large).map(\.text)
         }
-        XCTAssertEqual(count(seat, near: false), 1)
-        XCTAssertEqual(count(seat, near: true), 2)
-        XCTAssertEqual(count(bait, near: false), 0)
-        XCTAssertEqual(count(bait, near: true), 1)
+        XCTAssertEqual(lines(seat), ["Bachsitz", SeatText.mapLine(outlook, good: [.w], wind: .sw) ?? ""])
+        XCTAssertEqual(lines(seat, chosen: true), ["Bachsitz"])
+        XCTAssertEqual(lines(seat, large: true), ["Bachsitz"])
+        XCTAssertEqual(lines(bait), ["Kirrung"])
         let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
-        let far = DriftArrow.reach(CGVector(dx: 0, dy: -300), from: 14)
-        XCTAssertEqual(far.dx, 0, accuracy: 0.001)
-        XCTAssertEqual(far.dy, -37, accuracy: 0.001)
+    }
+
+    /// Eine Fahne endet vor dem nächsten Zeichen, behält ihre Richtung und verschwindet nie ganz.
+    func testPlumeStopsBeforeTheNextSeat() {
+        let seat = CGPoint(x: 100, y: 100), east = CGVector(dx: 80, dy: 0)
+        func length(_ x: CGFloat, _ y: CGFloat) -> CGFloat {
+            PlumeRoom.trimmed(east, from: seat, start: 14, others: [(point: CGPoint(x: x, y: y), radius: 14)]).dx
+        }
+        XCTAssertEqual(length(170, 100), 52, accuracy: 0.001)
+        XCTAssertEqual(length(30, 100), 80, accuracy: 0.001, "liegt hinter dem Sitz")
+        XCTAssertEqual(length(150, 200), 80, accuracy: 0.001, "liegt daneben")
+        XCTAssertEqual(length(130, 100), 30, accuracy: 0.001, "dicht daran bleibt ein Rest")
+        XCTAssertEqual(PlumeRoom.trimmed(east, from: seat, start: 14, others: []).dx, 80, accuracy: 0.001)
+    }
+
+    /// Zeichen, die sich verdecken, rücken auseinander, aber nie weit; der gewählte Sitz bleibt an seinem Ort.
+    func testCrowdedPinsStepAsideALittle() {
+        let points = [CGPoint(x: 100, y: 100), CGPoint(x: 135, y: 100), CGPoint(x: 300, y: 300)]
+        let moved = SpotLayout.nudged(points, radii: [28, 14, 14], fixed: 0)
+        XCTAssertEqual(moved[0], points[0])
+        XCTAssertEqual(moved[2], points[2])
+        XCTAssertGreaterThanOrEqual(moved[1].x - moved[0].x, 42)
+        let pile = SpotLayout.nudged([CGPoint(x: 50, y: 50), CGPoint(x: 51, y: 50)], radii: [28, 28], fixed: 0)
+        XCTAssertLessThanOrEqual(hypot(pile[1].x - 51, pile[1].y - 50), 16.001)
+    }
+
+    /// Erfolg nach Wind: Tage statt Stück, nur dieser Sitz, nur Einträge mit Wind; ohne Einträge leer.
+    @MainActor
+    func testWinsCountDaysPerWind() {
+        let oak = UUID(), other = UUID()
+        let entries: [(seat: UUID?, wind: WindDir?, date: Date)] = [
+            (seat: oak, wind: .w, date: at(2026, 12, 19, 16, 34)), (seat: oak, wind: .w, date: at(2026, 12, 2, 16, 31)),
+            (seat: oak, wind: .s, date: at(2026, 5, 12, 5, 50)), (seat: oak, wind: .s, date: at(2026, 5, 12, 6, 10)),
+            (seat: oak, wind: nil, date: at(2026, 6, 1, 6, 0)), (seat: other, wind: .n, date: at(2026, 11, 9, 16, 50)),
+            (seat: nil, wind: .e, date: at(2026, 11, 10, 16, 50))
+        ]
+        XCTAssertEqual(Tally.wins(entries, at: oak), [WindWin(wind: .w, days: 2), WindWin(wind: .s, days: 1)])
+        XCTAssertEqual(Tally.wins(entries, at: other), [WindWin(wind: .n, days: 1)])
+        XCTAssertTrue(Tally.wins([], at: oak).isEmpty)
+        XCTAssertTrue(ProfileScreen.winLine([]).contains(T("me.wins.none")))
     }
 
     /// Die Zeile auf der Karte: beim Haken bis wann, sonst ab wann oder welcher Wind fehlt. Nie „knapp“ unter dem Haken.
