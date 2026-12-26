@@ -403,7 +403,7 @@
 "paywall.reminder" = "We’ll remind you on day %d.";
 "paywall.reminder.ask" = "If you allow notifications, we’ll remind you on day %d.";
 "paywall.example.dish" = "Example: spaghetti bolognese, 37–55 g";
-"paywall.example.fits" = "It fits with kale salad instead of spaghetti";
+"paywall.example.fits" = "With salad instead of pasta";
 "paywall.example.less" = "about 37 g less";
 "paywall.example.a11y" = "Example: spaghetti bolognese with 37 to 55 grams doesn’t fit in the box. With kale salad instead of spaghetti, about 37 grams less, it does.";
 
