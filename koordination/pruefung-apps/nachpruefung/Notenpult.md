@@ -362,3 +362,160 @@ Abnahme: Höchstens eine graue Zeile zwischen Preisen und Knopf.
 **Notenpult-D6 · 49-stuecke** – Beim Stück ohne Noten stehen leere Notenlinien wie ein Ladefehler, "noch ohne Noten" bricht mit hängendem Punkt um.
 Lösung: Leere Linien durch die blaue Textzeile "Noten fotografieren" 17 pt mit Kamerasymbol ersetzen; Unterzeile nur "Christian Petzold · 1 von 4 sauber".
 Abnahme: Unterzeile einzeilig, keine leeren Notenlinien.
+
+
+# Notenpult – Funktionsprüfung Runde 5, 26.12. (zweite)
+Programmstand `358fc47c7` gegen `4ec04a281` · Pfade ab `Apps/Notenpult/Sources/`, V = `Views/`. Quelltext, Tests, Lauf- und Fotoprotokoll gelesen, Fotos in Stichproben. Zeilen-Erkennung und Umbruch mit dem echten Quelltext unter Linux auf elf eigenen Notenblättern laufen lassen. Nichts bedient, nichts gehört.
+
+**Urteil: NICHT BESTANDEN. Nichts Schweres, 2 mittlere Punkte (M1, M2), 3 kleine.** Beide betreffen das neue Mitlaufen. Auflage bleibt: Der Proxy muss vor oder mit der App veröffentlicht sein.
+
+## Mittel
+- **M1 Wiederholungen: Die Noten laufen weiter, obwohl der Spieler zurückspringt, und lassen sich nicht zurückblättern.** Der Strich zählt die gedruckten Takte stur durch (`NoteRows.swift:164-167`, V`PracticeView.swift:149-157`). Ob mitgelaufen wird, hängt nur an der Taktzahl (`SheetStaves.swift:59-63`); Wiederholungszeichen, Volta und Sprünge („D. C.“) kennt die App nicht, die KI meldet sie nicht (`proxy/src/recipes/sheetmusic.ts:69`).
+  Nachbau: 32 Takte mit Wiederholungszeichen am Zeilenende und mitten in der Zeile werden beide Male als 32 sichere Takte gelesen, die Anzeige läuft also mit.
+  Ablauf: Stück mit Wiederholung nach Takt 8, „Ganz durchspielen“, „Start“. Der Spieler beginnt wieder bei Takt 1, die App zeigt Takt 9 und blättert weiter. Tipp und Wisch sind beim Mitlaufen gesperrt, hochkant (V`NoteRowsView.swift:72`) und quer (V`PracticeLandscape.swift:90`). Vorher stand hochkant das ganze Blatt da, quer blätterte man selbst.
+  Dieselbe Ursache: Ein Auftakt gilt als voller Takt, wenn die KI ihn mitzählt (Nachbau: als Takt erkannt); dann hinkt der Strich bis zum Schluss einen Takt nach. Wechselt die Taktart im Stück, passt er ab dort nicht mehr.
+  · Lösung: Tipp und Wisch beim Mitlaufen immer zulassen; danach bis „Stopp“ von Hand. Zusätzlich nur mitlaufen, wenn feststeht, dass es ohne Wiederholung, Sprung, Auftakt und Taktwechsel durchgeht: neues Feld in der Auswertung oder Punkte am Taktstrich erkennen. Fehlt die Angabe (alte Stücke), nicht mitlaufen. Dazu Tests mit Wiederholung und Auftakt.
+- **M2 Klavier mit breiten Takten: Beim Spielen ist die erste Hälfte jedes Takts nicht zu sehen.** Ein zu breiter Takt wird auf zwei Reihen geteilt. Für den laufenden Takt nimmt die App die letzte Seite, auf der ein Teil von ihm steht (`NoteRows.swift:151-153`); der Anfang steht dann eine Seite davor.
+  Nachbau: Klavier, zwei Takte je Zeile, großes und kleines iPhone: zwei Reihen passen auf den Schirm. Bei 7 von 8 Takten fehlt die Reihe mit dem Taktanfang, schon beim Takt vorweg vor Takt 1. Zurückblättern geht nicht (siehe M1). Quer ist nicht betroffen. Einzeilige Noten und Klavier mit drei oder vier Takten je Zeile waren im Nachbau in Ordnung.
+  Der Test `testRowsMoveWithTheBar` prüft nur, ob irgendein Teil des Takts zu sehen ist, und kennt keine geteilten Takte.
+  · Lösung: die späteste Seite nehmen, die alle Reihen des Takts zeigt; gibt es keine, die Seite mit dem Anfang und zur Taktmitte weiter. Test: Jede Reihe des laufenden Takts ist zu sehen, mit geteilten Takten und zwei Systemen.
+
+## Klein
+- **K1 Ein versehentliches „Start“ löscht die offene Frage.** Nach dem Spielen steht „War es sauber?“, darunter „Start“. Start und gleich wieder „Stopp“ im ersten Takt: Die Frage ist weg, der gespielte Durchgang lässt sich nicht mehr bewerten (V`PracticeView.swift:884`). · Lösung: beim Start merken, ob schon eine Antwort offen war, und dann stehen lassen.
+- **K2 Größte Schrift: Aufnahme-Knopf abgeschnitten (Rest von L3).** „Aufnah…“, die Zeit fehlt (p23c). Beenden geht, die Aufnahme bleibt erhalten. · Lösung: bei großer Schrift nur Zeichen und Zeit zeigen oder die Knöpfe untereinander.
+- **K3 Langes Stück: Die Punkte für die Seiten ragen über den Rand.** Nachbau 200 Takte: 40 Seiten, Punktreihe rund 510 breit auf 393 (V`NoteRowsView.swift:77-83`). Noten und Knöpfe bleiben richtig. · Lösung: ab etwa 12 Seiten „3 von 40“ schreiben.
+
+## Offene Punkte der letzten Prüfung
+- **L1 behoben:** Der Druck wird jetzt an seiner Umgebung gemessen (`PrintMap.swift:25-41`); die Tests mit fünf Schatten, Schräglage und Tisch sind im Lauf grün. Nicht Lesbares steht in voller Breite, rollt und wird benannt (31e). **L2 behoben:** erstes Bild hängt nicht mehr an der laufenden Uhr (V`BeatLine.swift:96-100`), Foto 25b zeigt Schlag 3. **L3 bis auf K2 behoben. L4, L5 behoben.**
+
+## Foto 09: kein Absturz
+Das Protokoll (Lauf 51881452205, Teil 3) widerlegt die Meldung „App läuft nicht mehr“: Dieselbe App, gestartet um 06:29:02, wurde um 06:30:13 lebend und im Leerlauf gemessen. Wahrscheinlich ist die Meldung selbst falsch (`scripts/screenshots.sh:126`: `grep -q` bricht mit `pipefail` die Abfrage ab). Leer war der Schirm, weil die App für Fotos eine leere Fläche zeigt, bis die gewünschte Seite offen ist (V`RootView.swift:63, 94, 201-206`). Nutzer kommen dort nie hin, das hängt an Startargumenten. Warum die Seite nicht aufging, steht nicht im Protokoll; die Lese-Seite selbst ist unverändert.
+
+## Besonders geprüft, ohne Befund
+- **Abschnitt in Schleife:** vor jedem Durchgang ein Takt vorweg, auch angezeigt; ein einzelner Takt geht. **Tempowechsel:** beim Klicken nicht mehr möglich, davor und danach richtig. **Pause:** gibt es nicht; „Stopp“ und „Start“ beginnen vorn.
+- **Drehen beim Spielen:** Metronom, Aufnahme und Stand liegen außerhalb der Ansicht; laufender Takt kommt in beiden Lagen vom Ton.
+- **Frage nach dem Spielen:** Aufnahme läuft über „Stopp“ hinaus, ihr Knopf bleibt sichtbar; „Fertig“ und Anruf sichern sie. Fortschritt ändert sich nur durch die Antwort. Ohne Antwort „Fertig“: Zeit im Tagebuch, kein Urteil, wie vorher. Rest: K1.
+- **Funktionsliste, selbst gezogen:** alles verdrahtet. Beim Klicken fehlen jetzt Tempo, Aufnahme starten, Urteil, Abschnittswahl, Werkzeuge und „Fertig“; nach „Stopp“ sind sie wieder da (gewollt laut Bauer). Neu: „Foto hinzufügen“ in „Stücke“. Gespeicherte Daten unverändert im Aufbau.
+
+## Tests und Lauf
+140 → 157 Tests, alle alten Namen und Erwartungen unverändert, 17 neu in `NotenlesenTests.swift`. Lauf 51881276981 selbst gelesen: grün, 157 Tests, 0 Fehler; App-Ordner `415cfb42c` und Packages `c7631cc2e` gleich dem Programmstand. „Kern-Tests“ übersprungen, Kern unverändert. `check_strings.py`: „Übersetzungen OK“. Fotos 12, 13, 14, p27, p44 sind noch aus Runde 4; p07 zeigt das Ergebnis richtig.
+
+**Nur am iPhone:** Gleichlauf mit Bluetooth, Mitlaufen beim echten Spielen, echte Notenfotos und Bücher, Drehen bei laufendem Klick, Anruf, Kauf, VoiceOver.
+
+## Design Runde 5 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+Grundlage: Blatt plus 40 Einzelbilder (hell, dunkel, klein, größte Schrift, quer, Polnisch).
+- **Leicht 9:** weiß, eine Akzentfarbe, Linien statt Karten, eine große Zahl (04, 39, 58).
+- **Menschlich 9:** Klammern am echten Notenblatt (12, 50) und knappe Texte; keine Symbolkästchen.
+- **Eigenständig 9:** Die Note auf der Tempotreppe trägt Begrüßung, Pult, Metronom, Ladeanzeige und Bezahlseite. Im Haus einmalig.
+- **Klarheit 8:** Nach dem Spielen (18, 24, p37) stehen vier Aktionen da. „Nochmal“ und „Start“ wirken beide wie „noch einmal spielen“; „Nochmal“ startet aber nicht, es legt nur das Tempo fest.
+- **Handwerk 8:** Schattenreste in den Noten (31c), unscharfer Mini-Ausschnitt mit falschem Text und Leerraum (31d), Beschriftung klebt an den Knöpfen (15, 22, 31), halb verdeckter Knopf (p22b).
+
+#### Aufgaben nach Wirkung
+
+**Notenpult-D1 · 18-ueben-urteil-nach-stopp, 24, 28, p37, p40, p22b (auch dunkel)**
+Stört: Urteil und Neustart konkurrieren; bei größter Schrift liegt „Start“ halb unter der Fußleiste.
+Lösung: Solange „War es sauber?“ offen ist, nur zwei Knöpfe: links „Noch nicht“ (Fläche #F1F5FB, Unterzeile „bleibt bei Tempo 76“ bzw. „zurück auf Tempo 72“), rechts „Sauber“ (#2563EB, wie bisher). „Aufnehmen“ und „Start“ entfallen hier und kommen nach dem Urteil zurück (wie Bild 22). Frage 20 pt halbfett, 16 pt Abstand zu den Knöpfen. Wer nicht urteilen will: Tippen auf „Fertig“.
+Abnahme: Auf allen Urteilsbildern genau zwei Knöpfe, kein „Start“, nichts angeschnitten.
+
+**Notenpult-D2 · 31d-ueben-noten-nicht-erkannt, 31e**
+Stört: Winzige, verwaschene Zeilen, darunter rund 230 pt leer. Der Text sagt „ganzes Blatt“, zu sehen sind zwei Zeilen.
+Lösung: Originalfoto in voller Auflösung zeigen, 16 pt Seitenrand, Ecken 12 pt, füllt die Höhe zwischen Titel und Tempozeile; auf Takte 9–16 gerollt, mit zwei Fingern vergrößerbar. Darunter eine Zeile, 15 pt #5B6472: „Zeilen nicht sicher erkannt“, rechts Textknopf „Markieren“ #2563EB (öffnet Bild 38).
+Abnahme: Notenköpfe scharf, Leerraum unter dem Foto höchstens 32 pt, Text passt zum Bild, „Markieren“ sichtbar.
+
+**Notenpult-D3 · 31c-ueben-foto-mit-schatten**
+Stört: Graue, hart abgeschnittene Schattenkeile mitten in zwei Zeilen; wirkt wie ein Darstellungsfehler.
+Lösung: Helligkeit örtlich ausgleichen (Papier je Umgebung auf Weiß ziehen, Umgebung etwa zwei Notenlinien-Abstände), dann Papier #FFFFFF, Noten #1E293B. Bleibt danach ein grauer Fleck, für die Zeile das unbearbeitete Foto statt der freigestellten Fassung zeigen.
+Abnahme: Beide Zeilen ohne graue Fläche; Köpfe, Hälse und Linien durchgehend lesbar, auch dunkel.
+
+**Notenpult-D4 · 15-ueben-vor-dem-spielen, 22, 31, p02, p35, p60**
+Stört: „Start 64 / Ziel 120“ steht nur etwa 3 pt über den Knöpfen, in 31 stößt der Hinweissatz an sie. Die Taktzahl 13 klebt am linken Bildrand.
+Lösung: 16 pt Abstand zwischen Beschriftung bzw. Hinweis und Knöpfen; den Platz aus der Lücke zwischen Noten und Tempozeile nehmen, auf kleinem iPhone aus den Zeilenabständen der Noten. Hinweis in 31 auf „Danach sagst du, ob es sauber war.“ kürzen (eine Zeile). Notenblock links und rechts mindestens 12 pt vom Rand, Taktzahlen eingeschlossen.
+Abnahme: Sichtbarer Weißraum von 16 pt über den Knöpfen; keine Taktzahl näher als 12 pt am Rand.
+
+**Notenpult-D5 · 16-ueben-klickt-schlag-1, 22b, 27, p03, p23 (Markenzeichen)**
+Stört nicht, ist aber die Chance: Die springende Note zählt unten, die Augen des Spielers sind oben in den Noten. Dort zeigt nur ein gleichförmiger Strich den Takt.
+Lösung: Die Tempotreppe wandert ins Notenblatt. Der Strich unter dem laufenden Takt teilt sich in so viele Stufen wie Schläge (je 4 pt hoch, 4 pt Lücke, jede 3 pt höher als die vorige); gespielte Schläge #1E293B, aktueller #2563EB, kommende #D5DBE5. Auf der aktuellen Stufe sitzt eine kleine Note (Kopf 10 pt) und hüpft zum nächsten Schlag, am Taktende in den nächsten Takt. Die große Note unten entfällt dafür; dort bleiben Tempozahl und „Stopp“, der Gewinn geht an größere Noten. Ohne erkannte Zeilen bleibt die große Note. Bei reduzierter Bewegung wechselt nur die Farbe.
+Abnahme: Auf 16, 27 und p03 genau eine blaue Note, direkt unter dem laufenden Takt, ohne Notenköpfe zu verdecken; Schlag 1 und 3 sind im Standbild unterscheidbar.
+
+### Prüfer 2
+Gesehen: Blatt, 45 Einzelbilder (klein, dunkel, größte Schrift, quer, lang, polnisch), Hausvergleich start-1/start-2.
+
+| Leicht/modern | Menschlich | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** weißer Grund, eine Akzentfarbe, ein Hauptknopf, kaum Kästen; dunkel ebenso ruhig (p01, p11).
+- **Menschlich 9:** eigene Bildsprache, kurze Sätze, keine Symbolkästchen, keine Verläufe.
+- **Eigenständig 9:** Note auf der Tempo-Treppe trägt Begrüßung, Pult, Üben, Metronom und Bezahlseite; im Haus hat das keine andere App.
+- **Klarheit 9:** „Takte 9–16 üben“ und „War es sauber?“ mit Folge im Knopf sind sofort verständlich.
+- **Handwerk 8:** Schattenkeile im Notenbild (31c), abgeschnittenes „Aufnah…“ (p23c), Taktzahl „13“ am Bildschirmrand (p35, 24), klebende Abstände (p35, 31).
+
+#### Aufgaben nach Wirkung
+**Notenpult-D1 · 31c-ueben-foto-mit-schatten**
+Stört: Zwei harte graue Schattenkeile liegen auf den Noten, oben und unten gerade abgeschnitten; wirkt wie ein Bildfehler.
+Lösung: Helligkeit je Notenzeile örtlich ausgleichen (Untergrund weichzeichnen, Bild dadurch teilen), danach Papier auf #FFFFFF, Noten auf #1E293B. Bleibt ein Rest, Zeilenränder oben und unten 12 pt weich auslaufen lassen.
+Abnahme: Auf 31c kein Grau hinter Takt 11 und 15, alle Notenköpfe und Linien vollständig.
+
+**Notenpult-D2 · p23c-gross-ueben-aufnahme-klickt**
+Stört: „Aufnah…“ abgeschnitten; man sieht nicht, dass und wie lange aufgenommen wird (normal steht „Aufnahme 0:14“, Bild 30).
+Lösung: Bei Bedienungshilfen-Schrift im linken Knopf nur blaues Quadrat 12 pt und „0:14“ in Knopfschrift, Ziffern gleich breit; Vorlesetext „Aufnahme läuft, beenden“.
+Abnahme: p23c zeigt Quadrat und „0:14“ ohne Auslassungspunkte; „Stopp“ bleibt unverändert.
+
+**Notenpult-D3 · p35/p37-klein, 24, p04-dunkel, p22-gross**
+Stört: Noten laufen fast bis an den Rand, die „13“ berührt links die Bildschirmkante, während alles andere auf 24 pt steht.
+Lösung: Notenfläche mit 12 pt Rand links und rechts; Taktzahl innerhalb dieser Fläche, linksbündig mit dem Zeilenanfang, 4 pt über der Zeile. Zeilen um höchstens 5 % verkleinern, nichts beschneiden.
+Abnahme: „9“ und „13“ stehen mindestens 12 pt vom Rand, letzter Taktstrich rechts ebenso.
+
+**Notenpult-D4 · p35-klein-ueben, 31-ueben-ohne-notenfoto, 31d**
+Stört: „Start 64 / Ziel 120“ und der Hinweis „… sauber war.“ kleben mit etwa 3 pt an den Knöpfen; bei 31 ist darüber viel frei.
+Lösung: Fester Abstand 16 pt zwischen Treppen-Beschriftung oder Hinweis und Knopfreihe. Platz auf dem kleinen iPhone: Notenfläche 12 pt niedriger; bei 31 Treppe 16 pt niedriger.
+Abnahme: Auf p35, 31 und 31d klar sichtbare Luft (16 pt) über „Aufnehmen“ und „Start“.
+
+**Notenpult-D5 · 31d-ueben-noten-nicht-erkannt**
+Stört: Unscharfer, briefmarkengroßer Notenausschnitt, darunter rund 240 pt Leere; Text sagt „das ganze Blatt“, zu sehen sind nur zwei Zeilen, kein Ausweg angeboten.
+Lösung: Ganzes Foto in voller Auflösung, Breite 100 % minus 2 × 24 pt, Höhe bis 16 pt über dem Tempo, senkrecht verschiebbar, Start bei Takt 9. Darunter eine Zeile: „Zeilen nicht sicher erkannt.“ (#5B6475) und Textknopf „Takte markieren“ (#2563EB), öffnet Bild 38.
+Abnahme: Noten scharf, Fläche gefüllt, „Takte markieren“ sichtbar.
+
+**Notenpult-D6 · Markenzeichen: p21-gross-pult, 51-stueck-fahrplan**
+Stört: Die Treppe ist das Außergewöhnliche der App, fehlt aber bei größter Schrift ganz und im Fahrplan steht stattdessen eine reine Zahlentabelle.
+Lösung: (a) p21: flache Treppe wie auf der Bezahlseite, 48 pt hoch, volle Breite, unter „Ziel 120“; „Heute geübt“ und „Auftritt“ dürfen unter den Knopf rollen. (b) 51: über der Tabelle eine Treppe, 96 pt hoch, eine Stufe je Woche, erreichte #1E293B, diese Woche #2563EB mit Note, kommende #D5DAE5; letzte Stufe trägt „5. Feb.“ in 13 pt. Tabelle bleibt.
+Abnahme: p21 zeigt Note auf Stufe; 51 zeigt über der Tabelle die Wochen-Treppe bis zum Auftritt.
+
+### Prüfer 3
+Gesehen: über 60 Einzelbilder (Einstieg bis Bezahlseite, quer, dunkel, kleines iPhone, größte Schrift, lange Namen, Polnisch), dann Blatt, start-1/2. Bewegung und Ton sind auf Bildern nicht prüfbar.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **leicht/modern 9:** weißer Grund, eine Akzentfarbe, ein Hauptknopf, Listen statt Karten.
+- **menschlich 9:** echte Noten tragen das Bild, kurze Sätze, kein Symbol-Schmuck.
+- **eigenständig 9:** Die Note auf der Tempo-Treppe ist Fortschritt, Metronom und Ladeanzeige zugleich; auf den Vergleichsblättern hat das keine andere App.
+- **Klarheit 8:** Quer fehlt beim Spielen die Marke am laufenden Takt (27, 25d, p05, p39, p37c), hochkant ist sie da (17). Instrumentenwahl: Haken gesetzt, aber kein „Weiter“, nur „Überspringen“ (02, p20, p32).
+- **Handwerk 8:** Graue Schattenkeile in den Noten (31c), Taktzahl „13“ klebt am Bildrand (15, p35), Texte sitzen direkt auf den Knöpfen (15, 31), unscharfe Noten mit falschem Hinweis (31d, 31e).
+
+#### Aufgaben nach Wirkung
+**Notenpult-D1 – Markenzeichen: Taktmarke auch quer** (27, 25d, p05, p39, p37c)
+- Stört: Quer ist die Ansicht fürs Notenpult, doch gerade dort sieht man nicht, welcher Takt läuft.
+- Lösung: Dieselbe Marke wie hochkant: Linie 4 pt, runde Enden, #2563EB (dunkel #7AA2FF), 6 pt unter der tiefsten Note des laufenden Takts, von Taktstrich zu Taktstrich. Beim Vorzähler #D5DAE3 unter dem ersten Takt. Sie springt auf Schlag 1 weiter. Bei Bedarf Zeilenabstand +8 pt. Nichts Weiteres einfärben. **Abnahme:** Auf allen fünf Bildern liegt genau eine Marke unter genau einem Takt; keine Note berührt sie.
+**Notenpult-D2 – Instrumentenwahl ohne Rätsel** (02, p20, p32)
+- Stört: „Klavier“ ist angehakt, der einzige sichtbare Weg vorwärts heißt „Überspringen“.
+- Lösung: Beim ersten Öffnen kein Haken; Tippen setzt ihn und geht nach 0,25 s weiter. Kommt man mit gesetzter Wahl zurück, steht oben rechts „Weiter“ statt „Überspringen“ (gleiche Stelle, #2563EB). **Abnahme:** Nie Haken und „Überspringen“ auf demselben Bild.
+**Notenpult-D3 – Schatten aus dem Notenfoto entfernen** (31c)
+- Stört: Zwei graue Keile mit harten Kanten liegen über den Noten und sehen nach Bildfehler aus.
+- Lösung: Helligkeit je Notenzeile örtlich ausgleichen (Untergrund in kleinen Feldern schätzen und herausrechnen), Papier auf #FFFFFF, dunkel auf den App-Grund. Bleibt ein Rest über 8 % Grau, die Zeile unbearbeitet als Foto zeigen. **Abnahme:** 31c zeigt gleichmäßig weißes Papier ohne Kante; alle Notenlinien laufen durch.
+**Notenpult-D4 – Nicht erkannte Noten ehrlich und brauchbar** (31d, 31e)
+- Stört: Der Text sagt „das ganze Blatt“, zu sehen sind zwei verpixelte Zeilen; darunter in 31d viel Leere und kein Ausweg.
+- Lösung: Das ganze Originalfoto in voller Auflösung, hochkant in den Raum zwischen Titel und Tempo eingepasst (höchstens 360 pt hoch, Ecken 12 pt), mit zwei Fingern vergrößerbar. Darunter „Zeilen nicht sicher erkannt.“ (15 pt, #5B6472) und Textknopf „Takte markieren“ (#2563EB). Quer: Foto in Breite einpassen und rollen, Hinweis einzeilig. **Abnahme:** 31d zeigt eine vollständige, scharfe Seite, einen Satz, „Takte markieren“ und keine Leerfläche über 80 pt.
+**Notenpult-D5 – Luft am Übe-Bildschirm** (15, 22, 31, p35)
+- Stört: „13“ beginnt an der Bildkante; „Start 64 / Ziel 120“ und in 31 der Hinweissatz sitzen fast auf den Knöpfen.
+- Lösung: Taktzahlen mindestens 12 pt vom Bildrand (Notenbild notfalls etwas kleiner). Zwischen Beschriftung und Knöpfen 12 pt; der Platz kommt aus der Lücke zwischen Noten und Tempo, klein aus 8 pt weniger Zeilenabstand. In 31 kürzen: „Einmal spielen, dann urteilen.“ **Abnahme:** „9“ und „13“ stehen frei; unter „Start 64“ und dem Hinweis sind 12 pt Weiß sichtbar.
+**Notenpult-D6 – Urteil ohne zweites Rätsel** (18, 24, 28, p22b, p37, p40, p62)
+- Stört: Neben „Nochmal / Sauber“ steht noch „Start“ (hochkant auch „Aufnehmen“); „Start“ und „Nochmal“ klingen nach derselben Handlung.
+- Lösung: „Aufnehmen“ und „Start“ in diesem Zustand überall streichen, auch den angeschnittenen „Start“-Knopf in p22b. Dafür ein mittiger Textknopf „Ohne Urteil weiter“ (17 pt, #5B6472), der zum normalen Übe-Bildschirm zurückführt. **Abnahme:** Nach dem Stopp stehen nur die Frage, zwei Antworten und ein grauer Ausweg da.
