@@ -2712,5 +2712,23 @@
   "images": [
    "erzeugt/gruen-bowl.png"
   ]
+ },
+ {
+  "name": "tensinote-haltung-4",
+  "prompt": "Same woman, same face and hair, same light blue short-sleeved t-shirt, light trousers and white shoes, same grey upholstered wooden chair, same soft light, natural photograph. Camera exactly from the side. Whole person, whole chair and whole table visible with a small margin on all sides, filling the square picture. Correct blood pressure measuring posture: her back leans fully against the backrest, both shoes stand flat side by side on the floor, legs not crossed. Her far bare forearm rests completely on the table top, palm up and relaxed, clearly touching it. Plain grey-blue cuff on the bare upper arm at heart height, its lower edge about 3 cm above the crook of the elbow, a thin tube runs to one small plain white monitor without text or numbers on the table. Nothing else on the table. The table is a real compact light oak wooden table with a rounded-edge top and exactly four slim round wooden legs. The table top overhangs on the left above her knees; all four legs are set to the right of her shoes, stand free, are seen in full length and never overlap the chair, her legs or her shoes. All objects physically correct, no cut edges, no grey panels behind the chair. Isolated on a transparent background; only a very soft contact shadow directly under shoes, chair legs and table that fades out completely on every side without any edge. No text, no logos.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/tensinote-haltung.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "tensinote-haltung-5",
+  "prompt": "Same woman, same face and hair, same light blue short-sleeved t-shirt, light trousers and white shoes, same grey upholstered wooden chair, same soft light, natural photograph. Camera exactly from the side. Whole person, whole chair and whole table visible with a small margin on all sides, filling the square picture. Correct blood pressure measuring posture: her back leans fully against the backrest, both shoes stand flat side by side on the floor, legs not crossed. Her far bare forearm rests completely on the table top, palm up and relaxed, clearly touching it. Plain grey-blue cuff on the bare upper arm at heart height, its lower edge about 3 cm above the crook of the elbow, a thin tube runs to one small plain white monitor without text or numbers on the table. Nothing else on the table. The table is a real compact small round side table: light oak round top on one slim round central wooden column with a round flat wooden foot plate on the floor. The top reaches to her body on the left; column and foot stand clearly to the right of her shoes with free space between, completely visible, never overlapping the chair, her legs or her shoes. All objects physically correct, no cut edges, no grey panels behind the chair. Isolated on a transparent background; only a very soft contact shadow directly under shoes, chair legs and table that fades out completely on every side without any edge. No text, no logos.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/tensinote-haltung.png"
+  ],
+  "transparent": true
  }
 ]
