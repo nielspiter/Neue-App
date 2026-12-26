@@ -138,6 +138,7 @@ struct PetQuestions: View {
         } label: {
             VStack(spacing: 12) {
                 ExampleFace(look: look)
+                    .clipShape(Circle().inset(by: isOn ? 2 : 0))
                     .overlay {
                         if isOn { GeometryReader { geo in SpotRing(color: Palette.action, diameter: geo.size.width - 5, width: 5) } }
                     }
@@ -158,6 +159,7 @@ struct PetQuestions: View {
             HStack(spacing: 18) {
                 ExampleFace(look: look)
                     .frame(width: 124, height: 124)
+                    .clipShape(Circle().inset(by: 2))
                     .overlay { SpotRing(color: Palette.action, diameter: 119, width: 5) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("species.\(species.rawValue)")).font(AppFont.section).foregroundStyle(Palette.ink)

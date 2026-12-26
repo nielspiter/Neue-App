@@ -378,6 +378,17 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(DemoPet.catLook()?.isCutout, true)
     }
 
+    /// Große Schrift: Der Kopf beginnt unter dem Knopf für das andere Tier und bleibt ganz im Feld.
+    func testLargeTextKeepsTheHeadBelowThePetButton() {
+        let anchors = DemoPet.dogAnchors
+        for width in [375.0, 393, 402, 440] {
+            let size = CGSize(width: width, height: 216)
+            let stage = PhotoStage.head(anchors, isCutout: true, in: size, below: 58)
+            XCTAssertGreaterThanOrEqual(stage.frame.minY + stage.frame.height * anchors.face.rect.minY, 57.9, "\(width)")
+            XCTAssertLessThanOrEqual(stage.frame.minY + stage.frame.height * anchors.face.rect.maxY, 216, "\(width)")
+        }
+    }
+
     func testStageMapsPointsThereAndBack() {
         let anchors = DemoPet.dogAnchors
         let size = CGSize(width: 393, height: 441)

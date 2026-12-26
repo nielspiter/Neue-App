@@ -45,6 +45,8 @@ struct PetStateFace: View {
 
     var body: some View {
         PetFace(pet: pet, diameter: diameter)
+            // Unter dem Ring endet das Foto etwas weiter innen, sonst schaut es als dunkle Haarlinie außen hervor.
+            .clipShape(Circle().inset(by: state == nil ? 0 : 2))
             .overlay {
                 if let state { SpotRing(color: state.color, diameter: diameter - 5, width: diameter > 100 ? 5 : 4) }
             }

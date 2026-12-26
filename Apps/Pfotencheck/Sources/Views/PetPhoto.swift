@@ -66,8 +66,8 @@ struct PhotoStage: Equatable {
         PhotoPoint(x: Double((place.x - frame.minX) / max(frame.width, 1)), y: Double((place.y - frame.minY) / max(frame.height, 1)))
     }
 
-    /// Kopf groß: füllt drei Viertel der Breite, der Körper läuft unten aus dem Feld.
-    static func head(_ anchors: PetAnchors, isCutout: Bool, in size: CGSize) -> PhotoStage {
+    /// Kopf groß: füllt drei Viertel der Breite, der Körper läuft unten aus dem Feld. `below`: So hoch reicht der Knopf oben rechts, darunter beginnt der Kopf.
+    static func head(_ anchors: PetAnchors, isCutout: Bool, in size: CGSize, below: CGFloat = 0) -> PhotoStage {
         let head: CGRect = anchors.face.rect, subject: CGRect = anchors.subject.rect
         let aspect = CGFloat(anchors.aspect)
         guard isCutout else {
@@ -81,7 +81,7 @@ struct PhotoStage: Equatable {
         let height: CGFloat = width / aspect
         let x: CGFloat = size.width * 0.605 - width * head.midX
         // Reicht der Körper nicht bis zum unteren Rand, rückt das Tier nach unten: Es soll nie in der Luft hängen.
-        let y: CGFloat = max(size.height * 0.152 - height * head.minY, size.height - height * subject.maxY)
+        let y: CGFloat = max(max(size.height * 0.152, below) - height * head.minY, size.height - height * subject.maxY)
         return PhotoStage(frame: CGRect(x: x, y: y, width: width, height: height))
     }
 

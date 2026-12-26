@@ -26,6 +26,8 @@ struct HomeView: View {
 
     private var pet: Pet? { pets.first { $0.id.uuidString == selectedRaw } ?? pets.first }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Bei großer Schrift ist das Feld niedrig: Der Kopf beginnt unter dem Knopf für das andere Tier.
+    private var headTop: CGFloat { isLarge ? 58 : 0 }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -181,13 +183,13 @@ struct HomeView: View {
     /// Liegt die Stelle weiter unten (Pfote, Bauch), bleibt der Kopf groß, und das Foto der Stelle steht im Ring daneben.
     private func closeUp(_ look: PetLook, pet: Pet, now: Moment, size: CGSize) -> UIImage? {
         guard look.isCutout, let check = now.check, let spot = pet.photoPoint(check),
-              !isInside(PhotoStage.head(look.anchors, isCutout: true, in: size).place(spot), size) else { return nil }
+              !isInside(PhotoStage.head(look.anchors, isCutout: true, in: size, below: headTop).place(spot), size) else { return nil }
         return PictureCache.photo(check)
     }
 
     /// Der Kopf groß. Liegt die Stelle weiter unten und gibt es kein Foto davon, steht das ganze Tier da: Der Ring muss zu sehen sein.
     private func stage(_ look: PetLook, spot: PhotoPoint?, size: CGSize) -> PhotoStage {
-        let head = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size)
+        let head = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size, below: headTop)
         guard let spot, !isInside(head.place(spot), size) else { return head }
         let box = CGRect(x: 24, y: 58, width: size.width - 48, height: size.height - 58 - 16)
         return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
