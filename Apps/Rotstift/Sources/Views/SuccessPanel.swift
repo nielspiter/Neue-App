@@ -57,7 +57,7 @@ struct DotSum: Equatable {
         step = second - first == 1 ? .less : first - second == 1 ? .more : .none
     }
 
-    /// Gezeichnete Reihen: Die weggefallene bleibt gelb stehen.
+    /// Gezeichnete Reihen: Die weggefallene bleibt als leere Kreise stehen; Gelb heißt nur „offene Frage“.
     var drawnRows: Int { step == .less ? rows + 1 : rows }
 }
 
@@ -90,7 +90,7 @@ private struct DotField: View {
                 if column > 0 { Spacer(minLength: 2) }
                 ZStack {
                     Circle().fill(Color.ink).opacity(gone ? 0 : 1)
-                    Circle().fill(Color.marker).opacity(gone ? 1 : 0)
+                    Circle().strokeBorder(Color.subtleText, lineWidth: 2).opacity(gone ? 1 : 0)
                 }
                 .frame(width: dot, height: dot)
             }

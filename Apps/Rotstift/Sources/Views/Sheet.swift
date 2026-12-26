@@ -1083,6 +1083,14 @@ struct SolvedLines: View {
                           answerLeft: parts.sum == nil ? nil : 2 * mark.x - mark.xEnd,
                           solved: [mark.task: answer], solveStep: step, bleeds: true, answerScale: 0.92)
             }
+            // Umbrochen endet die erste Zeile mit dem „=“: Es hält Abstand zum Bildschirmrand, das Papier läuft dort weich aus.
+            .overlay(alignment: .trailing) {
+                if parts.sum != nil {
+                    LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 4)
+                }
+            }
+            .padding(.trailing, parts.sum == nil ? 0 : Raster.side)
             // Ohne Zeichen am Rand: Das Papier reicht von Rand zu Rand.
             .padding(.leading, -Raster.margin)
         }
