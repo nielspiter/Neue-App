@@ -116,7 +116,9 @@ struct RoundView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, Stil.rand)
-        .padding(.bottom, 14)
+        // Die Abdeckung unter der Uhrzeit ist einen Punkt hoch und schnitt den runden Knopf sonst oben an.
+        .padding(.top, 2)
+        .padding(.bottom, 12)
     }
 
     // MARK: Ablauf
