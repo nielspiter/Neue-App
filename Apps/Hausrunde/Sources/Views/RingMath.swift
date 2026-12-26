@@ -230,8 +230,11 @@ struct RingPicture: Sendable, Equatable {
     /// Platz für den Namen des genannten Kilometers außen neben seinem Stück; nil, wenn er dort nicht ganz ins Bild passt.
     @MainActor func markBox(_ text: CGSize) -> CGRect? {
         guard let part = parts.first(where: \.isMost), let ring = rings.last?.points, line.count > 1 else { return nil }
-        let p = part.points[part.points.count / 2], foot = line[Self.nearest(to: p, on: line, reversed: false)]
-        let long = max(hypot(p.x - foot.x, p.y - foot.y), 0.001), nx = (p.x - foot.x) / long, ny = (p.y - foot.y) / long
+        let i = part.points.count / 2, p = part.points[i], foot = line[Self.nearest(to: p, on: line, reversed: false)]
+        // Quer zum Ring, weg von der Strecke. In einer Biegung zeigt der nächste Streckenpunkt in eine andere Richtung.
+        let a = part.points[max(0, i - 4)], b = part.points[min(part.points.count - 1, i + 4)], long = max(hypot(b.x - a.x, b.y - a.y), 0.001)
+        let side: CGFloat = (b.y - a.y) * (p.x - foot.x) - (b.x - a.x) * (p.y - foot.y) < 0 ? -1 : 1
+        let nx = side * (b.y - a.y) / long, ny = -side * (b.x - a.x) / long
         let outer = rings.last?.radius ?? 0, frame = CGRect(origin: .zero, size: size)
         for free in [10, 16, 24, 32, 40] as [CGFloat] {
             // Zuerst quer zum Ring, am Bildrand waagrecht oder senkrecht daneben.
