@@ -904,6 +904,7 @@
 "paywall.per.month" = "im Monat";
 "paywall.bar.free" = "%d Routinen gratis";
 "paywall.bar.more" = "Mit Abo beliebig viele";
+"paywall.bar.more.own" = "Mit Abo beliebig viele, auch eigene Übungen";
 "stats.week.more" = "Diese Woche %@ mehr als letzte";
 "stats.week" = "Diese Woche %@";
 "stats.slab" = "Eine Scheibe sind %@";

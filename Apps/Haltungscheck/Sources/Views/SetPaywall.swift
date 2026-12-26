@@ -1,17 +1,14 @@
 import SwiftUI
-import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: echte Routinen mit Namen sagen, worum es geht. Oben die drei, die gratis sind (zuerst die eigenen), darunter fertige
-/// Pläne, die mit dem Abo dazukämen.
+/// Bezahlseite: eine Hantel sagt, worum es geht. Drei volle Scheiben sind die Routinen, die gratis sind, die umrandeten kämen dazu.
 /// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
 /// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(sort: \Routine.created) private var routines: [Routine]
     let onClose: () -> Void
 
     /// Was in einer Preiszeile steht.
@@ -89,14 +86,14 @@ struct SetPaywall: View {
             if typeSize.isAccessibilitySize {
                 ScrollView { largeColumn }
             } else {
-                // Alles auf einer Seite. Passt es nicht, steht erst ein Beispiel weniger da, dann rücken die Zeilen zusammen; reicht auch
-                // das nicht, rollt der obere Teil, und Preise und Knopf bleiben unten stehen.
+                // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
+                // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(more: 2, row: 56)
-                    column(more: 2, row: 48)
-                    column(more: 1, row: 46)
+                    column(image: 196)
+                    column(image: 150)
+                    column(image: 110)
                     ScrollView {
-                        intro(more: 2, row: 56).padding(.bottom, 16)
+                        intro(image: 110).padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -119,21 +116,21 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func column(more: Int, row: CGFloat) -> some View {
+    private func column(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            intro(more: more, row: row)
+            intro(image: image)
             Spacer(minLength: 12)
             offer.padding(.horizontal, 20)
         }
     }
 
-    private func intro(more: Int, row: CGFloat) -> some View {
+    private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            RoutineOffer(own: routines, more: more, row: row).padding(.top, 18)
+            RoutineBar(height: image).padding(.top, image > 130 ? 22 : 12)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .padding(.top, image > 130 ? 20 : 14)
         }
     }
 
@@ -144,7 +141,7 @@ struct SetPaywall: View {
         }
     }
 
-    /// Größte Schrift: ein Satz, der gewählte Preis und der Knopf im ersten Bild; danach die Wahl, die Verweise und die Routinen.
+    /// Größte Schrift: ein Satz, der gewählte Preis und der Knopf im ersten Bild; danach die Wahl, die Verweise und die Hantel.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 20) {
             title.dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -164,7 +161,7 @@ struct SetPaywall: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 20)
-            RoutineOffer(own: routines, more: 2, row: 0)
+            RoutineBar(height: 120)
             explanation.padding(.horizontal, 20)
         }
         .padding(.bottom, 20)
@@ -178,11 +175,13 @@ struct SetPaywall: View {
             .padding(.top, 6)
     }
 
-    /// Was das Abo sonst noch bringt und was ohne bleibt.
+    /// Was das Abo sonst noch bringt und was ohne bleibt. Größte Schrift: nur was ohne bleibt, der Rest steht dort schon unter der Hantel.
     private var explanation: some View {
-        Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " ").softHyphens)
+        let whole = [core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " ")
+        let short = core.paywall.freeNote ?? core.paywall.subheadline ?? ""
+        return Text((typeSize.isAccessibilitySize ? short : whole).softHyphens)
             .fixedSize(horizontal: false, vertical: true)
-            .font(Brand.font(typeSize.isAccessibilitySize ? .body : .subheadline))
+            .font(Brand.font(.body))
             .foregroundStyle(Brand.muted)
             // Darüber passt „Gewichtsvorschläge“ in keine Zeile mehr und bräche mitten im Wort.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -415,118 +414,101 @@ struct SetPaywall: View {
     }
 }
 
-/// Welche Routinen auf der Bezahlseite stehen. Reine Rechnung, testbar.
-struct RoutineShelf: Equatable {
-    struct Row: Equatable {
-        let title: String
-        let liftIDs: [String]
-    }
-
-    /// So viele, wie gratis sind: zuerst die eigenen, die übrigen Plätze mit fertigen Plänen.
-    let free: [Row]
-    /// Fertige Pläne, die es noch nicht gibt und die mit dem Abo dazukämen; der zweite möglichst mit anderem Gerät als der erste.
-    let more: [Row]
-
-    init(own: [Row], places: Int = FreeLimits.routines, more count: Int) {
-        let names = Set(own.map(\.title))
-        let open = StarterPlan.all.filter { !names.contains($0.title) }.map { Row(title: $0.title, liftIDs: $0.items.map(\.liftID)) }
-        let mine = Array(own.prefix(places))
-        let filler = max(places - mine.count, 0)
-        free = mine + open.prefix(filler)
-        var rest = Array(open.dropFirst(filler))
-        var picked: [Row] = []
-        while picked.count < count, !rest.isEmpty {
-            let used = picked.map { Self.gear($0) }
-            let index = rest.firstIndex { !used.contains(Self.gear($0)) } ?? 0
-            picked.append(rest.remove(at: index))
-        }
-        more = picked
-    }
-
-    private static func gear(_ row: Row) -> Gear {
-        guard let first = row.liftIDs.first else { return .mat }
-        return Gear.of(LiftLibrary.lift(first), kg: nil)
-    }
-}
-
-/// Die Routinen der Bezahlseite: Gerät der ersten Übung, Name, die ersten zwei Übungen. Ohne Orange, denn hier wird nichts mehr als letztes Mal.
-struct RoutineOffer: View {
+/// Eine Scheibe je Routine auf einer Stange, der Bund links. Voll: gratis. Umrandet: kämen mit dem Abo dazu; die Stange läuft rechts
+/// aus dem Bild, denn es werden beliebig viele. Hier steht eine Scheibe für eine Routine, darum ohne Aufdruck und ohne Orange.
+struct RoutineBar: View {
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query private var custom: [CustomLift]
-    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
-    let own: [Routine]
-    let more: Int
-    /// Höhe einer Zeile; bei sehr großer Schrift ohne Bedeutung.
-    let row: CGFloat
+    let height: CGFloat
+
+    static let extra = 3
+
+    /// Vordere Fläche jeder Scheibe von links nach rechts, gerechnet für die Breite des Entwurfs (393).
+    static func fronts(width: CGFloat, free: Int = FreeLimits.routines) -> [(x: CGFloat, isFree: Bool)] {
+        let scale = width / 393
+        return (0..<(free + extra)).map { index in
+            (x: (74 + 46 * CGFloat(index)) * scale, isFree: index < free)
+        }
+    }
 
     var body: some View {
-        let shelf = RoutineShelf(own: own.map { RoutineShelf.Row(title: $0.name, liftIDs: $0.items.map(\.liftID)) }, more: more)
-        let best = Dictionary(LiftLoad.bests(workouts).map { ($0.liftID, $0.kg ?? 0) }, uniquingKeysWith: max)
-        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 24 : 14) {
-            group(T("paywall.bar.free", FreeLimits.routines), rows: shelf.free, best: best)
-            if !shelf.more.isEmpty { group(T("paywall.bar.more"), rows: shelf.more, best: best) }
-        }
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    private func group(_ title: String, rows: [RoutineShelf.Row], best: [String: Double]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title.softHyphens)
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, item in line(item, best: best) }
-        }
-    }
-
-    @ViewBuilder
-    private func line(_ item: RoutineShelf.Row, best: [String: Double]) -> some View {
-        let lifts = item.liftIDs.map { LiftLibrary.lift($0, custom: custom) }
-        if typeSize.isAccessibilitySize {
-            Text(item.title.softHyphens)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-        } else {
-            HStack(spacing: 14) {
-                Group {
-                    if let first = lifts.first {
-                        LiftImage(lift: first, kg: weight(first, best: best), place: .shelf)
-                    } else {
-                        Color.clear
+        VStack(alignment: .leading, spacing: 12) {
+            bar
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        free
+                        more
+                    }
+                } else {
+                    HStack(alignment: .top, spacing: 0) {
+                        // „Mit Abo“ beginnt unter der ersten umrandeten Scheibe.
+                        free.padding(.trailing, 12).frame(width: 156, alignment: .leading)
+                        more
                     }
                 }
-                .frame(width: 58, height: 46)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(item.title)
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.ink)
-                    Text(lifts.prefix(2).map(\.name).joined(separator: ", "))
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(Brand.muted)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(height: row)
-            .accessibilityElement(children: .combine)
+            .padding(.horizontal, 20)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .combine)
     }
 
-    /// Das eigene Bestgewicht. Wo es keins gibt, liegt auf der Stange eine Scheibe je Seite, damit man sie als Hantel erkennt.
-    private func weight(_ lift: Lift, best: [String: Double]) -> Double? {
-        if let kg = best[lift.id], kg > 0 { return kg }
-        let unit = WeightUnit.current
-        switch Gear.of(lift, kg: nil) {
-        case .barbell: return unit.kilograms(from: LiftLoad.bar(lift.equipment, unit: unit) + 2 * (unit.plates.first ?? 20))
-        case .stack: return 40
-        default: return nil
+    private var free: some View { caption(T("paywall.bar.free", FreeLimits.routines), isStrong: true) }
+    private var more: some View { caption(typeSize.isAccessibilitySize ? T("paywall.bar.more.own") : T("paywall.bar.more"), isStrong: false) }
+
+    private func caption(_ text: String, isStrong: Bool) -> some View {
+        Text(text.softHyphens)
+            .font(Brand.font(.body, weight: isStrong ? .medium : .regular))
+            .foregroundStyle(Brand.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var bar: some View {
+        let colors = LoadColors.of(scheme)
+        return Canvas { context, size in
+            Self.draw(in: context, size: size, colors: colors)
         }
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
+    private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
+        let radius = min(size.height * 0.455, size.width * 0.23)
+        guard radius > 6 else { return }
+        var flipped = context
+        flipped.translateBy(x: size.width, y: 0)
+        flipped.scaleBy(x: -1, y: 1)
+        let unit = radius / 225
+        let painter = LoadPainter(context: flipped, colors: colors, lean: LoadEnd.lean, unit: unit)
+        let y = size.height / 2
+        let width = 52 * unit * painter.along
+        let sleeve = 25 * unit
+        let shaft = 14 * unit
+        // Ab hier von rechts nach links gerechnet, die Spiegelung dreht es um.
+        let spots = fronts(width: size.width).map { (x: size.width - $0.x, isFree: $0.isFree) }
+        guard let first = spots.first, let last = spots.last else { return }
+        let collar = first.x + width + 16 * unit
+        flipped.fill(Path(CGRect(x: collar, y: y - shaft, width: max(size.width - collar, 0) + 4, height: 2 * shaft)),
+                     with: LoadPainter.shading(LoadColors.steel, y: y, radius: shaft))
+        painter.cylinder(collar + 10 * unit, y, width: 22 * unit, radius: 42 * unit, LoadColors.steel)
+        painter.disc(collar - 12 * unit, y, 42 * unit, LoadColors.steelFace)
+        var end = collar - 12 * unit
+        for spot in spots {
+            let back = spot.x + width
+            painter.cylinder(end, y, width: max(end - back, 0) + 4, radius: sleeve, LoadColors.steel)
+            if spot.isFree {
+                painter.plate(back, y, width: width, radius: radius)
+                painter.shadow(spot.x, y, radius: radius, next: sleeve * 1.7)
+            } else {
+                painter.emptyPlate(back, y, width: width, radius: radius)
+            }
+            end = spot.x
+        }
+        painter.cylinder(last.x, y, width: last.x + 40, radius: sleeve, LoadColors.steel)
     }
 }
 

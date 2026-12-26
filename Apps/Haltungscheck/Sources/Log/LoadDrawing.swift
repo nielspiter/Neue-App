@@ -35,7 +35,7 @@ struct LoadColors {
     let fresh: LoadTone
     /// Wie hell das Licht oben links auf einer Scheibe liegt.
     let glow: Double
-    /// Schatten eines Teils auf der Scheibe dahinter: auf dunklen kräftig, auf hellen zart und bläulich, sonst wirkt er wie ein Fleck.
+    /// Schatten des Griffs auf dem Kopf der Kurzhantel: auf dunklem kräftig, auf hellem zart und bläulich, sonst wirkt er wie ein Fleck.
     let cast: Color
     /// Zeit und Ring auf der Scheibe: weiß auf der dunklen, dunkel auf der hellen.
     let onPlate: Color
@@ -101,6 +101,15 @@ struct LoadPainter {
                       control2: CGPoint(x: far - bx, y: y - radius))
         path.closeSubpath()
         return path
+    }
+
+    /// Eine Scheibe, die es noch nicht gibt: nur ihr Umriss.
+    func emptyPlate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat) {
+        for path in [barrel(x, y, width: width, radius: radius), ellipse(x - width, y, radius)] {
+            context.fill(path, with: .color(Brand.page))
+            context.stroke(path, with: .color(Brand.steel), lineWidth: 1.8)
+        }
+        context.stroke(ellipse(x - width, y, 56 * unit), with: .color(Brand.steel), lineWidth: 1.8)
     }
 
     func disc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ gradient: Gradient, opacity: Double = 1) {
@@ -188,15 +197,15 @@ struct LoadPainter {
         layer.draw(Text(verbatim: value).font(Brand.plateNumber(size)).foregroundStyle(color), at: CGPoint(x: 0, y: offset))
     }
 
-    /// Weicher Schatten des nächsten Teils auf der Fläche einer Scheibe.
-    func shadow(_ front: CGFloat, _ y: CGFloat, radius: CGFloat, next: CGFloat) {
+    /// Weicher Schatten des nächsten Teils auf der Fläche einer Scheibe: hell wie dunkel kräftig, damit auch kleine Scheiben sich trennen.
+    func shadow(_ front: CGFloat, _ y: CGFloat, radius: CGFloat, next: CGFloat, color: Color = .black.opacity(0.5)) {
         var clipped = context
         clipped.clip(to: ellipse(front, y, radius - 1))
         let shape = ellipse(front + 14 * unit, y + 18 * unit, next)
         let blur = 12 * unit
         clipped.drawLayer { layer in
             layer.addFilter(.blur(radius: blur))
-            layer.fill(shape, with: .color(colors.cast))
+            layer.fill(shape, with: .color(color))
         }
     }
 }
@@ -239,8 +248,6 @@ struct LoadPlace: Equatable {
     static let step = LoadPlace(size: CGSize(width: 96, height: 62), diameter: 58, collar: 62, gap: 1.2, sleeve: 46, showsShaft: false)
     /// „Wie schwer war es?“: nur die Scheiben, eng aneinander.
     static let feeling = LoadPlace(size: CGSize(width: 58, height: 68), diameter: 62, gap: 1.5, sleeve: 34, showsShaft: false, showsNumbers: false)
-    /// Zeile auf der Bezahlseite: nur die Scheiben.
-    static let shelf = LoadPlace(size: CGSize(width: 58, height: 46), diameter: 44, gap: 1.2, sleeve: 44, showsShaft: false)
     /// Kleine Zeile (Routinen, Rekorde).
     static let slot = LoadPlace(size: CGSize(width: 48, height: 40), diameter: 36, gap: 1.2, sleeve: 44)
 }
@@ -533,7 +540,7 @@ struct GearDrawing {
         // Der Griff steckt in den Köpfen: hinten ein Bund mit Schatten auf der Fläche, vorn liegt der Schatten des Kopfes auf dem Griff.
         let far = right - width
         let bund = radius * 0.13
-        painter.shadow(far, center.y, radius: radius, next: radius * 0.42)
+        painter.shadow(far, center.y, radius: radius, next: radius * 0.42, color: colors.cast)
         painter.cylinder(far, center.y, width: bund, radius: radius * 0.3, LoadColors.steel)
         painter.disc(far - bund, center.y, radius * 0.3, LoadColors.steelFace)
         painter.cylinder(far - bund, center.y, width: grip - bund + 4, radius: radius * 0.2, LoadColors.steel)

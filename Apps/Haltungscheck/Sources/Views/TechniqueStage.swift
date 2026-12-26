@@ -21,7 +21,7 @@ enum TargetLimb {
         return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect), moving)
     }
 
-    /// Die Ziellinie läuft ein Stück über das Glied hinaus. So ragt sie aus dem Körper und deckt sich nicht mit der Haltung.
+    /// Ein Punkt in der Verlängerung des Glieds: Dort steht „Ziel“ neben dem Körper. Die Linie selbst endet am Glied.
     static func beyond(_ end: PosePoint, from pivot: PosePoint, by factor: Double = 1.45) -> PosePoint {
         PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
@@ -77,7 +77,7 @@ enum TargetLimb {
 /// Ausschnitt des Standbilds. Reine Rechnung, testbar.
 enum StageFrame {
     /// Ohne Haltung ganz eingepasst und mittig. Mit Haltung so weit vergrößert (höchstens 1,6-fach), dass der Körper den
-    /// Platz füllt (`fill`: Anteil der Höhe vom Scheitel bis zum Knöchel), und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
+    /// Platz füllt (`fill`: Anteil der Höhe vom Scheitel bis zur Sohle), und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
     static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?, fill: CGFloat = 0.8) -> CGRect {
         let fitted = min(size.width, size.height * aspect)
         var scale: CGFloat = 1
@@ -86,10 +86,11 @@ enum StageFrame {
             let points = [pose.head, pose.shoulder, pose.elbow, pose.wrist, pose.hip, pose.knee, pose.ankle].compactMap { $0 }
             let xs = points.map(\.x)
             var ys = points.map(\.y)
-            // Der Kopfpunkt sitzt an den Augen; der Scheitel liegt etwa eine halbe Rumpflänge höher.
+            // Der Kopfpunkt sitzt an den Augen, der Scheitel liegt knapp ein Drittel der Rumpflänge höher, die Sohle ein Viertel unter dem Knöchel.
             if let head = pose.head, let shoulder = pose.shoulder, let hip = pose.hip {
                 let trunk = hypot((shoulder.x - hip.x) * Double(aspect), shoulder.y - hip.y)
-                ys.append(max(head.y - 0.5 * trunk, 0))
+                ys.append(max(head.y - 0.32 * trunk, 0))
+                if let ankle = pose.ankle { ys.append(min(ankle.y + 0.25 * trunk, 1)) }
             }
             if let left = xs.min(), let right = xs.max(), let top = ys.min(), let bottom = ys.max() {
                 let room = CGFloat(max(bottom - top, right - left, 0.1))
@@ -111,8 +112,8 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, und blassrot die Fläche
-/// zwischen beiden: So viel fehlt. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
+/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, und der kleine
+/// Bogen zwischen beiden: So viel fehlt. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -125,7 +126,7 @@ struct TechniqueStage: View {
     var height: CGFloat = 228
 
     /// Knapp die halbe Seite, damit Urteil, Winkel und Grenze der Prüfung noch darunter passen.
-    static func height(room: CGFloat) -> CGFloat { min(max(room * 0.47, 228), 330) }
+    static func height(room: CGFloat) -> CGFloat { min(max(room * 0.5, 228), 356) }
 
     var body: some View {
         GeometryReader { geo in
@@ -159,7 +160,7 @@ struct TechniqueStage: View {
 
     /// Der Körper rückt heran. Die gezeichnete Figur hat keinen Bildrand und darf mehr Platz füllen.
     private func imageFrame(in size: CGSize) -> CGRect {
-        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: pose, fill: drawn ? 0.84 : 0.8)
+        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: pose, fill: drawn ? 0.92 : 0.8)
     }
 
     private var main: AngleResult? { AngleVerdict.mostImportant(results) }
@@ -199,23 +200,28 @@ struct TechniqueStage: View {
             func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
-            let far = spot(TargetLimb.beyond(goal.end, from: goal.pivot))
             let now = spot(goal.now)
-            // Das Stück Winkel zwischen Ist und Ziel: blassrote Fläche vom Gelenk aus, ohne Rand. So weit fehlt es noch.
-            let bow = TargetLimb.arc(center: pivot, from: now, to: end, radius: hypot(end.x - pivot.x, end.y - pivot.y))
-            var wedge = Path()
-            wedge.addLines([pivot] + bow)
-            wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.miss.opacity(drawn ? 0.4 : 0.26)))
-            // Jeder Strich hat seinen eigenen hellen Rand, damit die Linie auf Haut, Hose und Grund gleich aussieht.
+            func stroke(_ path: Path, _ color: Color, _ width: CGFloat) {
+                context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            }
+            // Die Ziellinie ist genau so lang wie das Glied: ein helles Band vom Gelenk aus, auf Haut, Hose und Grund gleich gut zu sehen.
+            var band = Path()
+            band.addLines([pivot, end])
+            stroke(band, Brand.page, 7.5)
+            // So weit fehlt es noch: ein kleiner Bogen vom roten Glied zur Ziellinie.
+            var arc = Path()
+            arc.addLines(TargetLimb.arc(center: pivot, from: now, to: end, radius: 0.86 * hypot(end.x - pivot.x, end.y - pivot.y)))
+            stroke(arc, Brand.miss, 3)
+            // Die Striche beginnen erst, wo das rote Glied sie nicht mehr verdeckt.
             var line = Path()
-            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now, gap: 4), to: far) { line.addLines([dash.from, dash.to]) }
-            context.stroke(line, with: .color(Brand.page.opacity(0.9)), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-            context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+            for dash in TargetLimb.dashes(from: TargetLimb.clear(pivot, end: end, now: now), to: end, dash: 7, gap: 7) {
+                line.addLines([dash.from, dash.to])
+            }
+            stroke(line, Brand.ink, 3.5)
         }
     }
 
-    /// „Ziel“ neben dem Ende der gestrichelten Linie, auf der Seite, zu der sie zeigt.
+    /// „Ziel“ in der Verlängerung der gestrichelten Linie neben dem Körper, auf der Seite, zu der sie zeigt.
     @ViewBuilder
     private func label(_ frame: CGRect, width: CGFloat) -> some View {
         if let goal {

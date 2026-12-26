@@ -232,9 +232,11 @@ final class EntwurfTests: XCTestCase {
         let art = example.artRect(example.frame(in: area))
         let seen = example.pose(in: area, of: canvas)
         for height in [CGFloat(228), 300, 330] {
-            let frame = StageFrame.rect(in: CGSize(width: 393, height: height), aspect: 0.75, pose: seen, fill: 0.84)
-            // Der Scheitel liegt 6 % unter der Oberkante des Bildes.
-            let crown = frame.minY + (art.minY + 0.06 * art.height) / canvas.height * frame.height
+            let frame = StageFrame.rect(in: CGSize(width: 393, height: height), aspect: 0.75, pose: seen, fill: 0.92)
+            // Der Scheitel liegt 12 % unter der Oberkante des Bildes (am Bild gemessen), die Sohle bei 97 %.
+            let sole = frame.minY + (art.minY + 0.97 * art.height) / canvas.height * frame.height
+            XCTAssertLessThan(sole, height, "Schuhe bleiben im Bild")
+            let crown = frame.minY + (art.minY + 0.12 * art.height) / canvas.height * frame.height
             XCTAssertGreaterThan(crown, 10, "Kopf stößt nicht an die Oberkante")
         }
     }
@@ -371,7 +373,7 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(CenteredAt.start(share: 0.98, length: 60, room: 300), 240, accuracy: 0.01)
     }
 
-    /// Die Ziellinie behält ihre Richtung und bleibt im Bild.
+    /// „Ziel“ steht in der Richtung der Linie und bleibt im Bild.
     func testGoalLineReachesBeyondTheLimb() {
         let far = TargetLimb.beyond(PosePoint(x: 0.4, y: 0.6), from: PosePoint(x: 0.6, y: 0.7), by: 1.5)
         XCTAssertEqual(far.x, 0.3, accuracy: 0.001)

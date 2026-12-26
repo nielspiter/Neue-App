@@ -181,30 +181,19 @@ final class LoadBarTests: XCTestCase {
         }
     }
 
-    /// Bezahlseite: oben so viele Routinen, wie gratis sind, zuerst die eigenen; darunter Pläne, die es noch nicht gibt.
-    func testPaywallShowsRealRoutines() {
+    /// Bezahlseite: so viele volle Scheiben, wie Routinen gratis sind, danach drei umrandete, alle im Bild.
+    func testPaywallBarCountsTheFreeRoutines() throws {
         XCTAssertEqual(FreeLimits.routines, 3)
         XCTAssertTrue(T("paywall.bar.free", FreeLimits.routines).contains("3"))
-        let starters = StarterPlan.all.map(\.title)
-        func row(_ title: String) -> RoutineShelf.Row { RoutineShelf.Row(title: title, liftIDs: ["squat"]) }
-        // Noch keine eigene Routine: drei fertige Pläne, dann die nächsten.
-        let new = RoutineShelf(own: [], more: 2)
-        XCTAssertEqual(new.free.map(\.title), Array(starters.prefix(3)))
-        XCTAssertEqual(new.more.count, 2)
-        // Eigene stehen vorn, keine kommt doppelt vor.
-        let one = RoutineShelf(own: [row("Meine"), row(starters[1])], more: 2)
-        XCTAssertEqual(one.free.map(\.title), ["Meine", starters[1], starters[0]])
-        for shelf in [new, one] {
-            let all = (shelf.free + shelf.more).map(\.title)
-            XCTAssertEqual(Set(all).count, all.count)
-            XCTAssertTrue(shelf.more.allSatisfy { starters.contains($0.title) })
+        for width in [375.0, 393, 440] {
+            let fronts = RoutineBar.fronts(width: CGFloat(width))
+            XCTAssertEqual(fronts.map(\.isFree), [true, true, true, false, false, false])
+            XCTAssertEqual(fronts.map(\.x), fronts.map(\.x).sorted())
+            // Die vorderste Scheibe ist so schräg gesehen höchstens halb so breit wie ihr Radius und bleibt im Bild.
+            let radius = CGFloat(width) * 0.255
+            XCTAssertLessThan(try XCTUnwrap(fronts.last).x + radius * LoadEnd.lean, CGFloat(width))
         }
-        // Mehr eigene als Plätze (nach einem Abo): Es bleiben drei.
-        let many = RoutineShelf(own: (1...5).map { row("Eigene \($0)") }, more: 1)
-        XCTAssertEqual(many.free.map(\.title), ["Eigene 1", "Eigene 2", "Eigene 3"])
-        XCTAssertEqual(many.more.count, 1)
-        XCTAssertEqual(RoutineShelf(own: [], places: 5, more: 2).more.count, 1, "mehr Pläne gibt es nicht")
-        XCTAssertFalse(new.more.flatMap(\.liftIDs).contains { LiftLibrary.lift($0).name == T("lift.unknown") })
+        XCTAssertEqual(RoutineBar.fronts(width: 393, free: 5).filter(\.isFree).count, 5)
     }
 
     /// Statistik: Eine Scheibe steht immer für dieselbe runde Menge, höchstens acht je Woche; orange beginnt genau bei der Vorwoche.

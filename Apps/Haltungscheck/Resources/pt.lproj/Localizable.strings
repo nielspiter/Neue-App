@@ -904,6 +904,7 @@
 "paywall.per.month" = "por mês";
 "paywall.bar.free" = "%d rotinas grátis";
 "paywall.bar.more" = "Com a subscrição, todas as que quiseres";
+"paywall.bar.more.own" = "Com a subscrição, todas as que quiseres, também exercícios próprios";
 "stats.week.more" = "Esta semana, mais %@ do que na passada";
 "stats.week" = "Esta semana %@";
 "stats.slab" = "Um disco são %@";
