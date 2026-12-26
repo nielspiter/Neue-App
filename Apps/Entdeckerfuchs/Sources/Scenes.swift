@@ -11,7 +11,6 @@ extension Color {
     static let room = adaptive(light: 0xFFFFFF, dark: 0x2D3656)
     /// Schmaler Schatten unter der Kammerdecke.
     static let ceiling = adaptive(light: 0xE1F1FF, dark: 0x232B49)
-    static let tunnel = adaptive(light: 0xE0F1FF, dark: 0x222A46)
     static let grass = adaptive(light: 0x4FAE5B, dark: 0x2F7D46)
     static let grassDark = adaptive(light: 0x3C9449, dark: 0x24653A)
     static let moonlight = Color(uiColor: UIColor(rgb: 0xF4E9B8))
@@ -145,17 +144,6 @@ struct TunnelShape: Shape {
         path.closeSubpath()
         return path
     }
-
-    /// In der Kammer läuft der Gang weich aus, damit seine Kante dort nicht zu sehen ist. `height`: Höhe des ganzen Felds.
-    func shading(height: CGFloat) -> LinearGradient {
-        let unit: CGFloat = Self.overlap / max(height, 1)
-        let start: CGFloat = min(0.1, unit * 0.3), full: CGFloat = min(0.45, unit * 1.15)
-        let clear = Color.tunnel.opacity(0)
-        return LinearGradient(stops: [
-            .init(color: mouthTop ? clear : .tunnel, location: start), .init(color: .tunnel, location: full),
-            .init(color: .tunnel, location: 1 - full), .init(color: clear, location: 1 - start)
-        ], startPoint: .top, endPoint: .bottom)
-    }
 }
 
 /// Hintergrund einer Kammer: heller Raum, unter der Decke ein schmaler Schatten.
@@ -183,8 +171,9 @@ struct Tunnel: View {
 
     var body: some View {
         let field = width + 48 + 2 * abs(lean)
-        let shape = TunnelShape(from: field / 2 + lean, to: field / 2, width: width, mouthTop: mouthTop)
-        shape.fill(shape.shading(height: gap + 2 * TunnelShape.overlap))
+        // Dieselbe Farbe wie die Kammern: Gang und Raum sind ein Hohlraum, ohne sichtbare Kante an der Mündung.
+        TunnelShape(from: field / 2 + lean, to: field / 2, width: width, mouthTop: mouthTop)
+            .fill(Color.room)
             .frame(width: field, height: gap + 2 * TunnelShape.overlap)
             .accessibilityHidden(true)
             .allowsHitTesting(false)

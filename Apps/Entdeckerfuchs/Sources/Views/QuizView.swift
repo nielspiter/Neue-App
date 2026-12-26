@@ -247,22 +247,12 @@ struct AnswerArea: View {
             VStack(spacing: inRoom ? 12 : Self.gap) {
                 ForEach(options.indices, id: \.self) { index in
                     button(index) { wide(options[index], index: index) }
-                        .overlay { if !inRoom, index > 0 { tunnel(index) } }
                 }
             }
         }
     }
 
     private static let gap: CGFloat = 18
-
-    /// Kurzer Gang von der Kammer darüber, abwechselnd links und rechts.
-    private func tunnel(_ index: Int) -> some View {
-        GeometryReader { place in
-            Tunnel(width: 32, gap: Self.gap + 4)
-                .position(x: place.size.width * (index.isMultiple(of: 2) ? 0.76 : 0.24), y: -Self.gap / 2 + 1)
-        }
-        .allowsHitTesting(false)
-    }
 
     private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
         Button {
