@@ -272,7 +272,7 @@ struct RoomResultView: View {
     private func openQuestion(_ entry: DetectedItem, _ index: Int) -> String? { entry.checkQuestion(countConfirmed: counts[index] != nil) }
 
     /// Wert, dahinter bei Bedarf dieselbe Frage wie in der Liste.
-    private func valueText(_ entry: DetectedItem, _ index: Int) -> Text {
+    private func valueText(_ entry: DetectedItem, _ index: Int) -> some View {
         CheckTag.line(value(entry), openQuestion(entry, index))
     }
 

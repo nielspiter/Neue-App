@@ -308,12 +308,21 @@ enum CheckTag {
         Text(question).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
     }
 
-    /// Wert, dahinter bei Bedarf die Frage.
-    static func line(_ value: String, _ question: String?) -> Text {
+    /// Wert, dahinter bei Bedarf die Frage. Passt sie nicht mehr in die Zeile, steht sie ganz darunter statt umbrochen.
+    @ViewBuilder static func line(_ value: String, _ question: String?) -> some View {
         let price = Text(value).font(.subheadline).foregroundStyle(Tone.mute)
-        guard let question else { return price }
-        let dot = Text(verbatim: " · ").font(.subheadline).foregroundStyle(Tone.mute)
-        return price + dot + text(question)
+        if let question {
+            let dot = Text(verbatim: " · ").font(.subheadline).foregroundStyle(Tone.mute)
+            ViewThatFits(in: .horizontal) {
+                (price + dot + text(question)).lineLimit(1)
+                VStack(alignment: .leading, spacing: 1) {
+                    price
+                    text(question)
+                }
+            }
+        } else {
+            price
+        }
     }
 }
 
