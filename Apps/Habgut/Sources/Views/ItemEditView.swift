@@ -98,13 +98,21 @@ struct ItemEditView: View {
                     .accessibilityLabel(T("edit.photo.a11y"))
             }
             TextField(T("edit.name"), text: $item.name, axis: .vertical)
-                .font(.title3.weight(.semibold))
+                .font(nameFont)
                 .accessibilityIdentifier("item.name")
                 .formRow()
                 .listRowSeparator(.hidden)
             // Ohne Bild steht der Knopf gleich hier, sonst weiter unten bei den übrigen Fotos.
             if item.photo == nil { PhotosPicker(T("edit.photo.add"), selection: $photoPick, matching: .images).ruledRow() }
         }
+    }
+
+    /// In sehr großer Schrift wird ein langes Wort kleiner statt getrennt.
+    private var nameFont: Font {
+        guard typeSize.isAccessibilitySize else { return .title3.weight(.semibold) }
+        let size = WholeWords.size(item.name, wanted: WholeWords.points(.title3, typeSize), width: UIScreen.main.bounds.width - 2 * PageGrid.side,
+                                   weight: .semibold)
+        return .system(size: size, weight: .semibold)
     }
 
     private var morePhotosSection: some View {
@@ -130,13 +138,34 @@ struct ItemEditView: View {
                     .formRow()
                     .listRowSeparator(.hidden)
             }
-            Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
-                ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
-            }
+            roomPicker
             // Darüber kürzt das System „Wohnzimmer“ in der Mitte.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityIdentifier("item.room")
             .ruledRow()
+        }
+    }
+
+    /// In sehr großer Schrift stehen „Raum“ und der Name untereinander auf der Kante der übrigen Zeilen; das System rückt den Namen sonst ein.
+    @ViewBuilder private var roomPicker: some View {
+        let choice = Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
+            ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
+        }
+        if typeSize.isAccessibilitySize {
+            Menu { choice.pickerStyle(.inline) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("edit.room")).foregroundStyle(Tone.ink)
+                    HStack(spacing: 8) {
+                        Text(item.room?.name ?? "–").lineLimit(1).minimumScaleFactor(0.5)
+                        Image(systemName: "chevron.up.chevron.down").font(.footnote).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Tone.mute)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+        } else {
+            choice
         }
     }
 
@@ -170,7 +199,7 @@ struct ItemEditView: View {
                         Text(T("edit.value.all", item.count)).font(.subheadline).foregroundStyle(Tone.mute)
                     }
                     if item.valueSource == .estimated, !item.aiReason.isEmpty {
-                        Text(item.aiReason).font(.subheadline).foregroundStyle(Tone.mute)
+                        WholeWordText(text: item.aiReason, style: .subheadline, margin: PageGrid.side).foregroundStyle(Tone.mute)
                     }
                     if item.isUnsureEstimate {
                         Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.ink)
