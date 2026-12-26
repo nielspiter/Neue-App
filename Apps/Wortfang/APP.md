@@ -10,7 +10,7 @@ Aufbau-Variante: Menü floating (eigene Fünfer-Leiste) · Fortschritt counter �
 Das Wort hängt am Ding. Rotes leeres Schild = fehlt heute; weißes Schild = wird gelernt; Ring = sitzt; Fragezeichen am Schild = KI unsicher.
 Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz ist Bedienung. Ein Schild steht neben seinem Ding und verdeckt nie das gefragte (`Schilder.anordnen`, mit Tests).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
-Heute klappt höchstens drei leere Schilder aus (`Schilder.beschraenkt`), die übrigen Lücken sind rote Punkte zum Antippen; weiße Punkte ohne Wort gibt es dort nicht.
+Auf „Heute“ trägt jede Lücke ihr rotes Schild, bekannte Wörter stehen weiß daneben (Ringe nur in den kleinen Fotos); der Hundekopf im Beispielfoto bleibt frei (`SceneEntry.frei`).
 Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto. Beispielbilder: Heute Hund, Runde Supermarkt, Tippen und größte Schrift Garten.
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 

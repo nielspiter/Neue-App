@@ -877,8 +877,8 @@ final class WortfangTests: XCTestCase {
         XCTAssertFalse(platz.contains(ding.punkt))
     }
 
-    /// „Heute“ klappt höchstens drei leere Schilder aus; ein angetippter Punkt gehört dazu, die übrigen bleiben Punkte.
-    func testAtMostThreeLabelsOpen() {
+    /// Erster Tag: Jede der sechs Lücken im Café trägt ihr Schild.
+    func testEveryGapInTheCafeHasItsLabel() {
         let rahmen = CGSize(width: 393, height: 295)
         let namen = ["kaffee", "tasse", "zucker", "rechnung", "tisch", "croissant"]
         let dinge = namen.compactMap { name -> Schilder.Ding? in
@@ -888,14 +888,24 @@ final class WortfangTests: XCTestCase {
             return Schilder.Ding(punkt: punkt, groesse: groesse, schild: CGSize(width: 96, height: 32), gefragt: true)
         }
         XCTAssertEqual(dinge.count, 6)
-        let teile = Schilder.beschraenkt(dinge, hoechstens: 3, zuerst: [], rahmen: rahmen)
-        XCTAssertEqual(teile.filter { $0.schild != nil }.count, 3)
-        XCTAssertNil(teile[3].schild, "Kein Schild auf dem Tablett")
-        XCTAssertEqual(Schilder.anordnen(teile, rahmen: rahmen).compactMap { $0 }.count, 3)
-        let getippt = Schilder.beschraenkt(dinge, hoechstens: 3, zuerst: [4], rahmen: rahmen)
-        XCTAssertNotNil(getippt[4].schild)
-        XCTAssertEqual(getippt.filter { $0.schild != nil }.count, 3)
-        XCTAssertEqual(Schilder.beschraenkt(dinge, hoechstens: 6, zuerst: [], rahmen: rahmen).filter { $0.schild != nil }.count, 6)
+        XCTAssertEqual(Schilder.anordnen(dinge, rahmen: rahmen).compactMap { $0 }.count, 6)
+    }
+
+    /// Hundefoto auf „Heute“: alle fünf Schilder, keines auf dem Kopf.
+    func testNoLabelOnTheDogsHead() throws {
+        let szene = try XCTUnwrap(BeispielSzenen.szene("hund"))
+        let kopf = try XCTUnwrap(szene.frei?.first)
+        XCTAssertEqual(kopf.count, 4)
+        let rahmen = CGSize(width: 402, height: 496)
+        let sperre = CGRect(x: kopf[0] * rahmen.width, y: kopf[1] * rahmen.height, width: kopf[2] * rahmen.width, height: kopf[3] * rahmen.height)
+        let dinge = szene.woerter.map { wort -> Schilder.Ding in
+            let punkt = CGPoint(x: wort.x * rahmen.width, y: wort.y * rahmen.height)
+            let groesse = CGSize(width: wort.w * rahmen.width, height: wort.h * rahmen.height)
+            return Schilder.Ding(punkt: punkt, groesse: groesse, schild: CGSize(width: 90, height: 32), gefragt: wort.tage <= 0)
+        }
+        let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, sperre: [sperre]).compactMap { $0 }
+        XCTAssertEqual(plaetze.count, 5)
+        XCTAssertFalse(plaetze.contains { Schilder.stoesst($0, sperre) })
     }
 
     func testLabelsKeepBlockedAreasFree() throws {

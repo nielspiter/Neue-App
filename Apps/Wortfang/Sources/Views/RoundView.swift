@@ -371,7 +371,15 @@ struct RundenAbschluss: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 absatz(TN("round.done.known", neuSitzend.count), .titel, Stil.tinte)
-                absatz(sitzText, .text, Stil.tinte)
+                if gross {
+                    // Je Wort eine Zeile: Es wird eher kleiner als getrennt.
+                    ForEach(genannte) { word in
+                        Text(word.display.gesetzt).schrift(.text).foregroundStyle(Stil.tinte).lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    absatz(wiederText, .text, Stil.tinte)
+                } else {
+                    absatz(sitzText, .text, Stil.tinte)
+                }
             }
         }
         VStack(alignment: .leading, spacing: 2) {
@@ -385,18 +393,23 @@ struct RundenAbschluss: View {
         }
     }
 
-    /// „L’uovo, la cappa und l’erba. Du siehst sie in 7 Tagen wieder.“
-    private var sitzText: String {
+    /// Lange Listen liest niemand; die Wörter stehen unter „Wörter“.
+    private var genannte: [WordCard] { neuSitzend.count <= 4 ? neuSitzend : [] }
+
+    /// „Du siehst sie in 7 Tagen wieder.“ Zahl und „Tagen“ bleiben in einer Zeile.
+    private var wiederText: String {
         let tage = Merktreppe.tage(stufe: Merktreppe.sitztAb - 1)
         let satz = T("round.done.back" + Mehrzahl.anhang(neuSitzend.count, sprache: AppSprache.code), tage)
-        // Zahl und „Tagen“ bleiben in einer Zeile.
-        let wieder = satz.replacingOccurrences(of: "\(tage) ", with: "\(tage)\u{00A0}")
-        // Lange Listen liest niemand; die Wörter stehen unter „Wörter“.
-        guard neuSitzend.count <= 4 else { return wieder }
+        return satz.replacingOccurrences(of: "\(tage) ", with: "\(tage)\u{00A0}")
+    }
+
+    /// „L’uovo, la cappa und l’erba. Du siehst sie in 7 Tagen wieder.“
+    private var sitzText: String {
+        guard !genannte.isEmpty else { return wiederText }
         let liste = ListFormatter()
         liste.locale = AppSprache.locale
-        let namen = liste.string(from: neuSitzend.map(\.display.gesetzt)) ?? ""
-        return namen.prefix(1).uppercased() + String(namen.dropFirst()) + ". " + wieder
+        let namen = liste.string(from: genannte.map(\.display.gesetzt)) ?? ""
+        return namen.prefix(1).uppercased() + String(namen.dropFirst()) + ". " + wiederText
     }
 
     private func absatz(_ text: String, _ rolle: SchriftRolle, _ farbe: Color) -> some View {

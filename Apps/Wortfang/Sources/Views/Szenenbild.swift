@@ -78,43 +78,6 @@ enum Schilder {
 
     /// Platz je Ding oder `nil` (nur Punkt). Mehrere Reihenfolgen werden probiert; die mit den kürzesten Fäden gewinnt.
     static func anordnen(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect] = [], notfalls: Bool = true) -> [CGRect?] {
-        mitKosten(dinge, rahmen: rahmen, sperre: sperre, notfalls: notfalls).plaetze
-    }
-
-    /// Klappt höchstens so viele gefragte Schilder aus; die übrigen bleiben Punkte. Gewählt werden die mit den kürzesten Fäden,
-    /// die weder auf einem anderen Ding noch weit weg liegen. `zuerst`: angetippte Punkte, das letzte zählt am meisten.
-    static func beschraenkt(_ dinge: [Ding], hoechstens: Int, zuerst: [Int], rahmen: CGSize, sperre: [CGRect] = [],
-                            notfalls: Bool = true) -> [Ding] {
-        let offene = dinge.indices.filter { dinge[$0].gefragt && dinge[$0].schild != nil }
-        guard offene.count > hoechstens else { return dinge }
-        let fest = Array(zuerst.filter { offene.contains($0) }.suffix(hoechstens))
-        // Sieben reichen zur Auswahl (höchstens 35 Versuche).
-        let freie = Array(offene.filter { !fest.contains($0) }.prefix(7))
-        var beste: [Ding] = dinge
-        var kosten = CGFloat.infinity
-        for gruppe in gruppen(freie, zahl: hoechstens - fest.count) {
-            let offen = Set(fest + gruppe)
-            let versuch = dinge.indices.map { index -> Ding in
-                let ding = dinge[index]
-                guard ding.gefragt, !offen.contains(index) else { return ding }
-                return Ding(punkt: ding.punkt, groesse: ding.groesse, schild: nil, gefragt: true)
-            }
-            let neu = mitKosten(versuch, rahmen: rahmen, sperre: sperre, notfalls: notfalls).kosten
-            if neu < kosten - 0.01 { (beste, kosten) = (versuch, neu) }
-        }
-        return beste
-    }
-
-    /// Alle Teilmengen dieser Größe, in der Reihenfolge der Liste.
-    static func gruppen(_ liste: [Int], zahl: Int) -> [[Int]] {
-        guard zahl > 0 else { return [[]] }
-        guard liste.count >= zahl, let erstes = liste.first else { return [] }
-        let rest = Array(liste.dropFirst())
-        let mit = gruppen(rest, zahl: zahl - 1).map { [erstes] + $0 }
-        return mit + gruppen(rest, zahl: zahl)
-    }
-
-    private static func mitKosten(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], notfalls: Bool) -> (plaetze: [CGRect?], kosten: CGFloat) {
         let mitSchild = dinge.indices.filter { dinge[$0].schild != nil }
         let reihenfolge = mitSchild.filter { dinge[$0].gefragt } + mitSchild.filter { !dinge[$0].gefragt }
         var bestes = versuch(dinge, rahmen: rahmen, sperre: sperre, notfalls: notfalls, reihenfolge: reihenfolge)
@@ -123,7 +86,7 @@ enum Schilder {
             let neu = versuch(dinge, rahmen: rahmen, sperre: sperre, notfalls: notfalls, reihenfolge: gedreht)
             if neu.kosten < bestes.kosten - 0.01 { bestes = neu }
         }
-        return bestes
+        return bestes.plaetze
     }
 
     private static func versuch(_ dinge: [Ding], rahmen: CGSize, sperre: [CGRect], notfalls: Bool, reihenfolge: [Int]) -> (plaetze: [CGRect?], kosten: CGFloat) {
@@ -334,18 +297,14 @@ struct SzenenFoto: View {
     var nurPunkte = false
     /// Flächen im Rahmen, die frei bleiben (z. B. Schließen-Knopf).
     var sperre: [CGRect] = []
+    /// Stellen im Foto (Anteile 0…1), die möglichst frei bleiben, z. B. ein Gesicht.
+    var frei: [CGRect] = []
     /// Zählt Wörter, die nicht im Bild sind, damit Foto und genannte Zahl zusammenpassen.
     var aussen: Aussenzahl = .keine
     /// Mitzuzählende Wörter, die gar kein Ding im Foto haben.
     var ohneDing = 0
     /// Was VoiceOver zum Foto sagt; leer = das Foto ist nur Schmuck neben gleichem Text.
     var ansage = ""
-    /// So viele leere Schilder klappen höchstens aus; die übrigen bleiben rote Punkte.
-    var hoechstens = Int.max
-    /// Angetippte rote Punkte: Ihr Schild klappt zuerst aus.
-    var zuerst: [UUID] = []
-    /// Roten Punkt ohne Schild antippen.
-    var onPunkt: ((UUID) -> Void)?
     /// Schild oder Punkt antippen.
     var onTipp: ((UUID) -> Void)?
 
@@ -440,26 +399,34 @@ struct SzenenFoto: View {
 
     /// Schilder im sichtbaren Ausschnitt; was außerhalb liegt, entfällt.
     private func gelegt(_ feld: CGRect, rahmen: CGSize, sperre: [CGRect]) -> [Gelegt] {
+        guard !frei.isEmpty else { return gesetzt(feld, rahmen: rahmen, sperre: sperre).teile }
+        let stellen = frei.map { stelle -> CGRect in
+            let ecke = Bildfeld.punkt(stelle.origin, in: feld)
+            return CGRect(x: ecke.x, y: ecke.y, width: stelle.width * feld.width, height: stelle.height * feld.height)
+        }
+        let geschont = gesetzt(feld, rahmen: rahmen, sperre: sperre + stellen)
+        // Lieber ein Schild auf der freien Stelle als eine Lücke ohne Schild.
+        return geschont.fehlt ? gesetzt(feld, rahmen: rahmen, sperre: sperre).teile : geschont.teile
+    }
+
+    /// `fehlt`: Ein gefragtes Schild fand keinen Platz.
+    private func gesetzt(_ feld: CGRect, rahmen: CGSize, sperre: [CGRect]) -> (teile: [Gelegt], fehlt: Bool) {
         let paare = schilder.compactMap { schild in
             Bildfeld.sicht(schild.lage, schild.umfang, in: feld, rahmen: rahmen).map { (schild: schild, sicht: $0) }
         }
-        let vorn = zuerst.compactMap { id in paare.firstIndex { $0.schild.id == id } }
         func versuch(_ schrift: CGFloat) -> (teile: [Gelegt], fehlt: Bool) {
-            let alle = paare.map { paar -> Schilder.Ding in
+            let dinge = paare.map { paar -> Schilder.Ding in
                 Schilder.Ding(punkt: paar.sicht.punkt, groesse: paar.sicht.groesse, schild: groesse(paar.schild, schrift: schrift),
                               gefragt: paar.schild.zustand.gefragt)
             }
-            let klein = schrift <= 17
-            let dinge = Schilder.beschraenkt(alle, hoechstens: hoechstens, zuerst: vorn, rahmen: rahmen, sperre: sperre, notfalls: klein)
-            let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, sperre: sperre, notfalls: klein)
+            let plaetze = Schilder.anordnen(dinge, rahmen: rahmen, sperre: sperre, notfalls: schrift <= 17)
             let teile = zip(paare, plaetze).map { Gelegt(schild: $0.schild, punkt: $0.sicht.punkt, platz: $1, schrift: schrift) }
-            let fehlt = zip(dinge, plaetze).contains { $0.gefragt && $0.schild != nil && $1 == nil }
-            return (teile, fehlt)
+            return (teile, teile.contains { $0.platz == nil && $0.schild.zustand.gefragt })
         }
         let normal = versuch(schrift)
         // Passt ein großes gefragtes Schild nirgends hin, werden alle kleiner, statt dass es fehlt.
-        guard schrift > 17, normal.fehlt else { return normal.teile }
-        return versuch(17).teile
+        guard schrift > 17, normal.fehlt else { return normal }
+        return versuch(17)
     }
 
     private func ebene(_ teile: [Gelegt]) -> some View {
@@ -492,6 +459,8 @@ struct SzenenFoto: View {
     @ViewBuilder
     private func punktBild(_ teil: Gelegt) -> some View {
         let rot = teil.schild.zustand.rot
+        // Kein Platz für das Schild: Der Haken steht am Punkt selbst.
+        let haken = teil.schild.zustand == .richtig && teil.platz == nil
         let kreis = ZStack {
             if teil.schild.zustand == .sitzt {
                 Circle().fill(Color.black.opacity(0.35)).frame(width: punkt + 5, height: punkt + 5)
@@ -500,10 +469,14 @@ struct SzenenFoto: View {
                 Circle().fill(Color.black.opacity(0.45)).frame(width: punkt + (rot ? 4.6 : 1), height: punkt + (rot ? 4.6 : 1))
                 Circle().fill(Color.white).frame(width: punkt + (rot ? 3.6 : 0), height: punkt + (rot ? 3.6 : 0))
                 if rot { Circle().fill(Stil.fehlt).frame(width: punkt, height: punkt) }
+                if haken {
+                    Circle().fill(Color.white).frame(width: punkt + 13, height: punkt + 13)
+                    Image(systemName: "checkmark").font(.system(size: punkt + 2, weight: .bold)).foregroundStyle(Stil.schildHaken)
+                }
             }
         }
-        if let tipp = rot ? (onPunkt ?? onTipp) : onTipp, teil.platz == nil {
-            Button { tipp(teil.id) } label: { kreis.frame(width: 44, height: 44).contentShape(Circle()) }
+        if let onTipp, teil.platz == nil {
+            Button { onTipp(teil.id) } label: { kreis.frame(width: 44, height: 44).contentShape(Circle()) }
                 .buttonStyle(.plain)
                 .position(teil.punkt)
         } else {

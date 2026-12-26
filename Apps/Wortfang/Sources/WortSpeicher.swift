@@ -127,7 +127,7 @@ final class WortSpeicher {
     /// Wer ein Wort schon lernt, behält seinen Stand, statt es noch einmal von vorn zu üben.
     @discardableResult
     func addScene(title: String, language: String, words: [WordCard], image: UIImage?, zeilen: [TextLine] = [],
-                  now: Date = CoreClock.now) -> SceneEntry {
+                  frei: [[Double]]? = nil, now: Date = CoreClock.now) -> SceneEntry {
         var photoName: String?
         if let image, let data = Self.jpeg(image) {
             try? FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
@@ -147,7 +147,7 @@ final class WortSpeicher {
         }
         let scene = SceneEntry(title: title.trimmingCharacters(in: .whitespacesAndNewlines), language: language, date: now,
                                photoFile: photoName, symbol: "camera", words: mitStand,
-                               zeilen: zeilen.isEmpty ? nil : zeilen)
+                               zeilen: zeilen.isEmpty ? nil : zeilen, frei: frei)
         scenes.append(scene)
         save()
         return scene

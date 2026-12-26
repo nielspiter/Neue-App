@@ -10,10 +10,6 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     /// Gewähltes Foto; ohne Wahl das erste, in dem heute etwas fehlt.
     @State private var gewaehlt: UUID?
-    /// Angetippte rote Punkte: Ihr Schild klappt aus.
-    @State private var gezeigt: [UUID] = []
-    /// Mehr leere Schilder verdecken das Foto; die übrigen Lücken bleiben Punkte zum Antippen.
-    private static let schilderHoechstens = 3
     /// `true`: freiwillige Runde, wenn heute schon alles geschafft ist.
     let onRound: (Bool) -> Void
     let onCatch: () -> Void
@@ -107,31 +103,20 @@ struct TodayView: View {
 
     private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let fehlen = stand.fehlen(in: szene)
-        // Kein weißer Punkt ohne Wort: Was sitzt, steht hier nur, wenn in diesem Foto nichts fehlt.
-        // Größte Schrift: nur die Lücken tragen ein Schild, sonst bliebe vom Foto nichts übrig.
-        let gezeigte = szene.words.filter { word in
-            if stand.fehlt.contains(word.id) { return true }
-            return !gross && (fehlen == 0 || !word.sitzt)
-        }
+        // Jede Lücke trägt ihr rotes Schild, bekannte Wörter stehen weiß daneben.
+        // Größte Schrift: nur die Lücken, sonst bliebe vom Foto nichts übrig.
+        let gezeigte = szene.words.filter { !gross || stand.fehlt.contains($0.id) }
         let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
         let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
         let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)
         return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle,
-                          schrift: Schildschrift.groesse(schriftgroesse), aussen: .fehlende,
+                          schrift: Schildschrift.groesse(schriftgroesse), frei: szene.freieStellen, aussen: .fehlende,
                           ohneDing: ohneDing, ansage: szene.displayTitle + ", " + zahl,
-                          hoechstens: Self.schilderHoechstens, zuerst: gezeigt, onPunkt: { klappeAus($0) },
                           onTipp: { tippe($0, szene: szene, stand: stand) })
         .onTapGesture { onOpenScene(szene) }
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onOpenScene(szene) }
-    }
-
-    /// Roter Punkt ohne Schild: sein leeres Schild klappt aus, dafür wird ein anderes zum Punkt.
-    private func klappeAus(_ id: UUID) {
-        Haptics.tick()
-        gezeigt.removeAll { $0 == id }
-        gezeigt.append(id)
     }
 
     /// Leeres Schild: Runde. Wort: anhören.
@@ -254,7 +239,6 @@ struct TodayView: View {
 
     private func waehle(_ szene: SceneEntry) {
         Haptics.tick()
-        gezeigt = []
         gewaehlt = szene.id
     }
 

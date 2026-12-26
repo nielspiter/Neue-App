@@ -21,6 +21,8 @@ struct BeispielSzenen: Decodable {
         /// Name je Sprache.
         let titel: [String: String]
         let woerter: [Wort]
+        /// Stellen im Foto ohne Schild (Kopf des Hundes).
+        let frei: [[Double]]?
     }
 
     struct Wort: Decodable {
@@ -107,7 +109,7 @@ enum DemoDaten {
             }
             let tag = calendar.date(byAdding: .day, value: -index * 3 - 1, to: now) ?? now
             store.addScene(title: szene.titel[AppSprache.code] ?? szene.titel["en"] ?? "", language: language, words: woerter,
-                           image: BeispielSzenen.foto(szene), now: tag)
+                           image: BeispielSzenen.foto(szene), frei: szene.frei, now: tag)
         }
         for eintrag in BeispielSzenen.startstand {
             guard let word = store.words(language: language).first(where: { $0.starterID == eintrag.id }) else { continue }

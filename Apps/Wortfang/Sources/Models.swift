@@ -114,6 +114,12 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     var anlass: String?
     /// Gelesene Zeilen eines Text-Fotos mit Übersetzung (Speisekarte, Schild). Fehlt in älteren Daten.
     var zeilen: [TextLine]?
+    /// Stellen im Foto, auf denen kein Schild stehen soll: [x, y, Breite, Höhe] als Anteile. Bisher nur in Beispielfotos.
+    var frei: [[Double]]?
+
+    var freieStellen: [CGRect] {
+        (frei ?? []).filter { $0.count == 4 }.map { CGRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) }
+    }
 
     var isStarter: Bool { starterID != nil }
 
