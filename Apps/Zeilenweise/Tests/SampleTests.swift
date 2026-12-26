@@ -164,7 +164,7 @@ final class SampleTests: XCTestCase {
         let page = try source("wilhelm").page
         let lines = page.reading.lines
         let passage = Passage.find(at: lines[7], in: lines) { page.line($0, language: "en").translation }
-        XCTAssertEqual(passage.text, "It would be kind if you, should Miss Heister not come, were here at 4.")
+        XCTAssertEqual(passage.text, "It would be kind if you, should Miss Heister not come, were here at four.")
         XCTAssertEqual(passage.window.map(\.line), [7, 8])
     }
 
