@@ -2912,5 +2912,34 @@
   "images": [
    "erzeugt/metriva-bad-baustelle.png"
   ]
+ },
+ {
+  "name": "tintono-tal-licht",
+  "prompt": "Portrait format, quiet high-end landscape photograph taken with a long lens: ONE valley with three softly staggered, gently rolling wooded hill ridges at first light, thin mist lying between the ridges. The furthest ridge runs almost level across the whole width at three quarters of the picture height (75 percent from the top) with only gentle waves; the nearer ridges lie below it and are darker, the nearest one fills the bottom edge. Everything above is one clean empty sky without clouds. Light: just before sunrise, deep slate blue sky at the top, slowly turning to muted apricot only close to the ridge; the brightest warm glow is exactly in the horizontal centre behind the far ridge, and that warm light softly catches the mist and the upper edges of the hills in the middle, falling off to cool blue at both sides. Natural photographic grain-free softness, real trees recognisable as fine texture on the nearer ridge, no dramatic colours, no lens flare, no sun disc, no light halo line along the ridge, no text, no people, no buildings.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "tintono-tal-nacht",
+  "prompt": "Deep night: almost black blue sky with very few faint stars, hills nearly black but still just distinguishable, very dark overall, no glow at the horizon. Exactly the same place, same camera, same framing, same hill silhouettes in exactly the same positions and sizes as in the reference picture, nothing moved, nothing added; only the time of day and the light change. No sun disc, no moon, no text, no people, no buildings.",
+  "images": [
+   "erzeugt/tintono-tal-licht.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "tintono-tal-blau",
+  "prompt": "Blue hour long before sunrise: dark navy sky, a narrow cool blue-grey brightening close to the far ridge with only a hint of warmth in the centre, hills dark blue with faint mist between them. Exactly the same place, same camera, same framing, same hill silhouettes in exactly the same positions and sizes as in the reference picture, nothing moved, nothing added; only the time of day and the light change. No sun disc, no moon, no text, no people, no buildings.",
+  "images": [
+   "erzeugt/tintono-tal-licht.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "tintono-tal-morgen",
+  "prompt": "Clear early morning just after sunrise: very bright sky, nearly white in the upper two thirds, soft pale warm gold only near the ridge and strongest in the horizontal centre, luminous mist between the ridges, hills in soft natural grey-green and blue-grey, their upper edges and the mist in the middle touched by warm golden light. Exactly the same place, same camera, same framing, same hill silhouettes in exactly the same positions and sizes as in the reference picture, nothing moved, nothing added; only the time of day and the light change. No sun disc, no moon, no text, no people, no buildings.",
+  "images": [
+   "erzeugt/tintono-tal-licht.png"
+  ],
+  "size": "1024x1536"
  }
 ]
