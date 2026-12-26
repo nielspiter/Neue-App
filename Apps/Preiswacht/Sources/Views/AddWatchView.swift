@@ -424,7 +424,9 @@ struct AddWatchView: View {
             guard r.is_offer, r.price > 0 else {
                 way = .hand
                 f.hasDraft = vorher.1
-                warne(T("add.notOffer"))
+                // Wie bei einer Seite ohne Preis: ein Hinweis, kein Fehler des Nutzers.
+                f.sage(T("add.notOffer"), hinweis: true)
+                sprichMeldung()
                 return
             }
             core.gate.recordSuccessfulScan()
@@ -523,7 +525,7 @@ struct AddWatchView: View {
         case "foto-ohne":
             way = .hand
             f.hadPhoto = true
-            f.message = T("add.notOffer")
+            f.sage(T("add.notOffer"), hinweis: true)
         case "zustimmung":
             way = .photo
             spaeter {

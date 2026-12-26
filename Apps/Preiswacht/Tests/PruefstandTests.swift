@@ -384,6 +384,11 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(Bezahlseite.knopf(tage: 7, gross: false), T("pay.cta.trial", 7))
         XCTAssertEqual(Bezahlseite.knopf(tage: 7, gross: true), T("pay.cta.trial.short", 7))
         XCTAssertEqual(Bezahlseite.knopf(tage: 0, gross: true), T("pay.cta.start"))
+        // Der Betrag und sein Zeitraum stehen in einer Zeile.
+        let jahr = Tarif.muster(AppRecipe.config.subscriptions)[0], zeile = Bezahlseite.preiszeile(jahr, ab: Date(), gross: true).split(separator: "\n")
+        XCTAssertEqual(zeile.count, 2)
+        XCTAssertTrue(zeile.last?.contains(jahr.preis) == true && zeile.last?.contains(jahr.zeitraum) == true)
+        XCTAssertFalse(Bezahlseite.preiszeile(jahr, ab: Date(), gross: false).contains("\n"))
         XCTAssertLessThan(Typo.width(Bezahlseite.knopf(tage: 7, gross: true), Stil.knopf.most.size, .medium), 320 - 40 - 24)
     }
 }
