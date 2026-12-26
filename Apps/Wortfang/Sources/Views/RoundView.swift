@@ -437,6 +437,10 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
     let zustand: SchildZustand
     /// Großes Foto (Wahl) oder ein kleineres, wenn unten mehr Platz gebraucht wird.
     var gross = false
+    /// Das Wort wird direkt in die rote Lücke geschrieben; `nil` = nur ansehen.
+    var schreibfeld: Schreibfeld?
+    /// Mindestbreite der Lücke; bleibt auch nach dem Prüfen gleich, damit das Foto nicht springt.
+    var schreibBreite: CGFloat = 0
     @ViewBuilder let inhalt: Oben
     @ViewBuilder let fuss: Unten
     @Environment(WortSpeicher.self) private var store
@@ -449,7 +453,11 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
                     if let bild, let lage = word.lage {
                         SzenenFoto(bild: bild, schilder: Schild.aus([word]) { _ in zustand }, ausschnitt: .ding(lage, word.umfang),
                                    schrift: word.display.count > 18 ? 17 : 24, punkt: 12,
-                                   frei: store.frei(word: word), nachbarn: store.nachbarn(word: word), ansage: ansage)
+                                   frei: store.frei(word: word), nachbarn: store.nachbarn(word: word), schreibBreite: schreibBreite,
+                                   ansage: ansage)
+                            .overlayPreferenceValue(SchildAnker.self) { anker in
+                                if let schreibfeld { SchreibSchild(feld: schreibfeld, luecke: anker[SchildAnker.luecke]) }
+                            }
                             .frame(height: hoehe(geo.size.height))
                     }
                     inhalt
@@ -472,13 +480,60 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
         // Größte Schrift mit vier Antworten: Das Foto gibt nach, damit alle samt „Weiß ich nicht“ Platz haben.
         if gross { return min(max(seite * 0.25, 150), 170) }
         // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
-        if seite < 480 && !schriftgroesse.isAccessibilitySize { return 112 }
+        if seite < 480 && !schriftgroesse.isAccessibilitySize { return schreibBreite > 0 ? 168 : 112 }
         return min(max(seite * 0.34, 190), 240)
     }
 
     /// Wer das Foto nicht sieht, hört, welches Ding gemeint ist.
     private var ansage: String {
         zustand == .leer ? T("round.photo.a11y", word.translation) : word.translation
+    }
+}
+
+/// Was das Schild in der Lücke zum Schreiben braucht.
+struct Schreibfeld {
+    @Binding var text: String
+    let fokus: FocusState<Bool>.Binding
+    let onFertig: () -> Void
+}
+
+/// Eingabe genau auf der roten Lücke im Foto. Fände die Lücke keinen Platz, steht sie unten in der Mitte.
+struct SchreibSchild: View {
+    let feld: Schreibfeld
+    let luecke: Anchor<CGRect>?
+    @ScaledMetric(relativeTo: .title3) private var schrift: CGFloat = 20
+
+    var body: some View {
+        GeometryReader { geo in
+            let ersatz = CGRect(x: geo.size.width / 2 - 100, y: geo.size.height - 56, width: 200, height: 44)
+            let platz = luecke.map { geo[$0] } ?? ersatz
+            eingabe
+                .frame(width: platz.width, height: max(platz.height, 44))
+                .background(SchildGrund(farbe: Stil.fehlt).opacity(luecke == nil ? 1 : 0))
+                .position(x: platz.midX, y: platz.midY)
+        }
+    }
+
+    private var eingabe: some View {
+        TextField(text: feld.$text, prompt: Text(T("round.type.placeholder")).foregroundStyle(Color.white.opacity(0.9))) {
+            Text(T("round.type.placeholder"))
+        }
+        .font(.system(size: min(schrift, 24), weight: .semibold))
+        .foregroundStyle(Color.white)
+        .tint(Color.white)
+        .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.6)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled(true)
+        .submitLabel(.done)
+        .focused(feld.fokus)
+        .onSubmit(feld.onFertig)
+        .padding(.horizontal, 10)
+        // Über dem weißen Strich der Lücke.
+        .padding(.bottom, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("round.type.field")
     }
 }
 
@@ -627,38 +682,70 @@ struct WeiterTaste: View {
     }
 }
 
-/// Eine Antwort zur Wahl.
-struct AntwortFeld: View {
+/// Eine Antwort zur Wahl: dasselbe weiße Schild wie im Foto. Die ganze Zelle ist antippbar.
+struct AntwortSchild: View {
     let word: WordCard
+    /// Das Schild ist gerade unterwegs in die Lücke.
+    let weg: Bool
     let action: () -> Void
 
     var body: some View {
-        let form = RoundedRectangle(cornerRadius: Stil.radius, style: .continuous)
         Button(action: action) {
             Text(word.display.gesetzt)
                 .schrift(.textStark)
-                .foregroundStyle(Stil.tinte)
+                .foregroundStyle(Stil.schildSchrift)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 14)
                 .padding(.vertical, 8)
+                .frame(minWidth: 96, minHeight: 46)
+                .background(SchildGrund())
+                .anchorPreference(key: SchildAnker.self, value: .bounds) { [word.id.uuidString: $0] }
+                .opacity(weg ? 0 : 1)
                 .frame(maxWidth: .infinity, minHeight: 62)
-                .background(form.fill(Stil.antwort))
-                .overlay(form.strokeBorder(Stil.linie, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Foto oder Bedeutung → Wort, Hören → Wort: bis zu vier Antworten. Antippen antwortet sofort.
+/// Das gewählte Schild auf dem Weg von der Antwort in die rote Lücke.
+struct FliegendesSchild: View {
+    let text: String
+    let von: CGRect
+    let nach: CGRect
+    @State private var da = false
+
+    static let dauer: Double = 0.34
+
+    var body: some View {
+        let platz = da ? nach : von
+        // In der Lücke ist die Schrift größer (24 statt 17), in schmalen Lücken gleich.
+        let endgroesse: CGFloat = nach.height > 40 ? 1.4 : 1
+        Text(text)
+            .schrift(.textStark)
+            .foregroundStyle(Stil.schildSchrift)
+            .lineLimit(1)
+            .fixedSize()
+            .scaleEffect(da ? endgroesse : 1)
+            .frame(width: platz.width, height: platz.height)
+            .background(SchildGrund())
+            .position(x: platz.midX, y: platz.midY)
+            .onAppear { withAnimation(.easeInOut(duration: Self.dauer)) { da = true } }
+    }
+}
+
+/// Foto oder Bedeutung → Wort, Hören → Wort: bis zu vier Antworten. Antippen antwortet sofort: Das Schild fliegt in die Lücke
+/// (bei „Bewegung reduzieren“, VoiceOver und größter Schrift nur der Wechsel).
 struct WahlAufgabe: View {
     let aufgabe: Uebung
     let bild: UIImage?
     let modus: RundenModus
     let onDone: (Antwort) -> Void
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Environment(\.accessibilityVoiceOverEnabled) private var vorgelesen
 
     private enum Stand: Equatable {
         case offen
@@ -667,6 +754,8 @@ struct WahlAufgabe: View {
     }
 
     @State private var stand: Stand
+    /// Wort, dessen Schild gerade in die Lücke fliegt.
+    @State private var flug: UUID?
 
     init(aufgabe: Uebung, bild: UIImage?, modus: RundenModus, onDone: @escaping (Antwort) -> Void) {
         self.aufgabe = aufgabe
@@ -715,7 +804,21 @@ struct WahlAufgabe: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if knopfFest { festerKnopf }
         }
+        .overlayPreferenceValue(SchildAnker.self) { anker in flugbild(anker) }
+        .onDisappear { flug = nil }
         .onAppear(perform: beginne)
+    }
+
+    @ViewBuilder
+    private func flugbild(_ anker: [String: Anchor<CGRect>]) -> some View {
+        if let flug, let start = anker[flug.uuidString], let ziel = anker[SchildAnker.luecke],
+           let word = aufgabe.optionen.first(where: { $0.id == flug }) {
+            GeometryReader { geo in
+                FliegendesSchild(text: word.display.gesetzt, von: geo[start], nach: geo[ziel])
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// Größte Schrift: „Weiß ich nicht“ steht fest am unteren Rand und ist immer ganz zu sehen; die Antworten rollen darüber.
@@ -752,11 +855,11 @@ struct WahlAufgabe: View {
     private var antworten: some View {
         if schriftgroesse.isAccessibilitySize || aufgabe.optionen.contains(where: { $0.display.count > 18 }) {
             VStack(spacing: 10) {
-                ForEach(aufgabe.optionen) { option in AntwortFeld(word: option) { antworte(option.id) } }
+                ForEach(aufgabe.optionen) { option in AntwortSchild(word: option, weg: flug == option.id) { antworte(option.id) } }
             }
         } else {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], spacing: 11) {
-                ForEach(aufgabe.optionen) { option in AntwortFeld(word: option) { antworte(option.id) } }
+                ForEach(aufgabe.optionen) { option in AntwortSchild(word: option, weg: flug == option.id) { antworte(option.id) } }
             }
         }
     }
@@ -768,9 +871,27 @@ struct WahlAufgabe: View {
     private func sprich() { Aussprache.shared.sprich(ziel.display, sprache: ziel.language) }
 
     private func antworte(_ id: UUID?) {
-        guard stand == .offen else { return }
+        guard stand == .offen, flug == nil else { return }
+        let still = ruhig || vorgelesen || schriftgroesse.isAccessibilitySize
+        guard let id, bild != nil, !still else {
+            zeige(id)
+            return
+        }
+        flug = id
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(FliegendesSchild.dauer * 1_000_000_000) + 30_000_000)
+            // Inzwischen geschlossen: nichts mehr zeigen und nichts sprechen.
+            guard flug == id else { return }
+            zeige(id)
+        }
+    }
+
+    private func zeige(_ id: UUID?) {
         if id == ziel.id { Haptics.success() } else { Haptics.warning() }
-        withAnimation(.easeInOut(duration: Motion.select)) { stand = .beantwortet(id) }
+        withAnimation(.easeInOut(duration: Motion.select)) {
+            stand = .beantwortet(id)
+            flug = nil
+        }
         // Nach der Antwort das richtige Wort einmal hören.
         sprich()
     }
@@ -809,18 +930,28 @@ struct TippAufgabe: View {
     @State private var eingabe = ""
     @State private var geprueft = false
     @FocusState private var fokus: Bool
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    /// Geschrieben wird in der roten Lücke im Foto. In der größten Schrift und ohne Foto steht ein großes Feld unter der Frage.
+    private var imSchild: Bool { bild != nil && !schriftgroesse.isAccessibilitySize }
+
+    private var schreibfeld: Schreibfeld? {
+        guard imSchild, !geprueft else { return nil }
+        return Schreibfeld(text: $eingabe, fokus: $fokus, onFertig: { if !leer { pruefe() } })
+    }
 
     private var korrekt: Bool { Eingabe.stimmt(eingabe, aufgabe.ziel) }
     private var leer: Bool { eingabe.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .leer) {
+        AufgabenGeruest(bild: bild, word: aufgabe.ziel, zustand: geprueft ? (korrekt ? .richtig : .falsch) : .leer,
+                        schreibfeld: schreibfeld, schreibBreite: imSchild ? 200 : 0) {
             if geprueft {
                 Rueckmeldung(ziel: aufgabe.ziel, korrekt: korrekt, modus: modus, getippt: eingabe.trimmingCharacters(in: .whitespaces))
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     AufgabenFrage(frage: T("round.type.question", Lernsprache.name(aufgabe.ziel.language)), wort: aufgabe.ziel.translation)
-                    feld
+                    if !imSchild { feld }
                     Text(T("round.type.hint")).schrift(.klein).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
                 }

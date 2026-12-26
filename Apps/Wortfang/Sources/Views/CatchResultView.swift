@@ -323,7 +323,19 @@ struct CatchResultView: View {
     // MARK: Sichern
 
     private var sichern: some View {
-        Button(TN("catch.save.count", words.count)) { save() }
+        Button { save() } label: {
+            VStack(spacing: 0) {
+                Text(TN("catch.save.count", words.count))
+                // Noch offene Wörter werden mitgesichert, kommen aber erst nach dem OK dran.
+                if unsicher > 0 {
+                    Text(TN("catch.save.open", unsicher))
+                        .font(.footnote)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+        }
             .buttonStyle(WortTaste(aktiv: !words.isEmpty))
             .disabled(words.isEmpty)
     }

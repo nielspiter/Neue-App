@@ -175,7 +175,7 @@
 "round.type.placeholder" = "Wpisz słowo";
 "scene.trip" = "Na podróż";
 "stair.days" = "%d dni";
-"stair.title" = "Tak długo odpoczywają";
+"stair.title" = "Kiedy zobaczysz je znowu";
 "trip.date" = "Data wyjazdu";
 "trip.footer" = "Zapisane tylko na tym iPhonie. Przez 60 dni przed wyjazdem najpierw przychodzą słowa ze scen podróżnych: dworzec, hotel, restauracja, pytanie o drogę oraz sceny, które oznaczysz na podróż.";
 "trip.place" = "Cel podróży";
@@ -367,3 +367,10 @@
 "paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "paywall.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";
 "trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
+
+/* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
+"common.back" = "Wstecz";
+"scenes.legend.learning" = "jeszcze się uczysz";
+"catch.save.open" = "%d trafi do rundy dopiero po twoim OK";
+"catch.save.open.one" = "%d trafi do rundy dopiero po twoim OK";
+"catch.save.open.few" = "%d trafią do rundy dopiero po twoim OK";

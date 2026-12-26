@@ -10,7 +10,7 @@ light
 # Der Reihe nach wie im Entwurf.
 01-einstieg -shotStage 0
 01b-frage -shotStage 0 -shotIntro YES
-01c-frage-2 -shotStage 0 -shotIntro YES -shotQuestion 1
+01c-frage-2 -shotStage 0 -shotIntro YES -shotQuestion 0
 01d-plan -shotStage 1 -learn.language it
 02-heute -shotStage 2 -seedDemo YES -learn.language it
 03-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2

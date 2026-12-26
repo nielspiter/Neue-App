@@ -175,7 +175,7 @@
 "round.type.placeholder" = "Scrivi la parola";
 "scene.trip" = "Per il viaggio";
 "stair.days" = "%d giorni";
-"stair.title" = "Quanto riposano";
+"stair.title" = "Quando le rivedrai";
 "trip.date" = "Data di partenza";
 "trip.footer" = "Salvato solo su questo iPhone. Nei 60 giorni prima della partenza arrivano prima le parole delle scene di viaggio: stazione, hotel, ristorante, indicazioni e le scene che segni tu per il viaggio.";
 "trip.place" = "Destinazione";
@@ -367,3 +367,10 @@
 "paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
 "paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
 "trial.notification" = "La tua prova gratuita termina presto. Se non vuoi continuare, annulla almeno 24 ore prima della fine: Impostazioni iPhone, il tuo nome, Abbonamenti.";
+
+/* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
+"common.back" = "Indietro";
+"scenes.legend.learning" = "ancora da imparare";
+"catch.save.open" = "%d entrano nel giro solo dopo il tuo OK";
+"catch.save.open.one" = "%d entra nel giro solo dopo il tuo OK";
+"catch.save.open.few" = "%d entrano nel giro solo dopo il tuo OK";

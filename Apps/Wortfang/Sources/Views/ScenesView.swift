@@ -38,6 +38,7 @@ struct ScenesView: View {
                                    wahl: Binding(get: { reiter }, set: { wahl = $0 }))
                             .padding(.top, -6)
                     }
+                    if !sucht && !(reiter == "own" ? eigene : start).isEmpty { PunktLegende().padding(.bottom, 12) }
                     if !frage.isEmpty {
                         let treffer = alle.filter { passt($0, frage: frage) }
                         if treffer.isEmpty { leer(T("scenes.search.none")) } else { raster(treffer, stand: stand) }
@@ -158,6 +159,45 @@ struct ScenesView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 12)
+    }
+}
+
+/// Was die Punkte in den kleinen Fotos heißen: rot = fehlt heute, voll = lernst du noch, Ring = sitzt.
+struct PunktLegende: View {
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { eintraege.fixedSize() }
+            VStack(alignment: .leading, spacing: 6) { eintraege }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var eintraege: some View {
+        eintrag(.leer, T("word.plan.today"))
+        eintrag(.wort, T("scenes.legend.learning"))
+        eintrag(.sitzt, T("stair.known"))
+    }
+
+    private func eintrag(_ zustand: SchildZustand, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            zeichen(zustand).accessibilityHidden(true)
+            Text(text).schrift(.klein).foregroundStyle(Stil.leise)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Der Punkt wie im Foto, auf grauem Grund, damit auch Weiß zu sehen ist.
+    private func zeichen(_ zustand: SchildZustand) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color(white: 0.45)).frame(width: 18, height: 18)
+            if zustand == .sitzt {
+                Circle().stroke(Color.white, lineWidth: 2).frame(width: 8.2, height: 8.2)
+            } else {
+                Circle().fill(Color.white).frame(width: zustand.rot ? 10.8 : 8.2, height: zustand.rot ? 10.8 : 8.2)
+                if zustand.rot { Circle().fill(Stil.fehlt).frame(width: 7.2, height: 7.2) }
+            }
+        }
     }
 }
 

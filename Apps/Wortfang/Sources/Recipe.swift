@@ -87,12 +87,9 @@ enum AppRecipe {
     /// Anlass (Fragebogen), nur auf dem iPhone.
     static let reasonKey = "learn.reason"
 
+    /// Die Lernsprache fragt `SprachFrageView` davor.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
-                kind: .choice(AppSprache.supported.map { OnboardingOption($0, title: Lernsprache.name($0), subtitle: AppSprache.nativeName($0)) })
-            ),
             OnboardingQuestion(
                 id: "reason", title: T("q.reason.title"),
                 kind: .choice([

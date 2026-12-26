@@ -14,10 +14,15 @@ struct WortfangApp: App {
     @AppStorage(EinstiegView.storageKey) private var einstiegGesehen = false
     @AppStorage("core.stage") private var stage = 0
 
+    /// Sprachfrage dieses Durchgangs beantwortet; `core.onboarding.index` ist die offene Frage des Kerns.
+    @AppStorage(SprachFrageView.storageKey) private var spracheGefragt = false
+    @AppStorage("core.onboarding.index") private var frage = 0
+
     init() {
-        // Bildschirmfotos: `-shotStage 0` zeigt den Einstieg, mit `-shotIntro YES` gleich die Fragen danach.
+        // Bildschirmfotos: `-shotStage 0` zeigt den Einstieg, mit `-shotIntro YES` gleich die Sprachfrage, mit `-shotQuestion` die Fragen danach.
         if UserDefaults.standard.string(forKey: "shotStage") == "0" {
             UserDefaults.standard.set(UserDefaults.standard.bool(forKey: "shotIntro"), forKey: EinstiegView.storageKey)
+            UserDefaults.standard.set(UserDefaults.standard.object(forKey: "shotQuestion") != nil, forKey: SprachFrageView.storageKey)
         }
         AppSprache.anwenden()
         // Beispiel-Ergebnis für den Demo-Modus (ohne Proxy-Adresse) und für Bildschirmfotos.
@@ -30,6 +35,8 @@ struct WortfangApp: App {
             Group {
                 if EinstiegView.faellig(stage: stage, gesehen: einstiegGesehen) {
                     EinstiegView { withAnimation(.easeInOut(duration: 0.25)) { einstiegGesehen = true } }
+                } else if stage == 0 && !spracheGefragt {
+                    SprachFrageView(bisher: OnboardingStore.load()["target"], onWahl: merkeSprache)
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,
@@ -40,6 +47,7 @@ struct WortfangApp: App {
                         },
                         main: { RootView(tab: $tab) }
                     )
+                    .overlay(alignment: .topLeading) { if stage == 0 && frage == 0 { zurueck } }
                 }
             }
             .environment(core)
@@ -48,10 +56,40 @@ struct WortfangApp: App {
             .environment(\.locale, AppSprache.locale)
             .environment(\.paywallPage, { close in AnyView(PictolexPaywall(onClose: close)) })
             .id(language)
+            // „Einführung noch einmal zeigen“ beginnt wieder mit der Sprache.
+            .onChange(of: stage) { _, neu in if neu != 0 { spracheGefragt = false } }
             .task(id: language) {
                 // Texte der Bezahlseite in der gewählten Sprache.
                 core.paywall = AppRecipe.paywall
             }
         }
+    }
+
+    /// Die Antwort liegt bei den übrigen Antworten des Fragebogens, damit Plan und App sie kennen.
+    private func merkeSprache(_ code: String) {
+        var antworten = OnboardingStore.load()
+        antworten["target"] = code
+        OnboardingStore.save(antworten)
+        UserDefaults.standard.set(code, forKey: Lernsprache.key)
+        withAnimation(.easeInOut(duration: 0.25)) { spracheGefragt = true }
+    }
+
+    /// Von der ersten Frage des Kerns zurück zur Sprache, an der Stelle seines eigenen Zurück-Knopfs.
+    private var zurueck: some View {
+        Button {
+            Haptics.tap()
+            withAnimation(.easeInOut(duration: 0.25)) { spracheGefragt = false }
+        } label: {
+            Image(systemName: "chevron.left")
+                .font(.headline)
+                .foregroundStyle(Stil.tinte)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Stil.flaeche))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.back"))
+        .padding(.leading, 18)
+        .padding(.top, 10)
     }
 }

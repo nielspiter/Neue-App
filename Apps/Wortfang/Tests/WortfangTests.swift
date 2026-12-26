@@ -1112,6 +1112,49 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(Set(vorne.compactMap { $0 }.compactMap { orte[$0.id] }).count, 5)
     }
 
+    /// Der Faden setzt nie an einer Ecke des Schilds an: seitlich in der Mitte der Seite, schräg in der Mitte der Kante.
+    func testLinesStartInTheMiddleOfTheLabel() {
+        let platz = CGRect(x: 100, y: 100, width: 80, height: 32)
+        XCTAssertEqual(Schilder.ansatz(CGPoint(x: 260, y: 130), platz), CGPoint(x: 180, y: 116))
+        XCTAssertEqual(Schilder.ansatz(CGPoint(x: 20, y: 140), platz), CGPoint(x: 100, y: 116))
+        XCTAssertEqual(Schilder.ansatz(CGPoint(x: 190, y: 200), platz), CGPoint(x: 140, y: 132))
+        XCTAssertEqual(Schilder.ansatz(CGPoint(x: 140, y: 60), platz), CGPoint(x: 140, y: 100))
+    }
+
+    /// Erster Tag: höchstens drei rote Schilder, und keines zeigt auf die leere Tischplatte.
+    func testAtMostThreeRedLabels() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        let szenen = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
+        let cafe = try XCTUnwrap(szenen.first { $0.starterID == "cafe" })
+        let gewaehlt = Bildkontrast.luecken(cafe.words, bild: StartBild.bild("cafe"))
+        XCTAssertEqual(gewaehlt.count, 3)
+        XCTAssertFalse(cafe.words.contains { $0.starterID == "cafe.tisch" && gewaehlt.contains($0.id) })
+        XCTAssertEqual(Bildkontrast.luecken(Array(cafe.words.prefix(2)), bild: nil).count, 2)
+    }
+
+    /// Kleines Bild vom Hund: mit Kopf. Die Nase bleibt die Nase.
+    func testDogPictureIncludesTheHead() throws {
+        let szene = try XCTUnwrap(BeispielSzenen.szene("hund"))
+        let bild = try XCTUnwrap(BeispielSzenen.foto(szene)).size
+        let kopf = try XCTUnwrap(szene.freieStellen.first)
+        func feld(_ id: String) throws -> CGRect {
+            let wort = try XCTUnwrap(szene.woerter.first { $0.id == id })
+            return CGRect(x: wort.x - wort.w / 2, y: wort.y - wort.h / 2, width: wort.w, height: wort.h)
+        }
+        let hund = DingBild.mitGesicht(try feld("cane"), frei: szene.freieStellen, bild: bild)
+        XCTAssertEqual(hund.minY, kopf.minY, accuracy: 0.001)
+        let nase = try feld("naso")
+        XCTAssertEqual(DingBild.mitGesicht(nase, frei: szene.freieStellen, bild: bild), nase)
+    }
+
+    /// Die Sprachfrage zeigt in jeder Sprache ein Wort für den Apfel; der Kern fragt nicht noch einmal.
+    func testLanguageQuestionHasAWordForEveryLanguage() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        let apfel = try XCTUnwrap(pack.scenes.flatMap(\.words).first { $0.id == "supermarkt.apfel" })
+        for code in AppSprache.supported { XCTAssertFalse(SprachFrageView.beispiel(apfel.f[code]).isEmpty, code) }
+        XCTAssertFalse(AppRecipe.questions.contains { $0.id == "target" })
+    }
+
     func testLabelsKeepBlockedAreasFree() throws {
         let rahmen = CGSize(width: 393, height: 398)
         let knopf = CGRect(x: 329, y: 58, width: 44, height: 44)

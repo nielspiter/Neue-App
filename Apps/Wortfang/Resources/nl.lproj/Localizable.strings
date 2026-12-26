@@ -175,7 +175,7 @@
 "round.type.placeholder" = "Typ het woord";
 "scene.trip" = "Voor de reis";
 "stair.days" = "%d dagen";
-"stair.title" = "Zo lang rusten ze";
+"stair.title" = "Wanneer je ze weer ziet";
 "trip.date" = "Vertrekdatum";
 "trip.footer" = "Alleen op deze iPhone bewaard. In de 60 dagen voor vertrek komen woorden uit reisscènes eerst: station, hotel, restaurant, de weg vragen en elke scène die je zelf voor de reis markeert.";
 "trip.place" = "Bestemming";
@@ -367,3 +367,10 @@
 "paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
 "paywall.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een aankoop is. Probeer het later opnieuw.";
 "trial.notification" = "Je gratis proefperiode loopt binnenkort af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
+
+/* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
+"common.back" = "Terug";
+"scenes.legend.learning" = "leer je nog";
+"catch.save.open" = "%d komen pas na je akkoord in de ronde";
+"catch.save.open.one" = "%d komt pas na je akkoord in de ronde";
+"catch.save.open.few" = "%d komen pas na je akkoord in de ronde";

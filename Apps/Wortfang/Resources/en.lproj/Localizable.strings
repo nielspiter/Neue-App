@@ -175,7 +175,7 @@
 "round.type.placeholder" = "Type the word";
 "scene.trip" = "For the trip";
 "stair.days" = "%d days";
-"stair.title" = "How long they rest";
+"stair.title" = "When you’ll see them again";
 "trip.date" = "Departure date";
 "trip.footer" = "Saved only on this iPhone. In the 60 days before you leave, words from travel scenes come first: station, hotel, restaurant, directions and any scene you mark for the trip yourself.";
 "trip.place" = "Destination";
@@ -367,3 +367,10 @@
 "paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "paywall.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
 "trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
+
+/* Schild in der Bedienung, Punkte erklärt (26.12.2026) */
+"common.back" = "Back";
+"scenes.legend.learning" = "still learning";
+"catch.save.open" = "%d join your rounds only after your OK";
+"catch.save.open.one" = "%d joins your rounds only after your OK";
+"catch.save.open.few" = "%d join your rounds only after your OK";

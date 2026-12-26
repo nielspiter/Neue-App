@@ -12,9 +12,12 @@ Rot heißt nur „fehlt heute“, nie „daneben“ und nie „heute“; Schwarz
 Es verdeckt auch kein anderes benanntes Ding, solange Platz ist (`Schilder.tabu`); in der Runde zeigt das Foto dafür notfalls mehr Umgebung (`Schilder.nahsicht`). Rote Linien haben eine weiße Kontur.
 Kleine Bilder zeigen das ganze Ding (`DingBild`); leere Flächen wie Himmel stehen nie vorn auf einem Stapel (`Bildkontrast`).
 Foto und genannte Zahl passen zusammen: Was nicht im Ausschnitt liegt, zählt „+1 außerhalb“ (`Bildfeld.passend`, `Aussenzahl`).
-Auf „Heute“ trägt jede Lücke ihr rotes Schild, bekannte Wörter stehen weiß daneben.
+Auf „Heute“ tragen höchstens drei Lücken ihr rotes Schild, die übrigen einen roten Punkt (`Bildkontrast.luecken`: klare Dinge zuerst, weit auseinander, leere Flächen zuletzt); bekannte Wörter stehen weiß daneben.
+Das Schild ist auch Bedienung: Die Antworten der Runde sind dieselben weißen Schilder, das gewählte fliegt in die Lücke (`FliegendesSchild`; bei „Bewegung reduzieren“, VoiceOver und größter Schrift nur der Wechsel). Beim Tippen wird direkt ins rote Schild geschrieben (`SchreibSchild`), in größter Schrift in ein Feld darunter.
+Punkte in kleinen Fotos: rot = fehlt heute, voll = lernst du noch, Ring = sitzt; so steht es über den Fotos (`PunktLegende`).
+Die Lernsprache fragt `SprachFrageView` vor dem Fragebogen des Kerns; die Antwort liegt bei dessen Antworten.
 Gesichter bleiben frei: in Beispielfotos nach `SceneEntry.frei` (Hundekopf und Anhänger, Gericht), in eigenen Fotos sucht das iPhone sie selbst (`Gesichter`, nichts davon wird gespeichert).
-Fäden laufen möglichst genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`), aber nie dafür lang über andere Dinge.
+Fäden setzen seitlich in der Mitte des Schilds an, nie an einer Ecke. Sie laufen möglichst genau gerade oder mindestens 14 Grad schräg (`Schilder.begradigt`), aber nie dafür lang über andere Dinge.
 Der Abschluss zeigt je neu sitzendem Wort einen Ausschnitt aus seinem Foto, höchstens so nah, wie es scharf bleibt; das breite Feld bekommt das Foto mit den meisten Bildpunkten. Beispielbilder: Heute Hund, Runde Supermarkt, Tippen und größte Schrift Garten.
 Seiten: Heute · Fotos · Kamera · Wörter · Ich. Alle Zahlen (fehlt heute, Runde, Stufen, morgen) kommen aus `Tagesstand` in `Lernlogik.swift`.
 

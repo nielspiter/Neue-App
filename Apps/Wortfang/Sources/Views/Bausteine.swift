@@ -10,7 +10,10 @@ struct WortBild: View {
 
     var body: some View {
         if let lage = word.lage, let bild = store.bild(word: word) {
-            DingBild(bild: bild, lage: lage, umfang: word.umfang, seite: seite, radius: radius)
+            let umfang = word.umfang
+            let ding = CGRect(x: lage.x - umfang.width / 2, y: lage.y - umfang.height / 2, width: umfang.width, height: umfang.height)
+            let ganz = DingBild.mitGesicht(ding, frei: store.frei(word: word), bild: bild.size)
+            DingBild(bild: bild, lage: CGPoint(x: ganz.midX, y: ganz.midY), umfang: ganz.size, seite: seite, radius: radius)
         }
     }
 }

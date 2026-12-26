@@ -6,6 +6,8 @@ import PhotoCore
 enum SchildZustand: Equatable {
     /// Fehlt heute: rotes, leeres Schild.
     case leer
+    /// Fehlt heute, trägt aber kein Schild: nur ein roter Punkt (mehr als drei Lücken in einem Foto).
+    case luecke
     /// Weißes Schild mit dem Wort.
     case wort
     /// Weißes Schild mit Fragezeichen: Die KI ist nicht sicher.
@@ -20,9 +22,9 @@ enum SchildZustand: Equatable {
     case sitzt
 
     /// Ding, nach dem gerade gefragt wird: Kein Schild darf es verdecken.
-    var gefragt: Bool { self == .leer || self == .falsch || self == .richtig || self == .unsicher }
+    var gefragt: Bool { rot || self == .falsch || self == .richtig || self == .unsicher }
     /// Rot heißt nur: Hier fehlt ein Wort.
-    var rot: Bool { self == .leer }
+    var rot: Bool { self == .leer || self == .luecke }
 }
 
 /// Ein Wort an seinem Ding im Foto.
@@ -93,12 +95,13 @@ enum Schilder {
 
     /// Wo der Faden am Schild ansetzt.
     static func ansatz(_ punkt: CGPoint, _ platz: CGRect) -> CGPoint {
-        let x = min(max(punkt.x, platz.minX + 8), platz.maxX - 8)
-        // Liegt der Punkt seitlich auf Höhe des Schilds, setzt der Faden an der Seite an, nie an der Kante unter dem Wort.
-        let neben = (punkt.x < platz.minX || punkt.x > platz.maxX) && punkt.y >= platz.minY && punkt.y <= platz.maxY
-        // Nur knapp über der Ecke: So läuft der Faden auch zu einem Ding ganz unten im Foto noch gerade.
-        let rand: CGFloat = neben ? min(platz.height / 2, 3) : 0
-        return CGPoint(x: x, y: min(max(punkt.y, platz.minY + rand), platz.maxY - rand))
+        let quer = max(platz.minX - punkt.x, punkt.x - platz.maxX)
+        let hoch = max(platz.minY - punkt.y, punkt.y - platz.maxY)
+        // Seitlich vom Schild: in der Mitte der Seite. Schräg darüber oder darunter: in der Mitte der Kante. Nie an einer Ecke.
+        if quer > 0 && quer >= hoch { return CGPoint(x: punkt.x < platz.minX ? platz.minX : platz.maxX, y: platz.midY) }
+        if quer > 0 { return CGPoint(x: platz.midX, y: punkt.y < platz.minY ? platz.minY : platz.maxY) }
+        let rand = platz.width / 4
+        return CGPoint(x: min(max(punkt.x, platz.minX + rand), platz.maxX - rand), y: min(max(punkt.y, platz.minY), platz.maxY))
     }
 
     /// Beinahe gerade: Der Faden weicht nur wenige Grad (unter 14) von der Waagerechten oder Senkrechten ab und sieht schief aus.
@@ -217,6 +220,8 @@ enum Schilder {
 
     /// Läuft die Linie flach an der Ober- oder Unterkante des Schilds seitlich hinaus? Das sieht aus wie ein Strich unter dem Wort.
     private static func schleift(_ linie: Linie, _ platz: CGRect) -> Bool {
+        // An der Mitte einer Seite angesetzt, läuft sie nie an der Kante entlang.
+        if linie.nach.x == platz.minX || linie.nach.x == platz.maxX { return false }
         let quer = abs(linie.nach.x - linie.von.x), hoch = abs(linie.nach.y - linie.von.y)
         guard quer > 24, quer > hoch * 2.5 else { return false }
         return linie.von.y >= platz.maxY - 3 || linie.von.y <= platz.minY + 3
@@ -464,6 +469,8 @@ struct SzenenFoto: View {
     var scharf = false
     /// Zählt Wörter, die nicht im Bild sind, damit Foto und genannte Zahl zusammenpassen.
     var aussen: Aussenzahl = .keine
+    /// Mindestbreite des leeren Schilds, wenn darin geschrieben wird.
+    var schreibBreite: CGFloat = 0
     /// Mitzuzählende Wörter, die gar kein Ding im Foto haben.
     var ohneDing = 0
     /// Was VoiceOver zum Foto sagt; leer = das Foto ist nur Schmuck neben gleichem Text.
@@ -531,7 +538,9 @@ struct SzenenFoto: View {
         let schriften: [CGFloat] = schrift > 17 ? [schrift, 17] : [schrift]
         return Schilder.nahsicht(bild: bild.size, rahmen: rahmen, lage: lage, umfang: umfang, nachbarn: nachbarn, schriften: schriften,
                                  hoechstens: min(grenze, 2.1), gesperrt: frei) { schrift in
-            [Self.mass(schild.text, extra: 0, schrift: schrift), Self.mass(schild.text, extra: 24, schrift: schrift)]
+            var masse = [Self.mass(schild.text, extra: 0, schrift: schrift), Self.mass(schild.text, extra: 24, schrift: schrift)]
+            if schreibBreite > 0 { masse.append(CGSize(width: max(masse[0].width, schreibBreite), height: masse[0].height)) }
+            return masse
         }
     }
 
@@ -542,7 +551,7 @@ struct SzenenFoto: View {
 
     private func restText(_ feld: CGRect, rahmen: CGSize) -> String? {
         guard aussen != .keine, rahmen.width > 0, rahmen.height > 0 else { return nil }
-        let gezaehlt = schilder.filter { aussen == .alle || $0.zustand == .leer }
+        let gezaehlt = schilder.filter { aussen == .alle || $0.zustand.rot }
         let zahl = ohneDing + gezaehlt.filter { Bildfeld.sicht($0.lage, $0.umfang, in: feld, rahmen: rahmen) == nil }.count
         return zahl > 0 ? T("photo.outside", zahl) : nil
     }
@@ -578,12 +587,14 @@ struct SzenenFoto: View {
         guard !nurPunkte else { return nil }
         let extra: CGFloat
         switch schild.zustand {
-        case .punkt, .sitzt: return nil
+        case .punkt, .sitzt, .luecke: return nil
         case .unsicher: extra = 26
         case .richtig: extra = 24
         case .leer, .wort, .falsch: extra = 0
         }
-        return Self.mass(schild.text, extra: extra, schrift: schrift)
+        var mass = Self.mass(schild.text, extra: extra, schrift: schrift)
+        if schild.zustand == .leer { mass.width = max(mass.width, schreibBreite) }
+        return mass
     }
 
     nonisolated static func mass(_ text: String, extra: CGFloat, schrift: CGFloat) -> CGSize {
@@ -701,6 +712,7 @@ struct SzenenFoto: View {
     @ViewBuilder
     private func schildBild(_ schild: Schild, _ platz: CGRect, schrift: CGFloat) -> some View {
         let bildchen = etikett(schild, schrift: schrift).frame(width: platz.width, height: platz.height)
+            .anchorPreference(key: SchildAnker.self, value: .bounds) { schild.zustand == .leer ? [SchildAnker.luecke: $0] : [:] }
         if let onTipp {
             Button { onTipp(schild.id) } label: {
                 bildchen.frame(minHeight: 44).contentShape(Rectangle())
@@ -713,7 +725,6 @@ struct SzenenFoto: View {
     }
 
     private func etikett(_ schild: Schild, schrift: CGFloat) -> some View {
-        let form = RoundedRectangle(cornerRadius: 7, style: .continuous)
         let rot = schild.zustand.rot
         return HStack(spacing: 6) {
             if schild.zustand != .leer {
@@ -736,12 +747,32 @@ struct SzenenFoto: View {
         }
         .padding(.horizontal, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(form.fill(rot ? Stil.fehlt : Color.white).shadow(color: .black.opacity(0.22), radius: 3, y: 1))
+        .background(SchildGrund(farbe: rot ? Stil.fehlt : Color.white))
         .overlay(alignment: .bottom) {
             if schild.zustand == .leer {
                 Capsule().fill(Color.white).frame(height: 2).padding(.horizontal, 11).padding(.bottom, 9)
             }
         }
+    }
+}
+
+/// Wo Schilder auf der Seite liegen: die rote Lücke im Foto und die Antworten der Runde (nach Kennung des Worts).
+/// Nur gelesen, um etwas darüberzulegen; nichts davon wirkt auf die Anordnung zurück.
+struct SchildAnker: PreferenceKey {
+    static let luecke = "luecke"
+    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, neu in neu }
+    }
+}
+
+/// Weißer Grund eines Schilds, im Foto wie unter der Frage.
+struct SchildGrund: View {
+    var farbe: Color = .white
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(farbe).shadow(color: .black.opacity(0.22), radius: 3, y: 1)
     }
 }
 
@@ -762,6 +793,19 @@ struct DingBild: View {
             .frame(width: seite, height: seite, alignment: .topLeading)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .accessibilityHidden(true)
+    }
+
+    /// Fläche samt Gesicht: Vom Hund ist nicht nur der Rumpf zu sehen. Nur für große Dinge, über denen ihr Gesicht gleich anschließt.
+    nonisolated static func mitGesicht(_ ding: CGRect, frei: [CGRect], bild: CGSize) -> CGRect {
+        guard let kopf = frei.first, bild.width > 0, bild.height > 0 else { return ding }
+        let groesse = kopf.width * kopf.height, abstand = ding.minY - kopf.maxY
+        guard ding.width * ding.height > groesse * 2.5, abstand > -kopf.height, abstand < 0.12 else { return ding }
+        guard kopf.midX > ding.minX, kopf.midX < ding.maxX, kopf.minY < ding.minY else { return ding }
+        var ganz = ding.union(kopf)
+        // Mehr als ein Quadrat passt nicht hinein: Dann zählt oben, wo der Kopf ist.
+        let hoechstens = min(1, bild.width / bild.height)
+        if ganz.height > hoechstens { ganz.size.height = hoechstens }
+        return ganz
     }
 
     nonisolated static func feld(bild: CGSize, lage: CGPoint, umfang: CGSize, seite: CGFloat) -> CGRect {
@@ -827,23 +871,75 @@ enum Bildkontrast {
         return ergebnis
     }
 
-    /// Wort für das Bild eines Stapels: das erste, das etwas zeigt; sonst das deutlichste. Geprüft werden höchstens zwölf.
+    /// Kontrast, einmal gemessen und gemerkt.
+    private static func gemessen(_ word: WordCard, _ foto: UIImage) -> Double {
+        guard let lage = word.lage else { return 0 }
+        let schluessel = "\(word.id) \(lage.x) \(lage.y)" as NSString
+        if let alt = gemerkt.object(forKey: schluessel) { return alt.doubleValue }
+        let zahl = wert(foto, lage: lage, umfang: word.umfang)
+        gemerkt.setObject(NSNumber(value: zahl), forKey: schluessel)
+        return zahl
+    }
+
+    /// Steht das Ding im kleinen Bild mittig, ganz und scharf? Am Rand angeschnittene Dinge erkennt niemand.
+    static func mittig(_ word: WordCard, in bild: CGSize, seite: CGFloat = 62) -> Bool {
+        guard let lage = word.lage, bild.width > 0, bild.height > 0 else { return false }
+        let umfang = word.umfang
+        let links = lage.x - umfang.width / 2, oben = lage.y - umfang.height / 2
+        let ganz = links > 0.01 && oben > 0.01 && links + umfang.width < 0.99 && oben + umfang.height < 0.99
+        let feld = DingBild.feld(bild: bild, lage: lage, umfang: umfang, seite: seite)
+        let punkt = Bildfeld.punkt(lage, in: feld)
+        let daneben = max(abs(punkt.x - seite / 2), abs(punkt.y - seite / 2))
+        // Drei Bildpunkte je Punkt.
+        let scharf = bild.width / feld.width >= 2.9
+        return ganz && scharf && daneben <= seite * 0.15
+    }
+
+    /// Wort für das Bild eines Stapels: das erste, das etwas zeigt und mittig steht; sonst das erste, das etwas zeigt; sonst das deutlichste.
+    /// Geprüft werden höchstens zwölf.
     static func vorn(_ words: [WordCard], bild: (WordCard) -> UIImage?) -> WordCard? {
         var bestes: (word: WordCard, wert: Double)?
+        var erstes: WordCard?
         for word in words.filter({ $0.lage != nil }).prefix(12) {
-            guard let lage = word.lage, let foto = bild(word) else { continue }
-            let schluessel = "\(word.id) \(lage.x) \(lage.y)" as NSString
-            let zahl: Double
-            if let alt = gemerkt.object(forKey: schluessel) {
-                zahl = alt.doubleValue
-            } else {
-                zahl = wert(foto, lage: lage, umfang: word.umfang)
-                gemerkt.setObject(NSNumber(value: zahl), forKey: schluessel)
+            guard let foto = bild(word) else { continue }
+            let zahl = gemessen(word, foto)
+            if zahl >= mindestens {
+                if mittig(word, in: foto.size) { return word }
+                if erstes == nil { erstes = word }
             }
-            if zahl >= mindestens { return word }
             if zahl > (bestes?.wert ?? -1) { bestes = (word, zahl) }
         }
-        return bestes?.word
+        return erstes ?? bestes?.word
+    }
+
+    /// Welche Lücken eines Fotos ein rotes Schild tragen, höchstens drei: zuerst das deutlichste Ding, dann die am weitesten entfernten.
+    /// Leere Flächen kommen zuletzt. Die übrigen Lücken bleiben rote Punkte.
+    static func luecken(_ words: [WordCard], bild: UIImage?, hoechstens: Int = 3) -> Set<UUID> {
+        let zeigbar = words.filter { $0.lage != nil }
+        guard zeigbar.count > hoechstens, let bild else { return Set(zeigbar.map(\.id)) }
+        let gemessene = zeigbar.map { (word: $0, wert: gemessen($0, bild)) }.sorted { $0.wert > $1.wert }
+        let klare = gemessene.filter { $0.wert >= mindestens }.map(\.word)
+        let blasse = gemessene.filter { $0.wert < mindestens }.map(\.word)
+        var gewaehlt: [WordCard] = []
+        for var rest in [klare, blasse] {
+            while gewaehlt.count < hoechstens, !rest.isEmpty {
+                var stelle = 0
+                var weiteste: CGFloat = -1
+                for (index, word) in rest.enumerated() {
+                    // Sehr kleine Stellen (ein Fleck Tischplatte) zählen weniger als ein ganzes Ding.
+                    let groesse = min((word.umfang.width * word.umfang.height).squareRoot() / 0.15, 1)
+                    let nah = (gewaehlt.map { abstand($0, word) }.min() ?? 0) * groesse
+                    if nah > weiteste + 0.0001 { (stelle, weiteste) = (index, nah) }
+                }
+                gewaehlt.append(rest.remove(at: stelle))
+            }
+        }
+        return Set(gewaehlt.map(\.id))
+    }
+
+    private static func abstand(_ a: WordCard, _ b: WordCard) -> CGFloat {
+        guard let von = a.lage, let nach = b.lage else { return 0 }
+        return hypot(von.x - nach.x, von.y - nach.y)
     }
 }
 
