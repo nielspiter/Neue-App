@@ -2,11 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Werkzeuge: links die Bauchlinie, rechts drei Gruppen, je Zeile Name und Stand.
+/// Werkzeuge: drei Gruppen in voller Breite, je Zeile Name und Stand.
 struct ToolsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Environment(DayClock.self) private var day
     @State private var owned: Set<Tool> = []
@@ -38,38 +37,22 @@ struct ToolsView: View {
         }
     }
 
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-
     var body: some View {
         NavigationStack(path: $path) {
-            GeometryReader { proxy in
-                ScrollView {
-                    list
-                        .padding(.leading, isLarge ? Pass.side : 150 * proxy.size.width / 393)
-                        .padding(.trailing, Pass.side)
-                        .padding(.top, 1).padding(.bottom, 28)
-                }
-                .scrollIndicators(.hidden)
-                // Die Bauchlinie steht, nur die Liste rollt; unter der Uhr läuft nichts durch.
-                .clipped()
-                .background {
-                    if !isLarge { belly(size: proxy.size, top: proxy.safeAreaInsets.top).ignoresSafeArea() }
-                }
+            ScrollView {
+                list
+                    .padding(.horizontal, Pass.side)
+                    .padding(.top, 1).padding(.bottom, 28)
             }
+            .scrollIndicators(.hidden)
+            // Unter der Uhr läuft nichts durch.
+            .clipped()
             .background(Pass.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.tools"))
             .navigationDestination(for: Tool.self) { ToolDestination(tool: $0, onScan: onScan, onOpenCheck: onOpenCheck) }
             .onAppear { owned = Set(Tool.allCases.filter { ToolStatus.hasOwnEntries($0, context: context) }) }
         }
-    }
-
-    private func belly(size: CGSize, top: CGFloat) -> some View {
-        let girth: CGFloat = progress.map { Growing.share(week: $0.week, day: $0.day) } ?? 0
-        let unit: CGFloat = (size.height + top) * 560 / 768 / 100
-        return BellyLine(girth: girth, apexY: top + 45 + (62 + 3 * girth) * unit, unit: unit, unitX: 1.85 * size.width / 393)
-            .fill(Pass.belly)
-            .accessibilityHidden(true)
     }
 
     private var list: some View {

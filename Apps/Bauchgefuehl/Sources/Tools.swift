@@ -97,8 +97,7 @@ struct ToolRow: View {
     @State private var status = ""
 
     var body: some View {
-        let detail = locked ? T("tools.plus") : status
-        PassRow(title: tool.title, detail: detail, minHeight: detail.isEmpty ? 44 : 52, locked: locked)
+        PassRow(title: tool.title, value: locked ? T("tools.plus") : status, minHeight: 48, locked: locked)
             .onAppear { status = ToolStatus.text(tool, context: context, now: day.now) }
             .onChange(of: day.now) { _, now in status = ToolStatus.text(tool, context: context, now: now) }
     }

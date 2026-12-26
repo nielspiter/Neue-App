@@ -912,8 +912,6 @@
 "welcome.more" = "Wat er wordt verstuurd";
 "act.wait" = "Nog niet eten";
 "result.fit" = "%d ingrediënten passen";
-"result.more" = "en nog %d";
-"result.more.one" = "en nog 1";
 "result.wash" = "Rauwe groente en fruit goed wassen.";
 "result.save.open" = "Opslaan zonder antwoord";
 "call.now" = "Nu bellen";

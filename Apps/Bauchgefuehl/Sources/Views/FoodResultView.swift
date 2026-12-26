@@ -210,7 +210,7 @@ struct FoodResultView: View {
     }
 }
 
-/// Inhalt einer Prüfung (auch im Verlauf): Urteil, Risiko, die eine Frage, was passt; dann Hinweise und jede Zutat.
+/// Inhalt einer Prüfung (auch im Verlauf): Urteil, Risiko, die eine Frage; dann Hinweise und jede Zutat.
 struct CheckDetailContent: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: FoodCheckAnalysis
@@ -221,7 +221,7 @@ struct CheckDetailContent: View {
     var editable = true
     /// Platz über der Überschrift: Der Bauch reicht bis an den oberen Rand.
     var topInset: CGFloat = 16
-    /// „4 Zutaten passen“ ist eine Zeile; antippen zeigt die Namen.
+    /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
 
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
@@ -231,6 +231,14 @@ struct CheckDetailContent: View {
         verdict == .avoid ? nil : SafetyRules.openQuestion(analysis, answers: answers)
     }
     private var fitting: [FoodItem] { items.filter { SafetyRules.itemVerdict($0, answers: answers) == .ok } }
+    /// Passt und ist nichts zu fragen: diese Zeilen lassen sich zusammenfassen. Beantwortete Fragen bleiben sichtbar und änderbar.
+    private var settled: [FoodItem] { fitting.filter { SafetyRules.questions($0).isEmpty } }
+    private var pending: [FoodItem] {
+        items.filter { item in
+            SafetyRules.itemVerdict(item, answers: answers) != .ok || !SafetyRules.questions(item).isEmpty
+        }
+    }
+    private var foldsSettled: Bool { !pending.isEmpty && settled.count > 1 }
     /// Worum es in der Überschrift geht: die offene Frage, sonst die strengste Zutat.
     private var focus: FoodItem? {
         if let open { return open.item }
@@ -337,8 +345,8 @@ struct CheckDetailContent: View {
         }
     }
 
-    /// Unten im Kopf liegt der Teller an der Rundung, links im Bauch steht, was passt.
-    private var plateRow: CGFloat { showsFitting && fitting.count > 1 ? 236 : 186 }
+    /// Unten im Kopf liegt der Teller: im Bauch, wenn alles passt, sonst außen an der Rundung. Dieselbe Sprache wie auf „Essen“.
+    private let plateRow: CGFloat = 186
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -349,12 +357,10 @@ struct CheckDetailContent: View {
             }
             .padding(.leading, 172).padding(.trailing, Pass.side)
             .padding(.top, topInset)
-            HStack(alignment: .center, spacing: 0) {
-                fittingList(limit: 4, onBelly: true).padding(.leading, 22)
-                Spacer(minLength: 10)
-                PlatePhoto(image: photo, size: 170, ring: 4).padding(.trailing, 16)
-            }
-            .frame(height: plateRow)
+            PlatePhoto(image: photo, size: verdict == .ok ? 156 : 170, ring: 4)
+                .padding(.leading, 24).padding(.trailing, 16)
+                .frame(maxWidth: .infinity, alignment: verdict == .ok ? .leading : .trailing)
+                .frame(height: plateRow)
             .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -375,69 +381,10 @@ struct CheckDetailContent: View {
             riskLine
             explanation
             PlatePhoto(image: photo, size: 150)
-            fittingList(limit: 8, onBelly: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Pass.side)
         .padding(.top, topInset)
-    }
-
-    /// Eine Zeile sagt, wie viel passt; die Namen stehen einen Tipp tiefer. Der Hinweis zum Waschen bleibt immer sichtbar.
-    @ViewBuilder
-    private func fittingList(limit: Int, onBelly: Bool) -> some View {
-        if !fitting.isEmpty {
-            VStack(alignment: .leading, spacing: 9) {
-                if fitting.count == 1 {
-                    Text(Verdict.ok.title).font(fittingFont(17, bold: true)).accessibilityAddTraits(.isHeader)
-                    fittingNames(limit: limit, onBelly: onBelly)
-                } else {
-                    fittingToggle
-                    if showsFitting { fittingNames(limit: limit, onBelly: onBelly) }
-                }
-                if fitting.contains(where: { Produce.isEatenRaw($0.name) }) {
-                    Text(T("result.wash")).font(fittingFont(15, bold: true)).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .foregroundStyle(onBelly ? Color.white : Pass.ink)
-        }
-    }
-
-    private var fittingToggle: some View {
-        // Auf einer Speisekarte sind es Gerichte, keine Zutaten.
-        let title: String = isMenu ? "\(Verdict.ok.title): \(fitting.count)" : T("result.fit", fitting.count)
-        return Button {
-            Haptics.tick()
-            showsFitting.toggle()
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text(title).font(fittingFont(17, bold: true)).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Image(systemName: showsFitting ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
-            }
-            .frame(minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // VoiceOver liest die Namen gleich mit vor.
-        .accessibilityValue(showsFitting ? "" : fitting.map(\.name).joined(separator: ", "))
-    }
-
-    @ViewBuilder
-    private func fittingNames(limit: Int, onBelly: Bool) -> some View {
-        let shown = Array(fitting.prefix(limit))
-        let rest = fitting.count - shown.count
-        ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: Verdict.ok.symbol).font(fittingFont(16)).accessibilityHidden(true)
-                Text(item.name).font(fittingFont(17)).lineLimit(onBelly ? 1 : nil).minimumScaleFactor(onBelly ? 0.75 : 1)
-            }
-        }
-        if rest > 0 { Text(rest == 1 ? T("result.more.one") : T("result.more", rest)).font(fittingFont(15)) }
-    }
-
-    /// Bleibt in den größten Schriften kleiner als die Frage darüber.
-    private func fittingFont(_ size: CGFloat, bold: Bool = false) -> Font {
-        Pass.capped(size, bold: bold, upTo: .accessibilityLarge)
     }
 
     private var reason: String {
@@ -494,11 +441,61 @@ struct CheckDetailContent: View {
         VStack(alignment: .leading, spacing: 8) {
             title(T(isMenu ? "result.menu.title" : "result.items.title"))
             PassGroup {
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    if index > 0 { PassRule() }
-                    itemRow(item).padding(.vertical, 14)
+                if foldsSettled {
+                    rows(pending)
+                    PassRule()
+                    settledToggle
+                    if showsFitting {
+                        PassRule()
+                        rows(settled)
+                    }
+                } else {
+                    rows(items)
                 }
+                washHint
             }
+        }
+    }
+
+    private func rows(_ list: [FoodItem]) -> some View {
+        ForEach(Array(list.enumerated()), id: \.offset) { index, item in
+            if index > 0 { PassRule() }
+            itemRow(item).padding(.vertical, 14)
+        }
+    }
+
+    /// Eine Zeile sagt, wie viel passt; die Zutaten stehen einen Tipp tiefer.
+    private var settledToggle: some View {
+        // Auf einer Speisekarte sind es Gerichte, keine Zutaten.
+        let title: String = isMenu ? "\(Verdict.ok.title): \(settled.count)" : T("result.fit", settled.count)
+        let names: String = settled.map(\.name).joined(separator: ", ")
+        return Button {
+            Haptics.tick()
+            showsFitting.toggle()
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VerdictDot(verdict: .ok, size: 18).accessibilityHidden(true)
+                Text(title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Image(systemName: showsFitting ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Pass.mute).accessibilityHidden(true)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // VoiceOver liest die Namen gleich mit vor.
+        .accessibilityValue(showsFitting ? "" : names)
+    }
+
+    /// Der Hinweis zum Waschen bleibt immer sichtbar, auch wenn die Zutaten eingeklappt sind.
+    @ViewBuilder
+    private var washHint: some View {
+        if fitting.contains(where: { Produce.isEatenRaw($0.name) }) {
+            Text(T("result.wash")).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, 34).padding(.bottom, 12)
         }
     }
 

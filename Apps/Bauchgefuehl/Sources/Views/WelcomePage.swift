@@ -39,7 +39,6 @@ struct WelcomePage: View {
             line.fill(Pass.belly)
             Image("EntryPlate").resizable().scaledToFit()
                 .frame(width: plate, height: plate)
-                .rotationEffect(.degrees(-58))
                 .shadow(color: Color.black.opacity(0.18), radius: 10, y: 6)
                 .position(x: line.apex.x + plate * 0.47, y: line.apexY - 22 * unit / 3.88)
         }

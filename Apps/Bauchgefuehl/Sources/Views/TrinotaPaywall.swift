@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: ein Beispiel mit Urteil an der Bauchlinie, zwei Preiszeilen mit dem abgebuchten Betrag, Tag der ersten Abbuchung.
+/// Bezahlseite: ein Beispiel mit Urteil, zwei Preiszeilen mit dem abgebuchten Betrag, Tag der ersten Abbuchung.
 /// Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct TrinotaPaywall: View {
     @Environment(CoreServices.self) private var core
@@ -93,7 +93,8 @@ struct TrinotaPaywall: View {
                     if isLarge {
                         largePage.padding(.top, proxy.safeAreaInsets.top + 60)
                     } else {
-                        picture(size: proxy.size, top: proxy.safeAreaInsets.top)
+                        intro(plate: min(150, max(100, proxy.size.height * 0.19)))
+                            .padding(.top, proxy.safeAreaInsets.top + 5)
                         page
                     }
                 }
@@ -137,27 +138,23 @@ struct TrinotaPaywall: View {
 
     // MARK: Übliche Schrift
 
-    /// Der Bauch, an seiner Rundung ein Beispiel mit Urteil. Auf kleinen iPhones niedriger, damit beide Preise im ersten Bild stehen.
-    private func picture(size: CGSize, top: CGFloat) -> some View {
-        let height: CGFloat = top + min(299, max(210, size.height * 0.385))
-        let plate: CGFloat = min(140, (height - top) * 0.47)
-        let line = BellyLine(girth: Growing.share(week: 23), apexY: height - 100 * plate / 140, unit: 2.8 * (height - top) / 299, unitX: 2.8 * size.width / 393)
-        return ZStack(alignment: .topLeading) {
-            line.fill(Pass.belly).accessibilityHidden(true)
+    /// Überschrift in voller Breite, darunter ein Beispiel mit Urteil. Der Teller ist auf kleinen iPhones kleiner, damit beide Preise
+    /// im ersten Bild stehen.
+    private func intro(plate: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
             Text(T("paywall.headline")).font(Pass.head(31, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.leading, 130 * size.width / 393).padding(.trailing, 62)
-                .padding(.top, top + 5)
-            PlatePhoto(image: UIImage(named: "ExamplePasta"), size: plate, ring: 0)
-                .position(x: line.apex.x + plate * 0.31, y: line.apexY - 6)
-            example
-                .frame(width: max(size.width - line.apex.x - plate * 0.81 - 18, 60), alignment: .leading)
-                .position(x: (line.apex.x + plate * 0.81 + 10 + size.width - 8) / 2, y: line.apexY - 10)
+                .padding(.trailing, 54)
+            HStack(spacing: 18) {
+                PlatePhoto(image: UIImage(named: "ExamplePasta"), size: plate, ring: 0)
+                example
+                Spacer(minLength: 0)
+            }
         }
-        .frame(width: size.width, height: height)
-        .clipped()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Pass.side)
     }
 
     private var example: some View {
@@ -209,11 +206,12 @@ struct TrinotaPaywall: View {
     }
 
     private var footnotes: some View {
-        // Ein Absatz statt drei: In langen Sprachen wurde sonst die letzte Zeile vom Knopfbereich durchgeschnitten.
         var parts: [String] = [T("paywall.free", core.gate.freeScans)]
         if let line = reminderLine { parts.append(line) }
         if isSample { parts.append(coreText("paywall.fine.sample")) }
-        return Text(parts.joined(separator: " "))
+        return VStack(alignment: .leading, spacing: 4) {
+            ForEach(parts, id: \.self) { Text($0) }
+        }
         .font(Pass.body(14, relativeTo: .footnote))
         .foregroundStyle(Pass.mute)
     }

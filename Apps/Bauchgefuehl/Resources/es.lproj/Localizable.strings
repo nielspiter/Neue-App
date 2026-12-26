@@ -912,8 +912,6 @@
 "welcome.more" = "Qué se envía";
 "act.wait" = "No lo comas todavía";
 "result.fit" = "%d ingredientes van bien";
-"result.more" = "y %d más";
-"result.more.one" = "y 1 más";
 "result.wash" = "Lava bien lo crudo.";
 "result.save.open" = "Guardar sin respuesta";
 "call.now" = "Llamar ahora";

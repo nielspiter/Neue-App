@@ -912,8 +912,6 @@
 "welcome.more" = "What is sent";
 "act.wait" = "Don’t eat it yet";
 "result.fit" = "%d ingredients are fine";
-"result.more" = "and %d more";
-"result.more.one" = "and 1 more";
 "result.wash" = "Wash raw produce well.";
 "result.save.open" = "Save without an answer";
 "call.now" = "Call now";

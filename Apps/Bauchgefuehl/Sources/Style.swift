@@ -245,6 +245,17 @@ extension View {
         modifier(PlainBar())
     }
 
+    /// Taste rechts in der Titelleiste, gleich gebaut wie der Zurück-Knopf: ohne das Glas des Systems mit Rand und Schatten.
+    @ViewBuilder
+    func barItem<Item: View>(@ViewBuilder _ item: () -> Item) -> some View {
+        let content = item()
+        if #available(iOS 26, *) {
+            toolbar { ToolbarItem(placement: .topBarTrailing) { content }.sharedBackgroundVisibility(.hidden) }
+        } else {
+            toolbar { ToolbarItem(placement: .topBarTrailing) { content } }
+        }
+    }
+
     /// Für Seiten ohne Titelleiste: Beim Rollen läuft nichts unter Uhr und Akku durch.
     func coversStatusBar() -> some View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(Pass.background, ignoresSafeAreaEdges: .top) }

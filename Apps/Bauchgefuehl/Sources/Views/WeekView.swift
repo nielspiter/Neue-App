@@ -13,6 +13,8 @@ struct WeekView: View {
     @State private var dragged: Double?
     @State private var editsDue = false
     @State private var showsSources = false
+    /// Platz unter dem Bild für Überschrift und Warnung; wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var textRoom: CGFloat = 270
 
     private var progress: (week: Int, day: Int)? {
         CalendarDay.date(dueDay).map { date in
@@ -45,7 +47,8 @@ struct WeekView: View {
                     if typeSize.isAccessibilitySize {
                         largeHeader(top: proxy.safeAreaInsets.top - Pass.bar)
                     } else {
-                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar)
+                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar,
+                                visible: proxy.size.height + proxy.safeAreaInsets.top)
                     }
                     texts.padding(.horizontal, Pass.side).padding(.top, 14).padding(.bottom, 32)
                 }
@@ -63,10 +66,11 @@ struct WeekView: View {
 
     // MARK: Bild
 
-    private func picture(width: CGFloat, top: CGFloat) -> some View {
+    /// Das Bild gibt nach, damit die Warnung darunter ganz über der Tableiste steht.
+    private func picture(width: CGFloat, top: CGFloat, visible: CGFloat) -> some View {
         let lift: CGFloat = top - 59
-        let height: CGFloat = 474 + lift
-        let unit: CGFloat = 3.82
+        let height: CGFloat = min(474 + lift, max(visible - textRoom, 300))
+        let unit: CGFloat = (height - 92 - lift) / 100
         let unitX: CGFloat = 3.82 * width / 393
         let apexY: CGFloat = 92 + lift + (62 + 3 * girth) * unit
         let line = BellyLine(girth: girth, apexY: apexY, unit: unit, unitX: unitX)
@@ -76,7 +80,7 @@ struct WeekView: View {
                 BellyPicture(girth: girth, apexY: apexY, unit: unit, unitX: unitX)
                 otherWeeks([8, 16], apexY: apexY, unit: unit, unitX: unitX, color: Color.white.opacity(0.35)).clipShape(line)
                 // Mehr Abstand als auf „Heute“: An der Linie sitzt hier der Regler.
-                FruitInBelly(key: info.sizeKey, line: line, gap: 16)
+                FruitInBelly(key: info.sizeKey, line: line, gap: 61 / unit)
             }
             .contentShape(Rectangle())
             .gesture(drag(perWeek: 44 / 36 * unitX))
@@ -209,6 +213,9 @@ struct WeekView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(info.measures).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
             }
+            // Das Wichtigste der Seite zuerst: Die Warnung steht im ersten Bild, nicht unter den Texten.
+            warning
+            PassRule()
             if progress == nil {
                 Button(T("home.nodue.button")) { editsDue = true }.buttonStyle(PassLinkStyle())
             }
@@ -217,8 +224,6 @@ struct WeekView: View {
                 sentence(T("week.you"), info.you)
                 sentence(T("week.tip"), info.tip)
             }
-            PassRule()
-            warning
             VStack(spacing: 0) {
                 PassRule()
                 if let step = WeekInfo.milestone(for: shown) {

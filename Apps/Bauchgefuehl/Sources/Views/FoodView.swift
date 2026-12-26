@@ -68,20 +68,23 @@ struct FoodView: View {
         let y: CGFloat
     }
 
+    /// Was passt, liegt ganz im Bauch; alles andere berührt ihn nicht.
     /// Mitte und Oberkante der Teller auf einer 393 breiten Seite, gezählt ab der Unterkante der Statusleiste.
-    private static let insidePlaces = [Place(x: 73, y: 107), Place(x: 206, y: 179), Place(x: 73, y: 263), Place(x: 204, y: 331)]
-    private static let outsidePlaces = [Place(x: 314, y: 53), Place(x: 316, y: 383)]
+    private static let insidePlaces = [Place(x: 66, y: 86), Place(x: 220, y: 220), Place(x: 66, y: 222), Place(x: 66, y: 358)]
+    private static let outsidePlaces = [Place(x: 318, y: 42), Place(x: 318, y: 410)]
+    private static let plate: CGFloat = 80
 
     private func picture(width: CGFloat, top: CGFloat, scale: CGFloat) -> some View {
         let wide: CGFloat = width / 393
         let shown = Self.sorted(checks)
         return ZStack(alignment: .topLeading) {
-            BellyLine(girth: 1, apexY: top + (53 + 291) * scale, unit: 4.48 * scale, unitX: 4.48 * wide)
+            BellyLine(girth: 1, apexY: top + 292 * scale, unit: 3.9 * scale, unitX: 4.48 * wide)
                 .fill(Pass.belly)
                 .frame(width: width, height: top + 515 * scale)
                 .clipped()
                 .accessibilityHidden(true)
-            title.padding(.leading, 132 * wide).padding(.top, top + 1)
+            // Die Zahl der Prüfungen steht unten bei „Alle Prüfungen“.
+            heading.frame(maxWidth: 146 * wide, alignment: .leading).padding(.leading, 132 * wide).padding(.top, top + 1)
             if checks.isEmpty {
                 emptyText.frame(width: 200 * wide, alignment: .leading)
                     .padding(.leading, 28).padding(.top, top + 230 * scale)
@@ -96,11 +99,16 @@ struct FoodView: View {
         .frame(width: width, height: top + 545 * scale, alignment: .topLeading)
     }
 
+    private var heading: some View {
+        Text(T("tab.food")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Größte Schriften: Titel mit der Zahl der Prüfungen.
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(T("tab.food")).font(Pass.head(35, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
+            heading
             if !checks.isEmpty {
                 Text(HistoryView.weekText(recentCount)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                     .frame(maxWidth: 122, alignment: .leading)
@@ -122,10 +130,10 @@ struct FoodView: View {
     /// Jedes Gericht gleich: runder Ausschnitt, darunter Name, Zeichen und Wort.
     private func dish(_ check: FoodCheck, at place: Place, wide: CGFloat, top: CGFloat, scale: CGFloat) -> some View {
         let isInside = check.verdict == .ok
-        let width: CGFloat = 138 * wide
+        let width: CGFloat = 126 * wide
         return Button { onOpenCheck(check) } label: {
             VStack(spacing: 0) {
-                PlatePhoto(image: check.photo.flatMap(UIImage.init(data:)), size: 96)
+                PlatePhoto(image: check.photo.flatMap(UIImage.init(data:)), size: Self.plate)
                 Text(name(check)).font(Pass.body(15, bold: true, relativeTo: .subheadline))
                     .foregroundStyle(isInside ? Color.white : Pass.ink)
                     .lineLimit(1).minimumScaleFactor(0.75)

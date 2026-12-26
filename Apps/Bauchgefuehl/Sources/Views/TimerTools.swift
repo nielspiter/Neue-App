@@ -12,6 +12,8 @@ struct KickCounterView: View {
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @Query(sort: \KickSession.start, order: .reverse) private var sessions: [KickSession]
     @State private var showManual = false
+    /// Platz unter dem Bild für Warntext, Tasten und letzte Runde; wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var textRoom: CGFloat = 310
     /// Beule der Bauchlinie, in Punkt.
     @State private var bump: CGFloat = 0
 
@@ -32,7 +34,8 @@ struct KickCounterView: View {
                     if typeSize.isAccessibilitySize {
                         largeHeader.padding(.horizontal, Pass.side).padding(.top, proxy.safeAreaInsets.top + 8)
                     } else {
-                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar)
+                        picture(width: proxy.size.width, top: proxy.safeAreaInsets.top - Pass.bar,
+                                visible: proxy.size.height + proxy.safeAreaInsets.top)
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         // Steht immer da, auch nach zehn Tritten: Eine Zahl beruhigt nicht, das eigene Gefühl zählt.
@@ -50,10 +53,10 @@ struct KickCounterView: View {
         .background(Pass.background.ignoresSafeArea())
         .navigationTitle(T("tool.kicks"))
         .plainBar()
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showManual = true } label: { Label(T("kick.manual"), systemImage: "plus") }
-            }
+        .barItem {
+            Button { showManual = true } label: { PassRound(symbol: "plus") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("kick.manual"))
         }
         .sheet(isPresented: $showManual) { ManualKickSheet() }
         .onAppear(perform: closeForgotten)
@@ -69,10 +72,13 @@ struct KickCounterView: View {
         return max(Growing.share(week: found.week, day: found.day), 0.4)
     }
 
-    private func picture(width: CGFloat, top: CGFloat) -> some View {
+    /// Das Bild gibt nach, damit auch „Zuletzt“ frei über der Tableiste steht.
+    private func picture(width: CGFloat, top: CGFloat, visible: CGFloat) -> some View {
         let wide: CGFloat = width / 393
-        let unit: CGFloat = 4.3
-        let line = BellyLine(girth: girth, apexY: top + 75 + (62 + 3 * girth) * unit, unit: unit, unitX: unit * wide, kick: bump)
+        let height: CGFloat = min(509, max(visible - top - textRoom, 380))
+        let part: CGFloat = height / 509
+        let unit: CGFloat = 4.3 * (height - 79) / 430
+        let line = BellyLine(girth: girth, apexY: top + 75 + (62 + 3 * girth) * unit, unit: unit, unitX: 4.3 * wide, kick: bump)
         return ZStack(alignment: .topLeading) {
             Button(action: kick) {
                 ZStack(alignment: .topLeading) {
@@ -80,8 +86,8 @@ struct KickCounterView: View {
                     Text(T("kick.tap")).font(Pass.head(25, relativeTo: .title2)).foregroundStyle(Color.white)
                         .multilineTextAlignment(.leading)
                         .minimumScaleFactor(0.7)
-                        .frame(width: 158 * wide, height: 104, alignment: .topLeading)
-                        .padding(.leading, 30).padding(.top, top + 281)
+                        .frame(width: 158 * wide, height: 100 * part, alignment: .topLeading)
+                        .padding(.leading, 30).padding(.top, top + 281 * part)
                 }
                 .contentShape(line)
             }
@@ -92,7 +98,7 @@ struct KickCounterView: View {
                 Text(T("tool.kicks")).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
-                count(size: 104).padding(.top, -4)
+                count(size: 104 * part).padding(.top, -4)
             }
             .padding(.leading, 166 * wide).padding(.trailing, 58).padding(.top, top + 3)
             .allowsHitTesting(false)
@@ -103,15 +109,15 @@ struct KickCounterView: View {
                     .buttonStyle(.plain)
                     .frame(width: 150 * wide, alignment: .leading)
                     .frame(minHeight: 44)
-                    .padding(.leading, 30).padding(.top, top + 384)
+                    .padding(.leading, 30).padding(.top, top + 384 * part)
                 Button(T("kick.finish"), action: finish)
                     .buttonStyle(PassOutlineStyle())
                     .frame(width: 112)
-                    .padding(.trailing, Pass.side).padding(.top, top + 443)
+                    .padding(.trailing, Pass.side).padding(.top, top + 443 * part)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
-        .frame(width: width, height: top + 509, alignment: .topLeading)
+        .frame(width: width, height: top + height, alignment: .topLeading)
         .clipped()
     }
 
@@ -332,17 +338,17 @@ struct ContractionTimerView: View {
         .hidesShellScanButton()
         .navigationTitle(T("tool.contractions"))
         .plainBar()
-        .toolbar {
+        .barItem {
             if !all.isEmpty {
-                ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        // Der häufigste Fehler ist ein Tipp zu viel; dafür muss nicht alles weg.
-                        Button(T("ctr.clear.last"), systemImage: "arrow.uturn.backward") { deleteLast() }
-                        Button(T("ctr.clear"), systemImage: "trash", role: .destructive) { confirmClear = true }
-                    } label: {
-                        Label(T("common.more"), systemImage: "ellipsis")
-                    }
+                Menu {
+                    // Der häufigste Fehler ist ein Tipp zu viel; dafür muss nicht alles weg.
+                    Button(T("ctr.clear.last"), systemImage: "arrow.uturn.backward") { deleteLast() }
+                    Button(T("ctr.clear"), systemImage: "trash", role: .destructive) { confirmClear = true }
+                } label: {
+                    PassRound(symbol: "ellipsis")
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.more"))
             }
         }
         .onAppear(perform: closeForgotten)
