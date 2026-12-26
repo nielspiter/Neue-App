@@ -2112,5 +2112,37 @@
   "name": "sepalio-kamera-bluete",
   "prompt": "Believable smartphone photograph in portrait format of a white blooming orchid in a simple white pot on a window sill, one open flower in sharp focus in the centre, leaves visible below, daylight. No text.",
   "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-gruppe-2",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and camera. Only change: the person wears a simple crew neck sweater of fine knitted wool with clearly visible knit texture and natural folds, uniformly dyed in petrol teal.",
+  "images": [
+   "erzeugt/farbsaison-portraet-2.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-gruppe-3",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and camera. Only change: the person wears a simple crew neck sweater of fine knitted wool with clearly visible knit texture and natural folds, uniformly dyed in warm mustard yellow.",
+  "images": [
+   "erzeugt/farbsaison-portraet-3.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-gruppe-4",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and camera. Only change: the person wears a simple crew neck sweater of fine knitted wool with clearly visible knit texture and natural folds, uniformly dyed in soft berry pink.",
+  "images": [
+   "erzeugt/farbsaison-portraet-4.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "farbsaison-portraet-weit",
+  "prompt": "Exactly the same photograph of the same person, same face, hair, light and clothes, but the camera stood a little further away: the complete head and hair are visible with clear free background above, upper body visible to the chest. Face unchanged.",
+  "images": [
+   "erzeugt/farbsaison-hemd-warm.png"
+  ],
+  "size": "1024x1536"
  }
 ]
