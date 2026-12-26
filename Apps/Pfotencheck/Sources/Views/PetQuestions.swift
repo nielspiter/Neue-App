@@ -371,18 +371,26 @@ struct ConcernMap: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let box = CGRect(x: Self.label, y: 0, width: size.width - Self.label * 2, height: size.height - 6)
+            // Über dem Kopf steht der Name des Auges.
+            let box = CGRect(x: Self.label, y: 38, width: size.width - Self.label * 2, height: size.height - 44)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage) { tap($0) }
                 ForEach(areas) { area in
                     if let point = look.anchors.point(area, side: nil) {
-                        spot(area, at: stage.place(point), width: size.width)
+                        let above: CGFloat? = area == .eye ? AnchorNames.eyeHeight(look, stage: stage) : nil
+                        spot(area, at: stage.place(point), width: size.width, eyeAt: above, inward: eyeShift(stage))
                     }
                 }
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// So weit zur Stirn hin knickt die Linie zum Auge ab, damit sie das Ohr nicht kreuzt.
+    private func eyeShift(_ stage: PhotoStage) -> CGFloat {
+        guard let left = look.anchors.points["eye.left"], let right = look.anchors.points["eye.right"] else { return 0 }
+        return abs(stage.place(left).x - stage.place(right).x) * 0.3
     }
 
     private static func shift(_ area: BodyArea) -> CGFloat {
@@ -395,19 +403,20 @@ struct ConcernMap: View {
     }
 
     @ViewBuilder
-    private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat) -> some View {
+    private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat, eyeAt: CGFloat?, inward: CGFloat) -> some View {
         let isOn = chosen.contains(area.rawValue)
         // Auge und Maul liegen dicht untereinander: rechts beschriftet und etwas auseinandergezogen.
         let isLeft = area == .ear || area == .paw
-        let y: CGFloat = place.y + Self.shift(area)
+        let y: CGFloat = eyeAt ?? (place.y + Self.shift(area))
+        let via: CGPoint? = eyeAt.map { CGPoint(x: place.x - inward, y: $0) }
         let color: Color = isOn ? Palette.action : Palette.done
-        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, endGap: isOn ? 16 : area == .eye ? 11 : 8, color: color,
-                 width: isOn ? 2 : 1.2)
+        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, via: via, endGap: isOn ? 16 : 11,
+                 color: color, width: isOn ? 2 : 1.2)
             .id("\(area.rawValue)\(isOn)")
         if isOn {
             SpotRing(color: Palette.action, diameter: 26, width: 3.5).position(place).allowsHitTesting(false)
         } else {
-            SpotDot(isOpen: area == .eye).position(place).allowsHitTesting(false)
+            SpotDot().position(place).allowsHitTesting(false)
         }
         Button {
             Haptics.tick()

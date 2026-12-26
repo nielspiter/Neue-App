@@ -103,7 +103,7 @@ struct PetPhotoStep: View {
                 PetPhoto(look: look, stage: stage)
                 ForEach(Self.shown, id: \.self) { key in
                     if let point = look.anchors.points[key] {
-                        SpotRing(color: Palette.action, diameter: 16, width: 3).position(stage.place(point))
+                        SpotDot().position(stage.place(point))
                     }
                 }
             }

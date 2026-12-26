@@ -450,6 +450,7 @@
 "body.obese.short" = "troppo pesante";
 "home.newSpot" = "Nuovo punto";
 "home.food" = "Controlla cibo";
+"home.from.still" = "%1$@ (%2$@), ma la visita dal veterinario resta consigliata.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "Da seguire: %1$d, a posto: %2$d";
 "history.count.one" = "Da seguire: %1$d, a posto: %2$d";

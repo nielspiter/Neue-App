@@ -210,7 +210,7 @@ struct ProfileScreen: View {
             Text(title).font(AppFont.text(.body, .medium)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .tint(Palette.dynamic(0x1467C8, 0x3B82D6))
+        .tint(Palette.toggle)
         .padding(.trailing, 2)  // der Schalter zeichnet sonst über das Ende der Linie
         .padding(.vertical, 8)
         .frame(minHeight: 52)

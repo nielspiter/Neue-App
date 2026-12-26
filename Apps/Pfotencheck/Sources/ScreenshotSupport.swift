@@ -34,7 +34,7 @@ enum ScreenshotSupport {
 
     /// Bei automatischen Bildschirmfotos die Aufnahme der Beispielpfote statt des einfarbigen Platzhalters.
     static var shotImages: [UIImage]? {
-        guard UserDefaults.standard.bool(forKey: "shotScan"), let paw = DemoPet.image("demo-pfote-ganz") else { return nil }
+        guard UserDefaults.standard.bool(forKey: "shotScan"), let paw = DemoPet.image("demo-pfote-befund") else { return nil }
         return [paw]
     }
 
@@ -98,11 +98,11 @@ enum ScreenshotSupport {
             return check
         }
         if withPhotos {
-            let first = add(bello, days: 9, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote",
-                            follow: 7, side: .left)
+            let first = add(bello, days: 9, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote-befund",
+                            follow: 7, side: .right)
             // Nach über einer Woche bleibt es bei „in den nächsten Tagen“, auch wenn die Stelle besser aussieht (`Triage.floor`).
             let second = add(bello, days: 2, area: .paw, urgency: .soon, headline: T("demo.h.paw2"), photo: "demo-pfote-kontrolle",
-                             follow: 3, side: .left)
+                             follow: 3, side: .right)
             follow(second, after: first)
             add(bello, days: 12, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-garten", body: 5, done: true)
             add(bello, days: 16, area: .ear, urgency: .watch, headline: T("demo.h.ear"), photo: "demo-ohr", follow: 3, done: true, side: .left)

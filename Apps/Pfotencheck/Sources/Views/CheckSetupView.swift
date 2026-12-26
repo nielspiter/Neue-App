@@ -60,7 +60,8 @@ struct CheckSetupView: View {
             }
         }
         .background(Palette.page.ignoresSafeArea())
-        .bottomAction { bottomButton }
+        // Bei den Warnzeichen steht rechts ein Kästchen: Der Rand ist dort hoch genug, dass kein Rest davon stehen bleibt.
+        .bottomAction(edge: step == .flags ? 52 : 18) { bottomButton }
         .sheet(isPresented: $showPhoto) { if let pet = selectedPet { PetPhotoSheet(pet: pet) } }
         .sheet(isPresented: $showWords) { wordsSheet }
         .onAppear(perform: load)
@@ -163,6 +164,9 @@ struct CheckSetupView: View {
                 // Unter den Pfoten bleibt Platz für ihre Namen.
                 var standing = middle
                 standing.size.height -= AnchorNames.pawDrop + 4
+                // Über dem Kopf stehen die Namen der Augen.
+                standing.origin.y += 30
+                standing.size.height -= 30
                 return PhotoStage.whole(look.anchors, isCutout: true, in: standing, alignment: .center)
             }
             let centered = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
@@ -223,7 +227,7 @@ struct CheckSetupView: View {
             guard !isHidden(point, stage) else { return nil }
             return (area: item.area, side: item.side, at: stage.place(point), isOn: isOn)
         }
-        return AnchorNames.place(points, in: size)
+        return AnchorNames.place(points, in: size, eyesAt: AnchorNames.eyeHeight(look, stage: stage))
     }
 
     private func isHidden(_ point: PhotoPoint, _ stage: PhotoStage) -> Bool {

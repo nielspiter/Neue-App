@@ -450,6 +450,7 @@
 "body.obese.short" = "too heavy";
 "home.newSpot" = "New spot";
 "home.food" = "Check food";
+"home.from.still" = "%1$@ (%2$@), and a vet visit is still advised.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "%1$d spots open, %2$d done";
 "history.count.one" = "%1$d spot open, %2$d done";

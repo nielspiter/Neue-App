@@ -450,6 +450,7 @@
 "body.obese.short" = "te zwaar";
 "home.newSpot" = "Nieuwe plek";
 "home.food" = "Voer checken";
+"home.from.still" = "%1$@ (%2$@), maar een bezoek aan de dierenarts blijft aanbevolen.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "%1$d plekken open, %2$d klaar";
 "history.count.one" = "%1$d plek open, %2$d klaar";

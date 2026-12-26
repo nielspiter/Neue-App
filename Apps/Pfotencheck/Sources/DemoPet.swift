@@ -55,6 +55,12 @@ enum DemoPet {
         return photoLook("demo-sofa", PetAnchors(aspect: 1536.0 / 1024, subject: .full, head: head, points: points))
     }
 
+    /// Begrüßung und leere Akte: Der Hund zeigt die Unterseite der linken Pfote. Der Ring sitzt genau auf der geröteten Haut.
+    static func pawLook() -> PetLook? {
+        let points: [String: PhotoPoint] = ["paw.left": PhotoPoint(x: 745.0 / 1024, y: 745.0 / 1224)]
+        return photoLook("demo-pfote-ganz", PetAnchors(aspect: 1024.0 / 1224, subject: .full, head: nil, points: points))
+    }
+
     /// Die Katze am Fenster. Der Kopf-Rahmen hat Luft über den Ohren, damit kein Kreis sie beschneidet.
     static func windowLook() -> PetLook? {
         func px(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1040, y: y / 780) }

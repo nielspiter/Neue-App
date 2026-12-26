@@ -39,12 +39,8 @@ struct MonthlyCheckView: View {
                     Button(T("common.close")) { dismiss() }.buttonStyle(.primary)
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(saved == nil ? T("common.cancel") : T("common.close")) { dismiss() }
-                }
-            }
+            .closeBar(saved == nil ? T("common.cancel") : T("common.close")) { dismiss() }
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

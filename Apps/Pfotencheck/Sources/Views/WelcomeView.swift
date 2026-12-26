@@ -27,12 +27,11 @@ struct WelcomeGate<Content: View>: View {
     }
 }
 
-/// Begrüßung: ein Hund auf dem Sofa, eine Stelle, und wie dringend sie ist. Zeigt, was die App tut, ohne es zu erklären.
+/// Begrüßung: ein Hund, eine Stelle, und wie dringend sie ist. Zeigt, was die App tut, ohne es zu erklären.
 struct WelcomeView: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var look = DemoPet.sofaLook()
-    @State private var spot = DemoPet.image("demo-pfote")
+    @State private var look = DemoPet.pawLook()
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -40,7 +39,7 @@ struct WelcomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    WelcomePicture(look: look, spot: spot)
+                    WelcomePicture(look: look)
                         .frame(minHeight: isLarge ? 300 : 320, maxHeight: isLarge ? 300 : .infinity)
                     VStack(alignment: .leading, spacing: 12) {
                         WelcomeCaption()
@@ -74,10 +73,9 @@ struct WelcomeView: View {
 /// Beispiel, wie ein Check aussieht: auf der Begrüßung und in der leeren Akte. Das Wort dazu steht darunter (`WelcomeCaption`).
 struct WelcomePicture: View {
     let look: PetLook?
-    let spot: UIImage?
 
-    /// Der Teil des Sofafotos, der immer zu sehen ist: Kopf und Vorderpfoten.
-    private static let focus = PhotoBox(x: 0.17, y: 0.03, width: 0.52, height: 0.95)
+    /// Der Teil des Fotos, der immer zu sehen ist: der ganze Kopf und die Pfote.
+    private static let focus = PhotoBox(x: 0.03, y: 0.15, width: 0.90, height: 0.64)
 
     var body: some View {
         GeometryReader { geo in
@@ -90,21 +88,15 @@ struct WelcomePicture: View {
     private func example(_ look: PetLook, size: CGSize) -> some View {
         let clip = CGRect(x: 24, y: 8, width: max(size.width - 48, 1), height: max(size.height - 16, 1))
         let stage = PhotoStage.cover(clip, box: Self.focus, aspect: look.anchors.aspect)
-        let ring: CGPoint = stage.place(look.anchors.points["paw.left"] ?? PhotoPoint(x: 0.33, y: 0.91))
-        let radius: CGFloat = min(74, clip.height * 0.17)
-        // Die Lupe liegt unten rechts auf Flanke und Decke: Gesicht und Pfoten bleiben frei.
-        let center = CGPoint(x: clip.maxX - radius - 14, y: clip.maxY - radius - 14)
-        let color: Color = Urgency.soon.color
+        let ring: CGPoint = stage.place(look.anchors.points["paw.left"] ?? PhotoPoint(x: 0.73, y: 0.61))
         return ZStack(alignment: .topLeading) {
             PetPhoto(look: look, stage: stage)
-            Tangents(small: ring, smallRadius: 17, large: center, largeRadius: radius).stroke(color, lineWidth: 2)
-            SpotRing(color: color, diameter: 32, width: 4).position(ring)
-            SpotPhoto(image: spot, color: color, diameter: radius * 2, width: 6).position(center)
+            SpotRing(color: Urgency.soon.color, diameter: stage.frame.width * 0.21, width: 5).position(ring)
         }
     }
 }
 
-/// Unter dem Beispielbild: wie dringend es ist, und dass es ein Beispiel ist. Der Ring sitzt oben auf der Pfote, das Foto zeigt sie von unten.
+/// Unter dem Beispielbild: wie dringend es ist, und dass es ein Beispiel ist.
 struct WelcomeCaption: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -113,29 +105,5 @@ struct WelcomeCaption: View {
         }
         // Das Bild darüber sagt dasselbe schon an.
         .accessibilityHidden(true)
-    }
-}
-
-/// Zwei Linien, die den kleinen Ring außen mit dem großen Kreis verbinden, wie bei einer Lupe.
-struct Tangents: Shape {
-    let small: CGPoint
-    let smallRadius: CGFloat
-    let large: CGPoint
-    let largeRadius: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let dx = large.x - small.x, dy = large.y - small.y
-        let length = hypot(dx, dy)
-        guard length > largeRadius - smallRadius, length > 1 else { return path }
-        let angle = atan2(dy, dx)
-        // Winkel zwischen Mittellinie und Berührpunkt bei äußeren Tangenten.
-        let lean = acos(max(-1, min(1, (smallRadius - largeRadius) / length)))
-        for sign in [CGFloat(1), CGFloat(-1)] {
-            let turn = angle + sign * lean
-            path.move(to: CGPoint(x: small.x + smallRadius * cos(turn), y: small.y + smallRadius * sin(turn)))
-            path.addLine(to: CGPoint(x: large.x + largeRadius * cos(turn), y: large.y + largeRadius * sin(turn)))
-        }
-        return path
     }
 }

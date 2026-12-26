@@ -180,7 +180,7 @@ struct CheckResultView: View {
             Color.clear.frame(width: width, height: height)
                 .overlay { Image(uiImage: images[0]).resizable().scaledToFill() }
                 .clipShape(LensArc())
-                .overlay { LensArc().stroke(Color.white, lineWidth: 12) }
+                .overlay { LensArc().stroke(Palette.rim, lineWidth: 12) }
                 .overlay { LensArc().stroke(level.color, lineWidth: 7) }
                 .contentShape(LensArc())
         }

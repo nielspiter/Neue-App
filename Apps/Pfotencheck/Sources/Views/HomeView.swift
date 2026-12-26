@@ -55,7 +55,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Button { sheet = .addPet } label: {
-                    ExamplePet().frame(height: isLarge ? 249 : 400).background(StageBackdrop()).clipped()
+                    ExamplePet().frame(height: isLarge ? 249 : 300).background(StageBackdrop()).clipped()
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
@@ -184,7 +184,7 @@ struct HomeView: View {
             }
         case .appointment(let id):
             if let check = checks.first(where: { $0.id == id }) {
-                return Moment(title: check.urgency.title, line: line(check), detail: check.visitStaysAdvised ? T("next.vet.still") : "",
+                return Moment(title: check.urgency.title, line: check.visitStaysAdvised ? stillAdvised(check) : line(check),
                               check: check, saysUrgency: true, action: .appointment(check))
             }
         case .look(let area):
@@ -210,6 +210,11 @@ struct HomeView: View {
     /// „Gerötete Stelle an der Lefze, vor 3 Tagen.“
     private func line(_ check: HealthCheck) -> String {
         T("home.from", check.headline.trimmingCharacters(in: CharacterSet(charactersIn: " .!")), Dates.ago(check.date))
+    }
+
+    /// Fortschritt und Rat in einem Satz: „… fast abgeheilt (vor 2 Tagen), der Tierarztbesuch bleibt trotzdem empfohlen.“
+    private func stillAdvised(_ check: HealthCheck) -> String {
+        T("home.from.still", check.headline.trimmingCharacters(in: CharacterSet(charactersIn: " .!")), Dates.ago(check.date))
     }
 
     // MARK: Bild
@@ -483,18 +488,19 @@ struct HomeView: View {
     }
 }
 
-/// Leere Seite: So groß steht hier später das eigene Tier, die Punkte sind die Stellen zum Antippen.
+/// Leere Seite: ein kleines, beschriftetes Beispiel. Groß steht hier erst das eigene Tier; die Ringe sind die Stellen zum Antippen.
 private struct ExamplePet: View {
     @State private var look = DemoPet.dogLook()
 
     var body: some View {
         GeometryReader { geo in
             if let look {
-                let stage = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: geo.size)
+                let box = CGRect(x: 24, y: 20, width: geo.size.width - 48, height: geo.size.height - 32)
+                let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
                 ZStack(alignment: .topLeading) {
                     PetPhoto(look: look, stage: stage)
-                    AnchorDots(anchors: look.anchors, stage: stage)
-                    Text(T("welcome.example")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.muted)
+                    AnchorDots(anchors: look.anchors, stage: stage, isSparse: true)
+                    Text(T("welcome.example")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
                         .padding(.leading, 24)
                         .padding(.top, 16)
                 }

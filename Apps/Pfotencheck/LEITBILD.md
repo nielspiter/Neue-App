@@ -8,7 +8,7 @@ Wer die App öffnet, sieht sein Tier, die Stelle und einen nächsten Schritt.
 - Freigestellt nur, wo Marken am Tier hängen. Profil, Tierwahl und Einstieg zeigen gewöhnliche Handyfotos, die Bezahlseite Pfote und Auge als runde Nahaufnahmen.
 - Akte: oben die Körperkarte, darunter erstes Foto und Kontrollfoto derselben Stelle nebeneinander, mit Datum.
 - Steht ein empfohlener Termin aus, ist der Anruf der einzige gefüllte Knopf; Kontrollfoto und „War beim Tierarzt“ stehen klein und grau darunter.
-- Ring: Farbe mit weißem Rand innen und außen. Runde Fotos tragen denselben Ring. Eine Linie verbindet nur, was zusammengehört.
+- Ring: Farbe mit weißem Rand innen und außen, im Dunkeln gedämpft. Jede wählbare Stelle trägt denselben kleinen offenen Ring ohne Farbe; Blau heißt gewählt. Runde Fotos tragen denselben Ring. Eine Linie verbindet nur, was zusammengehört.
 - Ein Titel, ein Satz, ein gefüllter Knopf je Seite. Weitere Knöpfe auf hellgrauer Fläche oder als Text.
 - Schrift: Systemschrift, Titel halbfett. Rand 24.
 

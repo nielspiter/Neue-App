@@ -107,16 +107,6 @@ struct PhotoStage: Equatable {
         return PhotoStage(frame: CGRect(x: box.midX - width * head.midX, y: box.minY - height * head.minY, width: width, height: height), clip: clip)
     }
 
-    /// Nur der Teil des Tiers, in dem die Stellen liegen, dadurch größer. `isCut`: Unten fehlt ein Stück und läuft weich aus.
-    static func part(_ anchors: PetAnchors, isCutout: Bool, around points: [PhotoPoint], in box: CGRect) -> (stage: PhotoStage, isCut: Bool) {
-        var shown = anchors
-        if isCutout, let lowest = points.map(\.y).max() {
-            let end = lowest + anchors.subject.height * 0.13
-            if end < anchors.subject.maxY - anchors.subject.height * 0.08 { shown.subject.height = end - anchors.subject.y }
-        }
-        return (stage: whole(shown, isCutout: isCutout, in: box, alignment: .center), isCut: shown != anchors)
-    }
-
     /// Füllt `clip` ganz aus und hält die Mitte von `box` so mittig, wie es das Foto zulässt.
     static func cover(_ clip: CGRect, box: PhotoBox, aspect: Double) -> PhotoStage {
         let rect: CGRect = box.rect, aspect = CGFloat(aspect)
@@ -205,7 +195,7 @@ struct SpotRing: View {
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(Color.white, lineWidth: width + 5)
+            Circle().strokeBorder(Palette.rim, lineWidth: width + 5)
             Circle().strokeBorder(color, lineWidth: width).padding(2.5)
         }
         .frame(width: diameter + 5, height: diameter + 5)
@@ -213,19 +203,14 @@ struct SpotRing: View {
     }
 }
 
-/// Kleiner weißer Punkt: hier kann man hintippen. Am Auge nur ein offener Kreis, damit das Auge zu sehen bleibt.
+/// Kleiner offener Ring: hier kann man hintippen. An jeder Stelle gleich und ohne Farbe; in der Mitte bleibt das Tier zu sehen.
 struct SpotDot: View {
-    var isOpen = false
-
     var body: some View {
         ZStack {
-            if isOpen {
-                Circle().strokeBorder(Color.white, lineWidth: 2)
-            } else {
-                Circle().fill(Color.white).overlay(Circle().strokeBorder(Palette.done, lineWidth: 1.5))
-            }
+            Circle().strokeBorder(Palette.rim, lineWidth: 4.5)
+            Circle().strokeBorder(Palette.muted, lineWidth: 1.5).padding(1.5)
         }
-        .frame(width: isOpen ? 21 : 13, height: isOpen ? 21 : 13)
+        .frame(width: 20, height: 20)
         .accessibilityHidden(true)
     }
 }
@@ -239,6 +224,8 @@ struct AnchorNames: View {
         let isLeft: Bool
         let isOn: Bool
         var y: CGFloat
+        /// Knick der Linie: Zum Auge kommt sie von oben über die Stirn, nicht quer über das Ohr.
+        var via: CGPoint?
         var id: String { "\(area.rawValue).\(side?.rawValue ?? "")" }
     }
 
@@ -257,25 +244,43 @@ struct AnchorNames: View {
 
     typealias Mark = (area: BodyArea, side: BodySide?, at: CGPoint, isOn: Bool)
 
-    private static func height(_ mark: Mark) -> CGFloat {
+    /// Höhe der Namen der Augen über dem Kopf; `nil`, wenn dort kein Platz ist.
+    static func eyeHeight(_ look: PetLook, stage: PhotoStage) -> CGFloat? {
+        guard look.isCutout, let head = look.anchors.head else { return nil }
+        let top: CGFloat = stage.place(PhotoPoint(x: head.x, y: head.y)).y
+        let height: CGFloat = top - 14
+        return height >= 20 ? height : nil
+    }
+
+    private static func height(_ mark: Mark, eyes: CGFloat?) -> CGFloat {
+        if mark.area == .eye, let eyes { return eyes }
         let drop: CGFloat = mark.area == .paw ? pawDrop : 0
         return mark.at.y + drop
     }
 
     /// Linke Punkte links, rechte rechts; auf jeder Seite so weit auseinander, dass man jedes Wort einzeln trifft.
-    static func place(_ points: [Mark], in size: CGSize) -> [Item] {
+    static func place(_ points: [Mark], in size: CGSize, eyesAt: CGFloat? = nil) -> [Item] {
         let xs = points.map { $0.at.x }
         guard let low = xs.min(), let high = xs.max() else { return [] }
         let middle: CGFloat = points.count > 1 ? (low + high) / 2 : size.width / 2
         let gap: CGFloat = 46, edge: CGFloat = 22
+        let eyeXs: [CGFloat] = points.filter { $0.area == .eye }.map { $0.at.x }
+        let between: CGFloat = (eyeXs.max() ?? 0) - (eyeXs.min() ?? 0)
         var result: [Item] = []
         for left in [true, false] {
-            var side = points.filter { ($0.at.x < middle) == left }
-                .map { Item(area: $0.area, side: $0.side, target: $0.at, isLeft: left, isOn: $0.isOn, y: height($0)) }
+            let marks: [Mark] = points.filter { ($0.at.x < middle) == left }
+            // Liegen beide Augen auf einer Seite, wären zwei Linien von oben nicht zu unterscheiden.
+            let eyes: CGFloat? = marks.filter { $0.area == .eye }.count == 1 ? eyesAt : nil
+            var side = marks
+                .map { Item(area: $0.area, side: $0.side, target: $0.at, isLeft: left, isOn: $0.isOn, y: height($0, eyes: eyes)) }
                 .sorted { $0.y < $1.y }
             for index in side.indices { side[index].y = max(side[index].y, index == 0 ? edge : side[index - 1].y + gap) }
             for index in side.indices.reversed() {
                 side[index].y = min(side[index].y, index == side.count - 1 ? size.height - edge : side[index + 1].y - gap)
+            }
+            if eyes != nil, let index = side.firstIndex(where: { $0.area == .eye }) {
+                let inward: CGFloat = between * (left ? 0.3 : -0.3)
+                side[index].via = CGPoint(x: side[index].target.x + inward, y: side[index].y)
             }
             result += side
         }
@@ -301,7 +306,7 @@ struct AnchorNames: View {
     private func entry(_ item: Item) -> some View {
         let isOn = item.isOn
         let inner: CGFloat = Self.margin + Self.label + 3
-        LinkLine(from: CGPoint(x: item.isLeft ? inner : width - inner, y: item.y), to: item.target, endGap: isOn ? 22 : item.area == .eye ? 11 : 8,
+        LinkLine(from: CGPoint(x: item.isLeft ? inner : width - inner, y: item.y), to: item.target, via: item.via, endGap: isOn ? 22 : 11,
                  color: isOn ? Palette.action : Palette.done, width: isOn ? 2 : 1.2)
             .id("\(item.id)\(isOn)")
         Button { onChoose(item.area, item.side) } label: {
@@ -328,12 +333,19 @@ struct AnchorDots: View {
     let anchors: PetAnchors
     let stage: PhotoStage
     var except: PhotoPoint?
+    /// Auf einem kleinen Bild je Bereich nur ein Ring, sonst lägen Auge und Ohr übereinander.
+    var isSparse = false
+
+    private var shown: [PhotoPoint] {
+        guard isSparse else { return anchors.named.map(\.point) }
+        return [BodyArea.eye, .ear, .mouth, .paw].compactMap { anchors.point($0, side: nil) }
+    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(Array(anchors.named.enumerated()), id: \.offset) { _, item in
-                if isShown(item.point) { SpotDot(isOpen: item.area == .eye).position(stage.place(item.point)) }
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, point in
+                if isShown(point) { SpotDot().position(stage.place(point)) }
             }
         }
         .allowsHitTesting(false)
@@ -432,6 +444,8 @@ struct StageBackdrop: View {
 struct LinkLine: View {
     let from: CGPoint
     let to: CGPoint
+    /// Knick auf dem Weg; `nil` = gerade.
+    var via: CGPoint?
     var startGap: CGFloat = 0
     var endGap: CGFloat = 0
     let color: Color
@@ -442,10 +456,18 @@ struct LinkLine: View {
 
     var body: some View {
         Path { path in
-            let length = max(hypot(to.x - from.x, to.y - from.y), 1)
-            let dx = (to.x - from.x) / length, dy = (to.y - from.y) / length
-            guard length > startGap + endGap else { return }
-            path.move(to: CGPoint(x: from.x + dx * startGap, y: from.y + dy * startGap))
+            // Mit Knick beginnt die Linie ohne Abstand und das letzte Stück endet am Kreis.
+            let start: CGPoint = via ?? from
+            let gap: CGFloat = via == nil ? startGap : 0
+            let length = max(hypot(to.x - start.x, to.y - start.y), 1)
+            let dx = (to.x - start.x) / length, dy = (to.y - start.y) / length
+            guard length > gap + endGap else { return }
+            if via != nil {
+                path.move(to: from)
+                path.addLine(to: start)
+            } else {
+                path.move(to: CGPoint(x: start.x + dx * gap, y: start.y + dy * gap))
+            }
             path.addLine(to: CGPoint(x: to.x - dx * endGap, y: to.y - dy * endGap))
         }
         .trim(from: 0, to: shown || reduceMotion ? 1 : 0)

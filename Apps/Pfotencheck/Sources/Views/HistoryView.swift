@@ -212,8 +212,7 @@ struct HistoryView: View {
 
 private struct EmptyRecordPicture: View {
     let look: PetLook?
-    @State private var example = DemoPet.sofaLook()
-    @State private var spot = DemoPet.image("demo-pfote")
+    @State private var example = DemoPet.pawLook()
 
     var body: some View {
         if let look {
@@ -222,12 +221,12 @@ private struct EmptyRecordPicture: View {
                 let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
                 ZStack(alignment: .topLeading) {
                     PetPhoto(look: look, stage: stage)
-                    AnchorDots(anchors: look.anchors, stage: stage)
+                    AnchorDots(anchors: look.anchors, stage: stage, isSparse: true)
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                WelcomePicture(look: example, spot: spot)
+                WelcomePicture(look: example)
                 WelcomeCaption().padding(.horizontal, 24)
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -324,7 +323,10 @@ private struct SpotMap: View {
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box)
             let tops = self.tops(groups.compactMap { pet.photoPoint($0.relevant) }.map { stage.place($0) }, height: size.height)
             ZStack(alignment: .topLeading) {
+                // Zur Pfote läuft die Linie hinter dem Tier entlang, damit sie nicht das andere Vorderbein kreuzt.
+                links(stage, tops: tops) { $0.latest.area == .paw && look.isCutout }
                 PetPhoto(look: look, stage: stage)
+                links(stage, tops: tops) { $0.latest.area != .paw || !look.isCutout }
                 ForEach(quiet) { group in
                     if let point = pet.photoPoint(group.relevant) { quietRing(group).position(stage.place(point)) }
                 }
@@ -332,12 +334,21 @@ private struct SpotMap: View {
                     if let point = pet.photoPoint(group.relevant) {
                         let ring = stage.place(point)
                         let radius: CGFloat = group.isOpen ? 16 : 14
-                        LinkLine(from: CGPoint(x: 24 + photo / 2, y: tops[index] + photo / 2), to: ring,
-                                 startGap: photo / 2 + 3, endGap: radius + 2, color: group.ringColor, delay: Double(index) * 0.08)
                         SpotRing(color: group.ringColor, diameter: radius * 2, width: 4).position(ring).allowsHitTesting(false)
                         entry(group).offset(x: 24, y: tops[index])
                     }
                 }
+            }
+        }
+    }
+
+    private func links(_ stage: PhotoStage, tops: [CGFloat], _ isShown: @escaping (SpotGroup) -> Bool) -> some View {
+        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+            if isShown(group), let point = pet.photoPoint(group.relevant) {
+                let start = CGPoint(x: 24 + photo / 2, y: tops[index] + photo / 2)
+                let radius: CGFloat = group.isOpen ? 16 : 14
+                LinkLine(from: start, to: stage.place(point), startGap: photo / 2 + 3, endGap: radius + 2,
+                         color: group.ringColor, delay: Double(index) * 0.08)
             }
         }
     }

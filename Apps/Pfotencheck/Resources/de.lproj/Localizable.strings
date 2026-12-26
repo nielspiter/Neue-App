@@ -450,6 +450,7 @@
 "body.obese.short" = "zu schwer";
 "home.newSpot" = "Neue Stelle";
 "home.food" = "Futter prüfen";
+"home.from.still" = "%1$@ (%2$@), der Tierarztbesuch bleibt trotzdem empfohlen.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "%1$d Stellen offen, %2$d erledigt";
 "history.count.one" = "%1$d Stelle offen, %2$d erledigt";

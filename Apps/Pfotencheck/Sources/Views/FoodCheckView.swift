@@ -59,10 +59,8 @@ struct FoodCheckView: View {
                 }
                 .buttonStyle(.primary)
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-            }
+            .closeBar(T("common.close")) { dismiss() }
+            .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(isPresented: $showScan) { scanFlow }
             // Neu eingetippt: Das alte Foto-Urteil gehört nicht zu diesem Futter.
             .onChange(of: typed) { _, _ in result = nil }
@@ -141,7 +139,7 @@ struct FoodCheckView: View {
                 Text(T("food.ate")).font(AppFont.strong).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .tint(Palette.alarm)
+            .tint(Palette.toggle)
         }
     }
 

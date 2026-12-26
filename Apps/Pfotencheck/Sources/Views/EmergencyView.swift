@@ -53,6 +53,11 @@ struct EmergencyView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 signsTitle
                                 SignMap(look: map.look, signs: SignMap.signs(map.look.anchors, shown)).frame(height: 380)
+                                    .background {
+                                        StageBackdrop()
+                                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                            .padding(.horizontal, -12)
+                                    }
                                 if map.isExample {
                                     Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
                                         .frame(maxWidth: .infinity)
@@ -172,13 +177,12 @@ struct SignMap: View {
         GeometryReader { geo in
             let size = geo.size
             let label: CGFloat = min(92, size.width * 0.27)
-            // Kopf bis Bein reicht: Ohne die Pfoten ist das Tier größer.
-            let part = PhotoStage.part(look.anchors, isCutout: look.isCutout, around: signs.map(\.point),
-                                       in: CGRect(x: label * 0.8, y: 4, width: size.width - label * 1.6, height: size.height - 12))
-            let stage = part.stage
+            // Das ganze Tier auf ruhiger Fläche: Die Beine stehen sichtbar auf dem Boden.
+            let box = CGRect(x: label * 0.8, y: 16, width: size.width - label * 1.6, height: size.height - 32)
+            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             let isWide = stage.frame.width * look.anchors.subject.rect.width > size.width - label * 2
             ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage, fadesBelow: part.isCut)
+                PetPhoto(look: look, stage: stage)
                 ForEach(signs) { sign in
                     let ring = stage.place(sign.point)
                     // Unter dem Kopf ist das Tier breiter, dort rückt die Beschriftung etwas höher als der Punkt.

@@ -19,6 +19,11 @@ enum Palette {
     /// Ring einer erledigten Stelle.
     static let done = Color(hex: 0x8796A8)
 
+    /// Rand der Ringe: hell weiß, im Dunkeln gedämpft, damit er nicht leuchtet.
+    static let rim = dynamic(0xFFFFFF, 0x4A5766)
+    /// Schalter: überall dasselbe Blau.
+    static let toggle = dynamic(0x1467C8, 0x3B82D6)
+
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: uiDynamic(light, dark))
     }
@@ -324,6 +329,20 @@ extension View {
         }
     }
 
+    /// Schließen-Knopf oben links in einem Blatt, bleibt beim Rollen stehen.
+    func closeBar(_ label: String, action: @escaping () -> Void) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            HStack {
+                RoundButton(symbol: "xmark", label: label, action: action)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 14)
+            .padding(.bottom, 6)
+            .background(Palette.page)
+        }
+    }
+
     /// Hinter der schwebenden Tab-Leiste liegt die Seitenfarbe, damit kein Text durch sie hindurchscheint.
     func quietTabBar() -> some View {
         overlay(alignment: .bottom) {
@@ -332,8 +351,8 @@ extension View {
         }
     }
 
-    /// Fester Knopf am unteren Rand auf der Seitenfarbe.
-    func bottomAction<Actions: View>(when shown: Bool = true, @ViewBuilder _ actions: () -> Actions) -> some View {
+    /// Fester Knopf am unteren Rand auf der Seitenfarbe. `edge`: So hoch läuft der Inhalt darüber weich aus.
+    func bottomAction<Actions: View>(when shown: Bool = true, edge: CGFloat = 18, @ViewBuilder _ actions: () -> Actions) -> some View {
         let bar = VStack(spacing: 6) { actions() }
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -341,7 +360,7 @@ extension View {
             .frame(maxWidth: .infinity)
             .multilineTextAlignment(.center)
             .background(Palette.page, ignoresSafeAreaEdges: .bottom)
-            .softEdge()
+            .softEdge(edge)
         return safeAreaInset(edge: .bottom, spacing: 0) { if shown { bar } }
     }
 }

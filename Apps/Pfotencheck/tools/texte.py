@@ -484,6 +484,7 @@ body.obese.short | zu schwer | too heavy | trop lourd | mucho sobrepeso | troppo
 
 home.newSpot | Neue Stelle | New spot | Nouvel endroit | Nueva zona | Nuovo punto | Nova zona | Nieuwe plek | Nowe miejsce
 home.food | Futter prüfen | Check food | Vérifier un aliment | Revisar comida | Controlla cibo | Ver alimento | Voer checken | Sprawdź karmę
+home.from.still | %1$@ (%2$@), der Tierarztbesuch bleibt trotzdem empfohlen. | %1$@ (%2$@), and a vet visit is still advised. | %1$@ (%2$@), mais la visite chez le vétérinaire reste conseillée. | %1$@ (%2$@), pero sigue siendo recomendable ir al veterinario. | %1$@ (%2$@), ma la visita dal veterinario resta consigliata. | %1$@ (%2$@), mas a ida ao veterinário continua a ser aconselhada. | %1$@ (%2$@), maar een bezoek aan de dierenarts blijft aanbevolen. | %1$@ (%2$@), ale wizyta u weterynarza jest nadal zalecana.
 home.from | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@. | %1$@, %2$@.
 
 history.count | %1$d Stellen offen, %2$d erledigt | %1$d spots open, %2$d done | À suivre : %1$d, terminé : %2$d | Pendientes: %1$d, resueltas: %2$d | Da seguire: %1$d, a posto: %2$d | Em aberto: %1$d, resolvidas: %2$d | %1$d plekken open, %2$d klaar | Otwarte: %1$d, załatwione: %2$d

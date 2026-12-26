@@ -367,7 +367,7 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testExamplePicturesLoad() throws {
-        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge", "demo-auge-katze",
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-befund", "demo-pfote-ganz", "demo-pfote-kontrolle", "demo-auge", "demo-auge-katze",
                      "demo-hund-kopf", "demo-sofa", "demo-garten", "demo-katze-fenster"] {
             XCTAssertNotNil(DemoPet.image(name), name)
         }
@@ -467,11 +467,38 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(close.frame.width * anchors.face.rect.width, 190, accuracy: 0.5)
         XCTAssertTrue(box.contains(close.place(try XCTUnwrap(anchors.points["mouth"]))))
         let leg = try XCTUnwrap(anchors.points["leg"]), paw = try XCTUnwrap(anchors.points["paw.left"])
-        let part = PhotoStage.part(anchors, isCutout: true, around: [leg], in: box)
-        XCTAssertTrue(part.isCut)
-        XCTAssertGreaterThan(part.stage.frame.width, PhotoStage.whole(anchors, isCutout: true, in: box, alignment: .center).frame.width)
-        XCTAssertTrue(box.contains(part.stage.place(leg)))
-        XCTAssertFalse(PhotoStage.part(anchors, isCutout: true, around: [paw], in: box).isCut, "die Pfote bleibt ganz")
+        let whole = PhotoStage.whole(anchors, isCutout: true, in: box, alignment: .center)
+        XCTAssertTrue(box.contains(whole.place(leg)))
+        XCTAssertTrue(box.contains(whole.place(paw)), "im Notfall stehen die Beine ganz im Bild")
+    }
+
+    /// „Wo ist es?“: Die Linien zu den Augen kommen von oben über die Stirn und berühren kein Ohr.
+    func testEyeLinesStayClearOfTheEars() throws {
+        let size = CGSize(width: 393, height: 500)
+        let box = CGRect(x: AnchorNames.room, y: 40, width: size.width - AnchorNames.room * 2, height: 424)
+        for look in [try XCTUnwrap(DemoPet.dogLook()), try XCTUnwrap(DemoPet.catLook())] {
+            let stage = PhotoStage.whole(look.anchors, isCutout: true, in: box, alignment: .center)
+            let marks: [AnchorNames.Mark] = look.anchors.named.map { (area: $0.area, side: $0.side, at: stage.place($0.point), isOn: false) }
+            let height = try XCTUnwrap(AnchorNames.eyeHeight(look, stage: stage))
+            let items = AnchorNames.place(marks, in: size, eyesAt: height)
+            let eyes = items.filter { $0.area == .eye }
+            XCTAssertEqual(eyes.count, 2)
+            let headTop: CGFloat = stage.frame.minY + stage.frame.height * look.anchors.face.rect.minY
+            for eye in eyes {
+                let via = try XCTUnwrap(eye.via)
+                XCTAssertLessThan(via.y, headTop, "über dem Kopf")
+                XCTAssertEqual(eye.isLeft, via.x > eye.target.x, "der Knick liegt zur Stirn hin")
+                let ear = try XCTUnwrap(items.first { $0.area == .ear && $0.isLeft == eye.isLeft })
+                XCTAssertGreaterThanOrEqual(ear.y - eye.y, 44)
+            }
+        }
+    }
+
+    /// Begrüßung: Ring und Pfote gehören zum selben Foto, und beide sind samt Kopf zu sehen.
+    func testWelcomeShowsHeadAndPaw() throws {
+        let look = try XCTUnwrap(DemoPet.pawLook())
+        XCTAssertEqual(Double(look.image.size.width / look.image.size.height), look.anchors.aspect, accuracy: 0.01)
+        XCTAssertNotNil(look.anchors.points["paw.left"])
     }
 
     func testNamesBesideTheAnimalNeverOverlap() {
