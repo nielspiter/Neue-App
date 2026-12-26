@@ -9010,5 +9010,51 @@
    "quality",
    "size"
   ]
+ },
+ "fang-foto-hecht-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1944,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 408
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3316
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-zander-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1953,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 417
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3325
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
