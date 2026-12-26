@@ -29,7 +29,7 @@ struct FotoStreifen: View {
                         .mask(alignment: .leading) { Rectangle().frame(width: feld + 0.5).offset(x: CGFloat(i) * feld) }
                         .opacity(i < sichtbar ? 1 : 0)
                 }
-                StreifenLinien(ab: linienAb).fill(Color.white)
+                StreifenLinien().fill(Color.white).weicherAnfang(ab: linienAb)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .clipped()
@@ -50,13 +50,12 @@ struct FotoStreifen: View {
     }
 }
 
-/// Ein Foto als Zähler: Von den fünf Streifen sind die übrigen rechts farbig, die verbrauchten links blass.
+/// Ein ganzes Foto als Zähler: Von den fünf Streifen sind die übrigen rechts farbig, die verbrauchten links blass.
+/// Der Rahmen hat die Form des Fotos (`ProfileScreen`), darum wird nichts abgeschnitten.
 struct WochenStreifen: View {
     let bild: UIImage?
     /// Wie viele Streifen noch frei sind (0 bis 5).
     let offen: Int
-    /// Senkrechte Lage des Ausschnitts, 0.5 = Mitte, 1 = unten.
-    var ausschnitt: CGFloat = 0.5
 
     var body: some View {
         GeometryReader { geo in
@@ -76,11 +75,7 @@ struct WochenStreifen: View {
     }
 
     private func foto(_ b: UIImage, _ g: CGSize) -> some View {
-        let r = FotoMass.gefuellt(b.size, in: g)
-        return Image(uiImage: b).resizable()
-            .frame(width: r.width, height: r.height)
-            .offset(x: r.minX, y: (g.height - r.height) * ausschnitt)
-            .frame(width: g.width, height: g.height, alignment: .topLeading)
+        Image(uiImage: b).resizable().frame(width: g.width, height: g.height)
     }
 }
 
@@ -99,7 +94,7 @@ struct StreifenLauf: View {
             }
             .animation(ruhig ? nil : .easeOut(duration: 0.2), value: takt)
         }
-        .overlay { StreifenLinien(ab: linienAb).fill(Color.white) }
+        .overlay { StreifenLinien().fill(Color.white).weicherAnfang(ab: linienAb) }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -107,12 +102,22 @@ struct StreifenLauf: View {
 
 /// Vier senkrechte Linien zwischen fünf Feldern.
 struct StreifenLinien: Shape {
-    var ab: CGFloat = 0
-
     func path(in r: CGRect) -> Path {
         Path { p in
-            guard r.height > ab else { return }
-            for i in 1...4 { p.addRect(CGRect(x: r.width * CGFloat(i) / 5 - 1, y: ab, width: 2, height: r.height - ab)) }
+            for i in 1...4 { p.addRect(CGRect(x: r.width * CGFloat(i) / 5 - 1, y: 0, width: 2, height: r.height)) }
+        }
+    }
+}
+
+extension View {
+    /// Linien auf einem Foto beginnen erst bei `ab` (unter Uhr und Knöpfen) und blenden dort weich ein. 0 = ganz sichtbar.
+    func weicherAnfang(ab: CGFloat) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: max(0, ab))
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: ab > 0 ? 36 : 0)
+                Color.black
+            }
         }
     }
 }
@@ -181,9 +186,10 @@ struct StreifenWahl: View {
     /// Trennlinien und der Balken unter dem gewählten Feld.
     private func linien(_ g: CGSize) -> some View {
         ZStack(alignment: .topLeading) {
-            StreifenLinien(ab: linienAb).fill(Color.white)
+            StreifenLinien().fill(Color.white)
                 .shadow(color: .black.opacity(0.55), radius: 1) // sonst verschwindet die Linie vor hellem Himmel
                 .frame(height: g.height - Self.laenger)
+                .weicherAnfang(ab: linienAb)
             if let gewaehlt {
                 Rectangle().fill(Farbe.akzent)
                     .frame(width: g.width / 5, height: 6)
@@ -228,7 +234,7 @@ struct StreifenWahl: View {
     }
 }
 
-/// Unter den Streifen: Original und die echten Werte; unter dem mittleren steht, dass er der Vorschlag ist.
+/// Unter den Streifen: Original, Vorschlag und dazwischen Wörter („etwas heller“). Zahlen stehen erst beim Schieber, nur Winkel bleiben Zahlen.
 struct StreifenWorte: View {
     let gewaehlt: Int?
     let art: BefundArt
@@ -238,8 +244,15 @@ struct StreifenWorte: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(0..<5, id: \.self) { i in
                 VStack(spacing: 0) {
-                    Text(BefundText.streifen(i, art: art, vorschlag: vorschlag)).schrift(i == gewaehlt ? .nebenStark : .neben)
-                    if i == 2 && vorschlag != 0 { Text(T("streifen.mitte")).schrift(i == gewaehlt ? .feinStark : .fein) }
+                    if art == .horizont {
+                        Text(BefundText.streifen(i, art: art, vorschlag: vorschlag)).schrift(i == gewaehlt ? .nebenStark : .neben)
+                        if i == 2 && vorschlag != 0 { Text(T("streifen.mitte")).schrift(i == gewaehlt ? .feinStark : .fein) }
+                    } else {
+                        // Zwei Zeilen, getrennt am letzten Leerzeichen: So bricht kein Wort mittendrin.
+                        ForEach(Array(zeilen(i).enumerated()), id: \.offset) { _, zeile in
+                            Text(zeile).schrift(i == gewaehlt ? .feinStark : .fein)
+                        }
+                    }
                 }
                 .foregroundStyle(i == gewaehlt ? Farbe.akzent : Farbe.leise)
                 .lineLimit(1)
@@ -250,5 +263,11 @@ struct StreifenWorte: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge) // fünf Wörter nebeneinander, sonst werden sie unlesbar gequetscht
         .accessibilityHidden(true)
+    }
+
+    private func zeilen(_ i: Int) -> [String] {
+        let text = BefundText.streifen(i, art: art, vorschlag: vorschlag)
+        guard let luecke = text.lastIndex(of: " ") else { return [text] }
+        return [String(text[..<luecke]), String(text[text.index(after: luecke)...])]
     }
 }

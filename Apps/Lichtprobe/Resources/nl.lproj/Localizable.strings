@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Voorbeeldfoto, met opzet donkerder gemaakt";
 "beispiele.mehrere" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
-"beispiele.mitEigenem" = "Eerst jouw foto, daarna donkerder gemaakte voorbeelden";
 
 "ergebnis.aendern" = "Helderheid aanpassen";
 "ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino vindt wat er niet klopt aan je foto.";
 
 "streifen.eigene" = "Eigen instelling";
+"streifen.etwas.heller" = "iets lichter";
+"streifen.etwas.dunkler" = "iets donkerder";
+"streifen.etwas.waermer" = "iets warmer";
+"streifen.etwas.kuehler" = "iets koeler";
+"streifen.noch.heller" = "nog lichter";
+"streifen.noch.dunkler" = "nog donkerder";
+"streifen.noch.waermer" = "nog warmer";
+"streifen.noch.kuehler" = "nog koeler";
+"streifen.viel.heller" = "veel lichter";
+"streifen.viel.dunkler" = "veel donkerder";
+"streifen.viel.waermer" = "veel warmer";
+"streifen.viel.kuehler" = "veel koeler";
 "streifen.feiner" = "Fijner instellen";
 "streifen.haut" = "Huid moet natuurlijk ogen.";
 "streifen.mitte" = "Voorstel";

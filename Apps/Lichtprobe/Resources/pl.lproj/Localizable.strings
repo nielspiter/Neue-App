@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Przykładowe zdjęcie, celowo przyciemnione";
 "beispiele.mehrere" = "Przykładowe zdjęcia, celowo przyciemnione";
-"beispiele.mitEigenem" = "Najpierw twoje zdjęcie, potem przyciemnione przykłady";
 
 "ergebnis.aendern" = "Zmień jasność";
 "ergebnis.aendern.beides" = "Zmień jasność lub horyzont";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino znajdzie, co jest nie tak ze zdjęciem.";
 
 "streifen.eigene" = "Własne ustawienie";
+"streifen.etwas.heller" = "trochę jaśniej";
+"streifen.etwas.dunkler" = "trochę ciemniej";
+"streifen.etwas.waermer" = "trochę cieplej";
+"streifen.etwas.kuehler" = "trochę chłodniej";
+"streifen.noch.heller" = "jeszcze jaśniej";
+"streifen.noch.dunkler" = "jeszcze ciemniej";
+"streifen.noch.waermer" = "jeszcze cieplej";
+"streifen.noch.kuehler" = "jeszcze chłodniej";
+"streifen.viel.heller" = "dużo jaśniej";
+"streifen.viel.dunkler" = "dużo ciemniej";
+"streifen.viel.waermer" = "dużo cieplej";
+"streifen.viel.kuehler" = "dużo chłodniej";
 "streifen.feiner" = "Ustaw dokładniej";
 "streifen.haut" = "Skóra ma wyglądać naturalnie.";
 "streifen.mitte" = "Propozycja";

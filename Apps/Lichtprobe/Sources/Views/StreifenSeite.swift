@@ -59,7 +59,7 @@ struct StreifenSeite: View {
                   kopfRechts: punkte.count > 1 && !gross ? AnyView(umschalter) : nil, schrumpft: false,
                   zeileUnterFoto: AnyView(StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag).padding(.top, 9))) { platz in
             StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag,
-                         linienAb: platz.randlos ? 58 : 0)
+                         linienAb: platz.linienAb)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if punkte.count > 1 && gross { umschalter.padding(.top, 10) }

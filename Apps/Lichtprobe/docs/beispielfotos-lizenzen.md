@@ -32,11 +32,11 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | beispiel-fruehstueck-verwackelt.jpg | qa/beispielfotos/Bauchgefuehl/demo-fruehstueck.jpg | CC0 | Bewegungsunschärfe in eine Richtung gerechnet |
 
 In der App rechnet Gradino einige davon zum Zeigen dunkler (−2 Blenden: wanderung, kueche, hund, strasse, markt, rose).
-Das geschieht nur für Bildschirmfotos, für die drei Vorher/Nachher-Paare auf der Bezahlseite und für das Streifenfoto der Serie vor der Auswahl. Darunter steht dort, dass die Beispiele absichtlich abgedunkelt sind.
+Das geschieht nur für Bildschirmfotos, für die Vorher/Nachher-Paare (Bezahlseite, leeres Archiv, Profil) und für das Raster der Serie vor der Auswahl. Auf der Bezahlseite und bei der Serie steht dort, dass die Beispiele absichtlich abgedunkelt sind.
 Die Vorlagen macht `tools/beispielbilder.py` aus den erzeugten Fotos (Zweig `claude/freie-fotos`, Ordner `erzeugt/`), die Paare und Streifen danach `tools/beispielpaare.py`.
 
-`paar-<Name>-vorher.jpg`, `paar-<Name>-nachher.jpg`, `streifen-meer.jpg` und `streifen-wanderung.jpg` (vorher 2 Blenden dunkler gemacht) sind aus den Fotos oben vorgerechnet (gleiche Herkunft), damit die Bilder sofort da sind.
-`testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit dem, was die App selbst rechnet. Wer die Formeln ändert, muss sie neu rechnen.
+`paar-<Name>-vorher.jpg`, `paar-<Name>-nachher.jpg`, `streifen-meer.jpg` und `raster-serie.jpg` (20 Ausschnitte, spaltenweise 2 bis 0 Blenden dunkler, `tools/serienraster.py`) sind aus den Fotos oben vorgerechnet (gleiche Herkunft), damit die Bilder sofort da sind.
+`testFertigeBeispieleZeigenWasDieAppRechnet` und `testSerienRasterZeigtDieBeispiele` vergleichen sie mit dem, was die App selbst rechnet. Wer die Formeln ändert, muss sie neu rechnen.
 
 ## Nur im Testpaket (`Tests/Pruefsatz`, nicht in der App)
 

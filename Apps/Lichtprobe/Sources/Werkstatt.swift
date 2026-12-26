@@ -378,10 +378,10 @@ enum Bildwerk {
         return Paar(vorher: vor, nachher: nach)
     }
 
-    // Fertig gerechnete Beispiele im Paket: Start, Bezahlseite, Serie und leeres Archiv zeigen sofort Bilder statt grauer Felder.
+    // Fertig gerechnete Beispiele im Paket: Start, Bezahlseite, Serie, Profil und leeres Archiv zeigen sofort Bilder statt grauer Felder.
     // Gerechnet mit denselben Formeln; `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit der App.
 
-    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (das Meer ist schon als Datei 2 Blenden dunkler).
+    /// Die Vorher/Nachher-Beispiele (Markt auf der Bezahlseite und im leeren Archiv, Hund im Profil): Name und künstliche Belichtung (das Meer ist schon als Datei 2 Blenden dunkler).
     static let bezahlBeispiele: [(name: String, licht: Double)] = [
         (name: "meer", licht: 0), (name: "hund", licht: -2), (name: "markt", licht: -2)
     ]
@@ -393,10 +393,50 @@ enum Bildwerk {
     }
 
     static let startStreifen = fertigeStreifen(AppRecipe.beispielFoto)
-    /// Serie vor der Auswahl: ein Foto, künstlich 2 Blenden dunkler (`vollLicht`), vom Fehler zum Ergebnis.
-    static let vollStreifen = fertigeStreifen(vollFoto)
-    static let vollFoto = "wanderung"
-    static let vollLicht = -2.0
+    /// Serie vor der Auswahl: viele Beispielfotos dicht nebeneinander, fünf Spalten wie die fünf Streifen, von links nach rechts heller.
+    static let serienBild = fertig("raster-serie")
+
+    /// Ein Feld im Raster: ein Ausschnitt 3:4 eines Beispielfotos (Lage und Breite als Anteil des Fotos), `licht` Blenden dunkler gerechnet.
+    struct RasterFeld: Sendable {
+        let name: String
+        let x: Double
+        let y: Double
+        let breite: Double
+        let licht: Double
+
+        init(_ name: String, x: Double, y: Double, breite: Double, licht: Double) {
+            self.name = name
+            self.x = x
+            self.y = y
+            self.breite = breite
+            self.licht = licht
+        }
+    }
+
+    static let rasterSpalten = 5
+    /// Zeile für Zeile. `tools/serienraster.py` rechnet daraus das Bild. Das Meer ist schon als Datei 2 Blenden dunkler.
+    static let serienRaster: [RasterFeld] = [
+        RasterFeld("meer", x: 0.0, y: 0.0, breite: 1.0, licht: 0),
+        RasterFeld("katze", x: 0.05, y: 0.0, breite: 0.9, licht: -1.5),
+        RasterFeld("strasse", x: 0.0, y: 0.0, breite: 0.5, licht: -1),
+        RasterFeld("hund", x: 0.0, y: 0.0, breite: 1.0, licht: -0.5),
+        RasterFeld("wanderung", x: 0.0, y: 0.0, breite: 1.0, licht: 0),
+        RasterFeld("kueche", x: 0.0, y: 0.0, breite: 1.0, licht: -2),
+        RasterFeld("see", x: 0.0, y: 0.0, breite: 0.5, licht: -1.5),
+        RasterFeld("rose", x: 0.0, y: 0.0, breite: 1.0, licht: -1),
+        RasterFeld("kuehl", x: 0.0, y: 0.0, breite: 1.0, licht: -0.5),
+        RasterFeld("markt", x: 0.05, y: 0.0, breite: 0.56, licht: 0),
+        RasterFeld("blueten", x: 0.0, y: 0.0, breite: 1.0, licht: -2),
+        RasterFeld("brandung", x: 0.4, y: 0.0, breite: 0.56, licht: -1.5),
+        RasterFeld("markt", x: 0.6, y: 0.4, breite: 0.33, licht: -1),
+        RasterFeld("strand", x: 0.0, y: 0.0, breite: 1.0, licht: -0.5),
+        RasterFeld("see", x: 0.3, y: 0.15, breite: 0.42, licht: 0),
+        RasterFeld("wanderung", x: 0.25, y: 0.42, breite: 0.45, licht: -2),
+        RasterFeld("schildkroete", x: 0.0, y: 0.0, breite: 1.0, licht: -1.5),
+        RasterFeld("kueche", x: 0.05, y: 0.5, breite: 0.5, licht: -1),
+        RasterFeld("kaefer", x: 0.22, y: 0.0, breite: 0.5, licht: -0.5),
+        RasterFeld("strasse", x: 0.5, y: 0.0, breite: 0.5, licht: 0)
+    ]
 
     /// Ein Bild, in dem die fünf Fassungen schon nebeneinander stehen; jedes Feld zeigt daraus sein Fünftel.
     private static func fertigeStreifen(_ name: String) -> [UIImage] {

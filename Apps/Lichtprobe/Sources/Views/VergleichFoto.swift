@@ -18,6 +18,10 @@ struct VergleichFoto: View {
     /// Reicht die Fläche bis unter die Uhr? Dann beginnt die Linie erst darunter.
     var unterUhr = true
     var marken: (links: String, rechts: String) = (links: T("streifen.original"), rechts: T("streifen.mitte"))
+    /// Füllt die Fläche, statt das ganze Foto zu zeigen (nur Bezahlseite, nie das geprüfte Foto).
+    var fuellt = false
+    /// Nur der Griff bewegt die Linie: für Seiten und Listen, auf denen das Foto beim Rollen nicht stören darf.
+    var nurGriff = false
     /// Zum Vorlesen, wenn es nichts zu vergleichen gibt.
     var beschreibung = T("streifen.original")
 
@@ -28,7 +32,7 @@ struct VergleichFoto: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let rahmen = FotoMass.eingepasst(original.size, in: geo.size)
+            let rahmen = fuellt ? FotoMass.gefuellt(original.size, in: geo.size) : FotoMass.eingepasst(original.size, in: geo.size)
             let x = kante * w
             ZStack(alignment: .topLeading) {
                 bild(original, geo.size)
@@ -39,8 +43,9 @@ struct VergleichFoto: View {
                 zeichnungen(rahmen, geo.size)
                 Rectangle()
                     .fill(.white)
-                    .frame(width: 2, height: max(0, h - obenFrei))
-                    .offset(x: x - 1, y: obenFrei)
+                    .frame(width: 2, height: h)
+                    .weicherAnfang(ab: obenFrei)
+                    .offset(x: x - 1)
                     .opacity(ruhig ? 0 : 1)
                 if !grosseSchrift {
                     marke(marken.links, platz: x, .bottomLeading, geo.size)
@@ -48,14 +53,14 @@ struct VergleichFoto: View {
                 }
                 Griff()
                     .gesture(ziehen(w))
-                    .position(x: x, y: griffHoehe(rahmen))
+                    .position(x: x, y: fuellt ? h * 0.6 : griffHoehe(rahmen))
                     .opacity(ruhig ? 0 : 1)
             }
             .frame(width: w, height: h, alignment: .topLeading)
             .clipped()
             .contentShape(Rectangle())
             // Neben dem Rollen der Seite; nur waagrechtes Ziehen bewegt die Linie.
-            .simultaneousGesture(ziehen(w, nurQuer: true))
+            .simultaneousGesture(ziehen(w, nurQuer: true), including: nurGriff ? .subviews : .all)
         }
         .coordinateSpace(name: "vergleich")
         .accessibilityElement()
@@ -70,8 +75,17 @@ struct VergleichFoto: View {
     private var grosseSchrift: Bool { schrift.isAccessibilitySize }
     private var obenFrei: CGFloat { unterUhr ? 58 : 0 }
 
+    @ViewBuilder
     private func bild(_ b: UIImage, _ groesse: CGSize) -> some View {
-        FotoGanz(bild: b, groesse: groesse)
+        if fuellt {
+            let r = FotoMass.gefuellt(b.size, in: groesse)
+            Image(uiImage: b).resizable()
+                .frame(width: r.width, height: r.height)
+                .frame(width: groesse.width, height: groesse.height)
+                .clipped()
+        } else {
+            FotoGanz(bild: b, groesse: groesse)
+        }
     }
 
     private func setze(_ neu: CGFloat) { kante = min(Self.bereich.upperBound, max(Self.bereich.lowerBound, neu)) }

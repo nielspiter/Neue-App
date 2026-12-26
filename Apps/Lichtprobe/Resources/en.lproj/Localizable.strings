@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Sample photo, darkened on purpose";
 "beispiele.mehrere" = "Sample photos, darkened on purpose";
-"beispiele.mitEigenem" = "Your photo first, then darkened samples";
 
 "ergebnis.aendern" = "Change brightness";
 "ergebnis.aendern.beides" = "Change brightness or horizon";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino finds what’s wrong with a photo.";
 
 "streifen.eigene" = "Your own setting";
+"streifen.etwas.heller" = "a bit brighter";
+"streifen.etwas.dunkler" = "a bit darker";
+"streifen.etwas.waermer" = "a bit warmer";
+"streifen.etwas.kuehler" = "a bit cooler";
+"streifen.noch.heller" = "even brighter";
+"streifen.noch.dunkler" = "even darker";
+"streifen.noch.waermer" = "even warmer";
+"streifen.noch.kuehler" = "even cooler";
+"streifen.viel.heller" = "much brighter";
+"streifen.viel.dunkler" = "much darker";
+"streifen.viel.waermer" = "much warmer";
+"streifen.viel.kuehler" = "much cooler";
 "streifen.feiner" = "Fine-tune";
 "streifen.haut" = "Skin should look natural.";
 "streifen.mitte" = "Suggested";

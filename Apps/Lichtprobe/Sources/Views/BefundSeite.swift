@@ -177,7 +177,7 @@ struct BefundSeite: View {
                 .padding(.top, 14)
             if let grenze = BefundText.grenze(einzige) { Beitext(grenze).padding(.top, 8) }
         }
-        if let m = pruefung.messung, arten.isEmpty { PruefListe(messung: m).padding(.top, 8) }
+        if let m = pruefung.messung, arten.isEmpty { PruefListe(messung: m, knapp: hochformat && !schrift.isAccessibilitySize).padding(.top, 8) }
         if let text = beitext { Beitext(text).padding(.top, einzige == nil ? 6 : 10) }
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
@@ -187,6 +187,9 @@ struct BefundSeite: View {
         }
         .padding(.top, 6)
     }
+
+    /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.
+    private var hochformat: Bool { pruefung.vorschauBild.map { $0.size.height >= $0.size.width } ?? true }
 
     /// „Alles gut“ nur, wenn sich wirklich alles beurteilen ließ; sonst steht darunter ein Punkt, der offen blieb.
     private var befundSatz: String {
@@ -455,32 +458,65 @@ struct BefundZeile: View {
     }
 }
 
-/// Unter „Alles gut“: was geprüft wurde, je Punkt eine Zeile. Was nicht zu beurteilen war, steht offen da.
+/// Unter „Alles gut“: was geprüft wurde, je Punkt eine Zeile, knapp zwei Punkte je Zeile. Was nicht zu beurteilen war, steht offen da.
 struct PruefListe: View {
     let messung: Messung
+    var knapp = false
+
+    private typealias Punkt = BefundRegeln.Pruefpunkt
+    private var offen: [Punkt] { BefundRegeln.nichtBeurteilt(messung) }
 
     var body: some View {
-        let offen = BefundRegeln.nichtBeurteilt(messung)
-        VStack(spacing: 0) {
-            ForEach(Array(BefundRegeln.Pruefpunkt.allCases.enumerated()), id: \.element) { i, punkt in
-                if i > 0 { Haarlinie() }
-                zeile(punkt, gut: !offen.contains(punkt))
-            }
+        Group {
+            if knapp { kurz } else { liste }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(BefundText.unauffaellig(messung))
     }
 
+    private var liste: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(Punkt.allCases.enumerated()), id: \.element) { i, punkt in
+                if i > 0 { Haarlinie() }
+                zeile(punkt, gut: !offen.contains(punkt))
+            }
+        }
+    }
+
+    private var kurz: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) { feld(.horizont); feld(.licht) }
+            HStack(spacing: 12) { feld(.farbe); feld(.schaerfe) }
+            if let satz = BefundText.offenSatz(messung) {
+                Text(satz).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func feld(_ punkt: Punkt) -> some View {
+        let gut = !offen.contains(punkt)
+        return HStack(spacing: 8) {
+            Image(systemName: gut ? "checkmark" : "minus").schrift(.feinStark).foregroundStyle(gut ? Farbe.akzent : Farbe.leise)
+                .frame(width: 18)
+            Text(name(punkt)).schrift(.text).foregroundStyle(gut ? Farbe.tinte : Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func name(_ punkt: Punkt) -> String {
+        let wort = T("messung.\(punkt.rawValue)")
+        return wort.prefix(1).uppercased() + wort.dropFirst()
+    }
+
     private func zeile(_ punkt: BefundRegeln.Pruefpunkt, gut: Bool) -> some View {
-        let name = T("messung.\(punkt.rawValue)")
-        return ViewThatFits(in: .horizontal) {
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                Text(name.prefix(1).uppercased() + name.dropFirst()).foregroundStyle(Farbe.tinte)
+                Text(name(punkt)).foregroundStyle(Farbe.tinte)
                 Spacer(minLength: 12)
                 wert(gut)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(name.prefix(1).uppercased() + name.dropFirst()).foregroundStyle(Farbe.tinte)
+                Text(name(punkt)).foregroundStyle(Farbe.tinte)
                 wert(gut)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

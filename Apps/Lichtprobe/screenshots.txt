@@ -11,7 +11,7 @@ light
 05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto strand -shotScan YES
 05b-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto portraet -shotScan YES
 05c-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze-verwackelt -shotScan YES
-05d-alles-gut-ergebnis -shotStage 2 -seedDemo YES -beispielFoto see -shotScan YES
+05d-alles-gut-ergebnis -shotStage 2 -seedDemo YES -beispielFoto wanderung -shotScan YES
 06-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
 08-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES
 09-bezahlseite -shotStage 2 -showPaywall YES

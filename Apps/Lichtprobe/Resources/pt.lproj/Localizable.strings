@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Foto de exemplo, escurecida de propósito";
 "beispiele.mehrere" = "Fotos de exemplo, escurecidas de propósito";
-"beispiele.mitEigenem" = "Primeiro a tua foto, depois exemplos escurecidos";
 
 "ergebnis.aendern" = "Mudar o brilho";
 "ergebnis.aendern.beides" = "Mudar brilho ou horizonte";
@@ -226,6 +225,18 @@
 "start.satz" = "A Gradino descobre o que falha na foto.";
 
 "streifen.eigene" = "Ajuste teu";
+"streifen.etwas.heller" = "um pouco mais clara";
+"streifen.etwas.dunkler" = "um pouco mais escura";
+"streifen.etwas.waermer" = "um pouco mais quente";
+"streifen.etwas.kuehler" = "um pouco mais fria";
+"streifen.noch.heller" = "ainda mais clara";
+"streifen.noch.dunkler" = "ainda mais escura";
+"streifen.noch.waermer" = "ainda mais quente";
+"streifen.noch.kuehler" = "ainda mais fria";
+"streifen.viel.heller" = "muito mais clara";
+"streifen.viel.dunkler" = "muito mais escura";
+"streifen.viel.waermer" = "muito mais quente";
+"streifen.viel.kuehler" = "muito mais fria";
 "streifen.feiner" = "Ajustar com mais precisão";
 "streifen.haut" = "A pele deve parecer natural.";
 "streifen.mitte" = "Sugestão";

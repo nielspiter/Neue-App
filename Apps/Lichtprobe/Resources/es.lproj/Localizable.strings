@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Foto de ejemplo, oscurecida a propósito";
 "beispiele.mehrere" = "Fotos de ejemplo, oscurecidas a propósito";
-"beispiele.mitEigenem" = "Primero tu foto, luego ejemplos oscurecidos";
 
 "ergebnis.aendern" = "Cambiar el brillo";
 "ergebnis.aendern.beides" = "Cambiar brillo u horizonte";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino encuentra qué falla en tu foto.";
 
 "streifen.eigene" = "Ajuste propio";
+"streifen.etwas.heller" = "algo más clara";
+"streifen.etwas.dunkler" = "algo más oscura";
+"streifen.etwas.waermer" = "algo más cálida";
+"streifen.etwas.kuehler" = "algo más fría";
+"streifen.noch.heller" = "aún más clara";
+"streifen.noch.dunkler" = "aún más oscura";
+"streifen.noch.waermer" = "aún más cálida";
+"streifen.noch.kuehler" = "aún más fría";
+"streifen.viel.heller" = "mucho más clara";
+"streifen.viel.dunkler" = "mucho más oscura";
+"streifen.viel.waermer" = "mucho más cálida";
+"streifen.viel.kuehler" = "mucho más fría";
 "streifen.feiner" = "Ajuste fino";
 "streifen.haut" = "La piel debe verse natural.";
 "streifen.mitte" = "Propuesta";

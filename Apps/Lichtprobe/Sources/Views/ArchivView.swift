@@ -89,11 +89,23 @@ struct ArchivView: View {
 
     // MARK: Liste
 
+    private func hatGriff(_ abzug: Abzug) -> Bool { !gross && abzug.persistentModelID == abzuege.first?.persistentModelID }
+
+    /// Das neueste Paar hat einen Griff zum Ziehen, darum liegt dort kein Knopf über dem Foto und kein Wischen zum Löschen (geht in der Ansicht).
+    @ViewBuilder
+    private func eintrag(_ abzug: Abzug) -> some View {
+        if hatGriff(abzug) {
+            ArchivNeuestes(abzug: abzug) { offen = abzug }
+        } else {
+            Button { offen = abzug } label: { ArchivZeile(abzug: abzug) }.buttonStyle(.plain)
+        }
+    }
+
     private var liste: some View {
         List {
             ForEach(abzuege) { abzug in
-                Button { offen = abzug } label: { ArchivZeile(abzug: abzug, neuestes: abzug.persistentModelID == abzuege.first?.persistentModelID) }
-                    .buttonStyle(.plain)
+                eintrag(abzug)
+                    .deleteDisabled(hatGriff(abzug))
                     .listRowBackground(Farbe.grund)
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 22, trailing: 20))
                     .listRowSeparator(.hidden)
@@ -109,10 +121,68 @@ struct ArchivView: View {
     }
 }
 
-/// Ein Eintrag. Das neueste Paar füllt die Breite; ältere stehen klein neben Befund, Maß und Tag. Fotos immer ganz, in ihrer eigenen Form.
+/// Das neueste Foto über die ganze Breite, davor und danach am Streifengriff. Ein Tipp öffnet es.
+struct ArchivNeuestes: View {
+    let abzug: Abzug
+    let oeffnen: () -> Void
+    @State private var kante: CGFloat = 0.5
+    @State private var vorher: UIImage?
+    @State private var nachher: UIImage?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            foto
+            Button(action: oeffnen) { ArchivText(abzug: abzug).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+        }
+        .padding(.bottom, 6)
+        .task(id: abzug.persistentModelID) {
+            vorher = UIImage(data: abzug.vorher)
+            nachher = UIImage(data: abzug.nachher)
+        }
+    }
+
+    private var form: CGFloat {
+        guard let g = vorher?.size, g.width > 0, g.height > 0 else { return 0.75 }
+        return g.width / g.height
+    }
+
+    private var foto: some View {
+        Farbe.flaeche
+            .aspectRatio(form, contentMode: .fit)
+            .overlay {
+                if let vorher, let nachher {
+                    VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, unterUhr: false,
+                                  marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")), nurGriff: true)
+                        .onTapGesture(perform: oeffnen)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+/// Befund, Tag und was geändert wurde, unter dem neuesten Foto.
+struct ArchivText: View {
+    let abzug: Abzug
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(BefundText.archivTitel(abzug.arten)).schrift(.abschnitt).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(BefundText.tag(abzug.datum)).schrift(.neben).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if let mass = abzug.korrektur.flatMap(BefundText.mass) {
+                Text(mass).schrift(.neben).monospacedDigit().foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ein älterer Eintrag: Paar neben Befund, Maß und Tag; bei sehr großer Schrift untereinander. Fotos immer ganz, in ihrer eigenen Form.
 struct ArchivZeile: View {
     let abzug: Abzug
-    var neuestes = false
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
@@ -127,21 +197,6 @@ struct ArchivZeile: View {
                         .overlay(alignment: .topTrailing) { if let mass { FotoMarke(text: mass).padding(10) } }
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-            } else if neuestes {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 3) {
-                        ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
-                        ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        titel(.abschnitt)
-                        Spacer(minLength: 8)
-                        tag
-                    }
-                    massZeile.padding(.top, -6)
-                }
-                .padding(.bottom, 6)
             } else {
                 HStack(spacing: 16) {
                     let g = Self.klein(vorher?.size ?? CGSize(width: 3, height: 4))
@@ -166,7 +221,7 @@ struct ArchivZeile: View {
     }
 
     /// Platz eines kleinen Fotos.
-    nonisolated static let feld = CGSize(width: 88, height: 118)
+    nonisolated static let feld = CGSize(width: 100, height: 118)
     nonisolated static func klein(_ bild: CGSize) -> CGSize { FotoMass.eingepasst(bild, in: feld).size }
 
     private func titel(_ stufe: Schrift) -> some View {

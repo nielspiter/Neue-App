@@ -53,6 +53,8 @@ struct StartSeite: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
         } else {
             Verweis(titel: T(gross ? "start.beispiel.kurz" : "start.beispiel"), aktion: beispiel)
+                .padding(.top, gross ? 8 : 0)
+                .padding(.bottom, gross ? 14 : 0)
         }
     }
 
@@ -78,22 +80,25 @@ struct StartSeite: View {
         let feld = g.width / 5
         return ZStack(alignment: .topLeading) {
             wort("streifen.original", feld, g)
-            wort("streifen.mitte", feld, g).offset(x: 4 * feld)
+            wort("streifen.mitte", feld, g, rechts: true).offset(x: 4 * feld)
             if let horizont, let erstes = gezeigt.first {
                 let r = rahmen(erstes, g)
                 FotoMarke(text: T("marke.horizont"), schmal: true)
-                    .frame(width: max(0, feld - 6), alignment: .leading)
-                    .offset(x: 3, y: r.minY + CGFloat(horizont.lage) * r.height - 32)
+                    .frame(width: max(0, feld - Self.rand - 3), alignment: .leading)
+                    .offset(x: Self.rand, y: r.minY + CGFloat(horizont.lage) * r.height - 32)
             }
         }
         .frame(width: g.width, height: g.height, alignment: .topLeading)
     }
 
+    /// Gleicher Abstand aller Schilder zum Bildrand.
+    private static let rand: CGFloat = 8
+
     /// Dasselbe Wortpaar wie überall, unten im ersten und im letzten Streifen.
-    private func wort(_ key: String, _ feld: CGFloat, _ g: CGSize) -> some View {
+    private func wort(_ key: String, _ feld: CGFloat, _ g: CGSize, rechts: Bool = false) -> some View {
         FotoMarke(text: T(key), schmal: true)
-            .frame(width: max(0, feld - 6), height: max(0, g.height - 12), alignment: .bottom)
-            .offset(x: 3)
+            .frame(width: max(0, feld - Self.rand - 3), height: max(0, g.height - 12), alignment: rechts ? .bottomTrailing : .bottomLeading)
+            .offset(x: rechts ? 3 : Self.rand)
     }
 
     // MARK: Fünf Fassungen

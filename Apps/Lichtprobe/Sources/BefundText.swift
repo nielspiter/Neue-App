@@ -104,10 +104,22 @@ enum BefundText {
 
     // MARK: Streifen
 
-    /// Beschriftung der fünf Streifen: Original, sonst der echte Wert. „2 Stufen“ im Befund heißt hier „+2“.
+    /// Beschriftung der fünf Streifen: Original, Vorschlag, dazwischen Wörter statt Zahlen („etwas heller“, „viel heller“).
+    /// Nur beim Drehen steht der Winkel da: Er ist auf der Skala abzulesen.
     static func streifen(_ i: Int, art: BefundArt, vorschlag v: Double) -> String {
         if i == (v == 0 ? 2 : 0) { return T("streifen.original") }
-        return zahl(Korrektur.stufenWerte(art, vorschlag: v)[i], art)
+        let wert = Korrektur.stufenWerte(art, vorschlag: v)[i]
+        if art == .horizont { return zahl(wert, art) }
+        if i == 2 { return T("streifen.mitte") }
+        let mehr = wert > 0
+        let richtung = art.istFarbe ? (mehr ? "waermer" : "kuehler") : (mehr ? "heller" : "dunkler")
+        return T("streifen.\(staerke(i, ohneVorschlag: v == 0)).\(richtung)")
+    }
+
+    /// Ohne Vorschlag liegt das Original in der Mitte, dann steht das Kräftige an beiden Enden.
+    private static func staerke(_ i: Int, ohneVorschlag: Bool) -> String {
+        if i == 4 || (ohneVorschlag && i == 0) { return "viel" }
+        return i == 3 && !ohneVorschlag ? "noch" : "etwas"
     }
 
     /// Mit Vorzeichen beim Licht und bei der Farbe („+1½“, „−6 %“), beim Drehen nur der Winkel.
@@ -118,21 +130,27 @@ enum BefundText {
         return zeichen + betrag.stufe
     }
 
-    /// Dasselbe zum Vorlesen: beim Licht mit dem Wort „Stufe“, beim Vorschlag mit diesem Wort davor.
+    /// Dasselbe zum Vorlesen; beim Winkel steht beim Vorschlag dieses Wort davor.
     static func gewaehlt(_ i: Int, art: BefundArt, vorschlag v: Double) -> String {
         let text = streifen(i, art: art, vorschlag: v)
-        guard i != (v == 0 ? 2 : 0) else { return text }
-        let stufen = art == .horizont || art.istFarbe ? text
-            : T(abs(Korrektur.stufenWerte(art, vorschlag: v)[i]) <= 1 ? "wert.stufe" : "wert.stufen", text)
-        return i == 2 ? T("streifen.mitte") + ", " + stufen : stufen
+        return art == .horizont && i == 2 && v != 0 ? T("streifen.mitte") + ", " + text : text
     }
 
     /// Vorgelesen, wenn nichts zu richten ist: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
     static func unauffaellig(_ m: Messung) -> String {
         let offen = BefundRegeln.nichtBeurteilt(m)
-        func namen(_ liste: [BefundRegeln.Pruefpunkt]) -> String { liste.map { T("messung.\($0.rawValue)") }.joined(separator: ", ") }
         let gut = T("befund.keiner.text", namen(BefundRegeln.Pruefpunkt.allCases.filter { !offen.contains($0) }))
-        return offen.isEmpty ? gut : gut + " " + T("befund.keiner.offen", namen(offen))
+        return [gut, offenSatz(m)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// „Auf diesem Foto nicht zu beurteilen: Horizont.“ nil = alles ließ sich beurteilen.
+    static func offenSatz(_ m: Messung) -> String? {
+        let offen = BefundRegeln.nichtBeurteilt(m)
+        return offen.isEmpty ? nil : T("befund.keiner.offen", namen(offen))
+    }
+
+    private static func namen(_ liste: [BefundRegeln.Pruefpunkt]) -> String {
+        liste.map { T("messung.\($0.rawValue)") }.joined(separator: ", ")
     }
 
     // MARK: Tage

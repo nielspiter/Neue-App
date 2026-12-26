@@ -667,10 +667,9 @@ final class WirkungTests: XCTestCase {
             XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "\(b.name) vorher")
             XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "\(b.name) nachher")
         }
-        // Start, Serie: Jedes Fünftel zeigt genau seine Fassung, vom Original bis gerichtet.
+        // Start: Jedes Fünftel zeigt genau seine Fassung, vom Original bis gerichtet.
         let reihen: [(streifen: [UIImage], vorlage: CIImage)] = [
-            (streifen: Bildwerk.startStreifen, vorlage: Bildwerk.beispiel(AppRecipe.beispielFoto)),
-            (streifen: Bildwerk.vollStreifen, vorlage: Bildwerk.beispiel(Bildwerk.vollFoto, licht: Bildwerk.vollLicht, kante: 1200))
+            (streifen: Bildwerk.startStreifen, vorlage: Bildwerk.beispiel(AppRecipe.beispielFoto))
         ]
         for (streifen, vorlage) in reihen {
             XCTAssertEqual(streifen.count, 5)
@@ -682,6 +681,23 @@ final class WirkungTests: XCTestCase {
                 let feld = CGRect(x: e.width * CGFloat(i) / 5 + 20, y: 0, width: e.width / 5 - 40, height: e.height)
                 XCTAssertEqual(hell(bild, in: feld), hell(labor.anwenden(k.anteil(Double(i) / 4), auf: vorlage), in: feld), accuracy: i == 0 ? 0.02 : 0.05, "Streifen \(i + 1)")
             }
+        }
+    }
+
+    /// Serie vor der Auswahl: Jedes Feld ist das genannte Beispielfoto in der genannten Helligkeit, jede Spalte heller als die davor.
+    func testSerienRasterZeigtDieBeispiele() throws {
+        let bild = CIImage(cgImage: try XCTUnwrap(Bildwerk.serienBild?.cgImage)), felder = Bildwerk.serienRaster
+        XCTAssertEqual(felder.count, 20)
+        let b = bild.extent.width / 5, h = bild.extent.height / 4
+        for (i, f) in felder.enumerated() {
+            let spalte = i % Bildwerk.rasterSpalten, zeile = i / Bildwerk.rasterSpalten
+            XCTAssertEqual(f.name == "meer" ? -2 : f.licht, -2 + Double(spalte) / 2, "Feld \(i)")
+            let foto = Bildwerk.beispiel(f.name, licht: f.licht, kante: 1200), e = foto.extent
+            let breite = e.width * CGFloat(f.breite), hoehe = breite * 4 / 3
+            let oben = e.maxY - e.height * CGFloat(f.y)
+            let ausschnitt = CGRect(x: e.minX + e.width * CGFloat(f.x), y: oben - hoehe, width: breite, height: hoehe)
+            let feld = CGRect(x: b * CGFloat(spalte), y: bild.extent.height - h * CGFloat(zeile + 1), width: b, height: h)
+            XCTAssertEqual(hell(bild, in: feld), hell(foto, in: ausschnitt), accuracy: 0.03, "\(f.name), Feld \(i)")
         }
     }
 

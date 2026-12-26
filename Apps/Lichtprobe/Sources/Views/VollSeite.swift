@@ -73,65 +73,7 @@ struct Tarif: Identifiable {
     }
 }
 
-/// Eine kleine Serie: drei Fotos in ganzer Breite ihres Motivs, oben noch dunkel, darunter gerichtet.
-/// Vorn steht das eigene gerichtete Foto, wenn es eines gibt; der Rest sind Beispiele.
-struct SerieVorherNachher: View {
-    var eigenes: Bildwerk.Paar?
-    /// So viel höher ist die obere Reihe: Dort liegen Uhr und Schließen-Knopf, das Motiv bleibt darunter frei.
-    private static let mehrOben: CGFloat = 28
-    private static let fuge: CGFloat = 2
-    /// Die senkrechten Linien beginnen erst unter der Uhr.
-    private static let fugenAb: CGFloat = 58
-
-    private var paare: [Bildwerk.Paar] {
-        guard let eigenes else { return Bildwerk.fertigePaare }
-        return [eigenes] + Bildwerk.fertigePaare.dropFirst()
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let zahl = CGFloat(max(1, paare.count)), feld = geo.size.width / zahl
-            let unten = (geo.size.height - Self.mehrOben) / 2, oben = unten + Self.mehrOben
-            ZStack(alignment: .topLeading) {
-                Farbe.flaeche
-                ForEach(Array(paare.enumerated()), id: \.offset) { i, paar in
-                    // Beide Reihen zeigen denselben Ausschnitt gleich groß; unten fehlt nur das oberste Stück.
-                    stueck(paar.vorher, feld, ganz: oben, zeigt: oben).offset(x: CGFloat(i) * feld)
-                    stueck(paar.nachher, feld, ganz: oben, zeigt: unten).offset(x: CGFloat(i) * feld, y: oben)
-                }
-                ForEach(1..<max(2, paare.count), id: \.self) { i in
-                    Rectangle().fill(Farbe.grund)
-                        .frame(width: Self.fuge, height: max(0, geo.size.height - Self.fugenAb))
-                        .offset(x: CGFloat(i) * feld - Self.fuge / 2, y: Self.fugenAb)
-                }
-                Rectangle().fill(Farbe.grund).frame(height: Self.fuge).offset(y: oben - Self.fuge / 2)
-                marke("ergebnis.vorher", feld, oben)
-                marke("ergebnis.nachher", feld, geo.size.height)
-            }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
-            .clipped()
-        }
-        .accessibilityElement()
-        .accessibilityLabel(T("vergleich.name"))
-    }
-
-    private func stueck(_ bild: UIImage, _ feld: CGFloat, ganz: CGFloat, zeigt: CGFloat) -> some View {
-        let r = FotoMass.gefuellt(bild.size, in: CGSize(width: feld + 0.5, height: ganz))
-        return Image(uiImage: bild).resizable()
-            .frame(width: r.width, height: r.height)
-            .offset(x: r.minX, y: r.minY - (ganz - zeigt))
-            .frame(width: feld + 0.5, height: zeigt, alignment: .topLeading)
-            .clipped()
-    }
-
-    private func marke(_ key: String, _ feld: CGFloat, _ unterkante: CGFloat) -> some View {
-        FotoMarke(text: T(key))
-            .frame(width: max(0, feld - 16), height: max(0, unterkante - 10), alignment: .bottomLeading)
-            .offset(x: 10)
-    }
-}
-
-/// Sagt unter den Beispielbildern, dass sie absichtlich abgedunkelt sind. `beispiele.hinweis` = ein Foto (Serie), sonst die drei der Bezahlseite.
+/// Sagt unter den Beispielbildern, dass sie absichtlich abgedunkelt sind. `beispiele.hinweis` = ein Foto, `beispiele.mehrere` = Raster der Serien.
 struct BeispielZeile: View {
     var text = "beispiele.hinweis"
 
@@ -144,7 +86,7 @@ struct BeispielZeile: View {
     }
 }
 
-/// Bezahlseite: oben drei Fotos einer Serie vorher und nachher, darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
+/// Bezahlseite: oben ein großes Foto, vorher und nachher am Streifengriff (das eigene, sonst ein Beispiel), darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
 /// Der Knopf nennt die Wahl, darunter stehen Betrag, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct VollSeite: View {
     let eigenes: Bildwerk.Paar?
@@ -157,6 +99,10 @@ struct VollSeite: View {
     @State private var meldung: String?
     @State private var unterkante: CGFloat = 1000
     @State private var ende: CGFloat = 0
+    @State private var kante: CGFloat = 0.5
+    /// Braucht die Uhr einen Schatten, weil das Foto dahinter hell ist?
+    @State private var schatten = false
+    private static let beispiel = Bildwerk.fertigesPaar("markt")
 
     private var kaeufe: Purchases { core.purchases }
     private var tarife: [Tarif] { Tarif.alle(kaeufe) }
@@ -173,17 +119,16 @@ struct VollSeite: View {
             ZStack(alignment: .top) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        // Bei sehr großer Schrift steht statt der Serie ein kleines Paar unter dem Titel (`kleinesPaar`).
+                        // Bei sehr großer Schrift steht statt des großen Fotos ein kleines Paar unter dem Titel (`kleinesPaar`).
                         if !gross {
-                            SerieVorherNachher(eigenes: eigenes)
-                                .frame(height: ganz * 0.36)
-                                .overlay(alignment: .top) { if eigenesHell { UhrVerlauf() } }
+                            grossesPaar(oben: oben)
+                                .frame(height: min(ganz * 0.36, geo.size.width * 0.75))
                                 .background { UnterkanteMesser(unterkante: $unterkante) }
                         }
                         inhalt
                             .background { UnterkanteMesser(unterkante: $ende) }
                             .padding(.horizontal, 20)
-                            .padding(.top, gross ? oben + 2 : 8)
+                            .padding(.top, gross ? oben + 2 : 16)
                             .padding(.bottom, gross ? 24 : 12)
                     }
                 }
@@ -219,12 +164,28 @@ struct VollSeite: View {
         }
     }
 
-    /// Die Beispiele sind oben dunkel; nur ein eigenes, helles Foto vorn braucht einen Schatten hinter der Uhr.
-    private var eigenesHell: Bool { eigenes.map { FotoMass.oberRand([$0.vorher]) != .dunkel } ?? false }
+    private var paar: Bildwerk.Paar? { eigenes ?? Self.beispiel }
+
+    /// Ein Foto über die ganze Breite, Linie zum Ziehen in der Mitte. Ein Beispiel ist im Foto als Beispiel benannt.
+    @ViewBuilder
+    private func grossesPaar(oben: CGFloat) -> some View {
+        if let paar {
+            VergleichFoto(original: paar.vorher, vorschlag: paar.nachher, kante: $kante,
+                          marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")), fuellt: true, nurGriff: true)
+                .overlay(alignment: .top) { if schatten { UhrVerlauf() } }
+                .onAppear { schatten = FotoMass.oberRand([paar.vorher, paar.nachher]) != .dunkel }
+                .overlay(alignment: .topLeading) {
+                    if eigenes == nil {
+                        FotoMarke(text: T("archiv.beispiel")).padding(.leading, 12).padding(.top, oben + 10).allowsHitTesting(false)
+                    }
+                }
+        } else {
+            Farbe.flaeche
+        }
+    }
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !gross { BeispielZeile(text: eigenes == nil ? "beispiele.mehrere" : "beispiele.mitEigenem").padding(.bottom, 14) }
             titel
                 .foregroundStyle(Farbe.tinte)
                 .accessibilityAddTraits(.isHeader)
@@ -240,7 +201,6 @@ struct VollSeite: View {
             if allesRollt { kleingedrucktes.padding(.top, gross ? 8 : 12) }
             if gross {
                 Beitext(T("voll.text")).padding(.top, 16)
-                if eigenes == nil { BeispielZeile().padding(.top, 12) }
             }
             // Zuletzt und mit Abstand: So endet keine dieser Zeilen direkt an der Oberkante des Fußes.
             if allesRollt { verweise.padding(.top, gross ? 20 : 8) }
@@ -249,8 +209,7 @@ struct VollSeite: View {
 
     /// Nur bei sehr großer Schrift: ein Foto vorher und nachher, flach, damit die Preise gleich darunter stehen.
     private var kleinesPaar: some View {
-        let paar = eigenes ?? Bildwerk.fertigesPaar("markt")
-        return HStack(spacing: 2) {
+        HStack(spacing: 2) {
             haelfte(paar?.vorher, "ergebnis.vorher")
             haelfte(paar?.nachher, "ergebnis.nachher")
         }
@@ -334,6 +293,11 @@ struct VollSeite: View {
                     .foregroundStyle(Farbe.leise)
                     .multilineTextAlignment(allesRollt ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
+                if eigenes == nil {
+                    Text(T("beispiele.hinweis")).schrift(.fein).foregroundStyle(Farbe.leise)
+                        .multilineTextAlignment(allesRollt ? .leading : .center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if Tarif.zeigtBeispiele { Text(T("voll.beispiel")).font(.system(size: 11)).foregroundStyle(Farbe.leise).padding(.top, 2) }
             }
         }

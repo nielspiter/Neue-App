@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Beispielfoto, absichtlich abgedunkelt";
 "beispiele.mehrere" = "Beispielfotos, absichtlich abgedunkelt";
-"beispiele.mitEigenem" = "Vorn dein Foto, daneben abgedunkelte Beispiele";
 
 "ergebnis.aendern" = "Helligkeit ändern";
 "ergebnis.aendern.beides" = "Helligkeit oder Horizont ändern";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino findet, was am Foto nicht stimmt.";
 
 "streifen.eigene" = "Eigene Einstellung";
+"streifen.etwas.heller" = "etwas heller";
+"streifen.etwas.dunkler" = "etwas dunkler";
+"streifen.etwas.waermer" = "etwas wärmer";
+"streifen.etwas.kuehler" = "etwas kühler";
+"streifen.noch.heller" = "noch heller";
+"streifen.noch.dunkler" = "noch dunkler";
+"streifen.noch.waermer" = "noch wärmer";
+"streifen.noch.kuehler" = "noch kühler";
+"streifen.viel.heller" = "viel heller";
+"streifen.viel.dunkler" = "viel dunkler";
+"streifen.viel.waermer" = "viel wärmer";
+"streifen.viel.kuehler" = "viel kühler";
 "streifen.feiner" = "Feiner einstellen";
 "streifen.haut" = "Haut soll natürlich aussehen.";
 "streifen.mitte" = "Vorschlag";

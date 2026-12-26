@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Photo d’exemple, assombrie exprès";
 "beispiele.mehrere" = "Photos d’exemple, assombries exprès";
-"beispiele.mitEigenem" = "Ta photo d’abord, puis des exemples assombris";
 
 "ergebnis.aendern" = "Modifier la luminosité";
 "ergebnis.aendern.beides" = "Modifier luminosité ou horizon";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino trouve ce qui cloche sur ta photo.";
 
 "streifen.eigene" = "Ton réglage";
+"streifen.etwas.heller" = "un peu plus claire";
+"streifen.etwas.dunkler" = "un peu plus sombre";
+"streifen.etwas.waermer" = "un peu plus chaude";
+"streifen.etwas.kuehler" = "un peu plus froide";
+"streifen.noch.heller" = "encore plus claire";
+"streifen.noch.dunkler" = "encore plus sombre";
+"streifen.noch.waermer" = "encore plus chaude";
+"streifen.noch.kuehler" = "encore plus froide";
+"streifen.viel.heller" = "bien plus claire";
+"streifen.viel.dunkler" = "bien plus sombre";
+"streifen.viel.waermer" = "bien plus chaude";
+"streifen.viel.kuehler" = "bien plus froide";
 "streifen.feiner" = "Régler plus finement";
 "streifen.haut" = "La peau doit rester naturelle.";
 "streifen.mitte" = "Proposé";

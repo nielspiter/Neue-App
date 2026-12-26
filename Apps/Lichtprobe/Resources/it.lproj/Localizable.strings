@@ -39,7 +39,6 @@
 
 "beispiele.hinweis" = "Foto di esempio, scurita apposta";
 "beispiele.mehrere" = "Foto di esempio, scurite apposta";
-"beispiele.mitEigenem" = "Prima la tua foto, poi esempi scuriti";
 
 "ergebnis.aendern" = "Cambia la luminosità";
 "ergebnis.aendern.beides" = "Cambia luminosità o orizzonte";
@@ -226,6 +225,18 @@
 "start.satz" = "Gradino trova cosa non va nella foto.";
 
 "streifen.eigene" = "Regolazione tua";
+"streifen.etwas.heller" = "un po’ più chiara";
+"streifen.etwas.dunkler" = "un po’ più scura";
+"streifen.etwas.waermer" = "un po’ più calda";
+"streifen.etwas.kuehler" = "un po’ più fredda";
+"streifen.noch.heller" = "ancora più chiara";
+"streifen.noch.dunkler" = "ancora più scura";
+"streifen.noch.waermer" = "ancora più calda";
+"streifen.noch.kuehler" = "ancora più fredda";
+"streifen.viel.heller" = "molto più chiara";
+"streifen.viel.dunkler" = "molto più scura";
+"streifen.viel.waermer" = "molto più calda";
+"streifen.viel.kuehler" = "molto più fredda";
 "streifen.feiner" = "Regola con più precisione";
 "streifen.haut" = "La pelle deve sembrare naturale.";
 "streifen.mitte" = "Proposta";

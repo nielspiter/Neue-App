@@ -327,11 +327,11 @@ struct SerieView: View {
     private var einstieg: some View {
         VStack(alignment: .leading, spacing: 0) {
             SeitenKopf(titel: T("serie.titel"))
-            FotoStreifen(bilder: Bildwerk.vollStreifen, linienAb: 0)
-                .frame(minHeight: gross ? 180 : 240, idealHeight: gross ? 180 : 240, maxHeight: gross ? 180 : 440)
+            SerienRaster(zeilen: gross ? 2 : 4)
+                .fixedSize(horizontal: false, vertical: true) // sonst teilt es sich die Höhe mit dem freien Raum darunter
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .padding(.top, 14)
-            BeispielZeile().padding(.top, 8)
+            BeispielZeile(text: "beispiele.mehrere").padding(.top, 8)
             Spacer(minLength: 0)
             Satz(T("serie.leer")).padding(.top, 20)
             Beitext(T(voll ? "serie.leer.text" : "serie.voll")).padding(.top, 8)
@@ -361,6 +361,9 @@ struct SerieView: View {
 
     // MARK: Gruppen
 
+    /// Bei sehr großer Schrift mehr Luft vor jeder Überschrift; auf dem ersten Bild endet die Seite so nach den gerichteten Fotos.
+    private var abstand: CGFloat { gross ? 24 : 12 }
+
     private var gruppen: some View {
         let ansehen = gruppe(.ansehen), gerichtet = gruppe(.gerichtet)
         return VStack(alignment: .leading, spacing: 0) {
@@ -374,13 +377,13 @@ struct SerieView: View {
                 grosse(ansehen).padding(.top, 10)
             }
             if !gerichtet.isEmpty {
-                kopf(TZahl("serie.g.gerichtet", gerichtet.count)) { EmptyView() }.padding(.top, 12)
+                kopf(TZahl("serie.g.gerichtet", gerichtet.count)) { EmptyView() }.padding(.top, abstand)
                 kacheln(gerichtet)
             }
             ForEach([SerienBild.Lage.gesichert, .gut, .weggelassen], id: \.self) { lage in
                 let fotos = gruppe(lage)
                 if !fotos.isEmpty {
-                    kopf(TZahl("serie.g.\(String(describing: lage))", fotos.count)) { EmptyView() }.padding(.top, 12)
+                    kopf(TZahl("serie.g.\(String(describing: lage))", fotos.count)) { EmptyView() }.padding(.top, abstand)
                     kacheln(fotos)
                 }
             }
@@ -464,6 +467,37 @@ struct SerieView: View {
     private func vorlesen(_ foto: SerienBild) -> String {
         let nr = (serie.bilder.firstIndex { $0.id == foto.id } ?? 0) + 1
         return T("serie.bild", nr, foto.lage == .ansehen ? grund(foto) : T("serie.lage.\(String(describing: foto.lage))"))
+    }
+}
+
+/// Vor der Auswahl: viele Fotos dicht nebeneinander, Spalte für Spalte heller, wie die fünf Streifen.
+struct SerienRaster: View {
+    /// Höchstens die vier Zeilen des Bildes; bei sehr großer Schrift nur die oberen zwei.
+    let zeilen: Int
+
+    var body: some View {
+        Color.clear
+            // Felder 3:4, fünf nebeneinander.
+            .aspectRatio(CGFloat(Bildwerk.rasterSpalten * 3) / CGFloat(zeilen * 4), contentMode: .fit)
+            .overlay(alignment: .top) {
+                if let bild = Bildwerk.serienBild {
+                    Image(uiImage: bild).resizable().aspectRatio(contentMode: .fill)
+                }
+            }
+            .overlay { StreifenLinien().fill(Farbe.grund) }
+            .overlay { querLinien }
+            .clipped()
+            .accessibilityHidden(true)
+    }
+
+    private var querLinien: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<zeilen, id: \.self) { i in
+                Color.clear.overlay(alignment: .top) {
+                    if i > 0 { Rectangle().fill(Farbe.grund).frame(height: 2) }
+                }
+            }
+        }
     }
 }
 

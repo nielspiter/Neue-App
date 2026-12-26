@@ -74,16 +74,29 @@ final class BefundTests: XCTestCase {
         XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, -1).schatten, 0)
     }
 
-    /// Jeder Streifen trägt die Einheit seiner Sache.
-    func testStreifenHabenEineEinheit() {
-        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 2) }, [T("streifen.original"), "+1", "+2", "+3", "+4"], "derselbe Wert wie im Befund")
-        XCTAssertEqual(BefundText.streifen(1, art: .hell, vorschlag: -1), "−½")
+    /// Unter den Streifen stehen Wörter, die mit der Wirkung wachsen; Zahlen nur beim Winkel und am Schieber.
+    func testStreifenTragenWoerter() {
+        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 2) },
+                       [T("streifen.original"), T("streifen.etwas.heller"), T("streifen.mitte"), T("streifen.noch.heller"), T("streifen.viel.heller")])
+        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 0) },
+                       [T("streifen.viel.dunkler"), T("streifen.etwas.dunkler"), T("streifen.original"), T("streifen.etwas.heller"), T("streifen.viel.heller")])
+        XCTAssertEqual(BefundText.streifen(1, art: .hell, vorschlag: -1), T("streifen.etwas.dunkler"))
+        XCTAssertEqual(BefundText.streifen(3, art: .zuWarm, vorschlag: -20), T("streifen.noch.kuehler"))
+        XCTAssertEqual(BefundText.zahl(-0.5, .hell), "−½")
+        XCTAssertEqual(BefundText.zahl(40, .zuBlau), "+40\u{00A0}%")
+        for staerke in ["etwas", "noch", "viel"] {
+            for richtung in ["heller", "dunkler", "waermer", "kuehler"] {
+                let key = "streifen.\(staerke).\(richtung)"
+                XCTAssertNotEqual(T(key), key)
+            }
+        }
         XCTAssertEqual(BefundText.streifen(1, art: .horizont, vorschlag: -2.4), T("wert.grad", 1.2.oneDecimal))
-        XCTAssertEqual(BefundText.streifen(4, art: .zuBlau, vorschlag: 20), "+40\u{00A0}%")
-        XCTAssertEqual(BefundText.gewaehlt(1, art: .dunkel, vorschlag: 1), T("wert.stufe", "+½"))
-        XCTAssertEqual(BefundText.gewaehlt(4, art: .dunkel, vorschlag: 1), T("wert.stufen", "+2"))
+        XCTAssertEqual(BefundText.streifen(4, art: .zuBlau, vorschlag: 20), T("streifen.viel.waermer"))
+        XCTAssertEqual(BefundText.gewaehlt(1, art: .dunkel, vorschlag: 1), T("streifen.etwas.heller"))
+        XCTAssertEqual(BefundText.gewaehlt(4, art: .dunkel, vorschlag: 1), T("streifen.viel.heller"))
+        XCTAssertEqual(BefundText.gewaehlt(2, art: .horizont, vorschlag: -2.4), T("streifen.mitte") + ", " + T("wert.grad", 2.4.oneDecimal))
         XCTAssertEqual(BefundText.gewaehlt(0, art: .dunkel, vorschlag: 1), T("streifen.original"))
-        XCTAssertEqual(BefundText.gewaehlt(2, art: .dunkel, vorschlag: 2), T("streifen.mitte") + ", " + T("wert.stufen", "+2"))
+        XCTAssertEqual(BefundText.gewaehlt(2, art: .dunkel, vorschlag: 2), T("streifen.mitte"))
         XCTAssertEqual(BefundText.gewaehlt(2, art: .dunkel, vorschlag: 0), T("streifen.original"))
     }
 
@@ -98,7 +111,7 @@ final class BefundTests: XCTestCase {
             XCTAssertEqual(Korrektur.probestreifen(art, vorschlag: 0)[2], Korrektur(), "\(art)")
         }
         XCTAssertEqual(BefundText.streifen(2, art: .dunkel, vorschlag: 0), T("streifen.original"))
-        XCTAssertEqual(BefundText.streifen(3, art: .dunkel, vorschlag: 0), "+½")
+        XCTAssertEqual(BefundText.streifen(3, art: .dunkel, vorschlag: 0), T("streifen.etwas.heller"))
     }
 
     /// Eine Sache einzustellen lässt die anderen in Ruhe.

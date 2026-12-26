@@ -13,7 +13,7 @@ bl=[]
 for n,d,g in [('meer',0,2.5),('hund',-2,0),('markt',-2,0)]:
     o=roh(lad(n),d) if d else lad(n); L,m,s,raw=mass(o); print(n,o.size,round(L,3),round(m,4),s,round(raw,2))
     v=o; f=ev(dreh(v,-g),s)
-    H=720
+    H=900 if n=='markt' else 720 # Markt steht groß auf der Bezahlseite
     for x,t in((v,'vorher'),(f,'nachher')):
         y=x.resize((round(x.width*H/x.height),H),Image.LANCZOS) if x.height>H else x
         y.save(Z+f'paar-{n}-{t}.jpg',quality=86,optimize=True,progressive=True); bl.append(y.resize((round(y.width*240/y.height),240)))
@@ -23,4 +23,4 @@ def streifen(k,n,grad):
         t=i/4; f=ev(dreh(k,-grad*t),s*t); a,b=round(w*i/5),round(w*(i+1)/5); aus.paste(f.crop((a,0,b,h)),(a,0))
     aus.save(Z+f'streifen-{n}.jpg',quality=88,optimize=True,progressive=True)
 streifen(lad('meer'),'meer',2.5)   # Start
-streifen(roh(lad('wanderung'),-2),'wanderung',0)       # Serie vor der Auswahl
+# Serie vor der Auswahl: serienraster.py

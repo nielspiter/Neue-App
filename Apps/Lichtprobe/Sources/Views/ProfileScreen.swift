@@ -17,7 +17,7 @@ struct ProfileScreen: View {
     @State private var restoreMessage: String?
     /// Das zuletzt gerichtete eigene Foto; ohne eines steht das Beispiel da.
     @State private var eigenes: UIImage?
-    private static let beispiel = Bildwerk.fertigesPaar("strand")?.nachher
+    private static let beispiel = Bildwerk.fertigesPaar("hund")?.nachher
 
     private var neuestes: Abzug? { abzuege.max { $0.datum < $1.datum } }
 
@@ -66,15 +66,11 @@ struct ProfileScreen: View {
     private var voll: some View {
         VStack(alignment: .leading, spacing: 0) {
             if core.purchases.hasAccess {
-                streifen(AppRecipe.gratisProWoche)
-                kopf(T("profil.voll.aktiv")).padding(.top, 16)
-                Beitext(T("profil.voll.text"))
+                stand(AppRecipe.gratisProWoche, T("profil.voll.aktiv"), T("profil.voll.text"))
                 zeile("profil.abo.verwalten") { showManage = true }
             } else {
                 let rest = WochenKontingent(defaults: .standard).uebrig()
-                streifen(rest)
-                kopf(TZahl("profil.rest", rest)).padding(.top, 16)
-                Beitext(T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
+                stand(rest, TZahl("profil.rest", rest), T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
                 zeile("profil.voll.ansehen", Farbe.akzent) { core.isPaywallPresented = true }
             }
             Haarlinie()
@@ -86,10 +82,27 @@ struct ProfileScreen: View {
     }
 
     /// Fünf Streifen für fünf Gratis-Fotos der Woche: übrige in voller Farbe, verbrauchte blass. Mit Voll ist das ganze Foto da.
+    /// Das Foto steht ganz da, der Text daneben; bei sehr großer Schrift darunter.
+    private func stand(_ offen: Int, _ titel: String, _ text: String) -> some View {
+        let gross = schrift.isAccessibilitySize
+        let anordnung = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 16))
+        return anordnung {
+            streifen(offen)
+            VStack(alignment: .leading, spacing: 4) {
+                kopf(titel)
+                Beitext(text)
+            }
+        }
+        .padding(.bottom, 8)
+    }
+
     private func streifen(_ offen: Int) -> some View {
-        WochenStreifen(bild: eigenes ?? Self.beispiel, offen: offen, ausschnitt: eigenes == nil ? 0.32 : 0.5)
-            .frame(height: 112)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        let bild = eigenes ?? Self.beispiel
+        let platz = CGSize(width: 150, height: schrift.isAccessibilitySize ? 150 : 180)
+        let g = FotoMass.eingepasst(bild?.size ?? CGSize(width: 3, height: 4), in: platz).size
+        return WochenStreifen(bild: bild, offen: offen)
+            .frame(width: g.width, height: g.height)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var daten: some View {

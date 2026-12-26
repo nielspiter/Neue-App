@@ -8,6 +8,8 @@ struct FotoPlatz: Equatable {
     /// Oberkante, gemessen vom oberen Bildschirmrand.
     let oben: CGFloat
     var unten: CGFloat { oben + flaeche.height }
+    /// Ab hier, gemessen von der Oberkante des Fotos, dürfen Trennlinien beginnen: unter Uhr und Umschalter. Setzt `FotoSeite`.
+    var linienAb: CGFloat = 0
     /// Liegt das Foto unter der Uhr?
     var randlos: Bool { oben == 0 }
 }
@@ -185,7 +187,7 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     var body: some View {
         GeometryReader { geo in
             let uhr = geo.safeAreaInsets.top, ganz = geo.size.height + uhr + geo.safeAreaInsets.bottom
-            let p = FotoMass.platz(bild, breite: geo.size.width, ganz: ganz, uhr: uhr, art: wirklicheArt, horizont: horizont)
+            let p = platz(geo.size.width, ganz: ganz, uhr: uhr)
             let uhrImFoto = p.randlos && unterkante > uhr + 8
             ZStack(alignment: .top) {
                 ScrollView { seite(p) }
@@ -200,6 +202,17 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
         }
         .grund()
         .accessibilityAction(.escape) { zurueck?() }
+    }
+
+    private func platz(_ breite: CGFloat, ganz: CGFloat, uhr: CGFloat) -> FotoPlatz {
+        var p = FotoMass.platz(bild, breite: breite, ganz: ganz, uhr: uhr, art: wirklicheArt, horizont: horizont)
+        if kopfRechts != nil {
+            // Der Umschalter endet 46 unter der Uhr; darüber und dahinter steht keine Linie.
+            p.linienAb = max(0, uhr + 54 - p.oben)
+        } else if p.randlos {
+            p.linienAb = 58
+        }
+        return p
     }
 
     private var wirklicheArt: FotoMass.Seitenart {
