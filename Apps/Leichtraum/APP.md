@@ -14,7 +14,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 | Proxy-ID | `declutter` (`proxy/src/recipes/declutter.ts`) |
 | Abos | `leichtraum.premium.yearly` (26,99 €, 10 % unter Clean AI mit 29,99 € im Jahr, der stärksten Foto-Ausmist-App; 7 Tage gratis), `leichtraum.premium.monthly` (5,99 €, unter „Zimmer aufräumen“ mit 6,99 €). Kein Wochenabo, kein Einmalkauf (Entscheidung Niels, 2026-11-28). Quelle: `docs/branche/funktionen/Leichtraum.md`, Stand 2026-11-28, prüfen bis 2027-05-28. |
 | Gratis | 3 Raum-Analysen; Nachher-Fotos zählen nicht mit und gehen auch, wenn die drei verbraucht sind |
-| Aufbau | Feste Leiste mit eigenen Zeichen; eigene erste Seite, zwei Fragen, Ablauf, App; eigene Bezahlseite (`LeichtPaywall`); Analyse und Zustimmung ruhig mit Haarlinien; kein Kamerarahmen. Gestaltung: `LEITBILD.md` |
+| Aufbau | Feste Leiste mit eigenen Zeichen; eigene erste Seite, zwei Fragen als große Textzeilen (`QuestionsPage`), Ablauf, App; eigene Bezahlseite (`LeichtPaywall`); Analyse und Zustimmung ruhig mit Haarlinien; kein Kamerarahmen. Gestaltung: `LEITBILD.md` |
 | Farben | Weiß und Tinte `#14151A`, Zitronengelb `#F6EE2B` nur für den Hauptknopf |
 
 ## Eigener Nutzen
@@ -44,7 +44,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 
 ## Fotos vor dem Store
 Die Beispielbilder (Zimmerecke und Küchenschublade, je vorher und nachher) sind seit dem 25.12.2026 mit KI erzeugt und als „Beispiel“
-beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) und die Schnitte in
+beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) samt Umriss (`outline`, `label`) und die Schnitte in
 `Welcome.swift` neu.
 
 ## Offene Punkte

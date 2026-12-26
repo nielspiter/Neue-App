@@ -165,6 +165,7 @@ struct ZonePhoto: View {
     var shelfHeight: CGFloat = 60
     /// Nahaufnahmen je Zone: Ist nur noch eine Zone offen, zeigt das Foto sie groß.
     var closeUps: [String: PhotoBox] = [:]
+    var closeUpHeight: CGFloat = 310
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
@@ -182,8 +183,8 @@ struct ZonePhoto: View {
             switch ZoneLayout.of(zones) {
             case .bands(let bands):
                 bandStack(image, bands)
-            case .boxes(let placed) where !everythingGone:
-                boxes(image, placed)
+            case .boxes where !everythingGone:
+                if let near = lastCloseUp { lastOne(image, near) } else { areas(image) }
             default:
                 whole(image, everythingGone: everythingGone)
             }
@@ -228,8 +229,8 @@ struct ZonePhoto: View {
 
     @ViewBuilder
     private func openBand(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double) -> some View {
-        if let near = closeUps[zone], zones.filter({ !gone.contains($0.name) }).count == 1 {
-            FocusPhoto(image: image, box: near, height: typeSize.isAccessibilitySize ? 200 : 310)
+        if let near = lastCloseUp {
+            FocusPhoto(image: image, box: near, veils: zones.filter { gone.contains($0.name) }, height: nearHeight)
         } else {
             PhotoSlice(image: image, top: top, height: height)
         }
@@ -244,31 +245,67 @@ struct ZonePhoto: View {
         if let index = numbers.firstIndex(of: zone) { ZoneSign(number: index + 1, name: zone) }
     }
 
-    // MARK: Rechtecke
+    // MARK: Flächen entlang der Gegenstände
 
-    private func boxes(_ image: UIImage, _ placed: [ZoneLayout.Placed]) -> some View {
-        let crop = PhotoCrop(size: image.size)
-        return PhotoSlice(image: image)
+    private func areas(_ image: UIImage) -> some View {
+        PhotoSlice(image: image)
             .overlay {
                 GeometryReader { geo in
-                    ForEach(placed, id: \.zone) { item in
-                        let part = crop.visible(top: item.box.top, height: item.box.height)
-                        let size = CGSize(width: geo.size.width * CGFloat(item.box.width), height: geo.size.height * CGFloat(part.height))
-                        ZStack(alignment: .topLeading) {
-                            if gone.contains(item.zone) || fading.contains(item.zone) {
-                                Rectangle().fill(Style.soft)
-                                if size.width > 90, size.height > 28 { DoneLabel(text: item.zone).padding(8) }
+                    let whole = PhotoCrop(size: image.size).whole(width: geo.size.width)
+                    ZStack(alignment: .topLeading) {
+                        ForEach(zones, id: \.name) { zone in
+                            let isGone = gone.contains(zone.name) || fading.contains(zone.name)
+                            ZoneFill(shape: ZoneShape(zone: zone, whole: whole), color: Style.soft).opacity(isGone ? 1 : 0)
+                        }
+                        ForEach(zones, id: \.name) { zone in
+                            if gone.contains(zone.name) || fading.contains(zone.name) {
+                                doneMark(zone, ZoneSpot.middle(zone, whole: whole, size: geo.size))
                             } else {
-                                Color.clear
-                                sign(item.zone).padding(8)
+                                areaSign(zone, ZoneSpot.sign(zone, whole: whole, size: geo.size))
                             }
                         }
-                        .frame(width: size.width, height: size.height, alignment: .topLeading)
-                        .offset(x: geo.size.width * CGFloat(item.box.left), y: geo.size.height * CGFloat(part.top))
                     }
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
             }
             .clipped()
+    }
+
+    /// Haken und Name mitten in der leeren Fläche, auf kleinen Bildern nur der Haken.
+    @ViewBuilder
+    private func doneMark(_ zone: Zone, _ rect: CGRect) -> some View {
+        if !hidesDone {
+            ViewThatFits(in: .horizontal) {
+                DoneLabel(text: zone.name).fixedSize()
+                Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(Style.mute)
+            }
+            .frame(width: rect.width, height: rect.height)
+            .offset(x: rect.minX, y: rect.minY)
+        }
+    }
+
+    /// Das Schild steht am Gegenstand; an einer schmalen Zone am rechten Rand wächst es nach links.
+    private func areaSign(_ zone: Zone, _ spot: ZoneSpot) -> some View {
+        sign(zone.name)
+            .frame(width: spot.width, alignment: spot.isTrailing ? .trailing : .leading)
+            .offset(x: spot.x, y: spot.y)
+    }
+
+    /// Nur noch eine Zone offen: die geschafften als leere Fächer, darunter der Rest nah und groß. Geschafftes bleibt auch dort abgedeckt.
+    private func lastOne(_ image: UIImage, _ near: PhotoBox) -> some View {
+        let done = zones.filter { gone.contains($0.name) }
+        return VStack(spacing: gap) {
+            if !hidesDone { ForEach(done, id: \.name) { zone in shelf(zone.name) } }
+            FocusPhoto(image: image, box: near, veils: done, height: nearHeight)
+        }
+    }
+
+    private var nearHeight: CGFloat { typeSize.isAccessibilitySize ? 200 : closeUpHeight }
+
+    /// Die Nahaufnahme der letzten offenen Zone, sonst `nil`.
+    private var lastCloseUp: PhotoBox? {
+        let open = zones.filter { !gone.contains($0.name) }
+        return open.count == 1 ? closeUps[open[0].name] : nil
     }
 
     // MARK: Lage unbekannt
@@ -289,11 +326,77 @@ struct ZonePhoto: View {
 
     private var spoken: String {
         let done = zones.map(\.name).filter { gone.contains($0) }
-        let open = zones.map(\.name).filter { !gone.contains($0) }
+        let layout = ZoneLayout.of(zones)
+        let open = zones.map(\.name).filter { !gone.contains($0) }.map { zone in
+            layout.place(of: zone).word.map { "\(zone) \($0)" } ?? zone
+        }
         var parts = [name]
         if !done.isEmpty { parts.append(T("photo.a11y.done", done.joined(separator: ", "))) }
         if !open.isEmpty { parts.append(T("photo.a11y.open", open.joined(separator: ", "))) }
         return parts.joined(separator: ". ")
+    }
+}
+
+/// Die Fläche einer Zone: ihr Umriss, sonst ihr Rechteck. `whole` ist das ganze Foto in den Maßen der Ansicht.
+struct ZoneShape: Shape {
+    let zone: Zone
+    let whole: CGRect
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        if let outline = zone.outline {
+            let points: [CGPoint] = outline.map { point in
+                CGPoint(x: whole.minX + whole.width * CGFloat(point[0] / 100), y: whole.minY + whole.height * CGFloat(point[1] / 100))
+            }
+            path.addLines(points)
+            path.closeSubpath()
+        } else if let box = zone.box {
+            path.addRect(CGRect(x: whole.minX + whole.width * CGFloat(box.left), y: whole.minY + whole.height * CGFloat(box.top),
+                                width: whole.width * CGFloat(box.width), height: whole.height * CGFloat(box.height)))
+        }
+        return path
+    }
+}
+
+/// Gefüllte Zone mit schmalem Rand in derselben Farbe, damit zwischen zwei Nachbarn keine Haarlinie Foto stehen bleibt.
+private struct ZoneFill: View {
+    let shape: ZoneShape
+    let color: Color
+
+    var body: some View {
+        ZStack {
+            shape.fill(color)
+            shape.stroke(color, lineWidth: 1.5)
+        }
+    }
+}
+
+/// Deckt eine Zone über einem `PhotoSlice` des ganzen Fotos ab.
+struct ZoneVeil: View {
+    let image: UIImage
+    let zone: Zone
+    let color: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZoneFill(shape: ZoneShape(zone: zone, whole: PhotoCrop(size: image.size).whole(width: geo.size.width)), color: color)
+        }
+        .clipped()
+        .allowsHitTesting(false)
+    }
+}
+
+extension ZoneLayout.Place {
+    /// „rechts“, für VoiceOver.
+    var word: String? {
+        switch self {
+        case .top: return T("place.top")
+        case .middle: return T("place.middle")
+        case .bottom: return T("place.bottom")
+        case .left: return T("place.left")
+        case .right: return T("place.right")
+        case .unknown: return nil
+        }
     }
 }
 
@@ -352,6 +455,8 @@ struct FocusPhoto: View {
     let box: PhotoBox?
     var highlights = false
     var cutout: Cutout?
+    /// Geschaffte Zonen: Auch im Ausschnitt ist dort nichts mehr zu sehen.
+    var veils: [Zone] = []
     let height: CGFloat
 
     var body: some View {
@@ -368,6 +473,9 @@ struct FocusPhoto: View {
                             .frame(width: crop.size.width, height: crop.size.height)
                             .offset(x: crop.offset.x, y: crop.offset.y)
                             .photoTone(scheme)
+                        ForEach(veils, id: \.name) { zone in
+                            ZoneFill(shape: ZoneShape(zone: zone, whole: CGRect(origin: crop.offset, size: crop.size)), color: Style.soft)
+                        }
                         if highlights, let cutout {
                             let place = crop.rect(of: cutout.box)
                             Rectangle().fill(Style.page.opacity(0.84)).frame(width: geo.size.width, height: geo.size.height)

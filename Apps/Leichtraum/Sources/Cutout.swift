@@ -106,7 +106,7 @@ struct LabelGrid {
     }
 
     /// Die Dinge, die überwiegend in `inner` liegen. Leer, wenn das Ergebnis kein sauberer Freisteller wäre:
-    /// zu wenig, ein bloßes Rechteck oder am Rand abgeschnitten.
+    /// zu wenig, ein bloßes Rechteck, am Rand abgeschnitten oder nur ein Bruchstück.
     func things(in inner: PhotoBox) -> IndexSet {
         var total = [Int](repeating: 0, count: 256)
         var inside = [Int](repeating: 0, count: 256)
@@ -137,7 +137,47 @@ struct LabelGrid {
         let filled = Double(covered) / Double(room)
         let cutOff = Double(touching) / Double(2 * (width + height))
         guard filled >= 0.15, filled <= 0.95, cutOff <= 0.1 else { return [] }
-        return IndexSet(found)
+        let things = IndexSet(found)
+        return solidity(of: things) >= 0.58 ? things : []
+    }
+
+    /// Fläche der Dinge geteilt durch die Fläche ihrer straff umspannten Form. Ein ganzes Ding liegt über 0,6;
+    /// ein Stoffstück, das unter anderem hervorschaut, zerfällt in Zipfel und liegt darunter.
+    func solidity(of things: IndexSet) -> Double {
+        var area = 0
+        var points: [(x: Int, y: Int)] = []
+        for y in 0..<height {
+            var first = -1, last = -1
+            for x in 0..<width where things.contains(Int(values[y * width + x])) {
+                if first < 0 { first = x }
+                last = x
+                area += 1
+            }
+            if first >= 0 { points += [(first, y), (first, y + 1), (last + 1, y), (last + 1, y + 1)] }
+        }
+        guard area > 0 else { return 0 }
+        points.sort { a, b in a.x == b.x ? a.y < b.y : a.x < b.x }
+        func half(_ list: [(x: Int, y: Int)]) -> [(x: Int, y: Int)] {
+            var out: [(x: Int, y: Int)] = []
+            for p in list {
+                while out.count >= 2 {
+                    let a = out[out.count - 2], b = out[out.count - 1]
+                    let turn = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+                    if turn > 0 { break }
+                    out.removeLast()
+                }
+                out.append(p)
+            }
+            return out
+        }
+        let hull = half(points).dropLast() + half(points.reversed()).dropLast()
+        let ring = Array(hull)
+        var twice = 0
+        for (index, a) in ring.enumerated() {
+            let b = ring[(index + 1) % ring.count]
+            twice += a.x * b.y - b.x * a.y
+        }
+        return twice == 0 ? 0 : Double(2 * area) / Double(abs(twice))
     }
 
     /// Rahmen um die gewählten Dinge mit einem Feld Luft.
@@ -166,7 +206,7 @@ struct WithCutout<Content: View>: View {
 
     var body: some View {
         let ready = Cutouts.bundled(item)
-        let name = ready == nil ? Cutouts.name(item, photo: space.beforePhoto) : nil
+        let name = ready == nil && item.cutout == nil ? Cutouts.name(item, photo: space.beforePhoto) : nil
         content(ready ?? Cutouts.known(name) ?? found)
             .task(id: name) {
                 found = nil

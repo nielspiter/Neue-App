@@ -15,7 +15,7 @@ enum ZoneLayout: Equatable {
 
     /// Zonen liegen übereinander: Streifen über die ganze Breite, zusammen das ganze Foto.
     case bands([Band])
-    /// Zonen liegen auch nebeneinander: Rechtecke im Foto.
+    /// Zonen liegen auch nebeneinander: Flächen im Foto, entlang der Gegenstände oder als Rechtecke.
     case boxes([Placed])
     /// Lage unbekannt oder überlappend: nur das ganze Foto.
     case whole
@@ -23,6 +23,8 @@ enum ZoneLayout: Equatable {
     static func of(_ zones: [Zone]) -> ZoneLayout {
         let placed = zones.compactMap { zone in zone.box.map { Placed(zone: zone.name, box: $0) } }
         guard !placed.isEmpty, placed.count == zones.count, Set(zones.map(\.name)).count == zones.count else { return .whole }
+        // Gezeichnete Umrisse grenzen genau aneinander, auch wenn sich ihre Rechtecke überschneiden.
+        if zones.allSatisfy({ $0.outline != nil }) { return .boxes(placed) }
         for (index, first) in placed.enumerated() {
             for second in placed.dropFirst(index + 1) where overlap(first.box, second.box) > 0.1 { return .whole }
         }
@@ -84,11 +86,54 @@ struct PhotoCrop: Equatable {
 
     init(size: CGSize) { full = size.width > 0 && size.height > 0 ? Double(size.height / size.width) : 1 }
 
+    /// Das ganze Foto in den Maßen einer Ansicht, die nur den sichtbaren Teil zeigt.
+    func whole(width: CGFloat) -> CGRect {
+        let height = width * CGFloat(full)
+        return CGRect(x: 0, y: -CGFloat(start) * height, width: width, height: height)
+    }
+
     /// Lage im ganzen Foto umgerechnet auf den sichtbaren Teil.
     func visible(top: Double, height: Double) -> (top: Double, height: Double) {
         let from = min(1, max(0, (top - start) / share))
         let to = min(1, max(0, (top + height - start) / share))
         return (from, max(0, to - from))
+    }
+}
+
+/// Wo in der Ansicht das Schild einer Zone steht. Immer ganz im Bild.
+struct ZoneSpot: Equatable {
+    let x: CGFloat
+    let y: CGFloat
+    let width: CGFloat
+    /// Das Schild hängt am rechten Rand seiner Zone.
+    let isTrailing: Bool
+
+    /// So viel Platz bekommt ein Schild mindestens.
+    static let room: CGFloat = 150
+    private static let margin: CGFloat = 8
+
+    static func sign(_ zone: Zone, whole: CGRect, size: CGSize) -> ZoneSpot {
+        let box = zone.box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
+        var wantedX = whole.minX + whole.width * CGFloat(box.left) + margin
+        var wantedY = whole.minY + whole.height * CGFloat(box.top) + margin
+        if let label = zone.label {
+            wantedX = whole.minX + whole.width * CGFloat(label[0] / 100)
+            wantedY = whole.minY + whole.height * CGFloat(label[1] / 100)
+        }
+        let edge = size.width - margin
+        let start = max(margin, min(wantedX, edge - room))
+        let end = min(edge, max(start + room, whole.minX + whole.width * CGFloat(box.right) - margin))
+        let y = max(margin, min(wantedY, size.height - 44))
+        return ZoneSpot(x: start, y: y, width: max(0, end - start), isTrailing: start < wantedX)
+    }
+
+    /// Der sichtbare Teil des Rechtecks einer Zone, für den Haken in der Mitte.
+    static func middle(_ zone: Zone, whole: CGRect, size: CGSize) -> CGRect {
+        let box = zone.box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
+        let area = CGRect(x: whole.minX + whole.width * CGFloat(box.left), y: whole.minY + whole.height * CGFloat(box.top),
+                          width: whole.width * CGFloat(box.width), height: whole.height * CGFloat(box.height))
+        let seen = area.intersection(CGRect(origin: .zero, size: size))
+        return seen.isNull ? .zero : seen
     }
 }
 

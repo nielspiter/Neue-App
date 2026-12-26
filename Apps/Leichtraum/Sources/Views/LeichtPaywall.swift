@@ -115,6 +115,8 @@ struct LeichtPaywall: View {
         header
         Group {
             plans.padding(.top, 10)
+            // Der Knopf rollt mit: Fest am unteren Rand deckte er das zweite Abo zu.
+            buyButton.padding(.top, 16)
             finePrint.padding(.top, 14)
         }
         .padding(.horizontal, Style.gutter)
@@ -130,7 +132,7 @@ struct LeichtPaywall: View {
     }
 
     private var header: some View {
-        // In größter Schrift bleibt die Überschrift kleiner, damit Preis und Knopf im ersten Bild stehen.
+        // In größter Schrift bleibt die Überschrift kleiner, damit der Preis im ersten Bild steht.
         PageHeader(title: T("paywall.headline"), size: 36, tallest: 40) {
             RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).accessibilityIdentifier("paywall.close")
         }
@@ -183,13 +185,13 @@ struct LeichtPaywall: View {
         }
     }
 
-    /// Der Knopf steht immer im Bild; bei normaler Schrift mit Abbuchung darüber und den drei Links darunter.
+    /// Bei normaler Schrift steht der Knopf fest im Bild, mit Abbuchung darüber und den drei Links darunter.
     @ViewBuilder
     private var bottom: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !isLarge { finePrint.padding(.bottom, 12) }
-            buyButton
-            if !isLarge {
+        if !isLarge {
+            VStack(alignment: .leading, spacing: 0) {
+                finePrint.padding(.bottom, 12)
+                buyButton
                 HStack(spacing: 8) {
                     restoreLink
                     Spacer(minLength: 0)
@@ -199,11 +201,10 @@ struct LeichtPaywall: View {
                 }
                 .padding(.top, 4)
             }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 10)
+            .background(Style.page)
         }
-        .padding(.horizontal, Style.gutter)
-        .padding(.top, 10)
-        .padding(.bottom, isLarge ? 10 : 0)
-        .background(Style.page)
     }
 
     // MARK: Abos

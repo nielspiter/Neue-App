@@ -76,10 +76,10 @@
    "suggestion": "trash",
    "reason": "leere Batterien gehören in die Sammelbox",
    "worth_a_look": false,
-   "left": 37.9,
-   "top": 65.9,
-   "width": 16.1,
-   "height": 17.2,
+   "left": 37.89,
+   "top": 65.82,
+   "width": 11.33,
+   "height": 13.18,
    "cutout": "ding-batterien"
   },
   {
@@ -104,10 +104,10 @@
    "suggestion": "keep",
    "reason": "es bekommt einen Platz beim Werkzeug",
    "worth_a_look": false,
-   "left": 48.0,
-   "top": 58.0,
-   "width": 11.4,
-   "height": 10.7,
+   "left": 47.56,
+   "top": 58.01,
+   "width": 11.82,
+   "height": 10.74,
    "cutout": "ding-klebeband"
   },
   {
@@ -118,10 +118,10 @@
    "suggestion": "trash",
    "reason": "eingetrocknete Stifte brauchst du nicht",
    "worth_a_look": false,
-   "left": 22.9,
-   "top": 67.0,
-   "width": 22.6,
-   "height": 25.4,
+   "left": 22.85,
+   "top": 66.8,
+   "width": 21.78,
+   "height": 25.59,
    "cutout": "ding-stifte"
   },
   {

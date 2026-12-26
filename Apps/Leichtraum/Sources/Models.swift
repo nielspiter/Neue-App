@@ -102,17 +102,23 @@ struct Zone: Codable, Equatable, Hashable {
     var note: String
     /// Wo die Zone im Foto liegt. `nil` bei älteren Räumen und wenn die KI den Ort nicht kennt.
     var box: PhotoBox?
+    /// Nur in den Beispielen: Umriss entlang der Gegenstände, je Punkt [x, y] in Prozent. Ohne ihn gilt `box`.
+    var outline: [[Double]]?
+    /// Nur in den Beispielen: Platz des Schilds [x, y] in Prozent. Ohne ihn oben links an der Zone.
+    var label: [Double]?
 
-    enum CodingKeys: String, CodingKey { case name, note }
+    enum CodingKeys: String, CodingKey { case name, note, outline, label }
 
-    init(name: String, note: String = "", box: PhotoBox? = nil) {
-        self.name = name; self.note = note; self.box = box
+    init(name: String, note: String = "", box: PhotoBox? = nil, outline: [[Double]]? = nil) {
+        self.name = name; self.note = note; self.box = box; self.outline = outline
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        outline = Self.clean(try? c.decodeIfPresent([[Double]].self, forKey: .outline))
+        label = (try? c.decodeIfPresent([Double].self, forKey: .label)).flatMap { $0.count == 2 ? $0 : nil }
         box = try? PhotoBox(from: decoder)
     }
 
@@ -120,7 +126,15 @@ struct Zone: Codable, Equatable, Hashable {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
         try c.encode(note, forKey: .note)
+        try c.encodeIfPresent(outline, forKey: .outline)
+        try c.encodeIfPresent(label, forKey: .label)
         try box?.encode(to: encoder)
+    }
+
+    /// Ein Umriss braucht mindestens drei Punkte aus je zwei Zahlen.
+    private static func clean(_ points: [[Double]]?) -> [[Double]]? {
+        guard let points, points.count >= 3, points.allSatisfy({ $0.count == 2 }) else { return nil }
+        return points
     }
 }
 
@@ -159,6 +173,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     /// Wo das Ding im Foto liegt (`nil`, wenn unbekannt).
     var box: PhotoBox?
     /// Nur in den Beispielen: Name des mitgelieferten Freistellers. Er füllt `box` genau aus.
+    /// Leer heißt: Vom Ding ist zu wenig zu sehen, es bleibt beim rechteckigen Ausschnitt.
     var cutout: String?
 
     var id: String { name + "|" + zone }
@@ -314,6 +329,21 @@ final class Space {
     /// Geschaffte Zonen: Sie verschwinden aus dem Foto.
     var goneZones: Set<String> { Tally.goneZones(zones: zones, tasks: tasks) }
 
+    /// Geschaffte Zonen, die sich im Foto abdecken lassen. Leer, wenn die Lage unbekannt oder unklar ist.
+    var goneAreas: [Zone] {
+        guard ZoneLayout.of(zones) != .whole else { return [] }
+        let gone = goneZones
+        return zones.filter { gone.contains($0.name) }
+    }
+
+    /// Nahaufnahmen je Zone, für den Fall, dass nur noch eine offen ist.
+    var closeUps: [String: PhotoBox] {
+        let things = items
+        var found: [String: PhotoBox] = [:]
+        for zone in zones { found[zone.name] = Tally.closeUp(zone, items: things) }
+        return found
+    }
+
     /// Höchstens noch so viele Minuten.
     var minutesLeft: Int { tasks.filter { !$0.isDone }.reduce(0) { $0 + $1.minutesMax } }
 
@@ -371,11 +401,14 @@ enum Tally {
         })
     }
 
-    /// Nahaufnahme einer Zone: so breit wie die Dinge, die dort noch liegen, so hoch wie die Zone.
+    /// Nahaufnahme einer Zone: Eine schmale Zone ist selbst der Ausschnitt. Ein Streifen über das ganze Foto wird so breit
+    /// wie die Dinge, die dort noch liegen, und bleibt so hoch wie die Zone.
     /// `nil`, wenn die Lage fehlt oder die Dinge fast über die ganze Breite verteilt sind.
     static func closeUp(_ zone: Zone, items: [PlanItem]) -> PhotoBox? {
+        guard let area = zone.box else { return nil }
+        if area.width <= 0.7 { return area }
         let boxes = items.filter { $0.zone == zone.name && !$0.isGone }.compactMap(\.box)
-        guard let area = zone.box, let left = boxes.map(\.left).min(), let right = boxes.map(\.right).max(), right - left <= 0.7 else { return nil }
+        guard let left = boxes.map(\.left).min(), let right = boxes.map(\.right).max(), right - left <= 0.7 else { return nil }
         return PhotoBox(left: left, top: area.top, width: right - left, height: area.height)
     }
 

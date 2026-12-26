@@ -3,18 +3,21 @@
 **Leitidee:** Was geschafft ist, verschwindet. Das Foto des Raums ist der Fortschritt: Erledigte Fächer fehlen darin, übrig bleibt nur, was
 noch zu tun ist. Darum braucht die App keinen Ring, keinen Balken und keine Prozentzahl.
 
-**Bild:** Das eigene Foto läuft über die volle Breite, ohne Rahmen und ohne runde Ecken. Eine geschaffte Zone verblasst, an ihrer Stelle bleibt
-ein leeres Fach: helle Fläche, Haken, Name und „wieder Platz“. Leer heißt Erfolg, nie Lücke. Kennt die App die Lage nicht, bleibt das ganze Foto stehen.
+**Bild:** Das eigene Foto läuft über die volle Breite, ohne Rahmen und ohne runde Ecken. Zonen folgen den Gegenständen: das Regal als Spalte,
+der Stuhl, der Boden. Eine geschaffte Zone verblasst, an ihrer Stelle bleibt eine leere Fläche mit Haken und Name. Kennt die KI nur
+Streifen oder Rechtecke, sind es Streifen oder Rechtecke. Leer heißt Erfolg, nie Lücke. Kennt die App die Lage nicht, bleibt das ganze Foto stehen.
 
 **Dinge** sind entlang ihrer Kontur aus demselben Foto gelöst und liegen frei auf der Seite: auf „Losgelassen“ (drei je Reihe), bei „Noch offen“ und im
 Ablauf. Beim Entscheiden bleibt das Ding im Foto, alles daneben ist aufgehellt. Findet das iPhone keine saubere Kontur, bleibt es ein scharfer Ausschnitt.
 
-**Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß.
+**Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß, die geschafften stehen als leere Fächer darüber und bleiben auch im Ausschnitt leer.
 
 **Blasse Fächer** zeigen, was kommt: auf leeren Seiten und auf „Ich“. Jedes trägt eine Angabe, keins ist Schmuck; der Haken steht
 nur an Erledigtem.
 
 **Runde Knöpfe** sind überall gleich: 44 Punkt, flach, grau, ohne Rand. Unterseiten haben darum einen eigenen Kopf.
+
+**Fragen** am Anfang sind große Textzeilen mit Haarlinien, ohne Kästen und ohne Zeichen.
 
 **Farbe:** Weiß und Tinte (`#14151A`, dunkel `#0D0E12` und `#F3F4F7`). Zitronengelb `#F6EE2B` gibt es nur für den einen Hauptknopf je Seite,
 für Schild Nummer 1 im Plan und beim Entscheiden für den Vorschlag, solange nichts gewählt ist. Nie gelbe Schrift, nie gelbe Zierde. Die Farbe im Bild kommt vom Foto.

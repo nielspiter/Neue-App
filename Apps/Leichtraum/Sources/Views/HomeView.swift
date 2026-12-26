@@ -116,14 +116,9 @@ struct HomeView: View {
         let isKnown = shownSpace == space.persistentModelID
         return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones,
                          gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [], gap: 2,
-                         closeUps: closeUps(space))
-    }
-
-    private func closeUps(_ space: Space) -> [String: PhotoBox] {
-        let items = space.items
-        var found: [String: PhotoBox] = [:]
-        for zone in space.zones { found[zone.name] = Tally.closeUp(zone, items: items) }
-        return found
+                         closeUps: space.closeUps)
+            // Auch die leeren Flächen öffnen den Raum.
+            .contentShape(Rectangle())
     }
 
     private struct Progress: Equatable {

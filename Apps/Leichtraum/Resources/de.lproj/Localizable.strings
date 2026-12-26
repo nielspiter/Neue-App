@@ -12,6 +12,11 @@
 "time.single" = "%d Min.";
 "photo.a11y.done" = "Geschafft: %@";
 "photo.a11y.open" = "Offen: %@";
+"place.top" = "oben";
+"place.middle" = "in der Mitte";
+"place.bottom" = "unten";
+"place.left" = "links";
+"place.right" = "rechts";
 "free.none" = "keine Fotos mehr gratis";
 "free.one" = "noch 1 Foto gratis";
 "free.many" = "noch %d Fotos gratis";

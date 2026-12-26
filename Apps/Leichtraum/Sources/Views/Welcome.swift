@@ -13,10 +13,8 @@ struct WelcomePage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let image = Demo.image(.cornerBefore) {
-                    VStack(spacing: 0) {
-                        PhotoSlice(image: image, top: 0, height: 0.625)
-                        PhotoSlice(image: image, top: 0.625, height: 0.375).opacity(floor)
-                    }
+                    PhotoSlice(image: image)
+                        .overlay { if let zone = Demo.floor { ZoneVeil(image: image, zone: zone, color: Style.page).opacity(1 - floor) } }
                     .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("welcome.photo.a11y"))
@@ -35,7 +33,7 @@ struct WelcomePage: View {
             Button(CoreText.current("common.continue"), action: onNext).buttonStyle(.yellow)
         }
         .onAppear {
-            if reduceMotion { floor = 0.2 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { floor = 0.2 } }
+            if reduceMotion { floor = 0.08 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { floor = 0.08 } }
         }
     }
 }
@@ -55,7 +53,7 @@ struct PlanIntroView: View {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
                 Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
-                step(T("intro.s1"), T("intro.s1.d")) { slice(height: 1) }
+                step(T("intro.s1"), T("intro.s1.d")) { slice }
                 step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.carton, side: 72, cutout: UIImage(named: "ding-karton")) }
                 step(T("intro.s3", minutes), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72) }
                 step(T("intro.s4"), T("intro.s4.d")) { doneCorner }
@@ -85,19 +83,17 @@ struct PlanIntroView: View {
 
     private var photo: UIImage? { Demo.image(.cornerBefore) }
 
-    @ViewBuilder
-    private func slice(height: Double) -> some View {
-        if let photo { PhotoSlice(image: photo, height: height).frame(width: 72) }
+    @ViewBuilder private var slice: some View {
+        if let photo { PhotoSlice(image: photo).frame(width: 72) }
     }
 
-    /// Dieselbe Ecke, der Boden ist schon ein leeres Fach.
+    /// Dieselbe Ecke, der Boden ist schon leer.
     private var doneCorner: some View {
-        VStack(spacing: 1) {
-            slice(height: 0.625)
-            Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Style.ink)
-                .frame(width: 72, height: 33)
-                .background(Style.soft)
-        }
+        slice
+            .overlay { if let photo, let zone = Demo.floor { ZoneVeil(image: photo, zone: zone, color: Style.soft) } }
+            .overlay(alignment: .bottom) {
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Style.ink).padding(.bottom, 9)
+            }
     }
 
     private func step<Picture: View>(_ title: String, _ detail: String, @ViewBuilder picture: () -> Picture) -> some View {

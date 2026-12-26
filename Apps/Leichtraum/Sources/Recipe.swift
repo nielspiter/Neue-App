@@ -139,19 +139,19 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice([
-                    OnboardingOption("space", title: T("q.goal.space"), systemImage: "arrow.up.left.and.arrow.down.right"),
-                    OnboardingOption("calm", title: T("q.goal.calm"), systemImage: "leaf.fill"),
-                    OnboardingOption("moving", title: T("q.goal.moving"), systemImage: "box.truck.fill"),
-                    OnboardingOption("time", title: T("q.goal.time"), systemImage: "clock.fill"),
-                    OnboardingOption("guests", title: T("q.goal.guests"), systemImage: "person.2.wave.2.fill")
+                    OnboardingOption("space", title: T("q.goal.space")),
+                    OnboardingOption("calm", title: T("q.goal.calm")),
+                    OnboardingOption("moving", title: T("q.goal.moving")),
+                    OnboardingOption("time", title: T("q.goal.time")),
+                    OnboardingOption("guests", title: T("q.goal.guests"))
                 ])
             ),
             OnboardingQuestion(
                 id: "minutes", title: T("q.minutes.title"), subtitle: T("q.minutes.sub"),
                 kind: .choice([
-                    OnboardingOption("5", title: T("q.minutes.5"), subtitle: T("q.minutes.5.sub"), systemImage: "hare.fill"),
-                    OnboardingOption("15", title: T("q.minutes.15"), subtitle: T("q.minutes.15.sub"), systemImage: "timer"),
-                    OnboardingOption("60", title: T("q.minutes.60"), subtitle: T("q.minutes.60.sub"), systemImage: "tortoise.fill")
+                    OnboardingOption("5", title: T("q.minutes.5"), subtitle: T("q.minutes.5.sub")),
+                    OnboardingOption("15", title: T("q.minutes.15"), subtitle: T("q.minutes.15.sub")),
+                    OnboardingOption("60", title: T("q.minutes.60"), subtitle: T("q.minutes.60.sub"))
                 ])
             )
         ]

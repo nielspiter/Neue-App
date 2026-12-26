@@ -19,11 +19,17 @@ struct LeichtraumApp: App {
             Group {
                 if stage == 0 && !welcomed {
                     WelcomePage { withAnimation(.easeInOut) { welcomed = true } }
+                } else if stage == 0 {
+                    QuestionsPage(questions: AppRecipe.questions) { answers in
+                        OnboardingStore.save(answers)
+                        // Eine neue Antwort auf die Zeit-Frage gilt sofort, auch wenn vorher ein eigenes Limit gewählt war.
+                        UserDefaults.standard.set(0, forKey: AppRecipe.limitKey)
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,
                         finishTitle: T("q.finish"),
-                        // Eine neue Antwort auf die Zeit-Frage gilt sofort, auch wenn vorher ein eigenes Limit gewählt war.
                         onAnswers: { _ in UserDefaults.standard.set(0, forKey: AppRecipe.limitKey) },
                         plan: { answers, next in
                             PlanIntroView(answers: answers, onContinue: next)

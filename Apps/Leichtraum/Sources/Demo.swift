@@ -24,6 +24,9 @@ enum Demo {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
+    /// Der Boden der Zimmerecke: Er verblasst auf der ersten Seite.
+    static let floor: Zone? = plan("DemoPlan")?.zones.first
+
     static func plan(_ name: String) -> DeclutterPlan? {
         json(name).flatMap { try? JSONDecoder().decode(DeclutterPlan.self, from: $0) }
     }

@@ -12,6 +12,11 @@
 "time.single" = "%d min";
 "photo.a11y.done" = "Done: %@";
 "photo.a11y.open" = "Open: %@";
+"place.top" = "at the top";
+"place.middle" = "in the middle";
+"place.bottom" = "at the bottom";
+"place.left" = "on the left";
+"place.right" = "on the right";
 "free.none" = "no free photos left";
 "free.one" = "1 free photo left";
 "free.many" = "%d free photos left";
