@@ -40,11 +40,10 @@ struct ProfileScreen: View {
     }
 
     private var page: some View {
-        // Größte Schrift: Oben steht das Datum auf hellem Grund, dort bleibt die Uhr dunkel.
-        PhotoTopPage(isPhoto: !checks.isEmpty, hasLightClock: !typeSize.isAccessibilitySize) {
+        PhotoTopPage {
             VStack(alignment: .leading, spacing: 0) {
                 if let newest = checks.first {
-                    CheckStrip(check: newest, height: 206, note: since, label: photoCount, anchorY: 0.6, labelY: 0.6)
+                    CheckStrip(check: newest, height: 160, note: since, label: photoCount)
                 } else {
                     TitleText(T("tab.profile")).padding(.horizontal, Smile.margin).padding(.top, 14).padding(.bottom, 14)
                 }

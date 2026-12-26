@@ -201,8 +201,8 @@ struct FirstDayView: View {
     @State private var picture: SmilePicture?
 
     var body: some View {
-        PhotoTopPage(hasLightClock: true) {
-            SmileStrip(picture: picture, height: 250, label: T("sample.label"), anchorY: 0.58, labelY: 0.58)
+        PhotoTopPage {
+            SmileStrip(picture: picture, height: 200, label: T("sample.label"))
                 .onAppear { if picture == nil { picture = Sample.firstDay.picture } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("first.photo.a11y"))

@@ -7,7 +7,7 @@ struct WelcomeView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        PhotoTopPage {
+        PhotoTopPage(isBehindClock: true) {
             SamplePair(top: .welcomeWindow, bottom: .welcomeLamp, topLabel: T("welcome.window"), bottomLabel: T("welcome.lamp"),
                        topHeight: 266, bottomHeight: 218, topAnchor: 0.6)
         } content: {

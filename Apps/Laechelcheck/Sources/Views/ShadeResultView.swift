@@ -63,7 +63,7 @@ struct ShadeResultView: View {
     }
 
     var body: some View {
-        PhotoTopPage(isPhoto: false) {
+        PhotoTopPage {
             VStack(alignment: .leading, spacing: 16) {
                 headline
                 photos

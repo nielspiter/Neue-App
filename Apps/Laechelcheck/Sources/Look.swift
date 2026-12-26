@@ -215,27 +215,22 @@ struct StatusCover: View {
     }
 }
 
-/// Seite, die mit einem Foto bis unter die Statusleiste beginnt. Im Dunkeln beginnt das Foto darunter, sonst stünde die
-/// helle Uhr auf dem weißen Blatt.
+/// Seite, die mit einem Foto beginnt. Es steht unter der Statusleiste, damit die Uhr lesbar und das Blatt weiß bleibt.
+/// Nur der Einstieg reicht im Hellen bis hinter die Uhr.
 struct PhotoTopPage<Photo: View, Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     @State private var isCovered = false
-    let isPhoto: Bool
-    let hasLightClock: Bool
+    let isBehindClock: Bool
     let photo: Photo
     let content: Content
 
-    /// `isPhoto`: `false` = oben steht Text statt eines Fotos, die Seite beginnt dann unter der Statusleiste.
-    /// `hasLightClock`: helle Uhr auf dunklem Foto, bis das Foto weggerollt ist.
-    init(isPhoto: Bool = true, hasLightClock: Bool = false, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
-        self.isPhoto = isPhoto
-        self.hasLightClock = hasLightClock
+    init(isBehindClock: Bool = false, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
+        self.isBehindClock = isBehindClock
         self.photo = photo()
         self.content = content()
     }
 
-    private var bleeds: Bool { scheme == .light && isPhoto }
-    private var showsLightClock: Bool { bleeds && hasLightClock && !isCovered }
+    private var bleeds: Bool { scheme == .light && isBehindClock }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -252,10 +247,9 @@ struct PhotoTopPage<Photo: View, Content: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .ignoresSafeArea(edges: bleeds ? .top : [])
             .sharpTopEdge()
-            if isCovered || !bleeds { StatusCover() } else if hasLightClock { StatusShade() }
+            if isCovered || !bleeds { StatusCover() }
         }
         .onPreferenceChange(PhotoBottomKey.self) { isCovered = $0 < 70 }
-        .lightStatusClock(showsLightClock)
         .background(Smile.page.ignoresSafeArea())
     }
 }
