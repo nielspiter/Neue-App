@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF oder Bild aus Dateien";
 "capture.manual" = "Von Hand eingeben";
 "capture.reading" = "Dokument wird gelesen …";
-"capture.failed" = "Das Foto war nicht gut lesbar. Bitte schärfer aufnehmen oder von Hand eingeben.";
 "capture.tip3" = "Für Abrechnungen in deutscher Sprache. Gelesen wird auf diesem iPhone. Gespeichert werden nur die Zeilen mit Ihren Zahlen, nicht Name, Adresse oder IBAN.";
 "capture.discard" = "Verwerfen";
 "field.kind" = "Buchung";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Nicht speichern";
 "capture.duplicate.text" = "Eine Buchung mit demselben Wertpapier, Tag, Betrag und derselben Stückzahl ist schon gespeichert.";
 "capture.duplicate.title" = "Schon erfasst?";
-"capture.foreign.converted" = "Beleg in %1$@. Umgerechnet: 1 %1$@ = %2$@ %3$@ laut Beleg.";
 "capture.foreign.missing" = "Beleg in %1$@ ohne Umrechnungskurs. Bitte die Beträge in %2$@ eintragen.";
 "capture.statement" = "Das ist ein Depotauszug mit mehreren Wertpapieren. Belego liest einzelne Abrechnungen und Gutschriften; bitte erfassen Sie diese oder geben Sie den Bestand von Hand ein.";
 "capture.multiple" = "Hier stehen mehrere Belege auf einer Seite. Bitte nehmen Sie jeden einzeln auf.";
@@ -382,8 +380,7 @@
 "field.taxes.credit" = "Steuergutschrift";
 "open.date" = "Datum wählen";
 "open.pick" = "wählen";
-"open.price" = "Kurs eintragen";
-"open.enter" = "eintragen";
+"open.enter" = "Eintragen";
 "open.none.fees" = "Keine Gebühren";
 "open.none.taxes" = "Keine Steuern";
 "open.optional" = "optional";
@@ -392,6 +389,23 @@
 "open.norate" = "Kein Umrechnungskurs auf dem Beleg";
 "open.take" = "%@ übernehmen";
 "open.today" = "Heute: %@";
+"open.missing" = "fehlt";
+"open.other" = "Anders eintragen";
+"open.change" = "Ändern";
+"open.refund" = "Erstattung eintragen";
+"open.unproven" = "Nicht sicher gelesen";
+"open.taxletter" = "Die Summe ist vor Steuern. Die Steuer steht auf der Steuermitteilung.";
+"open.beforetax" = "Die Summe auf diesem Beleg ist vor Steuern.";
+"open.left" = "Noch offen: %@.";
+"check.date.hint" = "Gelesen: %1$@. Nicht sicher als „%2$@“.";
+"check.sum.two" = "Mit Gebühren und Steuern ergibt das %1$@. Die beiden Gutschriften auf dem Beleg ergeben zusammen %2$@. Bitte prüfen.";
+"capture.foreign.rate" = "Beleg in %1$@. Umrechnung laut Beleg: %2$@.";
+"capture.foreign.unsure" = "Beleg in %1$@. Der Umrechnungskurs ist nicht sicher gelesen. Bitte die Beträge in %2$@ eintragen.";
+"capture.collective" = "Hier stehen mehrere Käufe auf einem Beleg. Belego liest je Beleg nur eine Buchung; bitte geben Sie diese von Hand ein.";
+"capture.unread.title" = "Das konnte Belego nicht lesen";
+"capture.unread.photo" = "Beleg flach hinlegen und näher herangehen.";
+"capture.unread.file" = "Gelesen werden Abrechnungen in deutscher Sprache.";
+"capture.again" = "Noch einmal fotografieren";
 "input.which" = "Welche Zahl ist gemeint?";
 "input.unreadable" = "Nicht lesbar. Es gilt weiter %@.";
 "receipt.title" = "Ihr Beleg";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Zahltag";
 "check.math.entered" = "Stück × Kurs = %@, eingetragen sind %@.";
 "check.sum.off" = "Mit Gebühren und Steuern ergibt das %1$@, der Beleg nennt %2$@. Bitte prüfen.";
-"check.date.other" = "Das ist die Valuta oder ein anderer Tag. Bitte prüfen.";
 "position.paid.sum" = "bezahlt, mit %@ Gebühren";
 "position.paid.only" = "bezahlt";
 "depot.order.of" = "%1$@ von %2$@";

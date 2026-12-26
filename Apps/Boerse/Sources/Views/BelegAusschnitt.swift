@@ -84,6 +84,28 @@ struct Ausschnittlage: Equatable {
 }
 
 extension Ausschnittlage {
+    /// So stark liegt Weiß über den Zeilen neben der markierten: Ihre Schrift bleibt mit über 4,5 : 1 gut lesbar.
+    static let schleier = 0.36
+
+    /// Dieselbe Lage in einem Fenster, das nur so hoch ist wie die ganz sichtbaren Zeilen: über der ersten und unter der letzten gleich viel
+    /// Rand, nie ein leerer Streifen. `alle`: jede Zeile der Seite in ihren Pixeln, `hoehe`: höchstens so hoch.
+    func gestutzt(alle: [CGRect], bild: CGSize, hoehe: CGFloat, luft: CGFloat = 12) -> (lage: Ausschnittlage, hoehe: CGFloat) {
+        guard bild.width > 0, seite.width > 0 else { return (self, hoehe) }
+        let faktor = seite.width / bild.width
+        let ganz = alle.map { (oben: seite.minY + $0.minY * faktor, unten: seite.minY + $0.maxY * faktor) }.filter { $0.oben >= oben - 0.5 && $0.unten <= unten + 0.5 }
+        let erste = ganz.map(\.oben).min() ?? alleMarker.map(\.minY).min(), letzte = ganz.map(\.unten).max() ?? alleMarker.map(\.maxY).max()
+        guard let erste, let letzte, letzte > erste else { return (self, hoehe) }
+        let neu = min(hoehe, letzte - erste + 2 * luft), versatz = (neu - (letzte - erste)) / 2 - erste
+        var lage = self
+        lage.seite.origin.y += versatz
+        lage.marker?.origin.y += versatz
+        for i in lage.weitere.indices { lage.weitere[i].origin.y += versatz }
+        // Ein Hauch über die Schrift hinaus, damit Unterlängen und Marker ganz sind.
+        lage.oben = max(0, erste + versatz - 4)
+        lage.unten = min(neu, letzte + versatz + 4)
+        return (lage, neu)
+    }
+
     /// Maßstab und linker Rand der Seite, bei denen der Text links und rechts genau so weit vom Rand steht wie im Blatt; `nil`, wenn das nicht geht.
     static func fluchtend(_ seite: CGSize, text: CGRect, zeile: CGRect?, breite: CGFloat) -> (faktor: CGFloat, x: CGFloat)? {
         guard text.width > 0 else { return nil }
@@ -102,6 +124,12 @@ enum Prueflage {
     static let aussen: CGFloat = 16, innen: CGFloat = 6
     /// Vom Rand eines Blatts bis zum Text, im Beleg und im Blatt darunter gleich.
     static let textrand: CGFloat = 17
+
+    /// Die senkrechte Strecke des Bands neben dem Blatt. Bei größter Schrift brauchen die Blätter die ganze Breite: Dann läuft es schmaler im
+    /// Seitenrand.
+    static func strecke(rand: CGFloat, gross: Bool) -> (innen: CGFloat, aussen: CGFloat) {
+        gross ? (rand + 4, rand + 16) : (rand + platz - breite, rand + platz)
+    }
 }
 
 /// Oberer Teil des Bands: vom Rand des Belegs nach rechts und außen hinunter bis zum Ende des Belegs. Mehrere markierte Zeilen verlassen das
@@ -113,6 +141,7 @@ struct BandAbgang: Shape {
     /// Rechter Rand des Fensters und unteres Ende.
     let rand: CGFloat
     let ende: CGFloat
+    var gross = false
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(zeile.origin.y, zeile.size.height) }
@@ -123,7 +152,7 @@ struct BandAbgang: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let aussen = rand + Prueflage.platz, innen = aussen - Prueflage.breite, start = rand - 1
+        let (innen, aussen) = Prueflage.strecke(rand: rand, gross: gross), start = rand - 1
         let unten = weitere.map(\.maxY).reduce(zeile.maxY, max)
         var p = Path()
         p.move(to: CGPoint(x: start, y: zeile.minY))
@@ -144,6 +173,7 @@ struct BandAnkunft: Shape {
     var zeile: CGRect
     /// Rechter Rand des Blatts.
     let rand: CGFloat
+    var gross = false
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(zeile.origin.y, zeile.size.height) }
@@ -154,7 +184,7 @@ struct BandAnkunft: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let aussen = rand + Prueflage.platz, innen = aussen - Prueflage.breite, oben: CGFloat = -10
+        let (innen, aussen) = Prueflage.strecke(rand: rand, gross: gross), oben: CGFloat = -10
         var p = Path()
         p.move(to: CGPoint(x: innen, y: oben))
         p.addLine(to: CGPoint(x: aussen, y: oben))
@@ -173,13 +203,18 @@ struct BandAnkunft: Shape {
 struct BelegAusschnitt: View {
     let entwurf: Entwurf
     let feld: PruefFeld
+    /// Höchstens so hoch; sonst so hoch wie die Zeilen, die ganz hineinpassen.
     var hoehe: CGFloat = 95
     /// Das Band zum Feld; ohne steht nur der Marker auf dem Beleg.
     var mitBand = false
     /// Größte Schrift: volle Breite und so vergrößert, dass der Text auf dem Bild mindestens 17 Punkt hoch ist.
     var gross = false
     @State private var ganz = false
+    /// Gemessene Breite; bis dahin die, die sich aus dem iPhone ergibt.
+    @State private var gemessen: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var ruhig
+
+    private var breite: CGFloat { gemessen ?? Geraet.breite - 2 * stil.rand - (mitBand && !gross ? Prueflage.platz : 0) }
 
     var body: some View {
         let band = entwurf.bandStellen(feld)
@@ -204,7 +239,7 @@ struct BelegAusschnitt: View {
     }
 
     private func vorgelesen(_ stellen: [DokumentLeser.GeleseneZeile]) -> String {
-        if entwurf.istLeer(feld), entwurf.offenePruefung.contains(feld) { return entwurf.titel(feld) + ": " + T("open.unread") }
+        if stellen.isEmpty, entwurf.istLeer(feld), entwurf.offenePruefung.contains(feld) { return entwurf.titel(feld) + ": " + T("open.unread") }
         return stellen.isEmpty ? T("receipt.title") : T("confirm.original") + " " + stellen.map(\.text).joined(separator: ", ")
     }
 
@@ -214,20 +249,21 @@ struct BelegAusschnitt: View {
         let text = pixel(entwurf.belegBereich(seite: nummer))
         let alle = entwurf.zeilen.filter { $0.seite == nummer }.map { pixel($0.rahmen) }
         let zeilen = stellen.map { pixel($0.rahmen) }
-        return GeometryReader { geo in
-            let lage = Ausschnittlage.rechne(seite: bild.size, text: text, zeile: zeilen.first, weitere: Array(zeilen.dropFirst()), alle: alle, fenster: geo.size,
-                                             mitte: gesucht.map { pixel($0.rahmen) }, mindestens: gross ? 20.5 : 0, bisRand: mitBand)
-            ZStack(alignment: .topLeading) {
-                if mitBand, let erste = lage.alleMarker.first {
-                    BandAbgang(zeile: erste, weitere: Array(lage.alleMarker.dropFirst()), rand: geo.size.width, ende: geo.size.height + 12)
-                        .fill(stil.markeBand)
-                }
-                papier(bild, lage: lage, groesse: geo.size)
+        let voll = Ausschnittlage.rechne(seite: bild.size, text: text, zeile: zeilen.first, weitere: Array(zeilen.dropFirst()), alle: alle,
+                                         fenster: CGSize(width: breite, height: hoehe), mitte: gesucht.map { pixel($0.rahmen) }, mindestens: gross ? 20.5 : 0, bisRand: mitBand)
+        let passend = voll.gestutzt(alle: alle, bild: bild.size, hoehe: hoehe)
+        let groesse = CGSize(width: breite, height: passend.hoehe)
+        return ZStack(alignment: .topLeading) {
+            if mitBand, let erste = passend.lage.alleMarker.first {
+                BandAbgang(zeile: erste, weitere: Array(passend.lage.alleMarker.dropFirst()), rand: groesse.width, ende: groesse.height + 12, gross: gross)
+                    .fill(stil.markeBand)
             }
-            // Nur der Wechsel des Felds bewegt sich. Beim Öffnen misst iOS zuerst eine winzige Fläche; dieser Sprung darf nicht mitlaufen.
-            .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: feld)
+            papier(bild, lage: passend.lage, groesse: groesse)
         }
-        .frame(height: hoehe)
+        .frame(maxWidth: .infinity, minHeight: groesse.height, maxHeight: groesse.height, alignment: .topLeading)
+        // Nur der Wechsel des Felds bewegt sich.
+        .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: feld)
+        .background { GeometryReader { geo in Color.clear.onChange(of: geo.size.width, initial: true) { _, neu in if neu > 0 { gemessen = neu } } } }
         .contentShape(Rectangle())
     }
 
@@ -243,9 +279,9 @@ struct BelegAusschnitt: View {
                     .offset(x: m.minX, y: m.minY)
                     .blendMode(.multiply)
             }
-            // Die Zeilen ringsum bleiben nur als Anhalt stehen: Gelesen wird die markierte, die übrigen Zahlen stehen im Blatt darunter.
+            // Die Zeilen ringsum treten etwas zurück, bleiben aber zum Vergleichen gut lesbar.
             ForEach(Array(lage.ringsum(hoehe: groesse.height).enumerated()), id: \.offset) { _, r in
-                Rectangle().fill(Color.white.opacity(0.55)).frame(width: groesse.width, height: r.upperBound - r.lowerBound).offset(y: r.lowerBound)
+                Rectangle().fill(Color.white.opacity(Ausschnittlage.schleier)).frame(width: groesse.width, height: r.upperBound - r.lowerBound).offset(y: r.lowerBound)
             }
         }
         .frame(width: groesse.width, height: groesse.height, alignment: .topLeading)

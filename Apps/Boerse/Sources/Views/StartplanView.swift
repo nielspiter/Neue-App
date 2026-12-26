@@ -56,6 +56,16 @@ struct Belegband: Shape {
     var links = 11.0, linksUnten = 11.0
     var aussen = 16.0, innen = 6.0
 
+    /// So breit muss der Pinsel sein, der es aufdeckt.
+    var breite: CGFloat { CGFloat(max(30, oben.1 - oben.0 + 6, unten.1 - unten.0 + 6)) }
+
+    /// Das schmale Band im Seitenrand: 12 breit, 4 neben den Blättern, deren rechte Kante bei `rand` liegt. Es überdeckt nie Text.
+    static func imRand(von zeile: CGRect, nach ziel: CGRect, rand: CGFloat) -> Belegband {
+        let rechts = Double(rand) + 16
+        return Belegband(oben: (Double(zeile.minY), Double(zeile.maxY)), senkrecht: (rechts - 12, rechts), unten: (Double(ziel.minY), Double(ziel.maxY)),
+                         links: Double(zeile.minX), linksUnten: Double(ziel.minX), aussen: 12, innen: 4)
+    }
+
     func path(in rect: CGRect) -> Path {
         let (o1, o2) = oben, (s1, s2) = senkrecht, (u1, u2) = unten
         let neigung = Double(Markerstrich.neigung)
@@ -84,6 +94,30 @@ struct BandWeg: Shape {
         var p = Path()
         p.addLines([punkt(band.links - 6, oben), punkt(x, oben), punkt(x, unten), punkt(band.linksUnten - 6, unten)])
         return p
+    }
+}
+
+/// Blätter und das Band zwischen ihnen, von hinten nach vorn: Flächen, Band, Ränder. Der Text liegt darüber.
+struct Blattband: View {
+    let blaetter: [CGRect]
+    let band: Belegband?
+    /// Wie weit das Band gezogen ist (0 bis 1).
+    var gezogen: CGFloat = 1
+
+    var body: some View {
+        let form = RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
+                form.fill(stil.papier).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+            }
+            if let band {
+                band.fill(stil.markeBand)
+                    .mask { BandWeg(band: band).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: band.breite, lineJoin: .miter)) }
+            }
+            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
+                form.strokeBorder(stil.papierRand, lineWidth: 1).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+            }
+        }
     }
 }
 
@@ -170,20 +204,36 @@ struct BelegWirdDepot: View {
         .dynamicTypeSize(.large)
     }
 
-    /// Bei sehr großer Schrift kein Band, sondern der Marker auf beiden Stellen.
+    /// Bei sehr großer Schrift nur zwei Zeilen; das Band läuft schmal im Seitenrand.
     private var gross: some View {
         VStack(alignment: .leading, spacing: 0) {
             BeispielWort().nebenbei().padding(.bottom, 4)
-            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true).padding(.vertical, 8).papier()
+            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true, ohneMarke: true)
+                .anchorPreference(key: Musteranker.self, value: .bounds) { [.zeile: $0] }
+                .padding(.vertical, 8)
+                .transformAnchorPreference(key: Musteranker.self, value: .bounds) { $0[.beleg] = $1 }
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("plan.depot")).font(stil.zeile).foregroundStyle(stil.gedaempft)
-                Text(Beispielbeleg.kurswert.geldImmer).font(stil.depotwert).foregroundStyle(stil.tinte).lineLimit(1).minimumScaleFactor(0.4).markerStreifen()
+                Text(Beispielbeleg.kurswert.geldImmer).font(stil.depotwert).foregroundStyle(stil.tinte).lineLimit(1).minimumScaleFactor(0.4)
+                    .anchorPreference(key: Musteranker.self, value: .bounds) { [.zahl: $0] }
             }
             .padding(17)
-            .papier()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .transformAnchorPreference(key: Musteranker.self, value: .bounds) { $0[.depot] = $1 }
             .padding(.top, 24)
         }
         .nebenbei()
+        .backgroundPreferenceValue(Musteranker.self) { anker in
+            GeometryReader { geo in
+                if let beleg = anker[.beleg], let zeile = anker[.zeile], let depot = anker[.depot], let zahl = anker[.zahl] {
+                    let z = geo[zahl]
+                    // Die Zeile bringt seitlich 17 und oben und unten 9 Luft mit.
+                    let band = Belegband.imRand(von: geo[zeile].insetBy(dx: 11, dy: 6), nach: Markerlage.rahmen(zeile: z.height, breite: z.width).offsetBy(dx: z.minX, dy: z.minY),
+                                                rand: geo[depot].maxX)
+                    Blattband(blaetter: [geo[beleg], geo[depot]], band: band, gezogen: gezogen)
+                }
+            }
+        }
     }
 
     private func flaeche(_ hoehe: CGFloat) -> some View {
@@ -220,7 +270,7 @@ struct BelegWirdDepot: View {
 }
 
 /// Lage von Beleg, erklärter Zeile und Frage.
-private enum Musterstelle: Hashable { case beleg, zeile, frage }
+private enum Musterstelle: Hashable { case beleg, zeile, frage, depot, zahl }
 
 private struct Musteranker: PreferenceKey {
     static let defaultValue: [Musterstelle: Anchor<CGRect>] = [:]
@@ -247,7 +297,7 @@ struct MusterBeleg: View {
 }
 
 /// Ein Beleg und die Frage zu seiner markierten Zeile, verbunden durch das Band: der Beispielbeleg auf der Begrüßung, der eigene in „Wissen“.
-/// Ab den Bedienungshilfen-Größen stehen nur zwei Zeilen da, mit dem gewöhnlichen Marker: So bleibt die Frage ohne Rollen zu sehen.
+/// Ab den Bedienungshilfen-Größen stehen nur zwei Zeilen da, und das Band läuft schmal im Seitenrand: So bleibt die Frage ohne Rollen zu sehen.
 struct BelegFrage: View {
     let zeilen: [Herkunft.Zeile]
     let markiert: Int
@@ -281,7 +331,8 @@ struct BelegFrage: View {
         .backgroundPreferenceValue(Musteranker.self) { anker in
             GeometryReader { geo in
                 if let beleg = anker[.beleg], let zeile = anker[.zeile], let frage = anker[.frage] {
-                    MusterBand(beleg: geo[beleg], zeile: geo[zeile], frage: geo[frage], rand: geo.size.width, gezogen: gezogen)
+                    MusterBand(beleg: geo[beleg], zeile: geo[zeile], frage: geo[frage], rand: geo.size.width, imRand: gross, gezogen: gezogen)
+                        .nebenbei()
                 }
             }
             .accessibilityHidden(true)
@@ -323,11 +374,17 @@ struct BelegFrage: View {
         VStack(alignment: .leading, spacing: -6) {
             if beispiel { BeispielWort().padding(.horizontal, 17).padding(.top, 8) }
             ForEach(Array(zeilen.enumerated()).filter { $0.offset == markiert || $0.offset == markiert - 1 }, id: \.offset) { i, zeile in
-                PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: i == markiert, blass: i != markiert)
+                if i == markiert {
+                    PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: true, ohneMarke: true)
+                        .anchorPreference(key: Musteranker.self, value: .bounds) { [.zeile: $0] }
+                } else {
+                    PapierZeile(links: zeile.links, rechts: zeile.rechts, blass: true)
+                }
             }
         }
         .padding(.vertical, 4)
-        .papier()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .transformAnchorPreference(key: Musteranker.self, value: .bounds) { $0[.beleg] = $1 }
         .nebenbei()
     }
 }
@@ -336,6 +393,8 @@ struct BelegFrage: View {
 private struct MusterBand: View {
     let beleg, zeile, frage: CGRect
     let rand: CGFloat
+    /// Größte Schrift: Beleg und Frage brauchen die ganze Breite, das Band läuft im Seitenrand.
+    let imRand: Bool
     let gezogen: CGFloat
     /// Schriftgröße der Frage: Daraus ergibt sich ihre Grundlinie.
     @ScaledMetric(relativeTo: .title2) private var schrift: CGFloat = 22
@@ -343,20 +402,15 @@ private struct MusterBand: View {
     private var band: Belegband {
         // Die Zeile bringt oben und unten 9 Luft mit, der Marker steht 3 über den Text hinaus.
         let rechts = Double(rand), grundlinie = Double(frage.maxY - schrift * 0.29)
+        if imRand {
+            let strich = CGRect(x: frage.minX - 6, y: CGFloat(grundlinie) - 10, width: frage.width + 6, height: 14)
+            return .imRand(von: zeile.insetBy(dx: 11, dy: 6), nach: strich, rand: rand)
+        }
         return Belegband(oben: (Double(zeile.minY) + 6, Double(zeile.maxY) - 6), senkrecht: (rechts - 14, rechts), unten: (grundlinie - 10, grundlinie + 4),
                          links: Double(zeile.minX) + 11, linksUnten: Double(frage.minX) - 6)
     }
 
-    var body: some View {
-        let form = RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
-        let breite = max(30, zeile.height - 6)
-        return ZStack(alignment: .topLeading) {
-            form.fill(stil.papier).frame(width: beleg.width, height: beleg.height).offset(x: beleg.minX, y: beleg.minY)
-            band.fill(stil.markeBand)
-                .mask { BandWeg(band: band).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: breite, lineJoin: .miter)) }
-            form.strokeBorder(stil.papierRand, lineWidth: 1).frame(width: beleg.width, height: beleg.height).offset(x: beleg.minX, y: beleg.minY)
-        }
-    }
+    var body: some View { Blattband(blaetter: [beleg], band: band, gezogen: gezogen) }
 }
 
 /// Noch kein Beleg: ein leeres, gestricheltes Blatt; der Marker liegt schon auf der Zeile, die gebraucht wird.

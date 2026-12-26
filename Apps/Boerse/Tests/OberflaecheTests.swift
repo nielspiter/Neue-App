@@ -152,18 +152,49 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertNil(drei.rechts)
     }
 
-    /// Das Band vom Streifen läuft 6 innerhalb des Blattrands, neben der Summe, und endet in ihrem Marker.
+    /// Das Band vom Streifen läuft im Seitenrand an Summe und Positionen vorbei und endet in der Zeile der geänderten Position.
     func testStripBandCoversNoNumber() {
-        let zeile = CGRect(x: 17, y: 14, width: 281, height: 18), zahl = CGRect(x: 17, y: 98, width: 310, height: 55.44)
-        let form = DepotView.band(zeile: zeile, zahl: zahl, rand: 353).path(in: .zero)
-        XCTAssertEqual(form.boundingRect.maxX, 347, accuracy: 0.01)
+        let zeile = CGRect(x: 17, y: 14, width: 319, height: 18), zahl = CGRect(x: 17, y: 98, width: 310, height: 55.44)
+        let position = CGRect(x: 17, y: 230, width: 319, height: 38)
+        let form = DepotView.band(zeile: zeile, position: position, zahl: zahl, rand: 353).path(in: .zero)
+        XCTAssertEqual(form.boundingRect.maxX, 369, accuracy: 0.01, "4 vor dem Rand des Bildschirms")
         XCTAssertTrue(form.contains(CGPoint(x: 100, y: 23)))
-        // Ab 127 beginnt der Marker unter der Summe, dort liegt die Farbe mit Absicht.
-        for y in stride(from: 40.0, through: 125, by: 5) {
-            XCTAssertTrue(form.contains(CGPoint(x: 340, y: y)), "\(y)")
-            XCTAssertFalse(form.contains(CGPoint(x: zahl.maxX, y: y)), "\(y): Zahl verdeckt")
+        for y in stride(from: 40.0, through: 220, by: 5) {
+            XCTAssertTrue(form.contains(CGPoint(x: 363, y: y)), "\(y)")
+            XCTAssertFalse(form.contains(CGPoint(x: 353, y: y)), "\(y): Blatt überdeckt")
         }
-        XCTAssertEqual(form.boundingRect.maxY, 98 + 44 * 0.97 + 1, accuracy: 0.05)
+        XCTAssertTrue(form.contains(CGPoint(x: 100, y: position.midY)))
+        XCTAssertEqual(form.boundingRect.maxY, position.maxY + 3, accuracy: 0.05)
+        // Belege zu verschiedenen Papieren ändern keine einzelne Zeile: Dann endet es unter der Summe.
+        let summe = DepotView.band(zeile: zeile, position: nil, zahl: zahl, rand: 353).path(in: .zero)
+        XCTAssertEqual(summe.boundingRect.maxY, 98 + 44 * 0.97 + 1, accuracy: 0.05)
+    }
+
+    /// Was der Beleg am Bestand geändert hat.
+    func testChangedPositionShowsItsSum() {
+        func b(_ art: BuchungsArt, _ stueck: Double) -> BuchungsDaten { BuchungsDaten(datum: tag(11, 18), art: art, isin: isin, stueck: stueck, kurs: 10, betrag: 10) }
+        XCTAssertEqual(DepotView.bestandsRechnung(b(.kauf, 5), danach: 85, alle: []), "80 + 5 = " + Stueckzahl.text(85))
+        XCTAssertEqual(DepotView.bestandsRechnung(b(.verkauf, 10), danach: 75, alle: []), "85 − 10 = " + Stueckzahl.text(75))
+        XCTAssertEqual(DepotView.bestandsRechnung(b(.kauf, 5), danach: 5, alle: []), Stueckzahl.text(5), "der erste Kauf")
+        XCTAssertEqual(DepotView.bestandsRechnung(b(.kauf, 0.1), danach: 0.3, alle: []), (0.2).eingabe + " + " + (0.1).eingabe + " = " + Stueckzahl.text(0.3))
+        XCTAssertNil(DepotView.bestandsRechnung(b(.kauf, 5), danach: 85, alle: [b(.kapitalmassnahme, 80)]), "nach einem Split ergibt die Rechnung nichts")
+        XCTAssertNil(DepotView.bestandsRechnung(b(.ausschuettung, 85), danach: 85, alle: []))
+        let kauf = Buchung(datum: tag(11, 18), art: .kauf, isin: isin, name: "x", stueck: 5, kurs: 10, betrag: 50, quelle: .dokument)
+        let bestand = [PositionsDaten(isin: isin, name: "x", art: .etf, stueck: 85, einstand: 1, kurs: 1, kursStand: .now)]
+        let streifen = DepotView.streifen([kauf], namen: [:], bestand: bestand)
+        XCTAssertEqual(streifen?.isin, isin)
+        XCTAssertEqual(streifen?.rechnung, "80 + 5 = " + Stueckzahl.text(85))
+        let anderes = Buchung(datum: tag(11, 18), art: .kauf, isin: "DE0007236101", name: "y", stueck: 5, kurs: 10, betrag: 50, quelle: .dokument)
+        XCTAssertNil(DepotView.streifen([kauf, anderes], namen: [:])?.isin)
+        XCTAssertEqual(DepotView.streifen([kauf, kauf], namen: [:])?.isin, isin)
+    }
+
+    /// Die große Zahl ist weg, bevor der Titel sie anschneidet.
+    func testBigNumberIsNeverCut() {
+        XCTAssertEqual(Rollraum.deckkraft(11), 1)
+        XCTAssertEqual(Rollraum.deckkraft(4), 0.5, accuracy: 0.001)
+        XCTAssertEqual(Rollraum.deckkraft(0), 0)
+        XCTAssertEqual(Rollraum.deckkraft(-30), 0)
     }
 
     func testAmountsMoveBelowTheNamesOnlyWhenNeeded() {

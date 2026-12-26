@@ -281,26 +281,84 @@ struct Marke: View {
 /// Titel einer Hauptseite, auf allen Reitern gleich hoch direkt unter der Statusleiste.
 struct SeitenKopf<Zusatz: View>: View {
     let titel: String
+    /// Die große Zahl der Seite, klein neben dem Titel, sobald sie weggerollt ist.
+    let summe: String?
     let zusatz: Zusatz
 
-    init(_ titel: String, @ViewBuilder zusatz: () -> Zusatz) {
+    init(_ titel: String, summe: String? = nil, @ViewBuilder zusatz: () -> Zusatz) {
         self.titel = titel
+        self.summe = summe
         self.zusatz = zusatz()
     }
 
     var body: some View {
-        HStack(alignment: .center) {
-            Titel(titel)
-            Spacer(minLength: 8)
-            zusatz
+        // Passt die Zahl nicht daneben (große Schrift, lange Beträge), bleibt nur der Titel.
+        ViewThatFits(in: .horizontal) {
+            if let summe { reihe(summe) }
+            reihe(nil)
         }
         .frame(minHeight: 44)
         .padding(.horizontal, stil.rand)
     }
+
+    private func reihe(_ summe: String?) -> some View {
+        HStack(alignment: .center) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Titel(titel)
+                if let summe {
+                    Text(summe).font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize()
+                        .nebenbei()
+                        .accessibilityHidden(true)
+                }
+            }
+            Spacer(minLength: 8)
+            zusatz
+        }
+    }
 }
 
-extension SeitenKopf where Zusatz == EmptyView {
-    init(_ titel: String) { self.init(titel) { EmptyView() } }
+/// Eine der vier Hauptseiten: Der Titel steht fest, der Inhalt rollt unter einer feinen Linie weg. Nichts liegt über dem Inhalt.
+struct HauptSeite<Zusatz: View, Inhalt: View>: View {
+    let titel: String
+    let summe: String?
+    let zusatz: Zusatz
+    let inhalt: Inhalt
+    @State private var gerollt = false
+
+    init(_ titel: String, summe: String? = nil, @ViewBuilder zusatz: () -> Zusatz, @ViewBuilder inhalt: () -> Inhalt) {
+        self.titel = titel
+        self.summe = summe
+        self.zusatz = zusatz()
+        self.inhalt = inhalt()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SeitenKopf(titel, summe: summe) { zusatz }
+            ScrollView {
+                inhalt.background {
+                    GeometryReader { geo in
+                        Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY < -1, initial: true) { _, neu in gerollt = neu }
+                    }
+                }
+            }
+            .coordinateSpace(name: Rollraum.name)
+            .fotoUnten()
+            .overlay(alignment: .top) { if gerollt { Linie().allowsHitTesting(false) } }
+        }
+    }
+}
+
+extension HauptSeite where Zusatz == EmptyView {
+    init(_ titel: String, @ViewBuilder inhalt: () -> Inhalt) { self.init(titel, zusatz: { EmptyView() }, inhalt: inhalt) }
+}
+
+/// Der rollende Bereich einer Hauptseite.
+enum Rollraum {
+    static let name = "hauptseite"
+
+    /// Wie deutlich die große Zahl steht, wenn ihre Oberkante `oben` unter dem Titel liegt: Sie ist weg, bevor der Rand sie anschneidet.
+    static func deckkraft(_ oben: CGFloat) -> Double { Double(min(1, max(0, oben / 8))) }
 }
 
 /// Überschrift in Sora halbfett. Bricht sie um, sind beide Zeilen etwa gleich lang: nie ein einzelnes Wort in der letzten.
@@ -426,6 +484,32 @@ struct HauptTaste: ButtonStyle {
     }
 }
 
+/// Der eine Vorschlag zu einer offenen Angabe: über die ganze Breite, mindestens 44 hoch, umrandet. Die Haupttaste der Seite bleibt „Speichern“.
+struct VorschlagTaste: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VorschlagFlaeche { configuration.label }.opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+struct VorschlagFlaeche<Inhalt: View>: View {
+    @ViewBuilder let inhalt: () -> Inhalt
+
+    var body: some View {
+        let form = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return inhalt()
+            .font(stil.reiheStark)
+            .monospacedDigit()
+            .foregroundStyle(stil.akzent)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(stil.karte, in: form)
+            .overlay(form.strokeBorder(stil.akzent, lineWidth: 1.5))
+            .contentShape(form)
+    }
+}
+
 /// Zweite Taste: zarte graue Fläche, kein Rahmen.
 struct NebenTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -496,6 +580,16 @@ extension View {
         }
     }
 
+    /// Die große Zahl einer Hauptseite. Sie blendet aus, statt halb unter dem Titel zu stehen; `weg` sagt dem Kopf, dass er sie nennen soll.
+    func rollZahl(weg: Binding<Bool>) -> some View {
+        visualEffect { zahl, geo in zahl.opacity(Rollraum.deckkraft(geo.frame(in: .named(Rollraum.name)).minY)) }
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY <= 0, initial: true) { _, neu in weg.wrappedValue = neu }
+                }
+            }
+    }
+
     /// Papier: Fläche mit feinem Rand, Ecke 2, kein Schatten.
     func papier(imBlatt: Bool = false) -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
@@ -508,7 +602,8 @@ extension View {
     func textGrenze() -> some View { lineSpacing(2).dynamicTypeSize(...DynamicTypeSize.accessibility2) }
 
     /// Fester Fuß einer Seite: feine Linie, 12 Abstand, Inhalt; unten der Rand von iOS, auf Geräten ohne diesen Rand 12.
-    func seitenFuss(linie: Bool = true) -> some View {
+    /// `weich`: Der Inhalt läuft darüber aus, statt an einer Linie halbiert zu werden.
+    func seitenFuss(linie: Bool = true, weich: Bool = false) -> some View {
         frame(maxWidth: .infinity)
             .padding(.horizontal, stil.rand)
             .padding(.top, 12)
@@ -516,7 +611,13 @@ extension View {
             // Wie auf der Bezahlseite: Der Fuß wächst nur so weit, dass über ihm Platz zum Lesen bleibt.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .background(stil.grund.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { if linie { Linie() } }
+            .overlay(alignment: .top) { if linie, !weich { Linie() } }
+            .overlay(alignment: .top) {
+                if weich {
+                    LinearGradient(colors: [stil.grund.opacity(0), stil.grund], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+                }
+            }
     }
 
     /// Glaskreis ab iOS 26, davor ein Kreis in der Grundfarbe mit weichem Schatten.

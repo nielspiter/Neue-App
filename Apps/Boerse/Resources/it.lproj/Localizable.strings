@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF o immagine da File";
 "capture.manual" = "Inserimento manuale";
 "capture.reading" = "Lettura del documento …";
-"capture.failed" = "La foto era poco leggibile. Ne scatti una più nitida o inserisca a mano.";
 "capture.tip3" = "Per estratti in tedesco. La lettura avviene su questo iPhone. Si salvano solo le righe con le Sue cifre, non nome, indirizzo o IBAN.";
 "capture.discard" = "Scarta";
 "field.kind" = "Movimento";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Non salvare";
 "capture.duplicate.text" = "Esiste già un movimento con lo stesso titolo, giorno, importo e quantità.";
 "capture.duplicate.title" = "Già inserito?";
-"capture.foreign.converted" = "Documento in %1$@. Convertito: 1 %1$@ = %2$@ %3$@ secondo il documento.";
 "capture.foreign.missing" = "Documento in %1$@ senza cambio. Inserisca gli importi in %2$@.";
 "capture.statement" = "È un estratto del portafoglio con più titoli. Belego legge singole conferme e accrediti; li aggiunga oppure inserisca le posizioni a mano.";
 "capture.multiple" = "In una pagina ci sono più documenti. Li acquisisca uno alla volta.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Accredito d’imposta";
 "open.date" = "Scegliere la data";
 "open.pick" = "Scegliere";
-"open.price" = "Inserire il prezzo";
 "open.enter" = "Inserire";
 "open.none.fees" = "Nessuna commissione";
 "open.none.taxes" = "Nessuna imposta";
@@ -392,6 +389,23 @@
 "open.norate" = "Nessun tasso di cambio sul documento";
 "open.take" = "Usare %@";
 "open.today" = "Oggi: %@";
+"open.missing" = "manca";
+"open.other" = "Inserire un altro valore";
+"open.change" = "Modificare";
+"open.refund" = "Inserire un rimborso";
+"open.unproven" = "Lettura non sicura";
+"open.taxletter" = "Il totale è prima delle imposte. L’imposta è sulla comunicazione fiscale (Steuermitteilung).";
+"open.beforetax" = "Il totale su questo documento è prima delle imposte.";
+"open.left" = "Ancora da completare: %@.";
+"check.date.hint" = "Letto: %1$@. Non sicuro come «%2$@».";
+"check.sum.two" = "Con commissioni e imposte risultano %1$@. I due accrediti sul documento danno insieme %2$@. Verifichi.";
+"capture.foreign.rate" = "Documento in %1$@. Cambio indicato sul documento: %2$@.";
+"capture.foreign.unsure" = "Documento in %1$@. Il cambio non è stato letto con certezza. Inserisca gli importi in %2$@.";
+"capture.collective" = "Questo documento contiene più acquisti. Belego legge una sola operazione per documento; li inserisca a mano.";
+"capture.unread.title" = "Belego non è riuscito a leggere";
+"capture.unread.photo" = "Appoggi il documento in piano e si avvicini.";
+"capture.unread.file" = "Legge documenti in tedesco.";
+"capture.again" = "Fotografa di nuovo";
 "input.which" = "Quale numero è corretto?";
 "input.unreadable" = "Non leggibile. Resta valido %@.";
 "receipt.title" = "Il suo documento";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Data di pagamento";
 "check.math.entered" = "Quantità × prezzo = %@, il valore inserito è %@.";
 "check.sum.off" = "Con commissioni e imposte risultano %1$@, il documento indica %2$@. Verifichi.";
-"check.date.other" = "È la data valuta o un altro giorno. Da verificare.";
 "position.paid.sum" = "pagato, con %@ di commissioni";
 "position.paid.only" = "pagato";
 "depot.order.of" = "%1$@ di %2$@";

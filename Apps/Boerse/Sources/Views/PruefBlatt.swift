@@ -43,11 +43,11 @@ struct EntwurfFormular: View {
     }
     /// Das Band steht nur, wenn es auf dem Beleg eine eindeutige Stelle zu diesem Feld gibt und die Zeile im Blatt steht.
     private var mitBand: Bool {
-        mitBeleg && !gross && !entwurf.bandStellen(gewaehlt).isEmpty && !(kurzerName && gewaehlt == .name)
+        mitBeleg && !entwurf.bandStellen(gewaehlt).isEmpty && !(kurzerName && gewaehlt == .name)
             && (entwurf.unsichereFelder + entwurf.hauptfelder).contains(gewaehlt)
     }
     /// So viel Platz lassen beide Blätter rechts für das Band. Ohne Band nehmen sie die volle Breite ein.
-    private var platz: CGFloat { mitBand ? Prueflage.platz : 0 }
+    private var platz: CGFloat { mitBand && !gross ? Prueflage.platz : 0 }
     /// Der Marker liegt auf dem gewählten Feld: beim Beleg immer, von Hand auf dem, das gerade dran ist.
     private func markiert(_ feld: PruefFeld) -> Bool {
         feld == gewaehlt && (vonHand || mitBeleg || (korrektur && zuletzt != nil))
@@ -59,7 +59,7 @@ struct EntwurfFormular: View {
     private var zeilenHoehe: CGFloat { eng ? 38 : mitBeleg && !entwurf.offenePruefung.isEmpty ? 40 : 44 }
     /// So weit ragt die Tippfläche über die Zeile hinaus, damit sie trotzdem 44 hoch ist.
     private var ueberhang: CGFloat { (44 - zeilenHoehe) / 2 }
-    /// Drei Zeilen des Belegs, die gewählte in der Mitte: Alle Zahlen stehen nur einmal da, im Blatt darunter.
+    /// Höchstens drei Zeilen des Belegs, die gewählte in der Mitte: Alle Zahlen stehen nur einmal da, im Blatt darunter.
     private let belegHoehe: CGFloat = 95
     /// In der gewählten Zeile zeigt ein Stift, dass man die Zahl ändern kann. Leere Felder haben stattdessen ihre Aufforderung.
     private func mitStift(_ feld: PruefFeld) -> Bool { entwurf.quelle == .dokument && feld == gewaehlt && !entwurf.istLeer(feld) }
@@ -124,7 +124,7 @@ struct EntwurfFormular: View {
     @ViewBuilder
     private var ausschnitt: some View {
         if mitBeleg, gross {
-            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: 112, gross: true).padding(.bottom, 4)
+            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: 112, mitBand: mitBand, gross: true).padding(.bottom, 4)
         } else if mitBeleg {
             BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: belegHoehe, mitBand: mitBand)
                 .padding(.trailing, platz)
@@ -188,83 +188,117 @@ struct EntwurfFormular: View {
     private func feldZeile(_ feld: PruefFeld) -> some View {
         let offen = entwurf.offenePruefung.contains(feld), leer = entwurf.istLeer(feld)
         return VStack(alignment: .leading, spacing: 0) {
-            eingabe(feld, minHoehe: offen && leer && !eng ? 52 : zeilenHoehe)
+            eingabe(feld, minHoehe: zeilenHoehe)
             if feld == .datum, datumOffen { kalender }
             if !entwurf.deutungen(feld).isEmpty { deutung(feld) }
-            if offen { if leer { nichtErkannt(feld) } else { bestaetigen(feld) } }
+            // Solange hier getippt oder ein Tag gewählt wird, wäre der Vorschlag doppelt.
+            if offen, fokus != feld, !(feld == .datum && datumOffen) { antwort(feld, leer: leer) }
         }
         .padding(.vertical, gross ? 12 : 0)
+        .padding(.bottom, offen ? 10 : 0)
         .padding(.horizontal, Prueflage.textrand)
     }
 
     /// Bei größter Schrift 8 frei unter der Kante des Markers.
     private static let unterMarker = 8 + Markerlage.zeile.height
 
-    /// Unter einem offenen Feld ohne Wert: ein Satz, warum es leer ist, bei Gebühren und Steuern „Keine Gebühren“ oder „Keine Steuern“ und beim Kurs das Ergebnis aus Kurswert
-    /// und Stückzahl.
+    // MARK: Offene Angaben
+
+    /// Unter jeder offenen Angabe: woran es liegt oder woher der Vorschlag kommt, dann genau ein Weg über die ganze Breite, darunter leise die anderen.
+    private func antwort(_ feld: PruefFeld, leer: Bool) -> some View {
+        let vorschlag = entwurf.vorschlag(feld)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(vorschlag?.rechnung ?? warum(feld, leer: leer)).monospacedDigit()
+                .font(stil.zeile).foregroundStyle(vorschlag == nil ? stil.pruefen : stil.gedaempft).fixedSize(horizontal: false, vertical: true)
+            hauptweg(feld, leer: leer, vorschlag: vorschlag?.wert).padding(.top, 8)
+            let wege = andereWege(feld, leer: leer, vorschlag: vorschlag != nil)
+            if !wege.isEmpty { leise(wege) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, gross ? Self.unterMarker : 2)
+    }
+
+    private func warum(_ feld: PruefFeld, leer: Bool) -> String {
+        guard leer else { return feld == .art && entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)) }
+        if feld == .steuern, entwurf.vorSteuern { return T(entwurf.nenntSteuermitteilung ? "open.taxletter" : "open.beforetax") }
+        if feld == .datum, let tag = entwurf.andererTag { return T("check.date.hint", tag.local(date: .numeric, time: .omitted), entwurf.titel(.datum)) }
+        if entwurf.ohneKurs(feld) { return T("open.norate") }
+        return T(entwurf.zurueckgehalten.contains(feld) ? "open.unproven" : "open.unread")
+    }
+
+    /// Der bewiesene Vorschlag; gibt es keinen, das Eintragen selbst.
     @ViewBuilder
-    private func nichtErkannt(_ feld: PruefFeld) -> some View {
-        let ohneKurs = feld.istGeld && entwurf.fremdwaehrung != nil && entwurf.umrechnung == nil
-        let grund = Text(T(ohneKurs ? "open.norate" : "open.unread"))
-            .font(stil.notiz).foregroundStyle(stil.pruefen)
+    private func hauptweg(_ feld: PruefFeld, leer: Bool, vorschlag: Double?) -> some View {
+        if !leer {
+            vorschlagTaste(feld, T("confirm.ok")) {
+                entwurf.bestaetigt.insert(feld)
+                zuletzt = entwurf.offenePruefung.first ?? feld
+            }
+        } else if let wert = vorschlag {
+            vorschlagTaste(feld, T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
+                fokus = nil
+                entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+                zuletzt = entwurf.offenePruefung.first ?? feld
+            }
+        } else if feld == .art {
+            Menu { artAuswahl } label: { VorschlagFlaeche { Text(T("open.kind")) } }
+                .accessibilityLabel(T("open.kind"))
+        } else {
+            vorschlagTaste(feld, T(feld == .datum ? "open.date" : "open.enter")) { feld == .datum ? oeffneDatum() : oeffne(feld) }
+        }
+    }
+
+    private func vorschlagTaste(_ feld: PruefFeld, _ titel: String, aktion: @escaping () -> Void) -> some View {
+        Button(titel, action: aktion)
+            .buttonStyle(VorschlagTaste())
+            .accessibilityLabel(entwurf.titel(feld) + ": " + titel)
+            .accessibilityIdentifier("antwort-" + feld.rawValue)
+    }
+
+    private struct Nebenweg: Identifiable {
+        let id: String
+        let titel: String
+        let aktion: () -> Void
+    }
+
+    private func andereWege(_ feld: PruefFeld, leer: Bool, vorschlag: Bool) -> [Nebenweg] {
+        func weg(_ name: String, _ titel: String, _ aktion: @escaping () -> Void) -> Nebenweg { Nebenweg(id: name + "-" + feld.rawValue, titel: titel, aktion: aktion) }
+        // Die Art ändert man in ihrer Zeile.
+        guard leer else { return feld == .art ? [] : [weg("aendern", T("open.change")) { feld == .datum ? oeffneDatum() : oeffne(feld) }] }
+        var liste: [Nebenweg] = []
+        if vorschlag { liste.append(weg("anders", T("open.other")) { oeffne(feld) }) }
+        if feld == .datum, let tag = entwurf.andererTag { liste.append(weg("tag", T("open.take", tag.local(date: .numeric, time: .omitted))) { waehle(tag) }) }
         if entwurf.kannEntfallen(feld) {
-            nebenOderUnter(grund, keine(feld)).padding(.top, gross ? Self.unterMarker : -10)
-        } else {
-            grund.fixedSize(horizontal: false, vertical: true).padding(.top, gross ? Self.unterMarker : eng ? -4 : -6).padding(.bottom, 8)
+            liste.append(weg("keine", T(feld == .gebuehren ? "open.none.fees" : "open.none.taxes")) {
+                fokus = nil
+                entwurf.keine(feld)
+                zuletzt = entwurf.offenePruefung.first ?? feld
+            })
         }
-        if let vorschlag = entwurf.vorschlag(feld) { uebernehmen(feld, vorschlag.rechnung, vorschlag.wert) }
+        // Verluste bringen Steuer zurück: Ohne diesen Weg würde aus der Erstattung ein Abzug.
+        if feld == .steuern, entwurf.kannGutschriftSein {
+            liste.append(weg("erstattung", T("open.refund")) {
+                entwurf.steuerGutgeschrieben = true
+                oeffne(feld)
+            })
+        }
+        return liste
     }
 
-    /// Satz links, Taste rechts. Passt der Satz daneben nicht in eine Zeile, steht die Taste darunter, statt ihn umzubrechen.
+    /// Nebeneinander, solange alle in eine Zeile passen; der zweite Weg steht rechts.
     @ViewBuilder
-    private func nebenOderUnter(_ satz: Text, _ taste: some View, darunter: HorizontalAlignment = .trailing) -> some View {
-        if gross {
-            VStack(alignment: .leading, spacing: 0) { satz.fixedSize(horizontal: false, vertical: true); taste }
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) { satz.fixedSize(); Spacer(minLength: 12); taste.fixedSize() }
-                VStack(alignment: .leading, spacing: 0) {
-                    satz.fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                    taste.frame(maxWidth: .infinity, alignment: Alignment(horizontal: darunter, vertical: .center))
-                }
+    private func leise(_ wege: [Nebenweg]) -> some View {
+        let tasten = ForEach(wege) { weg in
+            Button(action: weg.aktion) {
+                Text(weg.titel).font(stil.zeile).monospacedDigit().foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
+                    .frame(minHeight: 44).contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(weg.id)
         }
-    }
-
-    /// Gebühren und Steuern dürfen fehlen: Die Taste trägt 0 ein.
-    private func keine(_ feld: PruefFeld) -> some View {
-        let wort = T(feld == .gebuehren ? "open.none.fees" : "open.none.taxes")
-        return kurzTaste(wort) {
-            fokus = nil
-            entwurf.keine(feld)
-            zuletzt = entwurf.offenePruefung.first ?? feld
-        }
-        .accessibilityLabel(entwurf.titel(feld) + ": " + wort)
-        .accessibilityIdentifier("keine-" + feld.rawValue)
-    }
-
-    /// Links, woher der Vorschlag kommt, rechts die Taste; bei größter Schrift und langen Beträgen die Rechnung darüber, nie umgebrochen.
-    private func uebernehmen(_ feld: PruefFeld, _ rechnung: String, _ wert: Double) -> some View {
-        let weg = Text(rechnung).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft)
-        let taste = kurzTaste(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
-            fokus = nil
-            entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
-            zuletzt = entwurf.offenePruefung.first ?? feld
-        }
-        return Group {
-            if gross {
-                VStack(alignment: .leading, spacing: 4) { weg; taste }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 0) { weg.fixedSize(); Spacer(minLength: 12); taste }
-                    VStack(alignment: .leading, spacing: 0) {
-                        weg.padding(.top, 8)
-                        taste.frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                }
-                .padding(.top, -8)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { tasten }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 0) { tasten }.fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -288,19 +322,6 @@ struct EntwurfFormular: View {
                 }
             }
         }
-    }
-
-    /// Unter einer unsicheren Zeile mit Wert: was zu tun ist, rechts die Bestätigung.
-    private func bestaetigen(_ feld: PruefFeld) -> some View {
-        let satz = Text(feld == .datum && entwurf.tagIstNebentag ? T("check.date.other") : feld == .art && entwurf.storno ? T("check.storno") : T("check.named", entwurf.titel(feld)))
-            .font(stil.zeile).foregroundStyle(stil.pruefen)
-        let taste = kurzTaste(T("confirm.ok")) {
-            entwurf.bestaetigt.insert(feld)
-            zuletzt = entwurf.offenePruefung.first ?? feld
-        }
-        return nebenOderUnter(satz, taste.accessibilityLabel(entwurf.titel(feld) + ": " + T("confirm.ok")), darunter: .leading)
-            .padding(.top, gross ? Self.unterMarker : -9)
-            .padding(.bottom, 4)
     }
 
     @ViewBuilder
@@ -344,11 +365,16 @@ struct EntwurfFormular: View {
     /// Ein leeres Feld sagt, was hier zu tun ist, und nie, was es enthielte.
     private func aufforderung(_ feld: PruefFeld) -> String {
         guard noetig(feld) else { return T("open.optional") }
-        return T(feld == .kurs && mitBeleg ? "open.price" : "open.enter")
+        // Unter einer offenen Angabe steht die Taste zum Eintragen; die Zeile selbst sagt nur, dass der Wert fehlt.
+        return T(entwurf.offenePruefung.contains(feld) ? "open.missing" : "open.enter")
+    }
+
+    private func aufforderungsFarbe(_ feld: PruefFeld) -> Color {
+        !noetig(feld) ? stil.freiwillig : entwurf.offenePruefung.contains(feld) ? stil.pruefen : stil.akzent
     }
 
     private func platzhalter(_ feld: PruefFeld) -> Text {
-        Text(aufforderung(feld)).foregroundStyle(noetig(feld) ? stil.akzent : stil.freiwillig)
+        Text(aufforderung(feld)).foregroundStyle(aufforderungsFarbe(feld))
     }
 
     private func feldSchrift(_ feld: PruefFeld) -> Font { !entwurf.istLeer(feld) ? stil.zahl : noetig(feld) ? stil.zahl : stil.text }
@@ -433,16 +459,26 @@ struct EntwurfFormular: View {
     }
 
     /// Eine Auswahl gilt als Bestätigung, wie beim Tippen in ein Feld. War die Art nicht zu lesen, ist noch nichts ausgewählt.
+    @ViewBuilder
     private var artWahl: some View {
-        let offen = entwurf.istLeer(.art)
-        return menue(T("field.kind"), offen ? T("open.kind") : entwurf.art.titel, feld: .art) {
-            Picker(T("field.kind"), selection: Binding<BuchungsArt?>(get: { entwurf.istLeer(.art) ? nil : entwurf.art }, set: { neu in
-                guard let neu else { return }
-                entwurf.waehle(art: neu)
-                zuletzt = entwurf.offenePruefung.first ?? .art
-            })) {
-                ForEach(BuchungsArt.allCases) { Text($0.titel).tag(Optional($0)) }
+        if entwurf.istLeer(.art) {
+            FlexZeile(ausrichtung: .center, knapp: true) {
+                beschriftung(T("field.kind"))
+                FlexLuecke()
+                anker(Text(T("open.missing")).font(stil.zahl).foregroundStyle(stil.pruefen), .art, an: gross)
             }
+        } else {
+            menue(T("field.kind"), entwurf.art.titel, feld: .art) { artAuswahl }
+        }
+    }
+
+    private var artAuswahl: some View {
+        Picker(T("field.kind"), selection: Binding<BuchungsArt?>(get: { entwurf.istLeer(.art) ? nil : entwurf.art }, set: { neu in
+            guard let neu else { return }
+            entwurf.waehle(art: neu)
+            zuletzt = entwurf.offenePruefung.first ?? .art
+        })) {
+            ForEach(BuchungsArt.allCases) { Text($0.titel).tag(Optional($0)) }
         }
     }
 
@@ -489,16 +525,15 @@ struct EntwurfFormular: View {
                 stift(.datum)
                 Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
             } else {
-                Text(T(mitBeleg ? "open.date" : "open.pick")).font(stil.zahl).foregroundStyle(stil.akzent)
+                let fehlt = entwurf.offenePruefung.contains(.datum)
+                Text(T(fehlt ? "open.missing" : "open.pick")).font(stil.zahl).foregroundStyle(fehlt ? stil.pruefen : stil.akzent)
             }
         }
     }
 
     private func datumWahl(_ minHoehe: CGFloat) -> some View {
         Button {
-            fokus = nil
-            zuletzt = .datum
-            withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen.toggle() }
+            if datumOffen { withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen = false } } else { oeffneDatum() }
         } label: {
             anker(datumZeile, .datum, an: !gross)
             .padding(.vertical, 2)
@@ -508,15 +543,21 @@ struct EntwurfFormular: View {
         .buttonStyle(.plain)
     }
 
-    /// Ohne gewähltes Datum steht der Kalender nur auf dem heutigen Monat; heute selbst wählt man mit der Zeile darunter.
+    private func oeffneDatum() {
+        fokus = nil
+        zuletzt = .datum
+        withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen = true }
+    }
+
+    /// Ohne gewähltes Datum steht der Kalender auf dem Tag, der auf dem Beleg steht, sonst auf heute; heute selbst wählt man mit der Zeile darunter.
     private var kalender: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DatePicker(entwurf.titel(.datum), selection: Binding(get: { entwurf.datum ?? jetzt }, set: { waehle($0) }), displayedComponents: .date)
+            DatePicker(entwurf.titel(.datum), selection: Binding(get: { entwurf.datum ?? entwurf.andererTag ?? jetzt }, set: { waehle($0) }), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .tint(stil.akzent)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            if entwurf.datum == nil { kurzTaste(T("open.today", jetzt.local(date: .numeric, time: .omitted))) { waehle(jetzt) } }
+            if entwurf.datum == nil, entwurf.andererTag == nil { kurzTaste(T("open.today", jetzt.local(date: .numeric, time: .omitted))) { waehle(jetzt) } }
         }
     }
 
@@ -539,19 +580,22 @@ struct EntwurfFormular: View {
                 .padding(.top, eng ? 10 : 15)
                 .accessibilityLabel(T("check.math.title") + ": " + probe.text)
         }
-        // Fehlen die Gebühren noch, steht der Unterschied schon als Vorschlag im Blatt.
-        if let a = entwurf.abgleich, !a.passt, !gebuehrVorgeschlagen { hinweis(T("check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true) }
+        // Fehlt noch ein Betrag, kann die Rechnung nicht aufgehen.
+        if let a = entwurf.abgleich, !a.passt, !betragFehlt {
+            hinweis(T(entwurf.ausZweiGutschriften ? "check.sum.two" : "check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true)
+        }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
         if let fremd = entwurf.fremdwaehrung {
-            hinweis(entwurf.umrechnung.map { T("capture.foreign.converted", fremd, $0.eingabe, Steuerland.aktuell.waehrung) }
-                    ?? T("capture.foreign.missing", fremd, Steuerland.aktuell.waehrung), pruefen: entwurf.umrechnung == nil)
-            if entwurf.umrechnungUnsicher { hinweis(T("capture.foreign.doubt"), pruefen: true) }
+            if let kurs = entwurf.gedruckterKurs {
+                hinweis(T("capture.foreign.rate", fremd, kurs.text))
+                if entwurf.umrechnungUnsicher { hinweis(T("capture.foreign.doubt"), pruefen: true) }
+            } else if entwurf.brauchtUmrechnung {
+                hinweis(T(entwurf.nenntKurs ? "capture.foreign.unsure" : "capture.foreign.missing", fremd, Steuerland.aktuell.waehrung), pruefen: true)
+            }
         }
     }
 
-    private var gebuehrVorgeschlagen: Bool {
-        entwurf.offenePruefung.contains(.gebuehren) && entwurf.istLeer(.gebuehren) && entwurf.vorschlag(.gebuehren) != nil
-    }
+    private var betragFehlt: Bool { entwurf.offenePruefung.contains { $0.istGeld && entwurf.istLeer($0) } }
 
     private func hinweis(_ text: String, pruefen: Bool = false) -> some View {
         Text(text).font(stil.zeile).foregroundStyle(pruefen ? stil.pruefen : stil.gedaempft)
@@ -657,7 +701,7 @@ struct EntwurfFormular: View {
                 .disabled(!darfSpeichern)
                 .accessibilityIdentifier("speichern")
         }
-        .seitenFuss()
+        .seitenFuss(weich: true)
     }
 }
 
@@ -715,7 +759,7 @@ private struct Markiert: ViewModifier {
         ZStack(alignment: .topLeading) {
             if band {
                 // Ohne Übergang: Beides steht sofort da und blendet nicht erst ein.
-                BandAnkunft(zeile: r, rand: rand).fill(stil.markeBand).transition(.identity)
+                BandAnkunft(zeile: r, rand: rand, gross: gross).fill(stil.markeBand).transition(.identity)
             } else {
                 Markerstrich().fill(stil.markeZeile).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY).transition(.identity)
             }

@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF o imagen de Archivos";
 "capture.manual" = "Introducir a mano";
 "capture.reading" = "Leyendo documento …";
-"capture.failed" = "La foto no se leía bien. Hágala más nítida o introduzca los datos a mano.";
 "capture.tip3" = "Para extractos en alemán. La lectura se hace en este iPhone. Solo se guardan las líneas con sus cifras, no su nombre, dirección ni IBAN.";
 "capture.discard" = "Descartar";
 "field.kind" = "Movimiento";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "No guardar";
 "capture.duplicate.text" = "Ya hay guardado un movimiento con el mismo valor, día, importe y cantidad.";
 "capture.duplicate.title" = "¿Ya registrado?";
-"capture.foreign.converted" = "Documento en %1$@. Convertido: 1 %1$@ = %2$@ %3$@ según el documento.";
 "capture.foreign.missing" = "Documento en %1$@ sin tipo de cambio. Introduzca los importes en %2$@.";
 "capture.statement" = "Es un extracto de cartera con varios valores. Belego lee liquidaciones y abonos individuales; añádalos o introduzca sus posiciones a mano.";
 "capture.multiple" = "Hay varios justificantes en una misma página. Añada cada uno por separado.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Abono de impuestos";
 "open.date" = "Elegir fecha";
 "open.pick" = "Elegir";
-"open.price" = "Introducir cotización";
 "open.enter" = "Introducir";
 "open.none.fees" = "Sin comisiones";
 "open.none.taxes" = "Sin impuestos";
@@ -392,6 +389,23 @@
 "open.norate" = "Sin tipo de cambio en el documento";
 "open.take" = "Usar %@";
 "open.today" = "Hoy: %@";
+"open.missing" = "falta";
+"open.other" = "Introducir otro valor";
+"open.change" = "Cambiar";
+"open.refund" = "Introducir una devolución";
+"open.unproven" = "Lectura no segura";
+"open.taxletter" = "El total es antes de impuestos. El impuesto figura en el aviso fiscal (Steuermitteilung).";
+"open.beforetax" = "El total de este justificante es antes de impuestos.";
+"open.left" = "Falta por completar: %@.";
+"check.date.hint" = "Leído: %1$@. No es seguro como «%2$@».";
+"check.sum.two" = "Con comisiones e impuestos resultan %1$@. Los dos abonos del justificante suman %2$@. Revíselo.";
+"capture.foreign.rate" = "Documento en %1$@. Cambio según el documento: %2$@.";
+"capture.foreign.unsure" = "Documento en %1$@. El tipo de cambio no se ha leído con seguridad. Introduzca los importes en %2$@.";
+"capture.collective" = "Este justificante contiene varias compras. Belego lee una sola operación por justificante; introdúzcalas a mano.";
+"capture.unread.title" = "Belego no ha podido leerlo";
+"capture.unread.photo" = "Ponga el justificante plano y acérquese más.";
+"capture.unread.file" = "Lee documentos en alemán.";
+"capture.again" = "Repetir la foto";
 "input.which" = "¿Qué número es correcto?";
 "input.unreadable" = "No legible. Sigue vigente %@.";
 "receipt.title" = "Su documento";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Fecha de pago";
 "check.math.entered" = "Títulos × precio = %@, el importe introducido es %@.";
 "check.sum.off" = "Con comisiones e impuestos resultan %1$@, el justificante indica %2$@. Revíselo.";
-"check.date.other" = "Es la fecha valor u otro día. Compruébelo.";
 "position.paid.sum" = "pagado, con %@ de comisiones";
 "position.paid.only" = "pagado";
 "depot.order.of" = "%1$@ de %2$@";

@@ -105,7 +105,9 @@ final class RundeZehnTests: XCTestCase {
     func testSaleThatCostsMoreThanItBrings() {
         let text = "WERTPAPIERABRECHNUNG\nVerkauf am 25.01.2021, um 11:32 Uhr.\nMuster AG 16 Stk. 0,02 EUR 0,34 EUR\nISIN: DE0007236101\nGESAMT 0,34 EUR\n"
         let e = lies(text + "Fremdkostenzuschlag -1,00 EUR\nGESAMT -0,66 EUR")
-        XCTAssertEqual(e.offenePruefung, [])
+        // 16 × 0,02 € sind 0,32 €, gedruckt sind 0,34 €: Bei Kursen unter 5 Cent wird seit Runde 12 nach der Stückzahl gefragt, sonst nach nichts.
+        XCTAssertEqual(e.offenePruefung, [.stueck])
+        XCTAssertFalse(e.istLeer(.stueck))
         XCTAssertEqual(e.buchung.gebuehren, 1)
     }
 

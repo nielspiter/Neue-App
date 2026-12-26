@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF lub obraz z Plików";
 "capture.manual" = "Wprowadzanie ręczne";
 "capture.reading" = "Odczytywanie dokumentu …";
-"capture.failed" = "Zdjęcie było nieczytelne. Zrób ostrzejsze lub wpisz dane ręcznie.";
 "capture.tip3" = "Dla dokumentów w języku niemieckim. Odczyt odbywa się na tym iPhonie. Zapisywane są tylko wiersze z liczbami, bez nazwiska, adresu i numeru IBAN.";
 "capture.discard" = "Odrzuć";
 "field.kind" = "Transakcja";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Nie zapisuj";
 "capture.duplicate.text" = "Transakcja z tym samym papierem, dniem, kwotą i liczbą sztuk jest już zapisana.";
 "capture.duplicate.title" = "Już dodane?";
-"capture.foreign.converted" = "Dokument w %1$@. Przeliczono: 1 %1$@ = %2$@ %3$@ według dokumentu.";
 "capture.foreign.missing" = "Dokument w %1$@ bez kursu wymiany. Wpisz kwoty w %2$@.";
 "capture.statement" = "To wyciąg z portfela z kilkoma papierami. Belego odczytuje pojedyncze rozliczenia i uznania; dodaj je lub wpisz stan ręcznie.";
 "capture.multiple" = "Na jednej stronie jest kilka dokumentów. Dodaj każdy osobno.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Zwrot podatku";
 "open.date" = "Wybór daty";
 "open.pick" = "Wybierz";
-"open.price" = "Wpisz kurs";
 "open.enter" = "Wpisz";
 "open.none.fees" = "Brak opłat";
 "open.none.taxes" = "Brak podatków";
@@ -392,6 +389,23 @@
 "open.norate" = "Brak kursu wymiany w dokumencie";
 "open.take" = "Użyj %@";
 "open.today" = "Dzisiaj: %@";
+"open.missing" = "brak";
+"open.other" = "Wpisz inną wartość";
+"open.change" = "Zmień";
+"open.refund" = "Wpisz zwrot";
+"open.unproven" = "Odczyt niepewny";
+"open.taxletter" = "Suma jest przed podatkiem. Podatek podano w zawiadomieniu podatkowym (Steuermitteilung).";
+"open.beforetax" = "Suma w tym dokumencie jest przed podatkiem.";
+"open.left" = "Do uzupełnienia: %@.";
+"check.date.hint" = "Odczytano: %1$@. Niepewne jako „%2$@”.";
+"check.sum.two" = "Z opłatami i podatkami daje to %1$@. Oba uznania w dokumencie dają razem %2$@. Proszę sprawdzić.";
+"capture.foreign.rate" = "Dokument w %1$@. Kurs według dokumentu: %2$@.";
+"capture.foreign.unsure" = "Dokument w %1$@. Kurs wymiany odczytano niepewnie. Wpisz kwoty w %2$@.";
+"capture.collective" = "Ten dokument zawiera kilka zakupów. Belego odczytuje jedną operację z dokumentu; proszę wpisać je ręcznie.";
+"capture.unread.title" = "Belego nie mogło tego odczytać";
+"capture.unread.photo" = "Połóż dokument płasko i podejdź bliżej.";
+"capture.unread.file" = "Aplikacja czyta rozliczenia w języku niemieckim.";
+"capture.again" = "Zrób zdjęcie ponownie";
 "input.which" = "Która liczba jest właściwa?";
 "input.unreadable" = "Nieczytelne. Nadal obowiązuje %@.";
 "receipt.title" = "Dokument";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Data wypłaty";
 "check.math.entered" = "Liczba × kurs = %@, wpisano %@.";
 "check.sum.off" = "Z opłatami i podatkami daje to %1$@, dokument podaje %2$@. Proszę sprawdzić.";
-"check.date.other" = "To data waluty lub inny dzień. Proszę sprawdzić.";
 "position.paid.sum" = "zapłacono, w tym opłaty: %@";
 "position.paid.only" = "zapłacono";
 "depot.order.of" = "%1$@ z %2$@";

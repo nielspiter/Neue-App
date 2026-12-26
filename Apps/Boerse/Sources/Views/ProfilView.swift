@@ -30,24 +30,20 @@ struct ProfilView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                SeitenKopf(T("tab.me"))
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 28) {
-                        bestand.padding(.top, 4).padding(.bottom, -4)
-                        depotTeil
-                        appTeil
-                        aboTeil
-                        datenschutzTeil
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textGrenze()
-                    .padding(.horizontal, stil.rand)
-                    .padding(.bottom, 24)
+            HauptSeite(T("tab.me")) {
+                VStack(alignment: .leading, spacing: 28) {
+                    bestand.padding(.top, 4).padding(.bottom, -4)
+                    depotTeil
+                    appTeil
+                    aboTeil
+                    datenschutzTeil
                 }
-                .fotoUnten()
-                .scrollDismissesKeyboard(.interactively)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textGrenze()
+                .padding(.horizontal, stil.rand)
+                .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
             .grundFlaeche()
             .tint(stil.akzent)
             .toolbar(.hidden, for: .navigationBar)

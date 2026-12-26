@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF or image from Files";
 "capture.manual" = "Enter by hand";
 "capture.reading" = "Reading document …";
-"capture.failed" = "The photo was hard to read. Please take a sharper one or enter it by hand.";
 "capture.tip3" = "For slips in German. Reading happens on this iPhone. Only the lines with your figures are saved, not your name, address or IBAN.";
 "capture.discard" = "Discard";
 "field.kind" = "Transaction";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Do not save";
 "capture.duplicate.text" = "A transaction with the same security, day, amount and quantity is already saved.";
 "capture.duplicate.title" = "Already added?";
-"capture.foreign.converted" = "Document in %1$@. Converted: 1 %1$@ = %2$@ %3$@ as stated on it.";
 "capture.foreign.missing" = "Document in %1$@ without an exchange rate. Please enter the amounts in %2$@.";
 "capture.statement" = "This is a portfolio statement with several securities. Belego reads single trade confirmations and credits; please add those or enter your holdings by hand.";
 "capture.multiple" = "There are several slips on one page. Please capture each one separately.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Tax credit";
 "open.date" = "Pick a date";
 "open.pick" = "Pick";
-"open.price" = "Enter price";
 "open.enter" = "Enter";
 "open.none.fees" = "No fees";
 "open.none.taxes" = "No taxes";
@@ -392,6 +389,23 @@
 "open.norate" = "No exchange rate on the document";
 "open.take" = "Use %@";
 "open.today" = "Today: %@";
+"open.missing" = "missing";
+"open.other" = "Enter another value";
+"open.change" = "Change";
+"open.refund" = "Enter a refund";
+"open.unproven" = "Not read with certainty";
+"open.taxletter" = "The total is before tax. The tax is on the tax notice (Steuermitteilung).";
+"open.beforetax" = "The total on this slip is before tax.";
+"open.left" = "Still open: %@.";
+"check.date.hint" = "Read: %1$@. Not certain as “%2$@”.";
+"check.sum.two" = "With fees and taxes this comes to %1$@. The two credits on the slip add up to %2$@. Please check.";
+"capture.foreign.rate" = "Document in %1$@. Exchange rate stated on it: %2$@.";
+"capture.foreign.unsure" = "Document in %1$@. The exchange rate was not read with certainty. Please enter the amounts in %2$@.";
+"capture.collective" = "This slip lists several purchases. Belego reads one booking per slip; please enter these by hand.";
+"capture.unread.title" = "Belego could not read this";
+"capture.unread.photo" = "Lay the slip flat and move closer.";
+"capture.unread.file" = "Belego reads statements in German.";
+"capture.again" = "Take another photo";
 "input.which" = "Which number do you mean?";
 "input.unreadable" = "Not readable. %@ still applies.";
 "receipt.title" = "Your document";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Payment date";
 "check.math.entered" = "Units × price = %@, but %@ is entered.";
 "check.sum.off" = "With fees and taxes this comes to %1$@, the slip says %2$@. Please check.";
-"check.date.other" = "This is the value date or another day. Please check.";
 "position.paid.sum" = "paid, with %@ in fees";
 "position.paid.only" = "paid";
 "depot.order.of" = "%1$@ of %2$@";
