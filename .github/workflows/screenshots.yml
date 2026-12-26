@@ -101,7 +101,7 @@ jobs:
     name: App für Fotos bauen
     needs: [plan, vorrang]
     if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +129,7 @@ jobs:
     name: Fotos
     needs: [plan, bauen]
     if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -149,7 +149,7 @@ jobs:
           "$RUNNER_TEMP/v/bin/python" -c 'import sys; sys.path.insert(0, "scripts"); import qa_geheim; qa_geheim.encrypt(open("qa/testfotos/freigabe.leser.pub").read(), b"probe")'
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
-        timeout-minutes: 75
+        timeout-minutes: 190
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
@@ -170,10 +170,34 @@ jobs:
         run: |
           "$RUNNER_TEMP/v/bin/python" scripts/fotos_verschluesseln.py shots hoch "${{ matrix.app }}" "${{ matrix.teil }}" qa/testfotos/freigabe.leser.pub
       - uses: actions/upload-artifact@v4
+        id: hoch1
+        continue-on-error: true
         if: always() && steps.schloss.outcome == 'success'
         with:
           if-no-files-found: ignore
           name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          path: hoch/
+          retention-days: 1
+      - if: always() && steps.hoch1.outcome == 'failure'
+        run: sleep 240
+      - uses: actions/upload-artifact@v4
+        id: hoch2
+        continue-on-error: true
+        if: always() && steps.hoch1.outcome == 'failure'
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          overwrite: true
+          path: hoch/
+          retention-days: 1
+      - if: always() && steps.hoch2.outcome == 'failure'
+        run: sleep 600
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.hoch2.outcome == 'failure'
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          overwrite: true
           path: hoch/
           retention-days: 1
 
