@@ -424,7 +424,18 @@ struct RecipeDetailView: View {
                     let days = next.daysLeft()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T("eaten.next")).font(.subheadline).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand)
-                        FachZeile(name: next.name, rechts: days <= 0 ? Tage.kurz(days) : Tage.lang(days), haupt: 22, rot: days <= 0)
+                        if days <= 0 {
+                            FachZeile(name: next.name, rechts: Tage.kurz(days), haupt: 22, rot: true)
+                        } else {
+                            // Ohne Linie: gehört nicht zur Liste zum Antippen darüber.
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(next.name).font(.title2.weight(.semibold))
+                                Spacer(minLength: 12)
+                                Text(Tage.lang(days)).foregroundStyle(Kante.grau)
+                            }
+                            .padding(.horizontal, Kante.rand)
+                            .padding(.top, 2)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                     .padding(.top, 36)

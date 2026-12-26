@@ -124,7 +124,7 @@ struct ProfileScreen: View {
                 ForEach(options, id: \.id) { option in Text(option.title).tag(option.id) }
             }
         } label: {
-            FachZeile(name: value, rechts: title, zeichen: "chevron.up.chevron.down")
+            FachZeile(name: title, rechts: value, zeichen: "chevron.up.chevron.down")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -147,7 +147,7 @@ struct ProfileScreen: View {
                 ))
             }
         } label: {
-            FachZeile(name: value, rechts: T("profile.row.allergies"), zeichen: "chevron.up.chevron.down", ganz: true)
+            FachZeile(name: T("profile.row.allergies"), rechts: value, zeichen: "chevron.up.chevron.down", ganz: true)
         }
         .menuActionDismissBehavior(.disabled)
         .buttonStyle(.plain)

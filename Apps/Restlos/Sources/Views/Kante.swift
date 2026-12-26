@@ -118,7 +118,7 @@ struct FachZeile: View {
     var brettFarbe: Color = Kante.brett
     /// Kleines Zeichen hinter der Angabe, etwa für eine Auswahl.
     var zeichen: String?
-    /// Zeigt den Namen immer ganz, auch über viele Zeilen (Allergien).
+    /// Zeigt die Angabe rechts immer ganz, auch über mehrere Zeilen (Allergien).
     var ganz = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -132,7 +132,7 @@ struct FachZeile: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 if let haken { Haken(an: haken, neben: haupt ?? 21) }
-                wort
+                wort.layoutPriority(ganz ? 2 : 0)
                 if !isLarge {
                     if !menge.isEmpty { mengeText.lineLimit(1) }
                     Spacer(minLength: 0)
@@ -181,7 +181,7 @@ struct FachZeile: View {
             .tracking(-0.025 * size)
             .strikethrough(gestrichen)
             .foregroundStyle(gedimmt ? Kante.grau : Kante.tinte)
-            .lineLimit(ganz ? nil : (isLarge ? 3 : 2))
+            .lineLimit(isLarge ? 3 : 2)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -210,7 +210,7 @@ struct FachZeile: View {
 
     private var tage: some View {
         HStack(spacing: 5) {
-            Text(rechts).fixedSize(horizontal: !isLarge, vertical: true)
+            Text(rechts).multilineTextAlignment(isLarge ? .leading : .trailing).fixedSize(horizontal: !isLarge && !ganz, vertical: true)
             if let zeichen { Image(systemName: zeichen).imageScale(.small).accessibilityHidden(true) }
         }
         .font(isLarge ? .title3 : .subheadline)
