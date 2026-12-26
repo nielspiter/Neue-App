@@ -2427,5 +2427,122 @@
   "name": "haar-frage-wirbel",
   "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. Crown of a head with blond short hair from behind and above, natural whorl in the centre.",
   "size": "1024x1536"
+ },
+ {
+  "name": "saldo-torte-1",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A birthday cake with lit candles on a dining table at home, adult friends blurred behind it, evening light.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-torte-2",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the flames flicker differently and a hand reaches in from the right.",
+  "images": [
+   "erzeugt/saldo-torte-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-torte-3",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the camera is slightly lower and the picture is a little blurred by movement.",
+  "images": [
+   "erzeugt/saldo-torte-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-torte-4",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the candles have just been blown out, thin smoke rises.",
+  "images": [
+   "erzeugt/saldo-torte-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-segelboot-1",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A white sailing boat on a blue bay seen from a harbour wall, small waves, light clouds.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-segelboot-2",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the boat is a little further left.",
+  "images": [
+   "erzeugt/saldo-segelboot-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-segelboot-3",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the boat is a little closer and slightly tilted.",
+  "images": [
+   "erzeugt/saldo-segelboot-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-segelboot-4",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: a seagull flies into the upper corner.",
+  "images": [
+   "erzeugt/saldo-segelboot-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-hund-1",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A small white-and-brown terrier running towards the camera through shallow autumn leaves in a park.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-hund-2",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the dog is in the middle of a jump.",
+  "images": [
+   "erzeugt/saldo-hund-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-hund-3",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the dog looks to the side with its tongue out.",
+  "images": [
+   "erzeugt/saldo-hund-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-hund-4",
+  "prompt": "The same photo series a second later, same place, same light, same subject. Only change: the dog is slightly blurred by movement.",
+  "images": [
+   "erzeugt/saldo-hund-1.png"
+  ],
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-berge",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A mountain hut terrace with view at sunset.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-balkon",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. Tomato plants and herbs on a city balcony in the morning.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-konzert",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. An open-air concert from the crowd, coloured stage light, raised hands, no readable text.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-rad",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A blue city bicycle leaning on a white wall.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-brot",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A freshly baked loaf of bread on a wooden board, steam.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "saldo-schnee",
+  "prompt": "Candid realistic modern smartphone photograph, everyday life, unposed, natural light, true colours, no text, no logos. A snowy forest path with footprints.",
+  "size": "1024x1024"
  }
 ]
