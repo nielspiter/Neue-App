@@ -217,9 +217,9 @@ enum ScreenshotSupport {
         let wanted = defaults.bool(forKey: "shotEmpty") ? ""
             : [seedVersion, FundLanguage.effective, defaults.string(forKey: "shotSplit") ?? "", defaults.string(forKey: "shotAsk") ?? ""].joined(separator: "|")
         guard (defaults.string(forKey: key) ?? "-") != wanted else { return }
-        try? context.delete(model: Find.self)
-        try? context.delete(model: Piece.self)
-        try? context.delete(model: Heir.self)
+        try? context.deleteEach(Find.self)
+        try? context.deleteEach(Piece.self)
+        try? context.deleteEach(Heir.self)
         try? context.save()
         // Sortierung, Regal und Gruppen aus früheren Bildern nicht mitnehmen.
         ["fundwert.sort", "fundwert.shelf", "fundwert.group", "fundwert.shelfRead"].forEach { defaults.removeObject(forKey: $0) }
