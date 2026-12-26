@@ -827,6 +827,19 @@ final class Runde13MasseTests: XCTestCase {
         }
     }
 
+    /// 4: In den Zeilen reißt auch auf 320 pt und bei größter Schrift kein Wort.
+    func testZeilenReissenNicht() throws {
+        for code in AppLang.codes {
+            let t = try texte(code)
+            for w in [CGFloat(320), 375, 402] { for (k, zeichen) in [("devices.label", true), ("devices.manual", true), ("devices.demo", true), ("me.restore", false), ("me.stores", false), ("check.title", false)] {
+                let p = RowFace.points(t(k), 17 * 2.2, screen: w, symbol: zeichen, arrow: true), platz = w - 48 - (zeichen ? 40 : 0) - 40
+                XCTAssertGreaterThanOrEqual(p, 24, "\(code) \(k)")
+                for wort in t(k).split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(wort, p), platz + 0.5, "\(code) \(w) „\(wort)“") }
+            } }
+        }
+        XCTAssertEqual(RowFace.points("Sprache", 17, screen: 402, symbol: false, arrow: true), 17)
+    }
+
     /// 1: Auch mit dem Hinweis auf die Erlaubnis passt „Nichts gefunden“ samt den drei Wegen auf jedes iPhone.
     func testHinweisPasstAufDenSchirm() throws {
         for code in AppLang.codes {

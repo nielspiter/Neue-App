@@ -205,13 +205,20 @@ struct RowFace: View {
     var arrow = true
     var line = true
 
+    /// Größte Schrift auf 320 pt: Ein langes Wort („Typenschild“) macht die Zeile etwas kleiner, statt mitten im Wort zu reißen.
+    static func points(_ title: String, _ base: CGFloat, screen: CGFloat, symbol: Bool, arrow: Bool) -> CGFloat {
+        let room = min(screen, 480) - 48 - (symbol ? 40 : 0) - (arrow ? 40 : 0)
+        return Fit.size(title.split(separator: " ").map(String.init), in: room, base, least: 0.6)
+    }
+
     var body: some View {
+        let points = Self.points(title, StyleFont.points(17), screen: Screen.size.width, symbol: symbol != nil, arrow: arrow)
         // Große Schrift: Der Wert steht unter dem Wort, sonst bliebe für beide zu wenig Platz.
         let stack = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         HStack(spacing: 14) {
             if let symbol { Image(systemName: symbol).font(.system(size: 20)).frame(width: 26).accessibilityHidden(true) }
             stack {
-                Text(title).font(StyleFont.text(17, weight)).foregroundStyle(color)
+                Text(title).font(.system(size: points, weight: weight)).foregroundStyle(color)
                 if !size.isAccessibilitySize { Spacer(minLength: 0) }
                 if let value { Text(value).font(StyleFont.text(17)).foregroundStyle(Palette.sub) }
             }
