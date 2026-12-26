@@ -90,7 +90,7 @@ private struct DarkLift: ViewModifier {
 
     func body(content: Content) -> some View {
         let isDark = scheme == .dark
-        content.brightness(isDark ? 0.04 : 0).shadow(color: Color.white.opacity(isDark ? 0.16 : 0), radius: 1)
+        content.brightness(isDark ? 0.08 : 0).shadow(color: Color.white.opacity(isDark ? 0.16 : 0), radius: 1)
     }
 }
 

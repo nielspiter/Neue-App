@@ -701,7 +701,6 @@ struct StarterPicker: View {
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(StarterPiece.all) { piece in tile(piece) }
             }
-            Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk).padding(.top, 20)
         }
         .padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 28)
     }

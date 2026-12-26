@@ -92,25 +92,14 @@ struct NeedleShape: Shape {
     }
 }
 
-/// Der Faden an der Nadel: vorn über den Kopf ins Öhr, dahinter als kurzes loses Ende wieder heraus.
+/// Der Faden an der Nadel: vorn über den Kopf bis ins Öhr, dort endet er.
 private struct EyeThread: Shape {
-    let behind: Bool
-    /// 1 oder -1, damit das lose Ende auch an einer gedrehten Nadel nach unten hängt.
-    var down: CGFloat = 1
-
     func path(in rect: CGRect) -> Path {
         let w = rect.height / 2
         let eye = CGPoint(x: rect.minX + NeedleShape.eye * w, y: rect.midY)
         var path = Path()
         path.move(to: eye)
-        if behind {
-            let end = CGPoint(x: eye.x + 1.6 * w, y: eye.y + 2.6 * w * down)
-            let first = CGPoint(x: eye.x + 1.3 * w, y: eye.y + 0.2 * w * down)
-            let second = CGPoint(x: eye.x + 0.6 * w, y: eye.y + 1.7 * w * down)
-            path.addCurve(to: end, control1: first, control2: second)
-        } else {
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
-        }
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
         return path
     }
 }
@@ -132,11 +121,9 @@ struct Needle: View {
     var body: some View {
         let height = width * 2
         let steel = LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom)
-        let down: CGFloat = cos(angle * .pi / 180) < 0 ? -1 : 1
         ZStack {
-            Twine(line: EyeThread(behind: true, down: down), width: width * 0.55)
             NeedleShape().fill(steel, style: FillStyle(eoFill: true))
-            Twine(line: EyeThread(behind: false), width: width * 0.55)
+            Twine(line: EyeThread(), width: width * 0.55)
         }
         .frame(width: length + 3, height: height)
         .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
