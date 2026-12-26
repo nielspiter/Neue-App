@@ -1085,7 +1085,7 @@ private struct NewProfileSubscriptionPage: View {
             PremiumSubscriptionSection()
             Section {
                 if !access && hints {
-                    Button(T("np13.sub.get")) { core.isPaywallPresented = true }
+                    Button(T("np13.sub.get")) { Z2PaywallDoor.shared.open(core) }
                 }
                 Button {
                     restore()

@@ -612,7 +612,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Offen im Kern:** Preiskarten, Schließen-Knopf und Titel der Bezahlseite sind dort fest neutralgrau und schwarz; die Zustimmungsseite
   schneidet beim Rollen oben hart ab. Weiter offen: `essen-…` im Store erst nach einem Ja des Inhabers (E16).
 
-## GP-0386 (26.12.2026): Die Woche als Teller, größeres neues Stück, Öl in einer Zeile mit den Nährwerten (gültiger Stand)
+## GP-0386 (26.12.2026): Die Woche als Teller, größeres neues Stück, Öl in einer Zeile mit den Nährwerten (ergänzt durch GP-0387)
 
 - **Fortschritt, „Diese Woche im Schnitt“:** statt der Tabelle ein Teller (`Z2WeekPlate`, `Z2WeekAverageRows`): ein Durchschnittstag, jede
   Tageszeit ein Stück mit dem Foto ihrer größten Mahlzeit, daneben ihre Kalorien. Die Zeilen ergeben zusammen genau den Schnitt. Gemessen
@@ -623,3 +623,15 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Beispielwerte:** Haferbrei 530, Curry 350 (sonst wie GP-0385; heute weiter 1.850 kcal, 91 g Eiweiß). Nach dem Mittag fehlen 1.240,
   mit dem Curry 890. Ergebnis und Kamera laufen mit `-shotSlot lunch`, damit dort „Mittag“ steht.
 - **Beispielbilder:** `demo-scan.jpg` (viel Tisch, Schale im Kreis der Kamera) nur für den Sucher, `demo-teller.jpg` (enger) sonst.
+
+## GP-0387 (26.12.2026): Eigene Bezahlseite, beschrifteter Wochenteller (gültiger Stand)
+
+- **Bezahlseite:** `Z2PaywallPage` ersetzt die Seite des Kerns (`Z2PaywallDoor`, nur „Kreide und Kobalt“): Farben der App hell und dunkel,
+  zwei große Preiskarten, der Test als Weg von oben nach unten, ein Absatz Pflichtangaben, voller Preis auf dem Knopf. Der Kern öffnet
+  seine eigene Seite nur noch aus der alten Oberfläche und nach dem ersten Ergebnis ohne Zugang.
+- **Fortschritt, „Diese Woche im Schnitt“:** Teller 300, Name und Kalorien stehen auf den Stücken (`Z2WeekPlate.tags`); sehr schmale Stücke
+  und die größte Schrift bekommen Zeilen darunter. Jede Tageszeit zeigt ein anderes Gericht, solange es eines gibt.
+- **Beispieltag:** Willkommen, Zustimmung und Bezahlseite zeigen den Tag von „Heute“ (530, 370, 350, 940, 600 kcal, zusammen 2.790).
+- **Dunkel:** Die Kante herausgezogener Stücke ist blaugrau statt fast weiß. **Fotoknopf:** neun Punkt Luft zum Text darüber.
+- **Zustimmung:** dunkelblaue Schrift, gerollter Text läuft oben weich aus (`z2ConsentLook`).
+- **Beispielbilder:** `demo-scan.jpg` und `demo-teller.jpg` neu, mit sauberem Rand der Schale.

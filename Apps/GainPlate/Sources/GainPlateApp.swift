@@ -28,7 +28,10 @@ struct GainPlateApp: App {
         let store = PlanStore()
         _planStore = State(initialValue: store)
         // GP-0370: Kern-Texte (Bezahlseite, Kamera …) in der in der App gewählten Sprache.
-        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo.map(MealAnalysis.localizedDemo)))
+        let services = CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo.map(MealAnalysis.localizedDemo))
+        // GP-0387: eigene Bezahlseite statt der des Kerns.
+        Z2PaywallDoor.shared.takeOver(services)
+        _core = State(initialValue: services)
         CoreLanguage.apply()
         // GP-0358: Sollbereich ab Werk an (Annahme 14.12.), eigene Wahl bleibt.
         Z2TargetRange.seedFactoryOn()
@@ -72,6 +75,7 @@ struct GainPlateApp: App {
                 }
             )
             }
+            .z2PaywallCover(core)
             .environment(core)
             .environment(planStore)
             .environment(badges)

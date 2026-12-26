@@ -118,7 +118,7 @@ struct TextEntrySection: View {
             Text((link ? T("rlink.footer") : T("text.footer")))
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(content: core.paywall) { showPaywall = false }
+            Z2PaywallSheet { showPaywall = false }
         }
         .task { await takeWatchText() }
         .sheet(isPresented: $showLimit) {

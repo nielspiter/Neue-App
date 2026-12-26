@@ -141,7 +141,7 @@ struct PremiumExplainView: View {
             }
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(content: core.paywall) { showPaywall = false }
+            Z2PaywallSheet { showPaywall = false }
                 .environment(core)
         }
         .task(id: access) {
@@ -402,7 +402,7 @@ struct PremiumOverviewView: View {
         .navigationTitle(T("pay5.overview"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showPaywall) {
-            PaywallView(content: core.paywall) { showPaywall = false }
+            Z2PaywallSheet { showPaywall = false }
                 .environment(core)
         }
     }

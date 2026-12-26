@@ -370,7 +370,7 @@ struct RecipeImportView: View {
             }
         }
         .sheet(isPresented: $showPaywall) {
-            PaywallView(content: core.paywall) { showPaywall = false }
+            Z2PaywallSheet { showPaywall = false }
         }
         .sheet(isPresented: $showLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),

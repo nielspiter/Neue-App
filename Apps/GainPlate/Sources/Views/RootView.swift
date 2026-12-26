@@ -193,6 +193,7 @@ struct RootView: View {
             ) { scan in
                 MealResultView(scan: scan)
             }
+            .z2ConsentLook(core)
         }
         // P4: fertige Hintergrund-Auswertung direkt auf der Ergebnis-Seite öffnen (keine zweite Auswertung).
         .fullScreenCover(item: $resumeScan, onDismiss: { releaseHeldBadge() }) { pending in
@@ -314,7 +315,7 @@ struct RootView: View {
         .sheet(isPresented: $showPhotoLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
                             onManual: { showQuickAdd = true },
-                            onPurchase: { core.isPaywallPresented = true })
+                            onPurchase: { Z2PaywallDoor.shared.open(core) })
         }
         .sheet(item: $premiumInfo, onDismiss: {
             // GP-0345 (K1): nach dem Teststart aus dem Blatt der Foto-Schätzung gleich zur Kamera (ohne „Schließen“ und Mitte).

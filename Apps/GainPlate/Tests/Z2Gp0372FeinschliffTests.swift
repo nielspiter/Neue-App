@@ -58,8 +58,8 @@ final class Z2Gp0372FeinschliffTests: XCTestCase {
 
     func testPaywallShowsThePlateAndTheMonthlyPrice() throws {
         let plate = try XCTUnwrap(Z2PaywallHero.examplePlate())
-        // GP-0385: vier Mahlzeiten mit 520, 940, 940 und 600 kcal, zusammen genau das Ende des Zielbereichs.
-        XCTAssertEqual(plate.segments.count, 4)
+        // GP-0387: derselbe Tag wie auf „Heute“, zusammen 2.790 kcal.
+        XCTAssertEqual(plate.segments.count, 5)
         XCTAssertEqual(plate.level, .inside, "der Beispieltag endet im Zielbereich")
         XCTAssertNotNil(plate.bandStart)
         XCTAssertNotNil(Z2PaywallHero.examplePhoto(), "Beispielbild liegt in der App")

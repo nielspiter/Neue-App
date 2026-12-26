@@ -670,11 +670,11 @@ struct NewProgressView: View {
         guard let first = days.min() else { return [] }
         let entries: [Z2WeekPlate.Entry] = meals
             .filter { $0.date >= first && days.contains(cal.startOfDay(for: $0.date)) }
-            .map { Z2WeekPlate.Entry(id: $0.id, kind: TodayTimeGroups.kind(for: $0.date, calendar: cal), kcal: $0.kcal) }
+            .map { Z2WeekPlate.Entry(id: $0.id, kind: TodayTimeGroups.kind(for: $0.date, calendar: cal), kcal: $0.kcal, name: $0.name) }
         return Z2WeekPlate.parts(entries, average: average)
     }
 
-    /// Das Foto der größten Mahlzeit je Tageszeit; ohne Foto bleibt das Stück glatt.
+    /// Das Foto zu jedem Stück (`Z2WeekPlate.picture`); ohne Foto bleibt das Stück glatt.
     private func weekPhotos(_ parts: [Z2WeekPlate.Part]) -> [UUID: UIImage] {
         let ids: Set<UUID> = Set(parts.map { $0.id })
         var out: [UUID: UIImage] = [:]

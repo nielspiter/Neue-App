@@ -517,10 +517,10 @@ enum Z2FirstMealRow {
     static let nameInset: CGFloat = 14
     /// So weit steht der Knopf samt Rand über der Leiste (Kern, `TabShell`).
     static let buttonLift: CGFloat = 11
-    /// Deckender Teil des Auslaufs, ein wenig höher als der Knopf hinaufragt.
-    static let solidFoot: CGFloat = buttonLift + 1
+    /// Deckender Teil des Auslaufs. GP-0387: neun Punkt Luft über dem Knopf, damit auch halb ausgeblendeter Text ihn nie berührt.
+    static let solidFoot: CGFloat = buttonLift + 9
     /// Ganzer Auslauf auf „Heute“.
-    static let fade: CGFloat = solidFoot + 20
+    static let fade: CGFloat = solidFoot + 12
 
     /// Zusätzlicher Abstand über „Gegessen“; 0, wenn Überschrift und Name frei stehen oder ganz unter der Leiste liegen.
     /// `gap`: Abstand zwischen Überschrift und erster Zeile.

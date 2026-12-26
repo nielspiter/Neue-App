@@ -22,10 +22,11 @@ struct Z2PaywallHero: View {
 
     /// Mahlzeiten des Beispieltags: kcal und Beispielbild von oben (GP-0385). Die letzte ist die fotografierte
     /// (`examplePhoto` zeigt dasselbe Gericht ganz, mit Teller).
-    static let meals: [(kcal: Double, photo: String)] = [(520, "essen-oats"), (940, "essen-salmon"), (940, "essen-curry"),
-                                                         (600, "essen-tofu")]
+    /// GP-0387: derselbe Tag wie auf „Heute“ mit denselben Werten, damit ein Gericht überall gleich breit ist.
+    static let meals: [(kcal: Double, photo: String)] = [(530, "essen-oats"), (370, "essen-eggs"), (350, "essen-curry"),
+                                                         (940, "essen-salmon"), (600, "essen-tofu")]
 
-    /// Ein ganzer Tag, der genau am Ende des Zielbereichs endet: Der Teller ist voll, der Rand grün.
+    /// Ein ganzer Tag im Zielbereich (2.790 von 2.740 bis 3.000 kcal): Der Rand ist grün.
     static func examplePlate() -> Z2PlateDay? {
         let portions: [Z2PlateDay.Portion] = meals.map { meal in
             Z2PlateDay.Portion(id: UUID(), name: "", kcal: meal.kcal, protein: 0)

@@ -16,7 +16,7 @@ Die Bilder `essen-…` sind genau von oben und ganz mit Essen gefüllt, ohne Tel
 
 | Datei | Zeigt | Herkunft |
 | --- | --- | --- |
-| demo-scan.jpg | Tofu-Pfanne auf rundem Teller mit viel Holztisch ringsum, für den Sucher der Kamera (Teller und Tisch aus zwei Beispielbildern zusammengesetzt) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| demo-scan.jpg | Tofu-Pfanne auf rundem Teller mit viel Holztisch ringsum, für den Sucher der Kamera (26.12.2026 neu als ein Bild erzeugt, Rand der Schale sauber; Tisch am Bildrand verlängert) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | demo-teller.jpg | dasselbe Bild enger zugeschnitten, für Ergebnis, Willkommen und Bezahlseite; dasselbe Gericht wie essen-tofu |
 | essen-avocado.jpg | eine Scheibe Vollkornbrot mit Avocado, Salz, Chiliflocken (Belag kleiner auf dem Brot, 26.12.2026) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | essen-chicken.jpg | gegrilltes Hähnchen in Scheiben, Kartoffeln, grüne Bohnen | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |

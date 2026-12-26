@@ -45,3 +45,42 @@ enum Z2ConsentGuide {
         return ConsentGuide(points: points(), sections: sections(), detailsTitle: T("gp375.consent.exact"), picture: picture)
     }
 }
+
+/// GP-0387: Die Zustimmungsseite zeichnet der Kern. Hier bekommt sie die dunkelblaue Schrift der App, und gerollter Text läuft unter
+/// dem Schließen-Knopf weich aus, statt mitten in der Zeile abzubrechen. Nur, solange die Zustimmung fehlt.
+private struct Z2ConsentLook: ViewModifier {
+    let core: CoreServices
+    /// Der Kern hält oben 52 pt für den Schließen-Knopf frei (`AIConsentView`).
+    private static let head: CGFloat = 52
+    private static let fade: CGFloat = 14
+
+    private var isAsking: Bool { Recipe.chalkCobaltActive() && !core.hasAIConsent && !Self.skipsConsent }
+
+    /// Bildschirmfotos, bei denen der Kern die Zustimmung überspringt.
+    private static var skipsConsent: Bool {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "shotConsent") { return false }
+        return defaults.bool(forKey: "shotScan") || defaults.bool(forKey: "shotCameraPreview")
+            || defaults.string(forKey: "shotCamera") == "denied"
+    }
+
+    func body(content: Content) -> some View {
+        let style: SurfaceStyle = SurfaceStyle.current
+        let ground: Color = style.background.color
+        content
+            .foregroundColor(isAsking ? style.primaryText.color : nil)
+            .overlay(alignment: .top) {
+                if isAsking {
+                    LinearGradient(colors: [ground, ground.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Self.fade)
+                        .padding(.top, Self.head)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+}
+
+extension View {
+    func z2ConsentLook(_ core: CoreServices) -> some View { modifier(Z2ConsentLook(core: core)) }
+}
