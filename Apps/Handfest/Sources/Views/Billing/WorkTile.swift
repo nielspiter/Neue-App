@@ -40,12 +40,15 @@ struct WorkFigure: View {
     private var content: some View {
         switch picture {
         case .sketch(let measurement):
-            VStack(spacing: 1) {
-                WallMini(measurement: measurement, size: CGSize(width: size.width, height: size.height - 17))
+            // Auf derselben Fläche wie die Fotos der Zeilen daneben.
+            VStack(spacing: 0) {
+                WallMini(measurement: measurement, background: Palette.band, size: CGSize(width: size.width - 14, height: size.height - 18))
                 if let area = measurement.areaText {
                     Text(area).font(.appFixed(13)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Palette.muted)
                 }
             }
+            .frame(width: size.width, height: size.height)
+            .background(Palette.band, in: RoundedRectangle(cornerRadius: 6))
         case .photo(let name): WorkPhoto(name: name, width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 6))
         case .drawing(let drawing): field(drawing.symbol)
         case .none: field("doc.text")

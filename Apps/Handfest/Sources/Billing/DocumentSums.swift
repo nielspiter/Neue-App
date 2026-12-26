@@ -18,7 +18,7 @@ struct DocumentSums: Equatable, Sendable {
     /// Die letzte, große Zahl.
     var total: Row
 
-    /// `money` schreibt den Betrag in der Steuerzeile: auf dem Blatt immer deutsch, in der App in der gewählten Sprache.
+    /// `money` schreibt den Betrag in der Steuerzeile: ohne Angabe deutsch, auf dem Blatt und in der App in deren Sprache.
     init(_ doc: BillingDocument, money: (Int) -> String = { Money.germanText($0) + " €" }) {
         let t = doc.totals
         if t.allowanceCents != 0 {

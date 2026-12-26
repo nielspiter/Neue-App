@@ -269,11 +269,12 @@ struct InkSwitchStyle: ToggleStyle {
 
 extension View {
     /// Rollt der Inhalt unter die Uhr, deckt die Seitenfarbe ihn dort ab.
-    func coversStatusBar() -> some View {
+    /// `isSoft`: weich auslaufend, damit keine Zeile hart an der Uhr abbricht. Rollt eine farbige Fläche darunter, endet sie besser hart.
+    func coversStatusBar(isSoft: Bool = true) -> some View {
         overlay(alignment: .top) {
-            // Weich auslaufend, damit keine Zeile hart an der Uhr abbricht.
             LinearGradient(colors: [Palette.canvas, Palette.canvas.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 12)
+                .opacity(isSoft ? 1 : 0)
                 .background(alignment: .top) { Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top) }
                 .allowsHitTesting(false)
         }

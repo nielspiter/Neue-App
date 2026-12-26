@@ -541,7 +541,7 @@ struct NoteSheet: View {
                     Section {
                         Toggle(T("hint.toggle"), isOn: Binding(get: { doc.showsHomeownerHints }, set: { doc.homeownerHints = $0 }))
                             .toggleStyle(InkSwitchStyle())
-                        ForEach(doc.homeownerHintTexts, id: \.self) { text in
+                        ForEach(doc.hintTexts(DocumentPDF.euro), id: \.self) { text in
                             Text(text).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                         }
                     } footer: {

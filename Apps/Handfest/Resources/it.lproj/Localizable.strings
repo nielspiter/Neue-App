@@ -278,6 +278,8 @@
 "sample.tap" = "Miscelatore da cucina, installato";
 "sample.tap.basin" = "Miscelatore da lavabo, installato";
 "sample.tiles" = "Posa di piastrelle a parete";
+"sample.grout" = "Stuccatura delle fughe";
+"paywall.sample.sum" = "Stima dell’IA, netto";
 "q.finish" = "Configura la mia attività";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Vedi la fattura";
 "editor.items" = "Voci";
 "editor.next" = "Continua";
-"editor.serviceOn" = "Prestazione del";
 "item.add.sub" = "Misure, foto, articolo o libera";
 "item.own" = "Scrivere una voce libera";
 "measure.floor" = "Pavimento";

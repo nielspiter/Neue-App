@@ -278,6 +278,8 @@
 "sample.tap" = "Grifo monomando de cocina, instalado";
 "sample.tap.basin" = "Grifo monomando de lavabo, instalado";
 "sample.tiles" = "Colocar azulejos en pared";
+"sample.grout" = "Rejuntar los azulejos";
+"paywall.sample.sum" = "Estimación de la IA, neto";
 "q.finish" = "Configurar mi negocio";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Ver la factura";
 "editor.items" = "Partidas";
 "editor.next" = "Continuar";
-"editor.serviceOn" = "Servicio el";
 "item.add.sub" = "Medición, foto, artículo o propia";
 "item.own" = "Escribir una partida propia";
 "measure.floor" = "Suelo";

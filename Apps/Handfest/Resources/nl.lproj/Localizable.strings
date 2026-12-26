@@ -278,6 +278,8 @@
 "sample.tap" = "Keukenmengkraan, gemonteerd";
 "sample.tap.basin" = "Wastafelmengkraan, gemonteerd";
 "sample.tiles" = "Wandtegels leggen";
+"sample.grout" = "Tegels voegen";
+"paywall.sample.sum" = "AI-schatting, excl. btw";
 "q.finish" = "Mijn bedrijf instellen";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Factuur bekijken";
 "editor.items" = "Regels";
 "editor.next" = "Verder";
-"editor.serviceOn" = "Geleverd op";
 "item.add.sub" = "Opmeten, foto, artikel of eigen";
 "item.own" = "Eigen regel schrijven";
 "measure.floor" = "Vloer";

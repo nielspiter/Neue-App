@@ -240,22 +240,15 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(store.workPicture(for: partial.id), .photo("foto-1.jpg"))
     }
 
-    /// Unter „… hat bezahlt.“ läuft das Maß des Blocks weiter: 24 Punkte seit „Heute“ stehen schon im Block, bis zum 14.12. sind es
-    /// zusammen vier Tage zu 17, und kein Tag bleibt ohne Strich.
-    func testTapeUnderThePaidBlockKeepsItsScale() {
+    /// Passen die Einträge in ihre Tage, bleibt es beim Grundmaß, und kein Tag bleibt ohne Strich.
+    func testTapeKeepsItsBaseScaleWhenEverythingFits() {
         let model = TapeModel([entry(4, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
-        let scale = model.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
+        let scale = model.scale(contents: [43, 60, 60], isEven: true)
         XCTAssertEqual(scale.pace, 17)
-        XCTAssertEqual(scale.heights, [44, 68, 60])
+        XCTAssertEqual(scale.heights, [68, 68, 60])
         XCTAssertEqual(scale.isCut, [false, false, false])
-        XCTAssertEqual(TapeModel.ticks(height: 44, days: 4, pace: 17, above: 24).map(\.y), [10, 27], "der erste Tag liegt noch im Block")
-        XCTAssertEqual(model.scale(contents: scale.heights, isEven: true, above: PaidSpan.below), scale)
-        let near = TapeModel([entry(1, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
-        let crowded = near.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
-        XCTAssertEqual(crowded.pace, 17, "das Maß des Blocks gilt weiter")
-        XCTAssertEqual(crowded.heights, [43, 119, 60])
-        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 5), paid: today).dayPace, PaidSpan.least / 5, accuracy: 0.01)
-        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 1), paid: today).dayPace, 17)
+        XCTAssertEqual(TapeModel.ticks(height: 68, days: 4, pace: 17).map(\.y), [17, 34, 51])
+        XCTAssertEqual(model.scale(contents: scale.heights, isEven: true), scale)
     }
 
     /// Das Zahlungsziel als liegendes Band: 14 Tage haben 13 Striche, sehr lange Fristen nur die Montage.
@@ -356,6 +349,14 @@ final class BlattTests: XCTestCase {
     func testPaywallSampleAddsUp() {
         XCTAssertEqual(MetrivaPaywall.sampleLines.map(\.netCents), [78_500, 18_900])
         XCTAssertTrue(MetrivaPaywall.sampleLines.allSatisfy { $0.netCents % 100 == 0 })
+    }
+
+    /// Das Foto wächst mit der Seite, aber nie so weit, dass Preise und Knopf aus dem Bild rutschen.
+    func testPaywallPhotoFollowsTheRoom() {
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 759), 112)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 780), 133)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 647), 96)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 1_200), 190)
     }
 
     /// Ohne Foto und Aufmaß zeigt ein Zeichen die Leistung, erkannt am Namen; Unbekanntes bekommt das Werkzeug.
@@ -618,6 +619,23 @@ final class BlattTests: XCTestCase {
             XCTAssertFalse(text.contains("\u{202F}") || text.contains("\u{2009}"), text)
         }
         XCTAssertEqual("2\u{202F}823".plainSpaces, "2\u{00A0}823")
+    }
+
+    /// Das Blatt schreibt Zahlen wie seine Sprache; das deutsche Blatt und die Werte der E-Rechnung bleiben, wie sie sind.
+    func testSheetWritesNumbersInItsLanguage() throws {
+        XCTAssertEqual(DocumentPDF.euro(120_497), "1.204,97 €")
+        XCTAssertEqual(DocumentPDF.date(Cases.date(2026, 12, 4)), "04.12.2026")
+        var doc = try XCTUnwrap(SampleData.make().documents.first { $0.customer.name == SampleData.draftCustomer })
+        doc.homeownerHints = false  // die Sätze stehen in der Sprache der App
+        let german = XRechnungCII.xml(for: doc, company: SampleData.company)
+        LanguageSettings.shared.select(.fr)
+        XCTAssertEqual(DocumentPDF.euro(120_497), "1\u{00A0}204,97 €")
+        XCTAssertEqual(DocumentPDF.quantity(milli: 10_110), "10,11")
+        XCTAssertEqual(XRechnungCII.xml(for: doc, company: SampleData.company), german)
+        let pdf = try XCTUnwrap(PDFDocument(data: DocumentPDF.data(for: doc, company: SampleData.company))?.string)
+        XCTAssertFalse(pdf.contains("1.204,97"))
+        LanguageSettings.shared.select(.en)
+        XCTAssertEqual(DocumentPDF.quantity(milli: 10_110).filter(\.isNumber), "1011")
     }
 
     func testYearlySavingAndContactLinks() {

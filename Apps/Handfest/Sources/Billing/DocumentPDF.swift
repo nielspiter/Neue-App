@@ -111,7 +111,26 @@ enum DocumentPDF {
         LanguageSettings.shared.locale.localizedString(forRegionCode: code) ?? code
     }
 
-    static func euro(_ cents: Int) -> String { Money.germanText(cents) + " €" }
+    /// Zahlen und Tage auf dem Blatt in der Schreibweise seiner Sprache („1 204,97“ auf Französisch); auf Deutsch immer „1.204,97“ und
+    /// „24.12.2026“. Die E-Rechnung schreibt ihre Werte selbst und bleibt davon unberührt.
+    private static var isGerman: Bool { LanguageSettings.shared.effectiveCode == "de" }
+
+    static func money(_ cents: Int) -> String {
+        guard !isGerman else { return Money.germanText(cents) }
+        return (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).locale(LanguageSettings.shared.locale)).plainSpaces
+    }
+
+    static func euro(_ cents: Int) -> String { money(cents) + " €" }
+
+    static func quantity(milli: Int) -> String {
+        let text = Input.text(milli: milli)
+        return isGerman ? text : text.replacingOccurrences(of: ",", with: LanguageSettings.shared.locale.decimalSeparator ?? ",")
+    }
+
+    static func date(_ date: Date) -> String {
+        guard !isGerman else { return XRechnungCII.germanDate(date) }
+        return date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(LanguageSettings.shared.locale))
+    }
 
     static func unitText(_ unit: BillingUnit) -> String { T("unit.\(unit.rawValue)") }
 }

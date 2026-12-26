@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben randlos eine ruhige Fläche in Limette mit dem Weg vom Foto zum Vorschlag, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: oben randlos eine ruhige Fläche in Limette mit einem Baustellenfoto und dem Vorschlag daraus, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -101,9 +101,13 @@ struct MetrivaPaywall: View {
     /// Ab dieser freien Höhe passt alles samt Bedingungen auf einen Blick; darunter rollen die Bedingungen mit.
     private static let roomyHeight: CGFloat = 755
 
+    /// Das Foto ist so hoch, wie die Seite Platz lässt, ohne dass Preise oder Knopf aus dem Bild rutschen.
+    static func photoHeight(page height: CGFloat) -> CGFloat { min(190, max(96, 112 + height - 759)) }
+
     var body: some View {
         GeometryReader { proxy in
-            page(pinsTerms: typeSize < .xLarge && proxy.size.height >= Self.roomyHeight, top: proxy.safeAreaInsets.top)
+            page(pinsTerms: typeSize < .xLarge && proxy.size.height >= Self.roomyHeight, top: proxy.safeAreaInsets.top,
+                 photoHeight: Self.photoHeight(page: proxy.size.height))
         }
         .background(Palette.canvas.ignoresSafeArea())
         .task {
@@ -118,15 +122,15 @@ struct MetrivaPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func page(pinsTerms: Bool, top: CGFloat) -> some View {
+    private func page(pinsTerms: Bool, top: CGFloat, photoHeight: CGFloat) -> some View {
         VStack(spacing: 0) {
             if isLarge { SheetHeader(title: T("more.plus"), onClose: onClose) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largeContent } else { content(pinsTerms: pinsTerms, top: top) }
+                    if isLarge { largeContent } else { content(pinsTerms: pinsTerms, top: top, photoHeight: photoHeight) }
                 }
                 .endsAboveFooter($edge)
-                .padding(.bottom, isLarge ? 20 : 12)
+                .padding(.bottom, isLarge ? 20 : 8)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -163,16 +167,16 @@ struct MetrivaPaywall: View {
     }
 
     @ViewBuilder
-    private func content(pinsTerms: Bool, top: CGFloat) -> some View {
-        BilledSample(statusBar: top, above: 60)
+    private func content(pinsTerms: Bool, top: CGFloat, photoHeight: CGFloat) -> some View {
+        BilledSample(statusBar: top, above: 56, photoHeight: photoHeight)
         VStack(alignment: .leading, spacing: 0) {
-            headline(.appSize(36, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
+            headline(.appSize(34, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
             benefits.padding(.top, 6)
-            plans.padding(.top, 14)
+            plans.padding(.top, 10)
             if !pinsTerms { smallPrint.padding(.top, 16) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 34)
+        .padding(.top, 20)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.frame(in: .global).minY < top + 52, initial: true) { _, new in coversTop = new }
@@ -190,7 +194,7 @@ struct MetrivaPaywall: View {
         .padding(.horizontal, 20)
         // Das Bild steht nach dem Text: Über dem festen Knopf bliebe sonst nur ein grüner Streifen davon stehen.
         benefits.padding(.horizontal, 20).padding(.top, 36)
-        BilledSample(above: 20).padding(.top, 28)
+        BilledSample(above: 20, photoHeight: 150).padding(.top, 28)
         VStack(alignment: .leading, spacing: 20) {
             if let offer = selected {
                 Text(terms(offer)).font(.appFixed(planFont)).foregroundStyle(Palette.muted)
@@ -471,94 +475,73 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Das Bild der Bezahlseite: links das Foto der Arbeit, rechts die Positionen, die daraus werden, mit ihrer Summe, auf Limette.
-/// Foto und Preise sind ein Beispiel und so gekennzeichnet. Fläche und Karte sind hell und dunkel gleich.
+/// Das Bild der Bezahlseite: oben das Foto der Baustelle über die ganze Karte, darunter die Positionen, die daraus werden, und ihre Summe,
+/// alles in einer Schriftgröße, auf Limette. Foto und Preise sind ein Beispiel und so gekennzeichnet. Hell und dunkel gleich.
 private struct BilledSample: View {
     /// So weit reicht die Fläche unter die Statusleiste.
     var statusBar: CGFloat = 0
     /// Platz über der Karte (für Name und Kreuz).
     let above: CGFloat
+    let photoHeight: CGFloat
     @Environment(\.colorScheme) private var scheme
 
     private static let lines = MetrivaPaywall.sampleLines
     private static let photo = Bundle.main.url(forResource: "demo-bad", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
-    private static let height: CGFloat = 148
-    private static let photoWidth: CGFloat = 116
 
     var body: some View {
-        card
-            .padding(.top, above)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-            .background {
-                // Dunkel sind Uhr und Akku weiß: Dort bleibt der Grund dunkel, das Grün beginnt mit klarer Kante darunter.
-                Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar)
-            }
-            .accessibilityHidden(true)
-    }
-
-    private var card: some View {
-        HStack(spacing: 0) {
+        VStack(spacing: 0) {
             picture
             suggestion
         }
-        .frame(height: Self.height)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(alignment: .leading) { arrow.offset(x: Self.photoWidth - 14) }
+        .padding(.top, above)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+        .background {
+            // Dunkel sind Uhr und Akku weiß: Dort bleibt der Grund dunkel, das Grün beginnt mit klarer Kante darunter.
+            Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar)
+        }
+        .accessibilityHidden(true)
     }
 
-    /// Der Ausschnitt mit Waschtisch und Fliesen.
     private var picture: some View {
         Color(white: 0.93)
-            .frame(width: Self.photoWidth, height: Self.height)
+            .frame(maxWidth: .infinity)
+            .frame(height: photoHeight)
             .overlay {
                 if let photo = Self.photo { Image(uiImage: photo).resizable().scaledToFill() }
             }
             .clipped()
-    }
-
-    /// Vom Foto zum Vorschlag.
-    private var arrow: some View {
-        Image(systemName: "arrow.right")
-            .font(.system(size: 13, weight: .bold))
-            .foregroundStyle(Color.white)
-            .frame(width: 28, height: 28)
-            .background(Palette.onLime, in: Circle())
+            .overlay(alignment: .bottomLeading) {
+                Text(T("paper.example"))
+                    .font(.appFixed(13, .medium))
+                    .foregroundStyle(Palette.onLime)
+                    .padding(.horizontal, 10)
+                    .frame(height: 26)
+                    .background(Color.white, in: Capsule())
+                    .padding(10)
+            }
     }
 
     private var suggestion: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("photo.estimate")).font(.appFixed(17, .semibold))
-                Spacer(minLength: 0)
-                Text(T("paper.example")).font(.appFixed(13)).foregroundStyle(Self.quiet)
-            }
-            .padding(.bottom, 2)
+        VStack(alignment: .leading, spacing: 3) {
             row(T("sample.tiles"), Self.lines[0].netCents)
-            row(T("sample.tap.basin"), Self.lines[1].netCents)
-            Spacer(minLength: 0)
-            Text(T("photo.sum")).font(.appFixed(13)).foregroundStyle(Self.quiet)
-            Text(Self.lines.reduce(0) { $0 + $1.netCents }.wholeEuro).font(.appFixed(32, .light)).tracking(-0.8).monospacedDigit()
-                .padding(.top, -7)
+            row(T("sample.grout"), Self.lines[1].netCents)
+            Rectangle().fill(Palette.onLime.opacity(0.18)).frame(height: 1).padding(.vertical, 2)
+            row(T("paywall.sample.sum"), Self.lines.reduce(0) { $0 + $1.netCents }, weight: .semibold)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.65)
         .foregroundStyle(Palette.onLime)
-        .padding(.leading, 24)
-        .padding(.trailing, 14)
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 
-    private static let quiet = Palette.onLime.opacity(0.62)
-
-    private func row(_ title: String, _ cents: Int) -> some View {
-        HStack(spacing: 8) {
-            Text(title)
+    private func row(_ title: String, _ cents: Int, weight: Font.Weight = .regular) -> some View {
+        HStack(spacing: 12) {
+            Text(title).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
-            Text(cents.wholeEuro).monospacedDigit().layoutPriority(1)
+            Text(cents.wholeEuro).monospacedDigit().fixedSize()
         }
-        .font(.appFixed(15))
+        .font(.appFixed(17, weight))
     }
 }

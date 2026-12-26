@@ -278,6 +278,8 @@
 "sample.tap" = "Bateria kuchenna, zamontowana";
 "sample.tap.basin" = "Bateria umywalkowa, zamontowana";
 "sample.tiles" = "Układanie płytek ściennych";
+"sample.grout" = "Fugowanie płytek";
+"paywall.sample.sum" = "Szacunek AI, netto";
 "q.finish" = "Skonfiguruj moją firmę";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Zobacz fakturę";
 "editor.items" = "Pozycje";
 "editor.next" = "Dalej";
-"editor.serviceOn" = "Usługa z dnia";
 "item.add.sub" = "Obmiar, zdjęcie, artykuł lub własna";
 "item.own" = "Wpisz własną pozycję";
 "measure.floor" = "Podłoga";

@@ -273,12 +273,15 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// Fertige Sätze unter der Rechnung. Aufbewahrung: § 14 Abs. 4 Nr. 9 mit § 14b Abs. 1 Satz 5 UStG (nur bei berechneter Steuer).
-    var homeownerHintTexts: [String] {
+    var homeownerHintTexts: [String] { hintTexts { Money.germanText($0) + " €" } }
+
+    /// Dieselben Sätze; `money` schreibt den Betrag. Die E-Rechnung nimmt immer `homeownerHintTexts`.
+    func hintTexts(_ money: (Int) -> String) -> [String] {
         guard showsHomeownerHints else { return [] }
         var texts: [String] = []
         if items.contains(where: { !$0.isSuggestion && [.standard, .zeroRated].contains($0.tax.category) }) { texts.append(T("hint.retention")) }
         let labour = labourGrossCents
-        if labour > 0 { texts.append(T("hint.labour", Money.germanText(labour) + " €")) }
+        if labour > 0 { texts.append(T("hint.labour", money(labour))) }
         return texts
     }
 

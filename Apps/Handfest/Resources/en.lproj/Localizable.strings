@@ -278,6 +278,8 @@
 "sample.tap" = "Kitchen mixer tap, fitted";
 "sample.tap.basin" = "Basin mixer tap, fitted";
 "sample.tiles" = "Lay wall tiles";
+"sample.grout" = "Grout the tiles";
+"paywall.sample.sum" = "AI estimate, net";
 "q.finish" = "Set up my business";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "View invoice";
 "editor.items" = "Items";
 "editor.next" = "Continue";
-"editor.serviceOn" = "Service on";
 "item.add.sub" = "Measured, from a photo, saved or your own";
 "item.own" = "Write your own item";
 "measure.floor" = "Floor";

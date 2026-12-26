@@ -278,6 +278,8 @@
 "sample.tap" = "Torneira de cozinha, instalada";
 "sample.tap.basin" = "Torneira de lavatório, instalada";
 "sample.tiles" = "Assentar azulejos de parede";
+"sample.grout" = "Betumar as juntas";
+"paywall.sample.sum" = "Estimativa da IA, líquido";
 "q.finish" = "Configurar a minha empresa";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Ver a fatura";
 "editor.items" = "Itens";
 "editor.next" = "Continuar";
-"editor.serviceOn" = "Serviço em";
 "item.add.sub" = "Medição, foto, artigo ou próprio";
 "item.own" = "Escrever um item próprio";
 "measure.floor" = "Chão";

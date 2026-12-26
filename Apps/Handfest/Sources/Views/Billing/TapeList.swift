@@ -18,9 +18,6 @@ struct TapeList<Row: View, Now: View>: View {
     let today: Date
     /// Vergangenes ist Rückstand (Rechnungen, rot). Abgelaufene Angebote sind nur grau.
     var showsLate = true
-    /// Setzt das Band eine andere Zeichnung fort (Seite „… hat bezahlt.“), fehlen das Stück davor und die Linie „Heute“. So viele
-    /// Punkte seit „Heute“ stehen schon dort; das Maß läuft von da an weiter.
-    var above: CGFloat?
     /// Mit Namen stehen mehrere Rechnungen eines Tages in einer Zeile, die sich aufklappen lässt; ohne steht jede für sich.
     var names: ((TapeModel.Entry) -> String)?
     @ViewBuilder let row: (TapeModel.Entry) -> Row
@@ -33,7 +30,6 @@ struct TapeList<Row: View, Now: View>: View {
     @State private var openDays: Set<Int> = []
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var continuesBlock: Bool { above != nil }
     /// Bei sehr großer Schrift steht links kein Band: Neben den hohen Zeilen wäre es nur ein leerer Streifen. Es bleibt der rote
     /// Rand am Überfälligen, und die Schrift beginnt am Seitenrand.
     private var band: CGFloat { isLarge ? Tape.margin : Tape.band(false) }
@@ -42,8 +38,8 @@ struct TapeList<Row: View, Now: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !continuesBlock { lead }
-            TapeColumn(model: model, isEven: !isLarge, above: above) {
+            lead
+            TapeColumn(model: model, isEven: !isLarge) {
                 ForEach(Array(model.stops.enumerated()), id: \.element.id) { index, item in
                     stop(item).anchorPreference(key: TapeStopBounds.self, value: .bounds) { [index: $0] }
                 }
@@ -51,7 +47,7 @@ struct TapeList<Row: View, Now: View>: View {
             .backgroundPreferenceValue(TapeStopBounds.self) { bounds in
                 GeometryReader { proxy in
                     TapeBand(model: model, today: today, heights: model.stops.indices.map { index in bounds[index].map { proxy[$0].height } ?? 0 },
-                             isLarge: isLarge, above: above, showsLate: showsLate)
+                             isLarge: isLarge, showsLate: showsLate)
                         .frame(width: band)
                 }
             }
@@ -100,8 +96,8 @@ struct TapeList<Row: View, Now: View>: View {
             now()
                 .padding(.leading, textX)
                 .padding(.trailing, Tape.margin)
-                .padding(.top, continuesBlock ? 11 : (isLarge ? 44 : 13))
-                .padding(.bottom, continuesBlock ? 11 : 16)
+                .padding(.top, isLarge ? 44 : 13)
+                .padding(.bottom, 16)
         } else if !stop.entries.isEmpty || isLarge {
             Color.clear.frame(height: isLarge ? 44 : 32)
         }
@@ -111,9 +107,7 @@ struct TapeList<Row: View, Now: View>: View {
 
     @ViewBuilder
     private func mark(_ stop: TapeModel.Stop) -> some View {
-        if stop.isToday, continuesBlock {
-            EmptyView()
-        } else if stop.isToday {
+        if stop.isToday {
             Rectangle()
                 .fill(Palette.ink)
                 .frame(height: 1.5)
@@ -236,7 +230,7 @@ struct TapeList<Row: View, Now: View>: View {
 extension TapeList where Now == EmptyView {
     init(model: TapeModel, today: Date, showsLate: Bool = true, names: ((TapeModel.Entry) -> String)? = nil,
          @ViewBuilder row: @escaping (TapeModel.Entry) -> Row) {
-        self.init(model: model, today: today, showsLate: showsLate, above: nil, names: names, row: row, now: { EmptyView() })
+        self.init(model: model, today: today, showsLate: showsLate, names: names, row: row, now: { EmptyView() })
     }
 }
 
@@ -271,11 +265,10 @@ struct TapeCapsule: View {
 private struct TapeColumn: Layout {
     let model: TapeModel
     let isEven: Bool
-    let above: CGFloat?
 
     private func heights(_ width: CGFloat, _ subviews: Subviews) -> [CGFloat] {
         let contents = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
-        return model.scale(contents: contents, isEven: isEven, above: above).heights
+        return model.scale(contents: contents, isEven: isEven).heights
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -308,27 +301,25 @@ private struct TapeBand: View {
     let today: Date
     let heights: [CGFloat]
     let isLarge: Bool
-    let above: CGFloat?
     let showsLate: Bool
 
     var body: some View {
         Canvas { context, size in
             if !isLarge { context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band)) }
-            let scale = model.scale(contents: heights, isEven: !isLarge, above: above)
+            let scale = model.scale(contents: heights, isEven: !isLarge)
             var top: CGFloat = 0
             for (index, stop) in model.stops.enumerated() {
                 let height = scale.heights[index]
                 var piece = context
                 piece.translateBy(x: 0, y: top)
-                draw(piece, stop: stop, size: CGSize(width: size.width, height: height), pace: scale.pace, isCut: scale.isCut[index],
-                     above: index == 0 ? above ?? 0 : 0)
+                draw(piece, stop: stop, size: CGSize(width: size.width, height: height), pace: scale.pace, isCut: scale.isCut[index])
                 top += height
             }
         }
         .accessibilityHidden(true)
     }
 
-    private func draw(_ context: GraphicsContext, stop: TapeModel.Stop, size: CGSize, pace: CGFloat, isCut: Bool, above: CGFloat) {
+    private func draw(_ context: GraphicsContext, stop: TapeModel.Stop, size: CGSize, pace: CGFloat, isCut: Bool) {
         let isLate = showsLate && stop.isLate
         if isLate {
             let strip = isLarge ? CGRect(x: 0, y: 0, width: 6, height: size.height)
@@ -337,8 +328,8 @@ private struct TapeBand: View {
         }
         if !isLarge {
             let start = Calendar.current.date(byAdding: .day, value: stop.day, to: today) ?? today
-            let own = TapeModel.pace(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut, above: above)
-            for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: own, isCut: isCut, above: above) {
+            let own = TapeModel.pace(height: size.height, days: stop.daysToNext, pace: pace, isCut: isCut)
+            for tick in TapeModel.ticks(height: size.height, days: stop.daysToNext, pace: own, isCut: isCut) {
                 let isMonday = TapePen.isMonday(start, plus: tick.day)
                 TapePen.day(context, y: tick.y, width: size.width, isMonday: isMonday,
                             color: isLate ? Color.white.opacity(0.85) : Palette.bandTick, longest: isLate ? Tape.late : 15)

@@ -278,6 +278,8 @@
 "sample.tap" = "Einhebelmischer Küche, Montage";
 "sample.tap.basin" = "Waschtischarmatur, Montage";
 "sample.tiles" = "Wandfliesen verlegen";
+"sample.grout" = "Fliesen verfugen";
+"paywall.sample.sum" = "KI-Schätzung, netto";
 "q.finish" = "Betrieb einrichten";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Rechnung ansehen";
 "editor.items" = "Positionen";
 "editor.next" = "Weiter";
-"editor.serviceOn" = "Leistung am";
 "item.add.sub" = "Aufmaß, Foto, Artikel oder eigene";
 "item.own" = "Eigene Position schreiben";
 "measure.floor" = "Boden";

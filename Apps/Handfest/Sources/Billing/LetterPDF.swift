@@ -92,7 +92,7 @@ struct LetterPDF {
         }
 
         // Summen
-        let sums = DocumentSums(doc)
+        let sums = DocumentSums(doc, money: DocumentPDF.euro)
         y += 14
         for row in sums.head {
             ensure(18)
@@ -111,11 +111,11 @@ struct LetterPDF {
                     ensure(20, header: deductionHeader)
                     let values = [
                         index == 0 ? deduction.number : "",
-                        index == 0 ? XRechnungCII.germanDate(deduction.issueDate) : "",
-                        Money.germanText(part.netCents),
+                        index == 0 ? DocumentPDF.date(deduction.issueDate) : "",
+                        DocumentPDF.money(part.netCents),
                         part.rate.category != .standard ? "–" : part.rate.percentText + " %",
-                        Money.germanText(part.taxCents),
-                        Money.germanText(part.netCents + part.taxCents)
+                        DocumentPDF.money(part.taxCents),
+                        DocumentPDF.money(part.netCents + part.taxCents)
                     ]
                     for (offset, column) in columns.enumerated() {
                         text(values[offset], Style(size: 10, alignment: offset < 2 ? .left : .right), x: column.x, y: y + 4, width: column.width)
@@ -134,7 +134,7 @@ struct LetterPDF {
         y = totalRow(sums.total, at: y + 4)
 
         // Notiz, Storno-Satz, Zahlung
-        for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.homeownerHintTexts) {
+        for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.hintTexts(DocumentPDF.euro)) {
             for block in paragraph.components(separatedBy: "\n") where !block.trimmingCharacters(in: .whitespaces).isEmpty {
                 let style = Style(size: 10)
                 let blockHeight = height(block, style, width: Self.width)
@@ -195,12 +195,12 @@ struct LetterPDF {
     private var facts: [(String, String)] {
         var facts: [(String, String)] = [
             (T("pdf.number"), doc.number),
-            (T("pdf.date"), XRechnungCII.germanDate(doc.issueDate))
+            (T("pdf.date"), DocumentPDF.date(doc.issueDate))
         ]
         if let original = doc.cancelsNumber { facts.append((T("pdf.cancels"), original)) }
-        if doc.kind.isInvoice, let service = doc.serviceDate { facts.append((T("pdf.serviceDate"), XRechnungCII.germanDate(service))) }
+        if doc.kind.isInvoice, let service = doc.serviceDate { facts.append((T("pdf.serviceDate"), DocumentPDF.date(service))) }
         if let due = doc.dueDate, doc.cancelsNumber == nil {
-            facts.append((doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), XRechnungCII.germanDate(due)))
+            facts.append((doc.kind.isInvoice ? T("pdf.due") : T("pdf.validUntil"), DocumentPDF.date(due)))
         }
         if !doc.buyerReference.isEmpty { facts.append((T("pdf.reference"), doc.buyerReference)) }
         if !doc.customer.vatID.isEmpty { facts.append((T("pdf.buyerVatID"), FieldFormat.compact(doc.customer.vatID))) }
@@ -243,10 +243,10 @@ struct LetterPDF {
 
     private func itemCells(_ item: LineItem) -> [String] {
         [
-            Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit),
-            Money.germanText(item.unitPriceCents),
+            DocumentPDF.quantity(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit),
+            DocumentPDF.money(item.unitPriceCents),
             item.tax.category != .standard ? (item.tax.category == .reverseCharge ? "§ 13b" : "–") : item.tax.percentText + " %",
-            Money.germanText(item.netCents)
+            DocumentPDF.money(item.netCents)
         ]
     }
 

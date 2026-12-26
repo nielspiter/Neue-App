@@ -278,6 +278,8 @@
 "sample.tap" = "Mitigeur de cuisine, posé";
 "sample.tap.basin" = "Mitigeur de lavabo, posé";
 "sample.tiles" = "Pose de carrelage mural";
+"sample.grout" = "Jointoiement du carrelage";
+"paywall.sample.sum" = "Estimation IA, HT";
 "q.finish" = "Configurer mon entreprise";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -552,7 +554,6 @@
 "paid.show" = "Voir la facture";
 "editor.items" = "Lignes";
 "editor.next" = "Continuer";
-"editor.serviceOn" = "Prestation le";
 "item.add.sub" = "Métré, photo, article ou libre";
 "item.own" = "Écrire une ligne libre";
 "measure.floor" = "Sol";
