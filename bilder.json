@@ -2818,5 +2818,83 @@
   "images": [
    "erzeugt/essen-tofu.png"
   ]
+ },
+ {
+  "name": "setfolio-koerper-vorn-oben-a",
+  "prompt": "FRONT view, both arms symmetrical, palms turned slightly forward, relaxed hands. Cropped from the chin (top edge, no eyes visible) down to the middle of the shorts; shoulders, both complete arms with hands inside the picture with a small margin left and right; body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-chest.png",
+   "erzeugt/muskel-forearms.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-vorn-oben-b",
+  "prompt": "FRONT view, both arms symmetrical, palms turned slightly forward, relaxed hands. Cropped from the chin (top edge, no eyes visible) down to the middle of the shorts; shoulders, both complete arms with hands inside the picture with a small margin left and right; body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-chest.png",
+   "erzeugt/muskel-forearms.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-hinten-oben-a",
+  "prompt": "BACK view, exactly from behind. Cropped from the back of the head with short dark hair (top edge) down to the middle of the shorts; shoulders, both complete arms with hands inside the picture with a small margin left and right; spine exactly vertical in the centre. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-back.png",
+   "erzeugt/muskel-triceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-hinten-oben-b",
+  "prompt": "BACK view, exactly from behind. Cropped from the back of the head with short dark hair (top edge) down to the middle of the shorts; shoulders, both complete arms with hands inside the picture with a small margin left and right; spine exactly vertical in the centre. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-back.png",
+   "erzeugt/muskel-triceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-vorn-beine-a",
+  "prompt": "FRONT view of the lower body only, from the waistband of the short training shorts (they end at the middle of the thigh, so that most of the thigh muscles are visible) down to the bare feet, legs hip-width apart with a clear gap between them, knees pointing forward, both legs and feet completely inside the picture, no arms or hands visible, body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-quadriceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-vorn-beine-b",
+  "prompt": "FRONT view of the lower body only, from the waistband of the short training shorts (they end at the middle of the thigh, so that most of the thigh muscles are visible) down to the bare feet, legs hip-width apart with a clear gap between them, knees pointing forward, both legs and feet completely inside the picture, no arms or hands visible, body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-quadriceps.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-hinten-beine-a",
+  "prompt": "BACK view of the lower body only, exactly from behind, from the waistband of the short fitted training shorts (they end high on the thigh just below the buttocks, so that most of the back of the thigh is visible) down to the bare feet with both heels, legs hip-width apart with a clear gap between them, both legs completely inside the picture, no arms or hands visible, body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-hamstrings.png",
+   "erzeugt/muskel-calves.png"
+  ],
+  "transparent": true
+ },
+ {
+  "name": "setfolio-koerper-hinten-beine-b",
+  "prompt": "BACK view of the lower body only, exactly from behind, from the waistband of the short fitted training shorts (they end high on the thigh just below the buttocks, so that most of the back of the thigh is visible) down to the bare feet with both heels, legs hip-width apart with a clear gap between them, both legs completely inside the picture, no arms or hands visible, body centred. Real unretouched studio photograph of the same man as in the reference pictures: athletic amateur sportsman in his thirties, natural believable build (trained, not a bodybuilder, normal waist, not oiled, not airbrushed). Clearly visible real skin texture: pores, fine short body hair, a few small moles, faint veins, slight uneven skin tone, soft natural folds. No plastic look, no 3D render, no illustration. NOTHING is coloured or highlighted: remove every blue muscle marking from the reference completely and show plain natural skin there. He wears plain matte dark navy training shorts without logo. Factual and neutral like a picture in an anatomy textbook. Standing upright and symmetrical, camera exactly straight on at body height, long lens, no perspective, arms hanging slightly away from the body with a clear gap between arms and torso. Soft even daylight studio light from the upper left, identical in the whole series. Isolated on a transparent background, no floor, no shadow, no text, no logo. ",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/muskel-hamstrings.png",
+   "erzeugt/muskel-calves.png"
+  ],
+  "transparent": true
  }
 ]
