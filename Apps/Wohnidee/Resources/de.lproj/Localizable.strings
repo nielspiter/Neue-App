@@ -147,9 +147,9 @@
 "style.scandinavian.m" = "Birke · Wolle · Weiß";
 "style.japandi.m" = "Eiche hell · Leinen · Papierlampe";
 "style.industrial.m" = "Stahl · Ziegel · Leder";
-"style.country.m" = "Kiefer · Karo · Keramik";
+"style.country.m" = "Kiefer · Streifen · Keramik";
 "style.modern.m" = "Lack · Glas · Grau";
-"style.boho.m" = "Rattan · Makramee · Terrakotta";
+"style.boho.m" = "Rattan · Strick · Terrakotta";
 "style.midcentury.m" = "Teak · Senfgelb · Messing";
 "style.minimal.m" = "Weiß · Eiche · freie Flächen";
 "style.classic.m" = "Nussbaum · Samt · Stuck";
@@ -159,7 +159,7 @@
 "style.coastal.m" = "Treibholz · Baumwolle · Blau";
 "style.cozy.m" = "Wolle · Kerzenlicht · warmes Holz";
 "style.colorful.m" = "Farbe · Muster · Kunst";
-"style.loft.m" = "Beton · Stahl · Altholz";
+"style.loft.m" = "Rostrot · Stahl · Altholz";
 "result.palette.share" = "Farbkarte teilen";
 "result.palette.title" = "Farbkarte · %@";
 "style.photo.m" = "Vorbild-Bild als zweites Foto, z. B. aus dem Netz";

@@ -176,8 +176,10 @@ enum Style: String, CaseIterable, Identifiable {
     case classic, mediterranean, artdeco, natural, coastal, cozy, colorful, loft
     var id: String { rawValue }
     var title: String { T("style.\(rawValue)") }
-    /// Raum in diesem Stil (selbst modelliert und gerechnet, `marke/szenen/`).
+    /// Raum in diesem Stil: mit KI erzeugtes Beispielbild (`marke/szenen/stilbilder.py`), überall als Beispiel beschriftet.
     var imageName: String { "Stil-\(rawValue)" }
+    /// Derselbe Raum klein, damit in der Reihe nicht 16 große Bilder zugleich im Speicher liegen.
+    var tileName: String { imageName + "-klein" }
     /// Drei Materialwörter je Stil, z. B. „Eiche hell · Leinen · Papierlampe“.
     var materials: String { T("style.\(rawValue).m") }
 }

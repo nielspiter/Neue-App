@@ -147,9 +147,9 @@
 "style.scandinavian.m" = "Bétula · lã · branco";
 "style.japandi.m" = "Carvalho claro · linho · candeeiro de papel";
 "style.industrial.m" = "Aço · tijolo · couro";
-"style.country.m" = "Pinho · xadrez · cerâmica";
+"style.country.m" = "Pinho · riscas · cerâmica";
 "style.modern.m" = "Lacado · vidro · cinzento";
-"style.boho.m" = "Rattan · macramé · terracota";
+"style.boho.m" = "Rattan · malha · terracota";
 "style.midcentury.m" = "Teca · mostarda · latão";
 "style.minimal.m" = "Branco · carvalho · espaço livre";
 "style.classic.m" = "Nogueira · veludo · molduras";
@@ -159,7 +159,7 @@
 "style.coastal.m" = "Madeira flutuante · algodão · azul";
 "style.cozy.m" = "Lã · velas · madeira quente";
 "style.colorful.m" = "Tinta · padrões · arte";
-"style.loft.m" = "Betão · aço · madeira recuperada";
+"style.loft.m" = "Ferrugem · aço · madeira recuperada";
 "result.palette.share" = "Partilhar cores";
 "result.palette.title" = "Carta de cores · %@";
 "style.photo.m" = "Imagem de inspiração como 2.ª foto, p. ex. da internet";

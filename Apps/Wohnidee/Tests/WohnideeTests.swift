@@ -456,7 +456,10 @@ final class WohnideeTests: XCTestCase {
     }
 
     func testEveryStyleHasItsOwnPicture() {
-        for style in Style.allCases { XCTAssertNotNil(UIImage(named: style.imageName), style.rawValue) }
+        for style in Style.allCases {
+            XCTAssertNotNil(UIImage(named: style.imageName), style.rawValue)
+            XCTAssertNotNil(UIImage(named: style.tileName), style.rawValue)
+        }
         for name in Beispielraum.names + ["DemoBedroom", "DemoKitchen", "DemoBalcony", "DemoBalconyDone"] { XCTAssertNotNil(UIImage(named: name), name) }
     }
 

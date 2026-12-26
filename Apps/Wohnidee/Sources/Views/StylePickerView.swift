@@ -42,6 +42,11 @@ struct StylePickerView: View {
             VStack(alignment: .leading, spacing: 0) {
                 chosen.padding(.horizontal, Grundriss.gutter)
                 reel.padding(.top, 14)
+                // Beim eigenen Vorbild zeigt nur die Reihe Beispielräume; das Schild im großen Bild fehlt dann.
+                if choice == .photo {
+                    Text(T("style.sample")).font(Grundriss.small).foregroundStyle(Grundriss.mute)
+                        .padding(.horizontal, Grundriss.gutter)
+                }
                 // In größter Schrift kommt das Budget vor den beiden Nebenwegen, sonst verdeckt es der Fuß.
                 if isLarge { setup.padding(.horizontal, Grundriss.gutter).padding(.top, 14) }
                 shortcuts.padding(.horizontal, Grundriss.gutter).padding(.top, 6)
@@ -199,7 +204,7 @@ struct StylePickerView: View {
             VStack(spacing: 9) {
                 Color.clear
                     .frame(width: width, height: isLarge ? 76 : 88)
-                    .overlay { Image(item.imageName).resizable().scaledToFill() }
+                    .overlay { Image(item.tileName).resizable().scaledToFill() }
                     .clipShape(shape)
                     .overlay { if isOn { shape.inset(by: -3.5).stroke(Grundriss.ink, lineWidth: 3) } }
                 Text(item.title)

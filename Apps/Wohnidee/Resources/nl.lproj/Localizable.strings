@@ -147,9 +147,9 @@
 "style.scandinavian.m" = "Berken · wol · wit";
 "style.japandi.m" = "Licht eiken · linnen · papieren lamp";
 "style.industrial.m" = "Staal · baksteen · leer";
-"style.country.m" = "Grenen · ruit · keramiek";
+"style.country.m" = "Grenen · strepen · keramiek";
 "style.modern.m" = "Lak · glas · grijs";
-"style.boho.m" = "Rotan · macramé · terracotta";
+"style.boho.m" = "Rotan · breiwerk · terracotta";
 "style.midcentury.m" = "Teak · mosterdgeel · messing";
 "style.minimal.m" = "Wit · eiken · lege vlakken";
 "style.classic.m" = "Notenhout · fluweel · lijstwerk";
@@ -159,7 +159,7 @@
 "style.coastal.m" = "Drijfhout · katoen · blauw";
 "style.cozy.m" = "Wol · kaarslicht · warm hout";
 "style.colorful.m" = "Verf · patronen · kunst";
-"style.loft.m" = "Beton · staal · oud hout";
+"style.loft.m" = "Roestrood · staal · oud hout";
 "result.palette.share" = "Kleuren delen";
 "result.palette.title" = "Kleurenkaart · %@";
 "style.photo.m" = "Voorbeeldbeeld als tweede foto, bijv. van internet";
