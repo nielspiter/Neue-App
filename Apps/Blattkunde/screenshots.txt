@@ -27,7 +27,7 @@ z3-profil -shotStage 2 -seedDemo YES -startTab profile
 z3b-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
 d1-doktor -shotStage 2 -seedDemo YES -startTab doctor
 d2-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
-d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES
+d3-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -qaPhoto doctor-0
 # Größte Schrift (die App deckelt bei accessibility3).
 07-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 z4-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -37,7 +37,7 @@ gross-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredConte
 gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -qaPhoto doctor-0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-doktor -shotStage 2 -seedDemo YES -startTab doctor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

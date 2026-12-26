@@ -537,7 +537,7 @@ struct TopVeil: View {
     var body: some View {
         Rectangle()
             .fill(.ultraThinMaterial)
-            .mask(LinearGradient(stops: [.init(color: .black, location: 0.72), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.3), .init(color: .black.opacity(0.55), location: 0.65), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
             .frame(height: height)
             .frame(maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea(edges: .top)
