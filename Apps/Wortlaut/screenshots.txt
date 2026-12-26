@@ -80,6 +80,8 @@ gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferr
 gross-gespraeche-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 08-gespraeche-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+dunkel-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
+dunkel-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
 dunkel-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 dunkel-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
 dunkel-einstieg -shotStage 0

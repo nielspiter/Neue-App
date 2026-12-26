@@ -49,7 +49,7 @@ struct ConversationBand: View {
     static let flagRoom: CGFloat = 20
     /// Halbe Höhe, die für das hervorgehobene Stück frei bleibt.
     static let ringRadius: CGFloat = 11
-    /// Reihe der Miniatur in den Listen. Dort ohne Legende, deshalb nur zwei Farben: oben alle anderen, unten „Ich“ (`meAndOthers`).
+    /// Ab hier so flach, dass kurze Stücke derselben Stimme verschmelzen.
     static let smallLane: CGFloat = 5
     private typealias P = AppRecipe.Palette
 
@@ -92,7 +92,13 @@ struct ConversationBand: View {
         drawCuts(layout, in: context, width: size.width, middle: middle)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
         // Seine Zeit steht schon groß darunter.
-        if let marker { Self.draw(marker, in: context) }
+        if let marker {
+            Self.draw(marker, in: context)
+            let flags: [CGFloat] = showsFlags ? band.marks.map { Self.flagPlace($0, in: band, layout: layout, width: size.width) } : []
+            if let tip = Self.tip(of: marker, top: top, width: size.width, flags: flags) {
+                context.fill(Path(ellipseIn: tip), with: .color(Self.ringColor(marker.voice)))
+            }
+        }
     }
 
     /// Wo die Stücke liegen, eines je `pieces`.
@@ -133,6 +139,16 @@ struct ConversationBand: View {
         let edge = radius > 0 ? radius + 1.8 : min(1.5, rect.width / 2)
         let x = max(rect.minX + edge, min(rect.maxX - edge, width * CGFloat(layout.position(of: time))))
         return Marker(index: index, voice: pieces[index].voice, rect: rect, dot: CGPoint(x: x, y: rect.midY), radius: radius)
+    }
+
+    /// Ist das Stück zu schmal für den Punkt, steht er in seiner Farbe darüber, im Platz der Fähnchen: So verdeckt er keinen Nachbarn. Steht
+    /// dort schon ein Fähnchen, zeigt dieses die Stelle; `nil` = kein Punkt.
+    static func tip(of marker: Marker, top: CGFloat, width: CGFloat, flags: [CGFloat]) -> CGRect? {
+        let radius: CGFloat = 3.2
+        guard marker.radius == 0, top >= 12 else { return nil }
+        let x = min(max(marker.dot.x, radius), width - radius)
+        guard !flags.contains(where: { x + radius > $0 - 2 && x - radius < $0 + 12 }) else { return nil }
+        return CGRect(x: x - radius, y: top - 8 - radius, width: 2 * radius, height: 2 * radius)
     }
 
     /// Dasselbe Stück für den Faden, der daraus wächst.
@@ -246,7 +262,7 @@ struct ConversationBand: View {
         return flag
     }
 
-    /// Beispiel für den Einstieg und die leere Startseite: die ersten 67 Sekunden des Arztgesprächs.
+    /// Beispiel für den Einstieg: die ersten 67 Sekunden des Arztgesprächs.
     static let sample = Band(spans: [Band.Span(start: 0, end: 15, voice: .first), Band.Span(start: 15, end: 21, voice: .me),
                                      Band.Span(start: 21, end: 34, voice: .first), Band.Span(start: 34, end: 45, voice: .me),
                                      Band.Span(start: 45, end: 57, voice: .first), Band.Span(start: 57, end: 67, voice: .me)],
@@ -525,7 +541,34 @@ enum BandCache {
     }
 }
 
-/// Zeile eines Gesprächs: Name und Zeitpunkt, darunter sein Streifen als Miniatur und die Dauer. Oben eine Haarlinie.
+/// Der markierte Satz eines Gesprächs für die Listen, links die feine Linie in der Farbe der Stimme wie in der Abschrift. Er sagt, worum
+/// es ging; der Streifen selbst steht nur dort, wo man ihn benutzt.
+struct SentenceLine: View {
+    let conversation: Conversation
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        if let highlight = BandCache.highlight(for: conversation) {
+            Text(highlight.text).font(.subheadline).foregroundStyle(P.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 14)
+                .overlay(alignment: .leading) { Capsule().fill(color(highlight)).frame(width: 3).padding(.vertical, 2) }
+        } else {
+            Color.clear.frame(maxWidth: .infinity).frame(height: 0)
+        }
+    }
+
+    /// Ohne Legende nur zwei Farben: alle anderen und „Ich“.
+    private func color(_ highlight: Highlight) -> Color {
+        ConversationBand.color(BandCache.band(for: conversation).meAndOthers.voice(at: highlight.time) ?? .unknown)
+    }
+}
+
+/// Zeile eines Gesprächs: Name und Zeitpunkt, darunter sein markierter Satz und die Dauer. Oben eine Haarlinie.
 struct ConversationRow: View {
     let conversation: Conversation
     let now: Date
@@ -539,13 +582,12 @@ struct ConversationRow: View {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 20).padding(.bottom, 26)
             } else {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 11)
-                HStack(spacing: 14) {
-                    ConversationBand(band: BandCache.band(for: conversation).meAndOthers, lane: ConversationBand.smallLane, showsFlags: false)
+                HStack(alignment: .firstTextBaseline, spacing: 20) {
+                    SentenceLine(conversation: conversation)
                     Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                         .lineLimit(1).fixedSize()
                 }
-                .frame(minHeight: 19)
-                .padding(.top, 6).padding(.bottom, 11)
+                .padding(.top, 5).padding(.bottom, 13)
             }
         }
         .contentShape(Rectangle())

@@ -31,7 +31,7 @@ enum DemoData {
         let items: [(title: String, date: Date, duration: Double, folder: Folder, segments: [Segment])] = [
             (T("demo.1.title"), day(0, 8, 10), appointmentLength, health, appointment()),
             (T("demo.3.title"), day(1, 14, 15), 4865, study, talk(lecture, at: [0, 7, 17, 29], marked: 1, length: 4865, isLecture: true, seed: 2)),
-            (T("demo.4.title"), day(1, 11, 0), 1450, school, talk(parents, at: [0, 712, 723], marked: 2, length: 1450, seed: 3)),
+            (T("demo.4.title"), day(1, 11, 0), 1450, school, talk(parents, at: [0, 712, 723], marked: 0, length: 1450, seed: 3)),
             // Drei Personen: Eine dritte Stimme bekommt den zweiten Ton.
             (T("demo.2.title"), day(3, 8, 30), 2467, work, talk(team, at: [266, 275, 284, 1870], marked: 0, length: 2467, guest: guest, seed: 4)),
             (T("demo.2.title"), day(7, 8, 30), 1985, work, talk(Array(team.dropFirst().prefix(2)), at: [0, 6], length: 1985, guest: guest, seed: 5)),

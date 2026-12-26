@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ordner, der zuletzt benutzte zuerst: Name und Anzahl, darunter das neueste Gespräch mit seinem Streifen. Oben „+“ für einen
+/// Ordner, der zuletzt benutzte zuerst: Name und Anzahl, darunter das neueste Gespräch mit seinem markierten Satz. Oben „+“ für einen
 /// neuen Ordner und „…“ mit „Bearbeiten“ und „Ohne Ordner: n“. Umbenennen und Löschen auch per Wischen oder langem Druck.
 struct FoldersView: View {
     @Binding var path: NavigationPath
@@ -92,7 +92,7 @@ struct FoldersView: View {
         }
     }
 
-    /// „Ordner“ groß, rechts „…“ und „+“; beim Bearbeiten steht dort „Fertig“. Darunter, was die Streifen bedeuten.
+    /// „Ordner“ groß, rechts „…“ und „+“; beim Bearbeiten steht dort „Fertig“.
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
@@ -154,7 +154,7 @@ struct FoldersView: View {
 
 enum FolderFilter: Hashable { case none }
 
-/// Zeile eines Ordners: Name und Anzahl auf einer Grundlinie, darunter das neueste Gespräch mit seinem Streifen.
+/// Zeile eines Ordners: Name und Anzahl auf einer Grundlinie, darunter das neueste Gespräch mit seinem markierten Satz.
 struct FolderRow: View {
     let folder: Folder
     let now: Date
@@ -181,8 +181,7 @@ struct FolderRow: View {
                     .font(.subheadline).monospacedDigit()
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
-                ConversationBand(band: BandCache.band(for: newest).meAndOthers, lane: 10, showsFlags: false)
-                    .padding(.top, 9)
+                SentenceLine(conversation: newest).padding(.top, 9)
             }
         }
         .padding(.bottom, 18)

@@ -360,12 +360,12 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Resúmenes\ncon Apple Intelligence, desde iOS 26";
-"plus.f.all" = "Conversaciones y carpetas sin límite\ntambién para compartir en PDF y subtítulos";
+"plus.f.all" = "Conversaciones y carpetas sin límite";
 "plus.due.then" = "Después, %@";
 "gap.label" = "Interrumpido a las %@ h";
 "gap.label.pause" = "Pausa a las %@ h";
 "speaker.alternate.how" = "Hasta el final: %@";
 "plus.f.noLanguage" = "Resumen: aún no en el idioma de sus conversaciones.";
-"speaker.many" = "Asignar varios párrafos";
-"speaker.grips" = "Arrastre los tiradores y toque un nombre para todos.";
+"speaker.many" = "Elegir varios";
+"speaker.between" = "Elegir también los intermedios";
 "me.export.preview" = "Así queda el texto compartido";

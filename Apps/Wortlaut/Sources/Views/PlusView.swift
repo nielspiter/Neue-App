@@ -203,15 +203,15 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// Mit Zusammenfassung: zwei Aufgaben als Beispiel, `isTight` nur noch eine. Ohne sie: ein markierter Satz; `isTight` stellt alles enger,
-    /// `isSmall` macht ihn kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
+    /// Ein Beispiel, nicht mehr: mit Zusammenfassung eine Aufgabe, ohne sie ein markierter Satz. `isTight` stellt alles enger, `isSmall`
+    /// macht es kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
     private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample {
-                example(size: canSummarize ? (isSmall ? 20 : 22) : (isSmall ? 21 : 24), lane: canSummarize || isSmall ? 14 : 18, isShort: isTight)
+                example(size: isSmall ? 20 : 24, lane: canSummarize || isSmall ? 14 : 18)
                     .padding(.top, isTight ? 8 : 18)
             }
-            benefits(spacing: gap).padding(.top, isTight ? 14 : 20)
+            benefits(spacing: gap, hasSample: showsSample).padding(.top, isTight ? 14 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -254,15 +254,15 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht
+    /// Vom Streifen zum Ergebnis: die erste Aufgabe aus der Zusammenfassung des Beispiels, dieselbe wie in der App, oder, wo es die nicht
     /// gibt, ein markierter Satz. „Beispiel …“ steht nur da, wenn auch eines zu sehen ist; bei großer Schrift darunter, sonst bliebe
     /// das Wort allein am unteren Rand stehen.
     @ViewBuilder
-    private func example(size: CGFloat, lane: CGFloat = 14, isShort: Bool = true) -> some View {
-        let tasks = canSummarize ? SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text) : []
+    private func example(size: CGFloat, lane: CGFloat = 14) -> some View {
+        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first(where: { !$0.isBullet })?.text : nil
         let highlight = canSummarize ? nil : Highlight.make(from: sample)
-        if let task = tasks.first {
-            labelled { taskExample(task, second: isShort || tasks.count < 2 ? nil : tasks[1], size: size, lane: lane) }
+        if let task {
+            labelled { taskExample(task, size: size, lane: lane) }
         } else if let highlight {
             labelled { sentenceExample(highlight, size: size, lane: lane) }
         }
@@ -279,22 +279,23 @@ struct PlusView: View {
 
     private var sampleBand: Band { Band.make(segments: sample, duration: DemoData.appointmentLength) }
 
-    private func taskExample(_ task: String, second: String?, size: CGFloat, lane: CGFloat) -> some View {
+    /// Unter der Aufgabe steht, was sie braucht: „mit Apple Intelligence, ab iOS 26“. Bei großer Schrift steht es schon bei den Vorteilen.
+    private func taskExample(_ task: String, size: CGFloat, lane: CGFloat) -> some View {
         let band = sampleBand
         let ring = SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }
         return SoundThread(band: band, ring: ring, lane: lane, showsFlags: false) {
-            VStack(alignment: .leading, spacing: 10) {
-                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
-                if let second { secondTask(second) }
+            TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: {
+                if !scrollsAll, let need {
+                    Text(need).font(.subheadline).foregroundStyle(P.muted).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
 
-    private func secondTask(_ text: String) -> some View {
-        HStack(spacing: 14) {
-            TaskBox().accessibilityHidden(true)
-            Text(text).font(.body).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
-        }
+    /// Die zweite Zeile des ersten Vorteils: die Voraussetzung.
+    private var need: String? {
+        let lines = Self.joined(T("plus.f.ai")).components(separatedBy: "\n")
+        return lines.count > 1 ? lines[1] : nil
     }
 
     private func sentenceExample(_ highlight: Highlight, size: CGFloat, lane: CGFloat) -> some View {
@@ -315,7 +316,7 @@ struct PlusView: View {
     /// Was auf diesem iPhone wirklich geht. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit Zahlen da.
     private var advantages: [String] {
         // Bei großer Schrift einzeln: Kurze Zeilen brechen besser um.
-        if canSummarize { return scrollsAll ? [T("plus.f.ai"), T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.ai"), T("plus.f.all")] }
+        if canSummarize { return [T("plus.f.ai")] + (scrollsAll ? [T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.all"), T("plus.f.files")]) }
         return [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
     }
 
@@ -328,7 +329,8 @@ struct PlusView: View {
     /// Die „26“ steht nie allein in einer Zeile.
     private static func joined(_ text: String) -> String { text.replacingOccurrences(of: "iOS 26", with: "iOS\u{00A0}26") }
 
-    private func benefits(spacing: CGFloat) -> some View {
+    /// Je Vorteil eine Zeile. Fehlt das Beispiel, steht die Voraussetzung klein unter dem ersten.
+    private func benefits(spacing: CGFloat, hasSample: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
             if scrollsAll {
                 // „Zusammenfassung“ passt so ungeteilt in die Zeile, und alle Zeilen bleiben gleich groß.
@@ -336,10 +338,10 @@ struct PlusView: View {
             } else {
                 // Alle Zeilen gleich groß: Passt eine nicht, werden alle etwas kleiner.
                 ViewThatFits(in: .horizontal) {
-                    checks(.body, spacing: spacing)
-                    checks(.callout, spacing: spacing)
-                    checks(.subheadline, spacing: spacing)
-                    checks(.footnote, spacing: spacing)
+                    checks(.body, spacing: spacing, isShort: hasSample)
+                    checks(.callout, spacing: spacing, isShort: hasSample)
+                    checks(.subheadline, spacing: spacing, isShort: hasSample)
+                    checks(.footnote, spacing: spacing, isShort: hasSample)
                 }
                 // Ohne feste Höhe schrumpft nur die zweizeilige erste Zeile.
                 .fixedSize(horizontal: false, vertical: true)
@@ -352,20 +354,21 @@ struct PlusView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func checks(_ font: Font, spacing: CGFloat) -> some View {
+    private func checks(_ font: Font, spacing: CGFloat, isShort: Bool) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
-            ForEach(advantages, id: \.self) { checkRow($0, font: font) }
+            ForEach(advantages, id: \.self) { checkRow($0, font: font, isShort: isShort) }
         }
     }
 
-    /// Was nach einem Zeilenumbruch im Text steht („mit Apple Intelligence, ab iOS 26“), kommt klein darunter.
-    private func checkRow(_ text: String, font: Font) -> some View {
+    /// Was nach einem Zeilenumbruch im Text steht („mit Apple Intelligence, ab iOS 26“), kommt klein darunter; mit `isShort` steht es schon
+    /// beim Beispiel.
+    private func checkRow(_ text: String, font: Font, isShort: Bool) -> some View {
         let lines = Self.joined(text).components(separatedBy: "\n")
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(lines[0]).font(font).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
-                if lines.count > 1 { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8) }
+                if lines.count > 1, !isShort { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8) }
             }
         }
         .foregroundStyle(P.ink)
@@ -510,8 +513,8 @@ struct PlusView: View {
     private var buyBar: some View {
         VStack(spacing: 0) {
             if !scrollsAll {
-                chargeLine.padding(.bottom, 14)
-                planList.padding(.bottom, 14)
+                chargeLine.padding(.bottom, 12)
+                planList.padding(.bottom, 12)
             }
             Button { Task { await buy() } } label: {
                 if isBuying {
@@ -532,7 +535,7 @@ struct PlusView: View {
             }
         }
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.top, 12)
+        .padding(.top, 10)
         .padding(.bottom, scrollsAll ? ScreenEdge.gap(36) : 0)
         // Deckende Fläche mit klarer Oberkante, kein Verlauf über dem Text.
         .background(P.paper)
@@ -563,7 +566,7 @@ struct PlusView: View {
             if typeSize.isAccessibilitySize {
                 FitText(text: text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
             } else {
-                Text(text).font(.footnote).foregroundStyle(P.muted)
+                Text(text).font(.subheadline).foregroundStyle(P.muted)
                     .multilineTextAlignment(scrollsAll ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: scrollsAll ? .leading : .center)
@@ -589,7 +592,7 @@ struct PlusView: View {
                 HStack(spacing: 12) { linkButtons }
                 HStack(spacing: 8) { linkButtons }.minimumScaleFactor(0.75)
             }
-            .font(.caption.weight(.medium))
+            .font(.footnote.weight(.medium))
             .foregroundStyle(P.muted)
         }
     }

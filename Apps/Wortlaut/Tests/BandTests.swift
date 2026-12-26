@@ -246,21 +246,33 @@ final class BandTests: XCTestCase {
         XCTAssertNil(band(Array(spans.prefix(5)), duration: 100).lens(at: 10), "Kurze Gespräche brauchen keine Lupe")
     }
 
-    /// Beim Ziehen im ganzen Streifen bleibt die Stelle unter dem Finger, auch an den Rändern.
-    func testDraggedLensKeepsThePlaceUnderTheFinger() throws {
-        let spans = (0..<30).map { index -> (Double, Double, Band.Voice) in
-            let start = Double(index) * 20
-            let voice: Band.Voice = index.isMultiple(of: 2) ? .first : .me
-            return (start, start + 20, voice)
+    /// Schieber am Abspieler: Ort und Zeit sind Umkehrungen, der Knopf bleibt an beiden Enden im Bild.
+    func testSeekLineReachesTheWholeConversation() {
+        for time in [0.0, 12, 252, 504] {
+            let x = SeekPlace.x(of: time, duration: 504, width: 260)
+            XCTAssertTrue(x >= 0 && x + SeekPlace.knob <= 260)
+            XCTAssertEqual(SeekPlace.time(at: x + SeekPlace.knob / 2, duration: 504, width: 260), time, accuracy: 0.001)
         }
-        let talk = band(spans, duration: 600)
-        for share in [0.0, 0.25, 0.5, 0.9, 1.0] {
-            let time = share * 600
-            let lens = try XCTUnwrap(talk.lens(at: time, under: share))
-            XCTAssertEqual((time - lens.lowerBound) / (lens.upperBound - lens.lowerBound), share, accuracy: 0.001)
-            XCTAssertTrue(lens.lowerBound >= 0 && lens.upperBound <= 600.001)
-        }
-        XCTAssertNil(band([(0, 50, .first), (50, 100, .me)], duration: 100).lens(at: 10, under: 0.1))
+        XCTAssertEqual(SeekPlace.time(at: -40, duration: 504, width: 260), 0)
+        XCTAssertEqual(SeekPlace.time(at: 900, duration: 504, width: 260), 504)
+        XCTAssertEqual(SeekPlace.x(of: 700, duration: 504, width: 260), 248)
+        XCTAssertEqual(SeekPlace.x(of: 5, duration: 0, width: 260), 0)
+    }
+
+    /// Ein Stück, das zu schmal für den Punkt ist, trägt ihn über dem Streifen; ein Fähnchen dort ersetzt ihn.
+    func testNarrowPieceCarriesItsDotAbove() throws {
+        let marker = ConversationBand.Marker(index: 0, voice: .me, rect: CGRect(x: 100, y: 36, width: 3, height: 14), dot: CGPoint(x: 101.5, y: 43), radius: 0)
+        let tip = try XCTUnwrap(ConversationBand.tip(of: marker, top: 20, width: 353, flags: [40, 200]))
+        XCTAssertEqual(tip.midX, 101.5, accuracy: 0.01)
+        XCTAssertTrue(tip.minY >= 0 && tip.maxY < 20, "Über dem Streifen: Kein Nachbar ist verdeckt")
+        XCTAssertNil(ConversationBand.tip(of: marker, top: 20, width: 353, flags: [100]))
+        XCTAssertNil(ConversationBand.tip(of: marker, top: 4, width: 353, flags: []), "Ohne Platz darüber")
+        var wide = marker
+        wide.radius = 4.7
+        XCTAssertNil(ConversationBand.tip(of: wide, top: 20, width: 353, flags: []))
+        var first = marker
+        first.dot.x = 1
+        XCTAssertEqual(try XCTUnwrap(ConversationBand.tip(of: first, top: 20, width: 353, flags: [])).minX, 0, accuracy: 0.01)
     }
 
     /// Ein sehr kurzer Absatz zwischen langen: Die Lupe rückt näher, bis sein Stück den Punkt fasst.

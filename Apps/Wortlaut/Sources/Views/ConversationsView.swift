@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite: große Überschrift, darunter das neueste Gespräch mit Streifen und dem Satz, um den es ging, dann die älteren als
-/// ruhige Zeilen. Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über „Aufnehmen“ in der Menüleiste.
+/// ruhige Zeilen, jede mit ihrem markierten Satz. Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über „Aufnehmen“ in der Menüleiste.
 struct ConversationsView: View {
     @Binding var path: NavigationPath
     /// Was nach einem Absturz gerettet wurde (leer = kein Hinweis).
@@ -45,7 +45,7 @@ struct ConversationsView: View {
             if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
             if showsPack { packNote.plainRow(top: 6, bottom: 8) }
             if conversations.isEmpty {
-                emptyState.plainRow(top: 40, bottom: 12)
+                emptyState.plainRow(top: 14, bottom: 12)
             }
             if let newest = conversations.first {
                 openButton(newest) { newestEntry(newest) }.plainRow(top: 16, bottom: 22).id("newest")
@@ -196,17 +196,17 @@ struct ConversationsView: View {
         }
     }
 
-    /// Leerer Start: ein Beispielstreifen, der Hinweis auf das Mikrofon und drei Handgriffe für eine gute Abschrift.
+    /// Leerer Start: Das Foto zeigt den ersten Handgriff (iPhone in die Mitte), darunter, wo es losgeht, und drei Handgriffe für eine gute
+    /// Abschrift.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ConversationBand(band: ConversationBand.sample, lane: 16, showsFlags: false)
-            Text(T("home.sample")).font(.footnote).foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+            Image("Gespraech").resizable().aspectRatio(contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .accessibilityHidden(true)
             Text(T("home.empty.title"))
                 .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                 .bigTitle()
-                .padding(.top, 34)
+                .padding(.top, 22)
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -214,7 +214,7 @@ struct ConversationsView: View {
                 .keepsWordsWhole()
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 34).padding(.bottom, 4)
+                .padding(.top, 24).padding(.bottom, 2)
             tip("mic", T("home.tip.1"))
             tipLine
             tip("iphone.slash", T("home.tip.2"))
@@ -238,7 +238,7 @@ struct ConversationsView: View {
             Text(text).font(.body).foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
