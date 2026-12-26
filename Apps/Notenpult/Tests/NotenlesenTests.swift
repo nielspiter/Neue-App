@@ -21,6 +21,13 @@ struct SheetSketch {
     /// Dunkler Tisch rundum.
     var table = false
     var lastIsShort = false
+    /// Wiederholungszeichen am Ende (oder, mit `begins`, am Anfang) eines Takts.
+    struct Repeat {
+        let line: Int
+        let bar: Int
+        var begins = false
+    }
+    var repeats: [Repeat] = []
 
     var image: UIImage {
         let format = UIGraphicsImageRendererFormat()
@@ -38,6 +45,7 @@ struct SheetSketch {
             context.fill(CGRect(origin: .zero, size: size).insetBy(dx: table ? 0 : -200, dy: table ? 0 : -200))
             UIColor(white: 0.12, alpha: 1).setFill()
             for line in 0..<lines { draw(line, context) }
+            for sign in repeats { draw(sign, context) }
             cg.restoreGState()
             shadow(cg)
         }
@@ -60,6 +68,29 @@ struct SheetSketch {
             let from: CGFloat = left + 3 * pitch + width * CGFloat(bar)
             context.fill(CGRect(x: from + width - 1, y: first, width: 2.4, height: height))
             for staff in 0..<staves { notes(from, width, first + CGFloat(staff) * 10 * pitch, seed: line * 7 + bar * 3 + staff, context) }
+        }
+    }
+
+    /// Zwei Punkte um die Mittellinie, ein dünner und ein dicker Strich; am Zeilenende schließt der dicke mit den Linien ab.
+    private func draw(_ sign: Repeat, _ context: UIGraphicsImageRendererContext) {
+        let left: CGFloat = 90, right: CGFloat = size.width - 80, first: CGFloat = 130 + CGFloat(sign.line) * (size.height - 200) / CGFloat(lines)
+        let width: CGFloat = (right - left - 3 * pitch) / CGFloat(bars), height: CGFloat = CGFloat(staves - 1) * 10 * pitch + 4 * pitch
+        var x: CGFloat = left + 3 * pitch + width * CGFloat(sign.begins ? sign.bar : sign.bar + 1) - 1
+        let side: CGFloat = sign.begins ? 1 : -1
+        if sign.begins {
+            context.fill(CGRect(x: x - 0.55 * pitch, y: first, width: 0.45 * pitch, height: height))
+        } else if sign.bar == bars - 1 {
+            context.fill(CGRect(x: x - 0.3 * pitch, y: first, width: 0.3 * pitch + 2.4, height: height))
+            x -= 0.75 * pitch
+            context.fill(CGRect(x: x, y: first, width: 1.8, height: height))
+        } else {
+            context.fill(CGRect(x: x + 0.65 * pitch, y: first, width: 0.45 * pitch, height: height))
+        }
+        for staff in 0..<staves {
+            for space in [CGFloat(1.5), 2.5] {
+                let middle = CGPoint(x: x + 1 + side * 0.65 * pitch, y: first + CGFloat(staff) * 10 * pitch + space * pitch + 0.8), r: CGFloat = 0.21 * pitch
+                context.cgContext.fillEllipse(in: CGRect(x: middle.x - r, y: middle.y - r, width: 2 * r, height: 2 * r))
+            }
         }
     }
 
@@ -209,7 +240,8 @@ final class NoteRowsTests: XCTestCase {
         return try ready.piece.sections.map { SheetPicture(try XCTUnwrap(SectionCrop.crop(ready.photos[0], try XCTUnwrap($0.area)))) }
     }
 
-    /// Mindestens 9 Punkte zwischen zwei Notenlinien, auf jedem iPhone; jeder Takt genau einmal und der Reihe nach.
+    /// Mindestens 9 Punkte zwischen zwei Notenlinien, auf dem schmalen iPhone 8,6: Dort brauchen die Taktzahlen ihren Abstand vom Rand.
+    /// Jeder Takt genau einmal und der Reihe nach.
     func testLinesAreNinePointsApart() throws {
         var pictures = try sections().map { ($0, 8) }
         pictures.append((SheetPicture(SheetSketch(pitch: 9).image), 32))
@@ -219,7 +251,7 @@ final class NoteRowsTests: XCTestCase {
                 let rows = NoteRows.rows([(picture.staves, picture.size)], width: width)
                 XCTAssertFalse(rows.isEmpty)
                 for row in rows {
-                    XCTAssertGreaterThanOrEqual(row.pitch, 9, "\(width)")
+                    XCTAssertGreaterThanOrEqual(row.pitch, width < 380 ? 8.6 : 9, "\(width)")
                     XCTAssertLessThanOrEqual(CGFloat(row.to - row.from) * row.image.width, width - 2 * NoteRows.margin + 0.5)
                 }
                 let order = rows.flatMap { $0.pieces.map(\.bar) }
@@ -265,18 +297,21 @@ final class NoteRowsTests: XCTestCase {
     func testRowsMoveWithTheBar() throws {
         let page = SheetPicture(SheetSketch().image)
         let rows = NoteRows.rows([(page.staves, page.size)], width: 393)
-        let windows = NoteRows.windows(rows.map(\.height), limit: 480)
+        let pages = NotePages([(page.staves, page.size)], width: 393, limit: 480, keepsBars: true), windows = pages.windows
+        XCTAssertEqual(pages.rows, rows)
         XCTAssertGreaterThan(windows.count, 2)
         var last = 0
         for bar in 0..<32 {
-            let now = NoteRows.window(ofBar: bar, windows, rows)
+            let now = pages.window(ofBar: bar)
             XCTAssertTrue(windows[now].contains { rows[$0].contains(bar) }, "Takt \(bar) ist zu sehen")
             XCTAssertTrue(now == last || now == last + 1, "Es wird nie eine Seite übersprungen")
             last = now
         }
         XCTAssertEqual(last, windows.count - 1)
-        XCTAssertEqual([0, 3, 4, 31].map { SheetStaves.line(ofBar: $0, in: [page.staves]) }, [1, 1, 2, 8])
-        XCTAssertEqual(SheetStaves.line(ofBar: 33, in: [page.staves, page.staves]), 9, "Die Zeilen zählen über die Seiten durch")
+        XCTAssertEqual([0, 3, 4, 31].map { SheetStaves.place(ofBar: $0, in: [page.staves])?.line }, [1, 1, 2, 8])
+        XCTAssertEqual(SheetStaves.place(ofBar: 33, in: [page.staves, page.staves])?.line, 9, "Die Zeilen zählen über die Seiten durch")
+        XCTAssertEqual(SheetStaves.place(ofBar: 33, in: [page.staves, page.staves])?.page, 1)
+        XCTAssertNil(SheetStaves.place(ofBar: 32, in: [page.staves]))
     }
 
     /// Ein Takt vorweg, dann Takt für Takt; ein Abschnitt beginnt von vorn, das ganze Stück bleibt am Ende stehen.

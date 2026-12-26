@@ -16,32 +16,33 @@ struct BarWatch<Content: View>: View {
     }
 }
 
-/// Die Noten beim Üben im Hochformat: wenige Takte je Reihe, groß genug für das Pult. Läuft der Klick und ist jeder Takt sicher
-/// erkannt, liegt ein blauer Strich unter dem, der gerade dran ist, und die Reihen rücken von selbst weiter; sonst mit einem Wisch.
+/// Die Noten beim Üben im Hochformat: wenige Takte je Reihe, groß genug für das Pult. Steht fest, welcher Takt gerade gespielt wird, liegt
+/// ein blauer Strich darunter, und die Reihen rücken von selbst weiter. Ein Tipp oder Wisch blättert trotzdem immer; danach blättert nur
+/// noch der Spieler.
 struct NoteRowsView: View {
     let pictures: [SheetPicture]
-    let rows: [NoteRow]
+    let pages: NotePages
     let width: CGFloat
-    /// So hoch darf es werden, samt den Punkten für weitere Seiten.
+    /// So hoch darf es werden, samt der Zeile darunter.
     let limit: CGFloat
-    /// Der laufende Takt; `nil` = nichts läuft oder die Stelle ist nicht sicher.
+    /// Der laufende Takt; `nil` = nichts läuft, oder der Spieler blättert selbst.
     let position: PlayPosition?
+    /// Es wird gespielt, ohne dass die Noten mitlaufen: Das steht dann darunter.
+    var isByHand = false
     @Binding var page: Int
     /// Was ein Tipp auf die Noten tut; `nil` = weiter zur nächsten Seite.
-    let onTap: (() -> Void)?
+    var onTap: (() -> Void)?
+    /// Beim Mitlaufen hat der Spieler selbst geblättert.
+    var onTurn: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let dots: CGFloat = 20
-
     var body: some View {
-        let heights = rows.map(\.height)
-        let all = NoteRows.windows(heights, limit: limit)
-        let windows = all.count > 1 ? NoteRows.windows(heights, limit: limit - Self.dots) : all
+        let windows = pages.windows
         let turned: Int = min(max(page, 0), max(0, windows.count - 1))
-        let index: Int = position.map { NoteRows.window(ofBar: $0.bar, windows, rows) } ?? turned
+        let index: Int = position.map { pages.window(ofBar: $0.bar) } ?? turned
         if windows.indices.contains(index) {
             let shown = windows[index]
-            let used: CGFloat = heights[shown].reduce(0, +) + (windows.count > 1 ? Self.dots : 0)
+            let used: CGFloat = pages.rows[shown].map(\.height).reduce(0, +) + (windows.count > 1 ? NotePages.footer : 0)
             // Bleibt Platz, stehen die Reihen lockerer.
             let free: CGFloat = (limit - used) / CGFloat(max(1, shown.count))
             let gap: CGFloat = min(24, max(NoteRows.gap, free))
@@ -49,37 +50,62 @@ struct NoteRowsView: View {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(shown, id: \.self) { row in
-                        NoteRowView(picture: pictures[rows[row].picture], row: rows[row], width: width, position: position)
+                        NoteRowView(picture: pictures[pages.rows[row].picture], row: pages.rows[row], width: width, position: position)
                     }
                 }
                 .id(index)
                 .transition(.opacity)
-                if windows.count > 1 { indicator(index, windows.count) }
+                if windows.count > 1 { PageLine(index: index, count: windows.count, isByHand: isByHand) }
             }
             .animation(.easeInOut(duration: reduceMotion ? 0.1 : 0.2), value: index)
             .contentShape(Rectangle())
-            .onTapGesture { if let onTap { onTap() } else { turn(1, index, windows.count) } }
-            .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turn(step, index, windows.count) } })
+            .onTapGesture { if let onTap { onTap() } else { turn(1, index) } }
+            .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turn(step, index) } })
             .accessibilityElement()
             .accessibilityLabel(name)
             .accessibilityAddTraits(onTap == nil ? [] : .isButton)
-            .accessibilityAdjustableAction { direction in turn(direction == .increment ? 1 : -1, index, windows.count) }
+            .accessibilityAdjustableAction { direction in turn(direction == .increment ? 1 : -1, index) }
             .accessibilityIdentifier("notes")
         }
     }
 
-    private func turn(_ step: Int, _ index: Int, _ count: Int) {
-        guard position == nil, count > 1 else { return }
-        // Nach der letzten Seite beginnt ein weiterer Tipp wieder vorn.
-        page = index + step >= count ? 0 : max(0, index + step)
+    private func turn(_ step: Int, _ index: Int) {
+        guard let next = PageLine.turned(index, by: step, count: pages.windows.count) else { return }
+        page = next
+        if position != nil { onTurn() }
+    }
+}
+
+/// Unter den Noten: auf welcher Seite man ist. Bis zwölf Seiten als Punkte, darüber und beim Blättern von Hand in Worten.
+struct PageLine: View {
+    let index: Int
+    let count: Int
+    var isByHand = false
+
+    /// Die nächste Seite; nach der letzten geht es wieder vorn weiter. `nil` = es gibt nur eine.
+    static func turned(_ index: Int, by step: Int, count: Int) -> Int? {
+        guard count > 1 else { return nil }
+        return index + step >= count ? 0 : max(0, index + step)
     }
 
-    private func indicator(_ index: Int, _ count: Int) -> some View {
-        HStack(spacing: 7) {
-            ForEach(0..<count, id: \.self) { i in Circle().fill(i == index ? Stil.ink : Stil.staff).frame(width: 6, height: 6) }
+    /// `nil` = Punkte.
+    static func text(_ index: Int, _ count: Int, isByHand: Bool) -> String? {
+        if isByHand { return "\(index + 1)/\(count) · " + T("practice.byHand") }
+        return count > NotePages.mostDots ? T("sheet.page.number", index + 1, count) : nil
+    }
+
+    var body: some View {
+        Group {
+            if let text = Self.text(index, count, isByHand: isByHand) {
+                Text(text).font(.custom(NotenpultStyle.face(.regular), fixedSize: 15)).foregroundStyle(Stil.muted).lineLimit(1).accessibilityIdentifier("byHand")
+            } else {
+                HStack(spacing: 7) {
+                    ForEach(0..<count, id: \.self) { i in Circle().fill(i == index ? Stil.ink : Stil.staff).frame(width: 6, height: 6) }
+                }
+            }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Self.dots, alignment: .bottom)
+        .frame(height: NotePages.footer, alignment: .bottom)
     }
 }
 
@@ -91,11 +117,11 @@ private struct NoteRowView: View {
     let position: PlayPosition?
 
     /// Bildschirmstelle einer Spalte des Blatts.
-    private func x(_ share: Double) -> CGFloat { NoteRows.margin + CGFloat(share - row.from) * row.image.width }
+    private func x(_ share: Double) -> CGFloat { NoteRows.margin + CGFloat(share - row.start) * row.image.width }
 
     var body: some View {
-        // Der Strich am Ende gehört dazu; Schlüssel und Taktzahl dürfen links in den Rand.
-        let left = row.isStart ? 0 : NoteRows.margin - 1, right = min(width, x(row.to) + 0.15 * row.pitch)
+        // Der Strich am Ende gehört dazu.
+        let left = NoteRows.margin - 1, right = min(width, x(row.to) + 0.15 * row.pitch)
         Color.clear
             .frame(width: width, height: row.height)
             .overlay(alignment: .topLeading) {

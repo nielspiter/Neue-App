@@ -336,7 +336,7 @@
 "ladder.start" = "Start %d";
 "practice.record" = "Opnemen";
 "practice.recording" = "Opname %@";
-"practice.intro" = "Speel deze maten één keer. Daarna zeg jij of het zuiver was.";
+"practice.intro" = "Daarna zeg jij of het zuiver was.";
 "practice.question" = "Was het zuiver?";
 "tool.tips" = "Tips";
 "tool.takes" = "Opnames";
@@ -371,5 +371,9 @@
 "quer.lines" = "Regel %1$d–%2$d van %3$d";
 "quer.line" = "Regel %1$d van %2$d";
 "a11y.nextLines" = "Tik op de noten om verder te gaan";
-"sheet.unsure" = "De notenbalken zijn niet zeker herkend. Hier is het hele blad.";
+"sheet.unsure" = "Balken niet goed herkend.";
 "practice.countIn" = "Eén maat vooraf";
+"practice.skip" = "Verder zonder oordeel";
+"practice.byHand" = "Tik op de noten om te bladeren";
+"sheet.mark" = "Maten markeren";
+"setup.next" = "Verder";

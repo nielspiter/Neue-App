@@ -13,12 +13,23 @@ enum DemoContent {
     }
 
     #if DEBUG
-    /// Nur für Bildschirmfotos und Tests: dasselbe Blatt mit dem Schatten einer Hand (`shadow`) oder so verwackelt, dass die Notenzeilen
-    /// nicht mehr zu erkennen sind (`blurred`).
+    /// Nur für Bildschirmfotos und Tests: dasselbe Blatt mit dem Schatten einer Hand (`shadow`), so verwackelt, dass die Notenzeilen
+    /// nicht mehr zu erkennen sind (`blurred`), oder schief auf einem hellen Tisch (`tilted`): gut zu lesen, aber keine Zeile ist sicher.
     static func hardPhoto(_ kind: String) -> UIImage? {
         guard let photo else { return nil }
         let size = photo.size, format = UIGraphicsImageRendererFormat()
         format.scale = 1
+        if kind == "tilted" {
+            guard let page = SheetStraightener.straighten(photo)?.image else { return nil }
+            return UIGraphicsImageRenderer(size: size, format: format).image { context in
+                UIColor(red: 0.84, green: 0.82, blue: 0.80, alpha: 1).setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+                let width: CGFloat = size.width * 0.8, height: CGFloat = width * page.size.height / page.size.width
+                context.cgContext.translateBy(x: size.width / 2, y: size.height / 2)
+                context.cgContext.rotate(by: 8 * .pi / 180)
+                page.draw(in: CGRect(x: -width / 2, y: -height / 2, width: width, height: height))
+            }
+        }
         if kind == "blurred" {
             let small = UIGraphicsImageRenderer(size: CGSize(width: size.width / 16, height: size.height / 16), format: format).image { _ in
                 photo.draw(in: CGRect(x: 0, y: 0, width: size.width / 16, height: size.height / 16))
@@ -80,7 +91,8 @@ enum DemoContent {
             performanceDate: practiced ? day(41, now, calendar) : nil,
             firstStep: T("demo.first"),
             createdAt: day(practiced ? -9 : 0, now, calendar),
-            isExample: true
+            isExample: true,
+            isStraight: true
         )
     }
 
@@ -104,6 +116,10 @@ enum DemoContent {
             piece.sections[1].label = "Durchführung mit Überleitung"
             piece.sections[1].fromBar = 112
             piece.sections[1].toBar = 128
+        case "hand":
+            // Ein längerer Abschnitt aus einem Stück ohne Angabe zu Wiederholungen: Der Spieler blättert selbst.
+            piece.mergeWithNext(piece.sections[1].id)
+            piece.isStraight = nil
         case "bare":
             for i in piece.sections.indices {
                 piece.sections[i].label = ""

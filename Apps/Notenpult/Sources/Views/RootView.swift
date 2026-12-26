@@ -57,6 +57,10 @@ struct RootView: View {
     /// Nach dem Schließen des Auswahl-Blatts: erst dann nimmt iOS das nächste Vollbild an.
     @State private var next: Cover?
     @State private var damaged = false
+    #if DEBUG
+    /// Nur für Bildschirmfotos: Das Vollbild ist wirklich da.
+    @State private var isCoverShown = false
+    #endif
     @MainActor private static var didPrepare = false
     /// Nur für Bildschirmfotos: leere Fläche, bis die gewünschte Seite offen ist. Leere Bilder überspringt `scripts/screenshots.sh`,
     /// so entsteht kein Foto der Seite darunter.
@@ -100,13 +104,28 @@ struct RootView: View {
                 choosing = false
             }
         }
-        .fullScreenCover(item: $cover) { item in coverView(item).environment(\.nav, nav) }
+        .fullScreenCover(item: $cover) { item in
+            coverView(item).environment(\.nav, nav)
+                #if DEBUG
+                .onAppear { isCoverShown = true }
+                #endif
+        }
         .modifier(DayChange(store: store))
         .reviewPrompt(core: core, isBusy: cover != nil)
         // Öffnet die Kamera für Bildschirmfotos (`-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "shotScan") {
+                // Erst rechnen, dann öffnen: Sonst stand die Ergebnis-Seite auf dem Foto noch mitten im Übergang.
+                Task {
+                    await SheetResultView.rehearse()
+                    present(.scan)
+                }
+                return
+            }
+            #endif
             cover = .scan
         }
         .onAppear(perform: prepare)
@@ -196,33 +215,52 @@ struct RootView: View {
         if values.bool(forKey: "seedDemo") { store.seedDemo(second: values.string(forKey: "startTab") == "pieces", variant: values.string(forKey: "shotDemo") ?? "") }
         if values.string(forKey: "demo") == "leer", values.object(forKey: "shotStage") != nil { store.deleteAll() } else { store.insertExampleIfNeeded() }
         if let start = values.string(forKey: "startTab"), let t = Reiter(rawValue: start) { tab = t }
-        guard let open = values.string(forKey: "shotOpen") else { return }
+        #if DEBUG
+        guard let target = values.string(forKey: "shotOpen") else { return }
         // Erst wenn der Hauptbereich steht: Ein Blatt mitten im Aufbau blieb auf langsamen Rechnern hängen.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            // Ohne Hochfahren: Ein stockendes Bild mitten in der Bewegung sähe für die Aufnahme fertig aus.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { shotOpen(target) }
+        #endif
+    }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: öffnet ein Vollbild und sieht nach, ob es wirklich kam. Auf langsamen Rechnern verwirft iOS eines, das
+    /// kommt, bevor das Fenster fertig ist; dann blieb der Schirm leer.
+    private func present(_ item: Cover, tries: Int = 6) {
+        // Ohne Hochfahren: Ein stockendes Bild mitten in der Bewegung sähe für die Aufnahme fertig aus.
+        func set(_ next: Cover?) {
             var still = Transaction()
             still.disablesAnimations = true
-            withTransaction(still) { shotOpen(open) }
+            withTransaction(still) { cover = next }
+        }
+        set(item)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            guard !isCoverShown, tries > 1 else { return }
+            set(nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { present(item, tries: tries - 1) }
         }
     }
 
     private func shotOpen(_ target: String) {
         let piece = store.todayPiece
         switch target {
-        case "sheet": if let piece { cover = .sheet(piece.id, piece.nextSection?.id) }
+        case "sheet": if let piece { present(.sheet(piece.id, piece.nextSection?.id)) }
         case "practice", "whole":
-            if let piece { openPractice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id ?? piece.sections.first?.id, isWhole: target == "whole")) }
-        case "piece", "date": if let piece { cover = .piece(piece.id) }
-        case "editor": if let piece { cover = .editor(piece, isNew: false) }
-        case "new": cover = .editor(PieceEditor.blank(), isNew: true)
-        case "profile": cover = .profile
+            guard let piece else { return }
+            let section = piece.nextSection ?? piece.sections.first
+            if let section { _ = store.cropPicture(piece, section) }
+            present(.practice(PracticeTarget(pieceID: piece.id, sectionID: section?.id, isWhole: target == "whole")))
+        case "piece", "date": if let piece { present(.piece(piece.id)) }
+        case "editor": if let piece { present(.editor(piece, isNew: false)) }
+        case "new": present(.editor(PieceEditor.blank(), isNew: true))
+        case "profile": present(.profile)
         case "add": choosing = true
-        case "reading": cover = .reading(.running)
-        case "rejected": cover = .reading(.rejected)
-        case "offline": cover = .reading(.failed(text: AnalysisError.offline.errorDescription ?? "", canRetry: true))
+        case "reading": present(.reading(.running))
+        case "rejected": present(.reading(.rejected))
+        case "offline": present(.reading(.failed(text: AnalysisError.offline.errorDescription ?? "", canRetry: true)))
         default: break
         }
     }
+    #endif
 }
 
 /// Wie viele eigene Stücke ohne Plus gehen (das Beispiel zählt nicht).

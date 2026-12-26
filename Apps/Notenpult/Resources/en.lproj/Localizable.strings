@@ -336,7 +336,7 @@
 "ladder.start" = "Start %d";
 "practice.record" = "Record";
 "practice.recording" = "Recording %@";
-"practice.intro" = "Play these bars once. Then you say whether it was clean.";
+"practice.intro" = "Then you say whether it was clean.";
 "practice.question" = "Was it clean?";
 "tool.tips" = "Tips";
 "tool.takes" = "Takes";
@@ -371,5 +371,9 @@
 "quer.lines" = "Lines %1$d–%2$d of %3$d";
 "quer.line" = "Line %1$d of %2$d";
 "a11y.nextLines" = "Tap the music to move on";
-"sheet.unsure" = "The staves could not be recognised reliably. Here is the whole sheet.";
+"sheet.unsure" = "Staff lines not clearly found.";
 "practice.countIn" = "One bar count-in";
+"practice.skip" = "Skip the verdict";
+"practice.byHand" = "Tap the notes to turn";
+"sheet.mark" = "Mark bars";
+"setup.next" = "Next";

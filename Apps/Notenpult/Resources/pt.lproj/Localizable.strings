@@ -336,7 +336,7 @@
 "ladder.start" = "Início %d";
 "practice.record" = "Gravar";
 "practice.recording" = "Gravação %@";
-"practice.intro" = "Toque estes compassos uma vez. Depois diz se saiu limpo.";
+"practice.intro" = "Depois diz se saiu limpo.";
 "practice.question" = "Saiu limpo?";
 "tool.tips" = "Dicas";
 "tool.takes" = "Gravações";
@@ -371,5 +371,9 @@
 "quer.lines" = "Linhas %1$d–%2$d de %3$d";
 "quer.line" = "Linha %1$d de %2$d";
 "a11y.nextLines" = "Toque nas notas para continuar";
-"sheet.unsure" = "Não foi possível reconhecer bem as pautas. Aqui está a folha inteira.";
+"sheet.unsure" = "Pautas pouco claras.";
 "practice.countIn" = "Um compasso de avanço";
+"practice.skip" = "Continuar sem avaliar";
+"practice.byHand" = "Toque nas notas para virar";
+"sheet.mark" = "Marcar compassos";
+"setup.next" = "Avançar";

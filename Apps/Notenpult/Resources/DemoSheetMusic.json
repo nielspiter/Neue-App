@@ -9,6 +9,7 @@
   "tempo_bpm": 120,
   "tempo_unit": "quarter",
   "total_bars": 32,
+  "bar_flow": "straight",
   "pages_seen": 1,
   "level": "elementary",
   "sections": [

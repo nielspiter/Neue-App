@@ -17,7 +17,9 @@
 15-ueben-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice
 16-ueben-klickt-schlag-1 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click1
 17-ueben-klickt-schlag-3 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+17b-ueben-selbst-blaettern -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3
 18-ueben-urteil-nach-stopp -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
+18b-ueben-urteil-aufnahme-laeuft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice recordStopped
 19-ueben-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again
 20-ueben-zweiter-durchgang -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againClick
 21-ueben-nach-zweitem-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again2
@@ -30,18 +32,21 @@
 25-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
 25b-durchspielen-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice click3
 25e-durchspielen-klickt-spaeter -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice clickLater
+25f-durchspielen-selbst-geblaettert -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice byHand
 25c-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotLandscape YES
 25d-durchspielen-quer-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
 26-quer-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice -shotLandscape YES
 27-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
+27b-quer-selbst-blaettern -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3 -shotLandscape YES
 28-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
 29-quer-urteil-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES
 30-ueben-mit-aufnahme -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record
 31-ueben-ohne-notenfoto -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare
 31b-ueben-ohne-notenfoto-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare -shotPractice click3
 31c-ueben-foto-mit-schatten -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo shadow -shotPractice click3
-31d-ueben-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo blurred
-31e-quer-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo blurred -shotLandscape YES
+31d-ueben-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
+31f-ueben-noten-nicht-erkannt-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotPractice click3
+31e-quer-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -shotLandscape YES
 32-aufnahmen -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes -core.devUnlock YES
 33-aufnahmen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes
 34-tipps -shotStage 2 -seedDemo YES -shotOpen practice -shotTool tips
@@ -102,6 +107,7 @@ p20-gross-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano -UIPrefe
 p21-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22b-gross-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p22c-gross-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p23-gross-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p23c-gross-ueben-aufnahme-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p23b-gross-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -118,6 +124,8 @@ dark
 p01-dunkel-pult -shotStage 2 -seedDemo YES
 p02-dunkel-ueben -shotStage 2 -seedDemo YES -shotOpen practice
 p03-dunkel-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+p03b-dunkel-ueben-schatten -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo shadow -shotPractice click3
+p03c-dunkel-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
 p04-dunkel-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
 p05-dunkel-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
 p06-dunkel-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
@@ -142,6 +150,8 @@ p33-klein-einrichten-2 -shotStage 0 -shotPage 2 -profile.level elementary
 p34-klein-pult -shotStage 2 -seedDemo YES
 p35-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
 p36-klein-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+p36b-klein-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo tilted
+p36c-klein-ueben-selbst-blaettern -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo hand -shotPractice click3
 p37-klein-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
 p37b-klein-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
 p37c-klein-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES

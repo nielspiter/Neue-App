@@ -10,3 +10,4 @@
 | 14.12.2026 ~23:10 Wien | 2 | Teil 3 Start: Großauftrag 23:05 (alle Grundstile + Varianten neu, leicht und modern, kein Beige) | Alte Entwürfe nach entwuerfe/alt/; Claude 3 Grundstile (Volta, Kammerton, Pianissimo) + 21 Varianten (v2); Astra-Auftrag Fassung 2 und blinde Astra-Bewertung Runde 1 gestellt; Stil Volta vorläufig in NotenpultStyle.swift (Mona Sans, Pillen-Knöpfe, feine Linien) |
 | 15.12.2026 ~03:50 Wien | 2 | Wecker (Teil 3 ohne Wecker) | CI grün (Volta); Astra-Antworten eingelesen; Abstimmung v2 Runde 1: einig 1,3,4,5, uneinig 2,6,7 + Stil |
 | 15.12.2026 ~08:00 Wien | 2 | Wecker (Teil 3 ohne Wecker) | Abstimmung v2 Runde 2: Einigung mit Astra – Stil Kammerton, 2-2, 6-3, 7-4 |
+| 26.12.2026 Runde 6 | 1 | Mitlaufen nur, wenn das Stück sicher durchgeht; nach dem Spielen nur die Frage; Schatten und nicht erkannte Noten | Neues Feld `bar_flow` im Rezept (Proxy vor der App veröffentlichen; ohne das Feld läuft nichts mit) |

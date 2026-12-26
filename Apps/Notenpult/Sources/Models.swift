@@ -89,6 +89,9 @@ struct SheetMusicAnalysis: Codable, Equatable {
     /// Notenwert, den `tempoBpm` zählt („dotted_quarter“); leer bei älteren Antworten.
     var tempoUnit: String
     var totalBars: Int
+    /// Wird das Stück gedruckt von vorn nach hinten durchgespielt? „straight“, „not_straight“ (Wiederholung, Sprung, Auftakt, Taktwechsel)
+    /// oder „unknown“, auch bei älteren Antworten.
+    var barFlow: String
     var pagesSeen: Int
     var level: String
     var sections: [SectionSuggestion]
@@ -102,7 +105,7 @@ struct SheetMusicAnalysis: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case isSheetMusic = "is_sheet_music", title, composer, instrument, key
         case timeSignature = "time_signature", tempoMarking = "tempo_marking", tempoBpm = "tempo_bpm", tempoUnit = "tempo_unit"
-        case totalBars = "total_bars", pagesSeen = "pages_seen", level, sections, hardSpots = "hard_spots"
+        case totalBars = "total_bars", barFlow = "bar_flow", pagesSeen = "pages_seen", level, sections, hardSpots = "hard_spots"
         case firstStep = "first_step", confidence, missingPhoto = "missing_photo", note, answer
     }
 
@@ -118,6 +121,7 @@ struct SheetMusicAnalysis: Codable, Equatable {
         tempoBpm = try c.decodeIfPresent(Int.self, forKey: .tempoBpm) ?? 0
         tempoUnit = try c.decodeIfPresent(String.self, forKey: .tempoUnit) ?? ""
         totalBars = try c.decodeIfPresent(Int.self, forKey: .totalBars) ?? 0
+        barFlow = try c.decodeIfPresent(String.self, forKey: .barFlow) ?? "unknown"
         pagesSeen = try c.decodeIfPresent(Int.self, forKey: .pagesSeen) ?? 0
         level = try c.decodeIfPresent(String.self, forKey: .level) ?? "unknown"
         sections = try c.decodeIfPresent([SectionSuggestion].self, forKey: .sections) ?? []
@@ -127,6 +131,15 @@ struct SheetMusicAnalysis: Codable, Equatable {
         missingPhoto = try c.decodeIfPresent(String.self, forKey: .missingPhoto) ?? ""
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         answer = try c.decodeIfPresent(String.self, forKey: .answer) ?? ""
+    }
+
+    /// `true` nur, wenn das Blatt gut und vollständig lesbar war; `nil` = keine Aussage.
+    var isStraight: Bool? {
+        switch barFlow {
+        case "straight": return confidence == "high" && missingPhoto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case "not_straight": return false
+        default: return nil
+        }
     }
 
     /// Brauchbar: Noten erkannt und mindestens Takte oder Abschnitte gefunden.
@@ -239,6 +252,9 @@ struct Piece: Codable, Identifiable, Equatable {
     /// Welche Note das Tempo zählt. `nil` bei älteren Stücken: Es klickt wie bisher so oft, wie die obere Zahl der Taktart sagt;
     /// eine andere Vorgabe würde ein schon geübtes Tempo über Nacht verändern.
     var tempoUnit: TempoUnit? = nil
+    /// Jeder gedruckte Takt wird genau einmal gespielt, der Reihe nach, alle gleich lang. Nur dann laufen die Noten beim Üben mit.
+    /// `nil` bei älteren und selbst angelegten Stücken: Niemand weiß es, also blättert der Spieler selbst.
+    var isStraight: Bool? = nil
 
     /// Klicks je Takt für das Metronom.
     var beatsPerBar: Int { tempoUnit.flatMap { Meter.clicks(timeSignature, unit: $0) } ?? Meter.beats(timeSignature) }
@@ -254,6 +270,8 @@ struct Piece: Codable, Identifiable, Equatable {
         guard signature != timeSignature else { return }
         timeSignature = signature
         tempoUnit = Meter.usualUnit(signature)
+        // War die Taktart falsch gelesen, gilt auch die übrige Aussage über die Takte nicht mehr.
+        isStraight = nil
     }
 
     /// Dasselbe Tempo, in einer anderen Note gezählt: punktierte Viertel 60 = Achtel 180.
@@ -393,7 +411,8 @@ struct Piece: Codable, Identifiable, Equatable {
             totalBars: bars, level: analysis.level, sections: sections,
             hardSpots: analysis.hardSpots.map { HardSpot(bar: $0.bar, kind: $0.kind, what: $0.what, howToPractice: $0.howToPractice) },
             targetBpm: target, performanceDate: nil, firstStep: analysis.firstStep, createdAt: now,
-            tempoUnit: TempoUnit(rawValue: analysis.tempoUnit).flatMap { Meter.clicks(analysis.timeSignature, unit: $0) == nil ? nil : $0 }
+            tempoUnit: TempoUnit(rawValue: analysis.tempoUnit).flatMap { Meter.clicks(analysis.timeSignature, unit: $0) == nil ? nil : $0 },
+            isStraight: analysis.isStraight
         )
     }
 

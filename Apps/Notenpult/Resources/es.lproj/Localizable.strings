@@ -336,7 +336,7 @@
 "ladder.start" = "Inicio %d";
 "practice.record" = "Grabar";
 "practice.recording" = "Toma %@";
-"practice.intro" = "Toca estos compases una vez. Después dices si ha salido limpio.";
+"practice.intro" = "Después dices si ha salido limpio.";
 "practice.question" = "¿Ha salido limpio?";
 "tool.tips" = "Consejos";
 "tool.takes" = "Tomas";
@@ -371,5 +371,9 @@
 "quer.lines" = "Líneas %1$d–%2$d de %3$d";
 "quer.line" = "Línea %1$d de %2$d";
 "a11y.nextLines" = "Toca las notas para seguir";
-"sheet.unsure" = "No se han podido reconocer bien los pentagramas. Aquí tienes la hoja entera.";
+"sheet.unsure" = "Pentagramas poco claros.";
 "practice.countIn" = "Un compás previo";
+"practice.skip" = "Seguir sin valorar";
+"practice.byHand" = "Toca las notas para pasar";
+"sheet.mark" = "Marcar compases";
+"setup.next" = "Siguiente";

@@ -336,7 +336,7 @@
 "ladder.start" = "Départ %d";
 "practice.record" = "Enregistrer";
 "practice.recording" = "Prise %@";
-"practice.intro" = "Jouez ces mesures une fois. Vous direz ensuite si c’était propre.";
+"practice.intro" = "Vous direz ensuite si c’était propre.";
 "practice.question" = "C’était propre ?";
 "tool.tips" = "Conseils";
 "tool.takes" = "Prises";
@@ -371,5 +371,9 @@
 "quer.lines" = "Lignes %1$d–%2$d sur %3$d";
 "quer.line" = "Ligne %1$d sur %2$d";
 "a11y.nextLines" = "Touchez les notes pour continuer";
-"sheet.unsure" = "Les portées n’ont pas été reconnues avec certitude. Voici la feuille entière.";
+"sheet.unsure" = "Portées mal reconnues.";
 "practice.countIn" = "Une mesure à vide";
+"practice.skip" = "Continuer sans juger";
+"practice.byHand" = "Touchez les notes pour tourner";
+"sheet.mark" = "Marquer les mesures";
+"setup.next" = "Suivant";

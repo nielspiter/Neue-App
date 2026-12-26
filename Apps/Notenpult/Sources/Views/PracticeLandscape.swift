@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Üben im Querformat: die Noten über die ganze Breite, darunter eine Leiste mit Tempo, Taktlinie und einem Knopf. Eine Treppe gibt es
 /// hier nie. Passen nicht alle Zeilen, geht es mit einem Tipp irgendwo auf die Noten oder einem Wisch nach links weiter; von selbst
-/// blättert die App nur, wenn sie jeden Takt sicher erkannt hat.
+/// blättert die App nur, wenn feststeht, welcher Takt gerade gespielt wird. Dann liegt auch hier der Strich darunter.
 struct PracticeLandscape: View {
     /// Was die Leiste zeigt.
     struct Bar {
@@ -21,14 +21,24 @@ struct PracticeLandscape: View {
     @Environment(TakeRecorder.self) private var recorder
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pictures: [SheetPicture]
+    /// Nicht leer = die Zeilen sind nicht sicher erkannt: Dann ist das ganze Foto zu sehen, ab `photoStart`.
+    let photos: [UIImage]
+    let photoStart: Double
     let bar: Bar
-    /// Notenzeile, die gerade dran ist (ab 1); `nil` = nichts läuft oder die Stelle ist nicht sicher.
-    let line: Int?
+    /// Der laufende Takt; `nil` = nichts läuft, oder der Spieler blättert selbst.
+    let place: BarPlace?
+    let isCountIn: Bool
     @Binding var stretch: Int
     let size: CGSize
     let insets: EdgeInsets
     let onPlay: () -> Void
-    let onMark: (Bool) -> Void
+    let onVerdict: (Bool) -> Void
+    /// Ohne Urteil weiter.
+    let onSkip: () -> Void
+    /// Beim Mitlaufen hat der Spieler selbst geblättert.
+    let onTurn: () -> Void
+    /// „Takte markieren“; `nil` = hier nicht möglich.
+    let onMark: (() -> Void)?
     let onClose: () -> Void
 
     private var small: Bool { Stil.isSmall }
@@ -36,13 +46,21 @@ struct PracticeLandscape: View {
 
     var body: some View {
         let m = measures
-        let stretches = m.stretches(pictures)
-        let index = line.flatMap { now in stretches.firstIndex { $0.lines.contains(now) } } ?? min(max(stretch, 0), max(0, stretches.count - 1))
-        let bottom = m.barHeight(stretches, pictures)
+        let stretches = photos.isEmpty ? m.stretches(pictures) : []
+        let index = place.flatMap { now in stretches.firstIndex { $0.lines.contains(now.line) } } ?? min(max(stretch, 0), max(0, stretches.count - 1))
+        let bottom = photos.isEmpty ? m.barHeight(stretches, pictures) : LandscapeMeasures.leastBar
         VStack(spacing: 0) {
-            notes(stretches, index, m)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: stretches.count == 1 && stretches[0].lines.count == 1 ? .center : .top)
-                .padding(.top, m.top)
+            if photos.isEmpty {
+                notes(stretches, index, m)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: stretches.count == 1 && stretches[0].lines.count == 1 ? .center : .top)
+                    .padding(.top, m.top)
+            } else {
+                PhotoRoll(photos: photos, start: photoStart)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.horizontal, m.margin)
+                    .padding(.top, m.top)
+                    .padding(.bottom, m.top)
+            }
             HStack(spacing: 0) {
                 shrink
                 tempo
@@ -64,31 +82,46 @@ struct PracticeLandscape: View {
                 .id(index)
                 .transition(.opacity)
                 .contentShape(Rectangle())
-                .onTapGesture { go(1, stretches.count) }
-                .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { go(step, stretches.count) } })
+                .onTapGesture { go(1, index, stretches.count) }
+                .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { go(step, index, stretches.count) } })
                 .accessibilityElement()
                 .accessibilityLabel(T("a11y.photo") + (stretches.count > 1 ? ", " + lines(item, stretches) : ""))
                 .accessibilityHint(stretches.count > 1 ? T("a11y.nextLines") : "")
-                .accessibilityAdjustableAction { direction in go(direction == .increment ? 1 : -1, stretches.count) }
+                .accessibilityAdjustableAction { direction in go(direction == .increment ? 1 : -1, index, stretches.count) }
                 .accessibilityIdentifier("notes")
         }
     }
 
-    /// Etwas zu hoch: etwas kleiner. Viel zu hoch, etwa ein ungeteiltes Blatt: in voller Breite, und es rollt.
+    /// Etwas zu hoch: etwas kleiner. Viel zu hoch: in voller Breite, und es rollt; nur beim Mitlaufen nicht, denn da muss der laufende Takt
+    /// ganz zu sehen sein.
     @ViewBuilder
     private func sheet(_ item: SheetStretch, _ m: LandscapeMeasures) -> some View {
-        if m.rolls(item, pictures[item.page]) {
+        if place == nil, m.rolls(item, pictures[item.page]) {
             ScrollView(showsIndicators: false) { SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin) }
         } else {
             SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, limit: m.limit)
+                .overlay(alignment: .topLeading) { mark(item, m) }
         }
     }
 
-    /// Am Ende bleibt es stehen; zurück geht es mit einem Wisch nach rechts oder dem nächsten „Start“.
-    private func go(_ step: Int, _ count: Int) {
-        let next = min(max(stretch + step, 0), count - 1)
-        guard line == nil, next != stretch else { return }
-        withAnimation(.easeInOut(duration: reduceMotion ? 0.15 : 0.25)) { stretch = next }
+    /// Der Strich unter dem laufenden Takt, wie im Hochformat; beim Takt vorweg grau unter dem ersten.
+    @ViewBuilder
+    private func mark(_ item: SheetStretch, _ m: LandscapeMeasures) -> some View {
+        if let place, item.lines.contains(place.line) {
+            let line = m.mark(place, item, pictures[item.page])
+            Capsule().fill(isCountIn ? Stil.staff : Stil.accent).frame(width: line.width, height: line.height).offset(x: line.minX, y: line.minY)
+        }
+    }
+
+    /// Blättern geht immer, auch beim Mitlaufen; danach blättert nur noch der Spieler. Am Ende bleibt es stehen; zurück geht es mit einem
+    /// Wisch nach rechts oder dem nächsten „Start“.
+    private func go(_ step: Int, _ index: Int, _ count: Int) {
+        let next = min(max(index + step, 0), count - 1)
+        guard next != index else { return }
+        withAnimation(.easeInOut(duration: reduceMotion ? 0.15 : 0.25)) {
+            stretch = next
+            if place != nil { onTurn() }
+        }
     }
 
     private func lines(_ item: SheetStretch, _ all: [SheetStretch]) -> String {
@@ -141,23 +174,33 @@ struct PracticeLandscape: View {
     @ViewBuilder
     private func play(_ stretches: [SheetStretch], _ index: Int) -> some View {
         let runs = bar.isPlaying
-        Group {
-            if let message = bar.message {
-                Text(message).stil(.subheadline, .medium).multilineTextAlignment(.center)
-            } else if bar.isSilent {
-                Color.clear
-            } else {
-                BeatLine(tallest: small ? 104 : 95)
+        VStack(spacing: 0) {
+            Group {
+                if let message = bar.message {
+                    VStack(spacing: 0) {
+                        Text(message).stil(.subheadline, .medium).multilineTextAlignment(.center)
+                        if !photos.isEmpty, !runs, let onMark {
+                            Button(T("sheet.mark"), action: onMark).buttonStyle(PultLinkStyle(style: .subheadline, weight: .medium)).accessibilityIdentifier("markBars")
+                        }
+                    }
+                } else if bar.isSilent {
+                    Color.clear
+                } else {
+                    BeatLine(tallest: small ? 104 : 95)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if runs, place == nil, stretches.count > 1 {
+                Text(T("practice.byHand")).stil(.subheadline, .regular, Stil.muted).lineLimit(1).accessibilityIdentifier("byHand")
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 24)
         VStack(spacing: 0) {
             Button(action: onPlay) { IconText(title: T(runs ? "metronome.stop" : "metronome.start"), symbol: runs ? "stop.fill" : "play.fill") }
                 .buttonStyle(PultButtonStyle(isTall: !small))
                 .accessibilityIdentifier("metronome")
             if stretches.count > 1 {
-                Button { go(1, stretches.count) } label: {
+                Button { go(1, index, stretches.count) } label: {
                     HStack(spacing: 2) {
                         Text(lines(stretches[index], stretches)).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize()
                         if index + 1 < stretches.count { Pfeil(art: .next, color: Stil.accent) }
@@ -174,22 +217,24 @@ struct PracticeLandscape: View {
         .frame(width: small ? 118 : 148)
     }
 
-    /// Rechtsbündig „Start“, „Nochmal“, „Sauber“; darüber die Frage und links das Gezählte.
+    /// Rechtsbündig „Nochmal“ und „Sauber“, darüber die Frage und das Gezählte; links davon leise der Weg ohne Urteil.
     @ViewBuilder
     private var verdict: some View {
-        let widths: [CGFloat] = small ? [112, 150, 150] : [132, 164, 164]
+        let widths: [CGFloat] = small ? [150, 150] : [164, 164]
         Spacer(minLength: 0)
-        VStack(spacing: 12) {
-            QuestionLine(text: T("practice.question"), history: bar.history)
-            ButtonRow(widths: widths) {
-                Button(action: onPlay) { IconText(title: T("metronome.start"), symbol: "play.fill") }
-                    .buttonStyle(PultButtonStyle(kind: .secondary, isTall: true))
-                    .accessibilityIdentifier("metronome")
-                VerdictButton(clean: false, next: bar.verdict.again) { onMark(false) }
-                VerdictButton(clean: true, next: bar.verdict.clean) { onMark(true) }
+        HStack(alignment: .bottom, spacing: 16) {
+            Button(action: onSkip) { Text(T("practice.skip")).lineLimit(1).fixedSize().frame(height: Stil.buttonHeight + 4) }
+                .buttonStyle(PultLinkStyle(color: Stil.muted, style: small ? .subheadline : .body))
+                .accessibilityIdentifier("skip")
+            VStack(spacing: 12) {
+                QuestionLine(text: T("practice.question"), history: bar.history)
+                ButtonRow(widths: widths) {
+                    VerdictButton(clean: false, next: bar.verdict.again) { onVerdict(false) }
+                    VerdictButton(clean: true, next: bar.verdict.clean) { onVerdict(true) }
+                }
             }
+            .frame(width: widths.reduce(12, +))
         }
-        .frame(width: widths.reduce(24, +))
         .padding(.bottom, 14)
     }
 }
@@ -210,6 +255,12 @@ struct LandscapeMeasures {
     /// So flach darf die Leiste höchstens werden: Note, Strich und Zahl brauchen den Platz.
     static let leastBar: CGFloat = 132
     static let mostBar: CGFloat = 176
+
+    /// Der Strich unter dem laufenden Takt, gemessen in der gezeigten Stelle.
+    func mark(_ place: BarPlace, _ item: SheetStretch, _ picture: SheetPicture) -> CGRect {
+        let layout = StripLayout(image: picture.size, staves: picture.staves, range: item.range, width: size.width, margin: margin, limit: limit)
+        return place.mark(image: layout.image, origin: layout.origin)
+    }
 
     /// So hoch dürfen die Noten sein.
     var limit: CGFloat { max(80, size.height - top - gap - Self.leastBar - bottom) }

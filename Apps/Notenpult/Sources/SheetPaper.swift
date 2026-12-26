@@ -21,11 +21,12 @@ enum SheetPaper {
     static func clean(_ map: GrayMap) -> [UInt8]? {
         guard map.width >= 40, map.height >= 12, let paper = background(map) else { return nil }
         // Durch das Papier daneben geteilt: Schatten und Farbstich verschwinden, der Druck bleibt.
-        let below = vDSP.clip(vDSP.integerToFloatingPoint(paper, floatingPointType: Float.self), to: 5...255)
+        let below = vDSP.clip(paper, to: 5...255)
         let share = vDSP.divide(vDSP.integerToFloatingPoint(map.pixels, floatingPointType: Float.self), below)
         let even = vDSP.clip(vDSP.multiply(255, share), to: 0...255)
         guard let level = Level(bytes(even), width: map.width) else { return nil }
-        let stretched = vDSP.multiply(255 / (level.white - level.ink), vDSP.add(-level.ink, even))
+        // Knapp unter Weiß liegt nur noch der Hauch zwischen eng stehenden Linien: auch Papier.
+        let stretched = vDSP.multiply(272 / (level.white - level.ink), vDSP.add(-level.ink, even))
         return bytes(vDSP.clip(stretched, to: 0...255))
     }
 
@@ -88,48 +89,60 @@ enum SheetPaper {
         vDSP.floatingPointToInteger(values, integerType: UInt8.self, rounding: .towardNearestInteger)
     }
 
-    /// Helligkeit des Papiers an jeder Stelle: verkleinert, jeweils das Hellste der Umgebung, weich gezeichnet.
-    private static func background(_ map: GrayMap) -> [UInt8]? {
-        let step = max(2, min(12, map.width / 180))
-        let w = max(8, map.width / step), h = max(4, map.height / step)
-        guard let source = image(map.pixels, map.width, map.height), let small = draw(source, w, h) else { return nil }
-        let wide = window(small, w, h, radius: 4) { $0.max() ?? 0 }
-        let soft = window(wide, w, h, radius: 3) { UInt8($0.reduce(0) { $0 + Int($1) } / max(1, $0.count)) }
-        guard let smooth = image(soft, w, h) else { return nil }
-        return draw(smooth, map.width, map.height)
+    /// Helligkeit des Papiers an jeder Stelle: Erst das Hellste, dann davon das Dunkelste der Umgebung. Noten sind schmaler als das Fenster
+    /// und verschwinden, ein Schatten behält seine Kante genau dort, wo sie ist. Weich gezeichnet nur nach unten: So entsteht an der
+    /// Kante kein grauer Saum.
+    private static func background(_ map: GrayMap) -> [Float]? {
+        let size = 2 * max(6, map.width / 48) + 1, pad = size
+        let wide = map.width + 2 * pad, high = map.height + 2 * pad
+        // Der Rand setzt sich nach außen fort; sonst bliebe dort, wo ein Schatten die Bildkante schneidet, eine Ecke stehen.
+        var source = [UInt8](repeating: 0, count: wide * high)
+        source.withUnsafeMutableBytes { out in
+            map.pixels.withUnsafeBytes { from in
+                guard let out = out.baseAddress, let from = from.baseAddress else { return }
+                for y in 0..<high {
+                    let row = from + min(max(y - pad, 0), map.height - 1) * map.width, to = out + y * wide
+                    memset(to, Int32(row.load(as: UInt8.self)), pad)
+                    memcpy(to + pad, row, map.width)
+                    memset(to + pad + map.width, Int32(row.load(fromByteOffset: map.width - 1, as: UInt8.self)), pad)
+                }
+            }
+        }
+        var bright = [UInt8](repeating: 0, count: source.count), closed = bright, soft = bright
+        let isDone = source.withUnsafeMutableBytes { a in
+            bright.withUnsafeMutableBytes { b in
+                closed.withUnsafeMutableBytes { c in
+                    soft.withUnsafeMutableBytes { d -> Bool in
+                        func buffer(_ bytes: UnsafeMutableRawBufferPointer) -> vImage_Buffer {
+                            vImage_Buffer(data: bytes.baseAddress, height: vImagePixelCount(high), width: vImagePixelCount(wide), rowBytes: wide)
+                        }
+                        var from = buffer(a), middle = buffer(b), to = buffer(c), blurred = buffer(d)
+                        let kernel = UInt32(2 * (size / 8) + 1), none = vImage_Flags(kvImageNoFlags)
+                        return vImageMax_Planar8(&from, &middle, nil, 0, 0, numericCast(size), numericCast(size), none) == kvImageNoError
+                            && vImageMin_Planar8(&middle, &to, nil, 0, 0, numericCast(size), numericCast(size), none) == kvImageNoError
+                            && vImageBoxConvolve_Planar8(&to, &blurred, nil, 0, 0, kernel, kernel, 0, vImage_Flags(kvImageEdgeExtend)) == kvImageNoError
+                    }
+                }
+            }
+        }
+        guard isDone else { return nil }
+        func inner(_ values: [UInt8]) -> [Float] {
+            var out = [UInt8]()
+            out.reserveCapacity(map.pixels.count)
+            for y in 0..<map.height {
+                let from = (y + pad) * wide + pad
+                out.append(contentsOf: values[from..<(from + map.width)])
+            }
+            return vDSP.integerToFloatingPoint(out, floatingPointType: Float.self)
+        }
+        return vDSP.minimum(inner(closed), inner(soft))
     }
 
-    /// Fasst je Punkt seine Nachbarn zusammen, erst waagerecht, dann senkrecht.
-    private static func window(_ values: [UInt8], _ w: Int, _ h: Int, radius: Int, _ join: (ArraySlice<UInt8>) -> UInt8) -> [UInt8] {
-        var rows = values
-        for y in 0..<h {
-            for x in 0..<w { rows[y * w + x] = join(values[(y * w + max(0, x - radius))...(y * w + min(w - 1, x + radius))]) }
-        }
-        var out = rows
-        for x in 0..<w {
-            let column = (0..<h).map { rows[$0 * w + x] }
-            for y in 0..<h { out[y * w + x] = join(column[max(0, y - radius)...min(h - 1, y + radius)]) }
-        }
-        return out
-    }
-
-    private static func image(_ values: [UInt8], _ width: Int, _ height: Int, space: CGColorSpace = CGColorSpaceCreateDeviceGray()) -> CGImage? {
+    private static func image(_ values: [UInt8], _ width: Int, _ height: Int, space: CGColorSpace) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(values) as CFData) else { return nil }
         return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width, space: space,
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: provider, decode: nil,
                        shouldInterpolate: true, intent: .defaultIntent)
-    }
-
-    private static func draw(_ image: CGImage, _ width: Int, _ height: Int) -> [UInt8]? {
-        var out = [UInt8](repeating: 0, count: width * height)
-        let drawn = out.withUnsafeMutableBytes { raw -> Bool in
-            guard let context = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
-                                          space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
-            context.interpolationQuality = .high
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-        return drawn ? out : nil
     }
 
     /// Farben über eine Farbtafel: 0 = Druck, 255 = Papier.

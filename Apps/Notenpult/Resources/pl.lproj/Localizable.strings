@@ -336,7 +336,7 @@
 "ladder.start" = "Start %d";
 "practice.record" = "Nagraj";
 "practice.recording" = "Nagranie %@";
-"practice.intro" = "Zagraj te takty raz. Potem powiesz, czy było czysto.";
+"practice.intro" = "Potem powiesz, czy było czysto.";
 "practice.question" = "Czy było czysto?";
 "tool.tips" = "Wskazówki";
 "tool.takes" = "Nagrania";
@@ -371,5 +371,9 @@
 "quer.lines" = "Wiersze %1$d–%2$d z %3$d";
 "quer.line" = "Wiersz %1$d z %2$d";
 "a11y.nextLines" = "Dotknij nut, aby przejść dalej";
-"sheet.unsure" = "Nie udało się pewnie rozpoznać pięciolinii. Oto cała kartka.";
+"sheet.unsure" = "Nie rozpoznano pięciolinii.";
 "practice.countIn" = "Jeden takt wstępu";
+"practice.skip" = "Dalej bez oceny";
+"practice.byHand" = "Dotknij nut, by przewinąć";
+"sheet.mark" = "Zaznacz takty";
+"setup.next" = "Dalej";

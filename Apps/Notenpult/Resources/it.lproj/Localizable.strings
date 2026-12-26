@@ -336,7 +336,7 @@
 "ladder.start" = "Inizio %d";
 "practice.record" = "Registra";
 "practice.recording" = "Ripresa %@";
-"practice.intro" = "Suona queste battute una volta. Poi dici tu se era pulito.";
+"practice.intro" = "Poi dici tu se era pulito.";
 "practice.question" = "Era pulito?";
 "tool.tips" = "Consigli";
 "tool.takes" = "Riprese";
@@ -371,5 +371,9 @@
 "quer.lines" = "Righe %1$d–%2$d di %3$d";
 "quer.line" = "Riga %1$d di %2$d";
 "a11y.nextLines" = "Tocca le note per continuare";
-"sheet.unsure" = "I righi non sono stati riconosciuti con certezza. Ecco il foglio intero.";
+"sheet.unsure" = "Righi non riconosciuti.";
 "practice.countIn" = "Una battuta a vuoto";
+"practice.skip" = "Senza giudizio";
+"practice.byHand" = "Tocca le note per girare";
+"sheet.mark" = "Segna le battute";
+"setup.next" = "Avanti";

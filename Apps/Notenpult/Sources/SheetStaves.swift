@@ -12,9 +12,13 @@ struct StaffLine: Equatable {
     let free: [Double]
     /// Je Spalte (gleich breite Streifen über die ganze Bildbreite), wie weit der Druck nach oben und unten reicht.
     let ink: [ClosedRange<Double>?]
+    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen.
+    var overhang = 0.0
+    /// Irgendwo steht ein Wiederholungszeichen.
+    var hasRepeat = false
 
     var barCount: Int { bars.count + 1 }
-    private var edges: [Double] { [left] + bars + [right] }
+    var edges: [Double] { [left] + bars + [right] }
 
     /// Kein Takt mehr als dreimal so breit wie ein anderer: sonst fehlt ein Strich, oder einer ist keiner.
     var isEven: Bool {
@@ -62,14 +66,29 @@ struct SheetStaves: Equatable {
         return lines.allSatisfy(\.isEven) && lines.reduce(0) { $0 + $1.barCount } == expected
     }
 
-    /// Laufende Nummer (ab 1) der Zeile, in der ein Takt (ab 0) steht.
-    static func line(ofBar bar: Int, in pages: [SheetStaves]) -> Int {
-        var last = -1
-        for (index, line) in pages.flatMap(\.lines).enumerated() {
-            last += line.barCount
-            if bar <= last { return index + 1 }
+    /// Wie viele Takte mitlaufen; `nil` = der Spieler blättert selbst. Die Anzeige zählt die gedruckten Takte durch, also muss feststehen,
+    /// dass auch so gespielt wird: Die Auswertung hat das Stück ausdrücklich als durchgehend gelesen (`isStraight`), jeder Takt ist
+    /// gefunden, und nirgends steht ein Wiederholungszeichen. Fehlt die Angabe, etwa bei älteren Stücken, läuft nichts mit.
+    static func barsToFollow(_ pages: [SheetStaves], expected: Int, isStraight: Bool?) -> Int? {
+        guard isStraight == true, knowsBars(pages, expected: expected), !pages.flatMap(\.lines).contains(where: \.hasRepeat) else { return nil }
+        return expected
+    }
+
+    /// Wo ein Takt (ab 0) steht.
+    static func place(ofBar bar: Int, in pages: [SheetStaves]) -> BarPlace? {
+        var first = 0, number = 1
+        for (index, page) in pages.enumerated() {
+            for (row, line) in page.lines.enumerated() {
+                if bar >= first, bar < first + line.barCount {
+                    let from = line.edges[bar - first], to = line.edges[bar - first + 1]
+                    let below = page.lines.indices.contains(row + 1) ? page.lines[row + 1].reach(from, to)?.lowerBound : nil
+                    return BarPlace(page: index, line: number, from: from, to: to, bottom: line.reach(from, to)?.upperBound ?? page.systems[row].upperBound, next: below)
+                }
+                first += line.barCount
+                number += 1
+            }
         }
-        return max(1, pages.reduce(0) { $0 + $1.lines.count })
+        return nil
     }
 
     init(_ map: GrayMap) {
@@ -91,6 +110,30 @@ struct SheetStaves: Equatable {
         let from = bands.map(\.span.lowerBound).min() ?? 0, to = bands.map(\.span.upperBound).max() ?? map.width - 1
         let lines = bands.compactMap { print.line($0) }
         self.init(systems: ranges, left: Double(from) / w, right: Double(to + 1) / w, lines: lines.count == bands.count ? lines : [])
+    }
+}
+
+/// Ein Takt auf dem Blatt, alles als Anteil der Seite.
+struct BarPlace: Equatable {
+    let page: Int
+    /// Laufende Nummer der Zeile, ab 1, über alle Seiten gezählt.
+    let line: Int
+    let from: Double
+    let to: Double
+    /// Bis hier reicht der Druck des Takts nach unten.
+    let bottom: Double
+    /// Hier beginnt der Druck der Zeile darunter; `nil` = letzte Zeile der Seite.
+    let next: Double?
+
+    /// Dicke des Strichs unter dem laufenden Takt.
+    static let thickness: CGFloat = 4
+
+    /// Der Strich, wenn das Blatt `image` groß ist und an `origin` beginnt: 6 unter dem tiefsten Druck, im engen Zwischenraum mittig.
+    func mark(image: CGSize, origin: CGPoint) -> CGRect {
+        let low: CGFloat = CGFloat(bottom) * image.height
+        let room: CGFloat = next.map { CGFloat($0) * image.height - low - Self.thickness } ?? 12
+        let y: CGFloat = origin.y + low + min(6, max(0, room / 2))
+        return CGRect(x: origin.x + CGFloat(from) * image.width + 3, y: y, width: max(4, CGFloat(to - from) * image.width - 6), height: Self.thickness)
     }
 }
 

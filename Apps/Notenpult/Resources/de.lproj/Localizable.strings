@@ -336,7 +336,7 @@
 "ladder.start" = "Start %d";
 "practice.record" = "Aufnehmen";
 "practice.recording" = "Aufnahme %@";
-"practice.intro" = "Spiel die Takte einmal. Danach sagst du, ob es sauber war.";
+"practice.intro" = "Danach sagst du, ob es sauber war.";
 "practice.question" = "War es sauber?";
 "tool.tips" = "Tipps";
 "tool.takes" = "Aufnahmen";
@@ -371,5 +371,9 @@
 "quer.lines" = "Zeile %1$d–%2$d von %3$d";
 "quer.line" = "Zeile %1$d von %2$d";
 "a11y.nextLines" = "Weiter mit einem Tipp auf die Noten";
-"sheet.unsure" = "Die Notenzeilen waren nicht sicher zu erkennen. Hier ist das ganze Blatt.";
+"sheet.unsure" = "Zeilen nicht sicher erkannt.";
 "practice.countIn" = "Ein Takt vorweg";
+"practice.skip" = "Ohne Urteil weiter";
+"practice.byHand" = "Du blätterst mit einem Tipp";
+"sheet.mark" = "Takte markieren";
+"setup.next" = "Weiter";

@@ -52,6 +52,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+      configs:
+        # Auch die Prüf-Fassung rechnet zügig: Notenzeilen zu lesen dauert ohne das auf langsamen Rechnern viele Sekunden.
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
   NotenpultTests:
     type: bundle.unit-test
     platform: iOS

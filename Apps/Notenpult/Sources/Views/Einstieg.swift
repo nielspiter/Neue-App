@@ -15,7 +15,7 @@ struct Einstieg: View {
     var body: some View {
         VStack(spacing: 0) {
             if page > 0 {
-                SheetHead(symbol: "chevron.left", action: page == 1 ? T("setup.skip") : nil, weight: .regular, onClose: { go(page - 1) }) { go(2) }
+                SheetHead(symbol: "chevron.left", action: page == 1 ? Self.forward(instrument) : nil, weight: instrument.isEmpty ? .regular : .medium, onClose: { go(page - 1) }) { go(2) }
             }
             GeometryReader { geo in
                 ScrollView {
@@ -55,6 +55,9 @@ struct Einstieg: View {
     }
 
     private var large: Bool { typeSize.isAccessibilitySize }
+
+    /// Oben rechts beim Instrument: „Überspringen“ nur, solange nichts gewählt ist.
+    static func forward(_ instrument: String) -> String { T(instrument.isEmpty ? "setup.skip" : "setup.next") }
 
     private func go(_ new: Int) {
         if reduceMotion { page = new } else { withAnimation(.easeInOut(duration: 0.25)) { page = new } }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, TEMPO_UNITS } from "../src/recipes/sheetmusic.ts";
+import { BAR_FLOWS, recipe, TEMPO_UNITS } from "../src/recipes/sheetmusic.ts";
 
 const schema = recipe.schema as any;
 
@@ -9,6 +9,17 @@ test("sheetmusic: tempo_unit is a required enum with the note values the app kno
   assert.ok(schema.required.includes("tempo_unit"));
   // Namen wie `TempoUnit` in Apps/Notenpult/Sources/Models.swift.
   assert.deepEqual(TEMPO_UNITS.filter((u) => u !== "unknown"), ["eighth", "quarter", "dotted_quarter", "half", "dotted_half"]);
+});
+
+test("sheetmusic: bar_flow says whether the printed bars are played once and in order", () => {
+  assert.deepEqual(schema.properties.bar_flow.enum, [...BAR_FLOWS]);
+  assert.ok(schema.required.includes("bar_flow"));
+  // Werte wie `SheetMusicAnalysis.isStraight` in Apps/Notenpult/Sources/Models.swift.
+  assert.deepEqual([...BAR_FLOWS], ["straight", "not_straight", "unknown"]);
+  const text = recipe.system("de");
+  for (const word of ["repeat sign", "volta", "D.C.", "D.S.", "Coda", "pickup", "change of time signature", "multi-bar rest"]) {
+    assert.ok(text.includes(word), word);
+  }
 });
 
 test("sheetmusic: fields read by earlier app versions are all still there with the same type", () => {

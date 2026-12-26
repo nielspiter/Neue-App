@@ -67,12 +67,14 @@ struct SheetResultView: View {
         guard !isPrepared else { return }
         isPrepared = true
         let pages = photos, start = piece
-        // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
-        if UserDefaults.standard.object(forKey: "shotStage") != nil {
-            let ready = SheetStraightener.prepare(pages, piece: start)
-            show(ready, ready.photos.map { SheetPicture($0) })
+        #if DEBUG
+        if let done = Self.rehearsed {
+            var known = piece
+            for (i, area) in done.areas.enumerated() where known.sections.indices.contains(i) { known.sections[i].area = area }
+            show((photos: done.photos, piece: known), done.pictures)
             return
         }
+        #endif
         Task {
             let ready = await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value
             show(ready, await SheetPicture.all(ready.photos))
@@ -88,6 +90,20 @@ struct SheetResultView: View {
         }
         isReady = true
     }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: Blatt und Klammern des Beispiels, schon gerechnet. Gerechnet wie sonst im Hintergrund, damit die Oberfläche
+    /// nicht stehen bleibt.
+    private static var rehearsed: (photos: [UIImage], pictures: [SheetPicture], areas: [PhotoArea?])?
+
+    static func rehearse() async {
+        guard let photo = DemoContent.photo, let url = Bundle.main.url(forResource: "DemoSheetMusic", withExtension: "json"),
+              let data = try? Data(contentsOf: url), let answer = try? JSONDecoder().decode(SheetMusicAnalysis.self, from: data) else { return }
+        let piece = Piece.from(answer)
+        let ready = await Task.detached(priority: .userInitiated) { SheetStraightener.prepare([photo], piece: piece) }.value
+        rehearsed = (ready.photos, await SheetPicture.all(ready.photos), ready.piece.sections.map(\.area))
+    }
+    #endif
 
     // MARK: Gelesen
 

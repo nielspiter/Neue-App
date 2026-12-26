@@ -118,6 +118,8 @@ struct SheetViewer: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let pieceID: UUID
     let sectionID: UUID?
+    /// Kommt von „Takte markieren“: gleich mit den Griffen, und danach zurück zum Üben.
+    var marksAtOnce = false
     @State private var page = 0
     @State private var picks: [PhotosPickerItem] = []
     @State private var area: PhotoArea?
@@ -167,7 +169,7 @@ struct SheetViewer: View {
     }
 
     private func close() {
-        if placing {
+        if placing, !marksAtOnce {
             placing = false
         } else {
             Drehung.open(false)
@@ -194,7 +196,7 @@ struct SheetViewer: View {
             return
         }
         if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
-        placing = false
+        if marksAtOnce { close() } else { placing = false }
     }
 
     /// Von Hand gezogene Kanten rücken in den nächsten weißen Zwischenraum.
@@ -315,6 +317,10 @@ struct SheetViewer: View {
         showsPhoto = isShot && UserDefaults.standard.bool(forKey: "shotPhoto")
         pictures = ready
         page = min(wanted ?? section?.area?.pageIndex ?? 0, max(0, ready.count - 1))
+        if marksAtOnce, section != nil, !ready.isEmpty {
+            area = section?.area ?? PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
+            placing = true
+        }
         isLoading = false
         if isShot, UserDefaults.standard.bool(forKey: "shotPlace") {
             area = section?.area
@@ -409,6 +415,88 @@ extension PhotoArea {
         if let bottom { out.bottom = max(min(1, bottom), out.top + 0.04) }
         return out
     }
+}
+
+/// Die Fotos der Noten, wie sie sind: in voller Breite untereinander, rollend, mit zwei Fingern oder Doppeltipp zu vergrößern. Beginnt im
+/// ersten bei `start` (Anteil der Höhe).
+struct PhotoRoll: UIViewRepresentable {
+    let photos: [UIImage]
+    let start: Double
+
+    func makeUIView(context: Context) -> PhotoRollView { PhotoRollView(zoom: 5) }
+
+    func updateUIView(_ view: PhotoRollView, context: Context) {
+        view.accessibilityIdentifier = "photoRoll"
+        view.show(photos, start: start)
+    }
+}
+
+final class PhotoRollView: UIScrollView, UIScrollViewDelegate {
+    private let sheet = UIView()
+    private var pictures: [UIImageView] = []
+    private var start = 0.0
+    private var laidOut = CGSize.zero
+
+    init(zoom: CGFloat) {
+        super.init(frame: .zero)
+        delegate = self
+        maximumZoomScale = zoom
+        showsVerticalScrollIndicator = false
+        showsHorizontalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+        backgroundColor = .clear
+        addSubview(sheet)
+        let double = UITapGestureRecognizer(target: self, action: #selector(toggleZoom))
+        double.numberOfTapsRequired = 2
+        addGestureRecognizer(double)
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    /// Dieselben Fotos noch einmal: Es bleibt, wohin der Spieler gerollt hat.
+    func show(_ photos: [UIImage], start: Double) {
+        let isSame = photos.count == pictures.count && zip(photos, pictures).allSatisfy { $0 === $1.image }
+        guard !isSame || start != self.start else { return }
+        self.start = start
+        pictures.forEach { $0.removeFromSuperview() }
+        pictures = photos.map { photo in
+            let view = UIImageView(image: photo)
+            view.isAccessibilityElement = true
+            view.accessibilityLabel = T("a11y.photo")
+            sheet.addSubview(view)
+            return view
+        }
+        laidOut = .zero
+        setNeedsLayout()
+    }
+
+    /// Höhe jedes Fotos in voller Breite, und wo es anfängt.
+    static func frames(_ sizes: [CGSize], width: CGFloat) -> [CGRect] {
+        var y: CGFloat = 0
+        return sizes.map { size -> CGRect in
+            let height: CGFloat = width * size.height / max(size.width, 1)
+            defer { y += height + 12 }
+            return CGRect(x: 0, y: y, width: width, height: height)
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0, bounds.size != laidOut else { return }
+        laidOut = bounds.size
+        setZoomScale(1, animated: false)
+        let frames = Self.frames(pictures.map { $0.image?.size ?? .zero }, width: bounds.width)
+        for (view, frame) in zip(pictures, frames) { view.frame = frame }
+        sheet.frame = CGRect(x: 0, y: 0, width: bounds.width, height: frames.last?.maxY ?? 0)
+        contentSize = sheet.frame.size
+        // Etwas Luft über dem Abschnitt.
+        let wanted: CGFloat = CGFloat(start) * (frames.first?.height ?? 0) - 12
+        contentOffset = CGPoint(x: 0, y: min(max(0, wanted), max(0, contentSize.height - bounds.height)))
+    }
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { sheet }
+
+    @objc private func toggleZoom() { setZoomScale(zoomScale > 1 ? 1 : 2.5, animated: !UIAccessibility.isReduceMotionEnabled) }
 }
 
 /// Notenbild zum Vergrößern mit zwei Fingern oder Doppeltipp. Mit `staves` liegen die Notenlinien wie beim Üben von Rand zu Rand,

@@ -168,12 +168,26 @@ struct PrintMap {
     func line(_ band: Band) -> StaffLine? {
         let rows = band.top..<band.bottom
         guard let pitch = self.pitch(rows, band.span), let tops = self.tops(rows, band.span, pitch) else { return nil }
+        // Viel höher als seine Systeme: Hier hängen mehrere Zeilen zusammen, etwa auf einem schief liegenden Blatt.
+        guard Double(rows.count) <= 26 * pitch * Double(tops.count) else { return nil }
         let w = Double(width), left = Double(band.span.lowerBound), right = Double(band.span.upperBound + 1)
         // Ganz am Anfang und am Ende steht kein innerer Taktstrich.
         let first: Double = left + 1.5 * pitch, last: Double = right - 1.2 * pitch
         let inner = bars(band.span, tops, pitch).filter { $0 > first && $0 < last }
         return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
-                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows))
+                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows), overhang: overhang(rows, band.span.lowerBound, pitch) / w,
+                         hasRepeat: hasRepeat(band.span, tops, pitch))
+    }
+
+    /// Wie weit Taktzahl und Klammer links vor die Notenlinien ragen, höchstens drei Linienabstände. Einzelne dunkle Punkte zählen nicht.
+    private func overhang(_ rows: Range<Int>, _ left: Int, _ pitch: Double) -> Double {
+        let first = max(0, left - Int(3 * pitch)), some = max(2, Int(pitch / 2))
+        for x in first..<max(first, left) {
+            var count = 0
+            for y in rows { for column in x..<min(left, x + some) where isDark(column, y) { count += 1 } }
+            if Double(count) >= pitch { return Double(left - x) }
+        }
+        return 0
     }
 
     /// Häufigster Abstand von einem dunklen Anfang zum nächsten darunter.
@@ -241,6 +255,9 @@ struct PrintMap {
         for j in 0..<usual {
             let points = clear.map { entry -> (x: Double, y: Double) in (x: Double(entry.x), y: entry.tops[j]) }
             guard let slope = Self.fit(points) else { return nil }
+            // Liegt das Blatt sehr schief oder ist es gewölbt, passt keine Gerade: Dann ist nichts sicher.
+            let close = points.filter { abs($0.y - slope.a * $0.x - slope.b) <= 0.6 * pitch }.count
+            guard abs(slope.a) <= 0.09, close * 10 >= points.count * 7 else { return nil }
             slopes.append(slope)
         }
         return slopes
@@ -322,6 +339,43 @@ struct PrintMap {
             }
         }
         return true
+    }
+
+    /// Wiederholungszeichen: zwei Punkte über und unter der Mittellinie, daneben ein Strich über alle fünf Linien. Lieber einmal zu viel
+    /// (ein punktierter Akkord vor einem Taktstrich sieht ähnlich aus): Dann blättert der Spieler selbst.
+    private func hasRepeat(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> Bool {
+        let reach = Int((2.4 * pitch).rounded(.up)), half = max(0, Int(0.12 * pitch))
+        for top in tops {
+            /// Druck in der Mitte eines Zwischenraums (0 = oberster).
+            func share(_ x: Int, _ space: Int) -> Double {
+                let y = Int((top.at(x) + (Double(space) + 0.5) * pitch).rounded())
+                return self.share((x - half)...(x + half), (y - half)...(y + half))
+            }
+            /// Breite des Drucks an dieser Stelle.
+            func width(_ x: Int, _ space: Int) -> Double {
+                let y = Int((top.at(x) + (Double(space) + 0.5) * pitch).rounded())
+                var from = x, to = x
+                while from > x - reach, isDark(from - 1, y) { from -= 1 }
+                while to < x + reach, isDark(to + 1, y) { to += 1 }
+                return Double(to - from + 1)
+            }
+            func isDot(_ x: Int, _ space: Int) -> Bool {
+                guard share(x, space) >= 0.7 else { return false }
+                return (0.2 * pitch...0.8 * pitch).contains(width(x, space))
+            }
+            /// Ein Strich über alle fünf Linien.
+            func isLine(_ x: Int) -> Bool {
+                let from = Int(top.at(x).rounded()), to = Int((top.at(x) + 4 * pitch).rounded())
+                guard from < to else { return false }
+                let missing = (from...to).filter { !isDark(x - 1, $0) && !isDark(x, $0) && !isDark(x + 1, $0) }.count
+                return Double(missing) <= 0.05 * Double(to - from + 1)
+            }
+            for x in span where isDot(x, 1) && isDot(x, 2) && share(x, 0) <= 0.3 && share(x, 3) <= 0.3 {
+                let sides = [(x - reach)...(x - 1), (x + 1)...(x + reach)]
+                if sides.contains(where: { $0.contains(where: isLine) }) { return true }
+            }
+        }
+        return false
     }
 
     /// Stellen ohne Noten, Hälse, Balken und Bögen, mindestens einen Drittel-Linienabstand breit.
