@@ -2810,5 +2810,13 @@
   "images": [
    "erzeugt/fisch-zander.png"
   ]
+ },
+ {
+  "name": "kalorama-tofu-teller",
+  "prompt": "Photorealistic smartphone photo taken exactly from straight above (90 degrees, no perspective). In the exact centre of a portrait picture stands one perfectly round, off-white ceramic bowl with a thin, smooth, glossy rim of even width all the way round. It contains the same stir-fry as in the reference picture: golden pan-fried tofu cubes, broccoli florets, cauliflower, sliced brown mushrooms, red bell pepper strips, zucchini, pale onion slices, a little dark brown soy sauce, a few crispy fried onions on top. The same foods, colours and arrangement as in the reference. The bowl's outer edge is a perfectly clean, sharp circle: no chips, no ragged or jagged places, no blotches, no grey or blue marks on the rim. The bowl diameter is about 72 percent of the picture width, with plenty of empty table above and below. Table: light natural oak wood with fine straight horizontal grain, matte, nothing else on it. Soft daylight from the upper left, one natural soft contact shadow to the lower right that follows the round edge. Real unretouched food photo, sharp everywhere, no cutlery, no hands, no text, no logo.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/essen-tofu.png"
+  ]
  }
 ]
