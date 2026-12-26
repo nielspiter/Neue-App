@@ -70,7 +70,6 @@
 "plan.bibel365" = "De Bijbel in één jaar";
 "plan.bibel365.d" = "Van Genesis tot Openbaring, drie tot vier hoofdstukken per dag.";
 "done.noReminder" = "Geen herinnering ingesteld";
-"discover.topics" = "Thema's";
 "discover.prayers" = "Gebeden";
 "vtopic.comfort" = "Troost";
 "vtopic.fear" = "Bij angst";
@@ -251,7 +250,6 @@
 "done.next" = "Hierna";
 "done.readRange" = "%@ gelezen";
 "discover.today" = "Thema van de dag";
-"discover.fromBooks" = "%1$d verzen uit %2$d boeken";
 "discover.allVerses" = "Alle verzen";
 "prayer.markAnswered" = "Als verhoord markeren";
 "prayer.privateShort" = "Alleen op deze iPhone. Houd ingedrukt om te verwijderen.";

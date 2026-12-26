@@ -70,7 +70,6 @@
 "plan.bibel365" = "La Bible en un an";
 "plan.bibel365.d" = "De la Genèse à l’Apocalypse, trois à quatre chapitres par jour.";
 "done.noReminder" = "Aucun rappel configuré";
-"discover.topics" = "Thèmes";
 "discover.prayers" = "Prières";
 "vtopic.comfort" = "Réconfort";
 "vtopic.fear" = "Quand j’ai peur";
@@ -251,7 +250,6 @@
 "done.next" = "Ensuite";
 "done.readRange" = "%@ : lu";
 "discover.today" = "Thème du jour";
-"discover.fromBooks" = "%1$d versets de %2$d livres";
 "discover.allVerses" = "Tous les versets";
 "prayer.markAnswered" = "Marquer comme exaucée";
 "prayer.privateShort" = "Uniquement sur cet iPhone. Appuie longuement pour supprimer.";

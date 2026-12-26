@@ -36,6 +36,7 @@ dunkel-05-ich -shotStage 2 -seedDemo YES -startTab me
 dunkel-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES
 dunkel-08-plaene -shotStage 2 -seedDemo YES -startTab plans
 dunkel-08b-plaene-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES
+dunkel-13-entdecken -shotStage 2 -seedDemo YES -startTab discover
 dunkel-15-markierungen -shotStage 2 -seedDemo YES -startTab me -showMarks YES
 light
 # Größte Schrift
@@ -44,6 +45,7 @@ gross-04-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES -
 gross-05-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-09-vers -shotStage 2 -seedDemo YES -startTab bible -showTools YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-08-plaene -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-13-entdecken -shotStage 2 -seedDemo YES -startTab discover -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Fremdsprachen: -app.language setzt die Sprachwahl der App, -AppleLanguages die der Kern-Bildschirme
 fr-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -app.language fr -AppleLanguages (fr)
@@ -53,3 +55,4 @@ pl-06-bezahlseite -shotStage 2 -seedDemo YES -showPlus YES -app.language pl -App
 nl-05-ich -shotStage 2 -seedDemo YES -startTab me -app.language nl -AppleLanguages (nl)
 fr-08b-plaene-rueckstand -shotStage 2 -seedDemo YES -startTab plans -shotBacklog YES -app.language fr -AppleLanguages (fr)
 pl-08-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pl -AppleLanguages (pl)
+fr-13-entdecken -shotStage 2 -seedDemo YES -startTab discover -app.language fr -AppleLanguages (fr)

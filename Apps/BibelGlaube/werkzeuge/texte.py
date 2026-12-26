@@ -60,7 +60,7 @@ X = [
  # Geschafft
  ("done.noReminder", "Keine Erinnerung eingestellt", "No reminder set"),
  # Entdecken
- ("discover.topics", "Themen", "Topics"), ("discover.prayers", "Gebete", "Prayers"),
+ ("discover.prayers", "Gebete", "Prayers"),
  ("vtopic.comfort", "Trost", "Comfort"), ("vtopic.fear", "Gegen die Angst", "When afraid"), ("vtopic.hope", "Hoffnung", "Hope"),
  ("vtopic.peace", "Frieden", "Peace"), ("vtopic.thanks", "Dank", "Thanks"), ("vtopic.love", "Liebe", "Love"),
  ("prayer.placeholder", "Wofür möchtest du beten?", "What would you like to pray for?"), ("prayer.add", "Hinzufügen", "Add"),
@@ -246,7 +246,7 @@ X = [
  ("done.next", "Als Nächstes", "Up next"),
  ("done.readRange", "%@ gelesen", "%@ read"),
  ("discover.today", "Thema des Tages", "Topic of the day"),
- ("discover.fromBooks", "%1$d Verse aus %2$d Büchern", "%1$d verses from %2$d books"),
+
  ("discover.allVerses", "Alle Verse", "All verses"),
  ("prayer.markAnswered", "Als erhört markieren", "Mark as answered"),
  ("prayer.privateShort", "Nur auf diesem iPhone. Zum Löschen lange drücken.", "Only on this iPhone. Touch and hold to delete."),

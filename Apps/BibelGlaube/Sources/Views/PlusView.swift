@@ -216,9 +216,9 @@ struct PlusPage: View {
     /// Abstände vor den drei Namen: So steht jeder mittig unter dem Ende seines Bändchens (71, 177 und 268 von 393 pt im Bild).
     private static let nameGaps: [CGFloat] = [27, 18, 3]
 
-    /// So groß, dass auch das längste Wort („Pocieszenie“) ungetrennt unter sein Bändchen passt.
+    /// So groß, dass auch das längste Wort („Pocieszenie“) ungetrennt unter sein Bändchen passt und Abstand zum Nachbarn behält.
     private var nameSize: CGFloat {
-        planLines.lines.map { WordFit.size($0.plan.title, wanted: 16, weight: .semibold, room: 87 * UIScreen.main.bounds.width / 393) }.min() ?? 16
+        planLines.lines.map { WordFit.size($0.plan.title, wanted: 16, weight: .semibold, room: 78 * UIScreen.main.bounds.width / 393) }.min() ?? 16
     }
 
     /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.

@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Entdecken: oben die Suche, darunter das Thema des Tages mit einem Vers und alle weiteren Themen.
+/// Entdecken: ein großer Vers zum Thema des Tages auf dem Foto dieses Themas, darunter die weiteren Themen, jedes mit einem ganzen kurzen
+/// Vers. Die Suche steht oben rechts.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
@@ -15,10 +16,12 @@ struct DiscoverView: View {
         NavigationStack(path: $nav.discoverPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    TabTitle(title: T("tab.discover")) { EmptyView() }
-                    searchButton.padding(.top, 8)
-                    topicOfTheDay(today).padding(.top, 26)
-                    topicList(without: today).padding(.top, 14)
+                    TabTitle(title: T("tab.discover")) {
+                        RoundButton(symbol: "magnifyingglass", label: T("search.title")) { nav.discoverPath = [.search] }
+                            .padding(.trailing, -8)
+                    }
+                    stage(today).padding(.top, 4)
+                    topicList(without: today).padding(.top, 2)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 28)
@@ -41,35 +44,40 @@ struct DiscoverView: View {
         }
     }
 
-    private var searchButton: some View {
-        Button { nav.discoverPath = [.search] } label: {
-            SearchCapsule {
-                Text(T("search.placeholder")).font(.body).foregroundStyle(Palette.hint).lineLimit(1).minimumScaleFactor(0.7)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("search.title"))
-    }
-
     // MARK: Thema des Tages
 
-    private func topicOfTheDay(_ topic: VerseTopic) -> some View {
+    /// Der Vers des Themas groß auf dessen Foto. Die Stelle öffnet den Leser, alles andere die Seite des Themas mit allen Versen.
+    private func stage(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(T("discover.today"))
             Text(topic.title)
-                .font(AppFont.pageTitle)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .titleSize()
+                .font(.body.weight(.semibold))
+                .accessibilityLabel("\(T("discover.today")): \(topic.title)")
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 2)
-            Text(T("discover.fromBooks", topic.refs.count, topic.books.count))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .padding(.top, 4)
             dayVerse(topic)
+            Spacer(minLength: 72)
+            Button { nav.discoverPath = [.topic(topic.id)] } label: {
+                HStack(spacing: 5) {
+                    Text(T("discover.allVerses"))
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                }
+                .font(.body.weight(.semibold))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.35), radius: 5)
+        .padding(.horizontal, 22)
+        .padding(.top, 20)
+        .padding(.bottom, 6)
+        .frame(maxWidth: .infinity, minHeight: 432, alignment: .topLeading)
+        .background { TopicPhoto(name: topic.photo) }
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { nav.discoverPath = [.topic(topic.id)] }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder
@@ -77,23 +85,18 @@ struct DiscoverView: View {
         let bible = Bible.text(translation)
         if let ref = DailyTopic.verse(topic, text: { bible?.text($0) }), let text = bible?.text(ref) {
             Text(Bible.quoted(AppRecipe.keepLastWordsTogether(Bible.quote(text))))
-                .font(AppFont.scripture(20, relativeTo: .title3))
-                .lineSpacing(2)
-                .foregroundStyle(Palette.ink)
+                .font(AppFont.scripture(28, relativeTo: .title))
+                .lineSpacing(1)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .titleSize()
-                .padding(.top, 16)
-            AdaptiveStack(spacing: 12) {
-                Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
-                    Text(ref.label.unbroken).font(.subheadline).foregroundStyle(Palette.muted)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("action.read"))
-                Button { nav.discoverPath = [.topic(topic.id)] } label: { LinkLabel(T("discover.allVerses")) }
-                    .buttonStyle(.plain)
+                .padding(.top, 8)
+            Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
+                Text(ref.label.unbroken).font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("action.read"))
         }
     }
 
@@ -101,7 +104,6 @@ struct DiscoverView: View {
 
     private func topicList(without today: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("discover.topics")).padding(.bottom, 4)
             ForEach(VerseTopic.all.filter { $0.id != today.id }) { topic in
                 NavigationLink(value: DiscoverRoute.topic(topic.id)) { row(topic) }
                     .buttonStyle(.plain)
@@ -112,24 +114,45 @@ struct DiscoverView: View {
         }
     }
 
-    /// Name des Themas und der Anfang seines ersten Verses.
+    /// Name des Themas und sein kürzester Vers, ganz.
     private func row(_ topic: VerseTopic) -> some View {
         let bible = Bible.text(translation)
-        let verse = topic.refs.lazy.compactMap { bible?.text($0) }.first ?? ""
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(topic.title).font(.body).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(Bible.quote(verse)).font(AppFont.scripture(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
-                    .lineLimit(1)
-            }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            RowArrow()
+        let verse = DailyTopic.shortest(topic) { bible?.text($0) }.flatMap { bible?.text($0) } ?? ""
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(topic.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+            Text(AppRecipe.keepLastWordsTogether(Bible.quote(verse)))
+                .font(AppFont.scripture(17))
+                .lineSpacing(17 * 0.13)
+                .foregroundStyle(Palette.ink)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 68)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+    }
+}
+
+/// Das Foto eines Themas als Bühne für weiße Schrift: oben und unten dunkelblau abgetönt, damit der Vers auf jedem Foto gut zu lesen ist.
+/// Reine Zierde, in beiden Erscheinungsbildern gleich.
+private struct TopicPhoto: View {
+    let name: String
+    private static let shade = Color(red: 11 / 255, green: 20 / 255, blue: 64 / 255)
+
+    var body: some View {
+        Self.shade
+            .overlay(alignment: .bottom) {
+                if let photo = BookImage.load(name) { Image(uiImage: photo).resizable().scaledToFill() }
+            }
+            .overlay {
+                LinearGradient(stops: [.init(color: Self.shade.opacity(0.5), location: 0), .init(color: Self.shade.opacity(0.32), location: 0.5),
+                                       .init(color: Self.shade.opacity(0), location: 0.76), .init(color: Self.shade.opacity(0.62), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -138,6 +161,15 @@ struct VerseTopic: Identifiable, Hashable {
     let id: String
     let refs: [VerseRef]
     var title: String { T("vtopic.\(id)") }
+    /// Foto der Bühne. Vier Fotos für acht Themen, an aufeinanderfolgenden Tagen nie dasselbe.
+    var photo: String {
+        switch id {
+        case "fear", "love", "trust": return "bild-angst"
+        case "hope": return "bild-hoffnung"
+        case "thanks": return "bild-dank"
+        default: return "bild-trost"
+        }
+    }
     /// Plätze der Bücher dieses Themas in der Bibel, je Buch einer.
     var books: [Int] { Set(refs.compactMap { Bible.order[$0.book] }).sorted() }
     /// Buchnamen in der Reihenfolge der Verse, immer ungekürzt: „Psalmen, Matthäus“.

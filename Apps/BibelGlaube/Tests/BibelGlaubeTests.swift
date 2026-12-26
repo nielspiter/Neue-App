@@ -631,13 +631,24 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertTrue(rows(6, [0, 1, 2], length: 3).isEmpty)
     }
 
-    /// Alle Tage auf „Pläne“: Jede Reihe hat höchstens acht Blätter, und bei jedem Plan mit Raster bleibt die letzte nicht bei einem.
-    func testPlanDayColumns() {
-        XCTAssertEqual([5, 7, 10, 14, 16, 21, 30, 31, 40].map { PlanDays.columns($0) }, [5, 7, 5, 7, 8, 7, 6, 7, 8])
-        XCTAssertEqual(PlanDays.columns(0), 1)
-        for plan in PlanCatalog.all where plan.length <= PlanDays.most {
-            XCTAssertNotEqual(plan.length % PlanDays.columns(plan.length), 1, plan.id)
+    /// Die laufende Woche auf „Pläne“: immer volle sieben Tage mit dem Tag, der dran ist, bei kurzen Plänen der ganze Plan.
+    func testPlanWeek() throws {
+        XCTAssertEqual(PlanWeek.days(length: 30, around: 4), 0..<7)
+        XCTAssertEqual(PlanWeek.days(length: 30, around: 7), 7..<14)
+        XCTAssertEqual(PlanWeek.days(length: 30, around: 29), 23..<30)
+        XCTAssertEqual(PlanWeek.days(length: 5, around: 3), 0..<5)
+        XCTAssertTrue(PlanWeek.days(length: 0, around: 0).isEmpty)
+        for plan in PlanCatalog.all {
+            for day in 0..<plan.length {
+                let week = PlanWeek.days(length: plan.length, around: day)
+                XCTAssertTrue(week.contains(day), plan.id)
+                XCTAssertEqual(week.count, min(PlanWeek.most, plan.length), plan.id)
+            }
         }
+        // Tag 5 eines Plans, der am Mittwoch begann, ist ein Sonntag.
+        let cal = Calendar(identifier: .gregorian)
+        let start = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 18)))
+        XCTAssertEqual(cal.component(.weekday, from: PlanWeek.date(of: 4, start: start, calendar: cal)), 1)
     }
 
     /// „Zuletzt gelesen“: nur angefangene, nicht fertige Bücher, das neueste zuerst.
@@ -646,6 +657,7 @@ final class BibelGlaubeTests: XCTestCase {
         let read = Set(Bible.chapters(of: "RUT")).union([ChapterRef(book: "GEN", chapter: 1), ChapterRef(book: "PSA", chapter: 1),
                                                          ChapterRef(book: "JHN", chapter: 1)])
         XCTAssertEqual(Shelf.recent(["RUT": new, "JHN": new, "GEN": old, "PSA": old], read: read).map(\.code), ["JHN", "GEN"])
+        XCTAssertEqual(Shelf.recent(["RUT": new, "JHN": new, "GEN": old, "PSA": old], read: read, most: 3).map(\.code), ["JHN", "GEN", "PSA"])
         XCTAssertTrue(Shelf.recent([:], read: []).isEmpty)
     }
 
@@ -738,6 +750,13 @@ final class BibelGlaubeTests: XCTestCase {
             XCTAssertGreaterThan(topic.books.count, 1, topic.id)
             let ref = try XCTUnwrap(DailyTopic.verse(topic) { bible.text($0) }, topic.id)
             XCTAssertTrue(topic.refs.contains(ref))
+            let short = try XCTUnwrap(DailyTopic.shortest(topic) { bible.text($0) }, topic.id)
+            XCTAssertLessThanOrEqual(bible.text(short)?.count ?? .max, bible.text(ref)?.count ?? 0, topic.id)
+            XCTAssertNotNil(BookImage.file(topic.photo), topic.photo)
+        }
+        // Zwei Tage nacheinander nie dasselbe Foto, auch nicht vom letzten zum ersten Thema.
+        for (one, next) in zip(VerseTopic.all, Array(VerseTopic.all.dropFirst()) + [VerseTopic.all[0]]) {
+            XCTAssertNotEqual(one.photo, next.photo, one.id)
         }
     }
 

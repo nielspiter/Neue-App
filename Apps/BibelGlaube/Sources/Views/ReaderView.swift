@@ -528,10 +528,7 @@ struct ReaderView: View {
         let isActive = audio.verse == number || nav.focusVerse == number
         var ground: Color?
         if let mark, mark.isHighlighted { ground = MarkColor.all[min(mark.colorIndex, MarkColor.all.count - 1)] }
-        // Gewählt ist ein blauer Umriss um den Vers, markiert eine Farbfläche: Beides ist zugleich zu sehen.
-        if ground == nil {
-            if isSelected { ground = Palette.paper } else if isActive { ground = Palette.selection }
-        }
+        if isSelected || (isActive && ground == nil) { ground = Palette.selection }
         let marker = ground
         let place = VerseRef(book: ref.book, chapter: ref.chapter, verse: number)
         let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation)
@@ -545,7 +542,7 @@ struct ReaderView: View {
                 .lineSpacing(CGFloat(fontSize) * 0.13)
                 .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { if let marker { MarkerGround(text: text, fontSize: CGFloat(fontSize), color: marker, ring: isSelected ? Palette.accent : nil) } }
+                .background { if let marker { MarkerGround(text: text, fontSize: CGFloat(fontSize), color: marker) } }
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -876,8 +873,6 @@ struct MarkerGround: View {
     let color: Color
     /// So viele Zeilen zeigt der Text davor höchstens.
     var lines: Int?
-    /// Umriss um dieselbe Fläche: der gewählte Vers.
-    var ring: Color?
     /// Rand der Zeichenfläche um den Text, damit die Fläche nicht abgeschnitten wird.
     private static let rim: CGFloat = 14
 
@@ -885,10 +880,13 @@ struct MarkerGround: View {
         GeometryReader { geo in
             Canvas { context, _ in
                 guard let words = context.resolveSymbol(id: 0) else { return }
-                // Der Umriss ist dieselbe Fläche, zwei Punkt größer, unter der Farbe. Beide sind höher als eine Zeile, damit der Rand
-                // zwischen den Zeilen glatt durchläuft.
-                if let ring { fill(context, words: words, color: ring, shifts: Self.around(6, 5)) }
-                fill(context, words: words, color: color, shifts: Self.around(4, ring == nil ? 0 : 3))
+                context.addFilter(.alphaThreshold(min: 0.5, color: color))
+                context.addFilter(.blur(radius: 4))
+                context.drawLayer { layer in
+                    for shift: CGFloat in [-4, 4] {
+                        layer.draw(words, at: CGPoint(x: Self.rim + shift, y: Self.rim), anchor: .topLeading)
+                    }
+                }
             } symbols: {
                 Text(filled)
                     .font(AppFont.scripture(fontSize))
@@ -903,22 +901,6 @@ struct MarkerGround: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private static func around(_ x: CGFloat, _ y: CGFloat) -> [CGSize] {
-        [CGSize(width: -x, height: -y), CGSize(width: x, height: -y), CGSize(width: -x, height: y), CGSize(width: x, height: y)]
-    }
-
-    /// `GraphicsContext` ist ein Wert: Die Filter gelten nur für diese eine Fläche.
-    private func fill(_ base: GraphicsContext, words: GraphicsContext.ResolvedSymbol, color: Color, shifts: [CGSize]) {
-        var context = base
-        context.addFilter(.alphaThreshold(min: 0.5, color: color))
-        context.addFilter(.blur(radius: 4))
-        context.drawLayer { layer in
-            for shift in shifts {
-                layer.draw(words, at: CGPoint(x: Self.rim + shift.width, y: Self.rim + shift.height), anchor: .topLeading)
-            }
-        }
     }
 
     private var filled: AttributedString {

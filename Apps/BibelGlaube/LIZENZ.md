@@ -187,3 +187,7 @@ Elberfelder 1905 unrevidiert (`deuelo`), Textbibel 1906 (`deutkw`), Menge 1939 (
 - ebible.org war in der Arbeitsumgebung gesperrt; die Seiten `copyright.htm` einmal direkt lesen, sobald erreichbar
   (nur Nachweis, die Lage ist durch die Metadaten belegt).
 - Restrisiko für `APP.md`: keine Aussage „von einer Bibelgesellschaft geprüft“; Druckfehler der Vorlage bleiben möglich.
+
+## Bilder
+
+`Resources/Buch/bild-trost.webp`, `bild-angst.webp`, `bild-hoffnung.webp`, `bild-dank.webp` (Bühne auf „Entdecken“): Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026. Keine wirklichen Orte. Alle Buchbilder sind selbst gerechnet (siehe APP.md).

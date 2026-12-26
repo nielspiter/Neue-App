@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“: der Stand in Zahlen und alle 66 Bücher der Bibel als antippbare Übersicht (golden = ganz gelesen, Leiste = angefangen).
-/// Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der letzten Woche als Blätter. Die Zeile mit dem Stand führt
-/// zur selben Übersicht mit vollen Namen; die Herkunft der Texte steht in den Einstellungen. Die Einstellungen stehen oben rechts.
+/// Profil „Ich“: die ganze Bibel als geschlossenes Buch, dessen Schnitt an den gelesenen Stellen golden ist, der Stand in Zahlen und die
+/// zuletzt gelesenen Bücher, jedes mit seinem eigenen Schnitt. Darunter die letzte Markierung in ihrer Farbe, Gebete und die Lesetage der
+/// letzten Woche als Blätter. Der Stand führt zu allen 66 Büchern; die Herkunft der Texte steht in den Einstellungen.
+/// Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
     @Environment(AppNav.self) private var nav
     @Query private var marks: [VerseMark]
@@ -23,6 +24,8 @@ struct ProfileView: View {
                         RoundButton(symbol: "slider.horizontal.3", label: T("me.settings")) { nav.mePath = [.settings] }
                             .padding(.trailing, -8)
                     }
+                    // Das Bild beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
+                    .zIndex(1)
                     books
                     links
                     Text(T("me.local"))
@@ -68,17 +71,24 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Alle Bücher
+    // MARK: Die ganze Bibel
 
     private var books: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        let recent = Shelf.recent(ReadingLog.lastRead(chapters: readChapters, enrollments: enrollments), read: read, most: 3)
         return VStack(alignment: .leading, spacing: 0) {
+            Button { nav.mePath.append(.shelf) } label: { GiltBook(read: read).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .padding(.horizontal, -24)
+                .padding(.top, -14)
+                // Dasselbe tut die Zeile mit dem Stand darunter.
+                .accessibilityHidden(true)
             Text(T("book.chapters", read.count, Bible.totalChapters))
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .titleSize()
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 6)
+                .padding(.top, 14)
             Button { nav.mePath.append(.shelf) } label: {
                 HStack(spacing: 12) {
                     Text(T("shelf.begun", Shelf.started(read: read), Bible.books.count))
@@ -93,12 +103,39 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("me.allBooks"))
-            BookShelf(read: read, marks: marks, isCompact: true)
-                .padding(.top, 4)
-                .padding(.bottom, 12)
-            Rectangle().fill(Palette.line).frame(height: 1)
+            if !recent.isEmpty {
+                SectionLabel(T("picker.recent")).padding(.top, 6)
+                ForEach(recent, id: \.code) { bookRow($0, read: read) }
+            }
+            Rectangle().fill(Palette.line).frame(height: 1).padding(.top, recent.isEmpty ? 8 : 14)
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Ein angefangenes Buch: voller Name und Stand, darunter über die ganze Breite sein Schnitt, golden an den gelesenen Stellen. Der
+    /// Schnitt trennt zugleich die Zeilen.
+    private func bookRow(_ info: BookInfo, read: Set<ChapterRef>) -> some View {
+        let done = Set(read.filter { $0.book == info.code }.map { $0.chapter - 1 })
+        return NavigationLink(value: MeRoute.book(info.code)) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    AdaptiveStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(info.name).font(.body).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(T("me.of", done.count, info.chapters)).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                    RowArrow()
+                }
+                LeafStrip(count: info.chapters, filled: done, current: nil, height: 7, isSolid: true)
+                    .frame(height: 11, alignment: .top)
+            }
+            .padding(.top, 11)
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Weitere Bereiche
@@ -185,37 +222,26 @@ private struct WeekLeaf: View {
 
 /// „Alle 66 Bücher“: jedes Buch der Bibel mit vollem Namen (golden = gelesener Anteil, Punkte = eigene Markierungen). Tipp öffnet das Buch.
 private struct ShelfPage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
 
     var body: some View {
-        ScrollView {
-            BookShelf(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), marks: marks, isCompact: false)
-                .scrollEdges()
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 28)
-        }
-        .subPage(T("me.allBooks"))
-    }
-}
-
-/// Die 66 Bücher als Raster: auf „Ich“ mit Kürzeln in sieben Spalten, auf der eigenen Seite mit vollen Namen und Legende.
-private struct BookShelf: View {
-    let read: Set<ChapterRef>
-    let marks: [VerseMark]
-    let isCompact: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
+        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
         let shares = Shelf.fractions(read: read)
         let tabs = Dictionary(grouping: BookTab.make(marks), by: \.book).mapValues { $0.map(\.color) }
-        VStack(alignment: .leading, spacing: 0) {
-            if !isCompact { legend(tabs).padding(.bottom, 14) }
-            shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs)
-            shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, isCompact ? 13 : 20)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                legend(tabs).padding(.top, 8)
+                shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs).padding(.top, 14)
+                shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, 20)
+            }
+            .scrollEdges()
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
+        .subPage(T("me.allBooks"))
     }
 
     /// Was Gold und Punkte heißen. Die Punkte zeigen Farben, die es im Raster wirklich gibt.
@@ -241,26 +267,19 @@ private struct BookShelf: View {
 
     private func shelf(_ title: String, _ list: [BookInfo], shares: [Double], tabs: [Int: [Int]]) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let count = isCompact ? (isLarge ? 4 : 7) : (isLarge ? 1 : 3)
-        let gap: CGFloat = isCompact ? 4 : 5
-        let columns = Array(repeating: GridItem(.flexible(), spacing: gap), count: count)
-        let height: CGFloat = isCompact ? (isLarge ? 56 : 40) : (isLarge ? 60 : 40)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: isLarge ? 1 : 3)
         return VStack(alignment: .leading, spacing: 7) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: columns, spacing: gap) {
+            LazyVGrid(columns: columns, spacing: 5) {
                 ForEach(list, id: \.code) { info in
                     let index = Bible.order[info.code] ?? 0
                     let share = shares[safe: index] ?? 0
                     let colors = tabs[index] ?? []
                     NavigationLink(value: MeRoute.book(info.code)) {
-                        if isCompact {
-                            ShortBookCell(name: info.shortName, share: share, height: height)
-                        } else {
-                            BookCell(name: info.name, share: share, colors: colors, height: height)
-                        }
+                        BookCell(name: info.name, share: share, colors: colors, height: isLarge ? 60 : 40)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(info.name)
@@ -316,46 +335,6 @@ private struct BookCell: View {
             .background(Palette.leaf)
             .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             .contentShape(Rectangle())
-    }
-}
-
-/// Ein Buch auf „Ich“: Kürzel, ganz gelesen golden, angefangen mit einer kleinen Leiste.
-private struct ShortBookCell: View {
-    let name: String
-    let share: Double
-    let height: CGFloat
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 13
-
-    private var isDone: Bool { share >= 1 }
-    private var isBegun: Bool { share > 0 && share < 1 }
-    private var ink: Color { isDone ? Palette.onGold : (isBegun ? Palette.ink : Palette.muted) }
-
-    var body: some View {
-        Text(name)
-            .font(.system(size: min(size, 24), weight: share > 0 ? .semibold : .medium))
-            .lineLimit(1)
-            .minimumScaleFactor(0.65)
-            .foregroundStyle(ink)
-            .padding(.horizontal, 3)
-            .padding(.bottom, isBegun ? 7 : 0)
-            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            .background(isDone ? Palette.gold : Palette.leaf)
-            .overlay(alignment: .bottom) { if isBegun { bar } }
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .contentShape(Rectangle())
-    }
-
-    /// Mindestens acht Punkt Gold: Ein einzelnes Kapitel von 150 wäre sonst unsichtbar.
-    private var bar: some View {
-        GeometryReader { geo in
-            Capsule().fill(Palette.ring.opacity(0.35))
-                .overlay(alignment: .leading) {
-                    Capsule().fill(Palette.gold).frame(width: max(8, geo.size.width * CGFloat(share)))
-                }
-        }
-        .frame(height: 4)
-        .padding(.horizontal, 6)
-        .padding(.bottom, 5)
     }
 }
 

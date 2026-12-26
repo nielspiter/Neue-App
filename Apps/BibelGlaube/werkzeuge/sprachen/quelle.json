@@ -360,11 +360,6 @@
   "en": "No reminder set"
  },
  {
-  "key": "discover.topics",
-  "de": "Themen",
-  "en": "Topics"
- },
- {
   "key": "discover.prayers",
   "de": "Gebete",
   "en": "Prayers"
@@ -1263,11 +1258,6 @@
   "key": "discover.today",
   "de": "Thema des Tages",
   "en": "Topic of the day"
- },
- {
-  "key": "discover.fromBooks",
-  "de": "%1$d Verse aus %2$d Büchern",
-  "en": "%1$d verses from %2$d books"
  },
  {
   "key": "discover.allVerses",

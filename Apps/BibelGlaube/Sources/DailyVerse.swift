@@ -86,7 +86,12 @@ enum DailyTopic {
     /// Vers zum Zeigen: der erste mit höchstens 90 Zeichen, sonst der kürzeste.
     static func verse(_ topic: VerseTopic, text: (VerseRef) -> String?) -> VerseRef? {
         let known = topic.refs.compactMap { ref in text(ref).map { (ref: ref, length: $0.count) } }
-        return known.first { $0.length <= 90 }?.ref ?? known.min { $0.length < $1.length }?.ref
+        return known.first { $0.length <= 90 }?.ref ?? shortest(topic, text: text)
+    }
+
+    /// Der kürzeste Vers des Themas: Er steht in der Liste ganz da.
+    static func shortest(_ topic: VerseTopic, text: (VerseRef) -> String?) -> VerseRef? {
+        topic.refs.compactMap { ref in text(ref).map { (ref: ref, length: $0.count) } }.min { $0.length < $1.length }?.ref
     }
 }
 
