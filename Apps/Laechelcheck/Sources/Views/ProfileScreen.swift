@@ -140,16 +140,24 @@ struct ProfileScreen: View {
     }
 
     private func label(_ title: String, value: String?, symbol: String?) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         return HStack(spacing: 10) {
             layout {
                 Text(title).font(.body).foregroundStyle(Smile.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let value { Text(value).font(.body).foregroundStyle(Smile.mute).multilineTextAlignment(.trailing).layoutPriority(1) }
+                if let value {
+                    Text(value).font(.body).foregroundStyle(Smile.mute)
+                        .multilineTextAlignment(isLarge ? .leading : .trailing)
+                        .layoutPriority(1)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             if let symbol {
-                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Smile.quiet).accessibilityHidden(true)
+                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Smile.quiet)
+                    // Gleich groß wie der Pfeil am Blatt darüber (`SheetButton`).
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.vertical, 8)
