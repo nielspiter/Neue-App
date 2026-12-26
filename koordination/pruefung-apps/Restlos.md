@@ -1,0 +1,55 @@
+# Funktionsprüfung Restlos
+App: Restlos (`Apps/Restlos`, Proxy-ID `fridge`) · Zweig `claude/project-thread-hebc7k` · Commit `45eaf44f0` (23.12.2026) · nur gelesen, nichts gebaut
+Urteil: Der Ablauf Foto → abhaken → Rezepte → Vorrat → Kochen ist wirklich gebaut. Drei Stellen tun aber nicht, was sie versprechen: Die Buchung „verbraucht“ nach dem Kochen vergleicht nur Wortteile, die Prüfung auf Ernährung und Allergie blendet wegen Wortteilen passende Rezepte aus, und der Freitext in der Kamera wird gesendet, aber nicht gelesen.
+Soll-Quellen: APP.md, SOLL.md (LEITBILD/BEGRUENDUNG/VORSTELLUNG/UEBERGABE gibt es für Restlos nicht). **Keine Datei `koordination/entscheidungen/<id>.md` für Restlos** (git grep findet nur `projektseite/projekte/uebersetzer.json:160`). PORTFOLIO.md:42/117 auf cznay1: Restlos „ruht“, Vorschlag „zurückstellen“.
+
+| Funktion | Soll-Quelle | Stufe | Beleg |
+|---|---|---|---|
+| Foto → Zutaten mit Haltbarkeit, Dringendes vorn und markiert | APP, Foodoholic | halb | FridgeResultView.swift:135-137, 365-382; fridge.ts:9-18; Anzeige ohne Test |
+| Unsichere Zutat mit „?“ | SOLL Freigabetest | halb | Models.swift:42; FridgeResultView.swift:149-152, 372 |
+| Zutaten abwählen/ergänzen → „Neue Rezepte“ | P1, P10 | halb | FridgeResultView.swift:144-213; ScanFlow.swift:572-577; index.ts:216-220 (correctionText); kein Test |
+| Freitext „Noch etwas da, das man nicht sieht?“ | Kamera (Recipe.swift:84) | **Schein** | Wird als `description` gesendet (ScanFlow.swift:652-653), `fridge.ts:53-66` liest es nie, index.ts:301 hängt es nicht an |
+| Gruppen „alles da“ / „es fehlt“ | P2, SuperCook | geht | Models.swift:322-324; Test `testGrouping` (Tests:81-88) |
+| „x von y da“ mit Balken | P11 | halb | FridgeResultView.swift:303-315, 346-347 |
+| Rezepte nach „rettet am meisten“ ordnen | SOLL Muss, V1 | halb | Nur das Schild „Rettet …“ (FridgeResultView.swift:118, 332); sortiert wird nur nach fehlenden Zutaten (Models.swift:323) |
+| Fällige Vorräte gehen als Hinweis an die KI | APP | halb | RootView.swift:41, 65-68; fridge.ts:56 |
+| Filter Ernährungsweise (vegan/vegetarisch) | P5, P7 | halb | Test belegt Treffer (Tests:98-116). Fehlalarm: „ente“ (Models.swift:286) steckt in „al dente“ und „Momente“ (Wortteil-Suche ab 4 Buchstaben, Models.swift:272-277), deshalb fällt bei „vegetarisch“ jedes Nudelrezept mit „al dente“ weg. Auch „Honigmelone“ und „Butternut“ fallen bei vegan weg. `animal_products` vom Proxy wird nicht gelesen (fridge.ts:29 gegen Models.swift:67-69) |
+| Filter Allergien | P5 | halb | AllergyCheck kennt keine pflanzlichen Ausnahmen (Models.swift:260-268): „Hafermilch“, „Kokosmilch“ und „Erdnussbutter“ gelten bei Laktose als Treffer und werden ausgeblendet (FridgeResultView.swift:79-88, 130-132). Das Foto zählt trotzdem als Gratis-Auswertung (RootView.swift:42). Sind alle 3 Rezepte ausgeblendet, gibt es nur einen Hinweis und keinen Knopf weiter |
+| Vorrat mit einem Tipp übernehmen, ohne Doppel | APP, V2 | geht | FridgeResultView.swift:250-258; Models.swift:175-192; Test `testMerge…` (Tests:37-49) |
+| Vorrat in „heute / 1–2 Tage / hält noch“ | APP, P3 | geht | PantryView.swift:49-74; Test `testUrgency` |
+| Wischen: verbraucht / weggeworfen / 2 Tage länger | APP | halb | PantryView.swift:106-137; kein Test |
+| Datum frei ändern, von Hand ergänzen | P3, APP | halb | PantryView.swift:202-266 |
+| MHD gegen Verbrauchsdatum, Warnung bei Fleisch/Fisch | V3, F1 | halb | PantryView.swift:76-82, 156-160. Von Hand angelegte Dinge haben immer die Gruppe „other“ (PantryView.swift:224): Hähnchen von Hand bekommt nie die Warnung |
+| Einkaufsliste aus dem Rezept, eigene Einträge, teilen | P4 | halb | RecipeDetailView.swift:185-193; PantryView.swift:325 |
+| Grundvorrat „kommt nie auf die Einkaufsliste“ | SuperCook, staples.footer (de:272) | halb | Nur eine Bitte an die KI (fridge.ts:57); `addMissing` filtert nicht (RecipeDetailView.swift:185-189). Der Text verspricht mehr |
+| Kochmodus: Schritt, Bildschirm bleibt an, Timer mit Mitteilung | APP | halb | RecipeDetailView.swift:41, 169-178; Test `testTimerMinutes`. Ohne Erlaubnis für Mitteilungen bleibt der Timer still |
+| Nach dem Kochen: Vorrat als verbraucht buchen | APP | halb (Fehler) | `Pantry.matches` vergleicht Wortteile in beide Richtungen (Models.swift:168-172): Ein Reisgericht bucht den Vorrat „Ei“ ab, ein Rezept mit „Ei“ bucht „Reis“ und „Weißwein“ ab (RecipeDetailView.swift:196-203). Der Test prüft nur Treffer (Tests:29-35). Dadurch stimmt die Bilanz nicht |
+| Bilanz: Quote und Wert (Schätzung) | APP, V4 | geht | Models.swift:195-229; OtherViews.swift:50-77; Test `testBalance`. Die große Zahl „gerettet“ zählt aber Rezept-Zutaten, nicht den Vorrat (OtherViews.swift:16) |
+| Wochenziel, Serie, Abzeichen | APP | halb | RestlosApp.swift:46-57; die Kachel zeigt „Beste Serie“, nicht die laufende (OtherViews.swift:34) |
+| Erinnerung vor dem Abendessen und am Vortag | APP | halb | Standardmäßig aus (OtherViews.swift:100). Trotzdem sagt der Text „Restlos erinnert dich, bevor etwas schlecht wird“ (de:184, FridgeResultView.swift:233). Es wird nur 1 Erinnerung geplant, und eine neue erst nach einer Änderung am Vorrat (PantryView.swift:371-386). Wird die Erlaubnis später entzogen, bleibt der Schalter auf „an“ |
+| Export als CSV | A17 | halb | Export.swift:9-25; OtherViews.swift:109 (ohne Einkaufsliste) |
+| Kassenzettel füllt den Vorrat | P9, Foodoholic | halb | Nur die Regel im Prompt (fridge.ts:48) und ein Tipp (de:69) |
+| Mehrere Fotos (Foodoholic: 3) | Foodoholic | fehlt | Datenblatt „Foto (1 bis 1)“ |
+| Rezept aus dem Vorrat ohne Foto / Küchenhelfer | Foodoholic, B1.3 | fehlt | APP.md „Wünsche an den Kern“ |
+| Wochenplan mit Tagen | Foodoholic | fehlt | Nur das Wochenziel (OtherViews.swift:79-93) |
+| Erstes Rezept ohne Konto, 3 Gratis-Fotos | P6 | halb | Recipe.swift:38; ScanFlow.swift:672-674 |
+| Ohne Netz / Fehler / Kamera verweigert | Kern | halb | AnalysisClient.swift:154-181; CaptureView.swift:174-179 (Einstellungen öffnen, Fotomediathek als Ausweg) |
+| Bezahlseite: Gratis-Test nur bei Anspruch | Auftrag | halb | Gratis-Test richtig an den Anspruch geknüpft (Purchases.swift:87, 141-143). Beispielpreise auf den Bildschirmfotos 29,99 € / 4,99 € (Kern-Standard AppConfig.swift:136, nicht gesetzt in Recipe.swift:39-43), laut APP.md 14,99 € / 2,99 € |
+| „Alle Daten löschen“ | Auftrag | halb | Gelöscht werden Rezepte, Vorrat, Liste, Abzeichen, Erinnerungen, Antworten, Zwischenspeicher und Zustimmung (OtherViews.swift:151-159, CoreServices.swift:202-206). Der Grundvorrat (`restlos.staples`) bleibt, obwohl die Rückfrage „Einstellungen werden gelöscht“ sagt (Kern de:98) |
+| Datenschutz: nur, was im Datenblatt steht | APP Datenblatt | halb | Der Freitext `description` geht hinaus, steht aber nicht im Datenblatt. Alles andere passt (Recipe.swift:84-100) |
+| „Ich“-Seite: Foto geht an OpenAI | Kern | geht | Kein `AIProvider` in project.yml → OpenAI (AppConfig.swift:79-86); wrangler.toml:9 `PROVIDER = "openai"` |
+| Proxy-Schema gegen Lese-Code | fridge.ts | geht | Felder passen (Models.swift:11-13, 28-30, 67-69); `animal_products` bleibt ungenutzt; Test `testDemoDecodes` |
+| Sprachen (Ziel 8) | Auftrag | fehlt | Nur de/en (project.yml `CFBundleLocalizations: [de, en]`); der Kern hat 8 |
+
+## Aufgaben (nach Wirkung)
+- **Restlos-P1** Problem: Kochen bucht falsche Vorräte ab, dadurch ist die Bilanz falsch. Änderung: `Sources/Models.swift` `Pantry.matches` auf ganze Wörter umstellen (Wortanfang, mindestens 3 Buchstaben, Mehrzahl -n/-er/-s); neue Tests in `Tests/RestlosTests.swift`: ("Reis","Ei")=false, ("Ei","Weißwein")=false, ("Reis","Reis vom Vortag")=true. Abnahme: Test grün; im Simulator Vorrat „Ei“ anlegen, Reisgericht fertig kochen → „Ei“ bleibt offen. Inhaber: nein
+- **Restlos-P2** Problem: Fehlalarme blenden passende Rezepte aus und kosten trotzdem ein Gratis-Foto. Änderung: `Sources/Models.swift` pflanzliche Ausnahmen auch in `AllergyCheck`, Suche nur am Wortanfang statt `contains` („al dente“, „Momente“, „Honigmelone“, „Butternut“), `animal_products` lesen und mitprüfen; `Views/RootView.swift:42` zählt nur, wenn ein Rezept sicher ist; `Views/FridgeResultView.swift`: bei 0 sichtbaren Rezepten Knopf „Neue Rezepte“ (reanalyze). Abnahme: Tests mit „Spaghetti al dente“ (vegetarisch), „Hafermilch“ (Laktose), „Honigmelone“ (vegan) → nicht ausgeblendet; „Joghurt“ (vegan) weiter ausgeblendet. Inhaber: nein
+- **Restlos-P3** Problem: Der Freitext in der Kamera wird gesendet und nicht gelesen, und er fehlt im Datenblatt. Änderung: `proxy/src/recipes/fridge.ts` userText um `if (ctx.description) lines.push(...)` ergänzen, dazu ein Proxy-Test; `Apps/Restlos/APP.md` Datenblatt um die Zeile „Freitext (optional)“ ergänzen. Abnahme: Proxy-Test prüft, dass der Text im Nutzertext steht; im Simulator „Eier im Schrank“ eingeben → ein Rezept nutzt Eier. Inhaber: nein (Proxy neu veröffentlichen über proxy.yml)
+- **Restlos-P4** Problem: „Restlos erinnert dich“ steht da, obwohl die Erinnerung aus ist; es gibt nur 1 Erinnerung und keine Nachplanung. Änderung: `Views/FridgeResultView.swift:233` Text abhängig vom Schalter plus Knopf „Erinnern einschalten“ (fragt nach Erlaubnis); `Views/PantryView.swift` `PantryReminder.refresh` beim App-Start aufrufen und je Fälligkeitstag eine Erinnerung planen; `Views/OtherViews.swift` Schalter beim Öffnen mit `Reminders.isAuthorized()` abgleichen; Texte DE+EN. Abnahme: Schalter aus → kein Erinnerungs-Satz; Erlaubnis in iOS entzogen → Schalter zeigt „aus“. Inhaber: nein
+- **Restlos-P5** Problem: Der Grundvorrat landet doch auf der Einkaufsliste. Änderung: `Views/RecipeDetailView.swift:185-189` Einträge aus `Staples.load()` herausfiltern (mit `Pantry.matches` aus P1); Hilfsfunktion in `Models.swift` mit Test. Abnahme: Grundvorrat „Mehl“, Rezept mit fehlendem „Mehl“, „Auf die Liste“ tippen → Mehl fehlt auf der Liste. Inhaber: nein
+- **Restlos-P6** Problem: „Alle Daten löschen“ lässt den Grundvorrat stehen. Änderung: `Views/OtherViews.swift:151-159` zusätzlich `UserDefaults.standard.removeObject(forKey: Staples.key)`. Abnahme: Grundvorrat eintragen → alles löschen → Profil zeigt ein leeres Feld. Inhaber: nein
+- **Restlos-P7** Problem: Die Beispielpreise 29,99 € / 4,99 € widersprechen APP.md (14,99 € / 2,99 €). Änderung: `Sources/Recipe.swift:39-43` `sampleYearlyPrice: 14.99, sampleMonthlyPrice: 2.99`. Abnahme: Bildschirmfoto der Bezahlseite zeigt 14,99 €. Inhaber: ja (echter Preis in App Store Connect)
+- **Restlos-P8** Problem: Nur 2 von 8 Sprachen. Änderung: `Resources/{es,fr,it,nl,pl,pt}.lproj/Localizable.strings` und `InfoPlist.strings`, `project.yml` `CFBundleLocalizations`; prüfen mit `scripts/check_strings.py`. Abnahme: CI-Übersetzungsprüfung grün, im Simulator auf Französisch keine deutschen Texte. Inhaber: ja (die App ruht laut PORTFOLIO.md:42, zuerst entscheiden, ob es weitergeht)
+
+## Zählung
+35 Funktionen: geht 6 · halb 24 · Schein 1 · fehlt 4. Tests (`Tests/RestlosTests.swift`, 13 Fälle) prüfen echte Logik (Zusammenführen, Bilanz, Timer, Ernährung, Allergie, Gruppen). Es gibt aber keinen Test auf Fehlalarme beim Abgleich und keinen für Ablauf, Speicherung oder Erinnerungen.
