@@ -109,8 +109,8 @@ struct ReportsView: View {
         LensItem.items(col.inspection, form: col.car.form) { store.image(of: $0, in: col.inspection) }
     }
 
-    /// Stellplätze nebeneinander, mit Linien dazwischen. Groß steht der Preis nach Abzug; Fotos und Einzelheiten zeigt der Bericht
-    /// nach dem Antippen. Jede Zeile hat in allen Spalten dieselbe Höhe.
+    /// Stellplätze nebeneinander, mit Linien dazwischen. Unter jedem Auto die Fotos der Funde, groß der Preis nach Abzug; Einzelheiten
+    /// zeigt der Bericht nach dem Antippen. Jede Zeile hat in allen Spalten dieselbe Höhe.
     private func parking(_ cols: [Column]) -> some View {
         VStack(spacing: 0) {
             if cols.contains(where: { !$0.hints.isEmpty }) {
@@ -126,7 +126,7 @@ struct ReportsView: View {
             }
             HStack(spacing: 0) {
                 ForEach(cols) { col in
-                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 236)
+                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 186, lens: 40)
                         .contentShape(Rectangle())
                         .onTapGesture { open(col) }
                 }
@@ -141,7 +141,7 @@ struct ReportsView: View {
                             }
                             if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
                         }
-                        .padding(.top, 14)
+                        .padding(.top, 10)
                     }
                 }
             }
@@ -157,7 +157,7 @@ struct ReportsView: View {
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(cols) { col in
-                    cell(col) { findingsLine(col.inspection.remarkCount).padding(.bottom, 14) }
+                    cell(col) { findingsLine(col.inspection.remarkCount).padding(.bottom, 4) }
                 }
             }
         }
@@ -205,7 +205,7 @@ struct ReportsView: View {
             }
             Text(T("reports.row.after")).lupe(.note).foregroundStyle(Lupe.mute)
         }
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
 
     private func askingPrice(_ sums: CarSums) -> some View {
@@ -217,7 +217,7 @@ struct ReportsView: View {
         .foregroundStyle(Lupe.mute)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .padding(.top, 10)
+        .padding(.top, 6)
     }
 
     /// „1 Fund“ mit Pfeil: Dahinter stehen Fotos und Einzelheiten.
@@ -245,7 +245,7 @@ struct ReportsView: View {
                 if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
                 stackedAfter(col.sums)
                 Text(T("reports.row.price") + " " + (col.sums.askingText ?? "–")).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
-                ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226)
+                ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226, lens: 60)
             }
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
