@@ -23,7 +23,7 @@ extension View {
     }
 }
 
-/// Start: die große Zahl, darunter das hohe Band, das sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Bildfläche und Hauptknopf
+/// Start: die große Zahl, darunter das flache Band, das sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Bildfläche und Hauptknopf
 /// wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und haben darum keinen Ton aus dem Band.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
@@ -163,13 +163,13 @@ struct StartView: View {
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
         infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
         if !parts.isEmpty {
-            GroupBand(parts: parts, selected: selected, height: LStyle.fitted(76, least: 64)) { picked = $0 }
+            GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: LStyle.fitted(124, least: 108))
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(156, least: 124))
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
                     row(shown, report, isNext: true)
@@ -180,7 +180,8 @@ struct StartView: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(AreaText.detail(shown, report))
             .accessibilityIdentifier("start.area.\(shown.rawValue)")
-            .padding(.top, 12)
+            // Ohne Band (nur Videos) braucht das Bild eigene Luft.
+            .padding(.top, parts.isEmpty ? 18 : 0)
         }
         ForEach(Self.others(report, next: shown), id: \.self) { area in
             ThinRule()

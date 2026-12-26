@@ -344,8 +344,6 @@ struct SpaceBand: View, Animatable {
     var freed: [Int64] = []
     var height: CGFloat = 26
     var fall: Double = 1
-    /// Der gewählte Abschnitt steht in voller Höhe, die anderen sind niedriger. Ohne Wahl sind alle gleich hoch.
-    var selected: Int? = nil
 
     var animatableData: Double {
         get { fall }
@@ -369,10 +367,8 @@ struct SpaceBand: View, Animatable {
             Canvas { context, size in
                 var i = 0
                 for (rank, part) in parts.enumerated() {
-                    let isLow = selected != nil && selected != rank
-                    let top: CGFloat = isLow ? size.height * 0.34 : 0
                     for n in 0..<part {
-                        let rect = CGRect(x: CGFloat(i) * step, y: top, width: Self.stroke, height: size.height - top)
+                        let rect = CGRect(x: CGFloat(i) * step, y: 0, width: Self.stroke, height: size.height)
                         draw(rect, tone: Self.tone(rank), isGone: n < gone[rank], context, size)
                         i += 1
                     }
@@ -394,7 +390,8 @@ struct SpaceBand: View, Animatable {
     }
 }
 
-/// Das Band zum Wählen: Über jedem Abschnitt liegt ein Knopf mit Name, Anzahl und Betrag.
+/// Das Band zum Wählen: Über jedem Abschnitt liegt ein Knopf mit Name, Anzahl und Betrag. Alle Striche sind gleich hoch, denn nur die Breite
+/// ist Speicherplatz; der gewählte Abschnitt ist blau unterstrichen.
 struct GroupBand: View {
     struct Part: Equatable {
         let area: AreaKind
@@ -406,19 +403,41 @@ struct GroupBand: View {
 
     let parts: [Part]
     let selected: Int?
+    /// Höhe der Striche.
     let height: CGFloat
     let onPick: (AreaKind) -> Void
 
+    /// Unter den Strichen: Platz für die Linie der Wahl und Luft bis zum Bild. Gehört zur Tippfläche, die so mindestens 44 hoch ist.
+    private static let below: CGFloat = 18
+    private static let line: CGFloat = 3
+    private static let lineGap: CGFloat = 5
+    private var whole: CGFloat { height + Self.below }
+
     var body: some View {
-        SpaceBand(bytes: parts.map(\.bytes), height: height, selected: selected)
+        SpaceBand(bytes: parts.map(\.bytes), height: height)
+            .padding(.bottom, Self.below)
             .overlay {
                 GeometryReader { geo in
                     let widths = touchWidths(geo.size.width)
-                    HStack(spacing: 0) {
-                        ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
+                    ZStack(alignment: .topLeading) {
+                        underline(geo.size.width)
+                        HStack(spacing: 0) {
+                            ForEach(parts.indices, id: \.self) { i in button(i, width: widths[i]) }
+                        }
                     }
                 }
             }
+    }
+
+    /// Genau so breit wie die Striche des gewählten Abschnitts.
+    @ViewBuilder private func underline(_ width: CGFloat) -> some View {
+        let strokes = SpaceLayout.strokes(parts.map(\.bytes), count: SpaceBand.count(width))
+        if let selected, let span = SpaceLayout.span(selected, of: strokes, width: width, stroke: SpaceBand.stroke) {
+            Capsule().fill(LStyle.acFill)
+                .frame(width: span.width, height: Self.line)
+                .offset(x: span.start, y: height + Self.lineGap)
+                .accessibilityHidden(true)
+        }
     }
 
     private func touchWidths(_ width: CGFloat) -> [CGFloat] {
@@ -432,29 +451,12 @@ struct GroupBand: View {
         let part = parts[index]
         let label = [part.area.title, TCount("series.count", part.count), part.sum].joined(separator: ", ")
         return Button { onPick(part.area) } label: {
-            Color.clear.frame(width: width, height: height).contentShape(Rectangle())
+            Color.clear.frame(width: width, height: whole).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(index == selected ? .isSelected : [])
         .accessibilityIdentifier("start.band.\(part.area.rawValue)")
-    }
-}
-
-/// Dieselben Striche als Länge, je Strich gleich viel Speicherplatz: Gelöschtes je Monat. Rot heißt auch hier: ist weg.
-struct LengthStrokes: View {
-    let length: CGFloat
-
-    var body: some View {
-        let count = SpaceLayout.strokeCount(length, pitch: SpaceBand.pitch, stroke: SpaceBand.stroke)
-        Canvas { context, size in
-            for i in 0..<count {
-                let rect = CGRect(x: CGFloat(i) * SpaceBand.pitch, y: 0, width: SpaceBand.stroke, height: size.height)
-                context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(SpaceBand.tone(0)))
-            }
-        }
-        .frame(width: length)
-        .accessibilityHidden(true)
     }
 }
 

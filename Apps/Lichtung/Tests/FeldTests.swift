@@ -258,10 +258,17 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(SpaceLayout.touchWidths([353]), [353])
     }
 
-    func testStrokeCount() {
-        XCTAssertEqual(SpaceLayout.strokeCount(0, pitch: 4.2, stroke: 2.7), 0)
-        XCTAssertEqual(SpaceLayout.strokeCount(3, pitch: 4.2, stroke: 2.7), 1)
-        XCTAssertEqual(SpaceLayout.strokeCount(220, pitch: 4.2, stroke: 2.7), 52)
+    /// Die Linie unter der Wahl reicht genau vom ersten bis zum letzten Strich des Abschnitts, die letzte endet rechts bündig.
+    func testSpanMatchesStrokes() throws {
+        let strokes = [35, 34, 12, 3]
+        let first = try XCTUnwrap(SpaceLayout.span(0, of: strokes, width: 353, stroke: 2.7))
+        let second = try XCTUnwrap(SpaceLayout.span(1, of: strokes, width: 353, stroke: 2.7))
+        let last = try XCTUnwrap(SpaceLayout.span(3, of: strokes, width: 353, stroke: 2.7))
+        XCTAssertEqual(first.start, 0, accuracy: 0.01)
+        XCTAssertLessThan(first.start + first.width, second.start)
+        XCTAssertEqual(last.start + last.width, 353, accuracy: 0.01)
+        XCTAssertNil(SpaceLayout.span(4, of: strokes, width: 353, stroke: 2.7))
+        XCTAssertNil(SpaceLayout.span(0, of: [0, 5], width: 353, stroke: 2.7))
     }
 
     /// Was in den Beispielen „Abholcode“ heißt, hat auch einen.

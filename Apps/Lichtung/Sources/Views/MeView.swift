@@ -8,7 +8,7 @@ enum MeRoute: Hashable {
     case about
 }
 
-/// Ich: was seit Beginn gelöscht wurde, als Striche je Monat, das Gratis-Konto und wenige Zeilen. Abo, Datenschutz, Hilfe
+/// Ich: was seit Beginn gelöscht wurde, als Balken je Monat, das Gratis-Konto und wenige Zeilen. Abo, Datenschutz, Hilfe
 /// und Löschen aller Daten stehen auf der Seite dahinter.
 struct MeView: View {
     @Environment(LibraryStore.self) private var store
@@ -123,7 +123,7 @@ struct MeView: View {
     }
 }
 
-/// Gelöschtes je Monat in denselben Strichen wie auf dem Start, alle im selben Maßstab: Name, Striche, Betrag; der laufende halbfett. Bei Bedienhilfen-Schrift als Zeilen.
+/// Gelöschtes je Monat als Balken im selben Maßstab: Name, Balken, Betrag; der laufende in Schwarz. Bei Bedienhilfen-Schrift als Zeilen.
 private struct MonthField: View {
     let months: [Ledger.Past]
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -156,8 +156,8 @@ private struct MonthField: View {
             GeometryReader { geo in
                 let lengths = SpaceLayout.lengths(shown.map(\.freed), width: geo.size.width)
                 let place = shown.firstIndex { $0.id == month.id } ?? 0
-                LengthStrokes(length: lengths[place])
-                    .frame(height: 18)
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isCurrent ? LStyle.fg : LStyle.ring.opacity(0.55))
+                    .frame(width: lengths[place], height: 14)
                     .frame(maxHeight: .infinity)
             }
             Text(amount(month)).lFont(isCurrent ? .smallStrong : .small).foregroundStyle(LStyle.fg)

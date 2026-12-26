@@ -249,7 +249,7 @@
 "pay.yearly" = "Im Jahr";
 "pay.monthly" = "Im Monat";
 "pay.perMonth" = "%@ im Monat";
-"pay.fine" = "Verlängert sich automatisch. Kündbar bei Apple bis 24\U00A0Stunden vor Ablauf.";
+"pay.fine" = "Verlängert sich automatisch. Kündigen geht jederzeit bei Apple, spätestens 24\U00A0Stunden vor Ablauf.";
 "pay.retry" = "Noch einmal versuchen";
 "me.plan.none" = "keins";
 "me.plan.on" = "aktiv";

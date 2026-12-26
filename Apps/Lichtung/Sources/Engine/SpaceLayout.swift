@@ -179,10 +179,13 @@ enum SpaceLayout {
         return result
     }
 
-    /// Wie viele Striche in eine Länge passen; mehr als nichts zeigt mindestens einen.
-    static func strokeCount(_ length: CGFloat, pitch: CGFloat, stroke: CGFloat) -> Int {
-        guard length > 0, pitch > 0 else { return 0 }
-        return max(1, Int((length - stroke) / pitch) + 1)
+    /// Anfang und Breite eines Abschnitts, vom ersten bis zum letzten seiner Striche. `strokes` = Striche je Abschnitt über die ganze Breite.
+    static func span(_ index: Int, of strokes: [Int], width: CGFloat, stroke: CGFloat) -> (start: CGFloat, width: CGFloat)? {
+        guard strokes.indices.contains(index), strokes[index] > 0 else { return nil }
+        let count = strokes.reduce(0, +)
+        let step = (width - stroke) / CGFloat(max(1, count - 1))
+        let before = strokes.prefix(index).reduce(0, +)
+        return (CGFloat(before) * step, CGFloat(strokes[index] - 1) * step + stroke)
     }
 
     /// Wie viele Striche jedes Bereichs für Gelöschtes stehen, nach Speicherplatz. Was gelöscht ist und was bleibt, zeigt je mindestens einen.
