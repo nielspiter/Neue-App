@@ -115,16 +115,19 @@ enum DocumentPDF {
     /// „24.12.2026“. Die E-Rechnung schreibt ihre Werte selbst und bleibt davon unberührt.
     private static var isGerman: Bool { LanguageSettings.shared.effectiveCode == "de" }
 
+    /// Nur die Sprache, ohne Land: Auf einem deutschen iPhone („fr_DE“) stünde sonst auch auf dem französischen Blatt „1.204,97“.
+    private static var numberLocale: Locale { Locale(identifier: LanguageSettings.shared.effectiveCode) }
+
     static func money(_ cents: Int) -> String {
         guard !isGerman else { return Money.germanText(cents) }
-        return (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).locale(LanguageSettings.shared.locale)).plainSpaces
+        return (Decimal(cents) / 100).formatted(.number.precision(.fractionLength(2)).locale(numberLocale)).plainSpaces
     }
 
     static func euro(_ cents: Int) -> String { money(cents) + " €" }
 
     static func quantity(milli: Int) -> String {
         let text = Input.text(milli: milli)
-        return isGerman ? text : text.replacingOccurrences(of: ",", with: LanguageSettings.shared.locale.decimalSeparator ?? ",")
+        return isGerman ? text : text.replacingOccurrences(of: ",", with: numberLocale.decimalSeparator ?? ",")
     }
 
     static func date(_ date: Date) -> String {
