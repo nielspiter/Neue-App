@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "This card has several editions, but the database gives only one shared price. We do not show it.";
 "price.market" = "Market price %@";
 "price.market.word" = "market price";
-"price.market.single" = "One price per edition, not per condition";
+"price.market.single" = "Market price, condition not considered";
 
 /* profile */
 "profile.gradingCost" = "Grading cost";
@@ -495,6 +495,7 @@
 /* sold */
 "sold.footnote" = "Opens eBay in the browser. The search words, such as name and number, go to eBay.";
 "sold.cards" = "See sold cards";
+"sold.short" = "Sold cards";
 "sold.coins" = "See sold coins";
 
 /* start */
@@ -585,7 +586,6 @@
 "paywall.noTrial" = "no free days";
 "paywall.remind" = "Optional reminder on day %d.";
 "paywall.renews" = "Renews automatically, cancel anytime.";
-"price.noCondition" = "The source gives no separate price for that.";
 "cond.look" = "Look at corners and edges";
 "value.paid.more" = "Worth more than you paid";
 "value.paid.less" = "Worth less than you paid";
@@ -594,13 +594,9 @@
 "history.moved" = "Changed in price";
 "finish.holo" = "Holo";
 "history.pieces" = "for %1$d of %2$d pieces";
-"cond.yours" = "The source gives no separate price for your card’s condition (%@).";
 "choose.read" = "We read %@. Is that right?";
-"price.source" = "Market price: %@";
 "binder.mine" = "Only mine";
 "grade.pick" = "Which corner looks like yours?";
 "grade.examples" = "Comparison pictures: examples, made with AI.";
 "history.since" = "%1$@ since %2$@";
-"history.without.one" = "%d piece without history";
-"history.without.few" = "%d pieces without history";
-"history.without.other" = "%d pieces without history";
+"history.split" = "%1$@ with history, %2$@ without";

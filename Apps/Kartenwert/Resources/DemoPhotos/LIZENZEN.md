@@ -1,11 +1,12 @@
 # Beispielbilder Kartenwert: Herkunft
 
-Alle Bilder in diesem Ordner außer `stufe-1` bis `stufe-7` sind selbst erstellt (25.12.2026): Die Karten sind als Vektorgrafik gezeichnet, Tisch und
-Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist ein eigenes, selbst gerechnetes Relief.
-Alle Vorderseiten (Serien „Solara“ und „Liga“) sind im Code gezeichnete Flächen (`entwuerfe/serien/serien.js`); Figuren, Spieler und Vereine sind erfunden.
-`entwuerfe/serien/gebraucht.py` macht daraus gebrauchte Stücke (Druckraster, Randspuren, Kratzer, Fensterglanz, Folienglanz bei „Pharos Ignis“ und „Vulcanus“, Patina der Münze), ganz gerechnet, ohne fremde Fotos. `entwuerfe/serien/rand.py` glättet danach die Kanten von `sample-2`, `-3` und `-back`; die Spuren von `sample-1` und `-9` sind weich gerechnet, `sample-7` hat keine. Karte, Eckfotos, Kamerabild und Einstieg stammen je Karte aus derselben Vorlage, darum zeigen sie dieselben Spuren.
-`entwuerfe/serien/ecke.py` glättet die helle Stelle unten links auf `sample-1` und gleich auf `corner-2`.
-`entwuerfe/serien/fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan, corner-0 bis 3).
+Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026: das Spielerfoto auf `sample-1`, die Nahaufnahmen der Kartenecke (`corner-0` bis `-3`, `stufe-1` bis `-7`) und die
+Münze (`demo-coin`, auch auf `welcome`). Den Spieler „Milo Tarven“ gibt es nicht. Rahmen und Schrift seiner Karte sind im Code gesetzt (`entwuerfe/serien/spielerkarte.js`,
+`spielerkarte_druck.py`); `spielerkarte_stufen.py` gleicht die Farben an, setzt die Stufen 2 und 4 aus den Aufnahmen zusammen, legt die Spur der Stufe 3 auf die ganze Karte und
+baut die drei übrigen Ecken. `muenze_foto.py` schneidet die Münze aus.
+
+Alle anderen Karten (Serie „Solara“, `sample-9`, Rückseite) sind im Code gezeichnet (`entwuerfe/serien/serien.js`); `gebraucht.py` macht daraus gebrauchte Stücke, `rand.py`
+glättet Kanten, `fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan). Figuren, Spieler und Vereine sind erfunden.
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 
 | Datei | Inhalt |
@@ -14,6 +15,6 @@ Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren
 | sample-back.jpg | Rückseite der erfundenen Karten (leerer Start, leerer Wert, Bezahlseite ohne eigene Stücke) |
 | welcome.jpg | Karte „Vulcanus“ offen zwischen verdeckten Karten auf einem Tisch (erste Seite) |
 | demo-scan.jpg | Karte „Vulcanus“ auf einem Tisch (Kamerabild und Auswertung für Bildschirmfotos) |
-| corner-0.jpg … corner-3.jpg | Nahaufnahmen der vier Ecken der Karte „Pharos Ignis“: oben links, oben rechts, unten links, unten rechts |
+| corner-0.jpg … corner-3.jpg | Nahaufnahmen der vier Ecken der Karte „Milo Tarven“: oben links, oben rechts, unten links, unten rechts |
 | demo-coin.png | Freigestellte Münze „5 Mark“ (`-qaPhoto demo-coin`) |
-| stufe-1.jpg … stufe-7.jpg | Vergleich beim Wählen des Zustands: dieselbe Ecke von makellos bis beschädigt. Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; 2 bis 5 aus Bild 1 und 6 zusammengesetzt, alle in Farbe, Ausschnitt und Licht an corner-0 bis 3 angeglichen (`entwuerfe/serien/stufen.py`) |
+| stufe-1.jpg … stufe-7.jpg | Vergleich beim Wählen des Zustands: dieselbe Ecke von „Milo Tarven“ von makellos bis beschädigt, gleicher Ausschnitt und gleiches Licht wie corner-2 (= stufe-3) |

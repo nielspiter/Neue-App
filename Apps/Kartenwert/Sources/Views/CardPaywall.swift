@@ -93,9 +93,11 @@ struct CardPaywall: View {
 
     var body: some View {
         NavigationStack {
-            KWPage(top: 0, pinsAlways: true) {
+            KWPage(top: 0) {
                 if isLarge {
                     offer(fan: 0)
+                    // Preise, Bedingungen und Knopf folgen direkt aufeinander und rollen mit: Keine Leiste schneidet Text an.
+                    if let offer = selected { purchase(offer).padding(.top, 14) }
                     small(promiseLine).padding(.top, 18)
                     finePrint.padding(.top, 14)
                 } else {
@@ -103,18 +105,11 @@ struct CardPaywall: View {
                     KWFirstScreen(sizes: [108, 94, 82, 70, 0]) { width in offer(fan: width) }
                 }
             } dock: {
-                VStack(spacing: 0) {
-                    if let offer = selected {
-                        // Betrag und Tag stehen immer fest über dem Knopf, auch bei großer Schrift.
-                        VStack(spacing: 1) {
-                            terms(offer)
-                            if !isLarge, let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
-                        }
-                        .multilineTextAlignment(isLarge ? .leading : .center)
-                        .padding(.bottom, isLarge ? 6 : 10)
-                        buyButton(offer)
+                if !isLarge {
+                    VStack(spacing: 0) {
+                        if let offer = selected { purchase(offer) }
+                        finePrint.padding(.top, 8)
                     }
-                    if !isLarge { finePrint.padding(.top, 8) }
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -141,11 +136,24 @@ struct CardPaywall: View {
         } message: { Text($0.message) }
     }
 
+    /// Betrag und Tag der Abbuchung, direkt darunter der Knopf.
+    private func purchase(_ offer: Offer) -> some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 1) {
+                terms(offer)
+                if !isLarge, let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
+            }
+            .multilineTextAlignment(isLarge ? .leading : .center)
+            .padding(.bottom, 10)
+            buyButton(offer)
+        }
+    }
+
     /// Wann was abgebucht wird.
     private func terms(_ offer: Offer) -> some View {
         let text = offer.terms(now: CoreClock.now)
         return Text(text)
-            // Steht fest über dem Knopf und bleibt darum in sehr großer Schrift bei 34, sonst verdeckte er die Preise.
+            // In sehr großer Schrift höchstens 34, damit Preise, Bedingungen und Knopf nah beieinander bleiben.
             .font(.system(size: KWStyle.fitted(text, size: min(KWStyle.scaled(15, .subheadline), 34), width: KWStyle.narrowest), weight: .medium))
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(isLarge ? .leading : .center)

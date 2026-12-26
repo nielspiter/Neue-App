@@ -245,11 +245,9 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            let meaning = bundle.localizedString(forKey: "price.noCondition", value: "", table: nil)
-            XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile beginnt groß")
-            XCTAssertTrue(meaning.hasSuffix("."), code)
-            let sentence = bundle.localizedString(forKey: "cond.yours", value: "", table: nil)
-            XCTAssertTrue(sentence.contains("%@") && sentence.hasSuffix("."), "\(code): ein Satz, der den Zustand nennt")
+            let meaning = bundle.localizedString(forKey: "price.market.single", value: "", table: nil)
+            XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
+            XCTAssertTrue(meaning.contains(","), "\(code): Marktpreis und dass der Zustand nicht darin steckt")
             for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
                 XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
             }
@@ -420,6 +418,13 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(rest.count, 2)
         XCTAssertEqual(rest.value, 64, accuracy: 0.001)
         XCTAssertNil(ValueHistoryChart.rest(summary: summary, included: 8, last: 229), "Alles hat einen Verlauf")
+        let split = T("history.split", valueText(165), valueText(rest.value))
+        XCTAssertTrue(split.contains("165") && split.contains("64"), split)
+        for code in AppLang.codes {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
+            let text = bundle.localizedString(forKey: "history.split", value: "", table: nil)
+            XCTAssertTrue(text.contains("%1$@") && text.contains("%2$@"), "\(code): \(text)")
+        }
     }
 
     func testNumberIsFoundAsAWhole() {
@@ -511,7 +516,7 @@ final class InspectionTests: XCTestCase {
         let old = ["gut erhalten", "well-kept", "bien conservad", "bien conservé", "ben conservat", "goed bewaard", "dobrze zachowan", "bem conservad"]
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            for key in ["cond.yours", "price.noCondition", "price.market.single", "live.caveat.condition", "price.range.condition"] {
+            for key in ["price.market.single", "live.caveat.condition", "price.range.condition"] {
                 let text = bundle.localizedString(forKey: key, value: "", table: nil)
                 XCTAssertFalse(text.isEmpty, "\(code) \(key)")
                 XCTAssertFalse(old.contains { text.lowercased().contains($0) }, "\(code) \(key): \(text)")

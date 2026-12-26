@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Von dieser Karte gibt es mehrere Ausgaben, die Datenbank nennt aber nur einen gemeinsamen Preis. Den zeigen wir nicht.";
 "price.market" = "Marktpreis %@";
 "price.market.word" = "Marktpreis";
-"price.market.single" = "Ein Preis je Ausgabe, nicht je Zustand";
+"price.market.single" = "Marktpreis, Zustand nicht berücksichtigt";
 
 /* profile */
 "profile.gradingCost" = "Kosten für Grading";
@@ -495,6 +495,7 @@
 /* sold */
 "sold.footnote" = "Öffnet eBay im Browser. Dabei gehen die Suchwörter, zum Beispiel Name und Nummer, an eBay.";
 "sold.cards" = "Verkaufte Karten ansehen";
+"sold.short" = "Verkäufe";
 "sold.coins" = "Verkaufte Münzen ansehen";
 
 /* start */
@@ -585,7 +586,6 @@
 "paywall.noTrial" = "ohne Gratistage";
 "paywall.remind" = "Auf Wunsch Erinnerung an Tag %d.";
 "paywall.renews" = "Verlängert sich automatisch, jederzeit kündbar.";
-"price.noCondition" = "Dafür nennt die Quelle keinen eigenen Preis.";
 "cond.look" = "Ecken und Kanten ansehen";
 "value.paid.more" = "Mehr wert als bezahlt";
 "value.paid.less" = "Weniger wert als bezahlt";
@@ -594,13 +594,9 @@
 "history.moved" = "Im Preis verändert";
 "finish.holo" = "Glanzkarte";
 "history.pieces" = "für %1$d von %2$d Stück";
-"cond.yours" = "Für den Zustand deiner Karte (%@) nennt die Quelle keinen eigenen Preis.";
 "choose.read" = "Wir lesen %@. Stimmt das?";
-"price.source" = "Marktpreis: %@";
 "binder.mine" = "Nur meine";
 "grade.pick" = "Welche Ecke sieht aus wie deine?";
 "grade.examples" = "Vergleichsbilder: Beispiele, mit KI erzeugt.";
 "history.since" = "%1$@ seit %2$@";
-"history.without.one" = "%d Stück ohne Verlauf";
-"history.without.few" = "%d Stück ohne Verlauf";
-"history.without.other" = "%d Stück ohne Verlauf";
+"history.split" = "%1$@ mit Verlauf, %2$@ ohne";

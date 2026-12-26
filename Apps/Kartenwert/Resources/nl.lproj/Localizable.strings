@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Deze kaart heeft meerdere edities, maar de database geeft één gezamenlijke prijs. Die tonen we niet.";
 "price.market" = "Marktprijs %@";
 "price.market.word" = "marktprijs";
-"price.market.single" = "Eén prijs per editie, niet per staat";
+"price.market.single" = "Marktprijs, staat niet meegerekend";
 
 /* profile */
 "profile.gradingCost" = "Kosten voor graden";
@@ -495,6 +495,7 @@
 /* sold */
 "sold.footnote" = "Opent eBay in de browser. De zoekwoorden, zoals naam en nummer, gaan naar eBay.";
 "sold.cards" = "Verkochte kaarten bekijken";
+"sold.short" = "Verkopen";
 "sold.coins" = "Verkochte munten bekijken";
 
 /* start */
@@ -585,7 +586,6 @@
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
-"price.noCondition" = "De bron geeft daarvoor geen aparte prijs.";
 "cond.look" = "Hoeken en randen bekijken";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";
@@ -594,13 +594,9 @@
 "history.moved" = "In prijs veranderd";
 "finish.holo" = "Glanskaart";
 "history.pieces" = "voor %1$d van %2$d stuks";
-"cond.yours" = "De bron geeft geen aparte prijs voor de staat van jouw kaart (%@).";
 "choose.read" = "We lezen %@. Klopt dat?";
-"price.source" = "Marktprijs: %@";
 "binder.mine" = "Alleen de mijne";
 "grade.pick" = "Welke hoek lijkt op die van jou?";
 "grade.examples" = "Vergelijkingsfoto’s: voorbeelden, gemaakt met AI.";
 "history.since" = "%1$@ sinds %2$@";
-"history.without.one" = "%d stuk zonder verloop";
-"history.without.few" = "%d stuks zonder verloop";
-"history.without.other" = "%d stuks zonder verloop";
+"history.split" = "%1$@ met verloop, %2$@ zonder";

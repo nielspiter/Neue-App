@@ -105,12 +105,15 @@ struct GradePage: View {
     /// Beispiele und eigene Ecke: gleich groß, gleicher Ausschnitt. Nur so lässt sich vergleichen.
     private var cropSize: CGSize { typeSize.isAccessibilitySize ? CGSize(width: 220, height: 160) : CGSize(width: 104, height: 76) }
 
+    /// So nah, dass man Papierfasern erkennt, und so weit, dass der Knick der letzten Stufe im Bild liegt; für alle gleich.
+    private static let zoom: CGFloat = 1.2
+
     /// Die eigene Ecke steht genau über den Beispielen, daneben die Frage.
     private var question: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         return layout {
             if let corner {
-                CornerCrop(image: corner.image, corner: corner.index)
+                CornerCrop(image: corner.image, corner: corner.index, zoom: Self.zoom)
                     .frame(width: cropSize.width, height: cropSize.height)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityElement(children: .ignore)
@@ -127,7 +130,7 @@ struct GradePage: View {
     @ViewBuilder
     private func example(_ value: String) -> some View {
         if let image = ScreenshotSupport.photo(Self.photo(value)).flatMap({ UIImage(data: $0) }) {
-            CornerCrop(image: image, corner: 2)
+            CornerCrop(image: image, corner: 2, zoom: Self.zoom)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
         }

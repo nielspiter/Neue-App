@@ -246,7 +246,9 @@ struct PileRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let piles: [CollectionPile]
 
-    private static let width: CGFloat = 88, step: CGFloat = 8
+    private static let width: CGFloat = 88
+    /// So viel schaut von jeder unteren Karte hervor: nur ihr Rand. Bei mehr sähe man angeschnittene Zahlen.
+    private static let step: CGFloat = 4
 
     var body: some View {
         if typeSize.isAccessibilitySize {

@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage, darunter was er bedeutet, Quelle und Stand. Antippen erklärt,
+/// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage. Direkt darunter steht, dass es der Marktpreis ist und der
+/// Zustand nicht darin steckt, dann in einer Zeile Quelle und Stand und der Weg zu verkauften Karten. Die Quelle antippen erklärt,
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -15,14 +16,8 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Der Zustand mit dem Satz zum Preis folgt auf der Seite (`ConditionRow`); hier steht dann nur die Quelle.
-    var conditionFollows = false
-    /// Zustand der eigenen Karte: steht im Ergebnis unter dem Betrag, zusammen damit, dass die Quelle dafür keinen eigenen Preis nennt.
-    var condition: CardCondition?
-    /// Verkaufte Karten zum Vergleichen; steht unter dem Satz zum Zustand.
+    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis neben der Quelle.
     var soldURL: URL?
-    /// Der Weg zur Nahansicht, wenn `condition` gesetzt ist.
-    var onCondition: () -> Void = {}
     @State private var showsSource = false
 
     var body: some View {
@@ -36,16 +31,7 @@ struct PriceBlock: View {
             } else if let unit = basis.unit {
                 amount(unit)
                 if case .market(_, let quote) = basis {
-                    if let condition {
-                        // In sehr großer Schrift eigene Blöcke: Skala und Text kleben sonst aneinander.
-                        meaning(condition).padding(.top, typeSize.isAccessibilitySize ? 16 : 6)
-                        if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL).padding(.top, typeSize.isAccessibilitySize ? 12 : 2) }
-                        source(quote).padding(.top, typeSize.isAccessibilitySize ? 12 : -4)
-                    } else if conditionFollows {
-                        source(quote)
-                    } else {
-                        sourceLine(quote)
-                    }
+                    sourceLine(quote)
                 } else {
                     line(basis.stamp).padding(.top, 2)
                 }
@@ -109,70 +95,56 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// Ein Satz: „Für den Zustand deiner Karte (fast neu) nennt die Quelle keinen eigenen Preis.“; antippen zeigt die Karte von Nahem. Wie viel
-    /// der Zustand ausmacht, nennt keine Quelle, darum steht hier kein Abzug und keine Behauptung, für welche Karten der Preis gilt.
-    private func meaning(_ condition: CardCondition) -> some View {
-        let text = T("cond.yours", condition.word)
-        return Button(action: onCondition) {
-            // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
-            (Text(text) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
-                .font(typeSize.isAccessibilitySize ? .system(size: large(text)) : KWStyle.body(17, relativeTo: .body))
-                .foregroundStyle(KWStyle.fg)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(text)
-        .accessibilityHint(T("cond.look"))
-    }
-
-    /// Sehr große Schrift: höchstens 30, damit der ganze Satz zum Zustand noch über dem festen Knopf steht.
-    private func large(_ text: String) -> CGFloat {
-        KWStyle.fitted(text, size: min(KWStyle.scaled(17, .body), 30), width: KWStyle.narrowest - 40)
-    }
-
-    /// Klein darunter „Marktpreis“, Quelle und Stand, in einer Zeile; antippen erklärt den Preis.
-    private func source(_ quote: LiveQuote) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let text = T("price.source", quote.stamp)
-        return Button { showsSource = true } label: {
-            (Text(text) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
-                .font(KWStyle.body(13, relativeTo: .footnote, fitting: text, width: KWStyle.narrowest - 40))
-                .foregroundStyle(KWStyle.mute)
-                .lineLimit(isLarge ? nil : 1)
-                .minimumScaleFactor(isLarge ? 1 : 0.8)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(text)
-        .accessibilityHint(T("price.how"))
-    }
-
-    /// Zwei Zeilen: was der Marktpreis bedeutet, darunter Quelle und Stand.
+    /// Ein Satz direkt an der Zahl, darunter Quelle und Verkäufe in einer Zeile. Passt das nicht, stehen sie untereinander.
     private func sourceLine(_ quote: LiveQuote) -> some View {
         let meaning = T("price.market.single")
-        return Button { showsSource = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(meaning)
-                    .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline, fitting: meaning))
-                    .foregroundStyle(KWStyle.fg)
-                // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
-                (Text(quote.stamp) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold))
-                    .font(KWStyle.body(15, relativeTo: .subheadline, fitting: quote.stamp, width: KWStyle.narrowest - 40))
-                    .foregroundStyle(KWStyle.mute)
+        let isLarge = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(meaning)
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline, fitting: meaning))
+                .foregroundStyle(KWStyle.fg)
+            if isLarge {
+                source(quote).padding(.top, 8)
+                sold
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        source(quote).fixedSize()
+                        Spacer(minLength: 0)
+                        sold.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        source(quote)
+                        sold
+                    }
+                }
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+        }
+        // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
+        .padding(.top, isLarge ? 16 : 4)
+    }
+
+    /// Quelle und Stand; antippen erklärt den Preis.
+    private func source(_ quote: LiveQuote) -> some View {
+        let stamp = quote.stamp
+        // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
+        let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
+        return Button { showsSource = true } label: {
+            (Text(stamp) + arrow)
+                .font(KWStyle.body(13, relativeTo: .footnote, fitting: stamp, width: KWStyle.narrowest - 40))
+                .foregroundStyle(KWStyle.mute)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.top, 2)
-        .accessibilityLabel(meaning + ", " + quote.stamp)
+        .accessibilityLabel(stamp)
         .accessibilityHint(T("price.how"))
+    }
+
+    @ViewBuilder
+    private var sold: some View {
+        if let soldURL { SoldItemsLink(title: T("sold.short"), url: soldURL, spoken: T("sold.cards")) }
     }
 }
 
@@ -262,12 +234,10 @@ struct PriceScale: View {
     }
 }
 
-/// Zustand als Einschätzung: links der Weg zur Nahansicht, rechts „Ändern“. Steht darüber ein Marktpreis, folgt der Satz, dass die Quelle
-/// für diesen Zustand keinen eigenen nennt; er braucht die ganze Breite, geändert wird dann in der Nahansicht oder im Menü.
+/// Zustand als Einschätzung: links der Weg zur Nahansicht, rechts „Ändern“.
 struct ConditionRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let condition: CardCondition
-    let hasMarketPrice: Bool
     /// Die vier Noten folgen: normal als eigene Zeile darunter (`InspectionScores`), in großer Schrift hier als Satz.
     var showsScores = false
     let onInspect: () -> Void
@@ -276,38 +246,27 @@ struct ConditionRow: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
-        VStack(alignment: .leading, spacing: 8) {
-            layout {
-                Button(action: onInspect) { texts.contentShape(Rectangle()) }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("cond.look"))
-                if isLarge || !hasMarketPrice {
-                    Button(T("fix.short"), action: onEdit)
-                        .buttonStyle(.kwPill)
-                        .fixedSize()
-                        .accessibilityLabel(T("fix.title"))
-                }
-            }
-            if hasMarketPrice, isLarge {
-                let noPrice = T("price.noCondition")
-                Text(noPrice)
-                    .font(KWStyle.body(15, relativeTo: .subheadline, fitting: noPrice))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        layout {
+            Button(action: onInspect) { texts.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("cond.look"))
+            Button(T("fix.short"), action: onEdit)
+                .buttonStyle(.kwPill)
+                .fixedSize()
+                .accessibilityLabel(T("fix.title"))
         }
         .foregroundStyle(KWStyle.fg)
     }
 
     private var texts: some View {
         let line = T("result.conditionLine", condition.word), room = KWStyle.narrowest - 30
-        let isLarge = typeSize.isAccessibilitySize, namesNoPrice = hasMarketPrice && !isLarge
-        let detail = namesNoPrice ? T("price.noCondition") : Self.detail(condition, showsScores: showsScores, isLarge: isLarge)
+        let detail = Self.detail(condition, showsScores: showsScores, isLarge: typeSize.isAccessibilitySize)
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let arrow = Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)
         return VStack(alignment: .leading, spacing: 0) {
-            (namesNoPrice ? Text(line) + arrow : Text(line))
+            Text(line)
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: line, width: room))
-            (namesNoPrice ? Text(detail) : Text(detail) + arrow)
+            (Text(detail) + arrow)
                 .font(KWStyle.body(15, relativeTo: .subheadline, fitting: detail, width: room)).foregroundStyle(KWStyle.mute)
         }
         .multilineTextAlignment(.leading)
@@ -386,6 +345,8 @@ struct PriceNotes: View {
 struct SoldItemsLink: View {
     let title: String
     let url: URL
+    /// Voller Satz zum Vorlesen, wenn `title` kurz ist.
+    var spoken: String?
 
     var body: some View {
         Link(destination: url) {
@@ -397,7 +358,7 @@ struct SoldItemsLink: View {
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(title)
+        .accessibilityLabel(spoken ?? title)
         .accessibilityHint(T("sold.footnote"))
     }
 }
@@ -496,10 +457,10 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
+            split
             HistoryLine(points: points, isLarge: isLarge)
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
-            restRow
             movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -530,20 +491,17 @@ struct ValueHistoryChart: View {
         return count > 0 && value > 0 ? (count, value) : nil
     }
 
-    /// „2 Stück ohne Verlauf  64 €“; der Betrag steht rechts wie der letzte Wert der Linie.
+    /// „165 € mit Verlauf, 64 € ohne“: steht vor der Linie, weil sie bei 165 € endet und die Summe darüber 229 € nennt.
     @ViewBuilder
-    private var restRow: some View {
-        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) {
-            // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
-            let size = min(KWStyle.scaled(15, .subheadline), 26)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(TN("history.without", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
-                Spacer(minLength: 0)
-                Text(valueText(rest.value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 8)
-            .accessibilityElement(children: .combine)
+    private var split: some View {
+        let last = points.last?.value ?? 0
+        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: last) {
+            let text = T("history.split", valueText(shownAmount(last)), valueText(rest.value))
+            Text(text)
+                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text))
+                .foregroundStyle(KWStyle.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
         }
     }
 

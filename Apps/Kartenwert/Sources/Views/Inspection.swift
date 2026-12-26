@@ -266,7 +266,8 @@ struct InspectionPage<Tools: View>: View {
         .fullScreenCover(isPresented: $showMeasure) {
             if let image { CenteringSheet(image: image, guides: guides ?? .start, onSave: onMeasure) }
         }
-        .sheet(isPresented: $showEdit) {
+        // Ganze Seite statt Blatt: Über einem Blatt sähe man Reste der verdeckten Knöpfe.
+        .fullScreenCover(isPresented: $showEdit) {
             // Hier geht es nur um den Zustand; die übrigen Angaben ändert das Menü der Karte.
             GradeSheet(grade: condition.safeGrade, corner: ownCorner) { onEdit(analysis.with(facts: analysis.card, grade: $0)) }
         }

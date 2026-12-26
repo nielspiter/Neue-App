@@ -109,8 +109,8 @@ def karte(n,abrieb=1.,kratzer=1.,knick=None,folie=(),glanz=.5):
     c=c*(1-kern[...,None])+np.array([.855,.835,.795])*(1+R(2.2)*.06+R(7)*.05)[...,None]*kern[...,None]
     c*=(1-.16*np.exp(-np.maximum(rand(w,h)[0],0)/1.6))[...,None]
     out=Image.fromarray((np.clip(c,0,1)*255).astype('u1'));out.save(f'{ZIEL}/hi-{n}.png');gr=(1145,1600) if n==9 else (W,H);out.resize(gr,Image.LANCZOS).save(f'{ZIEL}/sample-{n}.jpg',quality=88) # 9: Die Nummer wird stark vergroessert gezeigt;print(n)
-# Pharos Ignis (1): nur die Ecke unten links und ein kurzes Stueck Kante daneben. N° 1 (9): ringsum bespielt. Vulcanus (7): keine.
-SPUR={1:dict(ecken=[((12,1308),62,6.2),((150,1320),60,1.3)],kante=0),9:dict(ecken=[((12,1308),95,8),((12,12),80,6),((933,1308),85,7),((933,12),75,6)],kante=3.0)}
+# Pharos Ignis (1, in der App sample-3): keine Spuren. N° 1 (9): ringsum bespielt. Vulcanus (7): keine.
+SPUR={9:dict(ecken=[((12,1308),95,8),((12,12),80,6),((933,1308),85,7),((933,12),75,6)],kante=3.0)}
 ALLE={'back':dict(abrieb=.8,kratzer=1.,glanz=.35),1:dict(abrieb=.38,kratzer=.6,folie=(((42,36,119),1),((255,217,79),.7),((247,184,44),.7),((24,151,203),.6)),glanz=.30),2:dict(abrieb=1.1,kratzer=1.1,glanz=.5),3:dict(abrieb=1.35,kratzer=1.5,glanz=.55,knick=((772,1322),(948,1130))),
  7:dict(folie=(((217,31,69),.42),((255,183,155),.5),((174,17,51),.4)),abrieb=.7,kratzer=.8,glanz=.55),9:dict(abrieb=1.35,kratzer=1.4,glanz=.5,knick=((770,-4),(950,170)))}
 if __name__=='__main__':

@@ -388,7 +388,7 @@
 "price.unknown.yugioh" = "Esta carta tiene varias ediciones, pero la base de datos solo da un precio común. No lo mostramos.";
 "price.market" = "Precio de mercado %@";
 "price.market.word" = "precio de mercado";
-"price.market.single" = "Un precio por edición, no por estado";
+"price.market.single" = "Precio de mercado, sin tener en cuenta el estado";
 
 /* profile */
 "profile.gradingCost" = "Coste del gradeo";
@@ -495,6 +495,7 @@
 /* sold */
 "sold.footnote" = "Abre eBay en el navegador. Las palabras de búsqueda, como el nombre y el número, llegan a eBay.";
 "sold.cards" = "Ver cartas vendidas";
+"sold.short" = "Ventas";
 "sold.coins" = "Ver monedas vendidas";
 
 /* start */
@@ -585,7 +586,6 @@
 "paywall.noTrial" = "sin días gratis";
 "paywall.remind" = "Si quieres, aviso el día %d.";
 "paywall.renews" = "Se renueva automáticamente, cancela cuando quieras.";
-"price.noCondition" = "La fuente no da un precio propio para ese estado.";
 "cond.look" = "Ver esquinas y bordes";
 "value.paid.more" = "Valen más de lo que pagaste";
 "value.paid.less" = "Valen menos de lo que pagaste";
@@ -594,13 +594,9 @@
 "history.moved" = "Han cambiado de precio";
 "finish.holo" = "Carta holográfica";
 "history.pieces" = "para %1$d de %2$d piezas";
-"cond.yours" = "La fuente no da un precio propio para el estado de tu carta (%@).";
 "choose.read" = "Leemos %@. ¿Es correcto?";
-"price.source" = "Precio de mercado: %@";
 "binder.mine" = "Solo las mías";
 "grade.pick" = "¿Qué esquina se parece a la tuya?";
 "grade.examples" = "Imágenes de comparación: ejemplos creados con IA.";
 "history.since" = "%1$@ desde %2$@";
-"history.without.one" = "%d pieza sin historial";
-"history.without.few" = "%d piezas sin historial";
-"history.without.other" = "%d piezas sin historial";
+"history.split" = "%1$@ con historial, %2$@ sin él";

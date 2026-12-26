@@ -99,13 +99,13 @@ enum ScreenshotSupport {
     }
 
     /// Erfundene Karten mit selbst erstellten Bildern: keine echten Karten, keine Marken. Neueste zuerst.
-    /// Alle gezeichnet, zwei Serien: Figuren (Solara), Sport (Liga). Jede Seite zeigt genau diese Stücke.
+    /// Zwei Serien: gezeichnete Figuren (Solara) und eine Fußballkarte mit Foto (Liga); den Spieler gibt es nicht. Jede Seite zeigt genau diese Stücke.
     /// Zusammen mit der Münze 229 €, acht Stück. Die Bezahlseite zeigt genau diese fünf Bestimmungen.
     static let samples: [Sample] = [
         Sample(image: 7, name: "Vulcanus", number: "110/180", holo: true, market: 58),
         Sample(image: 2, name: "Lepus Magus", number: "114/180", quantity: 2, paid: 15, market: 21),
-        Sample(image: 1, name: "Pharos Ignis", number: "112/180", holo: true, grade: "excellent", paid: 60, storage: "toploader", market: 96),
-        Sample(image: 3, name: "N° 9 Rookie", set: "Liga 96/97", number: "45", game: "sports", grade: "played", quantity: 3, storage: "binder", market: 9)
+        Sample(image: 1, name: "Milo Tarven", set: "Liga 96/97", number: "45", game: "sports", grade: "excellent", paid: 60, storage: "toploader", market: 96),
+        Sample(image: 3, name: "Pharos Ignis", number: "112/180", holo: true, quantity: 3, storage: "binder", market: 9)
     ]
 
     /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
@@ -184,7 +184,7 @@ enum ScreenshotSupport {
         card.purchasePrice = sample.paid
         card.storage = sample.storage
         card.isFavorite = isMain
-        card.forTrade = ["Lepus Magus", "N° 9 Rookie"].contains(sample.name)
+        card.forTrade = ["Lepus Magus", "Pharos Ignis"].contains(sample.name)
         card.identityConfirmed = !sample.isOpen
         if sample.market > 0 {
             // Die neueste Karte ist gerade erst dazugekommen; die anderen haben einen Verlauf aus derselben Beispiel-Quelle.

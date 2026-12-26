@@ -285,17 +285,13 @@ struct KWPage<Content: View, Dock: View>: View {
     @State private var isTyping = false
     @State private var isRolled = false
     var top: CGFloat = 8
-    /// Besteht der feste Teil nur aus einem Knopf, bleibt er auch bei großer Schrift stehen.
-    var pinsAlways = false
     /// So weit beginnt der Inhalt schon in der Höhe der Kopfleiste (Karte zwischen den runden Knöpfen). Nicht in großer Schrift.
     var lift: CGFloat = 0
-    /// Weicher Auslauf über der festen Leiste in sehr großer Schrift.
-    var fades = true
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize && !pinsAlways
+        let rolls = typeSize.isAccessibilitySize
         let top = typeSize.isAccessibilitySize ? self.top : self.top - lift
         GeometryReader { proxy in
             let height = KWPageSpace.settled(old: isTyping ? settledHeight : 0, new: proxy.size.height)
@@ -325,15 +321,7 @@ struct KWPage<Content: View, Dock: View>: View {
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in isTyping = false }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !rolls {
-                dock.kwBottomBar().overlay(alignment: .top) {
-                    // Sehr große Schrift: Der Text läuft über der festen Leiste weich aus, statt mitten in der Zeile abzubrechen.
-                    if typeSize.isAccessibilitySize, fades {
-                        LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
-                    }
-                }
-            }
+            if !rolls { dock.kwBottomBar() }
         }
         .kwScreen(isRolled: isRolled, isOpen: lift > 0)
     }

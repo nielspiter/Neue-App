@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, ein Satz
-/// zum Zustand mit dem Weg zur Nahansicht. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche, darunter ihr Platz nach Wert.
+/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, unter einer
+/// Linie der Zustand mit dem Weg zur Nahansicht. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche, darunter ihr Platz nach Wert.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -171,15 +171,21 @@ struct CardResultView: View {
 
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
-        KWPage(top: 0, pinsAlways: true, lift: 27, fades: false) {
+        KWPage(top: 0, lift: 27) {
             KWFirstScreen(sizes: [238, 230, 222, 213, 204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
+            // Sehr große Schrift: Der Knopf steht gleich nach Preis und Zustand und rollt mit, darum schneidet keine Leiste Text an.
+            if typeSize.isAccessibilitySize { addButton.padding(.top, 24) }
             more.id("more")
         } dock: {
-            Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+            if !typeSize.isAccessibilitySize { addButton }
         }
     }
 
-    /// Karte, Preis und ein Satz zum Zustand: alles, was ohne Rollen zu sehen ist.
+    private var addButton: some View {
+        Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+    }
+
+    /// Karte, Preis und Zustand: alles, was ohne Rollen zu sehen ist.
     @ViewBuilder
     private func first(_ width: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
@@ -190,21 +196,16 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), condition: analysis.condition, soldURL: Valuation.soldItemsURL(analysis),
-                   onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
+                   unknownText: UnknownPrice.text(analysis), soldURL: Valuation.soldItemsURL(analysis))
             // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
             .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-        // Mit Marktpreis steht der Zustand schon im Satz unter dem Preis; ändern lässt er sich dann unter „Mehr“.
-        if !basis.isProven {
-            KWHairline().padding(.top, 8).padding(.bottom, 10)
-            conditionRow
-        }
+        KWHairline().padding(.top, 8).padding(.bottom, 10)
+        conditionRow
     }
 
     private var conditionRow: some View {
-        // Dass der Preis bei Spuren nur eingeschränkt gilt, steht schon oben am Preis.
-        ConditionRow(condition: analysis.condition, hasMarketPrice: false,
+        ConditionRow(condition: analysis.condition,
                      onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
     }
 
@@ -212,7 +213,6 @@ struct CardResultView: View {
     @ViewBuilder
     private var more: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if basis.isProven { conditionRow }
             InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
             ConditionNotes(condition: analysis.condition)
             if let rank = expectedRank {
