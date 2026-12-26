@@ -212,10 +212,7 @@ enum WatchService {
     /// Günstigsten Shop nach vorn holen und bei neuem Preis eine Stufe eintragen.
     @discardableResult
     static func settle(_ watch: Watch, now: Date = Date()) -> ShopLink? {
-        let usable = watch.rankedLinks.filter {
-            $0.price != nil && !["variants", "from"].contains($0.error) && watch.sameCurrency($0) && now.timeIntervalSince($0.readAt ?? .distantPast) < PriceRules.linkFreshness
-        }
-        guard let best = usable.first, let price = best.price else { return nil }
+        guard let best = watch.rankedLinks.first(where: { watch.zaehlt($0, um: now) }), let price = best.price else { return nil }
         watch.urlString = best.urlString
         if watch.links.count > 1 || watch.shop.isEmpty { watch.shop = best.displayShop }
         // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat.
@@ -250,7 +247,7 @@ enum WatchService {
             body = T("alarm.after", p.money(watch.currency), saving.money(watch.currency))
         }
         let id = notifyPrefix + watch.uuid.uuidString + "." + String(Int((price * 100).rounded()))
-        if await center.deliver(id: id, title: watch.title, body: body) { watch.notifiedPrice = price }
+        if await center.deliver(id: id, title: watch.name, body: body) { watch.notifiedPrice = price }
     }
 
     /// Wann an die Frist eines Kaufs erinnert wird: zwei Tage vorher um zehn. `nil`, wenn es nichts mehr zu erinnern gibt.
@@ -265,7 +262,7 @@ enum WatchService {
         // Werte vorab lesen: Während des Wartens könnte eine Wache gelöscht werden.
         let plans: [(String, Date, String, String)] = watches.compactMap { w in
             guard let when = erinnerung(w, now: now), let d = w.deadlineDay() else { return nil }
-            return (deadlinePrefix + w.uuid.uuidString, when, w.title, T("alarm.deadline", d.shortDay))
+            return (deadlinePrefix + w.uuid.uuidString, when, w.name, T("alarm.deadline", d.shortDay))
         }
         await center.removePending(prefix: deadlinePrefix)
         guard !plans.isEmpty, alarmsOn, await center.isAuthorized() else { return }

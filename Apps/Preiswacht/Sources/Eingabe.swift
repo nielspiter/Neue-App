@@ -50,6 +50,8 @@ struct Eingabe: Equatable {
     var photoPrice = ""
     /// Ausführungen der geholten Seite, solange keine gewählt ist: Das Blatt lässt sich damit wieder öffnen.
     var varianten: [PriceParser.Variant] = []
+    /// Der Nutzer trägt den Preis lieber selbst ein, statt eine Ausführung zu wählen.
+    var selbst = false
     var variantKey = ""
     var inStock: Bool?
     /// Was die zuletzt geholte Seite eingetragen hat (vom Nutzer geänderter Preis oder Versand zählt als eigener).
@@ -63,18 +65,41 @@ struct Eingabe: Equatable {
     var adresse: String? { PriceRules.normalizedURL(link)?.absoluteString }
     /// Die Seite war nicht zu erreichen: noch einmal versuchen lassen.
     var offline: Bool { befund == "network" }
+    var hatPreis: Bool { PriceParser.number(price) != nil }
+    /// Was die Wache aus diesem Formular gleich nach dem Sichern als `Watch.befund` hat. Zum Befund der Seite kommt die Währung: Steht der
+    /// Preis in einer anderen als der des Shops, vergleicht die App nichts.
+    var pruefstand: String { befund.isEmpty && hatPreis && pageCurrency != nil && pageCurrency != currency ? "currency" : befund }
     /// Die geholte Seite nannte einen Preis für genau diese Ausführung. Ohne Netz ist es offen, dann versucht es die App später.
-    var lesbar: Bool { offline || (fetchedAt != nil && befund.isEmpty) }
-    var abschluss: AddWatchView.Abschluss { .von(link: link, geholt: filled.url, hatEntwurf: hasDraft, lesbar: lesbar) }
+    var lesbar: Bool { offline || (fetchedAt != nil && pruefstand.isEmpty) }
+    var abschluss: AddWatchView.Abschluss { .von(link: link, geholt: filled.url, hatEntwurf: hasDraft, lesbar: lesbar, hatPreis: hatPreis) }
+
+    /// Die Seite nennt mehrere Ausführungen: Im Reiter Link ist das die einzige Frage, das übrige Formular wartet.
+    func fragtAusfuehrung(_ way: AddWatchView.Way) -> Bool { way == .link && !varianten.isEmpty && !selbst && abschluss != .linkFehlt }
+
+    /// Der eine volle Knopf unter dem Formular.
+    func schritt(_ way: AddWatchView.Way) -> AddWatchView.Abschluss {
+        fragtAusfuehrung(way) && abschluss != .holen ? .ausfuehrung : abschluss
+    }
+
+    /// Steht unter „Preis merken“: warum die App diesen Preis danach nicht selbst prüft. Sonst nichts.
+    var ungeprueft: String? {
+        guard abschluss == .merken else { return nil }
+        switch pruefstand {
+        case "variants": return T("add.unchecked.variants")
+        case "currency": return T("add.unchecked.currency", pageCurrency ?? "")
+        default: return T("add.unchecked")
+        }
+    }
     var zeigtMeldung: Bool { !message.isEmpty || !varianten.isEmpty }
 
     /// Preis heute plus Versand (Grundlage für den Vorschlag).
     var totalToday: Double? { PriceRules.total(price: PriceParser.number(price), shipping: PriceRules.shippingValue(shipping)) }
 
     /// Kommt der Preis später von der Seite, darf er noch fehlen. Kann die App sie nicht lesen, muss er dastehen.
+    /// Mit Link geht es auch ohne Namen: Den nennt die Seite, bis dahin steht überall der Shop.
     var canSave: Bool {
-        guard !title.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
-        return PriceParser.number(price) != nil || (adresse != nil && abschluss != .merken)
+        guard adresse != nil || !title.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
+        return hatPreis || (adresse != nil && abschluss != .preisFehlt)
     }
 
     mutating func sage(_ text: String, hinweis: Bool = false) {
@@ -82,10 +107,36 @@ struct Eingabe: Equatable {
         messageIsNote = hinweis
     }
 
+    /// Der Vorschlag gilt immer für genau den Preis, der dasteht. Ohne Preis gibt es keinen: Sonst bliebe beim Löschen der Vorschlag der
+    /// letzten Ziffer stehen.
     mutating func suggestTarget() {
-        guard !targetEdited, let t = totalToday else { return }
-        autoTarget = PriceRules.suggestedTarget(t).editable
+        guard !targetEdited else { return }
+        autoTarget = totalToday.map { PriceRules.suggestedTarget($0).editable } ?? ""
         target = autoTarget
+    }
+
+    /// Im Preisfeld getippt oder gelöscht. Wer bei mehreren Ausführungen einen Preis einträgt, hat sich entschieden.
+    mutating func preisGetippt() {
+        if !price.isEmpty, !varianten.isEmpty { selbst = true }
+        suggestTarget()
+    }
+
+    /// Der Nutzer legt den Wunschpreis selbst fest; leert er ihn, gilt wieder der Vorschlag.
+    mutating func setzeWunsch(_ text: String) {
+        target = text
+        targetEdited = !text.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Was auf dem Foto stand. Der alte Vorschlag gehörte zum alten Preis.
+    mutating func gelesen(_ r: TagReading) {
+        hasDraft = true
+        title = r.title
+        shop = r.shop
+        price = r.price.editable
+        photoPrice = price
+        if let code = Currencies.code(r.currency) { currency = code }
+        if !r.url.isEmpty, link.isEmpty { link = r.url }
+        preisGetippt()
     }
 
     // MARK: Seite holen
@@ -101,6 +152,7 @@ struct Eingabe: Equatable {
         filled.url = url.absoluteString
         fetchedAt = nil
         varianten = []
+        selbst = false
         befund = ""
         if shop.isEmpty, let host = url.host() {
             shop = PriceRules.shortHost(host)
@@ -118,6 +170,8 @@ struct Eingabe: Equatable {
         }
         if found.needsChoice {
             varianten = found.variants
+            // Ein schon eingetragener Preis bleibt sichtbar.
+            selbst = !price.isEmpty
             befund = "variants"
             sage(T("status.error.variants"), hinweis: true)
             return
@@ -209,12 +263,13 @@ struct Eingabe: Equatable {
         // Ausführung und Befund gehören zur Seite, egal woher der Preis kommt.
         w.links[0].variantKey = variantKey
         w.links[0].error = befund
+        // Die Währung des Shops steht fest, auch wenn der Nutzer in einer anderen rechnet: Die Wache fragt dann gleich danach.
+        if p != nil { w.links[0].currency = pageCurrency }
         if let fetchedAt, p != nil, fromPage || befund == "from" {
             w.lastCheck = fetchedAt
             w.links[0].inStock = inStock
             w.links[0].checkedAt = fetchedAt
             w.links[0].readAt = fromPage ? fetchedAt : nil
-            w.links[0].currency = pageCurrency
         }
         return w
     }

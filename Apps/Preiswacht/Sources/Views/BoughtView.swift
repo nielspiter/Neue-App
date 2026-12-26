@@ -14,6 +14,8 @@ struct BoughtView: View {
     /// Mitteilungen in den iPhone-Einstellungen abgeschaltet.
     @State private var notificationsOff = false
     @State private var path: [UUID] = []
+    /// Kauf, für den gerade ein Link eingetragen wird.
+    @State private var linkFuer: Watch?
 
     private var bought: [Watch] { Claim.sortiert(all.filter { $0.isPurchased && !$0.archived }, now: now) }
 
@@ -29,6 +31,7 @@ struct BoughtView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil) }
             .modifier(Mitteilungsstand(aus: $notificationsOff))
+            .modifier(Behebung(linkFuer: $linkFuer, preisFuer: .constant(nil)))
             .task { await oeffneFuersFoto() }
         }
     }
@@ -41,7 +44,7 @@ struct BoughtView: View {
                 if Claim.erinnerungFaelltAus(bought, mitteilungenAus: notificationsOff, now: now) {
                     MitteilungenAus(text: T("bought.notif.off")).padding(.top, 12)
                 }
-                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1) { erledigt(erster) }
+                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1, erledigt: { erledigt(erster) }, zumLink: { linkFuer = erster })
                     .contextMenu { menu(erster) }
                 if bought.count > 1 { andere.padding(.top, 16) }
                 TextKnopf(title: T("bought.add")) { showAdd = true }
@@ -159,11 +162,21 @@ enum Claim {
         return T("bought.nowShort", current.money(w.currency))
     }
 
+    /// „30 € zurück“ in der Kopfleiste: Ohne das Wort läse es sich neben dem Namen wie der Kaufpreis.
+    static func kopfWert(_ w: Watch, now: Date) -> String? {
+        lohnt(w, now: now) ? saving(w).map { T("bought.headerBack", $0.money(w.currency)) } : nil
+    }
+
     /// Steht der bezahlte Preis schon groß darüber, braucht ihn das Bild nicht noch einmal.
     static func nenntBezahlt(_ w: Watch, now: Date) -> Bool { betrag(w, now: now) == bezahlt(w) }
 
-    /// Unter dem Bild die letzten Messungen, solange nichts zurückzuholen ist.
-    static func zeigtVerlauf(_ w: Watch, now: Date) -> Bool { !expired(w, now: now) && saving(w) == nil && !w.marks.isEmpty }
+    /// Ohne Link prüft die App den Kauf nicht. Solange die Frist läuft, ist der Link der nächste Schritt, außer es gibt schon Geld zurückzuholen.
+    static func brauchtLink(_ w: Watch, now: Date) -> Bool { w.url == nil && !expired(w, now: now) && !lohnt(w, now: now) }
+
+    /// Unter dem Bild die letzten Messungen, solange nichts zurückzuholen ist. Ohne Link sagt der bezahlte Preis allein nichts Neues.
+    static func zeigtVerlauf(_ w: Watch, now: Date) -> Bool {
+        !expired(w, now: now) && saving(w) == nil && !w.marks.isEmpty && (w.url != nil || w.marks.count > 1)
+    }
 
     /// Die Tage, die noch bleiben. Nach der Frist nichts, das sagt dann der Titel.
     static func remaining(_ w: Watch, now: Date) -> String? {
@@ -202,7 +215,7 @@ enum Claim {
     /// Fertiger Text für die Nachfrage beim Shop (Kundendienst, Chat oder E-Mail).
     static func message(_ w: Watch) -> String {
         let date = w.purchaseDay(w.purchasedAt ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
-        return T("bought.claim.message", w.title, date, (w.purchasePrice ?? 0).money(w.currency),
+        return T("bought.claim.message", w.name, date, (w.purchasePrice ?? 0).money(w.currency),
                  (w.current ?? 0).money(w.currency), (saving(w) ?? 0).money(w.currency))
     }
 }
@@ -287,6 +300,7 @@ struct KaufKarte: View {
     let now: Date
     let mehrere: Bool
     let erledigt: () -> Void
+    let zumLink: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -316,6 +330,8 @@ struct KaufKarte: View {
                 BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
             } else if Claim.lohnt(watch, now: now) {
                 ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
+            } else if Claim.brauchtLink(watch, now: now) {
+                BlockButton(title: T("shops.addLink"), action: zumLink).padding(.top, 24).accessibilityIdentifier("addShop")
             }
             if big { KaufBild(watch: watch, now: now, hoch: hoch).padding(.top, 8) }
             if Claim.lohnt(watch, now: now) { ClaimHint(watch: watch).padding(.top, 8) }
@@ -387,7 +403,7 @@ struct BoughtSheet: View {
     @State private var days = PriceRules.defaultDeadlineDays
     /// In welchem Shop gekauft: Nur dessen Preis zählt danach für die Erstattung.
     @State private var link: UUID?
-    @FocusState private var tippt: Bool
+    @State private var tippt = false
 
     init(watch: Watch?) {
         self.watch = watch

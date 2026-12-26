@@ -62,12 +62,22 @@ enum Typo {
 
     /// Leerraum links des ersten Zeichens. Große Zahlen ziehen ihn ab, damit sie an derselben Kante beginnen wie der Text.
     static func bearing(_ text: String, _ size: CGFloat, _ weight: Font.Weight) -> CGFloat {
-        guard let first = text.first else { return 0 }
+        guard let first = text.first, let form = raender(first, size, weight) else { return 0 }
+        return max(0, form.links)
+    }
+
+    /// Leerraum rechts des letzten Zeichens.
+    static func nachlauf(_ text: String, _ size: CGFloat, _ weight: Font.Weight) -> CGFloat {
+        text.last.flatMap { raender($0, size, weight) }?.rechts ?? 0
+    }
+
+    private static func raender(_ zeichen: Character, _ size: CGFloat, _ weight: Font.Weight) -> (links: CGFloat, rechts: CGFloat)? {
         let font = uiFont(size, weight) as CTFont
-        var chars = Array(String(first).utf16)
+        var chars = Array(String(zeichen).utf16)
         var glyphs = [CGGlyph](repeating: 0, count: chars.count)
-        guard CTFontGetGlyphsForCharacters(font, &chars, &glyphs, chars.count) else { return 0 }
-        return max(0, CTFontGetBoundingRectsForGlyphs(font, .horizontal, &glyphs, nil, 1).minX)
+        guard CTFontGetGlyphsForCharacters(font, &chars, &glyphs, chars.count) else { return nil }
+        let form = CTFontGetBoundingRectsForGlyphs(font, .horizontal, &glyphs, nil, 1)
+        return (form.minX, CGFloat(CTFontGetAdvancesForGlyphs(font, .horizontal, &glyphs, nil, 1)) - form.maxX)
     }
 }
 

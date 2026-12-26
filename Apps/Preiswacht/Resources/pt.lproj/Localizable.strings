@@ -271,3 +271,11 @@
 /* Runde 11 */
 "row.currency" = "Loja com outra moeda";
 "pay.cta.trial.short" = "%d dias grátis";
+
+/* Runde 12 */
+"add.priceSelf" = "Introduzir eu o preço";
+"add.keepPrice" = "Guardar preço";
+"add.unchecked" = "De momento, o LimitBell não consegue verificar esta loja automaticamente.";
+"add.unchecked.variants" = "Sem uma versão escolhida, o LimitBell não verifica o preço.";
+"add.unchecked.currency" = "A loja usa %@, por isso o LimitBell não consegue comparar.";
+"bought.headerBack" = "%@ de volta";

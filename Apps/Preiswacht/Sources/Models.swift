@@ -112,9 +112,23 @@ final class Watch {
     var currentLink: ShopLink? { links.first { $0.urlString == urlString } }
     /// Der günstigste Shop meldet „nicht lieferbar“.
     var isSoldOut: Bool { currentLink?.inStock == false }
-    /// Shops nach Gesamtpreis, günstigster lieferbarer oben.
+    /// Wann zuletzt irgendein Shop gelesen wurde. Von da an wird gerechnet, nicht ab jetzt: So nennt der Knopf immer den Shop,
+    /// dessen Preis groß dasteht, auch wenn seitdem nichts mehr geprüft wurde.
+    private var stand: Date { links.compactMap(\.readAt).max() ?? .distantPast }
+
+    /// Die eine Regel, ob der Preis eines Shops zählt, für Treppe, Alarm, Reihenfolge und Knopf: gelesen, eindeutig, in der Währung
+    /// der Wache und nicht älter als drei Tage.
+    func zaehlt(_ link: ShopLink, um zeit: Date) -> Bool {
+        link.price != nil && !["variants", "from"].contains(link.error) && sameCurrency(link)
+            && zeit.timeIntervalSince(link.readAt ?? .distantPast) < PriceRules.linkFreshness
+    }
+
+    /// Shops nach Gesamtpreis, günstigster lieferbarer oben. Was nicht mehr zählt, steht darunter.
     var rankedLinks: [ShopLink] {
-        links.sorted { a, b in
+        let stand = self.stand
+        return links.sorted { a, b in
+            let za = zaehlt(a, um: stand), zb = zaehlt(b, um: stand)
+            if za != zb { return za }
             // Andere Währung: Die Zahlen sind nicht vergleichbar, also ans Ende.
             if sameCurrency(a) != sameCurrency(b) { return sameCurrency(a) }
             let sa = a.inStock != false, sb = b.inStock != false
@@ -251,7 +265,8 @@ final class Watch {
 
     /// Der günstigste lieferbare Shop in der Währung der Wache.
     private var bestLink: ShopLink? {
-        rankedLinks.first { $0.price != nil && $0.inStock != false && $0.error != "variants" && $0.error != "from" && sameCurrency($0) }
+        let stand = self.stand
+        return rankedLinks.first { zaehlt($0, um: stand) && $0.inStock != false }
     }
 
     /// Wohin der Knopf führt: der günstigste Shop, sonst der bisherige.
@@ -483,8 +498,13 @@ enum PriceRules {
     /// So lange zählt ein gelesener Shop-Preis, wenn die Seite danach nicht mehr erreichbar ist.
     static let linkFreshness: TimeInterval = 3 * 86_400
 
-    /// Reihenfolge auf dem Start: erreichte zuerst, dann der kleinste Abstand in Geld; ohne Ziel oder Preis ans Ende.
+    /// Wie viele Wachen gerade ihren Preis haben, für die Zahl am Reiter: dieselbe Frage wie Titel und Zeile.
+    static func treffer(_ watches: [Watch]) -> Int { watches.filter { !$0.archived && !$0.isPurchased && status($0) == .reached }.count }
+
+    /// Reihenfolge auf dem Start: echte Treffer zuerst, dann der kleinste Abstand in Geld; ohne Ziel oder Preis ans Ende.
     static func closestFirst(_ a: Watch, _ b: Watch) -> Bool {
+        let ta = status(a) == .reached, tb = status(b) == .reached
+        if ta != tb { return ta }
         let ga = gap(current: a.currentTotal, target: a.targetPrice) ?? .infinity
         let gb = gap(current: b.currentTotal, target: b.targetPrice) ?? .infinity
         return ga == gb ? a.createdAt > b.createdAt : ga < gb

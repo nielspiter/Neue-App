@@ -460,6 +460,8 @@ struct PriceTag: View {
     let inhalt: Inhalt
     /// Klein oben rechts auf dem Schild.
     var ecke: String? = nil
+    /// Das eigene Foto füllt das Schild, solange es gelesen wird; ein Beispiel stünde dann wie ein falsches Ergebnis da.
+    var foto: UIImage? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -479,7 +481,18 @@ struct PriceTag: View {
         return ZStack(alignment: .topLeading) {
             flaeche.fill(Palette.sheet).overlay(flaeche.stroke(Palette.line, lineWidth: 1.5))
                 .frame(width: 225.6, height: 146.4).offset(x: 40.8, y: 26.4)
-            Circle().stroke(Palette.ghost, lineWidth: 1.5).frame(width: 14.4, height: 14.4).offset(x: 57.6, y: 45.6)
+            if let foto {
+                Image(uiImage: foto).resizable().scaledToFill().frame(width: 225.6, height: 146.4).clipShape(flaeche).offset(x: 40.8, y: 26.4)
+            }
+            // Auf dem Foto bleibt das Loch ein Loch.
+            Circle().fill(Palette.sheet).overlay(Circle().stroke(Palette.ghost, lineWidth: 1.5)).frame(width: 14.4, height: 14.4).offset(x: 57.6, y: 45.6)
+            if foto == nil { aufdruck(size) }
+        }
+        .frame(width: 300, height: 190, alignment: .topLeading)
+    }
+
+    private func aufdruck(_ size: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
             if let ecke {
                 Text(ecke).font(.custom(Typo.face(.regular), fixedSize: 12)).foregroundStyle(Palette.muted).lineLimit(1)
                     .frame(width: 160, alignment: .trailing).offset(x: 92, y: 45)

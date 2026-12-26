@@ -286,6 +286,7 @@ final class PruefstandTests: XCTestCase {
         for s in [Seite.keinPreis, .gesperrt, .ab, .ausfuehrungen] {
             var f = formular(s)
             XCTAssertFalse(f.canSave, s.rawValue)
+            XCTAssertEqual(f.abschluss, .preisFehlt, s.rawValue)
             XCTAssertTrue(f.messageIsNote && !f.message.isEmpty, s.rawValue)
             f.price = 120.0.editable
             XCTAssertTrue(f.canSave, s.rawValue)
@@ -350,6 +351,166 @@ final class PruefstandTests: XCTestCase {
         var ab = formular(.ab)
         ab.link = "a.example/p?farbe=rot"
         XCTAssertEqual(ab.message, T("add.fromPrice"), "der Hinweis zur geholten Seite bleibt")
+    }
+
+    // MARK: Runde 12
+
+    /// Knopf und Satz im Formular gegen den Prüfstand der Wache, die daraus wird, für jeden Befund einschließlich fremder Währung.
+    func testButtonPromisesWhatTheWatchKeeps() async {
+        var befunde: Set<String> = []
+        for s in Seite.allCases {
+            for umgestellt in [false, true] where s == .fremd || !umgestellt {
+                for way in AddWatchView.Way.allCases {
+                    let was = "\(s.rawValue) \(way.rawValue) \(umgestellt)"
+                    var f = formular(s)
+                    if f.price.isEmpty {
+                        // Ohne Eingabe: Kann die App prüfen, legt sie an, sonst fragt der Knopf nach Preis oder Ausführung.
+                        let leer: AddWatchView.Abschluss = s == .ohneNetz ? .anlegen : s == .ausfuehrungen && way == .link ? .ausfuehrung : .preisFehlt
+                        XCTAssertEqual(f.schritt(way), leer, was)
+                        XCTAssertNil(f.ungeprueft, was)
+                        f.price = 120.0.editable
+                        f.preisGetippt()
+                    }
+                    if umgestellt { f.currency = "EUR" }
+                    let w = f.wache(way), prueft = Pruefstand.prueftSelbst(w)
+                    XCTAssertEqual(f.schritt(way), prueft ? .anlegen : .merken, was)
+                    XCTAssertEqual(w.befund, f.pruefstand, was)
+                    XCTAssertEqual(f.ungeprueft == nil, prueft, was)
+                    XCTAssertTrue(f.canSave, was)
+                    let satz: [String: String] = ["variants": T("add.unchecked.variants"), "currency": T("add.unchecked.currency", "CHF")]
+                    if !prueft { XCTAssertEqual(f.ungeprueft, satz[w.befund] ?? T("add.unchecked"), was) }
+                    befunde.insert(w.befund)
+                    // Die nächste Prüfung mit derselben Antwort ändert nichts daran.
+                    await pruefe(w, [s], Zusteller())
+                    XCTAssertEqual(Pruefstand.prueftSelbst(w), prueft, was + " geprüft")
+                }
+            }
+        }
+        XCTAssertEqual(befunde, ["", "network", "variants", "from", "noPrice", "blocked", "currency"])
+        // Der Link wurde wieder gelöscht: Dann gilt der Weg ohne Link.
+        var ohne = formular(.keinPreis)
+        ohne.link = ""
+        XCTAssertEqual(ohne.schritt(.link), .linkFehlt)
+        // Nennt die Seite nicht einmal einen Namen, geht es trotzdem weiter; überall steht dann der Shop.
+        var namenlos = formular(.gesperrt)
+        namenlos.title = ""
+        namenlos.price = 120.0.editable
+        XCTAssertTrue(namenlos.canSave)
+        XCTAssertEqual(namenlos.wache(.link).name, "a.example")
+    }
+
+    /// Mehrere Ausführungen: erst nur die eine Frage; „Preis selbst eintragen“, ein getippter Preis, die Wahl oder ein anderer Link beenden sie.
+    func testVariantQuestionStandsAlone() {
+        let offen = formular(.ausfuehrungen)
+        XCTAssertTrue(offen.fragtAusfuehrung(.link))
+        XCTAssertFalse(offen.fragtAusfuehrung(.photo) || offen.fragtAusfuehrung(.hand), "dort bleibt das ganze Formular")
+        var selbst = offen
+        selbst.selbst = true
+        XCTAssertEqual(selbst.schritt(.link), .preisFehlt)
+        selbst.price = "99"
+        selbst.preisGetippt()
+        XCTAssertEqual(selbst.schritt(.link), .merken)
+        selbst.price = ""
+        selbst.preisGetippt()
+        XCTAssertFalse(selbst.fragtAusfuehrung(.link), "beim Löschen verschwindet das Preisfeld nicht")
+        XCTAssertFalse(selbst.varianten.isEmpty, "wählen geht weiterhin")
+        var gewaehlt = offen
+        gewaehlt.waehle(offen.varianten[1])
+        XCTAssertEqual(gewaehlt.schritt(.link), .anlegen)
+        XCTAssertEqual(gewaehlt.price, 99.0.editable)
+        var andere = offen
+        andere.link = "b.example/p"
+        XCTAssertEqual(andere.schritt(.link), .holen)
+        // Ein schon eingetragener Preis wird nicht versteckt.
+        var mitPreis = Eingabe()
+        mitPreis.link = "a.example/p"
+        mitPreis.price = 120.0.editable
+        _ = mitPreis.beginne(seite)
+        if case .success(let found) = Seite.ausfuehrungen.antwort() { mitPreis.geholt(found) }
+        XCTAssertFalse(mitPreis.fragtAusfuehrung(.link))
+    }
+
+    /// U3: Löschen und Tippen Ziffer für Ziffer lässt keinen Zwischenwert als Wunschpreis zurück; ein eigener bleibt.
+    func testNoLeftoverSuggestionBecomesTheTarget() async {
+        func tippe(_ f: inout Eingabe, _ werte: [String]) {
+            for wert in werte {
+                f.price = wert
+                f.preisGetippt()
+                XCTAssertEqual(f.target, f.targetEdited ? "200" : PriceParser.number(wert).map { PriceRules.suggestedTarget($0).editable } ?? "", wert)
+            }
+        }
+        for eigener in [false, true] {
+            var f = formular(.lesbar)
+            if eigener { f.setzeWunsch("200") }
+            tippe(&f, ["28", "2", ""])
+            XCTAssertEqual(f.schritt(.link), .anlegen, "der Shop liefert den Preis")
+            let w = f.wache(.link)
+            XCTAssertEqual(w.targetPrice, eigener ? 200 : nil)
+            await pruefe(w, [.lesbar], preis: 284, Zusteller())
+            XCTAssertEqual(w.current, 284)
+            XCTAssertEqual(w.targetPrice, eigener ? 200 : 255)
+            tippe(&f, ["3", "34", "349"])
+            XCTAssertEqual(f.wache(.link).targetPrice, eigener ? 200 : 314)
+            // Auch das Leeren des Versands und ein neuer Preis vom Foto rechnen neu.
+            f.gelesen(TagReading(is_offer: true, product: "Ware", brand: "", shop: "", price: 99, currency: "EUR", old_price: 0, url: "", confidence: "", note: ""))
+            XCTAssertEqual(f.wache(.photo).targetPrice, eigener ? 200 : 89)
+        }
+        // Eigenen Wunschpreis wieder geleert: Der Vorschlag gilt.
+        var f = formular(.keinPreis)
+        f.setzeWunsch("7")
+        f.setzeWunsch("")
+        tippe(&f, ["1", "10", "100"])
+        XCTAssertEqual(f.wache(.link).targetPrice, 90)
+    }
+
+    /// U1: Der Knopf führt immer zu dem Shop, dessen Preis groß dasteht, und der steht oben, auch wenn ein günstigerer seit Tagen sperrt.
+    func testButtonLeadsToTheShopWithTheShownPrice() async {
+        let start = Date().addingTimeInterval(60)
+        for reihe in [[0, 1], [1, 0]] {
+            let w = wache(2), center = Zusteller()
+            w.targetPrice = 75
+            func stimmt(_ was: String, line: UInt = #line) {
+                XCTAssertEqual(w.shopURL, w.currentLink?.url, was, line: line)
+                XCTAssertEqual(w.shopName, w.currentLink?.displayShop, was, line: line)
+                XCTAssertEqual(w.rankedLinks.first?.id, w.currentLink?.id, was, line: line)
+                XCTAssertEqual(w.currentLink?.price, w.current, was, line: line)
+            }
+            for i in 0..<2 { _ = await WatchService.apply(.success(.init(price: i == 0 ? 70 : 74, currency: "EUR")), link: w.links[i].id, to: w, center: center, now: start) }
+            stimmt("beide gelesen")
+            XCTAssertEqual(w.current, 70)
+            for tag in 1...10 {
+                let zeit = start.addingTimeInterval(Double(tag) * 86_400)
+                for i in reihe {
+                    let antwort: Result<PriceParser.Found, PriceFetcher.Failure> = i == 0 ? .failure(.blocked) : .success(.init(price: 74, currency: "EUR"))
+                    _ = await WatchService.apply(antwort, link: w.links[i].id, to: w, center: center, now: zeit)
+                }
+                stimmt("Tag \(tag) \(reihe)")
+                XCTAssertEqual(w.current, tag < 3 ? 70 : 74, "Tag \(tag)")
+                XCTAssertEqual(PriceRules.status(w), .reached)
+            }
+            // Danach lange ohne Netz: Preis und Knopf bleiben beim selben Shop.
+            for l in w.links { _ = await WatchService.apply(.failure(.network), link: l.id, to: w, center: center, now: start.addingTimeInterval(18 * 86_400)) }
+            stimmt("ohne Netz")
+        }
+    }
+
+    /// U2: Die Zahl am Reiter zählt dieselben Wachen wie Titel und Zeile, und ein echter Treffer steht über einer nicht lieferbaren Ware.
+    func testTabCountsOnlyRealHits() {
+        let weg = wache(1), da = wache(1), fern = wache(1)
+        weg.links[0].inStock = false
+        weg.add(price: 50, source: .web)
+        da.add(price: 100, source: .web)
+        XCTAssertEqual(PriceRules.treffer([weg]), 0)
+        XCTAssertNotEqual(WatchListView.titel([weg]), T("hit.title"))
+        for reihe in [[weg, da, fern], [fern, da, weg], [da, weg, fern]] {
+            let sortiert = reihe.sorted(by: PriceRules.closestFirst)
+            XCTAssertEqual(sortiert.first?.uuid, da.uuid)
+            XCTAssertEqual(sortiert.last?.uuid, fern.uuid)
+            XCTAssertEqual(WatchListView.titel(sortiert), T("hit.title"))
+            XCTAssertEqual(PriceRules.treffer(reihe), 1)
+        }
+        da.archived = true
+        XCTAssertEqual(PriceRules.treffer([weg, da, fern]), 0)
     }
 
     // MARK: Zeichnung

@@ -271,3 +271,11 @@
 /* Runde 11 */
 "row.currency" = "Shop mit anderer Währung";
 "pay.cta.trial.short" = "%d Tage gratis";
+
+/* Runde 12 */
+"add.priceSelf" = "Preis selbst eintragen";
+"add.keepPrice" = "Preis merken";
+"add.unchecked" = "LimitBell kann diesen Shop derzeit nicht automatisch prüfen.";
+"add.unchecked.variants" = "Ohne gewählte Ausführung prüft LimitBell den Preis nicht.";
+"add.unchecked.currency" = "Der Shop rechnet in %@. So kann LimitBell nichts vergleichen.";
+"bought.headerBack" = "%@ zurück";

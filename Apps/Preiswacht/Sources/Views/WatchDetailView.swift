@@ -67,7 +67,7 @@ struct WatchDetailView: View {
 
     /// Was in der Kopfleiste neben dem Namen steht.
     private var kopfWert: String {
-        if watch.isPurchased, !Claim.expired(watch, now: now), let saving = Claim.saving(watch) { return saving.money(watch.currency) }
+        if watch.isPurchased, let zurueck = Claim.kopfWert(watch, now: now) { return zurueck }
         return watch.current.map { ($0 + watch.aufschlag).money(watch.currency) } ?? "–"
     }
 
@@ -177,7 +177,7 @@ struct WatchDetailView: View {
             }
             .frame(minHeight: big ? nil : 44)
             if hatLink {
-                Pruefzeile(watches: [watch], stil: big ? .neben : .klein, mitPlus: big, ohneZeit: !Pruefstand.gemeinsam(watch) && !checking)
+                Pruefzeile(watches: [watch], stil: big ? .neben : .klein, mitPlus: big || watch.isPurchased, ohneZeit: !Pruefstand.gemeinsam(watch) && !checking)
                     .padding(.top, big ? 6 : -6).padding(.bottom, 8)
                 if big { pruefen.padding(.bottom, 12) }
             } else {
@@ -298,14 +298,21 @@ struct WatchDetailView: View {
     // MARK: Nach dem Kauf
 
     @ViewBuilder private var kaufTeil: some View {
-        Pruefzeile(watches: [watch]).padding(.top, 4)
-        KaufBetrag(watch: watch, now: now).padding(.top, big ? 24 : 8)
+        // Mit Link steht die Prüfzeile unter „Shops“, und nur dort.
+        let mitShop = watch.shopURL != nil
+        if !mitShop { Pruefzeile(watches: [watch]).padding(.top, 4) }
+        KaufBetrag(watch: watch, now: now).padding(.top, mitShop ? (big ? 8 : 0) : big ? 24 : 8)
         KaufBild(watch: watch, now: now, hoch: Screen.isSmall ? 196 : 280)
             // Ziel für das gerollte Bildschirmfoto: der Knopf steht dann unter der Kopfleiste.
             .background(alignment: .bottom) { Color.clear.frame(width: 1, height: 47).id("gerollt") }
         if Claim.lohnt(watch, now: now) {
             ClaimButton(watch: watch).padding(.top, big ? 24 : 16)
             ClaimHint(watch: watch).padding(.top, 8)
+        }
+        if Claim.brauchtLink(watch, now: now) {
+            BlockButton(title: T("shops.addLink"), action: tippeShop).padding(.top, 24).accessibilityIdentifier("addShop")
+        } else if !mitShop, Claim.lohnt(watch, now: now) {
+            TextKnopf(title: T("shops.addLink"), action: tippeShop).padding(.top, 8).accessibilityIdentifier("addShop")
         }
         if let url = watch.shopURL {
             TextKnopf(title: watch.shopButton) { openURL(url) }.padding(.top, 8).accessibilityIdentifier("openShop")
@@ -669,7 +676,7 @@ struct ManualPriceSheet: View {
     let watch: Watch
     @State private var text: String
     @State private var currency: String
-    @FocusState private var tippt: Bool
+    @State private var tippt = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(watch: Watch) {
