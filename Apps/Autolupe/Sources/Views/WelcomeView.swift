@@ -65,7 +65,7 @@ struct WelcomeView: View {
     }
 }
 
-/// Angeschnittenes Auto mit dem Riss im Stoßfänger als großem Foto und ihrem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
+/// Angeschnittenes Auto mit dem Riss im Stoßfänger als großem Foto und seinem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
 private struct WelcomeScene: View {
     private static let car: CGFloat = 640
     private static let lens: CGFloat = 196
@@ -79,30 +79,31 @@ private struct WelcomeScene: View {
             let sample = DemoData.Sample.golfCrack
             let finding = sample.finding
             let map = FindingPlaces.map([finding], form: .compact)[finding.id] ?? sample.station.mapPoint
-            // Das Auto läuft aus, bevor die Zeilen unter der Lupe beginnen: So steht keine Schrift auf der Autokante.
-            let captionTop = focus.y + Self.lens * k / 2 + 36
-            let fadeEnd = min(0.88, captionTop / max(1, proxy.size.height))
+            let captionTop: CGFloat = focus.y + Self.lens * k / 2 + 26
+            // Das Auto läuft neben der Lupe aus: Unter ihrem Schild bleibt nichts von der Zeichnung stehen.
+            let carEnd: CGFloat = focus.y + Self.lens * k * 0.2
+            let fadeEnd: CGFloat = min(0.88, carEnd / max(1, proxy.size.height))
+            let fadeStart: CGFloat = max(0, fadeEnd - 0.2)
             ZStack(alignment: .topLeading) {
                 CarPicture(paint: .white, height: height).position(center)
                     .mask {
-                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeEnd - 0.2), .init(color: .clear, location: fadeEnd)],
+                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeStart), .init(color: .clear, location: fadeEnd)],
                                        startPoint: .top, endPoint: .bottom)
                     }
                 Pointer(from: focus, to: CarPlace.point(map, center: center, height: height), radius: Self.lens * k / 2 + 6)
                 // Weniger vergrößert als am kleinen Foto, sonst würde das große Bild weich.
                 LensView(image: SamplePhoto.named(sample.photo), spot: sample.spot, size: Self.lens * k, zoom: 1.9)
-                    .overlay(alignment: .bottom) {
-                        PriceTag(text: Fmt.euroRange(sample.item.discountLow, sample.item.discountHigh), isLarge: true).offset(y: 12)
-                    }
+                    .overlay(alignment: .bottom) { PriceTag(text: finding.kindTitle).offset(y: 11) }
                     .position(focus)
-                // Wofür der Betrag steht, und dass es ein Beispiel ist.
+                // Der Betrag, wofür er steht, und dass es ein Beispiel ist.
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(T("demo.crack.w")).foregroundStyle(Lupe.fg)
-                    Text(T("demo.picture")).foregroundStyle(Lupe.mute)
+                    Text(finding.amountText).font(.title3.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
+                    Text(T("demo.crack.w") + " · " + T("demo.picture")).font(.footnote).foregroundStyle(Lupe.mute)
                 }
-                .font(.footnote)
-                .multilineTextAlignment(.trailing)
-                .frame(width: proxy.size.width - Lupe.margin, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(width: proxy.size.width - 2 * Lupe.margin, alignment: .trailing)
+                .offset(x: Lupe.margin)
                 .offset(y: captionTop)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)

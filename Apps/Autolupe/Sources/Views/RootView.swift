@@ -65,7 +65,7 @@ struct RootView: View {
             case .newInspection:
                 CarFormView(mode: .new) { car, walkNow in finishSheet(walkNow ? car : nil) }
             case .vin:
-                VinView(car: store.currentCar) { car in finishSheet(car) }
+                VinView(car: vinCar) { car in finishSheet(car) }
             case .editCar(let car):
                 CarFormView(mode: .edit(car)) { _, _ in sheet = nil }
             }
@@ -99,6 +99,13 @@ struct RootView: View {
     private var runningElsewhere: Inspection? {
         guard let running = store.runningInspection else { return nil }
         return tab == "garage" && running.carID == store.currentCar?.id ? nil : running
+    }
+
+    /// Bildschirmfoto der Fahrgestellnummer mit eigenem Inserat; sonst immer das aktuelle Auto.
+    private var vinCar: Car? {
+        let defaults = UserDefaults.standard
+        let isShot = defaults.bool(forKey: "seedDemo") && defaults.string(forKey: "shotOpen") == "vin"
+        return isShot ? DemoData.vinListing : store.currentCar
     }
 
     private func finishSheet(_ car: Car?) {

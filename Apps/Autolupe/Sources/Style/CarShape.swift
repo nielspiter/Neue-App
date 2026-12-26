@@ -6,6 +6,7 @@ enum CarForm: String, CaseIterable, Sendable {
 
     private static let wagonWords: Set<String> = [
         "kombi", "combi", "variant", "avant", "touring", "turnier", "caravan", "sportstourer", "t-modell", "estate", "wagon", "break", "sw",
+        "stationwagon", "stationwagen", "familiar", "familiare", "carrinha",
         "grandtour", "sportswagon", "allroad", "alltrack", "outback", "v50", "v60", "v70", "v90",
     ]
 

@@ -73,7 +73,7 @@ struct VinView: View {
             .lupeScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
+                    SheetCloseButton { dismiss() }
                 }
             }
         }

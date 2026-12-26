@@ -353,7 +353,6 @@
 "paint.orange" = "Pomarańczowy";
 "form.paint" = "Kolor lakieru";
 "form.paint.hint" = "Bez wyboru Rondaro weźmie kolor z pierwszego zdjęcia nadwozia.";
-"range.to" = "do %@";
 "amount.estimated" = "szacunkowo";
 "amount.covers" = "Kwota: %@.";
 "clear.one" = "Bez uwag: 1";
@@ -446,3 +445,6 @@
 "profile.sub.show" = "Zobacz subskrypcję";
 "profile.ai" = "Analiza AI i prywatność";
 "profile.contact" = "Kontakt";
+"demo.car.1" = "Białe auto";
+"demo.car.2" = "Niebieskie auto";
+"demo.car.3" = "Szare kombi";

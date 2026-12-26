@@ -12,12 +12,21 @@ struct ReportsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var canCompare: Bool { store.compared.count > 1 }
+    /// Sind alle verglichenen Autos Beispiele, steht das Wort einmal oben statt in jeder Spalte.
+    private var comparesOnlySamples: Bool { canCompare && mode == "compare" && store.compared.allSatisfy(\.inspection.hasSample) }
+
+    /// Rot heißt „hier ist ein Fund“, in jeder Zeile gleich.
+    private func findingsColor(_ count: Int) -> Color { count > 0 ? Lupe.warn : Lupe.mute }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    TitleText(text: T("tab.reports"))
+                    LupeStack {
+                        TitleText(text: T("tab.reports"))
+                        LupeSpacer()
+                        if comparesOnlySamples { SampleTag() }
+                    }
                     if store.reports.isEmpty {
                         empty
                     } else if canCompare {
@@ -100,7 +109,8 @@ struct ReportsView: View {
         LensItem.items(col.inspection, form: col.car.form) { store.image(of: $0, in: col.inspection) }
     }
 
-    /// Stellplätze nebeneinander, mit Linien dazwischen. Jede Zeile hat in allen Spalten dieselbe Höhe.
+    /// Stellplätze nebeneinander, mit Linien dazwischen. Groß steht der Preis nach Abzug; Fotos und Einzelheiten zeigt der Bericht
+    /// nach dem Antippen. Jede Zeile hat in allen Spalten dieselbe Höhe.
     private func parking(_ cols: [Column]) -> some View {
         VStack(spacing: 0) {
             if cols.contains(where: { !$0.hints.isEmpty }) {
@@ -116,7 +126,7 @@ struct ReportsView: View {
             }
             HStack(spacing: 0) {
                 ForEach(cols) { col in
-                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 212, lens: 44)
+                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 236)
                         .contentShape(Rectangle())
                         .onTapGesture { open(col) }
                 }
@@ -126,12 +136,10 @@ struct ReportsView: View {
                     cell(col) {
                         VStack(spacing: 2) {
                             Text(col.car.shortName).lupe(.rowTitle).foregroundStyle(Lupe.fg).lineLimit(2).minimumScaleFactor(0.7)
-                            Text(Fmt.findings(col.inspection.remarkCount)).lupe(.body)
-                                .foregroundStyle(col.inspection.isAlarming ? Lupe.warn : Lupe.mute)
                             if !col.inspection.isComplete {
                                 Text(T("walk.done", col.inspection.doneCount)).lupe(.note).foregroundStyle(Lupe.mute)
                             }
-                            if col.inspection.hasSample { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
+                            if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
                         }
                         .padding(.top, 14)
                     }
@@ -139,12 +147,17 @@ struct ReportsView: View {
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(cols) { col in
-                    cell(col) { amount(T("reports.row.price"), [col.sums.askingText ?? "–"], strong: false) }
+                    cell(col) { afterPrice(col.sums) }
                 }
             }
             HStack(alignment: .top, spacing: 0) {
                 ForEach(cols) { col in
-                    cell(col) { amount(T("reports.row.after"), col.sums.afterLines, strong: true).padding(.bottom, 18) }
+                    cell(col) { askingPrice(col.sums) }
+                }
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(cols) { col in
+                    cell(col) { findingsLine(col.inspection.remarkCount).padding(.bottom, 14) }
                 }
             }
         }
@@ -182,16 +195,39 @@ struct ReportsView: View {
         path.append(col.inspection.id)
     }
 
-    private func amount(_ title: String, _ lines: [String], strong: Bool) -> some View {
+    /// Die führende Zahl der Spalte.
+    private func afterPrice(_ sums: CarSums) -> some View {
         VStack(spacing: 0) {
-            Text(title).lupe(.note).foregroundStyle(Lupe.mute)
-            ForEach(lines, id: \.self) { line in
-                Text(line).font(.callout.weight(strong ? .semibold : .regular).monospacedDigit()).foregroundStyle(Lupe.fg)
+            ForEach(sums.afterLines, id: \.self) { line in
+                Text(line).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
+            Text(T("reports.row.after")).lupe(.note).foregroundStyle(Lupe.mute)
         }
-        .padding(.top, 14)
+        .padding(.top, 12)
+    }
+
+    private func askingPrice(_ sums: CarSums) -> some View {
+        VStack(spacing: 0) {
+            Text(T("reports.row.price"))
+            Text(sums.askingText ?? "–").monospacedDigit()
+        }
+        .lupe(.note)
+        .foregroundStyle(Lupe.mute)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.top, 10)
+    }
+
+    /// „1 Fund“ mit Pfeil: Dahinter stehen Fotos und Einzelheiten.
+    private func findingsLine(_ count: Int) -> some View {
+        HStack(spacing: 4) {
+            Text(Fmt.findings(count)).lupe(.body).lineLimit(1).minimumScaleFactor(0.7)
+            Glyph(kind: .chevron, size: 11)
+        }
+        .foregroundStyle(findingsColor(count))
+        .frame(minHeight: 44)
     }
 
     /// Sehr große Schrift: jedes Auto als eigener Block statt drei schmaler Spalten.
@@ -202,14 +238,14 @@ struct ReportsView: View {
                     Text(col.car.displayName).lupe(.head).foregroundStyle(Lupe.fg)
                     ForEach(col.hints, id: \.self) { Text($0).lupe(.bodyStrong).foregroundStyle(Lupe.fg) }
                 }
-                Text(Fmt.findings(col.inspection.remarkCount)).font(.body).foregroundStyle(col.inspection.isAlarming ? Lupe.warn : Lupe.fg)
+                Text(Fmt.findings(col.inspection.remarkCount)).font(.body).foregroundStyle(findingsColor(col.inspection.remarkCount))
                 if !col.inspection.isComplete {
                     Text(T("walk.done", col.inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
                 }
-                if col.inspection.hasSample { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
-                stackedLine(T("reports.row.price"), col.sums.askingText ?? "–")
-                stackedLine(T("reports.row.after"), col.sums.afterText ?? "–")
-                ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226, lens: 60)
+                if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
+                stackedAfter(col.sums)
+                Text(T("reports.row.price") + " " + (col.sums.askingText ?? "–")).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
+                ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 226)
             }
             .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
@@ -221,12 +257,12 @@ struct ReportsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func stackedLine(_ title: String, _ value: String) -> some View {
+    private func stackedAfter(_ sums: CarSums) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).lupe(.note).foregroundStyle(Lupe.mute)
-            Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
+            Text(sums.afterText ?? "–").font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+            Text(T("reports.row.after")).lupe(.note).foregroundStyle(Lupe.mute)
         }
     }
 
@@ -264,7 +300,7 @@ struct ReportsView: View {
                         }
                         LupeSpacer()
                         Text(Fmt.findings(inspection.remarkCount)).lupe(.body)
-                            .foregroundStyle(inspection.isAlarming ? Lupe.warn : Lupe.mute)
+                            .foregroundStyle(findingsColor(inspection.remarkCount))
                     }
                     Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
                 }

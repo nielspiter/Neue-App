@@ -262,9 +262,11 @@ struct GarageView: View {
             }
             mainButton(car, inspection).padding(.top, 18)
             issues(inspection)
+            let places = items(inspection, car.form)
             VStack(spacing: 0) {
                 ForEach(inspection.counted) { finding in
-                    FindingRow(finding: finding, image: store.image(of: finding, in: inspection)) { openReport(inspection.id) }
+                    FindingRow(finding: finding, image: store.image(of: finding, in: inspection),
+                               place: place(places.filter { $0.id == finding.id }, car)) { openReport(inspection.id) }
                     LupeRule()
                 }
             }
@@ -281,11 +283,18 @@ struct GarageView: View {
         } else {
             mainButton(car, nil).padding(.top, 18)
         }
-        CarPicture(paint: car.paint, form: car.form, height: 300)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 20)
+        // Mit Funden steht das Auto schon neben jedem Foto.
+        if inspection?.counted.isEmpty ?? true {
+            CarPicture(paint: car.paint, form: car.form, height: 300)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 20)
+        }
         links(car, inspection)
             .padding(.top, 12)
+    }
+
+    private func place(_ items: [LensItem], _ car: Car) -> ParkedCar {
+        ParkedCar(paint: car.paint, form: car.form, items: items, height: 132)
     }
 
     // MARK: Aktionen

@@ -353,7 +353,6 @@
 "paint.orange" = "Oranje";
 "form.paint" = "Lakkleur";
 "form.paint.hint" = "Kies je niets, dan neemt Rondaro de kleur van de eerste buitenfoto.";
-"range.to" = "tot %@";
 "amount.estimated" = "geschat";
 "amount.covers" = "Bedrag: %@.";
 "clear.one" = "1 punt zonder bevinding";
@@ -446,3 +445,6 @@
 "profile.sub.show" = "Abonnement bekijken";
 "profile.ai" = "AI-analyse en privacy";
 "profile.contact" = "Contact";
+"demo.car.1" = "Witte auto";
+"demo.car.2" = "Blauwe auto";
+"demo.car.3" = "Grijze stationwagen";

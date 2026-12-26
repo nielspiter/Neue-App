@@ -1191,7 +1191,7 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(sums.rangeText, Fmt.euroRange(500, 900))
         XCTAssertEqual(sums.askingText, Fmt.euro(12_900))
         XCTAssertEqual(sums.afterText, Fmt.euroRange(12_000, 12_400))
-        XCTAssertEqual(sums.afterLines, [Fmt.int(12_000), T("range.to", Fmt.euro(12_400))], "schmale Spalte: dieselben beiden Enden")
+        XCTAssertEqual(sums.afterLines, [Fmt.int(12_000) + " –", Fmt.euro(12_400)], "schmale Spalte: dieselben beiden Enden")
         var facts: [String] = []
         for block in ReportExport.blocks(inspection: inspection, car: example.car) {
             if case .keyValues(let rows) = block { facts += rows.map { $0.1 } }
@@ -1339,8 +1339,8 @@ final class AutolupeTests: XCTestCase {
 
     func testPointSitsOnThePartNotOnTheStation() {
         let bumper = place(placed(.fenderFR, part: "front_bumper"))
-        XCTAssertGreaterThan(bumper.y, 22, "vom Kotflügel aus: hinter dem Scheinwerfer")
-        XCTAssertLessThan(bumper.y, 33, "und vor dem Rad")
+        XCTAssertLessThan(bumper.y, 14, "vom Kotflügel aus: vordere Ecke, nicht hinter dem Scheinwerfer auf dem Kotflügel")
+        XCTAssertGreaterThan(bumper.x, 82, "Ecke, nicht Mitte der Front")
         XCTAssertLessThan(place(placed(.front, part: "front_bumper", side: "right")).y, 14, "von vorn: Stoßfänger ganz vorn")
         XCTAssertGreaterThan(bumper.x, 70, "die Station kennt die Seite")
         XCTAssertLessThan(place(placed(.fenderFL, part: "front_bumper", side: "right")).x, 30, "die Seite der Station geht vor")
@@ -1355,7 +1355,7 @@ final class AutolupeTests: XCTestCase {
                 let onRear = place(placed(.rear, part: "rear_window", side: side), form).applying(scaled)
                 XCTAssertTrue(form.drawing.glass.contains(onRear), "\(form) Heckscheibe")
             }
-            // Die Ecke liegt frei zwischen Scheinwerfer und Rad.
+            // Die Ecke liegt frei vor dem Scheinwerfer.
             let corner = place(placed(.fenderFR, part: "front_bumper"), form).applying(scaled)
             XCTAssertTrue(form.drawing.body.contains(corner), "\(form) Ecke")
             XCTAssertFalse(form.drawing.headlights.contains(corner), "\(form) Ecke")
@@ -1366,6 +1366,46 @@ final class AutolupeTests: XCTestCase {
                     XCTAssertTrue(form.drawing.body.contains(point), "\(form) \(part) \(side)")
                 }
             }
+        }
+    }
+
+    /// Regel je Bauteil: Der Punkt liegt in jeder Form auf genau dem Teil, das der Fund nennt.
+    func testEveryPartHasItsOwnPlaceOnTheDrawing() {
+        for form in CarForm.allCases {
+            let car = form.drawing
+            let scaled = CGAffineTransform(translationX: -50, y: 0).concatenating(CGAffineTransform(scaleX: 1200 / 231.6, y: 1200 / 220))
+                .concatenating(CGAffineTransform(translationX: 308, y: 0))
+            func at(_ part: CarPart, _ station: StationID = .tires) -> CGPoint {
+                place(placed(station, part: part.rawValue, side: "right"), form).applying(scaled)
+            }
+            let lamp = at(.headlight)
+            XCTAssertTrue(car.headlights.contains(lamp), "\(form) Scheinwerfer")
+            XCTAssertTrue(car.taillights.contains(at(.taillight)), "\(form) Rückleuchte")
+            XCTAssertTrue(car.wheels.contains(at(.frontWheel)), "\(form) Vorderrad")
+            XCTAssertTrue(car.wheels.contains(at(.rearWheel)), "\(form) Hinterrad")
+            XCTAssertTrue(car.mirrors.contains(at(.mirror)), "\(form) Spiegel")
+            XCTAssertTrue(car.glass.contains(at(.sideWindow)), "\(form) Seitenscheibe")
+            XCTAssertTrue(car.roof.contains(at(.roof)), "\(form) Dach")
+            for station in [StationID.fenderFR, .front] {
+                XCTAssertLessThan(at(.frontBumper, station).y, lamp.y, "\(form) Stoßfänger vor dem Scheinwerfer")
+            }
+            let sides: [CarPart] = [.headlight, .frontWheel, .fender, .frontDoor, .rearDoor, .rearWheel, .rearQuarter]
+            let rows: [CGFloat] = sides.map { at($0).y }
+            XCTAssertEqual(rows, rows.sorted(), "\(form) von vorn nach hinten")
+            XCTAssertGreaterThan(at(.rearBumper).y, at(.tailgate).y, "\(form) Heck")
+        }
+    }
+
+    /// Kein Beispiel nennt Marke oder Modell; die Bauform kommt in jeder Sprache aus dem Namen.
+    func testExamplesNameNoModelTheirPhotosDoNotShow() {
+        let before = LupeLanguage.current
+        defer { UserDefaults.standard.set(before, forKey: LupeLanguage.key) }
+        for code in LupeLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: LupeLanguage.key)
+            let cars = DemoData.examples(now: fixedNow).map(\.car)
+            XCTAssertEqual(cars.map(\.form), [.compact, .compact, .wagon], code)
+            XCTAssertTrue(cars.allSatisfy { $0.vin.isEmpty && $0.listingMake.isEmpty && $0.listingModel.isEmpty }, code)
+            XCTAssertFalse(cars.contains { $0.name.hasPrefix("demo.") }, code)
         }
     }
 
@@ -1451,8 +1491,8 @@ final class AutolupeTests: XCTestCase {
         }
         let paints: [CarPaint?] = CarPaint.allCases.map { $0 } + [nil]
         for paint in paints {
-            XCTAssertGreaterThan(light(CarColors.lacquer(paint, isDark: false)) - light(0x25323A), 25, paint?.rawValue ?? "ohne")
-            XCTAssertGreaterThan(light(0xDFE7EA) - light(CarColors.lacquer(paint, isDark: true)), 25, paint?.rawValue ?? "ohne")
+            XCTAssertGreaterThan(abs(light(CarColors.lacquer(paint, isDark: false)) - light(CarColors.edge(paint, isDark: false))), 25, paint?.rawValue ?? "ohne")
+            XCTAssertGreaterThan(abs(light(CarColors.edge(paint, isDark: true)) - light(CarColors.lacquer(paint, isDark: true))), 25, paint?.rawValue ?? "ohne")
         }
     }
 

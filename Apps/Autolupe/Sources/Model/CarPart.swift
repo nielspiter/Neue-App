@@ -72,11 +72,16 @@ enum CarPart: String, CaseIterable, Sendable {
     }
 
     /// Ohne Seite nur Bauteile, die über die ganze Breite reichen; sonst `nil`, denn geraten wird nicht.
-    /// `atCorner`: Fotos vom Kotflügel aus zeigen vom Stoßfänger die Ecke zwischen Scheinwerfer und Rad, nicht die Front.
+    /// `atCorner`: Fotos vom Kotflügel aus zeigen vom Stoßfänger die Ecke, nicht die Mitte der Front.
     func stretch(_ side: CarSide?, form: CarForm, atCorner: Bool = false) -> Stretch? {
         guard let side else { return middle(form) }
-        let onRight = self == .frontBumper && atCorner ? Stretch(92, 20.5, 95, 34.5) : right(form)
+        let onRight = self == .frontBumper && atCorner ? bumperCorner(form) : right(form)
         return side == .right ? onRight : onRight.mirrored
+    }
+
+    /// Vordere Ecke des Stoßfängers, vor dem Scheinwerfer. Weiter hinten läge der Punkt schon auf dem Kotflügel.
+    private func bumperCorner(_ form: CarForm) -> Stretch {
+        form == .suv ? Stretch(82, 5, 94, 12) : Stretch(78, 5.6, 91, 12.3)
     }
 
     private func middle(_ form: CarForm) -> Stretch? {

@@ -99,7 +99,7 @@ struct ReportView: View {
     private func content(_ inspection: Inspection, _ car: Car) -> some View {
         let sums = CarSums(inspection, car)
         return VStack(alignment: .leading, spacing: 0) {
-            if inspection.hasSample, !sums.hasRange { SampleTag().padding(.bottom, 6) }
+            if inspection.hasSample, !sums.hasRange { SampleTag().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 6) }
             TitleText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
             if isLarge {
                 amounts(sums, isSample: inspection.hasSample).padding(.top, 14)
@@ -349,9 +349,9 @@ private struct FindingSheet: View {
                     if let image = store.image(of: finding, in: inspection) {
                         SpotPhoto(image: image, marks: marks(finding), selected: finding.id)
                             .frame(height: 320)
-                            .overlay(alignment: .topLeading) {
+                            .overlay(alignment: .topTrailing) {
                                 if inspection.record(finding.station).isDemo {
-                                    SampleTag().padding(.leading, Lupe.margin).padding(.top, 24)
+                                    SampleTag().padding(.trailing, Lupe.margin).padding(.top, 24)
                                 }
                             }
                     } else {
@@ -373,10 +373,13 @@ private struct FindingSheet: View {
                 }
             }
         }
-        .overlay(alignment: .topTrailing) {
+        .overlay(alignment: .topLeading) {
             PhotoCloseButton { dismiss() }.padding(16).shadow(color: .black.opacity(0.18), radius: 6)
         }
         .lupeScreen()
+        // Das Foto reicht bis an den Blattrand: Blatt und Grund brauchen dieselbe Rundung, sonst steht in der Ecke eine zweite Linie.
+        .presentationBackground(Lupe.bg)
+        .presentationCornerRadius(28)
     }
 
     private func marks(_ finding: Finding) -> [SpotPhoto.Mark] {
@@ -434,7 +437,7 @@ struct QuestionsSheet: View {
             .lupeScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }.tint(Lupe.fg)
+                    SheetCloseButton { dismiss() }
                 }
             }
         }

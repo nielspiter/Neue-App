@@ -298,11 +298,6 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     var issues: [StationIssue] { StationID.allCases.flatMap { issues(at: $0) } }
     /// Alles, was auffiel: Funde der KI und auffällige Messwerte.
     var remarkCount: Int { counted.count + issues.count }
-    /// Mindestens eine Station ist „auffällig“ oder das Urteil verlangt erst eine Klärung.
-    var isAlarming: Bool {
-        let verdict = Rules.verdict(self)
-        return verdict == .workshopFirst || verdict == .clarifyFirst || StationID.allCases.contains { state($0) == .flag }
-    }
 
     /// Wohin nach „Überspringen“: zur nächsten offenen Station, sonst zum Bericht, ganz ohne Ergebnis zurück.
     enum SkipStep: Equatable, Sendable {

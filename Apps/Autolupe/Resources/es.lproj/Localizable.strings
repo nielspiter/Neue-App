@@ -353,7 +353,6 @@
 "paint.orange" = "Naranja";
 "form.paint" = "Color";
 "form.paint.hint" = "Si no eliges, Rondaro toma el color de la primera foto exterior.";
-"range.to" = "a %@";
 "amount.estimated" = "estimado";
 "amount.covers" = "Importe: %@.";
 "clear.one" = "1 punto sin hallazgos";
@@ -446,3 +445,6 @@
 "profile.sub.show" = "Ver la suscripción";
 "profile.ai" = "Análisis con IA y privacidad";
 "profile.contact" = "Contacto";
+"demo.car.1" = "Coche blanco";
+"demo.car.2" = "Coche azul";
+"demo.car.3" = "Familiar gris";

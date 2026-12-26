@@ -2,6 +2,7 @@ import UIKit
 
 /// Beispiel-Bestand: drei Autos mit ihren Funden. Für Bildschirmfotos (`-seedDemo YES`) landet er in der Garage und ist dort überall
 /// als Beispiel markiert; Einstieg und Bezahlseite zeigen dieselben Autos, ebenfalls als Beispiel beschriftet.
+/// Sie heißen nur nach Farbe und Bauform: Marke und Modell zeigt keines der Fotos.
 enum DemoData {
     /// Ein Beispiel-Fund mit Bild. Die Texte stehen unter `demo.<Text>.t/.r/.w/.q` in allen acht Sprachen.
     enum Sample: CaseIterable {
@@ -123,20 +124,23 @@ enum DemoData {
 
     static func examples(now: Date) -> [Example] {
         [
-            Example(car: Car(name: "VW Golf VII 1.4 TSI", vin: "WVWZZZAUZGW123456", firstRegistration: "03/2016", mileageKm: 118_400,
-                             askingPrice: 12_900, place: "Leipzig", paint: .white, listingMake: "VW", listingModel: "Golf",
+            Example(car: Car(name: T("demo.car.1"), firstRegistration: "03/2016", mileageKm: 118_400,
+                             askingPrice: 12_900, place: "Leipzig", paint: .white,
                              created: now.addingTimeInterval(-600)),
                     samples: [.golfCrack, .golfScuffs]),
-            Example(car: Car(name: "Opel Astra K 1.4 Turbo", firstRegistration: "2017", mileageKm: 96_000, askingPrice: 11_800,
-                             place: "Halle", paint: .blue, listingMake: "Opel", listingModel: "Astra",
+            Example(car: Car(name: T("demo.car.2"), firstRegistration: "2017", mileageKm: 96_000, askingPrice: 11_800,
+                             place: "Halle", paint: .blue,
                              created: now.addingTimeInterval(-86_400 * 2)),
                     samples: [.astraGlass]),
-            Example(car: Car(name: "Škoda Octavia III 1.4 TSI", firstRegistration: "2016", mileageKm: 134_000, askingPrice: 11_400,
-                             place: "Dresden", paint: .grey, listingMake: "Škoda", listingModel: "Octavia Combi",
+            Example(car: Car(name: T("demo.car.3"), firstRegistration: "2016", mileageKm: 134_000, askingPrice: 11_400,
+                             place: "Dresden", paint: .grey,
                              created: now.addingTimeInterval(-86_400 * 4)),
                     samples: [.octaviaDent, .octaviaScratch])
         ]
     }
+
+    /// Nur für das Bildschirmfoto der Fahrgestellnummer: ein Inserat ohne Fotos, dessen Nummer sich entschlüsseln lässt.
+    static let vinListing = Car(name: "VW Golf VII 1.4 TSI", vin: "WVWZZZAUZGW123456", firstRegistration: "03/2016", listingMake: "VW", listingModel: "Golf")
 
     @MainActor
     static func seed(into store: GarageStore, partial: Bool = false, now: Date = .now) {

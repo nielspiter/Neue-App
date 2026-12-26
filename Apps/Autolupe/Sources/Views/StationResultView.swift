@@ -112,7 +112,7 @@ struct StationResultView: View {
         }
         .tabViewStyle(.page(indexDisplayMode: scan.images.count > 1 ? .always : .never))
         .containerRelativeFrame(.vertical) { length, _ in min(420, length * (isLarge ? 0.4 : 0.5)) }
-        // Oben rechts, neben „Schließen“: Unten läge die Marke bei großer Schrift auf dem Ring.
+        // Oben rechts, gegenüber von „Schließen“: Unten läge die Marke bei großer Schrift auf dem Ring.
         .overlay(alignment: .topTrailing) {
             if scan.isDemo { SampleTag().padding(.trailing, Lupe.margin).padding(.top, 68) }
         }

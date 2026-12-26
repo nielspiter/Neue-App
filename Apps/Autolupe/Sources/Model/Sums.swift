@@ -35,9 +35,9 @@ struct CarSums: Equatable, Sendable {
         return Fmt.euroRange(afterLow, afterHigh)
     }
 
-    /// Dieselbe Spanne für die schmale Spalte: „12.050“ und „bis 12.450 €“. Ohne Spanne nur der Preis.
+    /// Dieselbe Spanne für die schmale Spalte: „12.050 –“ und „12.450 €“, beide Enden gleich groß. Ohne Spanne nur der Preis.
     var afterLines: [String] {
         guard let afterLow, let afterHigh else { return ["–"] }
-        return afterHigh > afterLow ? [Fmt.int(afterLow), T("range.to", Fmt.euro(afterHigh))] : [Fmt.euro(afterHigh)]
+        return afterHigh > afterLow ? [Fmt.int(afterLow) + " –", Fmt.euro(afterHigh)] : [Fmt.euro(afterHigh)]
     }
 }

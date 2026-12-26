@@ -34,7 +34,7 @@ struct CarPicture: View {
 
     private static func draw(_ car: CarDrawing, _ colors: CarColors, outline: CGFloat, fine: CGFloat, showsDetails: Bool,
                              in context: GraphicsContext) {
-        let ink = GraphicsContext.Shading.color(colors.ink)
+        let ink = GraphicsContext.Shading.color(colors.edge)
         let outlineStyle = StrokeStyle(lineWidth: outline, lineCap: .round, lineJoin: .round)
         let fineStyle = StrokeStyle(lineWidth: fine, lineCap: .round, lineJoin: .round)
         func area(_ path: Path, _ fill: Color, _ style: StrokeStyle) {
@@ -44,15 +44,15 @@ struct CarPicture: View {
         area(car.wheels, colors.tyre, fineStyle)
         area(car.mirrors, colors.body, outlineStyle)
         area(car.body, colors.body, outlineStyle)
-        if showsDetails { context.stroke(car.seams, with: .color(colors.ink.opacity(0.5)), style: fineStyle) }
+        if showsDetails { context.stroke(car.seams, with: .color(colors.edge.opacity(0.5)), style: fineStyle) }
         area(car.glass, colors.glass, fineStyle)
         area(car.roof, colors.roof, fineStyle)
         area(car.headlights, colors.lamp, fineStyle)
         area(car.taillights, colors.taillight, fineStyle)
         guard showsDetails else { return }
-        context.stroke(car.rails, with: .color(colors.ink.opacity(0.75)), style: outlineStyle)
+        context.stroke(car.rails, with: .color(colors.edge.opacity(0.75)), style: outlineStyle)
         context.stroke(car.shine, with: .color(.white.opacity(0.5)), style: fineStyle)
-        context.stroke(car.handles, with: .color(colors.ink.opacity(0.6)), style: outlineStyle)
+        context.stroke(car.handles, with: .color(colors.edge.opacity(0.6)), style: outlineStyle)
         context.fill(car.antenna, with: ink)
     }
 }
@@ -60,6 +60,8 @@ struct CarPicture: View {
 /// Farben der Zeichnung. Die Rückleuchten bleiben im Lackton: Rot gehört allein den Funden.
 struct CarColors {
     let ink: Color
+    /// Umrisse und Kanten auf dem Lack. Auf dem weißen Auto auch im Dunkeln dunkel, sonst wären sie nicht zu sehen.
+    let edge: Color
     let body: Color
     let roof: Color
     let shade: Color
@@ -70,22 +72,33 @@ struct CarColors {
 
     init(paint: CarPaint?, isDark: Bool) {
         let inkHex: UInt32 = isDark ? 0xDFE7EA : 0x25323A
+        let edgeHex = Self.edge(paint, isDark: isDark)
+        let isWhite = paint == .white
         let bodyHex = Self.lacquer(paint, isDark: isDark)
         ink = LupeHex(inkHex).color
+        edge = LupeHex(edgeHex).color
         body = LupeHex(bodyHex).color
         roof = LupeHex(Self.mix(bodyHex, 0xFFFFFF, isDark ? 0.10 : 0.18)).color
         shade = LupeHex(Self.mix(bodyHex, 0x0C1214, 0.22)).color
-        glass = LupeHex(isDark ? 0x0F171A : 0x5C6E79).color
-        lamp = LupeHex(isDark ? 0xC9D5DA : 0xFFFFFF).color
-        taillight = LupeHex(Self.mix(bodyHex, inkHex, 0.45)).color
-        tyre = LupeHex(isDark ? 0x1A2226 : 0x39444B).color
+        let darkGlass: UInt32 = isWhite ? 0x33434C : 0x0F171A
+        glass = LupeHex(isDark ? darkGlass : 0x5C6E79).color
+        // Weiße Scheinwerfer gingen im weißen Lack unter.
+        let darkLamp: UInt32 = isWhite ? 0x9DB7C4 : 0xC9D5DA
+        let lightLamp: UInt32 = isWhite ? 0xD3E0E6 : 0xFFFFFF
+        lamp = LupeHex(isDark ? darkLamp : lightLamp).color
+        taillight = LupeHex(Self.mix(bodyHex, edgeHex, 0.45)).color
+        tyre = LupeHex(isDark ? 0x5C6A72 : 0x39444B).color
+    }
+
+    static func edge(_ paint: CarPaint?, isDark: Bool) -> UInt32 {
+        isDark && paint != .white ? 0xDFE7EA : 0x25323A
     }
 
     /// Satter Lack der Zeichnung. Schwarz bleibt heller als die Umrisse, damit Türen und Kanten zu sehen sind.
     static func lacquer(_ paint: CarPaint?, isDark: Bool) -> UInt32 {
         guard let paint else { return isDark ? 0x2A363B : 0xE9EEF0 }
         switch paint {
-        case .white: return isDark ? 0xC3CBCF : 0xFAFBFB
+        case .white: return isDark ? 0xF1F4F5 : 0xFAFBFB
         case .silver: return isDark ? 0x7F8B92 : 0xC6CED3
         case .grey: return isDark ? 0x56616A : 0x7D8890
         case .black: return isDark ? 0x333D43 : 0x4B555C
@@ -305,21 +318,22 @@ struct LensView: View {
     }
 }
 
-/// Schild auf dem Rand eines Fotos (Betrag oder Name des Funds); wächst mit der Schriftgröße, so weit das Bild es zulässt.
+/// Schild am Foto: an der Lupe immer unten in der Mitte mit dem Namen des Funds, auf dem großen Foto der Betrag; wächst mit der Schriftgröße, so weit das Bild es zulässt.
 struct PriceTag: View {
     let text: String
-    var isLarge = false
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     var body: some View {
         let k: CGFloat = min(scale, 1.8)
+        // Lange Namen („Cuentakilómetros“) etwas kleiner, damit das Schild mittig bleibt und nicht über den Bildschirmrand ragt.
+        let fit: CGFloat = min(1, 14 / CGFloat(max(text.count, 1)))
         Text(text)
-            .font(.system(size: (isLarge ? 22 : 16) * k, weight: .semibold).monospacedDigit())
+            .font(.system(size: 16 * k * fit, weight: .semibold).monospacedDigit())
             .foregroundStyle(Lupe.fg)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, isLarge ? 15 : 11)
-            .frame(height: (isLarge ? 38 : 30) * k)
+            .padding(.horizontal, 11)
+            .frame(height: 30 * k)
             .background(Capsule().fill(Lupe.tag).shadow(color: .black.opacity(0.2), radius: 5, y: 2))
     }
 }
@@ -367,21 +381,20 @@ struct FindingsCar: View {
             }
             ForEach(slots, id: \.id) { slot in
                 if let item = items.first(where: { $0.id == slot.id }) {
-                    button(item, isLeft: slot.isLeft).position(slot.center)
+                    button(item).position(slot.center)
                 }
             }
         }
         .frame(width: area.width, height: area.height, alignment: .topLeading)
     }
 
-    private func button(_ item: LensItem, isLeft: Bool) -> some View {
+    private func button(_ item: LensItem) -> some View {
         Button {
             Haptics.tick()
             onTap(item.id)
         } label: {
             LensView(image: item.image, spot: item.spot, size: lens, zoom: item.zoom)
-                // Das Schild schließt außen mit dem Seitenrand ab; lange Namen wachsen zum Auto hin.
-                .overlay(alignment: isLeft ? .bottomLeading : .bottomTrailing) { PriceTag(text: item.name).offset(y: 11) }
+                .overlay(alignment: .bottom) { PriceTag(text: item.name).offset(y: 11) }
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -422,13 +435,14 @@ struct Pointer: View {
     }
 }
 
-/// Ein Auto auf seinem Stellplatz im Vergleich: rote Punkte an den Fundstellen, die Fotos als Reihe darunter.
+/// Ein Auto auf seinem Stellplatz: rote Punkte an den Fundstellen, auf Wunsch die Fotos als Reihe darunter.
 struct ParkedCar: View {
     let paint: CarPaint?
     var form: CarForm = .compact
     let items: [LensItem]
     let height: CGFloat
-    let lens: CGFloat
+    /// Durchmesser der Fotos; 0 = nur das Auto mit seinen Punkten.
+    var lens: CGFloat = 0
 
     /// Mehr Fotos passen nicht nebeneinander; die Zahl der Funde steht darunter in Worten.
     private static let photos = 3
@@ -444,13 +458,15 @@ struct ParkedCar: View {
                 ForEach(items) { item in
                     dot.position(CarPlace.point(item.map, center: CGPoint(x: width / 2, y: height / 2), height: height))
                 }
-                row(width)
-                    .frame(width: width, height: outer)
-                    .offset(y: height + Self.gap)
+                if lens > 0 {
+                    row(width)
+                        .frame(width: width, height: outer)
+                        .offset(y: height + Self.gap)
+                }
             }
             .frame(width: width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(height: height + Self.gap + outer)
+        .frame(height: lens > 0 ? height + Self.gap + outer : height)
         .accessibilityHidden(true)
     }
 

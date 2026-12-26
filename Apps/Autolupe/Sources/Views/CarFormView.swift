@@ -107,7 +107,7 @@ struct CarFormView: View {
                         field(T("form.make"), text: $car.listingMake, prompt: "VW")
                         field(T("form.model"), text: $car.listingModel, prompt: "Golf")
                     }
-                    if typeSize.isAccessibilitySize { buttons.padding(.top, 8) }
+                    if isNew { newButtons.padding(.top, 8) }
                     if case .edit(let original) = mode {
                         editActions(original)
                     }
@@ -115,9 +115,8 @@ struct CarFormView: View {
                 .padding(Lupe.margin)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !typeSize.isAccessibilitySize {
-                    buttons.padding(.horizontal, Lupe.margin).padding(.top, 10).padding(.bottom, 4).background(Lupe.bg)
-                }
+                // Beim Ändern steht „Speichern“ oben: So verdeckt unten nichts die letzten Felder.
+                if isNew, !typeSize.isAccessibilitySize { walkButton.lupeBottomBar() }
             }
             .lupeScreen()
             .confirmationDialog(T("form.leave.title"), isPresented: $askLeave, titleVisibility: .visible) {
@@ -126,7 +125,15 @@ struct CarFormView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { if hasUnsavedChanges { askLeave = true } else { dismiss() } }
+                    SheetCloseButton { if hasUnsavedChanges { askLeave = true } else { dismiss() } }
+                }
+                if !isNew {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("common.save")) { save(walk: false) }
+                            .fontWeight(.semibold)
+                            .tint(Lupe.ac)
+                            .disabled(isSaving)
+                    }
                 }
             }
         }
@@ -172,25 +179,24 @@ struct CarFormView: View {
         }
     }
 
-    private var buttons: some View {
-        VStack(spacing: 10) {
-            if isNew {
-                Button { save(walk: true) } label: {
-                    HStack(spacing: 8) {
-                        Glyph(kind: .walk, size: 20)
-                        Text(T("form.saveWalk"))
-                    }
-                }
-                .buttonStyle(LupeButtonStyle(kind: .accent))
-                .disabled(isSaving)
-                Button { save(walk: false) } label: { Text(T("form.saveOnly")) }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(isSaving)
-            } else {
-                Button { save(walk: false) } label: { Text(T("common.save")) }
-                    .buttonStyle(LupeButtonStyle(kind: .accent))
-                    .disabled(isSaving)
+    private var walkButton: some View {
+        Button { save(walk: true) } label: {
+            HStack(spacing: 8) {
+                Glyph(kind: .walk, size: 20)
+                Text(T("form.saveWalk"))
             }
+        }
+        .buttonStyle(LupeButtonStyle(kind: .accent))
+        .disabled(isSaving)
+    }
+
+    /// Ende des neuen Formulars; bei sehr großer Schrift steht hier auch der Hauptknopf.
+    private var newButtons: some View {
+        VStack(spacing: 10) {
+            if typeSize.isAccessibilitySize { walkButton }
+            Button { save(walk: false) } label: { Text(T("form.saveOnly")) }
+                .buttonStyle(QuietButtonStyle())
+                .disabled(isSaving)
         }
     }
 

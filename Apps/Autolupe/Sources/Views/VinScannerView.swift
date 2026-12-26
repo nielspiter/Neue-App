@@ -63,7 +63,7 @@ struct VinScannerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
+                    SheetCloseButton { dismiss() }
                 }
             }
         }

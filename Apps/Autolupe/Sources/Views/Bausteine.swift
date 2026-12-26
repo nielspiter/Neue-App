@@ -206,6 +206,8 @@ struct QuietButtonStyle: ButtonStyle {
 struct FindingRow: View {
     let finding: Finding
     let image: UIImage?
+    /// Auto mit dem Punkt dieses Funds; nur bei sehr großer Schrift, wo kein großes Auto über der Liste steht.
+    var place: ParkedCar?
     let onTap: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -217,7 +219,10 @@ struct FindingRow: View {
             Group {
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 12) {
-                        LensView(image: image, spot: finding.spot, size: 96, isSmall: true, zoom: finding.lensZoom)
+                        HStack(spacing: 20) {
+                            LensView(image: image, spot: finding.spot, size: 96, isSmall: true, zoom: finding.lensZoom)
+                            if let place { place.frame(width: place.height * CarPlace.aspect + 12) }
+                        }
                         words
                     }
                     .padding(.vertical, 16)
@@ -425,6 +430,21 @@ struct SampleTag: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Color.black.opacity(0.62), in: Capsule())
+    }
+}
+
+/// Schließen in der Kopfzeile eines Blatts: überall dasselbe Kreuz, immer links; das Wort wird nur vorgelesen.
+struct SheetCloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Glyph(kind: .close, size: 18)
+                .foregroundStyle(Lupe.fg)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("common.close"))
     }
 }
 

@@ -353,7 +353,6 @@
 "paint.orange" = "Orange";
 "form.paint" = "Lackfarbe";
 "form.paint.hint" = "Ohne Auswahl nimmt Rondaro die Farbe vom ersten Außenfoto.";
-"range.to" = "bis %@";
 "amount.estimated" = "geschätzt";
 "amount.covers" = "Betrag: %@.";
 "clear.one" = "1 Stelle ohne Fund";
@@ -446,3 +445,6 @@
 "profile.sub.show" = "Abo ansehen";
 "profile.ai" = "KI-Auswertung und Datenschutz";
 "profile.contact" = "Kontakt";
+"demo.car.1" = "Weißes Auto";
+"demo.car.2" = "Blaues Auto";
+"demo.car.3" = "Grauer Kombi";

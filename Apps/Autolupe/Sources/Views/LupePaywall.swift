@@ -102,9 +102,9 @@ struct LupePaywall: View {
     @ViewBuilder
     private var page: some View {
         HStack(alignment: .top, spacing: 12) {
+            closeButton
             TitleText(text: T("paywall.headline"))
             Spacer(minLength: 0)
-            closeButton
         }
         .padding(.top, 4)
         ExampleParking().padding(.top, 14)

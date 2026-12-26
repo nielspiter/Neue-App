@@ -68,9 +68,10 @@ struct StationPicture: View {
         let isDark = scheme == .dark
         let colors = CarColors(paint: paint, isDark: isDark)
         let layers = station.guide.layers(form)
+        let line = station.showsPaint ? colors.edge : colors.ink
         Canvas { context, area in
             context.scaleBy(x: area.width / StationDrawing.side, y: area.height / StationDrawing.side)
-            for layer in layers { Self.draw(layer, colors, isDark: isDark, in: context) }
+            for layer in layers { Self.draw(layer, colors, line: line, isDark: isDark, in: context) }
         }
         .frame(width: size, height: size)
         .scaleEffect(x: station.isGuideMirrored ? -1 : 1, y: 1)
@@ -83,8 +84,8 @@ struct StationPicture: View {
         .accessibilityHidden(true)
     }
 
-    private static func draw(_ layer: StationLayer, _ colors: CarColors, isDark: Bool, in context: GraphicsContext) {
-        let fill = color(layer.role, colors, isDark: isDark)
+    private static func draw(_ layer: StationLayer, _ colors: CarColors, line: Color, isDark: Bool, in context: GraphicsContext) {
+        let fill = layer.role == .ink ? line : color(layer.role, colors, isDark: isDark)
         guard layer.style != .line else {
             let style = StrokeStyle(lineWidth: lineWidth(layer.role), lineCap: .round, lineJoin: .round)
             context.stroke(layer.path, with: .color(fill), style: style)
@@ -94,7 +95,7 @@ struct StationPicture: View {
         guard layer.style != .plain else { return }
         let style = StrokeStyle(lineWidth: layer.style == .strong ? 1.7 : 1, lineCap: .round, lineJoin: .round)
         // Im Dunkeln bekäme der Reifen sonst einen hellen Ring.
-        let outline = isDark && layer.role == .tyre ? color(.dark, colors, isDark: true) : colors.ink
+        let outline = isDark && layer.role == .tyre ? color(.dark, colors, isDark: true) : line
         context.stroke(layer.path, with: .color(outline), style: style)
     }
 
@@ -117,7 +118,7 @@ struct StationPicture: View {
         case .shine: return Color.white.opacity(0.5)
         case .lamp, .paper: return colors.lamp
         case .tail: return colors.taillight
-        case .tyre: return colors.tyre
+        case .tyre: return isDark ? LupeHex(0x3A464D).color : colors.tyre
         case .groove: return LupeHex(isDark ? 0x74828A : 0x9AA7AE).color
         case .rim: return LupeHex(isDark ? 0x9DAAB0 : 0xDDE4E7).color
         case .dark: return LupeHex(isDark ? 0x080D0F : 0x2B363D).color
