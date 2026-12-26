@@ -378,7 +378,7 @@ final class LeichtraumTests: XCTestCase {
 
     /// Kleine Fotos werden nicht weiter vergrößert, als sie scharf bleiben.
     func testFocusStaysSharp() {
-        XCTAssertEqual(FocusCrop.nearest(pixels: 1600, width: 400, display: 3), 2, accuracy: 0.001)
+        XCTAssertEqual(FocusCrop.nearest(pixels: 1200, width: 400, display: 3), 2.1, accuracy: 0.001)
         XCTAssertEqual(FocusCrop.nearest(pixels: 4000, width: 400, display: 3), 2.5, accuracy: 0.001)
         XCTAssertEqual(FocusCrop.nearest(pixels: 300, width: 400, display: 3), 1, accuracy: 0.001)
         XCTAssertEqual(ThumbCrop.closest(pixels: 1024, side: 96, display: 3), 0.1875, accuracy: 0.0001)

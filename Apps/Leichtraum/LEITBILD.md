@@ -12,7 +12,7 @@ Die erste Seite teilt dieselbe Ecke an einer Linie: links vorher, rechts nachher
 **Dinge** sind entlang ihrer Kontur aus demselben Foto gelöst und liegen frei auf der Seite: auf „Losgelassen“ (drei je Reihe), bei „Noch offen“ und im
 Ablauf. Beim Entscheiden bleibt das Ding im Foto, alles daneben ist aufgehellt. Findet das iPhone keine saubere Kontur, bleibt es ein scharfer Ausschnitt.
 Je Liste gibt es nur eine Art: Lässt sich ein Ding nicht sauber lösen, sind alle Dinge der Liste Kacheln mit runden Ecken.
-Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens anderthalbfach vergrößert.
+Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens gut zweifach vergrößert.
 
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß, die geschafften stehen als leere Fächer darüber.
 
