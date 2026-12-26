@@ -54,6 +54,15 @@ struct AspektaPlan: Identifiable {
         #endif
     }
 
+    /// Preis, der schon bei der ersten Frage steht. Bildschirmfotos zeigen den Beispielpreis: Im Simulator liefert Apple keinen.
+    @MainActor static func first(_ purchases: Purchases) -> AspektaPlan? {
+        if let plan = all(purchases).first { return plan }
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "shotStage") != nil { return samples(purchases.config).first }
+        #endif
+        return nil
+    }
+
     /// Jahr zuerst; leer, solange Apple keine Preise geliefert hat.
     @MainActor static func all(_ purchases: Purchases) -> [AspektaPlan] {
         if showsSamples { return samples(purchases.config) }

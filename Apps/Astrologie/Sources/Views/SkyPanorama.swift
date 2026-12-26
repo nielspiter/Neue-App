@@ -144,7 +144,7 @@ struct PanoramaLayout {
         var out: [Planet: CGRect] = [:]
         for row in order {
             guard let box = boxes[row.body] else { continue }
-            let p = spot(row), r = Self.radius(row.body)
+            let p = spot(row), r = Self.extent(row.body)
             let side = r + 8 + box.width / 2, stack = r + 4 + box.height / 2
             var offsets: [CGSize] = [CGSize(width: side, height: 0), CGSize(width: -side, height: 0), CGSize(width: 0, height: stack), CGSize(width: 0, height: -stack)]
             if row.body == .moon { offsets.swapAt(0, 2) }
@@ -175,7 +175,7 @@ struct PanoramaLayout {
         let p = spot(row)
         guard abs(label.midX - p.x) > 1, abs(label.midY - p.y) > 1 else { return nil }
         let isRight = label.midX > p.x
-        let edge = Self.radius(row.body) + 1
+        let edge = Self.extent(row.body) + 1
         let from = CGPoint(x: isRight ? p.x + edge : p.x - edge, y: p.y)
         let to = CGPoint(x: isRight ? label.minX - 1 : label.maxX + 1, y: (p.y + label.midY) / 2)
         return (from: from, to: to)

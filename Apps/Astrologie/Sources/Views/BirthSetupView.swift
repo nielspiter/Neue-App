@@ -59,6 +59,11 @@ struct BirthSetupView: View {
     }
 }
 
+/// Platzhalter in Feldern: Das Grau von iOS ist auf der hellen Fläche zu blass.
+enum FormTone {
+    static func prompt(_ text: String) -> Text { Text(text).foregroundColor(Ink.mute) }
+}
+
 /// Formular für Geburtsdaten: eigene Daten und Personen zum Vergleich.
 struct BirthForm: View {
     @Binding var draft: BirthDraft
@@ -71,9 +76,9 @@ struct BirthForm: View {
     var body: some View {
         Form {
             Section {
-                TextField(T("birth.name"), text: $draft.name).textContentType(.givenName)
+                TextField(T("birth.name"), text: $draft.name, prompt: FormTone.prompt(T("birth.name"))).textContentType(.givenName)
             } footer: {
-                Text(T("birth.name.footer"))
+                Text(T("birth.name.footer")).foregroundStyle(Ink.mute)
             }
             // Helle Fläche wie beim Satz im Tagebuch: Ohne sie wirkten Name und Ort wie blasser Text, nicht wie Felder.
             .listRowBackground(Ink.card)
@@ -90,7 +95,7 @@ struct BirthForm: View {
                             .font(InkFont.text(15, weight: .medium))
                             .foregroundStyle(Ink.ink)
                     }
-                    Text(T(draft.timeKnown ? "birth.time.footer" : "birth.time.unknown"))
+                    Text(T(draft.timeKnown ? "birth.time.footer" : "birth.time.unknown")).foregroundStyle(Ink.mute)
                 }
             }
             .listRowBackground(Ink.card)
@@ -202,7 +207,7 @@ struct PlaceSection: View {
                     Button(T("birth.place.change")) { self.place = nil; query = "" }.foregroundStyle(Ink.midnight)
                 }
             } else {
-                TextField(T("birth.place.search"), text: $query)
+                TextField(T("birth.place.search"), text: $query, prompt: FormTone.prompt(T("birth.place.search")))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
@@ -226,9 +231,9 @@ struct PlaceSection: View {
                 }
             }
         } header: {
-            Text(T("birth.place"))
+            Text(T("birth.place")).foregroundStyle(Ink.mute)
         } footer: {
-            Text(footer)
+            Text(footer).foregroundStyle(Ink.mute)
         }
         .listRowBackground(Ink.card)
         // Kurz warten, bis das Tippen aufhört: weniger Anfragen, keine überholten Ergebnisse.

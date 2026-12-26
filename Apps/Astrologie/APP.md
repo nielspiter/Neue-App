@@ -10,7 +10,7 @@ Heute · Horoskop · Tagebuch · Himmel · Profil (normale Leiste ohne Mittelkno
 ## Aufbau-Variante (docs/VARIANTEN.md, Welle 3)
 | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, dann planThenMain (Plan-Seite = Geburtsdaten) | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
+| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, eigene Frageseite `StartQuestionView` (vier kleine Zeichnungen, Preis steht dabei), dann planThenMain (Plan-Seite = Geburtsdaten) | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
 Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥ 8 Punkte.
 
 ## Gestaltung: „Der Winkel“ (25.12.2026)
@@ -18,7 +18,7 @@ Leitidee: Zwischen dem Himmel von heute und der eigenen Geburt liegt ein Winkel,
 Hälfte liegt darunter, Orange gehört allein der Geburt (`Style.swift`). Fünf Zeichnungen, alle aus der eigenen Rechnung:
 - `AngleDome`: Kuppel auf „Heute“ und in „So gerechnet“, gestellt wie am Himmel des Orts; steht etwas unter dem Horizont, wird sie zur ganzen Scheibe.
   Sie misst im Tierkreis, nicht als Höhe am Himmel; das steht in „So gerechnet“.
-- `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen, die übrigen treten zurück; darunter groß beide Mittelwerte.
+- `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen, die übrigen treten zurück; darüber groß beide Mittelwerte, die Scheibe ist der Beleg.
 - `SkyPanorama`: der Himmel über dem Horizont in Grad, Farben nach dem echten Sonnenstand (`SkyTone`), helle Sterne an ihrer Stelle (`BrightStars`). Planeten mit
   Lichthof sind mit bloßem Auge zu sehen (`Sight`, vorsichtig nach Höhe, Tageslicht, Helligkeit), im Ring nicht.
 - `BirthWheel`: der Himmel im Augenblick der Geburt. Alle Planeten beim Namen, außen um die Scheibe mit kurzen Linien (`WheelNames`, Winkel bleiben echt), darunter die Deutung; Zeichen erst mit „Alle zehn Planeten“.
@@ -57,7 +57,7 @@ alle Planeten ≤ 0,006°, Pluto ≤ 0,017°, Mond ≤ 0,003°, Aszendent und H�
 
 ## Tagessatz
 `Model/DailyText.swift`: Jeder Winkel des Mondes zum eigenen Horoskop zählt an dem Kalendertag, an dem er genau wird. Einer der drei gewichtigsten trägt den
-Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige). Der Satz unter der Kuppel nennt diesen Winkel, die Zeile darunter Fachbegriff und Uhrzeit. Ohne Mond-Winkel (4 % der Tage)
+Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige). Die Zeile unter der Kuppel verbindet Winkel und Rat („Mond günstig zu Saturn: gut für Ausdauer“, `TransitText.bridge`: fest nach Winkel und Geburtsstelle, kein Versprechen). Antippen öffnet „So gerechnet“ mit Fachbegriff, Uhrzeit und allen Tipps. Ohne Mond-Winkel (4 % der Tage)
 trägt Sonne, Merkur, Venus oder Mars den Satz („in diesen Tagen“). Gemessen an 200 Horoskopen über 90 Tage: 4,0 % Wiederholungen in 30 Tagen, im Mittel
 59 verschiedene Sätze in 90 Tagen, 0 Widersprüche zwischen Grund, Satz und Tipps. Sätze sind Anregungen, keine Vorhersagen. `clashes` hängt am Wortlaut:
 Wer einen Satz ändert, prüft dort mit.

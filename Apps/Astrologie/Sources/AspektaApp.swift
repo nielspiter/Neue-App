@@ -30,6 +30,16 @@ struct AspektaApp: App {
             Group {
                 if WelcomeView.isShown(stage: stage, isDone: isWelcomed) {
                     WelcomeView { withAnimation(.easeInOut) { isWelcomed = true } }.transition(.opacity)
+                } else if stage == 0 {
+                    // Eigene Seite statt der Kern-Liste: vier kleine Zeichnungen aus der App.
+                    StartQuestionView { answer in
+                        StartPage.save(answer: answer)
+                        var answers = OnboardingStore.load()
+                        answers["use"] = answer
+                        OnboardingStore.save(answers)
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
+                    .transition(.opacity)
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

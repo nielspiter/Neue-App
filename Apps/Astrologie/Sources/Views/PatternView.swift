@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Himmel und Stimmung“ (Plus): der Fund als Satz, die gezählten Tage einzeln auf der Mondscheibe, die Zahlen und wie sicher sie sind.
+/// „Himmel und Stimmung“ (Plus): der Fund als Satz und in zwei Zahlen, die gezählten Tage einzeln auf der Mondscheibe und wie sicher sie sind.
 /// „Kein Zusammenhang“ ist ein gleichwertiges Ergebnis.
 struct PatternView: View {
     let report: PatternReport?
@@ -25,6 +25,7 @@ struct PatternView: View {
             .padding(.bottom, 24)
         }
         .clearsTabBar()
+        .fadesIntoTabBar()
         .background(Ink.sheet.ignoresSafeArea())
         // Derselbe Zurück-Knopf wie bei einem Tag und im Vergleich.
         .navigationBarTitleDisplayMode(.inline)
@@ -38,18 +39,20 @@ struct PatternView: View {
         let natal = parts?.natal ?? .sun
         return VStack(alignment: .leading, spacing: 0) {
             Headline(text: PatternText.headline(finding)).padding(.horizontal, Ink.gutter).padding(.top, 14)
+            // Zuerst das Ergebnis in zwei Zahlen, darunter die einzelnen Tage als Beleg.
+            VStack(alignment: .leading, spacing: 2) {
+                versus(finding)
+                Text(PatternText.moods(finding)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Ink.gutter)
+            .padding(.top, 8)
             MonthDisc(dots: Self.dots(report, finding: finding, birth: birth), natal: natal, kind: parts?.kind, radius: 156, spoken: PatternText.white(finding))
                 .padding(.top, 12)
-            versus(finding)
+            Text(PatternText.checked(report)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Ink.gutter)
-                .padding(.top, 8)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(PatternText.moods(finding)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                Text(PatternText.checked(report)).font(InkFont.small()).foregroundStyle(Ink.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, Ink.gutter)
-            .padding(.top, 2)
+                .padding(.top, 10)
             others(report)
             Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -58,7 +61,7 @@ struct PatternView: View {
         }
     }
 
-    /// „1,5 gegen 3,8“ groß direkt unter der Scheibe; der Satz darunter sagt, was die Zahlen heißen.
+    /// „1,5 gegen 3,8“ groß direkt unter der Überschrift; der Satz darunter sagt, was die Zahlen heißen.
     private func versus(_ finding: PatternReport.Finding) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(finding.moodWith.oneDecimal).font(InkFont.title(36)).foregroundStyle(Ink.ink)

@@ -108,15 +108,17 @@ struct SkyScreen: View {
                     tone.gradient
                 }
             }
+            // Luft zwischen Bild und erster Zeile; dafür rückt der Knopf näher an die letzte.
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body], look: look) }
                 if !below.isEmpty {
                     belowToggle(below.count)
                     if showsBelow { ForEach(below) { row($0, sight: nil, look: look) } }
                 }
-                InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 12)
-                facts(place, now: now, showsStars: !stars.isEmpty).padding(.top, 28)
+                InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 4)
+                facts(place, now: now, showsStars: !stars.isEmpty).padding(.top, 26)
             }
+            .padding(.top, 10)
             .padding(.horizontal, Ink.gutter)
             .padding(.bottom, 24)
         }

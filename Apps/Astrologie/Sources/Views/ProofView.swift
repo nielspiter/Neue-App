@@ -30,12 +30,15 @@ struct TransitProof {
 struct ProofItem: Identifiable {
     let id = UUID()
     let proof: TransitProof
+    /// Alle Tipps des Tages, wenn der Winkel sein Thema trägt.
+    var tips: DailyReading?
 }
 
 /// „So gerechnet“: der eigene Nutzen von Aspekta in einem Blatt. Jede Aussage lässt sich mit einer Planeten-Tabelle und am echten Himmel
 /// nachprüfen, und die App sagt, wo die Rechnung aufhört und die Deutung beginnt.
 struct ProofView: View {
     let proof: TransitProof
+    let tips: DailyReading?
     let birth: BirthData?
     let place: SkyPlace?
     let onSky: () -> Void
@@ -62,9 +65,6 @@ struct ProofView: View {
                     if let place, let birth {
                         AngleDome(scene: AngleScene(proof: proof, place: place), year: DateText.year(birth), showsSigns: true)
                             .padding(.horizontal, -Ink.gutter)
-                        // Unten steht die Höhe am Himmel, eine andere Zahl als der Winkel im Bild.
-                        Text(T("proof.picture")).font(InkFont.small()).foregroundStyle(Ink.mute)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         row(T("proof.sky", TransitText.body(hit.transiting), momentText), TransitProof.place(proof.sky))
@@ -73,13 +73,10 @@ struct ProofView: View {
                     }
                     Text(rule).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !timeKnown {
-                        Text(T("proof.notime")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                     if let place { live(place) }
+                    if let tips { DayTips(reading: tips, limit: 3) }
                     Hairline()
-                    Text(T("proof.limit")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                    Text(limits).font(InkFont.text(15)).foregroundStyle(Ink.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(Ink.gutter)
@@ -93,6 +90,9 @@ struct ProofView: View {
         }
         .dynamicTypeSize(...InkFont.largest)
     }
+
+    /// Alles Kleingedruckte an einer Stelle: wie genau die Rechnung ist, was das Bild misst und wo die Deutung beginnt.
+    private var limits: String { timeKnown ? T("proof.limit") : T("proof.notime") + " " + T("proof.limit") }
 
     /// Ohne Geburtszeit wäre die Uhrzeit des Mond-Winkels auf Minuten genau vorgetäuscht.
     private var momentText: String {

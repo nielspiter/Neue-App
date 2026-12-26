@@ -153,15 +153,19 @@ struct AspektaPaywall: View {
 
     @ViewBuilder private func charge(_ plan: AspektaPlan?) -> some View {
         if let plan {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(plan.charge())
-                if let day = plan.reminderDay { Text(T("pay.reminder", day)) }
-                if AspektaPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")) }
-            }
-            .font(InkFont.small()).foregroundStyle(Ink.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(chargeText(plan))
+                .font(InkFont.small()).foregroundStyle(Ink.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// Alles zur Abbuchung in einem Absatz: ab wann, wie viel, bis wann kündbar, dazu die Erinnerung.
+    private func chargeText(_ plan: AspektaPlan) -> String {
+        var parts = [plan.charge()]
+        if let day = plan.reminderDay { parts.append(T("pay.reminder", day)) }
+        if AspektaPlan.showsSamples { parts.append(CoreText.current("paywall.fine.sample")) }
+        return parts.joined(separator: " ")
     }
 
     private func buyButton(_ plan: AspektaPlan?) -> some View {

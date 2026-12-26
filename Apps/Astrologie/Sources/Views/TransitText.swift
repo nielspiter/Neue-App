@@ -44,6 +44,19 @@ enum TransitText {
         return chart.uncertainSigns[body].map(signs) ?? degree(p.longitude)
     }
 
+    /// Winkel und Rat in Alltagsworten: „Mond günstig zu Saturn“ und „gut für Ausdauer“. Fest nach Winkel und Geburtsstelle, eine Anregung
+    /// und keine Vorhersage. Günstig zählt wie bei den Tipps: alles außer Quadrat und Opposition.
+    static func bridge(_ hit: TransitHit) -> (angle: String, advice: String) {
+        let other: String
+        switch hit.natal {
+        case .sun, .moon: other = T("bridge.\(hit.natal.rawValue)")
+        case hit.transiting: other = T("bridge.born", body(hit.natal))
+        default: other = body(hit.natal)
+        }
+        let tone = hit.kind.isTense ? "tense" : "good"
+        return (angle: T("bridge.\(hit.kind)", body(hit.transiting), other), advice: T("advice.\(tone).\(hit.natal.rawValue)"))
+    }
+
     /// Der Grund für den Tagessatz: genau der Winkel, aus dem er kommt, und wofür die Geburtsstelle steht.
     static func because(_ reading: DailyReading) -> String {
         guard let lead = reading.lead else { return T("today.because.none") }

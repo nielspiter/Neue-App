@@ -200,6 +200,40 @@ final class ZeichnungsTests: XCTestCase {
         XCTAssertGreaterThan(drawn, 20)
     }
 
+    /// Mit Tierkreiszeichen am Rand bleibt zwischen Zeichen und Himmelskörper Luft; der Winkel bleibt der gerechnete.
+    func testSignsStayClearOfTheMoon() throws {
+        let natal = NatalChart(birth: .demo).reliable
+        for day in 0..<60 {
+            let reading = DailyReading(natal: natal, date: evening.addingTimeInterval(Double(day) * 86_400))
+            guard let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) else { continue }
+            let layout = DomeLayout(scene: AngleScene(proof: proof, place: vienna), width: 393, big: false, showsSigns: true)
+            func direction(_ p: CGPoint) -> Double { Double(atan2(layout.center.y - p.y, p.x - layout.center.x)) * 180 / .pi }
+            XCTAssertEqual(Aspects.separation(direction(layout.skyPoint), direction(layout.birthPoint)), proof.angle, accuracy: 0.01)
+            for item in layout.signs {
+                let gap = hypot(item.point.x - layout.skyPoint.x, item.point.y - layout.skyPoint.y) - layout.bodyRadius - 7
+                XCTAssertGreaterThanOrEqual(gap, 6.9, "Tag \(day)")
+            }
+        }
+    }
+
+    /// Der Satz unter dem Bogen verbindet Winkel und Rat, in jeder Sprache, für jeden Winkel und jede Geburtsstelle.
+    func testBridgeExistsInEveryLanguage() {
+        inEveryLanguage { language in
+            for kind in AspectKind.allCases {
+                for natal in DailyReading.bodies {
+                    for transiting in [Planet.moon, natal] {
+                        let hit = TransitHit(transiting: transiting, natal: natal, kind: kind, exactness: 0, weight: 1)
+                        let parts = TransitText.bridge(hit)
+                        for text in [parts.angle, parts.advice] {
+                            XCTAssertFalse(text.contains("%") || text.contains("bridge.") || text.contains("advice."), "\(language): \(text)")
+                        }
+                        XCTAssertTrue(parts.angle.hasPrefix(TransitText.body(transiting)), "\(language): \(parts.angle)")
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: Gezählte Tage
 
     func testEveryCountedDayIsVisibleOnItsOwn() {

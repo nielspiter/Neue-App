@@ -14,7 +14,6 @@ struct TodayView: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var openHint: String?
     @State private var showAllHints = false
     @State private var showTransits = UserDefaults.standard.bool(forKey: "shotTransits")
     @State private var proof: ProofItem?
@@ -54,29 +53,19 @@ struct TodayView: View {
             .defaultScrollAnchor(ShotArgs.anchor)
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
-            .overlay(alignment: .bottom) { fade }
+            .fadesIntoTabBar()
         }
         .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
         .sheet(item: $proof) { item in
-            ProofView(proof: item.proof, birth: birth, place: SkyPlace.current(birth: birth),
+            ProofView(proof: item.proof, tips: item.tips, birth: birth, place: SkyPlace.current(birth: birth),
                       onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
         }
         .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
     }
 
-    /// Über der Menüleiste läuft der Inhalt weich aus: Ihr Strich liegt nie auf einem angeschnittenen Foto.
-    private var fade: some View {
-        VStack(spacing: 0) {
-            LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom).frame(height: 24)
-            // Bis unter die Leiste: Der sichere Bereich endet höher als ihr Strich, dazwischen schaute der Text wieder hervor.
-            Ink.sheet.frame(height: 4).background(Ink.sheet, ignoresSafeAreaEdges: .bottom)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date) {
-        proof = TransitProof(hit: hit, natal: natal, reference: reference).map(ProofItem.init(proof:))
+    private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date, tips: DailyReading? = nil) {
+        guard let found = TransitProof(hit: hit, natal: natal, reference: reference) else { return }
+        proof = ProofItem(proof: found, tips: tips)
     }
 
     /// Nur für Bildschirmfotos (`-shotProof YES`).
@@ -84,7 +73,7 @@ struct TodayView: View {
         guard UserDefaults.standard.bool(forKey: "shotProof"), proof == nil, let birth else { return }
         let natal = NatalChart(birth: birth).reliable
         let reading = DailyReading(natal: natal, date: SkyClock.now)
-        if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference) }
+        if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference, tips: reading) }
     }
 
     @ViewBuilder private func day(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date) -> some View {
@@ -100,16 +89,14 @@ struct TodayView: View {
                 .padding(.top, big ? 10 : 18)
         }
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                reason(reading, natal: natal)
-                if !big { moreTips }
-            }
+            reason(reading, natal: natal)
             // Große Schrift: Der Hauptknopf steht vor Rechnung und Tipps, damit er im ersten Bild liegt.
             if big {
                 entryButtons.padding(.top, 8)
                 proofRow(reading, natal: natal).padding(.top, 20)
             }
-            hints(reading).padding(.top, big ? 8 : 0)
+            DayTips(reading: reading, limit: showAllHints ? 3 : 1).padding(.top, big ? 8 : 0)
+            if big, reading.lead == nil { moreTips }
             if !big { entryButtons.padding(.top, 6) }
             DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
             transits(reading, natal: natal).padding(.top, 16)
@@ -122,40 +109,38 @@ struct TodayView: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    // MARK: Das Thema, führt zur Rechnung
+    // MARK: Das Thema, führt zu Rechnung und Tipps
 
-    /// Nur das Thema im Alltagswort. Welcher Winkel dahintersteht und wann er genau wird, steht in „So gerechnet“.
-    private func reasonText(_ reading: DailyReading) -> String {
-        guard let lead = reading.lead else { return TransitText.because(reading) }
-        return T("today.topic", T("topic.\(lead.natal.rawValue)"))
-    }
-
-    private func reason(_ reading: DailyReading, natal: [Planet: EclipticPosition]) -> some View {
-        Button {
-            if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference) }
-        } label: {
-            HStack(spacing: 8) {
-                Text(reasonText(reading))
-                    .font(InkFont.text(17, weight: reading.lead == nil ? .regular : .semibold)).foregroundStyle(Ink.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if reading.lead != nil, !big { RowArrow() }
-                Spacer(minLength: 0)
+    /// Ein Satz verbindet Winkel und Rat; Antippen öffnet die Seite zum Thema. An ruhigen Tagen gibt es keinen Winkel, dann steht hier das.
+    @ViewBuilder private func reason(_ reading: DailyReading, natal: [Planet: EclipticPosition]) -> some View {
+        if let lead = reading.lead {
+            Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
+                HStack(spacing: 8) {
+                    BridgeLine(hit: lead)
+                    if !big { RowArrow() }
+                }
+                .padding(.vertical, big ? 12 : 3)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.vertical, 12)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("proof.open"))
+        } else {
+            HStack(spacing: 12) {
+                Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !big { moreTips }
+            }
+            .padding(.vertical, big ? 12 : 0)
         }
-        .buttonStyle(.plain)
-        .disabled(reading.lead == nil)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(reading.lead == nil ? "" : T("proof.open"))
     }
 
     /// Große Schrift: eigene Zeile zur Rechnung.
     @ViewBuilder private func proofRow(_ reading: DailyReading, natal: [Planet: EclipticPosition]) -> some View {
         if let lead = reading.lead {
-            Button { show(lead, natal: natal, reference: reading.reference) } label: {
+            Button { show(lead, natal: natal, reference: reading.reference, tips: reading) } label: {
                 VStack(spacing: 0) {
                     Hairline()
                     HStack {
@@ -188,18 +173,7 @@ struct TodayView: View {
         }
     }
 
-    // MARK: Tun und Lassen
-
-    private func hints(_ reading: DailyReading) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            hintRow(title: T("today.do"), hints: reading.dos)
-            if !big { Hairline() }
-            hintRow(title: T("today.dont"), hints: reading.donts)
-            // Sonst steht der Knopf rechts in der Themenzeile.
-            if big { moreTips }
-        }
-    }
-
+    /// Nur an ruhigen Tagen ohne eigenes Thema; sonst stehen alle Tipps auf der Seite zum Thema.
     private var moreTips: some View {
         Button {
             withAnimation(ease) { showAllHints.toggle() }
@@ -210,43 +184,6 @@ struct TodayView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private func hintRow(title: String, hints: [DailyHint]) -> some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            Text(title).font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: big ? nil : min(150, 98 * InkFont.scaled(15) / 15), alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(hints.prefix(showAllHints ? 3 : 1)) { hint in hintLine(hint) }
-            }
-        }
-        .padding(.vertical, 6)
-    }
-
-    /// Ein Tipp; Antippen zeigt, aus welchem Winkel er kommt.
-    private func hintLine(_ hint: DailyHint) -> some View {
-        Button {
-            withAnimation(ease) { openHint = openHint == hint.key ? nil : hint.key }
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T(hint.key)).font(InkFont.text(big ? 17 : 15)).foregroundStyle(Ink.ink)
-                if openHint == hint.key {
-                    Text(hint.hit.map { TransitText.plain($0) + " " + TransitText.term($0.kind) + "." } ?? T("why.generic"))
-                        .font(InkFont.small()).foregroundStyle(Ink.mute)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Kurze Tipps stehen eng untereinander: Die Tippfläche reicht über die Zeile hinaus.
-            .contentShape(Rectangle().inset(by: -4))
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("today.why.hint"))
     }
 
     // MARK: Teilen
@@ -325,6 +262,95 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("proof.open"))
+    }
+}
+
+/// „Mond günstig zu Saturn: gut für Ausdauer“. Bei großer Schrift bricht der Satz um; sonst steht er in einer Zeile oder, wenn er zu lang
+/// ist, in zwei kleineren: erst der Winkel, dann der Rat. So bleibt die Zeile immer gleich hoch.
+struct BridgeLine: View {
+    let hit: TransitHit
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let parts = TransitText.bridge(hit)
+        let whole = T("bridge.fmt", parts.angle, parts.advice)
+        Group {
+            if typeSize.isAccessibilitySize {
+                Text(whole).font(InkFont.text(17, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    Text(whole).font(InkFont.text(17, weight: .semibold)).lineLimit(1)
+                    Text(whole).font(InkFont.text(16, weight: .semibold)).lineLimit(1)
+                    twoLines(parts.angle, parts.advice.firstUpper)
+                }
+            }
+        }
+        .foregroundStyle(Ink.ink)
+        .multilineTextAlignment(.leading)
+    }
+
+    private func twoLines(_ angle: String, _ advice: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(angle).font(InkFont.text(15))
+            Text(advice).font(InkFont.text(15, weight: .semibold))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// „Eher tun“ und „Eher lassen“: auf „Heute“ je ein Tipp, auf der Seite zum Thema alle drei.
+struct DayTips: View {
+    let reading: DailyReading
+    let limit: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var openHint: String?
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            hintRow(title: T("today.do"), hints: reading.dos)
+            if !big { Hairline() }
+            hintRow(title: T("today.dont"), hints: reading.donts)
+        }
+    }
+
+    private func hintRow(title: String, hints: [DailyHint]) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(title).font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: big ? nil : min(150, 98 * InkFont.scaled(15) / 15), alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(hints.prefix(limit)) { hint in hintLine(hint) }
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// Ein Tipp; Antippen zeigt, aus welchem Winkel er kommt.
+    private func hintLine(_ hint: DailyHint) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { openHint = openHint == hint.key ? nil : hint.key }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T(hint.key)).font(InkFont.text(big ? 17 : 15)).foregroundStyle(Ink.ink)
+                if openHint == hint.key {
+                    Text(hint.hit.map { TransitText.plain($0) + " " + TransitText.term($0.kind) + "." } ?? T("why.generic"))
+                        .font(InkFont.small()).foregroundStyle(Ink.mute)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Kurze Tipps stehen eng untereinander: Die Tippfläche reicht über die Zeile hinaus.
+            .contentShape(Rectangle().inset(by: -4))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("today.why.hint"))
     }
 }
 

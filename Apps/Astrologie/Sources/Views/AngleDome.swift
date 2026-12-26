@@ -54,7 +54,8 @@ struct DomeLayout {
         return big ? 393 / 162 : 393 / 194
     }
 
-    init(scene: AngleScene, width: CGFloat, big: Bool) {
+    /// `showsSigns`: Am Rand stehen Tierkreiszeichen; dann rückt der Himmelskörper so weit nach innen, dass Luft bleibt.
+    init(scene: AngleScene, width: CGFloat, big: Bool, showsSigns: Bool = false) {
         self.scene = scene
         whole = scene.needsWholeDisc
         scale = width / 393
@@ -63,7 +64,11 @@ struct DomeLayout {
         radius = r * scale
         center = CGPoint(x: width / 2, y: whole ? size.height / 2 : (r + 2) * scale)
         moonRadius = (whole || big ? 28 : 33) * scale
-        skyPoint = Self.point(center, radius * 0.692, scene.skyTurn)
+        let own: CGFloat = scene.transiting == .moon ? moonRadius : 9 * scale
+        // Zeichen auf 0,934 des Halbmessers, 14 pt groß, dazu 7 pt Luft.
+        let inside: CGFloat = radius * 0.934 - 14 * scale - own
+        let distance: CGFloat = showsSigns ? min(radius * 0.692, inside) : radius * 0.692
+        skyPoint = Self.point(center, distance, scene.skyTurn)
         // Stehen beide fast an derselben Stelle, rückt der Geburtspunkt nach innen auf dieselbe Linie.
         birthPoint = Self.point(center, radius * (scene.angle < 24 ? 0.36 : 0.714), scene.birthTurn)
     }
@@ -175,7 +180,7 @@ struct AngleDome: View {
     var body: some View {
         VStack(spacing: 6) {
             GeometryReader { geo in
-                let layout = DomeLayout(scene: scene, width: geo.size.width, big: big)
+                let layout = DomeLayout(scene: scene, width: geo.size.width, big: big, showsSigns: showsSigns && !big)
                 Canvas { context, _ in draw(context, layout) }
                     .contentShape(Rectangle())
                     .gesture(SpatialTapGesture().onEnded { tap in pick(tap.location, layout) })

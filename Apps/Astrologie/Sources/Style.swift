@@ -147,6 +147,36 @@ extension View {
     func clearsTabBar() -> some View { modifier(ClearsTabBar()) }
 }
 
+/// Über der Menüleiste läuft der Inhalt weich aus: Ihr Strich liegt nie auf angeschnittener Schrift oder einem halben Foto.
+private struct FadesIntoTabBar: ViewModifier {
+    /// Wie bei `ClearsTabBar`: In einem `NavigationStack` endet die Seite erst hinter der Leiste, dann reicht die ruhige Fläche bis über sie.
+    @State private var solid: CGFloat = 4
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onChange(of: geo.safeAreaInsets.bottom, initial: true) { _, inset in solid = inset < 60 ? 56 : 4 }
+                }
+            }
+            .overlay(alignment: .bottom) { fade }
+    }
+
+    private var fade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom).frame(height: 24)
+            // Bis unter die Leiste: Der sichere Bereich endet höher als ihr Strich, dazwischen schaute der Text wieder hervor.
+            Ink.sheet.frame(height: solid).background(Ink.sheet, ignoresSafeAreaEdges: .bottom)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    func fadesIntoTabBar() -> some View { modifier(FadesIntoTabBar()) }
+}
+
 /// Kleine Überschrift über einem Feld.
 struct InkLabel: View {
     let text: String

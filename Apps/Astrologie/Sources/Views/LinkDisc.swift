@@ -208,13 +208,21 @@ struct LinkDisc: View {
         for ring in [layout.inner, layout.outer] {
             context.stroke(circle(layout.center, ring), with: .color(Ink.skyMute.opacity(0.3)), lineWidth: 1)
         }
+        // Unter den Namen setzen die Ringe aus.
+        let words = nameWords(context, layout)
+        let names = layout.names(words.map { $0.measure(in: CGSize(width: 400, height: 60)) })
+        for rect in names {
+            let tag = rect.insetBy(dx: -3, dy: 0)
+            context.fill(Path(roundedRect: tag, cornerRadius: tag.height / 2), with: .color(Ink.sky))
+        }
         // Die gewählte Verbindung zuletzt, sie liegt oben.
         let order = layout.lines.indices.filter { $0 != selected } + layout.lines.indices.filter { $0 == selected }
         for i in order { drawLine(layout.lines[i], isOn: i == selected, context) }
         for spot in layout.spots where !isOn(spot) { drawDot(spot, isOn: false, context, s) }
         for spot in layout.spots where isOn(spot) { drawDot(spot, isOn: true, context, s) }
         for i in order { drawMark(layout.lines[i].mark, number: i + 1, isOn: i == selected, context) }
-        drawWords(context, layout)
+        for (word, rect) in zip(words, names) { context.draw(word, at: CGPoint(x: rect.midX, y: rect.midY)) }
+        drawOwners(context, layout, names: names)
     }
 
     private func drawLine(_ line: LinkLayout.Line, isOn: Bool, _ context: GraphicsContext) {
@@ -241,8 +249,8 @@ struct LinkDisc: View {
         context.draw(Text("\(number)").font(.system(size: 14, weight: .semibold)).foregroundColor(color), at: p)
     }
 
-    /// Namen an den Punkten, dazu auf den Ringen „du“ und der Name der anderen Person.
-    private func drawWords(_ context: GraphicsContext, _ layout: LinkLayout) {
+    /// Namen an den Punkten.
+    private func nameWords(_ context: GraphicsContext, _ layout: LinkLayout) -> [GraphicsContext.ResolvedText] {
         var words: [GraphicsContext.ResolvedText] = []
         for spot in layout.spots {
             let strong = isOn(spot)
@@ -250,8 +258,11 @@ struct LinkDisc: View {
             words.append(FitText.line(TransitText.body(spot.body), in: context, size: 14, weight: strong ? .semibold : .regular,
                                       width: layout.radius * 0.6, color: color))
         }
-        let names = layout.names(words.map { $0.measure(in: CGSize(width: 400, height: 60)) })
-        for (word, rect) in zip(words, names) { context.draw(word, at: CGPoint(x: rect.midX, y: rect.midY)) }
+        return words
+    }
+
+    /// Auf den Ringen „du“ und der Name der anderen Person.
+    private func drawOwners(_ context: GraphicsContext, _ layout: LinkLayout, names: [CGRect]) {
         let mark = layout.freeSpot(ring: layout.inner, avoiding: names)
         let box = drawWord(T("compare.you"), at: mark, color: Self.you, context, layout)
         _ = drawWord(name, at: layout.freeSpot(ring: layout.outer, avoiding: names + [box]), color: Ink.onSky, context, layout)
