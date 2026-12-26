@@ -98,7 +98,10 @@ struct HomeView: View {
                     Color.earth.frame(height: 28)
                 }
                 .background(Color.burrowSky)
+                .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -399) }
             }
+            // Ist der Inhalt kürzer als der Platz, geht darunter die Erde weiter, nicht der Himmel.
+            .background(Color.earth)
             .scrollIndicators(.hidden)
             EarthFooter(spacing: 8) { buttons }
         }

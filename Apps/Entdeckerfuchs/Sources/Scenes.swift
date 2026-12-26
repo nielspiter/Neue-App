@@ -268,6 +268,8 @@ struct BurrowPage<Header: View, Content: View>: View {
         VStack(spacing: 0) {
             header
                 .frame(maxWidth: .infinity)
+                // Bei sehr großer Schrift reicht der Kopf über die Mitte: Auch dort bleibt er Himmel, ohne blauen Streifen über der Wiese.
+                .background(Color.burrowSky)
                 .zIndex(1)
             ZStack(alignment: .top) {
                 ScrollViewReader { proxy in
