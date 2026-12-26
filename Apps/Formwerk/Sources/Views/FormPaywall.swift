@@ -94,7 +94,7 @@ struct FormPaywall: View {
         }
         // Auch unter dem festen Knopf deckend: Sonst läuft der Text darunter wieder hervor.
         .overlay(alignment: .bottom) {
-            if isLarge { Color.clear.frame(height: 1).background(Ink.ground, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false) }
+            if isLarge { Ink.ground.frame(height: 6).background(Ink.ground, ignoresSafeAreaEdges: .bottom).allowsHitTesting(false) }
         }
         .coversStatusBar()
         .background(Ink.ground.ignoresSafeArea())

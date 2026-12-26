@@ -494,8 +494,8 @@ struct HistoryLines {
     }
 }
 
-/// Alle Aufnahmen hintereinander über die volle Breite: die älteste hinten, die neueste vorn, die gewählte kräftig mit ihrem Spalt zum Start.
-/// Gestaffelt wird nur senkrecht und nur bei den Schultern: So bleibt die gemessene Breite in jeder Linie richtig.
+/// Alle Aufnahmen genau übereinander über die volle Breite: die älteste hinten, die neueste vorn, die gewählte kräftig mit ihrem Spalt zum Start.
+/// Nichts ist versetzt: Gestaffelte Linien sähen aus wie hängende Schultern.
 struct HistoryFigure: View {
     let lines: [HistoryLines.Line]
     /// Nummer der gewählten Aufnahme in `lines`.
@@ -507,19 +507,18 @@ struct HistoryFigure: View {
 
     var body: some View {
         let shown = Self.shown(lines, selected: selected)
-        let step: CGFloat = part == .shoulders ? min(16, 48 / CGFloat(max(shown.count - 1, 1))) : 0
         return GeometryReader { geo in
             ZStack {
-                ForEach(Array(shown.enumerated()), id: \.element) { row, index in
-                    if let story = lines[index].story { layer(story, isSelected: index == selected, place: place(geo.size.width, down: CGFloat(row) * step)) }
+                ForEach(shown, id: \.self) { index in
+                    if let story = lines[index].story { layer(story, isSelected: index == selected, place: place(geo.size.width)) }
                 }
-                if let row = shown.firstIndex(of: selected), let story = lines[selected].story {
-                    GapFigure(first: story.first, newest: story.newest, sides: sides(story), place: place(geo.size.width, down: CGFloat(row) * step),
+                if shown.contains(selected), let story = lines[selected].story {
+                    GapFigure(first: story.first, newest: story.newest, sides: sides(story), place: place(geo.size.width),
                               lineWidth: 3, oldWidth: 1.4, fillsBody: false)
                 }
             }
         }
-        .frame(height: Self.baseHeight + CGFloat(max(shown.count - 1, 0)) * step)
+        .frame(height: Self.baseHeight)
         .fadesOut(top: 20, bottom: 60)
     }
 
@@ -547,10 +546,10 @@ struct HistoryFigure: View {
     }
 
     /// So groß, dass die Schultern von Rand zu Rand reichen.
-    private func place(_ width: CGFloat, down: CGFloat) -> FigurePlace {
+    private func place(_ width: CGFloat) -> FigurePlace {
         let height: CGFloat = min(width, 440) / 0.31
         let top: CGFloat = part == .shoulders ? 0.118 : 0.27
-        return FigurePlace(height: height, axisX: width / 2, crownY: down - top * height)
+        return FigurePlace(height: height, axisX: width / 2, crownY: -top * height)
     }
 }
 
