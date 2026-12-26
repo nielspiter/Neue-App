@@ -2981,5 +2981,18 @@
   "name": "lucevia-licht-vertrauen",
   "prompt": "Unretouched documentary film photograph, one of a quiet series shot by the same photographer with the same 50 mm lens, natural fine grain, true and restrained colours: cool deep blue shadows with one small area of soft pale gold light, nothing glowing, no lens flare, no sun star, no rays, no fantasy, no 3D render. The scene sits entirely in the lower 45 percent of the picture; the upper half is plain, very dark, smooth deep blue without any detail (about #0A1C4A, darker towards the top) so that white text can stand on it. Calm, ordinary, a little imperfect. No people, no hands, no text, no cross, no church, no book, no candle. Trust: a small wooden footbridge crossing a calm mountain stream at dawn low in the picture, seen from its beginning, the far bank touched by pale gold light, the near side in blue shade. Dark blue sky and dark hillside fill the upper half.",
   "size": "1024x1536"
+ },
+ {
+  "name": "valtago-karte-spieler",
+  "prompt": "Real unretouched 35 mm sports photograph from a football (soccer) match in the late 1990s, used as the picture of a collectible player card. An entirely invented male footballer in his mid twenties, resembling no real person: natural, slightly asymmetrical face with visible pores, light stubble, damp short dark-blond curly hair, freckles, concentrated look past the camera. He runs towards the right with the ball at his feet, whole upper body and thighs visible down to just below the knees, face in the upper third, clearly lit and sharp, large in the frame. Plain slightly loose bright red cotton-like shirt with a simple white collar, plain white shorts, no number, no crest, no sponsor, no manufacturer mark, no writing anywhere. Behind him strongly blurred green pitch and dark blurred stand in late afternoon sunlight, some empty air above the head. Natural colour film, fine grain, slight motion blur in the hands only, both hands anatomically correct. No text, no logo, no frame, no border, no illustration, no 3D render, no beauty retouching.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "valtago-muenze-alt",
+  "prompt": "Real macro photograph of exactly this struck coin, straight from above, same outline, same design, same size and position in the picture on pure white, same text: large 5, MARK, 1975 D, laurel branches left and right, ring of small beads. The only change is that it is now a real circulated silver coin instead of a computer relief: the numerals and letters are struck metal, not flat smooth shapes: softly rounded raised edges, worn bright high points, tiny nicks, hairline scratches and contact marks running across the letters and the field, dark grey toning in the recesses around letters, leaves and beads, slightly uneven strike. Soft daylight from the upper left, neutral cool silver grey, no yellow. No other text, no additional symbols, no shadow on the background.",
+  "size": "1024x1024",
+  "images": [
+   "quelle/valtago-muenze-vorlage.png"
+  ]
  }
 ]
