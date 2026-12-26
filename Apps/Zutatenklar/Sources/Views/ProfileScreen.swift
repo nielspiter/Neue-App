@@ -147,7 +147,7 @@ struct ProfileScreen: View {
         if let all = try? context.fetch(FetchDescriptor<Check>()) {
             all.forEach { context.delete($0) }
         } else {
-            try? context.delete(model: Check.self)
+            try? context.deleteEach(Check.self)
         }
         try? context.save()
     }
