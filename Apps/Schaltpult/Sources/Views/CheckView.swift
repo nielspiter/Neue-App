@@ -8,6 +8,7 @@ struct CheckView: View {
     @Environment(Connector.self) private var connector
     @State private var result: ConnectionCheck?
     @State private var showsSteps = ShotArgs.has("open")
+    @Environment(\.scenePhase) private var phase
 
     /// Der Fernseher kennt Zapuno nicht: Nochmal prüfen hülfe nicht. Marken ohne Kopplung koppeln nie.
     private var needsPairing: Bool { result?.needsPairing == true && store.current?.brand.pairing != TVBrand.Pairing.none }
@@ -57,6 +58,8 @@ struct CheckView: View {
         }
         .pageBackground()
         .task { await run() }
+        // Zurück aus den Einstellungen: von selbst noch einmal prüfen.
+        .onChange(of: phase) { _, now in if now == .active && result?.needsSettings == true { Task { await run() } } }
     }
 
     /// Solange geprüft wird, sind alle vier Kreise leer.
@@ -87,6 +90,9 @@ struct CheckView: View {
         } else if store.current == nil && result != nil {
             // Nichts zu prüfen: Der nächste Schritt ist ein Fernseher. Ohne einen ist die Suche die Startseite.
             MainButton(title: T("devices.add")) { nav.home() }
+        } else if result?.needsSettings == true {
+            SettingsButton()
+            TextButton(title: T("check.again")) { Task { await run() } }
         } else if needsPairing {
             MainButton(title: T("devices.repair")) { nav.close(.check); connector.repair(store.current) }
             TextButton(title: T("check.again")) { Task { await run() } }

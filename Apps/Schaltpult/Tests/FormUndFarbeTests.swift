@@ -2063,7 +2063,7 @@ final class KontrastTests: XCTestCase {
             ("Sender", Palette.onChannel, Palette.channel), ("Ton", Palette.onTone, Palette.tone), ("Steuern", Palette.onPad, Palette.pad),
             ("OK", Palette.onBlue, Palette.blue), ("Nummer am Lieblingssender", Palette.sub, Palette.channel), ("durchgestrichene Zahl", Palette.sub, Palette.tone),
             ("Wischfläche", Palette.ink, Palette.pad), ("Wischfläche klein", Palette.sub, Palette.pad), ("Antwort Sender", Palette.onEchoChannel, Palette.echoChannel),
-            ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
+            ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoRest, Palette.echoRest),
             ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle),
             ("OK ausgeschaltet", Palette.onOkOff, Palette.okOff), ("Ton einschalten auf der Tafel", Palette.onSound, Palette.sound),
             ("Einschalt-Satz", Palette.say, Palette.bg),
@@ -2078,7 +2078,7 @@ final class KontrastTests: XCTestCase {
             }
         }
         // Dunkel ist OK die einzige kräftige Taste; daneben leuchten nur der Pegel und der Fernseher, bei Sender, Ton und „Stumm“.
-        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoSteer] {
+        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoSteer, Palette.echoRest] {
             XCTAssertLessThan(hell(f, .dark), hell(Palette.blue, .dark) / 4)
         }
         for f in [Palette.echoChannel, Palette.echoTone, Palette.gauge, Palette.mute] { XCTAssertGreaterThan(hell(f, .dark), hell(Palette.blue, .dark)) }

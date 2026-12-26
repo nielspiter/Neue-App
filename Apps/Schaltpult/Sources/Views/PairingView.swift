@@ -62,6 +62,7 @@ private struct WaitingPage: View {
 
 private struct FailedPage: View {
     @Environment(Connector.self) private var connector
+    @Environment(TVStore.self) private var store
     let tv: FoundTV
     let error: TVError
     @Environment(\.dynamicTypeSize) private var size
@@ -73,7 +74,7 @@ private struct FailedPage: View {
                     TVDrawing(size: CGSize(width: 162, height: 99), line: 3, color: Palette.sub) { RestMark(height: 45, still: true) }
                         .padding(.top, 72).padding(.bottom, 40).accessibilityHidden(true)
                     Text(T("devices.failed")).font(StyleFont.title(28)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    Text(T(error.messageKey)).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+                    Text(store.sentence(error)).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                     Text(dotted(tv.title, large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -81,7 +82,12 @@ private struct FailedPage: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
-            MainButton(title: T("plus.retry")) { connector.start(tv) }.padding(.horizontal, 24)
+            if error == .notReachable && store.access.isClosed {
+                SettingsButton().padding(.horizontal, 24)
+                TextButton(title: T("plus.retry")) { connector.start(tv) }
+            } else {
+                MainButton(title: T("plus.retry")) { connector.start(tv) }.padding(.horizontal, 24)
+            }
             TextButton(title: T("common.cancel")) { connector.cancel() }.padding(.bottom, 24)
         }
     }
@@ -123,6 +129,7 @@ private struct EntryPage: View {
                     .disabled(!isReady || connector.isChecking)
                     .padding(.top, 24)
                 if let fault = connector.fault { FaultLine(text: fault).padding(.top, 24) }
+                if connector.blockedAddress != nil { SettingsButton(quiet: true).padding(.top, 8) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: 480)

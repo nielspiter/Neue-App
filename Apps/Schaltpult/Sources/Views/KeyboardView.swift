@@ -100,10 +100,10 @@ struct KeyboardView: View {
     }
 
     @ViewBuilder private var message: some View {
-        if let e = failed ?? store.note { FaultLine(text: T(e.messageKey)) }
+        if let e = failed ?? store.note { FaultLine(text: store.sentence(e)) }
         else if store.needsTurnOn { Text(T("tv.turnOn")).fontWeight(.semibold).foregroundStyle(Palette.ink) }
         else if sent { Text(T("kb.sent")).foregroundStyle(Palette.sub) }
-        else if store.link != .ready { FaultLine(text: T(store.link == .silent ? "err.reach" : "err.pair")) }
+        else if store.link != .ready { FaultLine(text: store.sentence(store.link == .silent ? .notReachable : .needsPairing)) }
         else if store.current?.brand == .androidTV { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }
     }
 
@@ -131,7 +131,7 @@ struct KeyboardView: View {
                 if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T("kb.sent")).post() }
             } else {
                 failed = store.lastError
-                if let failed, UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T(failed.messageKey)).post() }
+                if let failed, UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(store.sentence(failed)).post() }
             }
             sending = false
         }
@@ -187,6 +187,28 @@ private struct SwipePad: View {
     }
 }
 
+/// Spalten einer Tastenreihe, in der alle Wörter gleich groß sind: gleich breit, wo es fast in voller Größe passt; sonst nach Wortbreite.
+/// Mehrere Wörter („Abspielen / Pause“) dürfen umbrechen, einzelne nicht.
+struct KeyColumns {
+    let size: CGFloat
+    let widths: [CGFloat]
+    static let gap: CGFloat = 6
+
+    init(_ words: [String], in width: CGFloat, _ base: CGFloat, weight: UIFont.Weight) {
+        let parts = words.map { $0.split(separator: " ").map(String.init) }, one = width / CGFloat(max(1, words.count))
+        let even = Fit.size(parts.flatMap { $0 }, in: one - Self.gap, base, least: 0.5, weight: weight)
+        guard even < base * 0.9 else { size = even; widths = words.map { _ in one }; return }
+        func need(_ points: CGFloat) -> [CGFloat] {
+            parts.map { word in max(44, (word.map { Fit.width($0, points, weight) }.max() ?? 0) + Self.gap) }
+        }
+        var now = base
+        while now > base * 0.6, need(now).reduce(0, +) > width { now -= 0.25 }
+        let least = need(now), rest = max(0, width - least.reduce(0, +)) / CGFloat(max(1, words.count))
+        size = now
+        widths = least.map { $0 + rest }
+    }
+}
+
 /// Zurück, Start, Stumm und Abspielen. Wo die Marke zwei getrennte Befehle hat, stehen Abspielen und Pause als zwei Tasten da:
 /// Zapuno weiß nicht, was gerade läuft, und behauptet es auch nicht.
 private struct KeyboardKeys: View {
@@ -204,17 +226,14 @@ private struct KeyboardKeys: View {
     var body: some View {
         let list = keys, large = size.isAccessibilitySize
         let words = list.map { store.current?.brand.word($0.0) ?? "" }
-        let one = (min(Screen.size.width, 440) - 16) / CGFloat(list.count)
-        // Mehrere Wörter („Abspielen / Pause“) dürfen umbrechen, einzelne nicht.
-        let parts = words.flatMap { $0.split(separator: " ").map(String.init) }
         let weight: UIFont.Weight = large ? .semibold : .medium
-        let font = Fit.size(parts, in: one - 6, large ? 19 : 16, least: 0.75, weight: weight)
-        let two = words.contains { Fit.width($0, font, weight) > one - 2 }
+        let row = KeyColumns(words, in: min(Screen.size.width, 440) - 16, large ? 19 : 16, weight: weight)
+        let two = words.indices.contains { Fit.width(words[$0], row.size, weight) > row.widths[$0] - 2 }
         // Zeichen und erste Zeile stehen mittig auf der Höhe der unteren Reihe des Pults; eine zweite Zeile braucht Platz darunter.
         let height: CGFloat = two ? 82 : 60, below = max(two && middle >= 50 ? 14 : 4, middle - (height - 32))
         HStack(alignment: .top, spacing: 0) {
             ForEach(list.indices, id: \.self) { i in
-                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, symbolSize: 26, bold: large, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: one, height: height)) {
+                SymbolKey(symbol: list[i].1, word: words[i], wordSize: row.size, symbolSize: 26, bold: large, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: row.widths[i], height: height)) {
                     store.press(list[i].0)
                 }
             }

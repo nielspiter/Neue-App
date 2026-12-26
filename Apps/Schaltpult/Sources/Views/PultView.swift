@@ -144,7 +144,7 @@ struct PultMiddle: View {
     private var line: String? {
         if store.isWaiting { return nil }
         switch store.link {
-        case .silent: return T("tv.silent.sub")
+        case .silent: return store.silentSub
         case .unpaired: return T("tv.repair.sub")
         case .ready: return store.note.map { T($0.messageKey) }
         }

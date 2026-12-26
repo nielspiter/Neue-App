@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Tafel („Große Tasten“): wenige riesige Tasten für Eltern, Großeltern oder Kinder, in denselben Farben wie das Pult.
-/// Das Schloss schützt nur die Lieblingssender: 2 s halten entsperrt das Ändern, Tippen sperrt wieder. Ist noch keiner eingetragen,
-/// gibt es nichts zu schützen: Das Schloss fehlt, und die leeren Kreise sind Tasten.
+/// Geschützt sind nur die Lieblingssender: „Sender ändern“ 2 s halten öffnet sie, „Fertig“ schließt wieder. Ist noch keiner eingetragen,
+/// gibt es nichts zu schützen: Das Wort fehlt, und die leeren Kreise sind Tasten.
 struct TafelView: View {
     @Environment(TVStore.self) private var store
     @Environment(\.dynamicTypeSize) private var size
@@ -72,7 +72,7 @@ struct TafelView: View {
     }
 }
 
-/// Titel, Schloss, Fernseher und daneben (kleines iPhone: darunter) der Gerätename bzw. der nächste Schritt.
+/// Titel, „Sender ändern“, Fernseher und daneben (kleines iPhone: darunter) der Gerätename bzw. der nächste Schritt.
 private struct TafelHead: View {
     @Environment(TVStore.self) private var store
     let layout: TafelLayout
@@ -82,10 +82,6 @@ private struct TafelHead: View {
 
     private var lockSize: CGFloat { layout.large ? 19 : 17 }
     private var lockWidth: CGFloat { layout.small ? layout.width - layout.tv.maxX - 24 - 6 : 140 }
-    /// Kein Platz für „Gesperrt“ neben dem Fernseher: nur das Zeichen, das Wort steht dann im Band darunter.
-    private var symbolOnly: Bool {
-        layout.small && TafelLock.words.contains { Fit.width($0, lockSize * 0.8) > lockWidth - 30 }
-    }
     private var askedHow: Bool { howTo.isShown }
     private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
     private var offersSound: Bool { store.offersUnmute && !askedHow }
@@ -100,7 +96,7 @@ private struct TafelHead: View {
     var body: some View {
         title
         if hasLock {
-            TafelLock(size: lockSize, width: lockWidth, symbolOnly: symbolOnly, unlocked: $unlocked, howTo: howTo)
+            TafelEdit(size: lockSize, width: lockWidth, unlocked: $unlocked, howTo: howTo)
                 .position(x: layout.width - 24 - lockWidth / 2, y: layout.headY)
         }
         TVFace(size: layout.tv.size, echo: layout.small ? 24 : 30, mark: layout.small ? 22 : 28, showsNote: layout.small)
@@ -152,40 +148,34 @@ final class LockHint {
     }
 }
 
-/// Schloss: Festhalten entsperrt; antippen sperrt wieder, und gesperrt sagt ein Tipp, wie es geht.
-private struct TafelLock: View {
+/// „Sender ändern“: 2 s halten öffnet, ein Tipp sagt nur, wie es geht. Offen steht dort „Fertig“.
+struct TafelEdit: View {
     let size: CGFloat
     let width: CGFloat
-    let symbolOnly: Bool
     @Binding var unlocked: Bool
     let howTo: LockHint
     @State private var holding = false
 
-    static var words: [String] { ["tafel.lock.open", "tafel.lock.how", "tafel.lock.closed"].map { T($0) } }
+    /// „Sender ändern“, wo es ganz passt; sonst nur „Ändern“.
+    static func title(_ full: String, short: String, size: CGFloat, width: CGFloat) -> String { Fit.width(full, size) <= width ? full : short }
 
     var body: some View {
-        let words = Self.words
-        HStack(spacing: 6) {
-            Image(systemName: unlocked ? "lock.open" : "lock").font(.system(size: symbolOnly ? 24 : size, weight: .medium))
-            if !symbolOnly {
-                Text(unlocked ? words[0] : (holding || howTo.isShown ? words[1] : words[2]))
-                    .font(.system(size: Fit.size(words, in: width - 30, size, least: 0.65), weight: size > 17 ? .semibold : .medium)).lineLimit(1)
+        let edit = Self.title(T("tafel.edit"), short: T("tafel.edit.short"), size: size, width: width)
+        let word = unlocked ? T("common.done") : (holding || howTo.isShown ? T("tafel.lock.how") : edit)
+        Text(word).font(.system(size: Fit.size([word], in: width, size, least: 0.65), weight: .semibold)).lineLimit(1)
+            .foregroundStyle(Palette.blue)
+            .frame(width: width, height: 44, alignment: .trailing)
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0 }) {
+                guard !unlocked else { return }
+                unlocked = true
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
             }
-        }
-        .foregroundStyle(unlocked ? Palette.blue : Palette.ink)
-        .frame(width: width, height: 44, alignment: .trailing)
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 2, pressing: { holding = $0; if symbolOnly && $0 && !unlocked { howTo.show() } }) {
-            guard !unlocked else { return }
-            unlocked = true
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-        }
-        .onTapGesture { if unlocked { unlocked = false } else { howTo.show() } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(unlocked ? words[0] : words[2])
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { unlocked.toggle() }
-        .accessibilityHint(T("tafel.toggleLock"))
+            .onTapGesture { if unlocked { unlocked = false } else { howTo.show() } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T(unlocked ? "common.done" : "tafel.edit"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { unlocked.toggle() }
     }
 }
 
@@ -217,11 +207,11 @@ private struct TafelKeys: View {
     }
 
     private var powerKey: some View {
-        let base: CGFloat = layout.large ? 34 : 24, title = store.powerTitle, blue = store.turnsOn
+        let base: CGFloat = layout.large ? 34 : 28, title = store.powerTitle, blue = store.turnsOn
         let ink = blue ? Palette.onBlue : (store.isLit ? Palette.ink : Palette.sub)
         return Button { store.press(.power) } label: {
             HStack(spacing: 14) {
-                Image(systemName: "power").font(.system(size: layout.large ? 32 : 28, weight: .semibold))
+                Image(systemName: "power").font(.system(size: layout.large || layout.small ? 32 : 36, weight: .semibold))
                     .foregroundStyle(blue ? Palette.onBlue : (store.isLit ? Palette.bad : Palette.sub))
                 Text(title).font(.system(size: Fit.size([title], in: layout.power.width - 110, base, least: 0.6), weight: .semibold))
                     .lineLimit(1).foregroundStyle(ink)
@@ -258,6 +248,17 @@ struct TurnOnBox: View {
     }
 }
 
+/// Beide Wörter einer Wippe gleich groß: in einer Zeile, wo sie dafür kaum kleiner werden; sonst beide in zwei Zeilen, damit die Zeichen
+/// gleich hoch stehen.
+enum RockerText {
+    static func fit(_ words: [String], in room: CGSize, large: Bool) -> (size: CGFloat, two: Bool) {
+        let base: CGFloat = large ? 30 : 24, one = min(Fit.size(words, in: room.width, base, least: 0.1), room.height / 1.2)
+        if one >= base * (large ? 0.97 : 0.86) { return (one, false) }
+        let parts = words.flatMap { $0.split(separator: " ").map(String.init) }
+        return (min(Fit.size(parts, in: room.width, large ? 28 : base, least: 0.5), room.height / 2.4), true)
+    }
+}
+
 /// Wippe: eine Form, zwei ganz antippbare Hälften; Festhalten wiederholt.
 private struct Rocker: View {
     struct Half {
@@ -289,17 +290,15 @@ private struct Rocker: View {
     }
 
     private func half(_ h: Half) -> some View {
-        let room = layout.volume.width / 2 - 28
-        // Bricht eines der Wörter um, bekommen beide zwei Zeilen: Sonst stünden die Zeichen verschieden hoch.
-        let two = Fit.needsTwoLines([left.word, right.word], size: layout.large ? 30 : 20, width: room)
-        // Niedrige Wippe (320 pt breite iPhones): Zeichen und beide Zeilen müssen hineinpassen.
-        let font: CGFloat = min(layout.large ? (two ? 28 : 30) : 20, (layout.volume.height - 44) / (two ? 2.4 : 1.2))
+        // Zeichen und Wörter müssen auch in die niedrige Wippe (320 pt breite iPhones) passen.
+        let room = CGSize(width: layout.volume.width / 2 - 28, height: layout.volume.height - (layout.small ? 44 : 60))
+        let look = RockerText.fit([left.word, right.word], in: room, large: layout.large)
         return RepeatArea { store.press(h.key, again: $0) } label: { pressed in
-            VStack(spacing: layout.small ? 4 : 8) {
-                NudgeSymbol(name: h.symbol, size: layout.small ? 28 : 34, pressed: pressed, dx: h.dx, dy: h.dy).frame(height: layout.small ? 32 : 40)
-                Text(h.word).font(.system(size: font, weight: .semibold))
-                    .multilineTextAlignment(.center).lineLimit(2, reservesSpace: two).minimumScaleFactor(0.6)
-                    .frame(width: room)
+            VStack(spacing: layout.small ? 4 : 10) {
+                NudgeSymbol(name: h.symbol, size: layout.small ? 28 : 38, pressed: pressed, dx: h.dx, dy: h.dy).frame(height: layout.small ? 32 : 40)
+                Text(h.word).font(.system(size: look.size, weight: .semibold))
+                    .multilineTextAlignment(.center).lineLimit(2, reservesSpace: look.two).minimumScaleFactor(0.6)
+                    .frame(width: room.width)
             }
         }
         .background(fill)
@@ -348,7 +347,8 @@ private struct FavouriteKey: View {
         if favourite.isEmpty {
             VStack(spacing: tight ? 2 : 4) {
                 Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(unlocked ? Palette.blue : Palette.sub)
-                Text(T("tafel.choose")).font(.system(size: large ? (tight ? 17 : 19) : 15, weight: .medium)).foregroundStyle(unlocked ? Palette.ink : Palette.sub)
+                let word = T("tafel.choose"), parts = word.split(separator: " ").map(String.init)
+                Text(word).font(.system(size: Fit.size(parts, in: side - 20, large ? (tight ? 18 : 20) : (tight ? 17 : 19), least: 0.6), weight: .semibold)).foregroundStyle(unlocked ? Palette.ink : Palette.sub)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6).frame(width: side - 20)
             }
         } else if favourite.name.isEmpty {
@@ -356,9 +356,9 @@ private struct FavouriteKey: View {
                 .lineLimit(1).minimumScaleFactor(0.5).frame(width: side - 20)
         } else {
             VStack(spacing: tight ? 0 : 2) {
-                Text(favourite.name).font(.system(size: large ? (tight ? 30 : 34) : (small ? 26 : 28), weight: .semibold)).foregroundStyle(color)
+                Text(favourite.name).font(.system(size: large ? (tight ? 30 : 34) : (small ? 28 : 32), weight: .semibold)).foregroundStyle(color)
                     .lineLimit(1).minimumScaleFactor(0.4).frame(width: side - 18)
-                Text(favourite.number).font(.system(size: large ? (tight ? 22 : 28) : 17, weight: .medium)).foregroundStyle(Palette.sub)
+                Text(favourite.number).font(.system(size: large ? (tight ? 22 : 28) : (small ? 18 : 20), weight: .medium)).foregroundStyle(Palette.sub)
             }
         }
     }

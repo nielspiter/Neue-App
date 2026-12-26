@@ -74,7 +74,6 @@ private struct Outside: Shape {
 /// dass niemand hinter den Fernseher kommt, unten der Datenhinweis. Beides öffnet ein Blatt in der Schriftgröße des iPhones.
 struct LabelCameraView: View {
     @Environment(CoreServices.self) private var core
-    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     @StateObject private var camera = LabelCamera()
     let onImage: (UIImage) -> Void
@@ -211,7 +210,7 @@ struct LabelCameraView: View {
                         Text(T("common.cancel")).font(StyleFont.text(17, .semibold)).foregroundStyle(Color.white).frame(minWidth: 120, minHeight: 48).contentShape(Rectangle())
                     }
                     .buttonStyle(PressShrink())
-                } else if denied { MainButton(title: CoreText.current("capture.openSettings"), action: openSettings) }
+                } else if denied { SettingsButton() }
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 24).padding(.vertical, 12)
@@ -220,10 +219,6 @@ struct LabelCameraView: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(height: high)
         .position(x: l.top.midX, y: l.top.maxY + high / 2)
-    }
-
-    private func openSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 
     // MARK: Tasten

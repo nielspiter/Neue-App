@@ -61,13 +61,15 @@ struct SearchView: View {
         switch phase {
         case .searching: AccessibilityNotification.Announcement(T("a11y.searching")).post()
         case .found: AccessibilityNotification.Announcement(T("devices.found")).post()
-        case .nothing: AccessibilityNotification.Announcement(ended).post()
+        case .nothing: AccessibilityNotification.Announcement(connector.isBlocked ? T(store.access.key(or: "devices.none")) : ended).post()
         case .idle: break
         }
     }
 
     /// Wie die Suche ohne Treffer ausging: von selbst zu Ende oder abgebrochen.
-    private var ended: String { T(connector.wasStopped ? "search.stopped" : "devices.none.title") }
+    private var ended: String {
+        T(connector.wasStopped ? "search.stopped" : (connector.isBlocked && store.access.verdict == .denied ? "search.access" : "devices.none.title"))
+    }
 
     @ViewBuilder private var state: some View {
         // In allen drei Zuständen steht der Fernseher an derselben Stelle.
@@ -87,10 +89,17 @@ struct SearchView: View {
             .padding(.top, look.tight ? 14 : 24)
         case .nothing:
             picture(look, still: true)
-            headline(ended, T("devices.none"), 17, look)
-            MainButton(title: T("devices.search.again")) { connector.search() }.padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
+            headline(ended, T(connector.isBlocked ? store.access.key(or: "devices.none") : "devices.none"), 17, look)
+            if connector.isBlocked {
+                SettingsButton { connector.mayTap() }.padding(.top, look.tight ? 16 : 24)
+                TextButton(title: T("devices.search.again"), action: again).padding(.bottom, 8)
+            } else {
+                MainButton(title: T("devices.search.again"), action: again).padding(.top, look.tight ? 16 : 24).padding(.bottom, 8)
+            }
         }
     }
+
+    private func again() { if connector.mayTap() { connector.search() } }
 
     private func picture(_ look: SearchMetrics, still: Bool) -> some View {
         TVDrawing(size: look.tv, line: 3, color: still ? Palette.sub : Palette.ink) { RestMark(height: look.tv.height * 0.455, still: still) }
@@ -156,7 +165,7 @@ private struct SearchClock: View {
                     .accessibilityLabel(T("a11y.searching"))
                     .accessibilityValue(Text(verbatim: "\(Int(share * 100)) %"))
             }
-            TextButton(title: T("common.cancel")) { connector.cancelSearch() }.frame(maxWidth: 240)
+            TextButton(title: T("common.cancel")) { if connector.mayTap() { connector.cancelSearch() } }.frame(maxWidth: 240)
         }
     }
 }

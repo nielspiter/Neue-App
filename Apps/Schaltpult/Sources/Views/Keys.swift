@@ -1,3 +1,4 @@
+import PhotoCore
 import SwiftUI
 
 /// Tippfläche, die sofort beim Berühren sendet und beim Festhalten alle 0,18 s wiederholt.
@@ -139,6 +140,23 @@ struct MainButton: View {
                 .contentShape(RoundedRectangle(cornerRadius: 30, style: .circular))
         }
         .buttonStyle(PressShrink())
+    }
+}
+
+/// „Einstellungen öffnen“: der Weg zu den Erlaubnissen von Zapuno. `quiet`: als Text, wo schon ein Hauptknopf steht.
+struct SettingsButton: View {
+    @Environment(\.openURL) private var openURL
+    var quiet = false
+    /// Darf der Tipp gerade zählen?
+    var allows: () -> Bool = { true }
+
+    var body: some View {
+        let title = CoreText.current("capture.openSettings")
+        if quiet { TextButton(title: title, action: open) } else { MainButton(title: title, action: open) }
+    }
+
+    private func open() {
+        if allows(), let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 }
 

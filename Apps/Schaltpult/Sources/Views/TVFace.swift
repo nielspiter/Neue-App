@@ -21,7 +21,7 @@ struct TVFace: View {
     @Environment(\.colorScheme) private var scheme
 
     /// Weg des Pfeils: 0 = Anfang, 1 = Ende.
-    @State private var way = 1.0
+    @State private var way = ShotArgs.way
     /// Das Bild geht aus wie bei der Röhre: Bild, Linie, Punkt, Wort. Beim Einschalten rückwärts.
     enum Tube { case picture, line, dot, word }
     @State private var tube = ShotArgs.tube
@@ -68,10 +68,16 @@ struct TVFace: View {
 
     private var leave: AnyTransition { still ? .identity : .asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.3))) }
 
+    /// Beim Umschalten steht der Schirm schon in seiner Farbe: Nur die Namen bewegen sich.
+    private func arrive(_ e: TVStore.Echo) -> AnyTransition {
+        if case .station = e, !still { return .identity }
+        return .asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity)
+    }
+
     private var words: String {
         if isWaiting { return T("tv.waiting") }
         switch link {
-        case .silent: return T("tv.silent") + ". " + T("tv.silent.sub")
+        case .silent: return T("tv.silent") + ". " + store.silentSub
         case .unpaired: return T("tv.repair") + ". " + T("tv.repair.sub")
         case .ready where isDark: return store.needsTurnOn && saysTurnOn ? T("key.power") + ". " + T("tv.turnOn") : T("key.power")
         case .ready: return store.shown ?? store.note.map { T($0.messageKey) } ?? T(store.isMuted ? "key.mute" : "a11y.tv.ready")
@@ -91,7 +97,7 @@ struct TVFace: View {
     @ViewBuilder private var answer: some View {
         if isDark && store.echo == nil { word(T("key.power")) } else if let e = store.echo {
             view(for: e).id(store.echoes)
-                .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity))
+                .transition(arrive(e))
         } else if showsNote, let n = store.note {
             Text(T(n.messageKey)).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
@@ -105,19 +111,22 @@ struct TVFace: View {
     @ViewBuilder private func view(for e: TVStore.Echo) -> some View {
         switch e {
         case .volume(let v):
-            if v.muted { Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink) } else { word("\(v.level)") }
+            if v.muted { Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink) } else {
+                LevelText(share: v.share, size: size, animates: !still) { word("\(v.level)", $0) }
+            }
         case .text(let s): word(s).opacity(incoming ? 0 : 1)
         case .arrow(let key): arrow(key)
         case .off: tubeView(T("key.power"))
         case .on: tubeView(T("key.powerOn"))
+        case .station(let from, let to, let up): StationSlide(size: size, up: up, way: way) { word($0 ? to : from) }
         }
     }
 
-    private func word(_ text: String) -> some View {
+    private func word(_ text: String, _ color: Color? = nil) -> some View {
         let e = EchoText.fitting(text, in: size, echo: echo)
         return Text(e.lines.joined(separator: "\n"))
             .font(.system(size: e.size, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(ink)
+            .foregroundStyle(color ?? ink)
             .multilineTextAlignment(.center).lineLimit(e.lines.count).minimumScaleFactor(0.6)
     }
 
@@ -149,7 +158,7 @@ struct TVFace: View {
         case .on: play([(.dot, 0, 0.1), (.line, 0.14, 0.14), (.picture, 0.18, 0.18), (.word, 0.15, 0)])
         default:
             way = 0
-            withAnimation(.easeOut(duration: 0.35)) { way = 1 }
+            withAnimation(.easeOut(duration: StationSlide<EmptyView>.seconds)) { way = 1 }
         }
     }
 
@@ -177,6 +186,53 @@ struct TVFace: View {
                 .opacity(tube == .word ? 0 : 1)
             word(text).opacity(tube == .word ? 1 : 0)
         }
+    }
+}
+
+/// Umschalten: Der alte Sender schiebt sich in Tastenrichtung aus dem Bildschirm, der neue folgt, dazwischen ein Strich.
+/// `way` 1 ist der ruhende Zustand: Läuft keine Bewegung, steht der neue Name da.
+struct StationSlide<Name: View>: View {
+    static var seconds: Double { 0.35 }
+    let size: CGSize
+    let up: Bool
+    let way: Double
+    /// `true`: der neue Name.
+    @ViewBuilder let name: (Bool) -> Name
+
+    /// Wie weit alter Name, neuer Name und Strich aus der Mitte gerückt sind.
+    static func offsets(_ way: Double, height: CGFloat, up: Bool) -> (old: CGFloat, new: CGFloat, line: CGFloat) {
+        let side: CGFloat = up ? 1 : -1
+        return (-side * way * height, side * (1 - way) * height, side * (0.5 - way) * (height + 4))
+    }
+
+    var body: some View {
+        let y = Self.offsets(way, height: size.height, up: up)
+        ZStack {
+            name(false).padding(.horizontal, 5).frame(width: size.width, height: size.height).offset(y: y.old)
+            name(true).padding(.horizontal, 5).frame(width: size.width, height: size.height).offset(y: y.new)
+            Rectangle().fill(Palette.onEchoChannel).frame(width: size.width, height: 2).offset(y: y.line)
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: size.height * 0.19, style: .continuous))
+    }
+}
+
+/// Die Lautstärke als Zahl über dem Pegel. Im Dunkeln ist der leere Teil dunkel: Dort ist die Zahl hell, auf dem Pegel dunkel.
+struct LevelText<Number: View>: View {
+    let share: Double
+    let size: CGSize
+    let animates: Bool
+    @ViewBuilder let number: (Color) -> Number
+
+    var body: some View {
+        let high = size.height * share
+        ZStack {
+            number(Palette.onEchoRest)
+            number(Palette.onEchoTone).frame(width: size.width, height: size.height)
+                .mask(alignment: .bottom) { Rectangle().frame(width: size.width, height: high) }
+        }
+        .frame(width: size.width, height: size.height)
+        .animation(animates ? .easeOut(duration: 0.15) : nil, value: share)
     }
 }
 

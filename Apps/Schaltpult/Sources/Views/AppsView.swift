@@ -85,7 +85,7 @@ struct AppsView: View {
     /// Leer oder gescheitert: ein Satz. Keine Verbindung und fehlende Kopplung sagt schon der Fernseher.
     @ViewBuilder private var message: some View {
         if let failed, store.link == .ready {
-            FaultLine(text: T(failed.messageKey)).padding(.horizontal, 8)
+            FaultLine(text: store.sentence(failed)).padding(.horizontal, 8)
         } else if !loading && failed == nil && apps.isEmpty {
             Text(T("apps.empty")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8)

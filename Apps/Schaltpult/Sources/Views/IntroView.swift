@@ -43,29 +43,84 @@ private struct WelcomePage: View {
     @Environment(\.dynamicTypeSize) private var size
     let onNext: () -> Void
 
+    @ViewBuilder private var words: some View {
+        Text(T("q.welcome.title")).font(StyleFont.title()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+        Text(T("q.welcome.sub")).font(StyleFont.text(17)).foregroundStyle(size.isAccessibilitySize ? Palette.ink : Palette.sub).padding(.top, 8)
+        Text(T("welcome.brands")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 16)
+    }
+
+    /// Text, darunter der Fernseher mit mindestens 24 pt Luft auf beiden Seiten.
+    private func greeting(_ tv: HelloTV) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) { words }.fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 24)
+            tv.frame(maxWidth: .infinity)
+            Spacer(minLength: 24)
+        }
+        .frame(maxWidth: 480)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var rolling: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Das Pult in den Farben, die gleich gelten: Sender, Ton, Steuern.
+                if !size.isAccessibilitySize {
+                    MiniPult(scale: Screen.isLow ? 0.42 : 0.62)
+                        .frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32).accessibilityHidden(true)
+                }
+                words
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .softBottom()
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Counter(step: 1).frame(height: 44)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    // Das Pult in den Farben, die gleich gelten: Sender, Ton, Steuern.
-                    if !size.isAccessibilitySize {
-                        MiniPult(scale: Screen.isLow ? 0.42 : 0.62)
-                            .frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32).accessibilityHidden(true)
-                    }
-                    Text(T("q.welcome.title")).font(StyleFont.title()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    Text(T("q.welcome.sub")).font(StyleFont.text(17)).foregroundStyle(Palette.sub).padding(.top, 8)
-                    Text(T("welcome.brands")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 16)
+            if size.isAccessibilitySize {
+                // Größte Schriften: Der Fernseher steht in der Mitte unter dem Text, so groß, wie Platz ist; auf kleinen iPhones geht der Text vor.
+                ViewThatFits(in: .vertical) {
+                    greeting(HelloTV(width: 168))
+                    greeting(HelloTV(width: 112))
+                    rolling
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 480)
-                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .softBottom()
+                .frame(maxHeight: .infinity, alignment: .top)
+            } else { rolling }
             MainButton(title: T("common.next"), action: onNext).frame(maxWidth: 480).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
+    }
+}
+
+/// Der Fernseher allein sagt „Hallo“, an seinen Seiten die Säulen für Sender und Ton.
+struct HelloTV: View {
+    let width: CGFloat
+
+    static func pillar(_ width: CGFloat) -> CGFloat { width / 6 }
+    static func points(_ word: String, _ width: CGFloat) -> CGFloat {
+        Fit.size([word], in: width - 2 * pillar(width) - 16, width * 30 / 168, least: 0.4)
+    }
+
+    var body: some View {
+        let high = width * 0.7, side = Self.pillar(width), word = T("welcome.hello")
+        TVDrawing(size: CGSize(width: width, height: high)) {
+            HStack(spacing: 0) {
+                Palette.markChannel.frame(width: side)
+                Text(word).font(.system(size: Self.points(word, width), weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).frame(maxWidth: .infinity)
+                Palette.markTone.frame(width: side)
+            }
+            .frame(width: width, height: high)
+            .clipShape(RoundedRectangle(cornerRadius: high * 0.19, style: .continuous))
+        }
+        // Die Beinchen.
+        .padding(.bottom, high * 0.1)
+        .accessibilityHidden(true)
     }
 }
 

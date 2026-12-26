@@ -118,8 +118,7 @@
 "tafel.power" = "Ligar / Desligar";
 "tafel.prev" = "Canal anterior";
 "tafel.quieter" = "Mais baixo";
-"tafel.toggleLock" = "Bloquear / desbloquear";
-"tafel.unlocked" = "Desbloqueado – toque num canal para o alterar";
+"tafel.unlocked" = "Toque num canal para o alterar";
 "apps.android.note" = "O Google TV não revela a sua lista de aplicações. Estas aplicações abrem diretamente; se uma não estiver instalada, abre-se a Play Store.";
 "key.red" = "Vermelho";
 "key.green" = "Verde";
@@ -195,8 +194,6 @@
 "tv.allow" = "Permitir";
 "tv.accept" = "Aceitar";
 "devices.repair" = "Emparelhar de novo";
-"tafel.lock.closed" = "Bloqueado";
-"tafel.lock.open" = "Aberto";
 "tafel.lock.how" = "Manter 2 s";
 "pult.volume.short" = "Volume";
 "pult.channel" = "Canal";
@@ -281,7 +278,7 @@
 "q.brand.google" = "p. ex. muitos TCL e Xiaomi";
 "tafel.turnOn" = "Por favor, ligue-o no televisor";
 "tafel.emptyHint" = "Toque num círculo para adicionar um canal";
-"tafel.lock.why" = "Mantenha o cadeado 2 segundos para alterar os seus canais";
+"tafel.lock.why" = "Mantenha «Alterar» premido 2 segundos";
 "label.tip" = "A etiqueta está na parte de trás do televisor; se não lhe chegar, fotografe o comando antigo.";
 "search.title" = "A procurar o televisor";
 "search.sub" = "Ligue-o, por favor.";
@@ -303,3 +300,12 @@
 "search.stopped" = "Procura terminada";
 "cam.loading" = "A carregar a fotografia …";
 "cam.noPhoto" = "Não resultou. Tire a fotografia outra vez, por favor.";
+"err.access" = "O iPhone não permite que o Zapuno aceda à rede local. Ative «Rede local» nas Definições.";
+"err.access.maybe" = "O Zapuno pode não ter permissão para a rede local. Verifique «Rede local» nas Definições.";
+"search.access" = "Falta a permissão";
+"tv.access.sub" = "Falta a permissão.";
+"tafel.edit" = "Alterar canais";
+"tafel.edit.short" = "Alterar";
+"plus.room.1" = "Sala";
+"plus.room.2" = "Quarto";
+"plus.room.3" = "Cozinha";

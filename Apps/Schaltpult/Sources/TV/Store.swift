@@ -20,6 +20,15 @@ final class TVStore {
     private let defaults: UserDefaults
     private let make: (TVDevice) -> TVClient
 
+    /// Darf Zapuno überhaupt ins lokale Netzwerk? Gefragt wird nur, wenn etwas nicht antwortet.
+    let access = LocalAccess()
+
+    /// Was zu einem Fehler dasteht: Fehlt die Erlaubnis von iOS, ist das der Grund und nicht der Fernseher.
+    func sentence(_ e: TVError) -> String { T(e == .notReachable ? access.key(or: e.messageKey) : e.messageKey) }
+
+    /// Kurz unter „Keine Verbindung“. Nur vermutet: dann steht der Grund erst unter „Prüfen“.
+    var silentSub: String { T(access.verdict == .denied ? "tv.access.sub" : "tv.silent.sub") }
+
     /// `make` nur für Tests (nachgebauter Fernseher).
     init(defaults: UserDefaults = .standard, make: @escaping (TVDevice) -> TVClient = { TVClients.make(for: $0) }) {
         self.defaults = defaults
@@ -117,7 +126,7 @@ final class TVStore {
 
     /// Was nur für den bisher gewählten Fernseher galt.
     private func forget() {
-        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false
+        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false; loseStation()
         offWatch?.cancel(); offWatch = nil
     }
 
@@ -242,6 +251,8 @@ final class TVStore {
     /// Was der gezeichnete Fernseher gerade zurückgibt: jede gesendete Taste, kurz. Danach wieder Ruhe; gemerkt wird nichts.
     enum Echo: Equatable {
         case volume(TVVolume), text(String), arrow(TVKey), off, on
+        /// Umgeschaltet: beide Namen hat der Fernseher gemeldet.
+        case station(from: String, to: String, up: Bool)
     }
     private(set) var echo: Echo?
     /// Er antwortet in der Farbe der Taste: Sender, Ton oder Steuern. nil: ohne Farbe (Ein/Aus).
@@ -264,6 +275,7 @@ final class TVStore {
         // Ziffern bleiben länger stehen: Die nächste gehört vielleicht noch zur selben Sendernummer.
         var seconds = 1.2
         if case .text(let s) = e, s.allSatisfy(\.isNumber) { seconds = 2 }
+        if case .station = e { seconds = 1.8 }
         fade = Task {
             try? await Task.sleep(for: .seconds(seconds))
             if !Task.isCancelled { echo = nil }
@@ -368,13 +380,19 @@ final class TVStore {
                 // Von einer Sendernummer darf nie nur ein Teil ankommen.
                 if gone || saying != nil || d.brand.asksPairing(after: e) { round += 1 }
                 if key == .power && gone { lastError = .powerOff }
-                if d.id == current?.id { report(lastError ?? e, on: d) }
+                if d.id == current?.id && !(key == .power && gone) { report(lastError ?? e, on: d) }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 // Vielleicht hat ihm der Router nur eine neue Adresse gegeben. Läuft daneben, die nächste Taste wartet nicht darauf.
-                if gone { Task { await lookAgain(d) } }
+                if gone { Task {
+                    let answer = await access.ask()
+                    // „Ist er ganz aus …“ nur, wenn es nicht an iOS liegt; das sagt sonst das Pult.
+                    if key == .power && answer != .denied && d.id == current?.id { report(.powerOff, on: d) }
+                    await lookAgain(d)
+                } }
                 return
             }
             guard d.id == current?.id else { return }
+            if ![.volumeUp, .volumeDown, .mute, .channelUp, .channelDown].contains(key) { loseStation() }
             switch key {
             case .mute: sentMute.toggle()
             // Fast jeder Fernseher schaltet damit auch den Ton wieder ein: „Ton einschalten“ wäre dann falsch.
@@ -407,10 +425,55 @@ final class TVStore {
                 if d.id == current?.id { show(volume.map { Echo.volume($0) } ?? Echo.text(d.brand.word(key)), .tone) }
             } else {
                 show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint)
+                if key == .channelUp || key == .channelDown { follow(d, up: key == .channelUp) }
             }
         }
         running[me] = task
         queue = task
+    }
+
+    /// Laufender Sender, wie der Fernseher ihn zuletzt nannte. nil: unbekannt, oder seitdem kann er gewechselt haben.
+    @ObservationIgnored private(set) var station: String?
+    @ObservationIgnored private var zap: Task<Void, Never>?
+    /// Nach dem Umschalten braucht der Fernseher einen Moment, bis er den neuen Sender nennt; nur Tests setzen einen anderen Wert ein.
+    @ObservationIgnored var zapPause: Double = 0.45
+
+    private func loseStation() { zap?.cancel(); station = nil }
+
+    /// Umgeschaltet: nachfragen, bis er einen anderen Sender nennt als vorher, und nur dann beide zeigen. Schweigt er, bleibt es bei „Sender vor“.
+    private func follow(_ d: TVDevice, up: Bool) {
+        zap?.cancel()
+        guard d.brand.tellsStation, !ShotArgs.isActive else { return }
+        let old = station, shown = echoes
+        zap = Task {
+            var last: String?
+            for _ in 0..<4 {
+                try? await Task.sleep(for: .seconds(zapPause))
+                guard !Task.isCancelled, !isPaused, isLit else { return }
+                // Es wird noch gedrückt: Tasten gehen vor.
+                guard pending == 0 else { continue }
+                guard let now = await askStation(d), !Task.isCancelled, d.id == current?.id else { return }
+                last = now
+                guard let old, now != old else { continue }
+                station = now
+                // Inzwischen antwortet er auf eine andere Taste: nur merken.
+                if echoes == shown { show(.station(from: old, to: now, up: up), .channel, saying: now) }
+                return
+            }
+            // Vorher war keiner bekannt: für das nächste Mal merken.
+            if old == nil { station = last }
+        }
+    }
+
+    /// Hinter den Tasten anstellen, wie `probe`.
+    private func askStation(_ d: TVDevice) async -> String? {
+        let before = queue, c = client(for: d)
+        let ask = Task { () -> String? in
+            await before?.value
+            return try? await c.station()
+        }
+        queue = Task { _ = await ask.value }
+        return await ask.value
     }
 
     /// So viele Wiederholungen warten höchstens.
@@ -454,8 +517,9 @@ final class TVStore {
     func pause() {
         isPaused = true
         owed = 0
-        // Bis zur Rückkehr kann ihn jemand mit der alten Fernbedienung wieder laut gestellt haben.
+        // Bis zur Rückkehr kann ihn jemand mit der alten Fernbedienung wieder laut gestellt oder umgeschaltet haben.
         sentMute = false
+        loseStation()
     }
 
     /// Wieder vorn: Nichts von vorhin wird nachgeholt; ob er noch aus ist, sagt er selbst (`probe`).
@@ -528,6 +592,7 @@ final class TVStore {
         }
         defaults.set(app.id, forKey: Self.lastAppKey(d))
         guard d.id == current?.id else { return false }
+        loseStation()
         if isOff {
             await askPower(d)
             guard d.id == current?.id else { return false }
@@ -567,6 +632,7 @@ final class TVStore {
         do {
             try await work()
             lastError = nil
+            if d.brand != .demo { access.opened() }
             if d.id == current?.id { reachable = true; unpaired = false; note = nil }
             return nil
         } catch {
@@ -590,7 +656,15 @@ final class TVStore {
             let open = await isOpen(d)
             guard d.id == current?.id else { return }
             reachable = open
-            if !open && searching { await lookAgain(d) }
+            if open { access.opened() } else {
+                // Liegt es an iOS? Eben erst erlaubt: gleich noch einmal fragen.
+                if await access.ask() == .freed {
+                    let again = await isOpen(d)
+                    guard d.id == current?.id else { return }
+                    reachable = again
+                }
+                if reachable == false && searching { await lookAgain(d) }
+            }
         }
         guard let now = current, link == .ready else {
             // Keine Antwort: Das sagt das Pult als „Keine Verbindung“, nicht als „Aus“.
@@ -609,6 +683,9 @@ final class TVStore {
             if !ShotArgs.isActive { await askPower(now) }
             guard now.id == current?.id else { return }
             await refreshVolume()
+            guard now.brand.tellsStation, now.id == current?.id, isLit, !ShotArgs.isActive else { return }
+            let name = try? await client(for: now).station()
+            if now.id == current?.id && !isPaused { station = name }
         }
         queue = task
         await task.value
@@ -625,7 +702,7 @@ final class TVStore {
     /// Ohne WLAN gibt es nichts zu suchen, und die Minute ist nicht verbraucht.
     @discardableResult
     func lookAgain(_ d: TVDevice, now: Date = Date(), asked: Bool = false) async -> Bool {
-        guard d.brand != .demo, ownAddress() != nil else { return false }
+        guard d.brand != .demo, ownAddress() != nil, access.verdict != .denied else { return false }
         if let running = searches[d.id] {
             guard asked else { return false }
             return await running.value
@@ -723,6 +800,10 @@ final class TVStore {
         // Vor der Nachfrage merken: Ohne Verbindung wird „aus“ gleich vergessen.
         if power(of: d).isOff { unsure.insert(d.id) }
         var start = Date(), open = await isOpen(d)
+        if open { access.opened() } else if await access.ask() == .freed {
+            start = Date()
+            open = await isOpen(d)
+        }
         // Vielleicht hat ihm der Router nur eine neue Adresse gegeben: einmal nachsehen, dann dort noch einmal fragen.
         if !open, await lookAgain(d, asked: true), let moved = devices.first(where: { $0.id == d.id }) {
             d = moved
@@ -738,7 +819,8 @@ final class TVStore {
             if answer == .ok { unpaired = false } else if answer == .unpaired { unpaired = true }
             if link != .ready { hear(d, isOn: nil, version: power(of: d).version) }
         }
-        let result = ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil)
+        let result = ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil,
+                                              closed: access.isClosed ? access.key(or: "check.reach.fail") : nil)
         // LG und Philips antworten auch ausgeschaltet. Nur sie werden gefragt (`askPower`), die anderen Marken kostet das keine Zeit.
         guard answer == .ok || answer == .untested else { return result }
         await askPower(d)
@@ -789,6 +871,7 @@ extension TVStore.Echo {
         case .arrow(let key): key.word
         case .off: T("key.power")
         case .on: T("key.powerOn")
+        case .station(_, let to, _): to
         }
     }
 }

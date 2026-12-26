@@ -28,7 +28,15 @@ struct RootView: View {
         .modifier(Dialogs())
         .task(id: store.current?.id) { await store.probe() }
         // Während die App offen im Hintergrund lag, kann der Router dem Fernseher eine neue Adresse gegeben haben.
-        .onChange(of: phase) { _, now in if now == .active { Task { await store.resume() } } else { store.pause() } }
+        .onChange(of: phase) { _, now in 
+            if now == .active {
+                Task { await store.resume() }
+                Task { await connector.resume() }
+            } else {
+                store.pause()
+                connector.pause()
+            }
+        }
         // VoiceOver: Die Seiten liegen nur übereinander, iOS merkt den Wechsel nicht von selbst.
         .onChange(of: nav.path) { _, _ in tellScreenChanged() }
         .onChange(of: connector.step) { _, _ in tellScreenChanged() }

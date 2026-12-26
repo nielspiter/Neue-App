@@ -25,6 +25,8 @@ final class Connector {
     private(set) var refound: String?
     var step: Step?
     var move: Move?
+    /// Diese Adresse ließ sich nicht prüfen, weil iOS Zapuno nicht ins lokale Netzwerk lässt.
+    private(set) var blockedAddress: String?
     /// Satz unter dem Feld (Code, Schlüssel oder Adresse falsch).
     private(set) var fault: String?
     private(set) var isChecking = false
@@ -49,6 +51,14 @@ final class Connector {
     /// Durchgänge beginnen nie dichter hintereinander.
     @ObservationIgnored var breath: Double = 2
     @ObservationIgnored var onWifi: () -> Bool = { LocalNet.wifiAddress() != nil }
+    /// Fragt eine Adresse von Hand ab.
+    @ObservationIgnored var identify: (String) async -> FoundTV? = { await TVFinder.identify(host: $0) }
+    /// Fragt nach der Erlaubnis von iOS, während gesucht wird.
+    @ObservationIgnored private var gate: Task<Void, Never>?
+    /// Die App ging mitten in der Suche nach hinten: Zurück beginnt sie von vorn.
+    @ObservationIgnored private var isHeld = false
+    /// Wann „Abbrechen“ und „Nochmal suchen“ zuletzt die Plätze getauscht haben.
+    @ObservationIgnored private var turned = Date.distantPast
 
     init(store: TVStore, nav: AppNav, hasAccess: @escaping () -> Bool) {
         self.store = store
@@ -61,6 +71,7 @@ final class Connector {
     /// Startet die Suche sofort neu, auch wenn gerade eine läuft („Nochmal suchen“).
     func search() {
         halt()
+        turned = Date()
         phase = .searching; found = []; refound = nil; wasStopped = false
         if ShotArgs.isActive { (phase, found) = ShotArgs.search; wasStopped = ShotArgs.has("stopped"); return }
         isSearching = true
@@ -71,11 +82,17 @@ final class Connector {
                 // Ein Treffer erscheint sofort; der Durchgang läuft dann noch zu Ende.
                 let list = await scan(nav.expectedBrand) { await self.take([$0]) }
                 await take(list)
-                // Ohne WLAN hilft kein weiterer Durchgang.
-                if phase == .found || !onWifi() { break }
+                if phase == .found { break }
+                let online = onWifi()
                 try? await Task.sleep(until: began + .seconds(breath), clock: .continuous)
+                // Ohne WLAN hilft kein weiterer Durchgang. Beim Wechsel des WLANs fehlt es nur einen Augenblick.
+                if !online && !onWifi() { break }
             }
             if !Task.isCancelled { close() }
+        }
+        gate = Task {
+            // Abgelehnt: Dann findet kein Durchgang etwas, und die Seite sagt gleich, warum.
+            if await store.access.ask() == .denied, !Task.isCancelled, phase == .searching { close() }
         }
         ending = Task {
             try? await Task.sleep(for: .seconds(patience))
@@ -88,6 +105,34 @@ final class Connector {
         if ShotArgs.isActive { return 0.4 }
         guard let since else { return 0 }
         return min(1, max(0, now.timeIntervalSince(since) / patience))
+    }
+
+    /// Findet die Suche nichts, weil iOS es (vielleicht) nicht erlaubt?
+    var isBlocked: Bool { phase == .nothing && !wasStopped && store.access.isClosed }
+
+    /// „Abbrechen“ und „Nochmal suchen“ liegen übereinander: Der zweite Tipp eines Doppeltipps höbe den ersten wieder auf.
+    func mayTap(now: Date = Date()) -> Bool { now.timeIntervalSince(turned) >= 0.6 }
+
+    /// Die App ist nicht mehr vorn, oder iOS fragt gerade nach dem lokalen Netzwerk: Die Zeit der Suche läuft nicht weiter.
+    func pause() {
+        guard phase == .searching, !ShotArgs.isActive else { return }
+        halt()
+        isHeld = true
+    }
+
+    /// Wieder vorn: Die Suche beginnt von vorn, vielleicht in einem anderen WLAN. Hing es an der Erlaubnis und ist sie jetzt da,
+    /// geht es von selbst weiter.
+    func resume() async {
+        if isHeld { search(); return }
+        guard store.access.isClosed, !ShotArgs.isActive else { return }
+        await store.access.ask()
+        guard !store.access.isClosed else { return }
+        switch step {
+        case .failed(let tv, .notReachable): start(tv)
+        case .address: if let blockedAddress { check(address: blockedAddress) }
+        case nil: if phase == .nothing && !wasStopped { search() }
+        default: break
+        }
     }
 
     /// „Abbrechen“: Die Seite bleibt und bietet „Nochmal suchen“ an.
@@ -104,11 +149,13 @@ final class Connector {
 
     private func close() {
         halt()
+        turned = Date()
         if phase != .found { phase = .nothing }
     }
 
     private func halt() {
-        searching?.cancel(); ending?.cancel()
+        searching?.cancel(); ending?.cancel(); gate?.cancel()
+        isHeld = false
         isSearching = false
         since = nil
     }
@@ -177,7 +224,18 @@ final class Connector {
     private func askCode(_ tv: FoundTV) async {
         let e = await store.startPairing(host: tv.host)
         guard !Task.isCancelled else { return }
-        if let e { step = .failed(tv, e) } else { step = .code(tv) }
+        if let e { await giveUp(tv, e) } else { step = .code(tv) }
+    }
+
+    /// Er antwortet nicht: Vielleicht lässt iOS Zapuno gar nicht ins lokale Netzwerk. Eben erst erlaubt: gleich noch einmal.
+    private func giveUp(_ tv: FoundTV, _ e: TVError) async {
+        if e == .notReachable {
+            let answer = await store.access.ask()
+            guard !Task.isCancelled else { return }
+            if answer == .freed { start(tv); return }
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        step = .failed(tv, e)
     }
 
     /// Eingegebener Code (Google TV) oder Vorab-Schlüssel (Sony).
@@ -208,15 +266,15 @@ final class Connector {
     }
 
     private func failed(_ tv: FoundTV, _ e: TVError, typed: Bool) async {
+        guard typed, e == .denied || e == .needsPairing else { await giveUp(tv, e); return }
         UINotificationFeedbackGenerator().notificationOccurred(.error)
-        guard typed, e == .denied || e == .needsPairing else { step = .failed(tv, e); return }
         fault = T(tv.brand == .sony ? "devices.psk.wrong" : "devices.pin.wrong")
         // Google TV hat die Kopplung beendet: neu beginnen, dann zeigt er einen neuen Code.
         if tv.brand == .androidTV, !store.showsCode(host: tv.host) { await askCode(tv) }
     }
 
     private func finish() {
-        step = nil; fault = nil
+        step = nil; fault = nil; blockedAddress = nil
         stopSearch()
         nav.home()
     }
@@ -224,7 +282,7 @@ final class Connector {
     func cancel() {
         work?.cancel()
         isChecking = false
-        step = nil; fault = nil
+        step = nil; fault = nil; blockedAddress = nil
     }
 
     /// Koppeln als eine Aufgabe, die sich abbrechen lässt. Eine abgebrochene schließt erst ihre Leitung.
@@ -239,17 +297,27 @@ final class Connector {
 
     // MARK: Adresse von Hand
 
-    func openAddress() { fault = nil; step = .address }
+    func openAddress() { fault = nil; blockedAddress = nil; step = .address }
+
+    /// Nur für Bildschirmfotos.
+    func shotBlocked() {
+        guard ShotArgs.isActive else { return }
+        blockedAddress = "192.168.178.40"
+        fault = T(store.access.key(or: "devices.manual.fail"))
+    }
 
     func check(address: String) {
         guard LocalNet.isValidIPv4(address), !isChecking else { return }
-        fault = nil
+        fault = nil; blockedAddress = nil
         isChecking = true
         run {
-            let tv = await TVFinder.identify(host: address)
+            var tv = await self.identify(address)
+            if tv == nil, await self.store.access.ask() == .freed { tv = await self.identify(address) }
             self.isChecking = false
             guard !Task.isCancelled else { return }
-            if let tv { self.add(tv) } else { self.fault = T("devices.manual.fail") }
+            if let tv { self.add(tv); return }
+            self.blockedAddress = self.store.access.isClosed ? address : nil
+            self.fault = T(self.store.access.key(or: "devices.manual.fail"))
         }
     }
 }

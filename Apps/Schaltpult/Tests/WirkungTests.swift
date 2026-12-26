@@ -584,8 +584,9 @@ final class UmrissTests: XCTestCase {
     }
 
     func testPfeileStehenGleichHoch() {
-        XCTAssertTrue(Fit.needsTwoLines(["Poprzedni kanał", "Następny kanał"], size: 22, width: 145))
-        XCTAssertFalse(Fit.needsTwoLines(["Leiser", "Lauter"], size: 22, width: 145))
+        let platz = CGSize(width: 145, height: 88)
+        XCTAssertTrue(RockerText.fit(["Poprzedni kanał", "Następny kanał"], in: platz, large: true).two)
+        XCTAssertFalse(RockerText.fit(["Leiser", "Lauter"], in: platz, large: true).two)
     }
 
     /// Der Daumen findet jede App blind: Öffnen ändert nur die Markierung, nie die Reihenfolge.
