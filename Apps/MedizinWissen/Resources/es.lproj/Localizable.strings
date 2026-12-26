@@ -145,12 +145,14 @@
 "plan.title" = "Tu plan de estudio";
 "plan.until" = "hasta el %@";
 "practice.capped" = "Coinciden %d tarjetas. Esta ronda dura unos %d minutos.";
+"practice.change" = "Cambiar la selección";
 "practice.deck" = "Apuntes";
 "practice.deck.all" = "Todos";
 "practice.empty" = "En cuanto fotografíes una página, aquí practicas por asignatura, apuntes o progreso.";
 "practice.footer" = "Ves la solución al momento. Las fechas solo cambian si no sabías algo.";
 "practice.kind" = "Tipo";
 "practice.kind.all" = "Tarjetas y casos";
+"practice.mixed" = "Un poco de todos tus apuntes";
 "practice.none" = "Ninguna tarjeta coincide";
 "practice.start" = "Practicar %d preguntas";
 "practice.start.one" = "Practicar %d pregunta";

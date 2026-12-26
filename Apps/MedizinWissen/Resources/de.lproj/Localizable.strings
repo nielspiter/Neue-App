@@ -145,12 +145,14 @@
 "plan.title" = "Dein Lernplan";
 "plan.until" = "bis %@";
 "practice.capped" = "Zur Auswahl passen %d Karten. Diese Runde bleibt bei etwa %d Minuten.";
+"practice.change" = "Auswahl ändern";
 "practice.deck" = "Skript";
 "practice.deck.all" = "Alle";
 "practice.empty" = "Hier übst du nach Fach, Skript oder Lernstand, sobald du eine Seite fotografiert hast.";
 "practice.footer" = "Du siehst die Lösung sofort. Termine ändern sich nur, wenn du etwas nicht wusstest.";
 "practice.kind" = "Art";
 "practice.kind.all" = "Karten und Fälle";
+"practice.mixed" = "Quer durch alle Skripte";
 "practice.none" = "Dazu gibt es keine Karten";
 "practice.start" = "%d Fragen üben";
 "practice.start.one" = "%d Frage üben";

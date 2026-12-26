@@ -138,7 +138,8 @@ struct TintaPaywall: View {
     private var largePage: some View {
         closeButton
         PageTitle(T("paywall.headline"), size: 26).padding(.top, 8)
-        plans.padding(.top, 10)
+        // Kleiner als der Rest: Beide Preise stehen ganz über dem festen Knopf.
+        plans.dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
         ExamplePages().frame(height: 226).padding(.top, 20)
@@ -398,24 +399,47 @@ extension View {
     }
 }
 
-/// Fotos zweier erfundener Skriptseiten: links die ganze Seite, alles verdeckt; rechts der Teil mit der Abbildung, schon weiter gelernt.
-/// Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
+/// Zwei erfundene Skriptseiten, nah genug zum Lesen und ohne Tisch: links alles verdeckt, rechts der Teil mit der Abbildung, schon weiter
+/// gelernt. Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
 private struct ExamplePages: View {
+    /// So viel breiter als ihr Rahmen ist die Seite; der Rand des Blatts fällt weg.
+    private static let zoom: CGFloat = 1.18
+    private static let ratio = SampleDeck.photoSize.height / SampleDeck.photoSize.width
+
     var body: some View {
         GeometryReader { geo in
-            let left = (geo.size.height / PageTile.ratio).rounded()
-            let right = max(geo.size.width - left - 12, 1)
-            let full = right * PageTile.ratio
-            // Beginnt zwischen zwei Zeilen und endet mit der Seite, damit die Abbildung ganz zu sehen ist.
-            let from = SampleDeck.cut(SampleDeck.page("kidney")?.lines ?? [], from: 1 - (geo.size.height - 54) / full)
+            // Rechts von „Tubulus“ bis knapp vor das Ende des Blatts, unter dem Kreuz.
+            let from = SampleDeck.cut(SampleDeck.page("kidney")?.lines ?? [], from: 0.3)
+            let part = 0.985 - from
+            let right = min((geo.size.width - 12) * 0.44, (geo.size.height - 56) / (Self.zoom * Self.ratio * part))
             HStack(alignment: .bottom, spacing: 12) {
-                PageTile(page: SampleDeck.ref("diabetes"), marks: SampleDeck.marks("diabetes")).frame(width: left)
-                PageTile(page: SampleDeck.ref("kidney"), marks: SampleDeck.marks("kidney", known: [2, 3, 5]), from: from)
-                    .frame(width: right, height: full * (1 - from))
+                whole(width: max(geo.size.width - 12 - right, 1), room: geo.size.height)
+                sheet("kidney", known: [2, 3, 5], from: from, to: 0.985, width: max(right, 1))
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("paywall.sample"))
         .accessibilityAddTraits(.isImage)
+    }
+
+    /// Ab der ersten Überschrift so viele ganze Zeilen, wie hineinpassen.
+    private func whole(width: CGFloat, room: CGFloat) -> some View {
+        let lines = SampleDeck.page("diabetes")?.lines ?? []
+        let from = SampleDeck.cut(lines, from: 0.05)
+        return sheet("diabetes", known: [], from: from, to: SampleDeck.cut(lines, upTo: from + room / (width * Self.zoom * Self.ratio)), width: width)
+    }
+
+    private func sheet(_ name: String, known: Set<Int>, from: CGFloat, to: CGFloat, width: CGFloat) -> some View {
+        let page = width * Self.zoom
+        let height = max(page * Self.ratio * (to - from), 1)
+        return PageLoader(page: SampleDeck.ref(name), height: height, isEvened: true) { image in
+            ScriptPage(image: image, marks: SampleDeck.marks(name, known: known), width: page)
+                .offset(x: -width * 0.075, y: -page * Self.ratio * from)
+        }
+        .frame(width: width, height: height, alignment: .topLeading)
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }

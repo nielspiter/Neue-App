@@ -145,12 +145,14 @@
 "plan.title" = "Twój plan nauki";
 "plan.until" = "do: %@";
 "practice.capped" = "Pasujące fiszki: %d. Ta runda potrwa około %d minut.";
+"practice.change" = "Zmień wybór";
 "practice.deck" = "Skrypt";
 "practice.deck.all" = "Wszystkie";
 "practice.empty" = "Gdy sfotografujesz stronę, poćwiczysz tu według przedmiotu, skryptu lub postępów.";
 "practice.footer" = "Odpowiedź widzisz od razu. Terminy zmieniają się tylko wtedy, gdy czegoś nie wiesz.";
 "practice.kind" = "Rodzaj";
 "practice.kind.all" = "Fiszki i przypadki";
+"practice.mixed" = "Po trochu ze wszystkich skryptów";
 "practice.none" = "Brak pasujących fiszek";
 "practice.start" = "Ćwicz pytania (%d)";
 "practice.start.one" = "Ćwicz pytania (%d)";

@@ -246,6 +246,26 @@ final class MedizinWissenTests: XCTestCase {
         XCTAssertEqual(place.line, line.box)
     }
 
+    /// Die Fallfrage nennt nur „126 mg/dl“; der Wert in der Klammer verriete die Antwort und liegt mit unter dem Streifen.
+    func testPlaceCoversTheSecondUnit() throws {
+        let line = words("Nüchtern ab 126 mg/dl (7,0 mmol/l)")
+        let place = try XCTUnwrap(SourceFinder.place(quote: line.text, asked: "Welche Aussage trifft zu?", answers: ["Zwei Werte ab 126 mg/dl erfüllen es."], in: [line]))
+        XCTAssertEqual(place.answer[0].maxX, line.words[5].box.maxX, accuracy: 0.001)
+        // Eine Klammer ohne Zahl bleibt lesbar.
+        let plain = words("Stadium 3 (mittelgradig) ist häufig")
+        let stage = try XCTUnwrap(SourceFinder.place(quote: plain.text, asked: "Welches?", answers: ["Stadium 3"], in: [plain]))
+        XCTAssertEqual(stage.answer[0].maxX, plain.words[1].box.maxX, accuracy: 0.001)
+    }
+
+    /// „HbA1c ab 6,5 %: Mittel“: Der Doppelpunkt bleibt stehen, das Prozentzeichen ist verdeckt.
+    func testStripLeavesTheColon() throws {
+        let line = words("HbA1c ab 6,5 %: Mittel aus 8 bis 12 Wochen")
+        let place = try XCTUnwrap(SourceFinder.place(quote: line.text, asked: "Ab welchem HbA1c-Wert?", answers: ["Ab 6,5 % (48 mmol/mol)."], in: [line]))
+        let sign = line.words[3].box
+        XCTAssertLessThan(place.answer[0].maxX, sign.maxX - sign.width * 0.2)
+        XCTAssertGreaterThan(place.answer[0].maxX, sign.minX + sign.width * 0.6)
+    }
+
     /// Kein gemeinsames Wort: die ganze Zeile. Zeile nicht gefunden: keine Stelle, nie eine geratene.
     func testPlaceNeverGuesses() {
         let line = words("Glukagon hebt den Blutzucker")
@@ -342,6 +362,54 @@ final class MedizinWissenTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// „Lernen“ zeigt alle Stellen von heute und endet auch dann zwischen zwei Zeilen, ohne Tisch am Rand.
+    func testTodaySectionShowsAllDuePlaces() throws {
+        XCTAssertNil(Place.section([]))
+        for name in SampleDeck.names {
+            for language in ["de", "en"] {
+                let page = try XCTUnwrap(SampleDeck.page(name, language: language))
+                let places = try XCTUnwrap(SampleDeck.analysis(name, language: language)).cards.compactMap(\.place)
+                let section = try XCTUnwrap(Place.section(places))
+                let crop = PageWindow.crop(section, page: SampleDeck.photoSize, view: 393, target: 180, zoom: 1.2)
+                let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
+                for place in places { XCTAssertTrue(top < place.line.minY && bottom > place.line.maxY, name) }
+                for line in page.lines {
+                    for edge in [top, bottom] { XCTAssertFalse(edge > line.box.minY && edge < line.box.maxY, "\(name) \(language): \(line.text)") }
+                }
+                XCTAssertGreaterThan(-crop.page.minX / crop.page.width, page.corners[3][0])
+                XCTAssertLessThan((393 - crop.page.minX) / crop.page.width, page.corners[2][0])
+            }
+        }
+    }
+
+    /// Das ausgeschnittene Stück passt in die Zeile und zeigt die ganze Antwort.
+    func testFoundPieceFits() throws {
+        for place in try XCTUnwrap(SampleDeck.analysis(language: "de")).cards.compactMap(\.place) {
+            let crop = FoundPiece.crop(place, page: SampleDeck.photoSize, line: 27, room: 250)
+            XCTAssertLessThanOrEqual(crop.piece.width, 254)
+            XCTAssertLessThanOrEqual(crop.piece.height, 32)
+            XCTAssertLessThanOrEqual(crop.piece.minX, place.answer[0].minX * crop.width)
+            XCTAssertGreaterThanOrEqual(crop.piece.maxX, place.answer[0].maxX * crop.width)
+        }
+    }
+
+    /// Aufgehelltes Papier ist heller als im Foto; die Schrift bleibt dunkel, im Dunkelmodus bleibt die Seite dunkel.
+    func testEvenedPaperIsBright() throws {
+        let data = try XCTUnwrap(SampleDeck.pageJPEG())
+        let photo = try XCTUnwrap(PagePhoto.prepare(data, dark: false).flatMap { CIImage(image: $0) })
+        let evened = try XCTUnwrap(PagePhoto.prepare(data, dark: false, evened: true).flatMap { CIImage(image: $0) })
+        XCTAssertEqual(evened.extent.size, photo.extent.size)
+        // Leeres Papier rechts unten (Core Image zählt von unten).
+        let corner = CGRect(x: photo.extent.width * 0.75, y: photo.extent.height * 0.08, width: 100, height: 100)
+        XCTAssertGreaterThan(PagePhoto.brightness(evened.cropped(to: corner)), 0.8)
+        XCTAssertGreaterThan(PagePhoto.brightness(evened.cropped(to: corner)), PagePhoto.brightness(photo.cropped(to: corner)))
+        let line = try XCTUnwrap(SampleDeck.page()?.lines.first).words[1].box
+        let word = CGRect(x: line.minX * photo.extent.width, y: (1 - line.maxY) * photo.extent.height, width: line.width * photo.extent.width, height: line.height * photo.extent.height)
+        XCTAssertLessThan(PagePhoto.brightness(evened.cropped(to: word)), PagePhoto.brightness(evened.cropped(to: corner)) - 0.05)
+        let dark = try XCTUnwrap(PagePhoto.prepare(data, dark: true, evened: true).flatMap { CIImage(image: $0) })
+        XCTAssertLessThan(PagePhoto.brightness(dark.cropped(to: corner)), 0.35)
     }
 
     /// Streifen in Nachbarzeilen bleiben getrennt, auch wenn sich ihre Rechtecke im Foto leicht überschneiden.

@@ -500,6 +500,9 @@ for _k in ("demo.deck2","demo.deck3","exam.result","learn.done.button","learn.pi
            "result.preview","result.save.n","result.save.n.one","result.tab.cards","result.tab.questions","scan.short","start.deck.a11y","start.done","start.due","start.due.a11y",
            "start.due.a11y.one","start.exam.past","start.minutes","start.next","start.pulse","start.pulse.a11y","start.pulse.today","start.pulse.week","start.title"): S.pop(_k)
 
+S["practice.change"] = ('Auswahl ändern', 'Change selection', 'Modifier la sélection', 'Cambiar la selección', 'Cambia la selezione', 'Mudar a seleção', 'Selectie aanpassen', 'Zmień wybór')
+S["practice.mixed"] = ('Quer durch alle Skripte', 'A mix from all your notes', 'Un mélange de tous vos cours', 'Un poco de todos tus apuntes', 'Un mix di tutti i tuoi appunti', 'Um pouco de todas as suas apostilas', 'Een mix uit al je dictaten', 'Po trochu ze wszystkich skryptów')
+
 LANGS = ["de","en","fr","es","it","pt","nl","pl"]
 import pathlib, sys
 res = pathlib.Path(sys.argv[1])

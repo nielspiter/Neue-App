@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Lernen“: die Skriptseite, auf der heute am längsten etwas offen ist, mit ihren Streifen. Darunter alles Weitere.
+/// Start „Lernen“: aus der Skriptseite, auf der heute am längsten etwas offen ist, der Abschnitt mit den Streifen. Darunter alles Weitere.
 struct StartView: View {
     let onScan: () -> Void
     @Query(sort: \StudyCard.due) private var cards: [StudyCard]
@@ -67,9 +67,7 @@ struct StartView: View {
                 }
                 .padding(.top, 12)
                 if let shown {
-                    SheetView(page: shown.deck.page(shown.page), marks: shown.deck.marks(page: shown.page, now: now, next: due.first),
-                              label: pageLabel(shown.deck, shown.page))
-                        .padding(.top, 28)
+                    section(shown.deck, shown.page).padding(.top, 24)
                 }
                 more.padding(.top, 36)
             }
@@ -85,6 +83,21 @@ struct StartView: View {
                 Button(T("start.learn")) { session = LearnSession(cards: Repetition.session(due, minutes: goal)) }
                     .buttonStyle(.ink)
             }
+        }
+    }
+
+    /// Nur der Abschnitt mit den Stellen von heute, groß und ohne Tisch. Ist noch keine Stelle gefunden, die ganze Seite.
+    @ViewBuilder
+    private func section(_ deck: Deck, _ number: Int) -> some View {
+        let marks = deck.marks(page: number, now: now, next: due.first)
+        if let place = deck.section(page: number, now: now) {
+            PageWindow(page: deck.page(number), marks: marks, place: place, target: 180, zoom: typeSize.isAccessibilitySize ? 1.3 : 1.2)
+                .pageEdges()
+                .padding(.horizontal, -Palette.margin)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(pageLabel(deck, number))
+        } else {
+            SheetView(page: deck.page(number), marks: marks, label: pageLabel(deck, number))
         }
     }
 

@@ -145,12 +145,14 @@
 "plan.title" = "Il tuo piano di studio";
 "plan.until" = "fino al %@";
 "practice.capped" = "Ci sono %d flashcard adatte. Questo giro dura circa %d minuti.";
+"practice.change" = "Cambia la selezione";
 "practice.deck" = "Appunti";
 "practice.deck.all" = "Tutti";
 "practice.empty" = "Appena avrai fotografato una pagina, qui ti eserciti per materia, appunti o progressi.";
 "practice.footer" = "Vedi subito la soluzione. Le date cambiano solo se non sapevi qualcosa.";
 "practice.kind" = "Tipo";
 "practice.kind.all" = "Flashcard e casi";
+"practice.mixed" = "Un mix di tutti i tuoi appunti";
 "practice.none" = "Nessuna flashcard adatta";
 "practice.start" = "Esercitati su %d domande";
 "practice.start.one" = "Esercitati su %d domanda";

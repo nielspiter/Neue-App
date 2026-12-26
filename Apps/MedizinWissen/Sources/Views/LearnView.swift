@@ -91,7 +91,7 @@ struct LearnView: View {
             // Nach dem Aufdecken ist der Knopfbereich etwas höher; der Ausschnitt soll dabei stehen bleiben.
             let room = height - (revealed ? 0 : 36)
             PageWindow(page: page, marks: marks(card, place), place: place,
-                       target: isLarge ? 180 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.3 : 1.2,
+                       target: isLarge ? 96 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.3 : 1.2,
                        pullID: revealed ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
                        onPullEnd: { share in
@@ -115,13 +115,12 @@ struct LearnView: View {
     private func cardText(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if revealed {
-                if !isLarge { askedAgain(card) }
+                // Größte Schrift: Die Frage bleibt kleiner, damit sie mit der Antwort auf den Bildschirm passt.
+                askedAgain(card).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 PageTitle(headline(card.back), size: card.back.count > 160 ? 22 : 30)
                 if let rest = remainder(card.back) {
                     Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                // Größte Schrift: zuerst die Antwort, die eben gelesene Frage danach.
-                if isLarge { askedAgain(card) }
                 SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
             } else {
                 PageTitle(card.front, size: card.front.count > 90 ? 26 : 32)
@@ -306,38 +305,58 @@ struct LearnView: View {
             return T(queue.filter { $0.id == card.id }.count < 3 ? "learn.next.soon" : "learn.next.later")
         }
         let due = Repetition.dueAfter(value, card: card, exam: StudyPlan.exam())
-        let days = max(0, Repetition.daysLeft(until: due) ?? 0)
-        if days == 0 { return T("learn.next.today") }
-        return days == 1 ? T("learn.next.tomorrow") : T("learn.next.days", days)
+        return NextDay.short(due)
     }
 
     // MARK: Fertig
 
     private var dueLeft: Int { Spot.count(Repetition.dueCards(allCards)) }
 
-    /// Ganze Seite der letzten Karte mit Foto, jetzt offen.
-    private var lastPage: (page: PageRef, number: Int, marks: [PageMark])? {
-        guard let card = queue.last(where: { $0.page != nil && $0.place != nil }), let page = card.page, let deck = card.deck else { return nil }
-        return (page, card.sourcePhoto, deck.marks(page: card.sourcePhoto))
+    /// Karten der Runde, jede einmal.
+    private var round: [StudyCard] {
+        var ids: Set<UUID> = []
+        return queue.filter { ids.insert($0.id).inserted }
     }
 
+    /// Der Lohn der Runde: Alle aufgedeckten Antworten, aus dem eigenen Skript ausgeschnitten, mit dem Tag, an dem sie wiederkommen.
     private var finished: some View {
-        ScrollView {
+        let spots = Spot.group(round)
+        let others = round.filter { $0.place == nil || $0.page == nil }
+        return ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round"))
-                    .padding(.top, lastPage == nil ? 80 : 20)
+                PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round")).padding(.top, 20)
                 Text(T("learn.done.body", known.count, seen.count)).foregroundStyle(Palette.ink)
                 Text(nextLine).foregroundStyle(Palette.ink)
-                if let lastPage {
-                    SheetView(page: lastPage.page, marks: lastPage.marks, label: T("source.photo.a11y", lastPage.number)).padding(.top, 14)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(spots.enumerated()), id: \.element.id) { index, spot in
+                        if let page = spot.cards[0].page {
+                            foundRow(spot.cards) { FoundPiece(page: page, place: spot.place, index: index) }
+                        }
+                    }
+                    ForEach(others) { card in
+                        foundRow([card]) { Text(AttributedString.marked(SourceFinder.firstSentence(card.back))).foregroundStyle(Palette.ink) }
+                    }
                 }
+                .padding(.top, 14)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Palette.margin)
+            .padding(.bottom, 20)
         }
         .topCover()
         .bottomArea { Button(T("common.done"), action: onClose).buttonStyle(.ink) }
+    }
+
+    private func foundRow<Piece: View>(_ cards: [StudyCard], @ViewBuilder piece: @escaping () -> Piece) -> some View {
+        let next = NextDay.short(cards.map(\.due).min() ?? .now)
+        return PairRow(leading: piece) {
+            Text(next).font(.subheadline).foregroundStyle(Palette.muted).fixedSize()
+        }
+        .padding(.vertical, 18)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(SourceFinder.firstSentence(cards[0].back)), \(next)")
     }
 
     private var nextLine: String {
@@ -411,6 +430,13 @@ struct LearnView: View {
 
 /// Name eines kommenden Tages in einem Satz: „um 18:10“, „morgen“ oder „am Donnerstag, 3. Januar“.
 enum NextDay {
+    /// „heute“, „morgen“ oder „in 3 Tagen“.
+    static func short(_ date: Date, now: Date = .now) -> String {
+        let days = max(0, Repetition.daysLeft(until: date, now: now) ?? 0)
+        if days == 0 { return T("learn.next.today") }
+        return days == 1 ? T("learn.next.tomorrow") : T("learn.next.days", days)
+    }
+
     static func name(_ date: Date, now: Date = .now) -> String {
         switch Repetition.daysLeft(until: date, now: now) ?? 0 {
         case ..<1: return T("day.at", date.local(date: .omitted, time: .shortened))

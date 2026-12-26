@@ -145,12 +145,14 @@
 "plan.title" = "Your study plan";
 "plan.until" = "until %@";
 "practice.capped" = "%d cards match. This round is kept to about %d minutes.";
+"practice.change" = "Change selection";
 "practice.deck" = "Notes";
 "practice.deck.all" = "All";
 "practice.empty" = "Once you have photographed a page, you can practise here by subject, notes or progress.";
 "practice.footer" = "You see the answer right away. Dates only change if you did not know something.";
 "practice.kind" = "Type";
 "practice.kind.all" = "Cards and cases";
+"practice.mixed" = "A mix from all your notes";
 "practice.none" = "No cards match";
 "practice.start" = "Practise %d questions";
 "practice.start.one" = "Practise %d question";

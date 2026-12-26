@@ -181,7 +181,7 @@ struct ExamView: View {
     }
 }
 
-/// Auswertung einer Prüfung: Zahl, Stand je Fach, danach jede nicht richtige Frage mit Begründung und der Zeile im Skript.
+/// Auswertung einer Prüfung: Zahl, gleich darunter jede nicht richtige Frage mit Lösung und der Zeile im Skript, zuletzt der Stand je Fach.
 struct ExamResultView: View {
     let cards: [StudyCard]
     let answers: [Int: Int]
@@ -190,12 +190,6 @@ struct ExamResultView: View {
     @State private var source: StudyCard?
 
     private var missed: [Int] { cards.indices.filter { answers[$0] != cards[$0].correctIndex } }
-
-    /// Die ganzen Seiten: Gewusstes ist aufgedeckt, der Rest bleibt verdeckt.
-    private var pages: [RoundPage] {
-        let open = Set(missed.map { cards[$0].id })
-        return RoundPage.of(cards) { spot in spot.contains { open.contains($0.id) } ? .covered(lifted: false) : .known }
-    }
 
     var body: some View {
         ScrollView {
@@ -206,7 +200,12 @@ struct ExamResultView: View {
                         .foregroundStyle(Palette.muted)
                 }
                 .padding(.top, 20)
-                if !pages.isEmpty { PageRow(pages: pages, height: 210) }
+                if missed.isEmpty {
+                    Text(T("exam.allright")).foregroundStyle(Palette.ink)
+                } else {
+                    Text(T("exam.missed")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
+                    ForEach(missed, id: \.self) { i in review(cards[i], choice: answers[i]) }
+                }
                 let rows = ExamMode.bySubject(cards, answers: answers)
                 if rows.count > 1 {
                     VStack(spacing: 0) {
@@ -217,12 +216,6 @@ struct ExamResultView: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
-                }
-                if missed.isEmpty {
-                    Text(T("exam.allright")).foregroundStyle(Palette.ink)
-                } else {
-                    Text(T("exam.missed")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
-                    ForEach(missed, id: \.self) { i in review(cards[i], choice: answers[i]) }
                 }
                 Text(T("exam.note")).font(.footnote).foregroundStyle(Palette.muted)
             }

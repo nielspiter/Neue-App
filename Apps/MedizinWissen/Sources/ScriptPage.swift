@@ -36,19 +36,21 @@ enum PageStore {
         return cache
     }()
 
-    static func cached(_ key: String, dark: Bool) -> UIImage? { cache.object(forKey: name(key, dark)) }
+    static func cached(_ key: String, dark: Bool, evened: Bool = false) -> UIImage? { cache.object(forKey: name(key, dark, evened)) }
 
     /// Auf dem Hauptstrang, weil das Foto aus der Datenbank kommt; umgerechnet wird im Hintergrund.
     @MainActor
-    static func image(_ ref: PageRef, dark: Bool) async -> UIImage? {
-        if let image = cached(ref.key, dark: dark) { return image }
+    static func image(_ ref: PageRef, dark: Bool, evened: Bool = false) async -> UIImage? {
+        if let image = cached(ref.key, dark: dark, evened: evened) { return image }
         guard let data = ref.load() else { return nil }
-        let image = await Task.detached(priority: .userInitiated) { PagePhoto.prepare(data, dark: dark) }.value
-        if let image { cache.setObject(image, forKey: name(ref.key, dark)) }
+        let image = await Task.detached(priority: .userInitiated) { PagePhoto.prepare(data, dark: dark, evened: evened) }.value
+        if let image { cache.setObject(image, forKey: name(ref.key, dark, evened)) }
         return image
     }
 
-    private static func name(_ key: String, _ dark: Bool) -> NSString { "\(key)\(dark ? "-dark" : "")" as NSString }
+    private static func name(_ key: String, _ dark: Bool, _ evened: Bool) -> NSString {
+        "\(key)\(dark ? "-dark" : "")\(evened ? "-evened" : "")" as NSString
+    }
 }
 
 /// Foto der Seite für die Anzeige aufbereiten.
@@ -56,10 +58,31 @@ enum PagePhoto {
     /// Ohne lineare Umrechnung, sonst würde umgekehrtes Papier grau statt dunkel.
     private static let context = CIContext(options: [.workingColorSpace: NSNull()])
 
-    static func prepare(_ data: Data, dark: Bool) -> UIImage? {
-        guard let image = UIImage(data: data) else { return nil }
+    /// `evened` für Ausschnitte: helles Papier ohne Schatten. Ganze Seiten behalten das Licht des Fotos.
+    static func prepare(_ data: Data, dark: Bool, evened: Bool = false) -> UIImage? {
+        guard let photo = UIImage(data: data) else { return nil }
+        let image = evened ? (self.evened(photo) ?? photo) : photo
         guard dark else { return image.preparingForDisplay() ?? image }
         return darkened(image, paper: SampleDeck.corners(of: data) ?? sheet(in: image)) ?? image
+    }
+
+    /// Teilt das Foto durch sein eigenes Licht (hellster Wert ringsum, weichgezeichnet): Das Papier wird hell und gleichmäßig, Schrift und
+    /// Stift bleiben. Ein Fünftel des Lichts bleibt stehen, damit es ein Foto bleibt. Dunkle Seiten: `nil`.
+    static func evened(_ image: UIImage) -> UIImage? {
+        guard let source = CIImage(image: image), source.extent.width > 0, brightness(source) > 0.6 else { return nil }
+        let scale = 180 / source.extent.width
+        let light = source
+            .applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: scale, kCIInputAspectRatioKey: 1])
+            .clampedToExtent()
+            .applyingFilter("CIMorphologyMaximum", parameters: [kCIInputRadiusKey: 6])
+            .applyingGaussianBlur(sigma: 10)
+            .transformed(by: CGAffineTransform(scaleX: 1 / scale, y: 1 / scale))
+            .cropped(to: source.extent)
+        // Farbig abwedeln rechnet Foto / (1 - Vorlage); mit 0,8 - 0,8 · Licht wird daraus Foto / (0,2 + 0,8 · Licht).
+        let result = scaled(light, by: -0.8, bias: (0.8, 0.8, 0.8))
+            .applyingFilter("CIColorDodgeBlendMode", parameters: [kCIInputBackgroundImageKey: source])
+        guard let output = context.createCGImage(result, from: source.extent) else { return nil }
+        return UIImage(cgImage: output)
     }
 
     /// Helle Seiten werden im Dunkelmodus umgekehrt (dunkles Papier, helle Schrift, Farben bleiben), dunkle Fotos nur gedämpft.
@@ -359,14 +382,16 @@ struct PageLoader<Content: View>: View {
     let page: PageRef
     /// Höhe des leeren Blatts; ohne Angabe A4.
     var height: CGFloat? = nil
+    /// Papier aufhellen (Ausschnitte).
+    var isEvened = false
     @ViewBuilder let content: (UIImage) -> Content
     @Environment(\.colorScheme) private var scheme
     @State private var loaded: UIImage?
     @State private var loadedKey = ""
 
     private var isDark: Bool { scheme == .dark }
-    private var key: String { page.key + (isDark ? "-dark" : "") }
-    private var image: UIImage? { PageStore.cached(page.key, dark: isDark) ?? (loadedKey == key ? loaded : nil) }
+    private var key: String { page.key + (isDark ? "-dark" : "") + (isEvened ? "-evened" : "") }
+    private var image: UIImage? { PageStore.cached(page.key, dark: isDark, evened: isEvened) ?? (loadedKey == key ? loaded : nil) }
 
     var body: some View {
         Group {
@@ -380,7 +405,7 @@ struct PageLoader<Content: View>: View {
         }
         .task(id: key) {
             let wanted = key
-            let image = await PageStore.image(page, dark: isDark)
+            let image = await PageStore.image(page, dark: isDark, evened: isEvened)
             guard !Task.isCancelled else { return }
             loaded = image
             loadedKey = wanted
@@ -409,11 +434,10 @@ struct SheetView: View {
     }
 }
 
-/// Kleines Foto einer Seite mit ihren Streifen; füllt den Rahmen und beginnt oben (oder bei `from`, in Anteilen der Höhe).
+/// Kleines Foto einer Seite mit ihren Streifen; füllt den Rahmen und beginnt oben.
 struct PageTile: View {
     let page: PageRef
     let marks: [PageMark]
-    var from: CGFloat = 0
     /// Höhe zu Breite, passend zu A4 mit etwas Tisch.
     static let ratio: CGFloat = 1.43
 
@@ -421,8 +445,7 @@ struct PageTile: View {
         GeometryReader { geo in
             PageLoader(page: page, height: geo.size.height) { image in
                 let ratio = image.size.height / max(image.size.width, 1)
-                let width = from > 0 ? geo.size.width : max(geo.size.width, geo.size.height / ratio)
-                ScriptPage(image: image, marks: marks, width: width).offset(y: -width * ratio * from)
+                ScriptPage(image: image, marks: marks, width: max(geo.size.width, geo.size.height / ratio))
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .background(Palette.card)
@@ -489,7 +512,7 @@ struct PageWindow: View {
     var onPullEnd: (CGFloat) -> Void = { _ in }
 
     var body: some View {
-        PageLoader(page: page, height: target) { image in
+        PageLoader(page: page, height: target, isEvened: true) { image in
             WindowLayout(place: place, page: image.size, target: target, zoom: zoom) {
                 GeometryReader { geo in
                     let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom)
@@ -519,23 +542,26 @@ struct PageWindow: View {
         return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
     }
 
-    /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe.
+    /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe; unten zählt die unterste Stelle,
+    /// weil Zeilen im Foto nach unten hin größer werden.
     static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat) -> (page: CGRect, height: CGFloat) {
         let line = place.line
         let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom)
         let word = max(place.answer.first?.height ?? line.height, 0.005)
         let pitch = word * 4 / 3
         let gap = (pitch - word) / 2
+        let lastPitch = max(place.answer.last?.height ?? word, 0.005) * 4 / 3
+        let lastGap = lastPitch / 8
         let total = max(3, (target / (pitch * max(sheet.height, 1))).rounded(.down))
         let rest = max(2, total - max(1, (line.height / pitch).rounded(.up)))
         let roomAbove = max(0, ((line.minY - gap) / pitch).rounded(.down))
-        let roomBelow = max(0, ((1 - line.maxY - gap) / pitch).rounded(.down))
+        let roomBelow = max(0, ((1 - line.maxY - lastGap) / lastPitch).rounded(.down))
         // Fehlen auf einer Seite Zeilen, rückt die andere nach: Der Ausschnitt bleibt von Karte zu Karte gleich hoch.
         var above = min((rest / 2).rounded(.down), roomAbove)
         let below = min(rest - above, roomBelow)
         above = min(rest - below, roomAbove)
         let top = line.minY - gap - above * pitch
-        let bottom = line.maxY + gap + below * pitch
+        let bottom = line.maxY + lastGap + below * lastPitch
         return (CGRect(x: sheet.minX, y: -top * sheet.height, width: sheet.width, height: sheet.height), (bottom - top) * sheet.height)
     }
 }
@@ -615,6 +641,47 @@ extension View {
             guard abs(value.translation.width) > 50, abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
             action()
         })
+    }
+}
+
+/// Eine aufgedeckte Stelle, aus der eigenen Seite ausgeschnitten. Ihr Streifen zieht sich beim Erscheinen ab, eine nach der anderen.
+struct FoundPiece: View {
+    let page: PageRef
+    let place: Place
+    var index = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var peeled: CGFloat = 0
+
+    /// Höhe einer Zeile und größte Breite.
+    private var line: CGFloat { typeSize.isAccessibilitySize ? 40 : 27 }
+    private var room: CGFloat { typeSize.isAccessibilitySize ? 330 : 250 }
+
+    var body: some View {
+        PageLoader(page: page, height: line, isEvened: true) { image in
+            let crop = Self.crop(place, page: image.size, line: line, room: room)
+            ScriptPage(image: image, marks: [PageMark(id: "answer", rects: place.answer, look: .peeled(peeled))], width: crop.width)
+                .offset(x: -crop.piece.minX, y: -crop.piece.minY)
+                .frame(width: crop.piece.width, height: crop.piece.height, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+        }
+        .task {
+            guard peeled == 0 else { return }
+            if reduceMotion { peeled = 1; return }
+            try? await Task.sleep(for: .milliseconds(350 + min(index, 8) * 160))
+            withAnimation(.easeInOut(duration: 0.45)) { peeled = 1 }
+        }
+    }
+
+    /// Breite der ganzen Seite und das Stück darauf (in Punkten), so groß wie der Streifen.
+    static func crop(_ place: Place, page: CGSize, line: CGFloat, room: CGFloat) -> (width: CGFloat, piece: CGRect) {
+        let first = place.answer.first ?? place.line
+        let all = place.answer.dropFirst().reduce(first) { $0.union($1) }
+        let ratio = page.height / max(page.width, 1)
+        let width = min(line / max(first.height * ratio, 0.001), room / max(all.width, 0.001))
+        let word = first.height * width * ratio
+        let piece = CGRect(x: all.minX * width, y: all.minY * width * ratio, width: all.width * width, height: all.height * width * ratio)
+        return (width, piece.insetBy(dx: -max(1, word * 0.05), dy: -word * 0.07))
     }
 }
 

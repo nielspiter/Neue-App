@@ -145,12 +145,14 @@
 "plan.title" = "Seu plano de estudo";
 "plan.until" = "até %@";
 "practice.capped" = "%d cartões correspondem. Esta rodada dura cerca de %d minutos.";
+"practice.change" = "Mudar a seleção";
 "practice.deck" = "Apostila";
 "practice.deck.all" = "Todas";
 "practice.empty" = "Assim que fotografar uma página, aqui você pratica por matéria, apostila ou progresso.";
 "practice.footer" = "Você vê a resposta na hora. As datas só mudam se você não souber.";
 "practice.kind" = "Tipo";
 "practice.kind.all" = "Cartões e casos";
+"practice.mixed" = "Um pouco de todas as suas apostilas";
 "practice.none" = "Nenhum cartão corresponde";
 "practice.start" = "Praticar %d perguntas";
 "practice.start.one" = "Praticar %d pergunta";

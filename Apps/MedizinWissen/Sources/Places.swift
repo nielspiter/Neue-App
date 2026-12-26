@@ -25,6 +25,13 @@ struct Place: Equatable, Sendable {
         self.init(line: boxes[0], answer: Array(boxes.dropFirst()))
     }
 
+    /// Abschnitt der Seite, in dem alle diese Stellen liegen.
+    static func section(_ places: [Place]) -> Place? {
+        let sorted = places.sorted { $0.line.minY < $1.line.minY }
+        guard let first = sorted.first else { return nil }
+        return Place(line: sorted.dropFirst().reduce(first.line) { $0.union($1.line) }, answer: sorted.flatMap(\.answer))
+    }
+
     func merged(with other: Place) -> Place {
         var boxes = answer
         for box in other.answer {
@@ -81,8 +88,10 @@ extension SourceFinder {
             let hits = tokens.indices.filter { i in keys(tokens[i].word.text).contains { key in wanted.contains { matches($0, key) } } }
             guard let from = hits.first, var to = hits.last else { continue }
             while to + 1 < tokens.count, tokens[to + 1].line == tokens[to].line, isUnit(tokens[to + 1].word.text) { to += 1 }
+            // Derselbe Wert in einer zweiten Einheit dahinter, „126 mg/dl (7,0 mmol/l)“, verriete die Antwort.
+            if tokens[from...to].contains(where: { $0.word.text.contains(where: \.isNumber) }), let end = bracketedValue(after: to, in: tokens) { to = end }
             let boxes = found.indices.compactMap { index -> CGRect? in
-                let parts = tokens[from...to].filter { $0.line == index }.map { $0.word.box }
+                let parts = tokens[from...to].filter { $0.line == index }.map { withoutColon($0.word) }
                 return strip(over: parts)
             }
             return Place(line: whole, answer: boxes)
@@ -100,6 +109,26 @@ extension SourceFinder {
         let height = words.map(\.height).reduce(0, +) / CGFloat(words.count)
         guard all.height < height * 1.2 else { return all }
         return CGRect(x: all.minX, y: all.midY - height / 2, width: all.width, height: height)
+    }
+
+    /// Letztes Wort einer Klammer mit einer Zahl, die gleich hinter `index` in derselben Zeile steht.
+    private static func bracketedValue(after index: Int, in tokens: [(line: Int, word: Word)]) -> Int? {
+        let start = index + 1
+        guard start < tokens.count, tokens[start].line == tokens[index].line, tokens[start].word.text.hasPrefix("(") else { return nil }
+        let row = tokens[start...].prefix { $0.line == tokens[index].line }
+        guard let end = row.firstIndex(where: { $0.word.text.contains(")") }) else { return nil }
+        return tokens[start...end].contains { $0.word.text.contains(where: \.isNumber) } ? end : nil
+    }
+
+    /// Doppelpunkt, Strichpunkt oder Komma am Wortende gehören zum Satz und bleiben neben dem Streifen stehen.
+    private static func withoutColon(_ word: Word) -> CGRect {
+        guard let last = word.text.last, ":;,".contains(last), word.text.count > 1 else { return word.box }
+        func breadth(_ letter: Character) -> CGFloat {
+            if ":;,.()'|".contains(letter) { return 0.28 }
+            return letter == "%" ? 0.83 : 0.5
+        }
+        let all = word.text.reduce(CGFloat(0)) { $0 + breadth($1) }
+        return CGRect(x: word.box.minX, y: word.box.minY, width: word.box.width * (1 - breadth(last) / all), height: word.box.height)
     }
 
     /// Bedeutungstragende Wörter: mindestens vier Buchstaben, Zahlen oder Abkürzungen in Großbuchstaben; ohne Füllwörter.
@@ -222,6 +251,15 @@ extension Deck {
             let isNext = next.map { card in spot.cards.contains { $0.id == card.id } } ?? false
             return PageMark(id: spot.id, rects: spot.place.answer, look: isDue ? .covered(lifted: isNext) : .known)
         }
+    }
+}
+
+extension Deck {
+    /// Der Teil der Seite, um den es heute geht: alle fälligen Stellen, sonst alle.
+    func section(page: Int, now: Date = .now) -> Place? {
+        let spots = Spot.group(cards.filter { $0.sourcePhoto == page && $0.fromMaterial && !$0.isOwn })
+        let due = spots.filter { spot in spot.cards.contains { $0.due <= now } }
+        return Place.section((due.isEmpty ? spots : due).map(\.place))
     }
 }
 

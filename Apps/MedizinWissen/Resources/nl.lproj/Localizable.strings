@@ -145,12 +145,14 @@
 "plan.title" = "Je leerplan";
 "plan.until" = "tot %@";
 "practice.capped" = "Er passen %d kaarten. Deze ronde duurt ongeveer %d minuten.";
+"practice.change" = "Selectie aanpassen";
 "practice.deck" = "Dictaat";
 "practice.deck.all" = "Alle";
 "practice.empty" = "Zodra je een pagina hebt gefotografeerd, oefen je hier per vak, dictaat of voortgang.";
 "practice.footer" = "Je ziet het antwoord meteen. Data veranderen alleen als je iets niet wist.";
 "practice.kind" = "Soort";
 "practice.kind.all" = "Kaarten en casussen";
+"practice.mixed" = "Een mix uit al je dictaten";
 "practice.none" = "Geen passende kaarten";
 "practice.start" = "%d vragen oefenen";
 "practice.start.one" = "%d vraag oefenen";

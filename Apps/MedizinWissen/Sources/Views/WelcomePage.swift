@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung: das Foto einer Skriptseite. Streifen legen sich nacheinander auf die Antworten, dann löst sich der erste wieder.
+/// Begrüßung: das Foto einer Skriptseite. Streifen legen sich nacheinander auf die Antworten, dann löst sich einer wieder und gibt „126 mg/dl“ frei.
 struct WelcomePage: View {
     let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -9,6 +9,9 @@ struct WelcomePage: View {
     /// So viele Streifen kleben schon.
     @State private var laid = 0
     @State private var peeled: CGFloat = 0
+
+    /// Die Stelle, die sich löst: „126 mg/dl (7,0 mmol/l)“ mitten im Bild.
+    private static let hero = 3
 
     static let seenKey = "welcome.seen"
 
@@ -50,15 +53,15 @@ struct WelcomePage: View {
 
     private var marks: [PageMark] {
         let count = SampleDeck.places("diabetes").count
-        return SampleDeck.marks("diabetes", known: Set(min(laid, count)..<count), peeled: peeled > 0 ? [0: peeled] : [:])
+        return SampleDeck.marks("diabetes", known: Set(min(laid, count)..<count), peeled: peeled > 0 ? [Self.hero: peeled] : [:])
     }
 
     /// Das Foto über die volle Breite, unten zwischen zwei Zeilen beendet. Größte Schrift: nur die ersten Zeilen.
     private func picture(width: CGFloat, room: CGFloat) -> some View {
         Group {
             if isLarge {
-                if let first = SampleDeck.places("diabetes").first {
-                    PageWindow(page: SampleDeck.ref("diabetes"), marks: marks, place: first, target: 180, zoom: 1.3)
+                if let hero = SampleDeck.places("diabetes").dropFirst(Self.hero).first {
+                    PageWindow(page: SampleDeck.ref("diabetes"), marks: marks, place: hero, target: 180, zoom: 1.3)
                 }
             } else {
                 let full = max(width, 1) * SampleDeck.photoSize.height / SampleDeck.photoSize.width

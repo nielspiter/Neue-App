@@ -145,12 +145,14 @@
 "plan.title" = "Votre plan de révision";
 "plan.until" = "jusqu'au %@";
 "practice.capped" = "%d fiches correspondent. Cette série dure environ %d minutes.";
+"practice.change" = "Modifier la sélection";
 "practice.deck" = "Cours";
 "practice.deck.all" = "Tous";
 "practice.empty" = "Dès que vous aurez photographié une page, vous pourrez réviser ici par matière, cours ou progression.";
 "practice.footer" = "Vous voyez la réponse tout de suite. Les dates ne changent que si vous ne saviez pas.";
 "practice.kind" = "Type";
 "practice.kind.all" = "Fiches et cas";
+"practice.mixed" = "Un mélange de tous vos cours";
 "practice.none" = "Aucune fiche ne correspond";
 "practice.start" = "Réviser %d questions";
 "practice.start.one" = "Réviser %d question";
