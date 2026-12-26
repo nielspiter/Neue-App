@@ -1068,6 +1068,7 @@
 
 /* Preisbrett (25.12.2026) */
 "vitrine.if" = "Prijs voor de staat: %@";
+"vitrine.if.photo" = "Stel: %@. De foto toont het nu.";
 "vitrine.photo" = "zoals op de foto";
 "flea.sign" = "bij de kraam";
 "flea.retake" = "Nieuwe foto maken";

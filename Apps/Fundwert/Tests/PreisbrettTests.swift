@@ -90,6 +90,39 @@ final class PreisbrettTests: XCTestCase {
         XCTAssertTrue(Kantenpreise.mittig(von: 0, bis: 0.5, breite: 353, klein: 25, gross: 45, nullSteht: true), "0 steht bündig")
     }
 
+    /// 40 bis 100 auf 600: Ohne Währungszeichen passen 0, beide Preise und das Ende in eine Zeile. Reihenfolge der Breiten wie im Layout.
+    func testNarrowRangeFitsInOneRowWithoutCurrency() {
+        let preise = Kantenpreise(von: 40.0 / 600, bis: 100.0 / 600)
+        let schmal = preise.waehle([22, 45, 353, 9.3, 36, 45, 19.5, 29], 353)
+        XCTAssertEqual(schmal.fassung, .kurz)
+        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[0], 9.3 + Kantenpreise.eng)
+        XCTAssertGreaterThanOrEqual(schmal.zeile.orte[1], schmal.zeile.orte[0] + 19.5 + Kantenpreise.eng)
+        let weit = Kantenpreise(von: 150.0 / 600, bis: 400.0 / 600)
+        XCTAssertEqual(weit.waehle([22, 45, 353, 9.3, 45, 45, 29, 29], 353).fassung, .einzeilig)
+        // Ein einzelner Betrag am linken Rand, größte Schrift: 0 und das Ende rücken darunter.
+        let einer = Kantenpreise(von: 0.05, bis: 0.05)
+        XCTAssertEqual(einer.waehle([50, 100, 353, 22, 80, 80], 353).fassung, .zweizeilig)
+    }
+
+    /// Das Stück ist schmaler als sein blauer Teil, wird aber nie kleiner als die Hälfte.
+    func testPieceIsNarrowerThanItsPriceRange() {
+        let breit = Preisteil(von: 0.25, bis: 0.65), schmal = Preisteil(von: 40.0 / 600, bis: 100.0 / 600)
+        XCTAssertEqual(StueckAufBrett.faktor(breit, stueck: 80, platz: 350), 1)
+        let eng = StueckAufBrett.faktor(breit, stueck: 160, platz: 350)
+        XCTAssertLessThan(160 * eng, 140)
+        XCTAssertEqual(StueckAufBrett.faktor(schmal, stueck: 130, platz: 350), StueckAufBrett.kleinstes)
+        XCTAssertEqual(StueckAufBrett.faktor(nil, stueck: 130, platz: 350), 1)
+        XCTAssertEqual(StueckAufBrett.faktor(Preisteil(von: 0.3, bis: 0.3, art: .sockel), stueck: 130, platz: 350), 1)
+    }
+
+    /// Eine Zeile am unteren Rand ist ganz da oder gar nicht; aufgeklappter Inhalt verschwindet nicht.
+    func testRowsAtTheEdgeAreNeverCut() {
+        XCTAssertEqual(FindDetailView.zeileDa(CGRect(x: 0, y: 700, width: 353, height: 49), bis: 760), 1)
+        XCTAssertEqual(FindDetailView.zeileDa(CGRect(x: 0, y: 730, width: 353, height: 49), bis: 760), 0)
+        XCTAssertEqual(FindDetailView.zeileDa(CGRect(x: 0, y: 200, width: 353, height: 2000), bis: 760), 1)
+        XCTAssertEqual(FindDetailView.zeileDa(CGRect(x: 0, y: 730, width: 353, height: 49), bis: 0), 1)
+    }
+
     /// Geldbeträge folgen der Sprache der App, nicht der Region des iPhones; eingetippte Beträge gelten in jeder Schreibweise.
     func testMoneyFollowsTheChosenLanguage() {
         let estimate = PriceEstimate(low: 1090, typical: 2000, high: 12500, currency: "EUR")
@@ -129,6 +162,8 @@ final class PreisbrettTests: XCTestCase {
         // Andere Währung: kein Preisteil auf dieser Skala.
         XCTAssertNil(scale.teil(PriceEstimate(low: 40, typical: 50, high: 60, currency: "PLN")))
         XCTAssertNil(Preisskala.gemeinsam([]))
+        // Dasselbe Stück steht allein gezeigt auf der Skala der ganzen Sammlung.
+        XCTAssertEqual(Preisskala.gemeinsam([cheap], sammlung: [cheap, dear]), scale)
     }
 
     /// Der Text steht auf der freieren Seite und überdeckt das Stück nie; das Stück bleibt auf dem Brett.
@@ -304,7 +339,7 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["split.fair", "vitrine.if", "vitrine.fair", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
+        let keys = ["split.fair", "vitrine.if", "vitrine.if.photo", "vitrine.fair", "inv.shelf.read", "flea.paid", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
                     "sample.6.k", "sample.7.k",
                     "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "ask.at.repair", "ask.at.value", "ask.at.age", "ask.at.hidden",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",

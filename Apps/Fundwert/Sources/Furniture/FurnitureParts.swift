@@ -16,7 +16,7 @@ struct AttributionLine: View {
     }
 
     var body: some View {
-        StatusPunkt(text: words, color: known == "original" || known == "licensed_reissue" ? Inv.good : Inv.warn)
+        StatusPunkt(text: words, color: known == "original" || known == "licensed_reissue" ? Inv.good : Inv.offen)
             .accessibilityLabel(T("mw.result.stamp.a11y", words))
     }
 }
@@ -40,7 +40,7 @@ struct FactRow: View {
             if let confidence {
                 let level = FurnitureCertainty.level(confidence, photoCount: photoCount)
                 StatusPunkt(text: FurnitureCertainty.title(confidence, photoCount: photoCount),
-                            color: level == "high" ? Inv.good : level == "medium" ? Inv.stamp : Inv.warn)
+                            color: level == "high" ? Inv.good : level == "medium" ? Inv.stamp : Inv.offen)
             }
         }
         .accessibilityElement(children: .combine)
@@ -96,7 +96,7 @@ struct DecisionCard: View {
                 WertZahl(estimate: analysis.value.estimate(for: plan).normalized, size: 60, color: unklar ? Inv.blue : Inv.ink)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
-                    if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.warn) }
+                    if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                     // Gilt der große Preis nicht für das Foto, steht dabei, wofür er gilt.
                     if plan != .asIs {
                         Text(T("vitrine.if", plan.title)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
@@ -112,7 +112,7 @@ struct DecisionCard: View {
             }
             if let outcome = outcomes.first(where: { $0.plan == plan }) { result(outcome) }
             if analysis.keepOriginalFinish {
-                StatusPunkt(text: analysis.workWarning.isEmpty ? T("mw.decision.finish.warning") : analysis.workWarning, color: Inv.warn)
+                StatusPunkt(text: analysis.workWarning.isEmpty ? T("mw.decision.finish.warning") : analysis.workWarning, color: Inv.offen)
             }
             if !analysis.work.isEmpty {
                 Toggle(isOn: $diy) { Text(T("mw.decision.diy")).font(InvFont.text(17)).foregroundStyle(Inv.ink) }

@@ -327,7 +327,7 @@ struct PieceDetailView: View {
                         Text(text).font(InvFont.text(17)).foregroundStyle(Inv.ink).textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if !piece.hasMeasurements { StatusPunkt(text: T("mw.detail.listing.measure"), color: Inv.warn) }
+                    if !piece.hasMeasurements { StatusPunkt(text: T("mw.detail.listing.measure"), color: Inv.offen) }
                     KnopfPaar {
                         InvLink(title: editingListing ? T("mw.detail.listing.done") : T("mw.detail.listing.edit")) {
                             if !editingListing && piece.listingEdited.isEmpty { piece.listingEdited = generatedListing(analysis) }

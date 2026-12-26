@@ -47,7 +47,7 @@ struct AskSheet: View {
                             FlowChips(texte: suggestions) { text in question = text; focused = true }
                         }
                         if let errorText {
-                            StatusPunkt(text: errorText, color: Inv.warn)
+                            StatusPunkt(text: errorText, color: Inv.bad)
                         }
                     }
                     .padding(20)

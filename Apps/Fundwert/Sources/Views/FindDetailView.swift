@@ -31,6 +31,10 @@ struct FindDetailView: View {
     @State private var showAssign = false
     @State private var exportItem: BackupItem?
     @State private var exportFailed = false
+    /// Untere Kante der Seite (Bildschirm-Koordinaten); 0 = noch nicht gemessen.
+    @State private var unten: CGFloat = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var liestVor
     @Query(filter: #Predicate<Find> { $0.inCollection == true }) private var collection: [Find]
     @Query(sort: \Heir.createdAt) private var heirs: [Heir]
 
@@ -58,10 +62,16 @@ struct FindDetailView: View {
                 }
             }
         }
-        // Unten läuft die Seite weich aus, statt mitten durch eine Zeile zu schneiden.
+        .background {
+            GeometryReader { geo in
+                let kante = geo.frame(in: .global).maxY
+                Color.clear.onChange(of: kante, initial: true) { _, neu in unten = neu }
+            }
+        }
+        // Unten läuft offener Text weich aus; eine Zeile, die nicht mehr ganz passt, fehlt ganz (`zeileDa`).
         .overlay(alignment: .bottom) {
             LinearGradient(colors: [Inv.paper.opacity(0), Inv.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 32).allowsHitTesting(false)
+                .frame(height: 14).allowsHitTesting(false)
         }
         .background(Inv.paper.ignoresSafeArea())
         .sheet(isPresented: $showNextText) {
@@ -228,52 +238,66 @@ struct FindDetailView: View {
 
     /// Alles Weitere als Zeilen: aufklappen oder öffnen, immer nur ein Thema.
     private func sections(proxy: ScrollViewProxy) -> some View {
-        VStack(spacing: 0) {
+        let kante = typeSize.isAccessibilitySize || liestVor ? 0 : unten
+        return VStack(spacing: 0) {
             Rectangle().fill(Inv.line).frame(height: 1)
-            if let analysis = find.analysis {
-                InvFach(title: T("detail.checklist"), detail: checkCount(analysis), open: $checksOpen) { checklist(analysis) }
-                    .id("checklist")
-                Button { showAsk = true } label: {
-                    InvZeile(title: T("ask.card.title"), detail: find.questions.isEmpty ? "" : "\(find.questions.count)")
-                }
-                .buttonStyle(.plain)
-                Button { showRefine = true } label: { InvZeile(title: T("refine.card.title")) }.buttonStyle(.plain)
-                InvAbschnitt(title: T("sold.heading")) {
-                    if find.appraisedValue <= 0, find.checkedValue <= 0, !Valuation.isUndetermined(analysis) {
-                        PlausibilityRow(feedback: $find.valueFeedback, onChange: save)
-                    }
-                    SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save)
-                }
-                if !Valuation.isUndetermined(analysis) {
-                    Button { showNextText = true } label: {
-                        InvZeile(title: Valuation.appraisalAdvised(analysis) ? T("inquiry.button") : T("listing.button"))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            InvAbschnitt(title: T("detail.plan"), detail: Valuation.stageText(find)) { RoadmapView(steps: steps(proxy: proxy)) }
-            // Eingetragenes bleibt änderbar: Gutachten und Entscheidung lassen sich berichtigen oder zurücknehmen.
-            if find.appraisedValue > 0 {
-                Button(action: enterAppraisal) {
-                    InvZeile(title: T("row.appraised"), detail: Geld.format(find.appraisedValue, currency: currency))
-                }
-                .buttonStyle(.plain)
-            }
-            if let decision = find.decision {
-                Button { showDecision = true } label: { InvZeile(title: T("decision.row"), detail: decision.title) }.buttonStyle(.plain)
-            }
-            if !heirs.isEmpty, find.inCollection, find.decision != .sold {
-                Button { showAssign = true } label: {
-                    InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == find.heirRaw }?.name ?? T("split.nobody"))
-                }
-                .buttonStyle(.plain)
-            }
-            InvAbschnitt(title: find.isFleaFind ? T("detail.flea") : T("acq.title")) {
-                if find.isFleaFind { fleaInfo } else { acquisition }
-            }
-            InvAbschnitt(title: T("detail.notes"), startsOpen: !find.notes.isEmpty) { notes }
-            Button { showShelf = true } label: { InvZeile(title: T("shelf.move"), detail: find.shelf) }.buttonStyle(.plain)
+            Group { zeilen(proxy: proxy) }
+                .visualEffect { inhalt, geo in inhalt.opacity(Self.zeileDa(geo.frame(in: .global), bis: kante)) }
         }
+    }
+
+    /// 1, sobald die Zeile über `kante` ganz zu sehen ist, sonst 0; bei aufgeklapptem Inhalt zählt nur ihr Kopf. `kante` 0 = immer sichtbar.
+    nonisolated static func zeileDa(_ zeile: CGRect, bis kante: CGFloat) -> Double {
+        guard kante > 0 else { return 1 }
+        let fehlt = zeile.minY + min(zeile.height, 60) - kante
+        return Double(min(max(1 - fehlt / 6, 0), 1))
+    }
+
+    @ViewBuilder
+    private func zeilen(proxy: ScrollViewProxy) -> some View {
+        if let analysis = find.analysis {
+            InvFach(title: T("detail.checklist"), detail: checkCount(analysis), open: $checksOpen) { checklist(analysis) }
+                .id("checklist")
+            Button { showAsk = true } label: {
+                InvZeile(title: T("ask.card.title"), detail: find.questions.isEmpty ? "" : "\(find.questions.count)")
+            }
+            .buttonStyle(.plain)
+            Button { showRefine = true } label: { InvZeile(title: T("refine.card.title")) }.buttonStyle(.plain)
+            InvAbschnitt(title: T("sold.heading")) {
+                if find.appraisedValue <= 0, find.checkedValue <= 0, !Valuation.isUndetermined(analysis) {
+                    PlausibilityRow(feedback: $find.valueFeedback, onChange: save)
+                }
+                SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save)
+            }
+            if !Valuation.isUndetermined(analysis) {
+                Button { showNextText = true } label: {
+                    InvZeile(title: Valuation.appraisalAdvised(analysis) ? T("inquiry.button") : T("listing.button"))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        InvAbschnitt(title: T("detail.plan"), detail: Valuation.stageText(find)) { RoadmapView(steps: steps(proxy: proxy)) }
+        // Eingetragenes bleibt änderbar: Gutachten und Entscheidung lassen sich berichtigen oder zurücknehmen.
+        if find.appraisedValue > 0 {
+            Button(action: enterAppraisal) {
+                InvZeile(title: T("row.appraised"), detail: Geld.format(find.appraisedValue, currency: currency))
+            }
+            .buttonStyle(.plain)
+        }
+        if let decision = find.decision {
+            Button { showDecision = true } label: { InvZeile(title: T("decision.row"), detail: decision.title) }.buttonStyle(.plain)
+        }
+        if !heirs.isEmpty, find.inCollection, find.decision != .sold {
+            Button { showAssign = true } label: {
+                InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == find.heirRaw }?.name ?? T("split.nobody"))
+            }
+            .buttonStyle(.plain)
+        }
+        InvAbschnitt(title: find.isFleaFind ? T("detail.flea") : T("acq.title")) {
+            if find.isFleaFind { fleaInfo } else { acquisition }
+        }
+        InvAbschnitt(title: T("detail.notes"), startsOpen: !find.notes.isEmpty) { notes }
+        Button { showShelf = true } label: { InvZeile(title: T("shelf.move"), detail: find.shelf) }.buttonStyle(.plain)
     }
 
     private func checkCount(_ analysis: AntiqueAnalysis) -> String {

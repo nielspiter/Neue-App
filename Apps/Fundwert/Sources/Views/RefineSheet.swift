@@ -93,7 +93,7 @@ struct RefineSheet: View {
                     TextField(T("refine.history.placeholder"), text: $history, axis: .vertical).listRowBackground(Inv.card)
                 }
                 if let errorText {
-                    Section { StatusPunkt(text: errorText, color: Inv.warn) }
+                    Section { StatusPunkt(text: errorText, color: Inv.bad) }
                 }
                 Section {} footer: { Text(T("refine.footer")) }
             }

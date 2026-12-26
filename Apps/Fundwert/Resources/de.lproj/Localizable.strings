@@ -1068,6 +1068,7 @@
 
 /* Preisbrett (25.12.2026) */
 "vitrine.if" = "Preis für den Zustand: %@";
+"vitrine.if.photo" = "Wenn %@. Das Foto zeigt es heute.";
 "vitrine.photo" = "wie auf dem Foto";
 "flea.sign" = "am Stand";
 "flea.retake" = "Neues Foto machen";

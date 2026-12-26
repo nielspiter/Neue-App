@@ -180,7 +180,7 @@ struct FindResultView: View {
             if let mark = analysis.marks.first, analysis.isMarkOnly || markLookup {
                 Text(mark.name).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 Text(mark.meaning).font(InvFont.text(17)).foregroundStyle(Inv.ink)
-                StatusPunkt(text: T("mark.result.note"), color: Inv.warn)
+                StatusPunkt(text: T("mark.result.note"), color: Inv.offen)
                 Text(T("mark.novalue")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             } else {
                 Text(T("result.undetermined")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
@@ -230,7 +230,7 @@ struct FindResultView: View {
     }
 
     private var risk: String { ["low", "medium", "high"].contains(analysis.reproductionRisk) ? analysis.reproductionRisk : "medium" }
-    private var riskColor: Color { risk == "low" ? Inv.good : risk == "high" ? Inv.bad : Inv.warn }
+    private var riskColor: Color { risk == "low" ? Inv.good : risk == "high" ? Inv.bad : Inv.offen }
 
     // MARK: Zeilen
 
@@ -359,7 +359,7 @@ struct Wertblock<Knopf: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 knopf()
-                if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.warn) }
+                if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             }
@@ -379,9 +379,9 @@ struct Wertblock<Knopf: View>: View {
     /// Festes Leerzeichen vor dem Punkt: Er bleibt am Zeilenende und beginnt nie eine Zeile.
     private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ") }
 
-    /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
+    /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt und dass das Foto das Stück von heute zeigt.
     private var zeile: String {
-        if stage != eigene { return T("vitrine.if", Valuation.stufentitel(stage, analysis.condition)) }
+        if stage != eigene { return T("vitrine.if.photo", Valuation.stufentitel(stage, analysis.condition)) }
         return analysis.period.label.isEmpty ? T("era.unknown") : T("inv.result.period", analysis.period.label)
     }
 }
@@ -428,7 +428,7 @@ struct CheckStatusIcon: View {
         let (color, label): (Color, String) = {
             switch status {
             case "found": return (Inv.good, T("check.found"))
-            case "unclear": return (Inv.warn, T("check.unclear"))
+            case "unclear": return (Inv.offen, T("check.unclear"))
             default: return (Inv.line, T("check.not_visible"))
             }
         }()
@@ -490,7 +490,7 @@ struct AuthenticityNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             CatalogHeading(T("auth.title"))
-            StatusPunkt(text: T("auth.risk.\(level)"), color: level == "low" ? Inv.good : level == "high" ? Inv.bad : Inv.warn)
+            StatusPunkt(text: T("auth.risk.\(level)"), color: level == "low" ? Inv.good : level == "high" ? Inv.bad : Inv.offen)
             ForEach(signals, id: \.self) { signal in
                 Text(signal).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                     .fixedSize(horizontal: false, vertical: true)

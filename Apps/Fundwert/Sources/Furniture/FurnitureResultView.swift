@@ -163,7 +163,7 @@ struct AppraisalResultView: View {
 
     private var missing: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if photoCount < 2 { StatusPunkt(text: T("mw.result.onePhoto"), color: Inv.warn) }
+            if photoCount < 2 { StatusPunkt(text: T("mw.result.onePhoto"), color: Inv.offen) }
             ForEach(analysis.missingChecks) { check in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(check.check).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)

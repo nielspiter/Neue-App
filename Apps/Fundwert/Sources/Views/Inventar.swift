@@ -44,7 +44,10 @@ enum Inv {
     static let kanteOben = dynamic(0x2F80D0, 0x8CC2F8)
     static let kanteUnten = dynamic(0x0E559E, 0x3F87D2)
     /// Statuspunkte (nur als Punkt, nie als Fläche).
+    /// Gelb heißt nur: sichtbarer Schaden.
     static let warn = dynamic(0xE0A100, 0xF0B93A)
+    /// Grau: noch offen, also Echtheit, Stil oder Wert nicht geklärt.
+    static let offen = dynamic(0x7A8594, 0x9AA3B0)
     static let good = dynamic(0x1E8E5A, 0x45C486)
     static let bad = dynamic(0xC8372D, 0xFF6B5E)
     /// Eckenradius der Karten.
@@ -394,17 +397,31 @@ struct KnopfLeiste<Content: View>: View {
     }
 }
 
-/// Runder Kopf-Knopf (Schließen, Mehr), 44 pt.
+/// Runder Kopf-Knopf (Schließen, Mehr), 44 pt. Ab iOS 26 aus demselben Glas wie die Knöpfe der Navigationsleiste, davor eine helle Fläche.
 struct Kopfkreis: View {
     let symbol: String
 
     var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            zeichen.glassEffect(.regular, in: Circle()).contentShape(Circle())
+        } else {
+            flach
+        }
+        #else
+        flach
+        #endif
+    }
+
+    private var zeichen: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(Inv.ink)
             .frame(width: 44, height: 44)
-            .background(Inv.card, in: Circle())
-            .contentShape(Circle())
+    }
+
+    private var flach: some View {
+        zeichen.background(Inv.card, in: Circle()).contentShape(Circle())
     }
 }
 

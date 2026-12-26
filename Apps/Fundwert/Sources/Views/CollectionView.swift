@@ -233,9 +233,10 @@ struct CollectionView: View {
         }
     }
 
-    /// Eine Skala für alles, was gerade zu sehen ist.
+    /// Eine Skala für die ganze Sammlung: Sie bleibt beim Suchen und Umschalten stehen und gilt auch auf dem Start.
     private var skala: Preisskala? {
-        Preisskala.gemeinsam(moebel ? pieces.map { Stueckwert.von($0) } : visibleFinds.map { Stueckwert.von($0) })
+        let gezeigt = moebel ? pieces.map { Stueckwert.von($0) } : visibleFinds.map { Stueckwert.von($0) }
+        return Preisskala.gemeinsam(gezeigt, sammlung: Stueckwert.sammlung(finds, pieces))
     }
 
     /// Ergebnis der gezeigten Stücke: Spanne und wie viele darin stecken.
@@ -278,8 +279,8 @@ struct CollectionView: View {
         let sum = Selling.summary(of: pieces), totals = Valuation.totals(of: visibleFinds)
         let unklar = moebel ? sum.unclear : totals.unclearCount, fremd = moebel ? sum.foreign : totals.foreignCount
         return VStack(alignment: .leading, spacing: 8) {
-            if unklar > 0 { StatusPunkt(text: TZ("collection.unclear", unklar, unklar), color: Inv.warn) }
-            if fremd > 0 { StatusPunkt(text: TZ("collection.foreign", fremd, fremd), color: Inv.warn) }
+            if unklar > 0 { StatusPunkt(text: TZ("collection.unclear", unklar, unklar), color: Inv.offen) }
+            if fremd > 0 { StatusPunkt(text: TZ("collection.foreign", fremd, fremd), color: Inv.offen) }
             if !moebel, !finds.isEmpty {
                 Text(T("collection.total.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)

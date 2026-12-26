@@ -15,7 +15,8 @@ struct DiscoverView: View {
 
     var body: some View {
         let stuecke = Schaustueck.juengste(finds, pieces, 3)
-        let skala = Preisskala.gemeinsam(stuecke.map(\.wert))
+        // Dieselbe Skala wie in der Sammlung: Ein Stück steht hier und dort an derselben Stelle.
+        let skala = Preisskala.gemeinsam(stuecke.map(\.wert), sammlung: Stueckwert.sammlung(finds, pieces))
         NavigationStack {
             GeometryReader { geo in
                 ScrollView {
@@ -132,7 +133,7 @@ struct Brettzeile<Angaben: View>: View {
     var kante: CGFloat = 6
     /// `false` = das Stück füllt die Höhe, auch wenn es in Wirklichkeit klein ist.
     var massstab = true
-    /// Verlangter oder bezahlter Preis: schwarze Marke an der Vorderkante.
+    /// Verlangter oder bezahlter Preis: schwarzes Schild an der Vorderkante.
     var preis: Double?
     @ViewBuilder let angaben: () -> Angaben
 
@@ -151,7 +152,7 @@ struct Brettzeile<Angaben: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             GeometryReader { geo in
-                let platz = Fundreihe.aufteilung(mitte: (teil?.mitte ?? 0) * geo.size.width, stueck: breite + 6, breite: geo.size.width)
+                let platz = Fundreihe.aufteilung(mitte: (teil?.mitte ?? 0) * geo.size.width, stueck: platzbedarf(geo.size.width), breite: geo.size.width)
                 ZStack(alignment: platz.textLinks ? .bottomLeading : .bottomTrailing) {
                     brett(platz.mitte / max(geo.size.width, 1))
                     VStack(alignment: .leading, spacing: 1) {
@@ -168,6 +169,11 @@ struct Brettzeile<Angaben: View>: View {
         }
     }
 
+    /// So viel Breite braucht das Stück höchstens; auf einer schmalen Spanne steht es kleiner.
+    private func platzbedarf(_ platz: CGFloat) -> CGFloat {
+        breite * StueckAufBrett.faktor(teil, stueck: breite, platz: platz) + 6
+    }
+
     private var titel: some View {
         Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
     }
@@ -176,13 +182,7 @@ struct Brettzeile<Angaben: View>: View {
         StueckAufBrett(foto: stueck.foto, teil: teil, stelle: stelle, hoehe: hoehe, breite: breite,
                        tiefe: tiefe, kante: kante, mass: massstab ? stueck.mass : 1)
             .overlay(alignment: .bottom) {
-                if let preis, let skala {
-                    GeometryReader { geo in
-                        Rectangle().fill(Inv.ink).frame(width: 4)
-                            .offset(x: min(max(skala.ort(preis) * geo.size.width - 2, 0), geo.size.width - 4))
-                    }
-                    .frame(height: kante + 3)
-                }
+                if let preis, let skala { Preisschild(preis: preis, skala: skala) }
             }
             .accessibilityHidden(true)
     }

@@ -55,7 +55,7 @@ extension Valuation.PriceCall {
     var color: Color {
         switch self {
         case .worth: return Inv.good
-        case .worthIfGenuine, .unclear: return Inv.warn
+        case .worthIfGenuine, .unclear: return Inv.offen
         case .leave: return Inv.bad
         }
     }
@@ -131,7 +131,7 @@ extension Certainty {
         switch self {
         case .high: return Inv.good
         case .medium: return Inv.stamp
-        case .low: return Inv.warn
+        case .low: return Inv.offen
         }
     }
 }

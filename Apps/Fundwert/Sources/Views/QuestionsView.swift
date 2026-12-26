@@ -7,6 +7,7 @@ import PhotoCore
 struct QuestionsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Find.createdAt, order: .reverse) private var finds: [Find]
+    @Query private var pieces: [Piece]
     let onScan: () -> Void
 
     /// Geöffnetes Gespräch: Stück und, wenn angetippt, eine vorgeschlagene Frage.
@@ -183,7 +184,7 @@ struct QuestionsView: View {
 
     /// Stück wählen, zu dem die neue Frage gehört.
     private var chooser: some View {
-        let skala = Preisskala.gemeinsam(collection.map { Stueckwert.von($0) })
+        let skala = Preisskala.gemeinsam(collection.map { Stueckwert.von($0) }, sammlung: Stueckwert.sammlung(finds, pieces))
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {

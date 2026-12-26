@@ -205,7 +205,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "5"
+    private static let seedVersion = "6"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -317,7 +317,7 @@ enum ScreenshotSupport {
         guard defaults.bool(forKey: "seedDemo"), !defaults.bool(forKey: "shotEmpty"),
               ((try? context.fetchCount(FetchDescriptor<Find>())) ?? 0) == 0,
               let demo = demoAuswertung() else { return }
-        for (index, sample) in Sample.all.enumerated() {
+        for (index, sample) in Sample.liste.enumerated() {
             let piece = sample.stueck
             let analysis = auswertung(demo, piece)
             let find = Find(analysis: analysis, photo: demoPhoto("demo-\(piece.rawValue)"), askingPrice: sample.asking)
@@ -352,12 +352,13 @@ private struct Sample {
     var decision: FindDecision?
 
     /// Der Stuhl steht bei den Möbeln (`seedPieces`).
-    static let all: [Sample] = [
-        Sample(stueck: .krug),
-        Sample(stueck: .lampe),
-        Sample(stueck: .auto),
-        Sample(stueck: .kamera),
-        Sample(stueck: .vase, checked: 3),
-        Sample(stueck: .uhr, asking: 40, paid: 40)
-    ]
+    /// Vorn stehen drei Stücke, deren Größen zueinander passen: Vase, Krug, Spielzeugauto.
+    static var liste: [Sample] {
+        let vase = Sample(stueck: .vase, checked: 3), krug = Sample(stueck: .krug), auto = Sample(stueck: .auto)
+        let lampe = Sample(stueck: .lampe), kamera = Sample(stueck: .kamera)
+        let uhr = Sample(stueck: .uhr, asking: 40, paid: 40)
+        // „Aufteilen“ behält seine Reihenfolge: Dort hängen Wünsche und Zuteilung an ihr.
+        if UserDefaults.standard.bool(forKey: "shotSplit") { return [krug, lampe, auto, kamera, vase, uhr] }
+        return [vase, krug, auto, lampe, kamera, uhr]
+    }
 }

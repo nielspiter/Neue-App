@@ -262,7 +262,7 @@ struct StueckFoto {
     }
 }
 
-/// Stück auf dem weißen Brett. Es steht auf seinem Preisteil und ragt nie über das Brett hinaus.
+/// Stück auf dem weißen Brett. Es steht auf seinem Preisteil, ist schmaler als er und ragt nie über das Brett hinaus.
 struct StueckAufBrett: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
@@ -338,8 +338,21 @@ struct StueckAufBrett: View {
 
     // MARK: Maße
 
-    /// Größe des Stücks: passt in Höhe und Breite, und weit auseinander stehende Füße passen auf das Brett.
-    /// Hängt nie vom Preis ab.
+    /// So breit darf das Stück im Verhältnis zu seinem blauen Teil sein.
+    static let anteil: CGFloat = 0.84
+    /// Kleiner als die Hälfte wird kein Stück, sonst erkennt man es nicht mehr. Der Fuß bleibt auch dann schmaler als eine schmale Spanne.
+    static let kleinstes: CGFloat = 0.5
+
+    /// Verkleinerung eines Stücks der Breite `stueck`, damit links und rechts von ihm Blau zu sehen bleibt. Eigene Beträge (schwarz) sind
+    /// keine Spanne und ändern nichts.
+    static func faktor(_ teil: Preisteil?, stueck: CGFloat, platz: CGFloat) -> CGFloat {
+        guard let teil, teil.art != .sockel, stueck > 0, platz > 0 else { return 1 }
+        let kanten = Preisteil.kanten(von: teil.von, bis: teil.bis, breite: platz)
+        let ziel = (kanten.rechts - kanten.links) * anteil / stueck
+        return min(max(ziel, kleinstes), 1)
+    }
+
+    /// Größe des Stücks: passt in Höhe und Breite, weit auseinander stehende Füße passen auf das Brett, und es ist schmaler als sein Preisteil.
     private func groesse(_ platz: CGFloat) -> CGSize {
         let hoch = hoehe * mass
         let breit = min(breite * mass, max(platz - 12, 1))
@@ -347,6 +360,7 @@ struct StueckAufBrett: View {
         let size = bild.image.size
         var scale = min(hoch / size.height, breit / size.width)
         if brett, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
+        if brett { scale *= Self.faktor(teil, stueck: size.width * scale, platz: platz) }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
 

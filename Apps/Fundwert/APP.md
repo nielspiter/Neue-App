@@ -15,8 +15,8 @@ was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren
 | Abos | `fundwert.premium.yearly` (34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €), entschieden am 4.12.2026 (umkehrbar, Einspruch im Durchlauf). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (25.12.2026) | eigene Leiste mit vier Reitern ohne Kamera in der Mitte, Kamera als Knopf auf jeder Seite, Einstieg mit einer Seite und einer Frage, eigene Bezahlseite (`FundPaywall`), eigenes Profil (`ProfileView`), weißer Grund, Pillen-Knöpfe, SF Pro |
-| Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt `#E0A100` |
-| Markenzeichen | Das Preisbrett (`Views/Brett.swift`, 26.12.2026): Das weiße Brett ist das Regal und die Skala ab 0: Der blaue Teil (Oberseite und Vorderkante) ist die geschätzte Preisspanne, kleinster und größter Preis stehen an seinen Enden, 0 und das Ende der Skala immer dabei, notfalls in einer zweiten Zeile. Blau steht nie als Schmuck. Zusammen gezeigte Stücke (Start, Sammlung) haben dieselbe Skala. Blass mit Umriss = Wert unklar, schwarzer Teil = eigener Betrag, ganz weiß = noch kein Wert (Kamera, leere Seiten, Bezahlseite) |
+| Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt für sichtbaren Schaden `#E0A100`, für Ungeklärtes `#7A8594` |
+| Markenzeichen | Das Preisbrett (`Views/Brett.swift`, 26.12.2026): Das weiße Brett ist das Regal und die Skala ab 0: Der blaue Teil (Oberseite und Vorderkante) ist die geschätzte Preisspanne, kleinster und größter Preis stehen an seinen Enden, 0 und das Ende der Skala immer dabei, bei wenig Platz ohne Währungszeichen und nur notfalls in einer zweiten Zeile. Das Stück steht auf dem Blau und ist schmaler als es (`StueckAufBrett.faktor`, nie unter halber Größe). Blau steht nie als Schmuck. Start, Sammlung und Flohmarkt haben dieselbe Skala über alle eigenen Stücke. Blass mit Umriss = Wert unklar, schwarzer Teil = eigener Betrag, ganz weiß = noch kein Wert (Kamera, leere Seiten, Bezahlseite) |
 | Symbol | Amphore mit Lupe |
 
 ## Eigener Nutzen (Pflicht laut Welle 2)
@@ -70,7 +70,7 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
 ## Umbau „Preisbrett“ (25.12.2026): bewusste Abweichungen vom Entwurf
-- Vergleich der Zustände (26.12.2026): ein Brett statt drei. Das Stück bleibt stehen und gleich groß, nur der blaue Teil wandert; darunter die Wahl von schlecht
+- Vergleich der Zustände (26.12.2026): ein Brett statt drei. Der blaue Teil wandert und das Stück mit ihm, auf schmaler Spanne kleiner; darunter die Wahl von schlecht
   nach gut. Was auf dem Foto beschädigt ist, steht immer als Satz darunter. Möbel beginnen mit „So wie es ist“, weil das Foto genau das zeigt.
 - Kein erzeugtes „Nachher“-Bild bei „Aufgefrischt“: Für eigene Fotos kann die App keins zeigen, im Beispiel wäre es ein falsches Versprechen.
 - Fragen: schwarze Ziffern am Stück und an der Frage gehören zusammen (Ort aus `damage_spots`); gestrichelter Kreis = Stelle, die das Foto nicht zeigt.
