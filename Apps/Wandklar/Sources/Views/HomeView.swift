@@ -66,7 +66,8 @@ struct HomeView: View {
         let before = timeline.count >= 2 ? timeline[timeline.count - 2] : nil
         let comparable = Self.comparable(before, latest)
         Button { onOpen(spot) } label: {
-            WallPicture(image: latest?.photo.flatMap(UIImage.init(data:)), outline: latest?.outline, old: comparable ? before?.outline : nil, kind: spot.kind)
+            WallPicture(image: latest?.photo.flatMap(UIImage.init(data:)), outline: latest?.outline, old: comparable ? before?.outline : nil, kind: spot.kind,
+                        zoom: WallPicture.seriesZoom)
                 .frame(height: typeSize.isAccessibilitySize ? 190 : 250)
                 .padding(.horizontal, -Style.gutter)
         }

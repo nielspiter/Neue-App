@@ -133,8 +133,9 @@ struct AirView: View {
                         .offset(x: x(Double(next)) + 7 - 29, y: -4)
                 }
                 if nowHour >= 6 && nowHour <= 24 {
+                    // Endet auf der Grundlinie, sonst liefe er kurz vor einer Lüftzeit durch deren Uhrzeit.
                     Capsule().fill(Style.ink)
-                        .frame(width: 2, height: 68)
+                        .frame(width: 2, height: 60)
                         .offset(x: x(nowHour) + 6, y: 0)
                 }
             }

@@ -558,7 +558,8 @@ struct KringelCompare: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            WallPicture(image: after.image, outline: after.sample.outline, old: before.sample.outline, earlier: before.image, amount: moment)
+            WallPicture(image: after.image, outline: after.sample.outline, old: before.sample.outline, earlier: before.image, amount: moment,
+                        zoom: WallPicture.seriesZoom)
                 .frame(height: height)
                 // Das Foto reicht bis an beide Ränder; der Text daneben bleibt eingerückt.
                 .padding(.horizontal, -Style.gutter)

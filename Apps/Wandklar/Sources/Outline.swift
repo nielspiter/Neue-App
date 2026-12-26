@@ -375,6 +375,10 @@ struct GrowthTint: View {
 /// Liegt der Kringel vom letzten Mal dabei, ist der Zuwachs dazwischen zart blau.
 /// Mit `earlier` blendet `amount` (0 bis 1) vom früheren zum neueren Foto und lässt den Kringel mitwachsen.
 struct WallPicture: View {
+    /// Auf Start und im Vergleich: nur wenig heranholen. So sieht dasselbe Foto auf beiden Seiten gleich groß aus, und ein kleiner Fleck
+    /// wirkt nicht so groß wie ein späterer.
+    static let seriesZoom: CGFloat = 1.25
+
     @Environment(\.colorScheme) private var scheme
     let image: UIImage?
     var outline: Outline? = nil

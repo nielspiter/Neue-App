@@ -19,7 +19,7 @@ light
 04c-befund-neue-stelle -shotStage 2 -seedDemo YES -shotScan YES -seedHousehold none
 04d-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 z1-stelle -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -openSpot YES -openSpotRoom living -shotNotifications on
-z1b-stelle-schieber -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom living -shotMoment 0.5 -shotNotifications on
+z1b-stelle-schieber -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -openSpot YES -openSpotRoom living -shotMoment 0.5 -shotNotifications on
 z1c-stelle-unten -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -shotNotifications off -shotScroll bottom
 z1d-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet cause
 z1e-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet guide

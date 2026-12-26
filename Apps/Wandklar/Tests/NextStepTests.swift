@@ -159,6 +159,16 @@ final class NextStepTests: XCTestCase {
         }
     }
 
+    /// Dasselbe Foto erscheint auf Start (dort das neueste) und im Vergleich mit dem heutigen etwa gleich groß.
+    func testSamePhotoLooksTheSameSizeOnStartAndInComparison() {
+        let photo = CGSize(width: 1024, height: 1536)
+        let first = DemoOutline.cornerFirst.bounds, second = DemoOutline.cornerSecond.bounds, today = DemoOutline.cornerToday.bounds
+        let start = PhotoFit.wall(image: photo, frame: CGSize(width: 390, height: 250), focus: second.union(first), zoom: WallPicture.seriesZoom)
+        let compared = PhotoFit.wall(image: photo, frame: CGSize(width: 390, height: 240), focus: today.union(second), zoom: WallPicture.seriesZoom)
+        XCTAssertEqual(start.width / compared.width, 1, accuracy: 0.15)
+        XCTAssertLessThan(second.width * start.width, today.width * compared.width * 0.65)
+    }
+
     func testStrokeGrowsAndRunsPastItsStart() {
         let photo = CGRect(x: 0, y: 0, width: 300, height: 200)
         let line = DemoOutline.cornerToday.samples(in: photo)

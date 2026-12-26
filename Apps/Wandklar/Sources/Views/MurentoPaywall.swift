@@ -391,7 +391,7 @@ extension View {
     }
 }
 
-/// Das Beispiel: die Wand in voller Breite, darunter, was ein Befund sagt: was es sein könnte, wie dringend, wie groß.
+/// Das Beispiel: die Wand in voller Breite, darunter, was ein Befund sagt: was es sein könnte und wie dringend es ist.
 /// Nichts liegt über dem Fleck; deutlich als Beispiel beschriftet.
 private struct ExampleFinding: View {
     var body: some View {
@@ -402,7 +402,7 @@ private struct ExampleFinding: View {
                 .padding(.horizontal, -Style.gutter)
             Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 8)
             Text(T("result.head.mold")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
-            Text(Urgency.actSoon.title + " · " + AreaText.sizeWord(ScreenshotSupport.cornerAreas[1]))
+            Text(Urgency.actSoon.title)
                 .font(.subheadline).foregroundStyle(Style.ink)
         }
         .fixedSize(horizontal: false, vertical: true)
