@@ -86,6 +86,8 @@ struct LabelPhoto: View {
     let verdict: Verdict
     /// Für VoiceOver; `nil`, wenn dieselben Zutaten direkt darunter als Text stehen.
     var spoken: String?
+    /// Zeigt nur den oberen Teil des Fotos, wo der Strich liegt; `nil` = ganz.
+    var height: CGFloat?
 
     var body: some View {
         if let photo = DemoData.labelPhoto() {
@@ -96,6 +98,8 @@ struct LabelPhoto: View {
                     }
                 }
                 .compositingGroup()
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(height: height, alignment: .top)
                 .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken ?? "")

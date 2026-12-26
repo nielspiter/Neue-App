@@ -16,11 +16,13 @@ struct PlanView: View {
                 Text(T("mark.pair", T("profile.strict"), profile.strictness.title))
                     .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
                     .padding(.top, 20)
+                // Große Schrift: Der Datenschutz-Satz bleibt im ersten Bild, das lange Beispiel folgt darunter.
+                if typeSize.isAccessibilitySize { data }
                 example.padding(.top, 20)
                 if profile.diets.contains(.kosher) {
                     Text(T("plan.kosher")).font(ZKStyle.text(17)).padding(.top, 24)
                 }
-                Text(T("plan.data.line")).font(ZKStyle.text(17)).padding(.top, 24)
+                if !typeSize.isAccessibilitySize { data }
             }
             .foregroundStyle(ZKStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -41,6 +43,8 @@ struct PlanView: View {
         }
         .background(ZKStyle.page.ignoresSafeArea())
     }
+
+    private var data: some View { Text(T("plan.data.line")).font(ZKStyle.text(17)).padding(.top, 24) }
 
     /// So sieht ein Ergebnis dann aus: die Beispiel-Packung, mit dem eigenen Profil gerechnet. Auf dem Foto ist nur die Gelatine
     /// angestrichen; darunter stehen alle auffälligen Zutaten der Liste, damit nichts als unbedenklich erscheint.

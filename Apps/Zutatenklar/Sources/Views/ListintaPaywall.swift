@@ -81,26 +81,12 @@ struct ListintaPaywall: View {
 
     var body: some View {
         GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    if !big { example.padding(.top, 24) }
-                    if !big { Spacer(minLength: 20) }
-                    plans.padding(.top, big ? 16 : 0)
-                    if !big { free.padding(.top, 14) }
-                    if !big { fineprint.padding(.top, 6) }
-                    buy.padding(.top, 14)
-                    if big { free.padding(.top, 20) }
-                    if big { fineprint.padding(.top, 12) }
-                    links.padding(.top, big ? 12 : 4)
-                    if big { example.padding(.top, 24) }
-                }
-                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 16), alignment: .topLeading)
-                .padding(.horizontal, ZKStyle.margin)
-                .padding(.top, 12)
-                .padding(.bottom, 4)
+            // Reicht der Platz nicht (lange Texte, kleines iPhone), wird das Foto unten knapper: Der Kauf mit allen Angaben bleibt im Bild.
+            ViewThatFits(in: .vertical) {
+                content(geo.size.height)
+                content(geo.size.height, photo: Self.shortPhoto)
+                ScrollView { content(geo.size.height, photo: Self.shortPhoto) }.scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .background(ZKStyle.page.ignoresSafeArea())
         .task {
@@ -111,6 +97,29 @@ struct ListintaPaywall: View {
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.text) }
+    }
+
+    /// Endet zwischen zwei Zeilen des Etiketts, gleich unter dem Strich.
+    private static let shortPhoto: CGFloat = 108
+
+    private func content(_ height: CGFloat, photo: CGFloat? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            head
+            if !big { example(photo).padding(.top, 24) }
+            if !big { Spacer(minLength: 20) }
+            plans.padding(.top, big ? 16 : 0)
+            if !big { free.padding(.top, 14) }
+            if !big { fineprint.padding(.top, 6) }
+            buy.padding(.top, 14)
+            if big { free.padding(.top, 20) }
+            if big { fineprint.padding(.top, 12) }
+            links.padding(.top, big ? 12 : 4)
+            if big { example(nil).padding(.top, 24) }
+        }
+        .frame(maxWidth: .infinity, minHeight: max(0, height - 16), alignment: .topLeading)
+        .padding(.horizontal, ZKStyle.margin)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
     }
 
     private var head: some View {
@@ -128,14 +137,14 @@ struct ListintaPaywall: View {
     }
 
     /// Die Beispiel-Packung mit dem Strich auf der Gelatine, als Beispiel benannt und mit denselben Regeln gerechnet wie jedes Ergebnis.
-    @ViewBuilder private var example: some View {
+    @ViewBuilder private func example(_ photo: CGFloat?) -> some View {
         if let demo = DemoData.reading() {
             let results = Rules.results(for: demo, overrides: [:], profile: IntroView.exampleProfile)
             if let main = HomeSpot.bigItem(results) {
                 let title = T("mark.example", demo.product.name, IntroView.exampleProfile.diets.map(\.title).joined(separator: ", "))
                 let word = (results.map(\.worst).max() ?? .fits).word
                 VStack(alignment: .leading, spacing: 10) {
-                    if !big { LabelPhoto(verdict: main.worst) }
+                    if !big { LabelPhoto(verdict: main.worst, height: photo) }
                     MarkedText(words: MarkedWord.split([main], closing: ""))
                     Text(T("mark.pair", title, word))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
