@@ -128,7 +128,7 @@ struct VollSeite: View {
                         inhalt
                             .background { UnterkanteMesser(unterkante: $ende) }
                             .padding(.horizontal, 20)
-                            .padding(.top, gross ? oben + 2 : 16)
+                            .padding(.top, gross ? oben + 2 : eigenes == nil ? 8 : 16)
                             .padding(.bottom, gross ? 24 : 12)
                     }
                 }
@@ -186,6 +186,8 @@ struct VollSeite: View {
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Direkt am Foto, nicht erst im Kleingedruckten.
+            if !gross, eigenes == nil { BeispielZeile().padding(.bottom, 14) }
             titel
                 .foregroundStyle(Farbe.tinte)
                 .accessibilityAddTraits(.isHeader)
@@ -293,7 +295,7 @@ struct VollSeite: View {
                     .foregroundStyle(Farbe.leise)
                     .multilineTextAlignment(allesRollt ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
-                if eigenes == nil {
+                if gross, eigenes == nil {
                     Text(T("beispiele.hinweis")).schrift(.fein).foregroundStyle(Farbe.leise)
                         .multilineTextAlignment(allesRollt ? .leading : .center)
                         .fixedSize(horizontal: false, vertical: true)
