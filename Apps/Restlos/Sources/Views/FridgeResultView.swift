@@ -290,7 +290,8 @@ struct FridgeResultView: View {
                 if let first = ideas.first { hero(first, namesRescued: word == nil) }
                 if ideas.count > 1 {
                     Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 30)
-                    ForEach(ideas.dropFirst()) { row($0) }
+                    // Das dritte Gericht beginnt erst unter dem ersten Bild, statt mit einem schmalen Streifen Foto hereinzuragen.
+                    ForEach(Array(ideas.dropFirst().enumerated()), id: \.element.id) { index, idea in row(idea, top: index == 0 ? 24 : 56) }
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     if hidden > 0 { Warnung(text: hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden)) }
@@ -368,7 +369,7 @@ struct FridgeResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Größte Schrift: Der Name des Gerichts braucht den Platz im ersten Bild.
                 if !isLarge, let datei = Beispielbild.datei(idea) {
-                    GerichtFoto(datei: datei, hoehe: 150)
+                    GerichtFoto(datei: datei, hoehe: 158)
                 }
                 Brett(farbe: Kante.tinte)
                 HStack(alignment: .top, spacing: 12) {
@@ -391,7 +392,7 @@ struct FridgeResultView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func row(_ idea: RecipeIdea) -> some View {
+    private func row(_ idea: RecipeIdea, top: CGFloat) -> some View {
         Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 if !isLarge, let datei = Beispielbild.datei(idea) {
@@ -402,7 +403,7 @@ struct FridgeResultView: View {
                         Spacer(minLength: 0)
                         GerichtFoto(datei: datei, hoehe: 96, klein: true).frame(width: 150)
                     }
-                    .padding(.top, 24)
+                    .padding(.top, top)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)

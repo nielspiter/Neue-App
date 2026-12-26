@@ -119,13 +119,23 @@ struct RecipesView: View {
 
     private func below(_ entry: Entry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(RecipeOrder.line(entry.idea, things)).foregroundStyle(Kante.grau)
+            unbroken(RecipeOrder.line(entry.idea, things)).foregroundStyle(Kante.grau)
             let expired = RecipeChoice.expired(entry.idea, items: pantry)
             if !expired.isEmpty { Warnung(text: T("recipe.expiredMeat", expired.map(\.name).joined(separator: ", "))) }
             if !RecipeChoice.isSafe(entry.idea) { Warnung(text: T("recipe.notSafe")) }
         }
         .padding(.horizontal, Kante.rand)
         .padding(.top, 12)
+    }
+
+    /// Bricht nur zwischen Wörtern um: Das System trennte sonst „Cherryto-maten“.
+    private func unbroken(_ text: String) -> some View {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let size = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize
+        // Etwas Luft, weil `umbruch` die engere halbfette Schrift misst.
+        return Text(Kante.umbruch(text, size, platz: (Kante.breite - 2 * Kante.rand) * 0.93))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(text)
     }
 
     private func cookedRow(_ recipe: SavedRecipe) -> some View {
