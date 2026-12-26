@@ -57,7 +57,12 @@ struct VideosView: View {
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .frame(height: layout.height, alignment: .topLeading)
-        .background { GeometryReader { geo in Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, new in width = new } } }
+        .background { GeometryReader { geo in Color.clear.onAppear { measure(geo.size.width) }.onChange(of: geo.size.width) { _, new in measure(new) } } }
+    }
+
+    /// Die Kacheln sind aus dieser Breite gerechnet. Rundungsreste dürfen sie nicht wieder ändern, sonst rechnet das Feld immer weiter.
+    private func measure(_ new: CGFloat) {
+        if abs(new - width) >= 0.5 { width = new }
     }
 
     private func tile(_ video: LibItem, _ size: CGSize) -> some View {

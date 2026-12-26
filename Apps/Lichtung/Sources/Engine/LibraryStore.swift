@@ -749,19 +749,31 @@ enum ThumbLoader {
 
     /// Einmal gefundene Motive, damit beim Rollen nichts doppelt gerechnet wird.
     private static let found = NSCache<NSString, NSValue>()
+    /// Die Motivsuche wartet blockierend. Auf den gemeinsamen Hintergrundfäden belegten viele Vorschaubilder zugleich alle Fäden,
+    /// und nichts ging mehr weiter. Darum eigene Fäden, höchstens zwei.
+    private static let seeker: OperationQueue = {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 2
+        queue.qualityOfService = .userInitiated
+        return queue
+    }()
 
     static func thumb(_ item: LibItem, frame: CGSize, scale: CGFloat) async -> Thumb? {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [item.id], options: nil).firstObject else { return nil }
         let side = max(120, max(frame.width, frame.height) * scale)
         guard let cg = await SystemPhotoSource.load(asset, side: side).image else { return nil }
-        return Thumb(image: UIImage(cgImage: cg), focus: focus(of: item, cg, frame: frame))
+        return Thumb(image: UIImage(cgImage: cg), focus: await focus(of: item, cg, frame: frame))
     }
 
-    private static func focus(of item: LibItem, _ cg: CGImage, frame: CGSize) -> CGPoint {
+    private static func focus(of item: LibItem, _ cg: CGImage, frame: CGSize) async -> CGPoint {
         if item.isScreenshot { return PhotoCrop.screenshot }
         guard PhotoCrop.cutsMuch(CGSize(width: cg.width, height: cg.height), in: frame) else { return PhotoCrop.center }
         if let known = found.object(forKey: item.id as NSString) { return known.cgPointValue }
-        let point = LibraryScanner.focus(cg) ?? PhotoCrop.center
+        // Schon weggerollt: nicht mehr suchen und nichts merken.
+        if Task.isCancelled { return PhotoCrop.center }
+        let point = await withCheckedContinuation { done in
+            seeker.addOperation { done.resume(returning: LibraryScanner.focus(cg) ?? PhotoCrop.center) }
+        }
         found.setObject(NSValue(cgPoint: point), forKey: item.id as NSString)
         return point
     }
