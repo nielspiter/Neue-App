@@ -155,7 +155,7 @@ struct CatchResultView: View {
             }
             FangActionPage(holds: true) {
                 VStack(alignment: .leading, spacing: 0) {
-                    MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight)
+                    MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight, reachesTape: isBelow)
                     if large { largeTop } else { top }
                     facts.padding(.horizontal, FangStyle.gutter)
                 }
@@ -186,7 +186,7 @@ struct CatchResultView: View {
     }
 
     private var photoHeight: CGFloat {
-        if large { return 150 }
+        if large { return 144 }
         // Ohne Länge gibt es nichts zu messen, dann ist das Foto das Bild.
         if lengthInfo.best == nil { return 262 }
         // So hoch, dass Fisch und Maßband ganz zu sehen sind und „Ins Fangbuch“ ohne Rollen dasteht.
@@ -239,7 +239,8 @@ struct CatchResultView: View {
         if lengthInfo.best != nil {
             HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
         }
-        answer().padding(.top, 10).padding(.bottom, 10)
+        // Knapp, damit „Selbst gemessen“ noch ganz über der festen Leiste steht; halbe Zeilen blendet sie aus.
+        answer().padding(.top, 6).padding(.bottom, 4)
         VStack(alignment: .leading, spacing: 0) {
             if lengthInfo.best == nil { noLength } else {
                 quiet(LengthLabel(lengthInfo).word, 15)

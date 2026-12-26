@@ -38,7 +38,7 @@ enum PhotoFrame {
     /// damit die Zahl darauf lesbar bleibt.
     static let share: CGFloat = 0.095
 
-    /// Halbe Länge eines Strichs in Punkten.
+    /// Halbe Länge eines Strichs in Punkten, kurz bis vor das Maßband.
     static func reach(_ ends: FishEnds, in rect: CGRect) -> CGFloat {
         hypot(CGFloat(ends.tailX - ends.mouthX) * rect.width, CGFloat(ends.tailY - ends.mouthY) * rect.height) * share
     }
@@ -61,6 +61,8 @@ struct MeasuredPhoto: View {
     let image: UIImage
     var ends: FishEnds? = nil
     let height: CGFloat
+    /// Untermaßig: Hier entscheidet jeder Zentimeter, darum laufen die Striche bis über das Maßband und die Länge ist direkt abzulesen.
+    var reachesTape = false
 
     var body: some View {
         GeometryReader { geo in
@@ -71,7 +73,7 @@ struct MeasuredPhoto: View {
                     .interpolation(.high)
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
-                if let ends { EndMarks(ends: ends, rect: rect) }
+                if let ends { EndMarks(ends: ends, rect: rect, reachesTape: reachesTape) }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
@@ -86,16 +88,21 @@ struct EndMarks: View {
     let ends: FishEnds
     /// Lage des ganzen Bilds; `nil` = es füllt die Fläche genau.
     var rect: CGRect? = nil
+    /// Quer über das ganze Foto statt nur so hoch wie die Schwanzflosse.
+    var reachesTape = false
 
     var body: some View {
         Canvas { context, size in
             let frame = rect ?? CGRect(origin: .zero, size: size)
-            for mark in PhotoFrame.marks(ends, in: frame, reach: PhotoFrame.reach(ends, in: frame)) {
+            let reach = reachesTape ? size.width + size.height : PhotoFrame.reach(ends, in: frame)
+            // Über den Zahlen dünner, damit sie lesbar bleiben.
+            let width: CGFloat = reachesTape ? 2 : 3
+            for mark in PhotoFrame.marks(ends, in: frame, reach: reach) {
                 var line = Path()
                 line.move(to: mark.from)
                 line.addLine(to: mark.to)
-                context.stroke(line, with: .color(.black.opacity(0.35)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                context.stroke(line, with: .color(.black.opacity(0.35)), style: StrokeStyle(lineWidth: width + 2, lineCap: .round))
+                context.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: width, lineCap: .round))
             }
         }
         .allowsHitTesting(false)

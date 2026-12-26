@@ -277,11 +277,21 @@ enum ShoalMath {
         return rows
     }
 
+    /// Zwei Reihen teilen die Fische so, dass beide möglichst gleich voll sind, statt einer vollen und einer fast leeren.
+    static func balanced(_ widths: [CGFloat], rows: [Range<Int>]) -> [Range<Int>] {
+        guard rows.count == 2 else { return rows }
+        func used(_ row: Range<Int>) -> CGFloat { widths[row].reduce(0, +) + gap * CGFloat(row.count - 1) }
+        func fuller(_ cut: Int) -> CGFloat { max(used(0..<cut), used(cut..<widths.count)) }
+        let cut = (1..<widths.count).min { fuller($0) < fuller($1) } ?? rows[0].upperBound
+        return [0..<cut, cut..<widths.count]
+    }
+
     /// Maßstab und Reihen. Passen nicht alle nebeneinander, hängen sie kleiner an zwei Anschlägen; nur sehr viele breite brauchen drei.
     static func plan(_ lengths: [Double], ratios: [CGFloat], room: CGFloat) -> (scale: CGFloat, rows: [Range<Int>]) {
         let full = scale(longest: lengths.max() ?? 0)
         func hung(_ scale: CGFloat) -> [Range<Int>] {
-            rows(zip(lengths, ratios).map { CGFloat($0) * scale * $1 }, room: room)
+            let widths: [CGFloat] = zip(lengths, ratios).map { CGFloat($0) * scale * $1 }
+            return balanced(widths, rows: rows(widths, room: room))
         }
         let single = hung(full)
         if single.count <= 1 { return (full, single) }
@@ -291,11 +301,11 @@ enum ShoalMath {
         return (full * 0.7, hung(full * 0.7))
     }
 
-    /// Linke Kante je Fisch einer Reihe, dazwischen höchstens 14 Punkte Luft.
-    static func starts(_ widths: [CGFloat], room: CGFloat) -> [CGFloat] {
+    /// Linke Kante je Fisch einer Reihe, dazwischen höchstens `most` Punkte Luft.
+    static func starts(_ widths: [CGFloat], room: CGFloat, most: CGFloat = 14) -> [CGFloat] {
         guard widths.count > 1 else { return widths.map { _ in 0 } }
         let free = room - widths.reduce(0, +)
-        let space = min(max(free / CGFloat(widths.count - 1), 0), 14)
+        let space = min(max(free / CGFloat(widths.count - 1), 0), most)
         var x: CGFloat = 0
         return widths.map { width in
             defer { x += width + space }
@@ -320,7 +330,7 @@ struct OwnShoal: View {
             let plan = ShoalMath.plan(fish.map(\.lengthCm), ratios: fish.map { FishPicture.of($0).ratio }, room: width - ShoalMath.left)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(plan.rows, id: \.lowerBound) { row in
-                    shelf(Array(fish[row]), scale: plan.scale)
+                    shelf(Array(fish[row]), scale: plan.scale, air: plan.rows.count > 1 ? 24 : 14)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -329,10 +339,10 @@ struct OwnShoal: View {
         }
     }
 
-    /// Eine Reihe an ihrem eigenen Anschlag.
-    private func shelf(_ items: [Catch], scale: CGFloat) -> some View {
+    /// Eine Reihe an ihrem eigenen Anschlag. `air`: größte Luft zwischen zwei Fischen; mehrere Reihen füllen damit ihre Breite.
+    private func shelf(_ items: [Catch], scale: CGFloat, air: CGFloat) -> some View {
         let widths = items.map { CGFloat($0.lengthCm) * scale * FishPicture.of($0).ratio }
-        let starts = ShoalMath.starts(widths, room: width - ShoalMath.left)
+        let starts = ShoalMath.starts(widths, room: width - ShoalMath.left, most: air)
         return ZStack(alignment: .topLeading) {
             ShoalScale(top: HangMath.shelfTop(items.first?.lengthCm ?? 0), scale: scale)
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in

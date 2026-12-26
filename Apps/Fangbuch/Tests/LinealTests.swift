@@ -611,6 +611,14 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(many.rows.count, 2)
         XCTAssertEqual(many.rows.last?.upperBound, cms.count, "keiner fehlt")
         XCTAssertLessThan(many.scale, ShoalMath.scale(longest: 74))
+        let filled = many.rows.map { row -> CGFloat in
+            let widths: [CGFloat] = row.map { CGFloat(cms[$0]) * many.scale * ratios[$0] }
+            return (ShoalMath.starts(widths, room: 313, most: 24).last ?? 0) + (widths.last ?? 0)
+        }
+        for end in filled {
+            XCTAssertGreaterThan(end, 313 * 0.8, "Keine Reihe bleibt überwiegend leer")
+            XCTAssertLessThanOrEqual(end, 313.001)
+        }
         let loose = ShoalMath.starts([60, 50], room: 313)
         XCTAssertEqual(loose, [0, 74], "Platz genug: Sie stehen nebeneinander mit 14 Punkten Luft")
         XCTAssertEqual(ShoalMath.starts([60], room: 313), [0])
