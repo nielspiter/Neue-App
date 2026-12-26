@@ -72,6 +72,8 @@ enum StyleMetrics {
     static let endPadding: CGFloat = 28
     /// Seitenrand aller Bildschirme.
     static let margin: CGFloat = 20
+    /// Luft über jeder Zeile der Lesung.
+    static let rowTop: CGFloat = 10
     /// Höhe der Hauptknöpfe.
     static let pill: CGFloat = 54
     /// Nur iPhone, nur Hochformat: Die Breite ändert sich nie.
@@ -170,7 +172,7 @@ struct ForwardLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(title).font(Typo.bold(17, .headline)).multilineTextAlignment(.leading)
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+            Image(systemName: "chevron.right").font(Typo.bold(13, .headline)).accessibilityHidden(true)
         }
         .foregroundStyle(Ink.accentText)
         .frame(minHeight: 44)

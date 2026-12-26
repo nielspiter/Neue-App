@@ -23,6 +23,8 @@ struct PaperBand: View {
     var zoom: CGFloat = 1
     /// Nur dieser Teil der Breite; der Rest ist nicht zu sehen.
     var part: ClosedRange<CGFloat>? = nil
+    /// Nicht die Stelle, die gerade gelesen wird: Die Handschrift tritt zurück, gleich groß.
+    var isPale = false
     /// Unsichere Wörter; antippen öffnet sie.
     var spots: [BandSpot] = []
     var onSpot: (UncertainWord) -> Void = { _ in }
@@ -31,6 +33,8 @@ struct PaperBand: View {
     /// Die Handschrift beginnt und endet dort, wo auch der Text darunter steht.
     static let inset: CGFloat = StyleMetrics.margin
     private static let fade: CGFloat = 16
+    /// So viel nimmt eine blasse Stelle weg, wie die Nachbarwörter im Wort-Detail.
+    private static let veil = 0.65
 
     static func photoWidth(_ width: CGFloat, zoom: CGFloat) -> CGFloat { max(1, width - 2 * inset) * zoom }
 
@@ -66,7 +70,7 @@ struct PaperBand: View {
     private var strip: some View {
         ZStack(alignment: .leading) {
             Color.clear
-            picture.padding(.leading, Self.inset)
+            picture.opacity(isPale ? 1 - Self.veil : 1).padding(.leading, Self.inset)
             erasers.compositingGroup().blendMode(.destinationOut)
         }
         .frame(width: stripWidth, height: height)
@@ -87,7 +91,7 @@ struct PaperBand: View {
 
     @ViewBuilder private var picture: some View {
         if let ink {
-            Image(uiImage: ink.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
+            Image(uiImage: ink.image).renderingMode(.template).resizable().interpolation(.high).foregroundStyle(Ink.text)
                 .frame(width: photoWidth, height: height)
         } else if let cut, !isWaiting {
             Image(uiImage: cut.image).resizable()
@@ -104,7 +108,7 @@ struct PaperBand: View {
     private var erasers: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(dims.indices, id: \.self) { index in eraser(dims[index], strength: 0.68) }
+            ForEach(dims.indices, id: \.self) { index in eraser(dims[index], strength: Self.veil) }
             ForEach(covered.indices, id: \.self) { index in eraser(covered[index], strength: 1) }
             if ink == nil { rim }
         }
@@ -174,40 +178,21 @@ struct SpotMarker: View {
     }
 }
 
-/// Eine Briefzeile in der Lesung. Die gelesene steht groß und in zwei Stufen untereinander, die übrigen in einer Reihe über die ganze
-/// Textbreite.
+/// Eine Briefzeile in der Lesung: immer ganz und in jeder Fassung gleich groß. Kräftig sind nur die Wörter, die gerade gelesen werden.
 struct LineStrip: View {
     let cut: LineCut?
     let aspect: CGFloat
     let ink: InkLine?
     let isWaiting: Bool
     let isActive: Bool
-    /// Nur dieser Teil der Breite gehört zum Text darunter; der Rest steht im Block daneben.
+    /// Nur dieser Teil der Breite gehört zum Text darunter; der Rest der Zeile bleibt blass stehen.
     var span: ClosedRange<CGFloat>? = nil
-    /// Steht mit anderen Zeilen in einem Block: alle im selben Maßstab und am selben Rand.
-    var isInBlock = false
     let spots: [BandSpot]
     let onSpot: (UncertainWord) -> Void
 
     var body: some View {
-        if isActive {
-            let steps = cut?.steps(in: span) ?? span.map { [$0] } ?? LineCut.halves
-            let zooms = LineCut.zooms(of: steps)
-            VStack(spacing: 0) {
-                ForEach(steps.indices, id: \.self) { index in
-                    PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, zoom: zooms[index], part: steps[index], spots: spots, onSpot: onSpot)
-                }
-            }
-        } else {
-            let shown = row
-            PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, zoom: shown.zoom, part: shown.part, spots: spots, onSpot: onSpot)
-        }
-    }
-
-    private var row: (part: ClosedRange<CGFloat>?, zoom: CGFloat) {
-        guard let cut else { return (span, 1) }
-        if isInBlock || span != nil { return (cut.row(in: span), 1) }
-        return cut.full
+        let dims = isActive ? cut?.beside(span) ?? [] : []
+        PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, part: cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
     }
 }
 
@@ -232,6 +217,8 @@ struct SourceBand: View {
     /// Nur die Wörter dieses Ausschnitts bleiben kräftig: genau die, die darunter stehen.
     var passage: Passage? = nil
     var zoom: CGFloat = 1
+    /// Der ganze Streifen tritt zurück; dann ist kein Teil davon noch einmal blasser.
+    var isPale = false
     /// Form, solange noch geschnitten wird.
     var estimate: CGFloat? = nil
     /// Unsichere Wörter je Zeile.
@@ -252,7 +239,7 @@ struct SourceBand: View {
         let key = CutStore.key(source, lines)
         let cut = loaded?.key == key ? loaded?.cut : CutStore.ready(source, lines)
         let usual = estimate ?? 11 / CGFloat(max(1, lines.count))
-        PaperBand(cut: cut, aspect: cut?.aspect ?? usual, dims: dims(spotKey(key), cut), zoom: zoom)
+        PaperBand(cut: cut, aspect: cut?.aspect ?? usual, dims: isPale ? [] : dims(spotKey(key), cut), zoom: zoom, isPale: isPale)
             .overlay(alignment: .topLeading) {
                 if let cut, let onLine { touches(cut, onLine) }
             }
@@ -389,7 +376,7 @@ struct SourceClip: View {
         let finer = min(2, CGFloat(InkMask.cleanWidth) / max(1, cut.image.size.width))
         let usual = 1.5 * maxHeight / max(1, cut.image.size.height * finer)
         let scale = min(usual, maxHeight / high, StyleMetrics.contentWidth / wide)
-        return Image(uiImage: clean.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
+        return Image(uiImage: clean.image).renderingMode(.template).resizable().interpolation(.high).foregroundStyle(Ink.text)
             .frame(width: wide * scale, height: high * scale)
     }
 

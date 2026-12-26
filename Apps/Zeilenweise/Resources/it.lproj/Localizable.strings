@@ -113,9 +113,10 @@
 "limit.title" = "%d pagine lette questo mese";
 "line.edit" = "Modifica riga";
 "line.edited" = "modificato a mano";
-"line.hint" = "Tocchi una riga per vederla in grande. Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla.";
+"line.hint" = "Tocchi una riga per evidenziarla. Le parole incerte hanno una sottolineatura punteggiata: le tocchi per vedere le letture possibili. Tenga premuta una riga per modificarla.";
 "line.move.below" = "Sposta anche le righe sotto";
 "line.move.down" = "Sposta il ritaglio in basso";
+"line.adjust" = "Regola il ritaglio";
 "line.move.hint" = "Trascini la foto finché la riga è nella cornice";
 "line.move.up" = "Sposta il ritaglio in alto";
 "line.number" = "Riga %d";

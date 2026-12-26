@@ -113,9 +113,10 @@
 "limit.title" = "%d páginas lidas este mês";
 "line.edit" = "Alterar linha";
 "line.edited" = "alterado à mão";
-"line.hint" = "Toque numa linha para a ver em grande. As palavras incertas têm um sublinhado ponteado; toque nelas para ver as leituras possíveis. Mantenha uma linha premida para a alterar.";
+"line.hint" = "Toque numa linha para a destacar. As palavras incertas têm um sublinhado ponteado; toque nelas para ver as leituras possíveis. Mantenha uma linha premida para a alterar.";
 "line.move.below" = "Mover também as linhas abaixo";
 "line.move.down" = "Descer o recorte";
+"line.adjust" = "Ajustar o recorte";
 "line.move.hint" = "Mova a foto até a linha ficar na moldura";
 "line.move.up" = "Subir o recorte";
 "line.number" = "Linha %d";

@@ -43,36 +43,51 @@ struct WordDetailView: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
             .padding(.vertical, 6)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("word.question")).font(Typo.screenTitle).foregroundStyle(Ink.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, StyleMetrics.margin)
-                        .padding(.top, 12)
-                    WordBand(source: source, line: line, slots: slots).padding(.top, 16)
+            GeometryReader { room in
+                ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(options) { option in row(option) }
-                        ownField.padding(.top, 8)
-                        if chosen != nil {
-                            Button(T("word.undo")) { Haptics.tick(); onUndo(); onBack() }
-                                .font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
+                        // In sehr großer Schrift füllt die Wahl den Bildschirm: Die Vorschau beginnt darunter, statt halb über dem Knopf
+                        // zu verblassen.
+                        choice.frame(minHeight: typeSize.isAccessibilitySize ? room.size.height : nil, alignment: .topLeading)
+                        VStack(alignment: .leading, spacing: 28) {
+                            preview
+                            if let explanation { explained(explanation) }
                         }
-                        preview.padding(.top, 28)
-                        if let explanation { explained(explanation).padding(.top, 28) }
+                        .padding(.horizontal, StyleMetrics.margin)
+                        .padding(.top, 28)
                     }
-                    .padding(.horizontal, StyleMetrics.margin)
-                    .padding(.top, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, StyleMetrics.endPadding)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, StyleMetrics.endPadding)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             takeButton.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
                 .fadesContentAbove()
+        }
+    }
+
+    /// Das Wort im Original und seine Lesarten.
+    private var choice: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("word.question")).font(Typo.screenTitle).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.top, 12)
+            WordBand(source: source, line: line, slots: slots).padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(options) { option in row(option) }
+                ownField.padding(.top, 8)
+                if chosen != nil {
+                    Button(T("word.undo")) { Haptics.tick(); onUndo(); onBack() }
+                        .font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
+                }
+            }
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.top, 10)
         }
     }
 

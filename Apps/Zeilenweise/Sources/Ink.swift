@@ -159,11 +159,28 @@ enum InkMask {
             }
         }
         guard !failed else { return nil }
+        // Gezeigte Tinte: Körnung und Stufen des Fotos vor dem Trennen glätten, dann laufen die Ränder weich aus.
+        if keep != nil, let soft = softened(gray, width: width, height: height) { gray = soft }
 
         // Abstand zum Papier (0…255).
         for i in 0..<gray.count { gray[i] = UInt8(max(0, 255 - 255 * Int(gray[i]) / max(1, Int(paperSmooth[i])))) }
         guard separate(&gray, width: width, height: height, keep: keep) else { return nil }
         return gray
+    }
+
+    /// Weich gerechnet über die nächsten fünf Bildpunkte, die mittleren zählen am meisten.
+    private static func softened(_ gray: [UInt8], width: Int, height: Int) -> [UInt8]? {
+        var input = gray
+        var output = [UInt8](repeating: 0, count: gray.count)
+        let rows = vImagePixelCount(height), columns = vImagePixelCount(width)
+        let error = input.withUnsafeMutableBytes { a in
+            output.withUnsafeMutableBytes { b -> vImage_Error in
+                var source = vImage_Buffer(data: a.baseAddress, height: rows, width: columns, rowBytes: width)
+                var target = vImage_Buffer(data: b.baseAddress, height: rows, width: columns, rowBytes: width)
+                return vImageTentConvolve_Planar8(&source, &target, nil, 0, 0, 5, 5, 0, vImage_Flags(kvImageEdgeExtend))
+            }
+        }
+        return error == kvImageNoError ? output : nil
     }
 
     /// Macht aus dem Abstand zum Papier die Deckkraft der Tinte. `false`, wenn das Ergebnis schlechter lesbar wäre als das Foto:
@@ -178,8 +195,8 @@ enum InkMask {
         guard strength >= 0.06 else { return false }
         // Körnung: Vier von fünf Bildpunkten sind Papier. Kommen sie der Tinte zu nahe, bliebe Grieß statt Schrift.
         guard Double(percentile(0.8, of: histogram, count: gray.count)) / 255 <= 0.33 * strength else { return false }
-        let low = (keep == nil ? 0.26 : 0.18) * strength
-        let high = (keep == nil ? 0.72 : 0.62) * strength
+        let low = (keep == nil ? 0.26 : 0.22) * strength
+        let high = (keep == nil ? 0.72 : 0.75) * strength
         var table = [UInt8](repeating: 0, count: 256)
         for value in 0..<256 {
             let t = min(1, max(0, (Double(value) / 255 - low) / (high - low)))

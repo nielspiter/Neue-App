@@ -132,7 +132,7 @@ struct MeView: View {
             ListRow(title: label) {
                 HStack(spacing: 8) {
                     Text(value).font(Typo.body)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
+                    Image(systemName: "chevron.up.chevron.down").font(Typo.bold(12)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Ink.accentText)
             }

@@ -113,9 +113,10 @@
 "limit.title" = "Odczytane strony w tym miesiącu: %d";
 "line.edit" = "Zmień wiersz";
 "line.edited" = "zmienione ręcznie";
-"line.hint" = "Dotknięcie wiersza powiększa go. Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić.";
+"line.hint" = "Dotknięcie wiersza wyróżnia go. Niepewne słowa są podkreślone kropkami; dotknięcie pokazuje możliwe odczyty. Przytrzymanie wiersza pozwala go zmienić.";
 "line.move.below" = "Przesuń także wiersze poniżej";
 "line.move.down" = "Przesuń wycinek w dół";
+"line.adjust" = "Dopasuj wycinek";
 "line.move.hint" = "Przesuń zdjęcie, aż wiersz znajdzie się w ramce";
 "line.move.up" = "Przesuń wycinek w górę";
 "line.number" = "Wiersz %d";

@@ -19,6 +19,8 @@ struct LineEditView: View {
     @State private var offset: Double
     @State private var movesBelow = false
     @State private var asksToReset = false
+    /// Verschieben ist selten nötig und steht erst nach „Ausschnitt anpassen“ da.
+    @State private var isAdjusting = false
 
     init(line: ReadLine, page: PageText, language: String, photo: UIImage?, note: String? = nil, onSave: @escaping (PageText) -> Void) {
         self.line = line; self.page = page; self.language = language; self.photo = photo; self.note = note; self.onSave = onSave
@@ -70,7 +72,19 @@ struct LineEditView: View {
 
     private var step: Double { max(0.004, (line.bottom - line.top) / 8) }
 
-    private func position(_ photo: UIImage) -> some View {
+    @ViewBuilder private func position(_ photo: UIImage) -> some View {
+        if isAdjusting {
+            positioner(photo)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                StripPositioner(photo: photo, top: line.top, bottom: line.bottom, offset: $offset, isFixed: true)
+                Button(T("line.adjust")) { isAdjusting = true }
+                    .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
+            }
+        }
+    }
+
+    private func positioner(_ photo: UIImage) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             StripPositioner(photo: photo, top: line.top, bottom: line.bottom, offset: $offset)
             HStack(spacing: 12) {
@@ -157,6 +171,8 @@ struct StripPositioner: View {
     let top: Double
     let bottom: Double
     @Binding var offset: Double
+    /// Nur ansehen: die Zeile mit etwas Rand, ohne Rahmen und Verschieben.
+    var isFixed = false
     @State private var start: Double?
 
     private var width: CGFloat { StyleMetrics.contentWidth }
@@ -164,13 +180,26 @@ struct StripPositioner: View {
     private var frameHeight: CGFloat { min(150, max(26, CGFloat(bottom - top) * full)) }
 
     var body: some View {
-        let shown = frameHeight + 88
+        if isFixed {
+            picture(shown: frameHeight * 1.5)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityHidden(true)
+        } else {
+            movable
+        }
+    }
+
+    private func picture(shown: CGFloat) -> some View {
         let middle = CGFloat((top + bottom) / 2 + offset) * full
-        Image(uiImage: photo).resizable()
+        return Image(uiImage: photo).resizable()
             .frame(width: width, height: full)
             .offset(y: shown / 2 - middle)
             .frame(width: width, height: shown, alignment: .top)
             .clipped()
+    }
+
+    private var movable: some View {
+        picture(shown: frameHeight + 88)
             .overlay {
                 VStack(spacing: 0) {
                     Ink.desk.opacity(0.55)

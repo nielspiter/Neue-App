@@ -268,18 +268,22 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(place), 0.65, accuracy: 0.04)
     }
 
-    /// Die Zeilen eines Blocks beginnen am selben Rand; ein Teil der Zeile beginnt bei seinem ersten Wort.
+    /// Die Zeilen eines Blocks beginnen am selben Rand und stehen immer ganz da.
     func testRowsOfABlockStartAtTheirInk() throws {
         var cut = LineCut(image: UIImage(), paper: .white)
         var columns = [ClosedRange<Double>?](repeating: nil, count: 1000)
         for i in Array(50..<440) + Array(480..<950) { columns[i] = 0.2...0.8 }
         cut.columns = columns
-        let whole = try XCTUnwrap(cut.row(in: nil)), part = try XCTUnwrap(cut.row(in: 0.45...1))
+        let whole = try XCTUnwrap(cut.row)
         XCTAssertEqual(whole.lowerBound, 0.045, accuracy: 0.001)
         XCTAssertEqual(whole.upperBound, 0.955, accuracy: 0.001)
-        XCTAssertEqual(part.lowerBound, 0.475, accuracy: 0.001)
-        XCTAssertEqual(part.upperBound, 0.955, accuracy: 0.001)
-        XCTAssertEqual(cut.steps(in: 0.45...1), [part])
+        // Der fremde Teil bleibt stehen und wird blass, getrennt in der Lücke zwischen den Wörtern.
+        XCTAssertTrue(cut.beside(nil).isEmpty)
+        let before = try XCTUnwrap(cut.beside(0.45...1).first), after = try XCTUnwrap(cut.beside(0...0.47).first)
+        XCTAssertEqual(before.minX, 0)
+        XCTAssertEqual(before.maxX, 0.46, accuracy: 0.001)
+        XCTAssertEqual(after.minX, 0.46, accuracy: 0.001)
+        XCTAssertEqual(after.maxX, 1, accuracy: 0.001)
     }
 
     /// Im Wort-Detail stehen beide Nachbarwörter ganz da, wenn sie passen.
@@ -290,50 +294,105 @@ final class SampleTests: XCTestCase {
         XCTAssertLessThanOrEqual(near.to * 800 + shift, 402 - StyleMetrics.margin + 0.01)
     }
 
-    /// Jede Stufe reicht möglichst weit nach rechts, ohne über den Rand zu gehen.
-    func testStepsFillTheWidth() {
-        let zooms = LineCut.zooms(of: [0.1...0.5, 0.5...1])
-        XCTAssertEqual(zooms[0], 2, accuracy: 0.001)
-        XCTAssertEqual(zooms[1], 2, accuracy: 0.001)
-        let uneven = LineCut.zooms(of: [0...0.3, 0.3...0.95])
-        XCTAssertEqual(uneven[1], 1 / 0.65, accuracy: 0.001)
-        XCTAssertEqual(uneven[0], 1.25 / 0.65, accuracy: 0.001)
-    }
-
     func testLinesWithoutTranslationStandAlone() {
         let all = blocks(["We came", "", "home.", ""], source: ["Wir kamen", "gestern", "heim.", ""])
         XCTAssertEqual(rows(all), [[1], [2], [3], [4]])
         XCTAssertEqual(all.map(\.text), ["We came", "gestern", "home.", ""])
     }
 
-    // MARK: Große Zeile in Stufen
+    // MARK: Ganze Zeilen in einer Größe
 
-    func testLargeLineIsShownInTwoSteps() throws {
-        var cut = LineCut(image: UIImage(), paper: .white)
-        XCTAssertEqual(cut.steps, LineCut.halves)
-        var columns = [ClosedRange<Double>?](repeating: nil, count: 1000)
-        for i in Array(50..<440) + Array(480..<950) { columns[i] = 0.2...0.8 }
-        cut.columns = columns
-        XCTAssertEqual(cut.steps.count, 2)
-        XCTAssertEqual(cut.steps[0].upperBound, 0.46, accuracy: 0.001, "Geteilt wird zwischen den Wörtern")
-        XCTAssertEqual(cut.steps[1].lowerBound, 0.46, accuracy: 0.001)
-        // Eine kurze Zeile passt auf einmal hin.
-        cut.columns = columns.enumerated().map { $0.offset < 440 ? $0.element : nil }
-        XCTAssertEqual(cut.steps.count, 1)
-
+    /// Jede Zeile zeigt ihre ganze Schrift; eine kurze rechts (Ort und Datum) bleibt, wo sie auf der Seite steht.
+    func testEveryLineIsShownWhole() throws {
+        XCTAssertNil(LineCut(image: UIImage(), paper: .white).row)
         for id in Samples.ids {
             let photo = try XCTUnwrap(Samples.image(id))
             for line in try XCTUnwrap(Samples.reading(id)).lines {
                 let made = try XCTUnwrap(PaperCut.make(from: photo, top: line.top, bottom: line.bottom))
-                let first = try XCTUnwrap(made.steps.first), last = try XCTUnwrap(made.steps.last)
-                XCTAssertLessThanOrEqual(first.lowerBound, made.inkStart, "\(id) \(line.line)")
-                XCTAssertGreaterThanOrEqual(last.upperBound, made.inkEnd, "\(id) \(line.line)")
-                XCTAssertLessThanOrEqual(last.lowerBound, first.upperBound, "Nichts fehlt dazwischen: \(id) \(line.line)")
-                let zoom = LineCut.zoom(of: made.steps)
-                XCTAssertGreaterThan(zoom, 1.4, "\(id) \(line.line)")
-                XCTAssertTrue(made.steps.allSatisfy { ($0.upperBound - $0.lowerBound) * zoom <= 1.001 })
+                let row = made.row ?? 0...1
+                XCTAssertLessThanOrEqual(row.lowerBound, made.inkStart, "\(id) \(line.line)")
+                XCTAssertGreaterThanOrEqual(row.upperBound, made.inkEnd, "\(id) \(line.line)")
+                if line.original.hasPrefix("Aarau den 6") { XCTAssertNil(made.row) }
             }
         }
+    }
+
+    // MARK: Saubere Tinte
+
+    /// Größter Wert der eigenen Tinte in einem Feld. `across`: Anteil der Breite, `down`: in Zeilenhöhen ab der Oberkante der Zeile.
+    private func ink(_ id: String, _ number: Int, across: ClosedRange<Double>, down: ClosedRange<Double>) throws -> UInt8 {
+        let photo = try XCTUnwrap(Samples.image(id)?.cgImage)
+        let line = try XCTUnwrap(Samples.reading(id)?.lines.first { $0.line == number })
+        let found = try XCTUnwrap(LineInk.find(in: photo, top: line.top, bottom: line.bottom))
+        let area = found.own
+        let size = line.bottom - line.top
+        func row(_ place: Double) -> Double { (line.top + place * size - found.top) / (found.bottom - found.top) * Double(area.height) }
+        let first = max(0, Int(row(down.lowerBound))), last = min(area.height, Int(row(down.upperBound).rounded(.up)))
+        let left = Int(across.lowerBound * Double(area.width)), right = min(area.width - 1, Int(across.upperBound * Double(area.width)))
+        guard first < last else { return 0 }
+        var most: UInt8 = 0
+        for y in first..<last { for x in left...right { most = max(most, area.values[y * area.width + x]) } }
+        return most
+    }
+
+    /// Bögen der Nachbarzeilen und Flecken vor dem ersten Wort sind weg.
+    func testStrokesOfOtherLinesAreGone() throws {
+        XCTAssertEqual(try ink("wilhelm", 10, across: 0.591...0.609, down: -0.12...0.1), 0, "Bogen über „mir“")
+        XCTAssertEqual(try ink("wilhelm", 10, across: 0.241...0.265, down: -0.2...0.1), 0, "Bogen über „die“")
+        XCTAssertEqual(try ink("wilhelm", 11, across: 0.341...0.375, down: 1.0...1.2), 0, "u-Bogen der nächsten Zeile")
+        XCTAssertEqual(try ink("aarau", 11, across: 0.037...0.053, down: 0.45...0.65), 0, "Punkte am Seitenrand")
+        XCTAssertEqual(try ink("aarau", 5, across: 0.035...0.038, down: 0.38...0.46), 0, "Punkt am Seitenrand")
+    }
+
+    /// Kleine echte Zeichen bleiben: Bögen, Striche, Punkte und Kommas dieser Zeile.
+    func testDotsAndCommasStay() throws {
+        XCTAssertGreaterThan(try ink("wilhelm", 11, across: 0.563...0.575, down: -0.1...0.1), 200, "u-Bogen in „Haus“")
+        XCTAssertGreaterThan(try ink("wilhelm", 14, across: 0.623...0.628, down: 0.74...0.84), 200, "Punkt nach „F“")
+        XCTAssertGreaterThan(try ink("wilhelm", 7, across: 0.813...0.819, down: 0.8...1.0), 200, "Komma nach „du“")
+        XCTAssertGreaterThan(try ink("wilhelm", 4, across: 0.531...0.544, down: 0.18...0.38), 200, "ö in „nachkömst“")
+        XCTAssertGreaterThan(try ink("wilhelm", 8, across: 0.912...0.919, down: 0.24...0.36), 200, "ä in „wärest“")
+        XCTAssertGreaterThan(try ink("aarau", 1, across: 0.957...0.961, down: 0.4...0.47), 200, "Punkt nach „1864“")
+        XCTAssertGreaterThan(try ink("aarau", 6, across: 0.084...0.088, down: 0.08...0.18), 200, "ü in „übernehmen“")
+    }
+
+    /// Weiche Ränder: Kaum ein Bildpunkt springt von Papier auf volle Tinte (vorher 0,28 und 0,34 Sprünge je Bildpunkt Tinte).
+    func testInkHasSoftEdges() throws {
+        let photo = try XCTUnwrap(Samples.image("aarau"))
+        for line in try XCTUnwrap(Samples.reading("aarau")).lines where [1, 5].contains(line.line) {
+            let cut = try XCTUnwrap(PaperCut.make(from: photo, top: line.top, bottom: line.bottom))
+            let image = try XCTUnwrap(InkMask.clean(from: cut)?.image.cgImage)
+            let width = image.width, height = image.height
+            var pixels = [UInt8](repeating: 0, count: width * height * 4)
+            pixels.withUnsafeMutableBytes { raw in
+                let context = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            }
+            var jumps = 0, inked = 0
+            for y in 0..<height {
+                for x in 1..<width {
+                    let here = Int(pixels[4 * (y * width + x) + 3]), before = Int(pixels[4 * (y * width + x - 1) + 3])
+                    if here > 127 { inked += 1 }
+                    if abs(here - before) > 150 { jumps += 1 }
+                }
+            }
+            XCTAssertGreaterThan(inked, 0)
+            XCTAssertLessThan(Double(jumps) / Double(max(1, inked)), 0.22, "Zeile \(line.line)")
+        }
+    }
+
+    /// Beim zweiten Öffnen liegt die Tinte schon bereit und wird nicht noch einmal gerechnet.
+    func testInkIsKeptForTheNextTime() async throws {
+        CutStore.clear()
+        let letter = try source("wilhelm")
+        let line = letter.page.reading.lines[7]
+        let first = PageStrips(pages: letter.images(), name: letter.id)
+        await first.prepareInk([line], in: letter.page)
+        let made = try XCTUnwrap(first.ink(of: line))
+        let second = PageStrips(pages: letter.images(), name: letter.id)
+        await second.prepareInk([line], in: letter.page)
+        XCTAssertTrue(second.ink(of: line)?.image === made.image)
+        XCTAssertNotNil(second.place(of: 1..<2, in: line))
     }
 
     func testGapsAreNamed() {

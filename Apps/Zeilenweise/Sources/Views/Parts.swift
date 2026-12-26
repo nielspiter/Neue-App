@@ -38,7 +38,7 @@ struct PillLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(title).font(Typo.bold(16, .callout)).lineLimit(1).minimumScaleFactor(0.7)
-            if opens { Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold)).accessibilityHidden(true) }
+            if opens { Image(systemName: "chevron.up.chevron.down").font(Typo.bold(11, .callout)).accessibilityHidden(true) }
         }
         .foregroundStyle(selected ? Color.white : Ink.text)
         .padding(.horizontal, 16)
@@ -214,7 +214,7 @@ struct RowChevron: View {
     var body: some View {
         HStack(spacing: 8) {
             if !value.isEmpty { Text(value).font(Typo.body).foregroundStyle(Ink.muted) }
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted).accessibilityHidden(true)
+            Image(systemName: "chevron.right").font(Typo.bold(13)).foregroundStyle(Ink.muted).accessibilityHidden(true)
         }
     }
 }

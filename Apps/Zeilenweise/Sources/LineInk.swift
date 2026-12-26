@@ -12,21 +12,17 @@ struct InkArea {
     /// Auf eine andere Größe gebracht, weich gerechnet.
     func scaled(width newWidth: Int, height newHeight: Int) -> [UInt8] {
         guard width > 0, height > 0, values.count == width * height else { return [] }
+        guard newWidth > 0, newHeight > 0 else { return [] }
+        var input = values
         var out = [UInt8](repeating: 0, count: newWidth * newHeight)
-        let across = Double(width) / Double(newWidth), down = Double(height) / Double(newHeight)
-        for y in 0..<newHeight {
-            let row = min(Double(height - 1), max(0, (Double(y) + 0.5) * down - 0.5))
-            let y0 = Int(row), y1 = min(height - 1, y0 + 1)
-            let low = row - Double(y0)
-            for x in 0..<newWidth {
-                let column = min(Double(width - 1), max(0, (Double(x) + 0.5) * across - 0.5))
-                let x0 = Int(column), x1 = min(width - 1, x0 + 1)
-                let part = column - Double(x0)
-                let top = Double(values[y0 * width + x0]) * (1 - part) + Double(values[y0 * width + x1]) * part
-                let bottom = Double(values[y1 * width + x0]) * (1 - part) + Double(values[y1 * width + x1]) * part
-                out[y * newWidth + x] = UInt8(top * (1 - low) + bottom * low)
+        let error = input.withUnsafeMutableBytes { a in
+            out.withUnsafeMutableBytes { b -> vImage_Error in
+                var source = vImage_Buffer(data: a.baseAddress, height: vImagePixelCount(height), width: vImagePixelCount(width), rowBytes: width)
+                var target = vImage_Buffer(data: b.baseAddress, height: vImagePixelCount(newHeight), width: vImagePixelCount(newWidth), rowBytes: newWidth)
+                return vImageScale_Planar8(&source, &target, nil, vImage_Flags(kvImageNoFlags))
             }
         }
+        guard error == kvImageNoError else { return [] }
         return out
     }
 }
@@ -145,7 +141,7 @@ enum LineInk {
         var own = [UInt8](repeating: 0, count: mask.count)
         var foreign = own
         var seen = own
-        var specks: [Shape] = [], tops: [Shape] = []
+        var specks: [Shape] = [], tops: [Shape] = [], feet: [Shape] = []
         let core = (upper + 0.2 * size)..<(lower - 0.2 * size)
         let farUp = upper - 0.45 * size, farDown = lower + 0.45 * size
 
@@ -181,15 +177,22 @@ enum LineInk {
             switch belongs(shape, upper: upper, lower: lower, size: size) {
             case .own:
                 for place in shape.pixels { own[place] = 1 }
+                let isLow = Double(shape.minY) > lower - 0.4 * size
+                if isLow, Double(shape.maxX - shape.minX) > 0.5 * size { feet.append(shape) }
                 if shape.core == 0, Double(shape.maxY) < (upper + lower) / 2 { tops.append(shape) }
             case .foreign: for place in shape.pixels { foreign[place] = 1 }
             case .speck: specks.append(shape)
             case .both:
-                let mine = share(shape, width: width, height: height, middle: (upper + lower) / 2, core: core, farUp: farUp, farDown: farDown)
+                var mine = share(shape, width: width, height: height, middle: (upper + lower) / 2, core: core, farUp: farUp, farDown: farDown)
+                dropEnds(of: shape, &mine, width: width, height: height, upper: upper, lower: lower, size: size)
                 for (index, place) in shape.pixels.enumerated() {
                     if mine[index] { own[place] = 1 } else { foreign[place] = 1 }
                 }
             }
+        }
+        // Breiter Bogen am Fuß der Zeile, über dem kaum eigene Schrift steht: gehört zur nächsten Zeile.
+        for shape in feet where !hangsBelow(own, shape, size: size, width: width) {
+            for place in shape.pixels { own[place] = 0; foreign[place] = 1 }
         }
         // Das abgesetzte Ende einer Unterlänge der Zeile darüber ist kein Bogen dieser Zeile.
         let reach = max(2, Int(0.12 * size))
@@ -197,8 +200,82 @@ enum LineInk {
             for place in shape.pixels { own[place] = 0; foreign[place] = 1 }
         }
         dropLoneDots(&own, &foreign, width: width, height: height, size: size)
-        addSmall(specks, to: &own, width: width, upper: upper, lower: lower, core: core, size: size)
+        addSmall(specks, to: &own, foreign: foreign, width: width, height: height, upper: upper, lower: lower, core: core, size: size)
+        dropLeadingDots(&own, &foreign, width: width, height: height, size: size)
         return (own, foreign)
+    }
+
+    /// Verbundene Striche zweier Zeilen: Ein loses Stück, das nur oben hereinhängt oder unten an der Nachbarzeile endet, gehört ihr.
+    private static func dropEnds(of shape: Shape, _ mine: inout [Bool], width: Int, height: Int, upper: Double, lower: Double, size: Double) {
+        guard mine.contains(true), mine.contains(false) else { return }
+        var index: [Int: Int] = [:]
+        index.reserveCapacity(shape.pixels.count)
+        for (i, place) in shape.pixels.enumerated() { index[place] = i }
+        var seen = mine.map { !$0 }
+        for start in mine.indices where !seen[start] {
+            var part = [start], next = 0
+            var top = height, bottom = 0, contact = -1
+            seen[start] = true
+            while next < part.count {
+                let place = shape.pixels[part[next]]
+                next += 1
+                let x = place % width, row = place / width
+                top = min(top, row)
+                bottom = max(bottom, row)
+                for ny in max(0, row - 1)...min(height - 1, row + 1) {
+                    for nx in max(0, x - 1)...min(width - 1, x + 1) {
+                        guard let other = index[ny * width + nx] else { continue }
+                        if !mine[other] { contact = max(contact, row) } else if !seen[other] { seen[other] = true; part.append(other) }
+                    }
+                }
+            }
+            let high = Double(bottom - top)
+            let isFromAbove = Double(top) < upper && Double(bottom) < upper + 0.4 * size && high > 0.12 * size
+            let isFromBelow = Double(top) > lower - 0.45 * size && contact > bottom - 3 && high > 0.1 * size
+            guard isFromAbove || isFromBelow else { continue }
+            // Erst nach dem Zählen umtragen: `mine` entscheidet oben über die Berührung.
+            for i in part { mine[i] = false }
+        }
+    }
+
+    /// Steht dicht über dieser Form genug eigene Schrift, an der sie als Unterlänge hängen kann?
+    private static func hangsBelow(_ own: [UInt8], _ shape: Shape, size: Double, width: Int) -> Bool {
+        let reach = Int(0.25 * size), side = Int(0.1 * size)
+        let left = max(0, shape.minX - side), right = min(width - 1, shape.maxX + side)
+        var count = 0
+        for y in max(0, shape.minY - reach)..<shape.minY {
+            for x in left...right where own[y * width + x] == 1 { count += 1 }
+        }
+        return 5 * count >= shape.pixels.count
+    }
+
+    /// Spalten mit Tinte, zusammenhängend: von … bis, beide eingeschlossen.
+    private static func inkRuns(_ own: [UInt8], width: Int) -> [(from: Int, to: Int)] {
+        var isInked = [Bool](repeating: false, count: width)
+        for place in own.indices where own[place] == 1 { isInked[place % width] = true }
+        var runs: [(from: Int, to: Int)] = []
+        for x in 0..<width where isInked[x] {
+            if let last = runs.last, last.to == x - 1 { runs[runs.count - 1].to = x } else { runs.append((from: x, to: x)) }
+        }
+        return runs
+    }
+
+    /// Kleine Punkte links vor dem ersten Wort sind Flecken des Papiers, kein Satzzeichen.
+    private static func dropLeadingDots(_ own: inout [UInt8], _ foreign: inout [UInt8], width: Int, height: Int, size: Double) {
+        guard width > 0 else { return }
+        let runs = inkRuns(own, width: width)
+        func isDot(_ index: Int) -> Bool { Double(runs[index].to - runs[index].from) < 0.15 * size }
+        var last = 0
+        while last + 1 < runs.count, isDot(last), Double(runs[last + 1].from - runs[last].to) <= 0.3 * size { last += 1 }
+        guard last + 1 < runs.count, isDot(last) else { return }
+        let left = runs[0].from, right = runs[last].to
+        guard Double(right - left) < 0.6 * size else { return }
+        var places: [Int] = []
+        for y in 0..<height {
+            for x in left...right where own[y * width + x] == 1 { places.append(y * width + x) }
+        }
+        guard let first = places.first, let end = places.last, Double(end / width - first / width) < 0.25 * size else { return }
+        for place in places { own[place] = 0; foreign[place] = 1 }
     }
 
     /// Ein kleiner Fleck, neben dem weit und breit keine Schrift dieser Zeile steht (Tintenpunkt am Seitenrand), gehört nicht zu ihr.
@@ -206,13 +283,7 @@ enum LineInk {
         guard width > 0 else { return }
         let reach = Int(0.9 * size)
         let limit = Int(0.3 * size)
-        var isInked = [Bool](repeating: false, count: width)
-        for place in own.indices where own[place] == 1 { isInked[place % width] = true }
-        // Zusammenhängende Spalten mit Tinte: von … bis, beide eingeschlossen.
-        var runs: [(from: Int, to: Int)] = []
-        for x in 0..<width where isInked[x] {
-            if let last = runs.last, last.to == x - 1 { runs[runs.count - 1].to = x } else { runs.append((from: x, to: x)) }
-        }
+        let runs = inkRuns(own, width: width)
         guard runs.count > 1 else { return }
         for index in runs.indices {
             let run = runs[index]
@@ -243,15 +314,23 @@ enum LineInk {
         return false
     }
 
-    /// Punkte, Kommas und Bruchstücke dünner Buchstaben gehören dazu, wenn sie nah bei der Schrift stehen. Einzelne Flecken nicht.
-    private static func addSmall(_ specks: [Shape], to own: inout [UInt8], width: Int, upper: Double, lower: Double, core: Range<Double>, size: Double) {
+    /// Punkte, Kommas und Bruchstücke dünner Buchstaben gehören dazu, wenn sie nah bei der Schrift stehen. Einzelne Flecken nicht, auch
+    /// nicht, was dicht an fremden Strichen oder unter der Schrift ohne Berührung liegt.
+    private static func addSmall(_ specks: [Shape], to own: inout [UInt8], foreign: [UInt8], width: Int, height: Int, upper: Double, lower: Double,
+                                 core: Range<Double>, size: Double) {
         guard !specks.isEmpty, width > 0 else { return }
         var isInked = [Bool](repeating: false, count: width)
         for place in own.indices where own[place] == 1 { isInked[place % width] = true }
+        let kernel = 2 * max(1, Int(0.12 * size)) + 1
+        guard let nearOwn = grow(own, width: width, height: height, kernel: kernel),
+              let nearForeign = grow(foreign, width: width, height: height, kernel: kernel) else { return }
         for shape in specks where shape.pixels.count >= 3 {
             let total = shape.pixels.reduce(0) { $0 + $1 / width }
             let middle = Double(total) / Double(shape.pixels.count)
             guard middle >= upper, middle < lower else { continue }
+            let isBesideOwn = shape.pixels.contains { nearOwn[$0] == 1 }
+            let isBesideForeign = shape.pixels.contains { nearForeign[$0] == 1 }
+            guard isBesideOwn || (!isBesideForeign && middle <= core.upperBound) else { continue }
             let isLetter = Double(shape.pixels.count) >= 0.001 * size * size && core.contains(middle)
             let reach = Int((isLetter ? 0.9 : 0.35) * size)
             let left = max(0, shape.minX - reach), right = min(width - 1, shape.maxX + reach)
@@ -269,6 +348,8 @@ enum LineInk {
             // Sprenkel im Papier bleiben, kleine Reste außerhalb der Zeile nicht.
             return bottom < upper - 0.1 * size || top >= lower - 0.05 * size ? .foreign : .speck
         }
+        // Hängt von weit oben herein und endet früh: Unterlänge der Zeile darüber. So weit hinauf reicht kein Bogen und kein Punkt dieser Zeile.
+        if top < upper - 0.12 * size, bottom < upper + 0.35 * size, bottom - top > 0.3 * size { return .foreign }
         let isInside = Double(shape.inside) >= 0.5 * total
         if shape.core == 0 {
             // Oben: Punkte und Bögen dieser Zeile. Unten: nur schmale Satzzeichen; breite Bögen gehören zur nächsten Zeile.

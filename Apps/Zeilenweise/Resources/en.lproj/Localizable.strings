@@ -113,9 +113,10 @@
 "limit.title" = "%d pages read this month";
 "line.edit" = "Edit line";
 "line.edited" = "edited by hand";
-"line.hint" = "Tap a line to see it large. Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it.";
+"line.hint" = "Tap a line to highlight it. Uncertain words have a dotted underline; tap one to see the possible readings. Touch and hold a line to edit it.";
 "line.move.below" = "Also move the lines below";
 "line.move.down" = "Move strip down";
+"line.adjust" = "Adjust the section";
 "line.move.hint" = "Drag the photo until the line sits in the frame";
 "line.move.up" = "Move strip up";
 "line.number" = "Line %d";

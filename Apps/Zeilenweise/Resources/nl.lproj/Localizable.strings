@@ -113,9 +113,10 @@
 "limit.title" = "%d pagina's gelezen deze maand";
 "line.edit" = "Regel wijzigen";
 "line.edited" = "met de hand gewijzigd";
-"line.hint" = "Tik op een regel om die groot te zien. Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen.";
+"line.hint" = "Tik op een regel om die te markeren. Onzekere woorden hebben een stippellijn; tik erop voor de mogelijke lezingen. Houd een regel ingedrukt om die te wijzigen.";
 "line.move.below" = "Ook de regels eronder verplaatsen";
 "line.move.down" = "Uitsnede omlaag";
+"line.adjust" = "Uitsnede aanpassen";
 "line.move.hint" = "Versleep de foto tot de regel in het kader staat";
 "line.move.up" = "Uitsnede omhoog";
 "line.number" = "Regel %d";

@@ -192,7 +192,7 @@ struct ReadingView: View {
     @State private var asksConsent = false
     /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
     @State private var editsUnclearWord = false
-    /// Diese Zeile steht groß da, die übrigen klein und ruhig. Ein Tipp auf eine Zeile wechselt.
+    /// Diese Zeile (oder ihr Satz) steht in voller Farbe da, die übrigen blass, alle gleich groß. Ein Tipp auf eine Zeile wechselt.
     @State private var active: String?
     /// In der Übersetzung steht eine Zeile manchmal in zwei Sätzen: dieser Block wurde angetippt.
     @State private var activeBlock: Int?
@@ -363,7 +363,7 @@ struct ReadingView: View {
     private func open() async {
         // Nur beim ersten Erscheinen, nicht nach der Rückkehr vom Wort-Detail.
         guard strips == nil else { return }
-        let cache = PageStrips(pages: images)
+        let cache = PageStrips(pages: images, name: pageSource.id)
         strips = cache
         document?.lastOpened = .now
         let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
@@ -491,7 +491,7 @@ struct ReadingView: View {
             translationStatus
         }
         .padding(.top, 6)
-        .padding(.bottom, 14)
+        .padding(.bottom, 4)
     }
 
     /// Sprachen, die sich zeigen lassen. Ist das Übersetzen gelesener Seiten abgeschaltet, nur die schon vorhandenen Übersetzungen.
@@ -668,7 +668,7 @@ struct ReadingView: View {
     private var actionBar: some View {
         let open = openWords
         let gaps = reading.lines.reduce(0) { $0 + Words.gaps(in: page.original($1)) }
-        // Nebeneinander nur, wenn beides ohne Umbruch passt.
+        // Nebeneinander nur, wenn beides ohne Umbruch passt; sonst untereinander mit genug Abstand zum Tippen.
         let button = mainButton
         return Group {
             if open.isEmpty && gaps == 0 {
@@ -676,7 +676,7 @@ struct ReadingView: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) { doubts(open, gaps).fixedSize(); Spacer(minLength: 0); button.fixedSize() }
-                    VStack(alignment: .leading, spacing: 4) { doubts(open, gaps); button.frame(maxWidth: .infinity) }
+                    VStack(alignment: .leading, spacing: 14) { doubts(open, gaps); button.frame(maxWidth: .infinity) }
                 }
             }
         }
@@ -866,7 +866,7 @@ struct ReadingView: View {
     }
 }
 
-/// Eine Zeile: Streifen aus dem Foto, darunter, was er heißt. Antippen: groß zeigen. Lange drücken: ändern.
+/// Eine Zeile: Streifen aus dem Foto, darunter, was er heißt. Antippen: hervorheben. Lange drücken: ändern.
 struct ReadingRow: View {
     let line: ReadLine
     let text: String
@@ -880,7 +880,7 @@ struct ReadingRow: View {
     let isWaiting: Bool
     let aspect: CGFloat
     let hasPhoto: Bool
-    /// Die Zeile, die gerade gelesen wird: großer Streifen in zwei Stufen und große Schrift.
+    /// Die Zeile, die gerade gelesen wird: Handschrift in voller Farbe und große Druckschrift darunter.
     let isActive: Bool
     let spots: [BandSpot]
     let onSelect: () -> Void
@@ -902,7 +902,9 @@ struct ReadingRow: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
         }
-        .padding(.bottom, isActive ? 30 : 22)
+        // Oben Luft: Rollt die Seite zu dieser Zeile, klebt die Handschrift nicht an der Kopfleiste.
+        .padding(.top, StyleMetrics.rowTop)
+        .padding(.bottom, isActive ? 20 : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
@@ -929,13 +931,13 @@ struct LineMark {
     let mark: WordMark
 }
 
-/// Ein Satz in heutiger Schreibweise oder Übersetzung: seine Briefzeilen, darunter der ganze Satz. Antippen zeigt die Briefzeile unter dem Finger
-/// groß, langes Drücken ändert sie.
+/// Ein Satz in heutiger Schreibweise oder Übersetzung: seine Briefzeilen, darunter der ganze Satz. Antippen hebt den
+/// Satz hervor, langes Drücken ändert die Briefzeile unter dem Finger.
 struct SentenceRow: View {
     let block: SentenceBlock
     let source: PageSource
     let strips: PageStrips?
-    /// Groß gezeigte Zeile, wenn sie in diesem Block steht.
+    /// Gewählte Zeile, wenn sie in diesem Block steht; dann ist der ganze Satz hervorgehoben.
     let large: String?
     /// Heutige Schreibweise; nur dort stehen die Wörter in derselben Reihenfolge wie im Original.
     let isModern: Bool
@@ -970,7 +972,8 @@ struct SentenceRow: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
         }
-        .padding(.bottom, isActive ? 30 : 24)
+        .padding(.top, StyleMetrics.rowTop)
+        .padding(.bottom, isActive ? 20 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { if let main { onSelect(main) } }
@@ -985,22 +988,20 @@ struct SentenceRow: View {
     }
 
     @ViewBuilder private var picture: some View {
-        if isActive || !page.edits.showsPhoto {
+        if !page.edits.showsPhoto {
             VStack(spacing: 0) {
                 ForEach(shownLines) { line in strip(line) }
             }
             .task(id: block) { await findEnds() }
         } else {
-            SourceBand(source: source, lines: block.lines, passage: block.passage,
+            SourceBand(source: source, lines: block.lines, passage: block.passage, isPale: !isActive,
                        estimate: strips?.aspect(of: block.lines, in: page), spots: spots, onSpot: onWord, onLine: onSelect, onHold: onEdit)
         }
     }
 
     private func strip(_ line: ReadLine) -> some View {
-        let showsPhoto = page.edits.showsPhoto
-        let isWaiting = !showsPhoto && (strips?.isWaiting(line) ?? true)
-        return LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: showsPhoto ? nil : strips?.ink(of: line),
-                  isWaiting: isWaiting, isActive: line.id == large, span: span(line), isInBlock: block.lines.count > 1,
+        LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: strips?.ink(of: line),
+                  isWaiting: strips?.isWaiting(line) ?? true, isActive: isActive, span: span(line),
                   spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
             .contentShape(Rectangle())
             .onTapGesture { onSelect(line) }
@@ -1014,7 +1015,7 @@ struct SentenceRow: View {
         return Array(block.lines.dropFirst())
     }
 
-    /// Der Teil der ersten und letzten Zeile, der zum Text darunter gehört; `nil`: die ganze Zeile. Der Rest steht im Block daneben.
+    /// Der Teil der ersten und letzten Zeile, der zum Text darunter gehört; `nil`: die ganze Zeile. Der Rest bleibt blass stehen.
     private func span(_ line: ReadLine) -> ClosedRange<CGFloat>? {
         var from: CGFloat = 0, to: CGFloat = 1
         if line.id == block.lines.first?.id { from = start ?? block.start.flatMap { CutStore.measured($0, in: source) } ?? 0 }

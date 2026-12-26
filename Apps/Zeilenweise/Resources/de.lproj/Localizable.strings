@@ -113,9 +113,10 @@
 "limit.title" = "%d Seiten in diesem Monat gelesen";
 "line.edit" = "Zeile ändern";
 "line.edited" = "von Hand geändert";
-"line.hint" = "Tippen Sie eine Zeile an, um sie groß zu sehen. Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern.";
+"line.hint" = "Tippen Sie eine Zeile an, um sie hervorzuheben. Unsichere Wörter sind gepunktet unterstrichen, ein Tipp zeigt die Lesarten. Halten Sie eine Zeile gedrückt, um sie zu ändern.";
 "line.move.below" = "Auch die Zeilen darunter verschieben";
 "line.move.down" = "Ausschnitt nach unten";
+"line.adjust" = "Ausschnitt anpassen";
 "line.move.hint" = "Foto verschieben, bis die Zeile im Rahmen liegt";
 "line.move.up" = "Ausschnitt nach oben";
 "line.number" = "Zeile %d";

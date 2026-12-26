@@ -659,11 +659,6 @@ final class ReadingViewTests: XCTestCase {
                 let ink = try XCTUnwrap(InkMask.clean(from: cut), "\(id) \(line.line)")
                 XCTAssertGreaterThanOrEqual(ink.width, cut.image.size.width)
                 XCTAssertEqual(ink.width / ink.height, cut.aspect, accuracy: 0.3)
-                let full = cut.full
-                if let part = full.part {
-                    XCTAssertGreaterThan((part.upperBound - part.lowerBound) * full.zoom, 0.72, "\(id) \(line.line)")
-                    XCTAssertLessThanOrEqual((part.upperBound - part.lowerBound) * full.zoom, 1.001)
-                }
             }
         }
     }
