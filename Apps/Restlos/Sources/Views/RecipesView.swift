@@ -46,15 +46,11 @@ struct RecipesView: View {
         let isDue = (open.first?.days ?? 1) <= 0
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Titel(text: T("tab.recipes")).padding(.horizontal, Kante.rand).padding(.top, 8)
-                    if let first = open.first { row(first, onRed: isDue && !isLarge) }
+                Titel(text: T("tab.recipes")).padding(.horizontal, Kante.rand).padding(.top, 8)
+                if let first = open.first {
+                    row(first, onRed: isDue && !isLarge)
+                    below(first)
                 }
-                .background(alignment: .trailing) {
-                    // Das Rot endet am schwarzen Brett; die Zeile darunter bleibt frei.
-                    if isDue, !isLarge { Kante.rot.frame(width: Kante.rotBreite(gross: false)).accessibilityHidden(true) }
-                }
-                if let first = open.first { below(first) }
                 ForEach(open.dropFirst()) { entry in
                     row(entry, onRed: false)
                     below(entry)
@@ -102,11 +98,15 @@ struct RecipesView: View {
                             .padding(.trailing, onRed ? 0 : Kante.rand)
                     }
                 }
-                .padding(.top, 28)
-                .padding(.bottom, 4)
+                .padding(.vertical, onRed ? 8 : 0)
+                .background(alignment: .trailing) {
+                    // Das Rot ist nur so hoch wie die Titelzeile, das Foto darunter hat die volle Breite.
+                    if onRed { Kante.rot.frame(width: rot).accessibilityHidden(true) }
+                }
+                .padding(.top, onRed ? 20 : 28)
+                .padding(.bottom, onRed ? 0 : 4)
                 if let datei = Beispielbild.datei(entry.idea) {
-                    // Neben dem Fälligen läuft das Rot am Foto vorbei bis aufs Brett.
-                    GerichtFoto(datei: datei, hoehe: 160).padding(.top, 6).padding(.trailing, onRed ? rot : 0)
+                    GerichtFoto(datei: datei, hoehe: 160).padding(.top, onRed ? 0 : 6)
                 }
                 Brett(dicke: 8, farbe: Kante.tinte)
             }

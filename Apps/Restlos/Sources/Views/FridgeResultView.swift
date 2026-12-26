@@ -289,9 +289,8 @@ struct FridgeResultView: View {
                 head(word: word)
                 if let first = ideas.first { hero(first, namesRescued: word == nil) }
                 if ideas.count > 1 {
-                    Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 30)
-                    // Das dritte Gericht beginnt erst unter dem ersten Bild, statt mit einem schmalen Streifen Foto hereinzuragen.
-                    ForEach(Array(ideas.dropFirst().enumerated()), id: \.element.id) { index, idea in row(idea, top: index == 0 ? 24 : 56) }
+                    Text(T("result.or")).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 20)
+                    others(Array(ideas.dropFirst()))
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     if hidden > 0 { Warnung(text: hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden)) }
@@ -386,6 +385,43 @@ struct FridgeResultView: View {
                 .padding(.horizontal, Kante.rand)
                 .padding(.top, 18)
             }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Zwei weitere Gerichte mit Foto stehen nebeneinander: So sind alle drei Vorschläge im ersten Bild. Sonst untereinander.
+    @ViewBuilder
+    private func others(_ ideas: [RecipeIdea]) -> some View {
+        let photos = ideas.compactMap { Beispielbild.datei($0) }
+        if !isLarge, ideas.count == 2, photos.count == 2 {
+            HStack(alignment: .top, spacing: 12) {
+                tile(ideas[0], datei: photos[0])
+                tile(ideas[1], datei: photos[1])
+            }
+            .padding(.horizontal, Kante.rand)
+            .padding(.top, 10)
+        } else {
+            ForEach(Array(ideas.enumerated()), id: \.element.id) { index, idea in row(idea, top: index == 0 ? 24 : 56) }
+        }
+    }
+
+    private func tile(_ idea: RecipeIdea, datei: String) -> some View {
+        Button { opened = saved(idea) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                GerichtFoto(datei: datei, hoehe: 84, klein: true)
+                Brett(dicke: 1, farbe: Kante.tinte)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(idea.title).wort(18, weight: .regular)
+                    Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)
+                    warnings(idea)
+                }
+                .padding(.top, 8)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

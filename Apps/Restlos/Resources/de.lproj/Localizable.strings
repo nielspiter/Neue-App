@@ -109,7 +109,7 @@
 /* Kühlschrank und Zutat */
 "fridge.title" = "Was zuerst weg muss";
 "fridge.title.none" = "Heute muss nichts weg";
-"fridge.hint" = "Antippen zum Ändern. Tage geschätzt, die Packung gilt.";
+"fridge.hint" = "Tage geschätzt, die Packung gilt.";
 "fridge.add" = "Etwas ergänzen";
 "fridge.add.button" = "In den Kühlschrank";
 "fridge.photo" = "Foto";
@@ -272,7 +272,7 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Jeden Abend wissen, was weg\U00A0muss";
-"paywall.b.scans" = "Unbegrenzt Fotos vom Kühlschrank, jedes mit drei passenden Rezepten.";
+"paywall.b.scans" = "Unbegrenzt Fotos vom Kühlschrank, jedes mit bis zu drei passenden Rezepten.";
 "paywall.free" = "Gratis bleiben %d Fotos, Kühlschrank, Kochmodus, Einkauf und Bilanz.";
 "paywall.example.word" = "Reis vom Vortag";
 "paywall.example.dish" = "Gebratener Reis mit Ei";

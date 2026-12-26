@@ -109,7 +109,7 @@
 /* Kühlschrank und Zutat */
 "fridge.title" = "What needs to go first";
 "fridge.title.none" = "Nothing has to go today";
-"fridge.hint" = "Tap to change. Days are estimates, the pack counts.";
+"fridge.hint" = "Days are estimates, the pack counts.";
 "fridge.add" = "Add something";
 "fridge.add.button" = "Put in the fridge";
 "fridge.photo" = "Photo";
@@ -272,7 +272,7 @@
 
 /* Bezahlseite */
 "paywall.headline" = "Know every evening what needs to go";
-"paywall.b.scans" = "Unlimited fridge photos, each with three matching recipes.";
+"paywall.b.scans" = "Unlimited fridge photos, each with up to three matching recipes.";
 "paywall.free" = "Free: %d photos, fridge, cooking mode, shopping list and balance.";
 "paywall.example.word" = "Leftover rice";
 "paywall.example.dish" = "Egg fried rice";

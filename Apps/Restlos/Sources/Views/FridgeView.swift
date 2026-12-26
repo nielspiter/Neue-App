@@ -146,14 +146,20 @@ struct FridgeView: View {
 
     /// Bleibt stehen, während die Liste rollt.
     private var footer: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if items.count > 6 || isLarge { Linie() }
+        let datei = isLarge ? nil : next?.idea.flatMap { Beispielbild.datei($0) }
+        return VStack(alignment: .leading, spacing: 0) {
+            if let datei, let next {
+                dishPhoto(datei, next)
+            } else if items.count > 6 || isLarge {
+                Linie()
+            }
             Group {
                 if let next, let idea = next.idea {
                     if isLarge {
                         cookButton(next)
                     } else {
-                        rescueLine(idea)
+                        // Das Foto zeigt schon, worum es geht: Dann entfällt der Satz.
+                        if datei == nil { rescueLine(idea) }
                         HStack(spacing: 10) {
                             smallPhotoButton
                             KochKnopf(rezept: idea.title, zusatz: cookDetail(idea)) { cooking = next }
@@ -170,6 +176,21 @@ struct FridgeView: View {
         }
         .background(Kante.grund)
         .weicherRand(isLarge)
+    }
+
+    /// Das vorgeschlagene Gericht auf dem schwarzen Rezeptbrett, direkt über dem Kochknopf. Der Knopf sagt dasselbe, darum für VoiceOver stumm.
+    private func dishPhoto(_ datei: String, _ recipe: SavedRecipe) -> some View {
+        // Auf kleinen iPhones flacher, damit von der Liste genug zu sehen bleibt.
+        let hoehe: CGFloat = UIScreen.main.bounds.height < 700 ? 84 : 124
+        return Button { cooking = recipe } label: {
+            VStack(spacing: 0) {
+                GerichtFoto(datei: datei, hoehe: hoehe)
+                Brett(farbe: Kante.tinte)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 
     private func recipeLine(_ idea: RecipeIdea) -> some View {

@@ -87,7 +87,8 @@ struct BalanceView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Kante.rand)
             } else {
-                FlowLayout(spacing: 7) {
+                // So breit wie ein Leerzeichen; den Zeilenabstand gibt `eatenWord` dazu.
+                FlowLayout(spacing: 4) {
                     ForEach(eaten, id: \.persistentModelID) { item in
                         eatenWord(item, isLast: item.persistentModelID == eaten.last?.persistentModelID)
                     }
@@ -108,6 +109,7 @@ struct BalanceView: View {
         let size = Kante.passend(item.name + ",", wordSize, platz: Kante.breite - 2 * Kante.rand)
         return Text(isLast ? item.name : item.name + ",")
             .font(.system(size: size)).tracking(-0.025 * size)
+            .padding(.vertical, 2)
             .contentShape(Rectangle())
             .modifier(EntryActions(item: item, label: item.name + ", " + T("pantry.used")))
     }
@@ -152,7 +154,12 @@ struct BalanceView: View {
     private var goalRow: some View {
         let done = Achievements.cookedThisWeek(recipes), goal = Achievements.weeklyGoal
         return VStack(spacing: 0) {
-            line(T("balance.goal"), T("balance.of", done, goal), chevron: false)
+            VStack(spacing: 0) {
+                line(T("balance.goal"), T("balance.of", done, goal), chevron: false)
+                if !isLarge { goalFields(goal).padding(.bottom, 16) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(goalSpoken(done, goal))
             Linie()
             Button { showBadges = true } label: {
                 line(T("progress.badges"), T("balance.of", badges.unlocked.count, badges.all.count), chevron: true)
@@ -161,6 +168,53 @@ struct BalanceView: View {
         }
         .padding(.horizontal, Kante.rand)
         .padding(.top, isLarge ? 24 : 8)
+    }
+
+    /// Diese Woche gekocht, das Älteste zuerst.
+    private var cookedThisWeek: [SavedRecipe] {
+        let cooked = recipes.filter { thisWeek($0.cookedAt) }
+        return cooked.sorted { ($0.cookedAt ?? .distantPast) < ($1.cookedAt ?? .distantPast) }
+    }
+
+    private func goalSpoken(_ done: Int, _ goal: Int) -> String {
+        let parts = [T("balance.goal"), T("balance.of", done, goal)] + cookedThisWeek.map(\.title)
+        return parts.joined(separator: ", ")
+    }
+
+    /// Ein Feld je Gericht des Wochenziels: gekocht mit Foto auf schwarzem Brett, offen als leerer Umriss. Mehr als drei stehen in zwei Reihen.
+    private func goalFields(_ goal: Int) -> some View {
+        let cooked = Array(cookedThisWeek.suffix(goal))
+        let column = GridItem(.flexible(), spacing: 8, alignment: .top)
+        let columns = Array(repeating: column, count: min(max(goal, 1), 3))
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+            ForEach(0..<max(goal, 1), id: \.self) { index in
+                goalField(index < cooked.count ? cooked[index] : nil)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func goalField(_ recipe: SavedRecipe?) -> some View {
+        let hoehe: CGFloat = 116
+        if let recipe {
+            VStack(alignment: .leading, spacing: 0) {
+                if let datei = recipe.idea.flatMap({ Beispielbild.datei($0) }) {
+                    GerichtFoto(datei: datei, hoehe: hoehe, klein: true)
+                } else {
+                    // Ohne passendes Bild bleibt das Feld ruhig grau, der Name darunter sagt, was es war.
+                    Kante.flaeche.frame(height: hoehe)
+                }
+                Brett(farbe: Kante.tinte)
+                Text(recipe.title).font(.footnote).lineLimit(2).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+                    .padding(.top, 6)
+            }
+        } else {
+            VStack(spacing: 0) {
+                Rectangle().strokeBorder(Kante.brett, lineWidth: 1).frame(height: hoehe)
+                Brett()
+            }
+        }
     }
 
     private func line(_ title: String, _ value: String, chevron: Bool) -> some View {

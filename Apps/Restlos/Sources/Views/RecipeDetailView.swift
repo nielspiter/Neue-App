@@ -173,9 +173,9 @@ struct RecipeDetailView: View {
     }
 
     private func useRow(_ idea: RecipeIdea, _ use: RecipeOrder.Use) -> some View {
-        let days = use.days ?? 99
-        return FachZeile(name: use.name, rechts: use.days.map(Tage.kurz) ?? "", menge: idea.amount(ofUse: use.index) ?? "",
-                         betont: days <= 2, rot: days <= 0)
+        // Wie im Kühlschrank: Hervorgehoben ist nur, was heute weg muss.
+        FachZeile(name: use.name, rechts: use.days.map(Tage.kurz) ?? "", menge: idea.amount(ofUse: use.index) ?? "",
+                  rot: (use.days ?? 99) <= 0)
             .accessibilityElement(children: .combine)
     }
 
