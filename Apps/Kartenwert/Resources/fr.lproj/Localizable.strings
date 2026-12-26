@@ -495,7 +495,6 @@
 /* sold */
 "sold.footnote" = "Ouvre eBay dans le navigateur. Les mots de recherche, comme le nom et le numéro, sont transmis à eBay.";
 "sold.cards" = "Voir les cartes vendues";
-"sold.short" = "Ventes";
 "sold.coins" = "Voir les pièces vendues";
 
 /* start */
@@ -574,9 +573,9 @@
 "result.rank" = "N° %d en valeur";
 "price.range.title" = "30 derniers jours";
 "cond.byPhoto" = "Estimé d’après la photo";
-"cond.byPhoto.scores" = "Estimé d’après la photo, sur 10";
+"cond.byPhoto.scores" = "Estimé d’après la photo : %1$@ %2$d sur 10";
 "cond.byYou" = "Choisi par toi";
-"cond.byYou.scores" = "Choisi par toi, estimations de la photo sur 10";
+"cond.byYou.scores" = "Choisi par toi, sur la photo : %1$@ %2$d sur 10";
 "kind.cards" = "Cartes";
 "shell.photo" = "Photo";
 "scan.freeLeft" = "Encore %d";
@@ -599,4 +598,6 @@
 "grade.pick" = "Quel coin ressemble au tien ?";
 "grade.examples" = "Images de comparaison : exemples créés par IA.";
 "history.since" = "%1$@ depuis %2$@";
-"history.split" = "%1$@ avec historique, %2$@ sans";
+"history.without.one" = "%d pièce sans historique";
+"history.without.few" = "%d pièces sans historique";
+"history.without.other" = "%d pièces sans historique";

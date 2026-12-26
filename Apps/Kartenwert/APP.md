@@ -21,7 +21,7 @@ Verkaufen oder Grading lohnt.
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
    Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
-   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter Quelle und Verkäufe in einer Zeile.
+   Zu welchem Zustand der Preis gehört, sagt keine der drei Datenbanken; direkt an der Zahl steht darum „Marktpreis, Zustand nicht berücksichtigt“, darunter die Quelle, dann in eigener Zeile der Weg zu verkauften Karten.
    Die Skala heißt „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.
@@ -51,7 +51,7 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 | Habgut | Was gehört alles zu meinem Hausrat? | Räume, Neuwert, Belege, Versicherungssumme, Schadensliste | Kartenwert hat keine Räume, keinen Neuwert und keine Versicherung |
 
 ## Besonderheiten
-- Keine Marken in Name, Symbol und Store-Bildern. Bildschirmfotos zeigen erfundene Karten mit eigenen Bildern (Fotokarte, Kartenecken und Münze mit KI erzeugt, den Spieler gibt es nicht); Beispielpreise tragen
+- Keine Marken in Name, Symbol und Store-Bildern. Bildschirmfotos zeigen erfundene Karten mit eigenen Bildern (Fotokarte und Kartenecken mit KI erzeugt, den Spieler gibt es nicht); Beispielpreise tragen
   die Quelle „Beispiel-Datenbank“.
 - Je Karte höchstens eine Preisabfrage am Tag, mit kleiner Pause zwischen den Karten.
 - „Alle Daten löschen“ entfernt Stücke, Fotos, Einstellungen, Abzeichen und die geteilte Tabelle. Die Erinnerung an das Ende der

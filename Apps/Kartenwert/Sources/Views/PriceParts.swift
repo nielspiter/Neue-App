@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Der Preis eines Stücks: große Zahl, daneben die Skala der letzten 30 Tage. Direkt darunter steht, dass es der Marktpreis ist und der
-/// Zustand nicht darin steckt, dann in einer Zeile Quelle und Stand und der Weg zu verkauften Karten. Die Quelle antippen erklärt,
+/// Zustand nicht darin steckt, dann Quelle und Stand und in eigener Zeile der Weg zu verkauften Karten. Die Quelle antippen erklärt,
 /// wie der Preis entsteht, und führt zum Beleg. Ohne belegten Preis steht dort „Preis unbekannt“, nie eine geschätzte Zahl.
 struct PriceBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -16,7 +16,7 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis neben der Quelle.
+    /// Verkaufte Karten zum Vergleichen; steht beim Marktpreis unter der Quelle.
     var soldURL: URL?
     @State private var showsSource = false
 
@@ -95,30 +95,22 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// Ein Satz direkt an der Zahl, darunter Quelle und Verkäufe in einer Zeile. Passt das nicht, stehen sie untereinander.
+    /// Größe des Satzes am Preis: in sehr großer Schrift höchstens 26, damit er kleiner bleibt als der Kartenname.
+    private static func meaningSize(isLarge: Bool) -> CGFloat {
+        let size = KWStyle.scaled(15, .subheadline)
+        return isLarge ? min(size, 26) : size
+    }
+
+    /// Ein Satz direkt an der Zahl, darunter Quelle und Stand, dann in eigener Zeile der Weg zu verkauften Karten.
     private func sourceLine(_ quote: LiveQuote) -> some View {
         let meaning = T("price.market.single")
         let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
             Text(meaning)
-                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline, fitting: meaning))
+                .font(.system(size: Self.meaningSize(isLarge: isLarge), weight: .medium))
                 .foregroundStyle(KWStyle.fg)
-            if isLarge {
-                source(quote).padding(.top, 8)
-                sold
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        source(quote).fixedSize()
-                        Spacer(minLength: 0)
-                        sold.fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        source(quote)
-                        sold
-                    }
-                }
-            }
+            source(quote).padding(.top, isLarge ? 8 : 0)
+            if let soldURL { SoldItemsLink(title: T("sold.cards"), url: soldURL).padding(.top, isLarge ? 0 : -10) }
         }
         // In sehr großer Schrift Abstand: Skala und Text kleben sonst aneinander.
         .padding(.top, isLarge ? 16 : 4)
@@ -140,11 +132,6 @@ struct PriceBlock: View {
         .buttonStyle(.plain)
         .accessibilityLabel(stamp)
         .accessibilityHint(T("price.how"))
-    }
-
-    @ViewBuilder
-    private var sold: some View {
-        if let soldURL { SoldItemsLink(title: T("sold.short"), url: soldURL, spoken: T("sold.cards")) }
     }
 }
 
@@ -276,11 +263,16 @@ struct ConditionRow: View {
         .accessibilityLabel(line + ", " + detail)
     }
 
-    /// Die leise Zeile unter dem Zustand: wer ihn bestimmt hat und, wenn Noten folgen, bis wohin sie reichen.
+    /// Die leise Zeile unter dem Zustand: wer ihn bestimmt hat und, wenn Noten folgen, die schwächste („Vom Foto geschätzt: Ecken 8 von 10“).
     static func detail(_ condition: CardCondition, showsScores: Bool, isLarge: Bool) -> String {
         guard showsScores else { return origin(condition) }
         let isOwn = condition.isOwn == true
-        if !isLarge { return T(isOwn ? "cond.byYou.scores" : "cond.byPhoto.scores") }
+        if !isLarge {
+            let part = InspectionPart.weakest(condition)
+            // Nur im Deutschen bleibt der Name mitten im Satz groß.
+            let name = AppLang.current() == "de" ? part.title : part.title.lowercased()
+            return T(isOwn ? "cond.byYou.scores" : "cond.byPhoto.scores", name, part.score(condition))
+        }
         // Hat der Nutzer den Zustand selbst eingestellt, gehören die Noten vom Foto nicht darunter.
         return isOwn ? origin(condition) : origin(condition) + ". " + InspectionPart.sentence(condition)
     }
@@ -345,8 +337,6 @@ struct PriceNotes: View {
 struct SoldItemsLink: View {
     let title: String
     let url: URL
-    /// Voller Satz zum Vorlesen, wenn `title` kurz ist.
-    var spoken: String?
 
     var body: some View {
         Link(destination: url) {
@@ -358,7 +348,7 @@ struct SoldItemsLink: View {
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(spoken ?? title)
+        .accessibilityLabel(title)
         .accessibilityHint(T("sold.footnote"))
     }
 }
@@ -457,10 +447,10 @@ struct ValueHistoryChart: View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
-            split
             HistoryLine(points: points, isLarge: isLarge)
                 .padding(.top, 12)
                 .accessibilityHint(Self.names(steady))
+            restRow
             movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -491,17 +481,20 @@ struct ValueHistoryChart: View {
         return count > 0 && value > 0 ? (count, value) : nil
     }
 
-    /// „165 € mit Verlauf, 64 € ohne“: steht vor der Linie, weil sie bei 165 € endet und die Summe darüber 229 € nennt.
+    /// „2 Stück ohne Verlauf  64 €“; der Betrag steht rechts wie der letzte Wert der Linie.
     @ViewBuilder
-    private var split: some View {
-        let last = points.last?.value ?? 0
-        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: last) {
-            let text = T("history.split", valueText(shownAmount(last)), valueText(rest.value))
-            Text(text)
-                .font(KWStyle.body(15, relativeTo: .subheadline, fitting: text))
-                .foregroundStyle(KWStyle.fg)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+    private var restRow: some View {
+        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) {
+            // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
+            let size = min(KWStyle.scaled(15, .subheadline), 26)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(TN("history.without", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
+                Spacer(minLength: 0)
+                Text(valueText(rest.value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+            .accessibilityElement(children: .combine)
         }
     }
 

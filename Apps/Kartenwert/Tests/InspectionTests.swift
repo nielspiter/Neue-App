@@ -249,7 +249,8 @@ final class InspectionTests: XCTestCase {
             XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile am Preis beginnt groß")
             XCTAssertTrue(meaning.contains(","), "\(code): Marktpreis und dass der Zustand nicht darin steckt")
             for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
-                XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
+                let text = bundle.localizedString(forKey: key, value: "", table: nil)
+                XCTAssertTrue(text.contains("%1$@") && text.contains("%2$d") && text.contains("10"), "\(code) \(key)")
             }
         }
     }
@@ -418,12 +419,13 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(rest.count, 2)
         XCTAssertEqual(rest.value, 64, accuracy: 0.001)
         XCTAssertNil(ValueHistoryChart.rest(summary: summary, included: 8, last: 229), "Alles hat einen Verlauf")
-        let split = T("history.split", valueText(165), valueText(rest.value))
-        XCTAssertTrue(split.contains("165") && split.contains("64"), split)
+        XCTAssertTrue(TN("history.without", rest.count).contains("2"))
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            let text = bundle.localizedString(forKey: "history.split", value: "", table: nil)
-            XCTAssertTrue(text.contains("%1$@") && text.contains("%2$@"), "\(code): \(text)")
+            for form in ["one", "few", "other"] {
+                let text = bundle.localizedString(forKey: "history.without.\(form)", value: "", table: nil)
+                XCTAssertTrue(text.contains("%d"), "\(code) \(form): \(text)")
+            }
         }
     }
 

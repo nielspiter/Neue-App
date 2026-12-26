@@ -171,18 +171,12 @@ struct CardResultView: View {
 
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
-        KWPage(top: 0, lift: 27) {
+        KWPage(top: 0, pinsAlways: true, lift: 27) {
             KWFirstScreen(sizes: [238, 230, 222, 213, 204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
-            // Sehr große Schrift: Der Knopf steht gleich nach Preis und Zustand und rollt mit, darum schneidet keine Leiste Text an.
-            if typeSize.isAccessibilitySize { addButton.padding(.top, 24) }
             more.id("more")
         } dock: {
-            if !typeSize.isAccessibilitySize { addButton }
+            Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
         }
-    }
-
-    private var addButton: some View {
-        Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
     }
 
     /// Karte, Preis und Zustand: alles, was ohne Rollen zu sehen ist.

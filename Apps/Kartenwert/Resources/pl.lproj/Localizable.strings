@@ -495,7 +495,6 @@
 /* sold */
 "sold.footnote" = "Otwiera eBay w przeglądarce. Słowa wyszukiwania, np. nazwa i numer, trafiają do eBay.";
 "sold.cards" = "Zobacz sprzedane karty";
-"sold.short" = "Sprzedaże";
 "sold.coins" = "Zobacz sprzedane monety";
 
 /* start */
@@ -574,9 +573,9 @@
 "result.rank" = "Miejsce %d według wartości";
 "price.range.title" = "Ostatnie 30 dni";
 "cond.byPhoto" = "Oszacowany ze zdjęcia";
-"cond.byPhoto.scores" = "Oszacowany ze zdjęcia, do 10";
+"cond.byPhoto.scores" = "Oszacowany ze zdjęcia: %1$@ %2$d na 10";
 "cond.byYou" = "Ustawiony przez ciebie";
-"cond.byYou.scores" = "Ustawiony przez ciebie, szacunki ze zdjęcia do 10";
+"cond.byYou.scores" = "Ustawiony przez ciebie, na zdjęciu: %1$@ %2$d na 10";
 "kind.cards" = "Karty";
 "shell.photo" = "Zdjęcie";
 "scan.freeLeft" = "Jeszcze %d";
@@ -599,4 +598,6 @@
 "grade.pick" = "Który róg wygląda jak twój?";
 "grade.examples" = "Zdjęcia porównawcze: przykłady stworzone przez AI.";
 "history.since" = "%1$@ od: %2$@";
-"history.split" = "%1$@ z historią, %2$@ bez historii";
+"history.without.one" = "%d sztuka bez historii";
+"history.without.few" = "%d sztuki bez historii";
+"history.without.other" = "%d sztuk bez historii";

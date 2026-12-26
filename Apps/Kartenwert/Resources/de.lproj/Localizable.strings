@@ -495,7 +495,6 @@
 /* sold */
 "sold.footnote" = "Öffnet eBay im Browser. Dabei gehen die Suchwörter, zum Beispiel Name und Nummer, an eBay.";
 "sold.cards" = "Verkaufte Karten ansehen";
-"sold.short" = "Verkäufe";
 "sold.coins" = "Verkaufte Münzen ansehen";
 
 /* start */
@@ -574,9 +573,9 @@
 "result.rank" = "Platz %d nach Wert";
 "price.range.title" = "Letzte 30 Tage";
 "cond.byPhoto" = "Nach Foto eingeschätzt";
-"cond.byPhoto.scores" = "Nach Foto eingeschätzt, bis 10";
+"cond.byPhoto.scores" = "Vom Foto geschätzt: %1$@ %2$d von 10";
 "cond.byYou" = "Von dir eingestellt";
-"cond.byYou.scores" = "Von dir eingestellt, nach Foto bis 10";
+"cond.byYou.scores" = "Von dir eingestellt, auf dem Foto: %1$@ %2$d von 10";
 "kind.cards" = "Karten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Noch %d";
@@ -599,4 +598,6 @@
 "grade.pick" = "Welche Ecke sieht aus wie deine?";
 "grade.examples" = "Vergleichsbilder: Beispiele, mit KI erzeugt.";
 "history.since" = "%1$@ seit %2$@";
-"history.split" = "%1$@ mit Verlauf, %2$@ ohne";
+"history.without.one" = "%d Stück ohne Verlauf";
+"history.without.few" = "%d Stück ohne Verlauf";
+"history.without.other" = "%d Stück ohne Verlauf";

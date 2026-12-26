@@ -1,9 +1,10 @@
 # Beispielbilder Kartenwert: Herkunft
 
-Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026: das Spielerfoto auf `sample-1`, die Nahaufnahmen der Kartenecke (`corner-0` bis `-3`, `stufe-1` bis `-7`) und die
-Münze (`demo-coin`, auch auf `welcome`). Den Spieler „Milo Tarven“ gibt es nicht. Rahmen und Schrift seiner Karte sind im Code gesetzt (`entwuerfe/serien/spielerkarte.js`,
+Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026: das Spielerfoto auf `sample-1`, die Nahaufnahmen der Kartenecke (`corner-0` bis `-3`, `stufe-1` bis `-7`).
+Den Spieler „Milo Tarven“ gibt es nicht. Rahmen und Schrift seiner Karte sind im Code gesetzt (`entwuerfe/serien/spielerkarte.js`,
 `spielerkarte_druck.py`); `spielerkarte_stufen.py` gleicht die Farben an, setzt die Stufen 2 und 4 aus den Aufnahmen zusammen, legt die Spur der Stufe 3 auf die ganze Karte und
-baut die drei übrigen Ecken. `muenze_foto.py` schneidet die Münze aus.
+baut die drei übrigen Ecken. `stufe_gut.py` gibt der Stufe 4 danach etwas Abrieb und feine Kratzer der Stufe 5.
+Die Münze (`demo-coin`, auch auf `welcome`) ist ein eigenes, selbst gerechnetes Relief.
 
 Alle anderen Karten (Serie „Solara“, `sample-9`, Rückseite) sind im Code gezeichnet (`entwuerfe/serien/serien.js`); `gebraucht.py` macht daraus gebrauchte Stücke, `rand.py`
 glättet Kanten, `fotos.py` legt sie auf den selbst gerechneten Tisch (welcome, demo-scan). Figuren, Spieler und Vereine sind erfunden.

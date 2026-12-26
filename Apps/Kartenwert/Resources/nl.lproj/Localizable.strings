@@ -495,7 +495,6 @@
 /* sold */
 "sold.footnote" = "Opent eBay in de browser. De zoekwoorden, zoals naam en nummer, gaan naar eBay.";
 "sold.cards" = "Verkochte kaarten bekijken";
-"sold.short" = "Verkopen";
 "sold.coins" = "Verkochte munten bekijken";
 
 /* start */
@@ -574,9 +573,9 @@
 "result.rank" = "Plaats %d naar waarde";
 "price.range.title" = "Laatste 30 dagen";
 "cond.byPhoto" = "Ingeschat volgens de foto";
-"cond.byPhoto.scores" = "Ingeschat volgens de foto, tot 10";
+"cond.byPhoto.scores" = "Geschat op basis van de foto: %1$@ %2$d van 10";
 "cond.byYou" = "Door jou ingesteld";
-"cond.byYou.scores" = "Door jou ingesteld, inschatting van de foto tot 10";
+"cond.byYou.scores" = "Door jou ingesteld, op de foto: %1$@ %2$d van 10";
 "kind.cards" = "Kaarten";
 "shell.photo" = "Foto";
 "scan.freeLeft" = "Nog %d";
@@ -599,4 +598,6 @@
 "grade.pick" = "Welke hoek lijkt op die van jou?";
 "grade.examples" = "Vergelijkingsfoto’s: voorbeelden, gemaakt met AI.";
 "history.since" = "%1$@ sinds %2$@";
-"history.split" = "%1$@ met verloop, %2$@ zonder";
+"history.without.one" = "%d stuk zonder verloop";
+"history.without.few" = "%d stuks zonder verloop";
+"history.without.other" = "%d stuks zonder verloop";

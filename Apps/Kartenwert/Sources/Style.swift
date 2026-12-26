@@ -224,13 +224,14 @@ extension View {
 
     /// Fester Knopf am unteren Rand: Grund deckend, oben eine feine Linie. Bei großer Schrift rollt der Knopf
     /// stattdessen mit (`KWPage`).
-    func kwBottomBar() -> some View {
+    /// `showsLine` ist aus, wenn der Text darüber weich ausläuft.
+    func kwBottomBar(showsLine: Bool = true) -> some View {
         padding(.horizontal, KWStyle.side)
             .padding(.top, 12)
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
             .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { KWHairline() }
+            .overlay(alignment: .top) { if showsLine { KWHairline() } }
     }
 }
 
@@ -285,13 +286,16 @@ struct KWPage<Content: View, Dock: View>: View {
     @State private var isTyping = false
     @State private var isRolled = false
     var top: CGFloat = 8
+    /// Der feste Teil ist klein und bleibt auch in sehr großer Schrift unten stehen; der Text läuft darüber weich aus.
+    var pinsAlways = false
     /// So weit beginnt der Inhalt schon in der Höhe der Kopfleiste (Karte zwischen den runden Knöpfen). Nicht in großer Schrift.
     var lift: CGFloat = 0
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize
+        let rolls = typeSize.isAccessibilitySize && !pinsAlways
+        let fades = typeSize.isAccessibilitySize && pinsAlways
         let top = typeSize.isAccessibilitySize ? self.top : self.top - lift
         GeometryReader { proxy in
             let height = KWPageSpace.settled(old: isTyping ? settledHeight : 0, new: proxy.size.height)
@@ -306,7 +310,7 @@ struct KWPage<Content: View, Dock: View>: View {
                     .environment(\.kwPage, KWPageSpace(height: max(height - top, 0), reader: reader))
                     .padding(.horizontal, KWStyle.side)
                     .padding(.top, top)
-                    .padding(.bottom, KWFirstScreenLayout.pageEnd)
+                    .padding(.bottom, fades ? Self.fadeHeight : KWFirstScreenLayout.pageEnd)
                     .kwRolled($isRolled)
                 }
                 .kwRollSpace()
@@ -321,9 +325,24 @@ struct KWPage<Content: View, Dock: View>: View {
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in isTyping = false }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !rolls { dock.kwBottomBar() }
+            if !rolls {
+                dock.kwBottomBar(showsLine: !fades)
+                    .overlay(alignment: .top) { if fades { fade } }
+            }
         }
         .kwScreen(isRolled: isRolled, isOpen: lift > 0)
+    }
+
+    /// Höhe des Auslaufs; am Ende der Seite steht die letzte Zeile darüber.
+    private static var fadeHeight: CGFloat { 64 }
+
+    /// Weicher Auslauf über der festen Leiste, statt mitten in der Zeile abzubrechen.
+    private var fade: some View {
+        LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.fadeHeight)
+            .offset(y: -Self.fadeHeight)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
