@@ -146,7 +146,7 @@ final class NextStepTests: XCTestCase {
 
     func testWallPictureKeepsTheOutlineInView() {
         let frame = CGSize(width: 393, height: 250)
-        let images = [CGSize(width: 1600, height: 1067), CGSize(width: 1024, height: 683), CGSize(width: 1000, height: 667), CGSize(width: 900, height: 1200)]
+        let images = [CGSize(width: 1024, height: 1536), CGSize(width: 1024, height: 683), CGSize(width: 1000, height: 667), CGSize(width: 900, height: 1200)]
         for image in images {
             for outline in DemoOutline.corner + DemoOutline.wardrobe + [DemoOutline.scan, DemoOutline.joint] {
                 let rect = PhotoFit.wall(image: image, frame: frame, focus: outline.bounds)
@@ -186,9 +186,36 @@ final class NextStepTests: XCTestCase {
         for (small, big) in zip(rings, rings.dropFirst()) {
             let shape = big.path(in: CGRect(x: 0, y: 0, width: 1, height: 1))
             XCTAssertTrue(small.points.allSatisfy { shape.contains($0) })
-            XCTAssertEqual(small.center.x, big.center.x, accuracy: 0.02)
+            // Der Fleck wächst aus der Raumecke: Linker und oberer Rand bleiben am Ort, nach rechts und unten wird er größer.
+            XCTAssertEqual(small.bounds.minX, big.bounds.minX, accuracy: 0.02)
+            XCTAssertEqual(small.bounds.minY, big.bounds.minY, accuracy: 0.02)
+            XCTAssertLessThan(small.bounds.maxX, big.bounds.maxX)
+            XCTAssertLessThan(small.bounds.maxY, big.bounds.maxY)
         }
         for (small, big) in zip(areas, areas.dropFirst()) { XCTAssertLessThan(small, big) }
+        for index in rings.indices {
+            // Umriss und Foto gehören zusammen, die Raumecke liegt in jedem Kringel.
+            let size = DemoPhoto.image("murento-ecke-\(index + 1)")?.size ?? .zero
+            XCTAssertEqual(size, CGSize(width: 1024, height: 1536))
+            XCTAssertEqual(rings[index].aspect, 1024.0 / 1536, accuracy: 0.001)
+            XCTAssertTrue(rings[index].path(in: CGRect(x: 0, y: 0, width: 1, height: 1)).contains(CGPoint(x: 0.283, y: 0.311)))
+        }
+    }
+
+    /// Das hohe Beispielfoto reicht auf Startseite, Befund, Vergleich und Bezahlseite bis an beide Ränder.
+    func testCornerPhotosFillTheWidth() {
+        let photo = CGSize(width: 1024, height: 1536)
+        let places: [(Outline, CGFloat, CGFloat)] = [
+            (DemoOutline.cornerSecond, 250, 18), (DemoOutline.cornerSecond, 190, 18), (DemoOutline.cornerToday, 212, 18),
+            (DemoOutline.cornerToday, 190, 8), (DemoOutline.cornerToday, 240, 18), (DemoOutline.cornerSecond, 124, 14)
+        ]
+        for width in [CGFloat(375), 393, 440] {
+            for (outline, height, margin) in places {
+                let frame = CGSize(width: width, height: height)
+                let rect = PhotoFit.wall(image: photo, frame: frame, focus: outline.bounds, top: margin, bottom: margin)
+                XCTAssertTrue(rect.insetBy(dx: -0.5, dy: -0.5).contains(CGRect(origin: .zero, size: frame)), "\(frame) \(rect)")
+            }
+        }
     }
 
     /// Befund und Dringlichkeit stehen in einer Aussage; die Beispielfotos rechnen mit der Uhrzeit aus der Statusleiste.

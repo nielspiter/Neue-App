@@ -17,7 +17,7 @@ struct WelcomePage: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    WallPicture(image: DemoPhoto.image("demo-ecke-3"), outline: DemoOutline.cornerToday, part: part, lineWidth: 4.5, showsFinger: true,
+                    WallPicture(image: DemoPhoto.image("murento-ecke-3"), outline: DemoOutline.cornerToday, part: part, lineWidth: 4.5, showsFinger: true,
                                 // Weniger nah heran als sonst: Das hohe Bild würde sonst weich.
                                 zoom: 1.45)
                         .frame(height: max(170, geo.size.height * (typeSize.isAccessibilitySize ? 0.3 : 0.56)))

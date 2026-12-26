@@ -10,12 +10,12 @@ light
 0-einstieg-groesste-schrift -shotStage 0 -wandklar.welcomed NO -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 0-stellen-leer-polnisch -shotStage 2 -startTab spots -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 02-pruefen -shotStage 2 -seedDemo YES -shotNotifications on
-03-einkreisen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -openSheet outline
-04-befund -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3
+03-einkreisen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openSheet outline
+04-befund -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3
 05-verlauf -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -shotNotifications on
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 07-pruefen-gross -shotStage 2 -seedDemo YES -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-04b-befund-offen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -openBlocks why,remove -shotScroll bottom
+04b-befund-offen -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openBlocks why,remove -shotScroll bottom
 04c-befund-neue-stelle -shotStage 2 -seedDemo YES -shotScan YES -seedHousehold none
 04d-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 z1-stelle -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -openSpot YES -openSpotRoom living -shotNotifications on
@@ -37,8 +37,8 @@ z2f-profil-daten-unten -shotStage 2 -seedDemo YES -startTab profile -openProfile
 z3-lueften -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
 z3b-lueften-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab air -shotNotifications off
 z3c-lueften-unten -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -shotScroll bottom
-g3-einkreisen-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -openSheet outline -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-g4-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g3-einkreisen-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openSheet outline -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g5-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g6-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g7-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom living -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -46,15 +46,15 @@ g8-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPrefe
 g9-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g10-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bedroom -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 f2-pruefen-franzoesisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-f4-befund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+f4-befund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 f3-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 p2-pruefen-polnisch -shotStage 2 -seedDemo YES -shotNotifications on -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-p3-einkreisen-polnisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3 -openSheet outline -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+p3-einkreisen-polnisch -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3 -openSheet outline -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 p6-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 08-pruefen-dunkel -shotStage 2 -seedDemo YES -shotNotifications on
 d1-einstieg-dunkel -shotStage 0 -wandklar.welcomed NO
-d4-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto demo-ecke-3
+d4-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotRecheck YES -qaPhoto murento-ecke-3
 d5-verlauf-dunkel -shotStage 2 -seedDemo YES -seedToday YES -startTab spots -shotNotifications on
 d6-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 d7-stelle-dunkel -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom living -shotNotifications on

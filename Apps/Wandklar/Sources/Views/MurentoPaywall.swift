@@ -396,12 +396,13 @@ extension View {
 private struct ExampleFinding: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            WallPicture(image: DemoPhoto.image("demo-ecke-3"), outline: DemoOutline.cornerToday)
+            // Das mittlere Foto: Sein Kringel ist niedrig genug, dass die Wand im flachen Bild bis an beide Ränder reicht.
+            WallPicture(image: DemoPhoto.image("murento-ecke-2"), outline: DemoOutline.cornerSecond, margin: 14)
                 .frame(height: 124)
                 .padding(.horizontal, -Style.gutter)
             Text(T("paywall.sample")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 8)
             Text(T("result.head.mold")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
-            Text(Urgency.actSoon.title + " · " + AreaText.sizeWord(ScreenshotSupport.cornerAreas[2]))
+            Text(Urgency.actSoon.title + " · " + AreaText.sizeWord(ScreenshotSupport.cornerAreas[1]))
                 .font(.subheadline).foregroundStyle(Style.ink)
         }
         .fixedSize(horizontal: false, vertical: true)

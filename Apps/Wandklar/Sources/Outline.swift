@@ -388,6 +388,8 @@ struct WallPicture: View {
     var showsFinger = false
     /// So nah holt ein kleiner Fleck das Foto höchstens heran.
     var zoom: CGFloat = 2
+    /// Luft über und unter dem Kringel; flache Bilder brauchen weniger.
+    var margin: CGFloat = 18
 
     /// Nur ein Kringel auf einem Foto mit gleichem Seitenverhältnis gehört an dieselbe Stelle der Wand.
     private var comparableOld: Outline? {
@@ -411,7 +413,7 @@ struct WallPicture: View {
     var body: some View {
         GeometryReader { geo in
             if let image {
-                let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus, zoom: zoom)
+                let rect = PhotoFit.wall(image: image.size, frame: geo.size, focus: focus, top: margin, bottom: margin, zoom: zoom)
                 ZStack(alignment: .topLeading) {
                     // Nur zu sehen, wenn ein hoher Kringel das Foto schmaler macht als die Fläche.
                     Style.soft

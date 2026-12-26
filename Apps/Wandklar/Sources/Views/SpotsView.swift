@@ -126,7 +126,7 @@ struct ExampleStrip: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .bottom, spacing: 16) {
                 ForEach(Array(DemoOutline.corner.enumerated()), id: \.offset) { index, outline in
-                    KringelCutout(image: DemoPhoto.image("demo-ecke-\(index + 1)"), outline: outline, scale: scale)
+                    KringelCutout(image: DemoPhoto.image("murento-ecke-\(index + 1)"), outline: outline, scale: scale)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

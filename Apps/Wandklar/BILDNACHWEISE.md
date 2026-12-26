@@ -5,10 +5,10 @@ In der App stehen sie nur als Beispiel (Begrüßung, leerer Verlauf, Bezahlseite
 
 | Datei | Zeigt | Bearbeitung |
 | --- | --- | --- |
-| demo-ecke-1.jpg bis demo-ecke-3.jpg | dieselbe Zimmerecke am Fenster, gleicher Standpunkt, Fleck wird größer | Gleicher Ausschnitt aus murento-reihe-2 bis -4, vergrößert und leicht geschärft; keine echten Tage |
+| murento-ecke-1.jpg bis murento-ecke-3.jpg | dieselbe Zimmerecke am Fenster, gleicher Standpunkt, Fleck wird größer | Wand, Fenster und Licht überall aus murento-ecke-1; darauf nur der Befall der drei Bilder gerechnet (Bild 1 kräftiger, Bild 3 nach außen verkleinert); keine echten Tage |
 | demo-scan.jpg | Wand hinter dem Kleiderschrank | Ausschnitt aus wand-schrank |
 | demo-schrank-1.jpg, demo-schrank-2.jpg | dieselbe Wand | Zwei leicht verschiedene Ausschnitte und Helligkeiten; keine zwei Tage |
 | demo-fuge.jpg | Silikonfuge an der Badewanne | Ausschnitt aus wand-bad |
 
-Nicht verwendet: murento-reihe-1 (Punkte kaum zu sehen), murento-schlaf-1 bis -3 (Flecken zu blass oder andere Stellen) und die sauberen Ecken
+Nicht verwendet: murento-reihe-1 bis -4 (ältere Reihe, Fleck klein und unscharf), murento-schlaf-1 bis -3 (Flecken zu blass oder andere Stellen) und die sauberen Ecken
 (wand-ecke-3, murento-reihe-sauber). Sie dürfen nie so gezeigt werden, als hätte die App oder eigenes Entfernen den Befall gelöst.

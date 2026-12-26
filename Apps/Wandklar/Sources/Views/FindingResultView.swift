@@ -202,8 +202,9 @@ struct FindingResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind)
-                    .frame(height: typeSize.isAccessibilitySize ? 150 : 212)
+                WallPicture(image: images.first, outline: outline, old: target?.latest?.outline, kind: analysis.kind,
+                            margin: typeSize.isAccessibilitySize ? 8 : 18)
+                    .frame(height: typeSize.isAccessibilitySize ? 190 : 212)
                 // Auf dem Foto deckte der Hinweis den Kringel zu.
                 if isDemo { SampleNote().padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, typeSize.isAccessibilitySize ? 10 : 4) }
                 VStack(alignment: .leading, spacing: 18) {
