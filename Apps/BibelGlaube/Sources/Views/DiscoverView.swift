@@ -3,8 +3,8 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Entdecken: ein großer Vers zum Thema des Tages über dem Bild dieses Themas (eine ruhige Lichtstimmung), darunter die weiteren Themen,
-/// jedes mit einem Ausschnitt seines Bildes und einem ganzen kurzen Vers. Die Suche steht oben rechts.
+/// Entdecken: ein großer Vers zum Thema des Tages über dem Buchbild dieses Themas (Buchseiten als Landschaft), darunter die weiteren
+/// Themen, jedes mit einem Ausschnitt seines Fotos und einem ganzen kurzen Vers. Die Suche steht oben rechts.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
@@ -53,7 +53,7 @@ struct DiscoverView: View {
 
     // MARK: Thema des Tages
 
-    /// Oben im Dunkelblau des Bildes der Vers des Themas, unten frei das Motiv. Die Stelle öffnet den Leser, alles andere die Seite des Themas
+    /// Oben im Dunkelblau des Bildes der Vers des Themas, unten frei das Buch. Die Stelle öffnet den Leser, alles andere die Seite des Themas
     /// mit allen Versen.
     private func stage(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -62,14 +62,14 @@ struct DiscoverView: View {
                 .accessibilityLabel("\(T("discover.today")): \(topic.title)")
                 .accessibilityAddTraits(.isHeader)
             dayVerse(topic)
-            // Hier liegt das Motiv: Auf seinen hellen Stellen steht nie weiße Schrift.
-            Spacer(minLength: TopicPhoto.motifHeight)
+            // Hier liegt das Buch: Auf den hellen Seiten steht nie weiße Schrift.
+            Spacer(minLength: TopicPhoto.height(.book))
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 22)
         .padding(.top, 20)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background { TopicPhoto(name: topic.photo) }
+        .background { TopicPhoto(name: topic.bookPhoto, series: .book) }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture { nav.discoverPath = [.topic(topic.id)] }
@@ -140,7 +140,7 @@ struct DiscoverView: View {
         }
     }
 
-    /// Ausschnitt aus dem Bild des Themas, sein Name und sein kürzester Vers, ganz.
+    /// Ausschnitt aus dem Foto des Themas, sein Name und sein kürzester Vers, ganz.
     private func row(_ topic: VerseTopic) -> some View {
         let bible = Bible.text(translation)
         let ref = DailyTopic.shortest(topic) { bible?.text($0) }
@@ -167,15 +167,28 @@ struct DiscoverView: View {
 /// Das Bild eines Themas als Bühne für weiße Schrift. Oben ist es von selbst tiefblau, das Motiv liegt im unteren Teil; es bleibt unten am
 /// Rand, auch wenn der Vers die Bühne höher macht. Reine Zierde, in beiden Erscheinungsbildern gleich.
 private struct TopicPhoto: View {
-    let name: String
-    /// Farbe des Bildes am oberen Rand.
-    private static let shade = Color(red: 0, green: 13 / 255, blue: 59 / 255)
+    /// Buchseiten als Landschaft (Entdecken) oder das Foto des Themas (Seite mit allen Versen).
+    enum Series { case book, photo }
 
-    /// So hoch reicht das Motiv auf allen acht Bildern vom unteren Rand, gerechnet auf die Breite der Bühne.
-    @MainActor static var motifHeight: CGFloat { min(UIScreen.main.bounds.width - 48, 520) * 0.68 }
+    let name: String
+    let series: Series
+
+    /// Farbe des Bildes am oberen Rand.
+    private var shade: Color {
+        switch series {
+        case .book: return Color(red: 1 / 255, green: 12 / 255, blue: 72 / 255)
+        case .photo: return Color(red: 0, green: 13 / 255, blue: 59 / 255)
+        }
+    }
+
+    /// So hoch reicht das Motiv auf allen acht Bildern der Reihe vom unteren Rand, gerechnet auf die Breite der Bühne.
+    @MainActor static func height(_ series: Series) -> CGFloat {
+        let width = min(UIScreen.main.bounds.width - 48, 520)
+        return width * (series == .book ? 0.64 : 0.68)
+    }
 
     var body: some View {
-        Self.shade
+        shade
             .overlay(alignment: .bottom) {
                 if let photo = BookImage.load(name) {
                     Image(uiImage: photo).resizable().scaledToFit()
@@ -191,7 +204,7 @@ private struct TopicPhoto: View {
     }
 }
 
-/// Kleiner Ausschnitt desselben Bildes vor der Zeile eines Themas.
+/// Kleiner, aufgehellter Ausschnitt aus dem Foto des Themas vor der Zeile eines Themas.
 private struct TopicThumb: View {
     let name: String
 
@@ -210,7 +223,7 @@ struct VerseTopic: Identifiable, Hashable {
     let id: String
     let refs: [VerseRef]
     var title: String { T("vtopic.\(id)") }
-    /// Bild des Themas, je Thema ein eigenes aus derselben Reihe; der Ausschnitt für die Liste heißt `<photo>-klein`.
+    /// Foto des Themas, je Thema ein eigenes Motiv aus derselben Reihe, nie ein Buch; der Ausschnitt für die Liste heißt `<photo>-klein`.
     var photo: String {
         switch id {
         case "comfort": return "bild-trost"
@@ -223,6 +236,8 @@ struct VerseTopic: Identifiable, Hashable {
         default: return "bild-vertrauen"
         }
     }
+    /// Buchbild des Themas für die Bühne auf „Entdecken“: `bild-trost` wird zu `buch-thema-trost`.
+    var bookPhoto: String { photo.replacingOccurrences(of: "bild-", with: "buch-thema-") }
     /// Plätze der Bücher dieses Themas in der Bibel, je Buch einer.
     var books: [Int] { Set(refs.compactMap { Bible.order[$0.book] }).sorted() }
     /// Buchnamen in der Reihenfolge der Verse, immer ungekürzt: „Psalmen, Matthäus“.
@@ -261,12 +276,12 @@ struct TopicDetail: View {
                         .font(.subheadline)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: TopicPhoto.motifHeight)
+                    Spacer(minLength: TopicPhoto.height(.photo))
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
-                .background { TopicPhoto(name: topic.photo) }
+                .background { TopicPhoto(name: topic.photo, series: .photo) }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .padding(.top, 8)
                 .padding(.bottom, 8)

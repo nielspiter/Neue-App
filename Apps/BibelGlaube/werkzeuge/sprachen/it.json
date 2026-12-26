@@ -406,6 +406,7 @@
  "me.allBooks": "Tutti i 66 libri",
  "shelf.begun": "%1$d libri iniziati su %2$d",
  "me.of": "%1$d di %2$d",
+ "plans.daysRead": "Giorni letti: %1$d di %2$d",
  "common.tomorrow": "Domani",
  "today.parts": "Giorno %1$d di %2$d, capitoli letti: %3$d di %4$d",
  "plus.exampleThese": "Per esempio questi tre",

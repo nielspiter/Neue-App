@@ -118,7 +118,7 @@ struct LeafCell: View {
     let text: String
     let isDone: Bool
     let isCurrent: Bool
-    /// Von früher noch offen: dunkel umrandet, damit Blau allein „jetzt dran“ heißt.
+    /// Von früher noch offen: blau umrandet, wie die offenen Blätter im Planbuch.
     var isOverdue = false
     var height: CGFloat = 50
     var size: CGFloat = 17
@@ -149,7 +149,7 @@ struct LeafCell: View {
             .frame(maxWidth: .infinity, minHeight: height)
             .background(ground, in: shape)
             .overlay {
-                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.ink, lineWidth: 1.5) }
+                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.accent, lineWidth: 2) }
             }
             .contentShape(Rectangle())
     }

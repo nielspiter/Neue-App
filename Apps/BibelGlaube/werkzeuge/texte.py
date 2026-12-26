@@ -337,6 +337,7 @@ X = [
  ("me.allBooks", "Alle 66 Bücher", "All 66 books"),
  ("shelf.begun", "%1$d von %2$d Büchern begonnen", "%1$d of %2$d books started"),
  ("me.of", "%1$d von %2$d", "%1$d of %2$d"),
+ ("plans.daysRead", "%1$d von %2$d Tagen gelesen", "%1$d of %2$d days read"),
  ("common.tomorrow", "Morgen", "Tomorrow"),
  ("today.parts", "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen", "Day %1$d of %2$d, %3$d of %4$d chapters read"),
  ("plus.exampleThese", "Zum Beispiel diese drei", "For example, these three"),

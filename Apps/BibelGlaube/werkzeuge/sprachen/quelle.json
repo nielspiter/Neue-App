@@ -1690,6 +1690,11 @@
   "en": "%1$d of %2$d"
  },
  {
+  "key": "plans.daysRead",
+  "de": "%1$d von %2$d Tagen gelesen",
+  "en": "%1$d of %2$d days read"
+ },
+ {
   "key": "common.tomorrow",
   "de": "Morgen",
   "en": "Tomorrow"

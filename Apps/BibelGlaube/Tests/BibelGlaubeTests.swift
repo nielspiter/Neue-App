@@ -451,6 +451,7 @@ final class BibelGlaubeTests: XCTestCase {
     func testBookImagesExist() throws {
         var names = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
         names += names.map { $0 + "-dunkel" }
+        for count in PlanBook.sets { names += ["weiss", "gold", "blau"].map { "mappe-\(count)-\($0)" } }
         names += ["buch-einstieg", "buch-einstieg-dunkel", "buch-geschafft", "buch-geschafft-dunkel"]
         for total in 1...BookLeaf.most {
             names.append(BookImage.ground(total))
@@ -463,8 +464,9 @@ final class BibelGlaubeTests: XCTestCase {
             names.append(BookImage.text("einstieg", language: language))
             names.append(BookImage.text("geschafft", language: language))
             names.append(BookImage.pages(language: language))
+            names.append("mappe-text-\(language)")
         }
-        XCTAssertEqual(Set(names).count, 6 + 4 + 7 * 2 + 28 * 3 + 24)
+        XCTAssertEqual(Set(names).count, 6 + 4 + 7 * 3 + 7 * 2 + 28 * 3 + 32)
         for name in names {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
@@ -473,8 +475,7 @@ final class BibelGlaubeTests: XCTestCase {
         let closed = ["buch-plus", "buch-schnitt-weiss", "buch-schnitt-gold"]
         let grounds = (1...BookLeaf.most).map { BookImage.ground($0) }
         let opened = ["buch-einstieg", "buch-geschafft"] + grounds
-        let thumbs = PlanCatalog.all.map { PlanThumb.name($0.length) }
-        for name in closed + opened + thumbs {
+        for name in closed + opened {
             let night = try XCTUnwrap(BookImage.load(name, night: true), name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name + "-dunkel")).size, name)
             XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name)).size, name)
@@ -487,6 +488,7 @@ final class BibelGlaubeTests: XCTestCase {
         let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
         XCTAssertEqual(try XCTUnwrap(BookImage.load("buch-schnitt-gold")).size.height, GiltEdge.size.height, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(BookImage.load("mappe-30-weiss")).size.height, PlanBook.size.height, accuracy: 1)
         // Die Schrift liegt deckungsgleich auf ihrem Bild.
         for scene in ["einstieg", "geschafft"] {
             let picture = try XCTUnwrap(BookImage.file("buch-\(scene)"))
@@ -555,10 +557,66 @@ final class BibelGlaubeTests: XCTestCase {
         }
     }
 
-    /// Neuer Plan: Das kleine Buch wird mit der Dauer sichtbar dicker, in Hell und Dunkel.
+    /// Planbuch: Jeder Plan hat ein Bild, und die Karte nennt genau so viele Blätter.
+    func testPlanBookMaps() throws {
+        for plan in PlanCatalog.all where plan.length <= 40 && plan.length > BookLeaf.most {
+            XCTAssertTrue(PlanBook.sets.contains(plan.length), plan.id)
+        }
+        for count in PlanBook.sets {
+            let map = try XCTUnwrap(PlanBook.map(count), "\(count)")
+            var seen = [Bool](repeating: false, count: 256)
+            for number in map { seen[Int(number)] = true }
+            XCTAssertEqual(seen.lastIndex(of: true), count)
+            // Bei ungerader Anzahl steht das mittlere Blatt genau auf der Kante und darf fehlen.
+            let missing = (1...count).filter { !seen[$0] }
+            XCTAssertTrue(missing.allSatisfy { count % 2 == 1 && $0 == (count + 1) / 2 }, "\(count): \(missing)")
+        }
+    }
+
+    func testPlanBookLeaves() {
+        let first = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
+        XCTAssertEqual(first.count, 30)
+        XCTAssertEqual(Array(first.prefix(6)), [.read, .read, .read, .read, .now, .open])
+        for length in [90, 365] {
+            let spans = (0..<30).map { PlanBook.span($0, of: 30, length: length) }
+            XCTAssertEqual(spans.reduce(0) { $0 + $1.count }, length)
+            XCTAssertEqual(spans.first?.lowerBound, 0)
+            XCTAssertEqual(spans.last?.upperBound, length)
+        }
+        // Rückstand: so viele blaue Blätter, wie Tage offen sind; der heutige zählt nicht dazu.
+        let behind = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4, overdue: [4, 5])
+        XCTAssertEqual(Array(behind.prefix(7)), [.read, .read, .read, .read, .now, .now, .open])
+        XCTAssertEqual(behind.filter { $0 == .now }.count, 2)
+        // Golden erst, wenn alle Tage des Blatts gelesen sind.
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1], current: 2)[0], .now)
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[0], .read)
+        XCTAssertEqual(PlanBook.leaves(length: 90, done: [0, 1, 2], current: 3)[1], .now)
+        XCTAssertEqual(PlanBook.leaves(length: 365, done: [], current: nil), Array(repeating: .open, count: 30))
+        XCTAssertEqual(PlanBook.leaves(length: 365, done: Set(0..<365), current: nil), Array(repeating: .read, count: 30))
+    }
+
+    /// Die Kante zwischen zwei Farben ist gemischt, nicht treppig: Mitte vierfach, Nachbarn doppelt, Ecken einfach.
+    func testPlanBookSoftEdge() throws {
+        func shares(_ s: [UInt8]) -> [Int] {
+            s.withUnsafeBufferPointer { buffer in
+                let share = PlanBook.shares(buffer, at: 4, width: 3)
+                return [share.gold, share.blue]
+            }
+        }
+        XCTAssertEqual(shares([1, 1, 1, 1, 1, 1, 1, 1, 1]), [16, 0])
+        XCTAssertEqual(shares([0, 0, 2, 0, 0, 2, 0, 0, 2]), [0, 4])
+        XCTAssertEqual(shares([1, 1, 2, 1, 2, 2, 2, 2, 2]), [5, 11])
+        let leaves = PlanBook.leaves(length: 30, done: [0, 1, 2, 3], current: 4)
+        let image = try XCTUnwrap(PlanBook.image(leaves, night: false))
+        XCTAssertEqual(image.size.width, PlanBook.size.width, accuracy: 0.5)
+        XCTAssertNotNil(PlanBook.known(leaves, night: false))
+        XCTAssertNil(PlanBook.known(PlanBook.leaves(length: 30, done: [], current: 7), night: true))
+    }
+
+    /// Neuer Plan: Das kleine Buch wird mit der Dauer sichtbar dicker, und jedes hat auch ein dunkles Bild.
     func testPlanThumbThickness() throws {
-        func height(_ days: Int, night: Bool) throws -> Int {
-            let name = PlanThumb.name(days) + (night ? "-dunkel" : "")
+        func height(_ days: Int) throws -> Int {
+            let name = PlanThumb.name(days)
             let canvas = try XCTUnwrap(BookPixels.context(name), name)
             let bytes = try XCTUnwrap(BookPixels.bytes(canvas), name)
             // Deckende Zeilen in einer Spalte nahe der Bildmitte; der Schatten ist durchsichtig.
@@ -570,13 +628,16 @@ final class BibelGlaubeTests: XCTestCase {
             }
             return rows
         }
-        for night in [false, true] {
-            let short = try height(5, night: night)
-            let long = try height(40, night: night)
-            let year = try height(365, night: night)
-            XCTAssertGreaterThan(short, 10)
-            XCTAssertGreaterThan(long, short + 20)
-            XCTAssertGreaterThan(year, long + 20)
+        let short = try height(5)
+        let long = try height(40)
+        let year = try height(365)
+        XCTAssertGreaterThan(short, 10)
+        XCTAssertGreaterThan(long, short + 20)
+        XCTAssertGreaterThan(year, long + 20)
+        for plan in PlanCatalog.all {
+            let name = PlanThumb.name(plan.length)
+            let night = try XCTUnwrap(BookImage.load(name, night: true), name)
+            XCTAssertEqual(night.size, try XCTUnwrap(BookImage.file(name)).size, name)
         }
     }
 
@@ -744,6 +805,7 @@ final class BibelGlaubeTests: XCTestCase {
             XCTAssertLessThanOrEqual(bible.text(short)?.count ?? .max, bible.text(ref)?.count ?? 0, topic.id)
             XCTAssertNotNil(BookImage.file(topic.photo), topic.photo)
             XCTAssertNotNil(BookImage.file(topic.photo + "-klein"), topic.photo)
+            XCTAssertNotNil(BookImage.file(topic.bookPhoto), topic.bookPhoto)
         }
         // Zwei Tage nacheinander nie dasselbe Foto, auch nicht vom letzten zum ersten Thema.
         for (one, next) in zip(VerseTopic.all, Array(VerseTopic.all.dropFirst()) + [VerseTopic.all[0]]) {

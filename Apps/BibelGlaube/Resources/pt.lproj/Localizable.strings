@@ -336,6 +336,7 @@
 "me.allBooks" = "Todos os 66 livros";
 "shelf.begun" = "%1$d de %2$d livros começados";
 "me.of" = "%1$d de %2$d";
+"plans.daysRead" = "Dias lidos: %1$d de %2$d";
 "common.tomorrow" = "Amanhã";
 "today.parts" = "Dia %1$d de %2$d, capítulos lidos: %3$d de %4$d";
 "plus.exampleThese" = "Por exemplo, estes três";

@@ -60,8 +60,9 @@ enum BookImage {
         return cache
     }()
 
-    /// `night`: Fassung für das dunkle Aussehen. Jedes Bild mit Seiten und Einband liegt dafür eigens gerechnet bei (`<Name>-dunkel`),
-    /// sonst entstünde an der Grenze ein heller Saum. Nur einfarbige Blätter und die Schrift werden umgerechnet (`BookPixels.toNight`).
+    /// `night`: Fassung für das dunkle Aussehen. Die großen Bilder mit Seiten und Einband liegen dafür eigens gerechnet bei
+    /// (`<Name>-dunkel`), sonst entstünde an der Grenze ein heller Saum. Einfarbige Blätter, die Schrift, das Planbuch und die kleinen
+    /// Planbücher werden umgerechnet (`BookPixels.toNight`).
     static func load(_ name: String, night: Bool = false) -> UIImage? {
         let key = (night ? name + "-dunkel" : name) as NSString
         if let known = cache.object(forKey: key) { return known }
