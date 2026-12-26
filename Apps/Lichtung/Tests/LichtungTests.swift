@@ -273,6 +273,25 @@ final class DemoPaletteTests: XCTestCase {
         }
     }
 
+    /// „Unscharf“ steht nur an Aufnahmen, die wirklich verwackelt sind, und verwackelte Bilder tragen immer diesen Grund.
+    func testBlurryIsReallyShaky() {
+        let report = DemoLibrary.report()
+        let members = report.series.flatMap(\.members).map(\.item)
+        let copies = report.duplicates.flatMap(\.items)
+        var items: [LibItem] = members + copies
+        items += report.items
+        items += report.videos
+        let looks: [DemoLook] = items.compactMap { $0.demo }.filter { $0.head.isEmpty }
+        for look in looks {
+            let motif = DemoMotif.at(look.palette)
+            if look.flaw == .blurry { XCTAssertTrue(motif.showsBlur, motif.name) }
+            if motif.isShaky { XCTAssertEqual(look.flaw, .blurry, motif.name) }
+        }
+        XCTAssertTrue(looks.contains { $0.palette == DemoMotif.shakyBike })
+        XCTAssertTrue(looks.contains { $0.palette == DemoMotif.shakyCandles })
+        for i in DemoMotif.all.indices { XCTAssertEqual(DemoMotif.all[i].isShaky, i >= DemoMotif.sharpCount) }
+    }
+
     /// Jede Aufnahme liegt in der App.
     func testEveryDemoPhotoExists() {
         for motif in DemoMotif.all {

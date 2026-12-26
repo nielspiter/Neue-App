@@ -21,7 +21,7 @@ struct AccessView: View {
             ThinRule()
             PictureRow(text: T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
             ThinRule()
-            PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: DemoMotif.dog)) }
+            PictureRow(text: T("access.b2")) { DemoThumb(look: DemoLook(palette: DemoMotif.beach)) }
             ThinRule()
             PictureRow(text: T("access.b3")) {
                 DemoThumb(look: DemoLook(palette: DemoMotif.bread)).overlay { Sign(kind: .goes, size: 32) }

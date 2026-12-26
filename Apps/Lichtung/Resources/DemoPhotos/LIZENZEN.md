@@ -18,3 +18,7 @@ Nur für die Beispielansicht (`-seedDemo YES`). Gemeinfreie Fotos (CC0), aus dem
 | demo-rad.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-rad“ |
 | demo-brot.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-brot“ |
 | demo-schnee.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo-schnee“ |
+| demo-strand.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-strand-a“ |
+| demo-markt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-markt“ |
+| demo-rad-verwackelt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-rad-1“ |
+| demo-kerzen-verwackelt.jpg | Beispielbild, mit KI erzeugt | OpenAI, Dezember 2026 | eigene Vorlage „saldo2-kerzen“ |

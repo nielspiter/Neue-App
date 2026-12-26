@@ -50,11 +50,11 @@ struct IntroView: View {
                 }
                 example(T("intro.series.title"), T("intro.series"), [PassMark.stays] + [PassMark](repeating: .goes, count: 6)) {
                     HStack(spacing: 3) {
-                        signed(DemoLook(palette: DemoMotif.dog), .stays, variant: 2).frame(width: 112)
+                        signed(DemoLook(palette: DemoMotif.cake), .stays).frame(width: 112)
                         VStack(spacing: 3) {
-                            faded(DemoLook(palette: DemoMotif.dog, flaw: .blurry))
-                            faded(DemoLook(palette: DemoMotif.dog, flaw: .tooDark))
-                            faded(DemoLook(palette: DemoMotif.dog, flaw: .tooBright), variant: 1)
+                            faded(DemoLook(palette: DemoMotif.cake), variant: 1)
+                            faded(DemoLook(palette: DemoMotif.cake), variant: 3)
+                            faded(DemoLook(palette: DemoMotif.cake, flaw: .tooBright), variant: 2)
                         }
                     }
                 }
@@ -136,9 +136,9 @@ private struct GoalPicture: View {
         case "space":
             // Das Feld im Kleinen, fast voll.
             HStack(spacing: 2) {
-                DemoThumb(look: DemoLook(palette: DemoMotif.cake))
+                DemoThumb(look: DemoLook(palette: DemoMotif.beach))
                 VStack(spacing: 2) {
-                    DemoThumb(look: DemoLook(palette: DemoMotif.balcony))
+                    DemoThumb(look: DemoLook(palette: DemoMotif.market))
                     HStack(spacing: 2) {
                         DemoThumb(look: DemoLook(palette: DemoMotif.snow))
                         LStyle.line

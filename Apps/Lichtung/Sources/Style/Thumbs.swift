@@ -85,11 +85,11 @@ struct DemoThumb: View {
                 if let photo = Self.photo(look.palette, variant: variant, blurry: look.flaw == .blurry) {
                     CroppedPhoto(image: photo, focus: motif.focus, frame: geo.size)
                         // Gibt es nur eine Aufnahme, ist sie aus der Hand geschossen: Ausschnitt und Neigung wandern ein wenig. Der Ausschnitt ist immer größer als der Rahmen,
-                        // sonst käme beim Neigen und Weichzeichnen an der Kante der Grund durch.
+                        // sonst käme beim Neigen an der Kante der Grund durch.
+                        // „Unscharf“ wird nicht nachgeholfen: Diese Aufnahmen sind selbst verwackelt.
                         .scaleEffect(1 + (step > 0 ? 0.1 : 0) + CGFloat(step) * 0.05)
                         .rotationEffect(.degrees(Double(step) * (step % 2 == 0 ? 1.4 : -1.1)))
                         .clipped()
-                        .blur(radius: look.flaw == .blurry ? geo.size.width * 0.025 : 0, opaque: true)
                         .brightness(look.flaw == .tooDark ? -0.42 : (look.flaw == .tooBright ? 0.36 : 0))
                         .clipped()
                 } else {
