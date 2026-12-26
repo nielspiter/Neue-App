@@ -2146,27 +2146,6 @@
   "size": "1024x1536"
  },
  {
-  "name": "murento-reihe-3",
-  "prompt": "Realistic sharp documentary smartphone photograph, natural soft daylight, no text, no people, no illustration look. The upper corner of a white painted bedroom wall next to a window frame, frontal view. A clearly visible patch of dark grey-black mould specks, about 25 centimetres wide, irregular natural dots denser in the corner, crisp plaster texture. Clean white wall around it.",
-  "size": "1024x1536"
- },
- {
-  "name": "murento-reihe-2",
-  "prompt": "Exactly the same photograph, same wall, same window frame, same camera position, light and plaster texture. Only change: the mould patch is at an earlier stage, about half as wide, fewer specks, still centred in the same corner spot; the rest of the wall is clean.",
-  "images": [
-   "erzeugt/murento-reihe-3.png"
-  ],
-  "size": "1024x1536"
- },
- {
-  "name": "murento-reihe-1",
-  "prompt": "Exactly the same photograph, same wall, same window frame, same camera position, light and plaster texture. Only change: the mould has only just begun, a small group of faint grey specks a few centimetres wide in the same corner spot; the rest of the wall is clean.",
-  "images": [
-   "erzeugt/murento-reihe-3.png"
-  ],
-  "size": "1024x1536"
- },
- {
   "name": "medizin-skript-1",
   "prompt": "Realistic top-down smartphone photograph of a student's lecture notes on plain white paper on a light grey desk, soft daylight, sharp. A pencil and blue ink drawing of a human heart with coloured vessels and short thin label lines without words.",
   "size": "1024x1536"
@@ -2184,6 +2163,27 @@
  {
   "name": "medizin-skript-4",
   "prompt": "Realistic top-down smartphone photograph of a student's lecture notes on plain white paper on a light grey desk, soft daylight, sharp. A drawing of the lungs and bronchi in pencil with one colour accent in green, no readable words.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "murento-ecke-3",
+  "prompt": "Realistic sharp documentary smartphone photograph, natural soft daylight, no text, no people, no illustration look. The upper corner of a white painted bedroom wall next to a window frame, frontal view. A clearly visible patch of dark grey-black mould specks, about 25 centimetres wide, irregular natural dots denser in the corner, crisp plaster texture. Clean white wall around it.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "murento-ecke-2",
+  "prompt": "Exactly the same photograph, same wall, same window frame, same camera position, light and plaster texture. Only change: the mould patch is at an earlier stage, about half as wide, fewer specks, still centred in the same corner spot; the rest of the wall is clean.",
+  "images": [
+   "erzeugt/murento-ecke-3.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "murento-ecke-1",
+  "prompt": "Exactly the same photograph, same wall, same window frame, same camera position, light and plaster texture. Only change: the mould has only just begun, a small group of faint grey specks a few centimetres wide in the same corner spot; the rest of the wall is clean.",
+  "images": [
+   "erzeugt/murento-ecke-3.png"
+  ],
   "size": "1024x1536"
  }
 ]
