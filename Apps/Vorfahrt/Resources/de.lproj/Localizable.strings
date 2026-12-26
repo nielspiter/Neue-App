@@ -5,7 +5,7 @@
 "buy.pending" = "Der Kauf wartet auf Freigabe. Danach wird alles automatisch freigeschaltet.";
 "buy.restore" = "Kauf wiederherstellen";
 "buy.restored" = "Ihr Kauf ist wieder freigeschaltet.";
-"buy.terms" = "einmal, kein Abo";
+"buy.terms" = "einmal,\U00A0kein\U00A0Abo";
 "buy.title" = "Bis zur Prüfung";
 "buy.unlock" = "Jetzt freischalten";
 "buy.unlockShort" = "Freischalten";
@@ -23,7 +23,7 @@
 "consent.title" = "Foto zur Auswertung senden?";
 "consent.yes" = "Einverstanden";
 "content.english" = "Die Fragen sind auf Englisch.";
-"content.german" = "Die Fragen sind auf Deutsch. Sie können auf Englisch wechseln.";
+"content.german" = "Die\U00A0Fragen\U00A0sind\U00A0auf\U00A0Deutsch.";
 "content.switchDE" = "Fragen auf Deutsch";
 "content.switchEN" = "Fragen auf Englisch";
 "data.damaged" = "Der gespeicherte Lernstand war nicht lesbar. Eine Kopie der Datei bleibt auf dem iPhone, Etavo beginnt neu.";
@@ -160,6 +160,7 @@
 "plan.noDate" = "Ohne Termin planen wir mit 4 Wochen. Tippen Sie auf „ändern“, um ihn einzutragen.";
 "plan.repeats" = "Dazu kommen Wiederholungen, damit sie sitzen.";
 "plan.seen" = "%ld\U00A0Fragen lernen Sie bis zur Prüfung kennen";
+"plan.sum" = "In\U00A0%ld\U00A0Tagen\U00A0beantworten\U00A0Sie\U00A0täglich\U00A0%ld\U00A0Fragen:\U00A0%ld\U00A0sind\U00A0neu,\U00A0%ld\U00A0sind\U00A0Wiederholungen,\U00A0damit\U00A0alles\U00A0sitzt.";
 "q.finish" = "Los geht’s";
 "q.kind.ext" = "Klasse B zusätzlich, zum Beispiel zu AM oder A1";
 "q.kind.first" = "Klasse B als erster Führerschein";
@@ -340,6 +341,8 @@
 "topics.searchHits" = "%ld\U00A0Treffer – üben";
 "topics.searchHits.one" = "%ld\U00A0Treffer – üben";
 "topics.searchNone" = "Keine Frage gefunden.";
+"topics.shaky" = "%ld\U00A0unsicher";
+"topics.shaky.one" = "%ld\U00A0unsicher";
 "topics.solidLong" = "%ld von %ld\U00A0sicher";
 "topics.special" = "Gezielt üben";
 "topics.stage.a11y" = "%@: %ld\U00A0Fragen. Antippen zum Üben.";

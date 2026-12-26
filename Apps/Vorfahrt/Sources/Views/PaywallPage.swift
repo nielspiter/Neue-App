@@ -56,15 +56,18 @@ struct PaywallPage: View {
                 IconButton(symbol: "xmark", label: T("common.close"), action: onClose)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 24).padding(.top, 2)
+            .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, big ? 10 : 0)
             if big { StopLine() }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if big { largeContent } else { content }
+            GeometryReader { page in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if big { largeContent } else { content(room: page.size.height) }
+                    }
+                    .padding(.top, big ? 12 : 0).padding(.bottom, big ? 24 : Self.tail)
+                    .coordinateSpace(name: Self.pageSpace)
                 }
-                .padding(.top, big ? 12 : 0).padding(.bottom, big ? 24 : 10)
+                .shotScroll()
             }
-            .shotScroll()
             footer
         }
         .asphalt()
@@ -83,8 +86,12 @@ struct PaywallPage: View {
 
     private static let stopLine = "stop"
     private static let goalLine = "goal"
+    private static let pageSpace = "page"
+    /// Luft unter dem Inhalt.
+    private static let tail: CGFloat = 10
 
-    @ViewBuilder private var content: some View {
+    /// `room` = sichtbare Höhe über dem Fuß.
+    @ViewBuilder private func content(room: CGFloat) -> some View {
         ScreenTitle(text: T("buy.title")).padding(.horizontal, 24).padding(.top, 6)
         VStack(alignment: .leading, spacing: 0) {
             section(T("paywall.free.title"), [
@@ -104,7 +111,10 @@ struct PaywallPage: View {
         .backgroundPreferenceValue(Lines.self) { lines in
             GeometryReader { geo in
                 if let stop = lines[Self.stopLine], let goal = lines[Self.goalLine] {
-                    PaywallRoad(freeMarks: FreeLimits.legQuestions, stop: geo[stop].y, goal: geo[goal].y)
+                    // Passt nicht alles auf den Bildschirm, läuft die Straße gerade unter den Fuß: Er schnitte sonst die Kurve an.
+                    let fits = geo.frame(in: .named(Self.pageSpace)).maxY <= room
+                    PaywallRoad(freeMarks: FreeLimits.legQuestions, stop: geo[stop].y, goal: geo[goal].y, runsOut: !fits)
+                        .frame(height: geo.size.height + (fits ? 0 : Self.tail))
                 }
             }
         }
@@ -149,8 +159,10 @@ struct PaywallPage: View {
             let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
                 Text(price).font(AppFont.number(48)).tracking(-1.4).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                Text(T("buy.terms")).font(AppFont.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                Text(T("buy.terms")).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                    // Neben dem Preis immer eine Zeile.
+                    .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.75).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
             if FullVersion.samplePrice != nil { Text(T("paywall.sample")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.bottom, 4) }

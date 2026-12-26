@@ -90,6 +90,20 @@ struct FirstPlanView: View {
         seen >= total ? T("plan.enough", perDay, total) : T("plan.seen", seen)
     }
 
+    /// Warum aus so vielen Fragen am Tag nur so viele neue werden: Der Rest sind Wiederholungen.
+    private var reckoning: String {
+        let isFresh = store.newQuestions.count == store.bank.count
+        return Self.reckoning(perDay: perDay, days: store.planningDays() ?? 28, seen: store.seenAtExam(perDay: perDay),
+                              total: isFresh ? store.bank.count : 0)
+    }
+
+    /// Die Rechnung geht nur auf, solange jeden Tag alle Plätze gebraucht werden; sonst steht dort der allgemeine Satz.
+    static func reckoning(perDay: Int, days: Int, seen: Int, total: Int) -> String {
+        let repeats = days * perDay - seen
+        guard seen < total, repeats > 0 else { return T("plan.repeats") }
+        return T("plan.sum", days, perDay, seen, repeats)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -103,7 +117,7 @@ struct FirstPlanView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .padding(.top, 40)
-                        Text(T("plan.repeats")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                        Text(reckoning).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                         VStack(spacing: 0) {
                             ForEach(Array(choices.enumerated()), id: \.offset) { i, n in choice(n, isDefault: i == 0) }

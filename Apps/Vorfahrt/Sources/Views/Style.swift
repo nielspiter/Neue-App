@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Grundstil „Etappe“: Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, dazu als Markenzeichen
-/// die Straße (`RoadView`) mit dem gelben Auto. Gelb heißt beantwortet, eigenes Auto oder „hier fehlt noch etwas“, Schachbrett heißt Ziel. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
+/// die Straße (`RoadView`) mit dem gelben Auto. Gelb heißt nur eigenes Auto oder Fortschritt, Schachbrett heißt Ziel. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
 /// Alle Farben und Schriften nur hier.
 enum Palette {
     static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
@@ -11,7 +11,7 @@ enum Palette {
     /// Hauptknöpfe und aktive Elemente (Tinte); Text darauf `onAccent`.
     static let accent = Color(light: 0x121417, dark: 0xF2F3F5)
     static let onAccent = Color(light: 0xFFFFFF, dark: 0x121417)
-    /// Gelb aus dem App-Symbol: das eigene Auto und kleine Markierungen, nie Flächen.
+    /// Gelb aus dem App-Symbol: nur das eigene Auto und die Markierungen für Geschafftes, nie Flächen.
     static let marker = Color(hex: 0xFFD02E)
     static let card = Color(light: 0xF5F6F8, dark: 0x1A1B21)
     static let line = Color(light: 0xE6E8EB, dark: 0x2C2E35)
@@ -20,8 +20,6 @@ enum Palette {
     static let bad = Color(light: 0xC9343A, dark: 0xFF7A7E)
     /// Ruhige Umrisse, die noch gut zu sehen sind (leere Punkte, Kästchen).
     static let outline = Color(light: 0x9AA0A6, dark: 0x6F757D)
-    /// Noch nicht gesehene Fragen im Balken auf „Themen“.
-    static let unseen = Color(light: 0xD3D7DC, dark: 0x4A4E57)
     /// Eingeschalteter Schalter: Sein Knopf ist immer weiß, darum im Dunkeln nicht die helle Tinte.
     static let toggle = Color(light: 0x121417, dark: 0x6F757D)
     /// Schmaler heller Streifen neben jeder Fahrbahn.

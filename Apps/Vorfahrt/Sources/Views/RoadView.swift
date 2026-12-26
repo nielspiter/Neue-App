@@ -478,6 +478,8 @@ struct PaywallRoad: View {
     /// Höhe der Haltelinie und der Ziellinie in dieser Ansicht.
     let stop: CGFloat
     let goal: CGFloat
+    /// Läuft unten gerade hinaus statt in die Kurve.
+    var runsOut = false
 
     static let width: CGFloat = 72
     static let top: CGFloat = 45
@@ -486,7 +488,14 @@ struct PaywallRoad: View {
     static let x: CGFloat = 70
     static let firstMark: CGFloat = 62
 
-    static func track(height: CGFloat) -> RoadTrack {
+    static func track(height: CGFloat, runsOut: Bool = false) -> RoadTrack {
+        if runsOut {
+            return RoadTrack(start: CGPoint(x: -60, y: top), [
+                .line(CGPoint(x: x - radius, y: top)),
+                .arc(CGPoint(x: x - radius, y: top + radius), radius, -90, 0),
+                .line(CGPoint(x: x, y: height + 60))
+            ])
+        }
         let bottom = max(top + 2 * radius, height - top)
         return RoadTrack(start: CGPoint(x: -60, y: top), [
             .line(CGPoint(x: x - radius, y: top)),
@@ -502,7 +511,7 @@ struct PaywallRoad: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let track = Self.track(height: size.height), whole = track.whole, w = Self.width
+            let track = Self.track(height: size.height, runsOut: runsOut), whole = track.whole, w = Self.width
             let edge = w * 0.075, line: CGFloat = 1.6
             ctx.stroke(whole, with: .color(Palette.shoulder), lineWidth: w + 12)
             ctx.stroke(whole, with: Asphalt.shading, lineWidth: w)

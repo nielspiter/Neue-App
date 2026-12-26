@@ -134,7 +134,7 @@ struct QuestionFigure: View {
 }
 
 /// Eine Antwort mit Kästchen, nur Haarlinien, keine Kästen. Nach dem Prüfen gibt es vier Zustände, jeder mit einem Wort:
-/// gewählt und richtig, übersehen (leer mit gelbem Rand, denn es war nicht angekreuzt), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
+/// gewählt und richtig, übersehen (leer mit kräftigem Rand, denn es war nicht angekreuzt), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
 struct AnswerRow: View {
     enum Outcome: Equatable { case right, missed, wrong, neutral }
 
@@ -219,7 +219,7 @@ struct AnswerBox: View {
     private var edge: Color {
         switch outcome {
         case .wrong: Palette.bad
-        case .missed: Palette.marker
+        case .missed: Palette.ink
         case .right, .neutral, nil: Palette.outline
         }
     }

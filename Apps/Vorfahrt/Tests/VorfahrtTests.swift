@@ -896,7 +896,15 @@ final class VorfahrtTests: XCTestCase {
             let seen = store.seenAtExam(perDay: n, now: noon)
             XCTAssertLessThan(seen, total)
             XCTAssertEqual(FirstPlanView.statement(perDay: n, seen: seen, total: total), T("plan.seen", seen))
+            // Die Rechnung darunter geht auf: neue Fragen und Wiederholungen füllen genau alle Tage.
+            let text = FirstPlanView.reckoning(perDay: n, days: 14, seen: seen, total: total)
+            XCTAssertEqual(text, T("plan.sum", 14, n, seen, 14 * n - seen))
         }
+        XCTAssertEqual(FirstPlanView.reckoning(perDay: 40, days: 14, seen: total, total: total), T("plan.repeats"))
+        XCTAssertEqual(TopicLane.passed(solid: 0, total: 35, marks: 18), 0)
+        XCTAssertEqual(TopicLane.passed(solid: 7, total: 35, marks: 18), 3)
+        XCTAssertEqual(TopicLane.passed(solid: 34, total: 35, marks: 18), 17, "voll nur, wenn alles sitzt")
+        XCTAssertEqual(TopicLane.passed(solid: 35, total: 35, marks: 18), 18)
         XCTAssertEqual(FirstPlanView.statement(perDay: 40, seen: total, total: total), T("plan.enough", 40, total))
     }
 

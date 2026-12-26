@@ -28,7 +28,7 @@ struct TodayView: View {
                     if !blocked, let left = store.practiceLeft(), left <= 3 {
                         Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
                     }
-                    if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 20) }
+                    if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 12) }
                     if let daySign { signOfTheDay(daySign).padding(.top, 12) }
                 }
                 .padding(.horizontal, 24).padding(.top, big ? 20 : 18)
@@ -77,28 +77,15 @@ struct TodayView: View {
     /// Jeden Tag ein anderes Zeichen: erst raten, dann antippen.
     private func signOfTheDay(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
-            Group {
-                if big {
-                    // Sehr große Schrift: Zeichen und Name nebeneinander, die Frage darunter in ganzer Breite.
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 16) {
-                            SignView(number: s.number, size: 72)
-                            signName
-                            Spacer(minLength: 0)
-                        }
-                        signQuestion
-                    }
-                } else {
-                    HStack(spacing: 16) {
-                        SignView(number: s.number, size: 56)
-                        VStack(alignment: .leading, spacing: 0) { signName; signQuestion }
-                        Spacer(minLength: 8)
-                        Chevron()
-                    }
-                }
+            HStack(spacing: big ? 12 : 16) {
+                SignView(number: s.number, size: big ? 64 : 56)
+                VStack(alignment: .leading, spacing: 0) { signName; signQuestion }
+                Spacer(minLength: big ? 0 : 8)
+                Chevron()
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            // Darüber passte die Frage nicht mehr neben das Zeichen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.vertical, 16).contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
@@ -156,22 +143,23 @@ struct ContentHint: View {
 
     var body: some View {
         let english = ContentLang.resolve(choice: content, app: AppLang.current) == "en"
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 8) {
+        // Flach, damit der Wechsel auf „Heute“ noch über der Menüleiste steht.
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(english ? T("content.english") : T("content.german")).font(AppFont.body).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if let onClose {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.muted)
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(T("common.close")).padding(.top, -12).padding(.trailing, -12)
-                }
+                UnderlineButton(title: english ? T("content.switchDE") : T("content.switchEN")) { content = english ? "de" : "en" }
             }
-            UnderlineButton(title: english ? T("content.switchDE") : T("content.switchEN")) { content = english ? "de" : "en" }
+            Spacer(minLength: 0)
+            if let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.muted)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel(T("common.close"))
+            }
         }
-        .padding(16)
+        .padding(.leading, 16).padding(.trailing, 4).padding(.top, 10).padding(.bottom, 2)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card))
     }
 }

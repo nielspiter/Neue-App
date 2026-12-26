@@ -414,8 +414,9 @@ struct ExamRunView: View {
                 .overlay(RoundedRectangle(cornerRadius: Radius.small).stroke(done ? .clear : Palette.outline, lineWidth: 1))
                 .overlay(alignment: .topTrailing) {
                     if marked {
-                        Image(systemName: "flag.fill").font(.system(size: 11)).foregroundStyle(Palette.signInk)
-                            .padding(5).background(Palette.marker, in: Circle()).offset(x: 6, y: -6)
+                        Image(systemName: "flag.fill").font(.system(size: 11)).foregroundStyle(Palette.ink)
+                            .padding(5).background(Palette.bg, in: Circle())
+                            .overlay(Circle().strokeBorder(Palette.outline, lineWidth: 1)).offset(x: 6, y: -6)
                     }
                 }
         }

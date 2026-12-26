@@ -203,7 +203,7 @@ struct SignsView: View {
             .overlay { Image(uiImage: img).resizable().scaledToFill() }
             .clipped()
             .overlay {
-                CornerFrame().stroke(Palette.marker, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                CornerFrame().stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
                     .frame(width: 212, height: 200).offset(y: -35)
             }
             .accessibilityElement()

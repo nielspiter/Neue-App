@@ -133,7 +133,7 @@ struct ExamLanes: View {
             ctx.fill(Path(CGRect(x: left, y: 0, width: wide, height: high)), with: Asphalt.shading)
             ctx.fill(Path(CGRect(x: left + 5, y: 0, width: 1.8, height: high)), with: .color(.white.opacity(0.9)))
             for i in 1..<Self.slots { drawDashes(ctx, x: left + Self.laneWidth * CGFloat(i), line: scale.line, height: high) }
-            Checker.draw(ctx, in: CGRect(x: left + 7, y: scale.line - 4, width: wide - 7, height: 8), rows: 2, columns: 70)
+            Checker.draw(ctx, in: CGRect(x: left + 7, y: scale.line - 5, width: wide - 7, height: 10), rows: 2, columns: 56)
             ctx.fill(Path(CGRect(x: 24, y: scale.line - 0.5, width: left - 30, height: 1)), with: .color(Palette.outline))
             for (i, l) in lanes.enumerated() {
                 let at = CGPoint(x: left + Self.laneWidth * (CGFloat(i) + 0.5), y: scale.line - scale.distance(l))

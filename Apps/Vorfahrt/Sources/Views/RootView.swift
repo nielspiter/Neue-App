@@ -43,7 +43,7 @@ final class AppNav {
 }
 
 /// Menüleiste: Heute · Themen · Prüfung · Schilder · Ich. Jedes Bildzeichen sagt, was dahinter liegt
-/// (Straße, Stapel, Ankreuzfeld, Warndreieck, Person); über dem aktiven Platz liegt eine gelbe Straßenmarkierung.
+/// (Straße, Stapel, Ankreuzfeld, Warndreieck, Person); über dem aktiven Platz liegt ein kurzer Strich in Tinte.
 struct RootView: View {
     @Environment(LearningStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -170,7 +170,7 @@ struct RootView: View {
                     }
                     .padding(.top, 10)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
-                    .overlay(alignment: .top) { if on { UnevenRoundedRectangle(bottomLeadingRadius: 2, bottomTrailingRadius: 2).fill(Palette.marker).frame(width: 24, height: 4) } }
+                    .overlay(alignment: .top) { if on { UnevenRoundedRectangle(bottomLeadingRadius: 2, bottomTrailingRadius: 2).fill(Palette.ink).frame(width: 24, height: 4) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
