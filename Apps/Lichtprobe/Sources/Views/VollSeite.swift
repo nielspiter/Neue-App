@@ -158,7 +158,7 @@ struct VollSeite: View {
     private var tarife: [Tarif] { Tarif.alle(kaeufe) }
     private var gewaehlt: Tarif? { tarife.first { $0.art == wahl } ?? tarife.first }
     private var gross: Bool { schrift.isAccessibilitySize }
-    /// Ab großer Schrift bleibt unten nur der Knopf fest, alles andere rollt mit.
+    /// Ab großer Schrift bleibt unten nur der Knopf fest (bei sehr großer auch „Wiederherstellen“), alles andere rollt mit.
     private var allesRollt: Bool { schrift >= .xxLarge }
 
     var body: some View {
@@ -184,9 +184,11 @@ struct VollSeite: View {
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .fuss(unten: allesRollt ? 8 : 0, ende: ende) {
+                .fuss(unten: allesRollt && !gross ? 8 : 0, ende: ende) {
                     VStack(spacing: 0) {
                         kaufKnopf
+                        // Fest unter dem Knopf: So ist es immer ganz zu lesen und wird nie von der Oberkante des Fußes angeschnitten.
+                        if gross { verweisWiederherstellen }
                         if !allesRollt {
                             kleingedrucktes.padding(.top, 10)
                             verweise
@@ -219,10 +221,8 @@ struct VollSeite: View {
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !gross { BeispielZeile(text: eigenes == nil ? "beispiele.mehrere" : "beispiele.mitEigenem").padding(.bottom, 14) }
-            Text(T("voll.titel"))
-                .schrift(.befund)
+            titel
                 .foregroundStyle(Farbe.tinte)
-                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.trailing, gross ? 52 : 0)
             if !gross { Beitext(T("voll.text")).padding(.top, 6) }
@@ -231,6 +231,21 @@ struct VollSeite: View {
             if gross { Beitext(T("voll.text")).padding(.top, 16) }
             // Zuletzt und mit Abstand: So endet keine dieser Zeilen direkt an der Oberkante des Fußes.
             if allesRollt { verweise.padding(.top, gross ? 20 : 8) }
+        }
+    }
+
+    /// Bei sehr großer Schrift einzeilig, wenn der Satz so neben den Schließen-Knopf passt: Der Platz gehört den Preisen.
+    @ViewBuilder
+    private var titel: some View {
+        let satz = Text(T("voll.titel"))
+        let normal = satz.schrift(.befund).fixedSize(horizontal: false, vertical: true)
+        if gross {
+            ViewThatFits(in: .horizontal) {
+                satz.font(.system(size: 34, weight: .semibold)).lineLimit(1)
+                normal
+            }
+        } else {
+            normal
         }
     }
 
@@ -294,20 +309,26 @@ struct VollSeite: View {
     private var verweise: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
-                verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
-                Spacer(minLength: 14)
+                if !gross {
+                    verweisWiederherstellen
+                    Spacer(minLength: 14)
+                }
                 verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
                 Spacer(minLength: 14)
                 verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
             }
             VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
-                verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
+                if !gross { verweisWiederherstellen }
                 verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
                 verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
             }
         }
         .padding(.horizontal, allesRollt ? 0 : 8)
         .frame(maxWidth: .infinity, alignment: allesRollt ? .leading : .center)
+    }
+
+    private var verweisWiederherstellen: some View {
+        verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
     }
 
     private func verweis(_ key: String, aktion: @escaping () -> Void) -> some View {

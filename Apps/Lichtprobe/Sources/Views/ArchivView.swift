@@ -16,7 +16,7 @@ struct ArchivView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SeitenKopf(titel: T("archiv.titel")).padding(.horizontal, 20)
-            if abzuege.isEmpty { leer.padding(.top, gross ? 0 : 14) } else { liste.deckendeLeiste().padding(.top, 11) }
+            if abzuege.isEmpty { leer } else { liste.deckendeLeiste().padding(.top, 11) }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .grund()
@@ -41,6 +41,7 @@ struct ArchivView: View {
     private var leer: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if !gross { spalten.padding(.top, 11).padding(.bottom, 12) }
                 HStack(spacing: 3) {
                     beispielHaelfte(Self.paar?.vorher)
                     beispielHaelfte(Self.paar?.nachher)
@@ -59,6 +60,17 @@ struct ArchivView: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Über jeder Hälfte des Beispiels steht, was sie zeigt.
+    private var spalten: some View {
+        HStack(spacing: 3) {
+            Text(T("ergebnis.vorher")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("ergebnis.nachher")).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .schrift(.neben)
+        .foregroundStyle(Farbe.leise)
+        .accessibilityHidden(true)
     }
 
     /// Eine Hälfte: das ganze Motiv, mittig.
