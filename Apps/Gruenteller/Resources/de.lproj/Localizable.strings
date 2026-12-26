@@ -396,6 +396,8 @@
 "welcome.next" = "Weiter";
 "welcome.plate" = "Beispielteller mit sechs Feldern. Fünf sind gefüllt, bei Jod ist noch Platz.";
 "week.title.gap" = "Für %@ ist noch Platz auf dem Teller.";
+"week.title.gaps" = "%@ Plätze sind noch frei, vor allem für %@.";
+"week.title.gaps.short" = "%@ Plätze sind noch frei.";
 "week.title.full" = "Alle sechs Plätze sind gut belegt.";
 "week.title.empty" = "Dein Teller wartet auf die erste Mahlzeit.";
 "week.nutrients" = "Deine sechs Nährstoffe";
@@ -428,6 +430,7 @@
 "paywall.perMonth" = "%@ pro Monat";
 "paywall.monthly" = "%@ im Monat";
 "paywall.trial" = "%d Tage gratis";
+"paywall.trialThen" = "%d Tage gratis, danach %@";
 "paywall.cta.trial" = "%d Tage gratis testen";
 "paywall.cta.start" = "Abo starten";
 "paywall.terms.trial" = "Erste Abbuchung am %@: %@. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf in den iPhone-Einstellungen.";

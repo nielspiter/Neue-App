@@ -124,6 +124,9 @@ struct WeekView: View {
     private func title(_ week: WeekStatus) -> String {
         guard week.plateCount > 0 else { return T("week.title.empty") }
         guard let gap = week.gaps.first else { return T("week.title.full") }
+        // Sind mehrere Felder leer, nennt die Überschrift ihre Zahl und nicht nur den leersten Nährstoff.
+        let open = week.openCount
+        if open > 1 { return PlateStory.openPlaces(open, first: gap.nutrient, short: isLarge) }
         return T(isLarge ? "room.for" : "week.title.gap", gap.nutrient.inSentence)
     }
 
@@ -287,6 +290,14 @@ private struct CameraLabel: LabelStyle {
     }
 }
 
+/// Das Blatt beginnt gleich unter der Überschrift der Woche und deckt den Teller ganz ab. Sonst ragte oben nur der Verschluss
+/// eines Zutatenbilds hervor.
+private struct UnderTitle: CustomPresentationDetent {
+    static func height(in context: Context) -> CGFloat? {
+        max(context.maxDetentValue - 100, context.maxDetentValue * 0.72)
+    }
+}
+
 /// Erklärung eines Nährstoffs: Stand, was das Feld füllt, warum wichtig, gute Quellen (mit einem Tipp auf die Liste).
 struct NutrientDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -352,8 +363,7 @@ struct NutrientDetailSheet: View {
                 .buttonStyle(PlateButtonStyle())
             }
         }
-        // Hoch genug für Stand, Erklärung und die erste Quelle mit ihrem Knopf.
-        .presentationDetents([.fraction(0.72), .large])
+        .presentationDetents([.custom(UnderTitle.self), .large])
         .presentationBackground(Gruen.page)
     }
 

@@ -183,10 +183,6 @@ struct PlateView: View {
         if state.level < 2 {
             PlateWedge(index: index, gap: shownGap).fill(Gruen.hole)
         }
-        if marked == nutrient || outlined.contains(nutrient) {
-            PlateWedge(index: index, gap: shownGap)
-                .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
-        }
         if let whole {
             // Vor dem Teilen liegt das ganze Foto auf dem Teller; danach schrumpfen die schwachen Felder.
             let photoTarget: CGFloat = isOwn ? 0 : target
@@ -206,6 +202,11 @@ struct PlateView: View {
                     PlateWedge(index: index, reach: target, gap: gap).fill(Gruen.quiet)
                 }
             }
+        }
+        // Zuletzt, über dem Inhalt: So ist der Rand um volle und leere Felder gleich stark.
+        if marked == nutrient || outlined.contains(nutrient) {
+            PlateWedge(index: index, gap: shownGap)
+                .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
         }
     }
 

@@ -261,6 +261,8 @@ struct WeekStatus: Equatable, Sendable {
     static let mealsUntilTodayCounts = 2
 
     var greenCount: Int { coverage.filter { $0.light == .green }.count }
+    /// Wie viele Felder „noch Platz“ melden.
+    var openCount: Int { coverage.filter { $0.light.fill == 0 }.count }
     /// Lücken, die größte zuerst.
     var gaps: [Coverage] { coverage.filter { $0.light == .red || $0.light == .yellow }.sorted { $0.ratio < $1.ratio } }
     func coverage(for nutrient: Nutrient) -> Coverage? { coverage.first { $0.nutrient == nutrient } }

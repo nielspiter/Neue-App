@@ -102,6 +102,8 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(PlateStory.number(2, language: "de"), "Zwei")
         XCTAssertEqual(PlateStory.number(3, language: "en"), "Three")
         XCTAssertEqual(PlateStory.number(13, language: "de"), "13")
+        XCTAssertEqual(PlateStory.openPlaces(4, first: .iodine, language: "de"), T("week.title.gaps", "Vier", Nutrient.iodine.inSentence))
+        XCTAssertEqual(PlateStory.openPlaces(4, first: .iodine, short: true, language: "de"), T("week.title.gaps.short", "Vier"))
         XCTAssertEqual(PlateStory.shopping(open: 1), T("shop.title.one"))
         XCTAssertEqual(PlateStory.shopping(open: 0), T("shop.title.none"))
     }

@@ -396,6 +396,8 @@
 "welcome.next" = "Continue";
 "welcome.plate" = "Sample plate with six fields. Five are filled, there is room for iodine.";
 "week.title.gap" = "There’s still room for %@ on your plate.";
+"week.title.gaps" = "%@ places are still free, above all for %@.";
+"week.title.gaps.short" = "%@ places are still free.";
 "week.title.full" = "All six places are well covered.";
 "week.title.empty" = "Your plate is waiting for the first meal.";
 "week.nutrients" = "Your six nutrients";
@@ -428,6 +430,7 @@
 "paywall.perMonth" = "%@ per month";
 "paywall.monthly" = "%@ a month";
 "paywall.trial" = "%d days free";
+"paywall.trialThen" = "%d days free, then %@";
 "paywall.cta.trial" = "Try %d days free";
 "paywall.cta.start" = "Start subscription";
 "paywall.terms.trial" = "First charge on %@: %@. Renews automatically. Cancel up to 24 hours before the end in your iPhone settings.";

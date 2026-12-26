@@ -14,6 +14,9 @@ struct PlanLine: Identifiable, Equatable {
 
     var priceText: String { T(isYearly ? "paywall.perYear" : "paywall.perMonth", price) }
 
+    /// „7 Tage gratis, danach 29,99 € pro Jahr“; ohne Gratis-Tage nur der Preis.
+    var offerText: String { trialDays > 0 ? T("paywall.trialThen", trialDays, priceText) : priceText }
+
     /// Erster Abbuchungstag, Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
@@ -138,8 +141,13 @@ struct PlatePaywall: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Größte Schrift: Der Kaufknopf bleibt unten stehen, statt unter den Preisen aus dem Bild zu rollen.
-            if isLarge, selected != nil {
-                BottomBar { buyButton }
+            if isLarge, let offer = selected {
+                BottomBar {
+                    VStack(spacing: 10) {
+                        offerLine(offer)
+                        buyButton
+                    }
+                }
             }
         }
         .background(Gruen.page.ignoresSafeArea())
@@ -197,6 +205,18 @@ struct PlatePaywall: View {
             privacyLink
         }
         .padding(.top, 12)
+    }
+
+    /// Gratis-Tage und Preis stehen immer beim Kaufknopf. Etwas kleiner als der Text der Seite, der dasselbe in voller Größe nennt.
+    private func offerLine(_ offer: PlanLine) -> some View {
+        Text(offer.offerText)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Gruen.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .accessibilityIdentifier("paywall.offer")
     }
 
     private var closeButton: some View {

@@ -176,6 +176,13 @@ enum PlateStory {
         }
     }
 
+    /// Überschrift der Woche bei mehreren leeren Feldern: „Vier Plätze sind noch frei, vor allem für Jod.“
+    static func openPlaces(_ count: Int, first: Nutrient, short: Bool = false,
+                           language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
+        let word = number(count, language: language)
+        return short ? T("week.title.gaps.short", word) : T("week.title.gaps", word, first.inSentence)
+    }
+
     /// Überschrift im Einkauf: „Zwei Dinge für die leeren Plätze.“
     static func shopping(open count: Int, language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
         switch count {
