@@ -252,7 +252,7 @@ struct RoundView: View {
 
 // MARK: - Abschluss
 
-/// Nach der Runde: das Foto, in dem ein Wort jetzt sitzt, was gelernt wurde und was morgen fehlt.
+/// Nach der Runde: je Wort, das jetzt sitzt, ein Ausschnitt aus seinem Foto (sonst das Foto der Runde), was gelernt wurde und was morgen fehlt.
 struct RundenAbschluss: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(\.dynamicTypeSize) private var schriftgroesse
@@ -280,7 +280,9 @@ struct RundenAbschluss: View {
                         .padding(.horizontal, Stil.rand)
                         .padding(.top, 5)
                         .padding(.bottom, 14)
-                    if let szene, !szene.words.isEmpty, store.bild(for: szene) != nil {
+                    if !stuecke.isEmpty {
+                        mosaik.frame(minHeight: gross ? 260 : 220, maxHeight: gross ? 300 : .infinity)
+                    } else if let szene, !szene.words.isEmpty, store.bild(for: szene) != nil {
                         let hoechstens = Bildfeld.hoechsteHoehe(store.bild(for: szene), breite: geo.size.width)
                         foto(szene).frame(minHeight: gross ? min(260, hoechstens) : 220, maxHeight: gross ? min(260, hoechstens) : hoechstens)
                     }
@@ -293,7 +295,7 @@ struct RundenAbschluss: View {
                     }
                     .padding(.horizontal, Stil.rand)
                     .padding(.top, 20)
-                    if gross || szene == nil || quer { Spacer(minLength: 0) }
+                    if gross || (stuecke.isEmpty && (szene == nil || quer)) { Spacer(minLength: 0) }
                     VStack(spacing: 4) {
                         if fehler > 0 && !einzeln {
                             Button(TN("round.extra.link", fehler), action: onExtra).buttonStyle(WortLinkTaste())
@@ -323,15 +325,41 @@ struct RundenAbschluss: View {
         return bild.size.width > bild.size.height
     }
 
+    /// Neu sitzende Wörter, die im Foto zu zeigen sind, höchstens vier.
+    private var stuecke: [WordCard] {
+        let zeigbar = neuSitzend.filter { $0.lage != nil && store.bild(word: $0) != nil }
+        return Array(zeigbar.prefix(4))
+    }
+
+    /// Ein Wort je Zeile; drei: das erste breit, zwei darunter; vier: zwei mal zwei. Lange Wörter bekommen immer die ganze Breite.
+    nonisolated static func reihen(_ words: [WordCard]) -> [[WordCard]] {
+        let lang = words.contains { $0.display.count > 13 }
+        if lang || words.count < 3 { return words.map { [$0] } }
+        let oben = words.count == 3 ? 1 : 2
+        return [Array(words.prefix(oben)), Array(words.dropFirst(oben))]
+    }
+
+    private var mosaik: some View {
+        let reihen = Self.reihen(stuecke)
+        return VStack(spacing: 3) {
+            ForEach(reihen.indices, id: \.self) { index in
+                HStack(spacing: 3) {
+                    ForEach(reihen[index]) { word in stueck(word) }
+                }
+            }
+        }
+    }
+
+    private func stueck(_ word: WordCard) -> some View {
+        let lage = word.lage ?? CGPoint(x: 0.5, y: 0.5)
+        let schilder = Schild.aus([word]) { _ in .richtig }
+        return SzenenFoto(bild: store.bild(word: word), schilder: schilder, ausschnitt: .ding(lage, word.umfang),
+                          schrift: Schildschrift.groesse(schriftgroesse), ansage: word.display)
+    }
+
+    /// Alle Wörter tragen ihr Schild; in der größten Schrift steht das Foto allein, denn Punkte ohne Wort sagen nichts.
     private func foto(_ szene: SceneEntry) -> some View {
-        let neu = Set(neuSitzend.map(\.id))
-        var teile = Schild.aus(szene.words) { word in
-            if neu.contains(word.id) { return .richtig }
-            return word.sitzt ? .sitzt : .wort
-        }
-        if gross {
-            for index in teile.indices where teile[index].zustand == .wort { teile[index].zustand = .punkt }
-        }
+        let teile = gross ? [] : Schild.aus(szene.words) { _ in .wort }
         return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse),
                           ansage: szene.displayTitle)
     }
@@ -360,7 +388,9 @@ struct RundenAbschluss: View {
     /// „L’uovo, la cappa und l’erba. Du siehst sie in 7 Tagen wieder.“
     private var sitzText: String {
         let tage = Merktreppe.tage(stufe: Merktreppe.sitztAb - 1)
-        let wieder = T("round.done.back" + Mehrzahl.anhang(neuSitzend.count, sprache: AppSprache.code), tage)
+        let satz = T("round.done.back" + Mehrzahl.anhang(neuSitzend.count, sprache: AppSprache.code), tage)
+        // Zahl und „Tagen“ bleiben in einer Zeile.
+        let wieder = satz.replacingOccurrences(of: "\(tage) ", with: "\(tage)\u{00A0}")
         // Lange Listen liest niemand; die Wörter stehen unter „Wörter“.
         guard neuSitzend.count <= 4 else { return wieder }
         let liste = ListFormatter()

@@ -153,7 +153,6 @@ struct PictolexPaywall: View {
             if !gross { nutzen.padding(.top, 5) }
             abos.padding(.top, 8)
             kaufen.padding(.top, 10)
-            if gross && angebote.count > 1 { einzelheiten.padding(.top, 14) }
             kleingedrucktes.padding(.top, 8)
             if gross { nutzen.padding(.top, 16) }
             links.padding(.top, gross ? 12 : 2)
@@ -207,10 +206,8 @@ struct PictolexPaywall: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)
                         Text(angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        // Nur beim gewählten Abo, damit beide Preise und der Knopf zusammen zu sehen sind; das andere steht unter dem Knopf.
-                        // Die Gratis-Tage des Jahresabos nennt schon der Knopf direkt darunter.
-                        if an {
-                            Text(angebot.jeMonat == nil ? test : neben).schrift(.notiz).foregroundStyle(Stil.leise)
+                        ForEach(zusatz(angebot, gewaehlt: an), id: \.self) { text in
+                            Text(text).schrift(.notiz).foregroundStyle(Stil.leise)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                         }
                     }
@@ -248,21 +245,11 @@ struct PictolexPaywall: View {
         angebot.jeMonat.map { T("paywall.perMonth", $0) } ?? T("paywall.monthly")
     }
 
-    /// Größte Schrift: Preis je Monat und Gratis-Tage des nicht gewählten Abos unter dem Knopf. Das gewählte steht ganz darüber.
-    private var einzelheiten: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(angebote.filter { $0.id != wahl?.id }) { angebot in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(angebot.jaehrlich ? T("paywall.year") : T("paywall.month")).schrift(.notizStark).foregroundStyle(Stil.tinte)
-                    Text(angebot.jeMonat == nil ? angebot.preis + " " + nebenText(angebot) : nebenText(angebot))
-                        .schrift(.notiz).foregroundStyle(Stil.leise)
-                    Text(testText(angebot)).schrift(.notiz).foregroundStyle(Stil.leise)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    /// Größte Schrift: beim Monatsabo die Gratis-Tage, beim Jahresabo der Preis je Monat. Die Gratis-Tage des gewählten
+    /// Jahresabos nennt schon der Knopf direkt darunter.
+    private func zusatz(_ angebot: Angebot, gewaehlt: Bool) -> [String] {
+        guard angebot.jeMonat != nil else { return [testText(angebot)] }
+        return gewaehlt ? [nebenText(angebot)] : [nebenText(angebot), testText(angebot)]
     }
 
     @ViewBuilder

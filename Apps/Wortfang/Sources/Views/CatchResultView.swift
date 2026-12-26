@@ -126,10 +126,10 @@ struct CatchResultView: View {
         }
         // Das Wort, nach dem gefragt wird, ist im Bild, auch wenn wenig Höhe bleibt; was nicht zu sehen ist, wird gezählt.
         return SzenenFoto(bild: image, schilder: teile, ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse),
-                          aussen: .alle, ohneDing: words.count - teile.count, ansage: title) { id in
+                          aussen: .alle, ohneDing: words.count - teile.count, ansage: title, onTipp: { id in
             fokus = id
             if let word = words.first(where: { $0.id == id }) { Aussprache.shared.sprich(word.display, sprache: sprache) }
-        }
+        })
     }
 
     // MARK: Ein Wort klären

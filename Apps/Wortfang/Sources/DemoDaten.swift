@@ -5,6 +5,14 @@ import PhotoCore
 /// Einstieg, Plan und Bezahlseite zeigen daran, wie die App aussieht; `-seedDemo YES` füllt damit die Bildschirmfotos.
 struct BeispielSzenen: Decodable {
     let szenen: [Szene]
+    /// Nur für Bildschirmfotos: Lernstand einzelner Wörter des Startpakets, damit die Runde auch dessen Fotos zeigt.
+    let start: [Startstand]
+
+    struct Startstand: Decodable {
+        let id: String
+        let stufe: Int
+        let tage: Int
+    }
 
     struct Szene: Decodable {
         let id: String
@@ -36,11 +44,14 @@ struct BeispielSzenen: Decodable {
         }
     }
 
-    static let alle: [Szene] = {
+    static var alle: [Szene] { paket?.szenen ?? [] }
+
+    static var startstand: [Startstand] { paket?.start ?? [] }
+
+    private static let paket: BeispielSzenen? = {
         guard let url = Bundle.main.url(forResource: "DemoSzenen", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let paket = try? JSONDecoder().decode(BeispielSzenen.self, from: data) else { return [] }
-        return paket.szenen
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(BeispielSzenen.self, from: data)
     }()
 
     static func szene(_ id: String) -> Szene? { alle.first { $0.id == id } }
@@ -56,7 +67,8 @@ struct BeispielSzenen: Decodable {
 }
 
 /// Beispieldaten nur für automatische Bildschirmfotos (`-seedDemo YES`): sechs eigene Fotos mit 31 Wörtern in der Lernsprache,
-/// ihr Lernstand und eine Serie mit einem freien Tag. Acht Wörter fehlen heute, 16 sitzen.
+/// ihr Lernstand und eine Serie mit einem freien Tag, dazu drei Wörter aus dem Supermarkt des Startpakets. Acht Wörter fehlen heute
+/// (Hund 3, Garten 2, Supermarkt 3), 16 sitzen. Negative `tage` ordnen die Runde: Früher Fälliges kommt zuerst, so wechselt das Foto.
 enum DemoDaten {
     /// Das Beispiel-Ergebnis zeigt ein italienisches Frühstück, egal welche Sprache gerade gelernt wird.
     static let sprache = "it"
@@ -69,6 +81,16 @@ enum DemoDaten {
 
     static let minuten = 5
 
+    private static func gelernt(_ word: WordCard, stufe: Int, tage: Int, now: Date, calendar: Calendar) -> WordCard {
+        var word = word
+        word.box = stufe
+        word.correct = stufe
+        word.lastSeen = calendar.date(byAdding: .day, value: min(-2, tage - 1), to: now)
+        word.due = Wiederholung.tage(tage, ab: now, calendar: calendar)
+        word.dueDay = Kalendertag.text(word.due, calendar: calendar)
+        return word
+    }
+
     /// Setzt den Beispielstand. Vorhandene eigene Szenen werden ersetzt, damit zwei Bildschirmfotos nacheinander
     /// (andere Sprache, eben beendete Runde) immer denselben Tag zeigen.
     static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current, defaults: UserDefaults = .standard) {
@@ -78,18 +100,18 @@ enum DemoDaten {
         let szenen = BeispielSzenen.alle
         for (index, szene) in szenen.enumerated() {
             let woerter = szene.woerter.compactMap { wort -> WordCard? in
-                guard var karte = wort.karte(lernsprache: language, muttersprache: Erklaersprache.code(fuer: language), now: now) else { return nil }
-                karte.box = wort.stufe
-                karte.correct = wort.stufe
-                karte.lastSeen = calendar.date(byAdding: .day, value: -2, to: now)
-                karte.due = Wiederholung.tage(wort.tage, ab: now, calendar: calendar)
-                karte.dueDay = Kalendertag.text(karte.due, calendar: calendar)
+                guard let neu = wort.karte(lernsprache: language, muttersprache: Erklaersprache.code(fuer: language), now: now) else { return nil }
+                var karte = gelernt(neu, stufe: wort.stufe, tage: wort.tage, now: now, calendar: calendar)
                 karte.confirmed = true
                 return karte
             }
             let tag = calendar.date(byAdding: .day, value: -index * 3 - 1, to: now) ?? now
             store.addScene(title: szene.titel[AppSprache.code] ?? szene.titel["en"] ?? "", language: language, words: woerter,
                            image: BeispielSzenen.foto(szene), now: tag)
+        }
+        for eintrag in BeispielSzenen.startstand {
+            guard let word = store.words(language: language).first(where: { $0.starterID == eintrag.id }) else { continue }
+            store.update(gelernt(word, stufe: eintrag.stufe, tage: eintrag.tage, now: now, calendar: calendar))
         }
         // Serie: die letzten sieben Tage, einer davon frei (zählt nicht, reißt aber nicht).
         store.seedRounds([1, 2, 4, 5, 6, 7].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) })

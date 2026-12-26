@@ -877,6 +877,27 @@ final class WortfangTests: XCTestCase {
         XCTAssertFalse(platz.contains(ding.punkt))
     }
 
+    /// „Heute“ klappt höchstens drei leere Schilder aus; ein angetippter Punkt gehört dazu, die übrigen bleiben Punkte.
+    func testAtMostThreeLabelsOpen() {
+        let rahmen = CGSize(width: 393, height: 295)
+        let namen = ["kaffee", "tasse", "zucker", "rechnung", "tisch", "croissant"]
+        let dinge = namen.compactMap { name -> Schilder.Ding? in
+            guard let lage = StartBild.lage("cafe." + name), let umfang = StartBild.umfang("cafe." + name) else { return nil }
+            let punkt = CGPoint(x: lage.x * rahmen.width, y: lage.y * rahmen.height)
+            let groesse = CGSize(width: umfang.width * rahmen.width, height: umfang.height * rahmen.height)
+            return Schilder.Ding(punkt: punkt, groesse: groesse, schild: CGSize(width: 96, height: 32), gefragt: true)
+        }
+        XCTAssertEqual(dinge.count, 6)
+        let teile = Schilder.beschraenkt(dinge, hoechstens: 3, zuerst: [], rahmen: rahmen)
+        XCTAssertEqual(teile.filter { $0.schild != nil }.count, 3)
+        XCTAssertNil(teile[3].schild, "Kein Schild auf dem Tablett")
+        XCTAssertEqual(Schilder.anordnen(teile, rahmen: rahmen).compactMap { $0 }.count, 3)
+        let getippt = Schilder.beschraenkt(dinge, hoechstens: 3, zuerst: [4], rahmen: rahmen)
+        XCTAssertNotNil(getippt[4].schild)
+        XCTAssertEqual(getippt.filter { $0.schild != nil }.count, 3)
+        XCTAssertEqual(Schilder.beschraenkt(dinge, hoechstens: 6, zuerst: [], rahmen: rahmen).filter { $0.schild != nil }.count, 6)
+    }
+
     func testLabelsKeepBlockedAreasFree() throws {
         let rahmen = CGSize(width: 393, height: 398)
         let knopf = CGRect(x: 329, y: 58, width: 44, height: 44)
@@ -963,7 +984,7 @@ final class WortfangTests: XCTestCase {
         }
     }
 
-    /// Die Zahlen der Bildschirmfotos: 31 Wörter, 8 fehlen (3 + 3 + 2), 16 sitzen; nach der Runde 19, morgen 8.
+    /// Die Zahlen der Bildschirmfotos: 34 Wörter, 8 fehlen (3 + 2 + 3), 16 sitzen; nach der Runde 19, morgen 8.
     func testExampleDayAddsUp() throws {
         let standard = UserDefaults.standard
         let alt = standard.string(forKey: Lernsprache.key)
@@ -982,14 +1003,18 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(store.sceneList(language: "it").filter { !$0.isStarter }.count, 6, "Zweimal füllen ersetzt, statt zu verdoppeln")
 
         let words = store.words(language: "it")
-        XCTAssertEqual(Register.meine(words).count, 31)
+        XCTAssertEqual(Register.meine(words).count, 34)
         XCTAssertEqual(Merktreppe.sitzen(words), 16)
-        XCTAssertEqual(Merktreppe.stufen(words).reduce(0, +), 31)
+        XCTAssertEqual(Merktreppe.stufen(words).reduce(0, +), 34)
         XCTAssertEqual(store.streak(now: jetzt), 6)
         let stand = store.stand(language: "it", minuten: DemoDaten.minuten, now: jetzt)
         XCTAssertEqual(stand.zahl, 8)
-        XCTAssertEqual(store.sceneList(language: "it").map { stand.fehlen(in: $0) }.filter { $0 > 0 }, [3, 3, 2])
-        XCTAssertEqual(stand.runde.count > 2 ? stand.runde[2].lemma : "", "forchetta", "Die Bilder zeigen das dritte Wort")
+        XCTAssertEqual(store.sceneList(language: "it").map { stand.fehlen(in: $0) }.filter { $0 > 0 }, [3, 2, 3])
+        XCTAssertEqual(stand.runde.prefix(4).map(\.lemma), ["collare", "naso", "mela", "arancia"], "Heute, Runde und Tippen zeigen verschiedene Fotos")
+        let sitzenGleich = stand.runde.filter { $0.stufe == Merktreppe.sitztAb - 1 }
+        XCTAssertEqual(sitzenGleich.map(\.lemma), ["collare", "arancia", "formaggio"])
+        XCTAssertEqual(Set(sitzenGleich.compactMap { store.scene(containing: $0.id)?.id }).count, 3, "Der Abschluss zeigt drei Fotos")
+        XCTAssertEqual(RundenAbschluss.reihen(sitzenGleich).map(\.count), [1, 2])
 
         for (index, word) in stand.runde.enumerated() { store.answer(word.id, correct: index != 2, now: jetzt) }
         store.finishRound(now: jetzt)

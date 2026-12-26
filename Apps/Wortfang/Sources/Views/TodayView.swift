@@ -10,8 +10,10 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     /// Gewähltes Foto; ohne Wahl das erste, in dem heute etwas fehlt.
     @State private var gewaehlt: UUID?
-    /// Angetippte Ringe zeigen ihr Wort.
-    @State private var gezeigt: Set<UUID> = []
+    /// Angetippte rote Punkte: Ihr Schild klappt aus.
+    @State private var gezeigt: [UUID] = []
+    /// Mehr leere Schilder verdecken das Foto; die übrigen Lücken bleiben Punkte zum Antippen.
+    private static let schilderHoechstens = 3
     /// `true`: freiwillige Runde, wenn heute schon alles geschafft ist.
     let onRound: (Bool) -> Void
     let onCatch: () -> Void
@@ -23,7 +25,7 @@ struct TodayView: View {
         let szenen = store.sceneList(language: target)
         let stand = store.stand(language: target, minuten: minuten)
         let runde = szenen.filter { stand.fehlen(in: $0) > 0 }
-        let vorn = szenen.first { $0.id == gewaehlt } ?? runde.first ?? szenen.first
+        let vorn = szenen.first { $0.id == gewaehlt } ?? vorgabe(runde) ?? runde.first ?? szenen.first
         let bild = vorn.flatMap { store.bild(for: $0) }
         // Zwei Querformate (erster Tag): Unter dem ganzen Foto bliebe viel leer, darum steht das andere Foto der Runde groß darunter.
         let karten = !gross && !stand.fertig && stand.genug && runde.count == 2
@@ -68,6 +70,15 @@ struct TodayView: View {
         .unterUhr()
     }
 
+    /// Nur Bildschirmfotos: `-shotFoto 1` zeigt das zweite Foto der Runde.
+    private func vorgabe(_ runde: [SceneEntry]) -> SceneEntry? {
+        #if DEBUG
+        let stelle = UserDefaults.standard.integer(forKey: "shotFoto")
+        if stelle > 0, runde.indices.contains(stelle) { return runde[stelle] }
+        #endif
+        return nil
+    }
+
     // MARK: Satz
 
     private func kopf(_ stand: Tagesstand) -> some View {
@@ -96,34 +107,40 @@ struct TodayView: View {
 
     private func foto(_ szene: SceneEntry, stand: Tagesstand) -> some View {
         let fehlen = stand.fehlen(in: szene)
-        var teile = Schild.aus(szene.words) { word in
-            let zustand = stand.zustand(word)
-            return zustand == .sitzt && gezeigt.contains(word.id) ? .wort : zustand
+        // Kein weißer Punkt ohne Wort: Was sitzt, steht hier nur, wenn in diesem Foto nichts fehlt.
+        // Größte Schrift: nur die Lücken tragen ein Schild, sonst bliebe vom Foto nichts übrig.
+        let gezeigte = szene.words.filter { word in
+            if stand.fehlt.contains(word.id) { return true }
+            return !gross && (fehlen == 0 || !word.sitzt)
         }
-        if gross {
-            // Größte Schrift: nur die Lücken tragen ein Schild, sonst bliebe vom Foto nichts übrig.
-            for index in teile.indices where teile[index].zustand == .wort { teile[index].zustand = .punkt }
-        }
+        let teile = Schild.aus(gezeigte) { stand.fehlt.contains($0.id) ? .leer : .wort }
         // Fehlende Wörter ohne Ding im Foto („morgen“) oder außerhalb des Ausschnitts zählt „+1 außerhalb“ mit: Bild und Zahl passen zusammen.
+        let ohneDing = szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count
+        let zahl = fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count)
         return SzenenFoto(bild: store.bild(for: szene), schilder: teile, ausschnitt: .alle,
                           schrift: Schildschrift.groesse(schriftgroesse), aussen: .fehlende,
-                          ohneDing: szene.words.filter { stand.fehlt.contains($0.id) && $0.lage == nil }.count,
-                          ansage: szene.displayTitle + ", " + (fehlen > 0 ? TN("scene.missing", fehlen) : TN("scene.words", szene.words.count))) { id in
-            tippe(id, szene: szene, stand: stand)
-        }
+                          ohneDing: ohneDing, ansage: szene.displayTitle + ", " + zahl,
+                          hoechstens: Self.schilderHoechstens, zuerst: gezeigt, onPunkt: { klappeAus($0) },
+                          onTipp: { tippe($0, szene: szene, stand: stand) })
         .onTapGesture { onOpenScene(szene) }
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onOpenScene(szene) }
     }
 
-    /// Leeres Schild: Runde. Wort: anhören. Ring: Wort kurz zeigen und anhören.
+    /// Roter Punkt ohne Schild: sein leeres Schild klappt aus, dafür wird ein anderes zum Punkt.
+    private func klappeAus(_ id: UUID) {
+        Haptics.tick()
+        gezeigt.removeAll { $0 == id }
+        gezeigt.append(id)
+    }
+
+    /// Leeres Schild: Runde. Wort: anhören.
     private func tippe(_ id: UUID, szene: SceneEntry, stand: Tagesstand) {
         if stand.fehlt.contains(id) {
             onRound(false)
             return
         }
         guard let word = szene.words.first(where: { $0.id == id }) else { return }
-        if word.sitzt { gezeigt.insert(id) }
         Aussprache.shared.sprich(word.display, sprache: word.language)
     }
 

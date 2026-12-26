@@ -33,7 +33,7 @@ light
 # Größte Schrift.
 g-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-plan -shotStage 1 -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-07-heute-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-heute-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -shotFoto 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-runde-falsch -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort falsch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

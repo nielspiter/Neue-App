@@ -202,10 +202,10 @@ struct SceneDetailView: View {
                 // Schild antippen: das Wort hören. Dieselben Wörter stehen mit Lautsprecher in der Liste darunter.
                 SzenenFoto(bild: bild, schilder: Schild.aus(scene.words) { _ in gross ? .punkt : .wort },
                            ausschnitt: .alle, schrift: Schildschrift.groesse(schriftgroesse), aussen: .alle,
-                           ohneDing: scene.words.filter { $0.lage == nil }.count) { id in
+                           ohneDing: scene.words.filter { $0.lage == nil }.count, onTipp: { id in
                     guard let word = scene.words.first(where: { $0.id == id }) else { return }
                     Aussprache.shared.sprich(word.display, sprache: word.language)
-                }
+                })
                 .aspectRatio(min(max(bild.size.width / max(bild.size.height, 1), 0.8), 1.6), contentMode: .fit)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
