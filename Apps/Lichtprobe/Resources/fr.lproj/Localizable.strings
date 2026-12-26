@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Personne dans l’ombre";
 "satz.gesichtImSchatten.horizont" = "Personne dans l’ombre, horizon penché";
 "satz.gut" = "Tout va bien";
+"satz.gut.offen" = "Aucun défaut trouvé";
 "satz.hell" = "Trop claire";
 "satz.hell.horizont" = "Trop claire et penchée";
 "satz.horizont" = "L’horizon est penché";

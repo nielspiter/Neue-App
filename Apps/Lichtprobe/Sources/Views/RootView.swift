@@ -134,8 +134,8 @@ enum BeispielArchiv {
     }
 
     static let liste: [(name: String, licht: Double, tage: Int)] = [
-        (name: "garten", licht: -2, tage: 0), (name: "brandung", licht: 0, tage: 1),
-        (name: "regenbogen", licht: 0, tage: 3), (name: "orangen", licht: -2, tage: 14)
+        (name: "wanderung", licht: -2, tage: 0), (name: "brandung", licht: 0, tage: 1),
+        (name: "regenbogen", licht: 0, tage: 3), (name: "markt", licht: -2, tage: 14)
     ]
 
     static func rechnen() -> [Eintrag] {

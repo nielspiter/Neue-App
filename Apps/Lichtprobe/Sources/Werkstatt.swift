@@ -342,8 +342,8 @@ enum Bildwerk {
 
     // MARK: Beispiele
 
-    /// Beispielfoto (gemeinfrei, docs/beispielfotos-lizenzen.md): Kuh an der Küste, von Natur aus 2,5° schief, absichtlich 2 Stufen dunkler gemacht.
-    static func beispiel(_ name: String = "kueste") -> CIImage {
+    /// Beispielfoto (Herkunft: docs/beispielfotos-lizenzen.md). Ohne Namen: zwei Freundinnen am Strand, absichtlich 2,5° schief und 2 Stufen dunkler gemacht.
+    static func beispiel(_ name: String = "strand") -> CIImage {
         if let url = Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), let bild = CIImage(contentsOf: url) {
             return bild
         }
@@ -376,9 +376,9 @@ enum Bildwerk {
     // Fertig gerechnete Beispiele im Paket: Start, Bezahlseite, Serie und leeres Archiv zeigen sofort Bilder statt grauer Felder.
     // Gerechnet mit denselben Formeln; `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit der App.
 
-    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (die Küste ist schon als Datei 2 Blenden dunkler).
+    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (der Strand ist schon als Datei 2 Blenden dunkler).
     static let bezahlBeispiele: [(name: String, licht: Double)] = [
-        (name: "berge", licht: -2), (name: "stadt", licht: -2.2), (name: "wiese", licht: -2), (name: "garten", licht: -2), (name: "kueste", licht: 0)
+        (name: "strand", licht: 0), (name: "hund", licht: -2), (name: "kueche", licht: -2)
     ]
     static let fertigePaare: [Paar] = bezahlBeispiele.compactMap { fertigesPaar($0.name) }
 
@@ -390,7 +390,7 @@ enum Bildwerk {
     static let startStreifen = fertigeStreifen(AppRecipe.beispielFoto)
     /// Serie vor der Auswahl: ein Foto, künstlich 2 Blenden dunkler (`vollLicht`), vom Fehler zum Ergebnis.
     static let vollStreifen = fertigeStreifen(vollFoto)
-    static let vollFoto = "garten"
+    static let vollFoto = "wanderung"
     static let vollLicht = -2.0
 
     /// Ein Bild, in dem die fünf Fassungen schon nebeneinander stehen; jedes Feld zeigt daraus sein Fünftel.

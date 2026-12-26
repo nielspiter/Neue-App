@@ -2,14 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Archiv: jedes gerichtete Foto davor und danach, neueste oben. Nur auf diesem Gerät gespeichert.
-/// Die Spalten „Vorher“ und „Nachher“ bleiben beim Rollen stehen.
+/// Archiv: jedes gerichtete Foto davor und danach. Das neueste Paar steht groß oben, ältere klein darunter. Nur auf diesem Gerät gespeichert.
 struct ArchivView: View {
     let onWaehlen: () -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var offen: Abzug?
-    private static let paar = Bildwerk.fertigesPaar("kueste")
+    private static let paar = Bildwerk.fertigesPaar("strand")
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
     private var gross: Bool { schrift.isAccessibilitySize }
@@ -17,8 +16,7 @@ struct ArchivView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SeitenKopf(titel: T("archiv.titel")).padding(.horizontal, 20)
-            if !gross { spalten.padding(.horizontal, 20).padding(.top, 11).padding(.bottom, 12) }
-            if abzuege.isEmpty { leer } else { liste.deckendeLeiste() }
+            if abzuege.isEmpty { leer.padding(.top, gross ? 0 : 14) } else { liste.deckendeLeiste().padding(.top, 11) }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .grund()
@@ -36,16 +34,6 @@ struct ArchivView: View {
             // Nur für Bildschirmfotos (`-shotArchivOffen YES`).
             if UserDefaults.standard.bool(forKey: "shotArchivOffen"), abzuege.count > 3 { offen = abzuege.dropFirst().first }
         }
-    }
-
-    private var spalten: some View {
-        HStack(spacing: 3) {
-            Text(T("ergebnis.vorher")).frame(maxWidth: .infinity, alignment: .leading)
-            Text(T("ergebnis.nachher")).frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .schrift(.neben)
-        .foregroundStyle(Farbe.leise)
-        .accessibilityHidden(true)
     }
 
     // MARK: Noch nichts gerichtet
@@ -73,14 +61,14 @@ struct ArchivView: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// Rechter Teil des Küstenfotos, dort steht die Kuh.
+    /// Eine Hälfte: das ganze Motiv, mittig.
     private func beispielHaelfte(_ bild: UIImage?) -> some View {
         GeometryReader { geo in
             if let bild {
                 let r = FotoMass.gefuellt(bild.size, in: geo.size)
                 Image(uiImage: bild).resizable()
                     .frame(width: r.width, height: r.height)
-                    .offset(x: (geo.size.width - r.width) * 0.82, y: r.minY)
+                    .offset(x: r.minX, y: r.minY)
             }
         }
         .background(Farbe.flaeche)
@@ -92,7 +80,7 @@ struct ArchivView: View {
     private var liste: some View {
         List {
             ForEach(abzuege) { abzug in
-                Button { offen = abzug } label: { ArchivZeile(abzug: abzug) }
+                Button { offen = abzug } label: { ArchivZeile(abzug: abzug, neuestes: abzug.persistentModelID == abzuege.first?.persistentModelID) }
                     .buttonStyle(.plain)
                     .listRowBackground(Farbe.grund)
                     .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 22, trailing: 20))
@@ -109,58 +97,91 @@ struct ArchivView: View {
     }
 }
 
-/// Ein Eintrag: Befund und Tag, darunter das Bildpaar.
+/// Ein Eintrag. Das neueste Paar füllt die Breite; ältere stehen klein neben Befund, Maß und Tag. Fotos immer ganz, in ihrer eigenen Form.
 struct ArchivZeile: View {
     let abzug: Abzug
+    var neuestes = false
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
         let vorher = UIImage(data: abzug.vorher), nachher = UIImage(data: abzug.nachher)
-        VStack(alignment: .leading, spacing: 8) {
+        Group {
             if schrift.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) { titel; tag }
-                bild(vorher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                bild(nachher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
-                    .overlay(alignment: .topTrailing) { mass.padding(10) }
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) { titel(.textStark); tag }
+                    ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
+                        .overlay(alignment: .topTrailing) { if let mass { FotoMarke(text: mass).padding(10) } }
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+            } else if neuestes {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 3) {
+                        ganz(vorher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
+                        ganz(nachher).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        titel(.abschnitt)
+                        Spacer(minLength: 8)
+                        tag
+                    }
+                    massZeile.padding(.top, -6)
+                }
+                .padding(.bottom, 6)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    titel
-                    Spacer(minLength: 8)
-                    tag
+                HStack(spacing: 16) {
+                    let g = Self.klein(vorher?.size ?? CGSize(width: 3, height: 4))
+                    HStack(spacing: 2) {
+                        bild(vorher).frame(width: g.width, height: g.height)
+                        bild(nachher).frame(width: g.width, height: g.height)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    // Gleich breit, egal welche Form die Fotos haben: Die Texte stehen untereinander.
+                    .frame(width: Self.feld.width * 2 + 2, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 3) {
+                        titel(.textStark)
+                        massZeile
+                        tag
+                    }
+                    Spacer(minLength: 0)
                 }
-                HStack(spacing: 3) {
-                    bild(vorher, 131)
-                    bild(nachher, 131)
-                }
-                .overlay(alignment: .bottomTrailing) { mass.padding(8) }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var titel: some View {
-        Text(BefundText.archivTitel(abzug.arten)).schrift(.textStark).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+    /// Platz eines kleinen Fotos.
+    nonisolated static let feld = CGSize(width: 88, height: 118)
+    nonisolated static func klein(_ bild: CGSize) -> CGSize { FotoMass.eingepasst(bild, in: feld).size }
+
+    private func titel(_ stufe: Schrift) -> some View {
+        Text(BefundText.archivTitel(abzug.arten)).schrift(stufe).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Was an diesem Foto wirklich geändert wurde: „+2 Stufen · 2,5°“.
+    private var mass: String? { abzug.korrektur.flatMap(BefundText.mass) }
+
     @ViewBuilder
-    private var mass: some View {
-        if let text = abzug.korrektur.flatMap(BefundText.mass) { FotoMarke(text: text) }
+    private var massZeile: some View {
+        if let mass { Text(mass).schrift(.neben).monospacedDigit().foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true) }
     }
 
     private var tag: some View {
         Text(BefundText.tag(abzug.datum)).schrift(.neben).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
     }
 
-    private func bild(_ b: UIImage?, _ hoehe: CGFloat) -> some View {
+    /// In voller Breite, so hoch, wie das Foto es verlangt.
+    private func ganz(_ b: UIImage?) -> some View {
+        let form = b.map { $0.size.width / max(1, $0.size.height) } ?? 0.75
+        return bild(b).aspectRatio(form, contentMode: .fit).frame(maxWidth: .infinity)
+    }
+
+    private func bild(_ b: UIImage?) -> some View {
         Farbe.flaeche
-            .frame(maxWidth: .infinity)
-            .frame(height: hoehe)
-            .overlay { if let b { Image(uiImage: b).resizable().scaledToFill() } }
+            .overlay { if let b { Image(uiImage: b).resizable() } }
             .clipped()
             .accessibilityHidden(true)
     }

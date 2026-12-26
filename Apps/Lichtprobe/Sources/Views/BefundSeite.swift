@@ -21,6 +21,9 @@ struct BefundSeite: View {
     @State private var rechnet = false
     @State private var meldung: String?
     @State private var oberRand = FotoMass.OberRand.dunkel
+    /// Fünf Fassungen, wenn es nur eine Sache zu richten gibt; 2 = Vorschlag.
+    @State private var stufen: [UIImage] = []
+    @State private var stufe = 2
 
     private var arten: [BefundArt] { pruefung.befunde.map(\.art) }
     private var fertig: Bool { pruefung.gerichtet != nil }
@@ -33,6 +36,7 @@ struct BefundSeite: View {
                 StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: punkte, mitGesicht: pruefung.messung?.gesicht != nil,
                               korrektur: pruefung.korrektur, art: art, abbrechen: { streifen = nil }) { k in
                     streifen = nil
+                    stufe = 2
                     richten(k)
                 }
             } else {
@@ -44,17 +48,49 @@ struct BefundSeite: View {
             oberRand = FotoMass.oberRand([pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild])
             if fertig { still = true; kante = 0 } else { kante = startKante }
         }
-        .task { bildschirmfotoSchalter() }
+        .task {
+            await stufenRechnen()
+            bildschirmfotoSchalter()
+        }
+    }
+
+    // MARK: Stufen unter dem Befund
+
+    /// Die einzige Sache, die der Hauptknopf richtet: Ihre fünf Stufen stehen gleich unter dem Befund.
+    private var einzige: Befund? {
+        let liste = BefundText.richtbar(pruefung.befunde)
+        return liste.count == 1 ? liste[0] : nil
+    }
+
+    private func vorschlag(_ art: BefundArt) -> Double { StreifenSeite.vorschlag(art, pruefung.befunde) }
+
+    private func stufenRechnen() async {
+        guard let art = einzige?.art, let bild = pruefung.vorschau, stufen.isEmpty else { return }
+        let fassungen = Korrektur.probestreifen(art, vorschlag: vorschlag(art))
+        let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(fassungen, von: bild, kante: 1200) }.value
+        guard !Task.isCancelled, gerechnet.count == 5 else { return }
+        stufen = gerechnet
+    }
+
+    /// Rechts von der Linie: die gewählte Stufe, sonst der Vorschlag.
+    private var rechtesBild: UIImage? {
+        if let fertiges = pruefung.gerichtet { return fertiges }
+        return stufe != 2 && stufen.count == 5 ? stufen[stufe] : pruefung.vorschlagBild
+    }
+
+    private var rechteMarke: String {
+        guard let art = einzige?.art, stufe != 2 else { return T("streifen.mitte") }
+        return BefundText.streifen(stufe, art: art, vorschlag: vorschlag(art))
     }
 
     private var seite: some View {
         FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), oberRand: oberRand,
-                  zurueck: zurueck, markeOben: markeOben) { platz in
+                  zurueck: zurueck, markeOben: markeOben, horizont: gezeigterHorizont) { platz in
             foto(unterUhr: platz.randlos)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if schrift.isAccessibilitySize && vergleicht {
-                    WortPaar(links: T("streifen.original"), rechts: T("streifen.mitte")).padding(.top, -8).padding(.bottom, 10)
+                    WortPaar(links: T("streifen.original"), rechts: rechteMarke).padding(.top, -8).padding(.bottom, 10)
                 }
                 if schrift.isAccessibilitySize, let markeOben { Beitext(markeOben).padding(.bottom, 8) }
                 if fertig { ergebnis } else { befund }
@@ -69,13 +105,17 @@ struct BefundSeite: View {
     /// Gibt es überhaupt einen Vorschlag zu vergleichen?
     private var vergleicht: Bool { !fertig && pruefung.vorschlagBild != nil }
 
+    /// Nur, wenn er ein Befund ist.
+    private var gezeigterHorizont: Horizont? { arten.contains(.horizont) ? pruefung.messung?.horizont : nil }
+
     @ViewBuilder
     private func foto(unterUhr: Bool) -> some View {
         if let original = pruefung.vorschauBild {
-            VergleichFoto(original: original, vorschlag: pruefung.gerichtet ?? pruefung.vorschlagBild ?? original, kante: $kante,
-                          horizont: arten.contains(.horizont) ? pruefung.messung?.horizont : nil,
+            VergleichFoto(original: original, vorschlag: rechtesBild ?? original, kante: $kante,
+                          horizont: gezeigterHorizont,
                           gesicht: arten.contains(.gesichtImSchatten) ? pruefung.messung?.gesicht?.rahmen : nil,
                           ruhig: still || pruefung.vorschlagBild == nil, unterUhr: unterUhr,
+                          marken: (links: T("streifen.original"), rechts: rechteMarke),
                           beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
                 .overlay {
                     // Erst nach dem Richten: Vorher gehört jeder Finger der Linie.
@@ -120,16 +160,22 @@ struct BefundSeite: View {
 
     /// Nur Farbe oder nur Unschärfe: Titel, Text und Knopf sagen schon alles, eine Zeile würde es wiederholen.
     private var zeilen: [Befund] {
-        let alle = pruefung.befunde
-        if alle.count == 1, alle[0].art.istFarbe || !alle[0].reparierbar { return [] }
+        // Was schon als Stufen dasteht, braucht keine Zeile.
+        let alle = pruefung.befunde.filter { $0.art != einzige?.art }
+        if einzige == nil, alle.count == 1, alle[0].art.istFarbe || !alle[0].reparierbar { return [] }
         return alle
     }
 
     @ViewBuilder
     private var befund: some View {
-        Satz(BefundText.satz(arten))
+        Satz(befundSatz)
+        if let einzige {
+            StufenReihe(art: einzige.art, vorschlag: vorschlag(einzige.art), bilder: stufen, gesicht: pruefung.messung?.gesicht?.rahmen, gewaehlt: $stufe)
+                .padding(.top, 14)
+            if let grenze = BefundText.grenze(einzige) { Beitext(grenze).padding(.top, 8) }
+        }
         if let m = pruefung.messung, arten.isEmpty { PruefListe(messung: m).padding(.top, 8) }
-        if let text = beitext { Beitext(text).padding(.top, 6) }
+        if let text = beitext { Beitext(text).padding(.top, einzige == nil ? 6 : 10) }
         VStack(spacing: 0) {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
                 if i > 0 { Haarlinie() }
@@ -137,6 +183,12 @@ struct BefundSeite: View {
             }
         }
         .padding(.top, 6)
+    }
+
+    /// „Alles gut“ nur, wenn sich wirklich alles beurteilen ließ; sonst steht darunter ein Punkt, der offen blieb.
+    private var befundSatz: String {
+        guard arten.isEmpty, let m = pruefung.messung else { return BefundText.satz(arten) }
+        return BefundText.satzOhneBefund(m)
     }
 
     /// Nur, wenn darunter Platz ist: Bei mehreren Punkten sprechen die Zeilen für sich.
@@ -149,7 +201,7 @@ struct BefundSeite: View {
     @ViewBuilder
     private var befundFuss: some View {
         if richtbar {
-            HauptKnopf(titel: BefundText.knopf(pruefung.befunde), aktiv: !rechnet) { allesRichten() }
+            HauptKnopf(titel: BefundText.knopf(pruefung.befunde), aktiv: !rechnet && (einzige == nil || stufe != 0)) { allesRichten() }
         } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
             // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern ansehen.
             HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
@@ -161,8 +213,11 @@ struct BefundSeite: View {
         }
     }
 
-    /// Der Hauptknopf nimmt den Vorschlag. Farbe bleibt, wie sie ist, nie ungefragt.
-    private func allesRichten() { richten(Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)) }
+    /// Der Hauptknopf nimmt den Vorschlag oder die angetippte Stufe. Farbe bleibt, wie sie ist, nie ungefragt.
+    private func allesRichten() {
+        guard let art = einzige?.art else { return richten(Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)) }
+        richten(Korrektur().mit(art, Korrektur.stufenWerte(art, vorschlag: vorschlag(art))[stufe]))
+    }
 
     /// Richtet das Foto und legt einen Archiv-Eintrag an. Die Linie läuft dabei nach links hinaus.
     private func richten(_ k: Korrektur) {

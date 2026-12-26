@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Persoon in de schaduw";
 "satz.gesichtImSchatten.horizont" = "Persoon in de schaduw, horizon scheef";
 "satz.gut" = "Alles goed";
+"satz.gut.offen" = "Geen fout gevonden";
 "satz.hell" = "Te licht";
 "satz.hell.horizont" = "Te licht en scheef";
 "satz.horizont" = "De horizon staat scheef";

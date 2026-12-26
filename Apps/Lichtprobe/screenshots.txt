@@ -8,8 +8,8 @@ light
 02-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 03-streifen-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotScan YES
 04-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
-05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto brandung -shotScan YES
-05b-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotScan YES
+05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto brandung-hoch -shotScan YES
+05b-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto portraet -shotScan YES
 05c-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze -beispielWeich 5 -shotScan YES
 05d-alles-gut-ergebnis -shotStage 2 -seedDemo YES -beispielFoto see -shotScan YES
 06-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
@@ -23,7 +23,7 @@ light
 15b-gross-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
 16-gross-bezahlseite -shotStage 2 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-bezahlseite-fr -shotStage 2 -showPaywall YES -app.language fr
-17b-streifen-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -openStreifen YES -app.language fr -shotScan YES
+17b-streifen-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto portraet -openStreifen YES -app.language fr -shotScan YES
 18-gerichtet-pl-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -app.language pl -shotScan YES
 18b-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl
 dark

@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Person in shadow";
 "satz.gesichtImSchatten.horizont" = "Person in shadow, horizon tilted";
 "satz.gut" = "All good";
+"satz.gut.offen" = "No problem found";
 "satz.hell" = "Too bright";
 "satz.hell.horizont" = "Too bright and tilted";
 "satz.horizont" = "The horizon is tilted";

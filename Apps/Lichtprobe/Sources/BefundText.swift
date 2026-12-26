@@ -20,6 +20,11 @@ enum BefundText {
         return T("satz.gut")
     }
 
+    /// Titel ohne Befund: „Alles gut“ nur, wenn sich jeder Punkt beurteilen ließ.
+    static func satzOhneBefund(_ m: Messung) -> String {
+        T(BefundRegeln.nichtBeurteilt(m).isEmpty ? "satz.gut" : "satz.gut.offen")
+    }
+
     /// Überschrift im Archiv: wie der Satz, nur der Horizont allein kürzer.
     static func archivTitel(_ arten: [BefundArt]) -> String {
         licht(arten) == nil && arten.contains(.horizont) ? titel(.horizont) : satz(arten)
@@ -122,7 +127,7 @@ enum BefundText {
         return i == 2 ? T("streifen.mitte") + ", " + stufen : stufen
     }
 
-    /// Satz unter „Alles gut“: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
+    /// Vorgelesen, wenn nichts zu richten ist: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
     static func unauffaellig(_ m: Messung) -> String {
         let offen = BefundRegeln.nichtBeurteilt(m)
         func namen(_ liste: [BefundRegeln.Pruefpunkt]) -> String { liste.map { T("messung.\($0.rawValue)") }.joined(separator: ", ") }

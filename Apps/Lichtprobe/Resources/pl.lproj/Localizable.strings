@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Osoba w cieniu";
 "satz.gesichtImSchatten.horizont" = "Osoba w cieniu, krzywy horyzont";
 "satz.gut" = "Wszystko dobrze";
+"satz.gut.offen" = "Nie znaleziono błędów";
 "satz.hell" = "Za jasne";
 "satz.hell.horizont" = "Za jasne i krzywe";
 "satz.horizont" = "Horyzont jest krzywy";

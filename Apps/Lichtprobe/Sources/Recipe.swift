@@ -113,8 +113,8 @@ enum AppRecipe {
 
     /// Befunde pro Woche ohne Voll (SOLL.md Abschnitt 3).
     static let gratisProWoche = 5
-    /// Beispielfoto auf dem Start und beim Ausprobieren: Hochformat, 2 Stufen zu dunkel, 2,4° schief.
-    static let beispielFoto = "kueste-hoch"
+    /// Beispielfoto auf dem Start und beim Ausprobieren: Hochformat, 2 Stufen zu dunkel, 2,5° schief.
+    static let beispielFoto = "strand"
     /// Höchstzahl Fotos einer Serie.
     static let serieMax = 50
 }

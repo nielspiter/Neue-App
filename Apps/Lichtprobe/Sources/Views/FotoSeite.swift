@@ -17,8 +17,10 @@ enum FotoMass {
     enum Seitenart { case normal, serie, gross, start, startGross }
 
     /// Feste Bühne: Jedes Foto, das in voller Breite passt, beginnt oben am Bildschirmrand; der Befund folgt immer im selben Abstand.
+    /// Läge der gefundene Horizont hinter dem Zurück-Knopf, beginnt das Foto erst darunter: Er ist dann die Hauptsache.
     /// Sehr hohe Fotos stehen neben dem Zurück-Knopf, sehr flache (Panorama) darunter. Nie beschnitten. `uhr` = Höhe der Statusleiste.
-    static func platz(_ bild: CGSize, breite: CGFloat, ganz: CGFloat, uhr: CGFloat, art: Seitenart = .normal) -> FotoPlatz {
+    static func platz(_ bild: CGSize, breite: CGFloat, ganz: CGFloat, uhr: CGFloat, art: Seitenart = .normal,
+                      horizont: Horizont? = nil) -> FotoPlatz {
         let grenze: CGFloat
         switch art {
         case .normal, .start: grenze = ganz * 0.615
@@ -31,14 +33,15 @@ enum FotoMass {
         if art == .start || art == .startGross { return FotoPlatz(flaeche: CGSize(width: breite, height: min(breite * 4 / 3, grenze)), oben: 0) }
         let hoehe = breite * bild.height / bild.width
         // Unter Uhr und Knopf muss genug Foto übrig bleiben. In der Serie steht oben die Zählung.
-        if art != .serie, hoehe >= uhr + 150, hoehe <= (art == .gross ? grenze : ganz * 0.63) {
+        let verdeckt = horizont.map { VergleichFoto.amKnopf($0, CGRect(x: 0, y: 0, width: breite, height: hoehe)) } ?? false
+        if art != .serie, !verdeckt, hoehe >= uhr + 150, hoehe <= (art == .gross ? grenze : ganz * 0.63) {
             return FotoPlatz(flaeche: CGSize(width: breite, height: hoehe), oben: 0)
         }
         // In der Serie steht das Foto eingerückt am Textrand, wie die Kacheln, aus denen es kommt.
         let darunter = eingepasst(bild, in: CGSize(width: art == .serie ? breite - 40 : breite, height: max(80, grenze - uhr - 60))).size
         let daneben = eingepasst(bild, in: CGSize(width: max(80, breite - 136), height: max(80, grenze - uhr - 2))).size
         // Daneben beginnt das Foto höher; dafür darf es ein wenig schmaler sein.
-        if art != .serie, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
+        if art != .serie, !verdeckt, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
         return FotoPlatz(flaeche: darunter, oben: uhr + 60)
     }
 
@@ -80,13 +83,18 @@ enum FotoMass {
         return ecken.contains(where: { $0 < obenHellAb }) ? .gemischt : .hell
     }
 
-    /// Das erste und das letzte Drittel zählen einzeln, so tief, wie die Statusleiste ins Foto reicht.
+    /// Das erste und das letzte Drittel zählen einzeln, so tief, wie die Statusleiste ins Foto reicht. Jedes in sechs Feldern:
+    /// Eine einzelne helle Wolke hinter der Uhr ginge im Mittel über das ganze Drittel unter.
     private static func eckenHell(_ bild: UIImage) -> [CGFloat] {
         guard let cg = bild.cgImage, cg.width >= 7, cg.height >= 1 else { return [] }
         let feld = cg.width / 3, tief = min(cg.height, cg.width * 15 / 100)
-        return [0, cg.width - feld].map { x in
-            guard let ecke = cg.cropping(to: CGRect(x: x, y: 0, width: feld, height: tief)) else { return 0 }
-            return helligkeit(ecke)
+        let zeilen = tief >= 2 ? 2 : 1, breit = feld / 3, hoch = tief / zeilen
+        guard breit >= 1 else { return [] }
+        return [0, cg.width - feld].flatMap { x in
+            (0..<(3 * zeilen)).map { i in
+                guard let ecke = cg.cropping(to: CGRect(x: x + i % 3 * breit, y: i / 3 * hoch, width: breit, height: hoch)) else { return 0 }
+                return helligkeit(ecke)
+            }
         }
     }
 
@@ -157,6 +165,8 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     var titelOben: String?
     /// Steht oben neben dem Zurück-Knopf (Umschalter der Streifen).
     var kopfRechts: AnyView?
+    /// Gefundener Horizont: Er darf nicht hinter dem Zurück-Knopf liegen.
+    var horizont: Horizont?
     var art = FotoMass.Seitenart.normal
     /// Bei sehr großer Schrift rückt das Foto zusammen, damit alle Zeilen Platz haben. Die Streifen zum Auswählen bleiben breit.
     var schrumpft = true
@@ -175,7 +185,7 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     var body: some View {
         GeometryReader { geo in
             let uhr = geo.safeAreaInsets.top, ganz = geo.size.height + uhr + geo.safeAreaInsets.bottom
-            let p = FotoMass.platz(bild, breite: geo.size.width, ganz: ganz, uhr: uhr, art: wirklicheArt)
+            let p = FotoMass.platz(bild, breite: geo.size.width, ganz: ganz, uhr: uhr, art: wirklicheArt, horizont: horizont)
             let uhrImFoto = p.randlos && unterkante > uhr + 8
             ZStack(alignment: .top) {
                 ScrollView { seite(p) }

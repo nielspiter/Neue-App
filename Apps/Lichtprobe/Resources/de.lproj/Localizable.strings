@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Person im Schatten";
 "satz.gesichtImSchatten.horizont" = "Person im Schatten, Horizont schief";
 "satz.gut" = "Alles gut";
+"satz.gut.offen" = "Kein Fehler gefunden";
 "satz.hell" = "Zu hell";
 "satz.hell.horizont" = "Zu hell und schief";
 "satz.horizont" = "Der Horizont ist schief";

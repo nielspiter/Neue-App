@@ -52,10 +52,10 @@ final class WerkstattTests: XCTestCase {
     /// Die Beispielfotos zeigen wirklich, wofür sie auf den Bildschirmfotos stehen: gemessen, nicht vorgegeben.
     func testBeispielfotosHabenIhrenBefund() {
         func arten(_ name: String) -> [BefundArt] { BefundRegeln.befunde(aus: Bildwerk.labor.messen(Bildwerk.beispiel(name))).map(\.art) }
-        XCTAssertEqual(Set(arten("kueste")), [.horizont, .dunkel])
         XCTAssertEqual(Set(arten(AppRecipe.beispielFoto)), [.horizont, .dunkel], "Start und „Mit Beispielfoto ausprobieren“")
         XCTAssertEqual(arten("regenbogen").filter { !$0.istFarbe }, [.hell])
         XCTAssertEqual(arten("brandung"), [.horizont])
+        XCTAssertEqual(arten("brandung-hoch"), [.horizont])
         XCTAssertEqual(arten("hell"), [.hell])
         XCTAssertEqual(arten("kuehl"), [.zuBlau])
         XCTAssertEqual(arten("see"), [], "nichts zu richten")
@@ -195,6 +195,50 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual([0, 1, 2].map { Mehrzahl.form($0, "fr") }, ["eins", "eins", "viele"])
         XCTAssertEqual([1, 2, 4, 5, 12, 22, 25].map { Mehrzahl.form($0, "pl") }, ["eins", "wenige", "wenige", "viele", "viele", "wenige", "viele"])
         for form in ["eins", "wenige", "viele"] { XCTAssertNotEqual(T("start.rest.\(form)"), "start.rest.\(form)") }
+    }
+
+    /// Fünf Felder, eines je Fassung; das Gesicht steht im Feld, und das Foto füllt es ganz.
+    func testStufenUnterDemBefund() {
+        XCTAssertEqual([0, 69, 71, 200, 352, 400].map { StufenReihe.feld($0, 353) }, [0, 0, 1, 2, 4, 4])
+        let feld = CGSize(width: 70, height: 84), gesicht = CGRect(x: 0.2, y: 0.5, width: 0.4, height: 0.3)
+        for g in [nil, gesicht, CGRect(x: 0.9, y: 0.9, width: 0.1, height: 0.1)] {
+            let r = StufenReihe.ausschnitt(CGSize(width: 900, height: 1200), gesicht: g, feld: feld)
+            XCTAssertLessThanOrEqual(r.minX, 0.01)
+            XCTAssertLessThanOrEqual(r.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(r.maxX, feld.width - 0.01)
+            XCTAssertGreaterThanOrEqual(r.maxY, feld.height - 0.01)
+            XCTAssertEqual(r.width / r.height, 0.75, accuracy: 0.001)
+        }
+    }
+
+    /// „Alles gut“ steht nie über einem Punkt, der offen blieb.
+    func testTitelOhneBefund() {
+        var m = Messung(licht: .ausgewogen, farbe: .neutral, horizont: Horizont(grad: 0, lage: 0.4, abschnitte: Array(repeating: true, count: 16)), kantenbreite: 0.2)
+        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut"))
+        m.horizont = nil
+        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut.offen"))
+        XCTAssertNotEqual(T("satz.gut.offen"), "satz.gut.offen")
+    }
+
+    /// Kleine Paare im Archiv behalten die Form ihres Fotos.
+    func testKleinesPaarBehaeltSeineForm() {
+        for (w, h) in [(900, 1200), (1200, 900), (1200, 800), (900, 1600)] as [(CGFloat, CGFloat)] {
+            let g = ArchivZeile.klein(CGSize(width: w, height: h))
+            XCTAssertEqual(g.width / g.height, w / h, accuracy: 0.001)
+            XCTAssertLessThanOrEqual(g.width, ArchivZeile.feld.width + 0.01)
+            XCTAssertLessThanOrEqual(g.height, ArchivZeile.feld.height + 0.01)
+        }
+    }
+
+    /// Der gefundene Horizont liegt nie hinter dem Zurück-Knopf.
+    func testZurueckKnopfVerdecktDenHorizontNicht() {
+        func p(_ lage: Double) -> FotoPlatz {
+            FotoMass.platz(CGSize(width: 1200, height: 900), breite: 393, ganz: 852, uhr: 59,
+                           horizont: Horizont(grad: 4.3, lage: lage, abschnitte: Array(repeating: true, count: 16)))
+        }
+        XCTAssertEqual(p(0.28).oben, 119, "beginnt unter dem Knopf")
+        XCTAssertEqual(p(0.28).flaeche.width, 393, accuracy: 0.01)
+        XCTAssertTrue(p(0.6).randlos)
     }
 
     private func platz(_ w: CGFloat, _ h: CGFloat, _ art: FotoMass.Seitenart = .normal) -> FotoPlatz {

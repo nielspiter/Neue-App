@@ -115,8 +115,8 @@ final class WirkungTests: XCTestCase {
     }
 
     func testWegHorizontUndDunkel() {
-        pruefeWeg(Bildwerk.beispiel("kueste"), .horizont)
-        pruefeWeg(Bildwerk.beispiel("kueste"), .dunkel)
+        pruefeWeg(Bildwerk.beispiel("strand"), .horizont)
+        pruefeWeg(Bildwerk.beispiel("strand"), .dunkel)
         pruefeWeg(Bildwerk.beispiel("brandung"), .horizont)
     }
 
@@ -148,15 +148,15 @@ final class WirkungTests: XCTestCase {
         XCTAssertLessThan(nachher.helligkeit, vorher.helligkeit * 3.2, "aber nicht mehr als rund 1½ Stufen")
         XCTAssertEqual(nachher.umgebung, vorher.umgebung, accuracy: 0.02, "der Himmel bleibt")
 
-        let person = Bildwerk.beispiel("gegenlicht")
+        let person = Bildwerk.beispiel("portraet")
         print("GESICHT \(String(describing: labor.messen(person).gesicht))")
         XCTAssertNotNil(labor.gesichtRahmen(person), "Gesicht erkannt")
         pruefeWeg(person, .gesichtImSchatten)
     }
 
-    /// Vorschlag am Beispielfoto (Prüfer 25.12.): graugrüne Stirn, heller Saum um Telefon und Arm.
-    func testPersonImSchattenBekommtWarmeHautOhneSaum() {
-        let foto = Bildwerk.beispiel("gegenlicht")
+    /// Vorschlag an der früheren Montage, nur noch im Testpaket (Prüfer 25.12.): graugrüne Stirn, heller Saum um Telefon und Arm.
+    func testPersonImSchattenBekommtWarmeHautOhneSaum() throws {
+        let foto = try XCTUnwrap(CIImage(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "gegenlicht-montage", withExtension: "jpg"))))
         let danach = labor.anwenden(Korrektur(schatten: 1.5), auf: foto)
         let a = labor.raster(foto, kante: 576), n = labor.raster(danach, kante: 576)
         /// Mittlere lineare Farbe eines Quadrats (Bildpunkte von oben links bei 576 × 576).
@@ -182,6 +182,31 @@ final class WirkungTests: XCTestCase {
         // Kein Saum: Der helle Himmel ändert sich kaum.
         let himmelVorher = farbe(a, 40, 200, 6), himmel = farbe(n, 40, 200, 6)
         XCTAssertEqual(himmel.g / himmelVorher.g, 1, accuracy: 0.1)
+    }
+
+    /// Dasselbe am heutigen Beispielfoto (Frau vor hellem Fenster): Haut heller im selben Ton, Fenster unverändert.
+    func testPortraetBeispielWirdNatuerlichHeller() {
+        let foto = Bildwerk.beispiel("portraet")
+        let a = labor.raster(foto, kante: 576), n = labor.raster(labor.anwenden(Korrektur(schatten: 1.5), auf: foto), kante: 576)
+        /// Mittleres lineares Rot und Grün eines Quadrats (Bildpunkte von oben links bei 432 × 576).
+        func farbe(_ r: Raster, _ x: Int, _ y: Int) -> (r: Double, g: Double) {
+            var rot = 0.0, gruen = 0.0
+            for yy in (y - 4)...(y + 4) {
+                for xx in (x - 4)...(x + 4) {
+                    let i = (yy * r.breite + xx) * 3
+                    rot += Double(Raster.linear(r.werte[i]))
+                    gruen += Double(Raster.linear(r.werte[i + 1]))
+                }
+            }
+            return (r: rot / 81, g: gruen / 81)
+        }
+        for (name, x, y) in [("Stirn", 170, 120), ("Wange", 150, 200), ("Hals", 180, 360)] {
+            let vorher = farbe(a, x, y), nachher = farbe(n, x, y)
+            XCTAssertGreaterThan(nachher.g, vorher.g * 2.3, name)
+            XCTAssertLessThan(nachher.g, vorher.g * 4, name)
+            XCTAssertEqual(nachher.r / nachher.g, vorher.r / vorher.g, accuracy: 0.35, "\(name) behält ihren Ton")
+        }
+        XCTAssertEqual(farbe(n, 400, 300).g / farbe(a, 400, 300).g, 1, accuracy: 0.1, "das Fenster bleibt")
     }
 
     /// Die Karte liegt richtig herum auf dem Foto: Dunkel oben wird heller, hell unten bleibt.
@@ -326,9 +351,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(BefundRegeln.befunde(aus: m).contains { $0.art == .horizont })
     }
 
-    /// Echte Fotos, von Natur aus schief aufgenommen.
+    /// Strand absichtlich, Brandung von Natur aus schief.
     func testHorizontAmEchtenFoto() throws {
-        for (name, soll) in [("kueste", 2.5), ("brandung", 4.3)] {
+        for (name, soll) in [("strand", 2.5), ("brandung", 4.3), ("brandung-hoch", 4.0)] {
             let foto = Bildwerk.beispiel(name)
             let vorher = try XCTUnwrap(Horizont.suchen(labor.raster(foto)), "\(name): Horizont gefunden")
             XCTAssertEqual(vorher.grad, soll, accuracy: 0.4, name)
@@ -445,7 +470,7 @@ final class WirkungTests: XCTestCase {
 
     /// Testfoto mit Aufnahmezeit, Ort und gedrehter Ausrichtung.
     private func fotoDaten(_ typ: UTType, raum: CFString) throws -> Data {
-        let cg = try XCTUnwrap(labor.context.createCGImage(Bildwerk.beispiel(), from: CGRect(x: 0, y: 0, width: 1200, height: 900),
+        let cg = try XCTUnwrap(labor.context.createCGImage(Bildwerk.beispiel("brandung"), from: CGRect(x: 0, y: 0, width: 1200, height: 900),
                                                            format: .RGBA8, colorSpace: CGColorSpace(name: raum)))
         let puffer = NSMutableData()
         let ziel = try XCTUnwrap(CGImageDestinationCreateWithData(puffer, typ.identifier as CFString, 1, nil))
@@ -634,7 +659,7 @@ final class WirkungTests: XCTestCase {
             labor.raster(CIImage(cgImage: try XCTUnwrap(bild.cgImage)), kante: 480).verkleinert(auf: 48)
         }
         // Bezahlseite und leeres Archiv.
-        XCTAssertEqual(Bildwerk.fertigePaare.count, 5)
+        XCTAssertEqual(Bildwerk.fertigePaare.count, 3)
         for b in Bildwerk.bezahlBeispiele {
             let fertig = try XCTUnwrap(Bildwerk.fertigesPaar(b.name), b.name)
             let gerechnet = try XCTUnwrap(Bildwerk.beispielPaar(b.name, licht: b.licht, kante: 1200), b.name)
@@ -661,7 +686,7 @@ final class WirkungTests: XCTestCase {
 
     /// Die mitgelieferten Beispiele, die absichtlich abgedunkelt gezeigt werden, melden genau das.
     func testAbgedunkelteBeispiele() {
-        for name in ["orangen", "garten", "wiese", "berge"] {
+        for name in ["markt", "wanderung", "kueche", "hund", "strasse"] {
             let bild = Bildwerk.beispiel(name, licht: -2, kante: 1000)
             XCTAssertTrue(arten(bild).contains(.dunkel), name)
             XCTAssertFalse(arten(bild).contains(.horizont), name)

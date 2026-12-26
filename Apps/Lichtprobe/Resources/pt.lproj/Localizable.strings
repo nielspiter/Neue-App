@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Pessoa na sombra";
 "satz.gesichtImSchatten.horizont" = "Pessoa na sombra, horizonte torto";
 "satz.gut" = "Está tudo bem";
+"satz.gut.offen" = "Nenhum defeito encontrado";
 "satz.hell" = "Demasiado clara";
 "satz.hell.horizont" = "Demasiado clara e torta";
 "satz.horizont" = "O horizonte está torto";

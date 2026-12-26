@@ -96,7 +96,7 @@ final class Serie {
         return reihe.map { lage in (lage: lage, zahl: bilder.filter { $0.lage == lage }.count) }.filter { $0.zahl > 0 }
     }
 
-    /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf verschiedene gemeinfreie Fotos, einige absichtlich
+    /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf verschiedene Beispielfotos, einige absichtlich
     /// dunkel oder unscharf gemacht: 3 zum Ansehen, 5 gerichtet, 4 schon gut. Gemessen wird wie bei echten Fotos.
     func beispiele() async {
         guard bilder.isEmpty else { return }
@@ -104,7 +104,7 @@ final class Serie {
         bilder = await Task.detached(priority: .userInitiated) {
             let liste: [(name: String, licht: Double, weich: Double)] = [
                 ("katze", 0, 5), ("hell", 0, 0), ("fruehstueck", 0, 6),
-                ("kueste", 0, 0), ("wiese", -2, 0), ("stadt", -2.2, 0), ("berge", -2, 0), ("strick", -2, 0),
+                ("strand", 0, 0), ("wanderung", -2, 0), ("strasse", -2, 0), ("kueche", -2, 0), ("markt", -2, 0),
                 ("hund", 0, 0), ("kaefer", 0, 0), ("rose", 0, 0), ("see", 0, 0)
             ]
             return liste.compactMap { b in

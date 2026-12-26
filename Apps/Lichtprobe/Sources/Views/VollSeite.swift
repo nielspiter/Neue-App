@@ -73,13 +73,13 @@ struct Tarif: Identifiable {
     }
 }
 
-/// Fünf Fotos nebeneinander, oben vorher, unten nachher. Vorn steht das eigene gerichtete Foto, wenn es eines gibt; der Rest sind Beispiele.
-struct VorherNachherFuenf: View {
+/// Eine kleine Serie: drei Fotos in ganzer Breite ihres Motivs, oben noch dunkel, darunter gerichtet.
+/// Vorn steht das eigene gerichtete Foto, wenn es eines gibt; der Rest sind Beispiele.
+struct SerieVorherNachher: View {
     var eigenes: Bildwerk.Paar?
-    /// So viel höher ist die obere Reihe: Dort liegen Uhr und Schließen-Knopf auf dem Himmel, das Motiv bleibt darunter frei.
+    /// So viel höher ist die obere Reihe: Dort liegen Uhr und Schließen-Knopf, das Motiv bleibt darunter frei.
     private static let mehrOben: CGFloat = 28
-    /// Waagrechter Ausschnitt je Beispiel (0 = links, 1 = rechts), in der Reihenfolge von `Bildwerk.bezahlBeispiele`.
-    private static let lagen: [CGFloat] = [0.5, 0.46, 0.08, 0.38, 0.84]
+    private static let fuge: CGFloat = 2
 
     private var paare: [Bildwerk.Paar] {
         guard let eigenes else { return Bildwerk.fertigePaare }
@@ -88,16 +88,19 @@ struct VorherNachherFuenf: View {
 
     var body: some View {
         GeometryReader { geo in
-            let feld = geo.size.width / 5, unten = (geo.size.height - Self.mehrOben) / 2, oben = unten + Self.mehrOben
+            let zahl = CGFloat(max(1, paare.count)), feld = geo.size.width / zahl
+            let unten = (geo.size.height - Self.mehrOben) / 2, oben = unten + Self.mehrOben
             ZStack(alignment: .topLeading) {
                 Farbe.flaeche
                 ForEach(Array(paare.enumerated()), id: \.offset) { i, paar in
                     // Beide Reihen zeigen denselben Ausschnitt gleich groß; unten fehlt nur das oberste Stück.
-                    stueck(paar.vorher, i, feld, ganz: oben, zeigt: oben).offset(x: CGFloat(i) * feld)
-                    stueck(paar.nachher, i, feld, ganz: oben, zeigt: unten).offset(x: CGFloat(i) * feld, y: oben)
+                    stueck(paar.vorher, feld, ganz: oben, zeigt: oben).offset(x: CGFloat(i) * feld)
+                    stueck(paar.nachher, feld, ganz: oben, zeigt: unten).offset(x: CGFloat(i) * feld, y: oben)
                 }
-                StreifenLinien(ab: 58).fill(Color.white)
-                Rectangle().fill(.white).frame(height: 2).offset(y: oben - 1)
+                ForEach(1..<max(2, paare.count), id: \.self) { i in
+                    Rectangle().fill(Farbe.grund).frame(width: Self.fuge).offset(x: CGFloat(i) * feld - Self.fuge / 2)
+                }
+                Rectangle().fill(Farbe.grund).frame(height: Self.fuge).offset(y: oben - Self.fuge / 2)
                 marke("ergebnis.vorher", feld, oben)
                 marke("ergebnis.nachher", feld, geo.size.height)
             }
@@ -108,25 +111,23 @@ struct VorherNachherFuenf: View {
         .accessibilityLabel(T("vergleich.name"))
     }
 
-    private func stueck(_ bild: UIImage, _ i: Int, _ feld: CGFloat, ganz: CGFloat, zeigt: CGFloat) -> some View {
+    private func stueck(_ bild: UIImage, _ feld: CGFloat, ganz: CGFloat, zeigt: CGFloat) -> some View {
         let r = FotoMass.gefuellt(bild.size, in: CGSize(width: feld + 0.5, height: ganz))
-        let lage = eigenes != nil && i == 0 ? 0.5 : Self.lagen[min(i, 4)]
         return Image(uiImage: bild).resizable()
             .frame(width: r.width, height: r.height)
-            .offset(x: (feld + 0.5 - r.width) * lage, y: r.minY - (ganz - zeigt))
+            .offset(x: r.minX, y: r.minY - (ganz - zeigt))
             .frame(width: feld + 0.5, height: zeigt, alignment: .topLeading)
             .clipped()
     }
 
     private func marke(_ key: String, _ feld: CGFloat, _ unterkante: CGFloat) -> some View {
-        // Beide Marken beginnen an derselben Kante, egal wie lang ihr Wort ist.
-        FotoMarke(text: T(key).lowercased(with: AppSprache.locale), schmal: true)
-            .frame(width: max(0, feld - 10), height: max(0, unterkante - 8), alignment: .bottomLeading)
-            .offset(x: 6)
+        FotoMarke(text: T(key))
+            .frame(width: max(0, feld - 16), height: max(0, unterkante - 10), alignment: .bottomLeading)
+            .offset(x: 10)
     }
 }
 
-/// Sagt unter den Beispielbildern, dass sie absichtlich abgedunkelt sind. `beispiele.hinweis` = ein Foto (Serie), sonst die fünf der Bezahlseite.
+/// Sagt unter den Beispielbildern, dass sie absichtlich abgedunkelt sind. `beispiele.hinweis` = ein Foto (Serie), sonst die drei der Bezahlseite.
 struct BeispielZeile: View {
     var text = "beispiele.hinweis"
 
@@ -139,7 +140,7 @@ struct BeispielZeile: View {
     }
 }
 
-/// Bezahlseite: oben fünf Fotos vorher und nachher, darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
+/// Bezahlseite: oben drei Fotos einer Serie vorher und nachher, darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
 /// Der Knopf nennt die Wahl, darunter stehen Betrag, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct VollSeite: View {
     let eigenes: Bildwerk.Paar?
@@ -170,8 +171,8 @@ struct VollSeite: View {
                     VStack(alignment: .leading, spacing: 0) {
                         // Bei sehr großer Schrift gehört der Platz den Preisen: keine Bilder, der Titel steht neben dem Schließen-Knopf.
                         if !gross {
-                            VorherNachherFuenf(eigenes: eigenes)
-                                .frame(height: ganz * 0.335)
+                            SerieVorherNachher(eigenes: eigenes)
+                                .frame(height: ganz * 0.36)
                                 .overlay(alignment: .top) { if eigenesHell { UhrVerlauf() } }
                                 .background { UnterkanteMesser(unterkante: $unterkante) }
                         }
@@ -186,7 +187,10 @@ struct VollSeite: View {
                 .fuss(unten: allesRollt ? 8 : 0, ende: ende) {
                     VStack(spacing: 0) {
                         kaufKnopf
-                        if !allesRollt { fein.padding(.top, 10) }
+                        if !allesRollt {
+                            kleingedrucktes.padding(.top, 10)
+                            verweise
+                        }
                     }
                 }
                 .ignoresSafeArea(edges: .top)
@@ -223,8 +227,10 @@ struct VollSeite: View {
                 .padding(.trailing, gross ? 52 : 0)
             if !gross { Beitext(T("voll.text")).padding(.top, 6) }
             auswahl.padding(.top, gross ? 4 : 12)
-            if allesRollt { fein.padding(.top, gross ? 8 : 12) }
+            if allesRollt { kleingedrucktes.padding(.top, gross ? 8 : 12) }
             if gross { Beitext(T("voll.text")).padding(.top, 16) }
+            // Zuletzt und mit Abstand: So endet keine dieser Zeilen direkt an der Oberkante des Fußes.
+            if allesRollt { verweise.padding(.top, gross ? 20 : 8) }
         }
     }
 
@@ -271,7 +277,7 @@ struct VollSeite: View {
         }
     }
 
-    private var fein: some View {
+    private var kleingedrucktes: some View {
         VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
             if let gewaehlt {
                 Text(gewaehlt.kleingedrucktes())
@@ -281,22 +287,26 @@ struct VollSeite: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if Tarif.zeigtBeispiele { Text(T("voll.beispiel")).font(.system(size: 11)).foregroundStyle(Farbe.leise).padding(.top, 2) }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
-                    verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
-                    Spacer(minLength: 14)
-                    verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
-                    Spacer(minLength: 14)
-                    verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
-                }
-                VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
-                    verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
-                    verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
-                    verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
-                }
-            }
-            .padding(.horizontal, allesRollt ? 0 : 8)
         }
+        .frame(maxWidth: .infinity, alignment: allesRollt ? .leading : .center)
+    }
+
+    private var verweise: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
+                Spacer(minLength: 14)
+                verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
+                Spacer(minLength: 14)
+                verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
+            }
+            VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
+                verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
+                verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
+                verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
+            }
+        }
+        .padding(.horizontal, allesRollt ? 0 : 8)
         .frame(maxWidth: .infinity, alignment: allesRollt ? .leading : .center)
     }
 

@@ -155,6 +155,7 @@
 "satz.gesichtImSchatten" = "Persona in ombra";
 "satz.gesichtImSchatten.horizont" = "Persona in ombra, orizzonte storto";
 "satz.gut" = "Tutto a posto";
+"satz.gut.offen" = "Nessun difetto trovato";
 "satz.hell" = "Troppo chiara";
 "satz.hell.horizont" = "Troppo chiara e storta";
 "satz.horizont" = "L’orizzonte è storto";

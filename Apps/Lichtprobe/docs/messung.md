@@ -42,7 +42,7 @@ Künstliche Stiche von 20 bis 35 % werden je nach Motiv nur bei etwa 10 bis 22 %
 
 ## Gesicht
 Erst wenn das Gesicht dunkel (bis 7 % linear) und das hellste Viertel der Umgebung hell ist (ab 35 %). An 38 Fotos mit Gesicht aus dem breiten Satz: ein Befund (dunkle Person vor weißem Himmel).
-Aufgehellt wird höchstens um 1½ Stufen, im Hautbereich kommt ein Drittel Stufe Glanz dazu (`Schattenkarte.swift`). Am Beispielfoto steigt das Gesicht von 0,045 auf etwa 0,16 (linear, in Python gerechnet);
+Aufgehellt wird höchstens um 1½ Stufen, im Hautbereich kommt ein Drittel Stufe Glanz dazu (`Schattenkarte.swift`). An der früheren Montage (jetzt `Tests/Vorlagen`) steigt das Gesicht von 0,045 auf etwa 0,16 (linear, in Python gerechnet);
 der Himmel bleibt unverändert, der helle Saum ist weg. Eingestellt an nur einem Foto mit Gesicht, einer Montage; weitere echte Gegenlichtfotos fehlen noch.
 
 ## Schärfe

@@ -17,7 +17,7 @@ struct ProfileScreen: View {
     @State private var restoreMessage: String?
     /// Das zuletzt gerichtete eigene Foto; ohne eines steht das Beispiel da.
     @State private var eigenes: UIImage?
-    private static let beispiel = Bildwerk.fertigesPaar("kueste")?.nachher
+    private static let beispiel = Bildwerk.fertigesPaar("strand")?.nachher
 
     private var neuestes: Abzug? { abzuege.max { $0.datum < $1.datum } }
 
@@ -87,7 +87,7 @@ struct ProfileScreen: View {
 
     /// Fünf Streifen für fünf Gratis-Fotos der Woche: übrige in voller Farbe, verbrauchte blass. Mit Voll ist das ganze Foto da.
     private func streifen(_ offen: Int) -> some View {
-        WochenStreifen(bild: eigenes ?? Self.beispiel, offen: offen, ausschnitt: eigenes == nil ? 0.85 : 0.5)
+        WochenStreifen(bild: eigenes ?? Self.beispiel, offen: offen, ausschnitt: eigenes == nil ? 0.32 : 0.5)
             .frame(height: 112)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
