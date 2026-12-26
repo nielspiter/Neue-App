@@ -27,7 +27,8 @@ struct FiledView: View {
         ScrollView {
             VStack(spacing: 0) {
                 if let doc {
-                    if !isLarge { pile(doc).padding(.top, 20) }
+                    // Genug Abstand, damit der weiche Rand unter der Uhrzeit keine Papierecke ausbleicht.
+                    if !isLarge { pile(doc).padding(.top, 32) }
                     texts(doc).padding(.top, isLarge ? 24 : 20)
                 }
                 if isLarge { buttons.padding(.top, 28) }

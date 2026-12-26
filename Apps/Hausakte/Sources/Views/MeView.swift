@@ -509,22 +509,7 @@ struct HelpPage: View {
                 Button { openURL(support) } label: { MeRow(title: T("me.support")) }
                 MeLine()
             }
-            Button { UserDefaults.standard.set(0, forKey: AppRoot.stageKey) } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    example
-                    MeRow(title: T("me.intro"))
-                }
-            }
-        }
-    }
-
-    /// Die Klammer am Musterpapier der Begrüßung: so sieht eine gelesene Frist aus.
-    @ViewBuilder private var example: some View {
-        if let sample = WelcomeSample.make() {
-            FoundLine(source: SamplePapers.source(.electricity), quote: sample.quote, frame: .line, width: Typo.contentWidth - 48)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 16).padding(.top, 20)
-                .accessibilityHidden(true)
+            Button { UserDefaults.standard.set(0, forKey: AppRoot.stageKey) } label: { MeRow(title: T("me.intro")) }
         }
     }
 

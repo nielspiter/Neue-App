@@ -70,8 +70,9 @@ struct EmergencyView: View {
                     customPicker.padding(.top, 4)
                 }
                 if isLarge {
-                    Hairline().padding(.top, 24)
-                    bottom.padding(.top, 20)
+                    // Knapp, damit der Knopf auch hier ganz über der Tableiste steht.
+                    Hairline().padding(.top, 10)
+                    bottom.padding(.top, 13)
                 }
             }
             .padding(.horizontal, 20).padding(.bottom, 20)
