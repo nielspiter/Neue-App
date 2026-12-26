@@ -82,7 +82,9 @@ struct ProfileScreen: View {
             Toggle(isOn: supplementBinding(.b12)) {
                 Text(T(targets.b12Weekly ? "me.b12.weekly" : "me.b12")).foregroundStyle(Gruen.ink)
             }
-            .tint(Gruen.green)
+            .tint(Gruen.switchOn)
+            // Der Schalter ragte sonst 2 Punkte über den Rand der übrigen Zeilen.
+            .padding(.trailing, 2)
             .padding(.vertical, 6)
             .frame(minHeight: 52)
             Rule()
@@ -361,7 +363,7 @@ private struct SubPage: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background(Gruen.ground.ignoresSafeArea())
-            .toggleStyle(SwitchToggleStyle(tint: Gruen.green))
+            .toggleStyle(SwitchToggleStyle(tint: Gruen.switchOn))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
     }

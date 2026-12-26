@@ -5,7 +5,7 @@ struct PlateField: Equatable, Sendable {
     enum Source: Equatable, Sendable {
         /// Aus einem Foto geschätzt; das Feld zeigt dieses Foto.
         case photo(UUID)
-        /// Ohne Foto eingetragen oder abgehakt; das Feld ist grün.
+        /// Ohne Foto eingetragen oder abgehakt; das Feld zeigt ein Bild der Zutat oder ihren Namen (`FieldMotif`).
         case own
     }
 

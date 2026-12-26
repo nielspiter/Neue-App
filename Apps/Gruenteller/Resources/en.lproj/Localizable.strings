@@ -384,6 +384,10 @@
 "nut.omega3.in" = "omega-3";
 "level.ticked" = "ticked off";
 "plate.hint" = "Double-tap to see what fills this spot and good sources.";
+"field.name.drink" = "Plant drink";
+"field.name.yogurt" = "Soy yogurt";
+"field.name.yeast" = "Yeast flakes";
+"field.name.water" = "Mineral water";
 "plate.legend.own" = "added by you";
 "room.for" = "There’s room for %@.";
 "welcome.title" = "Eat vegan,\nmiss nothing.";

@@ -352,7 +352,8 @@ struct NutrientDetailSheet: View {
                 .buttonStyle(PlateButtonStyle())
             }
         }
-        .presentationDetents([.medium, .large])
+        // Hoch genug für Stand, Erklärung und die erste Quelle mit ihrem Knopf.
+        .presentationDetents([.fraction(0.72), .large])
         .presentationBackground(Gruen.page)
     }
 

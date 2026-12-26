@@ -48,7 +48,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 
 ## Bildschirmfotos
 `screenshots.txt`. `-seedDemo YES` ersetzt die Daten der Testfassung durch die Beispielperson und stellt die Uhr der App auf Donnerstag,
-14. Januar 2027, 19:05 Uhr. `-seedStand` wählt den Stand: `leer`, `morgen` (heute erst eine Mahlzeit), `nachher` (mit Abendessen),
+14. Januar 2027, 19:05 Uhr. `-seedStand` wählt den Stand: `leer`, `morgen` (die erste Mahlzeit dieser Woche), `nachher` (mit Abendessen),
 `frei` (Gratis-Fotos aufgebraucht). Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`.
 
 ## Offene Punkte (Niels)

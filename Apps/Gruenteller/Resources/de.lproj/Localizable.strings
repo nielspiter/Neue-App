@@ -384,6 +384,10 @@
 "nut.omega3.in" = "Omega-3";
 "level.ticked" = "abgehakt";
 "plate.hint" = "Doppeltippen zeigt, was das Feld füllt, und gute Quellen.";
+"field.name.drink" = "Pflanzendrink";
+"field.name.yogurt" = "Sojajoghurt";
+"field.name.yeast" = "Hefeflocken";
+"field.name.water" = "Mineralwasser";
 "plate.legend.own" = "von dir angegeben";
 "room.for" = "Für %@ ist noch Platz.";
 "welcome.title" = "Vegan essen,\nnichts vergessen.";

@@ -149,6 +149,19 @@ struct QuickEntryView: View {
         }
     }
 
+    /// Je Feld die Zutat, die am meisten beiträgt.
+    private var motifs: [Nutrient: FieldMotif] {
+        var out: [Nutrient: FieldMotif] = [:]
+        for nutrient in Nutrient.allCases {
+            if covered.contains(nutrient) {
+                out[nutrient] = .picture(.supplement)
+            } else {
+                out[nutrient] = FieldMotif.top(nutrient, in: picked)
+            }
+        }
+        return out
+    }
+
     @ViewBuilder
     private var mealPlate: some View {
         let insights = self.insights
@@ -160,7 +173,8 @@ struct QuickEntryView: View {
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
         } else {
             let gap = PlateStory.gap(insights.filter { !covered.contains($0.nutrient) })
-            NamedPlate(plate: PlateView(radius: 104, fields: fields, plus: gap.map { [$0] } ?? [], plusRadius: 14, words: words),
+            NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, plus: gap.map { [$0] } ?? [], plusRadius: 14,
+                                             words: words),
                        words: words, nameFont: .subheadline.weight(.semibold))
         }
     }

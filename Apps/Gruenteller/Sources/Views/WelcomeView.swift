@@ -75,8 +75,8 @@ struct WelcomeView: View {
     }
 
     private func plate(_ radius: CGFloat) -> some View {
-        PlateView(radius: radius, fields: SamplePlate.fields, pictures: SamplePlate.pictures, gap: radius > 200 ? 7 : 5, plus: [.iodine],
-                  plusRadius: radius * 0.1, plusAt: 0.54)
+        PlateView(radius: radius, fields: SamplePlate.fields, pictures: SamplePlate.pictures, motifs: SamplePlate.motifs,
+                  gap: radius > 200 ? 7 : 5, plus: [.iodine], plusRadius: radius * 0.1, plusAt: 0.54)
             .overlay {
                 Text(Nutrient.iodine.title)
                     .font(.system(size: radius * 0.084, weight: .semibold))

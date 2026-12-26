@@ -27,6 +27,7 @@ struct PaywallExample {
     let caption: String
     let photo: UIImage?
     let fields: [Nutrient: PlateField]
+    let motifs: [Nutrient: FieldMotif]
     let words: [Nutrient: String]
     let nutrient: Nutrient
     let idea: String
@@ -34,23 +35,26 @@ struct PaywallExample {
 
     @MainActor
     static func make(plates: [Plate], targets: NutrientTargets, freeLeft: Int) -> PaywallExample {
+        let covered = Set(targets.supplements.map(\.covers))
         for plate in plates.sorted(by: { $0.date > $1.date }) where plate.source == "photo" {
             guard let photo = PlatePhotos.image(plate),
                   let swap = plate.swaps.first(where: { $0.nutrientValue != nil }), let nutrient = swap.nutrientValue else { continue }
             return build(caption: T(freeLeft == 0 ? "paywall.plate.lastFree" : "paywall.plate.last", plate.name), id: plate.id, photo: photo,
-                         amounts: plate.amounts, targets: targets, nutrient: nutrient, idea: swap.to, gain: swap.gain)
+                         amounts: plate.amounts, motifs: plate.motifs(covered: covered), targets: targets, nutrient: nutrient, idea: swap.to, gain: swap.gain)
         }
         return build(caption: T("paywall.plate.example"), id: UUID(), photo: PlatePhotos.sample("demo-curry"),
                      amounts: NutrientAmounts(kcal: 720, protein: 24, iron: 6.5, calcium: 160, iodine: 5, b12: 0, omega3: 0.2),
+                     motifs: Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.picture(.supplement)) }),
                      targets: targets, nutrient: .calcium, idea: T("paywall.idea"), gain: T("paywall.idea.gain"))
     }
 
-    private static func build(caption: String, id: UUID, photo: UIImage?, amounts: NutrientAmounts, targets: NutrientTargets,
-                              nutrient: Nutrient, idea: String, gain: String) -> PaywallExample {
+    private static func build(caption: String, id: UUID, photo: UIImage?, amounts: NutrientAmounts,
+                              motifs: [Nutrient: FieldMotif], targets: NutrientTargets, nutrient: Nutrient, idea: String, gain: String) -> PaywallExample {
         let insights = NutrientInsight.make(total: amounts, items: [], portion: 1, extras: [], confidence: "high", targets: targets)
         return PaywallExample(
             caption: caption, photo: photo,
             fields: PlateFill.plate(id, insights: insights, covered: Set(targets.supplements.map(\.covers))),
+            motifs: motifs,
             words: Dictionary(uniqueKeysWithValues: insights.map { ($0.nutrient, $0.levelLabel) }),
             nutrient: nutrient, idea: idea, gain: gain
         )
@@ -129,9 +133,15 @@ struct PlatePaywall: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Gruen.margin)
             .padding(.top, 2)
-            .padding(.bottom, 12)
+            .padding(.bottom, isLarge ? Gruen.tail : 12)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Größte Schrift: Der Kaufknopf bleibt unten stehen, statt unter den Preisen aus dem Bild zu rollen.
+            if isLarge, selected != nil {
+                BottomBar { buyButton }
+            }
+        }
         .background(Gruen.page.ignoresSafeArea())
         .task {
             await core.purchases.loadProducts()
@@ -167,7 +177,7 @@ struct PlatePaywall: View {
         .padding(.top, 4)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+    /// Größte Schrift: Preise und Bedingungen zuerst, das Bild darunter; der Kaufknopf steht fest am unteren Rand.
     @ViewBuilder
     private func largePage(_ example: PaywallExample) -> some View {
         closeButton
@@ -176,7 +186,6 @@ struct PlatePaywall: View {
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 8)
         plans.padding(.top, 6)
-        buyButton.padding(.top, 14)
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
         SmallPrint(example.caption).padding(.top, 24)
@@ -198,7 +207,8 @@ struct PlatePaywall: View {
     }
 
     private func plate(_ example: PaywallExample, radius: CGFloat) -> PlateView {
-        PlateView(radius: radius, fields: example.fields, whole: example.photo, plus: [example.nutrient], plusRadius: 15, plusAt: 0.8, words: example.words)
+        PlateView(radius: radius, fields: example.fields, motifs: example.motifs, whole: example.photo, plus: [example.nutrient],
+                  plusRadius: 15, plusAt: 0.8, words: example.words)
     }
 
     /// Teller links, rechts die Idee; eine Linie verbindet sie mit dem Platz, den sie füllt.
@@ -339,6 +349,8 @@ struct PlatePaywall: View {
                     ProgressView().tint(Gruen.onInk)
                 } else {
                     Text(offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start"))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
                 }
             }
             .buttonStyle(PlateButtonStyle())

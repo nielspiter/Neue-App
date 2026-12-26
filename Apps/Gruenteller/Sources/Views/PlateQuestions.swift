@@ -45,6 +45,27 @@ enum PlateAnswers {
         return fields
     }
 
+    /// Bild oder Name in den Feldern, die eine Antwort füllt.
+    static func motifs(_ answers: OnboardingAnswers, targets: NutrientTargets) -> [Nutrient: FieldMotif] {
+        var out: [Nutrient: FieldMotif] = [:]
+        let habits = answers.list("habits")
+        if habits.contains("iodsalt") { out[.iodine] = .extra(.iodisedSalt) }
+        if habits.contains("linseed") { out[.omega3] = .extra(.linseedOil) }
+        if habits.contains("drink") {
+            out[.calcium] = .extra(.fortifiedDrink)
+            out[.b12] = .extra(.fortifiedDrink)
+        }
+        for supplement in targets.supplements { out[supplement.covers] = .picture(.supplement) }
+        return out
+    }
+
+    /// Nur die Antworten bis zur gezeigten Frage: Der Teller beginnt leer und füllt sich mit jeder Antwort.
+    static func given(_ answers: OnboardingAnswers, upTo index: Int, in questions: [OnboardingQuestion]) -> OnboardingAnswers {
+        var out = OnboardingAnswers()
+        for question in questions.prefix(index + 1) { out[question.id] = answers[question.id] }
+        return out
+    }
+
     /// Neue Auswahl bei „mehrere möglich“: „Nichts davon“ schließt alles andere aus.
     static func toggled(_ option: OnboardingOption, in options: [OnboardingOption], chosen: [String]) -> [String] {
         if option.isExclusive { return chosen == [option.id] ? [] : [option.id] }
@@ -81,7 +102,8 @@ struct PlateQuestions: View {
         let defaults = UserDefaults.standard
         // Nur für Bildschirmfotos: `-shotQuestion 5` beginnt bei der sechsten Frage.
         let shot = defaults.integer(forKey: "shotQuestion")
-        let start = shot > 0 ? shot : defaults.integer(forKey: Self.indexKey)
+        let isShot = defaults.object(forKey: "shotQuestion") != nil
+        let start = isShot ? shot : defaults.integer(forKey: Self.indexKey)
         let last = max(questions.filter { $0.isVisible(saved) }.count - 1, 0)
         _answers = State(initialValue: saved)
         _index = State(initialValue: min(max(start, 0), last))
@@ -185,11 +207,13 @@ struct PlateQuestions: View {
 
     @ViewBuilder
     private func plate(_ question: OnboardingQuestion) -> some View {
+        let answers = PlateAnswers.given(self.answers, upTo: index, in: visible)
         let targets = NutrientTargets.make(from: answers, now: AppClock.now)
         let fields = PlateAnswers.fields(answers, targets: targets)
         let known = PlateAnswers.known(answers)
         let numbers = known.filter { (fields[$0]?.level ?? 0) == 0 }
-        let view = PlateView(radius: isLarge ? 74 : 88, fields: fields, gap: 4, outlined: PlateAnswers.focus(question.id),
+        let view = PlateView(radius: isLarge ? 74 : 88, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
+                             outlined: PlateAnswers.focus(question.id),
                              words: words(fields, known: known, targets: targets))
         Group {
             if isLarge {

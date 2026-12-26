@@ -64,7 +64,7 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(fields[.protein]?.source, .photo(now.id))
     }
 
-    /// Jod und B12 sieht kein Foto; angetippte Ergänzungen sind immer als eigene Angabe grün.
+    /// Jod und B12 sieht kein Foto; angetippte Ergänzungen sind immer eine eigene Angabe.
     func testSinglePlateMarksWhatYouAddedYourself() {
         let id = UUID()
         let base = NutrientAmounts(kcal: 650, protein: 22, iron: 5.8, calcium: 190, iodine: 4, b12: 0, omega3: 0.3)
@@ -172,6 +172,40 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(fields[.calcium]?.level, 1)
         XCTAssertEqual(fields[.omega3]?.level, 0)
         XCTAssertEqual(fields[.iron]?.level, 0)
+    }
+
+    /// Der Teller beginnt leer, auch wenn spätere Antworten schon gespeichert sind.
+    func testQuestionPlateOnlyShowsAnswersSoFar() {
+        var answers = OnboardingAnswers()
+        answers["sex"] = "female"
+        answers["weight"] = "62"
+        answers["supplements"] = "b12"
+        let questions = AppRecipe.questions.filter { $0.isVisible(answers) }
+        XCTAssertTrue(PlateAnswers.known(PlateAnswers.given(OnboardingAnswers(), upTo: 0, in: questions)).isEmpty)
+        let weight = questions.firstIndex { $0.id == "weight" } ?? 0
+        let known = PlateAnswers.known(PlateAnswers.given(answers, upTo: weight, in: questions))
+        XCTAssertTrue(known.contains(.protein))
+        XCTAssertFalse(known.contains(.b12))
+        let all = PlateAnswers.given(answers, upTo: questions.count, in: questions)
+        XCTAssertTrue(PlateAnswers.known(all).contains(.b12))
+    }
+
+    /// Ohne Foto zeigt das Feld die Zutat mit dem größten Beitrag; passt kein Bild, steht ihr Name da.
+    func testFieldsWithoutPhotoShowTheMatchingIngredient() {
+        let picks = QuickFoods.match("Haferbrei mit Walnüssen und Leinsamen").map { ($0, 1.0) }
+        XCTAssertEqual(FieldMotif.top(.iron, in: picks), .picture(.grains))
+        XCTAssertEqual(FieldMotif.top(.omega3, in: picks), .picture(.omega))
+        XCTAssertNil(FieldMotif.top(.b12, in: picks))
+        XCTAssertEqual(FieldMotif.meal(.protein, name: "Tofu", plants: [], amount: 18, fromTable: true), .name(T("quick.tofu")))
+        XCTAssertEqual(FieldMotif.meal(.iodine, name: "Linsen", plants: [], amount: 32, fromTable: true), .picture(.salt))
+        XCTAssertNil(FieldMotif.meal(.iodine, name: "Linsen", plants: [], amount: 16, fromTable: false))
+    }
+
+    @MainActor
+    func testIngredientPicturesAreInTheApp() {
+        for picture in [IngredientPicture.supplement, .salt, .omega, .legumes, .vegetables, .grains] {
+            XCTAssertNotNil(PlatePhotos.ingredient(picture), picture.rawValue)
+        }
     }
 
     func testNoneOfTheseExcludesTheOthers() {

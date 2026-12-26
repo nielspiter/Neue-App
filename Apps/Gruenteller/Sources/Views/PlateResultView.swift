@@ -131,9 +131,22 @@ struct PlateResultView: View {
         })
     }
 
+    /// Was der Nutzer angegeben hat, als Bild: die abgehakte Ergänzung oder das Angetippte.
+    private var motifs: [Nutrient: FieldMotif] {
+        var out: [Nutrient: FieldMotif] = [:]
+        for nutrient in Nutrient.allCases {
+            if covered.contains(nutrient) {
+                out[nutrient] = .picture(.supplement)
+            } else {
+                out[nutrient] = FieldMotif.top(nutrient, in: extras)
+            }
+        }
+        return out
+    }
+
     @ViewBuilder
     private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
-        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, whole: round, plus: gap.map { [$0] } ?? [], cut: cut, words: words)
+        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, motifs: motifs, whole: round, plus: gap.map { [$0] } ?? [], cut: cut, words: words)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 24)
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
@@ -149,7 +162,8 @@ struct PlateResultView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
+        // Bei großer Schrift ist der Hinweis mehrzeilig; der Knopf bleibt trotzdem oben.
+        HStack(alignment: isLarge ? .top : .center, spacing: 12) {
             closeButton
             Spacer(minLength: 8)
             Text(status)
@@ -467,7 +481,8 @@ struct PlateDetailView: View {
         let photo = PlatePhotos.image(plate)
         let fields = PlateFill.plate(plate.id, insights: insights, hasPhoto: photo != nil)
         let words = Dictionary(uniqueKeysWithValues: insights.map { ($0.nutrient, $0.levelLabel) })
-        let view = PlateView(radius: typeSize.isAccessibilitySize ? 110 : 130, fields: fields, whole: photo, words: words)
+        let view = PlateView(radius: typeSize.isAccessibilitySize ? 110 : 130, fields: fields, motifs: plate.motifs(),
+                             whole: photo, words: words)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(plate.name)

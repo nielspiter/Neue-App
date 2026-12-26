@@ -7,7 +7,7 @@ import PhotoCore
 ///
 /// `-seedStand` wählt den Stand derselben Beispielperson:
 /// ohne Angabe = Donnerstag vor dem Abendessen, `nachher` = mit der Falafel-Bowl, `frei` = Dienstag mit drei Gratis-Fotos,
-/// `leer` = noch nichts eingetragen, `morgen` = heute erst eine Mahlzeit.
+/// `leer` = noch nichts eingetragen, `morgen` = die erste Mahlzeit dieser Woche.
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
@@ -27,12 +27,13 @@ enum ScreenshotSupport {
         ])
     }
 
-    /// Eine Frage mitten im Fragebogen (`-shotQuestion 5 -seedDemo YES`) zeigt die Antworten der Beispielperson.
+    /// Eine Frage mitten im Fragebogen (`-shotQuestion 5 -seedDemo YES`) zeigt die Antworten der Beispielperson,
+    /// ohne `-seedDemo` beginnt er leer, auch wenn ein früherer Start Antworten gespeichert hat.
     nonisolated static func seedAnswersIfRequested() {
         #if DEBUG
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"), defaults.object(forKey: "shotQuestion") != nil else { return }
-        OnboardingStore.save(demoAnswers)
+        guard defaults.object(forKey: "shotQuestion") != nil else { return }
+        OnboardingStore.save(defaults.bool(forKey: "seedDemo") ? demoAnswers : OnboardingAnswers())
         #endif
     }
 
@@ -61,8 +62,10 @@ enum ScreenshotSupport {
         if stand == "frei" {
             seedWeek([["curry", "tofu"], ["curry"]], back: 0, context: context)
         } else {
-            let evening = stand == "nachher" ? ["brei", "tofu", "bowl"] : stand == "morgen" ? ["brei"] : ["brei", "tofu"]
-            seedWeek([["brei", "linsen", "tofu"], ["brei", "nudeln", "gruenkohl"], ["brei", "tempeh", "curry"], evening], back: 0, context: context)
+            let today = stand == "nachher" ? ["brei", "tofu", "bowl"] : ["brei", "tofu"]
+            let full = [["brei", "linsen", "tofu"], ["brei", "nudeln", "gruenkohl"], ["brei", "tempeh", "curry"], today]
+            // Tage ohne Mahlzeit bleiben ganz leer, auch ohne B12.
+            seedWeek(stand == "morgen" ? [[], [], [], ["brei"]] : full, back: 0, context: context)
             // Frühere Wochen: Jod bleibt jedes Mal leer, das Übrige wird besser.
             seedWeek([["tofu", "nudeln", "nuss"], ["tofu", "brot"], ["curry", "tofu"]], back: 3, context: context)
             seedWeek([["curry", "linsen", "nuss"], ["bowl", "nudeln"], ["tempeh", "bowl", "nuss"]], back: 2, context: context)
@@ -85,7 +88,7 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         guard let anchor = calendar.date(byAdding: .weekOfYear, value: -back, to: AppClock.now),
               let monday = calendar.dateInterval(of: .weekOfYear, for: anchor)?.start else { return }
-        for (offset, menu) in days.enumerated() {
+        for (offset, menu) in days.enumerated() where !menu.isEmpty {
             guard let day = calendar.date(byAdding: .day, value: offset, to: monday) else { continue }
             for (index, key) in menu.enumerated() {
                 guard let dish = Self.dish(for: key) else { continue }

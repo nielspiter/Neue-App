@@ -33,6 +33,17 @@ enum PlatePhotos {
     static func sample(_ name: String) -> UIImage? {
         Bundle.main.path(forResource: name, ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
     }
+
+    private static var ingredients: [IngredientPicture: UIImage] = [:]
+
+    /// Freigestelltes Zutatenbild, einmal geladen.
+    static func ingredient(_ picture: IngredientPicture) -> UIImage? {
+        if let known = ingredients[picture] { return known }
+        guard let path = Bundle.main.path(forResource: picture.rawValue, ofType: "png"),
+              let image = UIImage(contentsOfFile: path) else { return nil }
+        ingredients[picture] = image
+        return image
+    }
 }
 
 enum PlateCrop {
@@ -56,20 +67,33 @@ struct WeekPlate {
     let week: WeekStatus
     let fields: [Nutrient: PlateField]
     let pictures: [Nutrient: UIImage]
+    let motifs: [Nutrient: FieldMotif]
 
     init(plates: [Plate], logs: [SupplementLog], targets: NutrientTargets, weekOf day: Date = AppClock.now) {
         let week = WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets, weekOf: day)
         let end = Calendar.current.date(byAdding: .day, value: 7, to: week.weekStart) ?? week.weekStart
+        let meals = plates.meals
         let covered = Set(logs.filter { $0.date >= week.weekStart && $0.date < end }.compactMap { $0.supplement?.covers })
-        let fields = PlateFill.week(week, meals: plates.meals, covered: covered)
+        let fields = PlateFill.week(week, meals: meals, covered: covered)
         var pictures: [Nutrient: UIImage] = [:]
         for (nutrient, field) in fields {
             guard case .photo(let id) = field.source, let plate = plates.first(where: { $0.id == id }) else { continue }
             pictures[nutrient] = PlatePhotos.image(plate)
         }
+        var motifs: [Nutrient: FieldMotif] = [:]
+        for (nutrient, field) in fields where field.level > 0 && field.source == .own {
+            if covered.contains(nutrient) {
+                motifs[nutrient] = .picture(.supplement)
+                continue
+            }
+            guard let share = PlateFill.share(of: nutrient, field: field, week: week, meals: meals),
+                  let plate = plates.first(where: { $0.id == share.meal.id }) else { continue }
+            motifs[nutrient] = plate.motif(nutrient)
+        }
         self.week = week
         self.fields = fields
         self.pictures = pictures
+        self.motifs = motifs
     }
 
     var levels: [Nutrient: Int] { fields.mapValues(\.level) }
@@ -104,8 +128,8 @@ struct WeekPlate {
 
     func view(radius: CGFloat, gap: CGFloat = 5, plus: Set<Nutrient> = [], plusRadius: CGFloat = 17, plusAt: CGFloat = 0.6,
               marked: Nutrient? = nil, onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
-        PlateView(radius: radius, fields: fields, pictures: pictures, gap: gap, plus: plus, plusRadius: plusRadius, plusAt: plusAt,
-                  marked: marked, words: words, onTap: onTap)
+        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, gap: gap, plus: plus, plusRadius: plusRadius,
+                  plusAt: plusAt, marked: marked, words: words, onTap: onTap)
     }
 
     /// Welche Nährstoffe heute durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
@@ -189,7 +213,7 @@ enum WeekLabel {
     }
 }
 
-/// Rundes Vorschaubild eines Tellers; ohne Foto ein grüner Kreis mit Haken (selbst eingetragen).
+/// Rundes Vorschaubild eines Tellers; ohne Foto die Zutat, sonst ein Besteck-Zeichen.
 struct PlateThumb: View {
     let plate: Plate
     var size: CGFloat = 44
@@ -199,14 +223,21 @@ struct PlateThumb: View {
             if let image = PlatePhotos.image(plate) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Gruen.field.overlay {
-                    Image(systemName: "checkmark").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(Gruen.onField)
-                }
+                Gruen.tray.overlay { withoutPhoto }
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var withoutPhoto: some View {
+        if let picture = plate.thumbPicture, let image = PlatePhotos.ingredient(picture) {
+            Image(uiImage: image).resizable().scaledToFit().padding(picture.isSingle ? size * 0.14 : 0)
+        } else {
+            Image(systemName: "fork.knife").font(.system(size: size * 0.36, weight: .medium)).foregroundStyle(Gruen.ink)
+        }
     }
 }
 

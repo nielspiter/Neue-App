@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Farben der App. Grün füllt Felder ohne Foto und Haken und ist nie Schrift oder Knopf; alles andere ist Tinte und Porzellan.
+/// Farben der App. Grün heißt nur „erledigt“ (der Haken in Listen); alles andere ist Tinte und Porzellan.
 enum Gruen {
     static let page = pair(0xFFFFFF, 0x0E0F13)
     static let ink = pair(0x14161B, 0xF3F4F7)
@@ -10,12 +10,13 @@ enum Gruen {
     static let line = pair(0xE8EAEE, 0x262932)
     static let soft = pair(0xF3F4F7, 0x1B1D24)
     static let quiet = pair(0xA6ABB6, 0x646A78)
-    /// Haken in Listen und Schalter.
+    /// Haken in Listen, sonst nichts.
     static let green = pair(0x74B72B, 0x7FC833)
     static let onGreen = pair(0x14161B, 0x14161B)
-    /// Grünes Feld auf dem Teller und der Haken darin.
-    static let field = pair(0xBFE08F, 0x5C9A20)
-    static let onField = pair(0x2C5209, 0xFFFFFF)
+    /// Eingeschalteter Schalter; im Dunkeln grau, damit der weiße Knopf sichtbar bleibt.
+    static let switchOn = pair(0x14161B, 0x8A91A0)
+    /// Neutraler Grund eines Felds ohne Foto: heller als ein leeres Feld, auch im Dunkeln.
+    static let tray = pair(0xEEF1F5, 0x5A6170)
     /// Porzellan: Rand, Spiegel, Umriss, leeres Feld.
     static let rimLight = pair(0xFFFFFF, 0x33363F)
     static let rimShade = pair(0xEDEFF3, 0x22242B)

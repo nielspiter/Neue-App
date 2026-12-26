@@ -65,6 +65,8 @@ struct PlateView: View {
     var fields: [Nutrient: PlateField] = PlateField.allEmpty
     /// Foto je Feld (Wochenteller).
     var pictures: [Nutrient: UIImage] = [:]
+    /// Bild oder Name je Feld ohne Foto.
+    var motifs: [Nutrient: FieldMotif] = [:]
     /// Ein Foto über alle Felder (Ergebnis).
     var whole: UIImage?
     var gap: CGFloat = 5
@@ -193,8 +195,8 @@ struct PlateView: View {
         }
         if state.level > 0 {
             if isOwn {
-                PlateWedge(index: index, reach: target, gap: gap)
-                    .fill(Gruen.field)
+                FieldMotifView(motif: motifs[nutrient], index: index, radius: well, reach: target, gap: gap,
+                               showsNames: radius >= 80 && !plus.contains(nutrient))
                     .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {
@@ -250,8 +252,10 @@ enum SamplePlate {
         return out
     }()
 
+    static let motifs: [Nutrient: FieldMotif] = [.b12: .picture(.supplement)]
+
     static func pale(radius: CGFloat, words: [Nutrient: String] = [:], onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
-        PlateView(radius: radius, fields: fields, pictures: pictures, isExample: true, words: words, onTap: onTap)
+        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, isExample: true, words: words, onTap: onTap)
     }
 }
 
@@ -373,12 +377,16 @@ struct TargetPlate: View {
     /// Was eine Ergänzung deckt: Das Feld ist voll statt mit Zahl.
     var covered: Set<Nutrient> = []
 
+    private var motifs: [Nutrient: FieldMotif] {
+        Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.picture(.supplement)) })
+    }
+
     private var fields: [Nutrient: PlateField] {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, covered.contains($0) ? PlateField(level: 2, source: .own) : .empty) })
     }
 
     var body: some View {
-        NamedPlate(plate: PlateView(radius: radius, fields: fields, words: values))
+        NamedPlate(plate: PlateView(radius: radius, fields: fields, motifs: motifs, words: values))
             .overlay(alignment: .top) {
                 TargetNumbers(targets: targets, visible: visible, radius: radius).padding(.top, 26)
             }
