@@ -102,7 +102,6 @@
 "decide.all.sub" = "Was verkauft, gespendet oder entsorgt wird, steht unter „Räume“, bis du es abhakst.";
 "item.undo" = "Wieder offen";
 "item.unsure" = "nicht sicher erkannt";
-"item.hint" = "Vorschlag: %@";
 "item.worth" = "Könnte etwas wert sein. Sieh es dir genauer an, bevor du es weggibst.";
 "item.suggested" = "Vorschlag";
 

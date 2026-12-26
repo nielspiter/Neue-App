@@ -76,49 +76,53 @@
    "suggestion": "trash",
    "reason": "leere Batterien gehören in die Sammelbox",
    "worth_a_look": false,
-   "left": 37.7,
-   "top": 64.8,
-   "width": 17,
-   "height": 17.8
+   "left": 37.9,
+   "top": 65.9,
+   "width": 16.1,
+   "height": 17.2,
+   "cutout": "ding-batterien"
   },
   {
-   "name": "Gummibänder",
+   "name": "Schraubenzieher",
    "zone": "Mitte",
    "sure": true,
-   "question": "Wann hast du zuletzt eins gebraucht?",
-   "suggestion": "trash",
-   "reason": "sie liegen lose zwischen dem Besteck",
+   "question": "Hast du noch einen anderen?",
+   "suggestion": "donate",
+   "reason": "in der Küche brauchst du ihn selten",
    "worth_a_look": false,
-   "left": 54.7,
-   "top": 51.2,
-   "width": 16.9,
-   "height": 11.2
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
   },
   {
    "name": "Klebeband",
    "zone": "Mitte",
    "sure": true,
-   "question": "Brauchst du beide Rollen?",
-   "suggestion": "donate",
-   "reason": "es liegen zwei Rollen in der Schublade",
+   "question": "Wo suchst du es zuerst?",
+   "suggestion": "keep",
+   "reason": "es bekommt einen Platz beim Werkzeug",
    "worth_a_look": false,
-   "left": 47.4,
-   "top": 57.9,
-   "width": 13.2,
-   "height": 11
+   "left": 48.0,
+   "top": 58.0,
+   "width": 11.4,
+   "height": 10.7,
+   "cutout": "ding-klebeband"
   },
   {
    "name": "Kugelschreiber",
    "zone": "Vorn",
    "sure": true,
    "question": "Schreiben sie noch?",
-   "suggestion": "donate",
-   "reason": "in der Küche brauchst du höchstens einen",
+   "suggestion": "trash",
+   "reason": "eingetrocknete Stifte brauchst du nicht",
    "worth_a_look": false,
-   "left": 22.4,
-   "top": 66.4,
+   "left": 22.9,
+   "top": 67.0,
    "width": 22.6,
-   "height": 26.6
+   "height": 25.4,
+   "cutout": "ding-stifte"
   },
   {
    "name": "Schlüssel",
@@ -128,14 +132,15 @@
    "suggestion": "keep",
    "reason": "sie bekommen einen festen Haken",
    "worth_a_look": false,
-   "left": 71.6,
-   "top": 52,
-   "width": 12.9,
-   "height": 12
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": "ding-schluessel"
   }
  ],
  "changes": [
-  "In der Schublade liegt nur noch Küchenzeug.",
+  "Batterien, Stifte und Klebeband sind draußen.",
   "Jedes Teil hat sein Fach."
  ],
  "storage_tip": "",

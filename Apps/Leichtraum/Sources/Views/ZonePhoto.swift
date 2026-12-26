@@ -9,16 +9,21 @@ enum PhotoStore {
         return cache
     }()
 
-    static func image(_ data: Data?) -> UIImage? {
-        guard let data, !data.isEmpty else { return nil }
+    /// Kennung eines Fotos, ohne es ganz zu lesen.
+    static func key(_ data: Data) -> String {
         var hasher = Hasher()
         hasher.combine(data.count)
         hasher.combine(Data(data.suffix(64)))
         hasher.combine(Data(data.dropFirst(data.count / 2).prefix(64)))
-        let key = String(hasher.finalize()) as NSString
-        if let known = cache.object(forKey: key) { return known }
+        return String(hasher.finalize())
+    }
+
+    static func image(_ data: Data?) -> UIImage? {
+        guard let data, !data.isEmpty else { return nil }
+        let known = key(data) as NSString
+        if let ready = cache.object(forKey: known) { return ready }
         guard let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return nil }
-        cache.setObject(image, forKey: key)
+        cache.setObject(image, forKey: known)
         return image
     }
 }
@@ -86,17 +91,20 @@ struct Veil: View {
     }
 }
 
-/// Kleiner Ausschnitt mit einem Ding, damit man es wiedererkennt. Ohne Foto das Zeichen des Raums.
+/// Ein Ding für Listen: entlang seiner Kontur freigestellt, sonst ein Ausschnitt des Fotos. Ohne Foto das Zeichen des Raums.
 struct ItemThumb: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage?
     let box: PhotoBox?
     let kind: String
     let side: CGFloat
+    var cutout: UIImage?
 
     var body: some View {
         Group {
-            if let image {
+            if let cutout {
+                Image(uiImage: cutout).resizable().scaledToFit().frame(width: side, height: side)
+            } else if let image {
                 let crop = ThumbCrop(photo: image.size, box: box, side: side)
                 Image(uiImage: image)
                     .resizable()
@@ -116,17 +124,26 @@ struct ItemThumb: View {
         .accessibilityHidden(true)
     }
 
-    /// Ding aus einem Raum: seine Lage im Vorher-Foto, sonst die seiner Zone.
-    init(item: PlanItem, in space: Space, side: CGFloat = 56) {
-        self.init(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
-                  kind: space.kind, side: side)
-    }
-
-    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56) {
+    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56, cutout: UIImage? = nil) {
         self.image = image
         self.box = box
         self.kind = kind
         self.side = side
+        self.cutout = cutout
+    }
+}
+
+/// Bild eines Dings aus einem Raum: freigestellt, sonst seine Lage im Vorher-Foto, sonst die seiner Zone.
+struct ItemPicture: View {
+    let item: PlanItem
+    let space: Space
+    let side: CGFloat
+
+    var body: some View {
+        WithCutout(item: item, space: space) { cutout in
+            ItemThumb(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
+                      kind: space.kind, side: side, cutout: cutout?.image)
+        }
     }
 }
 
@@ -146,6 +163,8 @@ struct ZonePhoto: View {
     var numbers: [String] = []
     var labelInset: CGFloat = Style.gutter
     var shelfHeight: CGFloat = 60
+    /// Nahaufnahmen je Zone: Ist nur noch eine Zone offen, zeigt das Foto sie groß.
+    var closeUps: [String: PhotoBox] = [:]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
@@ -199,11 +218,20 @@ struct ZonePhoto: View {
                 shelf(zone)
             }
         } else {
-            PhotoSlice(image: image, top: top, height: height)
+            openBand(image, zone, top, height)
                 .opacity(fading.contains(zone) ? 0 : 1)
                 .background(Style.soft)
-                .overlay(alignment: .topTrailing) { sign(zone).padding(12) }
+                .overlay(alignment: .topLeading) { sign(zone).padding(12) }
                 .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private func openBand(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double) -> some View {
+        if let near = closeUps[zone], zones.filter({ !gone.contains($0.name) }).count == 1 {
+            FocusPhoto(image: image, box: near, height: typeSize.isAccessibilitySize ? 200 : 310)
+        } else {
+            PhotoSlice(image: image, top: top, height: height)
         }
     }
 
@@ -317,12 +345,13 @@ struct PhotoTag: View {
     }
 }
 
-/// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, damit klar ist, was gemeint ist.
+/// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, mit Freisteller genau entlang der Kontur.
 struct FocusPhoto: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let box: PhotoBox?
     var highlights = false
+    var cutout: Cutout?
     let height: CGFloat
 
     var body: some View {
@@ -339,7 +368,14 @@ struct FocusPhoto: View {
                             .frame(width: crop.size.width, height: crop.size.height)
                             .offset(x: crop.offset.x, y: crop.offset.y)
                             .photoTone(scheme)
-                        if highlights, box != nil {
+                        if highlights, let cutout {
+                            let place = crop.rect(of: cutout.box)
+                            Rectangle().fill(Style.page.opacity(0.84)).frame(width: geo.size.width, height: geo.size.height)
+                            Image(uiImage: cutout.image)
+                                .resizable()
+                                .frame(width: place.width, height: place.height)
+                                .offset(x: place.minX, y: place.minY)
+                        } else if highlights, box != nil {
                             Veil(hole: crop.rect(of: area)).frame(width: geo.size.width, height: geo.size.height)
                         }
                     }

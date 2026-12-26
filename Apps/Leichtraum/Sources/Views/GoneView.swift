@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Losgelassen“: die Dinge mit Bild und Namen, je Ziel ein Fach, darunter Verlauf und Abzeichen.
+/// „Losgelassen“: die Dinge mit Bild und Namen, je Ziel eine Reihe, darunter Verlauf und Abzeichen.
 struct GoneView: View {
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Space.createdAt, order: .reverse) private var spaces: [Space]
     @Query(sort: \FocusSession.date) private var sessions: [FocusSession]
     let onScan: () -> Void
@@ -86,7 +87,14 @@ struct GoneView: View {
         if !things.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 SectionTitle(target.gone.prefix(1).uppercased() + target.gone.dropFirst())
-                ForEach(things) { thing in GoneRow(item: thing.item, space: thing.space) }
+                if typeSize.isAccessibilitySize {
+                    ForEach(things) { thing in GoneName(name: thing.item.name) }
+                } else {
+                    let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        ForEach(things) { thing in GoneTile(item: thing.item, space: thing.space) }
+                    }
+                }
             }
             .padding(.top, 24)
         }
@@ -106,21 +114,33 @@ struct GoneView: View {
     }
 }
 
-/// Bild des Dings und sein Name; bei sehr großer Schrift nur der Name.
-private struct GoneRow: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 26
+/// Das Ding frei auf der Seite, darunter sein Name.
+private struct GoneTile: View {
     let item: PlanItem
     let space: Space
 
     var body: some View {
-        HStack(spacing: 14) {
-            if !typeSize.isAccessibilitySize { ItemThumb(item: item, in: space) }
-            Text(item.name).font(.system(size: min(size, 44))).tracking(-0.5).foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: 8) {
+            ItemPicture(item: item, space: space, side: 96)
+            Text(item.name).font(.subheadline).foregroundStyle(Style.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Bei sehr großer Schrift nur der Name.
+private struct GoneName: View {
+    @ScaledMetric(relativeTo: .title) private var size: CGFloat = 26
+    let name: String
+
+    var body: some View {
+        Text(name).font(.system(size: min(size, 44))).tracking(-0.5).foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

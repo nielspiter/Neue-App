@@ -102,7 +102,6 @@
 "decide.all.sub" = "Whatever you sell, donate or throw away stays listed under “Spaces” until you tick it off.";
 "item.undo" = "Mark as open";
 "item.unsure" = "not sure what this is";
-"item.hint" = "Suggestion: %@";
 "item.worth" = "Could be worth something. Take a closer look before you give it away.";
 "item.suggested" = "Suggestion";
 

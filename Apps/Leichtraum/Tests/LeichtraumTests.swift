@@ -67,10 +67,10 @@ final class LeichtraumTests: XCTestCase {
     func testStackedZonesBecomeBandsWithoutGaps() throws {
         let layout = ZoneLayout.of(try load("DemoPlan").zones)
         guard case .bands(let bands) = layout else { return XCTFail("keine Streifen") }
-        XCTAssertEqual(bands.map(\.zone), ["Regal oben", "Stuhl und Regal", "Boden"])
+        XCTAssertEqual(bands.map(\.zone), ["Regal", "Stuhl", "Boden"])
         XCTAssertEqual(bands.map(\.height).reduce(0, +), 1, accuracy: 0.0001)
-        XCTAssertEqual(layout.place(of: "Regal oben"), .top)
-        XCTAssertEqual(layout.place(of: "Stuhl und Regal"), .middle)
+        XCTAssertEqual(layout.place(of: "Regal"), .top)
+        XCTAssertEqual(layout.place(of: "Stuhl"), .middle)
         XCTAssertEqual(layout.place(of: "Boden"), .bottom)
         XCTAssertEqual(layout.place(of: "Keller"), .unknown)
     }
@@ -155,6 +155,59 @@ final class LeichtraumTests: XCTestCase {
         for name in ["DemoPlan", "DemoDrawer", "DemoPlan-en", "DemoDrawer-en"] {
             XCTAssertTrue(try load(name).items.allSatisfy { $0.box != nil }, name)
         }
+    }
+
+    /// Jedes Beispielding hat einen Freisteller, der zu seiner Lage passt, und behält ihn beim Speichern.
+    func testDemoItemsHaveACutout() throws {
+        let demos: [(String, Demo.Photo)] = [("DemoPlan", .cornerBefore), ("DemoDrawer", .drawerBefore), ("DemoPlan-en", .cornerBefore), ("DemoDrawer-en", .drawerBefore)]
+        for (name, photo) in demos {
+            let size = try XCTUnwrap(Demo.image(photo)).size
+            for item in try load(name).items {
+                let cutout = try XCTUnwrap(Cutouts.bundled(item), item.name)
+                let wide = cutout.box.width * Double(size.width), tall = cutout.box.height * Double(size.height)
+                let drawn = Double(cutout.image.size.width / cutout.image.size.height)
+                XCTAssertEqual(drawn * tall / wide, 1, accuracy: 0.06, item.name)
+                let saved = try JSONDecoder().decode(PlanItem.self, from: JSONEncoder().encode(item))
+                XCTAssertEqual(saved.cutout, item.cutout)
+            }
+        }
+    }
+
+    // MARK: Freistellen
+
+    /// Raster 10 mal 10 mit einem gefüllten Rechteck.
+    private func grid(_ xs: Range<Int>, _ ys: Range<Int>, label: UInt8 = 1) -> LabelGrid {
+        var values = [UInt8](repeating: 0, count: 100)
+        for y in ys { for x in xs { values[y * 10 + x] = label } }
+        return LabelGrid(width: 10, height: 10, values: values)
+    }
+
+    func testCutoutTakesTheThingInTheMiddle() {
+        let inner = PhotoBox(left: 0.1, top: 0.1, width: 0.8, height: 0.8)
+        XCTAssertEqual(grid(2..<8, 3..<7, label: 2).things(in: inner), [2])
+        XCTAssertEqual(grid(2..<8, 3..<7, label: 2).frame(of: [2]), PhotoBox(left: 0.1, top: 0.2, width: 0.8, height: 0.6))
+    }
+
+    /// Nichts gefunden, zu klein, am Rand abgeschnitten oder nur ein Rechteck: dann bleibt es beim Ausschnitt.
+    func testCutoutFallsBack() {
+        let inner = PhotoBox(left: 0.1, top: 0.1, width: 0.8, height: 0.8)
+        XCTAssertTrue(grid(0..<0, 0..<0).things(in: inner).isEmpty)
+        XCTAssertTrue(grid(4..<5, 4..<5).things(in: inner).isEmpty)
+        XCTAssertTrue(grid(0..<10, 3..<10).things(in: inner).isEmpty)
+        XCTAssertTrue(grid(1..<9, 1..<9).things(in: inner).isEmpty)
+    }
+
+    func testCloseUpFramesWhatIsLeft() {
+        let zone = Zone(name: "A", box: PhotoBox(left: 0, top: 0.3, width: 1, height: 0.4))
+        let items = [PlanItem(name: "1", zone: "A", box: PhotoBox(left: 0.2, top: 0.3, width: 0.1, height: 0.1)),
+                     PlanItem(name: "2", zone: "A", box: PhotoBox(left: 0.4, top: 0.4, width: 0.1, height: 0.1)),
+                     PlanItem(name: "3", zone: "A", decision: .trash, isDone: true, box: PhotoBox(left: 0.9, top: 0.4, width: 0.1, height: 0.1))]
+        let near = Tally.closeUp(zone, items: items)
+        XCTAssertEqual(near?.left ?? 0, 0.2, accuracy: 0.0001)
+        XCTAssertEqual(near?.width ?? 0, 0.3, accuracy: 0.0001)
+        XCTAssertEqual(near?.height ?? 0, 0.4, accuracy: 0.0001)
+        XCTAssertNil(Tally.closeUp(zone, items: []))
+        XCTAssertNil(Tally.closeUp(Zone(name: "A"), items: items))
     }
 
     // MARK: Texte

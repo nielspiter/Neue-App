@@ -76,49 +76,53 @@
    "suggestion": "trash",
    "reason": "empty batteries belong in the collection box",
    "worth_a_look": false,
-   "left": 37.7,
-   "top": 64.8,
-   "width": 17,
-   "height": 17.8
+   "left": 37.9,
+   "top": 65.9,
+   "width": 16.1,
+   "height": 17.2,
+   "cutout": "ding-batterien"
   },
   {
-   "name": "Rubber bands",
+   "name": "Screwdriver",
    "zone": "Middle",
    "sure": true,
-   "question": "When did you last need one?",
-   "suggestion": "trash",
-   "reason": "they lie loose between the utensils",
+   "question": "Do you have another one?",
+   "suggestion": "donate",
+   "reason": "you rarely need it in the kitchen",
    "worth_a_look": false,
-   "left": 54.7,
-   "top": 51.2,
-   "width": 16.9,
-   "height": 11.2
+   "left": 56.4,
+   "top": 60.0,
+   "width": 15.9,
+   "height": 18.9,
+   "cutout": "ding-schraubenzieher"
   },
   {
    "name": "Tape",
    "zone": "Middle",
    "sure": true,
-   "question": "Do you need both rolls?",
-   "suggestion": "donate",
-   "reason": "there are two rolls in the drawer",
+   "question": "Where do you look for it first?",
+   "suggestion": "keep",
+   "reason": "it gets a place with the tools",
    "worth_a_look": false,
-   "left": 47.4,
-   "top": 57.9,
-   "width": 13.2,
-   "height": 11
+   "left": 48.0,
+   "top": 58.0,
+   "width": 11.4,
+   "height": 10.7,
+   "cutout": "ding-klebeband"
   },
   {
    "name": "Ballpoint pens",
    "zone": "Front",
    "sure": true,
    "question": "Do they still write?",
-   "suggestion": "donate",
-   "reason": "you need one in the kitchen at most",
+   "suggestion": "trash",
+   "reason": "you do not need dried-out pens",
    "worth_a_look": false,
-   "left": 22.4,
-   "top": 66.4,
+   "left": 22.9,
+   "top": 67.0,
    "width": 22.6,
-   "height": 26.6
+   "height": 25.4,
+   "cutout": "ding-stifte"
   },
   {
    "name": "Keys",
@@ -128,14 +132,15 @@
    "suggestion": "keep",
    "reason": "they get a fixed hook",
    "worth_a_look": false,
-   "left": 71.6,
-   "top": 52,
-   "width": 12.9,
-   "height": 12
+   "left": 72.4,
+   "top": 51.3,
+   "width": 10.0,
+   "height": 13.1,
+   "cutout": "ding-schluessel"
   }
  ],
  "changes": [
-  "Only kitchen things are left in the drawer.",
+  "Batteries, pens and tape are out.",
   "Every item has its place."
  ],
  "storage_tip": "",

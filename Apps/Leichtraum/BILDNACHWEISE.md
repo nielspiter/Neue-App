@@ -9,6 +9,7 @@ ohne Personen, Marken oder lesbare Unterlagen. Lizenzpflichtige Bilder sind nich
 | `Resources/demo-ecke-nachher.jpg` | dieselbe Ecke, aufgeräumt | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | `Resources/demo-schublade-vorher.jpg` | volle Küchenschublade (Bezahlseite, erster Start) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | `Resources/demo-schublade-nachher.jpg` | dieselbe Schublade, aufgeräumt (Bezahlseite) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| `Resources/ding-*.png` (13) | Dinge aus den beiden Vorher-Bildern, freigestellt | Ausschnitte der Beispielbilder oben, mit KI erzeugt (OpenAI), Dezember 2026 |
 | `Resources/Assets.xcassets/AppIcon` | drei Streifen auf Gelb | selbst gezeichnet (`icon_motif.py`) |
 
 Beispielbilder tragen in der App das Wort „Beispiel“. Die Lage der Zonen und Dinge darauf steht in `Resources/DemoPlan.json`,

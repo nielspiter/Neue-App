@@ -26,6 +26,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
   „Das bleibt“ merkt sich die App für die nächsten Fotos. Kein Geldbetrag, höchstens „könnte etwas wert sein“.
 - Ehrlich: „nicht sicher erkannt“ je Ding, Hinweis, wenn geschlossene Schränke nicht zu sehen sind; schlechte Fotos werden mit Tipp abgelehnt und zählen nicht.
 - Blöcke mit Uhr, Schritten zum Abhaken und Erinnerung; ist die Zeit um, fragt die App, ob die Aufgabe geschafft ist; Serie mit erlaubtem Pausentag, nie beschämend.
+- Dinge erscheinen freigestellt. Das rechnet das iPhone selbst (Vision), dafür wird nichts übertragen; ohne saubere Kontur bleibt der Fotoausschnitt.
 - Vorher/Nachher mit Schieberegler und den Veränderungen in Worten; Abschluss-Bildschirm je fertigem Raum.
 - Liste der Stapel je Raum und Liste aller losgelassenen Dinge zum Teilen, immer frei.
 

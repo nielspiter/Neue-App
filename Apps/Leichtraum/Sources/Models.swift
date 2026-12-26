@@ -158,6 +158,8 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var isDone: Bool = false
     /// Wo das Ding im Foto liegt (`nil`, wenn unbekannt).
     var box: PhotoBox?
+    /// Nur in den Beispielen: Name des mitgelieferten Freistellers. Er füllt `box` genau aus.
+    var cutout: String?
 
     var id: String { name + "|" + zone }
     /// Entschieden, aber noch nicht weggebracht.
@@ -166,7 +168,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
     var isGone: Bool { isDone && (decision ?? .keep) != .keep }
 
     enum CodingKeys: String, CodingKey {
-        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done"
+        case name, zone, sure, question, suggestion, reason, worthALook = "worth_a_look", decision, isDone = "is_done", cutout
     }
 
     init(name: String, zone: String, sure: Bool = true, question: String = "", suggestion: Decision = .keep,
@@ -188,6 +190,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         worthALook = try c.decodeIfPresent(Bool.self, forKey: .worthALook) ?? false
         decision = try? c.decodeIfPresent(Decision.self, forKey: .decision)
         isDone = try c.decodeIfPresent(Bool.self, forKey: .isDone) ?? false
+        cutout = try c.decodeIfPresent(String.self, forKey: .cutout)
         box = try? PhotoBox(from: decoder)
     }
 
@@ -202,6 +205,7 @@ struct PlanItem: Codable, Equatable, Hashable, Identifiable {
         try c.encode(worthALook, forKey: .worthALook)
         try c.encodeIfPresent(decision, forKey: .decision)
         try c.encode(isDone, forKey: .isDone)
+        try c.encodeIfPresent(cutout, forKey: .cutout)
         try box?.encode(to: encoder)
     }
 }
@@ -365,6 +369,14 @@ enum Tally {
             let own = tasks.filter { $0.zone == name }
             return !own.isEmpty && own.allSatisfy(\.isDone)
         })
+    }
+
+    /// Nahaufnahme einer Zone: so breit wie die Dinge, die dort noch liegen, so hoch wie die Zone.
+    /// `nil`, wenn die Lage fehlt oder die Dinge fast über die ganze Breite verteilt sind.
+    static func closeUp(_ zone: Zone, items: [PlanItem]) -> PhotoBox? {
+        let boxes = items.filter { $0.zone == zone.name && !$0.isGone }.compactMap(\.box)
+        guard let area = zone.box, let left = boxes.map(\.left).min(), let right = boxes.map(\.right).max(), right - left <= 0.7 else { return nil }
+        return PhotoBox(left: left, top: area.top, width: right - left, height: area.height)
     }
 
     /// Zonen in der Reihenfolge ihrer ersten Aufgabe, danach Zonen ohne Aufgabe.

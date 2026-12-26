@@ -24,10 +24,11 @@ struct ItemLine: View {
     }
 }
 
-/// Ein Ding je Seite: Ausschnitt, Frage, vier Stapel. Entscheiden tut der Mensch; danach geht es weiter, Zurücknehmen geht 5 Sekunden lang.
+/// Ein Ding je Seite: im Foto hervorgehoben, Frage, vier Stapel als Flächen. Entscheiden tut der Mensch; danach geht es weiter, Zurücknehmen geht 5 Sekunden lang.
 struct DecisionView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     let space: Space
     let startID: String
@@ -68,20 +69,23 @@ struct DecisionView: View {
     private func page(_ item: PlanItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let image = PhotoStore.image(space.beforePhoto) {
-                FocusPhoto(image: image, box: item.box ?? space.zones.first { $0.name == item.zone }?.box, highlights: item.box != nil, height: 230)
+                WithCutout(item: item, space: space) { cutout in
+                    FocusPhoto(image: image, box: item.box ?? space.zones.first { $0.name == item.zone }?.box, highlights: item.box != nil,
+                               cutout: cutout, height: 240)
+                }
+                .id(item.id)
             }
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(text: item.question.isEmpty ? T("decide.fallback") : item.question).padding(.top, 14)
                 if !item.sure {
                     Text(TimeText.sentence(T("item.unsure"))).font(.subheadline).foregroundStyle(Style.mute).padding(.top, 6)
                 }
-                VStack(spacing: 0) {
-                    ForEach(Decision.allCases) { decision in
-                        if decision != .keep { Hairline() }
-                        row(item, decision)
-                    }
+                if !item.reason.isEmpty {
+                    Text(TimeText.sentence(item.reason)).font(.body).foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
                 }
-                .padding(.top, 12)
+                choices(item).padding(.top, 16)
                 notes(item)
             }
             .padding(.horizontal, Style.gutter)
@@ -89,27 +93,37 @@ struct DecisionView: View {
         .padding(.bottom, 28)
     }
 
-    private func row(_ item: PlanItem, _ decision: Decision) -> some View {
+    /// Zwei mal zwei Flächen, in größter Schrift untereinander.
+    private func choices(_ item: PlanItem) -> some View {
+        let count = typeSize.isAccessibilitySize ? 1 : 2
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: count), spacing: 10) {
+            ForEach(Decision.allCases) { decision in tile(item, decision) }
+        }
+    }
+
+    /// Gelb ist der Vorschlag, solange nichts entschieden ist. Danach trägt die eigene Wahl Rand und Haken.
+    private func tile(_ item: PlanItem, _ decision: Decision) -> some View {
         let isChosen = item.decision == decision
+        let isSuggested = item.suggestion == decision
+        let isYellow = isSuggested && item.decision == nil
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return Button { choose(item, decision) } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(decision.title).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
-                    if item.suggestion == decision {
-                        Text(item.reason.isEmpty ? T("item.suggested") : T("item.hint", item.reason)).font(.subheadline).foregroundStyle(Style.mute)
-                    }
+                    Text(decision.title).font(.body.weight(.semibold))
+                    if isSuggested { Text(T("item.suggested")).font(.subheadline) }
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
-                Image(systemName: isChosen ? "checkmark" : "chevron.right")
-                    .font(isChosen ? .body.weight(.semibold) : .footnote.weight(.semibold))
-                    .foregroundStyle(isChosen ? Style.ink : Style.mute)
-                    .accessibilityHidden(true)
+                if isChosen { Image(systemName: "checkmark").font(.body.weight(.semibold)).accessibilityHidden(true) }
             }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 62)
-            .contentShape(Rectangle())
+            .foregroundStyle(isYellow ? Style.onYellow : Style.ink)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 84)
+            .background(isYellow ? Style.yellow : Style.soft, in: shape)
+            .overlay { if isChosen { shape.strokeBorder(Style.ink, lineWidth: 2) } }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
