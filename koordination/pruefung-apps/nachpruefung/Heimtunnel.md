@@ -680,3 +680,164 @@ Abnahme: Netzname ist in beiden Bildern lesbar.
 **Heimtunnel-D6 · 5-tagebuch** – Die Fahrt 23:56–24:00 ragt als grüner Strich über das Rohrende, der rote Strich über den Rand; das sieht nach Zeichenfehler aus.
 Lösung: Alle Marken innerhalb des Rohrs halten, Mindestbreite 6 pt, letzte Marke endet an der rechten Ellipse. "Ohne Tunnel" als roter Punkt 8 pt #D22F2F in der Rohrmitte.
 Abnahme: Keine Marke überschreitet den Rohrumriss.
+
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 9, 26.12. (zweite)
+**Urteil: BESTANDEN.** Kein schwerer, kein mittlerer Punkt offen. J1, J2, J5 behoben; von J3 und J4 bleibt je ein kleiner Rest. Fünf kleine Punkte (K1 bis K5).
+
+**Stand:** 6a429ab71 (Kopf daa6bfa0d, darüber nur Fotos) gegen cdf93bffe. Pfade ab `Apps/Heimtunnel/`, Ansichten in `Sources/Ansichten/`. Geprüft am Quelltext, an sieben Bildern und mit eigenem Nachbau, kein Gerät.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| J1 Notbremse | behoben: gesperrt ohne Auto-Schutz, eigene Sätze für Pause, Anmeldung, nur Heimnetz | `StartLage.swift:161-172`, `ProfilAnsicht.swift:105`, Bilder 6a, 6c, 6d |
+| J2 Rückkehr | behoben, deckt sich mit dem Ablauf | `profile.killswitch.rests`, `limit.pause.sub`, `limit.portal.sub.brake` |
+| J3 Bescheid | behoben, Rest K1 | `Ausfallmeldung.swift:53-60` |
+| J4 Altes WLAN | behoben bei anderem Router, Rest K4 | `NetzKennung.swift:20-22` |
+| J5 „läuft über …“ | behoben | `TunnelController.swift:590-595` |
+
+## Zustände gegen die iOS-Regeln (eigener Nachbau, 7.168 Lagen)
+| Lage | iOS tut | App sagt | Stimmt |
+|---|---|---|---|
+| Fremdes WLAN, Auto-Schutz an | verbindet; mit Notbremse angehalten | „startet gleich“ oder „Internet angehalten“ | ja |
+| Auto-Schutz aus, von Hand verbunden | hält nach dem Ende nichts an | „Hält das Internet nur mit Auto-Schutz an“ | ja |
+| Pause / vertraut / Mobilfunk (Vorgabe) / Kabel | startet und hält nichts | „pausiert“ / „vertraut“ / „gilt nur im WLAN“ / „nicht am Kabel“ | ja |
+| Anmeldeseite, Notbremse ruht | nichts hält an, überall | „Ohne Schutz, Notbremse ausgesetzt“ | ja |
+| Nur Heimnetz | Notbremse nie gesetzt | „Für dieses Zuhause aus“ | ja |
+| iOS hat das Schreiben abgelehnt | behält die alten Regeln | Auto-Schutz und Notbremse richtig, Rest nicht | K2 |
+
+Liegt bei iOS dasselbe wie in der App, fand der Nachbau keinen falschen Satz, weder zu viel noch zu wenig Schutz. IKEv2/IPSec und WireGuard haben dieselben Regeln. Bezahlseite und Hilfe versprechen nicht mehr als das. Kurzbefehle gibt es in der App nicht.
+
+## Klein
+- **K1 Mitteilung kennt nur die Schalter vom Start des Tunnels** · `PacketTunnelProvider.swift:61-71, 217-222`. Ablauf: WireGuard, Notbremse und Auto-Schutz an, Tunnel steht. Unter „Ich“ Auto-Schutz ausschalten, später fällt das Zuhause aus: Das Internet wird frei, die Mitteilung bleibt aus, obwohl die Zeile sie zusagt. Umgekehrt (Notbremse erst bei stehendem Tunnel eingeschaltet) kann sie „ohne Schutz“ melden, obwohl angehalten ist. Ebenso beim Mobilfunk-Schalter. Alte Einträge ohne `auchMobilfunk` gelten als „hält auch im Mobilfunk an“, bis die App neu schreibt. Außerdem still: Im WLAN angehalten, dann hinaus in den freien Mobilfunk. · Lösung: Die App legt die drei Schalter nach jedem gelungenen Schreiben in die gemeinsame Ablage, die Erweiterung liest sie beim Aufgeben. Beim Öffnen fehlende Angaben nachtragen. Die letzte Grenze in `lost.row.help` nennen.
+- **K2 Schreiben bei iOS gescheitert** · `TunnelController.swift:270-277, 291-298`, `Bedienung.swift:161`.
+  a) Scheitert beim „Trennen“ das Schreiben, liest die App ihre eigene, nicht gespeicherte Änderung und sagt „Gerade pausiert … nichts hält das Internet an“. iOS hat die Regeln aber noch.
+  b) Scheitert das Schreiben beim Beenden der Pause, hält der zweite Tipp es für erledigt und zeigt „Auto-Schutz an“; bei iOS ist er aus. Erst das nächste Öffnen stellt es richtig.
+  c) Kommt „Auch im Mobilfunk“ nicht an, steht dort „startet gleich“, und es bleibt so, weil niemand vergleicht. Bei WireGuard kann das auch durch zwei schnelle Schalter nacheinander entstehen (zwei Schreibvorgänge gleichzeitig, der zweite veraltet; am Gerät zu prüfen).
+  · Lösung: nach jedem Fehler neu laden, dann erst lesen; Schreibvorgänge nacheinander; beim Öffnen die Regeln mit den Einstellungen vergleichen und bei Abweichung noch einmal schreiben.
+- **K3 Rat nennt einen Knopf, den es nicht gibt (neu)** · `WLANAnsicht.swift:191-198`, Text `check.advice.tunnel`. Ablauf: Plus, Auto-Schutz an, fremdes WLAN mit Kennwort, WLAN-Prüfung öffnen. Dort steht „Nächster Schritt: Tippe auf ‚Nach Hause tunneln‘“, der Knopf heißt seit dieser Runde „Tunnel sofort starten“, und nötig ist der Tipp nicht. · Lösung: Wenn `startetVonSelbst`, stattdessen `start.auto.soon` zeigen.
+- **K4 Gleiche Router-Adresse** · `RootView.swift:142-155`, `NetzKennung.swift:20`. Ablauf: App bleibt im Hintergrund, zu Hause und im Café gibt es 192.168.178.1. Beim Öffnen steht bis zum Ende der Prüfung (bis etwa 8 Sekunden) „Vertrautes WLAN – hier ist kein Tunnel nötig“. Liegt erkannter Mobilfunk dazwischen, tritt es nicht auf. Im Alltag gering: Der Auto-Schutz geht nach dem Namen des WLANs, nicht nach dem Router, und startet trotzdem. Heikel nur bei Auto-Schutz in der Pause oder aus. · Lösung: beim Öffnen und bei jedem Netzwechsel zuerst nur den WLAN-Namen holen (`aktuellesWLAN()`); weicht er ab oder fehlt er, sofort auf „unbekannt“.
+- **K5 Häkchen wandern zum anderen Weg (neu)** · `EinrichtenAnsicht.swift:213-216, 223-229`. Ablauf: FRITZ!Box wählen, Schritt 1 und 2 abhaken, zurück, „Eigener Server“ wählen. „Server-Adresse“ und „Konto und Kennwort“ sind schon abgehakt und ihre Erklärung ist eingeklappt, weil beide Wege dieselben Merker „1“ und „2“ nutzen. · Lösung: Merker je Weg benennen, zum Beispiel „fritz1“ und „ike1“.
+
+## Oberfläche und Neues
+- **„Tunnel sofort starten“ nur mit Rand:** erscheint nur, wenn iOS von selbst verbindet und kein Fehler da ist. In allen Lagen, in denen man tippen muss (Auto-Schutz aus, Pause, vertraut, Mobilfunk, Kabel, Fehlversuch, angehalten, Netz noch unbekannt), ist der Knopf schwarz. Ausnahme nur bei K2 c.
+- **Abhakliste:** Innerhalb eines Wegs merkt sie Häkchen richtig, auch bei Vor und Zurück; nach dem Schließen des Blatts sind sie weg. „Fertig“ sagt die App nie zu früh: „Daten eintragen“ geht immer, die Pflichtfelder werden danach geprüft.
+- **Funktionen:** eigene Liste der Knöpfe aus cdf93bffe gezogen (Start, Prüfung, Zuhause, Einrichten, Tagebuch, Ich, Bezahlseite): alle da und verdrahtet, auch der Weg zum Zuhause bei größter Schrift. Keine Anzeige hängt an einer Bewegung. Gespeicherte Daten unverändert lesbar.
+
+## Tests
+- Lauf 51890444845 selbst gelesen: grün, **201 Tests, 0 Fehler**. Prüfstand 39e06c591: Packages gleich, App-Ordner gleich bis auf Fotoliste und Foto-Hilfe in `HeimtunnelApp.swift`. Kern-Tests übersprungen, Kern unverändert.
+- 191 → 201: zehn neu, keiner weggefallen oder umbenannt. Geänderte Erwartungen folgen aus dem Entwurf (Größen, roter Punkt), keine Schutz-Erwartung gelockert. `check_strings.py`: Übersetzungen OK.
+- Lücke: Die Kombinationen setzen voraus, dass iOS und App dieselben Schalter haben; genau dort liegen K1 und K2.
+
+**Nur am Gerät:** Notbremse an, aus und während eines stehenden Tunnels; Mitteilung nach 60 Sekunden; Café mit demselben Adressbereich wie zu Hause: Sind Heimgeräte erreichbar, und gehen Namensabfragen an 192.168.178.1 wirklich durch den Tunnel?
+
+## Design Runde 9 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Gesehen: Blatt, zwei Vergleichsblätter, 47 Einzelbilder (hell, dunkel, kleines iPhone, größte Schrift, PL, FR).
+
+| Leicht/modern | Menschlich statt KI | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht 9:** weißer Grund, feine Linien statt Kasten an Kasten, ein klarer Hauptknopf je Bildschirm.
+- **Menschlich 9:** Die Tunnelzeichnung erzählt den Zustand (Riss, Tür, Sperre, leuchtendes Fenster). Kein Schmuck, kurze Sätze.
+- **Eigenständig 9:** Keine andere App auf den Vergleichsblättern hat so ein Bild. Es trägt auch Einrichtung, Tagebuch und Bezahlseite.
+- **Klarheit 9:** Zustand und nächster Schritt sind auf den Startbildern in zwei Sekunden klar. Kleine Stolperstellen: D2 bis D4.
+- **Handwerk 8:** In `4g2-wireguard-tastatur` ist der Titel „Passt das so?“ oben angeschnitten, über dem Knopf scheint eine halbe Textzeile durch. `k4g2` zeigt die halbe Zeile ebenso, der Titel fehlt dort ganz. Sonst sauber, auch dunkel und in größter Schrift.
+
+#### Aufgaben nach Wirkung
+
+**Heimtunnel-D1 · `4g2-wireguard-tastatur`, `k4g2-wireguard-tastatur`** – Titel angeschnitten, Hinweis halb sichtbar.
+Lösung: Bei offener Tastatur Tunnelbild, „Schritt 2 von 2“, die drei Angabenzeilen und den Hinweis „Gleich fragt das iPhone …“ ausblenden. Es bleiben: Titel (unverändert groß, 16 pt unter der Kopfzeile), 24 pt darunter „Name für dieses Zuhause“ mit Feld, dann der Knopf 12 pt über der Tastatur. Beim Schließen kommt alles zurück.
+Abnahme: Auf beiden Geräten Titel, Feld und Knopf vollständig; keine angeschnittene oder blasse Zeile.
+
+**Heimtunnel-D2 · `1i-bescheid`, `k10i-bescheid-groesste-schrift`** – Drei fast gleich starke Knöpfe; „Nein“ sitzt dicht über „Trennen“, Fehltipp beendet den Schutz.
+Lösung: „Ja, gern“ und „Nein“ als reine Textknöpfe linksbündig nebeneinander, 17 pt halbfett, #15181B und #59636B, Tippfläche je 44 pt hoch, 24 pt Abstand; graue Flächen #E9EDF3 entfallen. Danach Trennlinie #E3E6E9 und 16 pt Luft bis „Trennen“. Dunkel: #F2F2F7 und #A5ABB0.
+Abnahme: Nur „Trennen“ hat eine Knopfform; zwischen Frage und „Trennen“ liegt eine Linie.
+
+**Heimtunnel-D3 · `4b-fritzbox-vorbereiten`, `4b2-abgehakt`, `k4b`** – Sechs Kreise für drei Schritte; Punkt 3 und seine drei Angaben sind doppelt abzuhaken.
+Lösung: Kreis neben „Diese Angaben bereitlegen“ streichen. Sind alle drei Angaben abgehakt, werden „3“ und die Überschrift grau #59636B wie bei 1 und 2.
+Abnahme: Fünf statt sechs Kreise, keiner in der Zeile „Diese Angaben bereitlegen“.
+
+**Heimtunnel-D4 · `4d-zugang`, `k10l-zugang-groesste-schrift`** – In Schritt 1 heißt es „Geheimer Schlüssel (Shared Secret)“, hier nur „Shared Secret“.
+Lösung: Feld „Geheimer Schlüssel“ nennen, darunter „Shared Secret“ in 13 pt #59636B (größte Schrift: mitwachsend). Zeile wächst auf etwa 64 pt, Werte bleiben in derselben Spalte.
+Abnahme: „Geheimer Schlüssel“ steht wortgleich in Schritt 1 und 3.
+
+**Heimtunnel-D5 · `1k-notbremse-ausgesetzt`, `1h-anmeldeseite`, je dunkel und klein** – Text sagt rot „ungeschützt“, das Bild zeigt eine ruhige, geschlossene schwarze Tür.
+Lösung: Tür um etwa 20 Grad geöffnet zeichnen, Türkante und Türknauf in #D12F2F (dunkel #FF6B6B), ein roter Punkt mit 12 pt Durchmesser im Spalt. Rest der Zeichnung unverändert.
+Abnahme: Ohne Text erkennbar: Tür offen, etwas dringt nach außen.
+
+**Heimtunnel-D6 · Markenzeichen „Licht am Ende des Tunnels“ · `3b-zuhause-verbunden`, `8b`-Farben für dunkel** – Der Tunnel fehlt ausgerechnet im Bereich „Zuhause“; dort steht nur ein Haus-Symbol.
+Lösung: Statt des Hauses links ein Blick durch den Tunnel nach vorn, volle Inhaltsbreite, 160 pt hoch: vier ineinanderliegende Ovale, Linie 2 pt #55A514, Füllung #EDF6E1, das innerste 72 pt breit in #FFF2C9 mit dem Haus und gelbem Fenster #FFC233. Getrennt (`3-zuhause`): Ovale gestrichelt #9AA1A8, ohne Füllung, Fenster dunkel. Beim Verbinden schließen sich die Ovale einmal von außen nach innen (0,8 s), zuletzt geht das Fenster an; bei „Bewegung reduzieren“ sofort Endbild. Auf kleinem iPhone und in größter Schrift 112 pt hoch. Name und Rest bleiben darunter.
+Abnahme: Bild `3b` zeigt Ovale mit gelb erleuchtetem Haus in der Mitte, Bild `3` dieselben gestrichelt; Hauptknopf bleibt ohne Scrollen sichtbar.
+
+### Prüfer 2
+Gesehen: Blatt, Vergleichsblätter und rund 60 Einzelbilder (großes und kleines iPhone, dunkel, größte Schrift, DE/FR/NL/PL).
+
+| Leicht/modern | Menschlich | Eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht 9:** weißer Grund, feine Linien, ein Hauptknopf, keine Karten. Dunkel ist gleich gut (k8b).
+- **Menschlich 9:** Der gezeichnete Tunnel trägt jede Aussage (ganz, löchrig, gerissen, Tür, Sperre). Kein Baukasten-Eindruck.
+- **Eigenständig 9:** Keine andere App auf den Vergleichsblättern hat dieses Bild. Tunnel, Fenster und Tagesröhre gehören zusammen.
+- **Klarheit 9:** Lage, Folge und nächster Schritt sind sofort lesbar, auch in größter Schrift (k10f, k10h).
+- **Handwerk 8:** Kennwort und Shared Secret nur als Punkte, kein Zeichen zum Anzeigen (k4d, k10l). Lange WLAN-Namen enden mit „…“ (k12).
+
+#### Aufgaben nach Wirkung
+
+**Heimtunnel-D1 – Geheime Felder prüfbar machen** (k4d-zugang, k10l-zugang-groesste-schrift)
+Stört: Ein langer Schlüssel wird blind abgetippt; einen Tippfehler sieht man erst, wenn das Verbinden scheitert.
+Lösung: rechts in „Kennwort“ und „Shared Secret“ ein Augen-Symbol, 20 pt, #5B626B (dunkel #A5ABB3), Tippfläche 44 × 44 pt, rechtsbündig am Rand. Antippen zeigt den Klartext in fester Zeichenbreite, 17 pt, bei Bedarf zweizeilig; beim Verlassen des Schritts wieder Punkte. Feld „Shared Secret“ heißt wie in Schritt 1 „Geheimer Schlüssel“, darunter 13 pt grau „Shared Secret“.
+Abnahme: je ein Bild verdeckt und sichtbar; Auge in beiden Zeilen, gleicher Name wie in k4b, nichts abgeschnitten.
+
+**Heimtunnel-D2 – Markenzeichen: „Licht an“ als Abschluss** (nach k4e-name und 4g-wireguard-gelesen)
+Stört: Der Tunnel wächst über die Schritte, aber kein vorliegendes Bild zeigt, wie er ankommt. Der stärkste Moment fehlt.
+Lösung: nach „Erlauben“ dasselbe Blatt ohne Formular. Tunnel 180 pt hoch, volle Breite, schließt in 0,6 s bis zum Haus; dann wird der Umriss grün #57A30F und das Fenster gelb #FFC02E, ein leichtes Tippen spürbar. Darüber 34 pt dünn „Dein Zuhause ist verbunden.“, darunter 17 pt „FRITZ!Box Wien“. Ein schwarzer Knopf „Fertig“, sonst nichts. Bei „Bewegung reduzieren“ sofort das Endbild. Nur nach echter Verbindung; sonst Tunnel schwarz, Fenster leer, „Dein Zuhause ist eingerichtet.“
+Abnahme: neues Bild hell und dunkel: geschlossener Tunnel, leuchtendes Fenster, ein Satz, ein Knopf.
+
+**Heimtunnel-D3 – Pause im Profil ehrlich und beendbar** (k6d-pause)
+Stört: Beide Schalter stehen schwarz auf „an“, obwohl gerade nichts schützt. Beenden lässt sich die Pause hier nicht erkennbar.
+Lösung: Pausentext kürzen auf „Pausiert. Gerade startet kein Tunnel von selbst.“ (15 pt, davor 8-pt-Punkt #D12D2D). Darunter Textknopf „Pause beenden“, 17 pt halbfett, 44 pt hoch. Solange die Pause läuft, beide Schalter in Grau #9AA1A9 statt Schwarz. „Wann greift er nicht?“ entfällt in diesem Zustand.
+Abnahme: Pause ist ohne Lesen des Kleintexts erkennbar; „Pause beenden“ steht sichtbar im ersten Block.
+
+**Heimtunnel-D4 – Lange WLAN-Namen vollständig** (k12-lange-namen)
+Stört: „WIFIonICE-Gastzugang_Bi…“ bricht ab, obwohl darunter rund 45 pt frei sind.
+Lösung: Passt ein Name nicht in zwei Zeilen, wechselt die Beschriftung auf zwei volle Zeilen: „WLAN“ und „Zuhause“ links grau 15 pt, Name rechts 17 pt halbfett, Zeilenhöhe 28 pt, Pfeil nur bei Zuhause. „iPhone“ entfällt dann.
+Abnahme: k12 zeigt beide Namen ohne „…“; Knopf und Tunnelgröße unverändert.
+
+**Heimtunnel-D5 – Haken ohne Doppelung** (k4b-fritzbox-vorbereiten, 8h-einrichten-dunkel)
+Stört: Punkt 3 hat einen eigenen Kreis und darunter drei weitere; unklar, welcher zählt. Sechs Kreise wirken nach mehr Arbeit als nötig.
+Lösung: Kreis bei „Diese Angaben bereitlegen“ entfällt; die 3 wird grau #5B626B, sobald alle drei Unterpunkte abgehakt sind.
+Abnahme: fünf Kreise statt sechs; k4b2 zeigt bei Punkt 3 nur die Unterpunkte mit Haken.
+
+### Prüfer 3
+Gesehen: 64 Einzelbilder (Ersteinrichtung, Hauptzustände, Zuhause, Tagebuch, Ich, Bezahlseite; hell, dunkel, kleines iPhone, größte Schrift, PL/FR/NL, lange Namen), dann das Blatt und start-1/start-2.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 9 |
+
+- Leicht 9: weißer Grund, eine Zeichnung, feine Linien, ein Hauptknopf. Keine Karten, keine Verläufe.
+- Menschlich 9: Der Tunnel erklärt jeden Zustand selbst (offen, im Bau, gerissen, verschlossen, Tür). Kurze, ehrliche Sätze.
+- Eigenständig 9: Keine andere App auf start-1/start-2 hat dieses Bild. Es trägt auch Einrichtung, Tagebuch und Bezahlseite.
+- Klarheit 8: Der Erststart schickt den Nutzer im Café in eine Einrichtung, die das Heimnetz verlangt (1e-ohne-zuhause, dann 4b-fritzbox-vorbereiten). Dieselbe Handlung heißt zudem dreimal anders (1-start, 1n-pause, 3-zuhause).
+- Handwerk 9: Dunkel, kleines iPhone und größte Schrift sauber, nichts überlappt. Nur Kleinigkeiten (D4, D5).
+#### Aufgaben nach Wirkung
+**Heimtunnel-D1 · 1e-ohne-zuhause, 4a-was-steht-zuhause.** Stört: „Richte dein Zuhause ein, danach reicht ein Tipp“ steht im Café. Erst danach erfährt man „Am Computer fritz.box öffnen, im Heimnetz“ und steckt fest.
+- Lösung: Unterzeile in 1e: „Am besten zu Hause einrichten, du brauchst deinen Router.“ (Größe wie bisher). In 4a die Zeile über dem Titel: „Etwa 3 Minuten, am besten im Heimnetz“. In 4a unten ein Textknopf „Zu Hause daran erinnern“ (17 pt halbfett, #15181C, 44 pt hoch, 20 pt über dem unteren sicheren Rand); er legt eine Mitteilung für heute 19 Uhr an. Kein weiterer Kasten.
+- Abnahme: Auf 1e und 4a steht vor dem ersten Schritt, dass man zu Hause sein sollte; 4a zeigt den Erinnerungsknopf.
+**Heimtunnel-D2 · 1-start, 1n-pause, 3-zuhause, k12b-lange-namen-zuhause.** Stört: „Tunnel sofort starten“, „Nach Hause tunneln“ und „Mit FRITZ!Box Wien verbinden“ sind derselbe Vorgang; man fragt sich nach dem Unterschied.
+- Lösung: Überall „Nach Hause tunneln“. In 1-start bei laufendem Auto-Schutz „Jetzt nach Hause tunneln“, Umrissknopf bleibt. Das Ziel steht ohnehin über dem Knopf.
+- Abnahme: Auf allen vier Bildern steht „nach Hause tunneln“, kein Knopf nennt den Routernamen.
+**Heimtunnel-D3 · 4b-fritzbox-vorbereiten, 4b2-abgehakt, 4d-zugang.** Stört: Punkt 3 hat einen eigenen Kreis und darunter drei weitere; unklar, welcher zählt. Der „Geheime Schlüssel“ heißt im späteren Formular nur „Shared Secret“.
+- Lösung: Kreis bei „Diese Angaben bereitlegen“ entfernen, nur die drei Unterpunkte sind abhakbar; sind alle drei erledigt, wird die 3 grau wie 1 und 2. In 4d die Beschriftung „Geheimer Schlüssel“, darunter 13 pt #5B646D „Shared Secret“.
+- Abnahme: 4b zeigt fünf statt sechs Kreise; 4b und 4d nennen denselben Begriff zuerst.
+**Heimtunnel-D4 · 12-lange-namen.** Stört leicht: Das WLAN endet in „Gastzugang_Bibli...“; der unterscheidende Teil am Ende fehlt.
+- Lösung: In der Mitte kürzen (Anfang … Ende), höchstens zwei Zeilen, Schrift wie bisher; voller Name in der WLAN-Prüfung.
+- Abnahme: Anfang und Ende des Namens sind lesbar.
+**Heimtunnel-D5 · 1c-verbindet.** Stört leicht: Die Füllung endet rechts ohne Linie und ragt über die schwarzen Kanten hinaus; in der Einrichtung (4c, 4d) hat dieselbe Front eine klare Kante.
+- Lösung und Abnahme: Front wie in 4d: Bogen 3 pt #15181C, die waagerechten Kanten laufen bis zum Bogenansatz. Das halbe Rohr in 1c sieht dann aus wie das in 4d.
+**Heimtunnel-D6 · Markenzeichen, nach 4e-name / 4g-wireguard-gelesen.** Kein Mangel, sondern der Schritt zum Außergewöhnlichen: Auf den gesehenen Bildern fehlt der Moment, in dem das Zuhause zum ersten Mal angeht.
+- Lösung: Nach „Erlauben“ und bestandener erster Verbindung wächst das kleine Rohr in 0,6 s auf die große Form von 1b, die letzte Strecke schließt sich grün (#56A315), dann geht das Fenster gelb an (#FFC233), dazu ein sanfter Tastimpuls. Titel „Bei dir brennt Licht.“ (34 pt leicht), ein Knopf „Fertig“. Bei reduzierter Bewegung sofort das Endbild; antwortet das Zuhause nicht, 1d zeigen.
+- Abnahme: Neues Bild „4i-erstes-licht“ mit geschlossenem grünem Rohr, gelbem Fenster, diesem Titel und nur einem Knopf.
