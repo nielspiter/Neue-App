@@ -73,7 +73,6 @@ struct RecordView: View {
             }
         }
         .frame(height: 172)
-        .overlay(alignment: .bottom) { if hatBilder(recent) { Bildschild().padding(.bottom, 12) } }
         .accessibilityHidden(true)
     }
 

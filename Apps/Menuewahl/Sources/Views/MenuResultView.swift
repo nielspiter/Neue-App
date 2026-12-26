@@ -141,10 +141,10 @@ struct MenuResultView: View {
 
     /// Der Teller mit einem Beispielbild zur Art des Gerichts; ohne passendes Bild mit den Zutaten aus dem Namen.
     private func table(_ dish: TopDish) -> some View {
-        let durchmesser: CGFloat = 200
+        let durchmesser: CGFloat = isLarge ? 200 : 188
         let bild = dish.beispielbild(profile)
         return Tischtuch()
-            .frame(height: durchmesser + 28)
+            .frame(height: durchmesser + (isLarge ? 28 : 16))
             .overlay {
                 ZStack {
                     Besteck(durchmesser: durchmesser)

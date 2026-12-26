@@ -11,8 +11,9 @@ struct WelcomeView: View {
             let ganz = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
             let voll = schriftgrad.isAccessibilitySize ? 250 : min(520, ganz * 0.6)
             let faktor = voll / 520
-            // Das Tuch beginnt unter der Statusleiste: Oben fällt nur leeres Tuch weg, höchstens bis kurz vor die Karte.
-            let versatz = min(geo.safeAreaInsets.top, 60 * faktor)
+            // In größter Schrift beginnt das Tuch unter der Statusleiste: Oben fällt nur leeres Tuch weg, höchstens bis kurz vor die Karte.
+            // Sonst läuft es bis zum oberen Rand des Bildschirms.
+            let versatz = schriftgrad.isAccessibilitySize ? min(geo.safeAreaInsets.top, 60 * faktor) : 0
             let hoehe = voll - versatz
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -29,6 +30,7 @@ struct WelcomeView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .ignoresSafeArea(edges: schriftgrad.isAccessibilitySize ? [] : .top)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("common.next"), action: onNext)
