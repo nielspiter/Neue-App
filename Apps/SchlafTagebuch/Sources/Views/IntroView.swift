@@ -43,13 +43,16 @@ struct IntroView: View {
     }
 
     var body: some View {
+        Group {
+            if page == 0 { welcome } else { question }
+        }
+        .nachtBackground()
+    }
+
+    private var question: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                switch page {
-                case 0: welcome
-                case 1: wakeTime
-                default: sleepNeed
-                }
+                if page == 1 { wakeTime } else { sleepNeed }
                 InlineAction { forward.padding(.top, 28) }
             }
             .padding(.horizontal, Metrics.side)
@@ -57,12 +60,11 @@ struct IntroView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .top, spacing: 0) { if page > 0 { topBar } }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
         .bottomAction {
             forward
         }
         .coversStatusBar()
-        .nachtBackground()
     }
 
     private var forward: some View {
@@ -88,21 +90,42 @@ struct IntroView: View {
         .background(Palette.ground)
     }
 
-    /// Das eine Bild der App: Die Sonne geht auf, dann klingt der Ton in Ringen.
+    /// Das eine Bild der App: Über dem Tal wird es Morgen, die Sonne geht auf, dann klingt der Ton in Ringen. Der Satz steht im leeren Himmel.
     private var welcome: some View {
+        GeometryReader { proxy in
+            let below: CGFloat = proxy.size.height < 700 ? 150 : 208
+            let horizon = max(0, proxy.size.height - below)
+            // Große Schrift braucht den Himmel: Dann bleibt nur die Sonne.
+            let hasRings = typeSize <= .xLarge
+            VStack(spacing: 0) {
+                ScrollView {
+                    welcomeText
+                        .padding(.horizontal, Metrics.side)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: max(0, horizon - RisingSun.height(rings: hasRings) - 12))
+                Spacer(minLength: 0)
+                Button(T("intro.next"), action: next)
+                    .buttonStyle(MainButtonStyle(fill: Palette.dynamic(0xFFFFFF, 0xF3F4F6), ink: Palette.dayInk))
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.bottom, proxy.safeAreaInsets.bottom > 0 ? 18 : 24)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .lightBehind(proxy, horizon: horizon) { RisingSun(hasRings: hasRings) }
+        }
+    }
+
+    private var welcomeText: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Tintono").font(Typo.title(24)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 8)
-            RisingSun()
-                .padding(.horizontal, -Metrics.side)
-                .padding(.top, UIScreen.main.bounds.height < 700 ? 24 : 130)
             Text(T("intro.welcome"))
                 .font(Typo.scaled(39, weight: .semibold, limit: 46)).foregroundStyle(Palette.ink)
-                .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 52)
-            Text(T("intro.welcome.sub")).font(Typo.text(18)).foregroundStyle(Palette.muted)
+                .padding(.top, 16)
+            Text(T("intro.welcome.sub")).font(Typo.text(18)).foregroundStyle(Palette.onSky)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
         }
@@ -188,15 +211,23 @@ struct IntroView: View {
     }
 }
 
-/// Begrüßungsbild: Die Sonne steigt, dann erscheinen die Ringe von innen nach außen.
+/// Begrüßungsbild: Die Sonne steigt hinter den Hügeln auf, dann erscheinen die Ringe von innen nach außen.
 struct RisingSun: View {
+    let hasRings: Bool
+    @Environment(\.colorScheme) private var colorScheme
     @State private var sun = 0.0
     @State private var rings = 0
     /// Die Mitte der Sonne steht knapp über dem Horizont.
     private static let risen = 0.61
+    private static let radius: CGFloat = 74
+
+    /// So hoch steht das Bild über dem Horizont.
+    static func height(rings: Bool) -> CGFloat { rings ? 206 : 92 }
 
     var body: some View {
-        SunScene(visible: sun, radius: 74, rings: rings, height: 206)
+        // Im Dunkelmodus dasselbe Tal kurz vor Sonnenaufgang.
+        LightScene(layers: [.init(photo: colorScheme == .dark ? .dawn : .morning)], visible: sun, radius: Self.radius,
+                   rings: hasRings ? rings : 0, height: Self.height(rings: true))
             .task {
                 guard !UIAccessibility.isReduceMotionEnabled else {
                     sun = Self.risen

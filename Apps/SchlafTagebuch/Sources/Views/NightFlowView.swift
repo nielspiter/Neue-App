@@ -176,7 +176,8 @@ struct AlarmWarnings: View {
 }
 
 /// Nachtbildschirm, aufgebaut wie die Startseite mit gestelltem Wecker: gleiche Plätze für Tag, Weckzeit, Haken und Horizont. Nur die Sonne sinkt.
-/// Nach 20 Sekunden bleibt nur das Nötigste, matt. Klingelt es, steht sie wieder da und mit dem Ton kommen die Ringe dazu.
+/// Dahinter liegt ein fast schwarzes Tal; nach 20 Sekunden bleibt nur das Nötigste, matt auf Schwarz. Klingelt es, steht die Sonne wieder da,
+/// und mit dem Ton kommen die Ringe und die Dämmerung.
 struct NightScreen: View {
     /// Die gestellte Weckzeit, ohne Schlummern.
     let alarmTime: Date?
@@ -217,7 +218,10 @@ struct NightScreen: View {
     private var ground: Color { isDark ? Palette.night : Palette.dayGround }
     private var ink: Color { isDark ? Palette.nightInk : Palette.dayInk }
     private var muted: Color { isDark ? Palette.nightMuted : Palette.dayMuted }
-    private var line: Color { isDark ? Palette.nightHorizon : Palette.dayInk }
+    /// Die Linie der Startseite; nachts sind die Hügel der Horizont.
+    private var line: Color { Palette.dayInk.opacity(isDark ? 0 : 1) }
+    /// Vor dem Dunkelwerden weiß wie die Startseite, dann das Tal bei Nacht.
+    private var nightLayers: [LightScene.Layer] { [.init(photo: .night, opacity: isDark ? 1 : 0)] }
     private var card: Color { isDark ? Palette.nightCard : Palette.dayCard }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
@@ -248,7 +252,8 @@ struct NightScreen: View {
                     freePage(now: now)
                 }
             }
-            .coversStatusBar(ground)
+            // Mit Bild rollt nichts unter der Statusleiste durch, dort steht der Himmel.
+            .coversStatusBar(isBig || (dimmed && !ringing) ? ground : .clear)
             .background(ground.ignoresSafeArea())
             .contentShape(Rectangle())
             .onTapGesture { brighten() }
@@ -292,23 +297,21 @@ struct NightScreen: View {
     private func page<Content: View, Picture: View, Actions: View>(
         below: CGFloat = Metrics.belowHorizon,
         @ViewBuilder content: () -> Content,
-        @ViewBuilder scene: @escaping (_ size: CGSize) -> Picture,
+        @ViewBuilder light: @escaping (_ size: CGSize) -> Picture,
         @ViewBuilder actions: () -> Actions
     ) -> some View {
         let main = content()
         return VStack(spacing: 0) {
             GeometryReader { proxy in
                 ScrollView {
-                    ZStack(alignment: .bottom) {
-                        if !isBig { scene(proxy.size) }
-                        main
-                            .padding(.horizontal, Metrics.side)
-                            .padding(.top, 4)
-                            .padding(.bottom, 16)
-                            .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
-                    }
+                    main
+                        .padding(.horizontal, Metrics.side)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .lightBehind(proxy) { if !isBig { light(proxy.size) } }
             }
             actions()
                 .padding(.horizontal, Metrics.side)
@@ -348,11 +351,11 @@ struct NightScreen: View {
                 .padding(.top, 14)
                 details(alarm: alarm)
             }
-        } scene: { size in
+        } light: { size in
             // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
             let home = Metrics.homeSunRadius(width: size.width, above: size.height)
             let large = Metrics.sunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
+            LightScene(layers: nightLayers, visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
                      rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.homeRingScale(radius: home),
                      glow: isSunk ? 0.42 : 0,
                      top: isSunk ? Color(hex: 0xFFC766) : nil, line: line,
@@ -415,8 +418,11 @@ struct NightScreen: View {
                 warnings.padding(.top, 20)
             }
             .foregroundStyle(Palette.nightDim)
-        } scene: { size in
+        } light: { size in
+            // Kein Bild: Mitten in der Nacht leuchtet nur, was man braucht. Die Linie steht am Horizont.
             Rectangle().fill(Palette.nightDimLine).frame(width: size.width, height: 2)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, LightScene.below)
         } actions: {
             if isAwakeLabel(now) {
                 offButton(now).padding(.top, 32)
@@ -446,9 +452,9 @@ struct NightScreen: View {
                     .padding(.top, 8)
             }
             .fixedSize(horizontal: false, vertical: true)
-        } scene: { size in
+        } light: { size in
             let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, line: line, height: radius * 1.9)
+            LightScene(layers: nightLayers, visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, line: line, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)
         }
@@ -468,20 +474,26 @@ struct NightScreen: View {
                     .padding(.top, 14)
                     .accessibilityAddTraits(.isHeader)
                 if rising {
-                    Text(T("night.rising", clock(alarm))).font(Typo.text(18)).monospacedDigit().foregroundStyle(Palette.nightMuted)
+                    Text(T("night.rising", clock(alarm))).font(Typo.text(18)).monospacedDigit().foregroundStyle(Palette.nightOnSky)
                         .padding(.top, 4)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-        } scene: { size in
+        } light: { size in
             let radius = min(84, max(48, (size.height - 230) / 3.4))
-            SunScene(visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share),
-                     top: Color(hex: 0xFFC04F), line: Palette.nightHorizon, height: radius * 3.4)
+            // Mit dem Ton wird es Morgen: Über der Nacht liegt die Dämmerung, so stark, wie es schon klingt. Heller wird es nicht,
+            // sonst blendet es im dunklen Zimmer und die weiße Schrift wäre unterwegs nicht zu lesen.
+            LightScene(layers: [.init(photo: .night), .init(photo: .dawn, opacity: Self.dawn(share: share))],
+                       visible: NightHomeView.sunVisible, radius: radius, rings: SunScene.rings(share: share),
+                       top: Color(hex: 0xFFC04F), height: radius * 3.4)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: share)
         } actions: {
             ringingButtons(alarm: alarm, now: now)
         }
     }
+
+    /// Deckkraft der Dämmerung beim Wecken: beim ersten leisen Ton ein Schimmer, zur Weckzeit ganz da.
+    static func dawn(share: Double) -> Double { 0.1 + 0.9 * min(1, max(0, share)) }
 
     /// Viel Abstand, damit man schlaftrunken das Richtige trifft.
     private func ringingButtons(alarm: Date, now: Date) -> some View {

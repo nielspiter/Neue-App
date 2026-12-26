@@ -34,6 +34,8 @@ enum Palette {
     static let skyline = dynamic(0x191C23, 0x9A9CA3)
     static let ink = dynamic(0x191C23, 0xF3F4F6)
     static let muted = dynamic(0x5F6672, 0xA2A9B4)
+    /// Nebentext auf dem Himmel des Einstiegs
+    static let onSky = dynamic(0x5F6672, 0xE6E9EF)
     /// Auswahl: dunkel gefüllt, im Dunkelmodus hell.
     static let pick = dynamic(0x191C23, 0xF3F4F6)
     static let onPick = dynamic(0xFFFFFF, 0x111418)
@@ -46,7 +48,8 @@ enum Palette {
     static let nightInk = Color(hex: 0xF3F4F6)
     static let nightMuted = Color(hex: 0xA2A9B4)
     static let nightCard = Color(hex: 0x1A1B21)
-    static let nightHorizon = Color(hex: 0x666668)
+    /// Nebentext auf der Dämmerung
+    static let nightOnSky = Color(hex: 0xD5DAE3)
     /// Nach 20 Sekunden ohne Berührung: nur noch so hell wie nötig.
     static let nightDim = Color(hex: 0x7A818E)
     static let nightDimLine = Color(hex: 0x4A4F59)
