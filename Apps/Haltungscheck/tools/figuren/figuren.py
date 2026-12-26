@@ -1,5 +1,5 @@
 """Macht aus den erzeugten Vorlagen die Figuren-Bilder der App (Katalog Resources/Assets.xcassets/Figuren), hell und dunkel, mit Transparenz.
-Vorlagen: Ordner `erzeugt` auf dem Zweig claude/freie-fotos (fig-<name>.png, muskel-<name>.png, hantel-check-squat.png). Braucht numpy, scipy, Pillow.
+Vorlagen: Ordner `erzeugt` auf dem Zweig claude/freie-fotos (fig-<name>.png, setfolio-koerper-<name>.png, hantel-check-squat.png). Braucht numpy, scipy, Pillow.
   python3 tools/figuren/figuren.py <Ordner erzeugt> Resources/Assets.xcassets/Figuren [Name ...]
   python3 tools/figuren/figuren.py gelenke <Katalog-Ordner> <Ausgabe.png>     zeichnet die Gelenke aus BodyFigure.swift auf die Bilder
 Wer eine Vorlage tauscht: Rahmen (RAHMEN), Masken und die Gelenke in Sources/Views/BodyFigure.swift neu pruefen."""
@@ -33,8 +33,7 @@ RAHMEN={'barbell_row-0':(106.0,45.4,802.0,939.6,580,680),
 'push_up-0':(44.2,170.1,1450.6,687.8,680,322),
 'push_up-1':(46.4,317.8,1462.2,383.9,900,236),
 'squat-0':(175.0,18.3,659.5,1460.6,307,680),
-'squat-1':(47.1,130.6,931.0,1271.0,659,900),
-'stand':(28.7,29.7,968.7,968.7,420,420)}
+'squat-1':(47.1,130.6,931.0,1271.0,659,900)}
 
 # --- Freistellen und Masken
 def load(n):
@@ -107,7 +106,7 @@ HINTEN={'squat-0':(572,357,192),'squat-1':(611,434,194),'check-squat':(611,434,1
 def gearmask(n,rgb,al,dark):
     """Scheiben und Hanteln: dunkle graue Flaechen samt Kante"""
     out=np.zeros_like(dark)
-    if n.startswith(('stand','push','plank','lat','check-pushup','check-plank')):return out
+    if n.startswith(('push','plank','lat','check-pushup','check-plank')):return out
     mx,mn,d=rgb.max(-1),rgb.min(-1),rgb[...,2]-rgb[...,0]
     if n in HANTELN:
         m=poly(al.shape,[okt(*q) for q in HANTELN[n]],.3)>.5
@@ -143,7 +142,7 @@ def cloth(n,rgb,al,navy,dark,gear):
 def lift(L):return .10+.72*L/(L+.16)   # hebt dunklen Stoff, ohne helle Stellen auszubrennen
 def cool(rgb,L,w,tone,lift):return rgb*(1-w[...,None])+np.clip(L[...,None]*np.array(tone)+lift,0,1)*w[...,None]
 # --- Vordere Scheibe: Die Vorlagen zeigen nur die hintere, vorn waere die Stange leer. Gesetzt wird die Scheibe aus „hantel-check-squat“,
-# so beladen wie ueberall in der App: innen die grosse dunkle, davor die kleine orange fuer den Zuwachs. Mitte (x, y) und halbe Hoehe im Bild
+# so beladen wie ueberall in der App: innen die grosse dunkle (20), davor eine kleine dunkle und eine gleich grosse orange (2,5 und 2,5 fuer den Zuwachs), also 70 kg. Mitte (x, y) und halbe Hoehe im Bild
 # der Vorlage. Beim Bankdruecken und Schulterdruecken laege sie genau vor Gesicht und Muskel, dort bleibt das Ende frei.
 SCHEIBE={'squat-0':(346,512,172),'squat-1':(312,522,184),'check-squat':(312,522,184),'example-squat':(328,452,184),'example-squat-start':(352,503,176),
 'deadlift-0':(362,816,141),'check-deadlift':(362,816,141),'deadlift-1':(372,899,163),'barbell_row-0':(486,782,146),'barbell_row-1':(306,526,150)}
@@ -180,7 +179,10 @@ def auflegen(rgb,al,part,cx,cy,schatten,versatz):
 def beladen(n,rgb,al,dark_mode):
     cx,cy,h=SCHEIBE[n]
     rgb,al=auflegen(rgb,al,scheibe(h,0,dark_mode),cx,cy,.42,.07*h)
-    return auflegen(rgb,al,scheibe(h*190/450*1.12,1,dark_mode),cx-.050*h,cy+.030*h,.30 if dark_mode else .55,.045*h)
+    k=h*190/450*1.12
+    p,a=scheibe(k,0,dark_mode);p=np.clip(p*.80 if dark_mode else p*1.55+.045,0,1)   # etwas heller bzw. dunkler, sonst verschwindet sie auf der grossen
+    rgb,al=auflegen(rgb,al,(p,a),cx+.020*h,cy-.004*h,.30 if dark_mode else .55,.045*h)
+    return auflegen(rgb,al,scheibe(k,1,dark_mode),cx-.120*h,cy+.045*h,.30 if dark_mode else .50,.030*h)
 def paint(n,dark_mode):
     rgb,al=load(n)
     if n=='example-squat':rgb,al=beuge(rgb,al)
@@ -223,58 +225,80 @@ def paint(n,dark_mode):
         shirt=G((rgb.min(-1)>.45)&(rgb.max(-1)-rgb.min(-1)<.12),2);rgb=rgb*(1-(.20*np.exp(-d/5)*shirt)[...,None])
     if n in SCHEIBE:rgb,al=beladen(n,np.clip(rgb,0,1),al,dark_mode)
     return np.clip(rgb,0,1),al
-# --- Muskeltafel: Koerper mit freiem Oberkoerper aus muskel-<name>.png. Die Ausschnitte sind gleich gross (760 Pixel der Vorlage), so sind die
-# Kacheln gleich nah und ohne Gesicht; nur Unterarme und Gesaess sind weiter, damit Arme und Haende ganz im Bild sind. Mitte in x, obere Kante, Seite.
-SEITE=760
-TAFEL={'abs':(515,134),'back':(498,224),'biceps':(534,142),'calves':(546,58),'chest':(497,264),'forearms':(565,60,840),'hamstrings':(541,252),
-'lowerBack':(520,112),'quadriceps':(525,264),'shoulders':(515,264),'traps':(498,264),'triceps':(487,142),'glutes':(511,0,930),'fullBody':(497,264)}
+# --- Muskeltafel: ein Mann in einer Bildserie ohne Farbe (setfolio-koerper-*.png). Der Muskel wird hier eingefaerbt: Umriss von Hand auf dem
+# Bild gesetzt (linke Seite, die rechte gespiegelt an der Achse), weicher Rand, Hautzeichnung bleibt, dazu Fasern in ihrer wahren Richtung.
+KOERPER={'vo':('vorn-oben-a',510),'ho':('hinten-oben-a',510),'vb':('vorn-beine-b',511),'hb':('hinten-beine-b',510)}
+# Umriss und Faserrichtung: ('z', x, y) laeuft auf diesen Punkt zu, ('w', Grad) ueberall gleich
+MUSKEL={
+'chest':('vo',[(498,318),(430,284),(345,276),(278,300),(256,360),(240,425),(244,462),(268,506),(314,540),(370,555),(430,549),(476,524),(496,488),(502,430)],('z',205,395)),
+'shoulders':('vo',[(246,236),(200,243),(150,268),(114,312),(95,370),(93,430),(103,478),(132,540),(172,498),(218,428),(238,366),(252,300)],('z',128,600)),
+'biceps':('vo',[(205,474),(228,520),(228,590),(212,655),(190,705),(160,733),(132,714),(118,655),(120,590),(142,530),(174,490)],('z',150,860)),
+'abs':('vo',[(506,566),(450,570),(398,594),(380,680),(380,780),(390,880),(416,960),(458,1012),(506,1020)],('w',90)),
+'forearms':('vo',[(44,745),(92,752),(146,782),(184,762),(176,840),(160,930),(132,1030),(108,1110),(98,1180),(34,1180),(26,1090),(24,1000),(24,900),(30,800)],('z',66,1400)),
+'back':('ho',[(186,548),(212,640),(238,715),(268,795),(282,870),(306,925),(364,985),(430,1040),(488,1085),(492,900),(490,735),(456,680),(390,642),(320,622),(255,606),(214,580)],('z',176,520)),
+'traps':('ho',[(502,150),(458,160),(432,206),(398,240),(322,280),(250,310),(292,334),(360,352),(402,424),(440,520),(474,640),(502,735)],('z',262,326)),
+'lowerBack':('ho',[(498,720),(472,750),(446,820),(428,900),(418,980),(420,1060),(436,1122),(470,1166),(498,1172)],('w',88)),
+'triceps':('ho',[(98,580),(130,540),(168,548),(192,606),(198,680),(184,745),(160,790),(128,800),(104,828),(84,820),(70,770),(62,700),(66,640)],('z',98,1000)),
+'quadriceps':('vb',[(230,440),(495,440),(482,520),(466,600),(452,660),(424,708),(398,694),(372,684),(342,684),(314,672),(288,646),(264,606),(246,540)],('z',352,900)),
+'hamstrings':('hb',[(214,300),(492,300),(484,420),(462,520),(446,610),(430,680),(406,728),(388,716),(368,660),(342,628),(318,656),(292,706),(272,716),(264,650),(246,570),(226,470)],('w',89)),
+'calves':('hb',[(256,800),(290,776),(322,812),(362,780),(402,806),(414,870),(414,940),(402,1004),(376,1056),(346,1100),(318,1120),(286,1100),(252,1056),(230,1000),(222,940),(234,872)],('z',318,1500)),
+'glutes':('hb',[(300,92),(372,84),(440,118),(482,178),(490,250),(470,300),(400,322),(310,318),(248,296),(226,236),(248,150)],('w',140)),
+}
+# Mitte in x, obere Kante, Seite des Ausschnitts: Oberkoerper und Beine im selben Massstab (880 zu 700), Unterarme samt Haenden etwas weiter
+TAFEL={'chest':(510,150,880),'shoulders':(510,120,880),'biceps':(510,200,880),'abs':(510,320,880),'forearms':(507,512,1014),'fullBody':(510,200,880),
+'back':(510,300,880),'traps':(510,40,880),'lowerBack':(510,460,880),'triceps':(510,190,990),
+'quadriceps':(511,240,700),'hamstrings':(510,170,700),'calves':(510,600,700),'glutes':(510,10,700)}
 def vorlage(n):
     a=np.array(Image.open(f'{QUELLE}/{n}.png').convert('RGBA')).astype(np.float32)/255
     al=np.clip((a[...,3]-.12)/.84,0,1);l,k=N.label(al>.1);z=N.sum(al>.1,l,range(1,k+1));al=al*np.isin(l,[i+1 for i,v in enumerate(z) if v>3000])
     kern=N.binary_erosion(al>.97,iterations=2,border_value=1);i=N.distance_transform_edt(~kern,return_distances=False,return_indices=True)
     return np.where((al<.97)[...,None],a[...,:3][i[0],i[1]],a[...,:3]),al
-blau=lambda c:np.clip((c[...,2]-np.maximum(c[...,0],c[...,1])-.04)/.16,0,1)
-# Ganzkoerper: dieselben Muskeln auf dem Bild „Brust“. Drehstreckung (a, b, x, y) an der Haut gemessen, dann je Seite von Hand geschoben.
-GANZ=[('shoulders',.912,.06,80.4,-112.3,[(0,520,-24,6),(520,1024,-14,4)]),('abs',.894,-.088,7.6,397.8,[(0,1024,0,0)]),
-('biceps',.885,-.010,14.2,170.1,[(0,520,-6,0),(520,1024,22,0)])]
-def ganzkoerper():
-    rgb,al=vorlage('muskel-chest');y,x=np.mgrid[0:1024,0:1024].astype(np.float32)
-    for n,a,b,tx,ty,teile in GANZ:
-        q,qa=vorlage('muskel-'+n);w0=blau(q)*(q[...,2]>.35)*qa;l,k=N.label(w0>.3);z=N.sum(w0>.3,l,range(1,k+1))
-        w0=w0*N.binary_dilation(np.isin(l,[i+1 for i,v in enumerate(z) if v>3000]),iterations=4)
-        for x0,x1,dx,dy in teile:
-            u,v=x-tx-dx,y-ty-dy;d=a*a+b*b;sx,sy=(a*u+b*v)/d,(-b*u+a*v)/d;f=lambda c:N.map_coordinates(c,[sy,sx],order=1,cval=0)
-            w=f(w0*((np.arange(1024)>=x0)&(np.arange(1024)<x1)))*(al>.9);w=np.clip(w,0,1)[...,None];rgb=rgb*(1-w)+np.dstack([f(q[...,i]) for i in range(3)])*w
-    return rgb,al
-def ruhig(rgb,al,k):
-    """Muskel als klare, ruhige Flaeche: heller Leuchtrand und blauer Schein auf der Haut weg, die Fasern bleiben"""
-    v=rgb.max(-1);d=rgb[...,0]-rgb[...,2];m=G(blau(rgb)*(al>.5)*(G(v,2)>(.40 if k=='glutes' else .26)),2)>.5;l,z=N.label(m);q=N.sum(m,l,range(1,z+1));m=np.isin(l,[i+1 for i,v in enumerate(q) if v>4000 and rgb[...,2][l==i+1].mean()>.5])
-    m=N.binary_fill_holes(N.binary_closing(m,iterations=3));m=G(m,11)>.5 if k=='glutes' else G(m,3)>.5;innen=N.distance_transform_edt(m);aussen=N.distance_transform_edt(~m)
-    mittel=lambda x,w,s:N.gaussian_filter(x*w,s)/np.maximum(N.gaussian_filter(w.astype(np.float32),s),1e-6)
-    if k!='glutes':   # Haut im Umkreis des Muskels: Farbe und Grundhelligkeit von der unberuehrten Haut daneben, die feine Zeichnung bleibt
-        haut=(d>.13)&(aussen>34)&(al>.95);L=lum(rgb);T=L/np.maximum(mittel(L,((aussen>0)&(al>.9)).astype(np.float32),9),.05)
-        nah=N.gaussian_filter(haut.astype(np.float32),26)+.02*N.gaussian_filter(haut.astype(np.float32),90)+1e-7
-        ref=np.dstack([(N.gaussian_filter(rgb[...,i]*haut,26)+.02*N.gaussian_filter(rgb[...,i]*haut,90))/nah for i in range(3)])
-        stoff=(v<.34)&(d<.02)&(al>.5)&(aussen>0);l,z=N.label(stoff);q=N.sum(stoff,l,range(1,z+1));stoff=G(np.isin(l,[i+1 for i,c in enumerate(q) if c>9000]),1.5);w=np.clip((38-aussen)/22,0,1)*(1-np.clip(stoff*1.6,0,1))
-        rgb=rgb*(1-w[...,None])+np.clip(ref*np.clip(T,.8,1.15)[...,None],0,1)*w[...,None]
-        kern=(innen>16)|((innen>6)&(N.maximum_filter(innen,41)<17));grund=mittel(v,kern.astype(np.float32),16);faser=v/np.maximum(mittel(v,m.astype(np.float32),5),.05)
-        t=np.clip((20-innen)/10,0,1);v=v*(1-t)+grund*np.clip(faser,.7,1.2)*t;
-    # wo der Muskel in die Sehne laeuft, blendet er aus statt abzureissen
-    a=G(N.binary_erosion(m,iterations=2),1.1);y=np.arange(1024,dtype=np.float32)[:,None];z=np.nonzero(m.any(1))[0]
-    if k in('forearms','calves'):a=a*st((z[-1]-y)/60)*(st((y-z[0])/45) if k=='forearms' else 1)
-    return rgb,v,a
+def rund(p,schritte=8):
+    """geschlossene weiche Linie durch die Punkte (Catmull-Rom), dann stehen keine Ecken im Muskel"""
+    p=np.array(p,float);aus=[]
+    for i in range(len(p)):
+        a,b,c,d=p[i-1],p[i],p[(i+1)%len(p)],p[(i+2)%len(p)]
+        for t in np.arange(schritte)/schritte:aus.append(tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)))
+    return aus
+def fasern(sh,ziel):
+    """feine Straenge entlang der Faserrichtung: Rauschen, das nur laengs verwischt ist; Werte um 0, etwa -1 bis 1"""
+    y,x=np.mgrid[0:sh[0],0:sh[1]].astype(np.float32)
+    if ziel[0]=='z':dx,dy=ziel[1]-x,ziel[2]-y
+    else:dx,dy=np.full(sh,math.cos(math.radians(ziel[1])),np.float32),np.full(sh,math.sin(math.radians(ziel[1])),np.float32)
+    d=np.maximum(np.hypot(dx,dy),1);dx,dy=dx/d,dy/d;r=np.random.default_rng(7);aus=0
+    for s,g in((1.5,.75),(3.,.25)):
+        q=G(r.standard_normal(sh),s);q/=q.std();su=q.copy();n=1
+        for v in(1,-1):
+            px,py=x.copy(),y.copy()
+            for _ in range(26):
+                f=lambda a:N.map_coordinates(a,[py,px],order=1,mode='nearest')
+                ux,uy=f(dx),f(dy);px=px+v*2.5*ux;py=py+v*2.5*uy;su+=f(q);n+=1
+        su/=su.std();aus=aus+g*su
+    return np.tanh(aus*.8)
+def einfaerben(rgb,al,k,dark_mode,kraft=1.):
+    bild,p,ziel=MUSKEL[k];achse=KOERPER[bild][1];sh=al.shape;stoff=k=='glutes'
+    halb=poly(sh,[rund(p)],.6);w=G(N.binary_erosion(halb>.5,iterations=5),20. if stoff else 8.);f=fasern(sh,ziel)*(.45 if stoff else 1)
+    sp=lambda a:N.map_coordinates(a,np.stack([np.mgrid[0:sh[0],0:sh[1]][0],2*achse-np.mgrid[0:sh[0],0:sh[1]][1]]).astype(np.float32),order=1,mode='constant')
+    m=w>sp(w);f=np.where(m,f,sp(f));w=np.maximum(w,sp(w))
+    haut=N.binary_opening((rgb[...,0]-rgb[...,2])>.03,iterations=2)
+    if not stoff:w=w*G(haut,1.1)             # die Hose liegt ueber dem Muskel
+    y=np.arange(sh[0],dtype=np.float32)[:,None]
+    if k=='forearms':w=w*st((1165-y)/170)*st((y-745-.35*np.abs(np.arange(sh[1])-np.where(np.arange(sh[1])<achse,115,2*achse-115)))/120)
+    if k=='calves':w=w*st((1120-y)/130)*st((y-775)/80)
+    L=lum(rgb);L=G(L,3) if stoff else L;t=L/((L*w).sum()/w.sum())
+    t=np.clip(t,.35,1.7)**(.38 if stoff else 1.3)            # Licht und Schatten des Koerpers bleiben, vom Stoff nur die grossen Falten
+    v=(.80 if dark_mode else .76)*t*(1+.13*f);v=np.clip(v,0,.97)
+    farbe=blue(v,.70-.10*np.clip(f,0,1)-.10*np.clip(t-1,0,.6));w=(w*al*kraft*(.90+.05*f))[...,None]
+    return rgb*(1-w)+farbe*w
 def muskel(n,dark_mode):
-    k=n[7:];rgb,al=ganzkoerper() if k=='fullBody' else vorlage('muskel-'+k)
-    rgb,v,w=ruhig(rgb,al,k)
-    # ein Blau fuer alle Bilder (Ton 220 wie Brand.muscle), gleich satt und gleich hell, die Fasern bleiben
-    v=v/((v*w).sum()/w.sum());v=v*(1+.9*(v/np.maximum(G(v,4),.05)-1));t=np.tanh((v-1)*1.7);v=(.84 if dark_mode else .80)+np.where(t<0,.42,.19)*t
-    rgb=rgb*(1-w[...,None])+blue(v,.71-.16*np.clip(t,0,1))*w[...,None]
-    v=rgb.max(-1)
-    if dark_mode:   # dunkle Hose und Schuhe heben sich vom dunklen Grund ab wie bei den Figuren
-        L=lum(rgb);h=(G(rgb[...,2]-rgb[...,0],2)>.02)&(G(v,2)<.46)&(w<.3);h=N.binary_opening(h&(np.arange(1024)[:,None]<{'quadriceps':552,'hamstrings':503}.get(k,2000)),iterations=2);l,m=N.label(h);z=N.sum(h,l,range(1,m+1))
-        h=N.binary_closing(np.isin(l,[i+1 for i,q in enumerate(z) if q>2500]),iterations=5)&(w<.3)
-        rgb=cool(rgb,lift(L),np.clip(G(h,1.2),0,1)*(1-w),(.86,1.,1.22),0)
-    x,y,seite=(*TAFEL[k],SEITE)[:3];x-=seite/2;pre=np.dstack([rgb*al[...,None],al]);box=(max(x,0),y,max(x,0)+seite,y+seite)
+    k=n[7:];teile=('shoulders','biceps','abs','chest') if k=='fullBody' else (k,)
+    rgb,al=vorlage('setfolio-koerper-'+KOERPER[MUSKEL[teile[0]][0]][0]);roh=rgb
+    for t in teile:rgb=einfaerben(rgb,al,t,dark_mode)
+    if dark_mode:   # dunkle Hose hebt sich vom dunklen Grund ab wie bei den Figuren
+        h=N.binary_opening((G(roh[...,2]-roh[...,0],2)>.02)&(G(roh.max(-1),2)<.46)|(G(roh.max(-1),2)<.10)&(al>.5),iterations=2);l,m=N.label(h);z=N.sum(h,l,range(1,m+1))
+        h=N.binary_closing(np.isin(l,[i+1 for i,q in enumerate(z) if q>2500]),iterations=5);L=lum(roh);frei=np.clip(1-np.abs(rgb-roh).max(-1)/.25,0,1)
+        rgb=cool(rgb,lift(L),np.clip(G(h,1.2),0,1)*(frei if k=='glutes' else 1),(.86,1.,1.22),0)
+    x,y,seite=TAFEL[k];x-=seite/2;pre=np.dstack([rgb*al[...,None],al]);box=(max(x,0),y,max(x,0)+seite,y+seite)
     ch=[np.array(Image.fromarray(pre[...,i].astype(np.float32),'F').resize((420,420),Image.LANCZOS,box=box)) for i in range(4)]
     a=np.clip(ch[3],0,1);c=np.clip(np.dstack(ch[:3])/np.maximum(a,1e-3)[...,None],0,1);a[a<.012]=0;c[a==0]=0
     return Image.fromarray((np.dstack([c,a])*255+.5).astype('uint8'),'RGBA')
@@ -293,7 +317,7 @@ def build(n,dark_mode):
     rgb,al=paint(n,dark_mode);x,y,b,h,*size=RAHMEN[n]
     pad=160;P=lambda a:np.pad(a,((pad,pad),(pad,pad))+((0,0),)*(a.ndim-2),mode='constant')
     pr=np.pad(rgb,((pad,pad),(pad,pad),(0,0)),mode='edge');pa=P(al)
-    B=y+pad+h;s=shadow(pa,dark_mode,h if 'stand' in n else (b if b>h*1.6 else h)/1.15,h)
+    B=y+pad+h;s=shadow(pa,dark_mode,(b if b>h*1.6 else h)/1.15,h)
     s=s*np.clip((B-1-np.arange(pa.shape[0])[:,None])/(.022*min(b,h)+3),0,1);a=pa+(1-pa)*s;pr=np.where(a[...,None]>1e-4,pr*(pa/np.maximum(a,1e-4))[...,None]+np.array([.05,.06,.09])*(1-pa/np.maximum(a,1e-4))[...,None],pr);pa=a
     pre=np.dstack([pr*pa[...,None],pa]);box=(x+pad,y+pad,x+pad+b,y+pad+h)
     ch=[np.array(Image.fromarray(pre[...,i].astype(np.float32),'F').resize(size,Image.LANCZOS,box=box)) for i in range(4)]

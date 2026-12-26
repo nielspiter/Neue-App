@@ -610,6 +610,7 @@
 "me.goal.left.one" = "Nog één training deze week";
 "me.goal.left" = "Nog %d trainingen deze week";
 "me.goal.a11y" = "Weekdoel: %d van %d";
+"me.goal.value" = "%d van %d";
 "me.measures.short" = "Maten";
 "me.tech.open" = "%d aandachtspunten";
 "stats.span" = "Periode";
@@ -798,7 +799,6 @@
 "angle.short" = "ongeveer %d°";
 "angle.upto" = "doel tot %d°";
 "angle.from" = "doel vanaf %d°";
-"angle.goal" = "Doel";
 "angle.fine" = "In orde: %@";
 "angle.range" = "Doel %d–%d°";
 "calendar.count.one" = "Eén training deze maand";
@@ -872,7 +872,7 @@
 "unit.seconds" = "s";
 "verdict.deeper" = "Buig je knieën ongeveer %d graden verder, dan zit je in het doelbereik.";
 "verdict.missing" = "Nog ongeveer %d graden tot het doelbereik.";
-"verdict.goal.deeper" = "Doel: %d° dieper";
+"verdict.goal.deeper" = "%d° dieper";
 "verdict.goal.upto" = "Doel: tot %d°";
 "verdict.goal.from" = "Doel: vanaf %d°";
 "video.head.count.one" = "Eén hoek buiten het doel";

@@ -610,6 +610,7 @@
 "me.goal.left.one" = "Encore une séance cette semaine";
 "me.goal.left" = "Encore %d séances cette semaine";
 "me.goal.a11y" = "Objectif hebdo : %d sur %d";
+"me.goal.value" = "%d sur %d";
 "me.measures.short" = "Mensurations";
 "me.tech.open" = "%d remarques";
 "stats.span" = "Période";
@@ -798,7 +799,6 @@
 "angle.short" = "environ %d°";
 "angle.upto" = "cible jusqu’à %d°";
 "angle.from" = "cible à partir de %d°";
-"angle.goal" = "Cible";
 "angle.fine" = "Correct : %@";
 "angle.range" = "Cible %d–%d°";
 "calendar.count.one" = "Une séance ce mois-ci";
@@ -872,7 +872,7 @@
 "unit.seconds" = "s";
 "verdict.deeper" = "Plie les genoux d’environ %d degrés de plus et tu es dans la zone cible.";
 "verdict.missing" = "Il manque environ %d degrés pour atteindre la zone cible.";
-"verdict.goal.deeper" = "Cible : %d° plus bas";
+"verdict.goal.deeper" = "%d° plus bas";
 "verdict.goal.upto" = "Cible : jusqu’à %d°";
 "verdict.goal.from" = "Cible : à partir de %d°";
 "video.head.count.one" = "Un angle hors de la cible";

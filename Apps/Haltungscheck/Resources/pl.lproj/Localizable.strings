@@ -610,6 +610,7 @@
 "me.goal.left.one" = "Jeszcze jeden trening w tym tygodniu";
 "me.goal.left" = "Do zrobienia w tym tygodniu: %d";
 "me.goal.a11y" = "Cel tygodniowy: %d z %d";
+"me.goal.value" = "%d z %d";
 "me.measures.short" = "Wymiary";
 "me.tech.open" = "Wskazówki: %d";
 "stats.span" = "Okres";
@@ -798,7 +799,6 @@
 "angle.short" = "około %d°";
 "angle.upto" = "cel do %d°";
 "angle.from" = "cel od %d°";
-"angle.goal" = "Cel";
 "angle.fine" = "W porządku: %@";
 "angle.range" = "Cel %d–%d°";
 "calendar.count.one" = "Jeden trening w tym miesiącu";
@@ -872,7 +872,7 @@
 "unit.seconds" = "s";
 "verdict.deeper" = "Ugnij kolana o około %d stopni bardziej, a będziesz w zakresie docelowym.";
 "verdict.missing" = "Do zakresu docelowego brakuje około %d stopni.";
-"verdict.goal.deeper" = "Cel: %d° niżej";
+"verdict.goal.deeper" = "%d° niżej";
 "verdict.goal.upto" = "Cel: do %d°";
 "verdict.goal.from" = "Cel: od %d°";
 "video.head.count.one" = "Jeden kąt poza zakresem";

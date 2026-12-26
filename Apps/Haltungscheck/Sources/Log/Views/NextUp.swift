@@ -149,28 +149,49 @@ struct PlannedLift: Identifiable, Equatable {
 /// Zeile der nächsten Routine: Name und daneben „3 × 8“, rechts orange was dazukommt und das Gewicht von heute. Passt beides nicht
 /// nebeneinander, stehen die Sätze darunter.
 struct PlannedRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let item: PlannedLift
     var height: CGFloat = 64
 
     var body: some View {
-        AdaptiveStack(spacing: 8, vertical: .center) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    name(item.name).lineLimit(1)
-                    sets.lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 1) {
-                    name(item.name.softHyphens).fixedSize(horizontal: false, vertical: true)
-                    sets
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            LoadValue(value: item.value, plus: item.plus)
-        }
+        row
         .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .accessibilityElement(children: .combine)
     }
+
+    /// Name, Zuwachs und Gewicht stehen immer auf derselben Grundlinie, auch wenn die Sätze unter den Namen rutschen.
+    @ViewBuilder
+    private var row: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                twoLines
+                amount
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    name(item.name).lineLimit(1)
+                    sets.lineLimit(1)
+                    Spacer(minLength: 0)
+                    amount
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    twoLines.frame(maxWidth: .infinity, alignment: .leading)
+                    amount
+                }
+            }
+        }
+    }
+
+    private var twoLines: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            name(item.name.softHyphens).fixedSize(horizontal: false, vertical: true)
+            sets
+        }
+    }
+
+    private var amount: some View { LoadValue(value: item.value, plus: item.plus) }
 
     private func name(_ text: String) -> some View {
         Text(text)

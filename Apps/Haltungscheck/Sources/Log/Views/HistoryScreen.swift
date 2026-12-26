@@ -419,7 +419,8 @@ struct WorkoutLifts: View {
             ForEach(lifted) { item in
                 let lift = LiftLibrary.lift(item.liftID, custom: custom)
                 Hairline()
-                AdaptiveStack(spacing: 8, vertical: .center) {
+                // Name, Zuwachs und Gewicht auf einer Grundlinie.
+                AdaptiveStack(spacing: 8, vertical: .firstTextBaseline) {
                     Text(lift.name.softHyphens)
                         .font(Brand.font(.body, weight: .medium))
                         .foregroundStyle(Brand.ink)

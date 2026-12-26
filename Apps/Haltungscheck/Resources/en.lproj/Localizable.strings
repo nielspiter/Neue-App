@@ -610,6 +610,7 @@
 "me.goal.left.one" = "One more workout this week";
 "me.goal.left" = "%d more workouts this week";
 "me.goal.a11y" = "Weekly goal: %d of %d";
+"me.goal.value" = "%d of %d";
 "me.measures.short" = "Measures";
 "me.tech.open" = "%d notes";
 "stats.span" = "Period";
@@ -798,7 +799,6 @@
 "angle.short" = "about %d°";
 "angle.upto" = "target up to %d°";
 "angle.from" = "target from %d°";
-"angle.goal" = "Target";
 "angle.fine" = "OK: %@";
 "angle.range" = "Target %d–%d°";
 "calendar.count.one" = "One workout this month";
@@ -872,7 +872,7 @@
 "unit.seconds" = "s";
 "verdict.deeper" = "Bend your knees about %d degrees more and you’re in the target range.";
 "verdict.missing" = "About %d degrees short of the target range.";
-"verdict.goal.deeper" = "Target: %d° deeper";
+"verdict.goal.deeper" = "%d° deeper";
 "verdict.goal.upto" = "Target: up to %d°";
 "verdict.goal.from" = "Target: from %d°";
 "video.head.count.one" = "One angle outside the target";
