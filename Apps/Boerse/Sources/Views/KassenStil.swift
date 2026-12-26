@@ -30,6 +30,8 @@ extension View {
 
     /// Nur für Bildschirmfotos: `-shotUnten YES` zeigt das Ende einer langen Seite.
     @ViewBuilder func fotoUnten() -> some View {
-        if Foto.schalter("shotUnten") { defaultScrollAnchor(.bottom) } else { self }
+        // `-shotRollen 0.1` rollt ein Zehntel des Wegs.
+        let teil = Foto.schalter("shotUnten") ? 1 : Foto.an ? UserDefaults.standard.double(forKey: "shotRollen") : 0
+        if teil > 0 { defaultScrollAnchor(UnitPoint(x: 0.5, y: teil)) } else { self }
     }
 }

@@ -1227,7 +1227,9 @@ final class RundeAchtTests: XCTestCase {
         let text = "Wertpapierabrechnung Kauf\nDatum 19.11.2026\nISIN IE00BK5BQT80\nStück 5\nKurs EUR 126,10\nKurswert EUR 630,50\nAusmachender Betrag EUR 630,50\nAuftrag vom 17.11.2026"
         let e = entwurf(text)
         XCTAssertEqual(e.offenePruefung, [.datum])
-        XCTAssertFalse(e.istLeer(.datum))
+        // Seit Runde 12 steht ein unsicherer Tag nicht mehr im Feld, sondern daneben: Er war öfter falsch als richtig.
+        XCTAssertTrue(e.istLeer(.datum))
+        XCTAssertNotNil(e.andererTag)
         XCTAssertEqual(stellen(e, .datum), ["Datum 19.11.2026"])
         XCTAssertTrue(entwurf(text.replacingOccurrences(of: "\nAuftrag vom 17.11.2026", with: "")).offenePruefung.isEmpty)
     }

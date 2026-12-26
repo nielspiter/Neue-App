@@ -101,7 +101,6 @@
 "capture.pdf" = "Pdf of afbeelding uit Bestanden";
 "capture.manual" = "Met de hand invoeren";
 "capture.reading" = "Document wordt gelezen …";
-"capture.failed" = "De foto was slecht leesbaar. Maak een scherpere of voer met de hand in.";
 "capture.tip3" = "Voor afschriften in het Duits. Het lezen gebeurt op deze iPhone. Alleen de regels met uw cijfers worden bewaard, niet uw naam, adres of IBAN.";
 "capture.discard" = "Weggooien";
 "field.kind" = "Transactie";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Niet opslaan";
 "capture.duplicate.text" = "Er is al een transactie opgeslagen met hetzelfde effect, dezelfde dag, hetzelfde bedrag en aantal.";
 "capture.duplicate.title" = "Al ingevoerd?";
-"capture.foreign.converted" = "Document in %1$@. Omgerekend: 1 %1$@ = %2$@ %3$@ volgens het document.";
 "capture.foreign.missing" = "Document in %1$@ zonder wisselkoers. Vul de bedragen in %2$@ in.";
 "capture.statement" = "Dit is een portefeuilleoverzicht met meerdere effecten. Belego leest losse afrekeningen en bijschrijvingen; voeg die toe of voer uw posities met de hand in.";
 "capture.multiple" = "Er staan meerdere afschriften op één pagina. Leg elk afschrift apart vast.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Belastingteruggave";
 "open.date" = "Datum kiezen";
 "open.pick" = "Kiezen";
-"open.price" = "Koers invullen";
 "open.enter" = "Invullen";
 "open.none.fees" = "Geen kosten";
 "open.none.taxes" = "Geen belasting";
@@ -392,6 +389,23 @@
 "open.norate" = "Geen wisselkoers op het document";
 "open.take" = "%@ overnemen";
 "open.today" = "Vandaag: %@";
+"open.missing" = "ontbreekt";
+"open.other" = "Iets anders invullen";
+"open.change" = "Wijzigen";
+"open.refund" = "Teruggave invullen";
+"open.unproven" = "Niet zeker gelezen";
+"open.taxletter" = "Het totaal is vóór belasting. De belasting staat op de belastingmededeling (Steuermitteilung).";
+"open.beforetax" = "Het totaal op dit afschrift is vóór belasting.";
+"open.left" = "Nog open: %@.";
+"check.date.hint" = "Gelezen: %1$@. Niet zeker als „%2$@”.";
+"check.sum.two" = "Met kosten en belastingen is dat %1$@. De twee bijschrijvingen op het afschrift zijn samen %2$@. Controleer dit.";
+"capture.foreign.rate" = "Document in %1$@. Koers volgens het document: %2$@.";
+"capture.foreign.unsure" = "Document in %1$@. De wisselkoers is niet zeker gelezen. Vul de bedragen in %2$@ in.";
+"capture.collective" = "Op dit afschrift staan meerdere aankopen. Belego leest één boeking per afschrift; vul deze met de hand in.";
+"capture.unread.title" = "Belego kon dit niet lezen";
+"capture.unread.photo" = "Leg het afschrift plat neer en ga dichterbij.";
+"capture.unread.file" = "De app leest afrekeningen in het Duits.";
+"capture.again" = "Opnieuw fotograferen";
 "input.which" = "Welk getal bedoelt u?";
 "input.unreadable" = "Niet leesbaar. %@ blijft gelden.";
 "receipt.title" = "Uw document";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Betaaldag";
 "check.math.entered" = "Aantal × koers = %@, ingevuld is %@.";
 "check.sum.off" = "Met kosten en belastingen is dat %1$@, het afschrift noemt %2$@. Controleer dit.";
-"check.date.other" = "Dit is de valutadatum of een andere dag. Controleer dit.";
 "position.paid.sum" = "betaald, met %@ kosten";
 "position.paid.only" = "betaald";
 "depot.order.of" = "%1$@ van %2$@";

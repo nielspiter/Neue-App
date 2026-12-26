@@ -101,7 +101,6 @@
 "capture.pdf" = "PDF ou image depuis Fichiers";
 "capture.manual" = "Saisir à la main";
 "capture.reading" = "Lecture du document …";
-"capture.failed" = "La photo était peu lisible. Reprenez-la plus nette ou saisissez à la main.";
 "capture.tip3" = "Pour les relevés en allemand. La lecture se fait sur cet iPhone. Seules les lignes avec vos chiffres sont enregistrées, pas votre nom, adresse ou IBAN.";
 "capture.discard" = "Abandonner";
 "field.kind" = "Opération";
@@ -227,7 +226,6 @@
 "capture.duplicate.skip" = "Ne pas enregistrer";
 "capture.duplicate.text" = "Une opération avec le même titre, le même jour, le même montant et la même quantité est déjà enregistrée.";
 "capture.duplicate.title" = "Déjà saisi ?";
-"capture.foreign.converted" = "Document en %1$@. Converti : 1 %1$@ = %2$@ %3$@ selon le document.";
 "capture.foreign.missing" = "Document en %1$@ sans taux de change. Veuillez saisir les montants en %2$@.";
 "capture.statement" = "C’est un relevé de portefeuille avec plusieurs titres. Belego lit des avis d’achat, de vente et de crédit individuels ; ajoutez-les ou saisissez vos positions à la main.";
 "capture.multiple" = "Plusieurs relevés figurent sur une même page. Veuillez ajouter chacun séparément.";
@@ -382,7 +380,6 @@
 "field.taxes.credit" = "Impôt recrédité";
 "open.date" = "Choisir la date";
 "open.pick" = "Choisir";
-"open.price" = "Saisir le cours";
 "open.enter" = "Saisir";
 "open.none.fees" = "Aucuns frais";
 "open.none.taxes" = "Aucun impôt";
@@ -392,6 +389,23 @@
 "open.norate" = "Pas de taux de change sur le document";
 "open.take" = "Utiliser %@";
 "open.today" = "Aujourd’hui : %@";
+"open.missing" = "manque";
+"open.other" = "Saisir une autre valeur";
+"open.change" = "Modifier";
+"open.refund" = "Saisir un remboursement";
+"open.unproven" = "Lecture incertaine";
+"open.taxletter" = "Le total est avant impôts. L’impôt figure sur l’avis fiscal (Steuermitteilung).";
+"open.beforetax" = "Le total de ce relevé est avant impôts.";
+"open.left" = "Encore à compléter : %@.";
+"check.date.hint" = "Lu : %1$@. Incertain comme « %2$@ ».";
+"check.sum.two" = "Avec les frais et impôts, cela donne %1$@. Les deux crédits du relevé totalisent %2$@. Veuillez vérifier.";
+"capture.foreign.rate" = "Document en %1$@. Taux indiqué sur le document : %2$@.";
+"capture.foreign.unsure" = "Document en %1$@. Le taux de change n’a pas été lu avec certitude. Veuillez saisir les montants en %2$@.";
+"capture.collective" = "Ce relevé contient plusieurs achats. Belego lit une seule opération par relevé ; veuillez les saisir à la main.";
+"capture.unread.title" = "Belego n’a pas pu lire ce document";
+"capture.unread.photo" = "Posez le relevé à plat et rapprochez-vous.";
+"capture.unread.file" = "L’app lit les avis rédigés en allemand.";
+"capture.again" = "Reprendre la photo";
 "input.which" = "Quel nombre est correct ?";
 "input.unreadable" = "Illisible. %@ reste valable.";
 "receipt.title" = "Votre document";
@@ -403,7 +417,6 @@
 "field.date.pay" = "Date de paiement";
 "check.math.entered" = "Quantité × cours = %@, la valeur saisie est %@.";
 "check.sum.off" = "Avec les frais et impôts, cela donne %1$@, le relevé indique %2$@. Veuillez vérifier.";
-"check.date.other" = "C’est la date de valeur ou un autre jour. À vérifier.";
 "position.paid.sum" = "payé, avec %@ de frais";
 "position.paid.only" = "payé";
 "depot.order.of" = "%1$@ sur %2$@";

@@ -35,6 +35,8 @@ struct DepotView: View {
     @State private var ankunft: Task<Void, Never>?
     @State private var bandZug: CGFloat = 1
     @State private var bandDa = true
+    /// Die große Zahl ist unter dem Titel verschwunden.
+    @State private var zahlWeg = false
 
     private struct Stand: Equatable { var wert: Double, belege: Int }
 
@@ -45,6 +47,10 @@ struct DepotView: View {
         var ansage: String
         /// Der Beleg ändert den Bestand, also auch den Depotwert.
         var imDepotwert = true
+        /// Kennung der geänderten Position: Zu ihrer Zeile führt das Band. `nil` bei Belegen zu verschiedenen Papieren.
+        var isin: String?
+        /// Was sich an ihrem Bestand geändert hat: „80 + 5 = 85 Stück“.
+        var rechnung: String?
     }
     enum Weg: Hashable { case auswertung, position, belege, angaben, verkaufte }
 
@@ -58,40 +64,37 @@ struct DepotView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                SeitenKopf(T("tab.depot")) { if !positionen.isEmpty { auge } }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        hinweise
-                        if positionen.isEmpty {
-                            leer
-                            verkauft
-                        } else {
-                            VStack(spacing: 16) {
-                                if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
-                                stapel
-                            }
-                            .backgroundPreferenceValue(Depotanker.self) { anker in
-                                GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
-                            }
-                            zeilen
+            HauptSeite(T("tab.depot"), summe: zahlWeg && !positionen.isEmpty ? Rechner.depotwert(daten).geld : nil) {
+                if !positionen.isEmpty { auge }
+            } inhalt: {
+                VStack(alignment: .leading, spacing: 0) {
+                    hinweise
+                    if positionen.isEmpty {
+                        leer
+                        verkauft
+                    } else {
+                        VStack(spacing: 16) {
+                            if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
+                            stapel
                         }
-                    }
-                    .textGrenze()
-                    .padding(.horizontal, stil.rand)
-                    .padding(.top, beispiel ? 0 : 12)
-                    .padding(.bottom, 24)
-                    .background {
-                        // Rollen kürzt den Moment nach dem Speichern ab.
-                        GeometryReader { geo in
-                            Color.clear.onChange(of: geo.frame(in: .named("depotRollen")).minY) { alt, neu in if abs(neu - alt) > 2 { beendeAnkunft() } }
+                        .backgroundPreferenceValue(Depotanker.self) { anker in
+                            GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
                         }
+                        zeilen
                     }
                 }
-                .coordinateSpace(name: "depotRollen")
-                .fotoUnten()
-                .simultaneousGesture(TapGesture().onEnded { beendeAnkunft() }, including: streifen == nil ? .subviews : .all)
+                .textGrenze()
+                .padding(.horizontal, stil.rand)
+                .padding(.top, beispiel ? 0 : 12)
+                .padding(.bottom, 24)
+                .background {
+                    // Rollen kürzt den Moment nach dem Speichern ab.
+                    GeometryReader { geo in
+                        Color.clear.onChange(of: geo.frame(in: .named(Rollraum.name)).minY) { alt, neu in if abs(neu - alt) > 2 { beendeAnkunft() } }
+                    }
+                }
             }
+            .simultaneousGesture(TapGesture().onEnded { beendeAnkunft() }, including: streifen == nil ? .subviews : .all)
             .navigationDestination(item: $weg) { ziel in
                 Group {
                     switch ziel {
@@ -120,7 +123,7 @@ struct DepotView: View {
         .onChange(of: buchungen.count, initial: true) { _, _ in
             // Nur für Bildschirmfotos: `-shotAnkunft YES` lässt den Moment nach dem Speichern stehen.
             guard Foto.schalter("shotAnkunft"), let neu = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).first else { return }
-            streifen = Self.streifen([neu], namen: Depotblatt.namen(positionen, buchungen))
+            streifen = Self.streifen([neu], namen: Depotblatt.namen(positionen, buchungen), bestand: positionen.map(\.daten), alle: buchungsDaten)
         }
         .onChange(of: verdeckt) { _, zu in
             if zu {
@@ -211,13 +214,14 @@ struct DepotView: View {
     }
 
     /// Was auf dem Streifen steht. `nil`, wenn nichts dazukam.
-    static func streifen(_ neu: [Buchung], namen: [String: String]) -> Streifen? {
+    static func streifen(_ neu: [Buchung], namen: [String: String], bestand: [PositionsDaten] = [], alle: [BuchungsDaten] = []) -> Streifen? {
         guard let erste = neu.first else { return nil }
         // Eine Ausschüttung oder Gebühr zählt nicht zum Depotwert: Zu ihm führt dann kein Band.
         let imDepotwert = neu.contains { $0.art.bewegtStuecke }
         guard neu.count == 1 else {
             let text = Anzahl.text(neu.count, "count.slips")
-            return Streifen(links: text, rechts: nil, ansage: text, imDepotwert: imDepotwert)
+            let papiere = Set(neu.filter { $0.art.bewegtStuecke }.map { $0.isin.uppercased() })
+            return Streifen(links: text, rechts: nil, ansage: text, imDepotwert: imDepotwert, isin: papiere.count == 1 ? papiere.first : nil)
         }
         let name = namen[erste.isin.uppercased()] ?? (erste.name.isEmpty ? erste.art.titel : Kurzname.teile(erste.name).name)
         let rechts: String
@@ -227,10 +231,22 @@ struct DepotView: View {
         case .kapitalmassnahme: rechts = T("field.pieces.after") + " " + erste.stueck.eingabe
         case .ausschuettung, .gebuehr, .steuer: rechts = Depotblatt.ausmachend(erste).geld
         }
-        return Streifen(links: name, rechts: rechts, ansage: name + ", " + rechts, imDepotwert: imDepotwert)
+        let isin = erste.isin.uppercased()
+        let rechnung = bestand.first { $0.isin.uppercased() == isin }.flatMap { bestandsRechnung(erste.daten, danach: $0.stueck, alle: alle) }
+        return Streifen(links: name, rechts: rechts, ansage: [name, rechts, rechnung].compactMap { $0 }.joined(separator: ", "), imDepotwert: imDepotwert,
+                        isin: imDepotwert ? isin : nil, rechnung: rechnung)
     }
 
-    /// Der neue Beleg gleitet über das Depotblatt, das Band führt von ihm unter die Summe, dabei zählt sie um. Nach drei Sekunden
+    /// „80 + 5 = 85 Stück“, „85 − 10 = 75 Stück“, beim ersten Kauf nur „5 Stück“. `nil`, wenn eine Kapitalmaßnahme den Bestand anders bestimmt.
+    static func bestandsRechnung(_ neu: BuchungsDaten, danach: Double, alle: [BuchungsDaten]) -> String? {
+        let isin = neu.isin.uppercased()
+        guard neu.art == .kauf || neu.art == .verkauf, !alle.contains(where: { $0.art == .kapitalmassnahme && $0.isin.uppercased() == isin }) else { return nil }
+        let kauf = neu.art == .kauf, vorher = ((kauf ? danach - neu.stueck : danach + neu.stueck) * 1_000_000).rounded() / 1_000_000
+        guard vorher > 0 else { return vorher == 0 ? Stueckzahl.text(danach) : nil }
+        return vorher.eingabe + (kauf ? " + " : " − ") + neu.stueck.eingabe + " = " + Stueckzahl.text(danach)
+    }
+
+    /// Der neue Beleg gleitet über das Depotblatt, das Band führt von ihm zur geänderten Position, dabei zählt die Summe um. Nach drei Sekunden
     /// verschwindet er im Stapel. „Bewegung reduzieren“: Streifen und Band stehen drei Sekunden still da.
     private func ankommen() {
         guard let alt = bekannt else { return }
@@ -244,7 +260,7 @@ struct DepotView: View {
             // Frisch gelesen: Die Listen dieser Ansicht kennen den eben gespeicherten Beleg hier vielleicht noch nicht.
             let alle = (try? context.fetch(FetchDescriptor<Buchung>())) ?? [], bestand = (try? context.fetch(FetchDescriptor<Position>())) ?? []
             let neu = alle.filter { !alt.contains($0.persistentModelID) && !$0.beispiel }
-            guard !bestand.isEmpty, let zettel = Self.streifen(neu, namen: Depotblatt.namen(bestand, alle)) else {
+            guard !bestand.isEmpty, let zettel = Self.streifen(neu, namen: Depotblatt.namen(bestand, alle), bestand: bestand.map(\.daten), alle: alle.map(\.daten)) else {
                 vorher = nil
                 return
             }
@@ -284,7 +300,7 @@ struct DepotView: View {
         }
     }
 
-    /// Der neue Beleg, 38 schmaler als das Depotblatt: Rechts läuft das Band vorbei.
+    /// Der neue Beleg über dem Depotblatt.
     private func streifenBlatt(_ s: Streifen) -> some View {
         HStack(spacing: 12) {
             Text(s.links.festeStriche).font(stil.zeile).fixedSize(horizontal: false, vertical: true)
@@ -298,47 +314,23 @@ struct DepotView: View {
         .frame(minHeight: 46)
         // Ergänzen, nicht ersetzen: Sonst ginge die Lage der Zeile darin verloren.
         .transformAnchorPreference(key: Depotanker.self, value: .bounds) { $0[.streifen] = $1 }
-        .padding(.trailing, schriftgroesse.isAccessibilitySize || !s.imDepotwert ? 0 : 38)
         .accessibilityElement(children: .combine)
     }
 
-    /// Hinter den Texten, von hinten nach vorn: Flächen, Band, Ränder. Bei größter Schrift Marker auf beiden Stellen statt des Bands.
-    @ViewBuilder
+    /// Hinter den Texten: die Blätter und das Band dazwischen, in jeder Schriftgröße dasselbe.
     private func belegweg(_ anker: [Depotstelle: Anchor<CGRect>], _ geo: GeometryProxy) -> some View {
-        let form = RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
-        let blaetter = [Depotstelle.streifen, .blatt].compactMap { stelle in anker[stelle].map { geo[$0] } }
-        ZStack(alignment: .topLeading) {
-            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
-                form.fill(stil.papier).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-            }
-            if bandDa, let zeile = anker[.zeile], let zahl = anker[.zahl], let blatt = anker[.blatt] {
-                if schriftgroesse.isAccessibilitySize {
-                    strich(Markerlage.strich(geo[zeile]))
-                    let z = geo[zahl], r = Markerlage.rahmen(zeile: z.height, breite: z.width)
-                    strich(r.offsetBy(dx: z.minX, dy: z.minY))
-                } else {
-                    let band = Self.band(zeile: geo[zeile], zahl: geo[zahl], rand: geo[blatt].maxX)
-                    band.fill(stil.markeBand)
-                        .mask { BandWeg(band: band).trim(from: 0, to: bandZug).stroke(style: StrokeStyle(lineWidth: max(30, geo[zeile].height + 12), lineJoin: .miter)) }
-                }
-            }
-            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
-                form.strokeBorder(stil.papierRand, lineWidth: 1).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-            }
+        var band: Belegband?
+        if bandDa, let zeile = anker[.zeile], let zahl = anker[.zahl], let blatt = anker[.blatt] {
+            band = Self.band(zeile: geo[zeile], position: anker[.position].map { geo[$0] }, zahl: geo[zahl], rand: geo[blatt].maxX)
         }
+        return Blattband(blaetter: [Depotstelle.streifen, .blatt].compactMap { stelle in anker[stelle].map { geo[$0] } }, band: band, gezogen: bandZug)
     }
 
-    private func strich(_ r: CGRect) -> some View {
-        Markerstrich().fill(stil.markeBand).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
-    }
-
-    /// Vom Streifen hinunter in das Blatt und unter die Summe; die Außenkante liegt 6 innerhalb des Blattrands.
-    static func band(zeile: CGRect, zahl: CGRect, rand: CGFloat) -> Belegband {
-        let oben = Markerlage.strich(zeile), unten = Markerlage.rahmen(zeile: zahl.height, breite: zahl.width)
-        let aussen = Double(rand) - 6
-        return Belegband(oben: (Double(oben.minY), Double(oben.maxY)), senkrecht: (aussen - 14, aussen),
-                         unten: (Double(zahl.minY + unten.minY), Double(zahl.minY + unten.maxY)),
-                         links: Double(oben.minX), linksUnten: Double(zahl.minX + unten.minX))
+    /// Vom Streifen im Seitenrand an der Summe vorbei zur geänderten Position. Gehört der Beleg zu keiner einzelnen Zeile (mehrere Papiere, alles
+    /// verkauft), endet es unter der Summe.
+    static func band(zeile: CGRect, position: CGRect?, zahl: CGRect, rand: CGFloat) -> Belegband {
+        let summe = Markerlage.rahmen(zeile: zahl.height, breite: zahl.width).offsetBy(dx: zahl.minX, dy: zahl.minY)
+        return .imRand(von: Markerlage.strich(zeile), nach: position.map(Markerlage.strich) ?? summe, rand: rand)
     }
 
     // MARK: Blatt und Stapel
@@ -372,7 +364,7 @@ struct DepotView: View {
         .padding(.top, 18)
         .padding(.bottom, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // Fläche und Rand zeichnet `belegweg`: Dazwischen läuft nach dem Speichern das Band.
+        // Fläche und Rand zeichnet `belegweg`: Dazwischen endet nach dem Speichern das Band.
         .transformAnchorPreference(key: Depotanker.self, value: .bounds) { $0[.blatt] = $1 }
     }
 
@@ -395,8 +387,7 @@ struct DepotView: View {
                     .contentTransition(.numericText(value: wert))
                     .markerStreifen(da: streifen?.imDepotwert != true && (Self.strichGehtMit || herkunft?.markiert == nil), quelle: "depotwert", in: raum)
                     .anchorPreference(key: Depotanker.self, value: .bounds) { [.zahl: $0] }
-                    // Rechts über der Summe bleibt Platz für das Band.
-                    .padding(.trailing, 9)
+                    .rollZahl(weg: $zahlWeg)
                 if let unterschied {
                     Text(unterschied)
                         .font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
@@ -427,18 +418,23 @@ struct DepotView: View {
     private func positionsListe(_ sortiert: [Position]) -> some View {
         let namen = Depotblatt.namen(positionen)
         let gesamt = Rechner.depotwert(daten)
-        let rest = max(0, sortiert.count - Self.hoechstens)
-        let sichtbar = alleOffen ? sortiert : Array(sortiert.prefix(Self.hoechstens))
-        let zeilen: [(name: String, betrag: String)] = sichtbar.map { (name: namen[$0.isin.uppercased()] ?? $0.name, betrag: Self.zeilenWert($0, einzige: sortiert.count == 1)) }
+        let geaendert = streifen?.isin
+        // Die eben geänderte Position ist immer zu sehen, auch wenn sie sonst unter „weitere“ stünde.
+        let sichtbar = sortiert.enumerated().filter { alleOffen || $0.offset < Self.hoechstens || $0.element.isin.uppercased() == geaendert }
+        let rest = sortiert.count - sichtbar.count
+        let zeilen: [(name: String, betrag: String)] = sichtbar.map {
+            (name: namen[$0.element.isin.uppercased()] ?? $0.element.name, betrag: Self.zeilenWert($0.element, einzige: sortiert.count == 1))
+        }
         // Passt irgendwo ein Wort nicht neben den Betrag, stehen in allen Zeilen die Beträge unter den Namen.
         let unter = PositionsZeile.untereinander(zeilen, breite: Geraet.breite - 2 * stil.rand, mitStrich: sortiert.count > 1, massstab: massstab)
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(sichtbar.enumerated()), id: \.element.persistentModelID) { rang, position in
+            ForEach(Array(sichtbar.enumerated()), id: \.element.element.persistentModelID) { i, eintrag in
+                let position = eintrag.element, neu = geaendert != nil && position.isin.uppercased() == geaendert
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
-                    PositionsZeile(name: zeilen[rang].name, betrag: zeilen[rang].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
-                                   farbe: sortiert.count > 1 ? Self.farbe(rang) : nil, betragUnten: unter)
+                    PositionsZeile(name: zeilen[i].name, betrag: zeilen[i].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
+                                   farbe: sortiert.count > 1 ? Self.farbe(eintrag.offset) : nil, betragUnten: unter, bestand: neu ? streifen?.rechnung : nil, geaendert: neu)
                 }
                 .buttonStyle(.plain)
             }
@@ -615,7 +611,7 @@ struct DepotView: View {
 }
 
 /// Stellen auf dem Depot, an denen Papier und Band liegen.
-private enum Depotstelle: Hashable { case streifen, zeile, blatt, zahl }
+private enum Depotstelle: Hashable { case streifen, zeile, blatt, zahl, position }
 
 private struct Depotanker: PreferenceKey {
     static let defaultValue: [Depotstelle: Anchor<CGRect>] = [:]
@@ -708,6 +704,9 @@ struct PositionsZeile: View {
     var farbe: Color? = nil
     /// Betrag unter dem Namen statt daneben (große Beträge auf schmalen iPhones).
     var betragUnten = false
+    /// Gleich nach dem Speichern: „80 + 5 = 85 Stück“ unter dem Namen, und das Band endet an dieser Zeile.
+    var bestand: String? = nil
+    var geaendert = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
@@ -755,16 +754,22 @@ struct PositionsZeile: View {
             }
             Pfeil()
         }
+        .anchorPreference(key: Depotanker.self, value: .bounds) { geaendert ? [.position: $0] : [:] }
         .padding(.horizontal, 17)
         .padding(.vertical, gross ? 8 : 4)
         .frame(minHeight: 46)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([name, betrag, T("position.share", prozent.prozent)].joined(separator: ", "))
+        .accessibilityLabel([name, bestand, betrag, T("position.share", prozent.prozent)].compactMap { $0 }.joined(separator: ", "))
     }
 
     private var nameText: some View {
-        Text(name.festeStriche).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(name.festeStriche).font(stil.text).foregroundStyle(stil.tinte)
+            if let bestand { Text(bestand).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft) }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var betragText: some View { Text(betrag).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize() }

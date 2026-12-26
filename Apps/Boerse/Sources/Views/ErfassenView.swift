@@ -25,6 +25,8 @@ struct ErfassenView: View {
     @State private var hinweis: String?
     /// Rot steht nur da, wenn wirklich etwas nicht zu lesen war, nicht für das aufgebrauchte Kontingent.
     @State private var hinweisIstFehler = true
+    /// Das eigene Foto, das nicht zu lesen war. Nur im Speicher, bis neu fotografiert oder geschlossen wird.
+    @State private var unlesbares: Unlesbar?
     @State private var zeigeKamera = false
     @State private var zeigeDatei = false
     @State private var fotoAuswahl: [PhotosPickerItem] = []
@@ -125,7 +127,12 @@ struct ErfassenView: View {
             let foto = Beispielbeleg.schiefesFoto()
             blick = Leseblick.blick(foto.bild, zeilen: foto.zeilen)
             liest = true
-        case "erfassen-unlesbar": hinweis = T("capture.failed")
+        case "erfassen-unlesbar":
+            // Eine Seite, auf der jeder Wert verwischt ist.
+            let seite = Beispielbeleg.seite(verwischt: ["ISIN", "Schlusstag", "Stück", "Kurs", "Kurswert", "Ordergebühr", "Ausmachender Betrag"])
+            unlesbares = seite.seiten.first.map { Unlesbar(blick: Leseblick.ganz($0), istFoto: true) }
+        case "pruefen-vor-steuern": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.vorSteuernText))
+        case "pruefen-dollar": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.dollarText))
         case "pruefen-steuer": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
         case "pruefen-zwei-gebuehren":
             entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiGebuehrenText))
@@ -176,15 +183,38 @@ struct ErfassenView: View {
     private var auswahl: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Titel(T("capture.head"))
-                Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, Geraet.klein ? 4 : 7)
-                if liest { leseAnzeige } else { wege }
+                if let unlesbares, !liest {
+                    unlesbar(unlesbares)
+                } else {
+                    Titel(T("capture.head"))
+                    Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, Geraet.klein ? 4 : 7)
+                    if liest { leseAnzeige } else { wege }
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .textGrenze()
             .padding(.horizontal, stil.rand)
             .padding(.bottom, 24)
         }
+    }
+
+    private struct Unlesbar {
+        let blick: Leseblick.Blick
+        /// Nur zu einem Foto passt der Rat, näher heranzugehen.
+        let istFoto: Bool
+    }
+
+    /// Das eigene Foto im selben Rahmen, ein Satz und ein Hauptknopf; die anderen Wege bleiben darunter. Warum es nicht ging, weiß die App nicht.
+    @ViewBuilder
+    private func unlesbar(_ u: Unlesbar) -> some View {
+        Titel(T("capture.unread.title"))
+        LeseBild(blick: u.blick, mitMarker: false).massstabKlein().frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 12 : 24)
+        Text(T(u.istFoto ? "capture.unread.photo" : "capture.unread.file"))
+            .font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, Geraet.klein ? 12 : 20)
+        haupttaste(T(u.istFoto && kamera ? "capture.again" : kamera ? "capture.camera" : "capture.photos")).padding(.top, Geraet.klein ? 12 : 20)
+        gratisRest
+        andereWege
     }
 
     /// Hauptweg, Rest an Gratis-Belegen und die anderen Wege. Ohne Rest steht vorn, was weiter gratis geht, und jede Zeile sagt, was sie kostet.
@@ -198,12 +228,23 @@ struct ErfassenView: View {
         } else {
             SucherBild().frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 12 : 24)
         }
+        haupttaste(T(kamera ? "capture.camera" : "capture.photos")).padding(.top, Geraet.klein ? 12 : 28)
+        gratisRest
+        andereWege
+        Text(T("capture.tip3"))
+            .font(stil.notiz)
+            .foregroundStyle(stil.gedaempft)
+            .nebenbei()
+            .padding(.top, 18)
+    }
+
+    private func haupttaste(_ titel: String) -> some View {
         Group {
             if dokumenteFrei {
                 hauptweg {
                     HStack(spacing: 10) {
                         if kamera { Image(systemName: "camera").font(.system(size: 19, weight: .medium)).accessibilityHidden(true) }
-                        Text(kamera ? T("capture.camera") : T("capture.photos"))
+                        Text(titel)
                     }
                 }
             } else {
@@ -211,7 +252,10 @@ struct ErfassenView: View {
             }
         }
         .buttonStyle(HauptTaste())
-        .padding(.top, Geraet.klein ? 12 : 28)
+    }
+
+    @ViewBuilder
+    private var gratisRest: some View {
         if !Zugang.plus(core) {
             Text(dokumenteFrei ? T("capture.free.left", Anzahl.text(core.gate.freeScansLeft, "count.slips")) : T("capture.free.none"))
                 .font(stil.notiz)
@@ -221,6 +265,9 @@ struct ErfassenView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 9)
         }
+    }
+
+    private var andereWege: some View {
         VStack(spacing: 0) {
             if !dokumenteFrei { vonHand }
             if kamera || !dokumenteFrei { fotoWahl { wegInhalt(T("capture.photos")) }.buttonStyle(.plain) }
@@ -229,16 +276,12 @@ struct ErfassenView: View {
             Linie()
         }
         .padding(.top, Geraet.klein ? 12 : 20)
-        Text(T("capture.tip3"))
-            .font(stil.notiz)
-            .foregroundStyle(stil.gedaempft)
-            .nebenbei()
-            .padding(.top, 18)
     }
 
     private var vonHand: some View {
         Button {
             hinweis = nil
+            unlesbares = nil
             bestaetigung = nil
             warteschlange = []
             nummer = 1
@@ -322,10 +365,13 @@ struct ErfassenView: View {
     private struct Quelle {
         let vorschau: () async -> UIImage?
         let lies: () async -> DokumentLeser.GelesenesDokument
+        /// Erst nach dem Laden bekannt; aus der Kamera immer ein Foto.
+        let istFoto: () -> Bool
 
         init(vorschau: @escaping () async -> UIImage?, lies: @escaping () async -> DokumentLeser.GelesenesDokument) {
             self.vorschau = vorschau
             self.lies = lies
+            istFoto = { true }
         }
 
         /// Eine Datei, die erst noch geladen wird; geladen wird sie nur einmal.
@@ -336,6 +382,7 @@ struct ErfassenView: View {
                 return ablage.datei?.vorschau()
             }
             lies = { await ablage.datei?.lies() ?? .leer }
+            istFoto = { ablage.datei?.istPDF == false }
         }
 
         private final class Ablage { var datei: GeteilteDatei? }
@@ -356,6 +403,7 @@ struct ErfassenView: View {
     /// Liest alle gewählten Dokumente nacheinander; die erkannten kommen in eine Reihe zum Prüfen.
     private func lies(_ quellen: [Quelle]) {
         hinweis = nil
+        unlesbares = nil
         bestaetigung = nil
         blick = nil
         liest = true
@@ -367,13 +415,16 @@ struct ErfassenView: View {
             var auszuege = 0
             var lueckenhaft = 0
             var mehrere = 0
+            var sammel = 0
+            var misslungen: Unlesbar?
             for quelle in quellen {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
                 // Bis das Bild da ist, liegt ein weißes Blatt im Rahmen. Das Lesen wartet nicht auf den Zuschnitt.
                 blick = nil
                 leseNummer += 1
                 let nummer = leseNummer
-                if let bild = await quelle.vorschau() {
+                let vorschau = await quelle.vorschau()
+                if let bild = vorschau {
                     Task { @MainActor in
                         let fertig = await Leseblick.blick(bild)
                         if liest, leseNummer == nummer { withAnimation(.easeOut(duration: 0.2)) { blick = fertig } }
@@ -387,6 +438,10 @@ struct ErfassenView: View {
                         mehrere += 1
                         continue
                     }
+                    if DokumentLeser.istSammelabrechnung(beleg.text) {
+                        sammel += 1
+                        continue
+                    }
                     if DokumentLeser.istAuszug(beleg.text) {
                         auszuege += 1
                         continue
@@ -394,6 +449,8 @@ struct ErfassenView: View {
                     let entwurf = macheEntwurf(aus: beleg), erkannt = entwurf.gelesenes
                     if (erkannt?.anzahlFelder ?? 0) < 2 {
                         unlesbar += 1
+                        // Bei einem einzelnen Beleg zeigt die App, was sie nicht lesen konnte.
+                        if quellen.count == 1, let vorschau { misslungen = Unlesbar(blick: await Leseblick.blick(vorschau), istFoto: quelle.istFoto()) }
                         continue
                     }
                     // Nur eine brauchbare Lesung kostet eine Gratis-Auslesung; ein fremdsprachiger Beleg gibt oft nur Kennung und Name her.
@@ -404,15 +461,18 @@ struct ErfassenView: View {
             liest = false
             blick = nil
             var meldungen: [String] = []
-            if unlesbar > 0 {
-                meldungen.append(quellen.count == 1 ? T("capture.failed") : T("capture.failed.some", String(unlesbar)))
+            if unlesbar > 0, erkannte.isEmpty, let misslungen {
+                unlesbares = misslungen
+            } else if unlesbar > 0 {
+                meldungen.append(T("capture.failed.some", String(unlesbar)))
             }
             if lueckenhaft > 0 { meldungen.append(T("capture.partly")) }
             if mehrere > 0 { meldungen.append(T("capture.multiple")) }
+            if sammel > 0 { meldungen.append(T("capture.collective")) }
             if auszuege > 0 { meldungen.append(T("capture.statement")) }
             if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
             guard !erkannte.isEmpty else {
-                hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0 || mehrere > 0
+                hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0 || mehrere > 0 || sammel > 0
                 hinweis = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
                 if ohneZugang > 0 { zeigePaywall = true }
                 return
@@ -586,6 +646,10 @@ struct Entwurf {
     var mitUhrzeit = false
     /// Der Umrechnungskurs passt nicht sicher zum ausmachenden Betrag.
     var umrechnungUnsicher = false
+    /// Gelesen, aber nicht bewiesen, und etwas spricht dagegen: Das Feld bleibt leer, statt einen Wert vorzuschlagen, der falsch sein kann.
+    private(set) var zurueckgehalten: Set<PruefFeld> = []
+    /// Ein Tag, der auf dem Beleg steht, aber nicht sicher der gesuchte ist (Valuta, Briefdatum).
+    private(set) var andererTag: Date?
     /// Eine schon gespeicherte Buchung wird korrigiert.
     private(set) var ausBuchung = false
     /// Was der Leser erkannt hat, und dasselbe aus genau den Zeilen, deren Lage auf der Seite bekannt ist (bei PDFs mit eigenem Text ist das
@@ -648,6 +712,7 @@ struct Entwurf {
         gelesen = mitWert
         unsicher = Self.unsichereFelder(erkannt)
         vomAbgleich = Self.nurVomAbgleich(erkannt)
+        halteZurueck(erkannt)
         if !zeilen.isEmpty {
             let texte = zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }
             lage = texte == DokumentLeser.rohZeilen(quelltext) ? erkannt : DokumentLeser.parse(text: texte.joined(separator: "\n"))
@@ -690,6 +755,45 @@ struct Entwurf {
         return felder
     }
 
+    /// Taugt der gelesene Wert eines offenen Felds als Vorschlag? Ein Betrag nur, wenn er in Heimatwährung dasteht und keine Summe widerspricht,
+    /// ein Abzug nur, wenn die Rechnung mit ihm aufgeht oder der Beleg keine Summe nennt, Stück und Kurs nur, wenn sie zum Betrag passen. Ein unsicherer Tag nie.
+    static func taugt(_ feld: PruefFeld, _ e: ErkannteAbrechnung) -> Bool {
+        let art = e.art ?? .kauf
+        guard feld != .datum else { return false }
+        guard [.kauf, .verkauf, .ausschuettung].contains(art) else { return true }
+        let probe = DokumentLeser.abgleich(e)
+        switch feld {
+        case .betrag: return e.summeBelegt || (e.gelesenerBetrag != nil && e.fremdwaehrung == nil && probe == nil)
+        case .gebuehren, .steuern, .quellensteuer: return e.summeBelegt || probe?.passt ?? (e.kursBelegt && e.fremdwaehrung == nil && !e.storno)
+        case .stueck, .kurs:
+            if feld == .kurs, e.fremdwaehrung != nil, !e.summeBelegt { return false }
+            if e.kursBelegt || e.nurStueckFraglich { return true }
+            guard !e.stueckUnsicher else { return false }
+            guard let st = e.stueck, let k = e.kurs, let b = e.gelesenerBetrag else { return feld == .stueck }
+            return DokumentLeser.vertraegt(stueck: st, satz: k, betrag: b)
+        default: return true
+        }
+    }
+
+    private mutating func halteZurueck(_ e: ErkannteAbrechnung) {
+        zurueckgehalten = unsicher.filter { !bestaetigt.contains($0) && !Self.taugt($0, e) && !istLeer($0) }
+        for feld in zurueckgehalten where feld.istZahl { setzeVorgabe(feld, nil) { _ in "" } }
+        if zurueckgehalten.contains(.steuern) { steuerGutgeschrieben = false }
+        guard zurueckgehalten.contains(.datum) else { return }
+        andererTag = datum
+        datum = nil
+    }
+
+    /// Passt ein zurückgehaltener Kurs (oder die Stückzahl) zu dem, was gerade eingetragen wurde, steht er wieder da: Jetzt ist er bewiesen.
+    private mutating func holeZurueck(nach feld: PruefFeld) {
+        guard let e = erkannt, feld == .stueck || feld == .kurs, let b = zahl(.betrag), !offenePruefung.contains(.betrag) else { return }
+        if feld == .stueck, zurueckgehalten.contains(.kurs), istLeer(.kurs), DokumentLeser.ergibt(stueck: zahl(.stueck), kurs: e.kurs, betrag: b, genau: !e.summeBelegt) {
+            setzeVorgabe(.kurs, e.kurs) { $0.feld(2...4) }
+        } else if feld == .kurs, zurueckgehalten.contains(.stueck), istLeer(.stueck), DokumentLeser.ergibt(stueck: e.stueck, kurs: zahl(.kurs), betrag: b, genau: !e.summeBelegt) {
+            setzeVorgabe(.stueck, e.stueck) { $0.genau }
+        }
+    }
+
     private static func offeneBetraege(_ e: ErkannteAbrechnung, _ art: BuchungsArt) -> Set<PruefFeld> {
         var felder: Set<PruefFeld> = []
         let betrag = art == .ausschuettung ? e.bruttobetrag : e.kurswert
@@ -697,22 +801,26 @@ struct Entwurf {
         let kursPasst = e.kursBelegt && (e.fremdwaehrung != nil || DokumentLeser.ergibt(stueck: e.stueck, kurs: e.kurs, betrag: betrag))
         let summePasst = e.summeBelegt && DokumentLeser.abgleich(e)?.passt != false
         if betrag == nil || !(kursPasst || summePasst) || e.summeInFremder || (e.fremdwaehrung != nil && !summePasst) { felder.insert(.betrag) }
-        if !kursPasst {
+        if e.nurStueckFraglich {
+            felder.insert(.stueck)
+        } else if !kursPasst {
             if art != .ausschuettung || e.kurs != nil { felder.insert(.kurs) }
             // Fehlt bei Kauf und Verkauf nur der Kurs, prüft ihn die Eingabe: Ergibt er mit der Stückzahl nicht den Betrag, ist auch sie offen.
             if art == .ausschuettung ? e.stueck != nil : e.stueck == nil || e.kurs != nil { felder.insert(.stueck) }
         }
-        if e.stueckUnsicher { felder.insert(.stueck) }
+        if e.stueckUnsicher, !kursPasst { felder.insert(.stueck) }
         if e.fremdwaehrung != nil, !e.summeBelegt { felder.insert(.kurs) }
         if e.summeBelegt {
             if e.steuerDanach { felder.insert(.steuern) }
             return felder
         }
         felder.insert(.gebuehren)
-        if art != .kauf { felder.insert(.steuern) }
+        if art != .kauf, !e.steuerseiteBelegt { felder.insert(.steuern) }
         if art == .ausschuettung || e.quellensteuer != nil { felder.insert(.quellensteuer) }
         // Weniger bezahlt als der Kurswert, oder ein Nachlass: Dann stimmt vielleicht schon der Kurswert nicht.
         if art == .kauf, let betrag, e.nachlass || (e.ausmachenderBetrag ?? betrag) < betrag - 0.005 { felder.insert(.betrag) }
+        // Eine Gebühr steht da, bezahlt wurde aber nur der Kurswert: Dann steckt sie schon in ihm.
+        if art == .kauf, let betrag, let ende = e.ausmachenderBetrag, (e.gebuehren ?? 0) > 0, abs(ende - betrag) < 0.005 { felder.insert(.betrag) }
         return felder
     }
 
@@ -735,8 +843,8 @@ struct Entwurf {
         return DokumentLeser.abgleich(e, betrag: zahl(.betrag), gebuehren: zahl(.gebuehren) ?? 0, steuern: steuer, quellensteuer: zahl(.quellensteuer) ?? 0)
     }
 
-    /// Im Feld steht noch die Valuta oder ein anderer Nebentag, gebraucht wird der Handelstag.
-    var tagIstNebentag: Bool { erkannt?.datumNebentag == true && (art == .kauf || art == .verkauf) && wieGelesen(.datum) }
+    /// Gelesen ist nur die Valuta oder ein anderer Nebentag, gebraucht wird der Handelstag.
+    var tagIstNebentag: Bool { erkannt?.datumNebentag == true && (art == .kauf || art == .verkauf) && !bestaetigt.contains(.datum) }
 
     var gelesenes: ErkannteAbrechnung? { erkannt }
 
@@ -761,12 +869,27 @@ struct Entwurf {
         DokumentLeser.ergibt(stueck: zahl(.stueck), kurs: zahl(.kurs), betrag: zahl(.betrag), genau: erkannt?.summeBelegt != true)
     }
 
+    // MARK: Was der Beleg selbst sagt
+
+    var vorSteuern: Bool { erkannt?.vorSteuern == true }
+    var nenntSteuermitteilung: Bool { erkannt?.nenntSteuermitteilung == true }
+    var ausZweiGutschriften: Bool { erkannt?.ausZweiGutschriften == true }
+    var gedruckterKurs: Devisenkurs? { erkannt?.gedruckterKurs }
+    var nenntKurs: Bool { erkannt?.nenntKurs == true }
+
+    /// Der Beleg nennt den Betrag dieses Felds nur in fremder Währung und keinen Umrechnungskurs.
+    func ohneKurs(_ feld: PruefFeld) -> Bool { feld.istGeld && fremdwaehrung != nil && !nenntKurs && (feld == .betrag || feld == .kurs || erkannt?.ohneKurs.contains(feld) == true) }
+
+    /// Fehlt noch ein Betrag, den erst die Umrechnung ergäbe?
+    var brauchtUmrechnung: Bool { offenePruefung.contains { $0.istGeld && istLeer($0) } }
+
     /// Noch zu bestätigende Felder in Bildschirm-Reihenfolge.
     var offenePruefung: [PruefFeld] {
         var offen = PruefFeld.allCases.filter { zuPruefen.contains($0) && !bestaetigt.contains($0) }
         // Ist die Stückzahl oder der Kurs berichtigt und ergibt jetzt beides den Betrag, ist auch das andere bewiesen.
         if fremdwaehrung == nil, !offen.contains(.betrag), !bestaetigt.isDisjoint(with: [.stueck, .kurs]), kursGehtAuf { offen.removeAll { $0 == .stueck || $0 == .kurs } }
-        guard !vomAbgleich.isDisjoint(with: offen), abgleich?.passt == true else { return offen }
+        // Ein Abzug, der auf dem Beleg steht, aber nicht ins Feld kam, zählt nicht als null: Erst die Eingabe entscheidet.
+        guard !vomAbgleich.isDisjoint(with: offen), !zurueckgehalten.contains(where: { $0.istGeld && offen.contains($0) && istLeer($0) }), abgleich?.passt == true else { return offen }
         return offen.filter { !vomAbgleich.contains($0) }
     }
 
@@ -814,6 +937,7 @@ struct Entwurf {
         schreib(feld, neu)
         guard unsicher.contains(feld) else { return }
         if neu.trimmingCharacters(in: .whitespaces).isEmpty { bestaetigt.remove(feld) } else { bestaetigt.insert(feld) }
+        holeZurueck(nach: feld)
     }
 
     /// „Keine Gebühren“, „Keine Steuern“: Auf dem Beleg steht keine Gebühr oder Steuer. Eingetragen wird 0. Steht dort eine in fremder Währung ohne Kurs, geht das nicht.
@@ -837,7 +961,10 @@ struct Entwurf {
         guard alt.art != neu else { return }
         guard alt.art == nil || alt.artZweifel || alt.storno else {
             // Als Kauf oder Verkauf berichtigt: Jetzt zählt der Handelstag, nicht mehr der gelesene Zahltag.
-            if tagIstNebentag { unsicher.insert(.datum) }
+            if tagIstNebentag {
+                unsicher.insert(.datum)
+                halteZurueck(alt)
+            }
             return
         }
         liesNeu(als: neu)
@@ -856,6 +983,9 @@ struct Entwurf {
         gelesen.formUnion(mitWert)
         unsicher = Self.unsichereFelder(e).union([.art])
         vomAbgleich = Self.nurVomAbgleich(e)
+        if !bestaetigt.contains(.datum) { datum = e.datum }
+        andererTag = nil
+        halteZurueck(e)
     }
 
     /// Trägt die gelesenen Zahlen ein.
@@ -978,8 +1108,8 @@ struct Entwurf {
     /// Von Hand: Ist schon etwas eingetragen, das sich verwerfen ließe?
     var begonnen: Bool { quelle == .dokument || datum != nil || art != .kauf || !mitWert.isEmpty }
 
-    /// Gutgeschrieben wird Steuer beim Verkauf mit Verlust oder als eigene Steuerbuchung.
-    var kannGutschriftSein: Bool { art == .verkauf || art == .steuer }
+    /// Gutgeschrieben wird Steuer beim Verkauf mit Verlust, bei einer Ausschüttung aus dem Verlusttopf oder als eigene Steuerbuchung.
+    var kannGutschriftSein: Bool { art == .verkauf || art == .ausschuettung || art == .steuer }
 
     /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren). Von Hand ergibt sie den Kurswert.
     var rechenprobe: (passt: Bool, text: String)? {
@@ -989,7 +1119,9 @@ struct Entwurf {
         guard let b = zahl(.betrag), b > 0 else { return quelle == .hand && istLeer(.betrag) ? (true, rechnung) : nil }
         let g = zahl(.gebuehren) ?? 0
         let passt = [b, b - g, b + g].contains { abs($0 - kurswert) <= 0.05 }
-        return (passt, passt ? rechnung : T(quelle == .hand ? "check.math.entered" : "check.math.off", kurswert.geldImmer, b.geldImmer))
+        // „Die Abrechnung nennt“ nur, was sie wirklich nennt.
+        let gedruckt = quelle == .dokument && wieGelesen(.betrag) && erkannt?.gelesenerBetrag != nil && erkannt?.umgerechnet.contains(.betrag) == false
+        return (passt, passt ? rechnung : T(gedruckt ? "check.math.off" : "check.math.entered", kurswert.geldImmer, b.geldImmer))
     }
 
     /// Nicht zu lesen oder nicht eindeutig: Beides sperrt das Speichern.
@@ -1016,7 +1148,9 @@ struct Entwurf {
         func liste(_ felder: [PruefFeld]) -> String { felder.map { titel($0) }.joined(separator: ", ") }
         let leer = offenePruefung.filter { istLeer($0) }
         let fehlt = leer + fehlend.filter { !leer.contains($0) }
-        if !fehlt.isEmpty { return T("capture.needed", liste(fehlt)) }
+        // Beides offen, Fehlendes und zu Prüfendes: Der Satz nennt alles, nicht nur das Leere.
+        let alles = offenePruefung + fehlt.filter { !offenePruefung.contains($0) }
+        if !fehlt.isEmpty { return T(alles.count > fehlt.count ? "open.left" : "capture.needed", liste(alles.count > fehlt.count ? alles : fehlt)) }
         return offenePruefung.isEmpty ? nil : T("confirm.left", liste(offenePruefung))
     }
 
@@ -1103,7 +1237,9 @@ struct Entwurf {
     /// Woher das Band zum gewählten Feld kommt: die Zeilen, aus denen der Wert gelesen wurde, oder bei einem offenen, leeren Feld die Zeile, die es
     /// beschriftet und deren Wert nicht zu lesen war. Leer, wenn es keine eindeutige Stelle gibt: Dann verbindet kein Band.
     func bandStellen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
-        if wieGelesen(feld), !belegStellen(feld).isEmpty { return belegStellen(feld) }
+        // Ein Abzug oder Tag, der gelesen, aber nicht bewiesen ist: Die Zeile zeigt, wo er steht, auch wenn das Feld leer bleibt.
+        let gelesen = wieGelesen(feld) || (istLeer(feld) && zurueckgehalten.contains(feld) && [.datum, .gebuehren, .steuern, .quellensteuer].contains(feld))
+        if gelesen, !belegStellen(feld).isEmpty { return belegStellen(feld) }
         guard istLeer(feld), offenePruefung.contains(feld) else { return [] }
         return beschrifteteZeile(feld).map { [$0] } ?? []
     }

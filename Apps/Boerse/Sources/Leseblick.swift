@@ -146,6 +146,8 @@ enum Leseblick {
 /// „Bewegung reduzieren“: Er steht auf der mittleren Zeile still.
 struct LeseBild: View {
     let blick: Leseblick.Blick?
+    /// Ohne den Markerbalken liegt nur das eigene Foto im Rahmen.
+    var mitMarker = true
     @State private var laeuft = false
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
@@ -161,21 +163,25 @@ struct LeseBild: View {
         return (punkt(a), punkt(e), punkt(z[z.count / 2]))
     }
 
+    private var marker: some View {
+        Markerstrich().fill(Self.farbe)
+            .frame(height: Markerlage.hoehe)
+            .padding(.horizontal, 5)
+            .offset(y: (still ? weg.mitte : laeuft ? weg.ende : weg.anfang) - Markerlage.hoehe / 2)
+            // Wie ein echter Textmarker: Die Schrift auf dem Foto bleibt schwarz.
+            .blendMode(.multiply)
+            .onAppear {
+                guard !still else { return }
+                withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) { laeuft = true }
+            }
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             Color.white
             if let blick {
                 Image(uiImage: blick.bild).resizable().transition(.opacity)
-                Markerstrich().fill(Self.farbe)
-                    .frame(height: Markerlage.hoehe)
-                    .padding(.horizontal, 5)
-                    .offset(y: (still ? weg.mitte : laeuft ? weg.ende : weg.anfang) - Markerlage.hoehe / 2)
-                    // Wie ein echter Textmarker: Die Schrift auf dem Foto bleibt schwarz.
-                    .blendMode(.multiply)
-                    .onAppear {
-                        guard !still else { return }
-                        withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) { laeuft = true }
-                    }
+                if mitMarker { marker }
             }
         }
         .frame(width: Leseblick.groesse.width, height: Leseblick.groesse.height)

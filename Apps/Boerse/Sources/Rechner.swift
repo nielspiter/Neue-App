@@ -276,7 +276,7 @@ enum Rechner {
         // Österreich: KESt fällt auch beim Verkauf an und wird bei Verlusten gutgeschrieben. Deutschland und die Schweiz unverändert.
         let steuer = kest(buchungen, jahr: jahr, calendar: calendar)
         let einbehalten = land == .at ? max(0, runde(steuer.einbehalten - steuer.gutgeschrieben))
-                                      : runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar))
+                                      : max(0, runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar)))
         let grenze: Double? = land == .de ? (gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE) : nil
         return Freibetrag(land: land, grenze: grenze, verbraucht: runde(ausschuettungen + gewinne), einbehalten: einbehalten,
                           ausAusschuettungen: ausschuettungen, ausVerkaeufen: gewinne, einbehaltenVorGutschrift: land == .at ? steuer.einbehalten : einbehalten,
@@ -424,7 +424,7 @@ enum Rechner {
     static func steuernAufAusschuettungen(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> Double {
         buchungen
             .filter { $0.art == .ausschuettung && calendar.component(.year, from: $0.datum) == jahr }
-            .reduce(0.0) { $0 + max(0, $1.steuern) }
+            .reduce(0.0) { $0 + $1.steuern }
     }
 
     /// Ausschüttungen eines Kalenderjahrs Monat für Monat (Ausschüttungen-Ansicht): nur erfasste Gutschriften, keine Schätzung.
@@ -442,9 +442,10 @@ enum Rechner {
         var netto: Double { Rechner.runde(max(0, brutto - steuer - gebuehren)) }
     }
 
-    /// Netto einer Gutschrift, wie es auf dem Konto ankam: Bruttobetrag minus einbehaltene Steuern und Gebühren (nicht unter 0).
+    /// Netto einer Gutschrift, wie es auf dem Konto ankam: Bruttobetrag minus einbehaltene Steuern und Gebühren (nicht unter 0). Erstattete
+    /// Steuer hat ein Minus und kommt dazu.
     static func netto(_ buchung: BuchungsDaten) -> Double {
-        max(0, buchung.betrag - max(0, buchung.steuern) - max(0, buchung.quellensteuer) - max(0, buchung.gebuehren))
+        max(0, buchung.betrag - buchung.steuern - max(0, buchung.quellensteuer) - max(0, buchung.gebuehren))
     }
 
     static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> AusschuettungsJahr {
@@ -457,7 +458,7 @@ enum Rechner {
             if (1...12).contains(monat) { monate[monat - 1].append(buchung) }
         }
         let brutto = imJahr.reduce(0.0) { $0 + max(0, $1.betrag) }
-        let steuer = imJahr.reduce(0.0) { $0 + max(0, $1.steuern) + max(0, $1.quellensteuer) }
+        let steuer = imJahr.reduce(0.0) { $0 + $1.steuern + max(0, $1.quellensteuer) }
         return AusschuettungsJahr(monate: monate, brutto: runde(brutto), steuer: runde(steuer), anzahl: imJahr.count,
                                   letzte: imJahr.last?.datum, gebuehren: runde(imJahr.reduce(0.0) { $0 + max(0, $1.gebuehren) }))
     }

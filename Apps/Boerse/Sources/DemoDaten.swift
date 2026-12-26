@@ -38,7 +38,7 @@ final class FotoZiel {
 
     /// Ziele, die im Erfassen liegen.
     nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
-                                               "pruefen-zwei-summen", "gutschrift",
+                                               "pruefen-zwei-summen", "pruefen-vor-steuern", "pruefen-dollar", "gutschrift",
                                                "hand", "hand-voll", "hand-frage"]
 
     var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
@@ -303,6 +303,37 @@ enum DemoDaten {
     Kurs EUR 220,00
     Kurswert EUR 1.100,00
     Provision
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Verkauf mit einer Summe vor Steuern; die Steuer steht auf einer eigenen Mitteilung.
+    static let vorSteuernText = """
+    Wertpapierverkauf
+    Siemens AG
+    ISIN DE0007236101
+    Geschäftstag 18.11.2026
+    St. 20 EUR 221,30
+    Kurswert EUR 4.426,00
+    Provision EUR 9,90-
+    Zu Ihren Gunsten vor Steuern
+    20.11.2026 EUR 4.416,10
+    Den Endbetrag finden Sie auf der separaten Steuermitteilung.
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Ausschüttung in Dollar mit Punkt statt Komma und verkehrt beschriftetem Kurs.
+    static let dollarText = """
+    DIVIDENDE
+    Dividende mit Ex-Datum 17.11.2026.
+    POSITION ANZAHL ERTRAG BETRAG
+    Apple Inc.
+    US0378331005 12.000000 Stücke 2.1 USD
+    25.20 USD
+    GESAMT 25.20 USD
+    Quellensteuer für US-Emittenten -3.78 USD
+    Zwischensumme 21.42 USD
+    Zwischensumme 1.073 USD/EUR 19.97 EUR
+    GESAMT 19.97 EUR
+    VERRECHNUNGSKONTO DATUM DER ZAHLUNG BETRAG
+    XX 25.11.2026 19.97 EUR
     """
 
     /// Nur für Bildschirmfotos und Tests: Ausschüttung, deren Steuer nicht zu lesen ist.

@@ -42,9 +42,7 @@ struct WissenView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-            SeitenKopf(T("tab.knowledge"))
-            ScrollView {
+            HauptSeite(T("tab.knowledge")) {
                 VStack(alignment: .leading, spacing: 0) {
                     suchfeld
                     if suche.isEmpty, let beispiel = eigenesBeispiel {
@@ -68,8 +66,6 @@ struct WissenView: View {
                 .padding(.horizontal, stil.rand)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
-            }
-            .fotoUnten()
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .grundFlaeche()

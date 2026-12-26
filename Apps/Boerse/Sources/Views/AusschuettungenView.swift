@@ -14,6 +14,8 @@ struct AusschuettungenView: View {
     @Environment(\.jetzt) private var jetzt
     /// `nil` = das laufende Jahr; so wechselt die Seite an Neujahr von selbst.
     @State private var gewaehlt: Int?
+    /// Die große Zahl ist unter dem Titel verschwunden.
+    @State private var zahlWeg = false
 
     private var heuer: Int { Calendar.current.component(.year, from: jetzt) }
     private var jahr: Int { min(gewaehlt ?? heuer, heuer) }
@@ -31,9 +33,7 @@ struct AusschuettungenView: View {
         let daten = auswertung
         let namen = Depotblatt.namen(positionen, buchungen)
         NavigationStack {
-            VStack(spacing: 0) {
-            SeitenKopf(T("tab.payouts")) { jahresWahl }
-            ScrollView {
+            HauptSeite(T("tab.payouts"), summe: zahlWeg ? daten.netto.geld : nil) { jahresWahl } inhalt: {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(daten)
                     JahresSaeulen(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
@@ -61,8 +61,6 @@ struct AusschuettungenView: View {
                 .padding(.horizontal, stil.rand)
                 .padding(.top, 11)
                 .padding(.bottom, 24)
-            }
-            .fotoUnten()
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .task {
@@ -134,6 +132,7 @@ struct AusschuettungenView: View {
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
+                .rollZahl(weg: $zahlWeg)
             Group {
                 if daten.anzahl == 0 {
                     Text(T("payouts.none"))

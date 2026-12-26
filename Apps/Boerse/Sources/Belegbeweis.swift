@@ -183,8 +183,16 @@ extension DokumentLeser {
         return abs(Rechner.runde(stueck * kurs) - betrag) <= 0.0051 + rundung
     }
 
+    /// Passt Stück × Betrag je Stück im Rahmen der gedruckten Rundung? Das beweist keine Stückzahl, widerspricht ihr aber auch nicht.
+    /// `kurs`: Umrechnung, wenn beides in verschiedenen Währungen dasteht.
+    static func vertraegt(stueck: Double, satz: Double, betrag: Double, kurs: Double = 1) -> Bool {
+        guard stueck > 0, satz > 0, betrag > 0, kurs > 0 else { return false }
+        let rundung = stueck * 0.5 * pow(10, -Double(nachkommastellen(satz))) * kurs
+        return abs(stueck * satz * kurs - betrag) <= 0.0051 + rundung + betrag * 0.000_5
+    }
+
     /// Zwei bis acht.
-    private static func nachkommastellen(_ wert: Double) -> Int {
+    static func nachkommastellen(_ wert: Double) -> Int {
         (2..<8).first { stellen in
             let gross = wert * pow(10, Double(stellen))
             return abs(gross - gross.rounded()) < 0.000_001
@@ -235,6 +243,32 @@ extension DokumentLeser {
             if betrag, !summenBetraege(teil).isEmpty { eigene.insert(k.isin) }
         }
         return eigene.count > 1
+    }
+
+    /// Die Halbjahresabrechnung eines Sparplans: mehrere Zeilen, jede mit eigenem Tag, Stück, Kurs und Betrag, dafür keine Summe je Kauf.
+    static func istSammelabrechnung(_ text: String) -> Bool {
+        let zeilen = einheitlich(zeilen: rohZeilen(text))
+        var tage: Set<String> = []
+        for (i, zeile) in zeilen.enumerated() {
+            guard let t = treffer("(?<!\\d)" + tagMuster + "(?!\\d)", in: zeile).first, let tag = gruppe(t, 0, in: zeile) else { continue }
+            // Schlusstag, Stück, Kurs, Betrag in festen Spalten.
+            if !treffer("^" + tagMuster + "\\s+\\d+,\\d{4}\\s+\\d+,\\d{4}\\s+(?:EUR\\s+)?[\\d.]+,\\d{2} EUR$", in: zeile).isEmpty {
+                tage.insert(tag)
+                continue
+            }
+            let hier = zahlen(in: zeile)
+            guard (3...10).contains(hier.count) else { continue }
+            // Ein Rabatt steht mit der Summe in der Zeile darunter.
+            let betraege = hier + (i + 1 < zeilen.count ? zahlen(in: zeilen[i + 1]) : [])
+            let geht = hier.indices.contains { a in
+                hier.indices.contains { b in
+                    a != b && nachkommastellen(hier[a]) > 2 && hier[b] > 1.05 && hier[a] != 1
+                        && betraege.enumerated().contains { c, betrag in c != a && c != b && betrag > 1 && abs(hier[a] * hier[b] - betrag) <= 0.0051 + 0.000_05 * hier[b] }
+                }
+            }
+            if geht { tage.insert(tag) }
+        }
+        return tage.count > 1
     }
 
     static func gueltigeKennungen(_ text: String) -> [String] {
