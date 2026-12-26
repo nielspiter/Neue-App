@@ -384,9 +384,9 @@ private struct ShopAndHome: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
+                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
                     picture("teil-tasche").liftedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
                     picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
-                    Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4, ends: .both)
                 }
             }
             // So klein, dass Preis, Knopf und Bedingungen ohne Rollen darunter passen.

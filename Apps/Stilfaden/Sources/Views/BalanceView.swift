@@ -224,11 +224,15 @@ struct MonthCalendar: View {
                     .offset(x: CGFloat(plan.column(day)) * column, y: CGFloat(plan.row(day)) * Self.rowHeight)
             }
             if let today, plan.worn.contains(today) {
-                // Heute schon eingetragen: Die Nadel hängt neben der Kombi am Faden, ganz im Feld von heute.
+                // Heute schon eingetragen: Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
+                let right = plan.column(today) >= 6
                 let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
-                Twine(line: ThreadPath(line: MonthPlan.needleThread.offsetBy(dx: middle, dy: top)), width: 2.2)
-                Needle(x: middle + MonthPlan.needleEye.x, y: top + MonthPlan.needleEye.y, angle: MonthPlan.needleAngle,
-                       length: MonthPlan.needleLength, width: 3.2)
+                Twine(line: ThreadPath(line: Path { path in
+                    path.move(to: CGPoint(x: middle, y: top + MonthPlan.threadLine))
+                    path.addLine(to: CGPoint(x: middle + (right ? -24 : 24), y: top + 55))
+                }), width: 2.6)
+                Needle(x: (CGFloat(plan.column(today)) + 0.5) * column + (right ? -20 : 20),
+                       y: CGFloat(plan.row(today)) * Self.rowHeight + 55, angle: right ? 186 : -6, length: 58, width: 3.8)
             }
         }
     }
@@ -295,19 +299,6 @@ struct MonthPlan {
 
     /// Höhe des Fadens im Feld eines Tages: an der Hüfte der Kombi.
     static let threadLine: CGFloat = 53
-
-    /// Kopf der Nadel im Feld von heute: waagerecht von der Mitte aus, senkrecht von der Oberkante.
-    static let needleEye = CGPoint(x: 16, y: 38)
-    static let needleAngle: Double = 84
-    static let needleLength: CGFloat = 36
-
-    /// Von der Kombi in einem kleinen Bogen von oben ins Öhr.
-    static let needleThread: Path = {
-        var path = Path()
-        path.move(to: CGPoint(x: 6, y: 46))
-        path.addCurve(to: needleEye, control1: CGPoint(x: 10, y: 42), control2: CGPoint(x: 14, y: 26))
-        return path
-    }()
 
     /// Der Faden läuft nur zwischen zwei getragenen Tagen derselben Woche.
     func isLinked(after day: Int) -> Bool { column(day) < 6 && worn.contains(day) && worn.contains(day + 1) && day < end }
