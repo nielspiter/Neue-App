@@ -159,7 +159,7 @@ struct EinrichtenAnsicht: View {
                     .padding(.bottom, seite == .frage ? 6 : (platz.klein ? 0 : 2))
             }
             HTTitel(titel)
-                .padding(.top, tippt && !platz.schmal ? 6 : 0)
+                .padding(.top, tippt && !engeZeilen ? 6 : 0)
             Group {
                 switch seite {
                 case .frage: frage
@@ -315,7 +315,7 @@ struct EinrichtenAnsicht: View {
 
     private var zugang: some View {
         VStack(alignment: .leading, spacing: 0) {
-            EingabeZeile(name: T("setup.term.account"), aktiv: feld == .konto, anteil: anteil) {
+            EingabeZeile(name: T("setup.term.account"), aktiv: feld == .konto, eng: engeZeilen, anteil: anteil) {
                 TextField("anna", text: $eingabe.konto)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -333,7 +333,7 @@ struct EinrichtenAnsicht: View {
                 geheimeZeile(.geheimnis, T(gross ? "setup.access.secret" : "setup.secret.name"), unter: gross ? nil : T("setup.term.secret"),
                              $eingabe.geheimnis) { feld = .gruppe }
                 fehlerText(fuer: [.geheimnisFehlt])
-                EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, anteil: anteil, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
+                EingabeZeile(name: T("setup.access.group"), aktiv: feld == .gruppe, eng: engeZeilen, anteil: anteil, zusatz: gruppeEigen || eingabe.konto.isEmpty ? nil : T("setup.group.same")) {
                     TextField("anna", text: gruppe)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -345,7 +345,7 @@ struct EinrichtenAnsicht: View {
                 }
                 .id(Self.kennung(.gruppe))
             } else {
-                EingabeZeile(name: T("setup.ike.remote"), aktiv: feld == .gruppe) {
+                EingabeZeile(name: T("setup.ike.remote"), aktiv: feld == .gruppe, eng: engeZeilen) {
                     TextField(T("setup.access.remoteid.example"), text: $eingabe.gruppe)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -363,9 +363,11 @@ struct EinrichtenAnsicht: View {
                     .padding(.top, 14)
             }
         }
-        // 320 breit mit Tastatur: So passen Titel und alle vier Zeilen darüber.
-        .padding(.top, tippt && platz.schmal ? 4 : 10)
+        .padding(.top, engeZeilen ? 4 : 10)
     }
+
+    /// Kleines iPhone mit Tastatur: Zeilen 44 statt 48 hoch, dann stehen der Titel und alle vier Zeilen ganz darüber.
+    private var engeZeilen: Bool { tippt && platz.klein && seite == .zugang }
 
     /// Linke Spalte. „Geheimer Schlüssel“ braucht bei der FRITZ!Box etwas mehr Platz als „Remote-ID“.
     private var anteil: CGFloat { istFritz ? 0.42 : 0.38 }
@@ -373,7 +375,7 @@ struct EinrichtenAnsicht: View {
     /// Kennwort oder Schlüssel, mit einem Auge zum Nachlesen: Ein langer Schlüssel lässt sich sonst nicht prüfen.
     private func geheimeZeile(_ f: Feld, _ name: String, unter: String? = nil, _ text: Binding<String>, _ weiter: @escaping () -> Void) -> some View {
         let offen = aufgedeckt.contains(f)
-        return EingabeZeile(name: name, aktiv: feld == f, anteil: anteil, unter: unter,
+        return EingabeZeile(name: name, aktiv: feld == f, eng: engeZeilen, anteil: anteil, unter: unter,
                             auge: AugeKnopf(offen: offen, name: name) { aufdecken(f) }) {
             Group {
                 if offen {
@@ -712,8 +714,11 @@ struct EinrichtenAnsicht: View {
         }
         guard UserDefaults.standard.bool(forKey: "demoTastatur") else { return }
         Task {
-            try? await Task.sleep(nanoseconds: 900_000_000)
-            feld = schritt == "gelesen" ? .wgName : (schritt == "2" ? .gruppe : (schritt == "1" ? .adresse : .name))
+            // Auf einem langsamen Mac steht das Blatt beim ersten Mal noch nicht.
+            for _ in 0..<4 {
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                if feld == nil { feld = schritt == "gelesen" ? .wgName : (schritt == "2" ? .gruppe : (schritt == "1" ? .adresse : .name)) }
+            }
         }
     }
 
@@ -886,6 +891,7 @@ private struct EinzelFeld<Inhalt: View>: View {
 private struct EingabeZeile<Inhalt: View>: View {
     let name: String
     let aktiv: Bool
+    var eng = false
     /// Breite des Worts links.
     var anteil: CGFloat = 0.38
     var zusatz: String?
@@ -926,8 +932,8 @@ private struct EingabeZeile<Inhalt: View>: View {
                         auge
                     }
                 }
-                .padding(.vertical, platz.klein ? 6 : 8)
-                .frame(minHeight: platz.klein ? 48 : 54)
+                .padding(.vertical, eng ? 4 : (platz.klein ? 6 : 8))
+                .frame(minHeight: eng ? 44 : (platz.klein ? 48 : 54))
             }
             Rectangle()
                 .fill(aktiv ? HTStyle.Farbe.text : HTStyle.Farbe.linie)
