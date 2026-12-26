@@ -39,7 +39,8 @@ enum DemoPaper {
     /// Ein „Scan“ (Bild ohne Textebene): Hier liest die echte Texterkennung.
     static func scan(_ kind: Kind) -> UIImage {
         let scale: CGFloat = 3
-        let size = CGSize(width: PDFMaker.a4.width * scale, height: PDFMaker.a4.height * scale)
+        // Ganze Bildpunkte: Sonst bleibt die letzte Spalte halb gefüllt und steht als grauer Strich am Blattrand.
+        let size = CGSize(width: (PDFMaker.a4.width * scale).rounded(.down), height: (PDFMaker.a4.height * scale).rounded(.down))
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
