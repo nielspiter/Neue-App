@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Bereich „Kunden“: ein Verzeichnis zum Nachschlagen. Je Kunde die Arbeit, um die es gerade geht, als Foto, gemessene
-/// Wand oder Zeichen, dazu Name, Betrag und Stand. Oben steht, wer noch zahlen muss, dann noch nicht Abgerechnetes, dann alle übrigen.
+/// Wand oder Zeichen, dazu Name und Betrag. Wer noch zahlen muss, steht zuerst, mit dem Verzug als Stück Maßband; dann noch nicht
+/// Abgerechnetes, dann laufende Angebote. Alle übrigen stehen ohne Bild darunter.
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -58,16 +59,30 @@ struct CustomersView: View {
     }
 
     private var rows: some View {
-        ForEach(CustomerGroups(list, store: store).rows(store: store)) { entry in
-            row(entry.customer) {
-                CustomerRow(entry: entry, picture: store.workPicture(for: entry.documentID),
-                            docs: store.documents(for: entry.customer))
+        let all = CustomerGroups(list, store: store).rows(store: store)
+        return ForEach(CustomerGroups.Section.allCases) { section in
+            let entries = all.filter { $0.section == section }
+            if !entries.isEmpty {
+                sectionTitle(section, cents: entries.reduce(0) { $0 + $1.cents })
+                ForEach(entries) { entry in
+                    row(entry.customer, linesUpWithText: section != .others) {
+                        CustomerRow(entry: entry, picture: store.workPicture(for: entry.documentID),
+                                    docs: store.documents(for: entry.customer), today: store.today)
+                    }
+                }
             }
         }
     }
 
+    private func sectionTitle(_ section: CustomerGroups.Section, cents: Int) -> some View {
+        GroupTitle(title: section.title, trailing: cents > 0 ? cents.euro : "")
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
+
     /// Ein Knopf statt eines Links: Die Liste setzte sonst einen Pfeil an den Rand.
-    private func row<Content: View>(_ customer: Customer, @ViewBuilder content: () -> Content) -> some View {
+    private func row<Content: View>(_ customer: Customer, linesUpWithText: Bool, @ViewBuilder content: () -> Content) -> some View {
         Button { navigator.customerPath.append(.customer(customer.id)) } label: { content() }
             .buttonStyle(.plain)
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
@@ -75,7 +90,7 @@ struct CustomersView: View {
             .listRowBackground(
                 ZStack(alignment: .bottom) {
                     Color.clear
-                    Hairline().padding(.leading, typeSize.isAccessibilitySize ? 20 : CustomerRow.textX).padding(.trailing, 20)
+                    Hairline().padding(.leading, typeSize.isAccessibilitySize || !linesUpWithText ? 20 : CustomerRow.textX).padding(.trailing, 20)
                 }
             )
             .listRowSeparator(.hidden)
@@ -123,6 +138,7 @@ struct CustomerRow: View {
     let entry: CustomerGroups.Row
     let picture: WorkPicture
     let docs: [BillingDocument]
+    let today: Date
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Linke Kante der Schrift: Rand, Zeichnung, Abstand.
@@ -130,7 +146,7 @@ struct CustomerRow: View {
 
     var body: some View {
         Group {
-            if typeSize.isAccessibilitySize { stacked } else { sideBySide }
+            if typeSize.isAccessibilitySize { stacked } else if entry.state == .settled { settled } else { sideBySide }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -154,10 +170,24 @@ struct CustomerRow: View {
         .frame(minHeight: 84)
     }
 
+    /// Hier ist nichts zu tun: nur Name und letzte Arbeit, ohne Bild.
+    private var settled: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(entry.customer.party.name).font(.app(.body)).foregroundStyle(Palette.ink)
+            Text(work).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+        }
+        .lineLimit(2)
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+    }
+
+    private var isOwing: Bool { entry.section == .owing }
+
     /// Sehr große Schrift: untereinander über die ganze Breite. Nur eine gemessene Wand oder ein Foto bleibt als Bild darüber.
     private var stacked: some View {
         VStack(alignment: .leading, spacing: 2) {
-            switch picture {
+            switch entry.state == .settled ? WorkPicture.none : picture {
             case .sketch, .photo: WorkFigure(picture: picture, size: CGSize(width: 144, height: 96)).padding(.bottom, 8)
             case .drawing, .none: EmptyView()
             }
@@ -174,21 +204,33 @@ struct CustomerRow: View {
     private var name: some View { Text(entry.customer.party.name).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
 
     private var amount: some View {
-        Text(entry.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).foregroundStyle(Palette.ink)
+        Text(entry.cents.euro).font(isOwing ? .app(.title3, .medium) : .app(.body)).monospacedDigit().lineLimit(1).foregroundStyle(Palette.ink)
     }
 
     @ViewBuilder
     private var stateLine: some View {
         switch entry.state {
         case .owing(let days):
-            let isLate = (days ?? 0) < 0
-            Text(days.map { TapeModel.dueText($0) } ?? T("customers.open"))
-                .font(.app(.subheadline, isLate ? .medium : .regular))
-                .foregroundStyle(isLate ? Palette.alert : Palette.muted)
-        case .unbilled: Text(T("job.toBill")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+            term(days, text: days.map { TapeModel.dueText($0) } ?? T("customers.open"))
+        case .waiting(let days):
+            if let days { term(days, text: OfferValidity.text(days)) }
         case .draft: Text(T("customers.draft")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-        case .settled: EmptyView()
+        // Steht schon in der Überschrift.
+        case .unbilled, .settled: EmptyView()
         }
+    }
+
+    /// Die Tage als Stück Maßband und in Worten; bei sehr großer Schrift nur in Worten.
+    private func term(_ days: Int?, text: String) -> some View {
+        let isLate = (days ?? 0) < 0
+        return HStack(spacing: 9) {
+            if let days, days != 0, !typeSize.isAccessibilitySize { DayTape(today: today, days: days) }
+            Text(text)
+                .font(.app(.subheadline, isLate ? .medium : .regular))
+                .monospacedDigit()
+                .foregroundStyle(isLate ? Palette.alert : Palette.muted)
+        }
+        .padding(.top, typeSize.isAccessibilitySize ? 0 : 5)
     }
 
     /// Ohne benannte Arbeit: Ort und Zahl der Dokumente.

@@ -324,6 +324,18 @@ enum SampleData {
 
         func day(_ offset: Int) -> Date { Calendar.current.date(byAdding: .day, value: offset, to: today) ?? today }
 
+        /// Der letzte Werktag bis zu diesem Tag: Am Wochenende und an festen Feiertagen arbeitet der Betrieb nicht.
+        func workday(_ offset: Int) -> Date {
+            let holidays = [[1, 1], [1, 5], [3, 10], [24, 12], [25, 12], [26, 12], [31, 12]]
+            var offset = offset
+            while true {
+                let parts = Calendar.current.dateComponents([.day, .month, .weekday], from: day(offset))
+                let isFree = parts.weekday == 1 || parts.weekday == 7 || holidays.contains([parts.day ?? 0, parts.month ?? 0])
+                if !isFree { return day(offset) }
+                offset -= 1
+            }
+        }
+
         func number(_ prefix: String, _ value: Int) -> String {
             prefix + "-\(Calendar.current.component(.year, from: today))-" + String(format: "%03d", value)
         }
@@ -345,7 +357,7 @@ enum SampleData {
             doc.customer = customer
             doc.items = items
             doc.note = note
-            doc.serviceDate = day(issued - 1)
+            doc.serviceDate = workday(issued - 1)
             doc.dueDate = day(issued + 14)
             doc.sentAt = sent ? day(issued) : nil
             if let paid { doc.payments = [Payment(date: day(paid), amountCents: doc.totals.grossCents)] }
@@ -389,7 +401,7 @@ enum SampleData {
         let washroom = make.offer(9, brenner, [labour(8000), tap(2), travel], issued: -70, note: T("sample.work.tap"), decision: .accepted)
         let washroomPartial = make.partial(31, of: washroom, issued: -64, paid: -57)
         var washroomFinal = Conversion.invoice(from: washroom, number: make.number("RE", 34), date: make.day(-50), paymentDays: 14)
-        washroomFinal.serviceDate = make.day(-51)
+        washroomFinal.serviceDate = make.workday(-51)
         washroomFinal.deduct([washroomPartial])
         washroomFinal.sentAt = make.day(-50)
         washroomFinal.payments = [Payment(date: make.day(-44), amountCents: washroomFinal.totals.dueCents)]

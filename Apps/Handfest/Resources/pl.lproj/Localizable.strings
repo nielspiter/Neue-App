@@ -278,8 +278,6 @@
 "sample.tap" = "Bateria kuchenna, zamontowana";
 "sample.tap.basin" = "Bateria umywalkowa, zamontowana";
 "sample.tiles" = "Układanie płytek ściennych";
-"sample.grout" = "Fugowanie płytek";
-"paywall.sample.sum" = "Szacunek AI, netto";
 "q.finish" = "Skonfiguruj moją firmę";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -593,8 +591,7 @@
 "measure.add.offer" = "Do oferty";
 "send.to" = "dla %@";
 "send.toEmail" = "Do %@";
-"paywall.line.free" = "Bez subskrypcji: łącznie 3 dokumenty i 3 propozycje ze zdjęć.";
-"paywall.perMonth.saves" = "%1$@ mies., taniej o %2$@";
+"paywall.line.free" = "Bez subskrypcji: łącznie 3 dokumenty i 3 zdjęcia.";
 "pay.confirm" = "%1$@: zapłacono %2$@?";
 "pay.confirm.today" = "Dziś zapłacono całość";
 "pay.confirm.other" = "Inna kwota lub inny dzień";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Malowanie sali zabaw";
 "sample.work.terrace" = "Odnowienie tarasu";
 "customers.draft" = "jeszcze niewysłana";
+"customers.group.toBill" = "Do zafakturowania";
+"customers.group.others" = "Inni klienci";
 "tape.gap.until" = "do %@";

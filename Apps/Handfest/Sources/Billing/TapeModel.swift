@@ -96,25 +96,29 @@ struct TapeModel: Equatable {
     /// Aus dem Platz, den die Einträge brauchen, das Maß der ganzen Leiste. Mit den fertigen Höhen gerufen kommt dasselbe heraus;
     /// so zeichnet das Band genau, was `TapeColumn` angeordnet hat.
     /// - `isEven`: ein Maß für alle. Bei sehr großer Schrift hat jedes Stück sein eigenes, sonst wäre die Leiste endlos lang.
-    func scale(contents: [CGFloat], isEven: Bool) -> Scale {
+    /// - `above`: So viele Punkte des ersten Stücks stehen schon in der Zeichnung darüber (Seite „… hat bezahlt.“). Dann gilt fest
+    ///   deren Maß `pace`; was nicht hineinpasst, dehnt nur sein eigenes Stück.
+    func scale(contents: [CGFloat], isEven: Bool, above: CGFloat? = nil) -> Scale {
+        func isContinued(_ index: Int) -> Bool { above != nil && index == 0 }
+        func full(_ days: Int, _ index: Int, _ pace: CGFloat) -> CGFloat { CGFloat(days) * pace - (isContinued(index) ? above ?? 0 : 0) }
         let needs = stops.enumerated().map { index, stop -> CGFloat in
             let content = index < contents.count ? contents[index] : 0
-            return stop.isToday ? max(content, Self.clearance) : content
+            return stop.isToday && !isContinued(index) ? max(content, Self.clearance) : content
         }
         let short = CGFloat(longest / 2) * pace
         guard isEven else {
             let heights = stops.enumerated().map { index, stop -> CGFloat in
                 guard let days = stop.daysToNext else { return needs[index] }
-                return max(needs[index], stop.isSqueezed ? short : CGFloat(days) * pace)
+                return max(needs[index], stop.isSqueezed ? short : full(days, index, pace))
             }
             return Scale(pace: pace, heights: heights, isCut: stops.map(\.isSqueezed))
         }
         func fits(_ index: Int) -> Bool {
             guard let days = stops[index].daysToNext, days <= longest else { return false }
-            return needs[index] <= CGFloat(days) * Self.most + 0.5
+            return needs[index] <= full(days, index, above == nil ? Self.most : pace) + 0.5
         }
         var day = pace
-        for index in stops.indices where fits(index) {
+        for index in stops.indices where above == nil && fits(index) {
             day = max(day, needs[index] / CGFloat(stops[index].daysToNext ?? 1))
         }
         day = min(day, max(pace, Self.most))
@@ -127,7 +131,7 @@ struct TapeModel: Equatable {
                 isCut.append(false)
                 continue
             }
-            let height = CGFloat(days) * day
+            let height = full(days, index, day)
             let isLong = days >= Self.leastCut && (days > longest || height > max(limit, need) + 1)
             // Passt der Inhalt nicht in seine Tage, dehnt sich das Stück; durchtrennt sind nur lange leere Strecken.
             heights.append(isLong ? max(need, short) : (fits(index) ? max(height, need) : need))
@@ -146,14 +150,16 @@ struct TapeModel: Equatable {
     static let hole: CGFloat = 18
 
     /// Die Striche eines Stücks: jeder Tag einer. Durchtrennt zählen sie von beiden Enden bis an die Lücke.
-    static func ticks(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool = false) -> [Tick] {
+    /// `above`: So viele Punkte des Stücks stehen schon in der Zeichnung darüber.
+    static func ticks(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool = false, above: CGFloat = 0) -> [Tick] {
         guard pace > 0 else { return [] }
         guard let days else {
             // Nach dem letzten Datum läuft das Band im Maß weiter.
-            return stride(from: 1, to: max(1, Int(height / pace) + 1), by: 1).map { Tick(y: CGFloat($0) * pace, day: $0) }
+            return stride(from: 1, to: max(1, Int((height + above) / pace) + 1), by: 1).map { Tick(y: CGFloat($0) * pace - above, day: $0) }
+                .filter { $0.y > 0 }
         }
         guard days > 1 else { return [] }
-        let all = (1..<days).map { Tick(y: CGFloat($0) * pace, day: $0) }
+        let all = (1..<days).map { Tick(y: CGFloat($0) * pace - above, day: $0) }.filter { $0.y > 0 }
         guard isCut else { return all }
         let reach = height / 2 - hole - 4
         let first = all.prefix { $0.y < reach }
@@ -162,9 +168,9 @@ struct TapeModel: Equatable {
     }
 
     /// Punkte je Tag in einem fertigen Stück: das Maß der Leiste, nur in einem gedehnten Stück mehr.
-    static func pace(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool) -> CGFloat {
+    static func pace(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool, above: CGFloat = 0) -> CGFloat {
         guard !isCut, let days, days > 0 else { return pace }
-        return height / CGFloat(days)
+        return (height + above) / CGFloat(days)
     }
 
     /// Die Zeilen eines Tages. Ab zwei gesendeten Rechnungen bilden sie ein Bündel; die am längsten überfällige bleibt einzeln, denn
@@ -214,6 +220,10 @@ struct PaidSpan: Equatable {
     /// So weit reicht der Block über den Fälligkeitstag hinaus und unter den Zahltag.
     static let above: CGFloat = 24
     static let below: CGFloat = 24
+
+    /// Punkte je Tag am Block und am Band darunter: Füllen die Tage den Block nicht, ist jeder etwas höher, unten genauso.
+    /// Unter fünf Tagen würde das Band darunter zu lang; dort gilt das Grundmaß.
+    var dayPace: CGFloat { late >= 5 && !isSqueezed ? height / CGFloat(late) : Self.pace }
 
     /// Tage nach (positiv) oder vor (negativ) der Fälligkeit.
     let late: Int

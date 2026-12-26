@@ -278,8 +278,6 @@
 "sample.tap" = "Einhebelmischer Küche, Montage";
 "sample.tap.basin" = "Waschtischarmatur, Montage";
 "sample.tiles" = "Wandfliesen verlegen";
-"sample.grout" = "Fliesen verfugen";
-"paywall.sample.sum" = "KI-Schätzung, netto";
 "q.finish" = "Betrieb einrichten";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -594,7 +592,6 @@
 "send.to" = "an %@";
 "send.toEmail" = "An %@";
 "paywall.line.free" = "Ohne Abo insgesamt 3 Dokumente, 3 Fotovorschläge.";
-"paywall.perMonth.saves" = "%1$@ im Monat, spart %2$@";
 "pay.confirm" = "%1$@: %2$@ bezahlt?";
 "pay.confirm.today" = "Heute ganz bezahlt";
 "pay.confirm.other" = "Anderer Betrag oder Tag";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Gruppenraum streichen";
 "sample.work.terrace" = "Terrasse erneuern";
 "customers.draft" = "noch nicht gesendet";
+"customers.group.toBill" = "Noch abzurechnen";
+"customers.group.others" = "Weitere Kunden";
 "tape.gap.until" = "bis %@";

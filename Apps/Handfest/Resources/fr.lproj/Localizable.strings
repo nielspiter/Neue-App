@@ -278,8 +278,6 @@
 "sample.tap" = "Mitigeur de cuisine, posé";
 "sample.tap.basin" = "Mitigeur de lavabo, posé";
 "sample.tiles" = "Pose de carrelage mural";
-"sample.grout" = "Jointoiement du carrelage";
-"paywall.sample.sum" = "Estimation IA, HT";
 "q.finish" = "Configurer mon entreprise";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -593,8 +591,7 @@
 "measure.add.offer" = "Ajouter au devis";
 "send.to" = "à %@";
 "send.toEmail" = "À %@";
-"paywall.line.free" = "Sans abonnement : 3 documents et 3 suggestions photo au total.";
-"paywall.perMonth.saves" = "%1$@ par mois, économie %2$@";
+"paywall.line.free" = "Sans abonnement : 3 documents, 3 photos au total.";
 "pay.confirm" = "%1$@ : %2$@ payés ?";
 "pay.confirm.today" = "Tout payé aujourd’hui";
 "pay.confirm.other" = "Autre montant ou autre jour";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Peindre la salle de jeux";
 "sample.work.terrace" = "Refaire la terrasse";
 "customers.draft" = "pas encore envoyée";
+"customers.group.toBill" = "Reste à facturer";
+"customers.group.others" = "Autres clients";
 "tape.gap.until" = "au %@";

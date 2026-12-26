@@ -251,6 +251,24 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(model.scale(contents: scale.heights, isEven: true), scale)
     }
 
+    /// Unter „… hat bezahlt.“ läuft das Maß des Blocks weiter: 24 Punkte seit „Heute“ stehen schon im Block, bis zum 14.12. sind es
+    /// zusammen vier Tage zu 17, und kein Tag bleibt ohne Strich.
+    func testTapeUnderThePaidBlockKeepsItsScale() {
+        let model = TapeModel([entry(4, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
+        let scale = model.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
+        XCTAssertEqual(scale.pace, 17)
+        XCTAssertEqual(scale.heights, [44, 68, 60])
+        XCTAssertEqual(scale.isCut, [false, false, false])
+        XCTAssertEqual(TapeModel.ticks(height: 44, days: 4, pace: 17, above: 24).map(\.y), [10, 27], "der erste Tag liegt noch im Block")
+        XCTAssertEqual(model.scale(contents: scale.heights, isEven: true, above: PaidSpan.below), scale)
+        let near = TapeModel([entry(1, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
+        let crowded = near.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
+        XCTAssertEqual(crowded.pace, 17, "das Maß des Blocks gilt weiter")
+        XCTAssertEqual(crowded.heights, [43, 119, 60])
+        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 5), paid: today).dayPace, PaidSpan.least / 5, accuracy: 0.01)
+        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 1), paid: today).dayPace, 17)
+    }
+
     /// Das Zahlungsziel als liegendes Band: 14 Tage haben 13 Striche, sehr lange Fristen nur die Montage.
     func testTermRulerCountsEveryDay() {
         XCTAssertEqual(TermRuler.ticks(today, days: 14, width: 353), Array(1...13))
@@ -269,7 +287,10 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(rows.count, store.customers.count)
         XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
         XCTAssertEqual(rows.prefix(5).map(\.state), [.owing(days: -9), .owing(days: 8), .owing(days: 4), .draft, .unbilled])
-        XCTAssertTrue(rows.dropFirst(5).allSatisfy { $0.state == .settled && $0.cents == 0 })
+        XCTAssertEqual(rows.dropFirst(5).prefix(2).map(\.state), [.waiting(daysLeft: 5), .waiting(daysLeft: 23)], "laufende Angebote haben ihren Stand")
+        XCTAssertTrue(rows.dropFirst(5).prefix(2).allSatisfy { $0.cents > 0 })
+        XCTAssertTrue(rows.dropFirst(7).allSatisfy { $0.state == .settled && $0.cents == 0 })
+        XCTAssertEqual(rows.map(\.section), [.owing, .owing, .owing, .unbilled, .unbilled, .waiting, .waiting, .others])
         XCTAssertEqual(rows.prefix(3).reduce(0) { $0 + $1.cents }, store.openSummary().open)
         for row in rows {
             let doc = try XCTUnwrap(row.documentID.flatMap { store.document($0) })
@@ -324,7 +345,8 @@ final class BlattTests: XCTestCase {
         let groups = CustomerGroups(store.customers, store: store)
         XCTAssertEqual(groups.owing.map { $0.customer.party.name }, ["Lenz Immobilien", "Petra Wagner", "Kita Sonnenhang"])
         XCTAssertEqual(groups.unbilled.map { $0.customer.party.name }, [SampleData.draftCustomer, SampleData.finalCustomer])
-        XCTAssertEqual(groups.settled.map(\.party.name), ["Autohaus Brenner", "Hotel Drusel", "Zahnarztpraxis Seidel"])
+        XCTAssertEqual(groups.settled.map(\.party.name), ["Autohaus Brenner"])
+        XCTAssertEqual(groups.waiting.map { $0.customer.party.name }, ["Hotel Drusel", "Zahnarztpraxis Seidel"])
         let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
         let job = try XCTUnwrap(groups.unbilled.last)
         XCTAssertEqual(job.work.cents, store.timeline(forOffer: offer.id)?.unbilledCents)
@@ -345,18 +367,43 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual([BillingDocument]().lastWork, "")
     }
 
-    /// Der Beispielvorschlag der Bezahlseite: zwei Preise in vollen Euro wie jeder Vorschlag aus einem Foto.
+    /// Die Position der Bezahlseite ist genau die Wand, an der das Maßband liegt: 1,60 × 1,25 m sind 2,00 m².
     func testPaywallSampleAddsUp() {
-        XCTAssertEqual(MetrivaPaywall.sampleLines.map(\.netCents), [78_500, 18_900])
-        XCTAssertTrue(MetrivaPaywall.sampleLines.allSatisfy { $0.netCents % 100 == 0 })
+        let wall = MetrivaPaywall.sampleWall
+        let sketch = SiteMeasurement(parts: [.init(length: SiteMeasurement.metres(wall.length), height: SiteMeasurement.metres(wall.height))])
+        XCTAssertEqual(MetrivaPaywall.sampleItem.quantityMilli, sketch.quantityMilli)
+        XCTAssertEqual(MetrivaPaywall.sampleItem.quantityMilli, 2_000)
+        XCTAssertEqual(MetrivaPaywall.sampleItem.netCents, 15_600)
     }
 
-    /// Das Foto wächst mit der Seite, aber nie so weit, dass Preise und Knopf aus dem Bild rutschen.
+    /// Das Foto füllt genau, was Text und Fuß übrig lassen, damit keine Preiszeile angeschnitten ist.
     func testPaywallPhotoFollowsTheRoom() {
-        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 759), 112)
-        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 780), 133)
-        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 647), 96)
-        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 1_200), 190)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 480), 275)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 502), 253, "eine Zeile mehr Text: das Foto gibt sie her")
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 647, below: 480), 200)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 1_200, below: 480), 360)
+        XCTAssertEqual(MetrivaPaywall.photoHeight(page: 763, below: 0), 272, "vor dem Messen")
+    }
+
+    /// Verzug und Restzeit stehen bei allen Kunden im selben Maß, höchstens zwei Wochen lang.
+    func testDayTapeIsLimited() {
+        XCTAssertEqual([-62, -9, 0, 4, 23].map { DayTape.shown($0) }, [14, 9, 0, 4, 14])
+        XCTAssertEqual((1...8).map { DayTape(today: today, days: -9).offset($0) }, Array(-8 ... -1), "rot endet heute")
+        XCTAssertEqual([1, 7, 13].map { DayTape(today: today, days: 23).offset($0) }, [1, 7, 22], "nach der Lücke zählt es bis zum letzten Tag")
+    }
+
+    /// Das Leistungsdatum der Beispiele ist immer ein Werktag, auch gleich nach Weihnachten.
+    func testSampleServiceDatesAreWorkdays() {
+        for offset in 0..<14 {
+            let day = Calendar.current.date(byAdding: .day, value: offset, to: Cases.date(2026, 12, 24)) ?? today
+            for doc in SampleData.make(today: day).documents where doc.kind == .invoice {
+                guard let service = doc.serviceDate else { continue }
+                let parts = Calendar.current.dateComponents([.weekday, .day, .month], from: service)
+                XCTAssertFalse([1, 7].contains(parts.weekday ?? 0), doc.number)
+                XCTAssertFalse(parts.month == 12 && [24, 25, 26].contains(parts.day ?? 0), doc.number)
+                XCTAssertLessThan(service, doc.issueDate, doc.number)
+            }
+        }
     }
 
     /// Ohne Foto und Aufmaß zeigt ein Zeichen die Leistung, erkannt am Namen; Unbekanntes bekommt das Werkzeug.

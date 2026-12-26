@@ -278,8 +278,6 @@
 "sample.tap" = "Torneira de cozinha, instalada";
 "sample.tap.basin" = "Torneira de lavatório, instalada";
 "sample.tiles" = "Assentar azulejos de parede";
-"sample.grout" = "Betumar as juntas";
-"paywall.sample.sum" = "Estimativa da IA, líquido";
 "q.finish" = "Configurar a minha empresa";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -593,8 +591,7 @@
 "measure.add.offer" = "Pôr no orçamento";
 "send.to" = "para %@";
 "send.toEmail" = "Para %@";
-"paywall.line.free" = "Sem subscrição: 3 documentos e 3 sugestões por foto no total.";
-"paywall.perMonth.saves" = "%1$@ por mês, poupa %2$@";
+"paywall.line.free" = "Sem subscrição: 3 documentos e 3 fotos no total.";
 "pay.confirm" = "%1$@: %2$@ pagos?";
 "pay.confirm.today" = "Tudo pago hoje";
 "pay.confirm.other" = "Outro valor ou outro dia";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Pintar a sala de jogos";
 "sample.work.terrace" = "Renovar o terraço";
 "customers.draft" = "ainda não enviada";
+"customers.group.toBill" = "Ainda por faturar";
+"customers.group.others" = "Outros clientes";
 "tape.gap.until" = "até %@";

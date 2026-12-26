@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Der beste Moment: „… hat bezahlt.“ Der Rückstand am Maßband wird Limette und öffnet sich zum Block mit dem Betrag, vom
-/// Fälligkeitstag bis zum Zahltag. Darunter steht mit Abstand und ohne Band, was noch offen ist und wann es kommt: Das Band misst
-/// hier nur den bezahlten Zeitraum. „Rückgängig“ nimmt die eben erfasste Zahlung zurück.
+/// Fälligkeitstag bis zum Zahltag. Darunter steht ehrlich, was noch offen ist und wann es kommt. „Rückgängig“ nimmt die eben
+/// erfasste Zahlung zurück.
 struct PaidView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -29,7 +29,7 @@ struct PaidView: View {
             VStack(alignment: .leading, spacing: 0) {
                 headline(doc, font: .appSize(46, .light, relativeTo: .largeTitle))
                 block(doc).padding(.top, 44)
-                stillOpen.padding(.horizontal, 20).padding(.top, 34)
+                stillOpen(PaidSpan(due: doc?.dueDate, paid: moment.date).dayPace)
             }
             .padding(.top, 16)
         } footer: {
@@ -136,7 +136,7 @@ struct PaidView: View {
     private var largeOpen: some View {
         let open = store.outstandingEntries
         return VStack(alignment: .leading, spacing: 0) {
-            openSum(open, font: .app(.body, .semibold)).padding(.vertical, 18)
+            openSum(open).padding(.vertical, 18)
             ForEach(next(of: open)) { entry in
                 if let doc = store.document(entry.id) {
                     Hairline()
@@ -174,25 +174,22 @@ struct PaidView: View {
         Array(open.filter { entry in entry.due.map { moment.date.days(to: $0) >= 0 } ?? false }.prefix(Self.shown))
     }
 
-    /// Die Summe groß, darunter die nächsten Rechnungen als ruhige Zeilen über die ganze Breite.
-    private var stillOpen: some View {
+    /// Das Band läuft unter dem Block weiter, im selben Maß.
+    private func stillOpen(_ pace: CGFloat) -> some View {
         let open = store.outstandingEntries
-        return VStack(alignment: .leading, spacing: 0) {
-            openSum(open, font: .app(.title3, .semibold)).padding(.bottom, 10)
-            ForEach(next(of: open)) { entry in
-                if let doc = store.document(entry.id) {
-                    Hairline()
-                    nextRow(doc).padding(.vertical, 10)
-                }
-            }
-        }
+        let model = TapeModel(next(of: open), today: moment.date, pace: pace)
+        return TapeList(model: model, today: moment.date, above: PaidSpan.below, row: { entry in
+            if let doc = store.document(entry.id) { nextRow(doc) }
+        }, now: {
+            openSum(open)
+        })
     }
 
     @ViewBuilder
-    private func openSum(_ open: [TapeModel.Entry], font: Font) -> some View {
+    private func openSum(_ open: [TapeModel.Entry]) -> some View {
         let late = store.invoices(in: .overdue).count
         if open.isEmpty {
-            Text(T("start.allPaid")).font(font).foregroundStyle(Palette.ink)
+            Text(T("start.allPaid")).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 SideBySide(alignment: .firstTextBaseline) {
@@ -200,7 +197,7 @@ struct PaidView: View {
                 } trailing: {
                     Text(open.reduce(0) { $0 + $1.cents }.euro).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 }
-                .font(font)
+                .font(.app(.body, .semibold))
                 .foregroundStyle(Palette.ink)
                 // Alles im Ziel: Das zeigen schon die Tage darunter.
                 if late > 0 {
@@ -307,13 +304,9 @@ private struct PaidBlock: View {
             }
             amount(72)
             numberLine
-            // „bezahlt,“ und die Tage je in einer Zeile, der Haken steht neben der ersten.
+            // Ohne Haken: Beim Rollen bliebe sein Kreis sonst als schwarzer Rest unter der Uhr stehen; „bezahlt“ steht in Worten da.
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    Text(T("status.paid") + ",").font(.app(.body, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: 0)
-                    check(56)
-                }
+                Text(T("status.paid") + ",").font(.app(.body, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                 Text(span.text).font(.app(.body)).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 8)
@@ -399,6 +392,11 @@ private struct PaidStrip: View, Animatable {
             for day in span.tickedDays {
                 TapePen.day(context, y: top + CGFloat(day) * length / CGFloat(span.late), width: size.width,
                             isMonday: TapePen.isMonday(due, plus: day), color: Palette.onLime.opacity(0.6))
+            }
+            // Der erste Tag nach dem Zahltag liegt noch im Block.
+            if length > 0, span.dayPace < PaidSpan.below {
+                TapePen.day(context, y: top + length + span.dayPace, width: size.width, isMonday: TapePen.isMonday(due, plus: span.late + 1),
+                            color: Palette.onLime.opacity(0.6))
             }
             let date = Text(ScalePen.shortDate(due)).font(.appFixed(15, .semibold)).foregroundColor(turned > 0.1 ? Palette.onLime : Palette.alert)
             context.draw(date, at: CGPoint(x: Tape.margin, y: top), anchor: .leading)

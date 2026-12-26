@@ -106,8 +106,8 @@ struct InvoiceListView: View {
         .padding(.top, 10)
     }
 
-    /// Tippen öffnet die Rechnung. Überfällige haben „Kunden erinnern“ (bei der ältesten schwarz) und „Zahlung erfassen“ direkt
-    /// darunter; bei allen offenen steht es auch im Menü bei langem Druck und als VoiceOver-Aktion.
+    /// Tippen öffnet die Rechnung. Nur die am längsten überfällige hat „Kunden erinnern“ und „Zahlung erfassen“ direkt darunter: Sie ist
+    /// zuerst dran. Bei allen anderen steht beides auf ihrer Seite, im Menü bei langem Druck und als VoiceOver-Aktion.
     private func tapeRow(_ doc: BillingDocument, isOldest: Bool) -> some View {
         let group = store.invoiceGroup(of: doc)
         return VStack(alignment: .leading, spacing: 10) {
@@ -120,8 +120,8 @@ struct InvoiceListView: View {
             .buttonStyle(.plain)
             .contextMenu { paidAction(doc) }
             .accessibilityActions { paidAction(doc) }
-            if group == .overdue {
-                overdueButtons(doc, isOldest: isOldest).accessibilityHint(name(doc))
+            if isOldest {
+                overdueButtons(doc).accessibilityHint(name(doc))
             } else if group == .drafts {
                 pill(T("send.title"), look: .outline) { sendID = doc.id }.accessibilityHint(name(doc))
             }
@@ -129,27 +129,27 @@ struct InvoiceListView: View {
     }
 
     @ViewBuilder
-    private func overdueButtons(_ doc: BillingDocument, isOldest: Bool) -> some View {
+    private func overdueButtons(_ doc: BillingDocument) -> some View {
         let canPay = store.rights(for: doc).pay
         if typeSize.isAccessibilitySize {
             // Untereinander; die Schrift der Knöpfe ist begrenzt, damit beide auf die erste Seite passen.
             VStack(spacing: 10) {
-                remindPill(doc, isOldest: isOldest)
+                remindPill(doc)
                 if canPay { payPill(doc) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         } else if canPay {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { remindPill(doc, isOldest: isOldest); payPill(doc) }
-                VStack(alignment: .leading, spacing: 8) { remindPill(doc, isOldest: isOldest); payPill(doc) }
+                HStack(spacing: 8) { remindPill(doc); payPill(doc) }
+                VStack(alignment: .leading, spacing: 8) { remindPill(doc); payPill(doc) }
             }
         } else {
-            remindPill(doc, isOldest: isOldest)
+            remindPill(doc)
         }
     }
 
-    private func remindPill(_ doc: BillingDocument, isOldest: Bool) -> some View {
-        pill(T("invoices.remind"), look: isOldest ? .solid : .outline, inset: 12) { sendID = doc.id }
+    private func remindPill(_ doc: BillingDocument) -> some View {
+        pill(T("invoices.remind"), look: .solid, inset: 12) { sendID = doc.id }
     }
 
     private func payPill(_ doc: BillingDocument) -> some View {
@@ -254,10 +254,13 @@ struct InvoiceListView: View {
         .contextMenu { paidAction(doc) }
     }
 
-    /// Langer Druck auf eine offene Rechnung: als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild) oder nach
+    /// Langer Druck auf eine offene Rechnung: bei Verzug erinnern, sonst als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild) oder nach
     /// Tag und Betrag gefragt werden.
     @ViewBuilder
     private func paidAction(_ doc: BillingDocument) -> some View {
+        if store.invoiceGroup(of: doc) == .overdue {
+            Button(T("invoices.remind"), systemImage: "envelope") { sendID = doc.id }
+        }
         if store.invoiceGroup(of: doc).countsAsOpen, store.rights(for: doc).pay {
             Button(T("pay.full"), systemImage: "checkmark.circle") {
                 store.markPaid(doc.id)

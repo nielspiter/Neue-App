@@ -160,10 +160,13 @@ struct OfferValidity: Equatable {
     let daysLeft: Int
 
     init(end: Date, today: Date) { daysLeft = today.days(to: end) }
+    private init(daysLeft: Int) { self.daysLeft = daysLeft }
 
     var isExpired: Bool { daysLeft < 0 }
     /// Läuft in den nächsten sieben Tagen ab.
     var isSoon: Bool { (0...7).contains(daysLeft) }
+
+    static func text(_ daysLeft: Int) -> String { OfferValidity(daysLeft: daysLeft).text }
 
     var text: String {
         if isExpired { return T("offer.state.expired") }

@@ -81,6 +81,41 @@ struct TermRuler: View {
     }
 }
 
+/// Verzug oder Restzeit eines Kunden als Stück Maßband: ein Strich je Tag, Montage länger, rot ist überfällig. Alle Zeilen haben dasselbe
+/// Maß; ab `longest` Tagen ist das Stück durchtrennt. Die Zahl steht in Worten daneben.
+struct DayTape: View {
+    let today: Date
+    /// Negativ: so viele Tage zu spät, sonst so viele Tage noch.
+    let days: Int
+    static let pace: CGFloat = 8
+    static let longest = 14
+
+    static func shown(_ days: Int) -> Int { min(abs(days), longest) }
+
+    /// Welcher Tag ab heute zum Strich `tick` gehört: Rot endet heute, grau beginnt heute; hinter der Lücke zählt es vom Ende her.
+    func offset(_ tick: Int) -> Int {
+        let count = Self.shown(days), start = min(days, 0), end = max(days, 0)
+        return tick <= count / 2 ? start + tick : end - (count - tick)
+    }
+
+    var body: some View {
+        let count = Self.shown(days), isLate = days < 0
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(isLate ? Palette.alert : Palette.term))
+            for day in 1..<max(1, count) {
+                let isMonday = TapePen.isMonday(today, plus: offset(day))
+                ScalePen.tick(context, x: CGFloat(day) * Self.pace, y: 0, length: isMonday ? size.height : size.height / 2,
+                              color: isLate ? Color.white.opacity(0.85) : Palette.tickOnTerm)
+            }
+            if abs(days) > count {
+                context.fill(Path(CGRect(x: size.width / 2 - 5, y: 0, width: 10, height: size.height)), with: .color(Palette.canvas))
+            }
+        }
+        .frame(width: CGFloat(count) * Self.pace, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Kleine Skala vor dem Zahlungsziel: so viele Teile wie Tage.
 struct TermScale: View {
     let days: Int

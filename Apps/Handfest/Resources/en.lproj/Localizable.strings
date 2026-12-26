@@ -278,8 +278,6 @@
 "sample.tap" = "Kitchen mixer tap, fitted";
 "sample.tap.basin" = "Basin mixer tap, fitted";
 "sample.tiles" = "Lay wall tiles";
-"sample.grout" = "Grout the tiles";
-"paywall.sample.sum" = "AI estimate, net";
 "q.finish" = "Set up my business";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -593,8 +591,7 @@
 "measure.add.offer" = "Add to quote";
 "send.to" = "to %@";
 "send.toEmail" = "To %@";
-"paywall.line.free" = "Without a plan: 3 documents and 3 photo suggestions in total.";
-"paywall.perMonth.saves" = "%1$@ a month, saves %2$@";
+"paywall.line.free" = "Without a plan: 3 documents, 3 photos in total.";
 "pay.confirm" = "%1$@: %2$@ paid?";
 "pay.confirm.today" = "Paid in full today";
 "pay.confirm.other" = "Different amount or day";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Paint the playroom";
 "sample.work.terrace" = "Renew the terrace";
 "customers.draft" = "not sent yet";
+"customers.group.toBill" = "Still to be invoiced";
+"customers.group.others" = "Other customers";
 "tape.gap.until" = "to %@";

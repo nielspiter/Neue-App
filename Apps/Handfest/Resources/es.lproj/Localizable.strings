@@ -278,8 +278,6 @@
 "sample.tap" = "Grifo monomando de cocina, instalado";
 "sample.tap.basin" = "Grifo monomando de lavabo, instalado";
 "sample.tiles" = "Colocar azulejos en pared";
-"sample.grout" = "Rejuntar los azulejos";
-"paywall.sample.sum" = "Estimación de la IA, neto";
 "q.finish" = "Configurar mi negocio";
 
 /* Foto-Auswertung (Proxy-Rezept repair) und Hilfstexte */
@@ -593,8 +591,7 @@
 "measure.add.offer" = "Al presupuesto";
 "send.to" = "para %@";
 "send.toEmail" = "Para %@";
-"paywall.line.free" = "Sin suscripción: 3 documentos y 3 sugerencias por foto en total.";
-"paywall.perMonth.saves" = "%1$@ al mes, ahorra %2$@";
+"paywall.line.free" = "Sin suscripción: 3 documentos y 3 fotos en total.";
 "pay.confirm" = "%1$@: ¿%2$@ pagados?";
 "pay.confirm.today" = "Pagado por completo hoy";
 "pay.confirm.other" = "Otro importe u otro día";
@@ -621,4 +618,6 @@
 "sample.work.painting" = "Pintar la sala de juegos";
 "sample.work.terrace" = "Renovar la terraza";
 "customers.draft" = "sin enviar";
+"customers.group.toBill" = "Pendiente de facturar";
+"customers.group.others" = "Otros clientes";
 "tape.gap.until" = "hasta %@";
