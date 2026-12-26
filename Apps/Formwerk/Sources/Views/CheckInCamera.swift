@@ -121,7 +121,7 @@ struct CheckInCamera: View {
 
     private func hint(_ index: Int) -> String {
         switch index {
-        case 0: return T("camera.hint.front")
+        case 0: return T("camera.hint.front") + " " + T("camera.hint.clothes")
         case 1: return T("camera.hint.side")
         default: return T("camera.hint.back")
         }
@@ -136,7 +136,7 @@ struct CheckInCamera: View {
                 .font(.subheadline)
                 .foregroundStyle(Ink.sub)
                 .multilineTextAlignment(.center)
-                .lineLimit(3)
+                .lineLimit(5)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, FormLayout.margin)
             Picker(T("camera.timer"), selection: $timerSeconds) {
@@ -325,7 +325,7 @@ struct CheckInCamera: View {
                     }
                     if images.count < 3 { addShot }
                 }
-                if ScreenshotSupport.showsReview { ExampleNote() }
+                if ScreenshotSupport.showsReview { ExampleNote(hasNumbers: false) }
                 checkResult
                 Text(T("camera.private")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 Button(T("camera.analyze"), action: onAnalyze)

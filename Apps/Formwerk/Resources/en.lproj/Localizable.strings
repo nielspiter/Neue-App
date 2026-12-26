@@ -14,6 +14,7 @@
 "save.failed" = "Saving didn't work. Your storage may be full.";
 "camera.review" = "Your photos";
 "camera.hint.front" = "Whole body in frame, arms slightly away from your sides.";
+"camera.hint.clothes" = "Close-fitting and sleeveless works best.";
 "camera.hint.side" = "Turn sideways, arms relaxed. This helps the estimate.";
 "camera.hint.back" = "Back to the camera. Only then can back and glutes be assessed.";
 "camera.timer" = "Self-timer";
@@ -427,5 +428,6 @@
 "me.more" = "Language, export, legal";
 "me.times" = "%d×";
 "example.person" = "Example person, made with AI.";
-"example.short" = "Example";
+"example.short" = "Example photo,\nnot measured";
+"example.numbers" = "The numbers are not measured from this photo.";
 "kern.error.notConfigured" = "Analysis isn't possible right now. Your photo was not sent. You can save it without AI and still compare.";

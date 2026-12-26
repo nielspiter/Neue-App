@@ -28,7 +28,8 @@ private enum ExampleFile {
         guard let picture = data(name, "jpg"), let image = UIImage(data: picture) else { return nil }
         guard let line = data(name, "json") else { return nil }
         guard let outline = try? JSONDecoder().decode(BodyOutline.self, from: line) else { return nil }
-        return (image: image, outline: outline)
+        // Wie bei jedem Foto eines Nutzers: ohne Ärmelkanten.
+        return (image: image, outline: outline.withoutSleeves())
     }
 
     private static func data(_ name: String, _ type: String) -> Data? {
@@ -38,7 +39,10 @@ private enum ExampleFile {
 
 /// Steht unter jedem Beispielfoto, wie auf dem Einstieg.
 struct ExampleNote: View {
+    /// Stehen Zahlen auf derselben Seite, sagt der Satz, dass sie nicht aus diesen Fotos stammen.
+    var hasNumbers = true
+
     var body: some View {
-        Text(T("example.person")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        Text(hasNumbers ? T("example.person") + " " + T("example.numbers") : T("example.person")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 }

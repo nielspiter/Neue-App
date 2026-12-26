@@ -175,16 +175,22 @@ struct HomeView: View {
     private func changes(_ story: LineStory, place: FigurePlace, width: CGFloat) -> some View {
         let shoulder: CGPoint = place.point(CGPoint(x: LineGap.edge(story.newest, part: .shoulders, right: false, at: 0.215)?.x ?? -0.14, y: 0.215))
         let wider = shownChange(story.comparison?.shoulders)
+        let narrower = shownChange(story.comparison?.waist)
         VStack(alignment: .leading, spacing: 10) {
-            if let wider { changeLabel(wider, .shoulders) }
-            if let since = sinceText(story) { sinceLabel(since) }
+            if let wider {
+                changeLabel(wider, .shoulders)
+                if let since = sinceText(story) { sinceLabel(since) }
+            }
         }
         .frame(width: max(shoulder.x - FormLayout.margin - 10, 80), alignment: .leading)
         .offset(x: FormLayout.margin, y: shoulder.y - 26)
-        if let narrower = shownChange(story.comparison?.waist),
-           let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378) {
+        if let narrower, let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378) {
             let spot: CGPoint = place.point(edge)
-            changeLabel(narrower, .waist)
+            VStack(alignment: .leading, spacing: 10) {
+                changeLabel(narrower, .waist)
+                // „Seit dem …“ steht nur unter einem Wert: an der Schulter oder, wenn sie gleich blieb, hier.
+                if wider == nil, let since = sinceText(story) { sinceLabel(since) }
+            }
                 // Endet am selben rechten Rand wie die Zeilen darunter.
                 .frame(width: max(width - spot.x - 8 - FormLayout.margin, 70), alignment: .leading)
                 .offset(x: spot.x + 8, y: spot.y - 50)
@@ -219,10 +225,12 @@ struct HomeView: View {
     /// Größte Schrift: dieselben zwei Werte als Sätze.
     @ViewBuilder
     private func changesInWords(_ story: LineStory) -> some View {
-        if story.showsGap {
+        let shoulders = shownChange(story.comparison?.shoulders)
+        let waist = shownChange(story.comparison?.waist)
+        if shoulders != nil || waist != nil {
             VStack(alignment: .leading, spacing: 8) {
-                if let change = shownChange(story.comparison?.shoulders) { changeSentence(change, .shoulders) }
-                if let change = shownChange(story.comparison?.waist) { changeSentence(change, .waist) }
+                if let shoulders { changeSentence(shoulders, .shoulders) }
+                if let waist { changeSentence(waist, .waist) }
                 if let since = sinceText(story) { sinceLabel(since) }
             }
         }

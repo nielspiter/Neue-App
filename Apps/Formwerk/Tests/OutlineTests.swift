@@ -242,6 +242,77 @@ final class OutlineTests: XCTestCase {
         XCTAssertEqual(HistoryLines(list).latest?.shoulders?.percent, 3)
     }
 
+    // MARK: Kleidung
+
+    /// Die ungeglättete Linie des Beispielfotos: ein Mann im T-Shirt.
+    private func rawShirtLine(_ name: String = "beispiel-anfang") throws -> BodyOutline {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"))
+        return try JSONDecoder().decode(BodyOutline.self, from: Data(contentsOf: url))
+    }
+
+    /// Größter Rücksprung nach innen an der Außenseite des Oberarms auf kurzer Höhe.
+    private func sleeveStep(_ line: BodyOutline, right: Bool) -> CGFloat {
+        let edge = LineGap.edge(line.points.map(line.inBody), part: .shoulders, right: right, rows: 0.25...0.345).compactMap { $0 }
+        var deepest: CGFloat = 0
+        for (index, point) in edge.enumerated() {
+            for next in edge.dropFirst(index + 1).prefix(3) { deepest = max(deepest, abs(point.x) - abs(next.x)) }
+        }
+        return deepest
+    }
+
+    func testSleevesLeaveNoStepOnTheArm() throws {
+        let raw = try rawShirtLine()
+        let clean = raw.withoutSleeves()
+        XCTAssertEqual(clean.points.count, raw.points.count)
+        for right in [false, true] {
+            XCTAssertGreaterThan(sleeveStep(raw, right: right), 0.004)
+            XCTAssertLessThan(sleeveStep(clean, right: right), 0.002)
+        }
+    }
+
+    /// Glätten ändert keine Zahl: weder die gespeicherten Maße noch die Linie dort, wo gemessen wird.
+    func testSmoothingSleevesKeepsTheMeasures() throws {
+        for name in ["beispiel-anfang", "beispiel-heute"] {
+            let raw = try rawShirtLine(name)
+            let clean = raw.withoutSleeves()
+            XCTAssertEqual(clean.shoulders, raw.shoulders)
+            XCTAssertEqual(clean.waist, raw.waist)
+            XCTAssertEqual(clean.bodyHeight, raw.bodyHeight)
+            let old = raw.points.map(raw.inBody), new = clean.points.map(clean.inBody)
+            for right in [false, true] {
+                let shoulder = try XCTUnwrap(LineGap.edge(old, part: .shoulders, right: right, at: 0.2))
+                let sameShoulder = try XCTUnwrap(LineGap.edge(new, part: .shoulders, right: right, at: 0.2))
+                XCTAssertEqual(shoulder.x, sameShoulder.x, accuracy: 0.0003)
+                let waist = try XCTUnwrap(LineGap.edge(old, part: .waist, right: right, at: 0.375))
+                let sameWaist = try XCTUnwrap(LineGap.edge(new, part: .waist, right: right, at: 0.375))
+                XCTAssertEqual(waist.x, sameWaist.x, accuracy: 0.0015)
+            }
+        }
+    }
+
+    /// Ohne Ärmel bleibt der Oberarm genau, wie er ist.
+    func testBareArmsStayUntouched() {
+        let body = ExampleBody.curve(.init(shoulders: 0.0052), steps: 2)
+        let smooth = SleeveLine.smoothed(body)
+        XCTAssertEqual(smooth.count, body.count)
+        for right in [false, true] {
+            let before = LineGap.edge(body, part: .shoulders, right: right), after = LineGap.edge(smooth, part: .shoulders, right: right)
+            for (a, b) in zip(before, after) { XCTAssertEqual(a?.x ?? 0, b?.x ?? 0, accuracy: 0.0001) }
+        }
+    }
+
+    /// Unter einem weiten Ärmel liegt die Achsel tiefer. Der Spalt beginnt erst darunter und springt nie quer über den Arm.
+    func testGapNeverCrossesTheArm() throws {
+        let old = try rawShirtLine().withoutSleeves(), new = try rawShirtLine("beispiel-heute").withoutSleeves()
+        let story = LineStory(newest: new, first: (date: Date(timeIntervalSince1970: 0), outline: old))
+        XCTAssertEqual(story.sides, LineGap.Sides(waist: .narrower))
+        let pieces = gap(story)
+        XCTAssertEqual(pieces.count, 2)
+        for piece in pieces {
+            for (a, b) in zip(piece, piece.dropFirst()) { XCTAssertLessThan(abs(a.x - b.x), 0.02) }
+        }
+    }
+
     func testOutlineSurvivesStorage() throws {
         let line = try outline()
         XCTAssertEqual(try JSONDecoder().decode(BodyOutline.self, from: JSONEncoder().encode(line)), line)

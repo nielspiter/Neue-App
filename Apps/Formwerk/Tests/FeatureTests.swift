@@ -124,7 +124,7 @@ final class FeatureTests: XCTestCase {
         }
     }
 
-    /// Beispiel-Check-ins: Die Linien gehören zu den Fotos, und die Zahlen stimmen mit dem überein, was zu sehen ist.
+    /// Beispiel-Check-ins: Die Linien auf den Fotos gehören zu genau diesen Fotos.
     func testExampleCheckInsMatchTheirPhotos() throws {
         for shot in ExampleCheckIn.allCases {
             let picture = try XCTUnwrap(shot.picture, shot.rawValue)
@@ -138,6 +138,15 @@ final class FeatureTests: XCTestCase {
         XCTAssertTrue(comparison.isComparable)
         XCTAssertEqual(comparison.shoulders?.percent, 0)
         XCTAssertEqual(comparison.waist?.percent, -3)
+    }
+
+    /// Die Linie im Verlauf und die auf dem Foto sind bei den Beispielen verschieden, beim Nutzer immer dieselbe.
+    func testExamplePhotosCarryTheirOwnLine() throws {
+        XCTAssertEqual(ScreenshotSupport.photoLine(on: .now), ExampleCheckIn.now.picture?.outline)
+        XCTAssertEqual(ScreenshotSupport.photoLine(on: Date.now.addingTimeInterval(-44 * 86_400)), ExampleCheckIn.first.picture?.outline)
+        XCTAssertNotEqual(ScreenshotSupport.liveOutline, ScreenshotSupport.livePhotoLine)
+        let own = CheckIn(outline: ScreenshotSupport.liveOutline, analysis: nil)
+        XCTAssertEqual(own.photoLine, own.outline)
     }
 
     func testFirstPageStandsOutsideOfTheQuestionnaire() {

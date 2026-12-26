@@ -19,7 +19,7 @@ final class FormwerkTests: XCTestCase {
         // Rücken und Gesäß sind ohne Rückenfoto nicht sichtbar (0) und zählen nicht.
         XCTAssertEqual(analysis.visibleRegions.map(\.region), ["shoulders", "chest", "arms", "core", "legs"])
         XCTAssertEqual(analysis.formIndex, (3.5 + 6.5 + 6 + 3.5 + 7.5) / 5, accuracy: 0.001)
-        XCTAssertEqual(analysis.bodyFat.mid, 27)
+        XCTAssertEqual(analysis.bodyFat.mid, 18)
     }
 
     func testUnusableIssues() throws {

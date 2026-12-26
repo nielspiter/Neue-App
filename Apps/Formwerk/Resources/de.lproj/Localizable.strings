@@ -14,6 +14,7 @@
 "save.failed" = "Speichern hat nicht geklappt. Vielleicht ist der Speicher voll.";
 "camera.review" = "Deine Fotos";
 "camera.hint.front" = "Ganzer Körper im Bild, Arme leicht zur Seite.";
+"camera.hint.clothes" = "Am besten eng anliegend und ohne Ärmel.";
 "camera.hint.side" = "Dreh dich zur Seite, Arme locker. Hilft bei der Schätzung.";
 "camera.hint.back" = "Rücken zur Kamera. Nur so lassen sich Rücken und Gesäß einschätzen.";
 "camera.timer" = "Selbstauslöser";
@@ -427,5 +428,6 @@
 "me.more" = "Sprache, Export, Rechtliches";
 "me.times" = "%d-mal";
 "example.person" = "Beispielperson, mit KI erzeugt.";
-"example.short" = "Beispiel";
+"example.short" = "Beispielfoto,\nnicht gemessen";
+"example.numbers" = "Die Zahlen sind nicht aus diesem Foto gemessen.";
 "kern.error.notConfigured" = "Gerade ist keine Auswertung möglich. Dein Foto wurde nicht verschickt. Du kannst es ohne KI speichern und trotzdem vergleichen.";

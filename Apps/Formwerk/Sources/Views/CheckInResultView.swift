@@ -311,12 +311,15 @@ struct CheckInResultView: View {
                             .frame(width: 72, height: 96)
                             .background(Ink.soft)
                     } else {
-                        Image(uiImage: images[0]).resizable().scaledToFill().frame(width: 72, height: 96)
+                        // Im Beispiel etwas kleiner: Die Beschriftung braucht dort zwei Zeilen.
+                        Image(uiImage: images[0]).resizable().scaledToFill()
+                            .frame(width: ScreenshotSupport.opensAnalysis ? 63 : 72, height: ScreenshotSupport.opensAnalysis ? 84 : 96)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Text(tileTitle).font(.footnote).foregroundStyle(Ink.sub)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(ScreenshotSupport.opensAnalysis && !showsPhoto ? 2 : 1).minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .frame(width: 72)
@@ -340,7 +343,8 @@ struct CheckInResultView: View {
     private var photoRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                PhotoWithContour(image: images[0], outline: outline).frame(width: 262, height: 349)
+                PhotoWithContour(image: images[0], outline: ScreenshotSupport.opensAnalysis ? ScreenshotSupport.livePhotoLine : outline)
+                    .frame(width: 262, height: 349)
                 ForEach(images.indices.dropFirst(), id: \.self) { index in
                     Image(uiImage: images[index]).resizable().scaledToFill()
                         .frame(width: 262, height: 349)

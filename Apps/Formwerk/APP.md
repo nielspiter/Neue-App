@@ -19,6 +19,7 @@
 ## Eigener Nutzen
 - **Körperlinie:** Außenlinie des Körpers, auf dem iPhone mit Apples Personen-Erkennung (Vision) berechnet (`Outline.swift`,
   `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
+  Ärmelkanten und Stofffalten glättet `SleeveLine.swift` nur in der gezeichneten Linie; gemessen wird vorher an der Maske.
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
 - **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Er steht nur an Schulter
@@ -59,8 +60,9 @@
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
 ## Fotos vor dem Store
-Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Die Beispiel-Check-ins
-zeigen dieselbe erzeugte Person an zwei Tagen. Der leere Raum der Kamera-Seite ist gezeichnet. Für den Store fehlen:
+Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Wo ein Beispielfoto zu sehen ist (Foto-Prüfung,
+Schieber, zwei Fotos, Detailseite, kleines Bild am Ergebnis), ist es dieselbe erzeugte Person an zwei Tagen; Linien und Zahlen der Beispiel-Check-ins
+kommen von der gezeichneten Figur, und das steht unter dem Foto. Der leere Raum der Kamera-Seite ist gezeichnet. Für den Store fehlen:
 - leerer, heller Raum mit freier Wand, vom angelehnten iPhone aus aufgenommen (Kamera-Seite)
 - dieselbe erwachsene Person (30 oder älter) zweimal von vorn, 6 bis 12 Wochen Abstand, eng anliegende Sportkleidung, mit schriftlicher
   Freigabe (Ergebnis und Vergleich)

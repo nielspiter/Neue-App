@@ -206,7 +206,7 @@ struct CompareView: View {
                 slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
             } else {
                 // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
-                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 176 : 150), 300), 600))
+                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 194 : 150), 300), 600))
             }
         case .pair:
             HStack(spacing: 6) {
@@ -219,7 +219,7 @@ struct CompareView: View {
     }
 
     private func photo(_ checkIn: CheckIn) -> some View {
-        AlignedPhoto(image: PhotoCache.shared.image(for: checkIn), outline: checkIn.outline)
+        AlignedPhoto(image: PhotoCache.shared.image(for: checkIn), outline: checkIn.photoLine)
             .aspectRatio(0.56, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
@@ -227,8 +227,8 @@ struct CompareView: View {
     /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
     private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if bothUsable(before, after), let newest = after.outline {
-            AlignedLine(story: LineStory(newest: newest, first: (date: before.date, outline: before.outline)))
+        if bothUsable(before, after), let newest = after.photoLine {
+            AlignedLine(story: LineStory(newest: newest, first: (date: before.date, outline: before.photoLine)))
         }
     }
 
@@ -251,9 +251,9 @@ struct CompareView: View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .leading) {
-                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
+                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.photoLine)
                     .overlay { photoLine(before, after) }
-                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
+                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.photoLine)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
                 Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
                 Circle().fill(.white).frame(width: 36, height: 36)
@@ -379,7 +379,8 @@ struct CompareView: View {
         }
         let card = CompareShareCard(
             before: PhotoCache.shared.image(for: before), after: PhotoCache.shared.image(for: after),
-            beforeOutline: before.outline, afterOutline: after.outline,
+            beforeOutline: mode == .line ? before.outline : before.photoLine,
+            afterOutline: mode == .line ? after.outline : after.photoLine,
             beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
             showsLines: mode == .line
         )
@@ -665,7 +666,7 @@ struct CheckInDetailView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .bottom, spacing: 10) {
                 if let image = PhotoCache.shared.image(for: checkIn) {
-                    PhotoWithContour(image: image, outline: checkIn.outline).frame(width: 210, height: 280)
+                    PhotoWithContour(image: image, outline: checkIn.photoLine).frame(width: 210, height: 280)
                 }
                 ForEach(extras.indices, id: \.self) { index in
                     Image(uiImage: extras[index]).resizable().scaledToFill()

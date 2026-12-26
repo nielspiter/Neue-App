@@ -247,7 +247,7 @@ struct BodyOutline: Codable, Equatable {
             tilt: lean, span: ((xs.max() ?? 0) - (xs.min() ?? 0) + 1) * toX,
             shoulders: average(0.19, 0.21), waist: free ? narrowest : nil,
             isCutOff: touchesEdge || !headIsClear, armsAreFree: free
-        )
+        ).withoutSleeves()
     }
 
     /// Winkel zur Senkrechten in Grad.

@@ -124,13 +124,14 @@ enum Hatch {
     static let width: CGFloat = 1.2
     private static let slant: CGFloat = 2.5
 
-    static func path(_ old: [CGPoint], _ new: [CGPoint]) -> Path {
+    /// - Parameter least: kleinster Abstand der Kanten, ab dem schraffiert wird.
+    static func path(_ old: [CGPoint], _ new: [CGPoint], least: CGFloat = 1.2) -> Path {
         var path = Path()
         guard let first = old.first, let last = old.last else { return path }
         var y = first.y
         while y < last.y - slant {
             // Wo sich nichts verändert hat, bleibt die Kante frei.
-            if let a = across(old, at: y), let b = across(new, at: y + slant), abs(a - b) > 1.2 {
+            if let a = across(old, at: y), let b = across(new, at: y + slant), abs(a - b) > least {
                 path.move(to: CGPoint(x: a, y: y))
                 path.addLine(to: CGPoint(x: b, y: y + slant))
             }
@@ -154,6 +155,7 @@ private struct HatchShape: Shape {
     let to: [CGPoint]
     let sides: LineGap.Sides
     let place: FigurePlace
+    var least: CGFloat = 1.2
     var part: CGFloat = 1
 
     var animatableData: CGFloat {
@@ -168,7 +170,7 @@ private struct HatchShape: Shape {
             let half = piece.count / 2
             let old = piece.prefix(half).map(place.point)
             let new = piece.suffix(half).reversed().map(place.point)
-            path.addPath(Hatch.path(old, new))
+            path.addPath(Hatch.path(old, new, least: least))
         }
         return path
     }
@@ -189,6 +191,8 @@ struct GapFigure: View {
     var gapColor: Color = Ink.gap
     /// Über einem Foto bleibt der Körper frei.
     var fillsBody = true
+    /// Kleinster Abstand, ab dem schraffiert wird (siehe `Hatch`).
+    var leastGap: CGFloat = 1.2
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
 
@@ -198,7 +202,7 @@ struct GapFigure: View {
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
                 FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
-                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
+                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
                     .stroke(lineColor, lineWidth: Hatch.width)
             }
             FigureShape(from: first, to: newest, place: place, part: part)
@@ -284,16 +288,17 @@ struct AlignedPhoto: View {
     let image: UIImage?
     let outline: BodyOutline?
 
-    /// Ausschnitt in Körperhöhen: 0,12 bis 0,56 hoch und so breit, dass beide Arme hineinpassen.
-    static let top: CGFloat = 0.12
-    static let tall: CGFloat = 0.44
-    static let wide: CGFloat = 0.38
+    /// Ausschnitt in Körperhöhen: vom Haar bis unter die Hände und so breit, dass beide Hände hineinpassen.
+    /// Er beginnt immer am oberen Rand; eine höhere Fläche zeigt mehr von den Beinen, nie leeren Platz über dem Foto.
+    static let top: CGFloat = -0.01
+    static let tall: CGFloat = 0.64
+    static let wide: CGFloat = 0.42
     static let aspect: CGFloat = wide / tall
 
     /// Lage der Körperlinie in einer Fläche der Größe `size`.
     static func place(in size: CGSize) -> FigurePlace {
         let height = min(size.height / tall, size.width / wide)
-        return FigurePlace(height: height, axisX: size.width / 2, crownY: size.height / 2 - (top + tall / 2) * height)
+        return FigurePlace(height: height, axisX: size.width / 2, crownY: -top * height)
     }
 
     /// Rahmen des ganzen Fotos in dieser Fläche.
@@ -333,8 +338,11 @@ struct AlignedLine: View {
 
     var body: some View {
         GeometryReader { geo in
+            // Auf kleinen Fotos dünner. Wo der Abstand kaum breiter als die Linie ist, stünden von der Schraffur nur Zacken über.
+            let width: CGFloat = geo.size.width < 240 ? 1.4 : 2
             GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: AlignedPhoto.place(in: geo.size),
-                      lineWidth: 2, oldWidth: 1, lineColor: .white, gapColor: Color(hex: 0x3D3DF5), fillsBody: false)
+                      lineWidth: width, oldWidth: 1, lineColor: .white, gapColor: Color(hex: 0x3D3DF5), fillsBody: false,
+                      leastGap: width + 0.6)
         }
         .clipped()
     }

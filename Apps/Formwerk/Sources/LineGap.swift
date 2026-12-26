@@ -88,11 +88,23 @@ enum LineGap {
         var result: [[CGPoint]] = []
         for (part, direction) in [(Part.shoulders, sides.shoulders), (Part.waist, sides.waist)] where direction != .same {
             for right in [false, true] {
-                let piece = between(edge(old, part: part, right: right), edge(new, part: part, right: right), direction: direction)
+                let before = edge(old, part: part, right: right), after = edge(new, part: part, right: right)
+                // Der Rumpf beginnt unter der Achsel. Bei weiten Ärmeln liegt sie tiefer, darüber träfe man den Arm.
+                let first = part == .waist ? max(trunkStart(before), trunkStart(after)) : 0
+                let piece = between(Array(before.dropFirst(first)), Array(after.dropFirst(first)), direction: direction)
                 if piece.count > 5 { result.append(piece) }
             }
         }
         return result
+    }
+
+    /// Erste Zeile, ab der die Kante ohne Sprung nach unten läuft. Der Sprung ist die Achsel: Darüber liegt nur noch die Außenseite des Arms.
+    private static func trunkStart(_ edge: [CGPoint?]) -> Int {
+        for index in edge.indices.reversed() where index > 0 {
+            guard let here = edge[index], let above = edge[index - 1] else { return index }
+            if abs(here.x - above.x) > 0.02 { return index }
+        }
+        return 0
     }
 
     private static func between(_ old: [CGPoint?], _ new: [CGPoint?], direction: Direction) -> [CGPoint] {
