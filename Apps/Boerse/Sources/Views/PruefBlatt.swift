@@ -244,7 +244,9 @@ struct EntwurfFormular: View {
             Menu { artAuswahl } label: { VorschlagFlaeche { Text(T("open.kind")) } }
                 .accessibilityLabel(T("open.kind"))
         } else {
-            vorschlagTaste(feld, T(feld == .datum ? "open.date" : "open.enter")) { feld == .datum ? oeffneDatum() : oeffne(feld) }
+            // In einer Zeile steht das Wort klein, auf der Taste groß.
+            let titel = T(feld == .datum ? "open.date" : "open.enter")
+            vorschlagTaste(feld, titel.prefix(1).uppercased() + titel.dropFirst()) { feld == .datum ? oeffneDatum() : oeffne(feld) }
         }
     }
 
@@ -297,7 +299,7 @@ struct EntwurfFormular: View {
             .accessibilityIdentifier(weg.id)
         }
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 24) { tasten }.fixedSize(horizontal: true, vertical: false)
+            HStack(spacing: 18) { tasten }.fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 0) { tasten }.fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

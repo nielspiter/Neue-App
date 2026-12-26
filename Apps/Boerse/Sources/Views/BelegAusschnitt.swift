@@ -84,8 +84,9 @@ struct Ausschnittlage: Equatable {
 }
 
 extension Ausschnittlage {
-    /// So stark liegt Weiß über den Zeilen neben der markierten: Ihre Schrift bleibt mit über 4,5 : 1 gut lesbar.
-    static let schleier = 0.36
+    /// So stark liegt Weiß über den Zeilen neben der markierten: Ihre Schrift bleibt auch auf dem Bildschirm, wo dünne Striche heller
+    /// ausfallen, mit über 4,5 : 1 gut lesbar.
+    static let schleier = 0.25
 
     /// Dieselbe Lage in einem Fenster, das nur so hoch ist wie die ganz sichtbaren Zeilen: über der ersten und unter der letzten gleich viel
     /// Rand, nie ein leerer Streifen. `alle`: jede Zeile der Seite in ihren Pixeln, `hoehe`: höchstens so hoch.
