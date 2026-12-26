@@ -428,6 +428,5 @@
 "me.more" = "Taal, export, juridisch";
 "me.times" = "%d×";
 "example.person" = "Voorbeeldpersoon, gemaakt met AI.";
-"example.short" = "Voorbeeldfoto,\nniet gemeten";
 "example.numbers" = "De cijfers zijn niet uit deze foto gemeten.";
 "kern.error.notConfigured" = "Analyse is op dit moment niet mogelijk. Je foto is niet verstuurd. Je kunt hem zonder AI bewaren en toch vergelijken.";

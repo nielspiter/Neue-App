@@ -155,7 +155,6 @@ private struct HatchShape: Shape {
     let to: [CGPoint]
     let sides: LineGap.Sides
     let place: FigurePlace
-    var least: CGFloat = 1.2
     var part: CGFloat = 1
 
     var animatableData: CGFloat {
@@ -170,7 +169,7 @@ private struct HatchShape: Shape {
             let half = piece.count / 2
             let old = piece.prefix(half).map(place.point)
             let new = piece.suffix(half).reversed().map(place.point)
-            path.addPath(Hatch.path(old, new, least: least))
+            path.addPath(Hatch.path(old, new))
         }
         return path
     }
@@ -188,11 +187,8 @@ struct GapFigure: View {
     var lineWidth: CGFloat = 2.6
     var oldWidth: CGFloat = 1.4
     var lineColor: Color = Ink.text
-    var gapColor: Color = Ink.gap
     /// Über einem Foto bleibt der Körper frei.
     var fillsBody = true
-    /// Kleinster Abstand, ab dem schraffiert wird (siehe `Hatch`).
-    var leastGap: CGFloat = 1.2
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
 
@@ -200,9 +196,9 @@ struct GapFigure: View {
         ZStack {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
-                GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
+                GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(Ink.gap)
                 FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
-                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
+                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
                     .stroke(lineColor, lineWidth: Hatch.width)
             }
             FigureShape(from: first, to: newest, place: place, part: part)
@@ -332,19 +328,72 @@ struct AlignedPhoto: View {
     }
 }
 
-/// Neue Linie und Spalt genau über einem `AlignedPhoto` des neuesten Fotos.
+/// Körperlinie genau über einem `AlignedPhoto`: weiß die Linie dieses Fotos, dunkel die Kante des ersten Fotos, wo sich messbar
+/// etwas verändert hat. Dazwischen wie überall: breiter blau, schmaler schraffiert (hier auf hellem Grund, damit man es auf jedem Foto sieht).
 struct AlignedLine: View {
     let story: LineStory
 
+    private static let dark = Color(hex: 0x0E1116)
+    private static let blue = Color(hex: 0x3D3DF5)
+
+    /// Ein Stück Kante in Punkten der Fläche, beide Seiten von oben nach unten und gleich lang.
+    private struct Strip {
+        let old: [CGPoint]
+        let new: [CGPoint]
+        let isWider: Bool
+    }
+
     var body: some View {
         GeometryReader { geo in
-            // Auf kleinen Fotos dünner. Wo der Abstand kaum breiter als die Linie ist, stünden von der Schraffur nur Zacken über.
-            let width: CGFloat = geo.size.width < 240 ? 1.4 : 2
-            GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: AlignedPhoto.place(in: geo.size),
-                      lineWidth: width, oldWidth: 1, lineColor: .white, gapColor: Color(hex: 0x3D3DF5), fillsBody: false,
-                      leastGap: width + 0.6)
+            let isSmall = geo.size.width < 240
+            let place = AlignedPhoto.place(in: geo.size)
+            let strips = Self.strips(story, place: place)
+            let width: CGFloat = isSmall ? 1.4 : 2
+            ZStack {
+                ForEach(strips.indices, id: \.self) { index in
+                    strip(strips[index], isSmall: isSmall)
+                }
+                FigureShape(to: story.newest, place: place)
+                    .stroke(.white, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            }
         }
         .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func strip(_ strip: Strip, isSmall: Bool) -> some View {
+        let area = SmoothLine.between(strip.old, strip.new)
+        area.fill(strip.isWider ? Self.blue : Color.white)
+        if !strip.isWider {
+            // Zwischen zwei Linien in sehr schmalem Abstand blieben von der Schraffur nur Zacken: Dann trennt allein die helle Fläche.
+            Hatch.path(strip.old, strip.new, least: isSmall ? 3.6 : 3).stroke(Self.dark, lineWidth: Hatch.width)
+        }
+        SmoothLine.open(Self.changed(strip))
+            .stroke(Self.dark, style: StrokeStyle(lineWidth: isSmall ? 1.2 : 1.8, lineCap: .round, lineJoin: .round))
+    }
+
+    private static func strips(_ story: LineStory, place: FigurePlace) -> [Strip] {
+        strips(story, .wider, place: place) + strips(story, .narrower, place: place)
+    }
+
+    private static func strips(_ story: LineStory, _ direction: LineGap.Direction, place: FigurePlace) -> [Strip] {
+        let pieces = LineGap.pieces(from: story.first, to: story.newest, sides: story.sides.only(direction))
+        return pieces.map { piece in
+            // Erst die alte Kante abwärts, dann die neue wieder aufwärts, beide gleich lang.
+            let half = piece.count / 2
+            let old: [CGPoint] = piece.prefix(half).map(place.point)
+            let new: [CGPoint] = piece.suffix(half).reversed().map(place.point)
+            return Strip(old: old, new: new, isWider: direction == .wider)
+        }
+    }
+
+    /// Alte Kante nur dort, wo sie sich sichtbar von der neuen löst; sonst läge sie als Schmutzrand unter der weißen Linie.
+    private static func changed(_ strip: Strip) -> [CGPoint] {
+        let far = strip.old.indices.filter { index in abs(strip.old[index].x - strip.new[index].x) > 1.2 }
+        guard let first = far.first, let last = far.last else { return [] }
+        return Array(strip.old[first...last])
     }
 }
 

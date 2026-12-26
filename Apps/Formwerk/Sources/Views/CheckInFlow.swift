@@ -62,7 +62,7 @@ struct CheckInFlow: View {
             onClose: { if images.isEmpty { onClose() } else { isAnalyzing = false } }
         ) { scan in
             CheckInResultView(
-                images: ScreenshotSupport.opensAnalysis ? [ScreenshotSupport.livePicture] : scan.images,
+                images: ScreenshotSupport.opensAnalysis ? [ScreenshotSupport.liveDrawing] : scan.images,
                 analysis: scan.output, isDemo: scan.isDemo,
                 onDone: onClose,
                 onRetake: retake,

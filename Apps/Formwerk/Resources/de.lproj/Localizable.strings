@@ -428,6 +428,5 @@
 "me.more" = "Sprache, Export, Rechtliches";
 "me.times" = "%d-mal";
 "example.person" = "Beispielperson, mit KI erzeugt.";
-"example.short" = "Beispielfoto,\nnicht gemessen";
 "example.numbers" = "Die Zahlen sind nicht aus diesem Foto gemessen.";
 "kern.error.notConfigured" = "Gerade ist keine Auswertung möglich. Dein Foto wurde nicht verschickt. Du kannst es ohne KI speichern und trotzdem vergleichen.";

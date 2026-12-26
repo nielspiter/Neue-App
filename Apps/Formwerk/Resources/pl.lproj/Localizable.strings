@@ -428,6 +428,5 @@
 "me.more" = "Język, eksport, informacje prawne";
 "me.times" = "%d×";
 "example.person" = "Przykładowa osoba, stworzona przez AI.";
-"example.short" = "Zdjęcie przykładowe,\nbez pomiaru";
 "example.numbers" = "Liczby nie pochodzą z pomiaru tego zdjęcia.";
 "kern.error.notConfigured" = "Analiza nie jest teraz możliwa. Twoje zdjęcie nie zostało wysłane. Możesz zapisać je bez AI i mimo to porównywać.";
