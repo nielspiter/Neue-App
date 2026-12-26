@@ -267,6 +267,7 @@ enum DemoYear {
             analysis.view = "weed"
             analysis.headline = demo.weeds[index].name
             analysis.problems = []
+            analysis.marks = nil
             analysis.weeds = [demo.weeds[index]]
             add(analysis, spot: "", photo: sample.photo, date: day(year, sample.month, sample.day), mode: .weed, to: context)
         }

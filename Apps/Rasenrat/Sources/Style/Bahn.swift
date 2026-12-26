@@ -347,6 +347,7 @@ struct StripView: View {
             let w = proxy.size.width
             ZStack(alignment: .topLeading) {
                 GrassImage(shape: .strip(.dark), width: w, height: height, blade: 1.4)
+                    .mask(alignment: .leading) { mownMask(width: w) }
                 if let progress {
                     let x = w * progress
                     restImage(width: w)
@@ -370,6 +371,22 @@ struct StripView: View {
         .frame(height: height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// Gemähtes Gras endet mit dem Übergang; sonst schaut am Rand Grün hinter dem grauen Gras hervor.
+    @ViewBuilder private func mownMask(width: CGFloat) -> some View {
+        if let progress {
+            let x = width * progress
+            HStack(spacing: 0) {
+                Color.black.frame(width: max(x, 0))
+                if x > 0 {
+                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Self.softness / 2)
+                }
+                Color.clear
+            }
+        } else {
+            Color.black
+        }
     }
 
     @ViewBuilder private func restImage(width: CGFloat) -> some View {
@@ -409,12 +426,14 @@ struct YearField: View {
 
     /// So weit dürfen Halme über den Rand ragen, statt gerade abgeschnitten zu sein.
     private static let bleed: CGFloat = 16
+    /// Abstand zu den Monatsnamen: Die Halme hängen unten über und dürfen kein Wort berühren.
+    private var monthGap: CGFloat { (9 * blade).rounded(.up) }
 
     var body: some View {
         GeometryReader { proxy in
             let w = proxy.size.width
             let lanes = YearGeometry.lanes(width: w, current: current, wide: wide)
-            VStack(spacing: 4) {
+            VStack(spacing: monthGap) {
                 ZStack(alignment: .topLeading) {
                     GrassImage(shape: shape, width: w + 2 * Self.bleed, height: height + 8 + 2 * Self.bleed, blade: blade, bleed: Self.bleed)
                         .offset(x: -Self.bleed, y: -Self.bleed)
@@ -430,7 +449,7 @@ struct YearField: View {
                 if showsMonths { months(lanes) }
             }
         }
-        .frame(height: height + 8 + (showsMonths ? 22 : 0))
+        .frame(height: height + 8 + (showsMonths ? 18 + monthGap : 0))
     }
 
     private var shape: GrassSpec.Shape {

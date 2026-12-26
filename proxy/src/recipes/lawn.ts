@@ -1,4 +1,4 @@
-import { arr, bool, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 const PROBLEMS = [
   "moss",
@@ -34,6 +34,9 @@ const CAUSES = [
   "age",
   "other",
 ] as const;
+
+/** Was die App als Schild im Foto zeigen kann (Texte „mark.<Art>“ in der App). */
+const MARKS = ["shade", "moss", "thin", "bare", "weeds", "yellow", "brown", "fungus"] as const;
 
 const LEVEL = oneOf("good", "fair", "weak", "not_visible");
 const trait = obj({ level: LEVEL, reason: str });
@@ -83,6 +86,7 @@ export const recipe: AnalysisRecipe = {
     ),
     not_from_photo: arr(str),
     note: str,
+    marks: arr(obj({ kind: oneOf(...MARKS), x: num, y: num })),
   }),
   system: (language) => `You are a calm, experienced lawn gardener inside a lawn-care app for home gardens in Germany, Austria, Switzerland and other countries.
 You get one to three photos: an overview of a lawn, one problem spot, or a single weed, plus short answers from the owner (lawn use, sun, soil, climate, current month, hemisphere, earlier result of the same spot).
@@ -107,6 +111,7 @@ Fields:
 - weeds: 0 to 4 weeds or wild plants, most frequent first. name: common name in the output language. botanical: botanical name. confidence. spread. indicator: one short sentence what the plant says about soil or care. solutions: 2 to 4 steps, each with method "natural" (strengthen the grass so it crowds the weed out, nematodes, pH after a test), "by_hand" or "care" (mowing height, feeding, overseeding, watering). Natural first. No amounts.
 - not_from_photo: 0 to 3 short sentences about what cannot be judged from this photo and how to find out.
 - note: one short sentence about what limited the assessment, or an empty string.
+- marks: 0 to 3 places in the FIRST photo that show what your finding is based on, each kind at most once: "shade" (a clearly visible shadow on the lawn), "moss", "thin" (thin or patchy grass), "bare" (bare soil), "weeds", "yellow", "brown" (discoloured grass) or "fungus". x and y: the centre of that place as fractions of the image width (x, 0 = left edge, 1 = right edge) and height (y, 0 = top edge, 1 = bottom edge). The point must lie exactly on what the kind names. If you are not sure where it is, leave it out. Empty list for a single weed or an unusable photo.
 
 Write all text in ${languageName(language)}, simple words, short sentences, addressing the owner as "you" (in German "du").`,
   userText: (ctx) => {

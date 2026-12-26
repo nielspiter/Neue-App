@@ -7,19 +7,19 @@
   "traits": {
     "density": {
       "level": "weak",
-      "reason": "Open soil shows between the blades."
+      "reason": "In the shade, soil shows between the blades; in the sun the lawn is dense."
     },
     "color": {
-      "level": "fair",
-      "reason": "The grass is pale, the moss dark green."
+      "level": "good",
+      "reason": "Rich green, even in the shade."
     },
     "moss": {
       "level": "weak",
-      "reason": "Moss cushions cover almost half the area."
+      "reason": "Several moss cushions in the strip of shade."
     },
     "weeds": {
       "level": "good",
-      "reason": "Hardly any other plants to see."
+      "reason": "Only a few small plants by the fence."
     }
   },
   "share_affected": "half",
@@ -32,14 +32,14 @@
         {
           "name": "too little light",
           "likelihood": "likely",
-          "seen": "The moss grows only in the shade of the fence, hardly at all in the sun beside it.",
+          "seen": "The moss grows only in the shade of the fence; in the sun beside it the lawn is dense.",
           "check": "Count the hours of sun at this spot. Fewer than four a day is too little for normal lawn grass.",
           "kind": "light"
         },
         {
           "name": "compacted, damp soil",
           "likelihood": "possible",
-          "seen": "The open soil looks smooth and trodden down.",
+          "seen": "Open, dark soil shows between the blades.",
           "check": "Push a spade in: if it goes in hard and water stands after rain, the soil is compacted.",
           "kind": "compaction"
         },
@@ -110,5 +110,10 @@
   "not_from_photo": [
     "Only a soil test shows whether the soil is acid."
   ],
-  "note": ""
+  "note": "",
+  "marks": [
+    { "kind": "shade", "x": 0.545, "y": 0.50 },
+    { "kind": "moss", "x": 0.245, "y": 0.375 },
+    { "kind": "thin", "x": 0.43, "y": 0.70 }
+  ]
 }

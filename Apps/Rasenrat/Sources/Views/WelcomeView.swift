@@ -79,7 +79,7 @@ struct WelcomeView: View {
                 scroll(field: 150 + proxy.safeAreaInsets.top * 0.7)
             } else {
                 // Auf kleinen iPhones wird das Feld niedriger, damit der Text ohne Rollen passt.
-                scroll(field: min(max(proxy.size.height - 390, 190), 330) + proxy.safeAreaInsets.top * 0.7)
+                scroll(field: min(max(proxy.size.height - 398, 190), 330) + proxy.safeAreaInsets.top * 0.7)
                     .bottomBar { button }
             }
         }

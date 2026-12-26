@@ -16,10 +16,12 @@ struct LawnAnalysis: Codable, Equatable {
     var weeds: [Weed]
     var notFromPhoto: [String]
     var note: String
+    /// Fundstellen im ersten Foto. Freiwillig: Ältere Antworten und Befunde haben das Feld nicht.
+    var marks: [PhotoMark]?
 
     enum CodingKeys: String, CodingKey {
         case isLawn = "is_lawn", view, photoQuality = "photo_quality", rejectReason = "reject_reason", headline, traits
-        case shareAffected = "share_affected", problems, weeds, notFromPhoto = "not_from_photo", note
+        case shareAffected = "share_affected", problems, weeds, notFromPhoto = "not_from_photo", note, marks
     }
 
     /// Brauchbar = Rasen oder Unkraut erkannt. Sonst kostet das Foto keine Gratis-Auswertung.
@@ -29,7 +31,7 @@ struct LawnAnalysis: Codable, Equatable {
     var isWeedPhoto: Bool { view == "weed" }
 
     /// Aufgeräumt: höchstens drei Probleme mit je höchstens drei Ursachen (wahrscheinlichste zuerst),
-    /// höchstens vier Unkräuter, Lösungen biologisch zuerst.
+    /// höchstens vier Unkräuter, Lösungen biologisch zuerst, höchstens drei Fundstellen im Bild, jede Art einmal.
     var cleaned: LawnAnalysis {
         var copy = self
         copy.problems = Array(problems.prefix(3)).map { problem in
@@ -52,8 +54,30 @@ struct LawnAnalysis: Codable, Equatable {
             return weed
         }
         copy.notFromPhoto = Array(notFromPhoto.filter { !$0.isEmpty }.prefix(3))
+        var seen = Set<PhotoMark.Kind>()
+        copy.marks = marks.map { list in
+            Array(list.filter { mark in
+                guard let known = mark.known, (0...1).contains(mark.x), (0...1).contains(mark.y) else { return false }
+                return seen.insert(known).inserted
+            }.prefix(3))
+        }
         return copy
     }
+}
+
+/// Eine Fundstelle im Foto: was dort zu sehen ist und wo, als Anteil der Bildbreite und -höhe (0…1, oben links = 0).
+struct PhotoMark: Codable, Equatable, Hashable {
+    enum Kind: String, CaseIterable {
+        case shade, moss, thin, bare, weeds, yellow, brown, fungus
+    }
+
+    var kind: String
+    var x: Double
+    var y: Double
+
+    /// `nil` = Art, die diese Fassung der App nicht kennt; sie wird nicht gezeigt.
+    var known: Kind? { Kind(rawValue: kind) }
+    var title: String { T("mark.\(kind)") }
 }
 
 struct LawnTraits: Codable, Equatable {

@@ -19,3 +19,10 @@ test("lawn: the prompt still forbids amounts and chemicals", () => {
   assert.match(prompt, /NEVER give amounts/);
   assert.match(prompt, /NEVER name or recommend any herbicide/);
 });
+
+test("lawn: marks point at a place in the photo with a kind the app can name", () => {
+  const mark = (recipe.schema as any).properties.marks.items;
+  assert.deepEqual(mark.properties.kind.enum, ["shade", "moss", "thin", "bare", "weeds", "yellow", "brown", "fungus"]);
+  assert.deepEqual([...mark.required].sort(), ["kind", "x", "y"]);
+  for (const kind of mark.properties.kind.enum) assert.ok(recipe.system("de").includes(`"${kind}"`), kind);
+});

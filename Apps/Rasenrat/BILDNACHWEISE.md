@@ -2,7 +2,7 @@
 
 | Datei | Was | Herkunft | Lizenz |
 |---|---|---|---|
-| `DemoPhotos/demo-scan.jpg` | Moos und kahle Erde, von oben | Poly Haven, „aerial_grass_rock“ (https://polyhaven.com/a/aerial_grass_rock), Ausschnitt, Farbe angepasst | CC0 |
+| `DemoPhotos/demo-scan.jpg` | Rasen am Zaun: Schattenkante, Moos, lückiges Gras | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; quadratisch beschnitten | eigen |
 | `DemoPhotos/demo-loewenzahn.jpg` | Blühender Löwenzahn im Rasen, Ausschnitt | Jay Brand, Pexels (Foto 37276002) | Pexels-Lizenz (kostenlos, auch in Apps, ohne Pflicht zur Nennung) |
 | `DemoPhotos/demo-klee.jpg` | Blühender Weißklee im Rasen, Ausschnitt | daneil ren ren, Pexels (Foto 17110305) | Pexels-Lizenz |
 | `DemoPhotos/demo-verlauf-1.jpg` bis `-3.jpg` | Derselbe Garten im Frühjahr, etwa fünf und zehn Wochen später | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026; oben beschnitten, verkleinert | eigen |

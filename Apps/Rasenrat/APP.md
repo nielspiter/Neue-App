@@ -23,6 +23,7 @@ benutzen wollen oder dürfen.
   dem Foto, dazu grob der betroffene Anteil („etwa ein Viertel“). Bewusst keine Rasen-Note (Bauvorgabe, A7).
 - **Ursachen mit Probe:** je Problem bis zu drei Ursachen (wahrscheinlich / möglich / eher nicht), jeweils „woran erkannt“
   und „so prüfst du es“ (z. B. Sode anheben, Spatenprobe, Bodentest). Dazu „Am Foto nicht zu klären“.
+- **Fundstellen im Foto:** bis zu drei Schilder (z. B. „Schatten“, „Moos“, „Lückig“) genau dort, wo die KI es im ersten Foto sieht (`marks` im Rezept `lawn`; fehlt das Feld, fehlen nur die Schilder).
 - **Hauptschritt:** Die Startseite nennt die Schritte des Befunds als zwei Zeilen zum Abhaken (leerer Kreis vor „Moos ausrechen“ und „Schattenrasen nachsäen“, die Menge erst beim zweiten); der Kalender nennt dieselben Arbeiten. Der zweite Haken hakt den Kalender-Schritt ab, der erste gilt bis zum nächsten Foto. Startseite, Ergebnis und Schritt-Seite nennen Aufgabe, Zeitfenster und Menge, gerechnet auf dem iPhone. Nachsäen gilt für die geprüfte Stelle (10 m² angenommen, einstellbar) oder den ganzen Rasen; bei zu wenig Licht heißt der Rat Schattenrasen, vorher Sonnenstunden zählen.
 - **Stellen-Verlauf:** Fotos einer Stelle zuordnen („Am Zaun“), Vorher und Jetzt nebeneinander, Merkmal-Verlauf.
   Nachkontrollen einer gespeicherten Stelle zählen nicht als Gratis-Auswertung und gehen auch, wenn diese verbraucht sind.

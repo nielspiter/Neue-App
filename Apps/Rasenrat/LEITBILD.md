@@ -13,7 +13,7 @@ Alles andere ist Text, feine Linie oder heller Pillenknopf.
 
 **Verboten**
 - Grüne Knöpfe, grüne Schrift, farbige Hintergründe, Verläufe hinter Text, Kartenstapel, Symbol-Kacheln.
-- Ampelfarben für den Zustand des Rasens und jede Gesamtnote. Stufen stehen als Wort mit Balken.
+- Ampelfarben für den Zustand des Rasens und jede Gesamtnote. Stufen stehen als Wort mit Balken, im Verlauf als kleine Rasenbahn mit Klartext („Wenig Moos“).
 - Das Gras zeigt nie etwas Erfundenes: kein Mäher ohne offenen Schritt, keine Saatkörner ohne Menge.
 - Unkrautvernichter, Hausmittel wie Essig und Salz, Markennamen, Produktwerbung.
 - Erfundene Kundenstimmen, erfundene Vorher-Nachher-Bilder als Beleg oder Werbung. Mitgelieferte Bilder tragen das Schild „Beispiel“; der Beispiel-Verlauf (KI-Bilder) steht nur in den Beispieldaten.

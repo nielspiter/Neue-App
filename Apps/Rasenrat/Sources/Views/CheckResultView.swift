@@ -96,18 +96,26 @@ struct CheckResultView: View {
         .ignoresSafeArea(edges: .top)
     }
 
+    /// Fundstellen im Bild. Der eingebaute Beispiel-Befund gehört nicht zum Foto des Nutzers und zeigt dort keine.
+    private var marks: [PhotoMark] { isDemo && !DemoPhoto.isSeeded ? [] : analysis.marks ?? [] }
+
+    private var photoHeight: CGFloat {
+        if typeSize.isAccessibilitySize { return marks.isEmpty ? 200 : 300 }
+        return marks.isEmpty ? 278 : 330
+    }
+
     /// Das eigene Foto bis unter die Statusleiste, oben in den Seitengrund auslaufend, damit die Uhr lesbar bleibt.
     private var photo: some View {
         Color.clear
             .frame(maxWidth: .infinity)
-            .frame(height: typeSize.isAccessibilitySize ? 200 : 278)
-            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .frame(height: photoHeight)
+            .overlay { MarkedPhoto(image: image, marks: marks, clearTop: 112, showsExample: isDemo) }
             .overlay(alignment: .top) {
                 LinearGradient(colors: [Rasen.bg.opacity(0.75), Rasen.bg.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 76)
             }
             .overlay(alignment: .bottomLeading) { if isDemo { ExampleTag().padding(.leading, 12) } }
             .clipped()
-            .accessibilityHidden(true)
+            .accessibilityHidden(marks.isEmpty)
     }
 
     @ViewBuilder private func mainButton(_ help: HelpNow?) -> some View {
@@ -465,7 +473,7 @@ struct CheckDetailView: View {
         ScrollView {
             if let analysis = check.analysis {
                 VStack(alignment: .leading, spacing: 18) {
-                    WidePhoto(data: check.photo, height: 220)
+                    WidePhoto(data: check.photo, height: (analysis.marks ?? []).isEmpty ? 220 : 260, marks: analysis.marks ?? [])
                     content(analysis)
                     Text(T("result.estimate")).font(.footnote).foregroundStyle(Rasen.mute)
                 }

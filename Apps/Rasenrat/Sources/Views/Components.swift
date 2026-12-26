@@ -49,10 +49,12 @@ struct TraitRows: View {
     }
 }
 
-/// Verlauf der Merkmale: Zeilen = Merkmale, Säulen = Fotos (ältestes links), höher = besser.
+/// Verlauf der Merkmale: Zeilen = Merkmale, Spalten = Fotos (ältestes links). Je länger die Rasenbahn, desto besser;
+/// die Namen sagen, was gut ist („wenig Moos“).
 struct TraitHistory: View {
     let checks: [LawnCheck]
     private static let keys = ["density", "color", "moss", "weeds"]
+    private static let nameWidth: CGFloat = 112
 
     private struct Column: Identifiable {
         let id: UUID
@@ -73,10 +75,10 @@ struct TraitHistory: View {
         let columns = columns
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Self.keys, id: \.self) { key in
-                HStack(alignment: .bottom, spacing: 8) {
-                    Text(T("trait.\(key)")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
+                HStack(alignment: .center, spacing: 8) {
+                    Text(T("trend.\(key)")).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: 84, alignment: .leading)
+                        .frame(width: Self.nameWidth, alignment: .leading)
                     ForEach(columns) { column in
                         bar(column.levels[key] ?? .notVisible)
                     }
@@ -86,7 +88,7 @@ struct TraitHistory: View {
                 .accessibilityValue(columns.map { T("level.\(($0.levels[key] ?? .notVisible).rawValue)") }.joined(separator: ", "))
             }
             HStack(spacing: 8) {
-                Color.clear.frame(width: 84, height: 1)
+                Color.clear.frame(width: Self.nameWidth, height: 1)
                 ForEach(columns) { column in
                     Text(column.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLocale.current)))
                         .font(.caption).foregroundStyle(Rasen.mute)
@@ -99,13 +101,20 @@ struct TraitHistory: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
+    /// Eine kleine Rasenbahn auf leerem Grund, zu einem, zwei oder drei Dritteln mit Gras.
     private func bar(_ level: TraitLevel) -> some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .fill(level == .notVisible ? Rasen.line : Rasen.ink)
-            .frame(maxWidth: 28)
-            .frame(height: level == .notVisible ? 3 : CGFloat(level.rank) * 9)
-            .frame(maxWidth: .infinity)
-            .frame(height: 28, alignment: .bottom)
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Rasen.empty
+                GrassImage(shape: .strip(.dark), width: max(proxy.size.width, 1), height: 48, blade: 0.8)
+                    .frame(width: proxy.size.width * CGFloat(level.rank) / 3, height: 18, alignment: .leading)
+                    .clipped()
+            }
+        }
+        .frame(height: 18)
+        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .opacity(level == .notVisible ? 0.5 : 1)
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -189,10 +198,116 @@ struct LawnThumb: View {
     }
 }
 
+/// Rechnet, welcher Ausschnitt des Fotos zu sehen ist und wo die Schilder der Fundstellen stehen.
+enum MarkLayout {
+    struct Placed: Equatable {
+        let mark: PhotoMark
+        let point: CGPoint
+        let label: CGRect
+    }
+
+    static let labelHeight: CGFloat = 26
+
+    /// Lage des ganzen Fotos, wenn es den Rahmen füllt; der Ausschnitt rückt so, dass die Fundstellen im freien Teil liegen.
+    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], clearTop: CGFloat) -> CGRect {
+        guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let scale = max(frame.width / image.width, frame.height / image.height)
+        let size = CGSize(width: image.width * scale, height: image.height * scale)
+        var x = (frame.width - size.width) / 2
+        var y = (frame.height - size.height) / 2
+        let xs = marks.map { CGFloat($0.x) }, ys = marks.map { CGFloat($0.y) }
+        if let left = xs.min(), let right = xs.max(), let top = ys.min(), let bottom = ys.max() {
+            x = frame.width / 2 - (left + right) / 2 * size.width
+            y = (clearTop + frame.height) / 2 - (top + bottom) / 2 * size.height
+        }
+        return CGRect(x: min(0, max(frame.width - size.width, x)), y: min(0, max(frame.height - size.height, y)),
+                      width: size.width, height: size.height)
+    }
+
+    /// Schild über dem Punkt, sonst darunter, rechts oder links, ohne ein anderes Schild oder einen Punkt zu verdecken.
+    /// Was außerhalb des Ausschnitts liegt oder keinen Platz hat, fehlt.
+    static func place(_ marks: [PhotoMark], image: CGRect, in frame: CGSize, clearTop: CGFloat, blocked: [CGRect] = [],
+                      labelWidth: (PhotoMark) -> CGFloat) -> [Placed] {
+        let free = CGRect(x: 8, y: clearTop, width: max(frame.width - 16, 0), height: max(frame.height - clearTop - 8, 0))
+        let points = marks.map { CGPoint(x: image.minX + CGFloat($0.x) * image.width, y: image.minY + CGFloat($0.y) * image.height) }
+        let dots = points.map { CGRect(x: $0.x - 7, y: $0.y - 7, width: 14, height: 14) }
+        var taken = blocked
+        var result: [Placed] = []
+        for (index, mark) in marks.enumerated() where free.contains(points[index]) {
+            let point = points[index]
+            let width = labelWidth(mark), gap: CGFloat = 11
+            let x = min(max(point.x - width / 2, free.minX), max(free.maxX - width, free.minX))
+            let origins = [
+                CGPoint(x: x, y: point.y - gap - labelHeight),
+                CGPoint(x: x, y: point.y + gap),
+                CGPoint(x: point.x + gap, y: point.y - labelHeight / 2),
+                CGPoint(x: point.x - gap - width, y: point.y - labelHeight / 2)
+            ]
+            let label = origins.map { CGRect(origin: $0, size: CGSize(width: width, height: labelHeight)) }.first { rect in
+                free.contains(rect) && !(taken + dots).contains { $0.intersects(rect) }
+            }
+            guard let label else { continue }
+            taken.append(label)
+            result.append(Placed(mark: mark, point: point, label: label))
+        }
+        return result
+    }
+}
+
+/// Foto, das seinen Rahmen füllt, mit den Fundstellen als Punkt und Schild direkt im Bild.
+struct MarkedPhoto: View {
+    let image: UIImage
+    var marks: [PhotoMark] = []
+    /// Oben von Uhr und Knöpfen verdeckt.
+    var clearTop: CGFloat = 8
+    var showsExample = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var fontSize: CGFloat { typeSize.isAccessibilitySize ? 17 : 13 }
+
+    private func width(_ mark: PhotoMark) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
+        return (mark.title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 20
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let frame = proxy.size
+            let rect = MarkLayout.imageRect(image.size, in: frame, marks: marks, clearTop: clearTop)
+            // Unten links steht das Schild „Beispiel“.
+            let blocked = showsExample ? [CGRect(x: 0, y: frame.height - 40, width: 120, height: 40)] : []
+            let placed = MarkLayout.place(marks, image: rect, in: frame, clearTop: clearTop, blocked: blocked, labelWidth: width)
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: image).resizable()
+                    .frame(width: rect.width, height: rect.height)
+                    .offset(x: rect.minX, y: rect.minY)
+                ForEach(placed, id: \.mark) { item in
+                    Circle().fill(Color.white)
+                        .overlay { Circle().strokeBorder(Color(hex: 0x14171A), lineWidth: 3) }
+                        .frame(width: 14, height: 14)
+                        .position(item.point)
+                    Text(item.mark.title)
+                        .font(.system(size: fontSize, weight: .semibold))
+                        .foregroundStyle(Color(hex: 0x14171A))
+                        .lineLimit(1)
+                        .frame(width: item.label.width, height: item.label.height)
+                        .background(Color.white.opacity(0.94), in: Capsule())
+                        .position(x: item.label.midX, y: item.label.midY)
+                }
+            }
+            .frame(width: frame.width, height: frame.height, alignment: .topLeading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("mark.label", marks.map(\.title).joined(separator: ", ")))
+        .accessibilityHidden(marks.isEmpty)
+    }
+}
+
 /// Breites Foto mit runden Ecken; in den Beispieldaten mit Schild.
 struct WidePhoto: View {
     let data: Data?
     var height: CGFloat = 136
+    var marks: [PhotoMark] = []
     var showsExample = DemoPhoto.isSeeded
 
     var body: some View {
@@ -201,7 +316,7 @@ struct WidePhoto: View {
             .frame(height: height)
             .overlay {
                 if let data, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    MarkedPhoto(image: image, marks: marks, showsExample: showsExample)
                 } else {
                     GeometryReader { proxy in
                         GrassImage(shape: .year(current: 13, progress: 0, wide: 20), width: proxy.size.width, height: height + 20)
@@ -211,7 +326,7 @@ struct WidePhoto: View {
             }
             .overlay(alignment: .bottomLeading) { if showsExample { ExampleTag() } }
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .accessibilityHidden(true)
+            .accessibilityHidden(marks.isEmpty)
     }
 }
 

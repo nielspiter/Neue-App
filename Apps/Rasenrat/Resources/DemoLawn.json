@@ -5,10 +5,10 @@
   "reject_reason": "none",
   "headline": "Moos und kahle Erde am Zaun",
   "traits": {
-    "density": { "level": "weak", "reason": "Zwischen den Halmen liegt offene Erde." },
-    "color": { "level": "fair", "reason": "Das Gras ist blass, das Moos dunkelgrün." },
-    "moss": { "level": "weak", "reason": "Moospolster auf fast der Hälfte der Fläche." },
-    "weeds": { "level": "good", "reason": "Kaum andere Pflanzen zu sehen." }
+    "density": { "level": "weak", "reason": "Im Schatten liegt Erde zwischen den Halmen, in der Sonne ist der Rasen dicht." },
+    "color": { "level": "good", "reason": "Sattes Grün, auch im Schatten." },
+    "moss": { "level": "weak", "reason": "Mehrere Moospolster im Schattenstreifen." },
+    "weeds": { "level": "good", "reason": "Nur einzelne Pflänzchen am Zaun." }
   },
   "share_affected": "half",
   "problems": [
@@ -20,14 +20,14 @@
         {
           "name": "zu wenig Licht",
           "likelihood": "likely",
-          "seen": "Das Moos wächst nur im Schatten des Zauns, daneben in der Sonne kaum.",
+          "seen": "Das Moos wächst nur im Schatten des Zauns, in der Sonne daneben ist der Rasen dicht.",
           "check": "Zähl die Sonnenstunden an der Stelle. Unter vier am Tag ist zu wenig für normalen Rasen.",
           "kind": "light"
         },
         {
           "name": "verdichteter, feuchter Boden",
           "likelihood": "possible",
-          "seen": "Die offene Erde wirkt glatt und festgetreten.",
+          "seen": "Zwischen den Halmen liegt offene, dunkle Erde.",
           "check": "Stich mit dem Spaten hinein: Geht es schwer und steht nach Regen Wasser, ist der Boden verdichtet.",
           "kind": "compaction"
         },
@@ -81,5 +81,10 @@
     }
   ],
   "not_from_photo": ["Ob der Boden sauer ist, zeigt nur ein Bodentest."],
-  "note": ""
+  "note": "",
+  "marks": [
+    { "kind": "shade", "x": 0.545, "y": 0.50 },
+    { "kind": "moss", "x": 0.245, "y": 0.375 },
+    { "kind": "thin", "x": 0.43, "y": 0.70 }
+  ]
 }

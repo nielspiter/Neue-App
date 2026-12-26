@@ -457,6 +457,11 @@ struct LawnBook {
         return WorkStep.make(task, advice: isNow ? advice(for: task, wholeLawn: wholeLawn) : nil, isDone: isDone, donePreps: donePreps(task))
     }
 
+    /// Alle Arbeiten eines Monats, gemacht und offen.
+    func monthSteps(_ wanted: Int, year wantedYear: Int, wholeLawn: Bool) -> [WorkStep] {
+        CareCalendar.tasks(in: wanted, of: tasks).flatMap { steps($0, month: wanted, year: wantedYear, wholeLawn: wholeLawn) }
+    }
+
     /// Dieselben Namen wie auf der Startseite.
     func titles(_ tasks: [CareTask], month: Int, year: Int, wholeLawn: Bool, openOnly: Bool) -> [String] {
         tasks.flatMap { steps($0, month: month, year: year, wholeLawn: wholeLawn) }

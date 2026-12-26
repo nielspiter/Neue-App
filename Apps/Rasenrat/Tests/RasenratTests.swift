@@ -50,6 +50,38 @@ final class RasenratTests: XCTestCase {
         for index in 1...3 { XCTAssertNotNil(DemoPhoto.data("demo-verlauf-\(index)"), "\(index)") }
     }
 
+    /// Fundstellen: höchstens drei, jede Art einmal, nur bekannte Arten im Bild; alte Befunde ohne das Feld bleiben lesbar.
+    func testMarksAreCleanedAndOptional() throws {
+        var analysis = try demo()
+        XCTAssertEqual(analysis.cleaned.marks?.compactMap(\.known), [.shade, .moss, .thin])
+        analysis.marks = [PhotoMark(kind: "gnome", x: 0.5, y: 0.5), PhotoMark(kind: "moss", x: 1.4, y: 0.5),
+                          PhotoMark(kind: "moss", x: 0.2, y: 0.2), PhotoMark(kind: "moss", x: 0.3, y: 0.3)]
+        XCTAssertEqual(analysis.cleaned.marks, [PhotoMark(kind: "moss", x: 0.2, y: 0.2)])
+        analysis.marks = nil
+        let old = try JSONDecoder().decode(LawnAnalysis.self, from: JSONEncoder().encode(analysis))
+        XCTAssertNil(old.cleaned.marks)
+        for kind in PhotoMark.Kind.allCases { XCTAssertNotEqual(T("mark.\(kind.rawValue)"), "mark.\(kind.rawValue)") }
+    }
+
+    /// Schilder verdecken weder einander noch die Punkte noch das Schild „Beispiel“ und liegen im sichtbaren Teil.
+    func testMarkLabelsDoNotOverlap() throws {
+        let marks = try XCTUnwrap(demo().cleaned.marks)
+        let frame = CGSize(width: 393, height: 330), tag = CGRect(x: 0, y: 290, width: 120, height: 40)
+        let image = MarkLayout.imageRect(CGSize(width: 1024, height: 1024), in: frame, marks: marks, clearTop: 112)
+        XCTAssertLessThanOrEqual(image.minY, 0)
+        XCTAssertGreaterThanOrEqual(image.maxY, frame.height)
+        let placed = MarkLayout.place(marks, image: image, in: frame, clearTop: 112, blocked: [tag]) { _ in 84 }
+        XCTAssertEqual(placed.count, 3)
+        for (index, item) in placed.enumerated() {
+            XCTAssertGreaterThanOrEqual(item.label.minY, 112)
+            XCTAssertFalse(item.label.intersects(tag))
+            for other in placed.dropFirst(index + 1) { XCTAssertFalse(item.label.intersects(other.label)) }
+            for other in placed { XCTAssertFalse(item.label.contains(other.point)) }
+        }
+        let outside = MarkLayout.place([PhotoMark(kind: "moss", x: 0.5, y: 0)], image: image, in: frame, clearTop: 112) { _ in 84 }
+        XCTAssertTrue(outside.isEmpty, "Unter den Knöpfen steht kein Schild")
+    }
+
     func testUnknownLevelIsNotVisible() throws {
         let json = #"{"level":"excellent","reason":""}"#
         let trait = try JSONDecoder().decode(Trait.self, from: Data(json.utf8))
@@ -194,7 +226,7 @@ final class RasenratTests: XCTestCase {
                     "compare.same", "climate.cold", "climate.mild.sub"]
         keys += Material.allCases.flatMap { ["material.\($0.rawValue)", "calc.warn.\($0.rawValue)", "calc.hint.\($0.rawValue)", "step.source.\($0.rawValue)"] }
         keys += ["good", "fair", "weak", "not_visible"].map { "level.\($0)" }
-        keys += ["density", "color", "moss", "weeds"].map { "trait.\($0)" }
+        keys += ["density", "color", "moss", "weeds"].flatMap { ["trait.\($0)", "trend.\($0)"] }
         keys += ["advice.rake", "advice.loosen", "advice.sun", "advice.cause", "advice.overseed.shade"]
         for key in keys {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Rasenjahr: zwölf Bahnen zum Antippen, die nächsten Monate, das Tagebuch, Mengenrechner und Erinnerungen.
+/// Das Rasenjahr: zwölf Bahnen zum Antippen, die Arbeiten des gewählten Monats, das Tagebuch, Mengenrechner und Erinnerungen.
 struct CareCalendarView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
@@ -60,11 +60,14 @@ struct CareCalendarView: View {
                           },
                           label: { laneLabel($0, book) })
                     .padding(.top, 18)
-                laneRow(book).padding(.top, 2)
-                Hairline()
+                if let legend = self.legend(book, shares) {
+                    Text(legend).font(.footnote).foregroundStyle(Rasen.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                }
                 if isLarge { addButton.padding(.top, 16) }
-                months(book)
-                links.padding(.top, 20)
+                monthBlock(book).padding(.top, 22)
+                links.padding(.top, 14)
                 calculator.padding(.top, 30)
                 ReminderToggle(tasks: book.tasks).padding(.top, 22)
                 notes.padding(.top, 14)
@@ -75,26 +78,35 @@ struct CareCalendarView: View {
         }
     }
 
-    /// Sagt zur angetippten Bahn, was gemacht ist, und führt zum Monat.
-    private func laneRow(_ book: LawnBook) -> some View {
+    /// Erklärt nur, was im Bild auch zu sehen ist.
+    private func legend(_ book: LawnBook, _ shares: [CGFloat]) -> String? {
+        var parts: [String] = []
+        if YearShares.hasMissed(shares, before: book.month, first: book.firstMonth) { parts.append(T("calendar.legend")) }
+        if book.firstMonth > 1 { parts.append(T("calendar.legend.start")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
+    /// Der gewählte Monat mit seinen Arbeiten zum Abhaken. Andere Monate: Bahn antippen oder „Alle zwölf Monate“.
+    private func monthBlock(_ book: LawnBook) -> some View {
         let month = lane ?? book.month
-        return NavigationLink(value: Route.month(month, year: book.year)) { LinkRow(title: laneText(month, book)) }
-            .buttonStyle(.plain)
+        let steps = book.monthSteps(month, year: book.year, wholeLawn: seedsWholeLawn)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(MonthName.long(month))
+                Text(laneText(steps, month: month, book)).font(.subheadline).foregroundStyle(Rasen.mute)
+            }
+            .accessibilityElement(children: .combine)
             .accessibilityIdentifier("calendar.lane")
+            MonthSteps(steps: steps, month: month, year: book.year, book: book, showsFocus: false).padding(.top, 4)
+        }
     }
 
-    /// „April: 3 von 4 gemacht“.
-    private func laneText(_ month: Int, _ book: LawnBook) -> String {
-        let name = MonthName.long(month)
-        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
-        guard !tasks.isEmpty else { return "\(name): \(T("calendar.pause"))" }
-        let done = doneCount(tasks, month: month, book)
-        if done == 0, month < book.firstMonth { return T("calendar.lane.before", name) }
-        return T("calendar.lane", name, done, tasks.count)
-    }
-
-    private func doneCount(_ tasks: [CareTask], month: Int, _ book: LawnBook) -> Int {
-        tasks.filter { CareCalendar.isDone($0, marks: book.markKeys, year: book.year, month: month) }.count
+    /// „3 von 4 gemacht“.
+    private func laneText(_ steps: [WorkStep], month: Int, _ book: LawnBook) -> String {
+        guard !steps.isEmpty else { return T("calendar.pause") }
+        let done = steps.filter(\.isDone).count
+        if done == 0, month < book.firstMonth { return T("calendar.lane.before") }
+        return T("calendar.lane", done, steps.count)
     }
 
     private func header(_ book: LawnBook) -> some View {
@@ -113,25 +125,12 @@ struct CareCalendarView: View {
         }
     }
 
-    /// „Oktober: Herbstdünger, Laub entfernen“.
+    /// „Oktober: Herbstdünger, Laub entfernen. 0 von 2 gemacht“.
     private func laneLabel(_ month: Int, _ book: LawnBook) -> String {
-        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
-        guard !tasks.isEmpty else { return "\(MonthName.long(month)): \(T("calendar.pause"))" }
-        let done = doneCount(tasks, month: month, book)
-        let titles = book.titles(tasks, month: month, year: book.year, wholeLawn: seedsWholeLawn, openOnly: false)
-        return "\(MonthName.long(month)): \(titles.joined(separator: ", ")). \(T("calendar.year.d", done, tasks.count))"
-    }
-
-    private func months(_ book: LawnBook) -> some View {
-        let lines = book.upcoming(limit: 3)
-        return VStack(spacing: 0) {
-            ForEach(lines) { line in
-                if line.id != lines.first?.id { Hairline() }
-                NavigationLink(value: Route.month(line.month, year: line.year)) {
-                    MonthRow(line: line, titles: book.titles(line.tasks, month: line.month, year: line.year, wholeLawn: seedsWholeLawn, openOnly: true))
-                }.buttonStyle(.plain)
-            }
-        }
+        let steps = book.monthSteps(month, year: book.year, wholeLawn: seedsWholeLawn)
+        let state = laneText(steps, month: month, book)
+        guard !steps.isEmpty else { return "\(MonthName.long(month)): \(state)" }
+        return "\(MonthName.long(month)): \(steps.map { T($0.titleKey) }.joined(separator: ", ")). \(state)"
     }
 
     private var addButton: some View {
@@ -217,8 +216,6 @@ struct YearListView: View {
 struct MonthView: View {
     let month: Int
     let year: Int
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
     @AppStorage(Stand.key) private var stand = 0
@@ -226,8 +223,7 @@ struct MonthView: View {
 
     var body: some View {
         let book = LawnBook(checks: checks, marks: marks, stand: stand)
-        let steps = CareCalendar.tasks(in: month, of: book.tasks)
-            .flatMap { book.steps($0, month: month, year: year, wholeLawn: seedsWholeLawn) }
+        let steps = book.monthSteps(month, year: year, wholeLawn: seedsWholeLawn)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 StripView(height: 96, progress: progress(steps, book), rest: rest(book), showsMower: isNow).padding(.horizontal, -Rasen.margin)
@@ -235,13 +231,7 @@ struct MonthView: View {
                 if steps.isEmpty {
                     Text(T("calendar.rest")).font(.body).foregroundStyle(Rasen.mute).padding(.top, 6)
                 }
-                VStack(spacing: 0) {
-                    ForEach(steps) { step in
-                        if step.id != steps.first?.id { Hairline() }
-                        row(step, book)
-                    }
-                }
-                .padding(.top, 8)
+                MonthSteps(steps: steps, month: month, year: year, book: book).padding(.top, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Rasen.margin)
@@ -269,13 +259,35 @@ struct MonthView: View {
         if isBeforeStart(book) { return nil }
         return isPast ? .faded : .tall
     }
+}
 
-    private func row(_ step: WorkStep, _ book: LawnBook) -> some View {
+/// Die Arbeiten eines Monats: Kreis zum Abhaken, Name, Menge oder Zeitfenster, Tipp öffnet den Schritt.
+struct MonthSteps: View {
+    let steps: [WorkStep]
+    let month: Int
+    let year: Int
+    let book: LawnBook
+    /// „Wichtig für dich“ unter besonders passenden Schritten.
+    var showsFocus = true
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(steps) { step in
+                if step.id != steps.first?.id { Hairline() }
+                row(step)
+            }
+        }
+    }
+
+    private func row(_ step: WorkStep) -> some View {
         let task = step.task
         let done = step.isDone
         return HStack(spacing: 8) {
             Button {
-                CareMarks.set(step, done: !done, month: month, year: year, marks: marks, context: context, badges: badges)
+                CareMarks.set(step, done: !done, month: month, year: year, marks: book.marks, context: context, badges: badges)
             } label: {
                 Image(systemName: done ? "checkmark" : "circle")
                     .font(.title3.weight(done ? .semibold : .regular))
@@ -290,7 +302,7 @@ struct MonthView: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(T(step.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        if step.prep == nil { Text(detail(task, book)).font(.subheadline).foregroundStyle(Rasen.mute) }
+                        if step.prep == nil { Text(detail(task)).font(.subheadline).foregroundStyle(Rasen.mute) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -306,14 +318,14 @@ struct MonthView: View {
     }
 
     /// Menge, wenn es eine gibt; dazu ob der Schritt zu diesem Rasen besonders passt.
-    private func detail(_ task: CareTask, _ book: LawnBook) -> String {
+    private func detail(_ task: CareTask) -> String {
         var parts: [String] = []
         if let plan = book.plan(task, wholeLawn: seedsWholeLawn) {
             parts.append(T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area)))
         } else {
             parts.append(MonthSpan.text(task.months))
         }
-        if task.isFocus { parts.append(T("calendar.focus")) }
+        if showsFocus, task.isFocus { parts.append(T("calendar.focus")) }
         return parts.joined(separator: "\n")
     }
 }
