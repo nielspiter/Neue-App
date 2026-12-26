@@ -211,7 +211,7 @@
 "paywall.per.month" = "por mês";
 "paywall.per.year" = "por ano";
 "paywall.sub" = "Vale para identificar e para o doutor. Toxicidade, cuidados, jardim e herbário são sempre grátis.";
-"paywall.then" = "depois sem limite";
+"paywall.then" = "com o Premium, sem limite";
 "paywall.title" = "Identificar\ncada planta";
 "plant.generic" = "A sua planta";
 "profile.badges" = "Distintivos";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, rega: %@";
 "water.done" = "regada";
 "water.in" = "daqui a %d dias";
+"water.last" = "Última rega há %d dias";
+"water.last.one" = "Última rega ontem";
 "water.noplan" = "sem plano de rega";
 "water.overdue" = "pendente há %d dias";
 "water.overdue.one" = "pendente desde ontem";

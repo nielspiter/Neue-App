@@ -14,13 +14,13 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
 - Fotos groß (25.12.2026): Start zeigt eine Pflanze über die ganze Breite, die übrigen klein in einer Zeile; Grau ist ein helles Schwarzweißfoto,
   Schrift auf Fotos immer weiß. Garten: heute fällige Pflanze in voller Breite. Doktor beginnt mit dem offenen Fall. Bezahlseite zeigt
   vier Beispielpflanzen (die große von Grau zu Grün) und das Angebot in einem Satz. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
-- Gießstand erklärt sich selbst (26.12.2026): Auf jeder Kachel steht unter dem Namen ein Tropfen mit „heute“, „morgen“, „in 3 Tagen“; der Start zeigt die
-  übrigen Pflanzen als Fotostreifen. Der Satz „Grau heißt: gießen“ entfällt.
+- Gießstand erklärt sich selbst (26.12.2026): Zu jeder Kachel gehört unter dem Namen ein Tropfen mit „heute“, „morgen“, „in 3 Tagen“; der Start zeigt die
+  übrigen Pflanzen als Fotostreifen, Name und Tag unter dem Foto. Der Satz „Grau heißt: gießen“ entfällt.
 - Doktor: feiner weißer Ring um die befallene Stelle (`DamageSpot`, Feld `spot` im Proxy-Rezept `pflanzen-doktor` ab Fassung 2; ohne Angabe kein Ring).
   Mit Kontrollfoto stehen erstes und neuestes Foto nebeneinander; die Überschrift ist dann der eigene Satz des Nutzers zum neuen Foto
   (`FollowUp.note`, nach der Aufnahme gefragt, nur auf dem Gerät), ohne Satz das Datum. Titel stehen unter dem Foto, nie darauf. Wahrscheinlichkeit als Wort, keine Striche.
 - Pflanzenseite: „Fotos im Verlauf“ mit „Neues Foto“ (`Specimen.laterPhotos`, nur auf dem Gerät). Start und Garten zeigen das neueste Foto, das Herbar das erste.
-- Wasserregel (eine für alle Seiten, `Watering.waterLevel`): Es zählen nur die Tage bis zum nächsten Gießen. Fällig = 0, je Tag 30 % + 10 %,
+- Wasserregel (eine für alle Seiten, `Watering.waterLevel`): Es zählen nur die Tage bis zum nächsten Gießen. Fällig = 0 (im Bild bleibt unten ein schmaler farbiger Rest), je Tag 30 % + 10 %,
   ab 7 Tagen voll; am Gießtag selbst immer voll; ohne Gießplan volles Foto.
   Die Grenze zwischen Farbe und Grau ist ein weicher Übergang, nie eine Linie: Jede Pflanze bleibt ein Foto.
 - Giftangaben: ein Schild für alle Fotos (`ToxicShield`, schlimmste Einstufung; „unbekannt“ wiegt schwerer als „ungiftig“), „giftig“ und

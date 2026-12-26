@@ -136,7 +136,7 @@ struct StartView: View {
         }
     }
 
-    /// Höchstens eine ruhige Zeile: seit wann es fällig ist oder wer am nächsten Gießtag zusammen dran ist.
+    /// Höchstens ein ruhiger Absatz: wann zuletzt gegossen wurde (und seit wann es fällig ist) oder wer am nächsten Gießtag zusammen dran ist.
     @ViewBuilder private var hint: some View {
         if let text = hintText {
             Text(text)
@@ -149,9 +149,14 @@ struct StartView: View {
 
     private var hintText: String? {
         guard isTask, let main else { return nextLine }
-        if filling == main.id { return nil }
-        if let days = Watering.daysUntilDue(main, now: today), days < 0 { return Watering.dayText(for: main, now: today).sentenceStart }
-        return nil
+        // Eben gegossen: Die Zeile bleibt stehen, damit das Foto beim Steigen der Farbe seine Höhe behält.
+        if filling == main.id { return T("detail.water.next", Watering.dueLabel(for: main, now: today)) }
+        var parts: [String] = []
+        if let days = Watering.daysUntilDue(main, now: today), days < 0 {
+            parts.append(Watering.dayText(for: main, now: today).sentenceStart)
+        }
+        if let last = Watering.lastWateredText(for: main, now: today) { parts.append(last) }
+        return parts.isEmpty ? nil : parts.joined(separator: ". ")
     }
 
     private func title(_ text: String) -> some View {
@@ -173,24 +178,29 @@ struct StartView: View {
         return day.formatted(style.locale(PlantLanguage.locale)).sentenceStart
     }
 
-    /// Die übrigen Pflanzen als Fotostreifen, die nächsten zuerst; führt in den Garten.
+    private static let stripPhotoHeight: CGFloat = 72
+
+    /// Die übrigen Pflanzen als Fotostreifen, die nächsten zuerst, Name und Tag darunter; führt in den Garten.
     @ViewBuilder private var gardenStrip: some View {
         let plants = others
         if !plants.isEmpty {
             Button(action: onGarden) {
-                HStack(spacing: 2) {
-                    ForEach(plants.prefix(3)) { stripTile($0) }
+                HStack(alignment: .top, spacing: 2) {
+                    ForEach(plants.prefix(3)) { plant in
+                        // Nur der erste Name beginnt am Seitenrand, unter Überschrift und Knopf.
+                        stripTile(plant, inset: plant.id == plants.first?.id ? 20 : 8)
+                    }
                     if plants.count > 3 {
                         Text(verbatim: "+\(plants.count - 3)")
                             .font(HerbFont.scaled(17, weight: .semibold))
                             .foregroundStyle(Herb.ink)
                             .lineLimit(1)
-                            .frame(width: 56)
-                            .frame(maxHeight: .infinity)
+                            .frame(width: 56, height: Self.stripPhotoHeight)
                             .background(Herb.card)
                     }
                 }
-                .frame(height: 88)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 8)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -200,22 +210,26 @@ struct StartView: View {
         }
     }
 
-    private func stripTile(_ plant: Specimen) -> some View {
+    private func stripTile(_ plant: Specimen, inset: CGFloat) -> some View {
         let level = Watering.waterLevel(for: plant, now: today)
-        return WaterPhoto(image: PhotoCache.image(plant.currentPhoto), level: level, shade: 0.8)
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(plant.displayName)
-                        .font(HerbFont.scaled(15, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    DropDay(text: Watering.dayText(for: plant, short: true, now: today), hasPlan: level != nil)
-                        .font(HerbFont.scaled(13))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .padding(.bottom, 8)
+        let day = Watering.dayText(for: plant, short: true, now: today)
+        return VStack(alignment: .leading, spacing: 0) {
+            WaterPhoto(image: PhotoCache.image(plant.currentPhoto), level: level, shade: 0)
+                .frame(height: Self.stripPhotoHeight)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(plant.displayName)
+                    .font(HerbFont.scaled(15, weight: .semibold))
+                    .foregroundStyle(Herb.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                DropDay(text: day, hasPlan: level != nil, color: Herb.mute)
+                    .font(HerbFont.scaled(13))
             }
+            .padding(.leading, inset)
+            .padding(.trailing, 4)
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func stripLabel(_ plants: [Specimen]) -> String {
@@ -269,7 +283,7 @@ struct StartView: View {
         desk.water(plant, context: context, reduceMotion: reduceMotion)
         Task {
             // Erst wenn die Farbe oben ist, kommt die nächste durstige Pflanze an die Reihe.
-            try? await Task.sleep(for: .seconds(1.4))
+            try? await Task.sleep(for: .seconds(WaterDesk.riseSeconds + 0.6))
             guard filling == id else { return }
             withAnimation(.easeInOut(duration: 0.35)) { filling = nil; focus = nil }
         }

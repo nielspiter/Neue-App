@@ -211,7 +211,7 @@
 "paywall.per.month" = "per maand";
 "paywall.per.year" = "per jaar";
 "paywall.sub" = "Geldt voor herkennen en de dokter. Giftigheid, verzorging, tuin en herbarium blijven altijd gratis.";
-"paywall.then" = "daarna onbeperkt";
+"paywall.then" = "met Premium onbeperkt";
 "paywall.title" = "Elke plant\nherkennen";
 "plant.generic" = "Uw plant";
 "profile.badges" = "Badges";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, water geven: %@";
 "water.done" = "water gegeven";
 "water.in" = "over %d dagen";
+"water.last" = "Laatste keer water: %d dagen geleden";
+"water.last.one" = "Laatste keer water: gisteren";
 "water.noplan" = "geen gietschema";
 "water.overdue" = "sinds %d dagen";
 "water.overdue.one" = "sinds gisteren";

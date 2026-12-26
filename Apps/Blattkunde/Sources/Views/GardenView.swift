@@ -152,17 +152,22 @@ struct GardenView: View {
             if leads, let first = plants.first {
                 gardenTile(first, nameSize: 28).frame(height: isLarge ? 380 : 320)
             }
-            PhotoWall(items: leads ? Array(plants.dropFirst()) : plants, height: isLarge ? 330 : 260) { gardenTile($0) }
+            let wall = leads ? Array(plants.dropFirst()) : plants
+            let left = Set(stride(from: 0, to: wall.count, by: 2).map { wall[$0].id })
+            PhotoWall(items: wall, height: isLarge ? 330 : 260) { plant in
+                gardenTile(plant, inset: isLarge || left.contains(plant.id) ? 20 : 14)
+            }
         }
     }
 
     /// Foto mit Wasserstand; fällige Pflanzen tragen ihren eigenen Knopf „Gegossen“.
-    private func gardenTile(_ plant: Specimen, nameSize: CGFloat = 19) -> some View {
+    /// Am linken Rand beginnt die Schrift genau unter der Überschrift (`inset` 20).
+    private func gardenTile(_ plant: Specimen, nameSize: CGFloat = 19, inset: CGFloat = 20) -> some View {
         let isDue = !Watering.dueToday([plant], now: today).isEmpty
         return NavigationLink {
             SpecimenDetailView(specimen: plant)
         } label: {
-            WaterTile(specimen: plant, leavesRoom: isDue, nameSize: nameSize)
+            WaterTile(specimen: plant, leavesRoom: isDue, nameSize: nameSize, inset: inset)
         }
         .buttonStyle(.plain)
         .overlay(alignment: .bottomLeading) {
@@ -170,7 +175,7 @@ struct GardenView: View {
                 WaterPill(name: plant.displayName) {
                     desk.water(plant, context: context, reduceMotion: reduceMotion)
                 }
-                .padding(WaterTile.inset(nameSize))
+                .padding(inset)
             }
         }
     }
@@ -203,10 +208,8 @@ struct WaterTile: View {
     /// Platz für den Knopf „Gegossen“ freihalten.
     let leavesRoom: Bool
     var nameSize: CGFloat = 19
+    var inset: CGFloat = 20
     @Environment(\.herbToday) private var today
-    /// Die große Pflanze hält den Seitenrand der Überschrift.
-    static func inset(_ nameSize: CGFloat) -> CGFloat { nameSize > 19 ? 20 : 14 }
-    private var inset: CGFloat { Self.inset(nameSize) }
 
     var body: some View {
         let level = Watering.waterLevel(for: specimen, now: today)
@@ -215,15 +218,16 @@ struct WaterTile: View {
         WaterPhoto(image: PhotoCache.image(specimen.currentPhoto), level: level)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
+                    // Über dem Namen: So stehen Name und Tag auf Nachbarfotos immer auf derselben Höhe.
+                    if feeds { Label(T("fertilize.today"), systemImage: "leaf") }
                     Text(specimen.displayName).herbFont(nameSize, cap: 36).lineLimit(2).minimumScaleFactor(0.7)
                     DropDay(text: day, hasPlan: level != nil)
-                    if feeds { Label(T("fertilize.today"), systemImage: "leaf") }
                 }
                 .font(HerbFont.scaled(15, weight: .semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, inset)
-                .padding(.bottom, leavesRoom ? inset + 54 : inset)
+                .padding(.bottom, leavesRoom ? inset + 54 : 16)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("water.a11y", specimen.displayName, day) + (feeds ? ", " + T("fertilize.today") : ""))
@@ -236,6 +240,7 @@ struct ShieldTile: View {
     let photo: UIImage?
     let toxicity: Toxicity
     var nameSize: CGFloat = 19
+    var inset: CGFloat = 14
 
     var body: some View {
         WaterPhoto(image: photo, level: nil, shade: 0.7)
@@ -245,7 +250,7 @@ struct ShieldTile: View {
                     ToxicShield(toxicity)
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, nameSize < 19 ? 9 : 14)
+                .padding(.horizontal, inset)
                 .padding(.bottom, 12)
             }
             .accessibilityElement(children: .ignore)
@@ -578,17 +583,25 @@ struct SpecimenDetailView: View {
         }
     }
 
+    /// Blau nur, wenn heute gegossen werden soll; sonst bleibt der Knopf da, aber leise.
+    @ViewBuilder private var waterButton: some View {
+        if Watering.dueToday([specimen], now: today).isEmpty {
+            waterAction.buttonStyle(OutlineButtonStyle())
+        } else {
+            waterAction.buttonStyle(BlockButtonStyle(water: true))
+        }
+    }
+
     /// Der Knopf sagt, was er tut, danach kurz „Heute gegossen“.
-    private var waterButton: some View {
+    private var waterAction: some View {
         Button {
-            withAnimation(reduceMotion ? .easeInOut(duration: 0.3) : .spring(duration: 0.9, bounce: 0.12)) { Watering.markWatered(specimen) }
+            withAnimation(WaterDesk.rise(reduceMotion: reduceMotion)) { Watering.markWatered(specimen) }
             Haptics.success()
             save()
             flash(.water)
         } label: {
             Label(confirmed == .water ? T("watered.done") : T("watered.mark"), systemImage: confirmed == .water ? "checkmark" : "drop")
         }
-        .buttonStyle(BlockButtonStyle(water: true))
         .disabled(confirmed == .water)
         .accessibilityIdentifier("detail.watered")
     }

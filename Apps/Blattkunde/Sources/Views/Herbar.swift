@@ -30,6 +30,9 @@ enum Herb {
     static let toxic = Color(hex: 0xC23B10)
     static let mild = Color(hex: 0xFDEBE4)
     static let onMild = Color(hex: 0x8F2A0A)
+    /// „leicht giftig“ im Giftfeld: im Dunkeln dunkel getönt, damit „giftig“ daneben mehr auffällt.
+    static let mildField = dynamic(0xFDEBE4, 0x3B1A10)
+    static let onMildField = dynamic(0x8F2A0A, 0xFFB8A0)
     /// Schrift auf weißen Schildern, unabhängig vom Aussehen des iPhones.
     static let shieldInk = Color(hex: 0x121815)
     /// Abdunklung hinter weißer Schrift auf Fotos.
@@ -100,6 +103,17 @@ extension View {
     /// Hintergrund der Seiten.
     func herbSheet() -> some View {
         background(Herb.sheet.ignoresSafeArea())
+    }
+}
+
+/// Keine Silbentrennung („Gift-notruf“): Für Indonesisch hat iOS kein Trennwörterbuch. Bei sehr großer Schrift bleibt die Trennung an,
+/// sonst brächen überlange Wörter ohne Strich mitten durch; `always` schaltet sie auch dort ab.
+struct WholeWords: ViewModifier {
+    var always = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.typesettingLanguage(Locale.Language(identifier: "id"), isEnabled: always || !typeSize.isAccessibilitySize)
     }
 }
 
@@ -387,6 +401,7 @@ struct ToxicBand: View {
                 }
             }
             .font(HerbFont.scaled(17))
+            .modifier(WholeWords(always: true))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
             .padding(.top, detail == nil && !hasUnknownAtHome && !withholdsSafe ? 0 : 14)
@@ -419,7 +434,7 @@ struct ToxicBand: View {
     private func palette(_ level: ToxicLevel) -> (ground: Color, text: Color) {
         switch level {
         case .toxic: return (Herb.toxic, .white)
-        case .mild: return (Herb.mild, Herb.onMild)
+        case .mild: return (Herb.mildField, Herb.onMildField)
         case .safe, .unknown: return (Herb.card, Herb.ink)
         }
     }
@@ -574,12 +589,10 @@ struct FirstBlock<Content: View>: View {
 /// Seite, die mit einem randlosen Foto unter der Statusleiste beginnt.
 struct PhotoPage<Header: View, Content: View>: View {
     let headerHeight: CGFloat
-    var showsVeil = true
-    /// Ganzes Foto ohne Schleier und ohne Uhr, solange nichts gerollt ist (Ergebnis, wie an der Kamera).
-    var isClear = false
+    /// Meldet, ob die Seite schon gerollt ist.
+    var isScrolled: Binding<Bool>?
     /// So viel Höhe braucht der erste Block unter dem Foto; auf hohen iPhones wächst dafür das Foto. 0 = feste Höhe.
     var firstBlock: CGFloat = 0
-    @State private var isScrolled = false
     @ViewBuilder let header: (_ top: CGFloat) -> Header
     @ViewBuilder let content: Content
 
@@ -594,30 +607,19 @@ struct PhotoPage<Header: View, Content: View>: View {
                     content.environment(\.firstBlockHeight, max(0, visible - photoHeight))
                 }
                 .background {
-                    if isClear {
+                    if let isScrolled {
                         GeometryReader { box in
                             let gone = box.frame(in: .global).minY < -24
-                            Color.clear.onChange(of: gone, initial: true) { _, now in isScrolled = now }
+                            Color.clear.onChange(of: gone, initial: true) { _, now in isScrolled.wrappedValue = now }
                         }
                     }
                 }
             }
-            .modifier(ClearEdge(isOn: isClear && !isScrolled))
             .ignoresSafeArea(edges: .top)
             .overlay(alignment: .top) {
-                if showsVeil, !isClear || isScrolled { TopVeil(height: proxy.safeAreaInsets.top + 12) }
+                TopVeil(height: proxy.safeAreaInsets.top + 12)
             }
         }
         .herbSheet()
-        .statusBarHidden(isClear && !isScrolled)
-    }
-}
-
-/// Schaltet den weichen Rand des Systems oben ab; er verwischte sonst das Foto.
-private struct ClearEdge: ViewModifier {
-    let isOn: Bool
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26, *) { content.scrollEdgeEffectHidden(isOn, for: .top) } else { content }
     }
 }

@@ -28,6 +28,7 @@ struct PlantResultView: View {
     @State private var addedPhoto: UIImage?
     /// Vergebene Belegnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Beleg an.
     @State private var savedNumber: Int?
+    @State private var isScrolled = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -38,7 +39,7 @@ struct PlantResultView: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: 404, isClear: true, firstBlock: isLarge ? 0 : 290) { top in
+            PhotoPage(headerHeight: 404, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : 290) { top in
                 photo(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -67,6 +68,8 @@ struct PlantResultView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 4)
                     .bottomBarBackground()
+            } else if !isScrolled {
+                moreBelow
             }
         }
         .onAppear(perform: onShown)
@@ -113,6 +116,21 @@ struct PlantResultView: View {
                     .padding(.trailing, 16)
                     .padding(.top, top + 8)
             }
+    }
+
+    /// Sehr große Schrift: Endet das erste Bild genau zwischen zwei Feldern, zeigt der Pfeil, dass es weitergeht. Er verdeckt nichts und
+    /// verschwindet beim Rollen.
+    private var moreBelow: some View {
+        VStack(spacing: 0) {
+            HairLine()
+            Image(systemName: "chevron.down")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Herb.ink)
+                .frame(maxWidth: .infinity, minHeight: 40)
+        }
+        .background(Herb.sheet.ignoresSafeArea(edges: .bottom))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     // MARK: Inhalt

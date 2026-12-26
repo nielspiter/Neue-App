@@ -45,6 +45,13 @@ enum Watering {
         return dueLabel(for: specimen, now: now)
     }
 
+    /// „Zuletzt vor 7 Tagen gegossen“; `nil`, solange noch nie oder erst heute gegossen wurde.
+    static func lastWateredText(for specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> String? {
+        guard let last = specimen.lastWatered else { return nil }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: last), to: calendar.startOfDay(for: now)).day ?? 0
+        return days > 0 ? TN("water.last", days, days) : nil
+    }
+
     /// Düngen steht nur beim Foto, wenn es heute (oder schon länger) an der Reihe ist; die Winterpause gilt auch hier.
     static func needsFeeding(_ specimen: Specimen, now: Date = .now, calendar: Calendar = .current) -> Bool {
         guard specimen.inGarden, let due = fertilizeDue(anchor: specimen.fertilizeAnchor, everyDays: specimen.fertilizeEveryDays,

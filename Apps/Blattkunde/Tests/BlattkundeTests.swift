@@ -377,6 +377,20 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(Watering.dayText(for: specimen, now: now), T("water.done"))
     }
 
+    /// „Zuletzt vor 3 Tagen gegossen“ steht nur da, wenn wirklich gegossen wurde.
+    @MainActor
+    func testLastWateredText() throws {
+        let now = Date.now
+        let specimen = Specimen(number: 1, analysis: try JSONDecoder().decode(PlantID.self, from: demoData()), photo: nil, inGarden: true)
+        XCTAssertNil(Watering.lastWateredText(for: specimen, now: now))
+        specimen.lastWatered = Calendar.current.date(byAdding: .day, value: -3, to: now)
+        XCTAssertEqual(Watering.lastWateredText(for: specimen, now: now), T("water.last", 3))
+        specimen.lastWatered = Calendar.current.date(byAdding: .day, value: -1, to: now)
+        XCTAssertEqual(Watering.lastWateredText(for: specimen, now: now), T("water.last.one"))
+        specimen.lastWatered = now
+        XCTAssertNil(Watering.lastWateredText(for: specimen, now: now))
+    }
+
     @MainActor private static var keptContainers: [ModelContainer] = []
 
     /// „Gegossen“ füllt das Foto und hält den Platz; „Rückgängig“ macht es wieder blass.

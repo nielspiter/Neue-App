@@ -32,6 +32,7 @@ struct BlattkundeApp: App {
             // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfielen auch kurze Wörter in Bruchstücke.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .tint(Herb.jade)
+            .modifier(WholeWords())
             .onChange(of: language) { _, _ in
                 core = Self.services()
                 badges = BadgeStore(badges: AppRecipe.badges)

@@ -60,8 +60,8 @@ struct RootView: View {
             refreshDay()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in refreshDay() }
-        .fullScreenCover(isPresented: $showScan) { plantFlow }
-        .fullScreenCover(isPresented: $showDoctor) { doctorFlow }
+        .fullScreenCover(isPresented: $showScan) { plantFlow.modifier(WholeWords()) }
+        .fullScreenCover(isPresented: $showDoctor) { doctorFlow.modifier(WholeWords()) }
         .reviewPrompt(core: core, isBusy: showScan || showDoctor)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }

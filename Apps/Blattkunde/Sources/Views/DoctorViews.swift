@@ -244,7 +244,7 @@ struct CaseTitle: View {
     }
 }
 
-/// Fallblatt (Soll V7): das eine, das jetzt hilft; Ursachen mit Wahrscheinlichkeit und Prüfhinweis; Schritte.
+/// Fallblatt (Soll V7): das eine, das jetzt hilft; direkt darunter die Schritte; danach Ursachen mit Wahrscheinlichkeit und Prüfhinweis.
 struct CaseSheet: View {
     let diagnosis: Diagnosis
     @Binding var doneSteps: Set<Int>
@@ -256,25 +256,6 @@ struct CaseSheet: View {
         VStack(alignment: .leading, spacing: 20) {
             if showsQuickFix, !diagnosis.quickFix.isEmpty {
                 QuickFix(text: diagnosis.quickFix)
-            }
-            if let first = diagnosis.causes.first {
-                VStack(alignment: .leading, spacing: 8) {
-                    FieldLabel(T("doc.cause.likely"))
-                    causeRow(first, isFirst: true)
-                    if diagnosis.causes.count > 1 {
-                        DisclosureGroup(isExpanded: $showsMoreCauses) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ForEach(Array(diagnosis.causes.dropFirst().enumerated()), id: \.offset) { _, cause in causeRow(cause) }
-                            }
-                            .padding(.top, 8)
-                        } label: {
-                            Text(TN("doc.more.causes", diagnosis.causes.count - 1, diagnosis.causes.count - 1))
-                                .font(HerbFont.scaled(15, weight: .medium))
-                                .foregroundStyle(Herb.jade)
-                        }
-                        .tint(Herb.jade)
-                    }
-                }
             }
             if !diagnosis.steps.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
@@ -301,6 +282,25 @@ struct CaseSheet: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(done ? .isSelected : [])
+                    }
+                }
+            }
+            if let first = diagnosis.causes.first {
+                VStack(alignment: .leading, spacing: 8) {
+                    FieldLabel(T("doc.cause.likely"))
+                    causeRow(first, isFirst: true)
+                    if diagnosis.causes.count > 1 {
+                        DisclosureGroup(isExpanded: $showsMoreCauses) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ForEach(Array(diagnosis.causes.dropFirst().enumerated()), id: \.offset) { _, cause in causeRow(cause) }
+                            }
+                            .padding(.top, 8)
+                        } label: {
+                            Text(TN("doc.more.causes", diagnosis.causes.count - 1, diagnosis.causes.count - 1))
+                                .font(HerbFont.scaled(15, weight: .medium))
+                                .foregroundStyle(Herb.jade)
+                        }
+                        .tint(Herb.jade)
                     }
                 }
             }

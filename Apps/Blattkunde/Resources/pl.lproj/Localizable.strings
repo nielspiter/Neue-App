@@ -211,7 +211,7 @@
 "paywall.per.month" = "miesięcznie";
 "paywall.per.year" = "rocznie";
 "paywall.sub" = "Dotyczy rozpoznawania i doktora. Toksyczność, pielęgnacja, ogród i zielnik zawsze pozostają bezpłatne.";
-"paywall.then" = "potem bez limitu";
+"paywall.then" = "z Premium bez limitu";
 "paywall.title" = "Rozpoznaj\nkażdą roślinę";
 "plant.generic" = "Twoja roślina";
 "profile.badges" = "Odznaki";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, podlewanie: %@";
 "water.done" = "podlana";
 "water.in" = "za %d dni";
+"water.last" = "Ostatnie podlewanie %d dni temu";
+"water.last.one" = "Ostatnie podlewanie wczoraj";
 "water.noplan" = "bez planu podlewania";
 "water.overdue" = "od %d dni";
 "water.overdue.one" = "od wczoraj";

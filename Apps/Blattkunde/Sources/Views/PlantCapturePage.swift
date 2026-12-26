@@ -178,7 +178,8 @@ struct PlantCapturePage: View {
     // MARK: Fotofelder
 
     private var strip: some View {
-        HStack(spacing: 0) {
+        // Zwischen allen vier Feldern dieselbe Fuge, sonst lesen sich zwei Namen als ein Feld.
+        HStack(spacing: 2) {
             ForEach(slots.indices, id: \.self) { index in
                 if index < shots.count { taken(index) } else { free(index) }
             }
@@ -219,10 +220,8 @@ struct PlantCapturePage: View {
             .multilineTextAlignment(.leading)
             .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            .background(isNext ? Herb.sheet : Herb.card)
+            .background(Herb.card)
             .overlay(alignment: .top) { if isNext { Rectangle().fill(Herb.jade).frame(height: 4) } }
-            // Trennt „Ganze Pflanze“ von „Rinde, Frucht“, sonst lesen sich beide als ein Feld.
-            .overlay(alignment: .leading) { if index > shots.count + 1 { Rectangle().fill(Herb.sheet).frame(width: 2) } }
             .accessibilityHidden(true)
     }
 

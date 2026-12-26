@@ -211,7 +211,7 @@
 "paywall.per.month" = "al mese";
 "paywall.per.year" = "all'anno";
 "paywall.sub" = "Vale per l'identificazione e il dottore. Tossicità, cure, giardino ed erbario restano sempre gratuiti.";
-"paywall.then" = "poi senza limiti";
+"paywall.then" = "con Premium senza limiti";
 "paywall.title" = "Identificare\nogni pianta";
 "plant.generic" = "La Sua pianta";
 "profile.badges" = "Distintivi";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, annaffiatura: %@";
 "water.done" = "annaffiata";
 "water.in" = "tra %d giorni";
+"water.last" = "Ultima annaffiatura %d giorni fa";
+"water.last.one" = "Ultima annaffiatura ieri";
 "water.noplan" = "nessun piano d'irrigazione";
 "water.overdue" = "da %d giorni";
 "water.overdue.one" = "da ieri";

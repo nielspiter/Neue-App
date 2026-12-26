@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Foto mit Wasserstand: ein einziges durchgehendes Bild, unten in Farbe, nach oben weich ins Schwarzweiß auslaufend. Ganz grau = heute gießen.
+/// Foto mit Wasserstand: ein einziges durchgehendes Bild, unten in Farbe, nach oben weich ins Schwarzweiß auslaufend. Grau bis auf einen
+/// schmalen farbigen Rest unten = heute gießen; der Rest zeigt, dass die Pflanze lebt und woher die Farbe beim Gießen steigt.
 /// Auch grau bleibt die Pflanze deutlich zu sehen: Sie ist die Hauptsache. Schrift auf dem Foto ist deshalb immer weiß.
 /// `level` kommt überall aus `Watering.waterLevel`; `nil` = kein Gießplan, das Foto steht voll in Farbe.
 struct WaterPhoto: View {
@@ -12,24 +13,20 @@ struct WaterPhoto: View {
     var shade: CGFloat = 0.6
     /// Diese Stelle des Fotos (Anteil 0…1) rückt, wenn nötig, in den Ausschnitt; `nil` = Mitte.
     var focus: CGPoint?
+    /// Farbiger Rest einer fälligen Pflanze (Anteil der Höhe), deutlich unter dem Stand „morgen“ (0,4).
+    private static let rest = 0.15
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let filled = CGFloat(min(max(level ?? 1, 0), 1))
-            let dry = (1 - filled) * size.height
-            // Halbe Höhe des weichen Übergangs; seine Mitte liegt genau auf dem Wasserstand.
-            let blend = min(size.height * 0.16, dry, size.height - dry)
+            let filled = max(level ?? 1, Self.rest)
             ZStack(alignment: .top) {
                 picture(size)
                 pale(size)
                     .mask(alignment: .top) {
-                        VStack(spacing: 0) {
-                            Rectangle().frame(height: max(0, dry - blend))
-                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: blend * 2)
-                        }
+                        DryMask(filled: filled, height: size.height)
                     }
                 LinearGradient(colors: [Herb.shade.opacity(0), Herb.shade.opacity(0.77)], startPoint: .top, endPoint: .bottom)
                     .frame(height: size.height * shade)
@@ -69,6 +66,30 @@ struct WaterPhoto: View {
     }
 }
 
+/// Der graue Teil des Fotos: oben deckend, am Wasserstand weich auslaufend. Rechnet beim Steigen jeden Zwischenstand neu, so bleibt
+/// die Grenze unterwegs weich.
+private struct DryMask: View, Animatable {
+    var filled: Double
+    let height: CGFloat
+
+    var animatableData: Double {
+        get { filled }
+        set { filled = newValue }
+    }
+
+    var body: some View {
+        let share = CGFloat(min(max(filled, 0), 1))
+        let wet = share * height
+        let dry = height - wet
+        // Halbe Höhe des Übergangs; seine Mitte liegt genau auf dem Wasserstand, darunter bleibt immer ein Stück voll in Farbe.
+        let blend = min(height * 0.16, dry, wet * 0.5)
+        VStack(spacing: 0) {
+            Rectangle().frame(height: max(0, dry - blend))
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: max(0, blend * 2))
+        }
+    }
+}
+
 /// Lage eines Fotos, das eine Fläche ganz füllt. Ausschnitt und Markierung rechnen damit gleich.
 enum PhotoFit {
     static func rect(image: CGSize, in box: CGSize, focus: CGPoint? = nil) -> CGRect {
@@ -94,13 +115,15 @@ enum PhotoFit {
 struct DropDay: View {
     let text: String
     var hasPlan = true
+    /// Weiß auf dem Foto, sonst eine Schriftfarbe der Seite.
+    var color: Color = .white
 
     var body: some View {
         HStack(spacing: 4) {
             if hasPlan { Image(systemName: "drop").accessibilityHidden(true) }
             Text(text).lineLimit(1).minimumScaleFactor(0.6)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(color)
     }
 }
 
@@ -111,6 +134,13 @@ final class WaterDesk {
     /// Eben gegossen, jüngste zuletzt. Diese Pflanzen behalten kurz ihren Platz, damit nichts unter dem Finger wegspringt.
     private(set) var recent: [PersistentIdentifier] = []
     static let undoSeconds: Double = 6
+    /// So lange steigt die Farbe von unten bis oben.
+    static let riseSeconds: Double = 1.3
+
+    /// Die Farbe steigt nach „Gegossen“; mit „Bewegung reduzieren“ blendet das Foto nur um.
+    static func rise(reduceMotion: Bool) -> Animation {
+        reduceMotion ? .easeInOut(duration: 0.3) : .easeInOut(duration: riseSeconds)
+    }
 
     func isRecent(_ plant: Specimen) -> Bool { recent.contains(plant.id) }
 
@@ -118,7 +148,7 @@ final class WaterDesk {
     func water(_ plant: Specimen, context: ModelContext, reduceMotion: Bool = false, stays: Bool = false) {
         let id = plant.id
         guard !recent.contains(id) else { return }
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.3) : .spring(duration: 0.9, bounce: 0.12)) {
+        withAnimation(Self.rise(reduceMotion: reduceMotion)) {
             Watering.markWatered(plant)
             recent.append(id)
         }

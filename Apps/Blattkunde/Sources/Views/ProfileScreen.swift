@@ -19,6 +19,8 @@ struct ProfileScreen: View {
     /// Hinweis mit „×“ geschlossen; erscheint wieder, wenn man Erinnerungen erneut einschaltet und iOS sie verbietet.
     @State private var hintDismissed = false
     @Environment(\.scenePhase) private var scenePhase
+    /// Linker Rand der Listenzeilen, gemessen am Titel (je nach iPhone 16 oder 20): Fotos und Hinweis halten denselben.
+    @State private var edge: CGFloat = 20
 
     var body: some View {
         NavigationStack {
@@ -63,7 +65,7 @@ struct ProfileScreen: View {
                         }
                     if notificationsBlocked && !hintDismissed {
                         NotificationsBlockedHint(onDismiss: { hintDismissed = true })
-                            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                            .listRowInsets(EdgeInsets(top: 8, leading: edge, bottom: 8, trailing: edge))
                     }
                     if reminders {
                         Picker(T("profile.reminders.hour"), selection: $reminderHour) {
@@ -132,19 +134,27 @@ struct ProfileScreen: View {
                 Text(detail).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)
             }
         }
+        .background {
+            GeometryReader { box in
+                Color.clear.onChange(of: box.frame(in: .global).minX, initial: true) { _, x in
+                    if (8...40).contains(x) { edge = x }
+                }
+            }
+        }
     }
 
     @ViewBuilder private var summaryPhotos: some View {
         let plants = check.plants
         if typeSize.isAccessibilitySize {
-            VStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0).frame(height: 260) } }
+            VStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0, inset: edge).frame(height: 260) } }
         } else {
-            HStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0) } }.frame(height: 240)
+            HStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0, inset: $0.id == plants.first?.id ? edge : 14) } }.frame(height: 240)
         }
     }
 
-    private func tile(_ plant: Specimen) -> some View {
-        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.currentPhoto), toxicity: plant.analysis?.shownToxicity ?? .unknown)
+    private func tile(_ plant: Specimen, inset: CGFloat) -> some View {
+        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.currentPhoto), toxicity: plant.analysis?.shownToxicity ?? .unknown,
+                   inset: inset)
     }
 
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.

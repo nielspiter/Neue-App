@@ -211,7 +211,7 @@
 "paywall.per.month" = "im Monat";
 "paywall.per.year" = "im Jahr";
 "paywall.sub" = "Gilt für Bestimmen und Doktor. Gift-Einstufung, Pflege, Garten und Herbar bleiben immer gratis.";
-"paywall.then" = "danach unbegrenzt";
+"paywall.then" = "mit Premium unbegrenzt";
 "paywall.title" = "Jede Pflanze\nbestimmen";
 "plant.generic" = "Ihre Pflanze";
 "profile.badges" = "Abzeichen";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, Gießen: %@";
 "water.done" = "gegossen";
 "water.in" = "in %d Tagen";
+"water.last" = "Zuletzt vor %d Tagen gegossen";
+"water.last.one" = "Zuletzt gestern gegossen";
 "water.noplan" = "kein Gießplan";
 "water.overdue" = "seit %d Tagen fällig";
 "water.overdue.one" = "seit gestern fällig";

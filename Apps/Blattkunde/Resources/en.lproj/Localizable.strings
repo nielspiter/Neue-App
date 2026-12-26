@@ -211,7 +211,7 @@
 "paywall.per.month" = "per month";
 "paywall.per.year" = "per year";
 "paywall.sub" = "Covers identifying and the doctor. Toxicity, care, garden and herbarium always stay free.";
-"paywall.then" = "then unlimited";
+"paywall.then" = "unlimited with Premium";
 "paywall.title" = "Identify\nevery plant";
 "plant.generic" = "Your plant";
 "profile.badges" = "Badges";
@@ -331,6 +331,8 @@
 "water.a11y" = "%@, watering: %@";
 "water.done" = "watered";
 "water.in" = "in %d days";
+"water.last" = "Last watered %d days ago";
+"water.last.one" = "Last watered yesterday";
 "water.noplan" = "no watering plan";
 "water.overdue" = "due for %d days";
 "water.overdue.one" = "due since yesterday";
