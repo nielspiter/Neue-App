@@ -1776,5 +1776,98 @@
    "erzeugt/tintono-abend.png"
   ],
   "size": "1024x1536"
+ },
+ {
+  "name": "valtago-stufe-1",
+  "prompt": "Macro photograph of the lower left corner of a collectible trading card back: plain deep blue surface, very thin card (0.3 mm), narrow light grey printed border about 3 mm wide, lying flat on white, card fills most of the frame, soft raking light from the upper left. Condition: flawless, crisp corner, perfect gloss. No text, no logo.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "valtago-stufe-2",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: nearly flawless: only one tiny white speck at the very tip of the corner. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "valtago-stufe-3",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: very light wear: a few tiny white specks along the lower edge and at the tip. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "valtago-stufe-4",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: light wear: small whitening at the corner tip and thin whitening on both edges, a few hairline scratches. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "valtago-stufe-5",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: moderate wear: clear whitening on both edges, slightly rounded corner, visible scratches. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "valtago-stufe-6",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: heavy wear: strongly rounded corner with fraying, wide whitening, many scratches, one short surface crease. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "valtago-stufe-7",
+  "prompt": "Exactly the same card, same framing, same light. Only the condition changes to: damaged: corner folded with a deep white crease, layers of the card splitting, stains. No text, no logo.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/valtago-stufe-1.png"
+  ]
+ },
+ {
+  "name": "lucevia-buch-trost",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form a sheltered valley with one small warm golden light deep inside between the pages. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-angst",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form steep dark mountain slopes with a narrow golden path of light leading through between two pages. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-hoffnung",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form a horizon behind which a golden sunrise glows between the pages. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-dank",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form softly waving fields of grain touched by golden evening light. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-vergebung",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form calm water with a single clear golden reflection, the waves smoothing out. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-liebe",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form two pages leaning towards each other and touching softly, golden light shining in the space between. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-frieden",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form a completely calm sea under a soft golden glow, gentle parallel page curves. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-buch-vertrauen",
+  "prompt": "Artistic still life photograph, part of one coherent series: the white pages of an open book with a deep indigo cover, seen from low close up, are gently curved and lit so that they form a long bridge arch of a single page lit golden from below, reaching across a deep indigo gap. Only three colours: clean white, deep indigo blue and warm golden light. Soft depth of field, elegant, minimal, lots of calm empty space in the upper half in smooth deep indigo. No readable text on the pages, no people.",
+  "size": "1024x1536"
  }
 ]

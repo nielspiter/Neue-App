@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with: {ref: claude/freie-fotos}  # neuester Stand, sonst Konflikt mit dem Lauf davor
       - env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python3 bilder.py
