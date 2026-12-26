@@ -22,6 +22,8 @@ light
 06-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -shotUsed YES -fundwert.language pl
 02-start-fr -shotStage 2 -seedDemo YES -startTab discover -fundwert.language fr
 02-start-pl -shotStage 2 -seedDemo YES -startTab discover -fundwert.language pl
+05-sammlung-fr -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -fundwert.language fr
+6-fragen-pl -shotStage 2 -seedDemo YES -startTab questions -fundwert.language pl
 04-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language pl
 06-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -shotUsed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-kamera-gross -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -87,6 +89,7 @@ G-sammlung-gross -shotStage 2 -seedDemo YES -startTab collection -UIPreferredCon
 G-stueck-gross -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode finds -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-moebelstueck-gross -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture -shotPiece YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-aufteilen-gross -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-fragen-gross -shotStage 2 -seedDemo YES -startTab questions -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Zwei Fremdsprachen auf den wichtigen Seiten (Französisch und Polnisch: lange Wörter, Sonderzeichen, Einzahl/Mehrzahl).
 F-fr-begruessung -shotStage 0 -fundwert.language fr

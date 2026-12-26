@@ -246,19 +246,19 @@
 "badge.treasure" = "Schat";
 "badge.treasure.d" = "Een voorwerp met een geschatte waarde boven 500.";
 "profile.independent" = "Estimaro is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
-"sample.1" = "Keramische vaas met bladreliëf, blauwgrijs geglazuurd";
+"sample.1" = "Keramische vaas met bladreliëf";
 "sample.1.p" = "rond 1950 tot 1970";
 "sample.2" = "Bistrostoel met rieten zitting";
 "sample.2.p" = "rond 1920";
-"sample.3" = "Art-nouveau zilveren kandelaars, paar";
-"sample.3.p" = "rond 1905";
+"sample.3" = "Metalen bureaulamp, oranje gelakt";
+"sample.3.p" = "rond 1960";
 "sample.4" = "Open zilveren zakhorloge, kleine seconde";
 "sample.4.p" = "rond 1900 tot 1920";
-"sample.5" = "Ets, havengezicht, gesigneerd";
-"sample.5.p" = "rond 1920";
-"sample.6" = "Teddybeer met knoop in het oor";
-"sample.6.p" = "jaren 1950";
-"sample.7" = "Boheemse glazen vaas";
+"sample.5" = "Rode blikken auto";
+"sample.5.p" = "jaren 1950";
+"sample.6" = "Kleinbeeldcamera, zwart en zilver";
+"sample.6.p" = "jaren 1960";
+"sample.7" = "Keramische kan, blauw beschilderd";
 "sample.7.p" = "rond 1900";
 "certainty.high" = "vrij betrouwbaar";
 "certainty.medium" = "matig";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Aanbevolen";
 "mw.decision.refresh" = "Opfrissen";
 "mw.decision.restore" = "Opknappen";
-"mw.decision.row.asIs" = "Geen kosten";
 "mw.decision.row.cost" = "Kosten ca. %1$@ tot %2$@";
 "mw.decision.row.hours" = "ca. %@ uur zelf";
 "mw.decision.sell" = "Verkopen";
@@ -979,7 +978,7 @@
 "short.sell" = "Zo verkoop je";
 "short.why.none" = "Op de foto zijn geen duidelijke kenmerken te zien.";
 "result.hint.short" = "AI-schatting op foto, geen taxatie";
-"vitrine.damaged" = "beschadigd";
+"vitrine.damaged" = "zwaar beschadigd";
 "vitrine.used" = "goed";
 "vitrine.very_good" = "zeer goed";
 "vitrine.photo.a11y" = "Foto van het stuk";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Wat is jouw vondst waard?";
 "welcome.text" = "Eén foto is genoeg. Estimaro schat de laagste en de hoogste prijs.";
 "start.title" = "Je laatste vondsten";
-"start.sub" = "Links de laagste, rechts de hoogste geschatte prijs";
 "start.capture" = "Fotograferen";
 "start.flea" = "Prijs checken";
 "collection.finds" = "Vondsten";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Abonnement starten";
 "paywall.terms.link" = "Voorwaarden";
 "profile.shelf.title" = "Zo lees je een plank";
-"profile.shelf.body" = "Links staat de laagste, rechts de hoogste prijs die de AI mogelijk acht. De echte prijs ligt er meestal tussenin.";
+"profile.shelf.body" = "De witte plank begint bij 0. Het blauwe deel loopt van de laagste tot de hoogste prijs die de AI mogelijk acht. De echte prijs ligt er meestal tussenin.";
 "profile.free" = "Gratis schattingen";
 "profile.free.used" = "%1$d van %2$d gebruikt";
 "profile.premium" = "Premium bekijken";
 "profile.badges.count" = "%1$d van %2$d";
 "profile.data" = "Gegevens bewaren en wissen";
 "profile.help" = "Privacy en hulp";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Bureaulamp";
+"sample.5.k" = "Blikken auto";
+"sample.6.k" = "Kleinbeeldcamera";
+"sample.7.k" = "Keramische kan";
+"ask.at.repair" = "Herstellen of zo laten?";
+"ask.at.value" = "Verlaagt dit de waarde?";
+"ask.at.age" = "Zegt dit iets over de leeftijd?";
+"ask.at.hidden" = "Waar moet ik daar op letten?";

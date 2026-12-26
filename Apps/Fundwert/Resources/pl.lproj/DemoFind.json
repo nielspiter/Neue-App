@@ -1,7 +1,7 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Wazon ceramiczny z reliefem liści, szkliwo szaroniebieskie",
+    "title": "Wazon ceramiczny z reliefem liści",
     "category": "porcelain_ceramics",
     "material": "Ceramika, matowe szkliwo szaroniebieskie",
     "maker": "",
@@ -52,9 +52,10 @@
     }
   ],
   "condition": {
-    "grade": "good",
+    "grade": "fair",
     "damages": [
-      "Mały odprysk na górnym brzegu"
+      "Mały odprysk na górnym brzegu",
+      "Drobne rysy w szkliwie"
     ],
     "summary": "Dobrze zachowany, poza małym odpryskiem na brzegu i drobnymi rysami."
   },
@@ -118,8 +119,13 @@
   "damage_spots": [
     {
       "label": "Mały odprysk na górnym brzegu",
-      "x": 0.572,
-      "y": 0.16
+      "x": 0.5745,
+      "y": 0.19
+    },
+    {
+      "label": "Drobne rysy w szkliwie",
+      "x": 0.31,
+      "y": 0.68
     }
   ]
 }

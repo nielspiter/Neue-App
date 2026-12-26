@@ -2,7 +2,7 @@ import StoreKit
 import SwiftUI
 import PhotoCore
 
-/// Begrüßung: ein Beispielstück auf seinem Brett mit beiden Preisen, danach eine Frage, dann die Kamera.
+/// Begrüßung: ein Beispielstück auf dem Brett mit seiner Preisspanne, danach eine Frage, dann die Kamera.
 struct WelcomeView: View {
     let onFinish: () -> Void
     @Environment(CoreServices.self) private var core
@@ -27,16 +27,12 @@ struct WelcomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    StueckAufBrett(foto: StueckFoto(beispiel: .vase), hoehe: gross ? 200 : min(330, max(190, geo.size.height - 330)), tiefe: 46, kante: 14)
-                        .padding(.top, gross ? 12 : max(12, min(45, geo.size.height - 640)))
-                    Brettpreise(wert: Schaustueck.beispiel(.vase).wert) { _ in
-                        Text(T("sample.word")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    }
-                    .padding(.top, 9)
+                    Beispielbrett(stueck: .vase, hoehe: gross ? 200 : min(330, max(180, geo.size.height - 370)), tiefe: 42, kante: 14)
+                        .padding(.top, gross ? 12 : max(12, min(36, geo.size.height - 660)))
                     Text(T("welcome.title")).font(InvFont.head(34, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, gross ? 20 : max(20, min(40, geo.size.height - 645)))
+                        .padding(.top, gross ? 20 : max(16, min(28, geo.size.height - 650)))
                     Text(T("welcome.text")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 12)

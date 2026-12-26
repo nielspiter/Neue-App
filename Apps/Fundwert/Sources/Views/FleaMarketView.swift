@@ -81,7 +81,7 @@ struct FleaRow: View {
     let find: Find
 
     var body: some View {
-        StueckZeile(foto: StueckFoto(find: find), art: Stueckwert.von(find).art) {
+        StueckZeile(foto: StueckFoto(find: find)) {
             Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                 .lineLimit(3).multilineTextAlignment(.leading)
             if let call = Valuation.priceCall(for: find) {

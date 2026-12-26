@@ -246,19 +246,19 @@
 "badge.treasure" = "Trésor";
 "badge.treasure.d" = "Un objet d'une valeur estimée de plus de 500.";
 "profile.independent" = "Estimaro est indépendant et n'est lié à aucune maison de ventes, aucun antiquaire ni aucune place de marché. Toutes les valeurs sont des estimations, pas des expertises.";
-"sample.1" = "Vase en céramique à relief de feuilles, émail gris-bleu";
+"sample.1" = "Vase en céramique à relief de feuilles";
 "sample.1.p" = "vers 1950 à 1970";
 "sample.2" = "Chaise bistrot, assise cannée";
 "sample.2.p" = "vers 1920";
-"sample.3" = "Chandeliers Art nouveau en argent, la paire";
-"sample.3.p" = "vers 1905";
+"sample.3" = "Lampe de bureau en métal, laquée orange";
+"sample.3.p" = "vers 1960";
 "sample.4" = "Montre de poche en argent, cadran ouvert, petite seconde";
 "sample.4.p" = "vers 1900 à 1920";
-"sample.5" = "Eau-forte, vue d'un port, signée";
-"sample.5.p" = "vers 1920";
-"sample.6" = "Ours en peluche avec bouton à l'oreille";
-"sample.6.p" = "années 1950";
-"sample.7" = "Vase en verre de Bohême";
+"sample.5" = "Voiture rouge en tôle";
+"sample.5.p" = "années 1950";
+"sample.6" = "Appareil photo 24 × 36, noir et argent";
+"sample.6.p" = "années 1960";
+"sample.7" = "Cruche en céramique, décor bleu";
 "sample.7.p" = "vers 1900";
 "certainty.high" = "assez fiable";
 "certainty.medium" = "moyenne";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Recommandé";
 "mw.decision.refresh" = "Rafraîchir";
 "mw.decision.restore" = "Remettre en état";
-"mw.decision.row.asIs" = "Sans frais";
 "mw.decision.row.cost" = "Coûte env. %1$@ à %2$@";
 "mw.decision.row.hours" = "env. %@ h par toi-même";
 "mw.decision.sell" = "Vendre";
@@ -979,7 +978,7 @@
 "short.sell" = "Comment vendre";
 "short.why.none" = "La photo ne montre aucun signe distinctif clair.";
 "result.hint.short" = "Estimation IA d'après photos, pas une expertise";
-"vitrine.damaged" = "abîmé";
+"vitrine.damaged" = "très abîmé";
 "vitrine.used" = "bon";
 "vitrine.very_good" = "très bon";
 "vitrine.photo.a11y" = "Photo de l’objet";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Que vaut ta trouvaille ?";
 "welcome.text" = "Une photo suffit. Estimaro estime le prix le plus bas et le plus haut.";
 "start.title" = "Tes dernières trouvailles";
-"start.sub" = "À gauche l’estimation la plus basse, à droite la plus haute";
 "start.capture" = "Photographier";
 "start.flea" = "Vérifier un prix";
 "collection.finds" = "Trouvailles";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Démarrer l'abonnement";
 "paywall.terms.link" = "Conditions";
 "profile.shelf.title" = "Comment lire une étagère";
-"profile.shelf.body" = "À gauche le prix le plus bas, à droite le plus haut que l'IA juge possible. Le vrai prix se situe le plus souvent entre les deux.";
+"profile.shelf.body" = "L'étagère blanche commence à 0. La partie bleue va du prix le plus bas au plus haut que l'IA juge possible. Le vrai prix se situe le plus souvent entre les deux.";
 "profile.free" = "Estimations gratuites";
 "profile.free.used" = "%1$d sur %2$d utilisées";
 "profile.premium" = "Voir Premium";
 "profile.badges.count" = "%1$d sur %2$d";
 "profile.data" = "Sauvegarder et effacer";
 "profile.help" = "Confidentialité et aide";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Lampe de bureau";
+"sample.5.k" = "Voiture en tôle";
+"sample.6.k" = "Appareil argentique";
+"sample.7.k" = "Cruche en céramique";
+"ask.at.repair" = "Réparer ou laisser tel quel ?";
+"ask.at.value" = "Est-ce que cela baisse la valeur ?";
+"ask.at.age" = "Est-ce un indice sur son âge ?";
+"ask.at.hidden" = "Que dois-je y chercher ?";

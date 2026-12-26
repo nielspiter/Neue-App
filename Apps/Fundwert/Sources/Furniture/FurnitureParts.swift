@@ -75,19 +75,19 @@ struct DecisionCard: View {
     @Binding var diy: Bool
     var ownCost: Double = 0
     var waechst = false
-    /// Gewählter Weg; leer = empfohlener Weg.
+    /// Gewählter Weg; leer = so, wie es auf dem Foto ist. Der große Preis passt damit zuerst immer zum gezeigten Stück.
     @State private var planID = ""
 
     private static let plans: [WorkPlan] = [.asIs, .refresh, .restore]
 
     private var outcomes: [RestoreMath.Outcome] { RestoreMath.outcomes(analysis, diy: diy, skill: skill, ownCost: ownCost) }
     private var recommended: WorkPlan { RestoreMath.recommendation(analysis, diy: diy, skill: skill, ownCost: ownCost) }
-    private var plan: WorkPlan { Self.plans.first { $0.rawValue == planID } ?? (goal == .buy ? .asIs : recommended) }
+    private var plan: WorkPlan { Self.plans.first { $0.rawValue == planID } ?? .asIs }
     private var currency: String { analysis.currency }
     private var stufen: [Brettstufe] {
         Self.plans.map { Brettstufe(id: $0.rawValue, titel: $0.title, wert: analysis.value.estimate(for: $0)) }
     }
-    private var skala: Preisskala { Preisskala(ende: Valuation.niceMax(stufen.map { $0.wert.normalized.high }.max() ?? 0)) }
+    private var skala: Preisskala { Preisskala(ende: Valuation.niceMax(stufen.map { $0.wert.normalized.high }.max() ?? 0), currency: currency) }
     private var unklar: Bool { FurnitureCertainty.level(analysis.valueConfidence, photoCount: photoCount) == "low" }
 
     var body: some View {
@@ -128,7 +128,10 @@ struct DecisionCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(headline(outcome)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if goal != .buy, plan != recommended {
+            if goal != .buy, plan == .asIs, plan != recommended, let gain = mehr(recommended) {
+                Text(recommended.title + ": " + gain).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if goal != .buy, plan != recommended {
                 Text(T("mw.plan.hint", recommended.title)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -142,12 +145,20 @@ struct DecisionCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// „etwa 35 € mehr“, wenn der Weg nach Abzug der Kosten spürbar etwas bringt.
+    private func mehr(_ way: WorkPlan) -> String? {
+        guard let gain = outcomes.first(where: { $0.plan == way })?.gain else { return nil }
+        let value = RestoreMath.rounded(abs(gain))
+        return gain > 0 && value >= 5 ? T("mw.decision.row.more", Money.format(value, currency: currency)) : nil
+    }
+
     /// Ein Satz zum gewählten Weg; für den empfohlenen steht die Empfehlung da.
     private func headline(_ outcome: RestoreMath.Outcome) -> String {
         if goal == .buy, outcome.plan == .asIs {
             return T("mw.decision.buy.title", Money.format(analysis.value.asIs.normalized.typical, currency: currency))
         }
-        if outcome.plan == .asIs { return outcome.plan == recommended ? T("mw.decision.rec.asIs") : T("mw.decision.row.asIs") }
+        // Was sich lohnt, steht schon da, bevor man umschaltet: „Auffrischen lohnt sich“, darunter der Mehrwert.
+        if outcome.plan == .asIs { return T("mw.decision.rec.\(recommended.rawValue)") }
         // Auf glatte Beträge gerundet: Aus geschätzten Spannen wird keine genaue Zahl.
         let gain = RestoreMath.rounded(abs(outcome.gain))
         if gain < 5 { return T("mw.decision.row.even") }

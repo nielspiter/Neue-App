@@ -246,19 +246,19 @@
 "badge.treasure" = "Tesoro";
 "badge.treasure.d" = "Un oggetto con valore stimato oltre 500.";
 "profile.independent" = "Estimaro è indipendente e non è affiliata a case d’asta, commercianti o piattaforme. Tutti i valori sono stime, non perizie.";
-"sample.1" = "Vaso in ceramica con foglie in rilievo, smalto grigio-azzurro";
+"sample.1" = "Vaso in ceramica con foglie in rilievo";
 "sample.1.p" = "intorno al 1950–1970";
 "sample.2" = "Sedia da bistrot con paglia di Vienna";
 "sample.2.p" = "intorno al 1920";
-"sample.3" = "Candelieri in argento Art Nouveau, coppia";
-"sample.3.p" = "intorno al 1905";
+"sample.3" = "Lampada da scrivania in metallo, laccata arancione";
+"sample.3.p" = "intorno al 1960";
 "sample.4" = "Orologio da tasca in argento, cassa aperta, piccoli secondi";
 "sample.4.p" = "intorno al 1900–1920";
-"sample.5" = "Acquaforte, veduta del porto, firmata";
-"sample.5.p" = "intorno al 1920";
-"sample.6" = "Orsacchiotto con bottone all’orecchio";
-"sample.6.p" = "anni Cinquanta";
-"sample.7" = "Vaso di vetro boemo";
+"sample.5" = "Automobilina rossa di latta";
+"sample.5.p" = "anni Cinquanta";
+"sample.6" = "Fotocamera 35 mm, nera e argento";
+"sample.6.p" = "anni Sessanta";
+"sample.7" = "Brocca in ceramica dipinta in blu";
 "sample.7.p" = "intorno al 1900";
 "certainty.high" = "abbastanza affidabile";
 "certainty.medium" = "moderata";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Consigliato";
 "mw.decision.refresh" = "Rinfrescare";
 "mw.decision.restore" = "Restaurare";
-"mw.decision.row.asIs" = "Nessun costo";
 "mw.decision.row.cost" = "Costa circa da %1$@ a %2$@";
 "mw.decision.row.hours" = "circa %@ h fai da te";
 "mw.decision.sell" = "Vendere";
@@ -979,7 +978,7 @@
 "short.sell" = "Come vendere";
 "short.why.none" = "Nella foto non si vedono segni distintivi chiari.";
 "result.hint.short" = "Stima IA da foto, non una perizia";
-"vitrine.damaged" = "danneggiato";
+"vitrine.damaged" = "molto danneggiato";
 "vitrine.used" = "buono";
 "vitrine.very_good" = "molto buono";
 "vitrine.photo.a11y" = "Foto del pezzo";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Quanto vale il tuo ritrovamento?";
 "welcome.text" = "Basta una foto. Estimaro stima il prezzo più basso e il più alto.";
 "start.title" = "I tuoi ultimi oggetti";
-"start.sub" = "A sinistra la stima più bassa, a destra la più alta";
 "start.capture" = "Fotografa";
 "start.flea" = "Verifica prezzo";
 "collection.finds" = "Oggetti";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Avvia abbonamento";
 "paywall.terms.link" = "Condizioni";
 "profile.shelf.title" = "Come leggere una mensola";
-"profile.shelf.body" = "A sinistra il prezzo più basso, a destra il più alto che l'IA ritiene possibile. Il prezzo reale di solito sta nel mezzo.";
+"profile.shelf.body" = "La mensola bianca parte da 0. La parte blu va dal prezzo più basso al più alto che l'IA ritiene possibile. Il prezzo reale di solito sta nel mezzo.";
 "profile.free" = "Stime gratuite";
 "profile.free.used" = "%1$d di %2$d usate";
 "profile.premium" = "Vedi Premium";
 "profile.badges.count" = "%1$d di %2$d";
 "profile.data" = "Salva ed elimina i dati";
 "profile.help" = "Privacy e aiuto";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Lampada da scrivania";
+"sample.5.k" = "Auto di latta";
+"sample.6.k" = "Fotocamera 35 mm";
+"sample.7.k" = "Brocca in ceramica";
+"ask.at.repair" = "Riparare o lasciare così?";
+"ask.at.value" = "Questo riduce il valore?";
+"ask.at.age" = "Dice qualcosa sull’età?";
+"ask.at.hidden" = "A cosa devo fare attenzione lì?";

@@ -16,7 +16,7 @@ was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (25.12.2026) | eigene Leiste mit vier Reitern ohne Kamera in der Mitte, Kamera als Knopf auf jeder Seite, Einstieg mit einer Seite und einer Frage, eigene Bezahlseite (`FundPaywall`), eigenes Profil (`ProfileView`), weißer Grund, Pillen-Knöpfe, SF Pro |
 | Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt `#E0A100` |
-| Markenzeichen | Das Preisbrett (`Views/Brett.swift`): Jedes Stück steht freigestellt auf einem Glasbrett, links der kleinste, rechts der größte Preis. Allein ist das Brett immer gleich lang; verglichen (Zustände, Preis am Stand) liegen die Bretter auf einer Skala ab 0. Blasses Brett = Wert unklar oder anderer Zustand, schwarzer Sockel = eigener Betrag, kein Brett = noch nicht bestimmt |
+| Markenzeichen | Das Preisbrett (`Views/Brett.swift`, 26.12.2026): Das weiße Brett ist die Skala ab 0, der blaue Teil die geschätzte Preisspanne. Blau steht nie als Schmuck. Zusammen gezeigte Stücke (Start, Sammlung) haben dieselbe Skala. Umriss statt Fläche = Wert unklar, schwarzer Teil = eigener Betrag, ganz weiß = noch kein Wert (Kamera, leere Seiten, Bezahlseite) |
 | Symbol | Amphore mit Lupe |
 
 ## Eigener Nutzen (Pflicht laut Welle 2)
@@ -70,17 +70,19 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
 ## Umbau „Preisbrett“ (25.12.2026): bewusste Abweichungen vom Entwurf
-- Im Vergleich steht das Stück auf dem gewählten Brett (Runde „auf 8“, 25.12.2026). „wie auf dem Foto“ steht links beim Zustand, den das Foto zeigt.
-  Reihenfolge von schlecht nach gut, links Name und Preis in fester Spalte. Schadstellen stehen als Satz darunter, nicht als Punkt im Bild.
-- Am Stand: Ist die Spanne zu schmal für das Stück oder stünde das Preisschild davor, steht das Stück frei über der Skala.
+- Vergleich der Zustände (26.12.2026): ein Brett statt drei. Das Stück bleibt stehen und gleich groß, nur der blaue Teil wandert; darunter die Wahl von schlecht
+  nach gut. Was auf dem Foto beschädigt ist, steht immer als Satz darunter. Möbel beginnen mit „So wie es ist“, weil das Foto genau das zeigt.
+- Kein erzeugtes „Nachher“-Bild bei „Aufgefrischt“: Für eigene Fotos kann die App keins zeigen, im Beispiel wäre es ein falsches Versprechen.
+- Fragen: schwarze Ziffern am Stück und an der Frage gehören zusammen (Ort aus `damage_spots`); gestrichelter Kreis = Stelle, die das Foto nicht zeigt.
+- Am Stand: Das Schild steht am verlangten Preis; stünde es vor dem Stück, rückt das Stück auf die freiere Seite des Bretts.
+- Größen: In Start, Sammlung und Bezahlseite stehen Uhren, Schmuck und Spielzeug kleiner da (`Schaustueck.mass`, nach Art).
 - Kamera: Der Satz zum Datenschutz bleibt sichtbar; die Frontkamera entfällt auf dieser Seite.
 - Beispiele sind überall mit „Beispiel“ beschriftet. „Drei Funde geschätzt“ steht auf der Bezahlseite nur, wenn es stimmt.
 - Profil: unter den Zeilen des Entwurfs stehen Kündigen, Wiederherstellen und Fassung offen da.
 - Kern: `CaptureFace` (Kamera mit eigenem Aufbau) und `paywallPage` (eigene Bezahlseite im Foto-Ablauf) sind neu und ohne Angabe wirkungslos.
 
 ## Fotos vor dem Store
-Alle Beispielfotos sind CC0 (`BILDNACHWEISE.md`). Es fehlen noch echte freie Fotos: Porzellanboden mit Marke (für „Marke“ in der Kamera),
-zwei weitere Fundstücke für die Sammlung, eine schärfere Taschenuhr ohne Kette im Anschnitt.
+Alle Beispielbilder sind mit KI erzeugt (`BILDNACHWEISE.md`) und als Beispiel beschriftet. Es fehlt noch ein Porzellanboden mit Marke (für „Marke“ in der Kamera).
 
 ## Offene Punkte (Niels)
 - Name „Estimaro“ auf Marken und Verfügbarkeit im App Store prüfen.

@@ -1,7 +1,7 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Keramikvase mit Blattrelief, blaugrau glasiert",
+    "title": "Keramikvase mit Blattrelief",
     "category": "porcelain_ceramics",
     "material": "Keramik, matte blaugraue Glasur",
     "maker": "",
@@ -52,9 +52,10 @@
     }
   ],
   "condition": {
-    "grade": "good",
+    "grade": "fair",
     "damages": [
-      "Kleine Abplatzung am oberen Rand"
+      "Kleine Abplatzung am oberen Rand",
+      "Feine Kratzer in der Glasur"
     ],
     "summary": "Gut erhalten bis auf eine kleine Abplatzung am Rand und feine Kratzer."
   },
@@ -118,8 +119,13 @@
   "damage_spots": [
     {
       "label": "Kleine Abplatzung am oberen Rand",
-      "x": 0.572,
-      "y": 0.16
+      "x": 0.5745,
+      "y": 0.19
+    },
+    {
+      "label": "Feine Kratzer in der Glasur",
+      "x": 0.31,
+      "y": 0.68
     }
   ]
 }

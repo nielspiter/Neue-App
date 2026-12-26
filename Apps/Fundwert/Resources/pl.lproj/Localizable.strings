@@ -246,19 +246,19 @@
 "badge.treasure" = "Skarb";
 "badge.treasure.d" = "Przedmiot o szacowanej wartości powyżej 500.";
 "profile.independent" = "Estimaro jest niezależny i nie jest powiązany z domami aukcyjnymi, antykwariuszami ani platformami handlowymi. Wszystkie wartości to szacunki, nie wyceny.";
-"sample.1" = "Wazon ceramiczny z reliefem liści, szkliwo szaroniebieskie";
+"sample.1" = "Wazon ceramiczny z reliefem liści";
 "sample.1.p" = "około 1950 do 1970";
 "sample.2" = "Krzesło bistro z plecionką";
 "sample.2.p" = "około 1920";
-"sample.3" = "Secesyjne srebrne świeczniki, para";
-"sample.3.p" = "około 1905";
+"sample.3" = "Metalowa lampa biurkowa, lakier pomarańczowy";
+"sample.3.p" = "około 1960";
 "sample.4" = "Otwarty srebrny zegarek kieszonkowy, mały sekundnik";
 "sample.4.p" = "około 1900 do 1920";
-"sample.5" = "Akwaforta, widok portu, sygnowana";
-"sample.5.p" = "około 1920";
-"sample.6" = "Miś pluszowy z guzikiem w uchu";
-"sample.6.p" = "lata 50.";
-"sample.7" = "Czeski wazon szklany";
+"sample.5" = "Czerwone blaszane autko";
+"sample.5.p" = "lata 50.";
+"sample.6" = "Aparat małoobrazkowy, czarno-srebrny";
+"sample.6.p" = "lata 60.";
+"sample.7" = "Dzban ceramiczny, malowany na niebiesko";
 "sample.7.p" = "około 1900";
 "certainty.high" = "dość pewne";
 "certainty.medium" = "umiarkowane";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Zalecane";
 "mw.decision.refresh" = "Odświeżyć";
 "mw.decision.restore" = "Odnowić";
-"mw.decision.row.asIs" = "Bez kosztów";
 "mw.decision.row.cost" = "Koszt ok. %1$@ do %2$@";
 "mw.decision.row.hours" = "ok. %@ godz. własnej pracy";
 "mw.decision.sell" = "Sprzedać";
@@ -979,7 +978,7 @@
 "short.sell" = "Jak sprzedać";
 "short.why.none" = "Na zdjęciu nie widać wyraźnych cech.";
 "result.hint.short" = "Wycena AI ze zdjęć, nie ekspertyza";
-"vitrine.damaged" = "uszkodzony";
+"vitrine.damaged" = "mocno uszkodzony";
 "vitrine.used" = "dobry";
 "vitrine.very_good" = "bardzo dobry";
 "vitrine.photo.a11y" = "Zdjęcie przedmiotu";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Ile jest warte twoje znalezisko?";
 "welcome.text" = "Wystarczy jedno zdjęcie. Estimaro szacuje najniższą i najwyższą cenę.";
 "start.title" = "Twoje ostatnie znaleziska";
-"start.sub" = "Po lewej najniższa, po prawej najwyższa cena szacunkowa";
 "start.capture" = "Zrób zdjęcie";
 "start.flea" = "Sprawdź cenę";
 "collection.finds" = "Znaleziska";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Rozpocznij subskrypcję";
 "paywall.terms.link" = "Warunki";
 "profile.shelf.title" = "Jak czytać półkę";
-"profile.shelf.body" = "Po lewej jest najniższa, po prawej najwyższa cena, jaką AI uważa za możliwą. Prawdziwa cena leży zwykle pomiędzy.";
+"profile.shelf.body" = "Biała półka zaczyna się od 0. Niebieska część sięga od najniższej do najwyższej ceny, jaką AI uważa za możliwą. Prawdziwa cena leży zwykle pomiędzy.";
 "profile.free" = "Darmowe wyceny";
 "profile.free.used" = "wykorzystano %1$d z %2$d";
 "profile.premium" = "Zobacz Premium";
 "profile.badges.count" = "%1$d z %2$d";
 "profile.data" = "Kopia i usuwanie danych";
 "profile.help" = "Prywatność i pomoc";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Lampa biurkowa";
+"sample.5.k" = "Blaszane autko";
+"sample.6.k" = "Aparat analogowy";
+"sample.7.k" = "Dzban ceramiczny";
+"ask.at.repair" = "Naprawić czy zostawić?";
+"ask.at.value" = "Czy to obniża wartość?";
+"ask.at.age" = "Czy to mówi coś o wieku?";
+"ask.at.hidden" = "Na co mam tam zwrócić uwagę?";

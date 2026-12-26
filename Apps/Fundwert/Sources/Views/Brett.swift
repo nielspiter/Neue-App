@@ -1,36 +1,40 @@
 import SwiftUI
 import PhotoCore
 
-// Das Preisbrett (25.12.2026): Jedes Stück steht auf einem Glasbrett. Links der kleinste, rechts der größte Preis.
-// Steht ein Stück allein, ist sein Brett immer gleich lang. Nur wo etwas verglichen wird (Zustand, Preis am Stand),
-// liegen die Bretter auf einer gleichmäßigen Skala ab 0.
+// Das Preisbrett (26.12.2026): Das weiße Brett ist die Preisskala ab 0, der blaue Teil reicht vom kleinsten bis zum größten Schätzpreis.
+// Blau steht nur für eine Preisspanne, nie als Schmuck. Bretter, die zusammen gezeigt werden, haben dieselbe Skala.
+// Das Stück bleibt immer gleich groß; wechselt der Zustand, wandert nur der blaue Teil.
 
-/// Glasbrett aus Fläche und Vorderkante, von schräg oben gesehen.
-struct Preisbrett: View {
+/// Farbiger Teil eines Bretts, Anteile der Brettlänge von 0 bis 1.
+struct Preisteil: Equatable {
     enum Art {
-        /// Geschätzte Spanne.
+        /// Geschätzte Spanne: blaues Glas.
         case glas
-        /// Dieselbe Spanne in einem anderen Zustand oder ein unklarer Wert.
+        /// Unklarer Wert: nur der Umriss.
         case blass
-        /// Schwarzer Sockel: ein Betrag, der nicht geschätzt ist (Gutachten, selbst nachgesehen).
+        /// Ein Betrag, der nicht geschätzt ist (Gutachten, selbst nachgesehen): schwarz.
         case sockel
     }
 
-    @Environment(\.colorScheme) private var scheme
+    var von: CGFloat
+    var bis: CGFloat
     var art: Art = .glas
-    var tiefe: CGFloat = 36
-    var kante: CGFloat = 10
 
-    private var dark: Bool { scheme == .dark }
-    private var hinten: Color { dark ? Color(hex: 0x9CCBFA).opacity(0.28) : Color(hex: 0xBBD9F5).opacity(0.5) }
-    private var vorne: Color { dark ? Color(hex: 0x6FB0F2).opacity(0.6) : Color(hex: 0x7FB6E8).opacity(0.78) }
+    var mitte: CGFloat { (von + bis) / 2 }
 
-    /// Farbverlauf der Vorderkante: oben ein heller Streifen, dann satt, unten dunkler.
-    private var stufen: [Gradient.Stop] {
-        let farben: [UInt32] = dark ? [0x8CC2F8, 0x5AA2EC, 0x3F87D2] : [0x3E8FDD, 0x1466B8, 0x0E559E]
-        let orte: [CGFloat] = [0, 0.25, 1]
-        return farben.indices.map { Gradient.Stop(color: Color(hex: farben[$0]), location: orte[$0]) }
+    /// Anfang und Ende in Punkten, mindestens `Preisskala.kleinste` breit und nie über das Brett hinaus.
+    static func kanten(von: CGFloat, bis: CGFloat, breite: CGFloat) -> (links: CGFloat, rechts: CGFloat) {
+        let w = min(max((bis - von) * breite, Preisskala.kleinste), breite)
+        let links = min(max((von + bis) / 2 * breite - w / 2, 0), breite - w)
+        return (links, links + w)
     }
+}
+
+/// Weißes Brett von schräg oben gesehen, darin der farbige Preisteil.
+struct Preisbrett: View {
+    var teil: Preisteil?
+    var tiefe: CGFloat = 26
+    var kante: CGFloat = 10
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,114 +42,91 @@ struct Preisbrett: View {
             vorn.frame(height: kante)
         }
         .background(alignment: .bottom) {
-            if art == .glas {
-                Capsule().fill(Inv.schein).frame(height: 8).padding(.horizontal, 8).offset(y: 10).blur(radius: 6)
-            }
+            Capsule().fill(Inv.brettSchatten).frame(height: 8).padding(.horizontal, 6).offset(y: 7).blur(radius: 5)
         }
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder
     private var oben: some View {
-        switch art {
-        case .glas:
-            BrettFlaeche()
-                .fill(LinearGradient(colors: [hinten, vorne], startPoint: .top, endPoint: .bottom))
-                .overlay(alignment: .top) {
-                    Rectangle().fill(Inv.stamp.opacity(0.35)).frame(height: 1).padding(.horizontal, tiefe * BrettFlaeche.einzug)
+        BrettOben(von: 0, bis: 1)
+            .fill(LinearGradient(colors: [Inv.brettHinten, Inv.brettMitte], startPoint: .top, endPoint: .bottom))
+            .overlay {
+                if let teil {
+                    let form = BrettOben(von: teil.von, bis: teil.bis)
+                    switch teil.art {
+                    case .glas: form.fill(LinearGradient(colors: [Inv.glasHinten, Inv.glasVorn], startPoint: .top, endPoint: .bottom))
+                    case .blass: form.fill(Inv.stamp.opacity(0.10)).overlay { form.stroke(Inv.stamp.opacity(0.45), lineWidth: 1) }
+                    case .sockel: form.fill(Inv.ink.opacity(0.8))
+                    }
                 }
-        case .blass:
-            BrettFlaeche().fill(Inv.stamp.opacity(0.07))
-                .overlay { BrettFlaeche().stroke(Inv.stamp.opacity(0.35), lineWidth: 1) }
-        case .sockel:
-            BrettFlaeche().fill(Inv.ink.opacity(dark ? 0.72 : 0.78))
-        }
+            }
     }
 
-    @ViewBuilder
     private var vorn: some View {
-        let form = RoundedRectangle(cornerRadius: 1.5)
-        switch art {
-        case .glas:
-            form.fill(LinearGradient(stops: stufen, startPoint: .top, endPoint: .bottom))
-                .overlay { form.fill(glanz) }
-                .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.55)).frame(height: 1).padding(.horizontal, 1) }
-        case .blass:
-            form.fill(Inv.stamp.opacity(0.16)).overlay { form.strokeBorder(Inv.stamp.opacity(0.5), lineWidth: 1) }
-        case .sockel:
-            form.fill(Inv.ink)
-        }
+        BrettVorn(von: 0, bis: 1)
+            .fill(LinearGradient(colors: [Inv.brettKante, Inv.brettUnten], startPoint: .top, endPoint: .bottom))
+            .overlay {
+                if let teil {
+                    let form = BrettVorn(von: teil.von, bis: teil.bis)
+                    switch teil.art {
+                    case .glas: form.fill(LinearGradient(stops: Self.stufen, startPoint: .top, endPoint: .bottom))
+                    case .blass: form.fill(Inv.stamp.opacity(0.18)).overlay { form.stroke(Inv.stamp.opacity(0.6), lineWidth: 1) }
+                    case .sockel: form.fill(Inv.ink)
+                    }
+                }
+            }
+            .overlay(alignment: .top) { Rectangle().fill(Inv.brettLicht).frame(height: 1) }
     }
 
-    /// Lichtreflex auf der Glaskante: helle Enden und ein weicher Glanz links der Mitte.
-    private var glanz: LinearGradient {
-        LinearGradient(stops: [
-            .init(color: .white.opacity(0.45), location: 0), .init(color: .white.opacity(0.05), location: 0.03),
-            .init(color: .white.opacity(0), location: 0.3), .init(color: .white.opacity(0.22), location: 0.42),
-            .init(color: .white.opacity(0), location: 0.5), .init(color: .white.opacity(0.05), location: 0.97),
-            .init(color: .white.opacity(0.45), location: 1)
-        ], startPoint: .leading, endPoint: .trailing)
-    }
+    /// Blaue Vorderkante: oben ein heller Streifen, dann satt, unten dunkler.
+    private static let stufen: [Gradient.Stop] = [
+        Gradient.Stop(color: Inv.kanteOben, location: 0), Gradient.Stop(color: Inv.stamp, location: 0.25),
+        Gradient.Stop(color: Inv.kanteUnten, location: 1)
+    ]
 }
 
-/// Oberseite des Bretts: hinten schmaler als vorn.
-struct BrettFlaeche: Shape {
+/// Oberseite des Bretts zwischen zwei Anteilen seiner Länge: hinten schmaler als vorn.
+struct BrettOben: Shape {
     /// Einzug je Seite als Anteil der Tiefe.
     static let einzug: CGFloat = 0.42
+    var von: CGFloat
+    var bis: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(von, bis) }
+        set { von = newValue.first; bis = newValue.second }
+    }
 
     func path(in rect: CGRect) -> Path {
+        guard rect.width > 0 else { return Path() }
         let inset = min(rect.height * Self.einzug, rect.width / 3)
+        let ort = Preisteil.kanten(von: von, bis: bis, breite: rect.width)
+        // Hinten liegt derselbe Preis näher zur Mitte.
+        let hinten = { (x: CGFloat) in rect.minX + inset + x * (rect.width - 2 * inset) / rect.width }
         var path = Path()
-        path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.move(to: CGPoint(x: hinten(ort.links), y: rect.minY))
+        path.addLine(to: CGPoint(x: hinten(ort.rechts), y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + ort.rechts, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + ort.links, y: rect.maxY))
         path.closeSubpath()
         return path
     }
 }
 
-/// Preise an den beiden Enden eines Bretts: links der kleinste, rechts der größte. Gleiche Werte und eigene Beträge stehen einmal in der Mitte.
-struct Brettpreise<Mitte: View>: View {
-    let wert: Stueckwert
-    var groesse: CGFloat = 36
-    /// Bekommt die Ausrichtung: mittig zwischen den Preisen, links, wenn der Text darunter steht.
-    @ViewBuilder let mitte: (HorizontalAlignment) -> Mitte
+/// Vorderkante des Bretts zwischen zwei Anteilen seiner Länge.
+struct BrettVorn: Shape {
+    var von: CGFloat
+    var bis: CGFloat
 
-    var body: some View {
-        Group {
-            if let ende = wert.enden {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        zahl(ende.low)
-                        Spacer(minLength: 0)
-                        mitte(.center).fixedSize()
-                        Spacer(minLength: 0)
-                        zahl(ende.high)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            zahl(ende.low, schrumpft: true)
-                            Spacer(minLength: 0)
-                            zahl(ende.high, schrumpft: true)
-                        }
-                        mitte(.leading)
-                    }
-                }
-            } else {
-                VStack(spacing: 4) {
-                    Text(wert.text).font(wert.betrag ? InvFont.wert(groesse) : InvFont.text(17)).lineLimit(wert.betrag ? 1 : 2).minimumScaleFactor(0.6)
-                    mitte(.center)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .foregroundStyle(wert.unklar ? Inv.blue : Inv.ink)
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(von, bis) }
+        set { von = newValue.first; bis = newValue.second }
     }
 
-    private func zahl(_ text: String, schrumpft: Bool = false) -> some View {
-        Text(text).font(InvFont.wert(groesse)).lineLimit(1).minimumScaleFactor(schrumpft ? 0.5 : 1)
-            .fixedSize(horizontal: !schrumpft, vertical: true)
+    func path(in rect: CGRect) -> Path {
+        guard rect.width > 0 else { return Path() }
+        let ort = Preisteil.kanten(von: von, bis: bis, breite: rect.width)
+        return Path(CGRect(x: rect.minX + ort.links, y: rect.minY, width: ort.rechts - ort.links, height: rect.height))
     }
 }
 
@@ -158,7 +139,7 @@ struct Stueckwert: Equatable {
     /// Kleines Wort dazu, z. B. „Schätzung“ oder „Gutachten“.
     var hinweis = ""
 
-    var art: Preisbrett.Art? {
+    var art: Preisteil.Art? {
         guard spanne != nil else { return nil }
         return eigen ? .sockel : unklar ? .blass : .glas
     }
@@ -170,6 +151,13 @@ struct Stueckwert: Equatable {
     }
 
     var betrag: Bool { spanne != nil }
+
+    /// Der farbige Teil auf einer Skala; `nil` ohne Betrag oder bei anderer Währung.
+    func teil(_ skala: Preisskala) -> Preisteil? {
+        guard let spanne, let art else { return nil }
+        return skala.teil(spanne, art: art)
+    }
+
     var text: String { spanne.map(Money.span) ?? hinweis }
 
     static func von(_ find: Find) -> Stueckwert {
@@ -207,6 +195,8 @@ struct Schaustueck: Identifiable {
     let datum: Date
     let wert: Stueckwert
     let foto: StueckFoto
+    /// Größe im Vergleich mit anderen Stücken: Eine Taschenuhr steht kleiner da als ein Stuhl.
+    let mass: CGFloat
     var find: Find?
     var piece: Piece?
 
@@ -217,6 +207,7 @@ struct Schaustueck: Identifiable {
         datum = find.createdAt
         wert = .von(find)
         foto = StueckFoto(find: find)
+        mass = Self.mass(find.analysis?.object.category ?? "other")
         self.find = find
     }
 
@@ -227,6 +218,7 @@ struct Schaustueck: Identifiable {
         datum = piece.createdAt
         wert = .von(piece)
         foto = StueckFoto(piece: piece)
+        mass = 1
         self.piece = piece
     }
 
@@ -237,6 +229,18 @@ struct Schaustueck: Identifiable {
         datum = .distantPast
         wert = Stueckwert(spanne: beispiel.spanne, hinweis: T("sample.word"))
         foto = StueckFoto(beispiel: beispiel)
+        mass = Self.mass(beispiel.art)
+    }
+
+    /// Grobe Größe je Art; genaue Maße kennt die App nicht.
+    static func mass(_ category: String) -> CGFloat {
+        switch category {
+        case "jewelry": return 0.5
+        case "clock_watch", "toy": return 0.62
+        case "book_paper", "silver_metal": return 0.75
+        case "other", "glass": return 0.88
+        default: return 1
+        }
     }
 
     static func beispiel(_ name: Beispielstueck) -> Schaustueck { Schaustueck(name) }
@@ -270,46 +274,97 @@ extension Stueckwert {
     }
 }
 
-/// Die drei Beispielstücke (Beispielbilder, Herkunft in Resources/DemoPhotos/LIZENZEN.md). Immer als Beispiel beschriftet, nie als eigene Funde.
+/// Die Beispielstücke (Beispielbilder, Herkunft in Resources/DemoPhotos/LIZENZEN.md). Immer als Beispiel beschriftet, nie als eigene Funde.
 enum Beispielstueck: String, CaseIterable {
-    case uhr, stuhl, vase
+    case uhr, stuhl, vase, lampe, auto, kamera, krug
 
     /// Feste Kennung, damit Listen beim Neuzeichnen nicht flackern.
     var id: UUID {
-        let last: UInt8 = self == .uhr ? 1 : self == .stuhl ? 2 : 3
+        let last = UInt8((Self.allCases.firstIndex(of: self) ?? 0) + 1)
         return UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, last))
     }
 
-    var titel: String {
+    /// Stamm der Texte: ganzer Name, `.k` kurzer Name, `.p` Zeit.
+    private var text: String {
         switch self {
-        case .vase: return T("sample.1.k")
-        case .stuhl: return T("sample.2.k")
-        case .uhr: return T("sample.4.k")
+        case .vase: return "sample.1"
+        case .stuhl: return "sample.2"
+        case .lampe: return "sample.3"
+        case .uhr: return "sample.4"
+        case .auto: return "sample.5"
+        case .kamera: return "sample.6"
+        case .krug: return "sample.7"
         }
     }
 
-    var zeit: String {
+    var name: String { T(text) }
+    var titel: String { T(text + ".k") }
+    var zeit: String { T(text + ".p") }
+
+    /// Art wie in `ObjectFacts.categories`.
+    var art: String {
         switch self {
-        case .vase: return T("sample.1.p")
-        case .stuhl: return T("sample.2.p")
-        case .uhr: return T("sample.4.p")
+        case .vase, .krug: return "porcelain_ceramics"
+        case .stuhl: return "furniture"
+        case .uhr: return "clock_watch"
+        case .auto: return "toy"
+        case .lampe, .kamera: return "other"
         }
     }
 
+    var jahre: (von: Int, bis: Int) {
+        switch self {
+        case .vase: return (1950, 1970)
+        case .stuhl: return (1900, 1930)
+        case .lampe: return (1955, 1965)
+        case .uhr: return (1900, 1920)
+        case .auto: return (1950, 1959)
+        case .kamera: return (1960, 1969)
+        case .krug: return (1890, 1910)
+        }
+    }
+
+    /// Beispielpreise, keine echten Verkaufsdaten.
     var spanne: PriceEstimate {
         switch self {
-        case .vase: return PriceEstimate(low: 150, typical: 250, high: 400, currency: "EUR")
-        case .stuhl: return PriceEstimate(low: 60, typical: 90, high: 150, currency: "EUR")
-        case .uhr: return PriceEstimate(low: 60, typical: 90, high: 140, currency: "EUR")
+        case .vase: return Self.euro(150, 250, 400)
+        case .stuhl: return Self.euro(60, 90, 150)
+        case .uhr: return Self.euro(60, 90, 140)
+        case .lampe: return Self.euro(40, 70, 110)
+        case .auto: return Self.euro(30, 50, 80)
+        case .kamera: return Self.euro(50, 80, 120)
+        case .krug: return Self.euro(80, 130, 200)
         }
     }
 
-    /// Vorab freigestelltes Bild. `kasten` = Ausschnitt, den die Vase im ganzen Beispielfoto einnimmt (für die Schadstelle).
+    private static func euro(_ low: Double, _ typical: Double, _ high: Double) -> PriceEstimate {
+        PriceEstimate(low: low, typical: typical, high: high, currency: "EUR")
+    }
+
+    /// Breite durch Höhe des ganzen Beispielfotos (`demo-<name>.jpg`), bei jedem Stück anders.
+    var verhaeltnis: CGFloat {
+        switch self {
+        case .stuhl: return 800.0 / 1200
+        case .lampe: return 1000.0 / 1200
+        case .krug: return 1100.0 / 1200
+        case .vase: return 1
+        case .auto: return 1.2
+        case .kamera: return 1200.0 / 900
+        case .uhr: return 1.5
+        }
+    }
+
+    /// Das Beispiel zu einem Beispielfoto. Nur für Bildschirmfotos: Der Simulator kann nicht freistellen.
+    static func zu(verhaeltnis: CGFloat) -> Beispielstueck {
+        allCases.min { abs($0.verhaeltnis - verhaeltnis) < abs($1.verhaeltnis - verhaeltnis) } ?? .vase
+    }
+
+    /// Vorab freigestelltes Bild. `kasten` = Ausschnitt, den die Vase im ganzen Beispielfoto einnimmt (für die Schadstellen).
     @MainActor
     var frei: FreiesFoto? {
         if let found = Self.geladen[self] { return found }
         guard let data = ScreenshotSupport.demoData("frei-\(rawValue)", "png"), let image = UIImage(data: data)?.cgImage else { return nil }
-        let kasten = self == .vase ? CGRect(x: 0.2725, y: 0.125, width: 0.4542, height: 0.75) : CGRect(x: 0, y: 0, width: 1, height: 1)
+        let kasten = self == .vase ? CGRect(x: 0.2725, y: 0.155, width: 0.4542, height: 0.75) : CGRect(x: 0, y: 0, width: 1, height: 1)
         var made = Freisteller.fertig(image, box: kasten)
         // Von vorn liegen die hinteren Stuhlbeine dicht neben den vorderen, im Umriss sind sie keine eigenen Füße: am Bild gemessen.
         if self == .stuhl {
@@ -326,6 +381,29 @@ enum Beispielstueck: String, CaseIterable {
 /// Gleichmäßige Skala ab 0 mit runden Teilen.
 struct Preisskala: Equatable {
     let ende: Double
+    /// Währung der Skala; Beträge in anderer Währung bekommen keinen Preisteil. Leer = nicht geprüft.
+    var currency = ""
+
+    /// Eine Skala für alle gezeigten Stücke, damit ihre Bretter vergleichbar sind; `nil`, wenn keines einen Betrag hat.
+    static func gemeinsam(_ werte: [Stueckwert]) -> Preisskala? {
+        let betraege = werte.compactMap { $0.spanne?.normalized }.filter { $0.high > 0 }
+        guard let currency = betraege.first?.currency else { return nil }
+        let top = betraege.filter { $0.currency == currency }.map(\.high).max() ?? 0
+        return Preisskala(ende: Valuation.niceMax(top), currency: currency)
+    }
+
+    /// Skala für ein einzelnes Stück, mit etwas Platz über dem größten Preis.
+    static func einzeln(_ wert: PriceEstimate) -> Preisskala {
+        let value = wert.normalized
+        return Preisskala(ende: Valuation.niceMax(value.high * 1.25), currency: value.currency)
+    }
+
+    /// Der farbige Teil des Bretts für eine Spanne.
+    func teil(_ wert: PriceEstimate, art: Preisteil.Art = .glas) -> Preisteil? {
+        let value = wert.normalized
+        guard value.high > 0, currency.isEmpty || value.currency == currency else { return nil }
+        return Preisteil(von: ort(value.low), bis: ort(value.high), art: art)
+    }
 
     /// Zahl der gleich großen Teile, damit an jedem Strich eine runde Zahl steht.
     var teile: Int {
@@ -344,63 +422,46 @@ struct Preisskala: Equatable {
         return CGFloat(min(max(value / ende, 0), 1))
     }
 
-    /// Am Stand: Schmaler als das passt kein Stück neben das Schild, dann steht es frei darüber.
-    static let schmal: CGFloat = 96
-    /// Mindestbreite eines Bretts, damit es sichtbar bleibt.
+    /// Mindestbreite des Preisteils, damit er sichtbar bleibt.
     static let kleinste: CGFloat = 16
-
-    /// Linke Kante und Breite des Bretts in Punkten; bleibt immer in der Fläche.
-    func brett(_ value: PriceEstimate, breite: CGFloat) -> (x: CGFloat, w: CGFloat) {
-        let value = value.normalized
-        let w = min(max((ort(value.high) - ort(value.low)) * breite, Self.kleinste), breite)
-        return (min(ort(value.low) * breite, breite - w), w)
-    }
 }
 
-/// Achse unter den Brettern: feine Linie, Striche nur an der Achse, Zahlen darunter.
+/// Beträge unter der Vorderkante eines Bretts, das die Skala ist.
 struct SkalaAchse: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let skala: Preisskala
-    let currency: String
-    /// Achse neben einer Spalte: Für lange Zwischenzahlen ist dort kein Platz.
+    /// Kurzes Brett in der Sammlung: nur Anfang, Mitte und Ende.
     var schmal = false
 
+    private var currency: String { skala.currency.isEmpty ? "EUR" : skala.currency }
+
+    /// Zwischenzahlen nur, wenn alle nebeneinander passen.
+    private var innen: [Int] {
+        if typeSize.isAccessibilitySize || skala.ende >= (schmal ? 10_000 : 100_000) { return [] }
+        if schmal { return skala.teile == 4 ? [2] : [] }
+        return Array(1..<skala.teile)
+    }
+
     var body: some View {
-        VStack(spacing: 4) {
+        // Erste und letzte Zahl sitzen bündig an den Enden.
+        ZStack {
+            HStack {
+                Text(Money.format(0, currency: currency))
+                Spacer(minLength: 0)
+                Text(innen.isEmpty ? Money.format(skala.ende, currency: currency) : skala.ende.whole)
+            }
             GeometryReader { geo in
-                ZStack(alignment: .bottomLeading) {
-                    Rectangle().fill(Inv.schiene).frame(height: 1)
-                    ForEach(0...skala.teile, id: \.self) { index in
-                        Rectangle().fill(Inv.schiene).frame(width: 1.5, height: 7)
-                            .offset(x: CGFloat(index) / CGFloat(skala.teile) * (geo.size.width - 1.5))
-                    }
-                }
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            .frame(height: 7)
-            HStack(spacing: 0) {
-                // Zwischenzahlen nur, wenn alle nebeneinander passen. Erste und letzte Zahl sitzen bündig an den Enden.
-                let inner = typeSize.isAccessibilitySize || skala.ende >= (schmal ? 10_000 : 100_000) ? [] : Array(1..<skala.teile)
-                ZStack {
-                    HStack {
-                        Text(Money.format(0, currency: currency))
-                        Spacer(minLength: 0)
-                        Text(inner.isEmpty ? Money.format(skala.ende, currency: currency) : skala.ende.whole)
-                    }
-                    GeometryReader { geo in
-                        ForEach(inner, id: \.self) { index in
-                            let value = skala.ende * Double(index) / Double(skala.teile)
-                            Text(value.rounded() == value ? value.whole : value.oneDecimal)
-                                .fixedSize()
-                                .position(x: CGFloat(index) / CGFloat(skala.teile) * geo.size.width, y: geo.size.height / 2)
-                        }
-                    }
+                ForEach(innen, id: \.self) { index in
+                    let value = skala.ende * Double(index) / Double(skala.teile)
+                    Text(value.rounded() == value ? value.whole : value.oneDecimal)
+                        .fixedSize()
+                        .position(x: CGFloat(index) / CGFloat(skala.teile) * geo.size.width, y: geo.size.height / 2)
                 }
             }
-            .font(InvFont.text(13, relativeTo: .footnote)).monospacedDigit()
-            .foregroundStyle(Inv.blue)
-            .lineLimit(1)
         }
+        .font(InvFont.text(13, relativeTo: .footnote)).monospacedDigit()
+        .foregroundStyle(Inv.blue)
+        .lineLimit(1)
         .accessibilityHidden(true)
     }
 }
@@ -412,110 +473,78 @@ struct Brettstufe: Identifiable, Equatable {
     let wert: PriceEstimate
 }
 
-/// Vergleich auf einer Skala, von schlecht nach gut: links in fester Spalte Name und Preis, rechts die Bretter.
-/// Das Stück steht immer auf dem gewählten Brett; Antippen stellt es um und zeigt den Preis groß.
+/// Vergleich auf einem einzigen Brett: Das Stück bleibt stehen und gleich groß, beim Umschalten wandert nur der blaue Preisteil.
+/// Darunter die Auswahl von schlecht nach gut mit Name und Spanne.
 struct Brettvergleich: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let foto: StueckFoto
-    /// In der Reihenfolge, in der sie untereinander stehen.
+    /// In der Reihenfolge, in der sie nebeneinander stehen.
     let stufen: [Brettstufe]
-    /// Stufe, die das Foto zeigt.
+    /// Stufe, die das Foto zeigt. Bei ihr steht das Stück.
     let eigene: String
     let skala: Preisskala
     @Binding var auswahl: String
     var unklar = false
     var waechst = false
 
-    @State private var breite: CGFloat = 0
-    @State private var umgestellt = false
-
-    /// Höhe des Stücks auf dem gewählten Brett. Schmale Bretter tragen ein kleineres Stück, die Zeile bleibt gleich hoch.
-    private static let hoehe: CGFloat = 164
-    private static let wortbreite: CGFloat = 124
-    private static let luecke: CGFloat = 8
-
     private var gross: Bool { typeSize.isAccessibilitySize }
-    /// Ohne Vergleich steht der Name schon über dem Brett.
-    private var mitSpalte: Bool { stufen.count > 1 && !gross }
-    /// Breite der gemeinsamen Skala rechts der Spalte.
-    private var feld: CGFloat { max(breite - (mitSpalte ? Self.wortbreite + Self.luecke : 0), 1) }
-    private var currency: String { stufen.first?.wert.normalized.currency ?? "EUR" }
 
-    var body: some View {
-        VStack(alignment: .trailing, spacing: 0) {
-            Color.clear.frame(height: 0)
-                .background { GeometryReader { geo in Color.clear.onAppear { breite = geo.size.width }.onChange(of: geo.size.width) { _, new in breite = new } } }
-            if breite > 0 {
-                VStack(spacing: 14) {
-                    ForEach(stufen) { stufe in zeile(stufe) }
-                }
-                SkalaAchse(skala: skala, currency: currency, schmal: mitSpalte)
-                    .frame(width: feld)
-                    .padding(.top, 14)
-            }
-        }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: auswahl)
+    private func teil(_ id: String) -> Preisteil? {
+        stufen.first { $0.id == id }.flatMap { skala.teil($0.wert, art: unklar ? .blass : .glas) }
     }
 
-    private func zeile(_ stufe: Brettstufe) -> some View {
-        Button { waehle(stufe.id) } label: {
-            Group {
-                if mitSpalte {
-                    HStack(alignment: .bottom, spacing: Self.luecke) {
-                        aufschrift(stufe).frame(width: Self.wortbreite, alignment: .leading)
-                        brett(stufe)
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if stufen.count > 1 { aufschrift(stufe) }
-                        brett(stufe)
-                    }
-                }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StueckAufBrett(foto: foto, teil: teil(auswahl), stelle: teil(eigene)?.mitte, hoehe: 214, tiefe: 28, kante: 11, waechst: waechst)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: auswahl)
+            SkalaAchse(skala: skala).padding(.top, 8)
+            if stufen.count > 1 { wahl.padding(.top, 14) }
+        }
+    }
+
+    @ViewBuilder
+    private var wahl: some View {
+        if gross {
+            VStack(spacing: 0) { ForEach(stufen) { knopf($0) } }
+        } else {
+            HStack(alignment: .top, spacing: 10) { ForEach(stufen) { knopf($0) } }
+        }
+    }
+
+    private func knopf(_ stufe: Brettstufe) -> some View {
+        let gewaehlt = stufe.id == auswahl
+        return Button { waehle(stufe.id) } label: {
+            HStack(alignment: .top, spacing: 14) {
+                if gross { Haken(an: gewaehlt).padding(.top, 6) }
+                aufschrift(stufe, gewaehlt)
             }
-            .frame(width: breite, alignment: .leading)
-            .frame(minHeight: 44, alignment: .bottom)
+            .padding(.vertical, gross ? 10 : 8)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .overlay(alignment: .top) {
+                Rectangle().fill(gewaehlt && !gross ? Inv.ink : Inv.line).frame(height: gewaehlt && !gross ? 3 : 1)
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(vorlesen(stufe))
-        .accessibilityAddTraits(auswahl == stufe.id ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(gewaehlt ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { waehle(stufe.id) }
     }
 
-    /// Brett an seinem Ort auf der Skala; auf dem gewählten steht das Stück.
-    @ViewBuilder
-    private func brett(_ stufe: Brettstufe) -> some View {
-        let ort = skala.brett(stufe.wert, breite: feld)
-        Group {
-            if stufe.id == auswahl {
-                let mitte = ort.x + ort.w / 2
-                StueckAufBrett(foto: foto, art: unklar ? .blass : .glas, hoehe: Self.hoehe,
-                               breite: max(2 * min(mitte, feld - mitte) + 24, 64),
-                               tiefe: min(28, max(14, ort.w / 2)), kante: 10, tragend: ort.w, waechst: waechst && !umgestellt)
-            } else {
-                Preisbrett(art: .blass, tiefe: 12, kante: 8)
-            }
-        }
-        .frame(width: ort.w)
-        .offset(x: ort.x)
-        .frame(width: feld, alignment: .leading)
-    }
-
-    private func aufschrift(_ stufe: Brettstufe) -> some View {
-        let gewaehlt = stufe.id == auswahl
-        return VStack(alignment: .leading, spacing: 1) {
-            Text(stufe.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(gewaehlt ? Inv.ink : Inv.stamp)
+    private func aufschrift(_ stufe: Brettstufe, _ gewaehlt: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(stufe.titel).font(InvFont.text(15, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
                 .lineLimit(2)
             Text(Money.span(stufe.wert)).font(InvFont.text(15, relativeTo: .subheadline)).monospacedDigit()
-                .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
                 .lineLimit(1)
             if stufe.id == eigene {
                 Text(T("vitrine.photo")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .lineLimit(gross ? 2 : 1)
             }
         }
+        .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
         .minimumScaleFactor(0.7)
         .multilineTextAlignment(.leading)
     }
@@ -527,85 +556,65 @@ struct Brettvergleich: View {
     private func waehle(_ id: String) {
         guard id != auswahl else { return }
         Haptics.tick()
-        umgestellt = true
         auswahl = id
     }
 }
 
-/// Preis am Stand gegen den geschätzten Wert: schwarzes Schild auf einer Stange, daneben das Stück auf seinem Brett.
+/// Preis am Stand gegen den geschätzten Wert: Das schwarze Schild steht am verlangten Preis auf dem Brett, das Stück daneben.
 struct Standvergleich: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let foto: StueckFoto
     let wert: PriceEstimate
     let verlangt: Double
     var unklar = false
-    @State private var breite: CGFloat = 0
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let hoehe: CGFloat = 204
+    private static let stueckbreite: CGFloat = 130
+    private static let tiefe: CGFloat = 28
+    private static let kante: CGFloat = 11
+    private static let stange: CGFloat = 112
+
     private var value: PriceEstimate { wert.normalized }
-    private var skala: Preisskala { Preisskala(ende: Valuation.niceMax(max(value.high, verlangt * 1.1))) }
+    private var skala: Preisskala { Preisskala(ende: Valuation.niceMax(max(value.high, verlangt * 1.1)), currency: value.currency) }
     private var schildbreite: CGFloat { typeSize.isAccessibilitySize ? 132 : 96 }
 
+    /// Mitte des Stücks in Punkten: auf seinem Preis; stünde das Schild davor, rückt es auf die freiere Seite.
+    static func stelle(mitte: CGFloat, schild: CGFloat, schildbreite: CGFloat, breite: CGFloat) -> CGFloat {
+        let halb = stueckbreite / 2
+        let rand = { (x: CGFloat) in min(max(x, halb), max(breite - halb, halb)) }
+        let schildmitte = min(max(schild, schildbreite / 2), max(breite - schildbreite / 2, schildbreite / 2))
+        let abstand = halb + schildbreite / 2 + 6
+        let ort = rand(mitte)
+        guard abs(ort - schildmitte) < abstand else { return ort }
+        return rand(schildmitte < breite / 2 ? schildmitte + abstand : schildmitte - abstand)
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            Color.clear.frame(height: 0)
-                .background { GeometryReader { geo in Color.clear.onAppear { breite = geo.size.width }.onChange(of: geo.size.width) { _, new in breite = new } } }
-            if breite > 0 {
-                let ort = skala.brett(value, breite: breite)
-                // Zu schmal oder stünde das Schild vor dem Stück: Es steht frei darüber.
-                let schmal = ort.w < Preisskala.schmal
-                    || abs(skala.ort(verlangt) * breite - ort.x - ort.w / 2) < (min(ort.w * 0.92, 140) + schildbreite) / 2
-                if schmal { StueckAufBrett(foto: foto, art: nil, hoehe: 130, breite: 180, tiefe: 0, kante: 0).padding(.bottom, 10) }
+        VStack(spacing: 8) {
+            GeometryReader { geo in
+                let breite = geo.size.width
+                let teil = skala.teil(value, art: unklar ? .blass : .glas)
+                let x = skala.ort(verlangt) * breite
+                let ort = Self.stelle(mitte: (teil?.mitte ?? 0.5) * breite, schild: x, schildbreite: schildbreite, breite: breite)
                 ZStack(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if schmal {
-                            Preisbrett(art: unklar ? .blass : .glas, tiefe: 14, kante: 9).frame(width: ort.w).offset(x: ort.x)
-                        } else {
-                            StueckAufBrett(foto: foto, art: unklar ? .blass : .glas, hoehe: Self.hoehe, breite: ort.w * 0.92, tiefe: 36, kante: 11)
-                                .frame(width: ort.w).offset(x: ort.x)
-                        }
-                        enden(ort)
-                    }
-                    .padding(.bottom, 14)
-                    schild(stange: schmal ? 92 : 120)
+                    StueckAufBrett(foto: foto, teil: teil, stelle: ort / max(breite, 1), hoehe: 214, breite: Self.stueckbreite,
+                                   tiefe: Self.tiefe, kante: Self.kante)
+                    schild(x, breite)
                 }
-                .frame(width: breite, alignment: .bottomLeading)
-                .frame(minHeight: schmal ? 172 : nil, alignment: .bottomLeading)
-                SkalaAchse(skala: skala, currency: value.currency)
             }
+            .frame(height: StueckAufBrett.hoehe(214, tiefe: Self.tiefe, kante: Self.kante))
+            SkalaAchse(skala: skala)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("inv.ruler.a11y.asking", Money.span(value), Money.format(verlangt, currency: value.currency)))
     }
 
-    /// Kleinster und größter Preis unter dem Brett; ist es zu schmal, steht die Spanne als ein Text darunter.
-    @ViewBuilder
-    private func enden(_ ort: (x: CGFloat, w: CGFloat)) -> some View {
-        if ort.w >= 130, !typeSize.isAccessibilitySize {
-            HStack {
-                Text(Money.format(value.low, currency: value.currency))
-                Spacer(minLength: 4)
-                Text(Money.format(value.high, currency: value.currency))
-            }
-            .font(InvFont.wert(20, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(1).minimumScaleFactor(0.6)
-            .frame(width: ort.w).offset(x: ort.x)
-        } else {
-            let rechts = ort.x + ort.w / 2 > breite / 2
-            Text(Money.span(value)).font(InvFont.wert(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: rechts ? ort.x + ort.w : breite - ort.x, alignment: rechts ? .trailing : .leading)
-                .offset(x: rechts ? 0 : ort.x)
-        }
-    }
-
     /// Die Stange steht genau am verlangten Preis, das Schild rückt höchstens bis zum Rand.
-    private func schild(stange: CGFloat) -> some View {
-        let x = skala.ort(verlangt) * breite
-        let links = min(max(x - schildbreite / 2, 0), breite - schildbreite)
+    private func schild(_ x: CGFloat, _ breite: CGFloat) -> some View {
+        let links = min(max(x - schildbreite / 2, 0), max(breite - schildbreite, 0))
         return ZStack(alignment: .bottomLeading) {
-            Capsule().fill(Inv.ink).frame(width: 3, height: stange + 8)
+            Capsule().fill(Inv.ink).frame(width: 3, height: Self.stange + 8)
                 .overlay { Capsule().stroke(Inv.paper, lineWidth: 1.5).padding(-1.5) }
-                .offset(x: min(max(x - 1.5, 0), breite - 3), y: 6)
+                .offset(x: min(max(x - 1.5, 0), breite - 3))
             VStack(spacing: 4) {
                 Text(T("flea.sign")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -617,8 +626,36 @@ struct Standvergleich: View {
                     .background(Inv.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .frame(width: schildbreite)
-            .offset(x: links, y: -stange)
+            .offset(x: links, y: -Self.stange)
         }
         .frame(width: breite, alignment: .bottomLeading)
+        // Unten steht die Stange auf dem Brett, nicht an dessen Kante.
+        .padding(.bottom, Self.kante + Self.tiefe * 0.4)
+    }
+}
+
+/// Ein Beispielstück mit Brett, Skala und Preis (Begrüßung, leerer Start, Profil). Immer mit dem Wort „Beispiel“.
+struct Beispielbrett: View {
+    let stueck: Beispielstueck
+    let hoehe: CGFloat
+    var tiefe: CGFloat = 30
+    var kante: CGFloat = 11
+
+    var body: some View {
+        let skala = Preisskala.einzeln(stueck.spanne)
+        VStack(alignment: .leading, spacing: 0) {
+            StueckAufBrett(foto: StueckFoto(beispiel: stueck), teil: skala.teil(stueck.spanne), hoehe: hoehe, tiefe: tiefe, kante: kante)
+            SkalaAchse(skala: skala).padding(.top, 8)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(Money.span(stueck.spanne)).font(InvFont.wert(40)).foregroundStyle(Inv.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(T("sample.word")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("sample.word") + ": " + Schaustueck.beispiel(stueck).vorlesen)
     }
 }

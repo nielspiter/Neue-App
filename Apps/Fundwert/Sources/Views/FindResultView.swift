@@ -123,7 +123,7 @@ struct FindResultView: View {
     private var notRecognised: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 260)
+                StueckAufBrett(foto: StueckFoto(image: image), hoehe: 260)
                 Text(T("result.none.title")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                     .accessibilityAddTraits(.isHeader).padding(.top, 8)
                 Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(InvFont.text(17)).foregroundStyle(Inv.blue)
@@ -173,7 +173,7 @@ struct FindResultView: View {
     /// Nicht sicher bestimmt: keine Zahl und kein Brett, erst ein weiteres Foto. Bei „Marke“ steht hier die erkannte Marke.
     private var openBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 240).padding(.bottom, 8)
+            StueckAufBrett(foto: StueckFoto(image: image), hoehe: 240).padding(.bottom, 8)
             if let mark = analysis.marks.first, analysis.isMarkOnly || markLookup {
                 Text(mark.name).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 Text(mark.meaning).font(InvFont.text(17)).foregroundStyle(Inv.ink)
@@ -198,7 +198,7 @@ struct FindResultView: View {
             FleaVerdict(analysis: analysis, asking: askingPrice, call: priceCall).padding(.top, 6)
             Group {
                 if undetermined {
-                    StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 200)
+                    StueckAufBrett(foto: StueckFoto(image: image), hoehe: 200)
                 } else {
                     Standvergleich(foto: StueckFoto(image: image), wert: analysis.value, verlangt: askingPrice, unklar: Valuation.isValueUnclear(analysis))
                 }
@@ -361,9 +361,10 @@ struct Wertblock<Knopf: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
             Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
-                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis)), auswahl: $stage, unklar: unklar, waechst: waechst)
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis), currency: analysis.value.normalized.currency), auswahl: $stage, unklar: unklar, waechst: waechst)
                 .padding(.top, 20)
-            if stage == "damaged", !schaeden.isEmpty {
+            // Gehört zum Foto, nicht zum gewählten Zustand: steht deshalb immer da.
+            if !schaeden.isEmpty {
                 StatusPunkt(text: T("vitrine.spot", schaeden), color: Inv.warn).padding(.top, 12)
             }
         }
@@ -385,8 +386,8 @@ extension Wertblock where Knopf == EmptyView {
     }
 }
 
-/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag auf schwarzem Sockel (Gutachten, selbst nachgesehen,
-/// verkauft); ohne Betrag steht das Stück frei und der Grund an der Stelle der Zahl.
+/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag als schwarzer Teil des Bretts (Gutachten, selbst
+/// nachgesehen, verkauft); ohne Betrag bleibt das Brett weiß und der Grund steht an der Stelle der Zahl.
 struct Festwert: View {
     let titel: String
     let wert: Stueckwert
@@ -406,7 +407,9 @@ struct Festwert: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4)
-            StueckAufBrett(foto: foto, art: wert.art, hoehe: 200, tiefe: 40, kante: 13).padding(.top, 20)
+            let skala = wert.spanne.map { Preisskala.einzeln($0) }
+            StueckAufBrett(foto: foto, teil: skala.flatMap { wert.teil($0) }, hoehe: 200, tiefe: 28, kante: 11).padding(.top, 20)
+            if let skala { SkalaAchse(skala: skala).padding(.top, 8) }
         }
     }
 }

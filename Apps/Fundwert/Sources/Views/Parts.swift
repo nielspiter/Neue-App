@@ -1,14 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Kleines Bild in Listen: das Stück auf einem kurzen Brett.
-struct Kleinbrett: View {
+/// Kleines Bild in Listen: nur das Stück. Ein Brett gibt es nur, wo es einen Preis zeigt.
+struct Kleinbild: View {
     let foto: StueckFoto
-    var art: Preisbrett.Art? = .glas
-    var breite: CGFloat = 84
+    var breite: CGFloat = 76
 
     var body: some View {
-        StueckAufBrett(foto: foto, art: art, hoehe: breite * 0.72, breite: breite * 0.84, tiefe: breite * 0.24, kante: max(4, breite * 0.055))
+        StueckAufBrett(foto: foto, brett: false, hoehe: breite * 0.95, breite: breite)
             .frame(width: breite)
             .accessibilityHidden(true)
     }
@@ -111,11 +110,10 @@ extension Valuation {
     }
 }
 
-/// Aufbau der Listenzeilen: Stück auf kurzem Brett, Text, rechts der Wert; bei sehr großer Schrift alles untereinander. Ohne Karte, mit feiner Linie.
+/// Aufbau der Listenzeilen: Stück, Text, rechts der Wert; bei sehr großer Schrift alles untereinander. Ohne Karte, mit feiner Linie.
 struct StueckZeile<Mitte: View, Ende: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let foto: StueckFoto
-    var art: Preisbrett.Art? = .glas
     @ViewBuilder let mitte: () -> Mitte
     /// Bekommt die Ausrichtung: rechts in der normalen Zeile, links in der gestapelten.
     @ViewBuilder let ende: (HorizontalAlignment) -> Ende
@@ -124,14 +122,14 @@ struct StueckZeile<Mitte: View, Ende: View>: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    Kleinbrett(foto: foto, art: art, breite: 132)
+                    Kleinbild(foto: foto, breite: 132)
                     VStack(alignment: .leading, spacing: 4) { mitte() }
                     VStack(alignment: .leading, spacing: 3) { ende(.leading) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: 14) {
-                    Kleinbrett(foto: foto, art: art)
+                    Kleinbild(foto: foto)
                     VStack(alignment: .leading, spacing: 4) { mitte() }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 3) { ende(.trailing) }.layoutPriority(1)

@@ -46,7 +46,7 @@ struct PieceDetailView: View {
                 Menu {
                     Button(role: .destructive) { confirmDelete = true } label: { Label(T("mw.detail.delete"), systemImage: "trash") }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    MehrZeichen()
                 }
                 .accessibilityLabel(T("detail.more"))
             }

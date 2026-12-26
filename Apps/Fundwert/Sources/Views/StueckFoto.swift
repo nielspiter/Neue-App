@@ -45,12 +45,10 @@ enum Freisteller {
     @MainActor
     static func cut(_ image: UIImage) async -> FreiesFoto? {
         #if DEBUG
-        // Nur Bildschirmfotos: Der Simulator kann nicht freistellen. Für die drei Beispielfotos liegt das Ergebnis bei
-        // (Vase quadratisch, Stuhl hochkant, Uhr quer).
+        // Nur Bildschirmfotos: Der Simulator kann nicht freistellen. Für die Beispielfotos liegt das Ergebnis bei;
+        // jedes hat ein anderes Seitenverhältnis und ist daran zu erkennen.
         if UserDefaults.standard.bool(forKey: "seedDemo") {
-            let ratio = image.size.width / max(image.size.height, 1)
-            let sample: Beispielstueck = ratio > 1.2 ? .uhr : ratio < 0.8 ? .stuhl : .vase
-            return sample.frei
+            return Beispielstueck.zu(verhaeltnis: image.size.width / max(image.size.height, 1)).frei
         }
         #endif
         return await Werkbank.shared.cut(image)
@@ -264,22 +262,28 @@ struct StueckFoto {
     }
 }
 
-/// Stück auf seinem Brett. Das Brett ist so breit wie die Fläche, der Sockel etwas schmaler.
-/// `art == nil`: kein Brett (Wert offen), das Stück steht frei.
+/// Stück auf dem weißen Brett. Es steht auf seinem Preisteil und ragt nie über das Brett hinaus.
 struct StueckAufBrett: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     let foto: StueckFoto
-    var art: Preisbrett.Art? = .glas
+    /// Farbiger Preisteil; `nil` = noch kein Wert, das Brett bleibt weiß.
+    var teil: Preisteil?
+    /// Mitte des Stücks als Anteil der Brettlänge; ohne Angabe auf dem Preisteil, sonst in der Mitte.
+    var stelle: CGFloat?
+    /// `false` = nur das Stück (kleine Bilder in Listen, mehrere Stücke auf einem Brett).
+    var brett = true
     /// Höchste Höhe und Breite des Stücks.
     var hoehe: CGFloat
     var breite: CGFloat = 330
-    var tiefe: CGFloat = 44
-    var kante: CGFloat = 13
-    /// Breite des Bretts, auf der alle Füße Platz haben müssen; ohne Angabe ist es immer breit genug.
-    var tragend: CGFloat?
-    /// Brett wächst von der Mitte, danach setzt sich das Stück darauf (nur beim frischen Ergebnis).
+    var tiefe: CGFloat = 26
+    var kante: CGFloat = 10
+    /// Größe im Vergleich mit den anderen gezeigten Stücken (`Schaustueck.mass`).
+    var mass: CGFloat = 1
+    /// Das Stück setzt sich aufs Brett, dann wächst der Preisteil von seiner Mitte aus (nur beim frischen Ergebnis).
     var waechst = false
+    /// Stellen im ganzen Foto, die mit 1, 2, 3 beziffert am Stück stehen.
+    var punkte: [DamageSpot] = []
 
     @State private var geladen: FreiesFoto?
     @State private var geladenKey: String?
@@ -288,21 +292,29 @@ struct StueckAufBrett: View {
 
     private var bild: FreiesFoto? { (geladenKey == foto.key ? geladen : nil) ?? foto.sofort }
 
+    /// Höhe der ganzen Ansicht. Rechts unten bleibt Platz für die Vorderkante.
+    static func hoehe(_ stueck: CGFloat, tiefe: CGFloat, kante: CGFloat) -> CGFloat { stueck + kante + tiefe * 0.4 }
+
     var body: some View {
         let ruhig = !waechst || reduceMotion
-        ZStack(alignment: .bottom) {
-            if let art {
-                Preisbrett(art: art, tiefe: brettTiefe, kante: kante)
-                    .frame(maxWidth: art == .sockel ? 190 : .infinity)
-                    .scaleEffect(x: ruhig || brettDa ? 1 : 0.04)
+        GeometryReader { geo in
+            let size = groesse(geo.size.width)
+            let mitte = (stelle ?? teil?.mitte ?? 0.5) * geo.size.width
+            let halb = min(size.width / 2 + (brett ? 6 : 0), geo.size.width / 2)
+            ZStack(alignment: .bottomLeading) {
+                if brett {
+                    if scheme == .dark { licht(size.height) }
+                    Preisbrett(teil: gezeigt(ruhig), tiefe: brettTiefe(size), kante: kante)
+                }
+                stueck(size)
+                    .padding(.bottom, brett ? kante + abstand(size) : 0)
+                    .offset(x: min(max(mitte, halb), geo.size.width - halb) - size.width / 2, y: ruhig || stueckDa ? 0 : -12)
+                    .opacity(ruhig || stueckDa ? 1 : 0)
             }
-            stueck
-                .padding(.bottom, art == nil ? 6 : kante + abstand)
-                .opacity(ruhig || stueckDa ? 1 : 0)
-                .offset(y: ruhig || stueckDa ? 0 : -12)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottomLeading)
         }
-        .frame(maxWidth: .infinity, alignment: .bottom)
-        .frame(height: hoehe + (art == nil ? 6 : kante + tiefe * 0.36), alignment: .bottom)
+        .frame(maxWidth: .infinity)
+        .frame(height: brett ? Self.hoehe(hoehe, tiefe: tiefe, kante: kante) : hoehe)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("vitrine.photo.a11y"))
         .task(id: foto.key) {
@@ -313,52 +325,57 @@ struct StueckAufBrett: View {
         }
         .onAppear {
             guard !ruhig else { return }
-            withAnimation(.easeOut(duration: 0.5)) { brettDa = true }
-            withAnimation(.easeOut(duration: 0.3).delay(0.45)) { stueckDa = true }
+            withAnimation(.easeOut(duration: 0.3)) { stueckDa = true }
+            withAnimation(.easeOut(duration: 0.5).delay(0.25)) { brettDa = true }
         }
+    }
+
+    /// Vor dem Wachsen ist der Preisteil auf seine Mitte zusammengezogen.
+    private func gezeigt(_ ruhig: Bool) -> Preisteil? {
+        guard let teil, !ruhig, !brettDa else { return teil }
+        return Preisteil(von: teil.mitte, bis: teil.mitte, art: teil.art)
     }
 
     // MARK: Maße
 
-    /// Größe des Stücks: passt in Höhe und Breite, und seine Füße passen auf das Brett.
-    private var groesse: CGSize {
-        guard let bild, bild.image.size.width > 0, bild.image.size.height > 0 else { return CGSize(width: min(breite, hoehe * 0.7), height: hoehe) }
+    /// Größe des Stücks: passt in Höhe und Breite, und weit auseinander stehende Füße passen auf das Brett.
+    /// Hängt nie vom Preis ab.
+    private func groesse(_ platz: CGFloat) -> CGSize {
+        let hoch = hoehe * mass
+        let breit = min(breite * mass, max(platz - 12, 1))
+        guard let bild, bild.image.size.width > 0, bild.image.size.height > 0 else { return CGSize(width: min(breit, hoch * 0.7), height: hoch) }
         let size = bild.image.size
-        var scale = min(hoehe / size.height, breite / size.width)
-        if art != nil, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
-        // Nie kleiner als 64 Punkte hoch, sonst ist das Stück nicht mehr zu erkennen.
-        if let tragend { scale = min(scale, max(tragend * 0.9 / (bild.standbreite * size.width), 64 / size.height)) }
+        var scale = min(hoch / size.height, breit / size.width)
+        if brett, bild.spreizung > 0.01 { scale = min(scale, Self.tiefste(tiefe) * 0.86 / bild.spreizung / size.height) }
         return CGSize(width: size.width * scale, height: size.height * scale)
     }
 
     /// So tief darf ein Brett für weit auseinander stehende Füße höchstens werden.
     private static func tiefste(_ tiefe: CGFloat) -> CGFloat { tiefe * 2.1 }
 
-    private var brettTiefe: CGFloat {
+    private func brettTiefe(_ size: CGSize) -> CGFloat {
         guard let bild else { return tiefe }
-        return min(max(tiefe, bild.spreizung * groesse.height / 0.86), Self.tiefste(tiefe))
+        return min(max(tiefe, bild.spreizung * size.height / 0.86), Self.tiefste(tiefe))
     }
 
     /// Abstand des vordersten Fußes von der Vorderkante, so dass auch der hinterste noch auf dem Brett steht.
-    private var abstand: CGFloat {
-        let spread = (bild?.spreizung ?? 0) * groesse.height
-        return min(brettTiefe * 0.36, max(brettTiefe * 0.1, brettTiefe * 0.96 - spread))
+    private func abstand(_ size: CGSize) -> CGFloat {
+        let tief = brettTiefe(size)
+        return min(tiefe * 0.4, max(tief * 0.1, tief * 0.96 - (bild?.spreizung ?? 0) * size.height))
     }
 
     // MARK: Stück
 
     @ViewBuilder
-    private var stueck: some View {
-        let size = groesse
+    private func stueck(_ size: CGSize) -> some View {
         if let bild {
-            let dunkel = scheme == .dark && bild.frei
             Image(uiImage: bild.image).resizable()
                 .clipShape(RoundedRectangle(cornerRadius: bild.frei ? 0 : 12, style: .continuous))
                 // Heller Saum, damit schwarzes Holz auf Schwarz seinen Umriss behält.
-                .shadow(color: dunkel && bild.dunkel ? Color(hex: 0xC8DEFA).opacity(0.9) : .clear, radius: 0.7)
+                .shadow(color: scheme == .dark && bild.frei && bild.dunkel ? Color(hex: 0xC8DEFA).opacity(0.9) : .clear, radius: 0.7)
                 .frame(width: size.width, height: size.height)
-                .background { if dunkel { licht(size, stark: bild.dunkel) } }
                 .background { schatten(bild, size) }
+                .overlay { ziffern(bild, size) }
         } else if foto.fehlt {
             RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Inv.card)
                 .overlay { Image(systemName: foto.symbol).font(.system(size: min(size.height * 0.34, 40))).foregroundStyle(Inv.blue) }
@@ -368,12 +385,24 @@ struct StueckAufBrett: View {
         }
     }
 
+    private func ziffern(_ bild: FreiesFoto, _ size: CGSize) -> some View {
+        ZStack {
+            ForEach(punkte.indices, id: \.self) { index in
+                if let ort = Freisteller.place(punkte[index], in: bild.box) {
+                    Ziffer(zahl: index + 1)
+                        .overlay { Circle().stroke(Inv.paper, lineWidth: 2) }
+                        .position(x: ort.x * size.width, y: ort.y * size.height)
+                }
+            }
+        }
+    }
+
     /// Weicher Schatten unter jedem einzelnen Fuß.
     private func schatten(_ bild: FreiesFoto, _ size: CGSize) -> some View {
         ZStack {
             ForEach(bild.fuesse.indices, id: \.self) { index in
                 let fuss = bild.fuesse[index]
-                Ellipse().fill(Color(hex: 0x061C3A).opacity(scheme == .dark ? 0.7 : 0.5))
+                Ellipse().fill(Color(hex: 0x061C3A).opacity(scheme == .dark ? 0.7 : 0.45))
                     .frame(width: size.width * fuss.breite + size.height * 0.05, height: max(size.height * (fuss.breite < 0.12 ? 0.032 : 0.045), 3))
                     .blur(radius: max(1.2, size.height * 0.009))
                     .position(x: size.width * fuss.x + size.height * 0.012, y: size.height * fuss.y)
@@ -381,12 +410,28 @@ struct StueckAufBrett: View {
         }
     }
 
-    /// Im Dunkeln steht das Stück vor einem weichen Licht.
-    private func licht(_ size: CGSize, stark: Bool) -> some View {
-        let radius = size.height * 0.66
-        return RadialGradient(colors: [Color(hex: 0x7EA4CE).opacity(stark ? 0.7 : 0.3), Color(hex: 0x7EA4CE).opacity(0)],
-                              center: .center, startRadius: 0, endRadius: radius)
-            .frame(width: radius * 2, height: radius * 2)
+    /// Im Dunkeln fällt vom Brett aus über seine ganze Länge ein schwaches Licht auf die Wand; kein runder Fleck hinter dem Stück.
+    private func licht(_ stueckhoehe: CGFloat) -> some View {
+        LinearGradient(colors: [Color(hex: 0x7EA4CE).opacity(0), Color(hex: 0x7EA4CE).opacity(0.2)], startPoint: .top, endPoint: .bottom)
+            .frame(height: stueckhoehe * 0.95)
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.24),
+                                       .init(color: .black, location: 0.76), .init(color: .clear, location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .padding(.bottom, kante + tiefe)
             .allowsHitTesting(false)
+    }
+}
+
+/// Schwarze Ziffer im Kreis: dieselbe am Stück und an der Frage dazu.
+struct Ziffer: View {
+    let zahl: Int
+
+    var body: some View {
+        Text(verbatim: "\(zahl)").font(.system(size: 13, weight: .semibold)).foregroundStyle(Inv.paper)
+            .frame(width: 26, height: 26)
+            .background(Inv.ink, in: Circle())
+            .accessibilityHidden(true)
     }
 }

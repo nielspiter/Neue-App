@@ -246,19 +246,19 @@
 "badge.treasure" = "Tesouro";
 "badge.treasure.d" = "Um objeto com valor estimado acima de 500.";
 "profile.independent" = "O Estimaro é independente e não está ligado a casas de leilões, comerciantes ou plataformas. Todos os valores são estimativas, não avaliações periciais.";
-"sample.1" = "Vaso de cerâmica com relevo de folhas, vidrado cinza-azulado";
+"sample.1" = "Vaso de cerâmica com relevo de folhas";
 "sample.1.p" = "por volta de 1950 a 1970";
 "sample.2" = "Cadeira de bistrô com palhinha";
 "sample.2.p" = "por volta de 1920";
-"sample.3" = "Castiçais de prata Arte Nova, par";
-"sample.3.p" = "por volta de 1905";
+"sample.3" = "Candeeiro de secretária em metal, lacado a laranja";
+"sample.3.p" = "por volta de 1960";
 "sample.4" = "Relógio de bolso de prata, mostrador aberto, pequenos segundos";
 "sample.4.p" = "por volta de 1900 a 1920";
-"sample.5" = "Água-forte, vista do porto, assinada";
-"sample.5.p" = "por volta de 1920";
-"sample.6" = "Ursinho de peluche com botão na orelha";
-"sample.6.p" = "década de 1950";
-"sample.7" = "Vaso de vidro da Boémia";
+"sample.5" = "Carrinho vermelho de folha";
+"sample.5.p" = "década de 1950";
+"sample.6" = "Câmara de 35 mm, preta e prateada";
+"sample.6.p" = "década de 1960";
+"sample.7" = "Jarro de cerâmica pintado a azul";
 "sample.7.p" = "por volta de 1900";
 "certainty.high" = "bastante fiável";
 "certainty.medium" = "moderada";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Recomendado";
 "mw.decision.refresh" = "Renovar";
 "mw.decision.restore" = "Restaurar";
-"mw.decision.row.asIs" = "Sem custos";
 "mw.decision.row.cost" = "Custa cerca de %1$@ a %2$@";
 "mw.decision.row.hours" = "cerca de %@ h por ti";
 "mw.decision.sell" = "Vender";
@@ -979,7 +978,7 @@
 "short.sell" = "Como vender";
 "short.why.none" = "Na foto não se veem características claras.";
 "result.hint.short" = "Estimativa de IA por fotos, não uma avaliação";
-"vitrine.damaged" = "danificado";
+"vitrine.damaged" = "muito danificado";
 "vitrine.used" = "bom";
 "vitrine.very_good" = "muito bom";
 "vitrine.photo.a11y" = "Foto da peça";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Quanto vale o teu achado?";
 "welcome.text" = "Basta uma foto. O Estimaro calcula o preço mais baixo e o mais alto.";
 "start.title" = "Os teus últimos achados";
-"start.sub" = "À esquerda a estimativa mais baixa, à direita a mais alta";
 "start.capture" = "Fotografar";
 "start.flea" = "Verificar preço";
 "collection.finds" = "Achados";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Iniciar subscrição";
 "paywall.terms.link" = "Condições";
 "profile.shelf.title" = "Como ler uma prateleira";
-"profile.shelf.body" = "À esquerda está o preço mais baixo e à direita o mais alto que a IA considera possível. O preço real fica quase sempre no meio.";
+"profile.shelf.body" = "A prateleira branca começa em 0. A parte azul vai do preço mais baixo ao mais alto que a IA considera possível. O preço real fica quase sempre no meio.";
 "profile.free" = "Estimativas grátis";
 "profile.free.used" = "%1$d de %2$d usadas";
 "profile.premium" = "Ver Premium";
 "profile.badges.count" = "%1$d de %2$d";
 "profile.data" = "Guardar e apagar dados";
 "profile.help" = "Privacidade e ajuda";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Candeeiro de secretária";
+"sample.5.k" = "Carrinho de folha";
+"sample.6.k" = "Câmara de 35 mm";
+"sample.7.k" = "Jarro de cerâmica";
+"ask.at.repair" = "Reparar ou deixar assim?";
+"ask.at.value" = "Isto reduz o valor?";
+"ask.at.age" = "Diz alguma coisa sobre a idade?";
+"ask.at.hidden" = "A que devo prestar atenção aí?";

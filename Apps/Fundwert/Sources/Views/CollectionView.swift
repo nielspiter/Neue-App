@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Die Sammlung: jedes Stück auf seinem Brett, darunter wie auf einem Kassenzettel die Summe. Möbel haben ihren eigenen Bereich.
+/// Die Sammlung: alle Stücke auf Brettern mit derselben Preisskala, darunter wie auf einem Kassenzettel die Summe. Möbel haben ihren eigenen Bereich.
 struct CollectionView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
@@ -128,9 +128,10 @@ struct CollectionView: View {
     }
 
     private func stuecke(_ list: [Schaustueck]) -> some View {
-        LazyVStack(alignment: .leading, spacing: gross ? 28 : 10) {
+        let skala = self.skala
+        return LazyVStack(alignment: .leading, spacing: gross ? 28 : 14) {
             ForEach(list) { stueck in
-                Offen(stueck: stueck) { Regalzeile(stueck: stueck) }
+                Offen(stueck: stueck) { Regalzeile(stueck: stueck, skala: skala) }
             }
         }
     }
@@ -210,6 +211,11 @@ struct CollectionView: View {
         }
     }
 
+    /// Eine Skala für alles, was gerade zu sehen ist.
+    private var skala: Preisskala? {
+        Preisskala.gemeinsam(moebel ? pieces.map { Stueckwert.von($0) } : visibleFinds.map { Stueckwert.von($0) })
+    }
+
     /// Ergebnis der gezeigten Stücke: Spanne und wie viele darin stecken.
     private var ergebnis: (titel: String, wert: PriceEstimate)? {
         if moebel {
@@ -225,7 +231,11 @@ struct CollectionView: View {
     @ViewBuilder
     private var summe: some View {
         if let ergebnis {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                // Gehört zu den Brettern darüber und bleibt beim Rollen stehen.
+                if let skala {
+                    SkalaAchse(skala: skala, schmal: !gross).frame(maxWidth: gross ? .infinity : 170).padding(.bottom, 8)
+                }
                 Rectangle().fill(Inv.ink).frame(height: 2)
                 Regalreihe(ausrichtung: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -261,7 +271,7 @@ struct CollectionView: View {
 
     private var leereSammlung: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Preisbrett(tiefe: 46, kante: 14).padding(.top, 150).padding(.bottom, 24)
+            Preisbrett(tiefe: 30, kante: 11).padding(.top, 150).padding(.bottom, 24)
             Text(T("collection.empty.title")).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
                 .accessibilityAddTraits(.isHeader)
             Text(T("collection.empty.body")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
@@ -361,15 +371,19 @@ struct Regalreihe<Links: View, Rechts: View>: View {
     }
 }
 
-/// Ein Stück der Liste: links auf seinem Brett, rechts Name, Zeit und Spanne.
+/// Ein Stück der Liste: links auf dem Brett an seinem Preis, rechts Name, Zeit und Spanne.
 struct Regalzeile: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let stueck: Schaustueck
+    /// Skala der ganzen Liste.
+    let skala: Preisskala?
+
+    private var gross: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         Regalreihe {
-            StueckAufBrett(foto: stueck.foto, art: stueck.wert.art, hoehe: typeSize.isAccessibilitySize ? 160 : 104,
-                           breite: typeSize.isAccessibilitySize ? 300 : 146, tiefe: 36, kante: 9)
+            StueckAufBrett(foto: stueck.foto, teil: skala.flatMap { stueck.wert.teil($0) }, hoehe: gross ? 160 : 84, breite: gross ? 220 : 92,
+                           tiefe: gross ? 24 : 14, kante: gross ? 10 : 6, mass: stueck.mass)
         } rechts: {
             VStack(alignment: .leading, spacing: 1) {
                 Text(stueck.titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(3)

@@ -1,7 +1,7 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Vase en céramique à relief de feuilles, émail gris-bleu",
+    "title": "Vase en céramique à relief de feuilles",
     "category": "porcelain_ceramics",
     "material": "Céramique, émail mat gris-bleu",
     "maker": "",
@@ -52,9 +52,10 @@
     }
   ],
   "condition": {
-    "grade": "good",
+    "grade": "fair",
     "damages": [
-      "Petit éclat au bord supérieur"
+      "Petit éclat au bord supérieur",
+      "Fines rayures dans l'émail"
     ],
     "summary": "Bien conservé, à part un petit éclat au bord et de fines rayures."
   },
@@ -118,8 +119,13 @@
   "damage_spots": [
     {
       "label": "Petit éclat au bord supérieur",
-      "x": 0.572,
-      "y": 0.16
+      "x": 0.5745,
+      "y": 0.19
+    },
+    {
+      "label": "Fines rayures dans l'émail",
+      "x": 0.31,
+      "y": 0.68
     }
   ]
 }

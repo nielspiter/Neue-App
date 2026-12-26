@@ -204,7 +204,7 @@ enum ScreenshotSupport {
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "3"
+    private static let seedVersion = "4"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -263,6 +263,22 @@ enum ScreenshotSupport {
         try? context.save()
     }
 
+    /// Was in den Beispieldaten nur für die Vase gilt (Material, Schaden, Prüfliste, Gründe), nicht bei den anderen Stücken behaupten.
+    private static func ohneVase(_ analysis: inout AntiqueAnalysis) {
+        analysis.object.material = ""
+        analysis.condition = ObjectCondition(grade: "good", damages: [], summary: "")
+        analysis.checklist = []
+        analysis.authenticitySignals = []
+        analysis.careTips = []
+        analysis.searchQuery = analysis.object.title
+        analysis.appraisal.reason = ""
+        analysis.selling.note = ""
+        analysis.identification = nil
+        analysis.valueBasis = nil
+        analysis.dealerPrice = nil
+        analysis.periodReason = nil
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"), !defaults.bool(forKey: "shotEmpty"),
@@ -271,22 +287,24 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else { return }
         for (index, sample) in Sample.all.enumerated() {
+            let piece = sample.stueck
             var analysis = demo
-            analysis.object.title = sample.title
+            analysis.object.title = piece.name
             analysis.damageSpots = index == 0 ? demo.damageSpots : nil
             analysis.valueByCondition = index == 0 ? demo.valueByCondition : nil
-            analysis.object.category = sample.category
+            analysis.object.category = piece.art
             // Beispiele erben sonst die Meissen-Marke der Demo; ohne Beleg keine Marke und kein Hersteller.
             analysis.object.maker = ""
             analysis.object.style = ""
             analysis.marks = []
             analysis.alternatives = []
-            analysis.period = Period(label: sample.period, yearFrom: sample.from, yearTo: sample.to, confidence: "medium")
-            analysis.value = PriceEstimate(low: sample.low, typical: sample.typical, high: sample.high, currency: demo.value.currency)
-            let find = Find(analysis: analysis, photo: sample.photo.flatMap(demoPhoto), askingPrice: sample.asking)
+            if index > 0 { Self.ohneVase(&analysis) }
+            analysis.period = Period(label: piece.zeit, yearFrom: piece.jahre.von, yearTo: piece.jahre.bis, confidence: "medium")
+            analysis.value = piece.spanne
+            let find = Find(analysis: analysis, photo: demoPhoto("demo-\(piece.rawValue)"), askingPrice: sample.asking)
             find.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
             // Kurzer Name, wie ihn sich ein Besitzer gibt; die ganze Bestimmung steht im Stück.
-            find.title = sample.short
+            find.title = piece.titel
             find.paidPrice = sample.paid
             find.inCollection = sample.asking <= 0 || sample.paid > 0
             find.checked = Set(analysis.checklist.prefix(sample.checked).map(\.id))
@@ -306,28 +324,21 @@ enum ScreenshotSupport {
     }
 }
 
-/// Beispiel-Stücke für Bildschirmfotos.
+/// Beispiel-Stücke für Bildschirmfotos, das jüngste zuerst. Name, Zeit, Preis und Bild kommen aus `Beispielstueck`.
 private struct Sample {
-    var title: String
-    var short: String
-    var category: String
-    var period: String
-    var from: Int
-    var to: Int
-    var low: Double
-    var typical: Double
-    var high: Double
+    var stueck: Beispielstueck
     var asking: Double = 0
     var paid: Double = 0
     var checked: Int = 0
-    var decision: FindDecision? = nil
-    /// Beispielbild aus Resources/DemoPhotos (nur Demo und Bildschirmfotos), siehe LIZENZEN.md dort.
-    var photo: String? = nil
+    var decision: FindDecision?
 
-    /// Nur Stücke mit Beispielbild (keine Farbflächen in Bildschirmfotos).
+    /// Der Stuhl steht bei den Möbeln (`seedPieces`).
     static let all: [Sample] = [
-        Sample(title: T("sample.1"), short: T("sample.1.k"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1950, to: 1970, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), short: T("sample.2.k"), category: "furniture", period: T("sample.2.p"), from: 1900, to: 1930, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
-        Sample(title: T("sample.4"), short: T("sample.4.k"), category: "clock_watch", period: T("sample.4.p"), from: 1900, to: 1920, low: 60, typical: 90, high: 140, asking: 40, paid: 40, photo: "demo-uhr")
+        Sample(stueck: .vase, checked: 3),
+        Sample(stueck: .lampe),
+        Sample(stueck: .auto),
+        Sample(stueck: .kamera),
+        Sample(stueck: .krug),
+        Sample(stueck: .uhr, asking: 40, paid: 40)
     ]
 }

@@ -84,7 +84,7 @@ struct FindDetailView: View {
                     }
                     Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    MehrZeichen()
                 }
                 .accessibilityLabel(T("detail.more"))
             }

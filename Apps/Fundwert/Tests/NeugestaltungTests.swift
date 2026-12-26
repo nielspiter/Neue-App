@@ -86,7 +86,7 @@ final class NeugestaltungTests: XCTestCase {
         XCTAssertEqual(loaded.valueFeedback, "no")
         XCTAssertEqual(loaded.checkedValue, 180)
         XCTAssertEqual(loaded.questions.first?.answer, "Um 1880.")
-        XCTAssertEqual(loaded.analysis?.visibleSpots.count, 1)
+        XCTAssertEqual(loaded.analysis?.visibleSpots.count, 2)
     }
 
     func testBackupKeepsOwnFeedback() throws {

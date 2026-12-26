@@ -34,7 +34,7 @@ extension CoreServices {
     }
 }
 
-/// Bezahlseite: drei Stücke auf gleich langen Brettern, was das Abo bringt, beide Abos mit vollem Preis, die erste Abbuchung mit Tag
+/// Bezahlseite: drei Stücke auf einem Brett, was das Abo bringt, beide Abos mit vollem Preis, die erste Abbuchung mit Tag
 /// und Betrag, ein Knopf. Ohne Antwort von Apple steht kein Preis da.
 struct FundPaywall: View {
     let onClose: () -> Void
@@ -350,7 +350,8 @@ extension View {
     }
 }
 
-/// Drei Stücke auf gleich langen Brettern, vom kleinsten zum größten Preis: eigene Funde oder, wenn es noch keine drei gibt, die Beispiele.
+/// Drei Stücke zusammen auf einem weißen Brett, vom kleinsten zum größten Preis: eigene Funde oder, wenn es noch keine drei gibt, die
+/// Beispiele. Ihre Größen passen zueinander; die Preise stehen darunter, deshalb hat das Brett hier keinen blauen Teil.
 struct Schaufenster: View {
     let finds: [Find]
     /// Höhe des größten Stücks.
@@ -358,27 +359,36 @@ struct Schaufenster: View {
 
     static func auswahl(_ finds: [Find]) -> [Schaustueck] {
         let own = Array(finds.lazy.map { Schaustueck($0) }.filter { $0.wert.enden != nil && !$0.foto.fehlt }.prefix(3))
-        guard own.count == 3 else { return [.beispiel(.uhr), .beispiel(.stuhl), .beispiel(.vase)] }
+        guard own.count == 3 else { return [.beispiel(.auto), .beispiel(.krug), .beispiel(.vase)] }
         return own.sorted { ($0.wert.spanne?.high ?? 0) < ($1.wert.spanne?.high ?? 0) }
     }
 
     var body: some View {
         let stuecke = Self.auswahl(finds)
-        let anteile: [CGFloat] = [0.59, 0.73, 1]
-        VStack(spacing: 6) {
-            HStack(alignment: .bottom, spacing: 16) {
-                ForEach(Array(stuecke.enumerated()), id: \.element.id) { index, stueck in
-                    VStack(spacing: 7) {
-                        StueckAufBrett(foto: stueck.foto, art: stueck.wert.art, hoehe: hoehe * anteile[min(index, 2)], breite: 104, tiefe: 34, kante: 9)
-                        Text(stueck.wert.text).font(InvFont.text(17)).monospacedDigit().foregroundStyle(Inv.ink)
-                            .lineLimit(1).minimumScaleFactor(0.6)
+        VStack(spacing: 10) {
+            ZStack(alignment: .bottom) {
+                Preisbrett(tiefe: 24, kante: 10)
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(stuecke) { stueck in
+                        StueckAufBrett(foto: stueck.foto, brett: false, hoehe: hoehe, breite: 104, mass: stueck.mass)
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(stueck.vorlesen)
+                }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 19)
+            }
+            .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                ForEach(stuecke) { stueck in
+                    Text(stueck.wert.text).font(InvFont.text(17)).monospacedDigit().foregroundStyle(Inv.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel(stueck.vorlesen)
                 }
             }
+            .padding(.horizontal, 10)
             if stuecke.contains(where: { $0.find == nil }) {
                 Text(T("sample.word")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .padding(.top, -4)
             }
         }
         .frame(maxWidth: .infinity)

@@ -83,7 +83,7 @@ struct AppraisalResultView: View {
     private var notUsable: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                StueckAufBrett(foto: StueckFoto(image: images[0]), art: nil, hoehe: 260)
+                StueckAufBrett(foto: StueckFoto(image: images[0]), hoehe: 260)
                 Text(analysis.isFurniture ? T("mw.result.poor.title") : T("mw.result.none.title"))
                     .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                     .accessibilityAddTraits(.isHeader).padding(.top, 8)

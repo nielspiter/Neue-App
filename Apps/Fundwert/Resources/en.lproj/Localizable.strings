@@ -246,19 +246,19 @@
 "badge.treasure" = "Treasure";
 "badge.treasure.d" = "An object with an estimated value over 500.";
 "profile.independent" = "Estimaro is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
-"sample.1" = "Ceramic vase with leaf relief, blue-grey glaze";
+"sample.1" = "Ceramic vase with leaf relief";
 "sample.1.p" = "around 1950 to 1970";
 "sample.2" = "Bistro chair with cane seat";
 "sample.2.p" = "around 1920";
-"sample.3" = "Art Nouveau silver candlesticks, pair";
-"sample.3.p" = "around 1905";
+"sample.3" = "Metal desk lamp, orange paint";
+"sample.3.p" = "around 1960";
 "sample.4" = "Open-face silver pocket watch, small seconds";
 "sample.4.p" = "around 1900 to 1920";
-"sample.5" = "Etching, harbour view, signed";
-"sample.5.p" = "around 1920";
-"sample.6" = "Teddy bear with button in ear";
-"sample.6.p" = "1950s";
-"sample.7" = "Bohemian glass vase";
+"sample.5" = "Red tin toy car";
+"sample.5.p" = "1950s";
+"sample.6" = "35 mm film camera, black and silver";
+"sample.6.p" = "1960s";
+"sample.7" = "Ceramic jug, painted in blue";
 "sample.7.p" = "around 1900";
 "certainty.high" = "fairly reliable";
 "certainty.medium" = "moderate";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Recommended";
 "mw.decision.refresh" = "Refresh";
 "mw.decision.restore" = "Fix up";
-"mw.decision.row.asIs" = "No costs";
 "mw.decision.row.cost" = "Costs approx. %1$@ to %2$@";
 "mw.decision.row.hours" = "approx. %@ h yourself";
 "mw.decision.sell" = "Sell";
@@ -979,7 +978,7 @@
 "short.sell" = "How to sell";
 "short.why.none" = "The photo shows no clear features.";
 "result.hint.short" = "AI estimate from photos, not an appraisal";
-"vitrine.damaged" = "damaged";
+"vitrine.damaged" = "badly damaged";
 "vitrine.used" = "good";
 "vitrine.very_good" = "very good";
 "vitrine.photo.a11y" = "Photo of the piece";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "What is your find worth?";
 "welcome.text" = "One photo is enough. Estimaro estimates the lowest and the highest price.";
 "start.title" = "Your latest finds";
-"start.sub" = "Lowest estimate on the left, highest on the right";
 "start.capture" = "Take photo";
 "start.flea" = "Check price";
 "collection.finds" = "Finds";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Start subscription";
 "paywall.terms.link" = "Terms";
 "profile.shelf.title" = "How to read a shelf";
-"profile.shelf.body" = "On the left is the lowest, on the right the highest price the AI considers possible. The real price usually lies in between.";
+"profile.shelf.body" = "The white shelf starts at 0. The blue part runs from the lowest to the highest price the AI considers possible. The real price usually lies in between.";
 "profile.free" = "Free estimates";
 "profile.free.used" = "%1$d of %2$d used";
 "profile.premium" = "View Premium";
 "profile.badges.count" = "%1$d of %2$d";
 "profile.data" = "Back up and delete data";
 "profile.help" = "Privacy and help";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Desk lamp";
+"sample.5.k" = "Tin toy car";
+"sample.6.k" = "Film camera";
+"sample.7.k" = "Ceramic jug";
+"ask.at.repair" = "Repair it or leave it?";
+"ask.at.value" = "Does this lower the value?";
+"ask.at.age" = "Does this say anything about its age?";
+"ask.at.hidden" = "What should I look for there?";

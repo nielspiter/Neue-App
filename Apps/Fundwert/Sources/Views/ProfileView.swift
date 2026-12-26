@@ -55,16 +55,11 @@ struct ProfileScreen: View {
     /// Wie ein Brett zu lesen ist, an einem Beispiel.
     private var beispiel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StueckAufBrett(foto: StueckFoto(beispiel: .stuhl), hoehe: 168, tiefe: 64, kante: 13)
-                .accessibilityHidden(true)
-            Brettpreise(wert: Schaustueck.beispiel(.stuhl).wert, groesse: 34) { _ in
-                Text(T("sample.word")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-            }
-            .padding(.top, 9)
+            Beispielbrett(stueck: .krug, hoehe: 158)
             Text(T("profile.shelf.title")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 22)
+                .padding(.top, 16)
             Text(T("profile.shelf.body")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)

@@ -1,7 +1,7 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Vaso de cerâmica com relevo de folhas, vidrado cinza-azulado",
+    "title": "Vaso de cerâmica com relevo de folhas",
     "category": "porcelain_ceramics",
     "material": "Cerâmica, vidrado mate cinza-azulado",
     "maker": "",
@@ -52,9 +52,10 @@
     }
   ],
   "condition": {
-    "grade": "good",
+    "grade": "fair",
     "damages": [
-      "Pequena lasca na borda superior"
+      "Pequena lasca na borda superior",
+      "Riscos finos no vidrado"
     ],
     "summary": "Bem conservado, salvo uma pequena lasca na borda e riscos finos."
   },
@@ -118,8 +119,13 @@
   "damage_spots": [
     {
       "label": "Pequena lasca na borda superior",
-      "x": 0.572,
-      "y": 0.16
+      "x": 0.5745,
+      "y": 0.19
+    },
+    {
+      "label": "Riscos finos no vidrado",
+      "x": 0.31,
+      "y": 0.68
     }
   ]
 }

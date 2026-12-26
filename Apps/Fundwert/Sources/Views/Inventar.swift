@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Grundstil „Porzellanblau“ (22.12.2026, design/Fundwert.md D1 bis D6 und koordination/DESIGN_STANDARD.md):
 /// Weiß, SF Pro, große leichte Zahlen, ein Akzent #1466B8. Keine Verläufe, keine Serifen, kein Weinrot, kein Orange.
-/// Markenzeichen ist das Preisbrett (`Preisbrett`, `StueckAufBrett`, 25.12.2026). Alle Stil-Werte stehen nur hier.
+/// Markenzeichen ist das Preisbrett (`Preisbrett`, `StueckAufBrett`, 26.12.2026). Alle Stil-Werte stehen nur hier.
 enum Inv {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -29,12 +29,20 @@ enum Inv {
     static let blue = dynamic(0x5B6673, 0xA1A6AE)
     /// Neutrale Fläche für Skala und Pillen.
     static let tint = dynamic(0xEAEEF3, 0x26272D)
-    /// Skala unter verglichenen Brettern.
-    static let schiene = dynamic(0xD5DBE4, 0x3A3E48)
-    /// Blauer Schein unter dem Glasbrett.
-    static let schein = Color(UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x3F87D2).opacity(0.35)) : UIColor(Color(hex: 0x5E9FDD).opacity(0.42))
+    /// Weißes Brett: Fläche hinten und vorn, Vorderkante oben und unten, Lichtkante, Schatten darunter.
+    static let brettHinten = dynamic(0xE6EAF0, 0x23262D)
+    static let brettMitte = dynamic(0xF3F5F8, 0x31353E)
+    static let brettKante = dynamic(0xDEE3EA, 0x4A4F5B)
+    static let brettUnten = dynamic(0xC6CDD7, 0x343842)
+    static let brettLicht = Color(UIColor { traits in UIColor.white.withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.18 : 0.9) })
+    static let brettSchatten = Color(UIColor { traits in
+        UIColor(Color(hex: 0x0A1B33)).withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.6 : 0.2)
     })
+    /// Blauer Preisteil: Fläche hinten und vorn, Vorderkante oben und unten (dazwischen `stamp`).
+    static let glasHinten = dynamic(0xA9CDEF, 0x2F5F92)
+    static let glasVorn = dynamic(0x6FACE4, 0x4583C4)
+    static let kanteOben = dynamic(0x2F80D0, 0x8CC2F8)
+    static let kanteUnten = dynamic(0x0E559E, 0x3F87D2)
     /// Statuspunkte (nur als Punkt, nie als Fläche).
     static let warn = dynamic(0xE0A100, 0xF0B93A)
     static let good = dynamic(0x1E8E5A, 0x45C486)
@@ -396,6 +404,21 @@ struct Kopfkreis: View {
             .frame(width: 44, height: 44)
             .background(Inv.card, in: Circle())
             .contentShape(Circle())
+    }
+}
+
+/// „Mehr“ in einer Navigationsleiste, gleich wie `Kopfkreis`. Ab iOS 26 legt die Leiste den Kreis selbst um das Zeichen.
+struct MehrZeichen: View {
+    var body: some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(Inv.ink)
+        } else {
+            Kopfkreis(symbol: "ellipsis")
+        }
+        #else
+        Kopfkreis(symbol: "ellipsis")
+        #endif
     }
 }
 

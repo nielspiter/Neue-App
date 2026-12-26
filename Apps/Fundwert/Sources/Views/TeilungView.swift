@@ -157,7 +157,7 @@ struct TeilungView: View {
             }
             Button(role: .destructive) { confirmReset = true } label: { Label(T("split.reset"), systemImage: "arrow.uturn.backward") }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            MehrZeichen()
         }
         .accessibilityLabel(T("detail.more"))
     }
@@ -301,7 +301,7 @@ private struct SplitRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            if let foto { Kleinbrett(foto: foto, art: item.value == nil ? nil : .glas, breite: 76) }
+            if let foto { Kleinbild(foto: foto) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

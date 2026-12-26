@@ -48,7 +48,7 @@
 "cat.other" = "Anderes";
 "condition.excellent" = "Hervorragend";
 "condition.good" = "Gut";
-"condition.fair" = "Mit Gebrauchsspuren";
+"condition.fair" = "Gebraucht";
 "condition.poor" = "Beschädigt";
 "confidence.low" = "Datierung unsicher";
 "confidence.medium" = "Datierung wahrscheinlich";
@@ -246,19 +246,19 @@
 "badge.treasure" = "Schatzfund";
 "badge.treasure.d" = "Ein Stück mit über 500 € geschätztem Wert.";
 "profile.independent" = "Estimaro ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
-"sample.1" = "Keramikvase mit Blattrelief, blaugrau glasiert";
+"sample.1" = "Keramikvase mit Blattrelief";
 "sample.1.p" = "um 1950 bis 1970";
 "sample.2" = "Bistrostuhl mit Rohrgeflecht";
 "sample.2.p" = "um 1920";
-"sample.3" = "Jugendstil-Leuchter aus Silber, Paar";
-"sample.3.p" = "um 1905";
+"sample.3" = "Schreibtischlampe aus Metall, orange lackiert";
+"sample.3.p" = "um 1960";
 "sample.4" = "Offene Taschenuhr aus Silber, kleine Sekunde";
 "sample.4.p" = "um 1900 bis 1920";
-"sample.5" = "Radierung, Hafenansicht, signiert";
-"sample.5.p" = "um 1920";
-"sample.6" = "Teddybär mit Knopf im Ohr";
-"sample.6.p" = "1950er-Jahre";
-"sample.7" = "Böhmische Glasvase";
+"sample.5" = "Rotes Blechauto";
+"sample.5.p" = "1950er-Jahre";
+"sample.6" = "Kleinbildkamera, schwarz und silbern";
+"sample.6.p" = "1960er-Jahre";
+"sample.7" = "Keramikkrug, blau bemalt";
 "sample.7.p" = "um 1900";
 "certainty.high" = "recht verlässlich";
 "certainty.medium" = "mittel";
@@ -416,7 +416,6 @@
 "mw.decision.recommended" = "Empfehlung";
 "mw.decision.refresh" = "Auffrischen";
 "mw.decision.restore" = "Herrichten";
-"mw.decision.row.asIs" = "Keine Kosten";
 "mw.decision.row.cost" = "Kosten ca. %1$@ bis %2$@";
 "mw.decision.row.hours" = "ca. %@ Std. selbst";
 "mw.decision.sell" = "Verkaufen";
@@ -979,7 +978,7 @@
 "short.sell" = "So verkaufen";
 "short.why.none" = "Am Foto sind keine eindeutigen Merkmale zu sehen.";
 "result.hint.short" = "KI-Schätzung aus Fotos, kein Gutachten";
-"vitrine.damaged" = "beschädigt";
+"vitrine.damaged" = "stark beschädigt";
 "vitrine.used" = "gut";
 "vitrine.very_good" = "sehr gut";
 "vitrine.photo.a11y" = "Foto des Stücks";
@@ -1084,7 +1083,6 @@
 "welcome.title" = "Was ist dein Fundstück wert?";
 "welcome.text" = "Ein Foto genügt. Estimaro schätzt den kleinsten und den größten Preis.";
 "start.title" = "Deine letzten Funde";
-"start.sub" = "Links der kleinste, rechts der größte Schätzpreis";
 "start.capture" = "Fotografieren";
 "start.flea" = "Preis prüfen";
 "collection.finds" = "Fundstücke";
@@ -1116,10 +1114,20 @@
 "paywall.cta.start" = "Abo starten";
 "paywall.terms.link" = "Bedingungen";
 "profile.shelf.title" = "So liest du ein Brett";
-"profile.shelf.body" = "Links steht der kleinste, rechts der größte Preis, den die KI für möglich hält. Der echte Preis liegt meist dazwischen.";
+"profile.shelf.body" = "Das weiße Brett beginnt bei 0. Der blaue Teil reicht vom kleinsten bis zum größten Preis, den die KI für möglich hält. Der echte Preis liegt meist dazwischen.";
 "profile.free" = "Gratis-Einschätzungen";
 "profile.free.used" = "%1$d von %2$d genutzt";
 "profile.premium" = "Premium ansehen";
 "profile.badges.count" = "%1$d von %2$d";
 "profile.data" = "Daten sichern und löschen";
 "profile.help" = "Datenschutz und Hilfe";
+
+/* Fragen an Stellen des Stücks und weitere Beispielstücke (26.12.2026) */
+"sample.3.k" = "Schreibtischlampe";
+"sample.5.k" = "Blechauto";
+"sample.6.k" = "Kleinbildkamera";
+"sample.7.k" = "Keramikkrug";
+"ask.at.repair" = "Ausbessern oder so lassen?";
+"ask.at.value" = "Mindert das den Wert?";
+"ask.at.age" = "Sagt das etwas über das Alter?";
+"ask.at.hidden" = "Worauf soll ich dort achten?";

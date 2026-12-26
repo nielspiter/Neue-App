@@ -1,9 +1,10 @@
 import XCTest
 import SwiftData
+import UIKit
 import PhotoCore
 @testable import Fundwert
 
-/// Das Preisbrett (25.12.2026): Füße, Skala, Werte auf dem Brett, Auswahl der Stücke, Bedingungen der Bezahlseite.
+/// Das Preisbrett (26.12.2026): Füße, gemeinsame Skala, Preisteil, Fragen an Stellen, Werte auf dem Brett, Auswahl der Stücke, Bedingungen der Bezahlseite.
 @MainActor
 final class PreisbrettTests: XCTestCase {
     override func tearDown() async throws {
@@ -49,19 +50,100 @@ final class PreisbrettTests: XCTestCase {
 
     // MARK: Skala
 
-    func testShelfStaysInsideTheScale() {
+    func testShelfStaysInsideTheScale() throws {
         let scale = Preisskala(ende: 400)
         XCTAssertEqual(scale.ort(200), 0.5, accuracy: 0.001)
         XCTAssertEqual(scale.ort(900), 1)
         XCTAssertEqual(scale.ort(.nan), 0)
         XCTAssertEqual(Preisskala(ende: 0).ort(10), 0)
-        let wide = scale.brett(PriceEstimate(low: 100, typical: 200, high: 300, currency: "EUR"), breite: 360)
-        XCTAssertEqual(wide.x, 90, accuracy: 0.01)
-        XCTAssertEqual(wide.w, 180, accuracy: 0.01)
-        // Gleiche Enden ganz rechts: schmales Brett, das nicht aus der Fläche ragt.
-        let point = scale.brett(PriceEstimate(low: 400, typical: 400, high: 400, currency: "EUR"), breite: 360)
-        XCTAssertEqual(point.w, Preisskala.kleinste)
-        XCTAssertEqual(point.x + point.w, 360, accuracy: 0.01)
+        let wide = try XCTUnwrap(scale.teil(PriceEstimate(low: 100, typical: 200, high: 300, currency: "EUR")))
+        XCTAssertEqual(wide.mitte, 0.5, accuracy: 0.001)
+        let kanten = Preisteil.kanten(von: wide.von, bis: wide.bis, breite: 360)
+        XCTAssertEqual(kanten.links, 90, accuracy: 0.01)
+        XCTAssertEqual(kanten.rechts, 270, accuracy: 0.01)
+        // Gleiche Enden ganz rechts: schmaler Teil, der nicht aus dem Brett ragt.
+        let point = try XCTUnwrap(scale.teil(PriceEstimate(low: 400, typical: 400, high: 400, currency: "EUR")))
+        let schmal = Preisteil.kanten(von: point.von, bis: point.bis, breite: 360)
+        XCTAssertEqual(schmal.rechts - schmal.links, Preisskala.kleinste, accuracy: 0.01)
+        XCTAssertEqual(schmal.rechts, 360, accuracy: 0.01)
+    }
+
+    /// Zusammen gezeigte Stücke liegen auf einer Skala: gleicher Betrag, gleicher Ort.
+    func testPiecesShownTogetherShareOneScale() throws {
+        let cheap = Stueckwert.von(Find(analysis: try demo(low: 40, high: 110), photo: nil))
+        let dear = Stueckwert.von(Find(analysis: try demo(low: 110, high: 400), photo: nil))
+        let scale = try XCTUnwrap(Preisskala.gemeinsam([cheap, dear]))
+        XCTAssertEqual(scale.ende, 400)
+        let left = try XCTUnwrap(cheap.teil(scale)), right = try XCTUnwrap(dear.teil(scale))
+        XCTAssertEqual(left.bis, right.von, accuracy: 0.001)
+        XCTAssertLessThan(left.mitte, right.mitte)
+        // Andere Währung: kein Preisteil auf dieser Skala.
+        XCTAssertNil(scale.teil(PriceEstimate(low: 40, typical: 50, high: 60, currency: "PLN")))
+        XCTAssertNil(Preisskala.gemeinsam([]))
+    }
+
+    /// Der Text steht auf der freieren Seite und überdeckt das Stück nie; das Stück bleibt auf dem Brett.
+    func testTextStandsBesideThePiece() {
+        for mitte in stride(from: CGFloat(0), through: 353, by: 10) {
+            let platz = Fundreihe.aufteilung(mitte: mitte, stueck: 136, breite: 353)
+            XCTAssertGreaterThanOrEqual(platz.mitte, 68)
+            XCTAssertLessThanOrEqual(platz.mitte, 285)
+            XCTAssertGreaterThanOrEqual(platz.text, 90)
+            if platz.textLinks {
+                XCTAssertLessThanOrEqual(platz.text, platz.mitte - 68)
+            } else {
+                XCTAssertGreaterThanOrEqual(353 - platz.text, platz.mitte + 68)
+            }
+        }
+    }
+
+    /// Am Stand steht das Schild nie vor dem Stück, solange das Brett breit genug für beide ist.
+    func testSignDoesNotCoverThePiece() {
+        for schild in [CGFloat(10), 40, 100, 250, 345] {
+            let ort = Standvergleich.stelle(mitte: 200, schild: schild, schildbreite: 96, breite: 353)
+            let mitte = min(max(schild, 48), 305)
+            XCTAssertGreaterThanOrEqual(abs(ort - mitte), 65 + 48 - 0.01, "\(schild)")
+            XCTAssertTrue((65...288).contains(ort), "\(schild)")
+        }
+    }
+
+    // MARK: Beispiele
+
+    func testEverySampleHasPictureTextAndPrice() throws {
+        XCTAssertEqual(Set(Beispielstueck.allCases.map(\.id)).count, Beispielstueck.allCases.count)
+        for sample in Beispielstueck.allCases {
+            XCTAssertNotNil(sample.frei, sample.rawValue)
+            let data = try XCTUnwrap(ScreenshotSupport.demoPhoto("demo-\(sample.rawValue)"), sample.rawValue)
+            let photo = try XCTUnwrap(UIImage(data: data))
+            XCTAssertEqual(Beispielstueck.zu(verhaeltnis: photo.size.width / photo.size.height), sample)
+            XCTAssertTrue(ObjectFacts.categories.contains(sample.art))
+            XCTAssertLessThan(sample.spanne.low, sample.spanne.high)
+            for option in FundLanguage.options {
+                UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+                for text in [sample.name, sample.titel, sample.zeit] {
+                    XCTAssertFalse(text.isEmpty || text.hasPrefix("sample."), "\(option.id): \(sample.rawValue)")
+                }
+            }
+        }
+    }
+
+    // MARK: Fragen an Stellen
+
+    func testQuestionsStartWithVisibleSpots() throws {
+        let analysis = try demo()
+        let questions = Stellenfrage.zu(analysis)
+        XCTAssertEqual(questions.count, 3)
+        XCTAssertEqual(questions.compactMap(\.punkt), analysis.visibleSpots)
+        XCTAssertEqual(questions[0].ort, analysis.visibleSpots[0].label)
+        XCTAssertNil(questions[2].punkt)
+        XCTAssertFalse(questions[2].ort.contains(","))
+        // Die bezifferten Stellen liegen auf dem freigestellten Beispiel.
+        let box = try XCTUnwrap(Beispielstueck.vase.frei).box
+        XCTAssertTrue(analysis.visibleSpots.allSatisfy { Freisteller.place($0, in: box) != nil })
+        var plain = analysis
+        plain.damageSpots = nil
+        plain.checklist = []
+        XCTAssertTrue(Stellenfrage.zu(plain).isEmpty)
     }
 
     /// An jedem Strich steht eine glatte Zahl.
@@ -163,8 +245,9 @@ final class PreisbrettTests: XCTestCase {
     // MARK: Texte
 
     func testNewTextsExistInAllLanguages() {
-        let keys = ["vitrine.if", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.4.k",
-                    "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "start.sub",
+        let keys = ["vitrine.if", "vitrine.photo", "flea.sign", "flea.deal", "flea.offer.note", "vitrine.spot", "flea.retake", "sample.word", "sample.1.k", "sample.2.k", "sample.3.k", "sample.4.k", "sample.5.k",
+                    "sample.6.k", "sample.7.k",
+                    "cam.free", "cam.left", "cam.piece", "cam.mark", "welcome.title", "welcome.text", "start.title", "ask.at.repair", "ask.at.value", "ask.at.age", "ask.at.hidden",
                     "start.capture", "start.flea", "collection.finds", "collection.sum", "group.none", "group.century", "paywall.used",
                     "paywall.day", "paywall.month.limit", "paywall.terms.trial", "paywall.terms.today", "paywall.cta.trial", "paywall.cta.start",
                     "profile.shelf.title", "profile.shelf.body", "profile.free.used", "profile.data", "profile.help"]

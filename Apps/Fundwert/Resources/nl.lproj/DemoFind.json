@@ -1,7 +1,7 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Keramische vaas met bladreliëf, blauwgrijs geglazuurd",
+    "title": "Keramische vaas met bladreliëf",
     "category": "porcelain_ceramics",
     "material": "Keramiek, mat blauwgrijs glazuur",
     "maker": "",
@@ -52,9 +52,10 @@
     }
   ],
   "condition": {
-    "grade": "good",
+    "grade": "fair",
     "damages": [
-      "Kleine schilfer aan de bovenrand"
+      "Kleine schilfer aan de bovenrand",
+      "Fijne krasjes in het glazuur"
     ],
     "summary": "Goed bewaard, op een kleine schilfer aan de rand en fijne krasjes na."
   },
@@ -118,8 +119,13 @@
   "damage_spots": [
     {
       "label": "Kleine schilfer aan de bovenrand",
-      "x": 0.572,
-      "y": 0.16
+      "x": 0.5745,
+      "y": 0.19
+    },
+    {
+      "label": "Fijne krasjes in het glazuur",
+      "x": 0.31,
+      "y": 0.68
     }
   ]
 }

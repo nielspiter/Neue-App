@@ -27,7 +27,11 @@ struct AskSheet: View {
         _question = State(initialValue: question)
     }
 
-    static let suggestions = ["ask.s.clean", "ask.s.sell", "ask.s.copy", "ask.s.history", "ask.s.appraiser"]
+    /// Vorschläge: zuerst Fragen zu Stellen an genau diesem Stück, dann allgemeine; höchstens fünf.
+    private var suggestions: [String] {
+        let places = find.analysis.map { Stellenfrage.zu($0).map(\.text) } ?? []
+        return Array((places + ["ask.s.clean", "ask.s.sell", "ask.s.copy", "ask.s.history", "ask.s.appraiser"].map { T($0) }).prefix(5))
+    }
 
     var body: some View {
         NavigationStack {
@@ -40,7 +44,7 @@ struct AskSheet: View {
                             QuestionBubble(item: item).id(item.id)
                         }
                         if find.questions.isEmpty {
-                            FlowChips(keys: Self.suggestions) { key in question = T(key); focused = true }
+                            FlowChips(texte: suggestions) { text in question = text; focused = true }
                         }
                         if let errorText {
                             StatusPunkt(text: errorText, color: Inv.warn)
@@ -123,6 +127,34 @@ struct AskSheet: View {
     }
 }
 
+/// Eine Frage, die an einer Stelle des Stücks hängt: ein sichtbarer Schaden (mit Ort im Foto) oder eine Stelle, die das Foto nicht zeigt.
+struct Stellenfrage: Identifiable, Equatable {
+    let id: String
+    /// Wo am Stück, z. B. „Kleine Abplatzung am oberen Rand“.
+    let ort: String
+    let frage: String
+    /// Ort im Foto; `nil` = auf dem Foto nicht zu sehen.
+    var punkt: DamageSpot?
+
+    /// So wird die Frage gestellt.
+    var text: String { ort + ": " + frage }
+
+    /// Höchstens drei: zuerst die sichtbaren Stellen in der Reihenfolge der Ziffern am Bild, dann Stellen aus der Prüfliste.
+    static func zu(_ analysis: AntiqueAnalysis) -> [Stellenfrage] {
+        let fragen = ["ask.at.repair", "ask.at.value", "ask.at.age"]
+        var found = analysis.visibleSpots.enumerated().filter { !$0.element.label.isEmpty }.map { index, spot in
+            Stellenfrage(id: "spot-\(index)", ort: spot.label, frage: T(fragen[min(index, 2)]), punkt: spot)
+        }
+        for item in analysis.checklist where item.status == "not_visible" {
+            // Nur die Stelle selbst, ohne den Nachsatz hinter dem Komma.
+            let ort = (item.place.split(whereSeparator: { ",;:".contains($0) }).first.map(String.init) ?? "").trimmingCharacters(in: .whitespaces)
+            guard !ort.isEmpty, !found.contains(where: { $0.ort == ort }) else { continue }
+            found.append(Stellenfrage(id: "check-" + item.id, ort: ort, frage: T("ask.at.hidden")))
+        }
+        return Array(found.prefix(3))
+    }
+}
+
 /// Frage rechts als ruhige Fläche, Antwort darunter als Text ohne Kasten.
 private struct QuestionBubble: View {
     let item: PieceQuestion
@@ -151,14 +183,14 @@ private struct QuestionBubble: View {
 
 /// Vorschläge als Zeilen zum Antippen.
 struct FlowChips: View {
-    let keys: [String]
+    let texte: [String]
     let onPick: (String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(keys, id: \.self) { key in
-                Button { onPick(key) } label: {
-                    Text(T(key))
+            ForEach(texte, id: \.self) { text in
+                Button { onPick(text) } label: {
+                    Text(text)
                         .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, 16).padding(.vertical, 10)
