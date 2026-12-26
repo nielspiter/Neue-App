@@ -6066,5 +6066,121 @@
    "quality",
    "size"
   ]
+ },
+ "fund-stuhl-neu": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1598,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 62
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3354
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-kamera": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 68,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 68
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1824
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-krug": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-lampe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 65,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 65
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1821
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-spielzeug": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 66,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 66
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1822
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
