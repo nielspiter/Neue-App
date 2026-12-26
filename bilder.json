@@ -1962,5 +1962,38 @@
   "images": [
    "erzeugt/laechel-1.png"
   ]
+ },
+ {
+  "name": "fund-stuhl-neu",
+  "prompt": "Exactly the same chair, same position, camera and size, transparent background. It has been carefully refurbished: wood cleaned, scratches gone, evenly oiled with a soft satin sheen, seat freshly covered or clean. Nothing else changed.",
+  "images": [
+   "erzeugt/fund-stuhl.png"
+  ],
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "fund-kamera",
+  "prompt": "Realistic product photograph from the front at eye level: a vintage 35 mm film camera in black and silver, no brand name. Real used object with believable small traces of age, complete, standing upright, soft daylight from the upper left. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "fund-krug",
+  "prompt": "Realistic product photograph from the front at eye level: a hand painted ceramic jug in cobalt blue and white with one small chip on the rim. Real used object with believable small traces of age, complete, standing upright, soft daylight from the upper left. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "fund-lampe",
+  "prompt": "Realistic product photograph from the front at eye level: a mid-century orange metal desk lamp with slight signs of use. Real used object with believable small traces of age, complete, standing upright, soft daylight from the upper left. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "fund-spielzeug",
+  "prompt": "Realistic product photograph from the front at eye level: an old red tin toy car with small paint chips, no brand. Real used object with believable small traces of age, complete, standing upright, soft daylight from the upper left. Isolated on a transparent background, no shadow, no text.",
+  "size": "1024x1024",
+  "transparent": true
  }
 ]
