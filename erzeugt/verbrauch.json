@@ -8826,5 +8826,120 @@
    "quality",
    "size"
   ]
+ },
+ "fang-foto-forelle": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1876,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 340
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3248
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-forelle-klein": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1876,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 340
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3248
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-barsch": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1887,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 351
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3259
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-hecht": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1868,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 332
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3240
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-zander": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1877,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 341
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3249
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
