@@ -40,7 +40,7 @@ darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
 (`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile groß da, ein Tipp wechselt sie.
 Jeder Streifen richtet sich nach der Tinte: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich mit der Farbe des Papiers abgedeckt
-(`Sources/LineInk.swift`, gerechnet im Hintergrund). Die gelesene Zeile steht doppelt so hoch da, beginnt beim ersten Buchstaben und lässt sich seitlich schieben; ein weicher Verlauf am Rand zeigt, dass sie weitergeht. Unsichere Wörter
+(`Sources/LineInk.swift`, gerechnet im Hintergrund). Die gelesene Zeile steht groß da, eine lange in zwei Stufen untereinander, zwischen zwei Wörtern geteilt (`LineCut.steps`), sodass sie ganz zu sehen ist; die übrigen sind niedriger. Übersetzungen stehen satzweise: die Briefzeilen eines Satzes als ein Bild, darunter der ganze Satz (`Passage.blocks`, höchstens vier Zeilen); antippen und ändern gilt weiter der einzelnen Briefzeile. Unsichere Wörter
 sind im Streifen und im Text markiert; antippen öffnet das Wort-Detail.
 Die Mappe zeigt je Seite einen höheren Ausschnitt vom Anfang. „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
 Tinte freistellen („Nur Tinte zeigen“) und Wörter finden: `Sources/Ink.swift`. Eigener Einstieg `Sources/Views/ManuRoot.swift`, eigene Bezahlseite

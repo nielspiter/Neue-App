@@ -194,6 +194,8 @@ struct ReadingView: View {
     @State private var editsUnclearWord = false
     /// Diese Zeile steht groß da, die übrigen klein und ruhig. Ein Tipp auf eine Zeile wechselt.
     @State private var active: String?
+    /// In der Übersetzung steht eine Zeile manchmal in zwei Sätzen: dieser Block wurde angetippt.
+    @State private var activeBlock: Int?
     /// So viele Zeilen sind schon aufgedeckt (nur ein frisches Ergebnis legt sie nacheinander hin).
     @State private var laidOut: Int
 
@@ -272,16 +274,7 @@ struct ReadingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     heading.padding(.horizontal, StyleMetrics.margin)
-                    ForEach(Array(reading.lines.enumerated()), id: \.element.id) { index, line in
-                        if reading.pageCount > 1 && (index == 0 || reading.lines[index - 1].page != line.page) {
-                            RuleLabel(text: T("reading.page", line.page, reading.pageCount))
-                                .padding(.horizontal, StyleMetrics.margin).padding(.top, 12).padding(.bottom, 10)
-                        }
-                        row(line)
-                            .opacity(index < laidOut ? 1 : 0)
-                            .offset(y: index < laidOut ? 0 : 14)
-                            .id(line.id)
-                    }
+                    if let language = shown.language { sentences(language) } else { rows }
                     extras.padding(.horizontal, StyleMetrics.margin)
                 }
                 .padding(.bottom, StyleMetrics.endPadding)
@@ -302,6 +295,58 @@ struct ReadingView: View {
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
+    }
+
+    /// Abschrift oder heutige Schreibweise: Zeile für Zeile.
+    private var rows: some View {
+        ForEach(Array(reading.lines.enumerated()), id: \.element.id) { index, line in
+            if index == 0 || reading.lines[index - 1].page != line.page { pageLabel(line.page) }
+            row(line)
+                .opacity(index < laidOut ? 1 : 0)
+                .offset(y: index < laidOut ? 0 : 14)
+        }
+    }
+
+    /// Übersetzung: Satz für Satz, darüber die Briefzeilen, in denen er steht.
+    private func sentences(_ language: String) -> some View {
+        let all = blocks(language)
+        let large = active.flatMap { largeBlock($0, in: all) }
+        return ForEach(all) { block in
+            if let page = newPage(block, in: all) { pageLabel(page) }
+            sentence(block, language: language, isActive: block.id == large)
+                .opacity(block.id < laidOut ? 1 : 0)
+                .offset(y: block.id < laidOut ? 0 : 14)
+        }
+    }
+
+    /// Seitenzahl, wenn mit diesem Block eine neue Seite beginnt.
+    private func newPage(_ block: SentenceBlock, in all: [SentenceBlock]) -> Int? {
+        guard let page = block.lines.first?.page else { return nil }
+        guard block.id > 0 else { return page }
+        return all[block.id - 1].lines.first?.page == page ? nil : page
+    }
+
+    @ViewBuilder private func pageLabel(_ number: Int) -> some View {
+        if reading.pageCount > 1 {
+            RuleLabel(text: T("reading.page", number, reading.pageCount))
+                .padding(.horizontal, StyleMetrics.margin).padding(.top, 12).padding(.bottom, 10)
+        }
+    }
+
+    private func blocks(_ language: String) -> [SentenceBlock] {
+        Passage.blocks(of: reading.lines, translation: { page.line($0, language: language).translation }, source: { page.modern($0) })
+    }
+
+    /// Block mit der groß gezeigten Zeile: der angetippte, sonst der erste, in dem sie steht.
+    private func largeBlock(_ id: String, in all: [SentenceBlock]) -> Int? {
+        if let activeBlock, all.indices.contains(activeBlock), all[activeBlock].contains(id) { return activeBlock }
+        return all.first { $0.contains(id) }?.id
+    }
+
+    /// In der Übersetzung beginnt das Weiterlesen am Anfang des Satzes.
+    private func openingID(_ line: ReadLine) -> String {
+        guard let language = shown.language else { return line.id }
+        return blocks(language).first { $0.contains(line.id) }?.anchor?.id ?? line.id
     }
 
     private func pagePhoto(_ line: ReadLine) -> UIImage? {
@@ -329,7 +374,7 @@ struct ReadingView: View {
         }
         layOut()
         try? await Task.sleep(for: .milliseconds(120))
-        if let start, start.id != reading.lines.first?.id { desk.hold(at: start.id) }
+        if let start, start.id != reading.lines.first?.id { desk.hold(at: openingID(start)) }
         try? await Task.sleep(for: .milliseconds(200))
         openForScreenshot()
         await prepared.value
@@ -482,18 +527,33 @@ struct ReadingView: View {
                           aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true, isActive: line.id == active,
                           spots: spots(line), onSelect: { select(line) },
                           onWord: { open($0, in: line) }, onEdit: { edit(line) })
+            .background { frameReader(line.id) }
+    }
+
+    /// Meldet dem Lesestand, wo diese Zeile (oder der Satz, der mit ihr beginnt) steht.
+    private func frameReader(_ id: String) -> some View {
+        GeometryReader { geo in
+            let frame = geo.frame(in: .named("reading"))
+            Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: [LineFrame(id: id, top: frame.minY, bottom: frame.maxY)]))
+        }
+    }
+
+    private func sentence(_ block: SentenceBlock, language: String, isActive: Bool) -> some View {
+        let now = block.lines.map { page.line($0, language: language) }
+        return SentenceRow(block: block, source: pageSource, strips: strips, large: isActive ? active : nil,
+                           isStale: now.contains(where: \.translationIsStale), isEdited: now.contains(where: \.isEdited),
+                           spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
+                           onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
             .background {
-                GeometryReader { geo in
-                    let frame = geo.frame(in: .named("reading"))
-                    Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: [LineFrame(id: line.id, top: frame.minY, bottom: frame.maxY)]))
-                }
+                if let anchor = block.anchor { frameReader(anchor.id) }
             }
     }
 
-    private func select(_ line: ReadLine) {
-        guard active != line.id else { return }
+    private func select(_ line: ReadLine, block: Int? = nil) {
+        guard active != line.id || activeBlock != block else { return }
         Haptics.tick()
         active = line.id
+        activeBlock = block
         if let target = document ?? saved { target.lastPage = line.page; target.lastLine = line.line }
     }
 
@@ -677,6 +737,7 @@ struct ReadingView: View {
     private func show(_ version: ShownText) {
         stopTranslation()
         problem = nil
+        activeBlock = nil
         shown = version
         if let target = document ?? saved { target.shownLanguage = version.language ?? ""; try? context.save() }
         guard let code = version.language, LineTranslator.isSwitchedOn else { return }
@@ -772,7 +833,7 @@ struct ReadingRow: View {
     let ink: InkLine?
     let aspect: CGFloat
     let hasPhoto: Bool
-    /// Die Zeile, die gerade gelesen wird: doppelt so hoher, seitlich schiebbarer Streifen und große Schrift.
+    /// Die Zeile, die gerade gelesen wird: großer Streifen in zwei Stufen und große Schrift.
     let isActive: Bool
     let spots: [BandSpot]
     let onSelect: () -> Void
@@ -782,8 +843,7 @@ struct ReadingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isActive ? 10 : 5) {
             if hasPhoto {
-                PaperBand(cut: cut, aspect: aspect, ink: ink, zoom: isActive ? 2 : 1, spots: spots, onSpot: onWord)
-                    .opacity(isActive ? 1 : 0.9)
+                LineStrip(cut: cut, aspect: aspect, ink: ink, isActive: isActive, spots: spots, onSpot: onWord)
             }
             VStack(alignment: .leading, spacing: 2) {
                 if isActive {
@@ -796,7 +856,7 @@ struct ReadingRow: View {
             }
             .padding(.horizontal, StyleMetrics.margin)
         }
-        .padding(.bottom, isActive ? 24 : 12)
+        .padding(.bottom, isActive ? 30 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
@@ -813,6 +873,105 @@ struct ReadingRow: View {
     private var spoken: String {
         var parts = [T("reading.a11y.line", line.line, Words.shown(text))]
         if !open.isEmpty { parts.append(T("reading.a11y.unsure", open.map(\.text).joined(separator: ", "))) }
+        return parts.joined(separator: " ")
+    }
+}
+
+/// Ein Satz der Übersetzung: seine Briefzeilen als ein Bild, darunter der ganze Satz. Antippen zeigt die Briefzeile unter dem Finger
+/// groß, langes Drücken ändert sie.
+struct SentenceRow: View {
+    let block: SentenceBlock
+    let source: PageSource
+    let strips: PageStrips?
+    /// Groß gezeigte Zeile, wenn sie in diesem Block steht.
+    let large: String?
+    let isStale: Bool
+    let isEdited: Bool
+    let spots: [String: [BandSpot]]
+    let onSelect: (ReadLine) -> Void
+    let onWord: (UncertainWord, ReadLine) -> Void
+    let onEdit: (ReadLine) -> Void
+    /// Satzenden in der ersten und letzten Zeile (Anteil der Breite).
+    @State private var start: CGFloat?
+    @State private var end: CGFloat?
+
+    private var isActive: Bool { large != nil }
+    private var page: PageText { source.page }
+    private var hasPhoto: Bool { block.lines.first.map { strips?.hasPhoto($0) ?? true } ?? false }
+    /// Zeile, der ein Tipp auf den Text gilt.
+    private var main: ReadLine? { block.lines.first { $0.id == large } ?? block.anchor ?? block.lines.first }
+    private var font: Font { block.lines.count > 1 ? Typo.medium(22, .title2) : Typo.medium(26, .title1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isActive ? 12 : 8) {
+            if hasPhoto { picture }
+            VStack(alignment: .leading, spacing: 2) {
+                MarkedLineText(text: block.text, font: isActive ? font : Typo.body)
+                if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
+                if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
+            }
+            .padding(.horizontal, StyleMetrics.margin)
+        }
+        .padding(.bottom, isActive ? 30 : 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { if let main { onSelect(main) } }
+        .onLongPressGesture(minimumDuration: 0.45) { if let main { onEdit(main) } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityActions {
+            ForEach(block.lines) { line in Button("\(T("line.edit")) \(line.line)") { onEdit(line) } }
+            ForEach(words) { item in Button(T("word.a11y.open", item.word.text)) { onWord(item.word, item.line) } }
+        }
+    }
+
+    @ViewBuilder private var picture: some View {
+        if isActive || page.edits.showsInk {
+            VStack(spacing: 4) {
+                ForEach(block.lines) { line in strip(line) }
+            }
+            .task(id: block) { await findEnds() }
+        } else {
+            SourceBand(source: source, lines: block.lines, passage: block.passage, zoom: PaperBand.quiet,
+                       estimate: strips?.aspect(of: block.lines, in: page), spots: spots, onSpot: onWord, onLine: onSelect, onHold: onEdit)
+        }
+    }
+
+    private func strip(_ line: ReadLine) -> some View {
+        LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: page.edits.showsInk ? strips?.ink(of: line) : nil,
+                  isActive: line.id == large, dims: dims(line), spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
+            .contentShape(Rectangle())
+            .onTapGesture { onSelect(line) }
+            .onLongPressGesture(minimumDuration: 0.45) { onEdit(line) }
+    }
+
+    /// Was in der ersten und letzten Zeile zum Nachbarsatz gehört, tritt zurück.
+    private func dims(_ line: ReadLine) -> [CGRect] {
+        var out: [CGRect] = []
+        if let start, let spot = block.start, spot.line.id == line.id { out.append(CGRect(x: 0, y: 0, width: start, height: 1)) }
+        if let end, let spot = block.end, spot.line.id == line.id { out.append(CGRect(x: end, y: 0, width: 1 - end, height: 1)) }
+        return out
+    }
+
+    private func findEnds() async {
+        var from: CGFloat?, to: CGFloat?
+        if let spot = block.start { from = await CutStore.place(of: spot, in: source) }
+        if let spot = block.end { to = await CutStore.place(of: spot, in: source) }
+        guard !Task.isCancelled else { return }
+        start = from
+        end = to
+    }
+
+    /// Unsichere und schon entschiedene Wörter; beide bleiben erreichbar.
+    private var words: [WordFocus] {
+        block.lines.flatMap { line in (page.openWords(line) + page.decidedWords(line)).map { WordFocus(line: line, word: $0) } }
+    }
+
+    private var spoken: String {
+        var parts = [T("reading.a11y.line", block.lines.first?.line ?? 1, block.text)]
+        let open = block.lines.flatMap { page.openWords($0).map(\.text) }
+        if !open.isEmpty { parts.append(T("reading.a11y.unsure", open.joined(separator: ", "))) }
         return parts.joined(separator: " ")
     }
 }

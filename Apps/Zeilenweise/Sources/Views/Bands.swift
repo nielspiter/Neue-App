@@ -8,7 +8,7 @@ struct BandSpot: Identifiable {
 }
 
 /// Streifen aus dem Originalfoto über die volle Breite: gerade Kanten, kein Schatten. Das Foto liegt 10 pt vom Rand und läuft ringsum
-/// in die Farbe des Papiers aus, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) lässt er sich seitlich schieben.
+/// in die Farbe des Papiers aus, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) zeigt er einen Teil der Zeile (`part`).
 struct PaperBand: View {
     @Environment(\.colorScheme) private var scheme
     /// `nil`, solange noch geschnitten wird; die Höhe steht schon fest.
@@ -19,78 +19,46 @@ struct PaperBand: View {
     /// Abgeblendete Teile, als Anteil von Breite und Höhe des Fotos.
     var dims: [CGRect] = []
     var zoom: CGFloat = 1
+    /// Nur dieser Teil der Breite; der Rest liegt unter Papier.
+    var part: ClosedRange<CGFloat>? = nil
     /// Unsichere Wörter; antippen öffnet sie.
     var spots: [BandSpot] = []
     var onSpot: (UncertainWord) -> Void = { _ in }
     var width: CGFloat = StyleMetrics.screenWidth
 
     static let inset: CGFloat = 10
+    /// Zeilen, die gerade nicht gelesen werden, stehen niedriger da.
+    static let quiet: CGFloat = 0.84
     private static let fade: CGFloat = 14
-    private static let start = "inkStart"
-    private static let space = "band"
-    /// Papier vor dem ersten Buchstaben.
-    private static let lead: CGFloat = 20
-    private static let runOutWidth: CGFloat = 56
-    /// Wie weit der vergrößerte Streifen geschoben ist.
-    @State private var slid: CGFloat = 0
 
-    private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) * zoom }
-    private var stripWidth: CGFloat { photoWidth + 2 * Self.inset }
+    static func photoWidth(_ width: CGFloat, zoom: CGFloat) -> CGFloat { max(1, width - 2 * inset) * zoom }
+
+    private var photoWidth: CGFloat { Self.photoWidth(width, zoom: zoom) }
+    private var stripWidth: CGFloat { max(width, photoWidth + 2 * Self.inset) }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
+    private var shift: CGFloat { (part?.lowerBound ?? 0) * photoWidth }
 
     var body: some View {
-        Group {
-            if zoom > 1 { sliding } else { strip }
-        }
-        .frame(width: width, height: height)
-        .clipped()
-        .accessibilityHidden(true)
+        strip
+            .offset(x: -shift)
+            .frame(width: width, height: height, alignment: .leading)
+            .clipped()
+            .contentShape(Rectangle())
+            .accessibilityHidden(true)
     }
 
-    /// Beginnt dort, wo die Schrift beginnt. Wo sie über den Rand hinausgeht, läuft sie weich in das Papier aus.
-    private var sliding: some View {
-        ScrollViewReader { reader in
-            ScrollView(.horizontal, showsIndicators: false) {
-                strip.background(alignment: .leading) {
-                    HStack(spacing: 0) {
-                        Color.clear.frame(width: max(0, inkLeft - Self.lead), height: 1)
-                        Color.clear.frame(width: 1, height: 1).id(Self.start)
-                    }
-                }
-                .background { offsetReader }
-            }
-            .coordinateSpace(name: Self.space)
-            .overlay(alignment: .leading) { runOut(from: .leading).opacity(slid > inkLeft ? 1 : 0) }
-            .overlay(alignment: .trailing) { runOut(from: .trailing).opacity(slid + width < inkRight ? 1 : 0) }
-            .task(id: cut?.inkStart) {
-                guard cut != nil else { return }
-                reader.scrollTo(Self.start, anchor: .leading)
-            }
-        }
+    /// Was neben dem gezeigten Teil steht, liegt ganz unter Papier.
+    private var covered: [CGRect] {
+        guard let part else { return [] }
+        var out: [CGRect] = []
+        if part.lowerBound > 0 { out.append(CGRect(x: 0, y: 0, width: part.lowerBound, height: 1)) }
+        if part.upperBound < 1 { out.append(CGRect(x: part.upperBound, y: 0, width: 1 - part.upperBound, height: 1)) }
+        return out
     }
 
-    /// Anfang und Ende der Schrift im Streifen, in Punkten.
-    private var inkLeft: CGFloat { Self.inset + (cut?.inkStart ?? 0) * photoWidth }
-    private var inkRight: CGFloat { Self.inset + (cut?.inkEnd ?? 1) * photoWidth }
-
-    private var offsetReader: some View {
-        GeometryReader { geo in
-            let left = -geo.frame(in: .named(Self.space)).minX
-            Color.clear.onChange(of: left, initial: true) { _, new in slid = new }
-        }
-    }
-
-    /// Weicher Verlauf am Rand: Hier geht die Zeile weiter.
-    private func runOut(from edge: UnitPoint) -> some View {
-        let paper = ink == nil ? cut?.paper ?? Ink.hair : Ink.desk
-        let inner: UnitPoint = edge == .leading ? .trailing : .leading
-        let isDimmed = ink == nil && cut != nil && scheme == .dark
-        return ZStack {
-            LinearGradient(colors: [paper, paper.opacity(0)], startPoint: edge, endPoint: inner)
-            if isDimmed { LinearGradient(colors: [Color.black.opacity(0.16), Color.black.opacity(0)], startPoint: edge, endPoint: inner) }
-        }
-        .frame(width: Self.runOutWidth, height: height)
-        .allowsHitTesting(false)
+    private var shownSpots: [BandSpot] {
+        guard let part else { return spots }
+        return spots.filter { $0.place.overlaps(part) }
     }
 
     private var strip: some View {
@@ -115,26 +83,12 @@ struct PaperBand: View {
         // Erst zusammensetzen: Sonst blendet eine Deckkraft von außen Papier, Foto und Ränder einzeln ab, und die Kante des Fotos wird sichtbar.
         .compositingGroup()
         .overlay(alignment: .topLeading) {
-            if cut != nil { ForEach(spots) { spot in marker(spot) } }
+            if cut != nil { ForEach(shownSpots) { spot in marker(spot) } }
         }
     }
 
-    /// Wie im Text darunter: zarter Bernstein und Punkte unter dem Wort.
     private func marker(_ spot: BandSpot) -> some View {
-        let left = Self.inset + spot.place.lowerBound * photoWidth - 4
-        let wide = (spot.place.upperBound - spot.place.lowerBound) * photoWidth + 8
-        return Button { onSpot(spot.word) } label: {
-            ZStack(alignment: .bottom) {
-                Ink.unsureLight.opacity(0.2)
-                DotLine().stroke(Ink.unsureLight, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 5]))
-                    .frame(height: 3).padding(.horizontal, 2).padding(.bottom, 1)
-            }
-            .frame(width: wide, height: height)
-            // Der schmale Streifen ist niedriger als ein Finger.
-            .contentShape(Rectangle().inset(by: min(0, (height - 44) / 2)))
-        }
-        .buttonStyle(.plain)
-        .offset(x: left)
+        SpotMarker(spot: spot, photoWidth: photoWidth, height: height, onSpot: onSpot)
     }
 
     private func edges(_ paper: Color) -> some View {
@@ -169,8 +123,64 @@ struct PaperBand: View {
                 let part = veil(dims[index])
                 paper.opacity(0.68).frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
             }
+            ForEach(covered.indices, id: \.self) { index in
+                let part = veil(covered[index])
+                paper.frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
+            }
         }
         .frame(width: stripWidth, height: height)
+    }
+}
+
+/// Unsicheres Wort auf dem Foto, wie im Text darunter: zarter Bernstein und Punkte unter dem Wort.
+struct SpotMarker: View {
+    let spot: BandSpot
+    let photoWidth: CGFloat
+    let height: CGFloat
+    let onSpot: (UncertainWord) -> Void
+
+    private var left: CGFloat { PaperBand.inset + spot.place.lowerBound * photoWidth - 4 }
+    private var wide: CGFloat { (spot.place.upperBound - spot.place.lowerBound) * photoWidth + 8 }
+
+    var body: some View {
+        Button { onSpot(spot.word) } label: {
+            ZStack(alignment: .bottom) {
+                Ink.unsureLight.opacity(0.2)
+                DotLine().stroke(Ink.unsureLight, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 5]))
+                    .frame(height: 3).padding(.horizontal, 2).padding(.bottom, 1)
+            }
+            .frame(width: wide, height: height)
+            // Der schmale Streifen ist niedriger als ein Finger.
+            .contentShape(Rectangle().inset(by: min(0, (height - 44) / 2)))
+        }
+        .buttonStyle(.plain)
+        .offset(x: left)
+    }
+}
+
+/// Streifen einer Briefzeile in der Lesung. Die gelesene steht groß und in zwei Stufen untereinander, sodass die ganze Handschrift zu
+/// sehen ist; die übrigen sind niedrig und ruhig.
+struct LineStrip: View {
+    let cut: LineCut?
+    let aspect: CGFloat
+    let ink: InkLine?
+    let isActive: Bool
+    var dims: [CGRect] = []
+    let spots: [BandSpot]
+    let onSpot: (UncertainWord) -> Void
+
+    var body: some View {
+        if isActive {
+            let steps = cut?.steps ?? LineCut.halves
+            let zoom = LineCut.zoom(of: steps)
+            VStack(spacing: 0) {
+                ForEach(steps.indices, id: \.self) { index in
+                    PaperBand(cut: cut, aspect: aspect, ink: ink, dims: dims, zoom: zoom, part: steps[index], spots: spots, onSpot: onSpot)
+                }
+            }
+        } else {
+            PaperBand(cut: cut, aspect: aspect, ink: ink, dims: dims, zoom: PaperBand.quiet, spots: spots, onSpot: onSpot).opacity(0.9)
+        }
     }
 }
 
@@ -191,6 +201,15 @@ struct SourceBand: View {
     let lines: [ReadLine]
     /// Nur die Wörter dieses Ausschnitts bleiben kräftig: genau die, die darunter stehen.
     var passage: Passage? = nil
+    var zoom: CGFloat = 1
+    /// Form, solange noch geschnitten wird.
+    var estimate: CGFloat? = nil
+    /// Unsichere Wörter je Zeile.
+    var spots: [String: [BandSpot]] = [:]
+    var onSpot: (UncertainWord, ReadLine) -> Void = { _, _ in }
+    /// Antippen und langes Drücken gelten der Briefzeile unter dem Finger.
+    var onLine: ((ReadLine) -> Void)? = nil
+    var onHold: (ReadLine) -> Void = { _ in }
     @State private var loaded: (key: String, cut: LineCut)?
     /// Gefundene Satzenden in der ersten und letzten Zeile (Anteil der Breite).
     @State private var ends: (key: String, start: CGFloat?, end: CGFloat?)?
@@ -202,7 +221,11 @@ struct SourceBand: View {
     var body: some View {
         let key = CutStore.key(source, lines)
         let cut = loaded?.key == key ? loaded?.cut : CutStore.ready(source, lines)
-        PaperBand(cut: cut, aspect: cut?.aspect ?? 11 / CGFloat(max(1, lines.count)), dims: dims(spotKey(key), cut))
+        let usual = estimate ?? 11 / CGFloat(max(1, lines.count))
+        PaperBand(cut: cut, aspect: cut?.aspect ?? usual, dims: dims(spotKey(key), cut), zoom: zoom)
+            .overlay(alignment: .topLeading) {
+                if let cut, let onLine { touches(cut, onLine) }
+            }
             .task(id: spotKey(key)) {
                 guard let made = await CutStore.cut(source, lines), !Task.isCancelled else { return }
                 loaded = (key, made)
@@ -214,22 +237,63 @@ struct SourceBand: View {
             }
     }
 
+    /// Stelle der Seite als Anteil der Höhe des Streifens.
+    private func share(_ value: Double, _ cut: LineCut) -> CGFloat {
+        let size = cut.bottom - cut.top
+        return size > 0 ? min(1, max(0, CGFloat((value - cut.top) / size))) : 0
+    }
+
+    /// Grenze zwischen dieser Zeile und der darüber; oben und unten reicht sie bis zum Rand.
+    private func border(above index: Int, _ cut: LineCut) -> CGFloat {
+        guard index > 0 else { return 0 }
+        guard index < lines.count else { return 1 }
+        let over = source.page.position(lines[index - 1]).bottom, under = source.page.position(lines[index]).top
+        return share((over + under) / 2, cut)
+    }
+
+    private func touches(_ cut: LineCut, _ onLine: @escaping (ReadLine) -> Void) -> some View {
+        GeometryReader { geo in
+            let high = geo.size.height
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                    let top = border(above: index, cut) * high, bottom = border(above: index + 1, cut) * high
+                    Color.clear.frame(width: geo.size.width, height: max(1, bottom - top))
+                        .contentShape(Rectangle())
+                        .onTapGesture { onLine(line) }
+                        .onLongPressGesture(minimumDuration: 0.45) { onHold(line) }
+                        .offset(y: top)
+                }
+                ForEach(lines) { line in markers(line, cut, high) }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func markers(_ line: ReadLine, _ cut: LineCut, _ high: CGFloat) -> some View {
+        let place = source.page.position(line)
+        let isOnly = lines.count == 1
+        let top = isOnly ? 0 : share(place.top, cut) * high
+        let bottom = isOnly ? high : share(place.bottom, cut) * high
+        return ForEach(spots[line.id] ?? []) { spot in
+            SpotMarker(spot: spot, photoWidth: PaperBand.photoWidth(StyleMetrics.screenWidth, zoom: zoom), height: max(1, bottom - top)) { onSpot($0, line) }
+                .offset(y: top)
+        }
+    }
+
     /// Was vor dem ersten und nach dem letzten gezeigten Wort steht.
     private func dims(_ key: String, _ cut: LineCut?) -> [CGRect] {
         guard let cut, let passage, let first = lines.first, let last = lines.last else { return [] }
         let known = ends?.key == key ? ends : nil
         let start = known?.start ?? passage.start.flatMap { CutStore.measured($0, in: source) }
         let end = known?.end ?? passage.end.flatMap { CutStore.measured($0, in: source) }
-        let from = cut.top, size = cut.bottom - cut.top
-        guard size > 0 else { return [] }
-        func share(_ value: Double) -> CGFloat { min(1, max(0, CGFloat((value - from) / size))) }
+        guard cut.bottom > cut.top else { return [] }
         var out: [CGRect] = []
         if let start {
-            let low = lines.count == 1 ? 1 : share(source.page.position(first).bottom)
+            let low = lines.count == 1 ? 1 : share(source.page.position(first).bottom, cut)
             out.append(CGRect(x: 0, y: 0, width: start, height: low))
         }
         if let end {
-            let high = lines.count == 1 ? 0 : share(source.page.position(last).top)
+            let high = lines.count == 1 ? 0 : share(source.page.position(last).top, cut)
             out.append(CGRect(x: end, y: high, width: 1 - end, height: 1 - high))
         }
         return out

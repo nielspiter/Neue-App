@@ -164,8 +164,112 @@ final class SampleTests: XCTestCase {
         let page = try source("wilhelm").page
         let lines = page.reading.lines
         let passage = Passage.find(at: lines[7], in: lines) { page.line($0, language: "en").translation }
-        XCTAssertEqual(passage.text, "It would be kind if you, should Miss Heister not come, were here at four.")
+        XCTAssertEqual(passage.text, "It would be kind of you to be here at four if Miss Heister does not come.")
         XCTAssertEqual(passage.window.map(\.line), [7, 8])
+    }
+
+    // MARK: Satzblöcke der Übersetzung
+
+    private func blocks(_ page: PageText, _ language: String) -> [SentenceBlock] {
+        Passage.blocks(of: page.reading.lines, translation: { page.line($0, language: language).translation }, source: { page.modern($0) })
+    }
+
+    private func rows(_ blocks: [SentenceBlock]) -> [[Int]] { blocks.map { $0.lines.map(\.line) } }
+
+    private func blocks(_ texts: [String], source: [String]? = nil) -> [SentenceBlock] {
+        let lines = texts.enumerated().map { index, text in
+            ReadLine(page: 1, line: index + 1, top: 0.1 * Double(index), bottom: 0.1 * Double(index + 1), original: source?[index] ?? "alt",
+                     modern: source?[index] ?? "alt", translation: text, legibility: .sure)
+        }
+        return Passage.blocks(of: lines, translation: { $0.translation }, source: { $0.modern })
+    }
+
+    func testTranslationStandsInWholeSentences() throws {
+        let letter = blocks(try source("aarau").page, "en")
+        XCTAssertEqual(rows(letter), [[1], [2], [3, 4, 5, 6], [6, 7, 8], [8, 9, 10, 11]])
+        XCTAssertEqual(letter[0].text, "Aarau, 6 March 1864.")
+        XCTAssertEqual(letter[1].text, "Most esteemed Sir,")
+        XCTAssertTrue(letter[2].text.hasPrefix("Two and a half weeks ago Dr. Schmidlin") && letter[2].text.hasSuffix("on Gotthard matters."), letter[2].text)
+        XCTAssertTrue(letter[3].text.contains("it was impossible to take part"), letter[3].text)
+        XCTAssertEqual(letter.map { $0.anchor?.line }, [1, 2, 3, 7, 9])
+        XCTAssertEqual(letter[2].end?.number, 1)
+        XCTAssertEqual(letter[3].start?.line.line, 6)
+        XCTAssertNil(letter[2].start)
+
+        let fanny = blocks(try source("wilhelm").page, "en")
+        XCTAssertEqual(rows(fanny), [[1], [1, 2, 3, 4], [4, 5, 6, 7], [7, 8], [9, 10, 11], [11, 12, 13], [13, 14]])
+        XCTAssertEqual(fanny[3].text, "It would be kind of you to be here at four if Miss Heister does not come.")
+        // Der sehr lange Satz ist nach einem Komma geteilt, nicht mitten im Gedanken.
+        XCTAssertTrue(fanny[1].text.hasSuffix("at least following,\u{00A0}…"), fanny[1].text)
+        XCTAssertTrue(fanny[2].text.hasPrefix("…\u{00A0}I shall on no account go too"), fanny[2].text)
+        XCTAssertNil(fanny[2].start, "Keine Satzgrenze: nichts tritt zurück")
+    }
+
+    /// In jeder Sprache steht jede Zeile da, jeder Block hat eine eigene, und kein Wort geht verloren.
+    func testBlocksKeepEveryLineAndWord() throws {
+        for code in AppLang.codes where code != "de" {
+            for id in Samples.ids {
+                let page = try XCTUnwrap(Samples.source(id, target: code)).page
+                let all = blocks(page, code)
+                XCTAssertEqual(all.map(\.id), Array(all.indices))
+                XCTAssertEqual(Set(all.flatMap { $0.lines.map(\.id) }), Set(page.reading.lines.map(\.id)), "\(code) \(id)")
+                XCTAssertTrue(all.allSatisfy { (1...SentenceBlock.maxLines).contains($0.lines.count) && $0.anchor != nil }, "\(code) \(id)")
+                let shown = all.map(\.text).joined(separator: " ").filter { $0.isLetter || $0.isNumber }
+                let given = page.reading.lines.map(\.translation).joined().filter { $0.isLetter || $0.isNumber }
+                XCTAssertEqual(shown, given, "\(code) \(id)")
+            }
+        }
+    }
+
+    func testAbbreviationsDoNotEndABlock() {
+        XCTAssertEqual(rows(blocks(["We met Dr.", "Schmidlin on the 6.", "March."])), [[1, 2, 3]])
+        XCTAssertEqual(rows(blocks(["We met him.", "He was well."])), [[1], [2]])
+        // Der Brief beendet den Satz, die Übersetzung schreibt nur ein Komma.
+        XCTAssertEqual(rows(blocks(["Dear Sir,", "Two weeks ago"], source: ["Herr!", "Vor zwei Wochen"])), [[1], [2]])
+        XCTAssertEqual(rows(blocks(["Dear Sir,", "two weeks ago"], source: ["Herr!", "vor zwei Wochen"])), [[1, 2]])
+    }
+
+    func testVeryLongSentencesAreLimited() {
+        let all = blocks([String](repeating: "word after word without an end", count: 10))
+        XCTAssertEqual(rows(all), [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10]])
+        XCTAssertTrue(all[0].text.hasSuffix("…") && all[1].text.hasPrefix("…") && !all[2].text.hasSuffix("…"))
+        XCTAssertEqual(rows(blocks(["one two", "three", "four", "impos-", "sible five"])), [[1, 2, 3], [4, 5]], "Nie mitten im Wort geteilt")
+    }
+
+    func testLinesWithoutTranslationStandAlone() {
+        let all = blocks(["We came", "", "home.", ""], source: ["Wir kamen", "gestern", "heim.", ""])
+        XCTAssertEqual(rows(all), [[1], [2], [3], [4]])
+        XCTAssertEqual(all.map(\.text), ["We came", "gestern", "home.", ""])
+    }
+
+    // MARK: Große Zeile in Stufen
+
+    func testLargeLineIsShownInTwoSteps() throws {
+        var cut = LineCut(image: UIImage(), paper: .white)
+        XCTAssertEqual(cut.steps, LineCut.halves)
+        var columns = [ClosedRange<Double>?](repeating: nil, count: 1000)
+        for i in Array(50..<440) + Array(480..<950) { columns[i] = 0.2...0.8 }
+        cut.columns = columns
+        XCTAssertEqual(cut.steps.count, 2)
+        XCTAssertEqual(cut.steps[0].upperBound, 0.46, accuracy: 0.001, "Geteilt wird zwischen den Wörtern")
+        XCTAssertEqual(cut.steps[1].lowerBound, 0.46, accuracy: 0.001)
+        // Eine kurze Zeile passt auf einmal hin.
+        cut.columns = columns.enumerated().map { $0.offset < 440 ? $0.element : nil }
+        XCTAssertEqual(cut.steps.count, 1)
+
+        for id in Samples.ids {
+            let photo = try XCTUnwrap(Samples.image(id))
+            for line in try XCTUnwrap(Samples.reading(id)).lines {
+                let made = try XCTUnwrap(PaperCut.make(from: photo, top: line.top, bottom: line.bottom))
+                let first = try XCTUnwrap(made.steps.first), last = try XCTUnwrap(made.steps.last)
+                XCTAssertLessThanOrEqual(first.lowerBound, made.inkStart, "\(id) \(line.line)")
+                XCTAssertGreaterThanOrEqual(last.upperBound, made.inkEnd, "\(id) \(line.line)")
+                XCTAssertLessThanOrEqual(last.lowerBound, first.upperBound, "Nichts fehlt dazwischen: \(id) \(line.line)")
+                let zoom = LineCut.zoom(of: made.steps)
+                XCTAssertGreaterThan(zoom, 1.4, "\(id) \(line.line)")
+                XCTAssertTrue(made.steps.allSatisfy { ($0.upperBound - $0.lowerBound) * zoom <= 1.001 })
+            }
+        }
     }
 
     func testGapsAreNamed() {

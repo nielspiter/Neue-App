@@ -24,6 +24,46 @@ struct LineCut: @unchecked Sendable {
         return CGFloat(last + 1) / CGFloat(columns.count)
     }
 
+    /// Solange die Tinte nicht bekannt ist: zwei Hälften, die sich etwas überlappen, damit kein Wort verloren geht.
+    static let halves: [ClosedRange<CGFloat>] = [0...0.53, 0.47...1]
+
+    /// Die groß gezeigte Zeile in Stufen untereinander (Anteile der Breite): eine lange zwischen zwei Wörtern geteilt, eine kurze ganz.
+    var steps: [ClosedRange<CGFloat>] {
+        guard columns.contains(where: { $0 != nil }), inkStart < inkEnd else { return Self.halves }
+        let from = max(0, inkStart - 0.01), to = min(1, inkEnd + 0.01)
+        guard to - from > 0.6 else { return [from...to] }
+        if let split = gap(near: (from + to) / 2, within: 0.15 * (to - from)) { return [from...split, split...to] }
+        let middle = (from + to) / 2
+        return [from...(middle + 0.03), (middle - 0.03)...to]
+    }
+
+    /// So stark lassen sich alle Stufen vergrößern, ohne dass eine über den Rand geht.
+    static func zoom(of steps: [ClosedRange<CGFloat>]) -> CGFloat {
+        let widest = steps.map { $0.upperBound - $0.lowerBound }.max() ?? 1
+        return min(2, 1 / max(0.1, widest))
+    }
+
+    /// Mitte der breitesten Lücke ohne Tinte; näher an der Mitte geht vor.
+    private func gap(near middle: CGFloat, within reach: CGFloat) -> CGFloat? {
+        let count = CGFloat(columns.count)
+        var best: (place: CGFloat, score: CGFloat)?
+        var start: Int?
+        for i in 0...columns.count {
+            let isFree = i < columns.count && columns[i] == nil
+            if isFree {
+                if start == nil { start = i }
+                continue
+            }
+            guard let first = start else { continue }
+            start = nil
+            let place = CGFloat(first + i) / 2 / count
+            let away = abs(place - middle)
+            let score = CGFloat(i - first) / count - 0.1 * away
+            if i - first >= 3, away <= reach, score > (best?.score ?? -1) { best = (place, score) }
+        }
+        return best?.place
+    }
+
     /// Erste Spalte mit Schrift, vom Rand her gesehen. Schmale Flecken weit vor dem ersten Wort zählen nicht, sonst zeigt der große
     /// Streifen nur leeres Papier.
     private func written(_ inked: [Int]) -> Int? {
@@ -159,6 +199,15 @@ final class PageStrips {
         if let cut = cuts[line.id] { return cut.aspect }
         let place = text.position(line)
         return LineGeometry.aspect(of: photo(line)?.size ?? .zero, top: place.top, bottom: place.bottom)
+    }
+
+    /// Geschätzte Form eines Blocks aus mehreren Zeilen, bevor er geschnitten ist.
+    func aspect(of lines: [ReadLine], in text: PageText) -> CGFloat {
+        guard let first = lines.first, let size = photo(first)?.size, size.width > 0 else { return 11 / CGFloat(max(1, lines.count)) }
+        let place = CutStore.place(lines, in: text), count = Double(lines.count)
+        let share = (place.bottom - place.top) * (count + LineGeometry.windowHeight - 1) / count
+        let height = CGFloat(min(1, share)) * size.height
+        return height > 0 ? size.width / height : 11 / CGFloat(lines.count)
     }
 
     /// Schneidet die Zeilen. Fertige mit unveränderter Lage werden nicht noch einmal geschnitten.
