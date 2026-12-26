@@ -116,7 +116,7 @@ struct LeichtPaywall: View {
         Group {
             plans.padding(.top, 10)
             // Der Knopf rollt mit: Fest am unteren Rand deckte er das zweite Abo zu.
-            buyButton.padding(.top, 16)
+            buyButton.padding(.top, 24)
             finePrint.padding(.top, 14)
         }
         .padding(.horizontal, Style.gutter)
@@ -248,7 +248,8 @@ struct LeichtPaywall: View {
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)
-                        Text(priceLine(offer)).font(.body)
+                        // Preis und Zeitraum bleiben in einer Zeile, sonst steht „pro Monat“ abgeschnitten am Knopf.
+                        Text(priceLine(offer)).font(.body).lineLimit(1).minimumScaleFactor(0.5)
                         details(offer)
                     }
                     Spacer(minLength: 0)

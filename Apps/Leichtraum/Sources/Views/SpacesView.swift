@@ -73,7 +73,7 @@ struct SpacesView: View {
             if space.isFinished, let image = PhotoStore.image(space.afterPhoto) {
                 PhotoSlice(image: image).accessibilityHidden(true)
             } else {
-                ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones,
+                ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
                           gone: space.goneZones, keepsPlace: true, labelInset: inset)
             }
             VStack(alignment: .leading, spacing: 1) {
@@ -133,7 +133,7 @@ struct SpacesView: View {
 
     /// Blasse Fächer an der Stelle des Fotos: So teilt die App einen Raum auf, mit der Zeit je Fach aus dem Beispiel-Plan.
     private func preview(_ plan: DeclutterPlan) -> some View {
-        let zones = plan.zones.sorted { ($0.box?.top ?? 0) < ($1.box?.top ?? 0) }
+        let zones = plan.zones.map(\.flat).sorted { ($0.box?.top ?? 0) < ($1.box?.top ?? 0) }
         return VStack(alignment: .leading, spacing: 2) {
             Text(T("example") + ": " + plan.space.name).font(.subheadline).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)

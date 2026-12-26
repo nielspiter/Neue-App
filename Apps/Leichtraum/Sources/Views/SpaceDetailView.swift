@@ -72,7 +72,7 @@ struct SpaceDetailView: View {
         if let after = PhotoStore.image(space.afterPhoto) {
             BeforeAfterSlider(before: PhotoStore.image(space.beforePhoto), after: after, kind: space.kind, proportion: 408)
         } else {
-            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones, gone: space.goneZones, gap: 2,
+            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones, gone: space.goneZones, gap: 2,
                       shelfHeight: 44, closeUps: space.closeUps, closeUpHeight: 230)
         }
     }

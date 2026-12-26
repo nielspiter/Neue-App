@@ -112,7 +112,7 @@ struct ZoneSpot: Equatable {
     static let room: CGFloat = 150
     private static let margin: CGFloat = 8
 
-    static func sign(_ zone: Zone, whole: CGRect, size: CGSize) -> ZoneSpot {
+    static func sign(_ zone: Zone, whole: CGRect, size: CGSize, room: CGFloat = ZoneSpot.room) -> ZoneSpot {
         let box = zone.box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
         var wantedX = whole.minX + whole.width * CGFloat(box.left) + margin
         var wantedY = whole.minY + whole.height * CGFloat(box.top) + margin
@@ -125,6 +125,16 @@ struct ZoneSpot: Equatable {
         let end = min(edge, max(start + room, whole.minX + whole.width * CGFloat(box.right) - margin))
         let y = max(margin, min(wantedY, size.height - 44))
         return ZoneSpot(x: start, y: y, width: max(0, end - start), isTrailing: start < wantedX)
+    }
+
+    /// Platz je Schild bei sehr großer Schrift: mehr, solange sich dadurch keine zwei Schilder in die Quere kommen.
+    static func largeRoom(_ zones: [Zone], whole: CGRect, size: CGSize) -> CGFloat {
+        let wide: CGFloat = 230
+        let spots = zones.map { sign($0, whole: whole, size: size, room: wide) }
+        for (index, a) in spots.enumerated() {
+            for b in spots.dropFirst(index + 1) where abs(a.y - b.y) < 56 && a.x < b.x + b.width && b.x < a.x + a.width { return room }
+        }
+        return wide
     }
 
     /// Der sichtbare Teil des Rechtecks einer Zone, für den Haken in der Mitte.

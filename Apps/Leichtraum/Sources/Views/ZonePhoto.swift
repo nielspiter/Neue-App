@@ -230,7 +230,7 @@ struct ZonePhoto: View {
     @ViewBuilder
     private func openBand(_ image: UIImage, _ zone: String, _ top: Double, _ height: Double) -> some View {
         if let near = lastCloseUp {
-            FocusPhoto(image: image, box: near, veils: zones.filter { gone.contains($0.name) }, height: nearHeight)
+            FocusPhoto(image: image, box: near, height: nearHeight)
         } else {
             PhotoSlice(image: image, top: top, height: height)
         }
@@ -252,6 +252,7 @@ struct ZonePhoto: View {
             .overlay {
                 GeometryReader { geo in
                     let whole = PhotoCrop(size: image.size).whole(width: geo.size.width)
+                    let room = typeSize.isAccessibilitySize ? ZoneSpot.largeRoom(zones, whole: whole, size: geo.size) : ZoneSpot.room
                     ZStack(alignment: .topLeading) {
                         ForEach(zones, id: \.name) { zone in
                             let isGone = gone.contains(zone.name) || fading.contains(zone.name)
@@ -261,7 +262,7 @@ struct ZonePhoto: View {
                             if gone.contains(zone.name) || fading.contains(zone.name) {
                                 doneMark(zone, ZoneSpot.middle(zone, whole: whole, size: geo.size))
                             } else {
-                                areaSign(zone, ZoneSpot.sign(zone, whole: whole, size: geo.size))
+                                areaSign(zone, ZoneSpot.sign(zone, whole: whole, size: geo.size, room: room))
                             }
                         }
                     }
@@ -408,6 +409,7 @@ struct ZoneSign: View {
     var body: some View {
         ViewThatFits {
             ZoneSignFace(number: number, name: name).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            ZoneSignFace(number: number, name: name).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             ZoneSignFace(number: number, name: name).dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }

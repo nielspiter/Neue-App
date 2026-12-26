@@ -44,7 +44,7 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
 
 ## Fotos vor dem Store
 Die Beispielbilder (Zimmerecke und Küchenschublade, je vorher und nachher) sind seit dem 25.12.2026 mit KI erzeugt und als „Beispiel“
-beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) samt Umriss (`outline`, `label`) und die Schnitte in
+beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) samt Umriss (`outline`, `label`) und Streifen (`band`) und die Schnitte in
 `Welcome.swift` neu.
 
 ## Offene Punkte

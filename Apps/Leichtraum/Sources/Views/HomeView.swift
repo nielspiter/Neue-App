@@ -114,7 +114,7 @@ struct HomeView: View {
 
     private func picture(_ space: Space) -> some View {
         let isKnown = shownSpace == space.persistentModelID
-        return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones,
+        return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
                          gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [], gap: 2,
                          closeUps: space.closeUps)
             // Auch die leeren Flächen öffnen den Raum.

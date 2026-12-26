@@ -89,6 +89,10 @@ final class LeichtraumTests: XCTestCase {
             let back = try JSONDecoder().decode([Zone].self, from: JSONEncoder().encode(zones))
             XCTAssertEqual(back.map(\.outline), zones.map(\.outline), name)
             XCTAssertEqual(back.map(\.label), zones.map(\.label), name)
+            XCTAssertEqual(back.map(\.band), zones.map(\.band), name)
+            // Auf „Heute“ und „Räume“ sind es gerade Streifen.
+            guard case .bands(let bands) = ZoneLayout.of(zones.map(\.flat)) else { return XCTFail("keine Streifen") }
+            XCTAssertEqual(bands.map(\.zone), [zones[1].name, zones[2].name, zones[0].name], name)
         }
     }
 
@@ -116,6 +120,16 @@ final class LeichtraumTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(spot.width, ZoneSpot.room - 0.01)
             XCTAssertEqual(spot.isTrailing, zone.name == "Regal")
         }
+    }
+
+    /// In größter Schrift bekommt jedes Schild mehr Platz, außer zwei Schilder stünden dann übereinander.
+    func testSignsGrowWithTheType() throws {
+        let size = CGSize(width: 393, height: 480)
+        let whole = CGRect(origin: .zero, size: size)
+        XCTAssertGreaterThan(ZoneSpot.largeRoom(try load("DemoPlan").zones, whole: whole, size: size), ZoneSpot.room)
+        let pair = [Zone(name: "L", box: PhotoBox(left: 0, top: 0, width: 0.5, height: 1)),
+                    Zone(name: "R", box: PhotoBox(left: 0.5, top: 0, width: 0.5, height: 1))]
+        XCTAssertEqual(ZoneSpot.largeRoom(pair, whole: whole, size: size), ZoneSpot.room)
     }
 
     func testBrokenOutlineIsIgnored() throws {

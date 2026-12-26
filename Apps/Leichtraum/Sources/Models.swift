@@ -106,8 +106,16 @@ struct Zone: Codable, Equatable, Hashable {
     var outline: [[Double]]?
     /// Nur in den Beispielen: Platz des Schilds [x, y] in Prozent. Ohne ihn oben links an der Zone.
     var label: [Double]?
+    /// Nur in den Beispielen: gerader Streifen [oben, Höhe] in Prozent für „Heute“ und „Räume“.
+    var band: [Double]?
 
-    enum CodingKeys: String, CodingKey { case name, note, outline, label }
+    /// Die Zone als gerader Streifen über die ganze Breite, sonst unverändert.
+    var flat: Zone {
+        guard let band else { return self }
+        return Zone(name: name, note: note, box: PhotoBox(left: 0, top: band[0] / 100, width: 1, height: band[1] / 100))
+    }
+
+    enum CodingKeys: String, CodingKey { case name, note, outline, label, band }
 
     init(name: String, note: String = "", box: PhotoBox? = nil, outline: [[Double]]? = nil) {
         self.name = name; self.note = note; self.box = box; self.outline = outline
@@ -119,6 +127,7 @@ struct Zone: Codable, Equatable, Hashable {
         note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
         outline = Self.clean(try? c.decodeIfPresent([[Double]].self, forKey: .outline))
         label = (try? c.decodeIfPresent([Double].self, forKey: .label)).flatMap { $0.count == 2 ? $0 : nil }
+        band = (try? c.decodeIfPresent([Double].self, forKey: .band)).flatMap { $0.count == 2 ? $0 : nil }
         box = try? PhotoBox(from: decoder)
     }
 
@@ -128,6 +137,7 @@ struct Zone: Codable, Equatable, Hashable {
         try c.encode(note, forKey: .note)
         try c.encodeIfPresent(outline, forKey: .outline)
         try c.encodeIfPresent(label, forKey: .label)
+        try c.encodeIfPresent(band, forKey: .band)
         try box?.encode(to: encoder)
     }
 
@@ -336,11 +346,14 @@ final class Space {
         return zones.filter { gone.contains($0.name) }
     }
 
+    /// Die Zonen für „Heute“ und „Räume“: gerade Streifen, wo es welche gibt.
+    var flatZones: [Zone] { zones.map(\.flat) }
+
     /// Nahaufnahmen je Zone, für den Fall, dass nur noch eine offen ist.
     var closeUps: [String: PhotoBox] {
         let things = items
         var found: [String: PhotoBox] = [:]
-        for zone in zones { found[zone.name] = Tally.closeUp(zone, items: things) }
+        for zone in flatZones { found[zone.name] = Tally.closeUp(zone, items: things) }
         return found
     }
 
