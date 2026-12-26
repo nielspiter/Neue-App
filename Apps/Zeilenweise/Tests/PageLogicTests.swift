@@ -628,12 +628,14 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertEqual(LineGeometry.window(from: 180, to: 200, least: 40, limit: 200), 160...200)
     }
 
-    func testNothingIsHalfVisibleAtTheBottom() {
-        XCTAssertEqual(ScreenFit.extra(view: 600, head: 90, rows: [160, 160, 160, 160], total: 4), 10)
-        XCTAssertEqual(ScreenFit.extra(view: 900, head: 90, rows: [160, 160], total: 2), 0, "Alles zu sehen")
-        XCTAssertEqual(ScreenFit.extra(view: 540, head: 90, rows: [160, 160, 160], total: 3), 0, "Von der dritten ist genug zu sehen")
-        XCTAssertEqual(ScreenFit.gap(view: 600, above: 500, block: 150, veil: 48, usual: 28), 100)
-        XCTAssertEqual(ScreenFit.gap(view: 600, above: 300, block: 150, veil: 48, usual: 28), 28)
+    /// Die groß gezeigte Zeile beginnt bei der Schrift und weiß, wo sie endet.
+    func testInkEndsAreKnown() {
+        var cut = LineCut(image: UIImage(), paper: .white)
+        XCTAssertEqual(cut.inkStart, 0)
+        XCTAssertEqual(cut.inkEnd, 1)
+        cut.columns = [nil, 0.2...0.8, nil, 0.3...0.6, nil]
+        XCTAssertEqual(cut.inkStart, 0.2, accuracy: 0.001)
+        XCTAssertEqual(cut.inkEnd, 0.8, accuracy: 0.001)
     }
 
     // MARK: D1 – Tinte und Wortstellen

@@ -27,6 +27,12 @@ struct PaperBand: View {
     static let inset: CGFloat = 10
     private static let fade: CGFloat = 14
     private static let start = "inkStart"
+    private static let space = "band"
+    /// Papier vor dem ersten Buchstaben.
+    private static let lead: CGFloat = 20
+    private static let runOutWidth: CGFloat = 56
+    /// Wie weit der vergrößerte Streifen geschoben ist.
+    @State private var slid: CGFloat = 0
 
     private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) * zoom }
     private var stripWidth: CGFloat { photoWidth + 2 * Self.inset }
@@ -41,23 +47,50 @@ struct PaperBand: View {
         .accessibilityHidden(true)
     }
 
-    /// Beginnt dort, wo die Schrift beginnt.
+    /// Beginnt dort, wo die Schrift beginnt. Wo sie über den Rand hinausgeht, läuft sie weich in das Papier aus.
     private var sliding: some View {
         ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
                 strip.background(alignment: .leading) {
                     HStack(spacing: 0) {
-                        Color.clear.frame(width: max(0, (cut?.inkStart ?? 0) * photoWidth - Self.inset), height: 1)
+                        Color.clear.frame(width: max(0, inkLeft - Self.lead), height: 1)
                         Color.clear.frame(width: 1, height: 1).id(Self.start)
                     }
                 }
+                .background { offsetReader }
             }
+            .coordinateSpace(name: Self.space)
+            .overlay(alignment: .leading) { runOut(from: .leading).opacity(slid > inkLeft ? 1 : 0) }
+            .overlay(alignment: .trailing) { runOut(from: .trailing).opacity(slid + width < inkRight ? 1 : 0) }
             .task(id: cut?.inkStart) {
-                // Nur bei eingerückten Zeilen, sonst gehört der Rand des Blatts dazu.
-                guard let cut, cut.inkStart * photoWidth > 0.35 * width else { return }
+                guard cut != nil else { return }
                 reader.scrollTo(Self.start, anchor: .leading)
             }
         }
+    }
+
+    /// Anfang und Ende der Schrift im Streifen, in Punkten.
+    private var inkLeft: CGFloat { Self.inset + (cut?.inkStart ?? 0) * photoWidth }
+    private var inkRight: CGFloat { Self.inset + (cut?.inkEnd ?? 1) * photoWidth }
+
+    private var offsetReader: some View {
+        GeometryReader { geo in
+            let left = -geo.frame(in: .named(Self.space)).minX
+            Color.clear.onChange(of: left, initial: true) { _, new in slid = new }
+        }
+    }
+
+    /// Weicher Verlauf am Rand: Hier geht die Zeile weiter.
+    private func runOut(from edge: UnitPoint) -> some View {
+        let paper = ink == nil ? cut?.paper ?? Ink.hair : Ink.desk
+        let inner: UnitPoint = edge == .leading ? .trailing : .leading
+        let isDimmed = ink == nil && cut != nil && scheme == .dark
+        return ZStack {
+            LinearGradient(colors: [paper, paper.opacity(0)], startPoint: edge, endPoint: inner)
+            if isDimmed { LinearGradient(colors: [Color.black.opacity(0.16), Color.black.opacity(0)], startPoint: edge, endPoint: inner) }
+        }
+        .frame(width: Self.runOutWidth, height: height)
+        .allowsHitTesting(false)
     }
 
     private var strip: some View {

@@ -18,6 +18,12 @@ struct LineCut: @unchecked Sendable {
         return CGFloat(first) / CGFloat(columns.count)
     }
 
+    /// Wo die Schrift endet (Anteil der Breite).
+    var inkEnd: CGFloat {
+        guard let last = columns.lastIndex(where: { $0 != nil }) else { return 1 }
+        return CGFloat(last + 1) / CGFloat(columns.count)
+    }
+
     /// Höhe der Tinte zwischen zwei Stellen der Breite, mit etwas Rand (Anteil der Höhe). Ohne Tinte die ganze Höhe.
     func inkHeight(from: CGFloat, to: CGFloat) -> ClosedRange<CGFloat> {
         let count = CGFloat(columns.count)
