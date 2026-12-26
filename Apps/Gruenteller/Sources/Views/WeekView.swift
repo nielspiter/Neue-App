@@ -243,7 +243,8 @@ struct WeekView: View {
                 PartTitle(T("week.today"))
                 if todayPlates.isEmpty { SmallPrint(T("week.today.empty")) }
             }
-            .modifier(line)
+            // Ohne Mahlzeit bleibt „Heute“ immer zu sehen: Der Satz sagt, was als Nächstes zu tun ist.
+            .modifier(todayPlates.isEmpty ? WholeLine(limit: nil) : line)
             .padding(.top, 24)
             ForEach(todayPlates) { plate in
                 NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }

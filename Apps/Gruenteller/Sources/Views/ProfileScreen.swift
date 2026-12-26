@@ -211,7 +211,7 @@ struct ProfileScreen: View {
             if !typeSize.isAccessibilitySize {
                 Section {
                     VStack(spacing: 12) {
-                        TargetPlate(targets: targets, radius: 84, covered: Set(targets.supplements.map(\.covers)))
+                        TargetPlate(targets: targets, radius: 104, covered: Set(targets.supplements.map(\.covers)))
                         Text(T("me.person.legend"))
                             .font(.footnote)
                             .foregroundStyle(Gruen.mute)

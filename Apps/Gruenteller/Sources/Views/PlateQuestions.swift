@@ -105,8 +105,7 @@ struct PlateQuestions: View {
 
     /// Schlüssel des Kerns: bei welcher Frage man zuletzt war.
     private static let indexKey = "core.onboarding.index"
-    /// Klein: Auf diesen Seiten ist die Frage die Hauptsache.
-    private static let plateRadius: CGFloat = 76
+    private static let plateRadius: CGFloat = 88
 
     @State private var answers: OnboardingAnswers
     @State private var index: Int
@@ -255,7 +254,7 @@ struct PlateQuestions: View {
         let fields = PlateAnswers.fields(answers, targets: targets)
         let known = PlateAnswers.known(answers)
         let numbers = known.filter { (fields[$0]?.level ?? 0) == 0 }
-        let view = PlateView(radius: isLarge ? 64 : Self.plateRadius, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
+        let view = PlateView(radius: isLarge ? 74 : Self.plateRadius, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
                              outlined: PlateAnswers.focus(question.id),
                              words: words(fields, known: known, targets: targets))
         Group {

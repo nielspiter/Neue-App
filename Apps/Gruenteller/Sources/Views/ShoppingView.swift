@@ -74,11 +74,11 @@ struct ShoppingView: View {
     }
 
     private func plateView(_ plate: WeekPlate, isLead: Bool) -> PlateView {
-        let radius: CGFloat = isLarge ? 84 : isLead ? 80 : 64
+        let radius: CGFloat = isLarge ? 94 : isLead ? 104 : 72
         // Noch nie etwas eingetragen: ein blasser Beispielteller statt grauer Felder.
         if plates.isEmpty && plate.isBlank { return SamplePlate.pale(radius: radius) }
         let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 12 : 10, plusAt: isLead ? 0.8 : 0.78)
+        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
     }
 
     @ViewBuilder

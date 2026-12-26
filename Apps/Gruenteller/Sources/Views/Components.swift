@@ -249,8 +249,7 @@ struct PlateThumb: View {
     }
 }
 
-/// Rundes Foto eines Lebensmittels in Einkauf und Nährstoffblatt. Ohne passendes Foto steht überall dasselbe
-/// Besteck-Zeichen wie auf dem Teller, nie ein anderes Essen.
+/// Rundes Foto eines Lebensmittels in Einkauf und Nährstoffblatt. Ohne passendes Foto steht nur der Text da.
 struct FoodThumb: View {
     let id: String
     var size: CGFloat = 40
@@ -265,13 +264,6 @@ struct FoodThumb: View {
                 .frame(width: size, height: size)
                 .background(Gruen.soft)
                 .clipShape(Circle())
-                .accessibilityHidden(true)
-        } else {
-            Image(systemName: "fork.knife")
-                .font(.system(size: size * 0.36, weight: .medium))
-                .foregroundStyle(Gruen.mute)
-                .frame(width: size, height: size)
-                .background(Gruen.soft, in: Circle())
                 .accessibilityHidden(true)
         }
     }

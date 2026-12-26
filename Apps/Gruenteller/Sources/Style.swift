@@ -279,8 +279,8 @@ struct WholeLine: ViewModifier {
         let end = (limit ?? .infinity) + slack
         content.visualEffect { view, area in
             let bottom = area.frame(in: .global).maxY
-            // Nie ganz null: VoiceOver erreicht die Zeile weiterhin.
-            return view.opacity(bottom > end + 1 ? 0.02 : 1)
+            // Knapp über 0,01: darunter überspringt VoiceOver die Zeile, darüber sieht man sie als blassen Rest.
+            return view.opacity(bottom > end + 1 ? 0.011 : 1)
         }
     }
 }
