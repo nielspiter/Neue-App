@@ -93,7 +93,11 @@ enum Schilder {
 
     /// Wo der Faden am Schild ansetzt.
     static func ansatz(_ punkt: CGPoint, _ platz: CGRect) -> CGPoint {
-        CGPoint(x: min(max(punkt.x, platz.minX + 8), platz.maxX - 8), y: min(max(punkt.y, platz.minY), platz.maxY))
+        let x = min(max(punkt.x, platz.minX + 8), platz.maxX - 8)
+        // Liegt der Punkt seitlich auf Höhe des Schilds, setzt der Faden an der Seite an, nie an der Kante unter dem Wort.
+        let neben = (punkt.x < platz.minX || punkt.x > platz.maxX) && punkt.y >= platz.minY && punkt.y <= platz.maxY
+        let rand = neben ? min(platz.height / 2, 13) : 0
+        return CGPoint(x: x, y: min(max(punkt.y, platz.minY + rand), platz.maxY - rand))
     }
 
     /// Platz je Ding oder `nil` (nur Punkt). Mehrere Reihenfolgen werden probiert; die mit den kürzesten Fäden gewinnt.
