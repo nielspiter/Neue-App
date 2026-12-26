@@ -72,8 +72,6 @@ struct HouseBody: View {
     struct Glow: Equatable {
         var center: CGPoint
         var radius: CGFloat
-        /// Halbe Breite: höchstens bis zur nächsten Hauskante, damit der Schein weich ausläuft statt hart abzureißen.
-        var reach: CGFloat
     }
 
     let role: ParentRole
@@ -104,7 +102,6 @@ struct HouseBody: View {
         return Circle()
             .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: glow.radius))
             .frame(width: glow.radius * 2, height: glow.radius * 2)
-            .scaleEffect(x: glow.radius > 0 ? glow.reach / glow.radius : 1, y: 1)
             .position(glow.center)
     }
 }
@@ -235,6 +232,12 @@ struct StreetLook: Equatable {
     /// Unter den Terminen eines Briefs.
     static let letter = StreetLook(height: 152, roof: 48, edge: 9, nameSize: 18, nameCenter: 80, windowHeight: 38, windowCenter: 40,
                                    isPlain: true, shortRoof: 40)
+    /// Wochenenden einer Anfrage, vorher und nachher.
+    static let weekend = StreetLook(height: 92, roof: 28, edge: 7, gap: 6, pad: 4, nameSize: 15, nameCenter: 48, windowShare: 0.5,
+                                    windowLimit: 26, windowHeight: 22, windowCenter: 20, isPlain: true, shortRoof: 22)
+    /// Dasselbe über den Feldern beim Eintragen.
+    static let weekendCompact = StreetLook(height: 54, roof: 18, edge: 5, gap: 5, pad: 4, nameSize: 14, nameCenter: 17,
+                                           showsWindows: false, shortRoof: 15)
     /// Vorschau im Assistenten.
     static let preview = StreetLook(height: 62, roof: 21, edge: 5, gap: 6, nameSize: 15, nameCenter: 18, showsWindows: false)
     /// Zeile einer Vorlage im Assistenten.
@@ -334,10 +337,8 @@ struct Street: View {
 
     private func glow(_ house: StreetLayout.House, height: CGFloat) -> HouseBody.Glow? {
         guard let lit, look.showsWindows, isLit(house) else { return nil }
-        let x = layout.centers[lit] - house.x
-        let radius = look.windowHeight * 1.15
-        return HouseBody.Glow(center: CGPoint(x: x, y: height - look.windowCenter), radius: radius,
-                              reach: max(min(radius, x, house.width - x), 0))
+        let center = CGPoint(x: layout.centers[lit] - house.x, y: height - look.windowCenter)
+        return HouseBody.Glow(center: center, radius: look.windowHeight * 1.15)
     }
 
     private func name(_ house: StreetLayout.House) -> some View {
@@ -391,9 +392,13 @@ enum RangeBand {
     }
 
     static func runs(_ calculator: PlanCalculator, _ range: DayRange) -> [Run] {
+        runs(range.days.map { day -> ParentRole? in day < calculator.firstDay ? nil : calculator.caretaker(on: day) })
+    }
+
+    /// Aus der Person je Nacht; nil = noch kein Plan.
+    static func runs(_ roles: [ParentRole?]) -> [Run] {
         var result: [Run] = []
-        for day in range.days {
-            let role: ParentRole? = day < calculator.firstDay ? nil : calculator.caretaker(on: day)
+        for role in roles {
             if let last = result.last, last.role == role {
                 result[result.count - 1] = Run(role: role, count: last.count + 1)
             } else {
@@ -575,13 +580,15 @@ private struct StayPage: View {
     }
 }
 
-/// Wochentag und Zahl genau unter jeder Nacht. `strong` = fett (heute), `marked` = schwarzer Kreis (Termin).
+/// Wochentag und Zahl genau unter jeder Nacht. `strong` = fett (heute), `marked` = schwarzer Kreis (Termin), `asked` = gestrichelt
+/// umrandet wie im Kalender (Tausch angefragt).
 struct DayRow: View {
     static let height: CGFloat = 62
     let days: [CivilDay]
     let layout: StreetLayout
     var strong: [CivilDay] = []
     var marked: [CivilDay] = []
+    var asked: [CivilDay] = []
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -599,7 +606,8 @@ struct DayRow: View {
 
     private func label(_ day: CivilDay) -> some View {
         let isMarked = marked.contains(day)
-        let isStrong = isMarked || strong.contains(day)
+        let isAsked = asked.contains(day)
+        let isStrong = isMarked || isAsked || strong.contains(day)
         return VStack(spacing: 0) {
             Text(Fmt.weekdayShort(day))
                 .font(Style.text(.footnote, weight: isStrong ? .semibold : .regular))
@@ -609,9 +617,22 @@ struct DayRow: View {
                 .foregroundStyle(isMarked ? Style.onInk : isStrong ? Style.ink : Style.mute)
                 .frame(height: 30)
                 .background { if isMarked { Circle().fill(Style.ink).frame(width: 30, height: 30) } }
+                .overlay { if isAsked { AskedFrame().frame(width: 30, height: 30) } }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
+    }
+}
+
+/// Gestrichelter Rahmen: Für diesen Tag ist ein Tausch angefragt.
+struct AskedFrame: View {
+    var color: Color = Style.ink
+    var scale: CGFloat = 1
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .strokeBorder(color, style: StrokeStyle(lineWidth: 1.8 * scale, dash: [4 * scale, 3 * scale]))
+            .accessibilityHidden(true)
     }
 }
 

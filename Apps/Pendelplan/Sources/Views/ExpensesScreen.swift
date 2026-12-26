@@ -129,7 +129,8 @@ struct ExpensesScreen: View {
         let theirs = ExpenseBalance.share(open, of: .other)
         return VStack(alignment: .leading, spacing: 0) {
             ShareHouses(me: .init(weight: mine, label: T("expenses.share.mine"), value: Money2.format(mine)),
-                        other: .init(weight: theirs, label: T("expenses.share.other", other), value: Money2.format(theirs)))
+                        other: .init(weight: theirs, label: T("expenses.share.other", other), value: Money2.format(theirs)),
+                        height: 76, roof: 20, valueStyle: .body)
             if !open.isEmpty { paidRow.padding(.top, 4) }
         }
         .padding(.top, 22)

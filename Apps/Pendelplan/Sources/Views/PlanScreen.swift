@@ -46,19 +46,19 @@ struct PlanScreen: View {
     }
 
     private func monthPage(_ calculator: PlanCalculator, more: [SwapRequest]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        FoldColumn(offset: 8) {
             header.padding(.horizontal, Style.gutter)
             MonthGrid(month: month, calculator: calculator, store: store) { sheet = .day($0) }
                 .padding(.top, 10)
-            VStack(alignment: .leading, spacing: 0) {
-                MonthLegend(month: month, calculator: calculator, store: store).padding(.top, 14)
-                ForEach(more) { swap in
-                    ArrowRow(text: SwapText.wish(swap, other: store.name(.other)), detail: SwapText.back(swap, other: store.name(.other)),
-                             mark: HouseMark(swap.newCaretaker, isPlanned: true)) { sheet = .request(swap) }
-                }
-                rows(calculator)
+            MonthLegend(month: month, calculator: calculator, store: store)
+                .padding(.top, 14)
+                .padding(.horizontal, Style.gutter)
+            ForEach(more) { swap in
+                ArrowRow(text: SwapText.wish(swap, other: store.name(.other)), detail: SwapText.back(swap, other: store.name(.other)),
+                         mark: HouseMark(swap.newCaretaker, isPlanned: true)) { sheet = .request(swap) }
+                    .padding(.horizontal, Style.gutter)
             }
-            .padding(.horizontal, Style.gutter)
+            rows(calculator)
         }
         .padding(.top, 8)
     }
@@ -101,18 +101,26 @@ struct PlanScreen: View {
 
     // MARK: Zeilen
 
+    /// Jede Zeile für sich, damit beim Öffnen keine halb unter der Anfrage liegt.
     private func rows(_ calculator: PlanCalculator) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Rectangle().fill(Style.hairline).frame(height: 1)
-            ArrowRow(text: T("plan.change"), detail: planDetail(calculator.plan)) { sheet = .wizard }.rowRule()
-            holidayRow
-            ArrowRow(text: T("plan.events"), value: nextEvent) { sheet = .events }.rowRule()
-            ArrowRow(text: T("plan.swaps"), value: store.data.swaps.isEmpty ? nil : "\(store.data.swaps.count)") { sheet = .swaps }
-                .rowRule()
-            ArrowRow(text: T("plan.year", "\(month.year)")) { sheet = .year }.rowRule()
-            ArrowRow(text: T("plan.ics"), detail: T("plan.ics.note")) { shareCalendar(calculator) }
+        Group {
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(Style.hairline).frame(height: 1)
+                ArrowRow(text: T("plan.change"), detail: planDetail(calculator.plan)) { sheet = .wizard }.rowRule()
+            }
+            .padding(.top, 18)
+            .padding(.horizontal, Style.gutter)
+            .takesSlack()
+            Group {
+                holidayRow
+                ArrowRow(text: T("plan.events"), value: nextEvent) { sheet = .events }.rowRule()
+                ArrowRow(text: T("plan.swaps"), value: store.data.swaps.isEmpty ? nil : "\(store.data.swaps.count)") { sheet = .swaps }
+                    .rowRule()
+                ArrowRow(text: T("plan.year", "\(month.year)")) { sheet = .year }.rowRule()
+                ArrowRow(text: T("plan.ics"), detail: T("plan.ics.note")) { shareCalendar(calculator) }
+            }
+            .padding(.horizontal, Style.gutter)
         }
-        .padding(.top, 18)
     }
 
     private var nextEvent: String? { store.upcomingEvents.first.map { Fmt.dayMonth($0.day) } }
@@ -240,7 +248,7 @@ struct RequestCard: View {
     }
 }
 
-/// Anfrage beantworten: zwei Häuser mit ihrem Tag, gestrichelt, solange nichts vereinbart ist. Der andere Elternteil hat die App
+/// Anfrage beantworten: die betroffenen Wochenenden, wie sie jetzt sind und wie sie nach dem Tausch wären. Der andere Elternteil hat die App
 /// nicht. Darum steht hier, wer die Anfrage eingetragen hat, und Frage oder Antwort gehen als Nachricht hinaus, nur wenn man sie
 /// selbst über das Teilen-Menü schickt.
 struct RequestPage: View {
@@ -272,7 +280,7 @@ struct RequestPage: View {
             }
             .padding(.horizontal, Style.gutter)
             .padding(.top, 16)
-            SwapHouses(swap: swap, names: store.houseNames).padding(.top, 28)
+            SwapHouses(swap: swap, calculator: store.calculator, names: store.houseNames).padding(.top, 28)
             VStack(alignment: .leading, spacing: 4) {
                 Text(source(swap))
                     .font(Style.text(.subheadline))
@@ -357,7 +365,8 @@ struct RequestPage: View {
     }
 }
 
-/// Die getauschten Tage als zwei gleich große Häuser, der frühere links; ohne Ausgleich nur eines.
+/// Die betroffenen Wochenenden vorher und nachher: oben, wie der Plan jetzt ist, darunter, wie er mit dem Tausch wäre. Die
+/// getauschten Tage sind wie im Kalender gestrichelt umrandet, solange nichts vereinbart ist. Abgelehnt: nur der Plan, wie er bleibt.
 struct SwapHouses: View {
     struct Part: Equatable, Identifiable {
         let role: ParentRole
@@ -366,6 +375,7 @@ struct SwapHouses: View {
     }
 
     let swap: SwapRequest
+    let calculator: PlanCalculator?
     let names: ParentNames
     /// Flacher, über den Feldern beim Eintragen.
     var isCompact = false
@@ -376,73 +386,114 @@ struct SwapHouses: View {
         return result.sorted { $0.range.start < $1.range.start }
     }
 
-    private var isAgreed: Bool { swap.response == .accepted }
+    /// Gezeigte Tage: das ganze Wochenende ab Freitag, sonst je ein Tag davor und danach. Was sich überschneidet, wird eins.
+    nonisolated static func windows(_ swap: SwapRequest) -> [DayRange] {
+        var result: [DayRange] = []
+        for part in parts(swap) {
+            let next = window(part.range)
+            if let last = result.last, next.start <= last.end {
+                result[result.count - 1] = DayRange(last.start, max(last.end, next.end))
+            } else {
+                result.append(next)
+            }
+        }
+        return result
+    }
+
+    nonisolated private static func window(_ range: DayRange) -> DayRange {
+        let friday = range.start.adding(days: 5 - range.start.isoWeekday)
+        let sunday = friday.adding(days: 2)
+        if range.start >= friday, range.end <= sunday { return DayRange(friday, sunday) }
+        return DayRange(range.start.adding(days: -1), range.end.adding(days: 1))
+    }
+
+    /// Bei wem die Kinder in jeder Nacht sind, ohne (`after` = false) oder mit diesem Tausch. Vor dem ersten Plan nil.
+    nonisolated static func roles(_ swap: SwapRequest, calculator: PlanCalculator?, in range: DayRange, after: Bool) -> [ParentRole?] {
+        var plan = calculator
+        plan?.swaps.removeAll { $0.id == swap.id }
+        return range.days.map { day -> ParentRole? in
+            let new = swap.caretaker(on: day)
+            if after, let new { return new }
+            if let plan, day >= plan.firstDay { return plan.caretaker(on: day) }
+            return new?.opposite
+        }
+    }
+
+    private var look: StreetLook { isCompact ? .weekendCompact : .weekend }
 
     var body: some View {
-        let parts = Self.parts(swap)
-        VStack(spacing: 0) {
-            HStack(spacing: 18) {
-                ForEach(parts) { part in house(part) }
+        let windows = Self.windows(swap)
+        // Bis vier Nächte passen zwei Zeiträume nebeneinander.
+        let isBeside = windows.allSatisfy { $0.count <= 4 }
+        VStack(spacing: 20) {
+            if isBeside {
+                board(windows)
+            } else {
+                ForEach(windows, id: \.self) { board([$0]) }
             }
-            .frame(height: isCompact ? 132 : 200)
-            .padding(.horizontal, parts.count == 1 ? 90 : Style.gutter)
-            GroundLine()
-            HStack(alignment: .top, spacing: 18) {
-                ForEach(parts) { part in
-                    Text(Fmt.daysBrief(part.range))
-                        .font(Style.text(.body, weight: .semibold))
-                        .foregroundStyle(Style.ink)
-                        .strikethrough(swap.response == .declined)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var spoken: String {
+        Self.parts(swap).map { names($0.role) + ": " + Fmt.daysBrief($0.range) }.joined(separator: ", ")
+    }
+
+    private func board(_ windows: [DayRange]) -> some View {
+        let isDeclined = swap.response == .declined
+        return VStack(alignment: .leading, spacing: 0) {
+            if !isDeclined { caption(T("swap.before")) }
+            streets(windows, after: false)
+            if !isDeclined {
+                caption(T("swap.after")).padding(.top, isCompact ? 10 : 18)
+                streets(windows, after: true)
+            }
+            HStack(alignment: .top, spacing: Self.gap) {
+                ForEach(windows, id: \.self) { days(under: $0, after: !isDeclined) }
+            }
+            .padding(.horizontal, Style.gutter)
+        }
+    }
+
+    private static let gap: CGFloat = 18
+
+    private func caption(_ text: String) -> some View {
+        FieldLabel(text).padding(.horizontal, Style.gutter).padding(.bottom, isCompact ? 4 : 8)
+    }
+
+    private func streets(_ windows: [DayRange], after: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: Self.gap) {
+                ForEach(windows, id: \.self) { window in
+                    FittedStreet(runs: runs(window, after: after), look: look, names: names)
                 }
             }
             .padding(.horizontal, Style.gutter)
-            .padding(.top, 12)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(parts.map { names($0.role) + ": " + Fmt.daysBrief($0.range) }.joined(separator: ", "))
-    }
-
-    private var roof: CGFloat { isCompact ? 40 : 60 }
-
-    private func house(_ part: Part) -> some View {
-        HouseBody(role: part.role, roof: roof, edge: isCompact ? 9 : 11, isPlanned: !isAgreed)
-            .overlay {
-                VStack(spacing: isCompact ? 10 : 16) {
-                    Text(names(part.role))
-                        .font(.system(size: isCompact ? 19 : 24, weight: .semibold))
-                        .foregroundStyle(isAgreed ? Style.onHome(part.role) : Style.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 10)
-                    windows(part)
-                }
-                .padding(.top, roof)
-            }
-    }
-
-    /// Ein Fenster für jede Nacht, bei vielen Nächten schmaler.
-    private func windows(_ part: Part) -> some View {
-        let nights = part.range.count
-        let single: CGFloat = isCompact ? 22 : 36
-        let width = nights <= 2 ? single : StayHouse.windowWidth(nights: nights, room: 110)
-        return HStack(spacing: width / 3) {
-            ForEach(0..<nights, id: \.self) { _ in
-                window(part.role, width: width, height: min(isCompact ? 30 : 48, width * 2.4))
-            }
+            GroundLine()
         }
     }
 
+    private func runs(_ window: DayRange, after: Bool) -> [RangeBand.Run] {
+        RangeBand.runs(Self.roles(swap, calculator: calculator, in: window, after: after))
+    }
+
+    /// Wochentag und Zahl unter jeder Nacht; bei sehr langen Zeiträumen nur der Zeitraum.
     @ViewBuilder
-    private func window(_ role: ParentRole, width: CGFloat, height: CGFloat) -> some View {
-        if isAgreed {
-            NightWindow(role: role, width: width, height: height, isPlain: true)
+    private func days(under window: DayRange, after: Bool) -> some View {
+        if window.count <= 14 {
+            let changed = window.days.filter { swap.caretaker(on: $0) != nil }
+            GeometryReader { proxy in
+                DayRow(days: window.days, layout: StreetLayout(runs: runs(window, after: after), width: proxy.size.width, look: look),
+                       strong: swap.response == .accepted ? changed : [], asked: swap.response == .pending ? changed : [])
+            }
+            .frame(height: DayRow.height)
         } else {
-            RoundedRectangle(cornerRadius: min(2, width * 0.2), style: .continuous)
-                .stroke(Style.home(role), style: StrokeStyle(lineWidth: min(1.8, width * 0.2), dash: [4, 3]))
-                .frame(width: width, height: height)
+            Text(Fmt.daysBrief(window))
+                .font(Style.text(.body, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
         }
     }
 }
@@ -731,7 +782,7 @@ struct MonthMarks {
 
 /// Monatskalender: jede Woche eine Straße, die Häuser sind ganze Aufenthalte. Reicht einer über das Wochenende, läuft sein Haus
 /// über den Rand und kommt in der nächsten Zeile wieder herein. Gelb = heute, schwarzer Kreis = Termin, Strich = Feiertag,
-/// gestrichelt = angefragt. Tage des Nachbarmonats sind blass, Tage vor dem ersten Plan ohne Haus.
+/// gestrichelt = angefragt. Vergangene Tage sind blass, die des Nachbarmonats noch blasser, Tage vor dem ersten Plan ohne Haus.
 struct MonthGrid: View {
     let month: CivilDay
     let calculator: PlanCalculator
@@ -776,6 +827,14 @@ struct MonthGrid: View {
         return (0..<count).map { row in (0..<7).map { monday.adding(days: row * 7 + $0) } }
     }
 
+    /// Wie stark ein Tag zurücktritt: heute und künftig gar nicht.
+    private func paleness(_ day: CivilDay) -> Double {
+        if !isInMonth(day) { return 0.86 }
+        return isPast(day) ? 0.7 : 0
+    }
+
+    private func isPast(_ day: CivilDay) -> Bool { day < store.today }
+
     private func isInMonth(_ day: CivilDay) -> Bool { day.year == month.year && day.month == month.month }
 
     private func week(_ days: [CivilDay], marks: MonthMarks) -> some View {
@@ -785,7 +844,7 @@ struct MonthGrid: View {
             }
             .padding(.horizontal, Style.gutter)
             .frame(height: height)
-            .background { WeekHouses(days: days, stays: WeekHouses.stays(days, calculator: calculator), roof: roof, isInMonth: isInMonth) }
+            .background { WeekHouses(days: days, stays: WeekHouses.stays(days, calculator: calculator), roof: roof, paleness: paleness) }
             .clipped()
             Rectangle().fill(Style.curb).frame(height: 1.5)
         }
@@ -806,13 +865,13 @@ struct MonthGrid: View {
         let isToday = day == store.today && isInMonth(day)
         let isEvent = marks.events.contains(day)
         return Text(verbatim: "\(day.day)")
-            .font(Style.number(.body, weight: isToday || isEvent ? .semibold : .medium))
+            .font(Style.number(.body, weight: isToday || isEvent ? .semibold : isPast(day) ? .regular : .medium))
             .foregroundStyle(color(day, isToday: isToday, isEvent: isEvent))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .frame(width: sign, height: sign)
             .background {
-                if isEvent { Circle().fill(Style.ink).padding(isToday ? 2 : 0) }
+                if isEvent { Circle().fill(isPast(day) ? Style.mute : Style.ink).padding(isToday ? 2 : 0) }
             }
             .background {
                 if isToday { RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Style.light) }
@@ -822,8 +881,7 @@ struct MonthGrid: View {
             }
             .overlay {
                 if marks.requests[day] != nil {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(onHouse(day), style: StrokeStyle(lineWidth: 1.8 * scale, dash: [4 * scale, 3 * scale]))
+                    AskedFrame(color: onHouse(day), scale: scale)
                 }
             }
             .overlay(alignment: .bottom) {
@@ -854,7 +912,8 @@ struct MonthGrid: View {
     /// Schrift auf dem Haus dieses Tages.
     private func onHouse(_ day: CivilDay) -> Color {
         guard isInMonth(day), day >= calculator.firstDay else { return Style.mute }
-        return Style.onHome(calculator.caretaker(on: day))
+        // Vergangene Häuser sind blass, darauf ist nur `ink` gut lesbar.
+        return isPast(day) ? Style.ink : Style.onHome(calculator.caretaker(on: day))
     }
 
     private func cellLabel(_ day: CivilDay, marks: MonthMarks) -> String {
@@ -883,7 +942,27 @@ struct WeekHouses: View {
     let days: [CivilDay]
     let stays: [Stay]
     let roof: CGFloat
-    let isInMonth: (CivilDay) -> Bool
+    /// Schleier je Tag: 0 = kräftig.
+    let paleness: (CivilDay) -> Double
+
+    /// Tage nebeneinander, die gleich blass sind.
+    struct Veil: Equatable, Identifiable {
+        var id: Int
+        var last: Int
+        var strength: Double
+    }
+
+    nonisolated static func veils(_ strengths: [Double]) -> [Veil] {
+        var result: [Veil] = []
+        for (index, strength) in strengths.enumerated() where strength > 0 {
+            if let previous = result.last, previous.last == index - 1, previous.strength == strength {
+                result[result.count - 1].last = index
+            } else {
+                result.append(Veil(id: index, last: index, strength: strength))
+            }
+        }
+        return result
+    }
 
     nonisolated static func stays(_ days: [CivilDay], calculator: PlanCalculator) -> [Stay] {
         guard let monday = days.first, let sunday = days.last, sunday >= calculator.firstDay else { return [] }
@@ -913,25 +992,21 @@ struct WeekHouses: View {
                         .frame(width: max(column * CGFloat(stay.days) - 5, 0), height: proxy.size.height)
                         .offset(x: Style.gutter + column * CGFloat(stay.id) + 2.5)
                 }
-                veil(column: column, size: proxy.size)
+                ForEach(Self.veils(days.map(paleness))) { veil in cover(veil, column: column, size: proxy.size) }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .accessibilityHidden(true)
     }
 
-    /// Schleier über den Tagen des Nachbarmonats, bis an den Bildschirmrand.
-    @ViewBuilder
-    private func veil(column: CGFloat, size: CGSize) -> some View {
-        let outside = days.indices.filter { !isInMonth(days[$0]) }
-        if let first = outside.first, let last = outside.last {
-            let left = first == 0 ? 0 : Style.gutter + column * CGFloat(first)
-            let right = last == 6 ? size.width : Style.gutter + column * CGFloat(last + 1)
-            Rectangle()
-                .fill(Style.background.opacity(0.86))
-                .frame(width: max(right - left, 0), height: size.height)
-                .offset(x: left)
-        }
+    /// Schleier über blassen Tagen, am Montag und Sonntag bis an den Bildschirmrand.
+    private func cover(_ veil: Veil, column: CGFloat, size: CGSize) -> some View {
+        let left = veil.id == 0 ? 0 : Style.gutter + column * CGFloat(veil.id)
+        let right = veil.last == 6 ? size.width : Style.gutter + column * CGFloat(veil.last + 1)
+        return Rectangle()
+            .fill(Style.background.opacity(veil.strength))
+            .frame(width: max(right - left, 0), height: size.height)
+            .offset(x: left)
     }
 }
 
@@ -981,25 +1056,56 @@ struct MonthLegend: View {
             HouseMark(role)
             (Text(name).fontWeight(.semibold) + Text(" " + TN("count.nights", nights)))
                 .font(Style.number(.body))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                // Untereinander wird nichts gestaucht: Beide Namen beginnen an derselben Stelle.
+                .lineLimit(isStacked ? nil : 1)
+                .minimumScaleFactor(isStacked ? 1 : 0.7)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: isStacked ? .infinity : nil, alignment: .leading)
         }
     }
 
-    /// Nur, was in diesem Monat vorkommt; die Anfrage erklärt ihr eigener Satz.
+    /// Nur, was in diesem Monat vorkommt. Passen nicht alle in eine Zeile, steht die Anfrage darunter.
     @ViewBuilder
     private func signs(_ marks: MonthMarks) -> some View {
         let isNow = month.year == store.today.year && month.month == store.today.month
-        if isNow || !marks.feasts.isEmpty || !marks.events.isEmpty {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                : AnyLayout(HStackLayout(spacing: 18))
-            layout {
-                if isNow {
-                    sign(Fmt.capitalized(T("today.word"))) { RoundedRectangle(cornerRadius: 3).fill(Style.light).frame(width: 13, height: 13) }
+        let hasDays = isNow || !marks.feasts.isEmpty || !marks.events.isEmpty
+        if typeSize.isAccessibilitySize {
+            if hasDays || !marks.requests.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    daySigns(marks, isNow: isNow)
+                    askedSign(marks)
                 }
-                if !marks.events.isEmpty { sign(T("today.stamp.event")) { Circle().fill(Style.ink).frame(width: 12, height: 12) } }
-                if !marks.feasts.isEmpty { sign(T("plan.mark.holiday")) { Capsule().fill(Style.ink).frame(width: 14, height: 2.2) } }
             }
+        } else if marks.requests.isEmpty {
+            if hasDays { HStack(spacing: 18) { daySigns(marks, isNow: isNow) } }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    daySigns(marks, isNow: isNow)
+                    askedSign(marks)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    if hasDays { HStack(spacing: 18) { daySigns(marks, isNow: isNow) } }
+                    askedSign(marks)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func daySigns(_ marks: MonthMarks, isNow: Bool) -> some View {
+        if isNow {
+            sign(Fmt.capitalized(T("today.word"))) { RoundedRectangle(cornerRadius: 3).fill(Style.light).frame(width: 13, height: 13) }
+        }
+        if !marks.events.isEmpty { sign(T("today.stamp.event")) { Circle().fill(Style.ink).frame(width: 12, height: 12) } }
+        if !marks.feasts.isEmpty { sign(T("plan.mark.holiday")) { Capsule().fill(Style.ink).frame(width: 14, height: 2.2) } }
+    }
+
+    @ViewBuilder
+    private func askedSign(_ marks: MonthMarks) -> some View {
+        if !marks.requests.isEmpty {
+            sign(T("plan.mark.request")) { AskedFrame(scale: 0.75).frame(width: 14, height: 14) }
         }
     }
 
@@ -1020,8 +1126,8 @@ extension SwapRequest {
     }
 }
 
-/// Tausch- oder Änderungswunsch eintragen, ändern oder löschen; auch über mehrere Tage. Oben zeigen die Häuser, welche Nächte
-/// dann wo sind: gestrichelt, bis zugestimmt ist. Sie ändern sich mit jeder Eingabe.
+/// Tausch- oder Änderungswunsch eintragen, ändern oder löschen; auch über mehrere Tage. Oben stehen die Tage bisher
+/// und nach dem Tausch. Sie ändern sich mit jeder Eingabe.
 struct SwapSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -1082,7 +1188,7 @@ struct SwapSheet: View {
 
     private var houses: some View {
         Section {
-            SwapHouses(swap: current, names: store.houseNames, isCompact: true)
+            SwapHouses(swap: current, calculator: store.calculator, names: store.houseNames, isCompact: true)
                 .padding(.top, 8)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)

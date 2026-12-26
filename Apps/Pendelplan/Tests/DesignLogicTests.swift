@@ -374,6 +374,39 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertNil(try JSONDecoder.store.decode(SwapRequest.self, from: old).returnDay)
     }
 
+    /// Die Anfrage zeigt ganze Wochenenden, vorher und nachher, auch wenn der Tausch schon im Plan steht.
+    func testSwapShowsWeekendsBeforeAndAfter() {
+        let plan = CarePlan(model: .twoTwoFiveFive, start: CivilDay(2027, 1, 4), starter: .me, handoverMinutes: 990)
+        var swap = SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other)
+        swap.returnDay = CivilDay(2027, 3, 27)
+        let windows = SwapHouses.windows(swap)
+        XCTAssertEqual(windows, [DayRange(CivilDay(2027, 3, 19), CivilDay(2027, 3, 21)), DayRange(CivilDay(2027, 3, 26), CivilDay(2027, 3, 28))])
+        for response in [SwapResponse.pending, .accepted] {
+            swap.response = response
+            let calculator = PlanCalculator(plan: plan, swaps: [swap])
+            XCTAssertEqual(SwapHouses.roles(swap, calculator: calculator, in: windows[0], after: false), [.me, .me, .me])
+            XCTAssertEqual(SwapHouses.roles(swap, calculator: calculator, in: windows[0], after: true), [.me, .other, .me])
+            XCTAssertEqual(SwapHouses.roles(swap, calculator: calculator, in: windows[1], after: true), [.other, .me, .other])
+        }
+        // Am selben Wochenende: nur ein Zeitraum.
+        swap.returnDay = CivilDay(2027, 3, 21)
+        XCTAssertEqual(SwapHouses.windows(swap).count, 1)
+    }
+
+    /// Vergangene Tage und der Nachbarmonat bekommen je einen eigenen Schleier.
+    func testVeilsJoinEqualDays() {
+        XCTAssertEqual(WeekHouses.veils([0.7, 0, 0, 0.86, 0.86, 0.86, 0.86]),
+                       [WeekHouses.Veil(id: 0, last: 0, strength: 0.7), WeekHouses.Veil(id: 3, last: 6, strength: 0.86)])
+        XCTAssertTrue(WeekHouses.veils([0, 0, 0]).isEmpty)
+    }
+
+    /// Eine Zeile, die halb unter dem Knopf läge, beginnt erst unter der Kante.
+    func testFoldNeverCutsARow() {
+        XCTAssertEqual(FoldLayout.gaps(heights: [100, 60, 60], takesSlack: [false, true, false], fold: 190), [0, 30, 0])
+        XCTAssertEqual(FoldLayout.gaps(heights: [100, 60, 60], takesSlack: [false, true, false], fold: 160), [0, 0, 0], "passt genau")
+        XCTAssertEqual(FoldLayout.gaps(heights: [100, 60, 60], takesSlack: [false, true, false], fold: 0), [0, 0, 0], "nicht gemessen")
+    }
+
     /// Die Nachricht an den anderen Elternteil nennt beide Tage, aber nie die eigene Notiz.
     func testSwapMessage() {
         let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""

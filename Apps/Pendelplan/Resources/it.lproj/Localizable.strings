@@ -503,7 +503,7 @@
 "plan.break.until" = "%1$@ fino al %2$@";
 "plan.own.name" = "Vacanze aggiunte";
 "plan.feasts" = "Festività %@";
-"plan.mark.request" = "Richiesta";
+"plan.mark.request" = "Scambio richiesto";
 "wizard.later" = "Più tardi";
 "wizard.names" = "Cambia nomi";
 "wizard.kids" = "Nomi dei bambini";
@@ -610,6 +610,8 @@
 "swap.return.day" = "Giorno in cambio";
 "swap.reply" = "Rispondi";
 "swap.enter.answer" = "Inserisci la risposta";
+"swap.before" = "Finora";
+"swap.after" = "Dopo lo scambio";
 "swap.edit" = "Modifica la richiesta";
 "swap.done.yes" = "Scambio concordato";
 "swap.done.no" = "Nessuno scambio";

@@ -503,7 +503,7 @@
 "plan.break.until" = "%1$@ tot en met %2$@";
 "plan.own.name" = "Eigen vakantie";
 "plan.feasts" = "Feestdagen %@";
-"plan.mark.request" = "Verzoek";
+"plan.mark.request" = "Ruil gevraagd";
 "wizard.later" = "Later";
 "wizard.names" = "Namen wijzigen";
 "wizard.kids" = "Voornamen van de kinderen";
@@ -610,6 +610,8 @@
 "swap.return.day" = "Dag in ruil";
 "swap.reply" = "Antwoorden";
 "swap.enter.answer" = "Antwoord invullen";
+"swap.before" = "Nu";
+"swap.after" = "Na de ruil";
 "swap.edit" = "Verzoek wijzigen";
 "swap.done.yes" = "Ruil afgesproken";
 "swap.done.no" = "Geen ruil";

@@ -93,18 +93,23 @@ struct TodayView: View {
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
         return FooterPage(isPinned: true) {
-            hero(calculator)
+            // Bei großer Schrift bliebe sonst eine Zeile zum Einpacken halb unter dem Knopf stehen.
+            FoldColumn(isActive: large) {
+                hero(calculator)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 12)
+                    .padding(.bottom, large ? 12 : 30)
+                StayStreet(calculator: calculator, today: today, names: store.houseNames,
+                           look: large ? .large : .today(room: room)) { showDay = $0 }
+                    .takesSlack()
+                Group {
+                    packing(calculator)
+                    openItems
+                    events
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 12)
-                .padding(.bottom, large ? 12 : 30)
-            StayStreet(calculator: calculator, today: today, names: store.houseNames,
-                       look: large ? .large : .today(room: room)) { showDay = $0 }
-            VStack(alignment: .leading, spacing: 0) {
-                packing(calculator).padding(.top, large ? 0 : 6)
-                openItems
-                events
             }
-            .padding(.horizontal, Style.gutter)
         } footer: {
             Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }.buttonStyle(.ink)
         }
@@ -135,15 +140,16 @@ struct TodayView: View {
 
     // MARK: Mitgabe
 
-    /// Was zur nächsten Übergabe mitgeht. Wann sie ist, sagt der Satz oben; wo sie ist, steht im Tagesblatt.
+    /// Was zur nächsten Übergabe mitgeht, jede Zeile für sich. Wann sie ist, sagt der Satz oben; wo sie ist, steht im Tagesblatt.
     @ViewBuilder
     private func packing(_ calculator: PlanCalculator) -> some View {
         if let next = calculator.nextChangeover(after: today, nowMinutes: store.nowMinutes) {
             let items = store.packItems
             let large = typeSize.isAccessibilitySize
             let done = !items.isEmpty && items.allSatisfy { $0.isChecked(for: next.day) }
-            VStack(alignment: .leading, spacing: 0) {
+            Group {
                 packHeader(done ? T("today.packed") : packTitle(next.day), canEdit: !items.isEmpty && !large)
+                    .padding(.top, large ? 0 : 6)
                 ForEach(items) { packRow($0, day: next.day) }
                 if items.isEmpty {
                     AddRow(text: T("today.pack.add")) { editPack = true }.rowRule()

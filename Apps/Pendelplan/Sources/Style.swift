@@ -290,6 +290,8 @@ struct FooterPage<Content: View, Footer: View>: View {
     let footer: Footer
     /// Läuft gerade Inhalt unter dem Knopfbereich durch?
     @State private var isCovering = false
+    /// Sichtbare Höhe über dem Knopfbereich; 0 = nicht gemessen oder kein fester Fuß.
+    @State private var fold: CGFloat = 0
 
     init(isPinned: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.isPinned = isPinned
@@ -315,6 +317,12 @@ struct FooterPage<Content: View, Footer: View>: View {
                 }
             }
             .padding(.bottom, large ? 0 : 20)
+            .environment(\.fold, large ? 0 : fold)
+        }
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: FooterEdges.self, value: FooterEdges(pageTop: proxy.frame(in: .global).minY))
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !large {
@@ -326,7 +334,10 @@ struct FooterPage<Content: View, Footer: View>: View {
                     }
             }
         }
-        .onPreferenceChange(FooterEdges.self) { isCovering = $0.isCovering }
+        .onPreferenceChange(FooterEdges.self) { edges in
+            isCovering = edges.isCovering
+            if abs(edges.fold - fold) > 0.5 { fold = edges.fold }
+        }
     }
 }
 
@@ -334,6 +345,14 @@ struct FooterPage<Content: View, Footer: View>: View {
 struct FooterEdges: Equatable, PreferenceKey {
     var contentEnd: CGFloat?
     var barTop: CGFloat?
+    /// Oberkante der rollenden Seite.
+    var pageTop: CGFloat?
+
+    /// Sichtbare Höhe zwischen Seitenanfang und Knopfbereich.
+    var fold: CGFloat {
+        guard let barTop, let pageTop else { return 0 }
+        return max(barTop - pageTop, 0)
+    }
 
     var isCovering: Bool {
         guard let contentEnd, let barTop else { return false }
@@ -346,7 +365,95 @@ struct FooterEdges: Equatable, PreferenceKey {
         let next = nextValue()
         value.contentEnd = next.contentEnd ?? value.contentEnd
         value.barTop = next.barTop ?? value.barTop
+        value.pageTop = next.pageTop ?? value.pageTop
     }
+}
+
+private struct FoldKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Sichtbare Höhe einer `FooterPage` über ihrem Knopfbereich.
+    var fold: CGFloat {
+        get { self[FoldKey.self] }
+        set { self[FoldKey.self] = newValue }
+    }
+}
+
+/// Spalte, in der beim Öffnen keine Zeile halb unter dem Knopfbereich liegt: Passt eine nicht mehr ganz, bekommt die Stelle mit
+/// `takesSlack()` darüber etwas mehr Luft, und die Zeile beginnt erst unter der Kante. Jede Zeile ist ein eigenes Kind.
+struct FoldColumn<Content: View>: View {
+    @Environment(\.fold) private var fold
+    /// Platz über der Spalte in derselben Seite.
+    let offset: CGFloat
+    let isActive: Bool
+    let content: Content
+
+    init(offset: CGFloat = 0, isActive: Bool = true, @ViewBuilder content: () -> Content) {
+        self.offset = offset
+        self.isActive = isActive
+        self.content = content()
+    }
+
+    var body: some View {
+        FoldLayout(fold: isActive && fold > 0 ? fold - offset : 0) { content }
+    }
+}
+
+struct FoldLayout: Layout {
+    struct Slack: LayoutValueKey {
+        static let defaultValue = false
+    }
+
+    /// Mehr Luft als das sähe leer aus.
+    static let limit: CGFloat = 130
+    let fold: CGFloat
+
+    /// Luft über jeder Zeile.
+    static func gaps(heights: [CGFloat], takesSlack: [Bool], fold: CGFloat) -> [CGFloat] {
+        var result = [CGFloat](repeating: 0, count: heights.count)
+        var top: CGFloat = 0
+        for (index, height) in heights.enumerated() {
+            let isCut = top < fold - 1 && top + height > fold + 1
+            if isCut {
+                let missing = fold - top
+                if missing <= limit, let slot = (0...index).last(where: { takesSlack[$0] }) { result[slot] = missing }
+                return result
+            }
+            top += height
+        }
+        return result
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) }
+        let extra = gaps(sizes, subviews: subviews).reduce(0, +)
+        let height = sizes.reduce(0) { $0 + $1.height }
+        let widest = sizes.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? widest, height: height + extra)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let room = ProposedViewSize(width: bounds.width, height: nil)
+        let sizes = subviews.map { $0.sizeThatFits(room) }
+        let extra = gaps(sizes, subviews: subviews)
+        var top = bounds.minY
+        for index in subviews.indices {
+            top += extra[index]
+            subviews[index].place(at: CGPoint(x: bounds.minX, y: top), anchor: .topLeading, proposal: room)
+            top += sizes[index].height
+        }
+    }
+
+    private func gaps(_ sizes: [CGSize], subviews: Subviews) -> [CGFloat] {
+        Self.gaps(heights: sizes.map(\.height), takesSlack: subviews.map { $0[Slack.self] }, fold: fold)
+    }
+}
+
+extension View {
+    /// Über dieser Zeile einer `FoldColumn` darf mehr Luft stehen.
+    func takesSlack() -> some View { layoutValue(key: FoldLayout.Slack.self, value: true) }
 }
 
 /// Knopfbereich am unteren Rand, 12 pt über der Menüleiste. Deckender Grund; eine feine Oberkante nur, solange

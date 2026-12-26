@@ -189,8 +189,10 @@ struct LetterCrop: Equatable {
     }
 }
 
-/// Der Ausschnitt des Briefs: Nachbarzeilen blasser, oben und unten läuft das Papier aus, um die Angabe ein Rahmen.
+/// Der Ausschnitt des Briefs: Nachbarzeilen blasser, um die Angabe ein Rahmen. Hell läuft das Papier oben und unten aus; dunkel bleibt es
+/// weiß bis zur Kante, sonst stünde schwarze Schrift auf Schwarz.
 struct LetterCutout: View {
+    @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let spot: LetterSpot
     let height: CGFloat
@@ -212,12 +214,16 @@ struct LetterCutout: View {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .clipped()
             .mask {
-                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.2),
-                                       .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
+                if scheme == .dark { Rectangle() } else { fade }
             }
         }
         .frame(height: height)
+    }
+
+    private var fade: some View {
+        let stops = [Gradient.Stop(color: .clear, location: 0), Gradient.Stop(color: .black, location: 0.2),
+                     Gradient.Stop(color: .black, location: 0.8), Gradient.Stop(color: .clear, location: 1)]
+        return LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
     }
 
     private func veil(_ line: CGRect, height: CGFloat) -> some View {

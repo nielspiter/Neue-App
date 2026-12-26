@@ -271,7 +271,7 @@ private struct ValueQuestion: View {
     let onSkip: () -> Void
     let onConfirm: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 118
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledValue: CGFloat = 118
 
     /// Suche nach der Stelle auf dem Foto.
     private enum Search: Equatable {
@@ -281,20 +281,24 @@ private struct ValueQuestion: View {
 
     @State private var search = Search.running
 
-    private var letterHeight: CGFloat { typeSize.isAccessibilitySize ? 140 : 282 }
+    private var large: Bool { typeSize.isAccessibilitySize }
+    private var letterHeight: CGFloat { large ? 116 : 282 }
+    /// Bei großer Schrift kleiner, damit Termin und Tag darunter ganz zu sehen sind.
+    private var valueSize: CGFloat { min(scaledValue, large ? 84 : 128) }
 
     var body: some View {
         FooterPage(isPinned: true) {
-            VStack(alignment: .leading, spacing: 0) {
+            FoldColumn(offset: 8, isActive: large) {
                 if showsSample { SampleTag().padding(.horizontal, Style.gutter).padding(.bottom, 8) }
                 letter
-                VStack(alignment: .leading, spacing: 0) {
-                    ScreenTitle(title)
-                    value
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Style.gutter)
-                .padding(.top, 14)
+                ScreenTitle(title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 14)
+                    .takesSlack()
+                value
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Style.gutter)
             }
             .padding(.top, 8)
         } footer: {
@@ -358,26 +362,27 @@ private struct ValueQuestion: View {
         .background(Style.soft)
     }
 
+    /// Der gelesene Wert, der Termin, der Tag und der Grund; jede Angabe ist eine eigene Zeile der Spalte.
     private var value: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        Group {
             if !draft.missingDay {
                 Text(draft.hasTime ? Fmt.time(draft.minutes) : Fmt.dayMonth(draft.day))
                     // Eine einzelne Zahl, die nicht zählt: echte Ziffernbreiten, sonst klafft „1 9“.
-                    .font(.system(size: min(valueSize, 128), weight: .light))
-                    .tracking(-min(valueSize, 128) * 0.03)
+                    .font(.system(size: valueSize, weight: .light))
+                    .tracking(-valueSize * 0.03)
                     .padding(.leading, -6)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
             }
-            Text(draft.title).font(Style.text(.body, weight: .semibold)).padding(.top, draft.missingDay ? 14 : 4)
+            Text(draft.title).font(Style.text(.body, weight: .semibold)).padding(.top, draft.missingDay ? 14 : 6)
             if !draft.missingDay {
-                Text(Fmt.dayLong(draft.day)).font(Style.text(.body)).foregroundStyle(Style.mute)
+                Text(Fmt.dayLong(draft.day)).font(Style.text(.body)).foregroundStyle(Style.mute).padding(.top, 2)
             }
             if let reason = draft.uncertainReason, reason != T("review.uncertain") {
                 Text(reason)
                     .font(Style.text(.subheadline))
                     .foregroundStyle(Style.mute)
-                    .padding(.top, 8)
+                    .padding(.top, 10)
             }
         }
         .foregroundStyle(Style.ink)
