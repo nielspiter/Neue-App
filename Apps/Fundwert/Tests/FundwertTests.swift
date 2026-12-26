@@ -28,7 +28,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(analysis.checklist.first?.place, "Unterseite des Fußes, unter der Glasur oder aufgemalt")
         XCTAssertEqual(analysis.marks.count, 0, "Vorderansicht: keine Marke sichtbar, also keine erfunden")
         XCTAssertEqual(analysis.period.midYear, 1960)
-        XCTAssertEqual(analysis.condition.level, 3)
+        XCTAssertEqual(analysis.condition.level, 2, "Abplatzung und Kratzer: gebraucht, nicht gut")
     }
 
     func testUnusableWithoutObjectOrValue() throws {

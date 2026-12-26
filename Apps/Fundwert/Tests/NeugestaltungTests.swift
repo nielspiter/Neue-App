@@ -202,7 +202,7 @@ final class NeugestaltungTests: XCTestCase {
     func testRarityAndDamageSpotAreOptional() throws {
         let with = try demo()
         XCTAssertEqual(with.rarityTitle, T("rarity.uncommon"))
-        XCTAssertEqual(with.visibleSpots.count, 1)
+        XCTAssertEqual(with.visibleSpots.count, 2, "Abplatzung und Kratzer")
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFind", withExtension: "json"))
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         json["rarity"] = nil

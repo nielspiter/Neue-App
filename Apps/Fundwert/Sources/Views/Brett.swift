@@ -444,12 +444,13 @@ struct SkalaAchse: View {
 
     var body: some View {
         // Erste und letzte Zahl sitzen bündig an den Enden.
-        ZStack {
-            HStack {
-                Text(Money.format(0, currency: currency))
-                Spacer(minLength: 0)
-                Text(innen.isEmpty ? Money.format(skala.ende, currency: currency) : skala.ende.whole)
-            }
+        // Die Zwischenzahlen liegen darüber: Ein GeometryReader daneben würde in einer Fußleiste die ganze Höhe nehmen.
+        HStack {
+            Text(Money.format(0, currency: currency))
+            Spacer(minLength: 0)
+            Text(innen.isEmpty ? Money.format(skala.ende, currency: currency) : skala.ende.whole)
+        }
+        .overlay {
             GeometryReader { geo in
                 ForEach(innen, id: \.self) { index in
                     let value = skala.ende * Double(index) / Double(skala.teile)
