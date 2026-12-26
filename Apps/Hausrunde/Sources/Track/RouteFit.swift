@@ -117,7 +117,7 @@ enum RouteShortfall: Equatable {
     /// So viele Meter fehlen an Start und Ziel zusammen.
     case ends(Double)
 
-    private var meters: Double {
+    var meters: Double {
         switch self {
         case .pauses(let meters), .turn(let meters), .ends(let meters): return meters
         }
@@ -154,20 +154,23 @@ enum RouteShortfall: Equatable {
         // Je 150 m, vom Start und vom Ziel aus.
         let head = Array(line.prefix(16)), tail = Array(line.suffix(16).reversed())
         let isRing = head[0].distance(to: tail[0]) <= 75
-        var start = missing(first, own: head, other: isRing ? tail : [])
+        // Auch die Referenz kann vor ihrem ersten Ort schon gelaufen sein: Dieses Stück ist kein Weg, den der Lauf mehr hat.
+        let unseen = RouteMath.unseen(reference)
+        var start = missing(first, own: head, other: isRing ? tail : [], unseen: direction == .reversed ? 0 : unseen)
         // Kam das erste GPS erst nach einigen Sekunden, lief die Uhr schon: Dieser Weg bringt keinen Vorteil.
-        if start > 0, last.time > first.time { start = max(0, start - first.time * RouteMath.length(run) / (last.time - first.time)) }
-        return start + missing(last, own: tail, other: isRing ? head : [])
+        if start > 0 { start = max(0, start - RouteMath.unseen(run)) }
+        return start + missing(last, own: tail, other: isRing ? head : [], unseen: direction == .reversed ? unseen : 0)
     }
 
     /// So weit liegt `p` hinter dem Ende `own[0]` in der Runde, gemessen entlang der ersten 40 m; davor negativ. Biegt der Weg an der Haustür ab,
-    /// liegt ein Ort jenseits des Endes auf dem Stück am anderen Ende (`other`), dann zählt dessen Weg.
-    private static func missing(_ p: GeoPoint, own: [GeoPoint], other: [GeoPoint]) -> Double {
+    /// liegt ein Ort jenseits des Endes auf dem Stück am anderen Ende (`other`), dann zählt dessen Weg. `unseen`: So viel Weg fehlt der Referenz selbst vor `own[0]`.
+    private static func missing(_ p: GeoPoint, own: [GeoPoint], other: [GeoPoint], unseen: Double) -> Double {
         let aside = own.map { $0.distance(to: p) }.min() ?? 0
         let beyond = other.map { $0.distance(to: p) }
         if let near = beyond.indices.min(by: { beyond[$0] < beyond[$1] }), aside - beyond[near] > 20 { return -10 * Double(near) }
         let way = Step(from: own[0], to: own[4])
-        return way.length > 0 ? Step(from: own[0], to: p).along(way) / way.length : 0
+        let along = way.length > 0 ? Step(from: own[0], to: p).along(way) / way.length : 0
+        return along < 0 ? min(0, along + unseen) : along
     }
 
     /// Hin und zurück auf demselben Weg: So viele Meter vor der Wende der Referenz war der Lauf am weitesten. nil bei anderen Strecken.

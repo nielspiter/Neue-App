@@ -90,6 +90,10 @@ struct SummaryView: View {
         var reversed = false
         /// Zählt als ganze Runde, aber laut GPS fehlt ein kleines Stück.
         var shortfall: RouteShortfall?
+        /// So viele Meter fehlen der Bestzeit, gegen die dieser Lauf zurückliegt.
+        var bestShort: Int?
+        /// Der erste Kilometer hat keinen Vergleich: Das GPS kam spät, und der Startort ist nicht sicher.
+        var isStartUnsure = false
         var gap: TimeInterval?
         var index: [Int] = []
         var rows: [(today: TimeInterval, best: TimeInterval?)] = []
@@ -111,7 +115,7 @@ struct SummaryView: View {
 
     private var look: Look {
         var key = "\(routes.count) \(activities.count) \(compares) \(Prefs.miles)"
-        if case .saved(let a) = mode { key += " \(a.fitRaw ?? "") \(a.ownWhole == true) \(a.moving)" }
+        if case .saved(let a) = mode { key += " \(a.fitRaw ?? "") \(String(describing: a.ownWhole)) \(a.moving)" }
         if memo.key != key {
             memo.look = makeLook()
             memo.key = key
@@ -147,7 +151,7 @@ struct SummaryView: View {
                 look.fit = Library.fit(a, on: route)
                 look.usual = route.length
                 look.whole = route.shape
-                if Library.measured(a, on: route) == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: route.shape) }
+                if look.fit == .whole, Library.measured(a, on: route) == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: route.shape) }
                 // Ist dieser Lauf die Bestzeit, zählt der Stand vor ihm: verglichen wird mit dem schnellsten früheren ganzen Lauf. Sonst mit der Bestzeit.
                 let holds = Library.best(of: route, in: activities + (activities.contains { $0.id == a.id } ? [] : [a]))?.id == a.id
                 let others = holds ? activities.filter { $0.start < a.start } : activities
@@ -178,6 +182,10 @@ struct SummaryView: View {
                                             bestTotal: even ? look.target?.bestTime : nil)
         if let target = look.target, compares {
             if look.fit == .whole { look.gap = RouteMath.shownGap(moving, target.bestTime) }
+            if look.fit == .whole, (look.gap ?? 0) > 0, target.bestIsClaimed != true {
+                look.bestShort = RouteShortfall.of(points: target.best, shape: target.shape).map { RouteShortfall.rounded($0.meters) }
+            }
+            look.isStartUnsure = look.rows.first?.best == nil && look.rows.contains { $0.best != nil } && !RouteBook.headStart(today: pts, best: best).isSure
             if look.fit != .whole || claimed, !look.reversed, !best.isEmpty {
                 // Hinter der Abkürzung oder dem Umweg liegt „Kilometer 5“ woanders.
                 let shared = RouteBook.sharedSplits(today: pts, best: best, every: Units.unitMeters)
@@ -204,14 +212,26 @@ struct SummaryView: View {
     }
 
     private var page: some View {
-        let look = self.look, target = look.target
-        return pageBody(look, target)
+        let look = self.look
+        return pageBody(look)
     }
 
-    private func pageBody(_ look: Look, _ target: RouteTarget?) -> some View {
+    private func pageBody(_ look: Look) -> some View {
+        ScrollViewReader { reader in
+            scroll(look)
+                .onChange(of: failed) { _, now in
+                    // Größte Schrift: Warum es nicht geklappt hat, steht ganz oben.
+                    if now, typeSize.isAccessibilitySize { withAnimation(still ? nil : .easeInOut(duration: 0.2)) { reader.scrollTo(Self.top, anchor: .top) } }
+                }
+        }
+    }
+
+    private static let top = "top"
+
+    private func scroll(_ look: Look) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header(look)
+                header(look).id(Self.top)
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
                     words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
@@ -252,7 +272,10 @@ struct SummaryView: View {
         let top = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return VStack(alignment: .leading, spacing: 0) {
             top {
-                if typeSize.isAccessibilitySize { icons }
+                if typeSize.isAccessibilitySize {
+                    icons
+                    if failed, isNew { failure.padding(.bottom, 16) }
+                }
                 title(look.name ?? sport.title).frame(maxWidth: .infinity, alignment: .leading)
                 if !typeSize.isAccessibilitySize { icons }
             }
@@ -300,7 +323,14 @@ struct SummaryView: View {
         } else if let sentence = sentence(look) {
             strong(sentence).padding(.top, 8)
         }
-        if let short = look.shortfall { remark(short.text).padding(.top, 4) }
+        if let short = look.shortfall {
+            remark(short.text).padding(.top, 4)
+            if case .saved(let a) = mode, look.ring != nil, a.ownWhole == nil {
+                Button(T("sum.skip")) { skip(a) }.buttonStyle(OutlineButtonStyle(hugs: true)).padding(.top, 8)
+            }
+        }
+        if let meters = look.bestShort { remark(T("best.short", meters)).padding(.top, 4) }
+        if look.isStartUnsure { remark(T("sum.unsure", T(Prefs.miles ? "split.mi" : "split.km", 1))).padding(.top, 4) }
         if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))).padding(.top, 4) }
     }
 
@@ -331,6 +361,12 @@ struct SummaryView: View {
         Haptics.tick()
     }
 
+    /// „Nicht als Bestzeit werten“; „Doch als ganze Runde werten“ nimmt es zurück.
+    private func skip(_ activity: Activity) {
+        Library.setNotBest(activity, context: context)
+        Haptics.tick()
+    }
+
     private var showsRing: Bool { ringed && isWhole }
     /// Nur ganze Läufe legen sich als Ring in Farben um die Runde.
     private var isWhole: Bool { look.fit == .whole }
@@ -339,7 +375,7 @@ struct SummaryView: View {
     @ViewBuilder private func legend(_ look: Look) -> some View {
         if showsRing, let ring = look.ring {
             if ring.last.isCompared {
-                RouteLegend(showsBest: true, showsRun: ring.isOpen)
+                RouteLegend(showsBest: true)
             } else if !ring.isBest, ring.rings.contains(true) {
                 RouteLegend(showsBest: true, showsVerdicts: false)
             }
@@ -455,7 +491,7 @@ struct SummaryView: View {
 
     /// Der Lauf als neuer Ring um die Runde. Während er wächst, schrumpft die Zeichnung der Kilometer in die Mitte und verschwindet.
     private func newRing(_ ring: NewRing, _ look: Look) -> some View {
-        let name = Self.ringName(ring)
+        let name = Self.ringName(ring), mark = look.most.map { Self.splitName($0, points: points) }
         return VStack(alignment: .leading, spacing: 0) {
             stage(most: 300) { height in
                 ZStack {
@@ -464,7 +500,7 @@ struct SummaryView: View {
                             .scaleEffect(1 - 0.22 * away).opacity(1 - away)
                     }
                     GeometryReader { geo in
-                        RingLoader(plan: ring.plan, size: geo.size, shape: { ring.shape }) { RingDrawing(picture: $0, grow: grow) }
+                        RingLoader(plan: ring.plan, size: geo.size, shape: { ring.shape }) { RingDrawing(picture: $0, grow: grow, mark: mark) }
                     }
                     .opacity(away)
                 }
@@ -643,17 +679,27 @@ struct SummaryView: View {
 
     private func saveButton(_ recording: Recording) -> some View {
         VStack(spacing: 10) {
-            if failed {
+            // Größte Schrift: Der Satz steht oben im Text, sonst bliebe von der Auswertung nichts zu sehen.
+            if failed, !typeSize.isAccessibilitySize {
                 Text(T("sum.save.failed")).font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                    // Steht fest unten: Bei sehr großer Schrift bliebe sonst nichts von der Auswertung.
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             Button { save(recording) } label: { Text(T(failed ? "sum.save.again" : "sum.save")) }
                 .buttonStyle(StartButtonStyle(height: 56))
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
         .hrFadeAbove()
+    }
+
+    /// Größte Schrift: „Noch nicht gespeichert.“ rot, darunter, was zu tun ist.
+    private var failure: some View {
+        let text = T("sum.save.failed"), end = text.range(of: ". ")
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: end.map { String(text[..<$0.lowerBound]) + "." } ?? text).font(S.fixed(24, medium: true)).foregroundStyle(S.warn)
+            if let end { Text(verbatim: String(text[end.upperBound...])).font(S.fixed(20)).foregroundStyle(S.ink) }
+        }
+        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var doneButton: some View {
@@ -739,12 +785,6 @@ struct NewRing {
     var isBest: Bool
     /// Runde und Stand ihrer Strecke, für `RingStore`.
     var id = ""
-
-    /// Von A nach B: Die Farben liegen auf der Strecke, nicht auf dem Ring.
-    var isOpen: Bool {
-        guard let a = shape.first, let b = shape.last else { return false }
-        return a.distance(to: b) > RouteMatcher.endpointTolerance
-    }
 
     @MainActor var plan: RingPlan {
         RingPlan(id: id, count: rings.count, best: rings.firstIndex(of: true), style: .saved, verdicts: last.verdicts, most: last.most, reversed: last.reversed)

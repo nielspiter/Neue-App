@@ -45,7 +45,7 @@
 "rec.pace" = "Ritmo";
 "rec.speed" = "Velocidad";
 "rec.distance" = "Distancia";
-"rec.livePlus" = "Ruta detectada – diferencia en directo con Plus";
+"rec.livePlus" = "Diferencia en directo con Plus";
 "rec.autoPaused" = "Pausa automática – sigue cuando te mueves.";
 "rec.pause" = "Pausa";
 "rec.resume" = "Seguir";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ más de lo habitual, no cuenta como mejor tiempo.";
 "sum.not.other" = "Recorrido distinto del habitual, no cuenta como mejor tiempo.";
 "rec.autoResume" = "Sigue cuando te mueves.";
-"sum.this" = "esta vez";
 "sum.short.ends" = "Según el GPS faltan unos %d m en la salida y la llegada. Aun así cuenta como vuelta completa.";
 "sum.not.shorter.bit" = "Falta un tramo de la vuelta, no cuenta como mejor tiempo.";
 "sum.not.longer.bit" = "Con un rodeo, no cuenta como mejor tiempo.";
 "today.others" = "Otras rutas";
+"best.short" = "Según el GPS, al mejor tiempo le faltan unos %d m.";
+"sum.skip" = "No contar como mejor tiempo";
+"sum.unsure" = "Sin comparación: %@. El GPS llegó tarde para fijar la salida.";

@@ -128,6 +128,8 @@ enum RouteBook {
     /// Gerundet wird die Zwischenzeit, nicht der einzelne Abschnitt: So ergeben die Zeilen zusammen genau die Zeit, die groß darüber steht.
     /// `total`: die Gesamtzeit dieses Laufs. Die Uhr läuft ab „Start“, der erste Ort kommt oft erst Sekunden später: Diese Zeit gehört bei beiden Läufen in den
     /// ersten Abschnitt, und die Zeilen ergeben genau `total`.
+    /// Verglichen wird am selben Ort (`headStart`): Kam das GPS bei einem der beiden später, beginnt sein erster gemessener Kilometer weiter vorn. Ist der
+    /// Startort nicht sicher, hat der erste Abschnitt keinen Vergleich.
     /// `bestTotal`: die Gesamtzeit der Bestzeit, nur wenn beide ganze Läufe sind. Dann endet auch sie genau am Ziel. Misst das GPS beide verschieden lang,
     /// verteilt sich der Unterschied über den Weg, statt ganz im letzten Stück zu stecken.
     static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double, total: TimeInterval? = nil,
@@ -150,10 +152,14 @@ enum RouteBook {
         reached.reserveCapacity(best.count)
         for i in best.indices.dropFirst() { reached.append(reached[i - 1] + best[i - 1].step(to: best[i])) }
         let far = reached[reached.count - 1], start = total == nil ? best.first?.time ?? 0 : 0
-        let scale = bestTotal != nil && length > 0 && far > 0 ? far / length : 1
+        let head = total == nil ? HeadStart() : headStart(today: today, best: best)
+        let scale = bestTotal != nil && length > 0 && far > max(0, head.meters) ? (far - head.meters) / length : 1
         return a.indices.map { i in
             let mine = marks[i] - (i == 0 ? 0 : marks[i - 1])
-            let from = Double(i) * meters * scale, wanted = (i < whole ? meters : rest) * scale
+            if i == 0, a.count > 1, !head.isSure { return (today: mine, best: nil) }
+            // Orte auf der Spur der Bestzeit. Der erste Abschnitt beginnt für beide mit „Start“.
+            let from = i == 0 ? 0 : Double(i) * meters * scale + head.meters
+            let wanted = (Double(i) * meters + (i < whole ? meters : rest)) * scale + head.meters - from
             // Die Bestzeit-Spur kann durch das GPS etwas früher enden: dann auf die volle Teilstrecke gerechnet.
             let covered = min(wanted, far - from)
             guard wanted > 1, covered >= wanted * 0.5 else { return (today: mine, best: nil) }
@@ -162,6 +168,36 @@ enum RouteBook {
             if let bestTotal, i == a.count - 1 { end = bestTotal }
             return (today: mine, best: end.rounded() - begin.rounded())
         }
+    }
+
+    /// Wo die Spur eines Laufs auf der Spur der Bestzeit beginnt.
+    struct HeadStart: Equatable {
+        /// So viele Meter weiter vorn liegt der erste Ort von heute (negativ: weiter hinten).
+        var meters = 0.0
+        /// false: Das GPS kam spät, und beide liefen wohl nicht am selben Ort los. Dann weiß niemand, wie viel Weg vor dem ersten Ort lag.
+        var isSure = true
+    }
+
+    /// Die Uhr läuft ab „Start“, der erste Ort kommt oft später. Wer dabei schon läuft, beginnt seine Spur weiter vorn; wer steht, nicht. Das zeigt der
+    /// Vergleich der ersten Orte, aber nur so viel, wie sich vor dem ersten Ort laufen ließ. Alles darüber heißt: woanders gestartet, dann zählt die Strecke.
+    static func headStart(today: [GeoPoint], best: [GeoPoint]) -> HeadStart {
+        guard let a = today.first, let b = best.first, let end = today.last, let bestEnd = best.last, max(a.time, b.time) >= 1 else { return HeadStart() }
+        let length = RouteMath.length(today), other = RouteMath.length(best)
+        // So weit kam jeder höchstens, bevor es einen Ort gab (ein Viertel schneller als im Schnitt).
+        let mine = 1.25 * RouteMath.unseen(today, length: length), theirs = 1.25 * RouteMath.unseen(best, length: other)
+        func within(_ way: Double) -> Double { min(mine, max(-theirs, way)) }
+        let limit = min(max(mine, theirs) + 150, length / 3, other / 3)
+        let ahead = RouteMath.foot(of: a, on: best, within: limit), behind = RouteMath.foot(of: b, on: today, within: limit)
+        var way = ahead.along - behind.along
+        // Unter 10 m (rund 3 s) kann nichts falsch werden.
+        guard mine + theirs >= 10 else { return HeadStart(meters: within(way)) }
+        var isSure = abs(way - within(way)) <= 18 && (way >= 0 ? ahead.beside : behind.beside) <= RouteFit.corridor
+        // Ein Rundweg endet, wo er begann: Liegen die Ziele auseinander, lagen wohl auch die Starts auseinander, und zwar um dasselbe Stück.
+        if a.distance(to: end) <= 75 + mine, b.distance(to: bestEnd) <= 75 + theirs, end.distance(to: bestEnd) > 30 {
+            isSure = false
+            way += RouteMath.foot(of: end, on: RouteMath.reversed(best), within: limit).along - RouteMath.foot(of: bestEnd, on: RouteMath.reversed(today), within: limit).along
+        }
+        return HeadStart(meters: within(way), isSure: isSure)
     }
 
     /// So viele Abschnitte vom Start an liegen auf demselben Weg wie die Bestzeit. Nach einer Abkürzung oder einem Umweg liegt „Kilometer 5“

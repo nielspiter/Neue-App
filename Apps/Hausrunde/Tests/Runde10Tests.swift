@@ -61,18 +61,14 @@ final class Runde10Tests: XCTestCase {
         return rows.map { $0.today - ($0.best ?? 0) }
     }
 
+    /// Im Stehen auf das GPS gewartet: Diese Zeit steht im ersten Kilometer, bei dem Lauf, der gewartet hat.
     func testWartezeitStehtImErstenKilometer() {
-        let now = track(ring), late = track(ring, late: 12)
-        XCTAssertEqual(late.first?.time ?? 0, 12, accuracy: 1)
-        for (today, best, sign) in [(late, now, 1.0), (now, late, -1)] {
+        let now = track(ring), stood = track(ring).map { GeoPoint(lat: $0.lat, lon: $0.lon, time: $0.time + 12) }
+        for (today, best, sign) in [(stood, now, 1.0), (now, stood, -1)] {
             let found = gaps(today, best)
-            XCTAssertEqual(found.count, 6)
-            XCTAssertEqual(found.first ?? 0, 10 * sign, accuracy: 3)
-            for gap in found.dropFirst() { XCTAssertEqual(RouteVerdict.of(gap), .even, "\(found)") }
-            XCTAssertEqual(found.reduce(0, +), RouteMath.shownGap(today.last?.time ?? 0, best.last?.time ?? 0))
+            XCTAssertEqual(found, [12 * sign, 0, 0, 0, 0, 0])
         }
-        // Beide mit derselben Wartezeit: überall gleich.
-        XCTAssertTrue(gaps(late, late).allSatisfy { $0 == 0 })
+        XCTAssertTrue(gaps(stood, stood).allSatisfy { $0 == 0 })
     }
 
     /// Auch ohne vergleichbare Bestzeit (andersherum, eigene Angabe, kürzere Runde) ergeben die Kilometer die Zeit, die oben steht.

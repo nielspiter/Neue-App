@@ -45,7 +45,7 @@
 "rec.pace" = "Tempo";
 "rec.speed" = "Snelheid";
 "rec.distance" = "Afstand";
-"rec.livePlus" = "Thuisronde herkend – live verschil met Plus";
+"rec.livePlus" = "Live verschil met Plus";
 "rec.autoPaused" = "Automatisch gepauzeerd – gaat verder zodra je beweegt.";
 "rec.pause" = "Pauze";
 "rec.resume" = "Verder";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ langer dan anders, telt niet als beste tijd.";
 "sum.not.other" = "Andere route dan anders, telt niet als beste tijd.";
 "rec.autoResume" = "Gaat verder zodra je beweegt.";
-"sum.this" = "deze keer";
 "sum.short.ends" = "Volgens de gps ontbreekt ongeveer %d m bij start en finish. Telt toch als hele ronde.";
 "sum.not.shorter.bit" = "Een stuk van de ronde ontbreekt, telt niet als beste tijd.";
 "sum.not.longer.bit" = "Met een omweg, telt niet als beste tijd.";
 "today.others" = "Andere rondes";
+"best.short" = "Volgens de gps mist de beste tijd ongeveer %d m.";
+"sum.skip" = "Niet als beste tijd tellen";
+"sum.unsure" = "Geen vergelijking: %@. De gps kwam te laat om de start te bepalen.";

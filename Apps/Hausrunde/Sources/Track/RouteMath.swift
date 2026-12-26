@@ -36,6 +36,28 @@ enum RouteMath {
         return sum
     }
 
+    /// So viele Meter lief jemand ungefähr (Schnitt des Laufs), bevor das GPS den ersten Ort hatte: Die Uhr lief schon.
+    static func unseen(_ pts: [GeoPoint], length: Double? = nil) -> Double {
+        guard let first = pts.first, let last = pts.last, first.time > 0, last.time > first.time else { return 0 }
+        return first.time * (length ?? RouteMath.length(pts)) / (last.time - first.time)
+    }
+
+    /// Der Ort auf den ersten `limit` Metern der Spur, der `p` am nächsten liegt: Weg bis dorthin und Abstand zu ihm.
+    static func foot(of p: GeoPoint, on pts: [GeoPoint], within limit: Double) -> (along: Double, beside: Double) {
+        guard let first = pts.first else { return (along: 0, beside: .infinity) }
+        var best = (along: 0.0, beside: first.distance(to: p)), passed = 0.0
+        for i in pts.indices.dropFirst() where pts[i].gap != true {
+            if passed > limit { break }
+            let way = Step(from: pts[i - 1], to: pts[i]), long = way.length
+            guard long > 0 else { continue }
+            let to = Step(from: pts[i - 1], to: p), share = min(1, max(0, to.along(way) / (long * long)))
+            let beside = hypot(to.x - way.x * share, to.y - way.y * share)
+            if beside < best.beside { best = (along: passed + share * long, beside: beside) }
+            passed += long
+        }
+        return best
+    }
+
     /// Ort nach `meters` Metern auf der Spur (der nächste aufgezeichnete Punkt); nil hinter dem Ende.
     static func point(at meters: Double, on pts: [GeoPoint]) -> GeoPoint? {
         guard let first = pts.first else { return nil }

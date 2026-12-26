@@ -82,6 +82,18 @@ extension View {
         background(S.bg.ignoresSafeArea())
     }
 
+    /// Seite zum Rollen ohne Blatt darüber: Was nach oben hinausrollt, endet unter Uhr, Kamera-Insel und Akku auf der Grundfarbe. `-shotBottom` nur für Bildschirmfotos.
+    func hrPage() -> some View {
+        defaultScrollAnchor(DemoData.shot("shotBottom") == nil ? .top : .bottom)
+            .overlay {
+                GeometryReader { geo in
+                    S.bg.frame(height: geo.safeAreaInsets.top).offset(y: -geo.safeAreaInsets.top)
+                }
+                .allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .hrScreen()
+    }
+
     /// Fester Knopf unten: Der Text darüber läuft weich aus, statt mitten im Buchstaben abgeschnitten zu werden.
     func hrFadeAbove() -> some View {
         background(S.bg)

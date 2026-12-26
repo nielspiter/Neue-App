@@ -45,10 +45,15 @@ struct RecordView: View {
             if let target = rec.target, showsGap, let gap = rec.gap {
                 // Die Runde steht nah am Kopf; was an Höhe übrig ist, teilt sich vor und nach der großen Zahl.
                 Spacer(minLength: 0).frame(maxHeight: 28)
-                race(raceShape(target.shape))
+                race(raceShape(target.shape), best: rec.bestDistance)
                 Spacer(minLength: 4)
                 Group { if isPaused { pausedWords(gap) } else { gapWords(gap) } }.frame(maxWidth: .infinity)
             } else {
+                if let target = rec.target, !compares {
+                    // Ohne Plus: dieselbe Runde an derselben Stelle, mit dem eigenen Punkt, ohne Bestzeit.
+                    Spacer(minLength: 0).frame(maxHeight: 28)
+                    race(raceShape(target.shape), best: nil)
+                }
                 Spacer(minLength: 4)
                 time
             }
@@ -114,15 +119,17 @@ struct RecordView: View {
     /// So hoch wird die Zeichnung höchstens.
     private var raceMost: CGFloat {
         if big { return isLow ? 172 : 240 }
+        // Ohne Plus stehen darunter Zeit und Hinweis.
+        if !compares, rec.target != nil { return isLow ? (isPaused ? 160 : 204) : (isPaused ? 230 : 290) }
         return isLow ? (page.width < 350 ? 224 : 236) : 330
     }
     private var numberSize: CGFloat { isLow ? 92 : 120 }
 
-    private func race(_ shape: [GeoPoint]) -> some View {
+    private func race(_ shape: [GeoPoint], best: Double?) -> some View {
         let height = RouteRace.height(shape, width: min(361, max(200, page.width - 32)), most: raceMost)
-        let isClose = abs(rec.distance - rec.bestDistance) < RouteRace.lensReach
+        let isClose = best.map { abs(rec.distance - $0) < RouteRace.lensReach } ?? false
         return VStack(spacing: 2) {
-            RouteRace(shape: shape, mine: rec.distance, best: rec.bestDistance, names: (T("rec.legend.you"), T("routes.best")),
+            RouteRace(shape: shape, mine: rec.distance, best: best, names: (T("rec.legend.you"), T("routes.best")),
                       lens: big ? (isLow ? 40 : 56) : (isLow ? 62 : 70), nameSize: big ? 20 : (isLow ? 15 : 17), namesInLens: !big)
                 .frame(maxWidth: 361).frame(height: height)
                 .opacity(isPaused ? 0.32 : 1)
@@ -152,15 +159,17 @@ struct RecordView: View {
                 pausedTitle
                 Text(RouteMath.durationText(rec.moving)).font(S.fixed(34, medium: true)).foregroundStyle(S.ink).monospacedDigit()
                 if rec.phase == .autoPaused { resumeHint.padding(.top, 8) }
-                if rec.target != nil, !compares { livePlus.padding(.top, 20) }
+                // Steht schon „läuft von selbst weiter“ da, reicht der Platz des kleinen iPhones nicht für beides.
+                if rec.target != nil, !compares, rec.phase == .paused || !isLow { livePlus.padding(.top, isLow ? 6 : 12) }
             }
             .frame(maxWidth: .infinity)
         } else {
+            let hasRoute = rec.target != nil && !compares, size: CGFloat = hasRoute && isLow ? 84 : 104
             VStack(spacing: 0) {
-                Text(RouteMath.durationText(rec.moving)).font(S.fixed(104, medium: true)).tracking(-1).foregroundStyle(S.ink).monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.4).padding(.vertical, -17)
+                Text(RouteMath.durationText(rec.moving)).font(S.fixed(size, medium: true)).tracking(-1).foregroundStyle(S.ink).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.4).padding(.vertical, -size * 0.163)
                 Text(T("rec.time")).font(S.fixed(20)).foregroundStyle(S.near)
-                if rec.target != nil, !compares { livePlus.padding(.top, 28) }
+                if hasRoute { livePlus.padding(.top, isLow ? 6 : 14) }
             }
             .frame(maxWidth: .infinity)
         }
@@ -222,17 +231,15 @@ struct RecordView: View {
     private var livePlus: some View {
         Button { showsPlus = true } label: {
             HStack(spacing: 10) {
-                Text(T("rec.livePlus")).font(big ? S.fixed(20, medium: true) : S.text(15, weight: .medium)).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("rec.livePlus")).font(big ? S.fixed(20, medium: true) : S.text(15, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).accessibilityHidden(true)
             }
             .foregroundStyle(S.ink)
-            .padding(.horizontal, 18).padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(S.tint))
+            .padding(.horizontal, 18).frame(minHeight: 44)
+            .background(Capsule().fill(S.tint))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: 300)
     }
 
     /// Wer die Runde andersherum läuft, sieht sich an der richtigen Stelle: Die Linie beginnt dann an ihrem Ende.

@@ -45,7 +45,7 @@
 "rec.pace" = "Allure";
 "rec.speed" = "Vitesse";
 "rec.distance" = "Distance";
-"rec.livePlus" = "Boucle reconnue – écart en direct avec Plus";
+"rec.livePlus" = "Écart en direct avec Plus";
 "rec.autoPaused" = "Pause auto – reprend dès que vous repartez.";
 "rec.pause" = "Pause";
 "rec.resume" = "Reprendre";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ de plus que d’habitude, ne compte pas comme record.";
 "sum.not.other" = "Autre parcours que d’habitude, ne compte pas comme record.";
 "rec.autoResume" = "Reprend dès que vous repartez.";
-"sum.this" = "cette fois";
 "sum.short.ends" = "D’après le GPS, il manque environ %d m au départ et à l’arrivée. Compte quand même comme boucle entière.";
 "sum.not.shorter.bit" = "Il manque un bout de la boucle, ne compte pas comme record.";
 "sum.not.longer.bit" = "Avec un détour, ne compte pas comme record.";
 "today.others" = "Autres boucles";
+"best.short" = "D’après le GPS, il manque environ %d m au record.";
+"sum.skip" = "Ne pas compter comme record";
+"sum.unsure" = "Sans comparaison : %@. Le GPS est arrivé trop tard pour situer le départ.";

@@ -36,8 +36,7 @@ struct MeView: View {
                 }
                 .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
             }
-            .defaultScrollAnchor(DemoData.shot("shotBottom") == nil ? .top : .bottom)
-            .hrScreen()
+            .hrPage()
             .manageSubscriptionsSheet(isPresented: $showManage)
             .fullScreenCover(isPresented: $showsPlus) { PlusView() }
             .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -273,7 +272,7 @@ struct BestsView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
-        .hrScreen()
+        .hrPage()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)

@@ -54,6 +54,7 @@ final class Activity {
     /// Wie die Einheit zur Referenz ihrer Runde passt (`RouteFit`); nil bei Einheiten aus älteren Fassungen, bis `Library.upgrade` lief.
     var fitRaw: String?
     /// „Das war die ganze Runde“: eigene Angabe, geht der Messung vor und bleibt beim Neumessen. `fitRaw` behält, was gemessen wurde.
+    /// false: „Nicht als Bestzeit werten“.
     var ownWhole: Bool?
     /// Kennung des Trainings in Apple Health (geschrieben oder übernommen), sonst `nil`.
     var healthID: UUID?

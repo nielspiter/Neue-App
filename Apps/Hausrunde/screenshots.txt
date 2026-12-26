@@ -6,6 +6,7 @@ light
 2-fragebogen-ziel -shotStage 0 -shotQuestion 2
 3-plan -shotStage 1 -seedDemo YES
 4-heute -shotStage 2 -seedDemo YES
+4b-heute-unten -shotStage 2 -seedDemo YES -shotBottom YES
 5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
 5b-aufzeichnen-vorn -shotStage 2 -seedDemo YES -shotOpen record -shotRecord vorn
 5c-von-selbst-pausiert -shotStage 2 -seedDemo YES -shotOpen record -shotRecord pause
@@ -24,6 +25,7 @@ light
 7b-eine-runde -shotStage 2 -seedDemo YES -startTab routes -shotOpen route
 7c-runden-lange-namen -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
+8c-verlauf-unten -shotStage 2 -seedDemo YES -startTab history -shotBottom YES
 8b-verlauf-monat -shotStage 2 -seedDemo YES -startTab history -shotScope month
 9-ich -shotStage 2 -seedDemo YES -startTab me
 9b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
@@ -66,3 +68,7 @@ dark
 25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotOpen plus
 7d-runden-dunkel -shotStage 2 -seedDemo YES -startTab routes
 9c-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+9d-ich-unten-dunkel -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
+7e-runden-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotNames YES -shotMany YES -shotBottom YES
+7f-eine-runde-unten-dunkel -shotStage 2 -seedDemo YES -startTab routes -shotOpen route -shotBottom YES
+6j-offene-strecke-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen way

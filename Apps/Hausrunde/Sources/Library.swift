@@ -6,8 +6,25 @@ import SwiftData
 enum Library {
     /// Wie eine Einheit zur Referenz ihrer Runde passt. Die eigene Angabe geht vor.
     static func fit(_ activity: Activity, on route: HomeRoute) -> RouteFit {
-        activity.ownWhole == true ? .whole : measured(activity, on: route)
+        let measured = Self.measured(activity, on: route)
+        switch activity.ownWhole {
+        case .some(true): return .whole
+        // „Nicht als Bestzeit werten“: Ein kleines Stück fehlt, und das soll zählen.
+        case .some(false): return measured == .whole ? .shorter : measured
+        case .none: return measured
+        }
     }
+
+    /// So viele Meter (auf 10 genau) fehlen einem Lauf, der als ganze Runde zählt; nil, wenn nichts fehlt. Einmal gerechnet, „Heute“ zeichnet oft neu.
+    static func missing(_ activity: Activity, on route: HomeRoute) -> Int? {
+        guard measured(activity, on: route) == .whole, activity.ownWhole == nil else { return nil }
+        let key = "\(activity.id) \(activity.distance) \(activity.moving) \(RingPlan.id(of: route))"
+        if let known = known[key] { return known > 0 ? known : nil }
+        let meters = RouteShortfall.of(points: activity.points, shape: route.shape).map { RouteShortfall.rounded($0.meters) }
+        known[key] = meters ?? 0
+        return meters
+    }
+    private static var known: [String: Int] = [:]
 
     /// Was die Messung sagt, ohne die eigene Angabe; ohne gespeicherte Messung entscheidet die Länge.
     static func measured(_ activity: Activity, on route: HomeRoute) -> RouteFit {
@@ -165,10 +182,22 @@ enum Library {
 
     // MARK: Eigene Angabe
 
-    /// „Das war die ganze Runde“ und zurück. Die Messung bleibt daneben stehen, deshalb lässt sich die Angabe jederzeit zurücknehmen.
+    /// „Das war die ganze Runde“ und zurück. Die Messung bleibt daneben stehen, deshalb lässt sich die Angabe jederzeit zurücknehmen; nach „Nicht als
+    /// Bestzeit werten“ gilt wieder sie.
     static func setOwnWhole(_ activity: Activity, _ whole: Bool, context: ModelContext) {
         guard activity.routeID != nil else { return }
-        activity.ownWhole = whole ? true : nil
+        activity.ownWhole = whole && activity.ownWhole != false ? true : nil
+        settle(context)
+    }
+
+    /// „Nicht als Bestzeit werten“, für einen Lauf, dem laut GPS ein kleines Stück fehlt.
+    static func setNotBest(_ activity: Activity, context: ModelContext) {
+        guard activity.routeID != nil else { return }
+        activity.ownWhole = false
+        settle(context)
+    }
+
+    private static func settle(_ context: ModelContext) {
         closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
         try? context.save()
     }
@@ -206,14 +235,19 @@ enum Library {
     /// Einheiten auf dieser Runde, die nicht die ganze Runde waren und so lang sind wie die, nach der gefragt wird. Neueste zuerst.
     static func offered(_ route: HomeRoute, in activities: [Activity]) -> [Activity] {
         guard let length = route.offer else { return [] }
-        return runs(of: route, in: activities).filter { fit($0, on: route) != .whole && similar($0.distance, length) }
+        return runs(of: route, in: activities).filter { isOdd($0, on: route) && similar($0.distance, length) }
+    }
+
+    /// Nicht die ganze Runde; „Nicht als Bestzeit werten“ macht daraus keine andere Strecke.
+    private static func isOdd(_ activity: Activity, on route: HomeRoute) -> Bool {
+        activity.ownWhole != true && measured(activity, on: route) != .whole
     }
 
     /// Dreimal auf dieselbe Weise anders: Dann wird gefragt, je Strecke höchstens einmal. Wurde die Runde selbst erst einmal ganz
     /// gelaufen, genügen zwei, denn dann kann auch ihre Referenz der Ausreißer sein. Die Runde selbst bleibt, wie sie ist.
     private static func considerOffer(_ route: HomeRoute, all: [Activity]) {
         guard route.offer == nil else { return }
-        let mine = runs(of: route, in: all), odd = mine.filter { fit($0, on: route) != .whole }
+        let mine = runs(of: route, in: all), odd = mine.filter { isOdd($0, on: route) }
         let enough = mine.count - odd.count > 1 ? 3 : 2
         guard odd.count >= enough, let latest = odd.first, !route.asked.contains(where: { similar($0, latest.distance) }) else { return }
         if alike(latest, among: odd).count >= enough { route.offer = latest.distance }

@@ -36,7 +36,7 @@ struct TodayView: View {
                 .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12).hrFadeAbove()
             }
         }
-        .hrScreen()
+        .hrPage()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { page = $0 }
         .onAppear { RingSeen.begin(routes.map { (id: $0.id, count: Library.runs(of: $0, in: activities).count) }) }
     }
@@ -306,12 +306,12 @@ struct TodayView: View {
     }
 
     private func otherRow(_ route: HomeRoute) -> some View {
-        let last = Library.runs(of: route, in: activities).first
+        let runs = Library.runs(of: route, in: activities), last = runs.first
         let best = Library.best(of: route, in: activities)
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: isNarrow ? 8 : 12))
         return Button { onStart(route.sport, route) } label: {
             layout {
-                RouteForm(route: route, size: large ? CGSize(width: 100, height: 76) : CGSize(width: 48, height: 42))
+                RingThumb(route: route, runs: runs, best: best, size: large ? CGSize(width: 100, height: 76) : CGSize(width: 54, height: 50), style: .mini)
                 Text(verbatim: Hyphens.soft(route.name)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
                 if !large { Spacer(minLength: 0) }
@@ -357,6 +357,8 @@ struct RouteFacts: View {
                 }
             }
             if let best, Library.isClaimed(best, on: route) { Text(T("today.rings.own")).font(S.text(14)) }
+            // Ihr fehlt laut GPS ein kleines Stück: Das steht überall dabei, wo mit ihr verglichen wird.
+            if let best, let meters = Library.missing(best, on: route) { Text(T("best.short", meters)).font(S.text(14)) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }

@@ -163,7 +163,8 @@ struct RouteRace: View {
     let shape: [GeoPoint]
     /// Gelaufene Strecke und Strecke der Bestzeit in Metern.
     let mine: Double
-    let best: Double
+    /// nil: ohne Vergleich (gratis), dann sind nur die Strecke und der eigene Punkt zu sehen.
+    let best: Double?
     /// Namen direkt an den Punkten statt einer Legende darunter.
     var names: (mine: String, best: String)?
     var lens: CGFloat = 64
@@ -195,7 +196,7 @@ struct RouteRace: View {
     var body: some View {
         Canvas { ctx, size in
             guard shape.count > 1, let place = RouteGlyph.projector(shape, in: size, inset: isFixed ? 7 : Self.inset) else { return }
-            let me = Self.point(at: mine, on: shape), other = Self.point(at: best, on: shape)
+            let me = Self.point(at: mine, on: shape)
             let style = StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
             let line = shape.map(place)
             var all = Path()
@@ -205,14 +206,22 @@ struct RouteRace: View {
             done.addLines(Self.prefix(of: shape, meters: mine).map(place))
             ctx.stroke(done, with: .color(S.ink), style: style)
 
-            let a = place(me), b = place(other)
+            let a = place(me)
+            guard let best else {
+                ctx.dot(a, radius: 11, color: S.ink)
+                guard let names else { return }
+                let text = label(names.mine, in: ctx, width: size.width / 3), box = Self.nameBox(text.measure(in: size), at: a, line: line, size: size, avoiding: [])
+                ctx.draw(text, at: CGPoint(x: box.midX, y: box.midY))
+                return
+            }
+            let b = place(Self.point(at: best, on: shape))
             guard abs(mine - best) < Self.lensReach else {
                 ctx.dot(b, radius: 11, color: S.flag)
                 ctx.dot(a, radius: 11, color: S.ink)
                 if let names { apart(ctx, names, mine: a, best: b, line: line, size: size) }
                 return
             }
-            drawLens(ctx, a, b, place: place, size: size, style: style)
+            drawLens(ctx, a, b, best: best, place: place, size: size, style: style)
         }
         .accessibilityHidden(true)
     }
@@ -266,7 +275,7 @@ struct RouteRace: View {
         return least
     }
 
-    private func drawLens(_ ctx: GraphicsContext, _ a: CGPoint, _ b: CGPoint, place: (GeoPoint) -> CGPoint, size: CGSize, style: StrokeStyle) {
+    private func drawLens(_ ctx: GraphicsContext, _ a: CGPoint, _ b: CGPoint, best: Double, place: (GeoPoint) -> CGPoint, size: CGSize, style: StrokeStyle) {
         // Mitte zwischen beiden, zur Flächenmitte hin versetzt.
         let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
         ctx.dot(mid, radius: 6, color: S.ink)
@@ -363,17 +372,14 @@ struct RouteLegend: View {
     var showsBest = false
     /// Sonst nur die Bestzeit (erster Lauf einer Runde).
     var showsVerdicts = true
-    /// Offene Strecke: Der äußere Ring ist der letzte Lauf, ohne Farben.
-    var showsRun = false
     @Environment(\.dynamicTypeSize) private var size
 
-    private enum Entry: Hashable { case best, faster, slower, even, run }
+    private enum Entry: Hashable { case best, faster, slower, even }
 
     private var entries: [Entry] {
         var out: [Entry] = []
         if showsBest { out.append(.best) }
         if showsVerdicts { out += [.faster, .slower, .even] }
-        if showsRun { out.append(.run) }
         return out
     }
 
@@ -395,7 +401,7 @@ struct RouteLegend: View {
 
     private var rows: some View {
         let all = entries, first = (all.count + 1) / 2
-        return Grid(alignment: .leading, horizontalSpacing: all.count > 4 ? 10 : 24, verticalSpacing: 4) {
+        return Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 4) {
             GridRow { ForEach(all.prefix(first), id: \.self) { item($0, 14) } }
             GridRow { ForEach(all.suffix(from: first), id: \.self) { item($0, 14) } }
         }
@@ -415,7 +421,6 @@ struct RouteLegend: View {
         case .faster: return T("sum.faster")
         case .slower: return T("sum.slower")
         case .even: return T("sum.same")
-        case .run: return T("sum.this")
         }
     }
 
@@ -429,7 +434,6 @@ struct RouteLegend: View {
             }
         case .slower: Rectangle().fill(S.behind).frame(height: 5)
         case .even: Rectangle().fill(S.ink).frame(height: 3)
-        case .run: Rectangle().fill(S.sub).frame(height: 1.5)
         }
     }
 }

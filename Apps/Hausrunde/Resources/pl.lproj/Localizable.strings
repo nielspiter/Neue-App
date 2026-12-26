@@ -45,7 +45,7 @@
 "rec.pace" = "Tempo";
 "rec.speed" = "Prędkość";
 "rec.distance" = "Dystans";
-"rec.livePlus" = "Pętla rozpoznana – różnica na żywo w Plus";
+"rec.livePlus" = "Różnica na żywo w Plus";
 "rec.autoPaused" = "Auto-pauza – wznowi, gdy ruszysz.";
 "rec.pause" = "Pauza";
 "rec.resume" = "Wznów";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ dłużej niż zwykle, nie liczy się jako rekord.";
 "sum.not.other" = "Inna trasa niż zwykle, nie liczy się jako rekord.";
 "rec.autoResume" = "Wznowi, gdy ruszysz.";
-"sum.this" = "tym razem";
 "sum.short.ends" = "Według GPS brakuje około %d m na starcie i mecie. Mimo to liczy się jako cała pętla.";
 "sum.not.shorter.bit" = "Brakuje kawałka pętli, nie liczy się jako rekord.";
 "sum.not.longer.bit" = "Z objazdem, nie liczy się jako rekord.";
 "today.others" = "Inne pętle";
+"best.short" = "Według GPS rekordowi brakuje około %d m.";
+"sum.skip" = "Nie licz jako rekord";
+"sum.unsure" = "Bez porównania: %@. GPS złapał sygnał za późno, by ustalić start.";

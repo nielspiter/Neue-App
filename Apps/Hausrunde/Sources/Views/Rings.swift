@@ -156,6 +156,8 @@ struct RingDrawing: View, Animatable {
     var wordsAt: CGFloat = 0
     var titleSize: CGFloat = 14
     var valueSizes: [CGFloat] = []
+    /// Von A nach B: Name des Kilometers, den der Satz nennt („km 1“), außen neben seinem Stück.
+    var mark: String?
 
     var animatableData: Double {
         get { grow }
@@ -170,6 +172,7 @@ struct RingDrawing: View, Animatable {
             rings(ctx, light: light)
             track(ctx)
             stems(ctx)
+            name(ctx)
             runner(ctx)
         }
         .accessibilityHidden(true)
@@ -192,9 +195,6 @@ struct RingDrawing: View, Animatable {
                 let width = ring.isNewest ? style.newestBest : style.best
                 if style.hasEdge, light { ctx.stroke(path, with: .color(S.flagEdge), style: Self.round(width + 1)) }
                 ctx.stroke(path, with: .color(S.flag), style: Self.round(width))
-            } else if ring.isNewest, !picture.parts.isEmpty, picture.isOpen {
-                // Offene Strecke: Die Farben liegen auf der Linie selbst. Der Ring heißt nur „dieses Mal“, also nicht schwarz wie „gleich“.
-                ctx.stroke(path, with: .color(S.sub), style: Self.round(1.5))
             } else if ring.isNewest, !picture.parts.isEmpty {
                 var own = ctx
                 if grow < 1 { own.clip(to: path.strokedPath(StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round))) }
@@ -217,18 +217,19 @@ struct RingDrawing: View, Animatable {
 
     private func track(_ ctx: GraphicsContext) {
         guard picture.line.count > 1 else { return }
-        if picture.isOpen, !picture.parts.isEmpty {
-            // Gleich zuerst: Die dicken Stücke liegen darüber.
-            for part in picture.parts where part.verdict == .even { ctx.stroke(part, even: 3.5) }
-            for part in picture.parts where part.verdict != .even { ctx.stroke(part, even: 3.5) }
-        } else {
-            var path = Path()
-            for (i, p) in picture.line.enumerated() {
-                if i == 0 || picture.breaks.contains(i) { path.move(to: p) } else { path.addLine(to: p) }
-            }
-            ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
+        var path = Path()
+        for (i, p) in picture.line.enumerated() {
+            if i == 0 || picture.breaks.contains(i) { path.move(to: p) } else { path.addLine(to: p) }
         }
+        ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
         if picture.style.hasStart, let start = picture.line.first { ctx.dot(start, radius: 6, color: S.ink) }
+    }
+
+    private func name(_ ctx: GraphicsContext) {
+        guard let mark, picture.isOpen, grow >= 1, let part = picture.parts.first(where: \.isMost) else { return }
+        let text = ctx.resolve(Text(verbatim: mark).font(.custom("Jost-SemiBold", fixedSize: 17)).foregroundStyle(part.verdict.color))
+        guard let box = picture.markBox(text.measure(in: picture.size)) else { return }
+        ctx.draw(text, at: CGPoint(x: box.midX, y: box.midY))
     }
 
     private func stems(_ ctx: GraphicsContext) {
@@ -279,7 +280,7 @@ extension GraphicsContext {
         var path = Path()
         path.addLines(part.points)
         if part.isLoop { path.closeSubpath() }
-        stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
+        stroke(path, verdict: part.verdict, width: part.isBack ? 2 : part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
     }
 }
 
@@ -330,29 +331,20 @@ struct RingThumb: View {
     let runs: [Activity]
     let best: Activity?
     let size: CGSize
+    var style = RingStyle.list
     @State private var grow = 1.0
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .list), size: size, shape: { route.shape }) { RingDrawing(picture: $0, grow: grow) }
+        RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: style), size: size, shape: { route.shape }) { RingDrawing(picture: $0, grow: grow) }
             .frame(width: size.width, height: size.height)
             .task(id: runs.count) {
-                guard RingSeen.isNew(route.id, count: runs.count), !still else { return }
+                // Auf „Heute“ steht der Ring still da, dort wächst nur der große.
+                guard style == .list, RingSeen.isNew(route.id, count: runs.count), !still else { return }
                 grow = 0
                 try? await Task.sleep(for: .seconds(0.3))
                 withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
             }
-    }
-}
-
-/// Nur die Form einer Runde: Daran erkennt man sie in der kurzen Liste auf „Heute“.
-struct RouteForm: View {
-    let route: HomeRoute
-    let size: CGSize
-
-    var body: some View {
-        RingLoader(plan: RingPlan(id: RingPlan.id(of: route), count: 0, best: nil, style: .form), size: size, shape: { route.shape }) { RingDrawing(picture: $0) }
-            .frame(width: size.width, height: size.height)
     }
 }
 

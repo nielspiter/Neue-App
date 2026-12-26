@@ -32,10 +32,11 @@ struct RingStyle: Equatable, Sendable {
     static let welcome = RingStyle(gap: 4, least: 0.8, extra: nil, round: 44, margin: 3.5, newest: nil)
     static let saved = RingStyle(gap: 4.4, least: 0.8, extra: 10, round: 52, margin: 11.5, best: 3, newest: 3.5, newestBest: 4)
     /// Kleines Bild: Mehr als sechs Ringe liefen zu einer grauen Fläche zusammen.
-    static let list = RingStyle(gap: 2.6, least: 1, extra: nil, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: nil, newestBest: 2.2,
+    static let list = RingStyle(gap: 2.6, least: 1, extra: 3.9, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: 1.5, newestBest: 2.2,
                                 hasEdge: false, hasStart: false, single: 6, hasOld: false, points: 120, cell: 3)
-    /// Nur die Form, ohne Ringe.
-    static let form = RingStyle(gap: 0, least: 0, extra: nil, round: 16, margin: 2, line: 2, hasStart: false, points: 120)
+    /// Dasselbe Zeichen in der kurzen Liste auf „Heute“: höchstens vier Ringe.
+    static let mini = RingStyle(gap: 2.3, least: 1, extra: 3.5, round: 12, margin: 1.1, line: 2, ring: 0.75, best: 2, newest: 1.5, newestBest: 2,
+                                hasEdge: false, hasStart: false, single: 4, hasOld: false, points: 120, cell: 3)
 }
 
 /// Wo die Ringe liegen: Abstand jeder Ringmitte von der Strecke. Die letzten acht Läufe haben je einen Ring, ältere liegen innen
@@ -94,19 +95,22 @@ struct RingPicture: Sendable, Equatable {
         var radius: CGFloat
     }
 
-    /// Ein Stück des letzten Rings oder der offenen Strecke in einer Farbe.
+    /// Ein Stück des letzten Rings in einer Farbe.
     struct Part: Sendable, Equatable {
         var points: [CGPoint]
         var verdict: RouteVerdict
         /// Der eine Kilometer, den der Satz nennt.
         var isMost = false
         var isLoop = false
+        /// Offene Strecke: die andere Seite des Rings und seine Enden, ohne Wertung.
+        var isBack = false
     }
 
     /// Farbe und Betonung eines Punkts.
     struct Mark: Hashable {
         var verdict: RouteVerdict
         var isMost = false
+        var isBack = false
     }
 
     var size: CGSize
@@ -117,7 +121,7 @@ struct RingPicture: Sendable, Equatable {
     /// Ältere Läufe: feine Linien innen.
     var core: [[CGPoint]] = []
     var rings: [Ring] = []
-    /// Farben des letzten Laufs auf seinem Ring, bei offenen Strecken auf der Mittellinie.
+    /// Farben des letzten Laufs auf seinem Ring, bei offenen Strecken nur auf der Seite, die in Laufrichtung links liegt.
     var parts: [Part] = []
     var isOpen = false
 
@@ -147,7 +151,7 @@ struct RingPicture: Sendable, Equatable {
         }
         guard verdicts.count == shape.count, let newest = out.rings.last, !newest.isBest else { return out }
         let own = kept.map { Mark(verdict: verdicts[$0], isMost: most.count == shape.count && most[$0]) }
-        out.parts = out.isOpen ? pieces(along: line, marks: own) : colored(ring: newest.points, line: line, marks: own, reversed: reversed)
+        out.parts = colored(ring: newest.points, line: line, marks: own, reversed: reversed, isOpen: out.isOpen)
         return out
     }
 
@@ -174,24 +178,14 @@ struct RingPicture: Sendable, Equatable {
 
     // MARK: Farben
 
-    /// Zusammenhängende Stücke der offenen Strecke.
-    static func pieces(along line: [CGPoint], marks: [Mark]) -> [Part] {
-        var out: [Part] = [], from = 0
-        guard line.count > 1, marks.count == line.count else { return [] }
-        while from < line.count - 1 {
-            var to = from + 1
-            while to < line.count - 1, marks[to] == marks[from] { to += 1 }
-            out.append(Part(points: Array(line[from...to]), verdict: marks[from].verdict, isMost: marks[from].isMost))
-            from = to
-        }
-        return out
-    }
-
     /// Der letzte Ring in den Farben des Laufs: Jede Stelle bekommt die Wertung des nächsten Streckenpunkts. Stücke unter 6 pt gehen im Nachbarn auf.
-    private static func colored(ring: [CGPoint], line: [CGPoint], marks: [Mark], reversed: Bool) -> [Part] {
+    private static func colored(ring: [CGPoint], line: [CGPoint], marks: [Mark], reversed: Bool, isOpen: Bool) -> [Part] {
         guard ring.count > 2, line.count > 1, marks.count == line.count else { return [] }
         let dots = evenly(ring, every: 1.2)
-        let around = dots.map { marks[nearest(to: $0, on: line, reversed: reversed)] }
+        let around = dots.map { dot -> Mark in
+            let i = nearest(to: dot, on: line, reversed: reversed)
+            return isOpen && !isBeside(dot, line, at: i, reversed: reversed) ? Mark(verdict: .even, isBack: true) : marks[i]
+        }
         let count = dots.count
         // Die Zeichnung beginnt an einem Farbwechsel, sonst läge mitten in einer Farbe eine Naht.
         let start = around.indices.first { around[$0] != around[($0 + count - 1) % count] } ?? 0
@@ -217,10 +211,40 @@ struct RingPicture: Sendable, Equatable {
         } else if !joined.isEmpty {
             joined[joined.count - 1].to = count + joined[0].from
         }
-        if joined.count == 1 { return [Part(points: ring, verdict: joined[0].mark.verdict, isMost: joined[0].mark.isMost, isLoop: true)] }
+        if joined.count == 1 { return [Part(points: ring, verdict: joined[0].mark.verdict, isMost: joined[0].mark.isMost, isLoop: true, isBack: joined[0].mark.isBack)] }
         return joined.map { run in
-            Part(points: (run.from...run.to).map { dots[(start + $0) % count] }, verdict: run.mark.verdict, isMost: run.mark.isMost)
+            Part(points: (run.from...run.to).map { dots[(start + $0) % count] }, verdict: run.mark.verdict, isMost: run.mark.isMost,
+                 isBack: run.mark.isBack)
         }
+    }
+
+    /// Von A nach B: Die Stelle liegt in Laufrichtung links neben der Strecke, nicht rechts und nicht jenseits von Start oder Ziel.
+    static func isBeside(_ q: CGPoint, _ line: [CGPoint], at i: Int, reversed: Bool) -> Bool {
+        let a = line[max(0, i - 1)], b = line[min(line.count - 1, i + 1)], p = line[i]
+        let x = b.x - a.x, y = b.y - a.y, dx = q.x - p.x, dy = q.y - p.y, along = x * dx + y * dy
+        if (i == 0 && along < 0) || (i == line.count - 1 && along > 0) { return false }
+        let side = x * dy - y * dx
+        return reversed ? side > 0 : side < 0
+    }
+
+    /// Platz für den Namen des genannten Kilometers außen neben seinem Stück; nil, wenn er dort nicht ganz ins Bild passt.
+    @MainActor func markBox(_ text: CGSize) -> CGRect? {
+        guard let part = parts.first(where: \.isMost), let ring = rings.last?.points, line.count > 1 else { return nil }
+        let p = part.points[part.points.count / 2], foot = line[Self.nearest(to: p, on: line, reversed: false)]
+        let long = max(hypot(p.x - foot.x, p.y - foot.y), 0.001), nx = (p.x - foot.x) / long, ny = (p.y - foot.y) / long
+        let outer = rings.last?.radius ?? 0, frame = CGRect(origin: .zero, size: size)
+        for free in [10, 16, 24] as [CGFloat] {
+            // Zuerst quer zum Ring, am Bildrand waagrecht oder senkrecht daneben.
+            for way in [CGPoint(x: nx, y: ny), CGPoint(x: nx < 0 ? -1 : 1, y: 0), CGPoint(x: 0, y: ny < 0 ? -1 : 1)] {
+                let reach = free + abs(way.x) * text.width / 2 + abs(way.y) * text.height / 2
+                let middle = CGPoint(x: p.x + way.x * reach, y: p.y + way.y * reach)
+                let box = CGRect(x: middle.x - text.width / 2, y: middle.y - text.height / 2, width: text.width, height: text.height)
+                guard frame.contains(box), RouteRace.gap(box, ring) >= 6 else { continue }
+                // Nie zwischen Ring und Strecke.
+                if line.allSatisfy({ hypot($0.x - middle.x, $0.y - middle.y) > outer }) { return box }
+            }
+        }
+        return nil
     }
 
     /// Nächster Streckenpunkt. Liegen Hin- und Rückweg gleich nah, gilt der, von dem aus die Stelle in Laufrichtung rechts liegt.

@@ -13,7 +13,7 @@ final class Runde9Tests: XCTestCase {
     private func outer(_ count: Int, _ style: RingStyle) -> CGFloat { RingLayout(count: count, best: nil, style: style).outer }
 
     func testLageDerRinge() throws {
-        let known: [(Int, CGFloat, CGFloat, CGFloat)] = [(1, 5.6, 6.2, 3.6), (2, 14.6, 16.2, 6.2), (6, 30.6, 33.8, 16.6), (8, 32.7, 36.0, 16.6), (14, 39.8, 43.9, 16.6), (60, 45.3, 50.0, 16.6)]
+        let known: [(Int, CGFloat, CGFloat, CGFloat)] = [(1, 5.6, 6.2, 3.6), (2, 14.6, 16.2, 7.5), (6, 30.6, 33.8, 17.9), (8, 32.7, 36.0, 17.9), (14, 39.8, 43.9, 17.9), (60, 45.3, 50.0, 17.9)]
         for (count, today, saved, list) in known {
             XCTAssertEqual(outer(count, .today), today, accuracy: 0.06, "\(count) heute")
             XCTAssertEqual(outer(count, .saved), saved, accuracy: 0.06, "\(count) gespeichert")
@@ -95,7 +95,7 @@ final class Runde9Tests: XCTestCase {
     /// Kein Ring berührt den nächsten oder die Strecke, keiner hat in einer Bucht eine Ecke, und alle bleiben im Bild.
     func testRingeBeruehrenSichNie() {
         let looks: [(size: CGSize, style: RingStyle)] = [(size: CGSize(width: 268, height: 214), style: .today), (size: CGSize(width: 361, height: 300), style: .saved),
-                                                         (size: CGSize(width: 88, height: 80), style: .list)]
+                                                         (size: CGSize(width: 88, height: 80), style: .list), (size: CGSize(width: 54, height: 50), style: .mini)]
         for shape in shapes {
             for look in looks {
                 for count in [6, 14] {
@@ -182,10 +182,16 @@ final class Runde9Tests: XCTestCase {
                 XCTAssertLessThan(hypot(end.x - next.x, end.y - next.y), 2, shape.name)
             }
             if picture.isOpen {
-                // Von A nach B hat jeder Kilometer genau eine Stelle, auf der Strecke selbst.
+                // Von A nach B hat jeder Kilometer genau eine Stelle: auf dem Ring, in Laufrichtung links. Die andere Seite ist ein Strich ohne Wertung.
                 XCTAssertEqual(shape.name, "A nach B")
-                XCTAssertEqual(picture.parts.count, 3)
-                XCTAssertEqual(picture.parts.first?.points.first, picture.line.first)
+                let front = picture.parts.filter { !$0.isBack }
+                XCTAssertEqual(front.count, 3)
+                XCTAssertEqual(picture.parts.count, 4)
+                for part in front {
+                    let q = part.points[part.points.count / 2], i = RingPicture.nearest(to: q, on: picture.line, reversed: false)
+                    let a = picture.line[i - 1], b = picture.line[i + 1]
+                    XCTAssertLessThan((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x), 0, "links")
+                }
             }
         }
         let same = Array(repeating: RouteVerdict.even, count: shapes[0].points.count)
@@ -348,7 +354,7 @@ final class Runde9Tests: XCTestCase {
             let texts = try table(code)
             for key in ["split.km", "split.mi"] { XCTAssertTrue(texts[key]?.contains("\u{00A0}%d") == true, "\(code) \(key)") }
             XCTAssertEqual(texts["paywall.headline"]?.components(separatedBy: "\n").count, 2, code)
-            for key in ["q.welcome.b1", "sum.this", "sum.before", "rec.of"] { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code) \(key)") }
+            for key in ["q.welcome.b1", "sum.before", "rec.of"] { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code) \(key)") }
         }
     }
 

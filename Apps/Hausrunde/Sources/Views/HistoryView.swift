@@ -45,7 +45,7 @@ struct HistoryView: View {
             }
             .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
         }
-        .hrScreen()
+        .hrPage()
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         #if DEBUG
         .task {

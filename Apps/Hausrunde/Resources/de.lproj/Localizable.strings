@@ -45,7 +45,7 @@
 "rec.pace" = "Tempo";
 "rec.speed" = "Tempo";
 "rec.distance" = "Strecke";
-"rec.livePlus" = "Hausrunde erkannt – Live-Abstand zur Bestzeit mit Plus";
+"rec.livePlus" = "Abstand zur Bestzeit mit Plus";
 "rec.autoPaused" = "Automatisch pausiert – geht weiter, sobald du losläufst.";
 "rec.pause" = "Pause";
 "rec.resume" = "Weiter";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ länger als sonst, zählt nicht als Bestzeit.";
 "sum.not.other" = "Andere Strecke als sonst, zählt nicht als Bestzeit.";
 "rec.autoResume" = "Geht weiter, sobald du losläufst.";
-"sum.this" = "dieses Mal";
 "sum.short.ends" = "Laut GPS fehlen rund %d m an Start und Ziel. Zählt trotzdem als ganze Runde.";
 "sum.not.shorter.bit" = "Ein Stück der Runde fehlt, zählt nicht als Bestzeit.";
 "sum.not.longer.bit" = "Mit Umweg, zählt nicht als Bestzeit.";
 "today.others" = "Weitere Runden";
+"best.short" = "Der Bestzeit fehlen laut GPS rund %d m.";
+"sum.skip" = "Nicht als Bestzeit werten";
+"sum.unsure" = "Ohne Vergleich: %@. Das GPS kam zu spät für einen genauen Startort.";

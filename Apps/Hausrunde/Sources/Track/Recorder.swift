@@ -112,8 +112,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     var gap: TimeInterval? {
         guard let target, distance > 50 else { return nil }
         if target.bestIsClaimed == true { return byPlace?.gap }
-        return RouteMatcher.gap(elapsed: moving, meters: distance, best: target.best)
+        return RouteMatcher.gap(elapsed: moving, meters: distance + headStart, best: target.best)
     }
+
+    /// Kam das GPS heute oder bei der Bestzeit spät, liegt der eigene Anfang auf ihrer Spur weiter vorn oder hinten.
+    private var headStart: Double { target.map { RouteBook.headStart(today: points, best: $0.best).meters } ?? 0 }
 
     /// Vergleich nach Ort, wenn die Bestzeit nur angegeben ist.
     private var byPlace: (gap: TimeInterval, behind: Double)? {
@@ -125,7 +128,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     var bestDistance: Double {
         guard let target else { return 0 }
         let reached = RouteBook.distance(at: moving, in: target.best)
-        guard target.bestIsClaimed == true, let here = byPlace else { return reached }
+        guard target.bestIsClaimed == true else { return max(0, reached - headStart) }
+        guard let here = byPlace else { return reached }
         return max(0, distance + reached - here.behind)
     }
 

@@ -45,7 +45,7 @@
 "rec.pace" = "Pace";
 "rec.speed" = "Speed";
 "rec.distance" = "Distance";
-"rec.livePlus" = "Home loop found – live gap to your best with Plus";
+"rec.livePlus" = "Gap to your best with Plus";
 "rec.autoPaused" = "Auto-paused – resumes when you move.";
 "rec.pause" = "Pause";
 "rec.resume" = "Resume";
@@ -306,8 +306,10 @@
 "sum.not.longer" = "%1$@ %2$@ longer than usual, not counted as a best time.";
 "sum.not.other" = "Not your usual route, not counted as a best time.";
 "rec.autoResume" = "Resumes when you move.";
-"sum.this" = "this time";
 "sum.short.ends" = "GPS shows about %d m missing at the start and finish. It still counts as the whole loop.";
 "sum.not.shorter.bit" = "Part of the loop is missing, not counted as a best time.";
 "sum.not.longer.bit" = "With a detour, not counted as a best time.";
 "today.others" = "More loops";
+"best.short" = "GPS shows the best time is about %d m short.";
+"sum.skip" = "Don’t count as best time";
+"sum.unsure" = "No comparison: %@. GPS came too late to pin down the start.";

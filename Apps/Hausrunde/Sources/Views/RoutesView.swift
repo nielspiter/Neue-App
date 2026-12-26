@@ -63,7 +63,7 @@ struct RoutesView: View {
                 }
                 .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 16)
             }
-            .hrScreen()
+            .hrPage()
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .navigationDestination(for: UUID.self) { id in
                 if let route = routes.first(where: { $0.id == id }) { RouteDetailView(route: route, onStart: onStart) }
@@ -82,15 +82,21 @@ struct RoutesView: View {
     @State private var path: [UUID] = []
     @State private var width: CGFloat = 0
     private var isNarrow: Bool { width > 0 && width < 350 }
+    private var isSmall: Bool { width > 0 && width < 390 }
 
     private func row(_ entry: Entry, timeSize: CGFloat, isFirst: Bool) -> some View {
         let route = entry.route, runs = entry.runs, best = entry.best
         let last = runs.first
         let large = size.isAccessibilitySize
-        let picture = large ? (width < 380 ? CGSize(width: 112, height: 88) : CGSize(width: 150, height: 120)) : (isNarrow ? CGSize(width: 80, height: 72) : CGSize(width: 88, height: 80))
+        let picture = large ? (width < 380 ? CGSize(width: 112, height: 88) : CGSize(width: 150, height: 120)) : (isNarrow ? CGSize(width: 80, height: 72) : (isSmall ? CGSize(width: 80, height: 76) : CGSize(width: 88, height: 80)))
+        let space: CGFloat = isNarrow ? 10 : (isSmall ? 11 : 14)
+        let lastText = last.map { Library.lastText($0, best: best, on: route) }
+        let column = max(TextWidth.of(best.map { RouteMath.durationText($0.moving) } ?? "–", "Jost-Light", timeSize), TextWidth.of(lastText ?? "", "Jost-Regular", 13))
+        // Ein langes Wort schrumpft lieber um ein paar Prozent, als dass es zwei Buchstaben in die nächste Zeile schickt.
+        let nameSize = Hyphens.size(of: route.name, in: width - 32 - picture.width - 2 * space - column)
         let name = VStack(alignment: .leading, spacing: 0) {
             // Alle Namen gleich groß, höchstens drei Zeilen; ganz steht er in der Runde.
-            Text(verbatim: Hyphens.soft(route.name)).font(large ? S.head(28) : S.text(17, weight: .medium)).foregroundStyle(S.ink)
+            Text(verbatim: Hyphens.soft(route.name)).font(large ? S.head(28) : .custom("Jost-Medium", size: nameSize, relativeTo: .body)).foregroundStyle(S.ink)
                 .lineLimit(3).multilineTextAlignment(.leading)
             Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
                 .font(S.text(14)).foregroundStyle(S.sub)
@@ -100,8 +106,8 @@ struct RoutesView: View {
             Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
                 .font(S.light(timeSize)).foregroundStyle(S.ink).monospacedDigit().hrLine(30, 38)
                 .lineLimit(1).fixedSize()
-            if let last {
-                Text(Library.lastText(last, best: best, on: route)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
+            if let lastText {
+                Text(lastText).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
                     .lineLimit(large ? nil : 1).minimumScaleFactor(0.85)
             }
         }
@@ -116,7 +122,7 @@ struct RoutesView: View {
                     }
                     .padding(.top, isFirst ? 12 : 24).padding(.bottom, 24)
                 } else {
-                    HStack(spacing: isNarrow ? 10 : 14) {
+                    HStack(spacing: space) {
                         RingThumb(route: route, runs: runs, best: best, size: picture)
                         name.frame(maxWidth: .infinity, alignment: .leading).layoutPriority(1)
                         time.fixedSize(horizontal: true, vertical: false)
@@ -140,6 +146,13 @@ enum Hyphens {
             word.count >= length && !word.contains("-") ? soft(word: String(word)) : String(word)
         }
         .joined(separator: " ")
+    }
+
+    /// Schriftgröße für einen Namen: 17 pt, bis 10 % kleiner, wenn sein längstes Wort dann in eine Zeile passt.
+    static func size(of name: String, in width: CGFloat) -> CGFloat {
+        let words = name.split { $0 == " " || $0 == "-" }.map { TextWidth.of(String($0), "Jost-Medium", 17) }
+        guard let longest = words.max(), width > 0, longest > width - 1, longest * 0.9 <= width - 1 else { return 17 }
+        return 17 * (width - 1) / longest
     }
 
     private static func soft(word: String) -> String {
@@ -215,7 +228,7 @@ struct RouteDetailView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
-        .hrScreen()
+        .hrPage()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
