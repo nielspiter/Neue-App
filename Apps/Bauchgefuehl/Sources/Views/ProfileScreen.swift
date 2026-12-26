@@ -28,7 +28,7 @@ enum DataEraser {
     }
 
     private static func erase<Model: PersistentModel>(_ model: Model.Type, _ context: ModelContext) {
-        try? context.delete(model: model)
+        try? context.deleteEach(model)
     }
 }
 
