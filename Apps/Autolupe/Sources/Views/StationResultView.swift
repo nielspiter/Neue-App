@@ -282,7 +282,7 @@ struct FindingWords: View {
             }
             .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
-                if !finding.reason.isEmpty { Text(finding.reason) }
+                if !finding.reason.isEmpty { WholeWordText(text: finding.reason, margin: Lupe.margin) }
                 if let work = finding.work, finding.discountHigh > 0 { Text(T("amount.covers", work)) }
                 if finding.kind == "tire" { Text(T("tread.how")) }
             }

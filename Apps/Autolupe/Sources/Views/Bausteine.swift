@@ -461,3 +461,65 @@ struct TreadNote: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Text, der auch in sehr großer Schrift nur zwischen Wörtern umbricht: Das System trennt sonst mitten im Wort („lau-fen“).
+/// Passt ein einzelnes Wort nicht in die Zeile, wird die Schrift kleiner.
+struct WholeWordText: View {
+    let text: String
+    var style: UIFont.TextStyle = .body
+    /// Seitenrand links und rechts.
+    let margin: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            let width = UIScreen.main.bounds.width - 2 * margin
+            let size = WholeWords.size(text, wanted: WholeWords.points(style, typeSize), width: width)
+            Text(WholeWords.lines(text, size: size, width: width))
+                .font(.system(size: size))
+                .accessibilityLabel(text)
+        } else {
+            Text(text).font(Font(UIFont.preferredFont(forTextStyle: style, compatibleWith: WholeWords.traits(typeSize))))
+        }
+    }
+}
+
+enum WholeWords {
+    static func traits(_ typeSize: DynamicTypeSize) -> UITraitCollection {
+        UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+    }
+
+    /// Punktgröße eines Textstils bei der eingestellten Schriftgröße.
+    static func points(_ style: UIFont.TextStyle, _ typeSize: DynamicTypeSize) -> CGFloat {
+        UIFont.preferredFont(forTextStyle: style, compatibleWith: traits(typeSize)).pointSize
+    }
+
+    /// Größte Schrift bis `wanted`, bei der das längste Wort in die Zeile passt.
+    static func size(_ text: String, wanted: CGFloat, width: CGFloat, weight: UIFont.Weight = .regular) -> CGFloat {
+        let longest = words(text).map { measure($0, wanted, weight) }.max() ?? 0
+        let room = width * 0.96
+        guard longest > room, longest > 0, room > 0 else { return wanted }
+        return (wanted * room / longest).rounded(.down)
+    }
+
+    /// Setzt die Zeilenumbrüche selbst, immer an einem Leerzeichen.
+    static func lines(_ text: String, size: CGFloat, width: CGFloat) -> String {
+        var lines: [String] = []
+        for word in words(text) {
+            if let last = lines.last, measure(last + " " + word, size, .regular) <= width * 0.97 {
+                lines[lines.count - 1] = last + " " + word
+            } else {
+                lines.append(word)
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func words(_ text: String) -> [String] {
+        text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+    }
+
+    private static func measure(_ text: String, _ size: CGFloat, _ weight: UIFont.Weight) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: weight)]).width
+    }
+}

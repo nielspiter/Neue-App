@@ -240,11 +240,14 @@ struct LupePaywall: View {
         .foregroundStyle(Lupe.mute)
     }
 
+    /// Preis und Zeitraum bleiben in einer Zeile („24,99 € par an“). In sehr großer Schrift wäre das breiter als die Seite.
+    private static func glued(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
+
     /// „24,99 € pro Jahr“, der Betrag halbfett.
     private func priceLine(_ offer: PlanLine) -> AttributedString {
-        var line = AttributedString(offer.priceText)
+        var line = AttributedString(isLarge ? offer.priceText : Self.glued(offer.priceText))
         let bold: Font = .body.weight(.semibold).monospacedDigit()
-        if let range = line.range(of: offer.price) { line[range].font = bold }
+        if let range = line.range(of: isLarge ? offer.price : Self.glued(offer.price)) { line[range].font = bold }
         return line
     }
 
@@ -276,7 +279,8 @@ struct LupePaywall: View {
     @ViewBuilder
     private var finePrint: some View {
         if let offer = selected {
-            Text([offer.terms(now: CoreClock.now), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
+            let terms = offer.terms(now: CoreClock.now)
+            Text([isLarge ? terms : terms.replacingOccurrences(of: offer.priceText, with: Self.glued(offer.priceText)), reminderNote(offer)].compactMap { $0 }.joined(separator: " "))
                 .font(isLarge ? .subheadline : .footnote)
                 .foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)

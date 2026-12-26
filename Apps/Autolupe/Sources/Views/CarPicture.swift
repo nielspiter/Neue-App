@@ -190,13 +190,15 @@ enum LensLayout {
         }
         let offset: CGFloat = area.width / 2 - edge - lens / 2
         let spots: [CGPoint] = (left + right).map { $0.target }
-        return column(left, x: middle.x - offset, isLeft: true, spots: spots, area: area, lens: lens, below: below)
-            + column(right, x: middle.x + offset, isLeft: false, spots: spots, area: area, lens: lens, below: below)
+        // Ein einzelnes Foto hat Platz: Es rückt weiter weg, damit die Ecke des Autos frei und die Linie gut zu sehen ist.
+        let air: CGFloat = items.count == 1 ? 60 : 45
+        return column(left, x: middle.x - offset, isLeft: true, spots: spots, area: area, lens: lens, below: below, air: air)
+            + column(right, x: middle.x + offset, isLeft: false, spots: spots, area: area, lens: lens, below: below, air: air)
     }
 
     /// Eine Seite von oben nach unten: alle Lagen im Raster von 4 pt durchgehen, die beste nehmen.
     private static func column(_ list: [(id: UUID, target: CGPoint)], x: CGFloat, isLeft: Bool, spots: [CGPoint], area: CGSize,
-                               lens: CGFloat, below: CGFloat) -> [Slot] {
+                               lens: CGFloat, below: CGFloat, air: CGFloat) -> [Slot] {
         let sorted = list.sorted { $0.target.y < $1.target.y }
         guard let first = sorted.first else { return [] }
         let top: CGFloat = lens / 2 + 6
@@ -204,7 +206,7 @@ enum LensLayout {
         let step: CGFloat = lens + below
         let rows: [CGFloat] = Array(stride(from: top, through: bottom, by: 4))
         func own(_ y: CGFloat, _ target: CGPoint) -> CGFloat {
-            abs(y - target.y) + covering(CGPoint(x: x, y: y), spots: spots, lens: lens)
+            abs(y - target.y) + covering(CGPoint(x: x, y: y), spots: spots, lens: lens, air: air)
         }
         let firstCosts: [CGFloat] = rows.map { own($0, first.target) }
         guard sorted.count > 1 else {
@@ -235,13 +237,13 @@ enum LensLayout {
     }
 
     /// Wie sehr ein Foto Fundstellen verdeckt; 0 = alle Punkte und ein Stück ihrer Linie sind frei.
-    private static func covering(_ center: CGPoint, spots: [CGPoint], lens: CGFloat) -> CGFloat {
+    private static func covering(_ center: CGPoint, spots: [CGPoint], lens: CGFloat, air: CGFloat) -> CGFloat {
         var cost: CGFloat = 0
         for spot in spots {
             let gap: CGFloat = hypot(center.x - spot.x, center.y - spot.y)
             cost += max(0, lens / 2 + 15 - gap) * 8
             // Möglichst mehr Luft: So bleibt auch das Blech um die Stelle zu sehen.
-            cost += max(0, lens / 2 + 45 - gap) * 2
+            cost += max(0, lens / 2 + air - gap) * 2
         }
         return cost
     }
