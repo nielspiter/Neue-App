@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Ten checks in the record";
 "badge.family" = "More than one";
 "badge.family.d" = "Added two pets";
-"demo.h.figure1" = "A little too heavy, waist barely visible";
-"demo.h.figure2" = "Unchanged, waist barely visible";
+"demo.h.figure1" = "Good shape, waist visible";
+"demo.h.figure2" = "Unchanged, waist visible";
 "food.title" = "Can my pet eat this?";
 "food.sub" = "Typing checks the built-in poison list at once, even offline, and is always free. A photo counts as one check.";
 "food.species" = "For which animal?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "We remind you on day %d.";
 "paywall.reminder.ask" = "If you like, we remind you on day %d.";
 "paywall.example.dog" = "Example: Bello, paw";
-"paywall.example.cat" = "Example: Mia, eye";
+"paywall.example.eye" = "Example: Bello, eye";
 "demo.h.ear" = "Smooth outside, not red";
 "demo.h.mouth" = "Lip smooth, not red";
 "demo.h.eye" = "Clear eye, not red";

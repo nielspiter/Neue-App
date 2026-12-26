@@ -159,20 +159,31 @@ struct SignMap: View {
         return wanted.compactMap { id, point in point.map { Sign(id: id, point: $0, isLeft: $0.x < anchors.subject.midX) } }
     }
 
+    /// Wie weit die Beschriftung über oder unter ihrem Punkt steht, damit sie neben dem Tier Platz hat.
+    private func shift(_ sign: Sign, isWide: Bool) -> CGFloat {
+        switch sign.id {
+        case "breathing": return sign.isLeft ? 16 : 0
+        case "fracture": return -30
+        default: return sign.isLeft && isWide ? -52 : 0
+        }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
             let label: CGFloat = min(92, size.width * 0.27)
-            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout,
-                                         in: CGRect(x: label * 0.8, y: 4, width: size.width - label * 1.6, height: size.height - 12), alignment: .center)
+            // Kopf bis Bein reicht: Ohne die Pfoten ist das Tier größer.
+            let part = PhotoStage.part(look.anchors, isCutout: look.isCutout, around: signs.map(\.point),
+                                       in: CGRect(x: label * 0.8, y: 4, width: size.width - label * 1.6, height: size.height - 12))
+            let stage = part.stage
             let isWide = stage.frame.width * look.anchors.subject.rect.width > size.width - label * 2
             ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage)
+                PetPhoto(look: look, stage: stage, fadesBelow: part.isCut)
                 ForEach(signs) { sign in
                     let ring = stage.place(sign.point)
                     // Unter dem Kopf ist das Tier breiter, dort rückt die Beschriftung etwas höher als der Punkt.
                     // Ein breites Tier reicht am Bauch bis unter die Beschriftung, dort rückt sie über den Rücken.
-                    let y: CGFloat = sign.id == "fracture" ? ring.y - 30 : sign.id == "belly" && sign.isLeft && isWide ? ring.y - 52 : ring.y
+                    let y: CGFloat = ring.y + shift(sign, isWide: isWide)
                     let x: CGFloat = sign.isLeft ? label : size.width - label
                     LinkLine(from: CGPoint(x: x + (sign.isLeft ? 4 : -4), y: y), to: ring, endGap: 15, color: Palette.alarm)
                     SpotRing(color: Palette.alarm, diameter: 24, width: 4).position(ring)

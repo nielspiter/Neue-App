@@ -174,12 +174,21 @@ struct HomeView: View {
 
     // MARK: Bild
 
-    /// Der Kopf groß. Liegt die Stelle weiter unten (Pfote, Bauch), steht das ganze Tier da: Der Ring muss immer zu sehen sein.
+    private func isInside(_ place: CGPoint, _ size: CGSize) -> Bool {
+        CGRect(origin: .zero, size: size).insetBy(dx: 30, dy: 36).contains(place)
+    }
+
+    /// Liegt die Stelle weiter unten (Pfote, Bauch), bleibt der Kopf groß, und das Foto der Stelle steht im Ring daneben.
+    private func closeUp(_ look: PetLook, pet: Pet, now: Moment, size: CGSize) -> UIImage? {
+        guard look.isCutout, let check = now.check, let spot = pet.photoPoint(check),
+              !isInside(PhotoStage.head(look.anchors, isCutout: true, in: size).place(spot), size) else { return nil }
+        return PictureCache.photo(check)
+    }
+
+    /// Der Kopf groß. Liegt die Stelle weiter unten und gibt es kein Foto davon, steht das ganze Tier da: Der Ring muss zu sehen sein.
     private func stage(_ look: PetLook, spot: PhotoPoint?, size: CGSize) -> PhotoStage {
         let head = PhotoStage.head(look.anchors, isCutout: look.isCutout, in: size)
-        guard let spot else { return head }
-        let visible = CGRect(origin: .zero, size: size).insetBy(dx: 30, dy: 36)
-        if visible.contains(head.place(spot)) { return head }
+        guard let spot, !isInside(head.place(spot), size) else { return head }
         let box = CGRect(x: 24, y: 58, width: size.width - 48, height: size.height - 58 - 16)
         return PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
     }
@@ -187,17 +196,27 @@ struct HomeView: View {
     @ViewBuilder
     private func picture(_ pet: Pet, groups: [SpotGroup], now: Moment, tagged: Bool, size: CGSize) -> some View {
         if let look = PetLook(pet) {
-            let stage = self.stage(look, spot: now.check.flatMap { pet.photoPoint($0) }, size: size)
+            let detail = closeUp(look, pet: pet, now: now, size: size)
+            let stage = self.stage(look, spot: detail == nil ? now.check.flatMap { pet.photoPoint($0) } : nil, size: size)
             let main = now.check.flatMap { check in groups.first { $0.checks.contains { $0.id == check.id } } }
             let ring = now.check.flatMap { pet.photoPoint($0) }.map { stage.place($0) }
             ZStack(alignment: .topLeading) {
                 PetPhoto(look: look, stage: stage) { startAt($0, pet: pet) }
                 ForEach(groups.filter { $0.isOpen && $0.id != main?.id && $0.latest.area != .figure }) { group in
-                    if let point = pet.photoPoint(group.relevant) {
+                    if let point = pet.photoPoint(group.relevant), isInside(stage.place(point), size) {
                         ringButton(group.relevant, group.urgency, diameter: 28, pet: pet).position(stage.place(point))
                     }
                 }
-                if let ring, let check = now.check {
+                if let detail, let check = now.check {
+                    let side: CGFloat = min(112, size.height * 0.27)
+                    Button { path.append(check) } label: {
+                        SpotPhoto(image: detail, color: check.urgency.color, diameter: side, width: 5).contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(Spots.name(check, species: pet.species)), \(check.urgency.title)")
+                    .accessibilityHint(T("home.open.hint"))
+                    .position(x: 20 + side / 2, y: size.height - 18 - side / 2)
+                } else if let ring, let check = now.check {
                     ringButton(check, check.urgency, diameter: isLarge ? 40 : 62, pet: pet).position(ring)
                     if tagged {
                         tag(check.urgency)
@@ -227,7 +246,8 @@ struct HomeView: View {
 
     /// Das Schild steht unter dem Ring und verdeckt ihn nie; ohne Platz steht die Dringlichkeit im Text.
     private func tagFits(_ pet: Pet, now: Moment, size: CGSize) -> Bool {
-        guard !isLarge, !now.saysUrgency, let check = now.check, let look = PetLook(pet), let point = pet.photoPoint(check) else { return false }
+        guard !isLarge, !now.saysUrgency, let check = now.check, let look = PetLook(pet), let point = pet.photoPoint(check),
+              closeUp(look, pet: pet, now: now, size: size) == nil else { return false }
         let ring = stage(look, spot: point, size: size).place(point)
         return ring.y > 60 && ring.y + 46 + 58 <= size.height - 8
     }

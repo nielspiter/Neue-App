@@ -368,7 +368,7 @@ private struct PaywallExamples: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 17))
         layout {
             example(paw, .soon, T("paywall.example.dog"))
-            example(eye, .watch, T("paywall.example.cat"))
+            example(eye, .watch, T("paywall.example.eye"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

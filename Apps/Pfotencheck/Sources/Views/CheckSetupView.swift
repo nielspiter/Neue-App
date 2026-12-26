@@ -106,6 +106,7 @@ struct CheckSetupView: View {
         session.photoSpot = request.photoSpot
         session.followUpOf = request.followUpOf
         if isFollowUp { step = .flags }
+        isZoomed = zooms(to: session.area)
         // Bildschirmfotos: `-shotSetup what|flags|general|emergency`.
         if let raw = UserDefaults.standard.string(forKey: "shotSetup"), let shot = Step(rawValue: raw) {
             step = shot
@@ -149,7 +150,16 @@ struct CheckSetupView: View {
 
     private func stage(_ look: PetLook, size: CGSize) -> PhotoStage {
         let box = CGRect(x: 24, y: 10, width: size.width - 48, height: size.height - 18)
+        // Beiderseits Platz für die Namen; der Kopf füllt die Mitte.
+        let middle = CGRect(x: AnchorNames.room, y: box.minY, width: size.width - AnchorNames.room * 2, height: box.height)
+        if isZoomed, look.isCutout {
+            let head = CGRect(x: middle.minX, y: size.height * 0.14, width: middle.width, height: size.height * 0.62)
+            if let close = PhotoStage.closeUp(look.anchors, in: head, clip: CGRect(origin: .zero, size: size)) { return close }
+        }
         guard isZoomed, let head = look.anchors.head else {
+            let subject = look.anchors.subject.rect
+            let isNarrow = subject.width * CGFloat(look.anchors.aspect) < subject.height * 0.75
+            if look.isCutout, isNarrow { return PhotoStage.whole(look.anchors, isCutout: true, in: middle, alignment: .center) }
             let centered = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             let isWide = centered.frame.width * look.anchors.subject.rect.width > size.width - 200
             guard look.isCutout, isWide else { return centered }
@@ -165,11 +175,11 @@ struct CheckSetupView: View {
         let chosen = pet.photoPoint(area: session.area, side: session.side, spot: session.photoSpot)
         let headIsSmall = !isZoomed && stage.frame.width * (look.anchors.head?.rect.width ?? 1) < 200
         return ZStack(alignment: .topLeading) {
-            PetPhoto(look: look, stage: stage) { tap($0, look: look, zoomsFirst: headIsSmall) }
+            PetPhoto(look: look, stage: stage, fadesBelow: isZoomed && look.isCutout) { tap($0, look: look, zoomsFirst: headIsSmall) }
             AnchorDots(anchors: look.anchors, stage: stage, except: chosen)
-            AnchorNames(items: named(look, stage: stage, chosen: chosen, size: size), species: species, chosen: session.area, width: size.width) { area in
+            AnchorNames(items: named(look, stage: stage, chosen: chosen, size: size), species: species, width: size.width) { area, side in
                 Haptics.tick()
-                choose(area)
+                choose(area, side: side)
             }
             .id(isZoomed)
             if let chosen, !isHidden(chosen, stage) {
@@ -198,12 +208,15 @@ struct CheckSetupView: View {
         }
     }
 
-    /// Je Bereich ein Name; beim gewählten zeigt er auf den Ring.
+    /// Je Punkt ein Name; beim gewählten zeigt er auf den Ring.
     private func named(_ look: PetLook, stage: PhotoStage, chosen: PhotoPoint?, size: CGSize) -> [AnchorNames.Item] {
-        let points = [BodyArea.ear, .eye, .mouth, .paw].compactMap { area -> (area: BodyArea, at: CGPoint)? in
-            let own = session.area == area ? chosen : nil
-            guard let point = own ?? look.anchors.point(area, side: nil), !isHidden(point, stage) else { return nil }
-            return (area: area, at: stage.place(point))
+        // Ohne Angabe der Seite sitzt der Ring auf einem der beiden Punkte; nur dessen Name ist blau.
+        let fixed = look.anchors.point(session.area, side: session.side)
+        let points = look.anchors.named.compactMap { item -> AnchorNames.Mark? in
+            let isOn = item.area == session.area && (session.side == nil ? item.point == fixed : item.side == session.side)
+            let point = isOn ? chosen ?? item.point : item.point
+            guard !isHidden(point, stage) else { return nil }
+            return (area: item.area, side: item.side, at: stage.place(point), isOn: isOn)
         }
         return AnchorNames.place(points, in: size)
     }
@@ -312,13 +325,20 @@ struct CheckSetupView: View {
         }
     }
 
-    private func choose(_ area: BodyArea) {
-        guard session.area != area else { return }
+    private func choose(_ area: BodyArea, side: BodySide? = nil) {
+        guard session.area != area || (side != nil && session.side != side) else { return }
         session.area = area
+        if let side { session.side = side }
         session.spot = nil
         session.photoSpot = nil
         if !Spots.hasSide(area) { session.side = nil }
-        if ![.eye, .ear, .mouth].contains(area) { zoom(false) }
+        zoom(zooms(to: area))
+    }
+
+    /// Auge, Ohr und Maul zeigt der Kopf groß, alles andere das ganze Tier.
+    private func zooms(to area: BodyArea) -> Bool {
+        guard [.eye, .ear, .mouth].contains(area), let look = PetLook(selectedPet), look.isCutout, let head = look.anchors.head else { return false }
+        return head.height < look.anchors.subject.height * 0.4
     }
 
     private func zoom(_ on: Bool) {

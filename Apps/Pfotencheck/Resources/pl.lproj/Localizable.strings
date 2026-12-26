@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Dziesięć ocen w karcie";
 "badge.family" = "Razem raźniej";
 "badge.family.d" = "Dodano dwa zwierzęta";
-"demo.h.figure1" = "Trochę za ciężki, talia ledwo widoczna";
-"demo.h.figure2" = "Bez zmian, talia ledwo widoczna";
+"demo.h.figure1" = "Dobra sylwetka, talia widoczna";
+"demo.h.figure2" = "Bez zmian, talia widoczna";
 "food.title" = "Czy moje zwierzę może to zjeść?";
 "food.sub" = "Wpisanie od razu sprawdza listę trucizn, także bez sieci, i jest zawsze darmowe. Zdjęcie liczy się jako jedna ocena.";
 "food.species" = "Dla jakiego zwierzęcia?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Przypomnimy ci w dniu %d.";
 "paywall.reminder.ask" = "Jeśli chcesz, przypomnimy ci w dniu %d.";
 "paywall.example.dog" = "Przykład: Bello, łapa";
-"paywall.example.cat" = "Przykład: Mia, oko";
+"paywall.example.eye" = "Przykład: Bello, oko";
 "demo.h.ear" = "Z zewnątrz gładkie, bez zaczerwienienia";
 "demo.h.mouth" = "Warga gładka, bez zaczerwienienia";
 "demo.h.eye" = "Oko czyste, bez zaczerwienienia";

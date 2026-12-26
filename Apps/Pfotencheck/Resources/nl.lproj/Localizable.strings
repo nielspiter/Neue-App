@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Tien checks in het dossier";
 "badge.family" = "Met meer";
 "badge.family.d" = "Twee dieren toegevoegd";
-"demo.h.figure1" = "Iets te zwaar, taille nauwelijks zichtbaar";
-"demo.h.figure2" = "Onveranderd, taille nauwelijks zichtbaar";
+"demo.h.figure1" = "Goed figuur, taille zichtbaar";
+"demo.h.figure2" = "Onveranderd, taille zichtbaar";
 "food.title" = "Mag mijn dier dit eten?";
 "food.sub" = "Typen controleert direct de vaste giflijst, ook zonder internet, en is altijd gratis. Een foto telt als één check.";
 "food.species" = "Voor welk dier?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Op dag %d herinneren we je eraan.";
 "paywall.reminder.ask" = "Als je wilt, herinneren we je op dag %d.";
 "paywall.example.dog" = "Voorbeeld: Bello, poot";
-"paywall.example.cat" = "Voorbeeld: Mia, oog";
+"paywall.example.eye" = "Voorbeeld: Bello, oog";
 "demo.h.ear" = "Buitenkant glad, niet rood";
 "demo.h.mouth" = "Lip glad, niet rood";
 "demo.h.eye" = "Oog helder, niet rood";

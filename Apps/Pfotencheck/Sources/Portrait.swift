@@ -51,6 +51,19 @@ struct PetAnchors: Codable, Equatable {
         }
     }
 
+    /// Punkte mit eigenem Namen: Auge, Ohr und Pfote je Seite, dazu das Maul. Die Hinterpfote nur, wenn die vordere fehlt.
+    var named: [NamedPoint] {
+        var result: [NamedPoint] = []
+        for area in [BodyArea.ear, .eye, .paw] {
+            for side in BodySide.allCases {
+                let key = "\(area.rawValue).\(side.rawValue)"
+                if let point = points[key] ?? points[key + ".back"] { result.append(NamedPoint(area: area, side: side, point: point)) }
+            }
+        }
+        if let mouth = points["mouth"] { result.append(NamedPoint(area: .mouth, side: nil, point: mouth)) }
+        return result
+    }
+
     /// Abstand zweier Punkte, gemessen in Höhen des Tiers.
     func distance(_ a: PhotoPoint, _ b: PhotoPoint) -> Double {
         hypot((a.x - b.x) * unitX, (a.y - b.y) * unitY)
@@ -65,6 +78,13 @@ struct PetAnchors: Codable, Equatable {
         let paws = points.filter { $0.key.hasPrefix("paw") }.values
         return paws.contains { distance($0, point) <= 0.12 } ? "leg" : nil
     }
+}
+
+/// Ein erkannter Punkt mit Bereich und Seite.
+struct NamedPoint: Equatable {
+    let area: BodyArea
+    let side: BodySide?
+    let point: PhotoPoint
 }
 
 /// Eine angetippte Stelle auf dem Foto des Tiers. Gilt nur für genau dieses Foto; bleibt auf dem iPhone.

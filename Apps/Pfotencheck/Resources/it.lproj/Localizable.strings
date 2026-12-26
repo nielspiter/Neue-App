@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Dieci controlli nella scheda";
 "badge.family" = "In compagnia";
 "badge.family.d" = "Due animali aggiunti";
-"demo.h.figure1" = "Un po’ in sovrappeso, vita appena visibile";
-"demo.h.figure2" = "Invariato, vita appena visibile";
+"demo.h.figure1" = "Buona forma, vita visibile";
+"demo.h.figure2" = "Invariato, vita visibile";
 "food.title" = "Il mio animale può mangiarlo?";
 "food.sub" = "Scrivendo si consulta subito l’elenco dei veleni, anche offline, sempre gratis. Una foto conta come un controllo.";
 "food.species" = "Per quale animale?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Te lo ricordiamo il giorno %d.";
 "paywall.reminder.ask" = "Se vuoi, te lo ricordiamo il giorno %d.";
 "paywall.example.dog" = "Esempio: Bello, zampa";
-"paywall.example.cat" = "Esempio: Mia, occhio";
+"paywall.example.eye" = "Esempio: Bello, occhio";
 "demo.h.ear" = "Liscio all’esterno, non arrossato";
 "demo.h.mouth" = "Labbro liscio, non arrossato";
 "demo.h.eye" = "Occhio limpido, non arrossato";

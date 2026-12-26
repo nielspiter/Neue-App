@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Diez revisiones en el historial";
 "badge.family" = "En compañía";
 "badge.family.d" = "Dos mascotas añadidas";
-"demo.h.figure1" = "Algo de sobrepeso, cintura apenas visible";
-"demo.h.figure2" = "Sin cambios, cintura apenas visible";
+"demo.h.figure1" = "Buena figura, cintura visible";
+"demo.h.figure2" = "Sin cambios, cintura visible";
 "food.title" = "¿Puede comer esto mi mascota?";
 "food.sub" = "Al escribir se consulta al instante la lista de tóxicos, incluso sin conexión, y siempre es gratis. Una foto cuenta como una revisión.";
 "food.species" = "¿Para qué animal?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Te avisamos el día %d.";
 "paywall.reminder.ask" = "Si quieres, te avisamos el día %d.";
 "paywall.example.dog" = "Ejemplo: Bello, pata";
-"paywall.example.cat" = "Ejemplo: Mia, ojo";
+"paywall.example.eye" = "Ejemplo: Bello, ojo";
 "demo.h.ear" = "Lisa por fuera, sin rojez";
 "demo.h.mouth" = "Labio liso, sin rojez";
 "demo.h.eye" = "Ojo claro, sin rojez";

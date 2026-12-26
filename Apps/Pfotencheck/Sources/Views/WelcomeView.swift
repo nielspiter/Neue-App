@@ -87,7 +87,7 @@ struct WelcomePicture: View {
             let size = geo.size
             if let look {
                 let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout,
-                                             in: CGRect(x: 8, y: 26, width: size.width * 0.72, height: size.height - 40), alignment: .leading)
+                                             in: CGRect(x: 22, y: 26, width: size.width * 0.72, height: size.height - 40), alignment: .leading)
                 let ring = stage.place(look.anchors.points["paw.left"] ?? PhotoPoint(x: 0.5, y: 0.8))
                 let radius: CGFloat = min(80, size.height * 0.17)
                 // Die Pfote ist unten, die Lupe steht darüber neben dem Hals; ihr Schild darüber, damit keine Linie durch die Schrift läuft.

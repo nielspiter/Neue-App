@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Zehn Checks in der Akte";
 "badge.family" = "Zu mehreren";
 "badge.family.d" = "Zwei Tiere angelegt";
-"demo.h.figure1" = "Etwas zu schwer, Taille kaum zu sehen";
-"demo.h.figure2" = "Unverändert, Taille kaum zu sehen";
+"demo.h.figure1" = "Gute Figur, Taille zu sehen";
+"demo.h.figure2" = "Unverändert, Taille zu sehen";
 "food.title" = "Darf mein Tier das fressen?";
 "food.sub" = "Eintippen prüft sofort die feste Gift-Liste, auch ohne Netz, und ist immer frei. Ein Foto zählt als ein Check.";
 "food.species" = "Für welches Tier?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "An Tag %d erinnern wir dich.";
 "paywall.reminder.ask" = "Auf Wunsch erinnern wir dich an Tag %d.";
 "paywall.example.dog" = "Beispiel: Bello, Pfote";
-"paywall.example.cat" = "Beispiel: Mia, Auge";
+"paywall.example.eye" = "Beispiel: Bello, Auge";
 "demo.h.ear" = "Außen glatt, nicht gerötet";
 "demo.h.mouth" = "Lefze glatt, nicht gerötet";
 "demo.h.eye" = "Auge klar, nicht gerötet";

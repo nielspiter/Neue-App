@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Dix analyses dans le dossier";
 "badge.family" = "À plusieurs";
 "badge.family.d" = "Deux animaux ajoutés";
-"demo.h.figure1" = "Un peu trop lourd, taille à peine visible";
-"demo.h.figure2" = "Inchangé, taille à peine visible";
+"demo.h.figure1" = "Bonne silhouette, taille visible";
+"demo.h.figure2" = "Inchangé, taille visible";
 "food.title" = "Mon animal peut-il manger ça ?";
 "food.sub" = "La saisie consulte aussitôt la liste des poisons, même hors ligne, et reste gratuite. Une photo compte comme une analyse.";
 "food.species" = "Pour quel animal ?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Nous vous le rappelons le jour %d.";
 "paywall.reminder.ask" = "Si vous le souhaitez, nous vous le rappelons le jour %d.";
 "paywall.example.dog" = "Exemple : Bello, patte";
-"paywall.example.cat" = "Exemple : Mia, œil";
+"paywall.example.eye" = "Exemple : Bello, œil";
 "demo.h.ear" = "Lisse à l’extérieur, sans rougeur";
 "demo.h.mouth" = "Babine lisse, sans rougeur";
 "demo.h.eye" = "Œil clair, sans rougeur";

@@ -78,12 +78,18 @@ struct MonthlyCheckView: View {
         }
     }
 
-    /// Das Tier im Ring seiner offenen Stelle: Was gerade läuft, gehört zu den Antworten dazu.
+    /// Das Foto der offenen Stelle, sonst das Gesicht: Was gerade läuft, gehört zu den Antworten dazu.
     @ViewBuilder
     private var animal: some View {
         if let state = PetState(pet, checks: checks) {
             HStack(spacing: 14) {
-                if !typeSize.isAccessibilitySize { PetStateFace(pet: pet, state: state, diameter: 72) }
+                if !typeSize.isAccessibilitySize {
+                    if let photo = state.photo {
+                        SpotPhoto(image: photo, color: state.color, diameter: 72, width: 4)
+                    } else {
+                        PetStateFace(pet: pet, state: state, diameter: 72)
+                    }
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     if !state.place.isEmpty { Text(state.place).font(AppFont.small).foregroundStyle(Palette.muted) }
                     Text(state.text.keepingVetWhole).font(AppFont.strong).foregroundStyle(Palette.ink)

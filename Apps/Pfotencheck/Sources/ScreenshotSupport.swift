@@ -32,9 +32,9 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(PetCheckAnalysis.self, from: data)
     }
 
-    /// Bei automatischen Bildschirmfotos die Nahaufnahme der Beispielpfote statt des einfarbigen Platzhalters.
+    /// Bei automatischen Bildschirmfotos die Aufnahme der Beispielpfote statt des einfarbigen Platzhalters.
     static var shotImages: [UIImage]? {
-        guard UserDefaults.standard.bool(forKey: "shotScan"), let paw = DemoPet.image("demo-pfote") else { return nil }
+        guard UserDefaults.standard.bool(forKey: "shotScan"), let paw = DemoPet.image("demo-pfote-ganz") else { return nil }
         return [paw]
     }
 
@@ -46,8 +46,8 @@ enum ScreenshotSupport {
 
         let bello = Pet(name: "Bello", species: .dog, ageGroup: .adult, lastCheckup: calendar.date(byAdding: .month, value: -4, to: .now))
         bello.createdAt = ago(60)
-        bello.weightKg = 36
-        bello.checkIns = [CheckIn(date: ago(12), appetite: "normal", drinking: "normal", energy: "normal", weightKg: 36)]
+        bello.weightKg = 24
+        bello.checkIns = [CheckIn(date: ago(12), appetite: "normal", drinking: "normal", energy: "normal", weightKg: 24)]
         let mia = Pet(name: "Mia", species: .cat, ageGroup: .adult, lastCheckup: calendar.date(byAdding: .month, value: -3, to: .now))
         mia.createdAt = ago(59)
         mia.checkIns = [CheckIn(date: ago(10), appetite: "normal", drinking: "normal", energy: "normal", weightKg: 4.2)]
@@ -91,11 +91,11 @@ enum ScreenshotSupport {
         }
         if withPhotos {
             add(bello, days: 3, area: .paw, urgency: Urgency(raw: demo.urgency), headline: demo.headline, photo: "demo-pfote", follow: 3, side: .left)
-            add(bello, days: 9, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-hund", body: 6, done: true)
-            add(bello, days: 16, area: .ear, urgency: .watch, headline: T("demo.h.ear"), photo: "demo-ohr", follow: 3, done: true, side: .right)
+            add(bello, days: 9, area: .figure, urgency: .watch, headline: T("demo.h.figure2"), photo: "demo-hund", body: 5, done: true)
+            add(bello, days: 16, area: .ear, urgency: .watch, headline: T("demo.h.ear"), photo: "demo-ohr", follow: 3, done: true, side: .left)
             add(bello, days: 27, area: .mouth, urgency: .watch, headline: T("demo.h.mouth"), photo: "demo-lefze", done: true)
-            add(bello, days: 45, area: .figure, urgency: .soon, headline: T("demo.h.figure1"), photo: "demo-hund", body: 6, vet: true, done: true)
-            add(mia, days: 20, area: .eye, urgency: .watch, headline: T("demo.h.eye"), photo: "demo-auge", done: true)
+            add(bello, days: 45, area: .figure, urgency: .watch, headline: T("demo.h.figure1"), photo: "demo-hund", body: 5, done: true)
+            add(mia, days: 20, area: .eye, urgency: .watch, headline: T("demo.h.eye"), photo: "demo-auge-katze", done: true)
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)

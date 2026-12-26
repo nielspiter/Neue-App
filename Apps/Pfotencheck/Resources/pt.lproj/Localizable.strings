@@ -324,8 +324,8 @@
 "badge.checks_10.d" = "Dez verificações na ficha";
 "badge.family" = "Em companhia";
 "badge.family.d" = "Dois animais adicionados";
-"demo.h.figure1" = "Algum excesso de peso, cintura quase invisível";
-"demo.h.figure2" = "Sem alterações, cintura quase invisível";
+"demo.h.figure1" = "Boa figura, cintura visível";
+"demo.h.figure2" = "Sem alterações, cintura visível";
 "food.title" = "O meu animal pode comer isto?";
 "food.sub" = "Ao escrever, a lista de venenos é consultada de imediato, mesmo sem rede, e é sempre grátis. Uma fotografia conta como uma verificação.";
 "food.species" = "Para que animal?";
@@ -482,7 +482,7 @@
 "paywall.reminder" = "Avisamos no dia %d.";
 "paywall.reminder.ask" = "Se quiser, avisamos no dia %d.";
 "paywall.example.dog" = "Exemplo: Bello, pata";
-"paywall.example.cat" = "Exemplo: Mia, olho";
+"paywall.example.eye" = "Exemplo: Bello, olho";
 "demo.h.ear" = "Lisa por fora, sem vermelhidão";
 "demo.h.mouth" = "Lábio liso, sem vermelhidão";
 "demo.h.eye" = "Olho claro, sem vermelhidão";

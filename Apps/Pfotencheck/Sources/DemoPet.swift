@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Der Beispielhund und die Beispielkatze (Resources/Samples/LIZENZEN.md). Die Punkte sind von Hand gesetzt, nicht erkannt:
-/// Begrüßung und Bildschirmfotos sehen damit auf jedem Gerät gleich aus. Bello sitzt uns zugewandt, seine rechte Seite ist links im Bild.
+/// Begrüßung und Bildschirmfotos sehen damit auf jedem Gerät gleich aus. Beide sitzen uns zugewandt, ihre rechte Seite ist links im Bild.
 enum DemoPet {
     static func data(_ name: String, _ ending: String = "jpg") -> Data? {
         Bundle.main.url(forResource: name, withExtension: ending).flatMap { try? Data(contentsOf: $0) }
@@ -10,38 +10,35 @@ enum DemoPet {
 
     static func image(_ name: String, _ ending: String = "jpg") -> UIImage? { data(name, ending).flatMap { UIImage(data: $0) } }
 
-    static let dogAnchors: PetAnchors = {
-        func at(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1000, y: y / 1313) }
-        return PetAnchors(
-            aspect: 1000.0 / 1313.0,
-            subject: PhotoBox(x: 59.0 / 1000.0, y: 132.0 / 1313.0, width: 835.0 / 1000.0, height: 1058.0 / 1313.0),
-            head: PhotoBox(x: 340.0 / 1000.0, y: 132.0 / 1313.0, width: 357.0 / 1000.0, height: 268.0 / 1313.0),
-            points: [
-                "eye.right": at(530, 223), "eye.left": at(650, 226), "ear.right": at(404, 240), "ear.left": at(684, 266),
-                "mouth": at(600, 380), "nose": at(635, 272), "paw.right": at(484, 1082), "paw.left": at(862, 1090),
-                "leg": at(780, 940), "belly": at(250, 860)
-            ])
-    }()
+    private static func at(_ x: Double, _ y: Double) -> PhotoPoint { PhotoPoint(x: x / 1024, y: y / 1536) }
+
+    private static func box(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> PhotoBox {
+        PhotoBox(x: x / 1024, y: y / 1536, width: width / 1024, height: height / 1536)
+    }
+
+    static let dogAnchors = PetAnchors(
+        aspect: 1024.0 / 1536.0, subject: box(236, 68, 646, 1399), head: box(232, 64, 450, 312),
+        points: [
+            "eye.right": at(397, 190), "eye.left": at(546, 183), "ear.right": at(290, 176), "ear.left": at(628, 174),
+            "mouth": at(507, 345), "nose": at(507, 290), "paw.right": at(365, 1428), "paw.left": at(499, 1432),
+            "leg": at(365, 1090), "belly": at(665, 960)
+        ])
 
     static let catAnchors = PetAnchors(
-        aspect: 799.0 / 960.0, subject: .full,
-        head: PhotoBox(x: 110.0 / 799.0, y: 80.0 / 960.0, width: 640.0 / 799.0, height: 640.0 / 960.0), points: [:])
+        aspect: 1024.0 / 1536.0, subject: box(207, 36, 667, 1441), head: box(205, 30, 393, 420),
+        points: [
+            "eye.right": at(347, 281), "eye.left": at(492, 279), "ear.right": at(272, 125), "ear.left": at(544, 125),
+            "mouth": at(430, 410), "nose": at(431, 367), "paw.right": at(358, 1420), "paw.left": at(456, 1420),
+            "leg": at(345, 1180), "belly": at(700, 900)
+        ])
 
     static func portrait(_ species: Species) -> Portrait? {
-        if species == .cat { return data("demo-katze").map { Portrait(photo: $0, cutout: nil, anchors: catAnchors) } }
-        return data("demo-hund").map { Portrait(photo: $0, cutout: data("demo-hund-frei", "webp"), anchors: dogAnchors) }
+        let name = species == .cat ? "demo-katze" : "demo-hund"
+        return data(name).map {
+            Portrait(photo: $0, cutout: data(name + "-frei", "webp"), anchors: species == .cat ? catAnchors : dogAnchors)
+        }
     }
 
-    /// Nur für die Frage „Worauf achten?“: Punkte von Hand auf dem Katzenfoto. Sie schaut in die Kamera, ihre linke Seite ist rechts im Bild.
-    static func catLook() -> PetLook? {
-        guard let photo = image("demo-katze") else { return nil }
-        var anchors = catAnchors
-        anchors.points = [
-            "eye.left": PhotoPoint(x: 492.0 / 799.0, y: 462.0 / 960.0), "ear.right": PhotoPoint(x: 245.0 / 799.0, y: 170.0 / 960.0),
-            "mouth": PhotoPoint(x: 352.0 / 799.0, y: 645.0 / 960.0)
-        ]
-        return PetLook(image: photo, isCutout: false, anchors: anchors)
-    }
-
+    static func catLook() -> PetLook? { portrait(.cat).flatMap { PetLook($0) } }
     static func dogLook() -> PetLook? { portrait(.dog).flatMap { PetLook($0) } }
 }

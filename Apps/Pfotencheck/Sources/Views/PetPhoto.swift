@@ -98,6 +98,25 @@ struct PhotoStage: Equatable {
         return PhotoStage(frame: frame, clip: isCutout ? nil : frame)
     }
 
+    /// Nur der Kopf in der Breite von `box`, oben bündig; der Körper läuft nach unten weiter. Ohne erkannten Kopf `nil`.
+    static func closeUp(_ anchors: PetAnchors, in box: CGRect, clip: CGRect? = nil) -> PhotoStage? {
+        guard let head = anchors.head?.rect else { return nil }
+        let aspect = CGFloat(anchors.aspect)
+        let width: CGFloat = min(box.width / max(head.width, 0.02), box.height / max(head.height, 0.02) * aspect)
+        let height: CGFloat = width / aspect
+        return PhotoStage(frame: CGRect(x: box.midX - width * head.midX, y: box.minY - height * head.minY, width: width, height: height), clip: clip)
+    }
+
+    /// Nur der Teil des Tiers, in dem die Stellen liegen, dadurch größer. `isCut`: Unten fehlt ein Stück und läuft weich aus.
+    static func part(_ anchors: PetAnchors, isCutout: Bool, around points: [PhotoPoint], in box: CGRect) -> (stage: PhotoStage, isCut: Bool) {
+        var shown = anchors
+        if isCutout, let lowest = points.map(\.y).max() {
+            let end = lowest + anchors.subject.height * 0.13
+            if end < anchors.subject.maxY - anchors.subject.height * 0.08 { shown.subject.height = end - anchors.subject.y }
+        }
+        return (stage: whole(shown, isCutout: isCutout, in: box, alignment: .center), isCut: shown != anchors)
+    }
+
     /// Füllt `clip` ganz aus und hält die Mitte von `box` so mittig, wie es das Foto zulässt.
     static func cover(_ clip: CGRect, box: PhotoBox, aspect: Double) -> PhotoStage {
         let rect: CGRect = box.rect, aspect = CGFloat(aspect)
@@ -126,17 +145,31 @@ extension PetAnchors {
 struct PetPhoto: View {
     let look: PetLook
     let stage: PhotoStage
+    /// Der Körper ist unten abgeschnitten: Dort läuft das Bild weich aus.
+    var fadesBelow = false
     var onTap: ((PhotoPoint) -> Void)?
 
     var body: some View {
-        Color.clear
-            .overlay(alignment: .topLeading) { picture }
+        faded
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { value in
                 let point = stage.point(value.location)
                 if point.x >= 0, point.x <= 1, point.y >= 0, point.y <= 1 { onTap?(point) }
             }, including: onTap == nil ? .none : .all)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var faded: some View {
+        let field = Color.clear.overlay(alignment: .topLeading) { picture }
+        if fadesBelow {
+            field.mask {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+        } else {
+            field
+        }
     }
 
     @ViewBuilder
@@ -172,36 +205,49 @@ struct SpotRing: View {
     }
 }
 
-/// Kleiner weißer Punkt: hier kann man hintippen.
+/// Kleiner weißer Punkt: hier kann man hintippen. Am Auge nur ein offener Kreis, damit das Auge zu sehen bleibt.
 struct SpotDot: View {
+    var isOpen = false
+
     var body: some View {
-        Circle().fill(Color.white).overlay(Circle().strokeBorder(Palette.done, lineWidth: 1.5))
-            .frame(width: 13, height: 13)
-            .accessibilityHidden(true)
+        ZStack {
+            if isOpen {
+                Circle().strokeBorder(Color.white, lineWidth: 2)
+            } else {
+                Circle().fill(Color.white).overlay(Circle().strokeBorder(Palette.done, lineWidth: 1.5))
+            }
+        }
+        .frame(width: isOpen ? 21 : 13, height: isOpen ? 21 : 13)
+        .accessibilityHidden(true)
     }
 }
 
-/// Namen neben den Punkten, schon vor dem ersten Tippen: je Bereich ein Wort am Rand mit einer Linie zu seinem Punkt.
+/// Namen neben den Punkten, schon vor dem ersten Tippen: je Punkt ein Wort am Rand mit einer Linie zu seinem Punkt.
 struct AnchorNames: View {
     struct Item: Identifiable, Equatable {
         let area: BodyArea
+        let side: BodySide?
         let target: CGPoint
         let isLeft: Bool
+        let isOn: Bool
         var y: CGFloat
-        var id: String { area.rawValue }
+        var id: String { "\(area.rawValue).\(side?.rawValue ?? "")" }
     }
 
     let items: [Item]
     let species: Species
-    let chosen: BodyArea
     let width: CGFloat
-    let onChoose: (BodyArea) -> Void
+    let onChoose: (BodyArea, BodySide?) -> Void
 
     private static let label: CGFloat = 80
     private static let margin: CGFloat = 14
+    /// So viel Platz braucht eine Seite mit Namen.
+    static let room: CGFloat = 100
+
+    typealias Mark = (area: BodyArea, side: BodySide?, at: CGPoint, isOn: Bool)
 
     /// Linke Punkte links, rechte rechts; auf jeder Seite so weit auseinander, dass man jedes Wort einzeln trifft.
-    static func place(_ points: [(area: BodyArea, at: CGPoint)], in size: CGSize) -> [Item] {
+    static func place(_ points: [Mark], in size: CGSize) -> [Item] {
         let xs = points.map { $0.at.x }
         guard let low = xs.min(), let high = xs.max() else { return [] }
         let middle: CGFloat = points.count > 1 ? (low + high) / 2 : size.width / 2
@@ -209,7 +255,7 @@ struct AnchorNames: View {
         var result: [Item] = []
         for left in [true, false] {
             var side = points.filter { ($0.at.x < middle) == left }
-                .map { Item(area: $0.area, target: $0.at, isLeft: left, y: $0.at.y) }
+                .map { Item(area: $0.area, side: $0.side, target: $0.at, isLeft: left, isOn: $0.isOn, y: $0.at.y) }
                 .sorted { $0.y < $1.y }
             for index in side.indices { side[index].y = max(side[index].y, index == 0 ? edge : side[index - 1].y + gap) }
             for index in side.indices.reversed() {
@@ -228,21 +274,22 @@ struct AnchorNames: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// Neben dem Tier ist wenig Platz: „Pfote“ statt „Pfote und Krallen“.
-    private func name(_ area: BodyArea) -> String {
-        guard area == .paw else { return Spots.areaName(area, species) }
-        return T(species == .bird ? "area.paw.bird.short" : "area.paw.short")
+    /// Neben dem Tier ist wenig Platz: „Pfote rechts“ statt „Pfote und Krallen rechts“.
+    private func name(_ item: Item) -> String {
+        let full = Spots.name(area: item.area, side: item.side, region: nil, species: species)
+        guard item.area == .paw else { return full }
+        return full.replacingOccurrences(of: Spots.areaName(.paw, species), with: T(species == .bird ? "area.paw.bird.short" : "area.paw.short"))
     }
 
     @ViewBuilder
     private func entry(_ item: Item) -> some View {
-        let isOn = item.area == chosen
+        let isOn = item.isOn
         let inner: CGFloat = Self.margin + Self.label + 3
-        LinkLine(from: CGPoint(x: item.isLeft ? inner : width - inner, y: item.y), to: item.target, endGap: isOn ? 22 : 8,
+        LinkLine(from: CGPoint(x: item.isLeft ? inner : width - inner, y: item.y), to: item.target, endGap: isOn ? 22 : item.area == .eye ? 11 : 8,
                  color: isOn ? Palette.action : Palette.done, width: isOn ? 2 : 1.2)
             .id("\(item.id)\(isOn)")
-        Button { onChoose(item.area) } label: {
-            Text(name(item.area)).font(AppFont.text(.subheadline, .semibold))
+        Button { onChoose(item.area, item.side) } label: {
+            Text(name(item)).font(AppFont.text(.subheadline, .semibold))
                 .foregroundStyle(isOn ? Palette.action : Palette.ink)
                 .lineLimit(3)
                 .minimumScaleFactor(0.75)
@@ -266,15 +313,11 @@ struct AnchorDots: View {
     let stage: PhotoStage
     var except: PhotoPoint?
 
-    private var keys: [String] {
-        anchors.points.keys.filter { key in ["eye", "ear", "mouth", "paw"].contains { key.hasPrefix($0) } }.sorted()
-    }
-
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(keys, id: \.self) { key in
-                if let point = anchors.points[key], isShown(point) { SpotDot().position(stage.place(point)) }
+            ForEach(Array(anchors.named.enumerated()), id: \.offset) { _, item in
+                if isShown(item.point) { SpotDot(isOpen: item.area == .eye).position(stage.place(item.point)) }
             }
         }
         .allowsHitTesting(false)

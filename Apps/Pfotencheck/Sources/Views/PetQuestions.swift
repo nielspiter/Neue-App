@@ -190,7 +190,7 @@ struct PetQuestions: View {
     private func chosenOnAnimal(_ look: PetLook) -> some View {
         let chosen = Set(answers.list("concerns"))
         return ConcernMap(look: look, areas: ConcernMap.areas(look.anchors).filter { chosen.contains($0.rawValue) }, species: species,
-                          chosen: chosen, top: 14, onToggle: { _ in })
+                          chosen: chosen, top: 14, prefersHead: true, onToggle: { _ in })
             .frame(height: 200)
             .overlay(alignment: .bottomTrailing) {
                 Text(T("welcome.example")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
@@ -208,7 +208,7 @@ struct PetQuestions: View {
         VStack(alignment: .leading, spacing: 14) {
             if let look {
                 ConcernMap(look: look, areas: mapped, species: species, chosen: Set(chosen)) { toggle($0.rawValue) }
-                    .frame(height: species == .dog ? 330 : 226)
+                    .frame(height: 330)
             }
             Text((look == nil ? "" : T("welcome.example") + " · ") + CoreText.current("onboarding.multiple"))
                 .font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
@@ -352,6 +352,8 @@ struct ConcernMap: View {
     let chosen: Set<String>
     /// Luft über dem Tier, wenn wenig Höhe da ist.
     var top: CGFloat = 0
+    /// Geht es nur um Auge, Ohr oder Maul, füllt der Kopf das Bild.
+    var prefersHead = false
     let onToggle: (BodyArea) -> Void
 
     private static let label: CGFloat = 86
@@ -364,9 +366,10 @@ struct ConcernMap: View {
         GeometryReader { geo in
             let size = geo.size
             let box = CGRect(x: Self.label, y: top, width: size.width - Self.label * 2, height: size.height - 6 - top)
-            let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
+            let close = prefersHead && look.isCutout && !areas.isEmpty && !areas.contains(.paw) ? PhotoStage.closeUp(look.anchors, in: box) : nil
+            let stage = close ?? PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box, alignment: .center)
             ZStack(alignment: .topLeading) {
-                PetPhoto(look: look, stage: stage) { tap($0) }
+                PetPhoto(look: look, stage: stage, fadesBelow: close != nil) { tap($0) }
                 ForEach(areas) { area in
                     if let point = look.anchors.point(area, side: nil) {
                         spot(area, at: stage.place(point), width: size.width)
@@ -377,20 +380,29 @@ struct ConcernMap: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
+    private static func shift(_ area: BodyArea) -> CGFloat {
+        switch area {
+        case .eye: return -12
+        case .mouth: return 24
+        case .paw: return -8
+        default: return 0
+        }
+    }
+
     @ViewBuilder
     private func spot(_ area: BodyArea, at place: CGPoint, width: CGFloat) -> some View {
         let isOn = chosen.contains(area.rawValue)
         // Auge und Maul liegen dicht untereinander: rechts beschriftet und etwas auseinandergezogen.
         let isLeft = area == .ear || area == .paw
-        let y: CGFloat = area == .eye ? place.y - 12 : (area == .mouth ? place.y + 24 : place.y)
+        let y: CGFloat = place.y + Self.shift(area)
         let color: Color = isOn ? Palette.action : Palette.done
-        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, endGap: isOn ? 16 : 8, color: color,
+        LinkLine(from: CGPoint(x: isLeft ? Self.label + 4 : width - Self.label - 4, y: y), to: place, endGap: isOn ? 16 : area == .eye ? 11 : 8, color: color,
                  width: isOn ? 2 : 1.2)
             .id("\(area.rawValue)\(isOn)")
         if isOn {
             SpotRing(color: Palette.action, diameter: 26, width: 3.5).position(place).allowsHitTesting(false)
         } else {
-            SpotDot().position(place).allowsHitTesting(false)
+            SpotDot(isOpen: area == .eye).position(place).allowsHitTesting(false)
         }
         Button {
             Haptics.tick()

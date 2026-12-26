@@ -367,13 +367,15 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testExamplePicturesLoad() throws {
-        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-auge"] {
+        for name in ["demo-hund", "demo-katze", "demo-lefze", "demo-ohr", "demo-pfote", "demo-pfote-ganz", "demo-auge", "demo-auge-katze"] {
             XCTAssertNotNil(DemoPet.image(name), name)
         }
-        let cut = try XCTUnwrap(DemoPet.image("demo-hund-frei", "webp"))
-        XCTAssertEqual(Double(cut.size.width / cut.size.height), DemoPet.dogAnchors.aspect, accuracy: 0.01)
+        for (name, anchors) in [("demo-hund-frei", DemoPet.dogAnchors), ("demo-katze-frei", DemoPet.catAnchors)] {
+            let cut = try XCTUnwrap(DemoPet.image(name, "webp"))
+            XCTAssertEqual(Double(cut.size.width / cut.size.height), anchors.aspect, accuracy: 0.01)
+        }
         XCTAssertEqual(DemoPet.dogLook()?.isCutout, true)
-        XCTAssertEqual(DemoPet.portrait(.cat).flatMap { PetLook($0) }?.isCutout, false)
+        XCTAssertEqual(DemoPet.catLook()?.isCutout, true)
     }
 
     func testStageMapsPointsThereAndBack() {
@@ -395,11 +397,35 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertLessThanOrEqual(whole.frame.minX + whole.frame.width * anchors.subject.rect.maxX, box.maxX + 0.5)
     }
 
+    func testEveryPointHasAName() {
+        for anchors in [DemoPet.dogAnchors, DemoPet.catAnchors] {
+            XCTAssertEqual(anchors.named.count, 7, "je zwei Ohren, Augen und Pfoten und das Maul")
+        }
+        var back = DemoPet.dogAnchors
+        back.points["paw.left.back"] = PhotoPoint(x: 0.6, y: 0.9)
+        XCTAssertEqual(back.named.count, 7, "die Hinterpfote zählt nur ohne Vorderpfote")
+        back.points["paw.left"] = nil
+        XCTAssertTrue(back.named.contains { $0.area == .paw && $0.side == .left && $0.point.x == 0.6 })
+    }
+
+    func testCloseUpAndPart() throws {
+        let anchors = DemoPet.dogAnchors, box = CGRect(x: 100, y: 60, width: 190, height: 300)
+        let close = try XCTUnwrap(PhotoStage.closeUp(anchors, in: box))
+        XCTAssertEqual(close.frame.width * anchors.face.rect.width, 190, accuracy: 0.5)
+        XCTAssertTrue(box.contains(close.place(try XCTUnwrap(anchors.points["mouth"]))))
+        let leg = try XCTUnwrap(anchors.points["leg"]), paw = try XCTUnwrap(anchors.points["paw.left"])
+        let part = PhotoStage.part(anchors, isCutout: true, around: [leg], in: box)
+        XCTAssertTrue(part.isCut)
+        XCTAssertGreaterThan(part.stage.frame.width, PhotoStage.whole(anchors, isCutout: true, in: box, alignment: .center).frame.width)
+        XCTAssertTrue(box.contains(part.stage.place(leg)))
+        XCTAssertFalse(PhotoStage.part(anchors, isCutout: true, around: [paw], in: box).isCut, "die Pfote bleibt ganz")
+    }
+
     func testNamesBesideTheAnimalNeverOverlap() {
         let size = CGSize(width: 393, height: 480)
-        let points: [(area: BodyArea, at: CGPoint)] = [
-            (area: .eye, at: CGPoint(x: 210, y: 5)), (area: .mouth, at: CGPoint(x: 200, y: 30)),
-            (area: .ear, at: CGPoint(x: 120, y: 470)), (area: .paw, at: CGPoint(x: 110, y: 478))
+        let points: [AnchorNames.Mark] = [
+            (area: .eye, side: .left, at: CGPoint(x: 210, y: 5), isOn: false), (area: .mouth, side: nil, at: CGPoint(x: 200, y: 30), isOn: true),
+            (area: .ear, side: .right, at: CGPoint(x: 120, y: 470), isOn: false), (area: .paw, side: .right, at: CGPoint(x: 110, y: 478), isOn: false)
         ]
         let items = AnchorNames.place(points, in: size)
         XCTAssertEqual(items.count, 4)
@@ -414,9 +440,9 @@ final class PfotencheckTests: XCTestCase {
     }
 
     func testSmallPhotosAreNeverBlownUp() throws {
-        let small = try XCTUnwrap(DemoPet.image("demo-hund"))
-        XCTAssertEqual(SpotPhoto.sharp(324, image: small, scale: 3), 731.0 / 3, accuracy: 0.5)
-        XCTAssertEqual(SpotPhoto.sharp(200, image: small, scale: 3), 200)
+        let small = try XCTUnwrap(DemoPet.image("demo-pfote"))
+        XCTAssertEqual(SpotPhoto.sharp(324, image: small, scale: 3), 512.0 / 3, accuracy: 0.5)
+        XCTAssertEqual(SpotPhoto.sharp(150, image: small, scale: 3), 150)
     }
 
     func testPictureShowsOpenSpotsFirst() throws {
@@ -452,7 +478,7 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertNil(PetQuestions.toggled("eye", in: ["eye"]))
         let dog = try XCTUnwrap(DemoPet.dogLook()), cat = try XCTUnwrap(DemoPet.catLook())
         XCTAssertEqual(ConcernMap.areas(dog.anchors), [.eye, .ear, .mouth, .paw])
-        XCTAssertEqual(ConcernMap.areas(cat.anchors), [.eye, .ear, .mouth])
+        XCTAssertEqual(ConcernMap.areas(cat.anchors), [.eye, .ear, .mouth, .paw])
     }
 
     func testRecognisedPointsBecomeAnchors() throws {

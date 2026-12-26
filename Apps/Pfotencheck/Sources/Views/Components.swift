@@ -18,6 +18,8 @@ struct PetState {
     /// Wo; leer, wenn alles erledigt ist.
     var place = ""
     let text: String
+    /// Das Foto dieser Stelle; `nil`, wenn alles erledigt ist oder keins da ist.
+    var photo: UIImage?
 
     init?(_ pet: Pet, checks: [HealthCheck]) {
         let groups = SpotGroup.make(checks.filter { $0.petID == pet.id })
@@ -25,6 +27,7 @@ struct PetState {
             color = worst.urgency.color
             place = Spots.name(worst.relevant, species: pet.species)
             text = worst.urgency.title
+            photo = PictureCache.photo(worst.latest)
         } else {
             let spots = groups.filter { $0.latest.area != .figure }
             guard !spots.isEmpty else { return nil }
@@ -190,7 +193,11 @@ struct EmergencyActions: View {
         VStack(spacing: 10) {
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: {
-                    Label(vetName.isEmpty ? T("emergency.callVet") : T("emergency.callNamed", vetName), systemImage: "phone")
+                    // Der wichtigste Knopf bleibt einzeilig: Ist der Name der Praxis zu lang, steht „Meine Praxis anrufen“ da.
+                    ViewThatFits(in: .horizontal) {
+                        if !vetName.isEmpty { Label(T("emergency.callNamed", vetName), systemImage: "phone").lineLimit(1) }
+                        Label(T("emergency.callVet"), systemImage: "phone")
+                    }
                 }
                 .buttonStyle(AlarmButtonStyle())
                 Button { openURL(Contact.emergencyMapURL) } label: { Text(T("emergency.find")) }

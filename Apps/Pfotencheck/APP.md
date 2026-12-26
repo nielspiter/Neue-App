@@ -45,9 +45,8 @@ ob etwas harmlos ist oder in die Praxis gehört.
   oder Gesundheit (nicht Medizin).
 
 ## Fotos vor dem Store
-Bello ist seit 25.12.2026 ein heller Labrador (Unsplash, `Resources/Samples/LIZENZEN.md`), die Beispielstelle ein mit KI erzeugtes Bild einer geröteten Pfote, immer als Beispiel beschriftet.
-Hund und Pfote sind zwei verschiedene Fotos, in der App steht „Beispiel“ dabei. Noch besser (Punkte danach in `Sources/DemoPet.swift` neu setzen):
-- Eine Katze im Sitzen, ganzer Körper. Heute ist nur der Kopf zu sehen, deshalb ohne Ausschnitt.
+Bello ist seit 26.12.2026 ein schlanker brauner Hund, Mia eine getigerte Katze, beide mit KI erzeugt (`Resources/Samples/LIZENZEN.md`); die Beispielstelle zeigt die gerötete Pfote desselben Hundes, immer als Beispiel beschriftet.
+Punkte nach einem Bildwechsel in `Sources/DemoPet.swift` neu setzen.
 
 ## Offene Punkte (Niels)
 - App-Symbol zeigt noch die alte gezeichnete Linie (`icon_motif.py`); neues Motiv passend zum Ring nötig.
