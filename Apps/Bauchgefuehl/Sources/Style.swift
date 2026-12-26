@@ -292,7 +292,9 @@ private struct SwipeBack: UIViewControllerRepresentable {
             super.viewWillAppear(animated)
             guard let stack = navigationController, let swipe = stack.interactivePopGestureRecognizer, swipe.delegate !== self else { return }
             self.stack = stack
-            before = swipe.delegate
+            // Liegen zwei solche Seiten übereinander, immer den Zuständigen des Systems merken. Sonst bliebe nach dem Zurückgehen keiner
+            // übrig, und ein Wischen vom Rand der ersten Seite könnte die Navigation einfrieren.
+            before = (swipe.delegate as? Host)?.before ?? swipe.delegate
             swipe.delegate = self
         }
 

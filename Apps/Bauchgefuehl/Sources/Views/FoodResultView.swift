@@ -360,7 +360,9 @@ struct CheckDetailContent: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { box in
-                BellyLine(girth: 0.53, apexY: box.size.height - plateRow / 2 - 4, unit: 4.12).fill(Pass.belly)
+                // Die Rundung ist so hoch wie die Tellerreihe, sonst ragt der Bauch hinter die Antwortknöpfe.
+                BellyLine(girth: 0.53, apexY: box.size.height - plateRow / 2 - 4, unit: (plateRow / 2 + 4) * 0.03, unitX: 4.12)
+                    .fill(Pass.belly)
             }
             .clipped()
             .accessibilityHidden(true)
