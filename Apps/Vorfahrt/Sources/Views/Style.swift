@@ -20,6 +20,8 @@ enum Palette {
     static let bad = Color(light: 0xC9343A, dark: 0xFF7A7E)
     /// Ruhige Umrisse, die noch gut zu sehen sind (leere Punkte, Kästchen).
     static let outline = Color(light: 0x9AA0A6, dark: 0x6F757D)
+    /// Noch nicht gesehene Fragen im Balken auf „Themen“.
+    static let unseen = Color(light: 0xD3D7DC, dark: 0x4A4E57)
     /// Eingeschalteter Schalter: Sein Knopf ist immer weiß, darum im Dunkeln nicht die helle Tinte.
     static let toggle = Color(light: 0x121417, dark: 0x6F757D)
     /// Schmaler heller Streifen neben jeder Fahrbahn.

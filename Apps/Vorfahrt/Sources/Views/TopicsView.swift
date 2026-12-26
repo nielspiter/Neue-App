@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Themen: die vier Stufen des Lernkastens als Zahlen, ein Knopf für das Unsichere, darunter je Thema eine schmale Fahrbahn und zwei
+/// Themen: ein Balken mit den vier Stufen des Lernkastens, ein Knopf für das Unsichere, darunter die Themenbereiche und zwei
 /// gezielte Übungsarten. Die Suche steckt hinter der Lupe. Jede Zeile und jede Zahl startet eine Runde.
 struct TopicsView: View {
     @Environment(LearningStore.self) private var store
@@ -55,7 +55,7 @@ struct TopicsView: View {
                 Spacer(minLength: 8)
                 if !big {
                     Text(T("stage.solid")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                        .padding(.trailing, 22).accessibilityHidden(true)
+                        .padding(.trailing, 24).accessibilityHidden(true)
                 }
             }
             .padding(.top, 22)
@@ -72,15 +72,44 @@ struct TopicsView: View {
 
     private static let stageOrder: [Stage] = [.shaky, .new, .almost, .solid]
 
-    /// Vier antippbare Zahlen; bei sehr großer Schrift untereinander.
+    /// Gelb nur für das, was schon sicher sitzt; das Unsichere steht in Tinte am Anfang.
+    private static func color(_ s: Stage) -> Color {
+        switch s {
+        case .shaky: Palette.ink
+        case .new: Palette.unseen
+        case .almost: Palette.outline
+        case .solid: Palette.marker
+        }
+    }
+
+    /// Balken im Verhältnis der Fragen, darunter vier antippbare Zahlen als Legende; bei sehr großer Schrift untereinander.
     private func stages(_ counts: [Stage: Int]) -> some View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-        return layout {
-            ForEach(Array(Self.stageOrder.enumerated()), id: \.element) { i, s in
-                if i > 0, !big { Spacer(minLength: 0) }
-                stageNumber(s, count: counts[s] ?? 0)
+        return VStack(alignment: .leading, spacing: 14) {
+            stageBar(counts)
+            layout {
+                ForEach(Array(Self.stageOrder.enumerated()), id: \.element) { i, s in
+                    if i > 0, !big { Spacer(minLength: 0) }
+                    stageNumber(s, count: counts[s] ?? 0)
+                }
             }
         }
+    }
+
+    private func stageBar(_ counts: [Stage: Int]) -> some View {
+        let shown = Self.stageOrder.filter { (counts[$0] ?? 0) > 0 }
+        let total = CGFloat(max(1, counts.values.reduce(0, +)))
+        let gaps = 3 * CGFloat(max(0, shown.count - 1))
+        return GeometryReader { geo in
+            let room = max(0, geo.size.width - gaps)
+            HStack(spacing: 3) {
+                ForEach(shown, id: \.self) { s in
+                    let part = CGFloat(counts[s] ?? 0) / total
+                    Rectangle().fill(Self.color(s)).frame(width: room * part)
+                }
+            }
+        }
+        .frame(height: 12).clipShape(Capsule()).accessibilityHidden(true)
     }
 
     private func stageNumber(_ s: Stage, count: Int) -> some View {
@@ -89,8 +118,11 @@ struct TopicsView: View {
             layout {
                 Text(verbatim: "\(count)").font(AppFont.number(34)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1)
                     .frame(minWidth: big ? 90 : 0, alignment: .leading)
-                Text(T(s.titleKey)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                    .lineLimit(1).minimumScaleFactor(0.75)
+                HStack(spacing: 6) {
+                    Circle().fill(Self.color(s)).frame(width: 8, height: 8)
+                    Text(T(s.titleKey)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
@@ -135,32 +167,24 @@ struct TopicsView: View {
 
     private func practice(_ stage: Stage) { start(store.bank.filter { store.state($0.id).stage == stage }.shuffled()) }
 
-    /// Themenbereich: Name und unsichere Fragen, darunter die Fahrbahn; gelb markiert ist, was schon sicher sitzt, daneben die Zahl.
+    /// Themenbereich: Name, darunter ausgeschrieben die unsicheren Fragen, rechts, wie viele schon sicher sitzen.
     private func topicRow(_ t: Topic) -> some View {
         let c = store.counts(topic: t)
         let all = store.questions(topic: t)
         let shaky = c[.shaky] ?? 0, solid = c[.solid] ?? 0
-        let names = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        let lane = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return Button { start(all.shuffled(), kind: .topic(t)) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 5) {
-                    names {
-                        Text(T(t.titleKey)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        if shaky > 0 {
-                            Text(T("topics.shaky", shaky)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                                .lineLimit(1).fixedSize()
-                        }
-                    }
-                    lane {
-                        TopicLane(solid: solid, total: all.count)
-                        solidCount(solid, of: all.count)
-                    }
+            HStack(spacing: 14) {
+                layout {
+                    topicName(t, shaky: shaky)
+                    if !big { Spacer(minLength: 0) }
+                    Text(T(big ? "topics.solidLong" : "quiz.count", solid, all.count)).font(AppFont.body).foregroundStyle(Palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(big ? 0 : 1)
                 }
+                if big { Spacer(minLength: 0) }
                 Chevron()
             }
-            .padding(.vertical, 9).frame(minHeight: 52).contentShape(Rectangle())
+            .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
         .accessibilityElement(children: .ignore)
@@ -169,11 +193,15 @@ struct TopicsView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// „7 von 35“ rechts neben der Fahrbahn, überall gleich breit, damit alle Fahrbahnen gleich lang sind.
-    private func solidCount(_ solid: Int, of total: Int) -> some View {
-        Text(T(big ? "topics.solidLong" : "quiz.count", solid, total)).font(AppFont.text(15)).foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .frame(width: big ? nil : 66, alignment: big ? .leading : .trailing)
+    private func topicName(_ t: Topic, shaky: Int) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(T(t.titleKey)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            if shaky > 0 {
+                Text(T("topics.shaky", shaky)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
     }
 
     /// Eine Zeile mit Pfeil; ohne Aktion nur Auskunft.
@@ -229,41 +257,6 @@ struct TopicsView: View {
                 }
             }
         }
-    }
-}
-
-/// Schmale Fahrbahn eines Themas bis zur Ziellinie. Gelbe Markierungen = Anteil der Fragen, die schon sicher sitzen.
-struct TopicLane: View {
-    let solid: Int
-    let total: Int
-
-    static let height: CGFloat = 12
-
-    /// Gelbe Markierungen: ab der ersten sicheren Frage mindestens eine, alle nur, wenn wirklich alles sitzt.
-    static func passed(solid: Int, total: Int, marks: Int) -> Int {
-        guard solid > 0, total > 0, marks > 0 else { return 0 }
-        if solid >= total { return marks }
-        return min(max(1, marks * solid / total), max(1, marks - 1))
-    }
-
-    var body: some View {
-        Canvas { ctx, size in
-            let h = size.height, cell = h / 4
-            let goal = size.width - 2 * cell
-            ctx.fill(Path(CGRect(x: 0, y: 0, width: goal, height: h)), with: Asphalt.shading)
-            let step: CGFloat = 13, first: CGFloat = 6
-            let marks = max(1, Int((goal - first) / step))
-            let done = Self.passed(solid: solid, total: total, marks: marks)
-            for i in 0..<marks {
-                let mark = CGRect(x: first + step * CGFloat(i), y: h / 2 - 1.5, width: 8, height: 3)
-                ctx.fill(Path(mark), with: .color(i < done ? Palette.marker : .white.opacity(0.85)))
-            }
-            Checker.draw(ctx, in: CGRect(x: goal, y: 0, width: 2 * cell, height: h), rows: 4, columns: 2)
-        }
-        .frame(maxWidth: .infinity).frame(height: Self.height)
-        .clipShape(RoundedRectangle(cornerRadius: 2))
-        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Palette.outline.opacity(0.6), lineWidth: 0.5))
-        .accessibilityHidden(true)
     }
 }
 
