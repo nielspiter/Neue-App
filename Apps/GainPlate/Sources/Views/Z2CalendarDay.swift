@@ -78,6 +78,7 @@ struct Z2CalendarDay: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(style.primaryText.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             if showsNumbers {
                 Text(meal.kcalText)
                     .font(.footnote)
