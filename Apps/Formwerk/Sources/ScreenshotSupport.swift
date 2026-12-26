@@ -28,8 +28,6 @@ enum ScreenshotSupport {
     /// Linien und Zahlen der Beispiel-Check-ins kommen von der gezeichneten Figur, nicht aus den Fotos der Beispielperson.
     private static let today = ExampleBody.Variation(shoulders: 0.0052)
     static let liveOutline: BodyOutline? = BodyOutline.trace(ExampleBody.mask(variation: today))
-    /// Kleines Bild am Ergebnis: dieselbe gezeichnete Figur, von der Linie und Zahlen dort stammen. Kein Foto einer Person mit anderem Umriss.
-    static let liveDrawing: UIImage = ExampleBody.picture(today)
     /// Das „gerade gemachte“ Foto: die Beispielperson heute. Direkt auf dem Foto liegt ihre eigene Linie.
     static let livePicture: UIImage = ExampleCheckIn.now.picture?.image ?? room
     static let livePhotoLine: BodyOutline? = ExampleCheckIn.now.picture?.outline

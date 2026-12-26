@@ -428,5 +428,6 @@
 "me.more" = "Language, export, legal";
 "me.times" = "%d×";
 "example.person" = "Example person, made with AI.";
+"example.short" = "Example photo,\nnot measured";
 "example.numbers" = "The numbers are not measured from this photo.";
 "kern.error.notConfigured" = "Analysis isn't possible right now. Your photo was not sent. You can save it without AI and still compare.";

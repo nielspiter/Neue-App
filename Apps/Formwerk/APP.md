@@ -61,9 +61,8 @@
 
 ## Fotos vor dem Store
 Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Wo ein Beispielfoto zu sehen ist (Foto-Prüfung,
-Schieber, zwei Fotos, Detailseite), ist es dieselbe erzeugte Person an zwei Tagen; Linien und Zahlen der Beispiel-Check-ins
-kommen von der gezeichneten Figur, und das steht unter dem Foto. Das kleine Bild am Ergebnis ist diese gezeichnete Figur, der Hinweis
-„Beispiel“ steht dort über der Zahl. Der leere Raum der Kamera-Seite ist gezeichnet. Für den Store fehlen:
+Schieber, zwei Fotos, Detailseite, kleines Bild am Ergebnis), ist es dieselbe erzeugte Person an zwei Tagen; Linien und Zahlen der Beispiel-Check-ins
+kommen von der gezeichneten Figur, und das steht unter dem Foto. Der leere Raum der Kamera-Seite ist gezeichnet. Für den Store fehlen:
 - leerer, heller Raum mit freier Wand, vom angelehnten iPhone aus aufgenommen (Kamera-Seite)
 - dieselbe erwachsene Person (30 oder älter) zweimal von vorn, 6 bis 12 Wochen Abstand, eng anliegende Sportkleidung, mit schriftlicher
   Freigabe (Ergebnis und Vergleich)

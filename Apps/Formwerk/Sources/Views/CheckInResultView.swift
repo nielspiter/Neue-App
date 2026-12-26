@@ -311,12 +311,15 @@ struct CheckInResultView: View {
                             .frame(width: 72, height: 96)
                             .background(Ink.soft)
                     } else {
-                        Image(uiImage: images[0]).resizable().scaledToFill().frame(width: 72, height: 96)
+                        // Im Beispiel etwas kleiner: Die Beschriftung braucht dort zwei Zeilen.
+                        Image(uiImage: images[0]).resizable().scaledToFill()
+                            .frame(width: ScreenshotSupport.opensAnalysis ? 63 : 72, height: ScreenshotSupport.opensAnalysis ? 84 : 96)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                Text(showsPhoto ? T("compare.mode.line") : T("home.photo")).font(.footnote).foregroundStyle(Ink.sub)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(tileTitle).font(.footnote).foregroundStyle(Ink.sub)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(ScreenshotSupport.opensAnalysis && !showsPhoto ? 2 : 1).minimumScaleFactor(0.7)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .frame(width: 72)
@@ -325,22 +328,23 @@ struct CheckInResultView: View {
         .accessibilityLabel(showsPhoto ? T("result.show.line") : T("result.show.photo"))
     }
 
+    private var tileTitle: String {
+        if showsPhoto { return T("compare.mode.line") }
+        return ScreenshotSupport.opensAnalysis ? T("example.short") : T("home.photo")
+    }
+
     private var photos: some View {
         VStack(alignment: .leading, spacing: 6) {
             photoRow
-            // Solange das Foto die Zahl verdeckt, steht der Beispiel-Hinweis hier. Bei größter Schrift bleibt die Zahl samt Hinweis stehen.
-            if isDemo, !typeSize.isAccessibilitySize {
-                Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, FormLayout.margin)
-            }
+            if ScreenshotSupport.opensAnalysis { ExampleNote().padding(.horizontal, FormLayout.margin) }
         }
     }
 
     private var photoRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
-                PhotoWithContour(image: images[0], outline: outline).frame(width: 262, height: 349)
+                PhotoWithContour(image: images[0], outline: ScreenshotSupport.opensAnalysis ? ScreenshotSupport.livePhotoLine : outline)
+                    .frame(width: 262, height: 349)
                 ForEach(images.indices.dropFirst(), id: \.self) { index in
                     Image(uiImage: images[index]).resizable().scaledToFill()
                         .frame(width: 262, height: 349)

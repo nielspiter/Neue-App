@@ -210,7 +210,7 @@ struct CompareView: View {
             }
         case .pair:
             HStack(spacing: 6) {
-                photo(before).overlay { ownLine(before, after) }
+                photo(before)
                 photo(after).overlay { photoLine(before, after) }
             }
             .accessibilityElement(children: .ignore)
@@ -224,15 +224,7 @@ struct CompareView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    /// Das ältere Foto mit seiner eigenen Linie, sobald sich beide vergleichen lassen.
-    @ViewBuilder
-    private func ownLine(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if bothUsable(before, after), let line = before.photoLine {
-            AlignedLine(story: LineStory(newest: line, first: nil))
-        }
-    }
-
-    /// Neue Linie, alte Kante und Spalt über dem neueren Foto.
+    /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
     private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
         if bothUsable(before, after), let newest = after.photoLine {
@@ -262,7 +254,6 @@ struct CompareView: View {
                 AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.photoLine)
                     .overlay { photoLine(before, after) }
                 AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.photoLine)
-                    .overlay { ownLine(before, after) }
                     .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
                 Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
                 Circle().fill(.white).frame(width: 36, height: 36)

@@ -428,5 +428,6 @@
 "me.more" = "Idioma, exportação, informação legal";
 "me.times" = "%d×";
 "example.person" = "Pessoa de exemplo, criada com IA.";
+"example.short" = "Foto de exemplo,\nnão medida";
 "example.numbers" = "Os números não foram medidos nesta foto.";
 "kern.error.notConfigured" = "De momento não é possível fazer a análise. A sua foto não foi enviada. Pode guardá-la sem IA e comparar na mesma.";
