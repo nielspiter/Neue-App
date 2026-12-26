@@ -7251,5 +7251,51 @@
    "quality",
    "size"
   ]
+ },
+ "restlos-reispfanne": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1596,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 60
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2968
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-reis-zucchini": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1601,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 65
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2973
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
