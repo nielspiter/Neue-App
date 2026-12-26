@@ -66,12 +66,26 @@ enum Cutouts {
                              width: box.width / area.width, height: box.height / area.height)
         let things = grid.things(in: inner)
         guard !things.isEmpty, let frame = grid.frame(of: things),
-              let masked = try? seen.generateMaskedImage(ofInstances: things, from: handler, croppedToInstancesExtent: false) else { return nil }
-        let whole = CIImage(cvPixelBuffer: masked)
-        guard let drawn = context.createCGImage(whole, from: whole.extent), let trimmed = drawn.cropping(to: pixelRect(frame, drawn)) else { return nil }
+              let found = try? seen.generateScaledMaskForImage(forInstances: things, from: handler) else { return nil }
+        let longest = max(frame.width * Double(part.width), frame.height * Double(part.height))
+        let mask = tight(CIImage(cvPixelBuffer: found), inset: edgeInset(longest: longest))
+        let picture = CIImage(cgImage: part)
+        let clear = CIImage(color: .clear).cropped(to: picture.extent)
+        let whole = picture.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: clear, kCIInputMaskImageKey: mask])
+        guard let drawn = context.createCGImage(whole, from: picture.extent), let trimmed = drawn.cropping(to: pixelRect(frame, drawn)) else { return nil }
         let place = PhotoBox(left: area.left + frame.left * area.width, top: area.top + frame.top * area.height,
                              width: frame.width * area.width, height: frame.height * area.height)
         return Cutout(image: UIImage(cgImage: trimmed), box: place)
+    }
+
+    /// So viele Bildpunkte rückt die Kante nach innen, damit kein Saum vom Hintergrund stehen bleibt: 0,6 % der längeren Seite, 1 bis 4.
+    static func edgeInset(longest: Double) -> Double { min(4, max(1, longest * 0.006)) }
+
+    private static func tight(_ mask: CIImage, inset: Double) -> CIImage {
+        let area = mask.extent
+        let smaller = mask.clampedToExtent().applyingFilter("CIMorphologyMinimum", parameters: [kCIInputRadiusKey: inset])
+        let soft = smaller.applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 0.5])
+        return soft.cropped(to: area)
     }
 
     private static func pixelRect(_ box: PhotoBox, _ image: CGImage) -> CGRect {
@@ -138,11 +152,14 @@ struct LabelGrid {
         let cutOff = Double(touching) / Double(2 * (width + height))
         guard filled >= 0.15, filled <= 0.95, cutOff <= 0.1 else { return [] }
         let things = IndexSet(found)
-        return solidity(of: things) >= 0.58 ? things : []
+        return solidity(of: things) >= Self.wholeThing ? things : []
     }
 
-    /// Fläche der Dinge geteilt durch die Fläche ihrer straff umspannten Form. Ein ganzes Ding liegt über 0,6;
-    /// ein Stoffstück, das unter anderem hervorschaut, zerfällt in Zipfel und liegt darunter.
+    /// Ab hier gilt ein Ding als ganz zu sehen. Darunter ist es halb verdeckt oder zerfranst und bleibt ein rechteckiger Fotoausschnitt.
+    static let wholeThing = 0.7
+
+    /// Fläche der Dinge geteilt durch die Fläche ihrer straff umspannten Form. Ein Stoffstück, das unter anderem hervorschaut,
+    /// zerfällt in Zipfel und liegt unter `wholeThing`.
     func solidity(of things: IndexSet) -> Double {
         var area = 0
         var points: [(x: Int, y: Int)] = []
@@ -210,7 +227,7 @@ struct WithCutout<Content: View>: View {
         content(ready ?? Cutouts.known(name) ?? found)
             .task(id: name) {
                 found = nil
-                guard let name, let box = item.box, let photo = PhotoStore.image(space.beforePhoto) else { return }
+                guard let name, let box = item.box, let photo = PhotoStore.sharp(space.beforePhoto) else { return }
                 let result = await Cutouts.find(name, box: box, photo: photo)
                 if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.2)) { found = result } }
             }

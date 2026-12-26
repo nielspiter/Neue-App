@@ -9,6 +9,25 @@ enum PhotoStore {
         return cache
     }()
 
+    private static let sharpCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 2
+        return cache
+    }()
+
+    /// Längste Seite, in der ein Foto gespeichert wird: Auch ein kleines Ding daraus bleibt scharf.
+    static let savedSide: CGFloat = 2048
+
+    /// Das Foto in voller gespeicherter Auflösung, zum Ausschneiden und für nahe Ausschnitte.
+    static func sharp(_ data: Data?) -> UIImage? {
+        guard let data, !data.isEmpty else { return nil }
+        let known = key(data) as NSString
+        if let ready = sharpCache.object(forKey: known) { return ready }
+        guard let image = ImagePrep.downsampled(data: data, maxSide: savedSide) else { return nil }
+        sharpCache.setObject(image, forKey: known)
+        return image
+    }
+
     /// Kennung eines Fotos, ohne es ganz zu lesen.
     static func key(_ data: Data) -> String {
         var hasher = Hasher()
@@ -114,7 +133,7 @@ struct ItemThumb: View {
                     .frame(width: crop.size.width, height: crop.size.height)
                     .offset(x: crop.offset.x, y: crop.offset.y)
                     .frame(width: side, height: side, alignment: .topLeading)
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: side * 0.12, style: .continuous))
                     .photoTone(scheme)
             } else {
                 Image(systemName: AppRecipe.spaceSymbol(kind)).font(.system(size: 18)).foregroundStyle(Style.mute)
@@ -423,19 +442,56 @@ private struct KeptMask: View {
 struct TidySlice: View {
     let before: UIImage
     let tidy: TidyPhoto
+    var top: Double = 0
+    var height: Double = 1
 
     var body: some View {
-        PhotoSlice(image: tidy.image)
+        PhotoSlice(image: tidy.image, top: top, height: height)
             .overlay {
-                PhotoSlice(image: before).mask {
+                PhotoSlice(image: before, top: top, height: height).mask {
                     GeometryReader { geo in
-                        let whole = PhotoCrop(size: before.size).whole(width: geo.size.width)
-                        KeptMask(zones: tidy.open, size: whole.size).offset(y: whole.minY)
+                        let crop = PhotoCrop(size: before.size)
+                        let whole = crop.whole(width: geo.size.width)
+                        let above = CGFloat(top * crop.ratio) * geo.size.width
+                        KeptMask(zones: tidy.open, size: whole.size).offset(y: whole.minY - above)
                     }
                 }
             }
             .clipped()
             .allowsHitTesting(false)
+    }
+}
+
+/// Beispielfoto auf leeren Seiten: Was geschafft ist, verschwindet daraus. Danach bleibt der aufgeräumte Zustand stehen.
+struct ExampleFade<After: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let before: UIImage
+    var top: Double = 0
+    var height: Double = 1
+    @ViewBuilder let after: () -> After
+    /// 0 = wie vorher, 1 = aufgeräumt.
+    @State private var tidied: Double = 0
+
+    var body: some View {
+        PhotoSlice(image: before, top: top, height: height)
+            .overlay { after().opacity(tidied) }
+            .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
+            .accessibilityHidden(true)
+            .onAppear {
+                if reduceMotion { tidied = 1 } else { withAnimation(.easeInOut(duration: 0.9).delay(0.7)) { tidied = 1 } }
+            }
+    }
+}
+
+/// Die Beispiel-Zimmerecke, aus der verschwindet, was am Boden lag.
+struct FloorExample: View {
+    var top: Double = 0
+    var height: Double = 1
+
+    var body: some View {
+        if let image = Demo.image(.cornerBefore), let tidy = Demo.floorDone {
+            ExampleFade(before: image, top: top, height: height) { TidySlice(before: image, tidy: tidy, top: top, height: height) }
+        }
     }
 }
 
@@ -505,6 +561,7 @@ struct PhotoTag: View {
 /// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, mit Freisteller genau entlang der Kontur.
 struct FocusPhoto: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.displayScale) private var displayScale
     let image: UIImage
     let box: PhotoBox?
     var highlights = false
@@ -522,7 +579,8 @@ struct FocusPhoto: View {
             .overlay {
                 GeometryReader { geo in
                     let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
-                    let crop = FocusCrop(photo: image.size, box: area, frame: geo.size)
+                    let nearest = FocusCrop.nearest(pixels: image.size.width * image.scale, width: geo.size.width, display: displayScale)
+                    let crop = FocusCrop(photo: image.size, box: area, frame: geo.size, nearest: nearest)
                     ZStack(alignment: .topLeading) {
                         if let tidy {
                             drawn(tidy.image, crop)
@@ -669,6 +727,11 @@ enum TimeText {
         guard let first = trimmed.first else { return "" }
         let closed = ".!?".contains(trimmed.last ?? " ")
         return first.uppercased() + trimmed.dropFirst() + (closed ? "" : ".")
+    }
+
+    /// „15 Minuten“ oder „1 Stunde“.
+    static func spoken(_ minutes: Int) -> String {
+        minutes == 60 ? T("limit.hour") : T("minutes.many", minutes)
     }
 
     static func limit(_ minutes: Int) -> String {

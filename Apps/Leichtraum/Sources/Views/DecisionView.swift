@@ -68,7 +68,7 @@ struct DecisionView: View {
 
     private func page(_ item: PlanItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let image = PhotoStore.image(space.beforePhoto) {
+            if let image = PhotoStore.sharp(space.beforePhoto) {
                 WithCutout(item: item, space: space) { cutout in
                     FocusPhoto(image: image, box: item.box ?? space.zones.first { $0.name == item.zone }?.box, highlights: item.box != nil,
                                cutout: cutout, height: 208)

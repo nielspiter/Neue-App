@@ -48,12 +48,14 @@ struct GoneView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, Style.gutter)
                             .padding(.top, 14)
-                        VStack(spacing: 2) {
-                            ForEach(Self.targets) { target in
-                                PaleShelf(name: target.gone.prefix(1).uppercased() + target.gone.dropFirst(), value: T("gone.empty.shelf"), height: 84)
-                            }
+                        if let before = Demo.image(.drawerBefore), let after = Demo.image(.drawerAfter) {
+                            ExampleFade(before: before, top: 0.16, height: 0.84) { PhotoSlice(image: after, top: 0.16, height: 0.84) }
+                                .padding(.top, 14)
+                            Text(T("gone.empty.example")).font(.subheadline).foregroundStyle(Style.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, Style.gutter)
+                                .padding(.top, 14)
                         }
-                        .padding(.top, 24)
                     }
                     ForEach(Self.targets) { target in
                         group(target, things.filter { $0.decision == target })

@@ -322,9 +322,70 @@ final class LeichtraumTests: XCTestCase {
         var values = [UInt8](repeating: 0, count: 100)
         for i in 1..<9 { values[10 + i] = 1; values[i * 10 + 1] = 1 }
         let hook = LabelGrid(width: 10, height: 10, values: values)
-        XCTAssertLessThan(hook.solidity(of: [1]), 0.58)
+        XCTAssertLessThan(hook.solidity(of: [1]), LabelGrid.wholeThing)
         XCTAssertTrue(hook.things(in: PhotoBox(left: 0.1, top: 0.1, width: 0.8, height: 0.8)).isEmpty)
         XCTAssertEqual(grid(2..<8, 3..<7).solidity(of: [1]), 1, accuracy: 0.0001)
+    }
+
+    /// Freigestellt ist im Beispiel nur, was ganz zu sehen ist. Halb verdeckte Dinge sind ein rechteckiger Ausschnitt.
+    func testDemoCutoutsShowWholeThings() throws {
+        for name in ["DemoPlan", "DemoDrawer", "DemoPlan-en", "DemoDrawer-en"] {
+            for item in try load(name).items {
+                guard let cutout = Cutouts.bundled(item) else { continue }
+                let grid = try alphaGrid(cutout.image)
+                XCTAssertGreaterThanOrEqual(grid.solidity(of: [1]), LabelGrid.wholeThing, item.name)
+            }
+        }
+        let shirt = try XCTUnwrap(try load("DemoPlan").items.first { $0.name == "Hellblaues Sweatshirt" })
+        XCTAssertNil(Cutouts.bundled(shirt))
+        XCTAssertNotNil(shirt.box)
+    }
+
+    /// Die Deckkraft eines Freistellers als Raster: 1 = Ding, 0 = leer.
+    private func alphaGrid(_ image: UIImage) throws -> LabelGrid {
+        let picture = try XCTUnwrap(image.cgImage)
+        let width = picture.width, height = picture.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        let isDrawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info) else { return false }
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        XCTAssertTrue(isDrawn)
+        let values: [UInt8] = (0..<(width * height)).map { index in pixels[index * 4 + 3] > 127 ? 1 : 0 }
+        return LabelGrid(width: width, height: height, values: values)
+    }
+
+    /// Die Kante rückt immer etwas nach innen, bei großen Dingen höchstens vier Bildpunkte.
+    func testCutoutEdgeMovesInwards() {
+        XCTAssertEqual(Cutouts.edgeInset(longest: 50), 1, accuracy: 0.0001)
+        XCTAssertEqual(Cutouts.edgeInset(longest: 500), 3, accuracy: 0.0001)
+        XCTAssertEqual(Cutouts.edgeInset(longest: 5000), 4, accuracy: 0.0001)
+    }
+
+    /// Kleine Fotos werden nicht weiter vergrößert, als sie scharf bleiben.
+    func testFocusStaysSharp() {
+        XCTAssertEqual(FocusCrop.nearest(pixels: 1024, width: 400, display: 3), 2048.0 / 1200.0, accuracy: 0.001)
+        XCTAssertEqual(FocusCrop.nearest(pixels: 4000, width: 400, display: 3), 2.5, accuracy: 0.001)
+        XCTAssertEqual(FocusCrop.nearest(pixels: 300, width: 400, display: 3), 1, accuracy: 0.001)
+        let box = PhotoBox(left: 0.4, top: 0.4, width: 0.1, height: 0.1)
+        let crop = FocusCrop(photo: CGSize(width: 1024, height: 1250), box: box, frame: CGSize(width: 400, height: 208), nearest: 1.7)
+        XCTAssertEqual(crop.size.width, 680, accuracy: 0.01)
+    }
+
+    /// In „Räume“ füllt jedes Foto seine Kachel, auch ein breites.
+    func testTilesAreFilled() {
+        let tile = CGSize(width: 200, height: 244)
+        XCTAssertEqual(TileFill.width(ratio: 1.22, tile: tile), 200, accuracy: 0.01)
+        XCTAssertEqual(TileFill.width(ratio: 1, tile: tile), 244, accuracy: 0.01)
+    }
+
+    func testLimitIsSpokenAsChosen() {
+        XCTAssertEqual(TimeText.spoken(60), T("limit.hour"))
+        XCTAssertEqual(TimeText.spoken(15), T("minutes.many", 15))
+        XCTAssertNotEqual(T("intro.s3", TimeText.spoken(5)), T("intro.s3", TimeText.spoken(60)))
     }
 
     func testCloseUpFramesWhatIsLeft() {

@@ -287,6 +287,6 @@ struct PlanResultView: View {
         // Nur für Bildschirmfotos: Das Beispielfoto des Kerns zeigt die volle Ecke, hier wird die aufgeräumte gebraucht.
         if afterFor != nil, UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.data(.cornerAfter) }
         #endif
-        return ImagePrep.resized(image, maxSide: 1400).jpegData(compressionQuality: 0.72)
+        return ImagePrep.resized(image, maxSide: PhotoStore.savedSide).jpegData(compressionQuality: 0.8)
     }
 }

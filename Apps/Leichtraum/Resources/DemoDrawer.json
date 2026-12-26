@@ -90,11 +90,11 @@
    "suggestion": "donate",
    "reason": "in der Küche brauchst du ihn selten",
    "worth_a_look": false,
-   "left": 56.4,
-   "top": 60.0,
-   "width": 15.9,
-   "height": 18.9,
-   "cutout": "ding-schraubenzieher"
+   "left": 58.5,
+   "top": 59.6,
+   "width": 14.0,
+   "height": 15.4,
+   "cutout": ""
   },
   {
    "name": "Klebeband",
@@ -136,7 +136,7 @@
    "top": 51.3,
    "width": 10.0,
    "height": 13.1,
-   "cutout": "ding-schluessel"
+   "cutout": ""
   }
  ],
  "changes": [

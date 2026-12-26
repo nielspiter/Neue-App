@@ -100,6 +100,14 @@ struct PhotoCrop: Equatable {
     }
 }
 
+/// Kacheln in „Räume“ sind alle gleich hoch: Ein breiteres Foto wird in der Mitte ausgeschnitten.
+enum TileFill {
+    /// Breite, in der das Foto gezeichnet wird, damit es die Kachel füllt. `ratio` ist Höhe durch Breite des sichtbaren Fotos.
+    static func width(ratio: Double, tile: CGSize) -> CGFloat {
+        max(tile.width, tile.height / CGFloat(max(ratio, 0.01)))
+    }
+}
+
 /// Wo in der Ansicht das Schild einer Zone steht. Immer ganz im Bild.
 struct ZoneSpot: Equatable {
     let x: CGFloat
@@ -153,7 +161,13 @@ struct FocusCrop: Equatable {
     let size: CGSize
     let offset: CGPoint
 
-    init(photo: CGSize, box: PhotoBox, frame: CGSize) {
+    /// So weit darf vergrößert werden, damit das Foto scharf bleibt: höchstens zwei Punkte des Bildschirms je Bildpunkt, nie über 2,5-fach.
+    static func nearest(pixels: CGFloat, width: CGFloat, display: CGFloat) -> CGFloat {
+        let screen = max(width * display, 1)
+        return min(2.5, max(1, 2 * pixels / screen))
+    }
+
+    init(photo: CGSize, box: PhotoBox, frame: CGSize, nearest: CGFloat = 2.5) {
         let ratio = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
         let width = max(frame.width, 1), height = max(frame.height, 1)
         let tall = height * 0.96 / max(CGFloat(box.height) * width * ratio, 1)
@@ -162,7 +176,7 @@ struct FocusCrop: Equatable {
         let fill = max(1, height / (width * ratio))
         // Ein langes, schmales Ding soll mindestens ein Viertel der Breite füllen, auch wenn es unten hinausläuft.
         let narrow = 0.24 / max(CGFloat(box.width), 0.01)
-        let scale = max(fill, min(max(tall, narrow), wide, 2.5))
+        let scale = max(fill, min(max(tall, narrow), wide, nearest))
         let drawn = CGSize(width: width * scale, height: width * scale * ratio)
         let boxHeight = CGFloat(box.height) * drawn.height
         let middleX = CGFloat(box.left + box.width / 2) * drawn.width

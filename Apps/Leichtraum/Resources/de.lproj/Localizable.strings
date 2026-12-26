@@ -52,8 +52,8 @@
 "intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
 "intro.s2" = "Vier Stapel";
 "intro.s2.d" = "Für jedes Ding eine Hilfsfrage und ein Vorschlag. Entscheiden tust du.";
-"intro.s3" = "Höchstens %d Minuten am Stück";
-"intro.s3.d" = "Uhr starten, Schritte abhaken. Ist die Zeit um, darfst du aufhören.";
+"intro.s3" = "Höchstens %@ am Stück";
+"intro.s3.d" = "Ist die Zeit um, darfst du aufhören. Eine andere Zeit wählst du unter „Ich“.";
 "intro.s4" = "Was geschafft ist, verschwindet";
 "intro.s4.d" = "Fertige Fächer verschwinden aus dem Foto. Am Ende zeigt ein zweites Foto den Unterschied.";
 "intro.note" = "Zur Auswertung gehen dein Foto und einige Angaben an einen KI-Dienst, aber erst, wenn du zustimmst.";
@@ -196,6 +196,7 @@
 "spaces.done" = "geschafft am %@";
 "spaces.empty.title" = "Noch kein Raum";
 "spaces.empty.body" = "Fotografiere eine Ecke, die dich stört. Daraus wird dein erster Plan.";
+"spaces.empty.example" = "Im Beispiel ist der Boden geschafft. Regal und Stuhl kommen noch.";
 "spaces.new" = "Neue Ecke fotografieren";
 "spaces.open.all" = "Alle %d zeigen";
 "spaces.ready" = "bereit fürs Nachher-Foto";
@@ -220,7 +221,7 @@
 "gone.share" = "Liste teilen";
 "gone.empty.title" = "Noch ist alles da";
 "gone.empty.body" = "Was du verkaufst, spendest oder entsorgst und abhakst, steht hier mit Namen.";
-"gone.empty.shelf" = "noch leer";
+"gone.empty.example" = "Im Beispiel sind Batterien, Stifte und Klebeband schon weg.";
 "progress.week" = "Blöcke diese Woche";
 "progress.journey" = "Deine Schritte";
 "progress.badges" = "Abzeichen";
@@ -264,8 +265,7 @@
 "me.why.sub" = "Steht in jeder Erinnerung.";
 "me.shelves" = "%d Fächer";
 "me.shelves.one" = "1 Fach";
-"me.shelves.none" = "Dein erstes leeres Fach";
-"me.shelves.none.value" = "kommt noch";
+"me.shelves.none" = "So sieht es im Beispiel aus. Dein erstes leeres Fach kommt noch.";
 "me.premium" = "Premium";
 "me.premium.active" = "aktiv";
 "me.consent" = "Zustimmung zur Auswertung";

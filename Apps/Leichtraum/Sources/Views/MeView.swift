@@ -47,7 +47,12 @@ struct MeView: View {
     @ViewBuilder private var freeShelves: some View {
         let count = spaces.reduce(0) { $0 + $1.goneZones.count }
         if count == 0 {
-            PaleShelf(name: T("me.shelves.none"), value: T("me.shelves.none.value"), height: 52)
+            VStack(alignment: .leading, spacing: 10) {
+                FloorExample(top: 0.58, height: 0.34)
+                Text(T("me.shelves.none")).font(.subheadline).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Style.gutter)
+            }
         } else {
             PaleShelf(name: count == 1 ? T("me.shelves.one") : T("me.shelves", count), value: T("shelf.free"), isDone: true, height: 52)
         }

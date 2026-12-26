@@ -68,14 +68,51 @@ struct SpacesView: View {
         .bottomArea { Button(T(typeSize.isAccessibilitySize ? "home.camera.short" : "spaces.new"), action: onScan).buttonStyle(.yellow) }
     }
 
+    /// Nebeneinander sind alle Bilder gleich hoch, untereinander hat jedes seine eigene Höhe.
+    @ViewBuilder
+    private func picture(_ space: Space, _ inset: CGFloat) -> some View {
+        let after = space.isFinished ? PhotoStore.image(space.afterPhoto) : nil
+        let single = typeSize.isAccessibilitySize || spaces.count == 1
+        if single {
+            content(space, after, inset)
+        } else {
+            let photo = after ?? PhotoStore.image(space.beforePhoto)
+            Color.clear
+                .aspectRatio(CGFloat(1 / PhotoCrop.tallest), contentMode: .fit)
+                .overlay {
+                    if let photo {
+                        GeometryReader { geo in
+                            let ratio = PhotoCrop(size: photo.size).ratio
+                            let wide = TileFill.width(ratio: ratio, tile: geo.size)
+                            let over = (wide - geo.size.width) / 2
+                            content(space, after, inset + over)
+                                .frame(width: wide)
+                                .offset(x: -over)
+                        }
+                    } else {
+                        NoPhoto(kind: space.kind)
+                    }
+                }
+                .clipped()
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ space: Space, _ after: UIImage?, _ inset: CGFloat) -> some View {
+        if let after {
+            PhotoSlice(image: after).accessibilityHidden(true)
+        } else {
+            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
+                      gone: space.goneZones, keepsPlace: true, labelInset: inset, places: space.zones)
+        }
+    }
+
     private func tile(_ space: Space, _ inset: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if space.isFinished, let image = PhotoStore.image(space.afterPhoto) {
-                PhotoSlice(image: image).accessibilityHidden(true)
-            } else {
-                ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.flatZones,
-                          gone: space.goneZones, keepsPlace: true, labelInset: inset, places: space.zones)
-            }
+            picture(space, inset)
+                .frame(maxWidth: .infinity)
+                // Ein breites Foto ragt über die Kachel hinaus und darf keine Tipps der Nachbarkachel annehmen.
+                .allowsHitTesting(false)
             VStack(alignment: .leading, spacing: 1) {
                 Text(space.name).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
                 Text(SpaceText.state(space)).font(.subheadline).foregroundStyle(Style.mute)
@@ -123,30 +160,15 @@ struct SpacesView: View {
                 Text(T("spaces.empty.body")).font(.body).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Style.gutter)
-                if let plan = Demo.plan("DemoPlan") { preview(plan).padding(.top, 10) }
+                FloorExample(top: 0.16, height: 0.84)
+                Text(T("spaces.empty.example")).font(.subheadline).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Style.gutter)
             }
             .padding(.bottom, 28)
         }
         .leichtPage()
         .bottomArea { Button(T("scan.title"), action: onScan).buttonStyle(.yellow) }
-    }
-
-    /// Blasse Fächer an der Stelle des Fotos: So teilt die App einen Raum auf, mit der Zeit je Fach aus dem Beispiel-Plan.
-    private func preview(_ plan: DeclutterPlan) -> some View {
-        let zones = plan.zones.map(\.flat).sorted { ($0.box?.top ?? 0) < ($1.box?.top ?? 0) }
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(T("example") + ": " + plan.space.name).font(.subheadline).foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Style.gutter)
-                .padding(.bottom, 6)
-            ForEach(zones, id: \.name) { zone in
-                let own = plan.tasks.filter { $0.zone == zone.name }
-                let least: Int = own.reduce(0) { $0 + $1.minutesMin }
-                let most: Int = own.reduce(0) { $0 + $1.minutesMax }
-                let height: CGFloat = max(56, CGFloat(zone.box?.height ?? 0.3) * 300)
-                PaleShelf(name: zone.name, value: T("time.range", least, most), height: height)
-            }
-        }
     }
 
     /// Nur für Bildschirmfotos: `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding.

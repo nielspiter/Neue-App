@@ -9,11 +9,12 @@ Streifen oder Rechtecke, sind es Streifen oder Rechtecke. Leer heißt Erfolg, ni
 
 **Dinge** sind entlang ihrer Kontur aus demselben Foto gelöst und liegen frei auf der Seite: auf „Losgelassen“ (drei je Reihe), bei „Noch offen“ und im
 Ablauf. Beim Entscheiden bleibt das Ding im Foto, alles daneben ist aufgehellt. Findet das iPhone keine saubere Kontur, bleibt es ein scharfer Ausschnitt.
+Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnittener Zipfel. Nahe Ausschnitte zeigen das Foto höchstens doppelt vergrößert.
 
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie nah und groß, die geschafften stehen als leere Fächer darüber.
 
-**Blasse Fächer** zeigen, was kommt: auf leeren Seiten und auf „Ich“. Jedes trägt eine Angabe, keins ist Schmuck; der Haken steht
-nur an Erledigtem.
+**Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
+Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
 
 **Runde Knöpfe** sind überall gleich: 44 Punkt, flach, grau, ohne Rand. Unterseiten haben darum einen eigenen Kopf.
 
