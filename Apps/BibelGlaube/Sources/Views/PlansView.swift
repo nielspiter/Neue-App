@@ -3,10 +3,9 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Pläne: Läuft ein Plan, liegt er oben als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen, blau = jetzt dran, bei
-/// Rückstand jeder offene Tag). Laufen mehrere, entfällt das Buch, damit alle im ersten Bild stehen; der Titel wechselt den Plan. Darunter
-/// die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6
-/// offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
+/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
+/// blau = jetzt dran, bei Rückstand jeder offene Tag). Darunter nur die laufende Woche und was morgen kommt. Eine Hauptaktion: das nächste
+/// offene Kapitel lesen. Rückstand steht in Worten da („Tag 5 und 6 offen“), „Plan ab heute fortsetzen“ ist eine eigene Zeile.
 /// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
@@ -30,10 +29,8 @@ struct PlansView: View {
         return rest.filter { $0.progress.isDue(now: nav.today) } + rest.filter { !$0.progress.isDue(now: nav.today) }
     }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Das Buch steht nur da, solange ein einziger Plan läuft.
-    private var showsBook: Bool { active.count == 1 }
-    /// Ist schon ein Plan fertig, ist das Buch kleiner: Die fertigen stehen dann noch im ersten Bild.
-    private var hasFinished: Bool { !finished.isEmpty }
+    /// Laufen weitere Pläne oder ist einer fertig, ist das Buch kleiner: Sie stehen dann schon im ersten Bild.
+    private var hasMore: Bool { !others.isEmpty || !finished.isEmpty }
 
     var body: some View {
         @Bindable var nav = nav
@@ -90,7 +87,7 @@ struct PlansView: View {
     @ViewBuilder
     private func planTitle(_ plan: ReadingPlan) -> some View {
         let title = Text(plan.title)
-            .font((showsBook ? Font.title2 : Font.title).weight(.semibold))
+            .font(.title2.weight(.semibold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
             .titleSize()
@@ -127,21 +124,19 @@ struct PlansView: View {
         let overdue = e.progress.openDays(now: nav.today)
         return VStack(alignment: .leading, spacing: 0) {
             // Sehr große Schrift: erst Name, Stand und Knopf, dann das Buch.
-            if showsBook && !isLarge { planBook(e, plan: plan, overdue: overdue) }
-            planTitle(plan).padding(.top, showsBook ? 0 : 6)
+            if !isLarge { planBook(e, plan: plan, overdue: overdue) }
+            planTitle(plan)
             Text(state(e, plan: plan, overdue: overdue))
                 .font(overdue.isEmpty ? .body : .body.weight(.semibold))
                 .foregroundStyle(overdue.isEmpty ? Palette.muted : Palette.accent)
                 .fixedSize(horizontal: false, vertical: true)
             if isLarge {
                 NextChapterButton(enrollment: e).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
-                if showsBook { planBook(e, plan: plan, overdue: overdue).padding(.top, 16) }
+                planBook(e, plan: plan, overdue: overdue).padding(.top, 16)
             }
-            PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today, height: showsBook ? 48 : 60) { day in
-                open(plan, day: day)
-            }
-            .padding(.top, showsBook ? 14 : 20)
-            .padding(.bottom, showsBook ? 16 : 22)
+            PlanWeek(plan: plan, progress: e.progress, overdue: Set(overdue), today: nav.today) { open(plan, day: $0) }
+                .padding(.top, 14)
+                .padding(.bottom, 16)
             Rectangle().fill(Palette.line).frame(height: 1)
             if overdue.isEmpty { nextRow(e, plan: plan) } else { continueRow(e) }
             Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
@@ -190,12 +185,12 @@ struct PlansView: View {
             Group {
                 if plan.length <= BookLeaf.most {
                     BookPicture(leaves: shortLeaves(plan, done: done, current: current, overdue: overdue), showsLabels: false)
-                        .frame(maxWidth: hasFinished ? 230 : 320)
+                        .frame(maxWidth: hasMore ? 230 : 320)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 8)
                 } else {
                     PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: done, current: current, overdue: Set(overdue)))
-                        .frame(maxWidth: hasFinished ? 264 : 520)
+                        .frame(maxWidth: hasMore ? 264 : 520)
                         .frame(maxWidth: .infinity)
                         .padding(.top, isLarge ? 0 : -10)
                         .padding(.bottom, 2)
@@ -303,8 +298,6 @@ struct PlanWeek: View {
     let progress: PlanProgress
     let overdue: Set<Int>
     let today: Date
-    /// Höhe der Blätter: niedriger, wenn darüber das Buch steht.
-    var height: CGFloat = 60
     let onDay: (Int) -> Void
 
     static let most = 7
@@ -342,7 +335,7 @@ struct PlanWeek: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: height)
+                LeafCell(text: "\(day.index + 1)", isDone: isDone, isCurrent: day.index == progress.currentDay, isOverdue: isOpen, height: 48)
             }
             .contentShape(Rectangle())
         }
