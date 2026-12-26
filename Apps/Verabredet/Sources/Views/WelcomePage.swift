@@ -9,6 +9,11 @@ struct WelcomePage: View {
     private var big: Bool { typeSize.isAccessibilitySize }
     private var guest: Seat { SampleContent.people.first.map { Seat.person($0) } ?? .nobody }
 
+    /// Bei sehr großer Schrift und auf kleinen Geräten flacher: Der Name der App steht auf der ersten Seite.
+    private var pictureHeight: CGFloat { min(424, Typo.screenHeight * (big ? 0.3 : 0.5)) }
+    /// Die Kreise enden unter den Füßen von Stuhl und Tisch.
+    private var circle: CGFloat { big ? 120 : min(120, pictureHeight * 0.28) }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
@@ -16,8 +21,7 @@ struct WelcomePage: View {
                     BleedPicture(motif: .cafe, light: .day, left: guest, right: .me, state: .free,
                                  // Im flachen Rahmen der ganze Tisch mit Lampe, nicht der hohe Ausschnitt: Der schnitte sie oben ab.
                                  crop: big ? .wide : .tall,
-                                 // Bei sehr großer Schrift und auf kleinen Geräten flacher: Der Name der App steht auf der ersten Seite.
-                                 height: min(424, Typo.screenHeight * (big ? 0.3 : 0.5)), circle: big ? 120 : 150, spoken: false)
+                                 height: pictureHeight, circle: circle, spoken: false, over: big ? 0.58 : 0.5)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {
                         Txt(T("welcome.kicker"), .note, Palette.accent, weight: .semibold).padding(.top, 16)

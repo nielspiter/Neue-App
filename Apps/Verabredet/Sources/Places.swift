@@ -114,7 +114,9 @@ enum PlaceCrop: CaseIterable {
         switch motif {
         case .market: return 300
         case .cafe: return 280
-        case .museum, .street: return 260
+        case .museum: return 260
+        // Die Räder stehen weit links: höher im Bild, damit die Kreise sie nicht verdecken.
+        case .street: return 340
         case .ice: return 250
         case .reading, .stage, .water, .dinner, .park: return 230
         }

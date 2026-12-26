@@ -172,7 +172,7 @@ struct MeetingDetail: View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
         DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 180, time: meeting.start.timeText)
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 186, time: meeting.start.timeText, onPicture: true)
             .padding(.top, 6)
         Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
         if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 1) }

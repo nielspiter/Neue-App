@@ -291,7 +291,7 @@ struct DayBar: View {
 
 // MARK: Pläne
 
-/// Der nächste Plan: Ortsbild, darunter die zwei Kreise, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
+/// Der nächste Plan: Ortsbild mit den zwei Kreisen auf der Unterkante, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
 struct LeadPlan: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
@@ -349,7 +349,7 @@ struct LeadPlan: View {
             Button { nav.open(planID: plan.id) } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     DuoPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state, height: picture,
-                               time: plan.start.timeText)
+                               time: plan.start.timeText, onPicture: true)
                     Txt(PlanText.title(plan.what), .plan).padding(.top, 14)
                     PairLine(first: withWhom, second: plan.district).padding(.top, 1)
                 }
