@@ -6761,5 +6761,165 @@
    "quality",
    "size"
   ]
+ },
+ "pfote-hund": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 124,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 124
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1496
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-katze": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1473
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-nah-pfote": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1618,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 82
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3374
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-nah-ohr": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3356
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-nah-maul": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1597,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 61
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3353
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "pfote-nah-auge": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1598,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 62
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3354
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-schatten": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1453
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
