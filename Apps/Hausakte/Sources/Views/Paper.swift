@@ -241,8 +241,6 @@ struct FoundLine: View {
     /// Lesarten des Namens: Ihre unsicheren Buchstaben werden im Bild gesucht und genau dort unterstrichen (Namensfrage).
     var readings: [LineInk.Reading] = []
     var minLens: CGFloat = 48
-    /// Zeile etwas kleiner und blasser, wenn das große Datum darüber die Hauptsache ist (Start).
-    var isCalm = false
     /// Läuft unten weich aus statt mit einer Kante (Ablegen).
     var fades = false
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
@@ -338,8 +336,7 @@ struct FoundLine: View {
     /// Nur die Zeile in der Klammer.
     private func strip(_ found: QuoteLocator.Found) -> some View {
         let l = FoundLayout.make(found.sheet, line: found.line.size, rows: found.rows, frame: frame, width: width, minLens: minLens)
-        let share: CGFloat = isCalm ? 0.84 : 1
-        return lens(found, CGSize(width: l.line.width * share, height: l.line.height * share))
+        return lens(found, l.line)
             .frame(width: l.lens.width, height: l.lens.height)
             .lensCard(closed: open)
             .frame(width: width, height: l.lens.height)
@@ -365,7 +362,6 @@ struct FoundLine: View {
     private func lens(_ found: QuoteLocator.Found, _ size: CGSize) -> some View {
         Image(uiImage: found.line).resizable().interpolation(.high)
             .frame(width: size.width, height: size.height)
-            .opacity(isCalm ? 0.82 : 1)
             .modifier(LensInk(isLight: found.isLight))
             .overlay(alignment: .topLeading) {
                 if let mark {

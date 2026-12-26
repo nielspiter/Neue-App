@@ -196,7 +196,7 @@ struct FirstPaper: View {
     }
 }
 
-/// Die nächste Frist auf dem Start: Restzeit wie in „Fristen“, das Datum groß, gleich darunter leiser die Originalzeile in der Klammer, die
+/// Die nächste Frist auf dem Start: Restzeit wie in „Fristen“, das Datum groß, gleich darunter die Originalzeile in der Klammer, die
 /// es erklärt. Der Erinnerungstag steht in „Fristen“ und auf dem Papier; sind Erinnerungen aus, steht hier der Schritt dagegen.
 struct CompactDeadline: View {
     let doc: Doc
@@ -210,7 +210,7 @@ struct CompactDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, size: 60, hasReckoning: d.quote == nil)
+                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, isCompact: true, size: 60, hasReckoning: d.quote == nil)
                         proof(d).padding(.top, 8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,8 +226,7 @@ struct CompactDeadline: View {
 
     @ViewBuilder private func proof(_ d: Deadline) -> some View {
         if let quote = d.quote {
-            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line,
-                      width: Typo.contentWidth, minLens: 40, isCalm: true)
+            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line, width: Typo.contentWidth)
                 // Beim Rollen verblasst die Klammer, bevor sie die Uhrzeit erreicht: Sonst bliebe darunter ein violetter Rest stehen.
                 .visualEffect { view, place in
                     let top = Double(place.frame(in: .named(ArchiveView.space)).minY)
@@ -283,6 +282,8 @@ struct DeadlineHead: View {
     let today: Date
     /// In „Fristen“ steht die Restzeit rechts in der Titelzeile.
     var hasTimeLeft = false
+    /// Auf dem Start bleibt die Titelzeile einzeilig: Passt die Restzeit nicht daneben, steht sie nur in „Fristen“.
+    var isCompact = false
     /// Größe des Datums bei normaler Schrift.
     var size: CGFloat = 68
     /// Auf dem Start steht die Rechnung nicht: Direkt unter dem Datum folgt die Zeile aus dem Papier und sagt dasselbe.
@@ -295,12 +296,13 @@ struct DeadlineHead: View {
         let days = daysUntil(deadline.date, from: today)
         let color = isUrgent(days) ? Palette.warn : Palette.ink
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                headline
-                if hasTimeLeft, !isLarge {
-                    Spacer(minLength: 0)
-                    timeLeft(days).fixedSize()
+            if isCompact, !isLarge {
+                ViewThatFits(in: .horizontal) {
+                    titleRow(days, hasTime: hasTimeLeft)
+                    headline
                 }
+            } else {
+                titleRow(days, hasTime: hasTimeLeft && !isLarge)
             }
             HStack(spacing: 8) {
                 BigText(text: isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today), size: size, limit: 94,
@@ -323,6 +325,16 @@ struct DeadlineHead: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func titleRow(_ days: Int, hasTime: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            headline
+            if hasTime {
+                Spacer(minLength: 0)
+                timeLeft(days).fixedSize()
+            }
+        }
     }
 
     private var headline: some View {
