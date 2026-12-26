@@ -26,10 +26,11 @@ struct MeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ScreenHeader(title: T("tab.me"))
-                    usage.padding(.top, 20)
-                    fullRow.padding(.top, 20)
-                    settings.padding(.top, 20)
-                    more.padding(.top, 26)
+                    usage.padding(.top, 14)
+                    // Wenig Luft: Die Zeile bringt eigene mit, und die letzte Gruppe steht so ganz über der Leiste.
+                    fullRow.padding(.top, 6)
+                    settings.padding(.top, 18)
+                    more.padding(.top, 24)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)

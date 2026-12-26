@@ -1741,7 +1741,7 @@ final class DeviceReviewTests: XCTestCase {
         }
     }
 
-    /// Die Musterpapiere tragen Scan-Spuren; ihr Merkmal und die Karte werden trotzdem erkannt.
+    /// Merkmal und Karte jedes Musterpapiers werden erkannt, auch bei leicht schief liegenden Karten.
     func testScanLookKeepsPapersReadable() throws {
         for paper in DemoPaper.Kind.allCases {
             let page = DemoPaper.scan(paper)

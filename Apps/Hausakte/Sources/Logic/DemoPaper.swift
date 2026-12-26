@@ -194,72 +194,31 @@ enum DemoPaper {
         }
     }
 
-    // MARK: Wie gescannt
+    // MARK: Bogen
 
-    /// Wie weit ein Papier schief auf dem Scanner lag (Grad). Briefe mit einer Fristzeile liegen gerade, damit ihre Zeile in der Klammer
-    /// gerade steht.
+    /// Wie weit eine Karte schief auf dem Scanner lag (Grad). Alle Blätter liegen gerade und haben saubere Ränder.
     private static func tilt(_ kind: Kind) -> CGFloat {
         switch kind {
         case .idCard: return -0.6
         case .passport: return 0.5
         case .registration: return -0.3
-        case .lease: return 0.3
-        case .handover: return -0.35
-        case .livingWill: return 0.25
-        case .payslip: return -0.3
-        case .carInsurance: return 0.3
-        case .contents, .receipt, .liability, .electricity: return 0
+        default: return 0
         }
     }
 
-    private static func isCard(_ kind: Kind) -> Bool { [.idCard, .passport, .registration].contains(kind) }
-
-    /// Das Papier mit den leichten Spuren eines Scans: minimal schief, Schatten am Rand, feines Rauschen.
+    /// Weißer Bogen mit dem Papier darauf.
     private static func sheet(_ kind: Kind) {
-        guard let cg = UIGraphicsGetCurrentContext() else { return draw(kind) }
         let page = PDFMaker.a4
         box(0, 0, page.width, page.height, .white)
+        let angle = tilt(kind) * .pi / 180
+        guard angle != 0, let cg = UIGraphicsGetCurrentContext() else { return draw(kind) }
         cg.saveGState()
         cg.translateBy(x: page.midX, y: page.midY)
-        cg.rotate(by: tilt(kind) * .pi / 180)
+        cg.rotate(by: angle)
         cg.translateBy(x: -page.midX, y: -page.midY)
         draw(kind)
         cg.restoreGState()
-        // Um eine Karte herum bleibt der Bogen weiß; ihr Schatten liegt schon darunter.
-        if !isCard(kind) { edges(page) }
-        grain?.draw(in: page)
     }
-
-    /// Schatten am Blattrand, aus schmalen Streifen, die nach innen heller werden. Links und rechts sehr leicht, damit leere Zeilen für
-    /// `QuoteLocator` leer bleiben.
-    private static func edges(_ page: CGRect) {
-        let steps = 12
-        for i in 0..<steps {
-            let share = 1 - CGFloat(i) / CGFloat(steps)
-            let at = CGFloat(i)
-            box(0, at * 1.5, page.width, 1.5, .black.withAlphaComponent(0.12 * share * share))
-            box(0, page.height - (at + 1) * 2, page.width, 2, .black.withAlphaComponent(0.14 * share * share))
-            box(at * 2, 0, 2, page.height, .black.withAlphaComponent(0.03 * share))
-            box(page.width - (at + 1) * 1.5, 0, 1.5, page.height, .black.withAlphaComponent(0.025 * share))
-        }
-    }
-
-    /// Feines Korn, höchstens zwei von 255 Stufen dunkler, immer dasselbe.
-    private static let grain: UIImage? = {
-        let cols = 298, rows = 421
-        var seed: UInt32 = 20_261_226
-        var pixels = [UInt8](repeating: 0, count: cols * rows * 4)
-        for i in 0..<(cols * rows) {
-            seed = seed &* 1_664_525 &+ 1_013_904_223
-            // Schwarz, nur die Deckkraft schwankt.
-            pixels[i * 4 + 3] = UInt8((seed >> 24) % 3)
-        }
-        guard let data = CGDataProvider(data: Data(pixels) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
-        let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
-        let made = CGImage(width: cols, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: cols * 4, space: space,
-                           bitmapInfo: info, provider: data, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-        return made.map { UIImage(cgImage: $0) }
-    }()
 
     /// Eine Karte auf dem weißen Bogen, mit dem schmalen Schatten ihrer Kante.
     private static func cardBase(_ area: CGRect, _ color: UIColor, radius: CGFloat) {
