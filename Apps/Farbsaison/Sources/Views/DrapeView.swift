@@ -129,13 +129,13 @@ struct DrapeView: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    stage(size: CGSize(width: proxy.size.width, height: stageHeight(proxy)), top: proxy.safeAreaInsets.top)
+                    stage(size: CGSize(width: proxy.size.width, height: stageHeight(proxy)), top: photo == nil ? 0 : proxy.safeAreaInsets.top)
                     controls.padding(.top, 10)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // Das Bild reicht bis unter die Uhr.
-            .ignoresSafeArea(edges: .top)
+            // Das eigene Foto reicht bis unter die Uhr. Das Beispielbild ist kürzer und beginnt darunter, sonst läge die Stirn hinter der Uhr.
+            .ignoresSafeArea(edges: photo == nil ? [] : .top)
         }
         .inkGround()
         .task(id: photoData) { await load() }
@@ -146,7 +146,7 @@ struct DrapeView: View {
     private func stageHeight(_ proxy: GeometryProxy) -> CGFloat {
         let whole = proxy.size.height + proxy.safeAreaInsets.top
         if photo == nil, typeSize.isAccessibilitySize { return 340 }
-        return photo == nil ? max(340, min(460, whole - 364)) : max(320, whole * 0.62)
+        return photo == nil ? max(340, min(460, whole - 364) - proxy.safeAreaInsets.top) : max(320, whole * 0.62)
     }
 
     private func load() async {
@@ -180,6 +180,7 @@ struct DrapeView: View {
                 LinearGradient(stops: [.init(color: Ink.ground.opacity(0.85), location: 0), .init(color: Ink.ground.opacity(0.7), location: 0.6),
                                        .init(color: Ink.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
                     .frame(height: top + 14)
+                    .opacity(photo == nil ? 0 : 1)
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .topTrailing) {

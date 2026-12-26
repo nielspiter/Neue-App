@@ -596,7 +596,8 @@ final class FarbsaisonTests: XCTestCase {
             let flat = picture(width: 200, height: 300) { context in
                 UIColor.black.setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 200, height: 300))
-                mask.draw(in: CGRect(x: 0, y: 0, width: 200, height: 300))
+                // Nur die Deckkraft zählt, nicht die Farbe der Datei.
+                mask.withTintColor(.white, renderingMode: .alwaysOriginal).draw(in: CGRect(x: 0, y: 0, width: 200, height: 300))
             }
             let image = try XCTUnwrap(flat.cgImage)
             func cover(_ y: CGFloat) throws -> Double {
