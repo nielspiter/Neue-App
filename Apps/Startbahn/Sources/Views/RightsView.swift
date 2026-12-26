@@ -21,6 +21,9 @@ struct RightsView: View {
         Trips(flights).claims(for: flights.filter { $0.isRightsCase(now: now) })
     }
 
+    /// Ohne Betrag, aber nicht erledigt: Hier kann etwas zustehen.
+    static func needsAdvice(_ c: Claim) -> Bool { [.advise, .unclear, .movedForward, .ukRules].contains(c.rights.verdict) }
+
     /// Zählt zur Summe: ein Betrag steht fest, ist noch nicht gefordert, und die Ankunft ist eingetragen, nicht geschätzt.
     static func counts(_ c: Claim) -> Bool { c.rights.amount > 0 && c.claimedAt == nil && !c.isEstimate }
 
@@ -59,7 +62,7 @@ struct RightsView: View {
                 BigAmount(Double(open.reduce(0) { $0 + $1.rights.amount }).money())
             }
             .accessibilityElement(children: .combine)
-        } else if all.contains(where: { Self.openKey($0, now: now) != nil }) {
+        } else if all.contains(where: { Self.openKey($0, now: now) != nil || Self.needsAdvice($0) }) {
             TitleBlock(title: T("rights.title"), sub: T("rights.none.sub"))
         } else {
             TitleBlock(title: T("rights.none.title"), sub: T("rights.none.sub"))
@@ -151,6 +154,7 @@ struct RightsView: View {
     /// Die offene Frage einer Zeile, wenn noch etwas fehlt. Eine geschätzte Ankunft ist noch keine Antwort.
     static func openKey(_ c: Claim, now: Date = .now) -> String? {
         if c.awaitsArrival { return c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding" }
+        if c.flewLeg != nil { return c.hasLanded(now) ? "rights.flewAsk" : "rights.afterLanding" }
         switch c.rights.verdict {
         case .needsBooking: return "rights.bookingAsk"
         case .needsStay: return "rights.stayAsk"
@@ -192,13 +196,14 @@ struct RightsView: View {
         case .ukRules: return "rights.ukTag"
         case .movedForward: return "rights.earlyTag"
         case .unclear: return "rights.unclearTag"
+        case .advise: return "rights.adviseTag"
         default: return "rights.noClaim"
         }
     }
 
     /// „3 h 41 min später“, „annulliert“ oder „pünktlich“. Ohne Angabe behauptet die App keine Pünktlichkeit.
     static func summary(_ c: Claim) -> String {
-        if c.booking == .alone, c.first.isMissed { return T("state.missed") }
+        if c.legs.count == 1, c.first.isMissed { return T("state.missed") }
         switch c.input.disruption {
         case .cancellation: return T("state.cancelled")
         case .deniedBoarding: return T("disruption.deniedBoarding")
@@ -248,7 +253,7 @@ enum CarrierChoice {
     }
 }
 
-/// „Alle Flüge in einer Buchung?“: eine Antwort für die ganze Reise, danach als Zeile weiter änderbar.
+/// „Alle Flüge in einer Buchung?“ bei genau einem Umstieg, als Zeile weiter änderbar.
 struct BookingRow: View {
     let legs: [Flight]
 
@@ -257,6 +262,29 @@ struct BookingRow: View {
         let now: Bool? = answers.contains(nil) ? nil : answers.allSatisfy { $0 == true }
         MenuRow(text: T("rights.booking"), selection: Binding<Bool?>(get: { now }, set: { Claim.answer($0, for: legs) }),
                 options: [.init(true, T("rights.booking.yes"), short: T("answer.yes")), .init(false, T("rights.booking.no"), short: T("answer.no")), .init(nil, T("answer.open"))])
+    }
+}
+
+/// Bei mehreren Umstiegen für jeden eine Zeile: „OS 111 + LH 400: eine Buchung“.
+struct BookingLegRow: View {
+    let before: Flight
+    @Bindable var flight: Flight
+
+    var body: some View {
+        MenuRow(text: T("rights.bookingLeg", Claim.numbers([before, flight])), selection: $flight.bookedTogether,
+                options: [.init(true, T("answer.yes")), .init(false, T("answer.no")), .init(nil, T("answer.open"))])
+    }
+}
+
+/// „Mit LH 400 geflogen“: weiter änderbar. „Nein“ verknüpft einen späteren Flug auf derselben Strecke.
+struct FlewRow: View {
+    let flight: Flight
+    let flights: [Flight]
+
+    var body: some View {
+        let now: Bool? = flight.link == .answer ? false : flight.flew
+        MenuRow(text: T("rights.flew", flight.displayNumber.unbroken), selection: Binding<Bool?>(get: { now }, set: { Claim.answerFlew($0, for: flight, in: flights) }),
+                options: [.init(true, T("answer.yes")), .init(false, T("answer.no")), .init(nil, T("answer.open"))])
     }
 }
 
@@ -375,7 +403,6 @@ struct SeatRow: View {
 /// Wie lange vorher die Annullierung mitgeteilt wurde, im Fall und unter „Ändern“.
 struct NoticeRow: View {
     @Bindable var flight: Flight
-    var muted = false
 
     private var options: [MenuRow<Notice?>.Option] {
         var all: [MenuRow<Notice?>.Option] = Notice.allCases.map { MenuRow<Notice?>.Option($0, $0.text) }
@@ -384,7 +411,7 @@ struct NoticeRow: View {
     }
 
     var body: some View {
-        MenuRow(text: T("rights.notice"), muted: muted,
+        MenuRow(text: T("rights.notice"),
                 selection: Binding<Notice?>(get: { flight.cancellationNoticeDays.map { Notice(days: $0) } }, set: { flight.cancellationNoticeDays = $0?.rawValue }),
                 options: options)
     }
@@ -407,6 +434,8 @@ struct RightsDetailView: View {
     @State private var writing = false
     @State private var fixing: Fixing?
     @State private var unsure = false
+    /// „Teils“ gewählt: ab dann je Umstieg fragen.
+    @State private var parts = false
 
     /// Welchen Flug das Blatt „Ändern“ zeigt und wo es aufgeht.
     struct Editing: Identifiable {
@@ -424,7 +453,7 @@ struct RightsDetailView: View {
 
     var body: some View {
         let claim = Claim.of(flight, in: flights)
-        let c = RightsCase.make(claim, now: now)
+        let c = RightsCase.make(claim, now: now, parts: parts)
         VStack(spacing: 0) {
             // Mehrere Flüge: Jeder steht unten als Zeile und öffnet dort sein „Ändern“.
             PageBar { if claim.flights.count == 1 { BarButton(T("detail.edit")) { edit(flight, .top) }.accessibilityIdentifier("correctFlight") } }
@@ -434,16 +463,12 @@ struct RightsDetailView: View {
                     if let late = c.delay, !typeSize.isAccessibilitySize {
                         DelayLine(minutes: late, counts: claim.delayOnRunway != nil).padding(.top, 12)
                     }
-                    if let q = c.question { answers(q, claim).padding(.top, 16) }
-                    actions(c, claim)
-                    if !c.lines.isEmpty {
-                        VStack(spacing: 0) {
-                            ForEach(Array(c.lines.enumerated()), id: \.offset) { _, line in row(line, claim) }
-                            Line()
-                        }
-                        // Unter einem Textknopf schließt die Liste direkt an.
-                        .padding(.top, c.action == .letter || claim.claimedAt != nil && c.amount > 0 ? 0 : 24)
+                    if let q = c.question {
+                        answers(q, claim).padding(.top, 16)
+                        if unsure { Text(T("rights.adviseOpen")).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12) }
                     }
+                    actions(c, claim)
+                    details(c, claim)
                     Note(text: T("rights.disclaimer"))
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -473,6 +498,28 @@ struct RightsDetailView: View {
         #endif
     }
 
+    /// Die Zeilen des Falls und die Flüge der Reise, zwei benannte Gruppen. Steht darüber eine Frage, bekommen auch die Zeilen einen Titel: Sonst
+    /// lägen zwei Linien mit leerem Streifen übereinander.
+    @ViewBuilder private func details(_ c: RightsCase, _ claim: Claim) -> some View {
+        let legs = c.lines.filter { if case .leg = $0 { return true } else { return false } }, rows = c.lines.filter { !legs.contains($0) }
+        if !rows.isEmpty {
+            if c.question != nil { SectionTitle(text: T("edit.mine")) }
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, line in row(line, claim) }
+                Line()
+            }
+            // Unter einem Textknopf schließt die Liste direkt an.
+            .padding(.top, c.question != nil || c.action == .letter || claim.claimedAt != nil && c.amount > 0 ? 0 : 24)
+        }
+        if !legs.isEmpty {
+            SectionTitle(text: T("rights.tripFlights"))
+            VStack(spacing: 0) {
+                ForEach(Array(legs.enumerated()), id: \.offset) { _, line in row(line, claim) }
+                Line()
+            }
+        }
+    }
+
     private func edit(_ f: Flight, _ start: FlightEditView.Start) { editing = Editing(flight: f, start: start) }
 
     // MARK: Kopf
@@ -499,9 +546,10 @@ struct RightsDetailView: View {
                 .padding(.top, 4)
                 .accessibilityElement(children: .combine)
             } else if !c.note.isEmpty {
-                Text(c.note).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                if c.replyLeads { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12) }
+                Text(c.note).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, c.replyLeads ? 4 : 12)
                 if !c.basis.isEmpty { Text(c.basis).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
-                if !c.reply.isEmpty { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
+                if !c.reply.isEmpty, !c.replyLeads { Text(c.reply).schrift(.t15b).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
             }
         }
     }
@@ -517,9 +565,23 @@ struct RightsDetailView: View {
                 claim.stayAt?.stayed = choice < 0 ? nil : choice == 1
             }
         case .booking:
+            // „Teils“ nur, wo es mehr als einen Umstieg gibt.
+            let some: [(Int, String)] = claim.legs.count > 2 ? [(2, T("rights.booking.some"))] : []
+            let plain: [(Int, String)] = [(1, T("rights.booking.yes")), (0, T("rights.booking.no"))]
+            AnswerList(options: plain + some + [(-1, T("answer.open"))], chosen: unsure ? -1 : nil) { choice in
+                unsure = choice < 0
+                parts = choice == 2
+                if !parts { Claim.answer(choice < 0 ? nil : choice == 1, for: claim.legs) }
+            }
+        case .bookingLeg(let id):
             AnswerList(options: [(1, T("rights.booking.yes")), (0, T("rights.booking.no")), (-1, T("answer.open"))], chosen: unsure ? -1 : nil) { choice in
                 unsure = choice < 0
-                Claim.answer(choice < 0 ? nil : choice == 1, for: claim.legs)
+                if let leg = claim.legs.first(where: { $0.uuid == id }) { leg.bookedTogether = choice < 0 ? nil : choice == 1 }
+            }
+        case .flew(let id):
+            AnswerList(options: [(1, T("answer.yes")), (0, T("answer.no")), (-1, T("answer.open"))], chosen: unsure ? -1 : nil) { choice in
+                unsure = choice < 0
+                if let f = flights.first(where: { $0.uuid == id }) { Claim.answerFlew(choice < 0 ? nil : choice == 1, for: f, in: flights) }
             }
         case .carrier: CarrierQuestion(flight: claim.carrierLeg)
         case .seat: SeatQuestion(flight: claim.carrierLeg)
@@ -570,13 +632,14 @@ struct RightsDetailView: View {
             }
         case nil:
             if c.amount > 0 {
+                let big = typeSize.isAccessibilitySize
                 Button(T("rights.letterView")) { writing = true }.buttonStyle(BlockButtonStyle(outlined: true))
-                    .accessibilityIdentifier("openLetter")
+                    .accessibilityIdentifier("openLetter").padding(.top, big ? 20 : 0)
                 Button { claim.unmarkClaimed() } label: {
                     Text(T("rights.unmarkClaimed")).schrift(.t15).foregroundStyle(Palette.muted)
                         .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityIdentifier("markClaimed")
+                .buttonStyle(.plain).accessibilityIdentifier("markClaimed").padding(.vertical, big ? 12 : 0)
             }
         }
     }
@@ -599,6 +662,9 @@ struct RightsDetailView: View {
         case .stay(let id): if let f = claim.stays.first(where: { $0.uuid == id }) { StayRow(flight: f) }
         case .seat: SeatRow(flight: claim.carrierLeg)
         case .booking: BookingRow(legs: claim.linked)
+        case .bookingLeg(let id):
+            if let i = claim.linked.firstIndex(where: { $0.uuid == id }), i > 0 { BookingLegRow(before: claim.linked[i - 1], flight: claim.linked[i]) }
+        case .flew(let id): if let f = claim.flewAnswers.first(where: { $0.uuid == id }) { FlewRow(flight: f, flights: flights) }
         case .notice: NoticeRow(flight: subject)
         case .leg(let id): if let f = claim.flights.first(where: { $0.uuid == id }) { legRow(f) }
         case .cause:

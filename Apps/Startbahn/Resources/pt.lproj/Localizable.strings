@@ -268,8 +268,7 @@
 "rights.under3" = "menos de 3 h";
 "rights.check.onTime" = "Chegada pontual";
 "rights.reducedDelay" = "reduzido a metade de %@ (menos de 4 horas)";
-"edit.newDeparture" = "Nova partida";
-"manual.delayHint" = "Em caso de atraso, não altere nada aqui: use «Nova partida».";
+"manual.delayHint" = "Em caso de atraso, não altere nada aqui: use «Atraso».";
 "conn.gone" = "%@ parte antes da sua chegada";
 "conn.short" = "Faltam %@";
 "conn.shortFor" = "para a referência de %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Reclamado para %1$@ a %2$@";
 "rights.claimedPart" = "O valor só é devido uma vez por toda a viagem. O que já reclamou faz parte dele.";
 "conn.missedAsk" = "Perdeu a ligação?";
+
+/* Runde 12 */
+"rights.head.advise" = "Aqui pode haver direito a indemnização";
+"rights.adviseText" = "Peça que verifiquem o caso, por exemplo num serviço de apoio. O Avinota não indica um valor porque o caso não é claro.";
+"rights.adviseTag" = "a verificar";
+"rights.adviseOpen" = "Aqui pode haver direito a indemnização. Peça que verifiquem o caso.";
+"rights.flewQuestion" = "Viajou no %@?";
+"rights.flewText" = "Os horários não o esclarecem. Disso depende por que voo pode haver dinheiro.";
+"rights.flew" = "Viajou no %@";
+"rights.flewAsk" = "Indicar se viajou";
+"rights.booking.some" = "Só uma parte";
+"rights.bookingLegQuestion" = "%1$@ e %2$@ numa só reserva?";
+"rights.bookingLegText" = "Numa só reserva conta a chegada ao destino final, senão cada voo por si.";
+"rights.bookingLeg" = "Uma reserva: %@";
+"rights.second" = "O voo alternativo também chegou pelo menos 3 horas atrasado. Pode haver um segundo pagamento, peça aconselhamento.";
+"rights.tripFlights" = "Voos desta viagem";
+"edit.arrivalDropped" = "A chegada já não correspondia ao horário previsto. Indique-a de novo.";
+"edit.delay" = "Atraso";
+"edit.delay.clock" = "Hora";
+"flights.airline" = "Companhia operadora";
+"flights.airline.why" = "Necessário para verificar os seus direitos";
+"conn.stepsShort" = "Próximos passos";

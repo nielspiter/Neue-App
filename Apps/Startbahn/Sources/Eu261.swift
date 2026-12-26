@@ -17,7 +17,7 @@ import Foundation
 /// - Art. 5(1)(c)(ii)/(iii): auch keine bei 7 bis 13 Tagen Vorlauf, wenn der Ersatzflug höchstens 2 h früher abfliegt und weniger
 ///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
 /// - Ohne Angabe, wie lange vorher die Annullierung mitgeteilt wurde, fragt die App: Ab 14 Tagen stünde nichts zu.
-/// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
+/// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung und Nichtbeförderung keinen Betrag, sondern fragt.
 /// - Mehrere Flüge in einer Buchung sind ein Ganzes (`Trips`, `Claim`): EuGH C-537/17 für die Geltung, C-559/16 für die Entfernung. Hin- und
 ///   Rückflug bleiben zwei (EuGH C-173/07).
 /// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag. Bei Ankunft dort aus
@@ -94,6 +94,10 @@ enum Eu261 {
         case needsBooking
         /// Etwas ging schief, und offen ist, ob man an einem Ort nur umstieg oder dort blieb (nur `Claim`).
         case needsStay
+        /// Offen, ob der Nutzer in dem Flug überhaupt saß (nur `Claim`).
+        case needsFlew
+        /// Kein sicher abgedeckter Fall: „Hier kann ein Anspruch bestehen. Bitte prüfen lassen.“ Nie mit Betrag (nur `Claim`).
+        case advise
         /// Eine Buchung mit einer Strecke, bei der nicht sicher ist, ob die Verordnung gilt (nur `Claim`).
         case unclear
         /// EU-Recht gilt nicht, aber die britische Regelung kann gelten.
@@ -109,12 +113,12 @@ enum Eu261 {
         var showsAmount: Bool {
             switch self {
             case .likely, .depends, .none: return true
-            case .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .unclear, .needsArrival, .movedForward, .ukRules, .unknown: return false
+            case .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .needsFlew, .advise, .unclear, .needsArrival, .movedForward, .ukRules, .unknown: return false
             }
         }
 
         /// Wartet auf eine Antwort des Nutzers.
-        var isOpenQuestion: Bool { [.needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay].contains(self) }
+        var isOpenQuestion: Bool { [.needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .needsFlew].contains(self) }
     }
 
     /// Ein Prüfpunkt mit Text-Schlüssel und Ergebnis (für „Warum“).
@@ -136,7 +140,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .unclear, .needsArrival, .movedForward, .ukRules: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .needsFlew, .advise, .unclear, .needsArrival, .movedForward, .ukRules: return 0
             }
         }
     }
@@ -253,6 +257,15 @@ enum Eu261 {
     /// Erst muss feststehen, ob man nur umstieg (`stay`) und ob es eine Buchung war.
     static func waiting(_ input: Input, stay: Bool) -> Result { plain(stay ? .needsStay : .needsBooking, input) }
 
+    /// Kein sicher abgedeckter Fall.
+    static func advise(_ input: Input) -> Result { plain(.advise, input) }
+
+    /// Erst muss feststehen, ob man an Bord war.
+    static func asksFlew(_ input: Input) -> Result { plain(.needsFlew, input) }
+
+    /// Erst muss feststehen, ob es einen Ersatzflug gab.
+    static func asksRerouted(_ input: Input) -> Result { plain(.needsReroute, input) }
+
     /// Ob die Verordnung gilt, ist nicht sicher: „unklar“ statt Betrag, wo es darauf ankäme; wo auch sonst nichts zustünde, bleibt es dabei.
     static func doubtful(_ input: Input) -> Result {
         if input.cause == .extraordinary, input.disruption != .deniedBoarding { return plain(.none, input) }
@@ -279,10 +292,11 @@ enum Eu261 {
         return notice < 14 && late < rerouteLimits(noticeDays: notice).late
     }
 
-    /// Annullierung unter 14 Tagen vorher, und niemand hat gesagt, ob es einen Ersatzflug gab und wann er ankam: erst fragen.
+    /// Annullierung unter 14 Tagen vorher oder Nichtbeförderung, und niemand hat gesagt, ob es einen Ersatzflug gab und wann er ankam: erst
+    /// fragen. Kam er bald an, darf die Airline in beiden Fällen halbieren (Art. 4 Abs. 3 mit Art. 7 Abs. 2).
     static func asksIfRerouted(_ input: Input) -> Bool {
-        input.disruption == .cancellation && (input.cancellationNoticeDays ?? 0) < 14
-            && input.rerouted != false && input.arrivalDelayMinutes == nil
+        let counts = input.disruption == .cancellation && (input.cancellationNoticeDays ?? 0) < 14 || input.disruption == .deniedBoarding
+        return counts && input.rerouted != false && input.arrivalDelayMinutes == nil
     }
 
     /// Frist zum Einfordern (Deutschland): 31.12. des dritten Jahres nach dem Flugjahr.
@@ -386,7 +400,11 @@ enum Eu261 {
             }
         case .deniedBoarding:
             checks.append(Check(key: "rights.check.denied", value: "✓", passed: true))
-            if let late = input.arrivalDelayMinutes, late <= reductionLimitMinutes(distanceKm: d, intraEU: intraEU) {
+            if asksIfRerouted(input) {
+                checks.append(Check(key: "rights.check.rerouted", value: "?", passed: nil))
+                return done(.needsReroute)
+            }
+            if input.rerouted != false, let late = input.arrivalDelayMinutes, late <= reductionLimitMinutes(distanceKm: d, intraEU: intraEU) {
                 reduced = true
                 checks.append(Check(key: "rights.check.reroute", value: Self.hm(late), passed: nil))
             }

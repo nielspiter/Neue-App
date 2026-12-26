@@ -135,27 +135,27 @@ enum RunwayKeys {
     }
 }
 
-/// Markenzeichen „Die Bahn“. Das Flugzeug rückt jede Minute ohne Bewegung weiter; es rollt nur beim Öffnen und wandert, wenn ein neuer
+/// Markenzeichen „Die Bahn“. Sie zeigt sofort ihren Stand; das Flugzeug rückt jede Minute ohne Bewegung weiter und wandert nur, wenn ein neuer
 /// Abflug eingetragen ist. Dann kommen auch die Winkel, einer nach dem anderen.
 struct RunwayLine: View {
     let track: RunwayTrack
     var lift: CGFloat = 0
     var marks = true
     @State private var nose: CGFloat?
-    @State private var chevrons: CGFloat = 0
+    @State private var chevrons: CGFloat?
     @State private var stops: [CGFloat] = []
     @State private var planned: CGFloat?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        RunwayDrawing(track: track, nose: nose ?? track.look.plane, first: at(0), second: at(1), planned: planned ?? track.planned ?? track.end,
-                      shown: chevrons, lift: lift, marks: marks)
+        RunwayDrawing(track: track, nose: nose ?? track.nose, first: at(0), second: at(1), planned: planned ?? track.planned ?? track.end,
+                      shown: chevrons ?? CGFloat(track.chevrons), lift: lift, marks: marks)
             .frame(width: track.width, height: track.look.height)
             .accessibilityHidden(true)
             .onAppear {
                 stops = track.stops
                 planned = track.planned ?? track.end
-                withAnimation(Moving.animation(.easeOut(duration: 0.6), reduced: reduceMotion)) { nose = track.nose }
+                nose = track.nose
                 chevrons = CGFloat(track.chevrons)
             }
             .onChange(of: track) { old, new in
@@ -180,45 +180,26 @@ struct RunwayLine: View {
 
 /// Annulliert: So sperrt man echte Bahnen, mit Kreuzen. Ohne Flugzeug, Schwelle und Zeiten.
 struct ClosedRunway: View {
-    @State private var shown: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        Crosses(shown: shown)
-            .frame(height: (Screen.isSmall ? RunwayLook.wideSmall : .wide).height)
-            .padding(.horizontal, -Layoutmass.edge)
-            .onAppear { withAnimation(Moving.animation(.linear(duration: 0.3), reduced: reduceMotion)) { shown = 3 } }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("flights.closed.a11y"))
-    }
-
-    private struct Crosses: View, Animatable {
-        var shown: CGFloat
-        var animatableData: CGFloat {
-            get { shown }
-            set { shown = newValue }
-        }
-
-        var body: some View {
-            Canvas { ctx, size in
-                for y in [0, size.height - 1.5] {
-                    ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1.5)), with: .color(Palette.runwayAhead))
-                }
-                let row = size.width - 2 * Layoutmass.edge
-                let places: [CGFloat] = [0.2, 0.5, 0.8]
-                for i in 0..<3 {
-                    let x = Layoutmass.edge + row * places[i], y = size.height / 2
-                    var p = Path()
-                    p.move(to: CGPoint(x: x - 13, y: y - 13))
-                    p.addLine(to: CGPoint(x: x + 13, y: y + 13))
-                    p.move(to: CGPoint(x: x + 13, y: y - 13))
-                    p.addLine(to: CGPoint(x: x - 13, y: y + 13))
-                    var layer = ctx
-                    layer.opacity = Double(min(1, max(0, shown - CGFloat(i))))
-                    layer.stroke(p, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                }
+        Canvas { ctx, size in
+            for y in [0, size.height - 1.5] {
+                ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1.5)), with: .color(Palette.runwayAhead))
+            }
+            let row = size.width - 2 * Layoutmass.edge, places: [CGFloat] = [0.2, 0.5, 0.8]
+            for place in places {
+                let x = Layoutmass.edge + row * place, y = size.height / 2
+                var p = Path()
+                p.move(to: CGPoint(x: x - 13, y: y - 13))
+                p.addLine(to: CGPoint(x: x + 13, y: y + 13))
+                p.move(to: CGPoint(x: x + 13, y: y - 13))
+                p.addLine(to: CGPoint(x: x - 13, y: y + 13))
+                ctx.stroke(p, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 4, lineCap: .round))
             }
         }
+        .frame(height: (Screen.isSmall ? RunwayLook.wideSmall : .wide).height)
+        .padding(.horizontal, -Layoutmass.edge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("flights.closed.a11y"))
     }
 }
 
@@ -560,48 +541,95 @@ private struct RouteDrawing: View, Animatable {
     }
 }
 
-/// Linie im Logbuch: durchgehend bis zum Flugzeug, blass, was noch fehlt. `toScale`: Die Länge selbst ist das Maß, ohne Rest.
-struct RouteTrace: View {
-    let share: Double
-    var toScale = false
-
+/// Wie weit ein Flug nach den eingetragenen Zeiten ist.
+enum RouteTrace {
     /// Fortschritt auf der Strecke nach den eingetragenen Zeiten.
     static func enRoute(departure: Date, arrival: Date, now: Date) -> Double {
         guard arrival > departure else { return now < departure ? 0 : 1 }
         return min(1, max(0, now.timeIntervalSince(departure) / arrival.timeIntervalSince(departure)))
     }
+}
+
+/// Maße des Jahresbilds im Logbuch: Alle Flüge starten an derselben Schwelle, die Weite des Bogens sind seine Kilometer. Der weiteste nutzt die
+/// ganze Breite, dahinter steht noch das Flugzeug.
+struct LogArcs: Equatable {
+    /// Weite je Flug, der neueste zuerst.
+    let spans: [CGFloat]
+    /// Breite einer Zeile zwischen den Rändern.
+    let width: CGFloat
+
+    static let height: CGFloat = 140, plane: CGFloat = 26, keys: CGFloat = 16
+    /// Kein Bogen ist kürzer, damit auch neben einem Langstreckenflug jeder zu sehen ist.
+    static let least: CGFloat = 28
+    /// Ab so vielen Flügen werden die Linien dünner.
+    static let many = 13
+
+    init(kms: [Double], width: CGFloat) {
+        self.width = width
+        let room = max(Self.least, width - Self.keys - 6 - Self.plane - 6), longest = kms.max() ?? 0
+        spans = kms.map { longest > 0 ? max(Self.least, room * CGFloat($0 / longest)) : room }
+    }
+
+    /// Linkes Ende aller Bögen und die Mittellinie der Bahn, auf der sie stehen.
+    var start: CGFloat { Self.keys + 6 }
+    var ground: CGFloat { Self.height - Self.plane / 2 - 2 }
+    var line: CGFloat { spans.count >= Self.many ? 1.5 : 2.5 }
+
+    /// Höhe des Scheitels: ein flacher Bogen, der nie über das Bild hinausragt.
+    func rise(_ span: CGFloat) -> CGFloat { min(ground - 4, span * 0.36) }
+
+    func arc(_ span: CGFloat) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: start, y: ground))
+        p.addQuadCurve(to: CGPoint(x: start + span, y: ground), control: CGPoint(x: start + span / 2, y: ground - 2 * rise(span)))
+        return p
+    }
+}
+
+/// Das Jahr als Flugbögen aus einem gemeinsamen Startpunkt. Der neueste ist grün und trägt das Flugzeug, die älteren sind blass. Ohne Flug: ein
+/// gestrichelter Bogen.
+struct LogRunway: View {
+    /// Der neueste Flug zuerst.
+    let kms: [Double]
 
     var body: some View {
-        let plane: CGFloat = toScale ? 22 : 26
         GeometryReader { geo in
-            let width = geo.size.width, y = geo.size.height / 2, part = CGFloat(min(1, max(0, share)))
-            let nose = toScale ? max(plane, width * part) : plane + (width - plane) * part
-            Path { p in
-                guard nose - plane - 6 > 4 else { return }
-                p.move(to: CGPoint(x: 2, y: y))
-                p.addLine(to: CGPoint(x: nose - plane - 6, y: y))
+            let arcs = LogArcs(kms: kms, width: geo.size.width)
+            Canvas { ctx, size in
+                ctx.translateBy(x: Layoutmass.edge, y: 0)
+                for y in [arcs.ground - 13, arcs.ground + 11.5] {
+                    ctx.fill(Path(CGRect(x: -Layoutmass.edge, y: y, width: size.width, height: 1.5)), with: .color(Palette.runwayAhead))
+                }
+                RunwayKeys.draw(ctx, look: .line, x: 0, y: arcs.ground)
+                guard let newest = arcs.spans.first else {
+                    let empty = LogArcs(kms: [1], width: arcs.width)
+                    ctx.stroke(empty.arc(empty.spans[0]), with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2.5, dash: [7, 5]))
+                    return
+                }
+                for span in arcs.spans.dropFirst().reversed() {
+                    ctx.stroke(arcs.arc(span), with: .color(Palette.ink.opacity(0.35)), style: StrokeStyle(lineWidth: arcs.line, lineCap: .round))
+                }
+                ctx.stroke(arcs.arc(newest), with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
-            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            Path { p in
-                guard !toScale, nose < width - 9 else { return }
-                p.move(to: CGPoint(x: nose + 5, y: y))
-                p.addLine(to: CGPoint(x: width - 2, y: y))
+            .frame(width: geo.size.width + 2 * Layoutmass.edge)
+            .overlay(alignment: .topLeading) {
+                if let newest = arcs.spans.first {
+                    Icon(.plane, size: LogArcs.plane).foregroundStyle(Palette.accent)
+                        .position(x: Layoutmass.edge + arcs.start + newest + 6 + LogArcs.plane / 2, y: arcs.ground)
+                }
             }
-            .stroke(Palette.runwayAhead, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            Icon(.plane, size: plane).foregroundStyle(Palette.ink).position(x: nose - plane / 2, y: y)
+            .padding(.horizontal, -Layoutmass.edge)
         }
-        .frame(minHeight: plane)
+        .frame(height: LogArcs.height)
         .accessibilityHidden(true)
     }
 }
 
-/// Verspätung auf der Bahn gemessen: Erst hinter der Schwelle bei drei Stunden kann es Geld geben. Das Flugzeug rollt beim Erscheinen darüber.
+/// Verspätung auf der Bahn gemessen: Erst hinter der Schwelle bei drei Stunden kann es Geld geben.
 struct DelayLine: View {
     let minutes: Int
     /// Die Verordnung gilt sicher. Sonst misst die Bahn nur, und VoiceOver spricht nicht von Geld.
     var counts = true
-    @State private var nose: CGFloat = DelayTrack.plane
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -614,11 +642,9 @@ struct DelayLine: View {
 
     private func chart(_ t: DelayTrack) -> some View {
         ZStack(alignment: .topLeading) {
-            DelayDrawing(nose: nose, key: t.key, claims: t.claims).frame(height: 54)
+            DelayDrawing(nose: t.nose, key: t.key, claims: t.claims).frame(height: 54)
             labels(t)
         }
-        .onAppear { withAnimation(Moving.animation(.easeOut(duration: 0.7), reduced: reduceMotion)) { nose = t.nose } }
-        .onChange(of: t) { _, new in nose = new.nose }
     }
 
     @ViewBuilder private func labels(_ t: DelayTrack) -> some View {
@@ -654,15 +680,10 @@ struct EmptyDelayLine: View {
     }
 }
 
-private struct DelayDrawing: View, Animatable {
-    var nose: CGFloat
+private struct DelayDrawing: View {
+    let nose: CGFloat
     let key: CGFloat
     let claims: Bool
-
-    var animatableData: CGFloat {
-        get { nose }
-        set { nose = newValue }
-    }
 
     var body: some View {
         Canvas { ctx, _ in

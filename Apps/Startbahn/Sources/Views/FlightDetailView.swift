@@ -130,6 +130,15 @@ struct FlightDetailView: View {
     }
 }
 
+/// Was die Zeile „Ihre Rechte“ sagt und wohin sie führt.
+struct RightsEntry {
+    let text: String
+    /// Zum Fall unter „Rechte“, sonst zur Erklärung.
+    var opensCase = true
+    /// Vor dem Flug ist nur noch offen, welche Airline ihn durchführt.
+    var picksAirline = false
+}
+
 /// Zeile „Ihre Rechte“, im Flug und auf dem Start: immer die offene Frage oder die Aussicht. Ohne beides entfällt sie.
 struct FlightRightsRow: View {
     @Bindable var flight: Flight
@@ -146,7 +155,15 @@ struct FlightRightsRow: View {
                     nav.tab = .rights
                 } else { explains = true }
             } label: {
-                Row { NameText(name: T("rights.yours"), parts: [entry.text]) } value: { Arrow() }.accessibilityElement(children: .combine)
+                // Fehlt noch, wer fliegt, sagt die Zeile, was zu tun ist und wozu.
+                if entry.picksAirline {
+                    Row(stacks: true) { NameText(name: T("flights.airline"), parts: [T("flights.airline.why")]) } value: {
+                        Text(T("action.choose")).schrift(.t17b).foregroundStyle(Palette.accent).fixedSize()
+                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    Row { NameText(name: T("rights.yours"), parts: [entry.text]) } value: { Arrow() }.accessibilityElement(children: .combine)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("flightRights")
@@ -156,25 +173,28 @@ struct FlightRightsRow: View {
 
     /// Gestört: die Frage oder der Betrag, und der Weg zum Fall. Kommend: ab wann es Geld gäbe. Gelandet ohne Ankunft: danach fragen.
     /// Gehört er zu einer Reise, zählt deren Fall; vor dem Flug fragt die Zeile nur bei einer Annullierung oder Nichtbeförderung nach der Buchung.
-    static func entry(_ f: Flight, flights: [Flight], now: Date) -> (text: String, opensCase: Bool)? {
+    static func entry(_ f: Flight, flights: [Flight], now: Date) -> RightsEntry? {
         let c = Claim.of(f, in: flights), r = c.rights, coming = f.isUpcoming(now: now)
-        if !coming, !f.isSample, c.awaitsArrival { return (T(c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding"), true) }
-        if c.booking == .alone, f.isMissed { return (T("state.missed"), true) }
+        if !coming, !f.isSample, c.awaitsArrival { return RightsEntry(text: T(c.hasLanded(now) ? "rights.addArrival" : "rights.afterLanding")) }
+        if c.legs.count == 1, f.isMissed, r.verdict == .none { return RightsEntry(text: T("state.missed")) }
         switch r.verdict {
         case .needsBooking, .needsStay:
             let firm = c.legs.contains { $0.isCancelled || $0.isMissed || $0.disruption == .deniedBoarding }
-            if firm || !coming { return (T(c.stayAt == nil ? "rights.bookingQuestion" : "rights.stayAsk"), true) }
-        case .needsNotice: return (T("rights.noticeQuestion"), true)
-        case .unclear: return (T("rights.head.unclear"), true)
-        case .needsReroute where !c.awaitsArrival: return (T(Eu261.asksForReroute(c.input) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"), true)
-        case .needsAirline: return (T(coming ? "rights.carrierAsk" : "rights.carrierQuestion"), true)
-        case .movedForward: return (T("rights.head.early"), true)
-        case .ukRules: return (T("rights.ukTag"), true)
+            if firm || !coming { return RightsEntry(text: T(c.stayAt == nil ? "rights.bookingQuestion" : "rights.stayAsk")) }
+        case .needsFlew:
+            if !coming, let leg = c.flewLeg, c.hasLanded(now) { return RightsEntry(text: T("rights.flewQuestion", leg.displayNumber.unbroken)) }
+        case .needsNotice: return RightsEntry(text: T("rights.noticeQuestion"))
+        case .unclear: return RightsEntry(text: T("rights.head.unclear"))
+        case .advise: return RightsEntry(text: T("rights.head.advise"))
+        case .needsReroute where !c.awaitsArrival: return RightsEntry(text: T(Eu261.asksForReroute(c.input) ? "rights.rerouteQuestion" : "rights.reroutedQuestion"))
+        case .needsAirline: return RightsEntry(text: T(coming ? "rights.carrierAsk" : "rights.carrierQuestion"), picksAirline: coming)
+        case .movedForward: return RightsEntry(text: T("rights.head.early"))
+        case .ukRules: return RightsEntry(text: T("rights.ukTag"))
         default: break
         }
-        if r.amount > 0, !c.awaitsArrival { return (T(RightsView.dependsOnCause(c) ? "detail.rightsDepends" : "detail.rights", r.amount), true) }
+        if r.amount > 0, !c.awaitsArrival { return RightsEntry(text: T(RightsView.dependsOnCause(c) ? "detail.rightsDepends" : "detail.rights", r.amount)) }
         guard coming, let text = outlook(f, flights: flights) else { return nil }
-        return (text, false)
+        return RightsEntry(text: text, opensCase: false, picksAirline: f.asksCarrier && Eu261.delayRule(f.rightsInput) == .unclear)
     }
 
     /// Vor dem Flug: das Versprechen. Hängt es daran, wer fliegt, zuerst die Frage; danach auch „gilt nicht“, damit die Antwort änderbar bleibt.
@@ -187,8 +207,8 @@ struct FlightRightsRow: View {
 /// Eigene Angaben ändern: Verspätung zuerst, dann Sitz und Buchung, der Reisetag und was für den Rechte-Prüfer zählt. Derselbe Aufbau wie
 /// „Strecke und Zeiten“. Jede Eingabe gilt sofort; auch wer das Blatt wegwischt, verliert nichts.
 struct FlightEditView: View {
-    /// Wo das Blatt aufgeht. `delay`: Schalter „Neuer Abflug“ schon an. `arrival`: bei der Ankunft, Schalter an.
-    enum Start: String { case top, delay, arrival, what }
+    /// Wo das Blatt aufgeht: oben bei der Verspätung, bei der Ankunft (Schalter an) oder bei „Was ist passiert?“.
+    enum Start: String { case top, arrival, what }
 
     @Bindable var flight: Flight
     var start = Start.top
@@ -196,10 +216,9 @@ struct FlightEditView: View {
     let onDelete: () -> Void
     @State private var confirmDelete = false
     @State private var deleted = false
-    @State private var arrived = Date()
-    @State private var knowsArrival = false
-    /// Der Nutzer hat an der Ankunft etwas geändert.
-    @State private var touched = false
+    @State private var arrival = ArrivalEntry()
+    /// „Uhrzeit“ gewählt: Tag und Zeit stehen als eigene Zeile da.
+    @State private var picksTime = false
     @State private var base: Flight.DayBase?
     @State private var draft: FlightDraft?
     @Environment(\.dismiss) private var dismiss
@@ -223,15 +242,8 @@ struct FlightEditView: View {
         .sheetLook()
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
-                let had = flight.actualArrival != nil
-                new.apply(to: flight)
-                // Passte die Ankunft nicht mehr zum Plan, ist sie wieder offen und wird nicht aus dem Feld zurückgeschrieben.
-                if had, flight.actualArrival == nil {
-                    knowsArrival = false
-                    touched = false
-                }
+                arrival.replan(flight, with: new, now: now)
                 base = flight.dayBase(now: .now)
-                moved()
             }
         }
         .onAppear(perform: load)
@@ -254,30 +266,44 @@ struct FlightEditView: View {
     private var head: SheetHead {
         SheetHead(title: flight.displayNumber,
                   sub: flight.origin + " → " + flight.destination + " · " + flight.scheduledDeparture.shortDay(in: zone), button: T("action.done")) {
-            touched = true
-            keepArrival()
+            arrival.isTouched = true
+            arrival.keep(in: flight, now: now)
             dismiss()
         }
     }
 
     // MARK: Abschnitte
 
-    /// Verspätet sich der Abflug, steht das zuerst: Schalter an, neue Zeit wählen. Die geplanten Zeiten bleiben, wie sie sind.
+    /// Verspätet sich der Abflug, steht das zuerst: ein Tipp auf „+30 min“ genügt, ein zweiter nimmt es zurück. Die geplanten Zeiten bleiben.
     private var newDeparture: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Row(T("edit.planned"), muted: true, stacks: true) { RowText(text: flight.scheduledDeparture.clock(in: zone)) }
+            Row(T("edit.planned"), muted: true, stacks: true) { RowText(text: flight.scheduledDeparture.clock(in: zone), color: Palette.muted) }
                 .accessibilityElement(children: .combine)
-            SwitchRow(T("edit.newDeparture"), isOn: Binding(get: { flight.estimatedDeparture != nil }, set: { setDeparture($0 ? flight.scheduledDeparture : nil) }))
-                .accessibilityIdentifier("newDeparture")
-            if flight.estimatedDeparture != nil {
-                Row(T("edit.newTime"), muted: true, stacks: true) {
+            Line()
+            SectionTitle(text: T("edit.delay"))
+            DelayChoice(chosen: showsTime ? nil : Self.preset(flight), picksTime: showsTime) { minutes in
+                picksTime = false
+                setDeparture(minutes.map { flight.scheduledDeparture.addingTimeInterval(TimeInterval($0 * 60)) })
+            } onTime: {
+                // Noch einmal angetippt: keine Verspätung.
+                guard showsTime else { picksTime = true; return }
+                picksTime = false
+                setDeparture(nil)
+            }
+            if showsTime {
+                Row(T("edit.newTime"), stacks: true, line: false) {
                     MomentField(label: T("edit.newTime"), date: Binding(get: { flight.departure }, set: { setDeparture($0) }), zone: zone)
                 }
+                .padding(.top, 4)
             }
-            Line()
             if flight.departureDelayMinutes == 0 { Note(text: T("edit.noLive")) } else { shift.padding(.top, 12) }
         }
     }
+
+    /// Eine der festen Verspätungen, falls genau sie eingetragen ist.
+    static func preset(_ f: Flight) -> Int? { f.estimatedDeparture == nil ? nil : DelayChoice.presets.first { $0 == f.departureDelayMinutes } }
+
+    private var showsTime: Bool { picksTime || flight.estimatedDeparture != nil && Self.preset(flight) == nil }
 
     /// „1 h später. Ankunft geschätzt 09:15. …“: nur was sich wirklich verschiebt.
     private var shift: some View {
@@ -300,7 +326,7 @@ struct FlightEditView: View {
     private var mine: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: T("edit.mine"))
-            Button { draft = FlightDraft(flight: flight) } label: { OpenRow(text: T("edit.route"), muted: true) }
+            Button { draft = FlightDraft(flight: flight) } label: { OpenRow(text: T("edit.route")) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("editRoute")
             FieldRow(label: T("detail.seat"), text: $flight.seat, id: "editSeat")
@@ -329,25 +355,29 @@ struct FlightEditView: View {
     private var afterwards: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: T("edit.after"))
-            MenuRow(text: T("edit.what"), muted: true, selection: $flight.disruptionRaw,
+            MenuRow(text: T("edit.what"), selection: $flight.disruptionRaw,
                     options: Eu261.Disruption.allCases.map { .init($0.rawValue, T($0.titleKey)) }).id(Start.what)
-            SwitchRow(text: T("edit.arrived"), isOn: Binding(get: { knowsArrival }, set: { setKnowsArrival($0) })) {
-                if knowsArrival {
-                    MomentField(label: T("edit.arrived"), date: Binding(get: { arrived }, set: { arrived = $0; touched = true }),
+            SwitchRow(text: T("edit.arrived"), isOn: Binding(get: { arrival.isKnown }, set: { arrival.setKnown($0, for: flight) })) {
+                if arrival.isKnown {
+                    MomentField(label: T("edit.arrived"), date: Binding(get: { arrival.at }, set: { arrival.at = $0; arrival.isTouched = true }),
                                 zone: flight.destinationAirport?.timeZone, earliest: flight.earliestArrival.addingTimeInterval(60))
                 }
             }
             .id(Start.arrival)
-            if knowsArrival, let key = Self.arrivalProblem(arrived, earliest: flight.earliestArrival, now: now) {
+            if arrival.wasDropped {
+                Text(T("edit.arrivalDropped")).schrift(.t15b).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
+            }
+            if arrival.isKnown, let key = ArrivalEntry.problem(arrival.at, earliest: flight.earliestArrival, now: now) {
                 Text(T(key)).schrift(.t13).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
-            if flight.disruption == .cancellation {
-                MenuRow(text: T("rights.reroutedQuestion"), muted: true, selection: $flight.rerouted,
+            if [.cancellation, .deniedBoarding].contains(flight.disruption) {
+                MenuRow(text: T("rights.reroutedQuestion"), selection: $flight.rerouted,
                         options: [.init(nil, T("answer.open")), .init(false, T("answer.no")), .init(true, T("answer.yes"))])
-                NoticeRow(flight: flight, muted: true)
             }
-            MenuRow(text: T("edit.cause"), muted: true, selection: $flight.causeRaw, options: Eu261.Cause.allCases.map { .init($0.rawValue, T($0.titleKey), short: T($0.shortKey)) })
+            if flight.disruption == .cancellation { NoticeRow(flight: flight) }
+            MenuRow(text: T("edit.cause"), selection: $flight.causeRaw, options: Eu261.Cause.allCases.map { .init($0.rawValue, T($0.titleKey), short: T($0.shortKey)) })
             Line()
             Note(text: T("edit.rightsFooter"))
         }
@@ -404,9 +434,8 @@ struct FlightEditView: View {
         guard base == nil else { return }
         base = flight.dayBase(now: .now)
         opened = flight.estimatedDeparture
-        knowsArrival = start == .arrival || flight.actualArrival != nil
-        arrived = flight.arrival
-        if start == .delay, flight.estimatedDeparture == nil { setDeparture(flight.scheduledDeparture) }
+        arrival.isKnown = start == .arrival || flight.actualArrival != nil
+        arrival.at = flight.arrival
     }
 
     /// Neuer Abflug beim Öffnen, für die Rückmeldung beim Schließen.
@@ -414,39 +443,101 @@ struct FlightEditView: View {
 
     private func setDeparture(_ date: Date?) {
         flight.setNewDeparture(date, from: base)
-        moved()
-    }
-
-    /// Der Abflug hat sich geändert: Eine Ankunft, die noch niemand genannt hat, rückt im Feld mit; eine eingetragene bleibt, wie sie gespeichert ist.
-    private func moved() {
-        if let saved = flight.actualArrival { if !touched { arrived = saved } } else if !touched { arrived = flight.arrival }
-    }
-
-    /// Einschalten schlägt nur vor: Der Wert zählt erst, wenn die Zeit geändert wird oder mit „Fertig“. Ausschalten gilt sofort.
-    private func setKnowsArrival(_ on: Bool) {
-        knowsArrival = on
-        touched = false
-        if on { arrived = flight.arrival } else { flight.setArrival(nil) }
+        // Eine Ankunft, die noch niemand genannt hat, rückt im Feld mit; eine eingetragene bleibt, wie sie gespeichert ist.
+        if !arrival.isTouched { arrival.at = flight.arrival }
     }
 
     /// Beim Schließen, egal ob mit „Fertig“ oder mit einem Wisch.
     private func close() {
         guard !deleted else { return }
-        // Schalter an, aber keine andere Zeit gewählt: Das ist kein neuer Abflug.
+        // „Uhrzeit“ gewählt, aber keine andere Zeit: Das ist kein neuer Abflug.
         if flight.estimatedDeparture == flight.scheduledDeparture { flight.setNewDeparture(nil, from: base) }
-        keepArrival()
+        arrival.keep(in: flight, now: now)
         Plan.relink(after: flight, in: flights)
         if flight.estimatedDeparture != opened { Haptics.tap() }
     }
 
-    private func keepArrival() {
-        let fits = Self.arrivalProblem(arrived, earliest: flight.earliestArrival, now: now) == nil
-        if touched { flight.setArrival(knowsArrival && fits ? arrived : nil) }
+}
+
+/// Die Ankunft im Blatt „Ändern“, bis sie gespeichert ist.
+struct ArrivalEntry {
+    var at = Date()
+    /// Schalter „Angekommen“.
+    var isKnown = false
+    /// Der Nutzer hat hier etwas geändert. Ein bloßer Vorschlag wird nur mit „Fertig“ gespeichert.
+    var isTouched = false
+    /// Eine eingetragene Ankunft passte nach einer Berichtigung nicht mehr zum Plan und muss neu eingetragen werden.
+    private(set) var wasDropped = false
+
+    /// Einschalten schlägt nur vor: Der Wert zählt erst, wenn die Zeit geändert wird oder mit „Fertig“. Ausschalten gilt sofort.
+    mutating func setKnown(_ on: Bool, for flight: Flight) {
+        isKnown = on
+        isTouched = false
+        wasDropped = false
+        if on { at = flight.arrival } else { flight.setArrival(nil) }
+    }
+
+    /// Übernimmt, was im Feld steht, wenn es stimmen kann.
+    func keep(in flight: Flight, now: Date) {
+        guard isTouched else { return }
+        flight.setArrival(isKnown && Self.problem(at, earliest: flight.earliestArrival, now: now) == nil ? at : nil)
+    }
+
+    /// „Strecke und Zeiten“ geändert: zuerst sichern, was hier schon steht, damit es denselben Weg geht wie eine gespeicherte Ankunft. Danach
+    /// zeigt das Feld, was der Flug jetzt sagt.
+    mutating func replan(_ flight: Flight, with draft: FlightDraft, now: Date) {
+        keep(in: flight, now: now)
+        let had = flight.actualArrival != nil
+        draft.apply(to: flight)
+        if had {
+            isKnown = flight.actualArrival != nil
+            wasDropped = !isKnown
+        }
+        isTouched = false
+        at = flight.arrival
     }
 
     /// Warum eine Ankunft nicht übernommen wird: vor dem Abflug, oder sie ist noch gar nicht vorbei.
-    static func arrivalProblem(_ arrived: Date, earliest: Date, now: Date) -> String? {
-        arrived <= earliest ? "edit.arrivalTooEarly" : arrived > now.addingTimeInterval(60) ? "edit.arrivalFuture" : nil
+    static func problem(_ at: Date, earliest: Date, now: Date) -> String? {
+        at <= earliest ? "edit.arrivalTooEarly" : at > now.addingTimeInterval(60) ? "edit.arrivalFuture" : nil
+    }
+}
+
+/// Verspätung in vier Feldern: drei feste Zeiten und „Uhrzeit“. Ein zweiter Tipp nimmt sie zurück. Bei größter Schrift untereinander.
+struct DelayChoice: View {
+    static let presets = [15, 30, 60]
+    let chosen: Int?
+    let picksTime: Bool
+    let onPreset: (Int?) -> Void
+    let onTime: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            ForEach(Self.presets, id: \.self) { minutes in
+                field("+" + minutes.hoursMinutes, on: chosen == minutes, id: "delay.\(minutes)") { onPreset(chosen == minutes ? nil : minutes) }
+            }
+            field(T("edit.delay.clock"), on: picksTime, id: "delay.time", action: onTime)
+        }
+    }
+
+    private func field(_ text: String, on: Bool, id: String, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Text(text).schrift(typeSize.isAccessibilitySize ? .t17b : .t15b).foregroundStyle(Palette.accent).lineLimit(1).fixedSize()
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(on ? Palette.tint : Color.clear, in: shape)
+                .overlay(shape.strokeBorder(on ? Palette.accent : Palette.hair, lineWidth: on ? 1.5 : 1))
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -486,11 +577,10 @@ struct MomentPart: View {
     var zone: TimeZone?
     var earliest = Date.distantPast
     let what: DatePickerComponents
-    var color = Palette.accent
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Text(text).schrift(.t17).foregroundStyle(color)
+        Text(text).schrift(.t17).foregroundStyle(Palette.accent)
             .lineLimit(1).fixedSize()
             // 44 hoch zum Antippen, ohne die Zeile zu dehnen.
             .frame(minWidth: 44, minHeight: 44, alignment: .trailing)

@@ -184,18 +184,22 @@ struct FlightDraft: Identifiable, Equatable {
         return days == 0 ? date : there.date(byAdding: .day, value: days, to: date) ?? date
     }
 
-    /// Die eingetragene Ankunft nach der Berichtigung, um den Reisetag mitgerückt. `nil`: Sie gehörte zu einem falschen Plan, und die App fragt neu.
-    /// Das ist so, wenn sie vor dem Abflug oder über drei Stunden vor der geplanten läge, wenn sich die geplante Flugzeit um zwölf Stunden ändert,
-    /// oder wenn erst eine Berichtigung um mindestens drei Stunden aus einer kleinen Verspätung eine große macht.
-    /// Nach einer Annullierung ist es die Ankunft mit dem Ersatzflug; der darf früher geflogen sein.
+    /// Die eingetragene Ankunft nach der Berichtigung. Rückt der Reisetag, war entweder sie schon richtig und bleibt, oder sie hatte denselben
+    /// falschen Tag und rückt mit: Es gilt, was zum neuen Plan passt (über drei Stunden davor bis unter zwölf danach). `nil`: Sie passt so oder so
+    /// nicht mehr, und die App fragt neu; ebenso, wenn sie vor dem Abflug läge, wenn sich die geplante Flugzeit um zwölf Stunden ändert, oder wenn
+    /// erst eine Berichtigung um mindestens drei Stunden aus einer kleinen Verspätung eine große macht. Nach einer Annullierung ist es die Ankunft
+    /// mit dem Ersatzflug, die zu keinem Plan passen muss: Rückt dann der Tag, fragt die App immer neu.
     static func arrival(_ arrived: Date, by days: Int, old: Flight, new: Flight) -> Date? {
-        let at = moved(arrived, by: days, at: new.destinationAirport?.timeZone), hour: TimeInterval = 3600
-        if old.isCancelled { return at > new.scheduledDeparture.addingTimeInterval(-24 * hour) ? at : nil }
-        let before = arrived.timeIntervalSince(old.scheduledArrival), late = at.timeIntervalSince(new.scheduledArrival)
+        let hour: TimeInterval = 3600
+        if old.isCancelled { return days == 0 && arrived > new.scheduledDeparture.addingTimeInterval(-24 * hour) ? arrived : nil }
+        func late(_ at: Date) -> TimeInterval { at.timeIntervalSince(new.scheduledArrival) }
+        let choices = days == 0 ? [arrived] : [arrived, moved(arrived, by: days, at: new.destinationAirport?.timeZone)].filter { late($0) < 12 * hour }
+        guard let at = choices.first(where: { $0 > new.scheduledDeparture && late($0) >= -3 * hour }) else { return nil }
+        let before = arrived.timeIntervalSince(old.scheduledArrival)
         let plan = new.scheduledArrival.timeIntervalSince(old.scheduledArrival) - Double(days) * 24 * hour
         let duration = new.scheduledArrival.timeIntervalSince(new.scheduledDeparture) - old.scheduledArrival.timeIntervalSince(old.scheduledDeparture)
-        guard at > new.scheduledDeparture, late >= -3 * hour, abs(duration) < 12 * hour else { return nil }
-        return before < 3 * hour && late >= 3 * hour && abs(plan) >= 3 * hour ? nil : at
+        guard abs(duration) < 12 * hour else { return nil }
+        return before < 3 * hour && late(at) >= 3 * hour && abs(plan) >= 3 * hour ? nil : at
     }
 
     /// Ein neuer Abflug bleibt stehen, solange er noch zum geplanten passt: unter einem Tag später, und vorverlegt nur, wenn er es vorher schon war.
@@ -211,7 +215,7 @@ struct FlightDraft: Identifiable, Equatable {
         if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
         // Andere Nummer oder Strecke, anderer Flug: Wer ihn durchführt, ist wieder offen.
         if [new.number, new.origin, new.destination] != [flight.number, flight.origin, flight.destination] { flight.carrier = nil }
-        // Anderer Reisetag: Die eingetragene Ankunft und der neue Abflug ziehen um ebenso viele Tage mit, sonst wären es 24 Stunden Verspätung.
+        // Anderer Reisetag: Der neue Abflug zieht um ebenso viele Tage mit, die Ankunft nur, wenn auch ihr Tag falsch war (siehe `arrival`).
         // Eine nur berichtigte Uhrzeit verschiebt sie nicht: Wann jemand ankam, ändert sich dadurch nicht.
         let days = Self.days(from: flight, to: new)
         flight.actualArrival = flight.actualArrival.flatMap { Self.arrival($0, by: days, old: flight, new: new) }

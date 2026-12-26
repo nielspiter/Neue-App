@@ -92,7 +92,7 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   drei Stunden und Beträge sollen bleiben. Der Gesetzestext wurde nicht gelesen, Fristen und Ausnahmen sind ungeprüft. Die App rechnet nach heute geltendem Recht.
   Vor dem Stichtag: Text lesen, Rechner prüfen, Stichtag am Flugdatum festmachen.
 - **Offen, Fristen je Land:** Belegt ist nur Deutschland. Für andere Länder nennt die App keine Zahl, nur „je nach Land auch deutlich kürzer“.
-- Verspätung trägt der Nutzer als „Neuer Abflug“ ein; die erwartete Ankunft rückt mit, die geplanten Zeiten bleiben für die Rechte stehen.
+- Verspätung trägt der Nutzer unter „Ändern“ ein („+15 min“, „+30 min“, „+1 h“ oder „Uhrzeit“); die erwartete Ankunft rückt mit, die geplanten Zeiten bleiben für die Rechte stehen.
 - Satz „ab 3 Stunden gibt es Geld“, Bahn und Sprachausgabe lesen eine Regel (`Eu261.delayRule`): außerhalb der Verordnung und bei außergewöhnlichen Umständen steht nichts davon da.
 
 ## Nachtrag 24.12.2026 (Runde 8)
@@ -104,7 +104,7 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Darum sagt die App nur „zählt wie eine Annullierung“ und nennt keinen Betrag. **Offen:** Volltext lesen, Kürzung nach Art. 7 Abs. 2 rechtlich klären, dann über einen Betrag entscheiden.
 - Eine geschätzte Ankunft ist keine Antwort: In der Liste steht „Ankunft eintragen“, zur Summe zählt nur, was eingetragen ist.
 - Ein nach Plan passender Umstieg bleibt immer stehen: „15 min zu kurz“, und wenn der Anschluss vor der Ankunft geht, „nicht mehr zu schaffen“.
-- „Neuer Abflug“ nimmt Losfahren und Boarding mit; was beim Eintragen schon vorbei ist, bleibt stehen.
+- Ein neuer Abflug nimmt Losfahren und Boarding mit; was beim Eintragen schon vorbei ist, bleibt stehen.
 - Rot (`Palette.danger`) nur für fehlende Umsteigezeit und Löschen, immer mit Wort.
 
 ## Nachtrag 24.12.2026 (Runde 9, Oberfläche nach Entwurf H2)
@@ -114,7 +114,10 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
   Die Regel stammt aus einem Suchauszug der Tabelle der Behörde CAA, das Dokument selbst war gesperrt. **Offen:** nachlesen.
 - **Eine Buchung:** Kam der erste Flug zu spät für den Anschluss, sagt sein Fall, dass bei einer Buchung die Ankunft am letzten Ziel zählt. Ob es eine Buchung war, weiß die App nicht und sagt das.
 - **Fälle (Runde 11):** Jeder Flug steht in genau einem Fall, gebildet nur in `Sources/Faelle.swift` (`Trips`; die Regeln stehen dort oben). Hin- und Rückflug sind
-  zwei Reisen, auch in einer Buchung; ist nicht klar, wo der Aufenthalt lag, fragt die App. Geprüft wird das mit `Tests/FallTabelle.swift` (über 500 Reisen).
+  zwei Reisen, auch in einer Buchung; ist nicht klar, wo der Aufenthalt lag, fragt die App. Geprüft wird das mit `Tests/FallTabelle.swift` (über 1.100 Reisen).
+- **Grundregel (Runde 12):** Einen Betrag oder „kein Anspruch“ nennt die App nur in den sicher abgedeckten Fällen; die Liste steht oben in `Sources/Faelle.swift`, die Schranke ist
+  `Claim.checked`. Fehlt eine Angabe, fragt sie genau diese. Alles andere heißt „Hier kann ein Anspruch bestehen. Bitte prüfen lassen.“, ohne Betrag, Summe und Schreiben. Neue Regeln dort nur
+  mit Nachweis durch Zufallsreisen gegen eine unabhängige Rechtsrechnung.
 - **Antwortdatum** (`replyBy`, freiwillig): nur, wenn das Schreiben kopiert und danach markiert wurde; 14 Tage wie im Text. Ältere Einträge zeigen keines.
 - **Name und IBAN** im Schreiben stehen nur im geöffneten Blatt (`ClaimLetter`), nie in SwiftData, UserDefaults, Protokoll oder Mitteilung. Zwischenablage nur auf diesem iPhone, 10 Minuten.
 - **Bahn maßstäblich** ab dem ersten Halt; Verspätung als Winkel, annulliert als Kreuze. Keine Platzhalter-Uhrzeit mehr: „Eintragen“, bis eine getippt ist.

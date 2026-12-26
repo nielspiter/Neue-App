@@ -67,15 +67,13 @@ enum StartPage {
 struct HeadLine: Equatable {
     enum Tone: Equatable { case plain, strong, caution, bad }
 
-    /// „Heute“, nur vor der Verspätung; fällt weg, wenn es eng wird.
+    /// „Heute“, nur vor der Verspätung; fällt weg, wenn es eng wird. Bei größter Schrift steht beides in einer Zeile: „Heute, 4 h verspätet“.
     var day = ""
     var text: String
     /// Datum, bei größter Schrift ohne: Dort steht es nur zum Vorlesen.
     var date = ""
     var flag = ""
     var tone = Tone.plain
-    /// Tag und Ort, wenn `text` schon die Verspätung nennt: bei größter Schrift eine eigene Zeile darüber.
-    var place = ""
 
     var spoken: String { [day, text, date, flag].filter { !$0.isEmpty }.joined(separator: ", ") }
 
@@ -97,7 +95,7 @@ struct HeadLine: Equatable {
         let title = f.departure.departureTitle(from: now, city: city, in: zone)
         if let state = connection(f, link) {
             return HeadLine(day: days <= 0 ? T("flights.today") : days == 1 ? T("flights.tomorrow") : "", text: T("flights.delayed", late.hoursMinutes),
-                            flag: T(state.key), tone: state.tone, place: title)
+                            flag: T(state.key), tone: state.tone)
         }
         if abs(late) >= 15 { return HeadLine(text: title, flag: T(late > 0 ? "flights.delayed" : "flights.earlier", abs(late).hoursMinutes), tone: .strong) }
         // „Laut Plan gelandet“ nur, solange niemand die echte Ankunft eingetragen hat.

@@ -53,18 +53,27 @@ extension Plan {
     }
 
     /// Neuer Flug statt des verpassten. Fliegt er gleich weiter bis zu einem späteren Ziel derselben Reise, sind auch die Flüge dazwischen verpasst.
-    static func replace(_ missed: Flight, with new: Flight, in flights: [Flight]) {
-        missed.replacedBy = new.uuid
+    /// `link`: von der App erkannt oder mit einer Antwort gesetzt, sonst vom Nutzer selbst eingetragen.
+    static func replace(_ missed: Flight, with new: Flight, in flights: [Flight], by link: Flight.Link? = nil) {
+        func set(_ f: Flight) {
+            f.replacedBy = new.uuid
+            f.link = link
+            f.flew = nil
+        }
+        set(missed)
         guard new.destination != missed.destination else { return }
         let legs = trip(with: missed, in: flights.filter { $0.uuid != new.uuid })
         guard let from = legs.firstIndex(where: { $0.uuid == missed.uuid }),
               let to = legs.lastIndex(where: { $0.destination == new.destination }), to > from else { return }
-        for leg in legs[from...to] { leg.replacedBy = new.uuid }
+        legs[from...to].forEach(set)
     }
 
     /// Ein Flug wird gelöscht: Was er ersetzt hat, gilt wieder als offen.
     static func forget(_ f: Flight, in flights: [Flight]) {
-        for other in flights where other.replacedBy == f.uuid { other.replacedBy = nil }
+        for other in flights where other.replacedBy == f.uuid {
+            other.replacedBy = nil
+            other.link = nil
+        }
     }
 
     /// Ein von Hand eingetragener Flug auf der Strecke eines verlorenen Anschlusses, nach der Ankunft des ersten Flugs: Er ist der neue Anschluss.
@@ -78,14 +87,22 @@ extension Plan {
         }
     }
 
-    /// Nach einer Änderung an `f`: Steht für einen Anschluss, der jetzt weg ist, schon ein neuer Flug da, gehören beide zusammen.
+    /// Nach einer Änderung an `f`: Steht für einen Anschluss, der jetzt weg ist, schon ein neuer Flug da, gehören beide zusammen. Passt der Umstieg
+    /// wieder, löst sich, was die App selbst verknüpft hat.
     static func relink(after f: Flight, in flights: [Flight]) {
         guard !f.isSample else { return }
+        let linked = Dictionary(grouping: flights.filter { $0.link == .app && $0.replacedBy != nil }, by: \.replacedBy)
+        for (id, old) in linked {
+            guard let new = flights.first(where: { $0.uuid == id }) else { continue }
+            old.forEach { $0.replacedBy = nil }
+            let still = lostFlight(replacedBy: new, in: flights).map { b in old.contains { $0.uuid == b.uuid } } ?? false
+            for b in old { if still { b.replacedBy = new.uuid } else { b.link = nil } }
+        }
         for b in flights where !b.isSample && !b.isMissed && !b.isCancelled && belongs(f, before: b) {
             let others = flights.filter { n in
                 !n.isSample && !n.isCancelled && !n.isMissed && !flights.contains { $0.replacedBy == n.uuid } && lostFlight(replacedBy: n, in: flights)?.uuid == b.uuid
             }
-            if let new = others.min(by: { $0.scheduledDeparture < $1.scheduledDeparture }) { replace(b, with: new, in: flights) }
+            if let new = others.min(by: { $0.scheduledDeparture < $1.scheduledDeparture }) { replace(b, with: new, in: flights, by: .app) }
         }
     }
 
@@ -93,7 +110,7 @@ extension Plan {
 
     /// Der Zubringer, der erst nach dem Abflug von `b` ankommt. `nil`, sobald ein anderer Flug rechtzeitig dort ist.
     static func lost(_ b: Flight, in flights: [Flight]) -> Flight? {
-        guard !b.isCancelled else { return nil }
+        guard !b.isCancelled, b.flew != true else { return nil }
         let feeders = flights.filter { $0.isSample == b.isSample && !$0.isCancelled && !$0.isMissed && belongs($0, before: b) }
         guard feeders.allSatisfy({ connection(from: $0, to: b)?.buffer == .gone }) else { return nil }
         return feeders.min { $0.arrival < $1.arrival }
@@ -101,7 +118,7 @@ extension Plan {
 
     /// Der Zubringer, mit dem der Umstieg zu `b` nach den eingetragenen Zeiten zu kurz ist: Ob es reichte, weiß nur, wer dabei war.
     static func tooShort(_ b: Flight, in flights: [Flight]) -> Flight? {
-        guard !b.isCancelled, !b.isMissed else { return nil }
+        guard !b.isCancelled, !b.isMissed, b.flew != true else { return nil }
         let feeders = flights.filter { $0.isSample == b.isSample && !$0.isCancelled && !$0.isMissed && belongs($0, before: b) }
         guard feeders.allSatisfy({ connection(from: $0, to: b)?.buffer.isAlarm == true }) else { return nil }
         return feeders.filter { connection(from: $0, to: b)?.buffer == .short }.max { $0.arrival < $1.arrival }

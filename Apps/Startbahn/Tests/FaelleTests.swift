@@ -2,8 +2,8 @@ import XCTest
 import SwiftData
 @testable import Startbahn
 
-/// Runde 11: Alle Fälle für „Rechte“ entstehen an einer Stelle (`Trips`). Die Tabelle prüft sie gegen einen eigenen Nachbau in Python und gegen
-/// das, was für die wirkliche Reise zusteht; darunter stehen die Abläufe aus dem Prüfbericht (R1 bis R8).
+/// Alle Fälle für „Rechte“ entstehen an einer Stelle (`Trips`). Die Tabelle prüft sie gegen einen eigenen Nachbau in Python und gegen das, was
+/// für die wirkliche Reise zusteht; darunter stehen die Abläufe aus dem Prüfbericht der Runde 11 (R1 bis R8).
 @MainActor
 final class FaelleTests: XCTestCase {
     private func wien(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
@@ -56,6 +56,8 @@ final class FaelleTests: XCTestCase {
         case .needsReroute: return "needsReroute"
         case .needsNotice: return "needsNotice"
         case .needsBooking: return "booking"
+        case .needsFlew: return "flew"
+        case .advise: return "advise"
         case .needsStay: return "stay"
         case .unclear: return "unclear"
         case .ukRules: return "uk"
@@ -70,37 +72,45 @@ final class FaelleTests: XCTestCase {
     }
 
     /// Beantwortet die offene Frage eines Falls wahrheitsgemäß. `false`: Sie ist nicht offen, oder der Nutzer weiß es nicht.
-    private func antworte(_ c: Claim, _ wahr: [String: [Substring]]) -> Bool {
+    private func antworte(_ c: Claim, _ wahr: [String: [Substring]], _ all: [Flight]) -> Bool {
         func value(_ f: Flight, _ i: Int) -> Substring? { wahr[f.number].flatMap { $0[i].isEmpty ? nil : $0[i] } }
         switch c.rights.verdict {
         case .needsStay:
             guard let f = c.stayAt, let v = value(f, 2) else { return false }
             f.stayed = v == "1"
         case .needsBooking:
-            guard let v = value(c.legs[1], 1) else { return false }
-            Claim.answer(v == "1", for: c.legs)
+            // Alle gleich: die eine Antwort für alle. Sonst „Nur ein Teil“ und je Umstieg.
+            let offen = c.askLeg.map { [$0] } ?? Array(c.legs.dropFirst()), antworten = offen.compactMap { value($0, 1) }
+            guard antworten.count == offen.count, let v = antworten.first else { return false }
+            if c.askLeg == nil, Set(antworten).count == 1 { Claim.answer(v == "1", for: c.legs) } else { offen[0].bookedTogether = v == "1" }
+        case .needsFlew:
+            guard let f = c.flewLeg, let v = value(f, 7) else { return false }
+            Claim.answerFlew(v == "1", for: f, in: all)
         case .needsNotice:
             guard let v = value(c.subject, 3) else { return false }
             c.subject.cancellationNoticeDays = Int(v)
         case .needsReroute:
-            guard c.subject.rerouted == nil, let v = value(c.subject, 4) else { return false }
-            c.subject.rerouted = v == "1"
+            if c.subject.rerouted == nil, let v = value(c.subject, 4) { c.subject.rerouted = v == "1" } else { return ankunft(c, wahr) }
         case .needsAirline:
             guard let v = value(c.carrierLeg, 5) else { return false }
             c.carrierLeg.carrier = v == "EU" ? .otherEU : .otherOutside
-        case .needsArrival:
-            guard let v = value(c.arriving, 6), let minutes = Double(v) else { return false }
-            c.arriving.setArrival(wien(1, 0, 0).addingTimeInterval(minutes * 60))
+        case .needsArrival: return ankunft(c, wahr)
         default: return false
         }
         return true
     }
 
-    /// Über 500 Reisen: jeder Flug in genau einem Fall, nie mehr als zusteht, nie verneint, was möglich ist, am Ende genau der richtige Betrag,
-    /// und nach dem Fordern bei keiner anderen Antwort ein zweites Mal.
+    private func ankunft(_ c: Claim, _ wahr: [String: [Substring]]) -> Bool {
+        guard c.arriving.actualArrival == nil, let v = wahr[c.arriving.number]?[6], let minutes = Double(v) else { return false }
+        c.arriving.setArrival(wien(1, 0, 0).addingTimeInterval(minutes * 60))
+        return true
+    }
+
+    /// Über 1.100 Reisen, auch mit gemischter Buchung: jeder Flug in genau einem Fall, bei keinem Schritt mehr, als zusteht, nie verneint, was
+    /// möglich ist, am Ende genau der richtige Betrag oder „prüfen lassen“, und nach dem Fordern bei keiner anderen Antwort ein zweites Mal.
     func testManyTripsNeverTooMuchAndNeverDenied() {
         let zeilen = FallTabelle.reisen.split(separator: "\n")
-        XCTAssertGreaterThan(zeilen.count, 500)
+        XCTAssertGreaterThan(zeilen.count, 1100)
         for zeile in zeilen {
             let t = Self.fields(zeile, "|"), name = String(t[0])
             var all = fluege(t[1])
@@ -113,27 +123,30 @@ final class FaelleTests: XCTestCase {
             func offen(_ claims: [Claim]) -> Int { claims.filter { RightsView.counts($0) }.reduce(0) { $0 + $1.rights.amount } }
             XCTAssertEqual(bild(Trips(all).claims), String(t[5]), name + ", am Anfang")
             var claims: [Claim] = []
-            for schritt in 0..<20 {
+            for schritt in 0..<40 {
                 claims = Trips(all).claims
                 XCTAssertEqual(claims.flatMap { $0.flights.map(\.number) }.sorted(), all.map(\.number).sorted(), "\(name): jeder Flug einmal")
                 XCTAssertLessThanOrEqual(offen(claims), soll, "\(name), Schritt \(schritt): zu viel")
-                if soll > 0, offen(claims) == 0 { XCTAssertTrue(claims.contains { $0.rights.verdict.isOpenQuestion || $0.awaitsArrival }, "\(name), Schritt \(schritt): verneint") }
+                if soll > 0 { XCTAssertFalse(claims.allSatisfy { $0.rights.verdict == .none }, "\(name), Schritt \(schritt): verneint") }
                 // Solange gefragt wird, steht nirgends „kein Anspruch“ und kein Betrag.
                 for c in claims where c.booking == .open {
                     let seite = RightsCase.make(c, now: wien(28, 12, 0))
-                    XCTAssertTrue(seite.question == .booking || seite.question == .stay, name)
+                    var erlaubt: [RightsCase.Question] = [.booking, .stay]
+                    if let f = c.askLeg { erlaubt.append(.bookingLeg(f.uuid)) }
+                    XCTAssertTrue(erlaubt.contains { $0 == seite.question }, name)
                     XCTAssertEqual(seite.amount, 0, name)
                     XCTAssertNotEqual(seite.title, T("rights.head.none"), name)
                 }
                 all.reverse()
-                guard claims.contains(where: { antworte($0, wahr) }) else { break }
+                guard claims.contains(where: { antworte($0, wahr, all) }) else { break }
             }
-            XCTAssertEqual(offen(claims), soll, "\(name), am Ende")
+            let sicher = !claims.contains { [.advise, .unclear].contains($0.rights.verdict) }
+            if sicher { XCTAssertEqual(offen(claims), soll, "\(name), am Ende") }
             XCTAssertEqual(bild(claims), String(t[6]), name + ", am Ende")
             if !t[4].isEmpty { XCTAssertTrue(claims.contains { wort($0.rights.verdict) == t[4] }, "\(name): \(t[4])") }
             // Welchen Flug man öffnet, ändert nichts.
             for f in all { XCTAssertTrue(Claim.of(f, in: all).flights.contains { $0.uuid == f.uuid }, name) }
-            guard soll > 0 else { continue }
+            guard soll > 0, sicher else { continue }
             claims.filter { RightsView.counts($0) }.forEach { $0.markClaimed(letterCopied: true) }
             for antwort in [true, false, nil] as [Bool?] {
                 all.forEach { $0.bookedTogether = antwort }
@@ -226,8 +239,9 @@ final class FaelleTests: XCTestCase {
         a.markClaimed(letterCopied: true, now: wien(26, 9, 0))
         let am = wien(26, 9, 0).dayMonth(), teil = T("rights.head.claimedPart", "OS\u{00A0}111", am.unbroken)
         XCTAssertEqual(fall(a, all).question, .booking)
-        XCTAssertEqual(fall(a, all).title, teil, "nicht nur die Frage")
-        XCTAssertFalse(fall(a, all).reply.isEmpty, "das Antwortdatum bleibt")
+        XCTAssertEqual(fall(a, all).title, T("rights.bookingQuestion"), "sonst passen die Antworten nicht zum Titel")
+        XCTAssertTrue(fall(a, all).reply.hasPrefix(teil + " · "), "Vermerk und Antwortdatum bleiben")
+        XCTAssertTrue(fall(a, all).replyLeads)
         XCTAssertEqual(summe(all), 0)
         Claim.answer(true, for: all)
         let c = fall(b, all)
@@ -236,6 +250,13 @@ final class FaelleTests: XCTestCase {
         XCTAssertEqual(summe(all), 0)
         Claim.answer(false, for: all)
         XCTAssertEqual(fall(a, all).title, T("rights.head.claimed", am))
+        // S2: LH 400 war nach den Zeiten weg. Geld nur, wenn man wirklich darin saß.
+        XCTAssertEqual(fall(b, all).question, .flew(b.uuid))
+        XCTAssertEqual(summe(all), 0)
+        Claim.answerFlew(false, for: b, in: all)
+        XCTAssertEqual([fall(b, all).title, fall(b, all).note], [T("rights.head.none"), T("rights.missedAlone")])
+        XCTAssertEqual(summe(all), 0)
+        Claim.answerFlew(true, for: b, in: all)
         XCTAssertEqual(summe(all), 600, "nur LH 400, getrennt gebucht")
     }
 
@@ -383,6 +404,14 @@ final class FaelleTests: XCTestCase {
         XCTAssertEqual(b.replacedBy, neu.uuid)
         XCTAssertFalse(neu.isMissed)
         XCTAssertNil(Plan.lost(neu, in: all))
+        // S6: Die Verspätung war vertippt. Was die App verknüpft hat, löst sie wieder; was der Nutzer eintrug, bleibt.
+        a.setNewDeparture(nil)
+        Plan.relink(after: a, in: all)
+        XCTAssertFalse(b.isMissed)
+        XCTAssertNil(b.link)
+        Plan.replace(b, with: neu, in: all)
+        Plan.relink(after: a, in: all)
+        XCTAssertTrue(b.isMissed)
     }
 
     // MARK: R8

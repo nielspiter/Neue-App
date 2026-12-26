@@ -268,8 +268,7 @@
 "rights.under3" = "unter 3 h";
 "rights.check.onTime" = "Ankunft pünktlich";
 "rights.reducedDelay" = "halbiert von %@ (unter 4 Stunden)";
-"edit.newDeparture" = "Neuer Abflug";
-"manual.delayHint" = "Bei Verspätung hier nichts ändern, sondern „Neuer Abflug“ nutzen.";
+"manual.delayHint" = "Bei Verspätung hier nichts ändern, sondern „Verspätung“ nutzen.";
 "conn.gone" = "%@ fliegt, bevor Sie landen";
 "conn.short" = "%@ zu wenig";
 "conn.shortFor" = "für Richtwert %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Für %1$@ am %2$@ gefordert";
 "rights.claimedPart" = "Für die ganze Reise gibt es den Betrag nur einmal. Schon Gefordertes zählt mit.";
 "conn.missedAsk" = "Anschluss verpasst?";
+
+/* Runde 12 */
+"rights.head.advise" = "Hier kann ein Anspruch bestehen";
+"rights.adviseText" = "Bitte prüfen lassen, zum Beispiel bei einer Beratungsstelle. Avinota nennt keinen Betrag, weil der Fall nicht eindeutig ist.";
+"rights.adviseTag" = "prüfen lassen";
+"rights.adviseOpen" = "Hier kann ein Anspruch bestehen. Bitte prüfen lassen.";
+"rights.flewQuestion" = "Sind Sie mit %@ geflogen?";
+"rights.flewText" = "Nach den Zeiten ist das nicht sicher. Davon hängt ab, wofür Geld zustehen kann.";
+"rights.flew" = "Mit %@ geflogen";
+"rights.flewAsk" = "Mitflug angeben";
+"rights.booking.some" = "Nur ein Teil";
+"rights.bookingLegQuestion" = "%1$@ und %2$@ in einer Buchung?";
+"rights.bookingLegText" = "In einer Buchung zählt die Ankunft am letzten Ziel, sonst jeder Flug für sich.";
+"rights.bookingLeg" = "Eine Buchung: %@";
+"rights.second" = "Der Ersatzflug war selbst mindestens 3 Stunden zu spät. Eine zweite Zahlung kann möglich sein, bitte beraten lassen.";
+"rights.tripFlights" = "Flüge dieser Reise";
+"edit.arrivalDropped" = "Die Ankunft passte nicht mehr zum Plan. Bitte neu eintragen.";
+"edit.delay" = "Verspätung";
+"edit.delay.clock" = "Uhrzeit";
+"flights.airline" = "Durchführende Airline";
+"flights.airline.why" = "Nötig, um Ihre Rechte zu prüfen";
+"conn.stepsShort" = "Nächste Schritte";

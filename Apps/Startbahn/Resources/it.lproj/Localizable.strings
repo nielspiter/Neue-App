@@ -268,8 +268,7 @@
 "rights.under3" = "meno di 3 h";
 "rights.check.onTime" = "Arrivo puntuale";
 "rights.reducedDelay" = "dimezzato da %@ (meno di 4 ore)";
-"edit.newDeparture" = "Nuova partenza";
-"manual.delayHint" = "In caso di ritardo non cambi nulla qui: usi «Nuova partenza».";
+"manual.delayHint" = "In caso di ritardo non cambi nulla qui: usi «Ritardo».";
 "conn.gone" = "%@ parte prima del suo arrivo";
 "conn.short" = "Mancano %@";
 "conn.shortFor" = "al riferimento di %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Richiesto per %1$@ il %2$@";
 "rights.claimedPart" = "Per tutto il viaggio l’importo spetta una sola volta. Quanto già richiesto ne fa parte.";
 "conn.missedAsk" = "Coincidenza persa?";
+
+/* Runde 12 */
+"rights.head.advise" = "Qui può esserci un diritto";
+"rights.adviseText" = "Faccia verificare il caso, ad esempio da un servizio di consulenza. Avinota non indica un importo perché il caso non è chiaro.";
+"rights.adviseTag" = "da verificare";
+"rights.adviseOpen" = "Qui può esserci un diritto. Faccia verificare il caso.";
+"rights.flewQuestion" = "Ha volato con %@?";
+"rights.flewText" = "Gli orari non lo chiariscono. Da questo dipende per quale volo può spettare denaro.";
+"rights.flew" = "Volo %@ preso";
+"rights.flewAsk" = "Indicare il volo preso";
+"rights.booking.some" = "Solo una parte";
+"rights.bookingLegQuestion" = "%1$@ e %2$@ in una prenotazione?";
+"rights.bookingLegText" = "In una prenotazione conta l’arrivo alla destinazione finale, altrimenti ogni volo da solo.";
+"rights.bookingLeg" = "Una prenotazione: %@";
+"rights.second" = "Anche il volo sostitutivo aveva almeno 3 ore di ritardo. Un secondo pagamento è possibile, chieda consiglio.";
+"rights.tripFlights" = "Voli di questo viaggio";
+"edit.arrivalDropped" = "L’arrivo non corrispondeva più all’orario previsto. Lo inserisca di nuovo.";
+"edit.delay" = "Ritardo";
+"edit.delay.clock" = "Ora";
+"flights.airline" = "Compagnia operativa";
+"flights.airline.why" = "Serve per verificare i suoi diritti";
+"conn.stepsShort" = "Prossimi passi";

@@ -233,9 +233,12 @@ final class ReiseTests: XCTestCase {
         XCTAssertEqual(fall(b, [a, b], wien(25, 12, 0)).question, .rerouted)
         a.rerouted = false
         XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .depends(amount: 600))
-        // Lange vorher annulliert gibt es dafür nichts; LH 400 zählt dann für sich weiter (R3), seine Ankunft fehlt noch.
+        // Lange vorher annulliert gibt es dafür nichts; LH 400 zählt dann für sich weiter (R3). Womit man nach Frankfurt kam, steht nirgends:
+        // erst fragen, ob man darin saß, dann nach der Ankunft.
         a.cancellationNoticeDays = 20
         XCTAssertEqual(Claim.of(a, in: [a, b]).rights.verdict, .none)
+        XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .needsFlew)
+        Claim.answerFlew(true, for: b, in: [a, b])
         XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .needsArrival)
     }
 
@@ -290,7 +293,7 @@ final class ReiseTests: XCTestCase {
         let c = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(url: datei))
         let all = try c.mainContext.fetch(FetchDescriptor<Flight>())
         XCTAssertEqual(all.count, 2)
-        XCTAssertTrue(all.allSatisfy { !$0.isMissed && $0.bookedTogether == nil })
+        XCTAssertTrue(all.allSatisfy { !$0.isMissed && $0.bookedTogether == nil && $0.flew == nil && $0.link == nil && $0.claimedAlone == nil })
         XCTAssertEqual(Claim.of(all[0], in: all).booking, .open)
         Claim.answer(true, for: Claim.of(all[0], in: all).legs)
         try c.mainContext.save()
@@ -327,6 +330,7 @@ final class ReiseTests: XCTestCase {
         f.setNewDeparture(f.scheduledDeparture.addingTimeInterval(240 * 60))
         let vorher = wien(24, 20, 0), nachher = wien(25, 12, 0)
         XCTAssertEqual(FlightRightsRow.entry(f, flights: [f], now: vorher)?.text, T("rights.carrierAsk"))
+        XCTAssertEqual(FlightRightsRow.entry(f, flights: [f], now: vorher)?.picksAirline, true, "die Zeile sagt „Wählen“")
         XCTAssertEqual(fall(f, [f], vorher).question, .carrier)
         XCTAssertNil(fall(f, [f], vorher).action)
         XCTAssertEqual(RightsView.openKey(Claim(f), now: vorher), "rights.afterLanding")
@@ -335,9 +339,9 @@ final class ReiseTests: XCTestCase {
         f.carrier = .ticket
         XCTAssertEqual(fall(f, [f], vorher).title, T("rights.head.before"))
         XCTAssertEqual(fall(f, [f], vorher).amount, 0)
-        XCTAssertEqual(FlightEditView.arrivalProblem(f.arrival, earliest: f.earliestArrival, now: vorher), "edit.arrivalFuture")
-        XCTAssertNil(FlightEditView.arrivalProblem(f.arrival, earliest: f.earliestArrival, now: nachher))
-        XCTAssertEqual(FlightEditView.arrivalProblem(f.departure, earliest: f.earliestArrival, now: nachher), "edit.arrivalTooEarly")
+        XCTAssertEqual(ArrivalEntry.problem(f.arrival, earliest: f.earliestArrival, now: vorher), "edit.arrivalFuture")
+        XCTAssertNil(ArrivalEntry.problem(f.arrival, earliest: f.earliestArrival, now: nachher))
+        XCTAssertEqual(ArrivalEntry.problem(f.departure, earliest: f.earliestArrival, now: nachher), "edit.arrivalTooEarly")
     }
 
     /// Q6: Annulliert ohne Angabe des Vorlaufs ist eine Frage, kein „0 Tage vorher“ mit Betrag.
