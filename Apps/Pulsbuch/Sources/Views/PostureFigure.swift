@@ -29,9 +29,9 @@ struct PostureGuide: View {
         /// Unterkante der Manschette.
         static let cuff = CGPoint(x: 398, y: 356)
         /// Der Unterarm auf dem Tisch.
-        static let arm = CGPoint(x: 556, y: 374)
+        static let arm = CGPoint(x: 556, y: 392)
         /// Spitze des vorderen Schuhs am Boden.
-        static let foot = CGPoint(x: 574, y: 962)
+        static let foot = CGPoint(x: 555, y: 962)
         /// So weit reicht die Linie der Füße, kurz vor das Tischbein.
         static let table = CGPoint(x: 768, y: 962)
     }
@@ -61,7 +61,7 @@ struct PostureGuide: View {
                   from: CGPoint(x: cuff.x, y: 3), to: cuff),
             Label(id: "arm", text: T("posture.arm"), frame: CGRect(x: arm.x + 7, y: 58, width: size.width - arm.x - 7, height: 55), alignment: .topLeading,
                   from: CGPoint(x: arm.x, y: 61), to: arm),
-            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 5, y: foot.y - 42, width: table - foot.x - 5, height: 38), alignment: .bottomLeading,
+            Label(id: "feet", text: T("posture.feet"), frame: CGRect(x: foot.x + 13, y: foot.y - 42, width: table - foot.x - 13, height: 38), alignment: .bottomLeading,
                   from: CGPoint(x: table, y: foot.y), to: foot)
         ]
     }

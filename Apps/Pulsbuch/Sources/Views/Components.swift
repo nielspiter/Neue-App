@@ -118,7 +118,7 @@ struct MeasuringGuideView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(1...6, id: \.self) { number in
                             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                                Text(verbatim: "\(number)").font(Praxis.text(20, .semibold, max: 34)).foregroundStyle(Praxis.ink)
+                                Text(verbatim: "\(number)").font(Praxis.text(20, .semibold, max: 34).monospacedDigit()).foregroundStyle(Praxis.ink)
                                     .accessibilityHidden(true)
                                 Text(T("guide.\(number)")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                                     .fixedSize(horizontal: false, vertical: true)
