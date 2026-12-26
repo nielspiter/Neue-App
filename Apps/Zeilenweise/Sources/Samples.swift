@@ -15,6 +15,9 @@ enum Samples {
         "humboldt": [2: [0.245]]
     ]
 
+    /// Teil der Streifenhöhe, den das Wörterbuch zeigt. Unter „Conclusum“ ragt sonst eine Schleife der nächsten Zeile ins Bild.
+    static let wordHeights: [String: [Int: CGFloat]] = ["greifswald": [1: 0.86]]
+
     /// Ausschnitt für die Mappe (Anteil des Bilds): Anrede, Kopf oder Überschrift, die jeden Brief wiedererkennen lässt.
     static let covers: [String: CGRect] = [
         "wilhelm": CGRect(x: 0.03, y: 0.03, width: 0.56, height: 0.167),

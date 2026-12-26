@@ -11,14 +11,12 @@ struct PaperBand: View {
     var ink: InkLine? = nil
     /// Abgeblendete Teile, als Anteil von Breite und Höhe des Fotos.
     var dims: [CGRect] = []
-    /// Unter 1 steht das Foto kleiner links im Streifen, das Papier läuft rechts weiter: ruhige Zeilen beim Lesen.
-    var scale: CGFloat = 1
     var width: CGFloat = StyleMetrics.screenWidth
 
     static let inset: CGFloat = 10
     private static let fade: CGFloat = 14
 
-    private var photoWidth: CGFloat { max(1, (width - 2 * Self.inset) * scale) }
+    private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
 
     var body: some View {
@@ -162,6 +160,8 @@ struct SourceClip: View {
     var maxHeight: CGFloat = 72
     /// Größte Breite für einzelne Wörter, die dafür höher werden dürfen; `nil` = Breite des Inhalts.
     var maxWidth: CGFloat? = nil
+    /// So viel der Höhe ist zu sehen, von oben gemessen.
+    var shownHeight: CGFloat = 1
     @State private var cut: LineCut?
     @State private var ink: InkLine?
     @State private var isReady = false
@@ -177,7 +177,7 @@ struct SourceClip: View {
                 Image(uiImage: cut.image).resizable()
                     .frame(width: cut.image.size.width * scale, height: cut.image.size.height * scale)
                     .offset(x: -part.lowerBound * scale)
-                    .frame(width: (part.upperBound - part.lowerBound) * scale, height: cut.image.size.height * scale, alignment: .topLeading)
+                    .frame(width: (part.upperBound - part.lowerBound) * scale, height: cut.image.size.height * scale * shownHeight, alignment: .topLeading)
                     .clipped()
                     .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
             } else {

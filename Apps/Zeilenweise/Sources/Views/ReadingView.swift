@@ -765,12 +765,12 @@ struct ReadingRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: isActive ? 10 : 5) {
-            if hasPhoto { PaperBand(cut: cut, aspect: aspect, ink: ink, scale: isActive ? 1 : 0.74).opacity(isActive ? 1 : 0.8) }
+            if hasPhoto { PaperBand(cut: cut, aspect: aspect, ink: ink).opacity(isActive ? 1 : 0.9) }
             VStack(alignment: .leading, spacing: 2) {
                 if isActive {
                     MarkedLineText(text: text, marks: marks, font: Typo.medium(26, .title1), onWord: onWord)
                 } else {
-                    FittedLine(text: text, marks: marks, color: Ink.muted, onWord: onWord)
+                    FittedLine(text: text, marks: marks, onWord: onWord)
                 }
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
