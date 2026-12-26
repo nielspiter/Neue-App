@@ -178,9 +178,9 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: LawnCheck.self)
-        try? context.delete(model: CareMark.self)
-        try? context.delete(model: DiaryEntry.self)
+        try? context.deleteEach(LawnCheck.self)
+        try? context.deleteEach(CareMark.self)
+        try? context.deleteEach(DiaryEntry.self)
         PackValue.reset()
         SpotArea.reset()
         UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
