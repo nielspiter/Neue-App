@@ -5,6 +5,7 @@ import PhotoCore
 
 /// Vergleich: das neueste Foto gegen das erste oder das vorige, dazu Kurve, Bilanz der Aufhellung und ein Bild zum Teilen.
 struct ComparePage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var isAgainstFirst = true
     @State private var isSlider = false
@@ -62,6 +63,10 @@ struct ComparePage: View {
             }
         }
         .padding(.horizontal, -Smile.margin)
+        ShadeFields(before: before.shadeSide, after: after.shadeSide)
+            .padding(.horizontal, -Smile.margin)
+            // Stößt an die Fotos an; unter dem Regler stehen erst die Daten.
+            .padding(.top, isSlider || typeSize.isAccessibilitySize ? 0 : -20)
         Picker(T("history.view"), selection: $isSlider) {
             Text(T("history.view.side")).tag(false)
             Text(T("history.view.slider")).tag(true)

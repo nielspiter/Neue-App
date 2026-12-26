@@ -71,6 +71,8 @@ struct ShadeResultView: View {
                 if isLarge { actions.padding(.horizontal, Smile.margin) }
             }
         } content: {
+            // Größte Schrift: Der Knopf steht direkt unter den Fotos, die Farbfelder folgen.
+            if isLarge { fields.padding(.top, 20) }
             // So viel Abstand, dass im ersten Bild kein Rest der nächsten Überschrift über dem Knopf steht.
             VStack(alignment: .leading, spacing: 28) {
                 answer
@@ -119,13 +121,22 @@ struct ShadeResultView: View {
             if let before { CheckStrip(check: before, height: isLarge ? 112 : 176) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
-                    Text(T("result.today")).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
-                        .padding(.horizontal, Smile.margin)
+                    StripDate(T("result.today")).padding(.horizontal, Smile.margin)
                 }
                 SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 112 : 176), label: isLarge ? nil : T("result.today"))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("result.photo.a11y"))
+            if !isLarge { fields }
+        }
+    }
+
+    /// Die Zahnfarbe von damals und heute nebeneinander, nur wenn das neue Foto zählt.
+    @ViewBuilder
+    private var fields: some View {
+        if !isMisleading, let first {
+            ShadeFields(before: first.shadeSide,
+                        after: ShadeFields.Side(label: T("shade.field.today"), stage: analysis.stage, range: range))
         }
     }
 
@@ -138,13 +149,17 @@ struct ShadeResultView: View {
             Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
             if let last { Text(T("poor.lastGood", Day.long(last.date))).font(.subheadline).foregroundStyle(Smile.mute) }
         } else {
-            ShadeLadder(range: range, label: T("ladder.today"), earlier: first.map { $0.lowStage...max($0.lowStage, $0.highStage) },
-                        earlierLabel: first.map { Day.short($0.date) })
+            // Mit früherem Foto zeigen die Farbfelder den Unterschied; die ganze Leiste steht unter „Mehr zu diesem Foto“.
+            if first == nil { ladder }
             Text(verdict).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// Der eine Satz unter der Leiste. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
+    private var ladder: some View {
+        ShadeLadder(range: range, label: T("ladder.today"), earlier: first?.shadeRange, earlierLabel: first.map { Day.short($0.date) })
+    }
+
+    /// Der eine Satz unter Farbfeldern oder Leiste. Alles Weitere (letztes Foto, Licht, Sicherheit) steht unter „Mehr zu diesem Foto“.
     private var verdict: String {
         guard let first else { return SmileStory.conditions(conditions, light: light) }
         return trend(against: first).verdict
@@ -188,6 +203,7 @@ struct ShadeResultView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 12) {
             if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) } else {
+                if first != nil { ladder }
                 if let sinceLast { Fact(title: sinceLast.title, detail: sinceLast.detail) }
                 Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
             }

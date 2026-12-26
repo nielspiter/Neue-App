@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das erste und das neueste vergleichbare Foto untereinander, darüber der Unterschied in Worten.
+/// Heute: der Titel nennt die nächste Aufgabe, die leise Zeile den Unterschied; darunter das erste und das neueste
+/// vergleichbare Foto.
 struct TodayView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     let onScan: () -> Void
@@ -31,7 +32,16 @@ private struct ComparisonToday: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     private var story: SmileStory {
-        SmileStory.overall(comparable) ?? SmileStory(title: T("today.nonePoor.title"), detail: T("today.nonePoor.body"))
+        guard let overall = SmileStory.overall(comparable) else {
+            return SmileStory(title: T("today.nonePoor.title"), detail: T("today.nonePoor.body"))
+        }
+        return SmileStory(title: taskTitle, detail: comparable.count == 1 ? overall.detail : "\(overall.title) \(overall.detail)")
+    }
+
+    private var taskTitle: String {
+        guard !isPhotoDue, let nextPhoto else { return T("today.photo.dueTitle") }
+        // Größte Schrift: das kurze Datum, damit beide Fotos im ersten Bild bleiben.
+        return T("today.photo.nextTitle", isLarge ? Day.short(nextPhoto) : Day.full(nextPhoto))
     }
 
     /// Erstes und neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.
@@ -57,6 +67,9 @@ private struct ComparisonToday: View {
                     // Größte Schrift: Titel, beide Fotos (mit Datum) und der Knopf stehen im ersten Bild.
                     if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 16) }
                     VStack(alignment: .leading, spacing: 14) {
+                        if isLarge, shown.count == 2 {
+                            Text(story.detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+                        }
                         if let newest = checks.first, !newest.countsInTrend {
                             Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
                                 .font(.subheadline).foregroundStyle(Smile.lamp)
@@ -83,38 +96,15 @@ private struct ComparisonToday: View {
         return SheetStrip(label: day, height: 150, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
     }
 
+    /// Wann das nächste Foto dran ist, steht im Titel.
     private var photoButton: some View {
-        VStack(spacing: 10) {
-            if !isLarge { due }
-            Button {
-                Haptics.tap()
-                onScan()
-            } label: {
-                CameraLabel(buttonText)
-            }
-            .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
-            // Größte Schrift: „Heute“ steht schon im Knopf; nur ein späterer Termin braucht noch eine Zeile.
-            if isLarge, !isPhotoDue { due }
+        Button {
+            Haptics.tap()
+            onScan()
+        } label: {
+            CameraLabel(T(isLarge ? "history.take" : "today.take"))
         }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var buttonText: String {
-        guard isLarge else { return T("today.take") }
-        return T(isPhotoDue ? "today.take.now" : "history.take")
-    }
-
-    private var due: some View {
-        Text(dueText)
-            .font(isPhotoDue ? .body.weight(.semibold) : .subheadline)
-            .foregroundStyle(isPhotoDue ? Smile.ink : Smile.mute)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var dueText: String {
-        guard !isPhotoDue, let nextPhoto else { return T("today.photo.due") }
-        return T("today.photo.next", Day.full(nextPhoto))
+        .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
     }
 
     private var dentistLine: some View {

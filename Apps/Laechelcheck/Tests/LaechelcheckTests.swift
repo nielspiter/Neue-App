@@ -232,6 +232,16 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(DiaryPhotos.column(of: week.date, now: now), 0)
         XCTAssertEqual(DiaryPhotos.column(of: lamp.date, now: now), 4)
         XCTAssertEqual(DiaryPhotos.column(of: now, now: now), 6)
+        // Ein Foto vor genau sieben Tagen bekommt seinen eigenen, achten Tag.
+        let days = DiaryPhotos.dayCount(since: week.date, now: now)
+        XCTAssertEqual(days, 8)
+        let shown = StainLoad.week([], days: days, now: now).map { $0.day }
+        for photo in [week, lamp, today] {
+            let column = DiaryPhotos.column(of: photo.date, dayCount: days, now: now)
+            XCTAssertTrue(Calendar.current.isDate(shown[column], inSameDayAs: photo.date))
+        }
+        XCTAssertEqual(DiaryPhotos.dayCount(since: lamp.date, now: now), 7)
+        XCTAssertEqual(DiaryPhotos.dayCount(since: nil, now: now), 7)
     }
 
     /// Die Ziel-Seite speichert dieselben Antworten, die der Fragebogen kennt.
@@ -261,6 +271,10 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(mouth.width * frame.width, strip.width * StripCrop.mouthShare, accuracy: 0.5)
         XCTAssertEqual(frame.minX + mouth.midX * frame.width, strip.width * StripCrop.mouthX, accuracy: 0.5)
         XCTAssertEqual(frame.minY + mouth.midY * frame.height, strip.height / 2, accuracy: 0.5)
+        let outline = StripCrop.mouthFrame(image: image, mouth: mouth, strip: strip)
+        XCTAssertEqual(outline.width, strip.width * StripCrop.mouthShare, accuracy: 0.5)
+        XCTAssertEqual(outline.midX, strip.width * StripCrop.mouthX, accuracy: 0.5)
+        XCTAssertEqual(outline.midY, strip.height / 2, accuracy: 0.5)
         let edges = [nil, mouth, CGRect(x: 0, y: 0, width: 0.3, height: 0.1), CGRect(x: 0.7, y: 0.9, width: 0.3, height: 0.1)]
         for mouth in edges {
             let frame = StripCrop.frame(image: image, mouth: mouth, strip: strip)

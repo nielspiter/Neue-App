@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Färbe-Tagebuch: die letzten sieben Tage als Punkte in der Farbe des Getränks, darunter die beiden Fotos, zwischen denen
+/// Färbe-Tagebuch: die Tage seit dem letzten Foto (mindestens sieben) als Punkte in der Farbe des Getränks, darunter die beiden Fotos, zwischen denen
 /// sie liegen, dann mit einem Tipp eintragen.
 struct DiaryView: View {
     @Environment(\.modelContext) private var context
@@ -16,9 +16,9 @@ struct DiaryView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     TitleBlock(title: title, detail: detail)
                     VStack(alignment: .leading, spacing: 8) {
-                        DotWeek(days: StainLoad.week(diary), since: previous?.date)
+                        DotWeek(days: StainLoad.week(diary, days: dayCount), since: previous?.date)
                         if previous != nil || today != nil || isPhotoDue {
-                            PhotoLine(previous: previous, today: today, isDue: isPhotoDue)
+                            PhotoLine(previous: previous, today: today, isDue: isPhotoDue, dayCount: dayCount)
                         }
                     }
                     VStack(alignment: .leading, spacing: 0) {
@@ -43,6 +43,7 @@ struct DiaryView: View {
 
     private var previous: SmileCheck? { DiaryPhotos.previous(checks) }
     private var today: SmileCheck? { DiaryPhotos.today(checks) }
+    private var dayCount: Int { DiaryPhotos.dayCount(since: previous?.date) }
     private var isPhotoDue: Bool {
         guard today == nil, let next = PhotoRhythm.nextPhoto(after: TrendSet.comparable(checks).first?.date) else { return false }
         return next <= .now
@@ -143,7 +144,7 @@ struct DiaryView: View {
     }
 }
 
-/// Sieben Spalten, je Eintrag ein Punkt, von unten gestapelt. Passen sie nicht, werden sie kleiner.
+/// Sieben oder acht Spalten (siehe `DiaryPhotos.dayCount`), je Eintrag ein Punkt, von unten gestapelt. Passen sie nicht, werden sie kleiner.
 struct DotWeek: View {
     let days: [(day: Date, kinds: [StainKind])]
     /// Datum des letzten Fotos: Was davor lag, gehört zum vorigen Vergleich und tritt zurück.
@@ -174,7 +175,7 @@ struct DotWeek: View {
         HStack(alignment: .bottom, spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { _, item in column(item.day, item.kinds) }
         }
-        // Sieben Spalten haben feste Breite; die Summen stehen groß im Titel.
+        // Die Spalten haben feste Breite; die Summen stehen groß im Titel.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
@@ -211,14 +212,15 @@ struct PhotoLine: View {
     let previous: SmileCheck?
     let today: SmileCheck?
     let isDue: Bool
+    let dayCount: Int
 
-    private var start: Int? { previous.map { DiaryPhotos.column(of: $0.date) } }
+    private var start: Int? { previous.map { DiaryPhotos.column(of: $0.date, dayCount: dayCount) } }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            ForEach(0..<7, id: \.self) { index in cell(index).frame(maxWidth: .infinity) }
+            ForEach(0..<dayCount, id: \.self) { index in cell(index).frame(maxWidth: .infinity) }
         }
-        // Wie die Woche darüber: sieben Spalten mit fester Breite.
+        // Wie die Woche darüber: Spalten mit fester Breite.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
@@ -228,9 +230,9 @@ struct PhotoLine: View {
     private func cell(_ index: Int) -> some View {
         if index == start, let previous {
             mark(Day.short(previous.date)) { PhotoThumb(check: previous) }
-        } else if index == 6, let today {
+        } else if index == dayCount - 1, let today {
             mark(T("diary.photo")) { PhotoThumb(check: today) }
-        } else if index == 6, isDue {
+        } else if index == dayCount - 1, isDue {
             mark(T("diary.photo")) { sheet }
         } else if let start, index > start {
             Smile.quiet.frame(height: 1).padding(.top, PhotoThumb.height / 2)

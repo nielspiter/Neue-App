@@ -59,7 +59,6 @@
 "plan.go" = "Los geht’s";
 "today.first.action" = "Erstes Foto machen";
 "today.photo.due" = "Heute ist ein Vergleichsfoto dran";
-"today.photo.next" = "Nächstes Foto: %@";
 "today.brush" = "Heute geputzt";
 "today.streak.none" = "Tippe nach dem Putzen auf morgens oder abends.";
 "today.dentist.overdue" = "Deine Kontrolle ist fällig";
@@ -259,7 +258,6 @@
 "today.nonePoor.title" = "Noch kein Foto zählt";
 "today.nonePoor.body" = "Ans Fenster, Lampen aus, Blatt an die Wange.";
 "today.take" = "Foto mit Blatt machen";
-"today.take.now" = "Heute: Foto machen";
 "story.than" = "als am %@";
 "story.since" = "seit %@";
 "story.shade" = "%@, Stufe %d bis %d";
@@ -389,3 +387,13 @@
 /* Ein Satz unter der Leiste, Aufhellung mit Fotopaar */
 "trend.real.short" = "Mehr, als Licht allein erklärt.";
 "whitening.method" = "Methode";
+"whitening.more" = "Mehr dazu";
+
+/* Heute: Titel mit der nächsten Aufgabe */
+"today.photo.dueTitle" = "Zeit für ein neues Foto";
+"today.photo.nextTitle" = "Nächstes Foto am %@";
+
+/* Farbfelder unter zwei Fotos */
+"shade.field.on" = "Zahnfarbe am %@";
+"shade.field.today" = "Zahnfarbe heute";
+"shade.field.range" = "Spanne %d bis %d";

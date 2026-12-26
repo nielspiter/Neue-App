@@ -42,6 +42,17 @@ enum StripCrop {
         let y = min(max(strip.height * anchorY - center.y * size.height, strip.height - size.height), 0)
         return CGRect(x: x, y: y, width: size.width, height: size.height)
     }
+
+    /// Wo der Mund im Streifen liegt. Wurde im Foto keiner gefunden: die übliche Lage eines Lächelns neben dem Blatt.
+    static func mouthFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
+        guard let mouth, mouth.width > 0.05 else {
+            let width = strip.width * 0.62, height = width * 0.46
+            return CGRect(x: strip.width * mouthX - width / 2, y: strip.height * 0.53 - height / 2, width: width, height: height)
+        }
+        let photo = frame(image: image, mouth: mouth, strip: strip)
+        return CGRect(x: photo.minX + mouth.minX * photo.width, y: photo.minY + mouth.minY * photo.height,
+                      width: mouth.width * photo.width, height: mouth.height * photo.height)
+    }
 }
 
 /// Sucht Mund und Blatt im Foto.
@@ -234,6 +245,82 @@ struct SmileStrip: View {
     private var needsGround: Bool { picture.map { !$0.look.hasPaper } ?? false }
 }
 
+/// Datum über einem Streifen bei Bedienungshilfe-Schriften. Es bleibt kleiner als der Seitentitel (höchstens 50 pt).
+struct StripDate: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.headline).foregroundStyle(Smile.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// Unter zwei Fotos: die geschätzte Zahnfarbe beider Tage als zwei große Felder, die aneinanderstoßen. So sieht man den
+/// Unterschied ohne Lippen, Haut und Schatten dazwischen. Die Farben sind die der Farbleiste.
+struct ShadeFields: View {
+    struct Side {
+        let label: String
+        let stage: Int
+        let range: ClosedRange<Int>
+    }
+
+    let before: Side
+    let after: Side
+
+    var body: some View {
+        HStack(spacing: 0) {
+            field(before)
+            field(after)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Zwei Felder nebeneinander haben feste Breite.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func field(_ side: Side) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(side.label).font(.footnote)
+            Text(T("history.step", side.stage)).font(.title3.weight(.semibold))
+            Text(T("shade.field.range", side.range.lowerBound, side.range.upperBound)).font(.footnote)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .foregroundStyle(Smile.paperInk)
+        .padding(.leading, Smile.margin)
+        .padding(.trailing, 8)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: 96, maxHeight: .infinity, alignment: .leading)
+        .background(Color.shade(side.stage))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension SmileCheck {
+    /// Ältere Einträge können vertauschte Grenzen haben.
+    var shadeRange: ClosedRange<Int> { lowStage...max(lowStage, highStage) }
+
+    var shadeSide: ShadeFields.Side {
+        ShadeFields.Side(label: T("shade.field.on", Day.short(date)), stage: stage, range: shadeRange)
+    }
+}
+
+/// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild.
+struct MouthOutline: Shape {
+    func path(in rect: CGRect) -> Path {
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height) }
+        var path = Path()
+        path.move(to: point(0, 0.14))
+        path.addCurve(to: point(0.5, 0.04), control1: point(0.2, 0.1), control2: point(0.38, -0.05))
+        path.addCurve(to: point(1, 0.14), control1: point(0.62, -0.05), control2: point(0.8, 0.1))
+        path.addCurve(to: point(0.5, 1), control1: point(0.88, 0.62), control2: point(0.7, 1))
+        path.addCurve(to: point(0, 0.14), control1: point(0.3, 1), control2: point(0.12, 0.62))
+        path.closeSubpath()
+        return path
+    }
+}
+
 /// Streifen eines gespeicherten Fotos. Bei Bedienungshilfe-Schriften steht das Datum ganz über dem Foto.
 struct CheckStrip: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -251,8 +338,7 @@ struct CheckStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if typeSize.isAccessibilitySize {
-                Text(title).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
-                    .padding(.horizontal, Smile.margin)
+                StripDate(title).padding(.horizontal, Smile.margin)
             }
             SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height,
                        label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY)
@@ -306,7 +392,7 @@ struct SheetStrip<Content: View>: View {
 
     private var stacked: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+            StripDate(label)
             details
         }
         .padding(.vertical, 16)

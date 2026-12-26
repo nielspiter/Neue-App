@@ -81,9 +81,9 @@ enum StainLoad {
             .prefix(limit).map(\.key)
     }
 
-    /// Die letzten sieben Tage, heute zuletzt, je Tag die Einträge in der Reihenfolge des Eintragens.
-    static func week(_ all: [StainEntry], now: Date = .now, calendar: Calendar = .current) -> [(day: Date, kinds: [StainKind])] {
-        (0..<7).reversed().compactMap { offset in
+    /// Die letzten sieben Tage (oder `days`), heute zuletzt, je Tag die Einträge in der Reihenfolge des Eintragens.
+    static func week(_ all: [StainEntry], days: Int = 7, now: Date = .now, calendar: Calendar = .current) -> [(day: Date, kinds: [StainKind])] {
+        (0..<days).reversed().compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)) else { return nil }
             let kinds = all.filter { calendar.isDate($0.date, inSameDayAs: day) && $0.date <= now }.sorted { $0.date < $1.date }.map(\.kind)
             return (day, kinds)
@@ -122,10 +122,19 @@ enum DiaryPhotos {
         TrendSet.comparable(checks).filter { calendar.isDate($0.date, inSameDayAs: now) }.max { $0.date < $1.date }
     }
 
-    /// Spalte der Wochenansicht (0 bis 6, 6 ist heute). Ein Foto vor genau sieben Tagen steht am linken Rand.
-    static func column(of date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
-        return min(max(6 - days, 0), 6)
+    /// Wie viele Tage die Ansicht zeigt: sieben, bei einem Foto vor genau sieben Tagen acht. So steht jedes Foto unter seinem Tag.
+    static func dayCount(since photo: Date?, now: Date = .now, calendar: Calendar = .current) -> Int {
+        guard let photo else { return 7 }
+        return min(max(age(of: photo, now: now, calendar: calendar) + 1, 7), 8)
+    }
+
+    /// Spalte der Ansicht mit `dayCount` Tagen; die letzte ist heute.
+    static func column(of date: Date, dayCount: Int = 7, now: Date = .now, calendar: Calendar = .current) -> Int {
+        min(max(dayCount - 1 - age(of: date, now: now, calendar: calendar), 0), dayCount - 1)
+    }
+
+    private static func age(of date: Date, now: Date, calendar: Calendar) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
     }
 }
 

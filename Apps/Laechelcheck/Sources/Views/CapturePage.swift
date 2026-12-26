@@ -2,23 +2,24 @@ import PhotosUI
 import SwiftUI
 import PhotoCore
 
-/// Kamera wie beim letzten Mal: oben das letzte gute Foto als Streifen, darunter das laufende Bild mit gleicher Breite.
+/// Kamera wie beim letzten Mal: oben das letzte gute Foto, darunter das laufende Bild, beide gleich groß. Eine feine
+/// Mundkontur zeigt im laufenden Bild, wo der Mund im letzten Foto lag.
 /// Kamera, Auslöser und Prüfung kommen vom Kern (`CapturePageContext`).
 struct CapturePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let context: CapturePageContext
     /// Letztes vergleichbares Foto; `nil` beim ersten Mal.
     let last: SmileCheck?
+    @State private var lastPicture: SmilePicture?
+
+    /// Der Streifen oben zeigt den Mund herangeholt. Damit er im laufenden Bild bei normalem Armabstand ähnlich groß ist, wird
+    /// auch dieses vergrößert gezeigt; aufgenommen wird das ganze Bild. Das Beispielfoto der Bildschirmfotos ist schon nah.
+    private static var previewZoom: CGFloat { UserDefaults.standard.bool(forKey: "shotCameraPreview") ? 1 : 2 }
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            if let last, !typeSize.isAccessibilitySize {
-                CheckStrip(check: last, height: 112)
-                // Nur eine Fuge: Kirschrot gehört dem Auslöser.
-                Smile.page.frame(height: 4).accessibilityHidden(true)
-            }
-            camera
+            if let last, !typeSize.isAccessibilitySize { matching(last) } else { camera }
             if typeSize.isAccessibilitySize { largeControls } else { controls }
         }
         .foregroundStyle(Smile.ink)
@@ -40,20 +41,56 @@ struct CapturePage: View {
         .padding(.vertical, 8)
     }
 
+    /// Vorbild und laufendes Bild teilen sich den Platz genau zur Hälfte.
+    private func matching(_ last: SmileCheck) -> some View {
+        GeometryReader { geo in
+            let gap: CGFloat = 4
+            let size = CGSize(width: geo.size.width, height: max((geo.size.height - gap) / 2, 1))
+            VStack(spacing: gap) {
+                CheckStrip(check: last, height: size.height)
+                live(size)
+            }
+        }
+        .frame(minHeight: 240, maxHeight: .infinity)
+        .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
+    }
+
+    private func live(_ size: CGSize) -> some View {
+        let mouth = StripCrop.mouthFrame(image: lastPicture?.image.size ?? .zero, mouth: lastPicture?.look.mouth, strip: size)
+        return Color.black
+            .overlay {
+                context.preview.frame(width: size.width * Self.previewZoom, height: size.height * Self.previewZoom)
+            }
+            .frame(width: size.width, height: size.height)
+            .clipped()
+            .contentShape(Rectangle())
+            .overlay {
+                ZStack {
+                    // Dunkler Saum, damit die Linie auch auf heller Haut zu sehen ist.
+                    MouthOutline().stroke(Color.black.opacity(0.35), lineWidth: 3.5)
+                    MouthOutline().stroke(Color.white, lineWidth: 1.5)
+                }
+                .frame(width: mouth.width, height: mouth.height)
+                .position(x: mouth.midX, y: mouth.midY)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .overlay(alignment: .leading) {
+                // Das laufende Bild hat noch kein sicheres Blatt: Das Wort bekommt immer einen weißen Grund.
+                Text(T("capture.now")).font(.title3.weight(.semibold)).foregroundStyle(Smile.paperInk)
+                    .padding(8).background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .padding(.leading, 12)
+                    .accessibilityHidden(true)
+            }
+            .accessibilityElement(children: .contain)
+    }
+
+    /// Erstes Foto oder größte Schrift: nur das laufende Bild.
     private var camera: some View {
         Color.black
             .overlay { context.preview }
             .clipped()
-            .overlay(alignment: .leading) {
-                if last != nil, !typeSize.isAccessibilitySize {
-                    // Das laufende Bild hat noch kein sicheres Blatt: Das Wort bekommt immer einen weißen Grund.
-                    Text(T("capture.now")).font(.title3.weight(.semibold)).foregroundStyle(Smile.paperInk)
-                        .padding(8).background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        .padding(.leading, 12)
-                        .accessibilityHidden(true)
-                }
-            }
             .frame(minHeight: 160, maxHeight: .infinity)
             .accessibilityElement(children: .contain)
     }
