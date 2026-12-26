@@ -9856,5 +9856,51 @@
    "quality",
    "size"
   ]
+ },
+ "fang-foto-forelle-3c": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1728,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 192
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3100
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fang-foto-forelle-3d": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1728,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 192
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3100
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
