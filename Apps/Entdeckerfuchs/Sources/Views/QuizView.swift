@@ -69,7 +69,7 @@ struct QuizView: View {
         let find = finds.first { $0.name == item.findName }
         return GeometryReader { proxy in
             // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
-            let room = min(262, max(140, proxy.size.height - 454))
+            let room = min(262, max(140, proxy.size.height - 500))
             VStack(spacing: 0) {
                 BurrowPage(header: { head }, content: {
                     VStack(spacing: 16) {

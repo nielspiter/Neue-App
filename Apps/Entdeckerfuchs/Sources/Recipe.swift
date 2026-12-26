@@ -94,16 +94,13 @@ enum AppRecipe {
         return symbols.map { Badge(id: $0.0, title: T("badge.\($0.0)"), detail: T("badge.\($0.0).d"), systemImage: $0.1) }
     }
 
-    /// Antwort mit Erklärung in einem Text: Die zweite Zeile des Kerns ist hellgrau und auf hellem Grund schwach zu lesen.
-    private static func twoLines(_ title: String, _ detail: String) -> String { title + "\n" + detail }
-
     /// Fragebogen für die Eltern: drei kurze Seiten, jede ändert das Ergebnis. Davor steht `WelcomePage`.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "age", title: T("q.age.title"), subtitle: T("q.age.sub"),
                 kind: .choice(AgeBand.allCases.map {
-                    OnboardingOption($0.rawValue, title: twoLines($0.title, T("q.age.\($0.word).sub")), systemImage: $0.symbol)
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: T("q.age.\($0.word).sub"), systemImage: $0.symbol)
                 })
             ),
             OnboardingQuestion(
@@ -115,8 +112,8 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "read", title: T("q.read.title"), subtitle: T("q.read.sub"),
                 kind: .choice([
-                    OnboardingOption("auto", title: twoLines(T("q.read.auto"), T("q.read.auto.sub")), systemImage: "speaker.wave.2"),
-                    OnboardingOption("button", title: twoLines(T("q.read.button"), T("q.read.button.sub")), systemImage: "hand.tap")
+                    OnboardingOption("auto", title: T("q.read.auto"), subtitle: T("q.read.auto.sub"), systemImage: "speaker.wave.2"),
+                    OnboardingOption("button", title: T("q.read.button"), subtitle: T("q.read.button.sub"), systemImage: "hand.tap")
                 ])
             )
         ]

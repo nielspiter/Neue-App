@@ -142,10 +142,12 @@ struct ReadCapsule: View {
     var onEarth = false
 
     var body: some View {
+        let title = T(reader.isSpeaking ? "read.stop" : "read.start")
         Button { reader.toggle(parts) } label: {
             HStack(spacing: 8) {
                 Image(systemName: reader.isSpeaking ? "stop.fill" : "speaker.wave.2")
-                Text(T(reader.isSpeaking ? "read.stop" : "read.start")).lineLimit(1)
+                // Ein einzelnes Wort wird bei sehr großer Schrift kleiner statt abgeschnitten, mehrere dürfen umbrechen.
+                Text(title).lineLimit(title.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
             }
             .font(.fox(.headline, .heavy))
             .foregroundStyle(Color.foxInk)
