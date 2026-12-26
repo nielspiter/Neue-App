@@ -1,9 +1,8 @@
 import SwiftUI
-import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben groß eine eigene Pflanze (sonst das Beispiel), Titel, das Angebot in einem Satz, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: oben mehrere Beispielpflanzen, die große von Grau zu Grün, Titel, das Angebot in einem Satz, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise mit Zeitraum zuerst; Verlängerung, Wiederherstellen, Bedingungen und Datenschutz
 /// folgen als ganze Zeilen beim Rollen, und über dem festen Knopf steht, was er kostet.
@@ -31,7 +30,6 @@ struct SepalioPaywall: View {
         var id: String { title }
     }
 
-    @Query(sort: \Specimen.createdAt, order: .reverse) private var specimens: [Specimen]
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -79,7 +77,7 @@ struct SepalioPaywall: View {
                         largeContent
                     } else {
                         // Das Foto gibt nach, wenn es eng wird; Preise und Bedingungen nie.
-                        photo(top: proxy.safeAreaInsets.top).frame(minHeight: 170, maxHeight: .infinity)
+                        photos(top: proxy.safeAreaInsets.top).frame(minHeight: 240, maxHeight: .infinity)
                         content
                     }
                 }
@@ -114,25 +112,47 @@ struct SepalioPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Die eigene Pflanze, für die man hier weitermacht, zuerst eine aus dem Garten; noch keine da: das Beispiel, als solches gekennzeichnet.
-    private func photo(top: CGFloat) -> some View {
-        let own = specimens.first { $0.inGarden && $0.photo != nil } ?? specimens.first { $0.photo != nil }
-        let image = own.map { PhotoCache.image($0.currentPhoto) } ?? PhotoCache.demo("demo-scan")
-        return WaterPhoto(image: image, level: nil)
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 6) {
-                    if own == nil { ExamplePill() }
-                    Text(own?.displayName ?? T("q.welcome.l1")).herbFont(28).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.white)
+    /// Mehrere Pflanzen (die Beispiele, als solche gekennzeichnet): eine groß, dasselbe Foto von Grau zu Grün, darunter drei weitere in Farbe.
+    private func photos(top: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            WaterPhoto(image: PhotoCache.demo("garden-0"), level: 0.6, shade: 0.4)
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ExamplePill()
+                        Text(T("q.welcome.l1")).herbFont(28).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 14)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
+                .frame(minHeight: 150, maxHeight: .infinity)
+            HStack(spacing: 2) {
+                ForEach(Self.more, id: \.photo) { item in
+                    WaterPhoto(image: PhotoCache.demo(item.photo), level: nil, shade: 0.8)
+                        .overlay(alignment: .bottomLeading) {
+                            Text(item.name)
+                                .font(HerbFont.scaled(15, weight: .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.bottom, 9)
+                        }
+                }
             }
-            .accessibilityHidden(true)
-            .overlay(alignment: .topTrailing) {
-                CloseCircle(onPhoto: true, action: onClose)
-                    .padding(.trailing, 16)
-                    .padding(.top, top + 8)
-            }
+            .frame(height: 88)
+        }
+        .accessibilityHidden(true)
+        .overlay(alignment: .topTrailing) {
+            CloseCircle(onPhoto: true, action: onClose)
+                .padding(.trailing, 16)
+                .padding(.top, top + 8)
+        }
+    }
+
+    private static var more: [(photo: String, name: String)] {
+        let garden = DemoGarden.names("demo.garden"), herbar = DemoGarden.names("demo.herbar")
+        return [("garden-1", garden.count > 1 ? garden[1] : ""), ("garden-2", garden.count > 2 ? garden[2] : ""),
+                ("herbar-1", herbar.count > 1 ? herbar[1] : "")]
     }
 
     private var content: some View {

@@ -18,4 +18,4 @@ Die Angaben zu Wikimedia Commons stammen aus `Resources/DemoPhotos/QUELLEN.md` (
 | doctor-0.jpg (dieselbe Monstera, ein Blatt gelb und braun) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | eigen | – |
 | doctor-1.jpg (Orchidee), doctor-2.jpg (Calathea) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | eigen | – |
 
-Bearbeitet am 25.12.2026: demo-scan.jpg (Ausschnitt, Farben unverändert), die KI-Bilder (nur beschnitten), garden-2.jpg und herbar-1.jpg nur beschnitten und verkleinert, ohne Metadaten. Zeichen: SF Symbols von Apple; Platzhalterblatt selbst gezeichnet.
+Bearbeitet am 25.12.2026: demo-scan.jpg (Ausschnitt, Farben unverändert), die KI-Bilder (nur beschnitten), garden-2.jpg und herbar-1.jpg nur beschnitten und verkleinert, ohne Metadaten; garden-2.jpg am 26.12.2026 rechts enger beschnitten. Zeichen: SF Symbols von Apple; Platzhalterblatt selbst gezeichnet.

@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "La tierra sigue mojada a 3 cm de profundidad o hay agua en el macetero.";
 "demo.case.fix" = "Dejar secar un poco, luego regar";
 "demo.case.problem" = "Una hoja se pone amarilla y marrón";
+"demo.case.progress" = "Hoja enferma cortada, brote nuevo";
 "demo.case2.c1" = "Raíces podridas por exceso de agua";
 "demo.case2.c1.check" = "Aprieta las raíces: las podridas están blandas y huecas, las sanas firmes.";
 "demo.case2.fix" = "Cortar las raíces blandas y trasplantar";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Otras causas (%d)";
 "doc.more.causes.one" = "Otra causa";
 "doc.new" = "Nuevo caso · 1–4 fotos";
+"doc.progress.ask" = "¿Qué ha cambiado?";
+"doc.progress.before" = "Al principio: %@";
+"doc.progress.body" = "Su frase será el título de este caso.";
+"doc.progress.hint" = "Por ejemplo: brote nuevo";
+"doc.progress.photo" = "Foto nueva del %@";
 "doc.quickfix" = "Lo que ayuda ahora";
 "doc.recheck" = "Revisión · foto el %@";
 "doc.recheck.due" = "Revisión pendiente";

@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "Die Erde ist 3 cm tief noch nass, oder im Übertopf steht Wasser.";
 "demo.case.fix" = "Erst antrocknen lassen, dann gießen";
 "demo.case.problem" = "Ein Blatt wird gelb und braun";
+"demo.case.progress" = "Krankes Blatt ab, neuer Trieb da";
 "demo.case2.c1" = "Wurzelfäule durch Nässe";
 "demo.case2.c1.check" = "Drück die Wurzeln: Faule sind weich und hohl, gesunde fest.";
 "demo.case2.fix" = "Weiche Wurzeln abschneiden, neu topfen";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Weitere Ursachen (%d)";
 "doc.more.causes.one" = "Eine weitere Ursache";
 "doc.new" = "Neuer Fall · 1–4 Fotos";
+"doc.progress.ask" = "Was hat sich verändert?";
+"doc.progress.before" = "Anfangs: %@";
+"doc.progress.body" = "Ihr Satz wird die Überschrift dieses Falls.";
+"doc.progress.hint" = "Zum Beispiel: neuer Trieb";
+"doc.progress.photo" = "Neues Foto vom %@";
 "doc.quickfix" = "Das eine, das jetzt hilft";
 "doc.recheck" = "Nachkontrolle · Foto am %@";
 "doc.recheck.due" = "Nachkontrolle jetzt fällig";

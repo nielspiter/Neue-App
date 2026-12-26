@@ -204,10 +204,17 @@ struct StartView: View {
         let level = Watering.waterLevel(for: plant, now: today)
         return WaterPhoto(image: PhotoCache.image(plant.currentPhoto), level: level, shade: 0.8)
             .overlay(alignment: .bottomLeading) {
-                DropDay(text: Watering.dayText(for: plant, short: true, now: today), hasPlan: level != nil)
-                    .font(HerbFont.scaled(15, weight: .semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.bottom, 9)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(plant.displayName)
+                        .font(HerbFont.scaled(15, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    DropDay(text: Watering.dayText(for: plant, short: true, now: today), hasPlan: level != nil)
+                        .font(HerbFont.scaled(13))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 8)
             }
     }
 

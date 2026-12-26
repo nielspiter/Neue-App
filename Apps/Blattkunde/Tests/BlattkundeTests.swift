@@ -570,6 +570,7 @@ final class BlattkundeTests: XCTestCase {
             let diagnosis = try XCTUnwrap(item.diagnosis)
             XCTAssertFalse(([diagnosis.problem, diagnosis.quickFix, diagnosis.plantName] + diagnosis.causes.map(\.title)).contains { $0.hasPrefix("demo.") })
         }
+        XCTAssertEqual(cases.first?.headline, T("demo.case.progress"))
         // Dieselbe Diagnose im Ergebnis und im gespeicherten Fall.
         let result = try JSONDecoder().decode(Diagnosis.self, from: demoData())
         XCTAssertEqual(result.steps.count, 4)
@@ -726,6 +727,14 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertTrue(item.isRecheckDue(now: day(42)))
         item.closedAt = day(42)
         XCTAssertFalse(item.isRecheckDue(now: day(50)))
+        // Die Überschrift antwortet auf das neueste Foto: mit dem eigenen Satz, sonst mit dem Datum; nie weiter mit dem alten Problem.
+        XCTAssertNotEqual(item.headline, diagnosis.problem)
+        item.describeLatest("  Neuer Trieb ")
+        XCTAssertEqual(item.headline, "Neuer Trieb")
+        XCTAssertEqual(item.followUps.map(\.note), [nil, "Neuer Trieb"])
+        item.describeLatest(" ")
+        XCTAssertNil(item.followUps.last?.note)
+        XCTAssertEqual(DoctorCase(number: 3, diagnosis: diagnosis, photo: nil).headline, diagnosis.problem)
         // Foto aus der ersten Fassung bleibt sichtbar.
         let old = DoctorCase(number: 2, diagnosis: diagnosis, photo: nil)
         old.followUpPhoto = Data([9])

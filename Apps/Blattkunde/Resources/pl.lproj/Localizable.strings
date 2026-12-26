@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "Ziemia na głębokości 3 cm jest nadal mokra albo w osłonce stoi woda.";
 "demo.case.fix" = "Najpierw przesuszyć, potem podlać";
 "demo.case.problem" = "Jeden liść żółknie i brązowieje";
+"demo.case.progress" = "Chory liść usunięty, jest nowy pęd";
 "demo.case2.c1" = "Gnicie korzeni od nadmiaru wody";
 "demo.case2.c1.check" = "Naciśnij korzenie: zgniłe są miękkie i puste, zdrowe twarde.";
 "demo.case2.fix" = "Odciąć miękkie korzenie, przesadzić";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Inne przyczyny (%d)";
 "doc.more.causes.one" = "Jeszcze jedna przyczyna";
 "doc.new" = "Nowy przypadek · 1–4 zdjęcia";
+"doc.progress.ask" = "Co się zmieniło?";
+"doc.progress.before" = "Na początku: %@";
+"doc.progress.body" = "Twoje zdanie będzie nagłówkiem tego przypadku.";
+"doc.progress.hint" = "Na przykład: nowy pęd";
+"doc.progress.photo" = "Nowe zdjęcie: %@";
 "doc.quickfix" = "Co pomoże teraz";
 "doc.recheck" = "Kontrola · zdjęcie %@";
 "doc.recheck.due" = "Czas na kontrolę";

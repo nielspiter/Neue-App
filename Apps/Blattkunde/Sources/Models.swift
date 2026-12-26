@@ -394,6 +394,8 @@ struct CareEvent: Codable, Equatable, Identifiable {
 struct FollowUp: Codable, Equatable {
     var date: Date
     var photo: Data
+    /// Was sich seit dem letzten Foto verändert hat, in den Worten des Nutzers; wird zur Überschrift des Falls.
+    var note: String?
 }
 
 /// Fall des Pflanzen-Doktors mit Nachkontrolle.
@@ -428,9 +430,18 @@ final class DoctorCase {
     }
 
     /// Kontrollfoto ablegen; die nächste Nachkontrolle rückt um denselben Abstand weiter.
-    func addFollowUp(photo: Data, at date: Date = .now, calendar: Calendar = .current) {
-        followUps.append(FollowUp(date: date, photo: photo))
+    func addFollowUp(photo: Data, note: String? = nil, at date: Date = .now, calendar: Calendar = .current) {
+        followUps.append(FollowUp(date: date, photo: photo, note: note))
         recheckAt = calendar.date(byAdding: .day, value: diagnosis?.recheckDays ?? 7, to: date)
+    }
+
+    /// Satz zum neuesten Kontrollfoto; leer = keiner.
+    func describeLatest(_ text: String) {
+        var list = followUps
+        guard !list.isEmpty else { return }
+        let words = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        list[list.count - 1].note = words.isEmpty ? nil : words
+        followUps = list
     }
 
     /// Ist die Nachkontrolle heute oder schon länger fällig?

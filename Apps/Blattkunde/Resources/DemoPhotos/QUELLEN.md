@@ -15,4 +15,4 @@ Sieben Bilder mit KI erzeugt (garden-0, garden-0-spaeter, doctor-0 bis -2, kamer
 | doctor-0.jpg (dieselbe Monstera, ein Blatt gelb und braun) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | eigen | – |
 | doctor-1.jpg (Orchidee), doctor-2.jpg (Calathea) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | eigen | – |
 
-Bearbeitet am 25.12.2026: demo-scan.jpg (Ausschnitt, Farben unverändert), die KI-Bilder (nur beschnitten), garden-2.jpg und herbar-1.jpg nur beschnitten und verkleinert, ohne Metadaten.
+Bearbeitet am 25.12.2026: demo-scan.jpg (Ausschnitt, Farben unverändert), die KI-Bilder (nur beschnitten), garden-2.jpg und herbar-1.jpg nur beschnitten und verkleinert, ohne Metadaten. Am 26.12.2026 garden-2.jpg rechts enger beschnitten (glatter Mauerstreifen).

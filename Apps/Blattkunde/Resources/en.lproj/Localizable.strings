@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "The soil is still wet 3 cm down, or water is standing in the outer pot.";
 "demo.case.fix" = "Let it dry a little, then water";
 "demo.case.problem" = "One leaf is turning yellow and brown";
+"demo.case.progress" = "Sick leaf removed, new shoot growing";
 "demo.case2.c1" = "Root rot from too much water";
 "demo.case2.c1.check" = "Press the roots: rotten ones are soft and hollow, healthy ones firm.";
 "demo.case2.fix" = "Cut off soft roots, repot";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "More causes (%d)";
 "doc.more.causes.one" = "One more cause";
 "doc.new" = "New case · 1–4 photos";
+"doc.progress.ask" = "What has changed?";
+"doc.progress.before" = "At first: %@";
+"doc.progress.body" = "Your words become the headline of this case.";
+"doc.progress.hint" = "For example: new shoot";
+"doc.progress.photo" = "New photo from %@";
 "doc.quickfix" = "The one thing that helps now";
 "doc.recheck" = "Follow-up · photo on %@";
 "doc.recheck.due" = "Follow-up due now";

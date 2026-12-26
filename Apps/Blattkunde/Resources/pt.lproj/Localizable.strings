@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "A terra ainda está molhada a 3 cm de profundidade ou há água no vaso exterior.";
 "demo.case.fix" = "Deixar secar um pouco, depois regar";
 "demo.case.problem" = "Uma folha está a ficar amarela e castanha";
+"demo.case.progress" = "Folha doente cortada, rebento novo";
 "demo.case2.c1" = "Raízes podres por excesso de água";
 "demo.case2.c1.check" = "Aperte as raízes: as podres são moles e ocas, as saudáveis firmes.";
 "demo.case2.fix" = "Cortar as raízes moles e mudar de vaso";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Outras causas (%d)";
 "doc.more.causes.one" = "Outra causa";
 "doc.new" = "Novo caso · 1–4 fotos";
+"doc.progress.ask" = "O que mudou?";
+"doc.progress.before" = "No início: %@";
+"doc.progress.body" = "A sua frase passa a ser o título deste caso.";
+"doc.progress.hint" = "Por exemplo: rebento novo";
+"doc.progress.photo" = "Nova foto de %@";
 "doc.quickfix" = "O que ajuda agora";
 "doc.recheck" = "Revisão · foto em %@";
 "doc.recheck.due" = "Revisão para fazer agora";

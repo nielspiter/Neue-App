@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "De grond is op 3 cm diepte nog nat, of er staat water in de sierpot.";
 "demo.case.fix" = "Eerst laten opdrogen, dan water geven";
 "demo.case.problem" = "Eén blad wordt geel en bruin";
+"demo.case.progress" = "Ziek blad eraf, nieuwe scheut";
 "demo.case2.c1" = "Wortelrot door te veel water";
 "demo.case2.c1.check" = "Druk op de wortels: rotte zijn zacht en hol, gezonde stevig.";
 "demo.case2.fix" = "Zachte wortels afknippen, verpotten";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Andere oorzaken (%d)";
 "doc.more.causes.one" = "Nog één oorzaak";
 "doc.new" = "Nieuw geval · 1–4 foto's";
+"doc.progress.ask" = "Wat is er veranderd?";
+"doc.progress.before" = "In het begin: %@";
+"doc.progress.body" = "Uw zin wordt de kop van dit geval.";
+"doc.progress.hint" = "Bijvoorbeeld: nieuwe scheut";
+"doc.progress.photo" = "Nieuwe foto van %@";
 "doc.quickfix" = "Wat nu helpt";
 "doc.recheck" = "Controle · foto op %@";
 "doc.recheck.due" = "Controle is nu nodig";

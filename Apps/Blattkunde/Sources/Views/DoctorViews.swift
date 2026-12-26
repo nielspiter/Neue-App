@@ -70,7 +70,7 @@ struct DoctorView: View {
     }
 }
 
-/// Der offene Fall auf dem Reiter: großes Foto mit dem Problem (mit Kontrollfoto: erstes und neuestes nebeneinander), darunter das eine, das jetzt hilft, und das nächste Foto.
+/// Der offene Fall auf dem Reiter: großes Foto (mit Kontrollfoto: erstes und neuestes nebeneinander), darunter der Stand, das eine, das jetzt hilft, und das nächste Foto.
 struct CurrentCase: View {
     let doctorCase: DoctorCase
     @Environment(\.herbToday) private var today
@@ -81,7 +81,7 @@ struct CurrentCase: View {
             if let diagnosis = doctorCase.diagnosis {
                 CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
                     .frame(height: typeSize.isAccessibilitySize ? 340 : 380)
-                if !doctorCase.followUps.isEmpty { CaseTitle(diagnosis: diagnosis).padding(.horizontal, 20).padding(.top, 16) }
+                CaseTitle(diagnosis: diagnosis, headline: doctorCase.headline).padding(.horizontal, 20).padding(.top, 16)
                 if !diagnosis.quickFix.isEmpty {
                     QuickFix(text: diagnosis.quickFix).padding(.horizontal, 20).padding(.top, 16)
                 }
@@ -110,6 +110,13 @@ struct QuickFix: View {
 }
 
 extension DoctorCase {
+    /// Überschrift des Falls: anfangs das Problem; mit Kontrollfoto, was sich verändert hat, sonst von wann das neue Foto ist.
+    var headline: String {
+        guard let latest = followUps.last else { return diagnosis?.problem ?? "" }
+        if let note = latest.note, !note.isEmpty { return note }
+        return T("doc.progress.photo", latest.date.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+    }
+
     /// „erledigt“, „Nachkontrolle jetzt fällig“ oder wann das nächste Foto dran ist.
     func statusText(now: Date) -> String {
         guard isOpen else { return T("stamp.closed") }
@@ -118,18 +125,18 @@ extension DoctorCase {
     }
 }
 
-/// Ein Fall als breites Foto: was die Pflanze hat, welche es ist und wann das nächste Foto dran ist.
+/// Ein Fall als breites Foto (das neueste): wie es um sie steht, welche es ist und wann das nächste Foto dran ist.
 struct CaseTile: View {
     let doctorCase: DoctorCase
     @Environment(\.herbToday) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        WaterPhoto(image: PhotoCache.image(doctorCase.photo), level: nil, shade: 0.8)
+        WaterPhoto(image: PhotoCache.image(doctorCase.followUps.last?.photo ?? doctorCase.photo), level: nil, shade: 0.8)
             .frame(minHeight: typeSize.isAccessibilitySize ? 380 : 250)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(doctorCase.diagnosis?.problem ?? "").herbFont(24, cap: 36).lineLimit(3).minimumScaleFactor(0.7)
+                    Text(doctorCase.headline).herbFont(24, cap: 36).lineLimit(3).minimumScaleFactor(0.7)
                     Text(doctorCase.diagnosis?.shownName ?? T("plant.generic")).lineLimit(1)
                     Text(doctorCase.statusText(now: today)).fontWeight(.semibold).lineLimit(2)
                 }
@@ -139,31 +146,6 @@ struct CaseTile: View {
                 .padding(20)
             }
             .accessibilityElement(children: .combine)
-    }
-}
-
-/// Kopf eines Falls: randloses Foto, darauf das Problem und die Pflanze.
-struct CaseHeader: View {
-    let diagnosis: Diagnosis
-    let photo: UIImage?
-    /// Befallene Stelle; `nil` = nicht markieren.
-    var spot: DamageSpot?
-
-    var body: some View {
-        MarkedPhoto(image: photo, spot: spot, shade: 0.7)
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(diagnosis.problem)
-                        .herbFont(32, cap: 40)
-                        .tracking(-0.7)
-                        .lineLimit(4)
-                        .minimumScaleFactor(0.6)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(diagnosis.shownName).font(HerbFont.scaled(17)).lineLimit(2)
-                }
-                .foregroundStyle(.white)
-                .padding(20)
-            }
     }
 }
 
@@ -203,7 +185,7 @@ struct MarkedPhoto: View {
     }
 }
 
-/// Fotos oben im Fall: solange es nur eines gibt, mit dem Problem darauf; danach das erste und das neueste nebeneinander, beide mit Datum.
+/// Fotos oben im Fall: solange es nur eines gibt, ohne Schrift darauf; danach das erste und das neueste nebeneinander, beide mit Datum.
 struct CasePhotos: View {
     let doctorCase: DoctorCase
     let diagnosis: Diagnosis
@@ -211,9 +193,10 @@ struct CasePhotos: View {
     var body: some View {
         if let latest = doctorCase.followUps.last {
             HStack(spacing: 2) {
-                MarkedPhoto(image: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot)
+                // Nur ein schmaler dunkler Streifen für das Datum: Der Schaden bleibt hell.
+                MarkedPhoto(image: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot, shade: 0.3)
                     .overlay(alignment: .bottomLeading) { day(doctorCase.createdAt).padding(.leading, 20) }
-                WaterPhoto(image: PhotoCache.image(latest.photo), level: nil, focus: diagnosis.spot.map { CGPoint(x: $0.x, y: $0.y) })
+                WaterPhoto(image: PhotoCache.image(latest.photo), level: nil, shade: 0.3, focus: diagnosis.spot.map { CGPoint(x: $0.x, y: $0.y) })
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 6) {
                             if DemoGarden.isShown { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1) }
@@ -223,7 +206,7 @@ struct CasePhotos: View {
                     }
             }
         } else {
-            CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot)
+            MarkedPhoto(image: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot, shade: 0)
         }
     }
 
@@ -239,14 +222,23 @@ struct CasePhotos: View {
     }
 }
 
-/// Problem und Pflanze unter dem Fotopaar.
+/// Überschrift und Pflanze unter dem Foto: auf Weiß immer lesbar, egal wie hell das Blatt ist.
 struct CaseTitle: View {
     let diagnosis: Diagnosis
+    let headline: String
+    /// Das Problem vom Anfang, wenn die Überschrift schon vom neuen Foto handelt.
+    var before: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            PageTitle(diagnosis.problem)
+            PageTitle(headline)
             Text(diagnosis.shownName).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute)
+            if let before {
+                Text(T("doc.progress.before", before))
+                    .font(HerbFont.scaled(15))
+                    .foregroundStyle(Herb.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .multilineTextAlignment(.leading)
     }
@@ -256,11 +248,13 @@ struct CaseTitle: View {
 struct CaseSheet: View {
     let diagnosis: Diagnosis
     @Binding var doneSteps: Set<Int>
+    /// Im gespeicherten Fall steht die Sofortmaßnahme schon über dem Knopf.
+    var showsQuickFix = true
     @State private var showsMoreCauses = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if !diagnosis.quickFix.isEmpty {
+            if showsQuickFix, !diagnosis.quickFix.isEmpty {
                 QuickFix(text: diagnosis.quickFix)
             }
             if let first = diagnosis.causes.first {
@@ -368,8 +362,8 @@ struct DiagnosisResultView: View {
     private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: cases.map(\.number)) }
 
     var body: some View {
-        PhotoPage(headerHeight: 380) { top in
-            CaseHeader(diagnosis: diagnosis, photo: image, spot: spot)
+        PhotoPage(headerHeight: 340) { top in
+            MarkedPhoto(image: image, spot: spot, shade: 0)
                 .overlay(alignment: .topLeading) { if isDemo { ExamplePill().padding(.leading, 20).padding(.top, top + 20) } }
                 .overlay(alignment: .topTrailing) { CloseCircle(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, top + 8) }
         } content: {
@@ -380,6 +374,7 @@ struct DiagnosisResultView: View {
                         .foregroundStyle(Herb.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                CaseTitle(diagnosis: diagnosis, headline: diagnosis.problem)
                 CaseSheet(diagnosis: diagnosis, doneSteps: $doneSteps)
                 recheckBlock
                 if isLarge { saveButton }
@@ -489,9 +484,13 @@ struct CaseDetailView: View {
     @Query private var specimens: [Specimen]
     @State private var showsCamera = false
     @State private var confirmDelete = false
+    /// Gerade kam ein Kontrollfoto dazu: Nach dem Schließen der Kamera fragt die Seite, was sich verändert hat.
+    @State private var hasNewPhoto = false
+    @State private var asksChange = false
+    @State private var change = ""
 
     var body: some View {
-        PhotoPage(headerHeight: 380) { _ in
+        PhotoPage(headerHeight: 340) { _ in
             if let diagnosis = doctorCase.diagnosis {
                 CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
             } else {
@@ -500,13 +499,20 @@ struct CaseDetailView: View {
         } content: {
             VStack(alignment: .leading, spacing: 20) {
                 if let diagnosis = doctorCase.diagnosis {
-                    if !doctorCase.followUps.isEmpty { CaseTitle(diagnosis: diagnosis) }
+                    CaseTitle(diagnosis: diagnosis, headline: doctorCase.headline,
+                              before: doctorCase.followUps.isEmpty ? nil : diagnosis.problem)
+                    if !diagnosis.quickFix.isEmpty { QuickFix(text: diagnosis.quickFix) }
+                }
+                // Die eine Handlung steht vor den Ursachen, damit sie ohne Rollen ganz über der Menüleiste liegt.
+                if doctorCase.isOpen { followUpAction }
+                if let diagnosis = doctorCase.diagnosis {
                     CaseSheet(diagnosis: diagnosis,
-                              doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }))
+                              doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }),
+                              showsQuickFix: false)
                 }
                 compare
                 VStack(alignment: .leading, spacing: 10) {
-                    if doctorCase.isOpen { openActions } else { closedActions }
+                    if doctorCase.isOpen { healedButton } else { closedActions }
                 }
                 Text(T("doc.case.number", String(format: "%02d", doctorCase.number),
                        doctorCase.createdAt.formatted(.dateTime.day().month(.wide).year().locale(PlantLanguage.locale))))
@@ -523,16 +529,29 @@ struct CaseDetailView: View {
             .padding(.bottom, 90)
         }
         .toolbarBackground(.hidden, for: .navigationBar)
-        .fullScreenCover(isPresented: $showsCamera) {
+        .fullScreenCover(isPresented: $showsCamera, onDismiss: {
+            guard hasNewPhoto else { return }
+            hasNewPhoto = false
+            change = ""
+            asksChange = true
+        }) {
             PhotoCapture { image in
                 showsCamera = false
                 guard let image, let photo = PhotoStore.jpeg(image) else { return }
                 doctorCase.addFollowUp(photo: photo)
                 try? context.save()
                 reschedule()
+                hasNewPhoto = true
             }
             .ignoresSafeArea()
         }
+        .alert(T("doc.progress.ask"), isPresented: $asksChange) {
+            TextField(T("doc.progress.hint"), text: $change)
+            Button(coreText("common.ok")) {
+                doctorCase.describeLatest(change)
+                try? context.save()
+            }
+        } message: { Text(T("doc.progress.body")) }
     }
 
     /// Alle Fotos des Falls, zwei je Reihe; bei nur einem Kontrollfoto stehen beide schon oben.
@@ -551,7 +570,19 @@ struct CaseDetailView: View {
         }
     }
 
-    @ViewBuilder private var openActions: some View {
+    /// Wann das nächste Foto dran ist und der Knopf dafür.
+    private var followUpAction: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            recheckLine
+            Button { showsCamera = true } label: {
+                Label(T("doc.followup"), systemImage: "camera")
+            }
+            .buttonStyle(BlockButtonStyle())
+            .accessibilityIdentifier("doc.followup")
+        }
+    }
+
+    @ViewBuilder private var recheckLine: some View {
         if let recheck = doctorCase.recheckAt {
             let due = doctorCase.isRecheckDue(now: today)
             Text(due ? T("doc.recheck.due") : T("doc.recheck", recheck.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale))))
@@ -559,11 +590,9 @@ struct CaseDetailView: View {
                 .foregroundStyle(due ? Herb.warn : Herb.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        Button { showsCamera = true } label: {
-            Label(T("doc.followup"), systemImage: "camera")
-        }
-        .buttonStyle(BlockButtonStyle())
-        .accessibilityIdentifier("doc.followup")
+    }
+
+    private var healedButton: some View {
         Button {
             doctorCase.closedAt = .now
             try? context.save()

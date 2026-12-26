@@ -298,6 +298,11 @@ enum DemoGarden {
         }
     }
 
+    /// Namen der Beispielpflanzen in der gewählten Sprache (`demo.garden`, `demo.herbar`).
+    nonisolated static func names(_ key: String) -> [String] {
+        T(key).split(separator: "|").map { $0.split(separator: ";").first.map { String($0) } ?? "" }
+    }
+
     static func seed(context: ModelContext) {
         let calendar = Calendar.current
         func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
@@ -358,12 +363,12 @@ enum DemoGarden {
             return item
         }
         let monstera = addCase(7, plant: entries.first?.first ?? "", key: "demo.case", photo: "doctor-0", createdAt: day(-21), recheckDays: 14,
-                               spot: DamageSpot(x: 0.74, y: 0.66, r: 0.13))
-        if let later = photo("garden-0-spaeter") { monstera.addFollowUp(photo: later, at: day(-7)) }
+                               spot: DamageSpot(x: 0.55, y: 0.775, r: 0.12))
+        if let later = photo("garden-0-spaeter") { monstera.addFollowUp(photo: later, note: T("demo.case.progress"), at: day(-7)) }
         _ = addCase(6, plant: T("demo.case2.plant"), key: "demo.case2", photo: "doctor-1", createdAt: day(-24), recheckDays: 28,
                     spot: DamageSpot(x: 0.4, y: 0.72, r: 0.2))
         addCase(5, plant: T("demo.case3.plant"), key: "demo.case3", photo: "doctor-2", createdAt: day(-34), recheckDays: 14,
-                spot: DamageSpot(x: 0.78, y: 0.58, r: 0.13)).closedAt = day(-2)
+                spot: DamageSpot(x: 0.36, y: 0.385, r: 0.1)).closedAt = day(-2)
         try? context.save()
     }
 }

@@ -68,6 +68,7 @@
 "demo.case.c1.check" = "Le terreau est encore mouillé à 3 cm, ou de l’eau stagne dans le cache-pot.";
 "demo.case.fix" = "Laisser sécher un peu, puis arroser";
 "demo.case.problem" = "Une feuille jaunit et brunit";
+"demo.case.progress" = "Feuille malade coupée, nouvelle pousse";
 "demo.case2.c1" = "Racines pourries par l’excès d’eau";
 "demo.case2.c1.check" = "Pressez les racines : pourries, elles sont molles et creuses ; saines, elles sont fermes.";
 "demo.case2.fix" = "Couper les racines molles, rempoter";
@@ -108,6 +109,11 @@
 "doc.more.causes" = "Autres causes (%d)";
 "doc.more.causes.one" = "Une autre cause";
 "doc.new" = "Nouveau cas · 1–4 photos";
+"doc.progress.ask" = "Qu’est-ce qui a changé ?";
+"doc.progress.before" = "Au début : %@";
+"doc.progress.body" = "Votre phrase devient le titre de ce cas.";
+"doc.progress.hint" = "Par exemple : nouvelle pousse";
+"doc.progress.photo" = "Nouvelle photo du %@";
 "doc.quickfix" = "Ce qui aide maintenant";
 "doc.recheck" = "Contrôle · photo le %@";
 "doc.recheck.due" = "Contrôle à faire maintenant";
