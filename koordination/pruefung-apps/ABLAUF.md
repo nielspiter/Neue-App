@@ -179,3 +179,10 @@ Verlauf bei Paketlotse: drei Baurunden lang 9/9/9/8/8; am Bild in fünf Durchgä
 - **Folge:** Je Runde zählen nur Tests, echte Fehler und der Seitenvergleich alt gegen neu (je Seite die bessere behalten). Noten erst am Ende, zwei Prüfer gemittelt. Prüferwünsche wechseln von Runde zu Runde; nicht jeder ist eine Ursache.
 - **Bilder:** Zweig `claude/freie-fotos`, Auftrag in `bilder.json`, Lauf „Bilder erzeugen“, Ergebnis in `erzeugt/`. Vor dem Einbau groß ansehen, Beispieldaten an das Bild anpassen, Marken neu vermessen, als Beispiel kennzeichnen, Nachweis in der App. Im Store erst mit dem Ja des Inhabers.
 - **Fotoläufe:** Bilder der letzten Runde vor einem neuen Lauf sichern, sonst ist kein Vergleich möglich.
+
+### Nachtrag 26.12.2026, früh (Lehren aus der Nacht)
+- `context.delete(model: X.self)` kann abstürzen, wenn Bilder extern gespeichert sind (gefunden in Lichtprobe). Immer einzeln löschen: `deleteEach` (Datei `ModelContext+DeleteEach.swift` je App). Bei sehr vielen Einträgen langsamer, nicht gemessen.
+- Lange zusammengesetzte Swift-Ausdrücke bauen auf dem Mac, scheitern aber im Upload-Lauf („unable to type-check“). In Zwischenwerte aufteilen.
+- Echte Beispielfotos statt Zeichnungen brachten den klarsten Gewinn (Haarbild: 22 von 32 Seiten klar besser, keine schlechter).
+- Kern, bei der Zusammenführung: Französisch in `paywall.trialNote.ask` und `trial.reminder.detail.ask` ohne Anrede („Avec les notifications autorisées, un rappel arrive …“), weil viele Apps duzen.
+- Ordner und Namen: Bauchgefuehl = Trinota, Rotstift = Margino, Pendelplan = Alternio, Verabredet = PlanDuo.
