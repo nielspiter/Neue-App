@@ -3155,5 +3155,58 @@
   "name": "saldo2-markt",
   "prompt": "An ordinary smartphone snapshot of a colourful fruit stand at a weekly market, sharp, natural daylight. No readable text.",
   "size": "1024x1536"
+ },
+ {
+  "name": "leichtraum2-nachher",
+  "prompt": "Exactly the same photograph: same room, same camera position, framing, light, shelf, curtain, floor, bed and chair. Only change: the fringed blanket and the cushion on the chair are gone; instead the navy and cream checked shirt and the cream knitted sweater from the second reference image lie neatly folded on top of each other on the seat of the chair. Nothing hangs over the backrest.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/leichtraum-nachher.png",
+   "erzeugt/leichtraum-vorher.png"
+  ]
+ },
+ {
+  "name": "formwerk2-tag60",
+  "prompt": "Exactly the same photograph: same man, same face, same room, same camera position, framing, pose, arms, hands, feet, clothes and light. Only change: after two months of ordinary training his belly is slightly flatter, his waist a little narrower and his shoulders very slightly broader and straighter. A believable small change, not a transformation.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/formwerk2-tag1.png"
+  ]
+ },
+ {
+  "name": "gruen2-b12",
+  "prompt": "A single small round white vitamin tablet next to a small plain amber glass dropper bottle lying flat. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen2-jodsalz",
+  "prompt": "A small heap of fine white table salt in a small plain white ceramic bowl with a tiny wooden spoon. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen2-omega",
+  "prompt": "Three walnuts, two shelled and one half in its shell, with a small wooden spoon of ground linseed. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen2-huelsen",
+  "prompt": "A loose handful of cooked chickpeas, red lentils and kidney beans. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen2-gemuese",
+  "prompt": "A loose arrangement of broccoli florets, kale leaves and red pepper strips. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
+ },
+ {
+  "name": "gruen2-getreide",
+  "prompt": "A loose arrangement of rolled oats, cooked wholegrain rice and one slice of dark wholegrain bread. Realistic product-style photograph from straight above, soft daylight, crisp, true to life, isolated on a fully transparent background, clean edge, no shadow, no text, no logo, no brand.",
+  "size": "1024x1024",
+  "transparent": true
  }
 ]
