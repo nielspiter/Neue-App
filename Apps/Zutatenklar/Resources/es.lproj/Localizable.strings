@@ -289,7 +289,7 @@
 "result.word.incomplete" = "Aquí falta el resto de la lista";
 "result.tap" = "Toca un ingrediente marcado para ver el motivo.";
 "result.tap.hint" = "Muestra u oculta el motivo";
-"result.hints" = "Aquí las interpretaciones difieren: %@. Toca el ingrediente para ver el motivo.";
+"result.hints" = "Discutido, pero no dudoso según tu interpretación: %@. Esto no cambia el veredicto.";
 "result.raw.hide" = "Ocultar el texto";
 "result.reuse" = "Entonces añadiste datos sobre ingredientes. Si siguen siendo válidos, puedes usarlos de nuevo.";
 "result.reuse.button" = "Usar esos datos";
@@ -318,7 +318,7 @@
 "mark.more" = "+ %d más";
 "mark.sugar" = "Azúcar";
 "result.origin" = "Origen sin aclarar: %@.";
-"result.disputed" = "Discutido: %@.";
+"result.disputed" = "Discutido, dudoso según tu interpretación: %@.";
 "result.for" = "revisado para %@";
 "result.next.short" = "Siguiente";
 "home.asked.today" = "Preguntaste al fabricante hoy.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Privacidad";
 "paywall.yearly" = "al año";
 "paywall.cta.start" = "Suscribirme";
-"result.fits.profile" = "Nada encontrado en contra";
-"result.fits.hints" = "Las interpretaciones solo difieren aquí: %@.";
+"result.fits.hints" = "Discutido, pero no dudoso según tu interpretación: %@.";

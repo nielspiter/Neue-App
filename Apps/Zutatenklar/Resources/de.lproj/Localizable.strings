@@ -289,7 +289,7 @@
 "result.word.incomplete" = "Hier fehlt der Rest der Liste";
 "result.tap" = "Tippe auf Markiertes, um den Grund zu sehen.";
 "result.tap.hint" = "Zeigt oder verbirgt den Grund";
-"result.hints" = "Hier gehen die Auslegungen auseinander: %@. Tippe auf die Zutat, um den Grund zu sehen.";
+"result.hints" = "Strittig, bei deiner Auslegung nicht fraglich: %@. Das ändert das Urteil nicht.";
 "result.raw.hide" = "Text ausblenden";
 "result.reuse" = "Damals hast du Angaben zu Zutaten eingetragen. Gelten sie noch, kannst du sie übernehmen.";
 "result.reuse.button" = "Angaben übernehmen";
@@ -318,7 +318,7 @@
 "mark.more" = "+ %d weitere";
 "mark.sugar" = "Zucker";
 "result.origin" = "Herkunft offen: %@.";
-"result.disputed" = "Strittig: %@.";
+"result.disputed" = "Strittig, bei deiner Auslegung fraglich: %@.";
 "result.for" = "geprüft für %@";
 "result.next.short" = "Nächstes";
 "home.asked.today" = "Heute beim Hersteller gefragt.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Datenschutz";
 "paywall.yearly" = "im Jahr";
 "paywall.cta.start" = "Abo starten";
-"result.fits.profile" = "Nichts dagegen gefunden";
-"result.fits.hints" = "Nur hier gehen die Auslegungen auseinander: %@.";
+"result.fits.hints" = "Strittig, bei deiner Auslegung nicht fraglich: %@.";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Setzt die Beispielbilder aus den Fotos ohne Schrift zusammen (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
-Packungen: freigestellt (durchsichtiger Grund), der Schoko-Riegel bekommt einen Aufdruck ohne Wort. Rückseite: Die
-Zutatenliste aus DemoLabel*.json wird in die knittrige Folie gedruckt: Feld und Schrift folgen den Falten, Schatten und
+Packungen: freigestellt (durchsichtiger Grund), jede trägt den erfundenen Schriftzug „Muster“, der Schoko-Riegel dazu
+Streifen und Tafel. Rückseite: Die Zutatenliste aus DemoLabel*.json wird in die knittrige Folie gedruckt: Feld und Schrift folgen den Falten, Schatten und
 Glanz liegen darüber. Lage und Neigung des Wortes „Gelatine“ stehen danach in DemoMarks.json.
 Aufruf: python3 tools/make_demo_photos.py <Ordner mit listinta-*.png>"""
 import json
@@ -19,20 +19,46 @@ RES = Path(__file__).resolve().parent.parent / "Resources"
 OUT = RES / "DemoPhotos"
 SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+HEAVY = "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf"
 PACKS = ["fruchtgummi", "muesli", "kekse", "joghurt", "pizza", "riegel", "bruehe"]
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
-INK = (34, 33, 38)
+INK = (44, 24, 58)              # dunkles Violett: dieselbe Druckfarbe wie die Folie
 # Ecken des leeren Feldes in listinta-rueckseite.png (links oben, rechts oben, rechts unten, links unten).
 FIELD = [(170, 381), (869, 381), (852, 1084), (175, 1085)]
 Z = 2                           # gerechnet wird in doppelter Größe, damit die Druckschrift scharf bleibt
 FLAT = (1400, 1408)             # das Feld, gerade gelegt
 BEND = 95                       # wie weit Feld und Schrift den Falten nachgeben
-CROP = (96, 335, 936, 765)      # Ausschnitt für den Einstieg (Bildpunkte der Vorlage)
+BOW = 9                         # so weit hängen die Zeilen zum Rand hin durch: Der Beutel ist prall gefüllt
+SIDES = (96, 936)               # Ausschnitt für den Einstieg, links und rechts (Bildpunkte der Vorlage)
+ROWS = 9.2                      # neun ganze Zeilen und etwas Luft, „Gelatine“ in der mittleren (`LabelPhoto` zeigt gekürzt fünf)
+LEADING = 1.2
+# Schriftzug je Packung: Mitte und Breite in der Vorlage, Farbe.
+BRAND = "Muster"
+BRANDS = {"bruehe": (512, 262, 330, (255, 255, 255)), "fruchtgummi": (512, 262, 330, (255, 255, 255)),
+          "joghurt": (480, 432, 260, (96, 62, 30)), "kekse": (512, 232, 340, (18, 62, 110)),
+          "muesli": (318, 420, 220, (92, 52, 14)), "pizza": (512, 200, 250, (255, 255, 255)),
+          "riegel": (512, 328, 230, (84, 44, 26))}
+
+
+def brand(img, key):
+    """Der Schriftzug, mit der Helligkeit der Packung gerechnet: Falten und Glanz laufen durch die Buchstaben."""
+    x, y, width, color = BRANDS[key]
+    a, big = np.asarray(img).astype(float), 4
+    font = ImageFont.truetype(HEAVY, 200)
+    font = ImageFont.truetype(HEAVY, round(200 * width * big / font.getlength(BRAND)))
+    mask = Image.new("L", (img.width * big, img.height * big), 0)
+    ImageDraw.Draw(mask).text((x * big, y * big), BRAND, font=font, fill=255, anchor="mm")
+    alpha = gaussian_filter(np.asarray(mask.resize(img.size, Image.LANCZOS)).astype(float) / 255, 0.5)[..., None]
+    light = gaussian_filter(a.mean(2), 1.2)
+    level = np.median(light[alpha[..., 0] > 0.5])
+    shade = np.clip(0.95 + (light - level) / 260, 0.7, 1.15)[..., None]
+    done = a * (1 - alpha) + np.clip(np.array(color) * shade, 0, 255) * alpha
+    return Image.fromarray(done.round().astype(np.uint8))
 
 
 def chocolate(img):
-    """Aufdruck für den Schoko-Riegel: helle Welle, zwei Streifen, eine Tafel Schokolade. Kein Wort, denn das Bild gilt für alle
-    Sprachen."""
+    """Aufdruck für den Schoko-Riegel: helle Welle, zwei Streifen, eine Tafel Schokolade. Den Schriftzug setzt
+    `brand`."""
     a = np.asarray(img).astype(float)
     light = gaussian_filter(a.mean(2), 0.8)
     solid = light < 150
@@ -54,7 +80,7 @@ def chocolate(img):
     wave(0.79, 0.815, (226, 150, 62, 255))
     # Tafel: drei mal vier Stücke mit heller Ober- und dunkler Unterkante.
     n, m, side = 3, 4, w * big * 0.2
-    left, top = (w * big - n * side) / 2, h * big * 0.49 - m * side / 2
+    left, top = (w * big - n * side) / 2, h * big * 0.54 - m * side / 2
     d.rounded_rectangle((left - 14, top - 14, left + n * side + 14, top + m * side + 14), 20, fill=(84, 44, 26, 255))
     for i in range(n):
         for j in range(m):
@@ -84,10 +110,11 @@ def pack(key):
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     if key == "riegel":
         img = chocolate(img)
+    img = brand(img, key)
     canvas = Image.new("RGB", (side, side), "white")
     canvas.paste(img, (side // 2 - cx, side // 2 - cy))
     outline = [(x + side // 2 - cx, y + side // 2 - cy) for x, y in OUTLINE.get(key, [])]
-    cut_out(canvas, outline).resize((240, 240), Image.LANCZOS).save(OUT / f"pack-{key}.png", optimize=True)
+    cut_out(canvas, outline, key).resize((240, 240), Image.LANCZOS).save(OUT / f"pack-{key}.png", optimize=True)
 
 
 # Der weiße Becher hebt sich vom weißen Grund nicht ab: Umriss in listinta-joghurt.png von Hand.
@@ -98,7 +125,7 @@ OUTLINE = {"joghurt": [
     (199, 375), (195, 336), (170, 312), (155, 288), (150, 262), (154, 225), (170, 193), (200, 167), (245, 148)]}
 
 
-def cut_out(img, outline):
+def cut_out(img, outline, key):
     """Studiogrund weg: Was vom Rand her hell und farblos zusammenhängt, wird durchsichtig."""
     a = np.asarray(img).astype(float)
     mask = np.full(a.shape[:2], cv2.GC_PR_FGD, np.uint8)
@@ -134,6 +161,15 @@ def cut_out(img, outline):
         shape = np.zeros(keep.shape, np.uint8)
         cv2.fillPoly(shape, [np.array(outline, np.int32)], 1)
         keep = shape > 0
+    # Schatten unter dem Müsliriegel: Im Dunkeln stand dort ein heller Streifen. Die Folie ist gelb, der Schatten fast farblos.
+    if key == "muesli":
+        shadow = a[..., 2] > 0.28 * a[..., 0]
+        for x in np.where(keep.any(0))[0]:
+            y = np.where(keep[:, x])[0][-1]
+            while keep[y, x] and shadow[y, x]:
+                keep[y, x] = False
+                y -= 1
+        keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
     # Einen Bildpunkt nach innen und weich, die Farbe am Rand kommt von innen: kein heller Saum.
     inner = cv2.erode(keep.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     alpha = np.clip(gaussian_filter(cv2.erode(keep.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(float), 1.0), 0, 1)
@@ -159,29 +195,44 @@ def printed(label):
     # Französisch: Der Doppelpunkt bleibt an seinem Wort.
     text, name, word = label["raw_text"].replace(" :", "\u00a0:"), label["product"]["name"], label["ingredients"][2]["printed"]
     w, h, m = *FLAT, 76
-    size = 80
+    size = 77
     while True:
-        font, bold = ImageFont.truetype(SANS, size), ImageFont.truetype(BOLD, round(size * 1.12))
-        head, body = wrap(name, bold, w - 2 * m), wrap(text, font, w - 2 * m)
-        if m + len(head) * size * 1.35 + 30 + len(body) * size * 1.36 + m <= h:
+        font = ImageFont.truetype(SANS, size)
+        body = wrap(text, font, w - 2 * m)
+        if m + (1 + len(body)) * size * LEADING + m <= h:
             break
         size -= 1
+    # Der Name steht im selben Zeilenmaß direkt über der Liste, immer in einer Zeile.
+    big = round(size * 1.05)
+    while ImageFont.truetype(BOLD, big).getlength(name) > w - 2 * m:
+        big -= 1
+    bold = ImageFont.truetype(BOLD, big)
     flat = Image.new("RGB", FLAT, "white")
     d = ImageDraw.Draw(flat)
-    y, box = m, None
-    for line in head:
-        d.text((m, y), line, font=bold, fill=INK)
-        y += size * 1.35
-    y += 30
-    for line in body:
-        d.text((m, y), line, font=font, fill=INK)
+    pitch, box = size * LEADING, None
+    base = m + size * 0.95
+    d.text((m, base), name, font=bold, fill=INK, anchor="ls")
+    for number, line in enumerate(body, 1):
+        y = base + number * pitch
+        d.text((m, y), line, font=font, fill=INK, anchor="ls")
         at = line.lower().find(word.lower())
         if at >= 0 and box is None:
             x = m + font.getlength(line[:at])
-            box = (x, y + size * 0.1, x + font.getlength(line[at:at + len(word)]), y + size * 1.12)
-        y += size * 1.36
+            box = (x, y - size * 0.82, x + font.getlength(line[at:at + len(word)]), y + size * 0.24)
+            # Ganze Zeilen um die markierte: Die Schnittkanten liegen mitten zwischen Unter- und Oberlänge.
+            middle = y - size * 0.29
+            rows = (middle - ROWS / 2 * pitch, middle + ROWS / 2 * pitch)
+    # Unten der übliche Rest: Füllmenge und ein Strichcode ohne Ziffern (erfunden, gehört zu keinem Produkt).
+    if h - m - y > 190:
+        foot = h - m
+        d.text((m, foot), "200 g", font=ImageFont.truetype(BOLD, 88), fill=INK, anchor="ls")
+        x, rng = w - m - 400, np.random.default_rng(8)
+        while x < w - m - 8:
+            bar = int(rng.integers(1, 4)) * 4
+            d.rectangle((x, foot - 130, x + bar - 1, foot), fill=INK)
+            x += bar + int(rng.integers(1, 4)) * 4
     assert box, word
-    return flat, box
+    return flat, box, rows
 
 
 def homography(src, dst):
@@ -236,18 +287,24 @@ def foil(photo):
 
 def back(code, photo, sheet):
     label = json.loads((RES / ("DemoLabel.json" if code == "de" else f"DemoLabel.{code}.json")).read_text())
-    flat, box = printed(label)
+    flat, box, rows = printed(label)
     light, shine, gx, gy = sheet
     w, h = FLAT
     corners = [(0, 0), (w, 0), (w, h), (0, h)]
     H = np.append(homography([(x * Z, y * Z) for x, y in FIELD], corners), 1).reshape(3, 3)
     yy, xx = np.mgrid[0:photo.shape[0], 0:photo.shape[1]].astype(np.float32)
     px, py = xx + gx * BEND, yy + gy * BEND
+    middle, half = (FIELD[0][0] + FIELD[1][0]) * Z / 2, (FIELD[1][0] - FIELD[0][0]) * Z / 2
+    py = py + BOW * (((xx - middle) / half) ** 2 - 0.4)
     base = H[2, 0] * px + H[2, 1] * py + H[2, 2]
     u = ((H[0, 0] * px + H[0, 1] * py + H[0, 2]) / base).astype(np.float32)
     v = ((H[1, 0] * px + H[1, 1] * py + H[1, 2]) / base).astype(np.float32)
     ink = cv2.remap(np.asarray(flat).astype(np.float32), u, v, cv2.INTER_CUBIC, borderValue=(255, 255, 255)) / 255
-    ink = cv2.GaussianBlur(np.clip(ink, 0, 1), (0, 0), 1.25)
+    ink = cv2.GaussianBlur(np.clip(ink, 0, 1), (0, 0), 0.9)
+    # Druckfarbe deckt nie ganz gleichmäßig.
+    spots = np.random.default_rng(5).normal(0, 1, photo.shape[:2]).astype(np.float32)
+    spots = cv2.GaussianBlur(spots, (0, 0), 1.6)
+    ink = 1 - (1 - ink) * np.clip(0.93 + spots / spots.std() * 0.045, 0.78, 1)[..., None]
     # Gedrucktes Feld: etwas größer als das leere im Foto, runde Ecken, weiche Kante, folgt denselben Falten.
     over, r = 14, 32
     dx = np.abs(u - w / 2) - (w / 2 + over - r)
@@ -260,7 +317,7 @@ def back(code, photo, sheet):
     film = ink * paper
     film = film + (1 - film) * (shine * 0.34)[..., None]
     noise = np.random.default_rng(3).normal(0, 1, (photo.shape[0] // Z, photo.shape[1] // Z)).astype(np.float32)
-    film = film + cv2.resize(noise, (photo.shape[1], photo.shape[0]))[..., None] * 0.010
+    film = film + cv2.resize(noise, (photo.shape[1], photo.shape[0]))[..., None] * 0.020
     done = np.clip(photo * (1 - cover) + film * 255 * cover, 0, 255)
     # Das Wort allein, durch dieselbe Verformung geschickt: daraus Lage, Größe und Neigung des Strichs.
     word = np.zeros((h, w), np.float32)
@@ -279,8 +336,14 @@ def back(code, photo, sheet):
     b = (ys - cy) * np.cos(angle) - (xs - cx) * np.sin(angle)
     ma, mb = (a.min() + a.max()) / 2, (b.min() + b.max()) / 2
     cx, cy = cx + ma * np.cos(angle) - mb * np.sin(angle), cy + ma * np.sin(angle) + mb * np.cos(angle)
+    # Schnittkanten im Foto: die beiden Zeilengrenzen, in der Mitte des Feldes zurückgerechnet.
+    back_to_photo = np.linalg.inv(H)
+    edges = []
+    for row_y in rows:
+        point = back_to_photo @ np.array([w / 2, row_y, 1.0])
+        edges.append(point[1] / point[2] / Z)
     bw, bh = np.ptp(a) + 1, np.ptp(b) + 1
-    return Image.fromarray(done.round().astype(np.uint8)), (cx - bw / 2, cy - bh / 2, bw, bh, np.degrees(angle))
+    return Image.fromarray(done.round().astype(np.uint8)), (cx - bw / 2, cy - bh / 2, bw, bh, np.degrees(angle)), edges
 
 
 for key in PACKS:
@@ -291,10 +354,10 @@ photo = np.asarray(photo.resize((photo.width * Z, photo.height * Z), Image.LANCZ
 sheet = foil(photo)
 marks = {}
 for code in LANGS:
-    done, box = back(code, photo, sheet)
+    done, box, edges = back(code, photo, sheet)
     if code == "de":
         done.resize((1066, 1600), Image.LANCZOS).save(OUT / "demo-scan.jpg", quality=86)
-    x0, y0, x1, y1 = [v * Z for v in CROP]
+    x0, y0, x1, y1 = [round(v * Z) for v in (SIDES[0], edges[0], SIDES[1], edges[1])]
     cut = done.crop((x0, y0, x1, y1))
     marks[code] = [round(float(v), 4) for v in ((box[0] - x0) / cut.width, (box[1] - y0) / cut.height,
                                                box[2] / cut.width, box[3] / cut.height, box[4])]

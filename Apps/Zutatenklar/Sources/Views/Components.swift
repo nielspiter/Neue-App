@@ -13,13 +13,15 @@ extension Check {
     var shortName: String { productName.isEmpty ? T("product.unknown") : productName }
 }
 
-/// Zeichen der Stufe: Fragezeichen auf Gelb, Kreuz auf Rot, Haken ohne Farbe.
+/// Zeichen der Stufe: Fragezeichen auf Gelb, Kreuz auf Rot, Haken ohne Farbe. Unvollständig: drei Punkte auf Gelb, weil noch offen.
 struct VerdictGlyph: View {
     let verdict: Verdict
     var size: CGFloat = 18
+    /// Eigenes Zeichen statt dem der Stufe.
+    var symbol: String?
 
     var body: some View {
-        Image(systemName: verdict.symbol)
+        Image(systemName: symbol ?? verdict.symbol)
             .symbolRenderingMode(.palette)
             .foregroundStyle(verdict == .fits ? ZKStyle.ink : ZKStyle.onMark, verdict == .fits ? ZKStyle.soft : verdict.stroke)
             .font(.system(size: ZKStyle.scaled(size) * 0.92))
@@ -32,10 +34,11 @@ struct VerdictMark: View {
     let verdict: Verdict
     var text: String?
     var size: CGFloat = 15
+    var symbol: String?
 
     var body: some View {
         HStack(spacing: 6) {
-            VerdictGlyph(verdict: verdict, size: size + 3)
+            VerdictGlyph(verdict: verdict, size: size + 3, symbol: symbol)
             Text(text ?? verdict.word).font(ZKStyle.text(size, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -43,7 +46,7 @@ struct VerdictMark: View {
     }
 }
 
-/// Zustand eines Produkts in Listen; überall dasselbe Wort. „Unvollständig“ hat kein Zeichen, weil es kein Urteil ist.
+/// Zustand eines Produkts in Listen; überall dasselbe Zeichen und Wort.
 struct StatusMark: View {
     let status: CheckStatus
     /// Zusatz hinter dem Wort, z. B. „gefragt“.
@@ -52,11 +55,7 @@ struct StatusMark: View {
 
     var body: some View {
         let word = [status.shortWord, extra].compactMap { $0 }.joined(separator: ", ")
-        if status == .incomplete {
-            Text(word).font(ZKStyle.text(size, weight: .semibold)).foregroundStyle(ZKStyle.ink)
-        } else {
-            VerdictMark(verdict: status.tone, text: word, size: size)
-        }
+        VerdictMark(verdict: status.tone, text: word, size: size, symbol: status.symbol)
     }
 }
 

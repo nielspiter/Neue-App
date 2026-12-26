@@ -289,7 +289,7 @@
 "result.word.incomplete" = "Tu brakuje reszty listy";
 "result.tap" = "Dotknij zaznaczonego składnika, aby zobaczyć powód.";
 "result.tap.hint" = "Pokazuje lub ukrywa powód";
-"result.hints" = "Tu interpretacje się różnią: %@. Dotknij składnika, aby zobaczyć powód.";
+"result.hints" = "Sporne, ale nie wątpliwe w twojej interpretacji: %@. To nie zmienia oceny.";
 "result.raw.hide" = "Ukryj tekst";
 "result.reuse" = "Wtedy podano informacje o składnikach. Jeśli są nadal aktualne, możesz ich użyć ponownie.";
 "result.reuse.button" = "Użyj tych informacji";
@@ -318,7 +318,7 @@
 "mark.more" = "+ jeszcze %d";
 "mark.sugar" = "Cukier";
 "result.origin" = "Pochodzenie nieznane: %@.";
-"result.disputed" = "Sporne: %@.";
+"result.disputed" = "Sporne, wątpliwe w twojej interpretacji: %@.";
 "result.for" = "sprawdzono dla: %@";
 "result.next.short" = "Następny";
 "home.asked.today" = "Pytanie do producenta: dzisiaj.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Prywatność";
 "paywall.yearly" = "na rok";
 "paywall.cta.start" = "Rozpocznij subskrypcję";
-"result.fits.profile" = "Nie znaleziono zastrzeżeń";
-"result.fits.hints" = "Interpretacje różnią się tylko tutaj: %@.";
+"result.fits.hints" = "Sporne, ale nie wątpliwe w twojej interpretacji: %@.";

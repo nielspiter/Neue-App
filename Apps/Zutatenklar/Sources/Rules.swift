@@ -59,7 +59,7 @@ enum CheckStatus: Int, CaseIterable, Comparable {
         switch self {
         case .fits: return Verdict.fits.symbol
         case .unclear: return Verdict.unclear.symbol
-        case .incomplete: return "text.badge.xmark"
+        case .incomplete: return "ellipsis.circle.fill"
         case .conflicts: return Verdict.conflicts.symbol
         }
     }

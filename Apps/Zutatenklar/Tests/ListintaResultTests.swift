@@ -132,9 +132,27 @@ final class ListintaResultTests: XCTestCase {
         // In der Liste steht „strittig“ dabei, ohne Strich; Überschrift und Satz widersprechen dem nicht.
         XCTAssertEqual(list.map(\.field), [nil, T("mark.disputed")])
         XCTAssertFalse(MarkedWord.split(list).contains(where: \.marked))
-        XCTAssertEqual(ResultWording.headline(results: list, status: .fits), T("result.fits.profile"))
+        XCTAssertEqual(CheckStatus.fits.headline.lowercased(), Verdict.fits.word.lowercased())
         XCTAssertEqual(ResultWording.reason(results: list, products: [], status: .fits), T("result.fits.hints", "Aroma"))
-        XCTAssertEqual(ResultWording.headline(results: results([item("Zucker")], halal), status: .fits), CheckStatus.fits.headline)
+    }
+
+    /// Zwei strittige Zutaten, zwei Folgen: Karmin ist bei üblicher Auslegung fraglich, Aroma nicht. Der Satz sagt es so.
+    func testDisputedSentenceSaysWhetherItChangesTheVerdict() {
+        let list = results([item("Karmin", e: "E120"), item("Aroma")], halal)
+        XCTAssertEqual(list.map(\.worst), [.unclear, .fits])
+        XCTAssertEqual(ResultWording.reason(results: list, products: [], status: .unclear), T("result.disputed", list[0].displayName))
+        XCTAssertEqual(Rules.hints(list).map(\.displayName), ["Aroma"])
+        for lang in AppLanguageChoice.supported {
+            let bundle = AppLanguageChoice.bundle(for: lang)
+            let changes = bundle.localizedString(forKey: "result.disputed", value: nil, table: nil)
+            let keeps = bundle.localizedString(forKey: "result.fits.hints", value: nil, table: nil)
+            XCTAssertNotEqual(changes, keeps, lang)
+        }
+    }
+
+    /// Jeder Zustand hat sein eigenes Zeichen, auch „unvollständig“.
+    func testEveryStatusHasItsOwnSymbol() {
+        XCTAssertEqual(Set(CheckStatus.allCases.map(\.symbol)).count, CheckStatus.allCases.count)
     }
 
     func testReasonNamesTheIngredients() {

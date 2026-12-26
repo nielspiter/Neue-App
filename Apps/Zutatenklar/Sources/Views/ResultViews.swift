@@ -365,7 +365,7 @@ struct CheckResultContent: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Hinweise zum Ergebnis, offen unter der Liste. Bei „nichts Fragliches“ stehen die strittigen Zutaten schon oben.
+    /// Hinweise zum Ergebnis, offen unter der Liste; bei Strittigem auch, warum es das Urteil nicht ändert. Bei „nichts Fragliches“ stehen die strittigen Zutaten schon oben.
     @ViewBuilder
     private func remarks(reading: LabelReading, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
         let hints = status == .fits ? [] : Rules.hints(results)
@@ -511,13 +511,12 @@ struct ResultVerdict: View {
     let onConfirm: () -> Void
 
     var body: some View {
-        let headline = ResultWording.headline(results: results, status: status)
         VStack(alignment: .leading, spacing: 0) {
             if status == .incomplete {
                 incomplete
             } else {
-                VerdictHeadline(verdict: status.tone, text: headline)
-                    .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + (Rules.hints(results).isEmpty ? status.word : headline))
+                VerdictHeadline(verdict: status.tone, text: status.headline)
+                    .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + status.word)
                     .accessibilityAddTraits(.isHeader)
                 Text(ResultWording.reason(results: results, products: products, status: status))
                     .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
@@ -619,12 +618,6 @@ struct AskedNote: View {
 
 /// Der eine Satz unter dem Urteil. Reine Rechenlogik, getestet.
 enum ResultWording {
-    /// Das große Wort. Gehen bei einer Zutat die Auslegungen auseinander, sagt es nur, dass nichts gegen das Profil
-    /// gefunden wurde; der Satz darunter nennt die strittige Zutat.
-    static func headline(results: [IngredientResult], status: CheckStatus) -> String {
-        status == .fits && !Rules.hints(results).isEmpty ? T("result.fits.profile") : status.headline
-    }
-
     static func reason(results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> String {
         switch status {
         case .conflicts:
@@ -642,12 +635,13 @@ enum ResultWording {
         }
     }
 
-    /// Was fraglich ist, nach Grund: Herkunft steht nirgends, Auslegungen gehen auseinander, sonstiges.
+    /// Was fraglich ist, nach Grund: Herkunft steht nirgends, Auslegungen gehen auseinander (und die eigene lässt es offen),
+    /// sonstiges. Bei einer Vermutung der KI liegt es nicht an der Auslegung, darum steht sie bei „Zu klären“.
     private static func openSentences(_ results: [IngredientResult]) -> [String] {
         let unclear = results.filter { $0.worst == .unclear }
         let origin = unclear.filter(\.originOpen)
-        let disputed = unclear.filter(\.disputed)
-        let other = unclear.filter { !$0.originOpen && !$0.disputed }
+        let disputed = unclear.filter { $0.disputed && !$0.guessed }
+        let other = unclear.filter { !$0.originOpen && (!$0.disputed || $0.guessed) }
         var sentences: [String] = []
         if !origin.isEmpty { sentences.append(T("result.origin", names(origin))) }
         if !disputed.isEmpty { sentences.append(T("result.disputed", names(disputed))) }

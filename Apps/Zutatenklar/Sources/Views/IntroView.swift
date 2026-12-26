@@ -86,8 +86,15 @@ struct LabelPhoto: View {
     let verdict: Verdict
     /// Für VoiceOver; `nil`, wenn dieselben Zutaten direkt darunter als Text stehen.
     var spoken: String?
-    /// Zeigt nur den oberen Teil des Fotos, wo der Strich liegt; `nil` = ganz.
+    /// Zeigt nur einen Teil des Fotos rund um die markierte Zeile, die in jeder Sprache in der Mitte liegt; `nil` = ganz.
     var height: CGFloat?
+
+    /// Höhe für fünf ganze Zeilen. Das Foto zeigt neun, beides mit etwas Luft (`ROWS` in `tools/make_demo_photos.py`).
+    static func fiveLines(width: CGFloat) -> CGFloat? {
+        guard let size = DemoData.labelPhoto()?.image.size, size.width > 0 else { return nil }
+        let full = width * size.height / size.width
+        return full * 5.2 / 9.2
+    }
 
     var body: some View {
         if let photo = DemoData.labelPhoto() {
@@ -99,7 +106,7 @@ struct LabelPhoto: View {
                 }
                 .compositingGroup()
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(height: height, alignment: .top)
+                .frame(height: height, alignment: .center)
                 .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken ?? "")

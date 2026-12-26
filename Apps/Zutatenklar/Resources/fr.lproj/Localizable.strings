@@ -289,7 +289,7 @@
 "result.word.incomplete" = "Ici, il manque la suite de la liste";
 "result.tap" = "Touche un ingrédient surligné pour voir la raison.";
 "result.tap.hint" = "Affiche ou masque la raison";
-"result.hints" = "Ici, les interprétations divergent : %@. Touche l’ingrédient pour voir la raison.";
+"result.hints" = "Discuté, mais pas douteux selon ton interprétation : %@. Cela ne change pas le verdict.";
 "result.raw.hide" = "Masquer le texte";
 "result.reuse" = "Tu avais alors saisi des informations sur des ingrédients. Si elles sont toujours valables, tu peux les reprendre.";
 "result.reuse.button" = "Reprendre les informations";
@@ -318,7 +318,7 @@
 "mark.more" = "+ %d autres";
 "mark.sugar" = "Sucre";
 "result.origin" = "Origine inconnue : %@.";
-"result.disputed" = "Avis divergents : %@.";
+"result.disputed" = "Discuté, douteux selon ton interprétation : %@.";
 "result.for" = "vérifié pour %@";
 "result.next.short" = "Suivant";
 "home.asked.today" = "Question posée au fabricant aujourd’hui.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Confidentialité";
 "paywall.yearly" = "par an";
 "paywall.cta.start" = "S’abonner";
-"result.fits.profile" = "Rien trouvé de contraire";
-"result.fits.hints" = "Les interprétations ne divergent qu’ici : %@.";
+"result.fits.hints" = "Discuté, mais pas douteux selon ton interprétation : %@.";

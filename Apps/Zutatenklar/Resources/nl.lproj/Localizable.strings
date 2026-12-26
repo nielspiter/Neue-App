@@ -289,7 +289,7 @@
 "result.word.incomplete" = "Hier ontbreekt de rest van de lijst";
 "result.tap" = "Tik op een gemarkeerd ingrediënt om de reden te zien.";
 "result.tap.hint" = "Toont of verbergt de reden";
-"result.hints" = "Hier lopen de opvattingen uiteen: %@. Tik op het ingrediënt om de reden te zien.";
+"result.hints" = "Omstreden, maar niet twijfelachtig in jouw opvatting: %@. Dit verandert het oordeel niet.";
 "result.raw.hide" = "Tekst verbergen";
 "result.reuse" = "Toen heb je gegevens over ingrediënten ingevuld. Kloppen ze nog, dan kun je ze overnemen.";
 "result.reuse.button" = "Gegevens overnemen";
@@ -318,7 +318,7 @@
 "mark.more" = "+ nog %d";
 "mark.sugar" = "Suiker";
 "result.origin" = "Herkomst open: %@.";
-"result.disputed" = "Omstreden: %@.";
+"result.disputed" = "Omstreden, twijfelachtig in jouw opvatting: %@.";
 "result.for" = "gecontroleerd voor %@";
 "result.next.short" = "Volgende";
 "home.asked.today" = "Vandaag aan de fabrikant gevraagd.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per jaar";
 "paywall.cta.start" = "Abonnement starten";
-"result.fits.profile" = "Niets tegen gevonden";
-"result.fits.hints" = "Alleen hier lopen de opvattingen uiteen: %@.";
+"result.fits.hints" = "Omstreden, maar niet twijfelachtig in jouw opvatting: %@.";

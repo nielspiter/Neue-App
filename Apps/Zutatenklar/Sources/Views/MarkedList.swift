@@ -107,7 +107,7 @@ struct MarkedText<Detail: View>: View {
                 MarkerNote(text: field, em: em)
                     .opacity(visible ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
-                if !word.tail.isEmpty { Text(word.tail).padding(.leading, em * 0.05) }
+                if !word.tail.isEmpty { Text(word.tail).padding(.leading, -em * 0.04) }
             }
         }
     }

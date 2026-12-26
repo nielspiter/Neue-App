@@ -49,7 +49,7 @@ Hersteller, wenn die Herkunft unklar ist.
 - Keine falsche Entwarnung: Vanilleextrakt und auf der Packung angegebener Alkohol sind bei halal „fraglich“, streng „passt
   nicht“, auch wenn „pflanzlich“ dabeisteht. Karmin ist bei vegan und vegetarisch immer „passt nicht“
   (`Tests/NoFalseClearanceTests.swift`).
-- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift lautet „Für dein Profil nichts Fragliches“.
+- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein).
 
 ## Besonderheiten
 - Kein Mindestalter, keine Gesundheits-Hinweise nötig. Kein religiöses Urteil (Text auf jedem Ergebnis).

@@ -289,7 +289,7 @@
 "result.word.incomplete" = "The rest of the list is missing here";
 "result.tap" = "Tap a marked ingredient to see why.";
 "result.tap.hint" = "Shows or hides the reason";
-"result.hints" = "Interpretations differ here: %@. Tap the ingredient to see why.";
+"result.hints" = "Disputed, but not questionable under your interpretation: %@. This does not change the verdict.";
 "result.raw.hide" = "Hide the text";
 "result.reuse" = "Back then you entered details about ingredients. If they still apply, you can reuse them.";
 "result.reuse.button" = "Reuse the details";
@@ -318,7 +318,7 @@
 "mark.more" = "+ %d more";
 "mark.sugar" = "Sugar";
 "result.origin" = "Origin open: %@.";
-"result.disputed" = "Disputed: %@.";
+"result.disputed" = "Disputed, unclear under your interpretation: %@.";
 "result.for" = "checked for %@";
 "result.next.short" = "Next";
 "home.asked.today" = "You asked the manufacturer today.";
@@ -347,5 +347,4 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per year";
 "paywall.cta.start" = "Start subscription";
-"result.fits.profile" = "Nothing found against it";
-"result.fits.hints" = "Interpretations differ only here: %@.";
+"result.fits.hints" = "Disputed, but not questionable under your interpretation: %@.";
