@@ -181,7 +181,7 @@ private struct AccountPage: View {
 
     private func deleteAll() {
         RecheckReminder.removeAll()
-        try? context.delete(model: Check.self)
+        try? context.deleteEach(Check.self)
         try? context.save()
         badges.reset()
         for key in Keys.all + [Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey] {
