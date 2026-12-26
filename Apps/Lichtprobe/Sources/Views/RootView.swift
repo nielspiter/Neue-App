@@ -105,7 +105,7 @@ struct RootView: View {
     /// `-seedArchiv YES`: vier Einträge und drei verbrauchte Gratis-Fotos, passend zueinander.
     private func beispielStand(_ d: UserDefaults) {
         guard d.object(forKey: "shotStage") != nil else { return }
-        try? context.delete(model: Abzug.self)
+        Abzug.alleLoeschen(in: context)
         kontingent.setze(verbraucht: 0)
         guard d.bool(forKey: "seedArchiv") else { return }
         kontingent.setze(verbraucht: 3)

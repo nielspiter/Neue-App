@@ -1,6 +1,7 @@
 import XCTest
 import CoreImage
 import SwiftUI
+import SwiftData
 @testable import Lichtprobe
 
 final class WerkstattTests: XCTestCase {
@@ -30,6 +31,21 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(k.uebrig(datum(21)), 5)
         k.zaehle(datum(21))
         XCTAssertEqual(k.uebrig(datum(21)), 4)
+    }
+
+    /// Wer einen Eintrag noch zeigt, während das Archiv geleert wird, muss ihn als gelöscht erkennen.
+    @MainActor
+    func testArchivLeerenLaesstKeinenEintragZurueck() throws {
+        let ort = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).store")
+        let lager = try ModelContainer(for: Abzug.self, configurations: ModelConfiguration(url: ort))
+        let context = lager.mainContext
+        let foto = Data(repeating: 7, count: 400_000) // groß genug, dass es ausgelagert wird
+        for _ in 0..<2 { context.insert(Abzug(vorher: foto, nachher: foto, punkte: ["dunkel"])) }
+        try context.save()
+        let gehalten = try XCTUnwrap(context.fetch(FetchDescriptor<Abzug>()).first)
+        Abzug.alleLoeschen(in: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Abzug>()), 0)
+        XCTAssertTrue(gehalten.isDeleted || gehalten.modelContext == nil)
     }
 
     func testStufenText() {

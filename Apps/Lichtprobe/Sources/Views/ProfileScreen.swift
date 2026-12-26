@@ -52,7 +52,7 @@ struct ProfileScreen: View {
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert(T("profil.archivLoeschen.titel"), isPresented: $confirmDelete) {
             Button(T("profil.archivLoeschen"), role: .destructive) {
-                try? context.delete(model: Abzug.self)
+                Abzug.alleLoeschen(in: context)
                 Bildwerk.teilenAufraeumen()
             }
             Button(T("allgemein.abbrechen"), role: .cancel) {}

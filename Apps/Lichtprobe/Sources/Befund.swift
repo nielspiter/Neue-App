@@ -231,18 +231,27 @@ struct Labor: @unchecked Sendable {
         return Messung.Gesicht(rahmen: rahmen, helligkeit: innen / Double(zahl), umgebung: Raster.anteil(aussen, 0.75))
     }
 
-    /// Größtes Gesicht mit Vision; steht Vision nicht zur Verfügung (manche Simulatoren), mit der älteren Erkennung von Core Image.
+    /// Größtes Gesicht mit Vision. Scheitert Vision (Simulatoren), rechnet es noch einmal nur auf dem Prozessor;
+    /// erst wenn auch das nicht geht, sucht die ältere Erkennung von Core Image.
     func gesichtRahmen(_ bild: CIImage) -> CGRect? {
         let klein = Bildwerk.verkleinert(bild, kante: 768)
-        let anfrage = VNDetectFaceRectanglesRequest()
-        do {
-            try VNImageRequestHandler(ciImage: klein, options: [:]).perform([anfrage])
+        for nurProzessor in [false, true] {
+            let anfrage = VNDetectFaceRectanglesRequest()
+            if nurProzessor { Self.aufProzessor(anfrage) }
+            guard (try? VNImageRequestHandler(ciImage: klein, options: [:]).perform([anfrage])) != nil else { continue }
             return anfrage.results?.max(by: { $0.boundingBox.width < $1.boundingBox.width })?.boundingBox
-        } catch {
-            let e = klein.extent
-            let sucher = CIDetector(ofType: CIDetectorTypeFace, context: context, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
-            guard let f = sucher?.features(in: klein).max(by: { $0.bounds.width < $1.bounds.width })?.bounds else { return nil }
-            return CGRect(x: (f.minX - e.minX) / e.width, y: (f.minY - e.minY) / e.height, width: f.width / e.width, height: f.height / e.height)
+        }
+        let e = klein.extent
+        let sucher = CIDetector(ofType: CIDetectorTypeFace, context: context, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
+        guard let f = sucher?.features(in: klein).max(by: { $0.bounds.width < $1.bounds.width })?.bounds else { return nil }
+        return CGRect(x: (f.minX - e.minX) / e.width, y: (f.minY - e.minY) / e.height, width: f.width / e.width, height: f.height / e.height)
+    }
+
+    private static func aufProzessor(_ anfrage: VNRequest) {
+        for (stufe, geraete) in (try? anfrage.supportedComputeStageDevices) ?? [:] {
+            for geraet in geraete {
+                if case .cpu = geraet { anfrage.setComputeDevice(geraet, for: stufe) }
+            }
         }
     }
 

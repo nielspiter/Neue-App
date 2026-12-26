@@ -31,6 +31,13 @@ final class Abzug {
 
     var korrektur: Korrektur? { korrekturDaten.flatMap { try? JSONDecoder().decode(Korrektur.self, from: $0) } }
     var arten: [BefundArt] { punkte.compactMap(BefundArt.init(rawValue:)) }
+
+    /// Leert das Archiv Eintrag für Eintrag. `delete(model:)` löscht an den offenen Seiten vorbei:
+    /// Sie halten den Eintrag dann noch, und das Lesen seiner ausgelagerten Fotos beendet die App.
+    static func alleLoeschen(in context: ModelContext) {
+        for eintrag in (try? context.fetch(FetchDescriptor<Abzug>())) ?? [] { context.delete(eintrag) }
+        try? context.save()
+    }
 }
 
 /// Gratis-Befunde pro Kalenderwoche (SOLL.md Abschnitt 3). Reine Logik, damit sie getestet werden kann.

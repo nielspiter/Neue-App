@@ -111,7 +111,7 @@ struct StartSeite: View {
 
     private func laden() async {
         let eigenes = letztes.flatMap { eintrag in
-            eintrag.korrektur.flatMap { k in k == Korrektur() ? nil : (daten: eintrag.vorher, korrektur: k, arten: eintrag.arten) }
+            eintrag.isDeleted || eintrag.modelContext == nil ? nil : eintrag.korrektur.flatMap { k in k == Korrektur() ? nil : (daten: eintrag.vorher, korrektur: k, arten: eintrag.arten) }
         }
         let neu = await Task.detached(priority: .userInitiated) { () -> Fassungen in
             if let eigenes, let bild = Bildwerk.bild(aus: eigenes.daten) {
