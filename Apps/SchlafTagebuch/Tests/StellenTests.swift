@@ -356,12 +356,21 @@ final class StellenTests: XCTestCase {
         let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 9))!
         let nights = (0..<30).map { back -> NightFacts in
             let wake = calendar.date(byAdding: .day, value: -back, to: now)!
-            return NightFacts(bedtime: wake.addingTimeInterval(-8 * 3600), wakeTime: wake, feeling: back < 7 ? 5 : 3)
+            return NightFacts(bedtime: wake.addingTimeInterval(-8 * 3600), wakeTime: wake, feeling: back < 7 ? 5 : (back < 28 ? 3 : 1))
         }
         let weeks = TrendView.weekItems(nights, now: now, calendar: calendar)
         XCTAssertEqual(weeks.map(\.feeling), [3, 3, 3, 5], "Die älteste Woche zuerst")
         XCTAssertEqual(weeks.map(\.isPale), [true, true, true, false], "Nur die freien sieben Tage in Sonnenfarbe")
-        XCTAssertEqual(weeks.first?.id, calendar.date(from: DateComponents(year: 2026, month: 11, day: 27)), "Alle 30 Tage zählen mit")
+        XCTAssertEqual(weeks.first?.id, calendar.date(from: DateComponents(year: 2026, month: 11, day: 29)), "Der Rest über vier Wochen bleibt weg")
+        XCTAssertEqual(weeks.last?.day, calendar.startOfDay(for: now), "Die letzte Woche endet heute")
+        for (index, week) in weeks.enumerated() {
+            let length = calendar.dateComponents([.day], from: week.id, to: week.day).day
+            XCTAssertEqual(length, 6, "Je Sonne genau sieben Tage")
+            guard index > 0 else { continue }
+            let step = calendar.dateComponents([.day], from: weeks[index - 1].day, to: week.id).day
+            XCTAssertEqual(step, 1, "Ohne Lücke und ohne Überschneidung")
+        }
+        XCTAssertTrue(TrendView.weekItems(Array(nights.suffix(2)), now: now, calendar: calendar).isEmpty)
         XCTAssertEqual(Set(weeks.map(\.label)).count, 4)
         XCTAssertEqual(SunRows.rows(weeks, columns: 2).map(\.count), [2, 2])
         XCTAssertEqual(TrendView.weekItems(Array(nights.prefix(3)), now: now, calendar: calendar).count, 1, "Wochen ohne Eintrag fehlen")
@@ -477,17 +486,6 @@ final class StellenTests: XCTestCase {
             XCTAssertLessThan(reach, width / 2 - Metrics.side)
             XCTAssertLessThan(reach, Metrics.homeSceneHeight(radius: radius))
         }
-    }
-
-    func testTimesStandUnderTheirRing() {
-        XCTAssertEqual(NightHomeView.ringFoot(radius: 112, window: 0), 0)
-        XCTAssertLessThan(NightHomeView.ringFoot(radius: 112, window: 8), NightHomeView.ringFoot(radius: 112, window: 20), "Mehr Ringe reichen weiter")
-        let wide = UnderRings.places(width: 353, foot: 120, first: 76, last: 70)
-        XCTAssertEqual(wide.first, 18.5, accuracy: 0.01, "Mittig unter dem Ringfuß")
-        XCTAssertEqual(wide.last, 141.5, accuracy: 0.01, "Mittig unter der Sonne")
-        let tight = UnderRings.places(width: 335, foot: 60, first: 110, last: 100)
-        XCTAssertGreaterThanOrEqual(tight.last, tight.first + 110 + 10, "Nie übereinander")
-        XCTAssertLessThanOrEqual(tight.last + 100, 335)
     }
 
     func testLongWordsOnTheSunShrinkInsteadOfBreaking() {

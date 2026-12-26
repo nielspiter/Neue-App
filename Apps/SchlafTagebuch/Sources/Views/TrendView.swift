@@ -211,20 +211,22 @@ struct TrendView: View {
         }
     }
 
-    /// 30 Tage gesperrt: je Woche eine große Sonne, die älteste zuerst. Die jüngste sind die freien sieben Tage; die zwei Tage, die auf
-    /// vier Wochen fehlen, zählen zur ältesten.
+    /// Vier ganze Wochen.
+    static let weekDays = 28
+
+    /// 30 Tage gesperrt: je Woche eine große Sonne, die älteste zuerst. Jede umfasst genau sieben Tage, die jüngste endet heute und zeigt
+    /// die freien sieben. Ältere Nächte als vier Wochen bleiben weg.
     static func weekItems(_ facts: [NightFacts], now: Date = .now, calendar: Calendar = .current) -> [SunItem] {
         let today = calendar.startOfDay(for: now)
         var weeks: [Int: [NightFacts]] = [:]
-        for night in facts {
+        for night in select(facts, days: weekDays, now: now, calendar: calendar) {
             guard let wake = night.wakeTime else { continue }
             let back = calendar.dateComponents([.day], from: calendar.startOfDay(for: wake), to: today).day ?? 0
-            weeks[min(3, max(0, back) / 7), default: []].append(night)
+            weeks[max(0, back) / 7, default: []].append(night)
         }
         return weeks.keys.sorted(by: >).compactMap { week -> SunItem? in
             guard let average = SleepMath.averageFeeling(weeks[week] ?? []) else { return nil }
-            let oldest = week == 3 ? 29 : week * 7 + 6
-            guard let first = calendar.date(byAdding: .day, value: -oldest, to: today),
+            guard let first = calendar.date(byAdding: .day, value: -(week * 7 + 6), to: today),
                   let last = calendar.date(byAdding: .day, value: -week * 7, to: today) else { return nil }
             let word = Feeling.title(Int(average.rounded()))
             return SunItem(id: first, feeling: average, label: days(first, last, calendar: calendar), detail: "", spoken: word, day: last,
@@ -382,14 +384,16 @@ struct TrendView: View {
     private var lockedPreview: some View {
         let preview = PlusPreview.make(usable, days: range.days, now: today)
         let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)
-        let older = preview.facts.filter { $0.bedtime < edge }.count
+        // Gezählt wird nur, was auch in den Sonnen steckt.
+        let shown = range == .month ? Self.select(preview.facts, days: Self.weekDays, now: today) : preview.facts
+        let older = shown.filter { $0.bedtime < edge }.count
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 28)
             footnote(preview.isExample ? T("preview.example") : T(range == .month ? "trend.locked.weeks" : "trend.locked.yours", older))
                 .padding(.top, 6)
             Group {
                 if range == .month {
-                    SunRows(items: Self.weekItems(preview.facts, now: today), isWide: true)
+                    SunRows(items: Self.weekItems(shown, now: today), isWide: true)
                 } else {
                     SunRows(items: Self.monthItems(preview.facts, paleBefore: edge))
                 }

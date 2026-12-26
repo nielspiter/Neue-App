@@ -210,15 +210,11 @@ struct PillLabel: View {
 /// Ruhiger Nebenweg unter dem Horizont, wie die Zeiten unter der Nachtlinie: Wort und Pfeil, keine Fläche.
 struct WayLabel: View {
     let text: String
-    var value: String?
 
     var body: some View {
         HStack(spacing: 7) {
             Text(text).font(Typo.scaled(17, weight: .regular, limit: 24)).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            if let value {
-                Text(value).font(Typo.scaled(16, weight: .regular, limit: 23)).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1)
-            }
             RowArrow()
         }
         .frame(minHeight: 48)

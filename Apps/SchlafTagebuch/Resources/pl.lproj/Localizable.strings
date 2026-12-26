@@ -54,7 +54,6 @@
 "facts.off" = "iPhone jest wyłączony lub rozładowany";
 "facts.quiet" = "cicho";
 "facts.settings" = "Otwórz Ustawienia";
-"facts.short" = "Jak dzwoni";
 "facts.silent" = "iPhone jest wyciszony lub w trybie skupienia";
 "facts.test" = "Wypróbuj budzik zapasowy";
 "facts.test.body" = "Tak zabrzmi, gdy Tintono zostanie zamknięte w nocy.";
@@ -219,7 +218,6 @@
 "profile.privacy" = "Polityka prywatności";
 "profile.private" = "Tintono nie mierzy twojego snu i nikomu nie wysyła wpisów. Są na tym iPhonie i w jego kopii zapasowej.";
 "profile.reminder" = "Przypomnienie o porze snu";
-"profile.reminder.short" = "Przypomnienie";
 "profile.reminder.time" = "Godzina";
 "profile.restore" = "Przywróć zakupy";
 "profile.restore.none" = "Nie znaleziono aktywnej subskrypcji.";

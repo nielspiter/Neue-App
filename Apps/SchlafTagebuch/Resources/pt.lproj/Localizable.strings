@@ -54,7 +54,6 @@
 "facts.off" = "o iPhone está desligado ou sem bateria";
 "facts.quiet" = "baixo";
 "facts.settings" = "Abrir Definições";
-"facts.short" = "Como toca";
 "facts.silent" = "o iPhone está em silêncio ou num modo de concentração";
 "facts.test" = "Testar o alarme de reserva";
 "facts.test.body" = "É assim que toca se o Tintono tiver sido fechado durante a noite.";
@@ -219,7 +218,6 @@
 "profile.privacy" = "Política de privacidade";
 "profile.private" = "O Tintono não mede o seu sono nem envia os seus registos a ninguém. Estão neste iPhone e na sua cópia de segurança.";
 "profile.reminder" = "Lembrete para deitar";
-"profile.reminder.short" = "Lembrete";
 "profile.reminder.time" = "Hora";
 "profile.restore" = "Restaurar compras";
 "profile.restore.none" = "Nenhuma subscrição ativa encontrada.";

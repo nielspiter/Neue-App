@@ -54,7 +54,6 @@
 "facts.off" = "l’iPhone est éteint ou déchargé";
 "facts.quiet" = "doux";
 "facts.settings" = "Ouvrir Réglages";
-"facts.short" = "Comment il sonne";
 "facts.silent" = "l’iPhone est en silencieux ou en mode Concentration";
 "facts.test" = "Tester le réveil de secours";
 "facts.test.body" = "Voici ce que vous entendez si Tintono a été fermé la nuit.";
@@ -219,7 +218,6 @@
 "profile.privacy" = "Politique de confidentialité";
 "profile.private" = "Tintono ne mesure pas votre sommeil et ne transmet vos saisies à personne. Elles se trouvent sur cet iPhone et dans sa sauvegarde.";
 "profile.reminder" = "Rappel du coucher";
-"profile.reminder.short" = "Rappel";
 "profile.reminder.time" = "Heure";
 "profile.restore" = "Restaurer les achats";
 "profile.restore.none" = "Aucun abonnement actif trouvé.";

@@ -54,7 +54,6 @@
 "facts.off" = "das iPhone aus oder der Akku leer ist";
 "facts.quiet" = "leise";
 "facts.settings" = "Einstellungen öffnen";
-"facts.short" = "So klingelt er";
 "facts.silent" = "das iPhone stumm oder im Fokus ist";
 "facts.test" = "Ersatzwecker ausprobieren";
 "facts.test.body" = "So klingt es, wenn Tintono nachts beendet wurde.";
@@ -219,7 +218,6 @@
 "profile.privacy" = "Datenschutzerklärung";
 "profile.private" = "Tintono misst Ihren Schlaf nicht und überträgt Ihre Einträge an niemanden. Sie liegen auf diesem iPhone und in Ihrer iPhone-Sicherung.";
 "profile.reminder" = "Erinnerung an die Schlafenszeit";
-"profile.reminder.short" = "Erinnerung";
 "profile.reminder.time" = "Uhrzeit";
 "profile.restore" = "Käufe wiederherstellen";
 "profile.restore.none" = "Kein aktives Abo gefunden.";

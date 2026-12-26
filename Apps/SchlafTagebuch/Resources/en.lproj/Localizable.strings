@@ -54,7 +54,6 @@
 "facts.off" = "your iPhone is off or out of battery";
 "facts.quiet" = "quiet";
 "facts.settings" = "Open Settings";
-"facts.short" = "How it rings";
 "facts.silent" = "your iPhone is silent or in a Focus";
 "facts.test" = "Try the backup alarm";
 "facts.test.body" = "This is how it sounds if Tintono was closed overnight.";
@@ -219,7 +218,6 @@
 "profile.privacy" = "Privacy policy";
 "profile.private" = "Tintono does not measure your sleep and sends your entries to no one. They are stored on this iPhone and in your iPhone backup.";
 "profile.reminder" = "Bedtime reminder";
-"profile.reminder.short" = "Reminder";
 "profile.reminder.time" = "Time";
 "profile.restore" = "Restore purchases";
 "profile.restore.none" = "No active subscription found.";
