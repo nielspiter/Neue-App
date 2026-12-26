@@ -2365,5 +2365,67 @@
   "name": "lichtprobe-markt",
   "prompt": "Candid realistic modern smartphone photograph from everyday life, natural, unposed, true colours, fine detail, no text, no logos, no phone visible. Colourful fruit and vegetables on a weekly market stand, a hand choosing tomatoes, open shade.",
   "size": "1536x1024"
+ },
+ {
+  "name": "haar-ansatz-1",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. The front hairline of a man around 35 with medium-brown short hair, seen from the front and slightly above, forehead in the lower half, eyebrows not visible, normal dense hairline.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-oberkopf-1",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. The top of the head of the same type of man with medium-brown hair straight from above, a clean centre parting running vertically through the middle, normal density.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-wirbel-1",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. The crown of a head with medium-brown short hair from directly behind and above, natural hair whorl in the centre, normal density.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-ansatz-2",
+  "prompt": "Exactly the same photograph of the same person, same framing, light, colour and hair length. Only change: the hairline at both temples is slightly thinner and set back a little.",
+  "images": [
+   "erzeugt/haar-ansatz-1.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-ansatz-3",
+  "prompt": "Exactly the same photograph of the same person, same framing, light, colour and hair length. Only change: the hairline is visibly thinner: both temples clearly set back, more scalp shining through behind the front edge. Still natural, moderate.",
+  "images": [
+   "erzeugt/haar-ansatz-1.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-oberkopf-2",
+  "prompt": "Exactly the same photograph of the same person, same framing, light, colour and hair length. Only change: a few strands lie slightly differently, as on another day. Density identical.",
+  "images": [
+   "erzeugt/haar-oberkopf-1.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-wirbel-2",
+  "prompt": "Exactly the same photograph of the same person, same framing, light, colour and hair length. Only change: a few strands lie slightly differently, as on another day. Density identical.",
+  "images": [
+   "erzeugt/haar-wirbel-1.png"
+  ],
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-frage-ansatz",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. Front hairline of a woman around 60 with grey hair, seen from the front and slightly above, forehead in the lower half, eyebrows not visible.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-frage-oberkopf",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. Top of a head with black straight hair and dark skin tone scalp from above, clean vertical centre parting.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "haar-frage-wirbel",
+  "prompt": "Realistic sharp clinical-style close-up smartphone photograph, soft even daylight, true skin and hair texture, real scalp, no face features visible, no text. Crown of a head with blond short hair from behind and above, natural whorl in the centre.",
+  "size": "1024x1536"
  }
 ]
