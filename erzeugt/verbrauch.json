@@ -9079,5 +9079,197 @@
    "quality",
    "size"
   ]
+ },
+ "setfolio-koerper-vorn-oben-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2340,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 292
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3712
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-vorn-oben-b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2340,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 292
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3712
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-hinten-oben-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2338,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 290
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3710
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-hinten-oben-b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2338,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 290
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3710
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-vorn-beine-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1324,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 300
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2696
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-vorn-beine-b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1324,
+   "input_tokens_details": {
+    "image_tokens": 1024,
+    "text_tokens": 300
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2696
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-hinten-beine-a": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2364,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 316
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3736
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "setfolio-koerper-hinten-beine-b": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 2364,
+   "input_tokens_details": {
+    "image_tokens": 2048,
+    "text_tokens": 316
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 3736
+  },
+  "felder": [
+   "background",
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
