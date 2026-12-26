@@ -35,7 +35,7 @@ Grundstil zentral in `Sources/Style.swift` (Weiß, SF Pro, UV-Orchidee). Rechenl
 (ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand); Zähler in `Sources/PageCount.swift`.
 Eine Wortwahl gilt nur für genau eine Stelle (Schlüssel mit Nummer); ist die Stelle nicht eindeutig, ändert sich nichts von selbst.
 Die Lesung zeigt nur die Tinte auf dem Grund der Seite (Weiß, im Dunkeln helle Tinte auf Schwarz; `InkMask.clean`). Hebt sie sich nicht sauber ab (blass, Flecken,
-Hilfslinien), steht dort von selbst der Ausschnitt aus dem Foto mit weichem Rand. Das Originalfoto ist oben einen Tipp entfernt, „Zeilen als Foto zeigen“ steht unten.
+Hilfslinien), steht dort von selbst der Ausschnitt aus dem Foto auf einem Streifen in der Farbe des Papiers. Das Originalfoto ist oben einen Tipp entfernt, „Zeilen als Foto zeigen“ steht unten.
 Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die volle Breite (`Sources/LineCut.swift`, `Sources/Views/Bands.swift`),
 darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz

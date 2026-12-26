@@ -503,12 +503,12 @@ final class ReadingViewTests: XCTestCase {
         stage.window.isHidden = true
     }
 
-    /// Vier Seiten mit langen Zeilen, die unter dem Streifen umbrechen.
+    /// Vier Seiten mit langen Zeilen, die unter dem Streifen umbrechen. Jede ist ein eigener Satz, sonst stünden mehrere in einem Block.
     func testReadingPositionOnFourthPageWithLongLines() async throws {
         var reading = try demo()
         reading.lines = (1...4).flatMap { page in
             (1...30).map { line in
-                let text = "Seite \(page) Zeile \(line) wir sind gestern abend spät in der großen Kaserne angekommen und schreiben"
+                let text = "Seite \(page) Zeile \(line) wir sind gestern abend spät in der großen Kaserne angekommen und schreiben."
                 return ReadLine(page: page, line: line, top: Double(line - 1) / 31, bottom: Double(line) / 31 + 0.01, original: text, modern: text,
                                 translation: "", legibility: .sure)
             }

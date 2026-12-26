@@ -255,7 +255,7 @@ enum InkWordCut {
         var minX = width, maxX = -1, minY = height, maxY = -1
         for start in mask.indices where mask[start] > 24 && !seen[start] {
             var pixels = [start], next = 0, inside = 0
-            var left = width, right = 0
+            var left = width, right = 0, top = height, low = 0
             seen[start] = true
             while next < pixels.count {
                 let place = pixels[next]
@@ -263,6 +263,7 @@ enum InkWordCut {
                 let x = place % width, y = place / width
                 if inner.contains(Double(x)) { inside += 1 }
                 left = min(left, x); right = max(right, x)
+                top = min(top, y); low = max(low, y)
                 for ny in max(0, y - 1)...min(height - 1, y + 1) {
                     for nx in max(0, x - 1)...min(width - 1, x + 1) {
                         let other = ny * width + nx
@@ -273,6 +274,11 @@ enum InkWordCut {
             // Hängen zwei Wörter zusammen, wird zwischen ihnen getrennt; sonst zählt der ganze Strich.
             let isJoined = Double(right - left) > 1.3 * (to - from)
             guard isJoined || 2 * inside >= pixels.count else { continue }
+            // Kleine Reste gehören nicht zum Wort: neben ihm oder nur am oberen oder unteren Rand, wo die Nachbarzeile hineinragt.
+            let isSmall = Double(right - left) < 0.25 * (to - from)
+            let isBeside = Double(left + right) / 2 < from || Double(left + right) / 2 > to
+            let isAtRim = (top == 0 && low < height / 3) || (low == height - 1 && top > 2 * height / 3)
+            if !isJoined && isSmall && (isBeside || isAtRim) { continue }
             for place in pixels where !isJoined || inner.contains(Double(place % width)) {
                 keep[place] = true
                 minX = min(minX, place % width); maxX = max(maxX, place % width)

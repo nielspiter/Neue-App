@@ -7,8 +7,8 @@ struct BandSpot: Identifiable {
     var id: String { "\(word.text)|\(place.lowerBound)" }
 }
 
-/// Handschrift über die volle Textbreite: nur die Tinte auf dem Grund der Seite, sonst das Foto. Das Foto läuft ringsum weich in den Grund
-/// aus, ohne Fläche dahinter, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) steht ein Teil der Zeile (`part`) da.
+/// Handschrift über die volle Textbreite: nur die Tinte auf dem Grund der Seite, sonst das Foto. Das Foto liegt auf einem Streifen in der
+/// Farbe seines Papiers, der von Rand zu Rand reicht, und läuft weich in ihn aus: gerade Kanten, keine Kante des Ausschnitts. Vergrößert (`zoom`) steht ein Teil der Zeile (`part`) da.
 struct PaperBand: View {
     @Environment(\.colorScheme) private var scheme
     /// `nil`, solange noch geschnitten wird; die Höhe steht schon fest.
@@ -72,8 +72,16 @@ struct PaperBand: View {
         .frame(width: stripWidth, height: height)
         // Erst zusammensetzen: Ausgeblendet wird nur die Handschrift, nicht der Grund dahinter.
         .compositingGroup()
+        .background { paper }
         .overlay(alignment: .topLeading) {
             ForEach(shownSpots) { spot in marker(spot) }
+        }
+    }
+
+    /// Papier hinter dem Foto. Was abgeblendet ist, wird blasser, das Papier bleibt durchgehend.
+    @ViewBuilder private var paper: some View {
+        if ink == nil, !isWaiting {
+            (cut?.paper ?? Ink.hair).overlay { if scheme == .dark, cut != nil { Color.black.opacity(0.16) } }
         }
     }
 
