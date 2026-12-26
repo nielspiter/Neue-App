@@ -183,9 +183,9 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: SavedRecipe.self)
-        try? context.delete(model: PantryItem.self)
-        try? context.delete(model: ShoppingItem.self)
+        try? context.deleteEach(SavedRecipe.self)
+        try? context.deleteEach(PantryItem.self)
+        try? context.deleteEach(ShoppingItem.self)
         try? context.save()
         badges.reset()
         reminder = false

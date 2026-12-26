@@ -110,9 +110,9 @@ enum DemoSeed {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
         didRun = true
-        try? context.delete(model: SavedRecipe.self)
-        try? context.delete(model: PantryItem.self)
-        try? context.delete(model: ShoppingItem.self)
+        try? context.deleteEach(SavedRecipe.self)
+        try? context.deleteEach(PantryItem.self)
+        try? context.deleteEach(ShoppingItem.self)
         badges.reset()
         defaults.set(T("staples.defaults"), forKey: Staples.key)
 
