@@ -312,7 +312,16 @@ final class SampleTests: XCTestCase {
                 let row = made.row ?? 0...1
                 XCTAssertLessThanOrEqual(row.lowerBound, made.inkStart, "\(id) \(line.line)")
                 XCTAssertGreaterThanOrEqual(row.upperBound, made.inkEnd, "\(id) \(line.line)")
-                if line.original.hasPrefix("Aarau den 6") { XCTAssertNil(made.row) }
+                if line.original.hasPrefix("Aarau den 6") {
+                    XCTAssertNil(made.row)
+                    let short = try XCTUnwrap(made.short)
+                    XCTAssertLessThanOrEqual(short.part.lowerBound, made.inkStart)
+                    XCTAssertGreaterThanOrEqual(short.part.upperBound, made.inkEnd)
+                    XCTAssertGreaterThan(short.zoom, 1.3)
+                    XCTAssertLessThanOrEqual((short.part.upperBound - short.part.lowerBound) * short.zoom, 1.001, "geht nicht über den Rand")
+                } else if made.row != nil {
+                    XCTAssertNil(made.short, "\(id) \(line.line)")
+                }
             }
         }
     }

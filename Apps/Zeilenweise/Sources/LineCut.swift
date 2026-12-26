@@ -33,6 +33,13 @@ struct LineCut: @unchecked Sendable {
         return max(0, inkStart - 0.005)...min(1, inkEnd + 0.005)
     }
 
+    /// Eine kurze Zeile weit rechts (Ort und Datum): beginnt in der Lesung links über ihrem Text und steht größer da. `nil`: jede andere Zeile.
+    var short: (part: ClosedRange<CGFloat>, zoom: CGFloat)? {
+        guard columns.contains(where: { $0 != nil }), inkStart >= 0.3, inkEnd > inkStart, inkEnd - inkStart < 0.6 else { return nil }
+        let part = max(0, inkStart - 0.005)...min(1, inkEnd + 0.005)
+        return (part, min(1.6, 1 / (part.upperBound - part.lowerBound)))
+    }
+
     /// Was in der Zeile neben `span` steht und deshalb blass wird (Anteile von Breite und Höhe). Geteilt wird in der Lücke zwischen zwei
     /// Wörtern, nie durch einen Strich.
     func beside(_ span: ClosedRange<CGFloat>?) -> [CGRect] {

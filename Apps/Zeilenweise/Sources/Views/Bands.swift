@@ -180,7 +180,7 @@ struct SpotMarker: View {
     }
 }
 
-/// Eine Briefzeile in der Lesung: immer ganz und in jeder Fassung gleich groß. Kräftig sind nur die Wörter, die gerade gelesen werden.
+/// Eine Briefzeile in der Lesung: immer ganz und in jeder Fassung gleich groß, nur Ort und Datum rechts stehen links und größer. Kräftig sind nur die Wörter, die gerade gelesen werden.
 struct LineStrip: View {
     let cut: LineCut?
     let aspect: CGFloat
@@ -194,7 +194,8 @@ struct LineStrip: View {
 
     var body: some View {
         let dims = cut?.beside(span) ?? []
-        PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, part: cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
+        let short = span == nil ? cut?.short : nil
+        PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: short?.zoom ?? 1, part: short?.part ?? cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
     }
 }
 
