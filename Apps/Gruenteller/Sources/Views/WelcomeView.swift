@@ -64,6 +64,24 @@ struct WelcomeView: View {
             }
         }
         .background(Gruen.page.ignoresSafeArea())
+        .overlay { statusGround }
+    }
+
+    /// Uhrzeit und Signal stehen auf ruhigem Grund, nicht auf dem Essen; darunter läuft er weich in den Teller aus.
+    private var statusGround: some View {
+        GeometryReader { area in
+            let top = area.safeAreaInsets.top
+            let stops: [Gradient.Stop] = [
+                .init(color: Gruen.page, location: 0),
+                .init(color: Gruen.page, location: 0.7),
+                .init(color: Gruen.page.opacity(0), location: 1)
+            ]
+            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+                .frame(height: top + 20)
+                .offset(y: -top)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var texts: some View {
@@ -76,13 +94,7 @@ struct WelcomeView: View {
 
     private func plate(_ radius: CGFloat) -> some View {
         PlateView(radius: radius, fields: SamplePlate.fields, pictures: SamplePlate.pictures, motifs: SamplePlate.motifs,
-                  gap: radius > 200 ? 7 : 5, plus: [.iodine], plusRadius: radius * 0.1, plusAt: 0.54)
-            .overlay {
-                Text(Nutrient.iodine.title)
-                    .font(.system(size: radius * 0.084, weight: .semibold))
-                    .foregroundStyle(Gruen.ink)
-                    .offset(x: radius * 0.4, y: radius * 0.43)
-            }
+                  gap: radius > 200 ? 7 : 5, named: .iodine)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("welcome.plate"))
             .accessibilityAddTraits(.isImage)

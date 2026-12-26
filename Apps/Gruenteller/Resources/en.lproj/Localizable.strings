@@ -18,8 +18,8 @@
 "nut.iodine.why" = "For your thyroid. Plants contain little iodine; iodised salt is the easiest source.";
 "nut.b12.why" = "For nerves and blood. It is found almost only in animal foods, so nutrition societies advise vegans to take a supplement.";
 "nut.omega3.why" = "For heart and brain. Linseed oil, walnuts and algae oil cover your needs.";
-"light.green" = "well covered";
-"light.yellow" = "partly covered";
+"light.green" = "good";
+"light.yellow" = "some";
 "light.red" = "room left";
 "light.empty" = "room left";
 "sup.b12" = "Vitamin B12";
@@ -90,7 +90,7 @@
 "result.items.hint" = "Something isn't on the plate? Remove it with the minus and the values are recalculated.";
 "result.item.remove" = "Remove ingredient";
 "result.item.restore" = "Restore ingredient";
-"level.much" = "a lot";
+"level.much" = "good";
 "level.some" = "some";
 "level.little" = "room left";
 "certainty.high" = "fairly sure";
@@ -124,6 +124,7 @@
 "next.scan" = "Snap a plate";
 "next.openList" = "Open list";
 "detail.avg" = "On average %@ a day, estimated from photos and entries. Target %@";
+"detail.state" = "This week: %@";
 "detail.sources" = "Good vegan sources";
 "detail.blood" = "Only blood tests show whether you are really low. Have them checked regularly by your doctor.";
 "scan.title" = "The whole plate inside the circle";
@@ -382,7 +383,6 @@
 "nut.iodine.in" = "iodine";
 "nut.b12.in" = "B12";
 "nut.omega3.in" = "omega-3";
-"level.ticked" = "ticked off";
 "plate.hint" = "Double-tap to see what fills this spot and good sources.";
 "field.name.drink" = "Plant drink";
 "field.name.yogurt" = "Soy yogurt";
@@ -413,12 +413,12 @@
 "supp.taken.iodine" = "Iodine tablet taken today";
 "supp.taken.algae" = "Algae oil taken today";
 "supp.taken.weekly" = "Weekly B12 dose taken";
-"result.title.one" = "A lot of %@";
-"result.title.two" = "A lot of %@ and %@";
+"result.title.one" = "Good: %@";
+"result.title.two" = "Good: %@ and %@";
 "result.title.none" = "A light plate";
 "result.title.added" = "%@ is on it now";
-"row.much" = "a lot of %@";
-"row.some" = "some %@";
+"row.much" = "%@: good";
+"row.some" = "%@: some";
 "paywall.plate.lastFree" = "%@, your last free photo";
 "paywall.plate.last" = "%@, your latest plate";
 "paywall.plate.example" = "Example: chickpea curry with pumpkin and rice";
@@ -474,8 +474,6 @@
 "me.stored" = "%d meals saved";
 "me.stored.one" = "One meal saved";
 "me.stored.d" = "Only your iPhone stores your history and targets. You can delete them further down.";
-"light.short.full" = "good";
-"light.short.some" = "some";
 "row.little" = "a little %@";
 "field.fills" = "What fills this spot";
 "field.times" = "%@ per meal, %d times this week";

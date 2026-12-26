@@ -64,7 +64,7 @@ struct ProfileScreen: View {
         VStack(spacing: 0) {
             ForEach(Nutrient.plateOrder) { nutrient in
                 HStack(spacing: 16) {
-                    MiniPlate(nutrient: nutrient, level: 0, size: 54)
+                    MiniPlate(nutrient: nutrient, level: 0, size: 54, isFocus: true)
                     RowText(title: nutrient.title, detail: nutrient.format(targets.daily[nutrient]))
                     Spacer(minLength: 0)
                 }

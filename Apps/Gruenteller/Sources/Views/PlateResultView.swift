@@ -23,6 +23,8 @@ struct PlateResultView: View {
 
     @State private var plateID = UUID()
     @State private var round: UIImage?
+    /// Ausschnitt je Nährstoff mit der Zutat, die ihn vor allem liefert.
+    @State private var sources: [Nutrient: UIImage] = [:]
     @State private var cut: CGFloat = 0
     @State private var portion: Double = 1
     @State private var name = ""
@@ -63,6 +65,7 @@ struct PlateResultView: View {
         round = PlatePhotos.square(image, focus: focusSquare)
         name = analysis.mealName
         guard analysis.isFood else { return }
+        showSources()
         extras = targets.defaultExtras
         #if DEBUG
         // Nur für Bildschirmfotos: Jodsalz ist schon angetippt.
@@ -78,12 +81,20 @@ struct PlateResultView: View {
         }
     }
 
+    /// Schneidet für jedes Feld die Stelle mit der stärksten Zutat aus. Kennt die Auswertung deren Lage nicht, bleibt das ganze Foto.
+    private func showSources() {
+        // Die Beispiel-Auswertung kennt nur ihr eigenes Foto; auf jedem anderen säße der Ausschnitt falsch.
+        guard !isDemo || UserDefaults.standard.bool(forKey: "shotScan") else { return }
+        let items = analysis.items.filter { !removedItems.contains($0.id) }
+        sources = PlateSource.parts(items).mapValues { PlatePhotos.square(image, focus: PlateSource.square($0, in: image.size)) }
+    }
+
     // MARK: Kein Essen
 
     private var notFood: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                closeButton
+                closeButton.frame(maxWidth: .infinity, alignment: .trailing)
                 PageTitle(T("result.notFood.title"))
                 Text(T("result.notFood.body")).foregroundStyle(Gruen.ink)
                 PlateView(radius: 130, whole: round, cut: 0)
@@ -107,13 +118,13 @@ struct PlateResultView: View {
     private var content: some View {
         let insights = self.insights
         let fields = PlateFill.plate(plateID, insights: insights, extras: PlateExtra.total(extras), covered: covered)
-        let words = self.words(insights)
+        let words = fields.mapValues(\.word)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 topBar
                 if analysis.veganStatus != "vegan" { veganWarning.padding(.top, 14) }
                 PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
-                plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
+                plate(fields, words: words)
                 extrasSection.padding(.top, 22)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
@@ -123,12 +134,6 @@ struct PlateResultView: View {
             .padding(.bottom, Gruen.tail)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
-    }
-
-    private func words(_ insights: [NutrientInsight]) -> [Nutrient: String] {
-        Dictionary(uniqueKeysWithValues: insights.map { insight in
-            (insight.nutrient, covered.contains(insight.nutrient) ? T("level.ticked") : insight.levelLabel)
-        })
     }
 
     /// Was der Nutzer angegeben hat, als Bild: die abgehakte Ergänzung oder das Angetippte.
@@ -145,8 +150,9 @@ struct PlateResultView: View {
     }
 
     @ViewBuilder
-    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
-        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, motifs: motifs, whole: round, plus: gap.map { [$0] } ?? [], cut: cut, words: words)
+    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String]) -> some View {
+        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, pictures: sources, motifs: motifs, whole: round,
+                             cut: cut, words: words)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 24)
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
@@ -164,13 +170,13 @@ struct PlateResultView: View {
     private var topBar: some View {
         // Bei großer Schrift ist der Hinweis mehrzeilig; der Knopf bleibt trotzdem oben.
         HStack(alignment: isLarge ? .top : .center, spacing: 12) {
-            closeButton
-            Spacer(minLength: 8)
             Text(status)
                 .font(.subheadline)
                 .foregroundStyle(Gruen.mute)
-                .multilineTextAlignment(.trailing)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            closeButton
         }
     }
 
@@ -372,6 +378,7 @@ struct PlateResultView: View {
                 withAnimation(reduceMotion ? nil : .snappy) {
                     if removed { removedItems.remove(item.id) } else { removedItems.insert(item.id) }
                 }
+                showSources()
             } label: {
                 Image(systemName: removed ? "arrow.uturn.backward" : "minus")
                     .font(.system(size: 16, weight: .semibold))
@@ -480,7 +487,7 @@ struct PlateDetailView: View {
     var body: some View {
         let photo = PlatePhotos.image(plate)
         let fields = PlateFill.plate(plate.id, insights: insights, hasPhoto: photo != nil)
-        let words = Dictionary(uniqueKeysWithValues: insights.map { ($0.nutrient, $0.levelLabel) })
+        let words = fields.mapValues(\.word)
         let view = PlateView(radius: typeSize.isAccessibilitySize ? 110 : 130, fields: fields, motifs: plate.motifs(),
                              whole: photo, words: words)
         ScrollView {

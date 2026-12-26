@@ -14,6 +14,9 @@ struct PlateField: Equatable, Sendable {
     var source: Source = .own
 
     static let empty = PlateField(level: 0)
+
+    /// Das eine Wort je Stufe, auf jeder Seite gleich: „gut“, „etwas“, „noch Platz“.
+    var word: String { T(level == 2 ? "light.green" : level == 1 ? "light.yellow" : "light.red") }
     static let allEmpty: [Nutrient: PlateField] = Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, .empty) })
 }
 
@@ -98,6 +101,38 @@ enum PlateFill {
             fields[nutrient] = PlateField(level: level, source: isOwn ? .own : .photo(id))
         }
         return fields
+    }
+}
+
+/// Welche Stelle des Fotos ein Feld am Ergebnis zeigt.
+enum PlateSource {
+    struct Part: Equatable, Sendable {
+        var box: ItemBox
+        /// Zeigt schon ein anderes Feld diese Zutat, kommt eine andere Stelle von ihr dran.
+        var isSecond: Bool
+    }
+
+    /// Je Nährstoff die Zutat mit dem größten Beitrag. Ohne bekannte Lage kein Eintrag, nie ersatzweise eine andere Zutat.
+    static func parts(_ items: [PlateItem]) -> [Nutrient: Part] {
+        var out: [Nutrient: Part] = [:]
+        var used: Set<String> = []
+        for nutrient in [Nutrient.iron, .protein, .calcium, .omega3] {
+            let best = items.max { $0.amounts[nutrient] < $1.amounts[nutrient] }
+            guard let best, best.amounts[nutrient] > 0, let box = best.box, box.isUsable else { continue }
+            out[nutrient] = Part(box: box, isSecond: used.contains(best.id))
+            used.insert(best.id)
+        }
+        return out
+    }
+
+    /// Quadrat innerhalb der Zutat, in Anteilen des Fotos: zuerst die Mitte, beim zweiten Mal weiter unten links.
+    static func square(_ part: Part, in size: CGSize) -> CGRect {
+        let width = part.box.w * size.width
+        let height = part.box.h * size.height
+        let side = min(width, height) * 0.62
+        let left = part.box.x * size.width + (width - side) * (part.isSecond ? 0.25 : 0.5)
+        let top = part.box.y * size.height + (height - side) * (part.isSecond ? 1 : 0.5)
+        return CGRect(x: left / size.width, y: top / size.height, width: side / size.width, height: side / size.height)
     }
 }
 

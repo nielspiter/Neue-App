@@ -44,6 +44,19 @@ enum PlatePhotos {
         ingredients[picture] = image
         return image
     }
+
+    private static var foods: [String: UIImage] = [:]
+
+    /// Kleines Foto eines Lebensmittels aus der festen Liste; `nil`, wenn es keines gibt, auf dem genau dieses Essen zu sehen ist.
+    static func food(_ id: String) -> UIImage? {
+        if let known = foods[id] { return known }
+        guard let photo = FoodPhoto.of(id),
+              let path = Bundle.main.path(forResource: photo.file, ofType: photo.type),
+              let image = UIImage(contentsOfFile: path) else { return nil }
+        let shown = photo.part.map { square(image, focus: $0) } ?? image
+        foods[id] = shown
+        return shown
+    }
 }
 
 enum PlateCrop {
@@ -101,15 +114,7 @@ struct WeekPlate {
     /// Noch gar nichts auf dem Teller.
     var isBlank: Bool { fields.values.allSatisfy { $0.level == 0 } }
 
-    /// „gut erfasst“, „etwas erfasst“, „noch Platz“.
-    var words: [Nutrient: String] {
-        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, (week.coverage(for: $0)?.light ?? .empty).label) })
-    }
-
-    /// Dasselbe kurz, am Teller: „gut“, „etwas“, „noch Platz“.
-    var shortWords: [Nutrient: String] {
-        levels.mapValues { T($0 == 2 ? "light.short.full" : $0 == 1 ? "light.short.some" : "light.red") }
-    }
+    var words: [Nutrient: String] { fields.mapValues(\.word) }
 
     /// Was hinter einem Feld steckt: die abgehakte Ergänzung oder die Mahlzeit mit ihrem Beitrag.
     func story(_ nutrient: Nutrient, plates: [Plate], logs: [SupplementLog]) -> FieldStory? {
@@ -126,10 +131,9 @@ struct WeekPlate {
         week.coverage.sorted { $0.ratio == $1.ratio ? $0.nutrient.rawValue < $1.nutrient.rawValue : $0.ratio < $1.ratio }.map(\.nutrient)
     }
 
-    func view(radius: CGFloat, gap: CGFloat = 5, plus: Set<Nutrient> = [], plusRadius: CGFloat = 17, plusAt: CGFloat = 0.6,
-              marked: Nutrient? = nil, onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
-        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, gap: gap, plus: plus, plusRadius: plusRadius,
-                  plusAt: plusAt, marked: marked, words: words, onTap: onTap)
+    func view(radius: CGFloat, gap: CGFloat = 5, named: Nutrient? = nil, outlined: Set<Nutrient> = [], onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
+        PlateView(radius: radius, fields: fields, pictures: pictures, motifs: motifs, gap: gap, named: named,
+                  outlined: outlined, words: words, onTap: onTap)
     }
 
     /// Welche Nährstoffe heute durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
@@ -237,6 +241,26 @@ struct PlateThumb: View {
             Image(uiImage: image).resizable().scaledToFit().padding(picture.isSingle ? size * 0.14 : 0)
         } else {
             Image(systemName: "fork.knife").font(.system(size: size * 0.36, weight: .medium)).foregroundStyle(Gruen.ink)
+        }
+    }
+}
+
+/// Rundes Foto eines Lebensmittels in Einkauf und Nährstoffblatt. Ohne passendes Foto steht nur der Text da.
+struct FoodThumb: View {
+    let id: String
+    var size: CGFloat = 40
+
+    var body: some View {
+        if let image = PlatePhotos.food(id) {
+            let isSingle = FoodPhoto.of(id)?.part == nil
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .padding(isSingle ? size * 0.12 : 0)
+                .frame(width: size, height: size)
+                .background(Gruen.soft)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
         }
     }
 }

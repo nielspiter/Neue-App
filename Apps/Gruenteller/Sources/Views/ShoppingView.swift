@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkaufsliste: füllt die leeren Plätze. Erst die Liste, dann Vorschläge je leerem Platz, darunter der Wochenteller mit den Plätzen, die sie füllt. Ohne Einträge steht der Teller groß oben.
+/// Einkaufsliste: füllt die leeren Plätze. Erst die Liste, dann Vorschläge je leerem Platz, darunter der Wochenteller. Ohne Einträge steht der Teller groß oben.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -73,8 +73,7 @@ struct ShoppingView: View {
         let radius: CGFloat = isLarge ? 94 : isLead ? 104 : 72
         // Noch nie etwas eingetragen: ein blasser Beispielteller statt grauer Felder.
         if plates.isEmpty && plate.isBlank { return SamplePlate.pale(radius: radius) }
-        let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
+        return plate.view(radius: radius)
     }
 
     @ViewBuilder
@@ -103,6 +102,7 @@ struct ShoppingView: View {
                 CheckDot(on: item.done).padding(.top, isLarge ? 14 : 0)
                 RowText(title: item.title, detail: detail(item), struck: item.done)
                 Spacer(minLength: 8)
+                if !isLarge { FoodThumb(id: item.foodID) }
             }
             .padding(.vertical, 8)
             .frame(minHeight: 62)
@@ -167,6 +167,7 @@ struct ShoppingView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
+                if !isLarge { FoodThumb(id: food.id, size: 36) }
                 Image(systemName: "plus")
                     .font(.system(size: 17, weight: .medium))
                     .foregroundStyle(Gruen.ink)

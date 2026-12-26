@@ -123,10 +123,13 @@ struct PlateItem: Codable, Equatable, Identifiable {
     var name: String
     var grams: Double
     var amounts: NutrientAmounts
+    /// Wo die Zutat im Foto liegt; fehlt bei älteren Antworten.
+    var box: ItemBox?
 
-    enum CodingKeys: String, CodingKey { case name, grams }
+    enum CodingKeys: String, CodingKey { case name, grams, box }
 
-    init(name: String, grams: Double, amounts: NutrientAmounts) {
+    init(name: String, grams: Double, amounts: NutrientAmounts, box: ItemBox? = nil) {
+        self.box = box
         self.name = name
         self.grams = grams
         self.amounts = amounts
@@ -137,13 +140,28 @@ struct PlateItem: Codable, Equatable, Identifiable {
         name = try c.decode(String.self, forKey: .name)
         grams = try c.decode(Double.self, forKey: .grams)
         amounts = try NutrientAmounts(from: decoder)
+        box = try? c.decodeIfPresent(ItemBox.self, forKey: .box)
     }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(name, forKey: .name)
         try c.encode(grams, forKey: .grams)
+        try c.encodeIfPresent(box, forKey: .box)
         try amounts.encode(to: encoder)
+    }
+}
+
+/// Rechteck um eine Zutat in Anteilen des Fotos (0 bis 1), Ursprung oben links.
+struct ItemBox: Codable, Equatable {
+    var x: Double
+    var y: Double
+    var w: Double
+    var h: Double
+
+    /// Nur eine Lage, die im Foto liegt und groß genug für einen scharfen Ausschnitt ist.
+    var isUsable: Bool {
+        x >= 0 && y >= 0 && w >= 0.12 && h >= 0.12 && x + w <= 1.01 && y + h <= 1.01
     }
 }
 

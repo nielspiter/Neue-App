@@ -253,7 +253,7 @@ struct PlateQuestions: View {
         let fields = PlateAnswers.fields(answers, targets: targets)
         let known = PlateAnswers.known(answers)
         let numbers = known.filter { (fields[$0]?.level ?? 0) == 0 }
-        let view = PlateView(radius: isLarge ? 74 : 88, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
+        let view = PlateView(radius: isLarge ? 74 : 88, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4, numbered: numbers,
                              outlined: PlateAnswers.focus(question.id),
                              words: words(fields, known: known, targets: targets))
         Group {

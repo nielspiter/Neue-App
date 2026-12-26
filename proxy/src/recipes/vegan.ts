@@ -21,7 +21,7 @@ export const recipe: AnalysisRecipe = {
     meal_name: str,
     vegan_status: oneOf("vegan", "unsure", "not_vegan"),
     vegan_flags: arr(obj({ item: str, reason: str })),
-    items: arr(obj({ name: str, grams: num, ...nutrients })),
+    items: arr(obj({ name: str, grams: num, box: obj({ x: num, y: num, w: num, h: num }), ...nutrients })),
     total: obj(nutrients),
     confidence: oneOf("low", "medium", "high"),
     swaps: arr(obj({ from: str, to: str, nutrient: nutrientId, gain: str })),
@@ -37,6 +37,7 @@ Rules:
 - If the photo shows a packaged product, its nutrition label or a menu, treat it as food: read printed values for one typical serving where legible (printed B12, calcium or iodine from fortification count), say in note that label values were used, and estimate the rest as usual.
 - If several plates or a shared dish are visible, estimate one person's portion and say so in note.
 - If the photo shows no food or drink, set is_food to false, use empty arrays and zero totals.
+- box: the rectangle around the item in the first photo, as fractions of its width and height from 0 to 1 (x and y are the top left corner). Fit it tightly around where the item is clearly visible. If it is spread over the plate or not visible in that photo, use zeros. The box never changes the estimates.
 - total must equal the sum of the items.
 - vegan_status: "vegan" if everything looks plant-based; "unsure" if an item could contain animal products (cheese-like topping, sauce, pastry, honey, gelatine sweets, wine); "not_vegan" if an animal product is clearly visible. List each doubtful item in vegan_flags with a short neutral reason. Never shame the user.
 - swaps: one to three concrete, affordable swaps or additions for THIS plate that raise one of the six nutrients, preferring the nutrients the user is short of. "from" is what is on the plate now (or an empty string for a pure addition), "to" is the better choice, "gain" is a short estimate like "+250 mg calcium". Only ordinary foods, fortified foods or iodised salt. Never suggest medication, high-dose supplements or iron tablets. Do not suggest seaweed as an iodine source, because its iodine content can be dangerously high.

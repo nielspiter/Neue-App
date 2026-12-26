@@ -67,8 +67,8 @@ enum ScreenshotSupport {
             // Tage ohne Mahlzeit bleiben ganz leer, auch ohne B12.
             seedWeek(stand == "morgen" ? [[], [], [], ["brei"]] : full, back: 0, context: context)
             // Frühere Wochen: Jod bleibt jedes Mal leer, das Übrige wird besser.
-            seedWeek([["tofu", "nudeln", "nuss"], ["tofu", "brot"], ["curry", "tofu"]], back: 3, context: context)
-            seedWeek([["curry", "linsen", "nuss"], ["bowl", "nudeln"], ["tempeh", "bowl", "nuss"]], back: 2, context: context)
+            seedWeek([["klein", "tofu", "nudeln"], ["tofu", "brot"], ["curry", "tofu"]], back: 3, context: context)
+            seedWeek([["klein", "curry", "brot"], ["bowl", "nudeln"], ["klein", "tempeh", "bowl"]], back: 2, context: context)
             seedWeek([["brei", "gruenkohl", "curry"], ["brei", "nudeln", "tofu"], ["brei", "bowl", "gruenkohl"], ["brei", "tempeh"]], back: 1, context: context)
             for (food, nutrient, done) in [("iodsalt", Nutrient.iodine, false), ("calciumdrink", Nutrient.calcium, false), ("pumpkinseeds", Nutrient.iron, true)] {
                 let item = ShoppingItem(title: T("food.\(food)"), detail: T("food.\(food).d"), nutrient: nutrient, source: "gap", foodID: food)
@@ -92,7 +92,7 @@ enum ScreenshotSupport {
             guard let day = calendar.date(byAdding: .day, value: offset, to: monday) else { continue }
             for (index, key) in menu.enumerated() {
                 guard let dish = Self.dish(for: key) else { continue }
-                let time = key == "brei" || key == "nuss" ? (8, 10) : index == 2 ? (19, 7) : (12, 40)
+                let time = key == "brei" || key == "klein" ? (8, 10) : index == 2 ? (19, 7) : (12, 40)
                 let date = calendar.date(bySettingHour: time.0, minute: time.1, second: index, of: day) ?? day
                 context.insert(Plate(date: date, name: dish.name, amounts: dish.amounts, confidence: "high", photo: photo(dish.photo),
                                      swaps: dish.swaps, plantNames: dish.plants.map { T("quick.\($0)") },
@@ -109,10 +109,11 @@ enum ScreenshotSupport {
             return Dish(name: de ? "Haferbrei mit Walnüssen und Chia" : "Porridge with walnuts and chia",
                         amounts: NutrientAmounts(kcal: 521, protein: 20.3, iron: 5.8, calcium: 178, iodine: 3.4, b12: 0, omega3: 5.55),
                         plants: ["oats", "soydrink", "walnuts", "chia"], photo: "demo-brei")
-        case "nuss":
-            return Dish(name: de ? "Apfel mit Walnüssen" : "Apple with walnuts",
-                        amounts: NutrientAmounts(kcal: 180, protein: 3, iron: 0.6, calcium: 24, iodine: 1, b12: 0, omega3: 2.1),
-                        plants: ["apple", "walnuts"])
+        case "klein":
+            // Halbe Portion von „brei“.
+            return Dish(name: de ? "Kleiner Haferbrei mit Walnüssen und Chia" : "Small porridge with walnuts and chia",
+                        amounts: NutrientAmounts(kcal: 260, protein: 10.2, iron: 2.9, calcium: 89, iodine: 1.7, b12: 0, omega3: 2.8),
+                        plants: ["oats", "soydrink", "walnuts", "chia"], photo: "demo-brei")
         case "curry":
             // Werte nach QuickFoods: rund 165 g Kichererbsen, eine Portion Reis, 25 g Spinat, dazu Kürbis und Soße.
             return Dish(name: de ? "Kichererbsen-Curry mit Kürbis und Reis" : "Chickpea curry with pumpkin and rice",

@@ -143,32 +143,18 @@ struct QuickEntryView: View {
         }
     }
 
-    /// Je Feld die Zutat, die am meisten beiträgt.
-    private var motifs: [Nutrient: FieldMotif] {
-        var out: [Nutrient: FieldMotif] = [:]
-        for nutrient in Nutrient.allCases {
-            if covered.contains(nutrient) {
-                out[nutrient] = .picture(.supplement)
-            } else {
-                out[nutrient] = FieldMotif.top(nutrient, in: picked)
-            }
-        }
-        return out
-    }
+    /// Je Feld die Zutat, die am meisten beiträgt, nebeneinander nie zweimal dieselbe.
+    private var motifs: [Nutrient: FieldMotif] { FieldMotif.plate(picked, covered: covered) }
 
     @ViewBuilder
     private var mealPlate: some View {
         let insights = self.insights
         let fields = PlateFill.plate(Self.draftID, insights: insights, covered: covered, hasPhoto: false)
-        let words = Dictionary(uniqueKeysWithValues: insights.map { insight in
-            (insight.nutrient, covered.contains(insight.nutrient) ? T("level.ticked") : insight.levelLabel)
-        })
+        let words = fields.mapValues(\.word)
         if typeSize.isAccessibilitySize {
             NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
         } else {
-            let gap = PlateStory.gap(insights.filter { !covered.contains($0.nutrient) })
-            NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, plus: gap.map { [$0] } ?? [], plusRadius: 14,
-                                             words: words),
+            NamedPlate(plate: PlateView(radius: 104, fields: fields, motifs: motifs, words: words),
                        words: words, nameFont: .subheadline.weight(.semibold))
         }
     }

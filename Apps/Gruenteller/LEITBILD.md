@@ -6,14 +6,17 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 **Reihenfolge der Felder** (überall gleich, oben beginnend im Uhrzeigersinn): Protein, B12, Jod, Calcium, Omega-3, Eisen.
 
 **Sprache des Tellers**
-- Feld voll = gut erfasst, kleineres Stück = etwas erfasst, graue Mulde = noch Platz.
+- Feld voll = „gut“, kleineres Stück = „etwas“, graue Mulde mit feinem Plus = „noch Platz“. Überall diese drei Wörter und dieses eine Zeichen.
 - Nur die Füllhöhe zeigt die Menge. Foto oder Grün ist keine zweite Aussage: Grün füllt, wo es kein Foto gibt. Woher die Angabe kommt
   (aus dem Foto erkannt, angenommen, ohne Foto eingetragen, abgehakt), steht im Blatt des Nährstoffs. Keine Legende, keine Haken im Feld.
 - Leere Seiten zeigen einen blassen Teller mit Beispielfotos und dem Wort „Beispiel“.
 - Fragebogen: Der Teller bleibt oben, das gefragte Feld ist umrandet, die Antwort füllt es (Richtwert als Zahl, Ergänzung als Fläche).
-- Am Wochenteller steht an jedem Feld der Stand („gut“, „etwas“, „noch Platz“). Ein Tipp nennt zuerst, was das Feld füllt: Mahlzeit und
+- Am Wochenteller steht an jedem Feld der Stand. Ein Tipp nennt zuerst, was das Feld füllt: Mahlzeit und
   Beitrag oder die abgehakte Ergänzung.
-- Pluszeichen = der Platz, um den es gerade geht. Schwarzer Rand = blieb vier Wochen leer.
+- Schwarzer Rand = um dieses Feld geht es gerade (Fragebogen, Nährstoffblatt, Idee der Bezahlseite), nie ein Füllstand. Blieb ein Feld vier
+  Wochen leer, steht im Verlauf sein Name unter dem Plus.
+- Am Ergebnis zeigt jedes Feld die Stelle im Foto, an der die stärkste Quelle liegt. Kennt die Auswertung die Lage nicht, bleibt das ganze Foto.
+- Einkauf und Nährstoffblätter: kleine Fotos nur, wo genau dieses Lebensmittel zu sehen ist (`FoodPhoto`), sonst nur Text.
 
 **Farbe** (`Sources/Style.swift`): Porzellan und Tinte. Seite Weiß `#FFFFFF`, dunkel `#0E0F13`; Schrift und Hauptknopf Tinte `#14161B`,
 dunkel umgekehrt. Grün `#BFE08F` (Feld) und `#74B72B` (Haken, Schalter) ist die einzige Buntfarbe. Alles andere Bunte kommt aus den Fotos.

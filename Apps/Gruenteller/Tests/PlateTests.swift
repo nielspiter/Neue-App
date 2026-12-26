@@ -216,6 +216,58 @@ final class PlateTests: XCTestCase {
         }
     }
 
+    /// Nebeneinander liegt nie zweimal dasselbe Bild, wenn eine andere Zutat den Nährstoff gut liefert.
+    func testNeighbouringFieldsDoNotRepeatAnIngredient() {
+        let picks = QuickFoods.match("Haferbrei mit Sojadrink, Walnüssen und Leinsamen").map { ($0, 1.0) }
+        let shown = FieldMotif.plate(picks, covered: [.b12])
+        XCTAssertEqual(shown[.iron], .picture(.oats))
+        XCTAssertEqual(shown[.protein], .picture(.walnuts))
+        XCTAssertEqual(shown[.omega3], .picture(.walnuts))
+        XCTAssertEqual(shown[.calcium], .name(T("field.name.drink")))
+        XCTAssertEqual(shown[.b12], .picture(.supplement))
+        // Reis liefert kaum Protein: Dann bleibt die wahre Quelle stehen.
+        let dal = QuickFoods.match("Linsen mit Reis").map { ($0, 1.0) }
+        XCTAssertEqual(FieldMotif.plate(dal)[.protein], .picture(.legumes))
+    }
+
+    /// Am Ergebnis zeigt jedes Feld die stärkste Zutat; ohne Lage gibt es keinen Ausschnitt.
+    func testResultFieldsShowTheirSource() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoPlate", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(PlateAnalysis.self, from: Data(contentsOf: url))
+        let parts = PlateSource.parts(analysis.items)
+        let falafel = try XCTUnwrap(analysis.items.first?.box)
+        XCTAssertEqual(parts[.iron], PlateSource.Part(box: falafel, isSecond: false))
+        XCTAssertEqual(parts[.protein], PlateSource.Part(box: falafel, isSecond: true))
+        XCTAssertNil(parts[.iodine])
+        for part in parts.values {
+            let square = PlateSource.square(part, in: CGSize(width: 840, height: 840))
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(square))
+        }
+        var plain = analysis.items
+        for index in plain.indices { plain[index].box = nil }
+        XCTAssertTrue(PlateSource.parts(plain).isEmpty)
+    }
+
+    /// Einkauf und Nährstoffblatt: Jedes genannte Foto liegt in der App, und ohne passendes Foto gibt es keines.
+    @MainActor
+    func testFoodPhotosAreInTheApp() {
+        for id in GapFoods.table.values.joined() where FoodPhoto.of(id) != nil {
+            XCTAssertNotNil(PlatePhotos.food(id), id)
+        }
+        for id in ["calciumdrink", "soydrink", "millet", "mineralwater", "linseedoil", "chia", ""] {
+            XCTAssertNil(FoodPhoto.of(id), id)
+        }
+    }
+
+    /// Auf jeder Seite dieselben drei Stufenwörter.
+    func testLevelsUseTheSameWordsEverywhere() {
+        XCTAssertEqual(PlateField(level: 2).word, T("level.much"))
+        XCTAssertEqual(PlateField(level: 1).word, T("level.some"))
+        XCTAssertEqual(PlateField(level: 0).word, T("level.little"))
+        XCTAssertEqual(Light.green.label, T("level.much"))
+        XCTAssertEqual(Light.empty.label, Light.red.label)
+    }
+
     /// Der Vorrang gilt nur, wenn der Beitrag auch wirklich ins Gewicht fällt.
     func testTypicalSourceNeedsARealShare() {
         let spinach = QuickFoods.match("Spinat mit Sojadrink").map { ($0, 1.0) }

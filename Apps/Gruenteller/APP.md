@@ -17,8 +17,8 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Datenschutz | `docs/gruenteller/privacy.html`, `docs/gruenteller/support.html` |
 
 ## Eigener Nutzen (anders als GainPlate und Restlos)
-- **Wochenteller** für Protein, B12, Jod, Calcium, Omega-3 und Eisen: Schnitt der erfassten Tage der Woche, Stufen „gut erfasst“
-  ab 90 % (Feld voll), „etwas erfasst“ ab 60 % (kleineres Stück), sonst „noch Platz“ (nie „Mangel“). Ein einzelner Tag zählt höchstens
+- **Wochenteller** für Protein, B12, Jod, Calcium, Omega-3 und Eisen: Schnitt der erfassten Tage der Woche, Stufen „gut“
+  ab 90 % (Feld voll), „etwas“ ab 60 % (kleineres Stück), sonst „noch Platz“ (nie „Mangel“). Ein einzelner Tag zählt höchstens
   mit 150 %, damit ein Ausreißer keine Lücke verdeckt. Das Feld zeigt das Foto der Mahlzeit mit dem größten Beitrag; Grün heißt „von dir
   angegeben“. Tippen auf ein Feld nennt die Mahlzeit und ihren Beitrag, erklärt den Nährstoff und zeigt gute vegane Quellen.
 - **Der laufende Tag zählt erst ab zwei Mahlzeiten** im Schnitt mit, sonst sähe jeder Morgen nach einer Lücke aus; bis dahin steht ein
@@ -29,7 +29,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 - **Tausch-Ideen aus dem Foto** (die KI bevorzugt die Lücken der Woche), mit einem Tipp auf die Einkaufsliste.
 - **Einkaufsliste der Lücken:** Vorschläge aus einer festen, geprüften Liste je Nährstoff, eigene Einträge, teilen
   per Teilen-Menü. Erinnerung am Abend vor dem Einkaufstag.
-- **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet; alle Teller nach Tagen, Weg zum vollen Teller
+- **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz trägt seinen Namen; alle Teller nach Tagen, Weg zum vollen Teller
   inklusive Blutwerte-Check beim Arzt, Abzeichen, Export als Text und Tabelle.
 
 ## Besonderheiten
