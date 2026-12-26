@@ -61,7 +61,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(text: T("me.settings"))
             if core.purchases.hasAccess {
-                SwitchRow(T("settings.reminders"), muted: false, isOn: $reminders)
+                SwitchRow(T("settings.reminders"), isOn: $reminders)
                     .onChange(of: reminders) { _, on in
                         Task {
                             if on { _ = await Reminders.requestPermission() }

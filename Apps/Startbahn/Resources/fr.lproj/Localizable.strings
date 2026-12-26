@@ -268,8 +268,7 @@
 "rights.under3" = "moins de 3 h";
 "rights.check.onTime" = "Arrivée à l’heure";
 "rights.reducedDelay" = "réduit de moitié depuis %@ (moins de 4 heures)";
-"edit.newDeparture" = "Nouveau départ";
-"manual.delayHint" = "En cas de retard, ne changez rien ici : utilisez « Nouveau départ ».";
+"manual.delayHint" = "En cas de retard, ne changez rien ici : utilisez « Retard ».";
 "conn.gone" = "%@ part avant votre arrivée";
 "conn.short" = "Il manque %@";
 "conn.shortFor" = "pour le repère de %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Réclamé pour %1$@ le %2$@";
 "rights.claimedPart" = "Pour tout le voyage, le montant n’est dû qu’une fois. Ce que vous avez déjà réclamé en fait partie.";
 "conn.missedAsk" = "Correspondance manquée ?";
+
+/* Runde 12 */
+"rights.head.advise" = "Une indemnité est possible ici";
+"rights.adviseText" = "Faites vérifier le cas, par exemple par un service de conseil. Avinota n’indique aucun montant, car le cas n’est pas clair.";
+"rights.adviseTag" = "à faire vérifier";
+"rights.adviseOpen" = "Une indemnité est possible ici. Faites vérifier le cas.";
+"rights.flewQuestion" = "Avez-vous pris le vol %@ ?";
+"rights.flewText" = "Les horaires ne permettent pas de le savoir. L’indemnité possible en dépend.";
+"rights.flew" = "Vol %@ pris";
+"rights.flewAsk" = "Préciser le vol pris";
+"rights.booking.some" = "Une partie seulement";
+"rights.bookingLegQuestion" = "%1$@ et %2$@ dans une réservation ?";
+"rights.bookingLegText" = "Dans une réservation, l’arrivée à la destination finale compte, sinon chaque vol à part.";
+"rights.bookingLeg" = "Une réservation : %@";
+"rights.second" = "Le vol de remplacement avait lui-même au moins 3 heures de retard. Un second paiement est possible, faites-vous conseiller.";
+"rights.tripFlights" = "Vols de ce voyage";
+"edit.arrivalDropped" = "L’arrivée ne correspondait plus à l’horaire prévu. Saisissez-la à nouveau.";
+"edit.delay" = "Retard";
+"edit.delay.clock" = "Heure";
+"flights.airline" = "Compagnie effective";
+"flights.airline.why" = "Nécessaire pour vérifier vos droits";
+"conn.stepsShort" = "La suite";

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Logbuch (SOLL.md P5): Kilometer groß, „Einmal um die Erde“ als Linie, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als
+/// Logbuch (SOLL.md P5): Kilometer groß, das Jahr als Flugbögen, „Einmal um die Erde“, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als
 /// Tabelle (Plus).
 struct LogbookView: View {
     @Environment(CoreServices.self) private var core
@@ -32,10 +32,9 @@ struct LogbookView: View {
                     } else {
                         places.padding(.top, 24)
                         let shown = Array(flown.prefix(30))
-                        let longest = shown.compactMap(\.distanceKm).max() ?? 0
                         let trips = Trips(flights)
                         VStack(spacing: 0) {
-                            ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0), longest: longest) }
+                            ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0)) }
                             Line()
                         }
                         .padding(.top, 24)
@@ -84,7 +83,7 @@ struct LogbookView: View {
         }
     }
 
-    /// Große leichte Kilometerzahl, darunter „Einmal um die Erde“ als durchgehende Linie mit Flugzeug.
+    /// Große leichte Kilometerzahl, darunter jeder Flug als Bogen aus demselben Startpunkt, dann „Einmal um die Erde“ in Worten.
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -92,7 +91,7 @@ struct LogbookView: View {
                 Text(verbatim: "km").schrift(.light22).foregroundStyle(Palette.muted)
             }
             .padding(.top, 4)
-            RouteTrace(share: min(1, stats.km / LogbookStats.earthCircumferenceKm)).frame(height: 32).padding(.top, 12)
+            LogRunway(kms: flown.map { $0.distanceKm ?? 0 }).padding(.top, 12).padding(.bottom, 12)
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
                 Text(T("log.earth")).schrift(.t13)
@@ -124,14 +123,8 @@ struct LogbookView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Länge der Linie im Verhältnis zum weitesten Flug; ein Rest bleibt immer sichtbar.
-    static func share(_ km: Double?, longest: Double) -> Double {
-        guard let km, longest > 0 else { return 0.12 }
-        return min(1, max(0.12, km / longest))
-    }
-
-    /// Ein Flug, immer gleich hoch: Strecke und Kilometer, darunter die Linie so lang, wie der Flug weit war, dann Tag und Nummer.
-    private func entry(_ f: Flight, claim: Claim, longest: Double) -> some View {
+    /// Ein Flug: Strecke und Kilometer, darunter Tag und Nummer. Wie weit er war, zeigt der Bogen oben.
+    private func entry(_ f: Flight, claim: Claim) -> some View {
         let stack = typeSize.isAccessibilitySize
         let ends = stack ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         let day = f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber.unbroken
@@ -139,18 +132,15 @@ struct LogbookView: View {
             Line()
             VStack(alignment: .leading, spacing: 0) {
                 NavigationLink(value: f.uuid) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ends {
-                            HStack(spacing: 6) {
-                                Text(f.route).schrift(.t17b).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                                Arrow()
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(f.distanceKm.map { $0.whole + "\u{00A0}km" } ?? "–").schrift(.t15b).lineLimit(1).fixedSize()
+                    ends {
+                        HStack(spacing: 6) {
+                            Text(f.route).schrift(.t17b).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            Arrow()
                         }
-                        .foregroundStyle(Palette.ink)
-                        RouteTrace(share: Self.share(f.distanceKm, longest: longest), toScale: true).frame(height: 22)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(f.distanceKm.map { $0.whole + "\u{00A0}km" } ?? "–").schrift(.t15b).lineLimit(1).fixedSize()
                     }
+                    .foregroundStyle(Palette.ink)
                     .contentShape(Rectangle())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel([f.route, f.distanceKm.map { $0.whole + " km" } ?? "", day].filter { !$0.isEmpty }.joined(separator: ", "))

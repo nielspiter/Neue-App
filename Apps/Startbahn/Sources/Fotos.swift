@@ -63,7 +63,8 @@ extension DemoData {
     /// `-seedDemo YES` die Reise und drei vergangene Flüge, `-shotTrip <Name>` eine andere Reise, `-shotSample YES` als Beispiele,
     /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert,
     /// `-shotClaimed letter|plain` gefordert, mit `-shotClaimedFlight OS111` dieser Flug.
-    /// `-shotRebooked YES` neuer Anschluss LH 402 statt LH 400, `-shotBooked YES|NO` die Antwort auf „Alle Flüge in einer Buchung?“.
+    /// `-shotRebooked YES` neuer Anschluss LH 402 statt LH 400, `-shotBooked YES|NO` die Antwort auf „Alle Flüge in einer Buchung?“,
+    /// `-shotParts first|all` bei `-shotTrip mixed` die Antwort je Umstieg.
     @MainActor
     static func seedShot(into context: ModelContext) {
         let d = UserDefaults.standard
@@ -88,6 +89,10 @@ extension DemoData {
         }
         if d.object(forKey: "shotBooked") != nil {
             for f in all where f.number == "LH400" || f.number == "OS811" || f.number == "EK48" { f.bookedTogether = d.bool(forKey: "shotBooked") }
+        }
+        if let parts = d.string(forKey: "shotParts") {
+            all.first { $0.number == "SQ25" }?.bookedTogether = false
+            if parts == "all" { all.first { $0.number == "SQ221" }?.bookedTogether = true }
         }
         if let claimed = d.string(forKey: "shotClaimed"), let f = all.first(where: { $0.number == d.string(forKey: "shotClaimedFlight") ?? "EW9581" }) {
             f.markClaimed(letterCopied: claimed == "letter", now: .now.addingTimeInterval(d.object(forKey: "shotClaimedFlight") == nil ? -3 * 86_400 : -86_400))
@@ -143,6 +148,37 @@ extension DemoData {
             let first = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)
             first.actualArrival = first.scheduledArrival.addingTimeInterval(130 * 60)
             return [first, next]
+        case "mixed":
+            // Wien–Frankfurt extra gebucht, Frankfurt–Singapur–Sydney zusammen, am Ende 3 h 59 min zu spät.
+            let first = make("OS111", "VIE", "FRA", at(-4, 6, 50), 85), second = make("SQ25", "FRA", "SIN", at(-4, 10, 5), 740), third = make("SQ221", "SIN", "SYD", at(-3, 1, 0), 470)
+            first.setArrival(first.scheduledArrival)
+            second.setArrival(second.scheduledArrival)
+            third.setArrival(third.scheduledArrival.addingTimeInterval(239 * 60))
+            return [first, second, third]
+        case "unclear":
+            // OS 111 pünktlich, trotzdem mit einem späteren Flug weiter: Warum, sagen die Zeiten nicht.
+            let first = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), missed = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530), new = make("LH402", "FRA", "JFK", at(-2, 17, 0), 530)
+            first.setArrival(first.scheduledArrival)
+            new.setArrival(new.scheduledArrival)
+            missed.bookedTogether = true
+            missed.replacedBy = new.uuid
+            return [first, missed, new]
+        case "second":
+            // Zwei Tage vorher annulliert, und der Ersatzflug kam selbst 3 h 20 min zu spät.
+            let off = make("OS207", "VIE", "BER", at(-3, 8, 20), 75), new = make("OS213", "VIE", "BER", at(-3, 14, 0), 75)
+            off.disruption = .cancellation
+            off.cancellationNoticeDays = 2
+            off.rerouted = true
+            new.setArrival(new.scheduledArrival.addingTimeInterval(200 * 60))
+            return [off, new]
+        case "log1", "log12", "log60":
+            let ways = [("OS111", "VIE", "FRA", 85), ("OS455", "VIE", "LHR", 150), ("OS391", "VIE", "BCN", 145), ("OS25", "VIE", "BKK", 605), ("OS417", "VIE", "CDG", 125),
+                        ("TP1271", "VIE", "LIS", 225), ("OS87", "VIE", "JFK", 595), ("OS501", "VIE", "FCO", 100), ("OS801", "VIE", "ATH", 130), ("AY1472", "VIE", "HEL", 155)]
+            return (0..<(Int(name.dropFirst(3)) ?? 1)).map { i in
+                let way = ways[i % ways.count], f = make(way.0, way.1, way.2, at(-3 - 5 * i, 9, 0), way.3)
+                f.setArrival(f.scheduledArrival)
+                return f
+            }
         case "daytrip":
             // Morgens Wien–Hamburg vier Stunden zu spät, abends über München zurück, eine Buchung.
             let out = make("OS171", "VIE", "HAM", at(-2, 7, 0), 95)
@@ -206,6 +242,7 @@ extension DemoData {
         case "VY8711":
             let f = make("VY8711", "VIE", "BCN", at(-18, 12, 0), 145)
             f.disruption = .deniedBoarding
+            f.rerouted = false
             return f
         case "AA100": return arrived(make("AA100", "JFK", "LHR", at(-6, 18, 0, ny), 420), 300)
         case "EW4021": return make("EW4021", "VIE", "XQZ", at(-22, 9, 0), 90)

@@ -68,6 +68,12 @@ final class Flight {
     var stayed: Bool?
     /// Anschluss verpasst: Mit diesem Flug ging es stattdessen weiter. Der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt.
     var replacedBy: UUID?
+    /// Wer `replacedBy` gesetzt hat (`Link`). `nil`: der Nutzer selbst, auch bei allen älteren Flügen.
+    var linkRaw: String?
+    /// „Sind Sie mit diesem Flug geflogen?“ `nil` = nicht gefragt oder nicht beantwortet (auch bei allen älteren Flügen).
+    var flew: Bool?
+    /// Gefordert nur für diesen Flug, nicht für eine ganze Reise. `nil` bei allen Vermerken aus älteren Fassungen.
+    var claimedAlone: Bool?
 
     init(number: String, origin: String, destination: String, scheduledDeparture: Date, scheduledArrival: Date,
          source: FlightSource = .user) {
@@ -88,6 +94,7 @@ final class Flight {
     func unmarkClaimed() {
         claimedAt = nil
         replyBy = nil
+        claimedAlone = nil
     }
 
     var status: FlightStatus {
@@ -144,8 +151,18 @@ final class Flight {
     /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Überall diese eine Regel: Start, Erinnerungen, Rechte, Logbuch.
     var isCancelled: Bool { disruption == .cancellation || (disruption == .none && status == .cancelled) }
 
-    /// Ein anderer Flug ist an seiner Stelle eingetragen: nicht mehr auf dem Start, nicht im Logbuch, keine Erinnerung.
-    var isMissed: Bool { replacedBy != nil }
+    /// Woher die Verknüpfung mit dem neuen Flug kommt: `app` löst sich, wenn der Umstieg nach einer Berichtigung wieder passt, `answer` mit der
+    /// Antwort, die sie gesetzt hat.
+    enum Link: String { case app, answer }
+
+    var link: Link? {
+        get { linkRaw.flatMap(Link.init(rawValue:)) }
+        set { linkRaw = newValue?.rawValue }
+    }
+
+    /// Man saß nicht darin: Ein anderer Flug ist an seiner Stelle eingetragen, oder der Nutzer sagt es. Nicht mehr auf dem Start, nicht im
+    /// Logbuch, keine Erinnerung.
+    var isMissed: Bool { replacedBy != nil || flew == false }
 
     func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled && !isMissed }
 
@@ -258,8 +275,8 @@ final class Flight {
             return
         }
         actualArrival = date
-        // Eine Ankunft bei einem annullierten Flug kann nur die mit dem Ersatzflug sein.
-        if disruption == .cancellation, rerouted == nil { rerouted = true }
+        // Eine Ankunft bei einem Flug, in dem man nicht saß, kann nur die mit dem Ersatzflug sein.
+        if [.cancellation, .deniedBoarding].contains(disruption), rerouted == nil { rerouted = true }
         if disruption == .none, arrivalDelayMinutes >= 15 { disruption = .delay }
     }
 }

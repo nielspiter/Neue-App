@@ -130,9 +130,12 @@ struct Bezahlseite: View {
                 // Bei größter Schrift stehen beide Preise vor allem anderen.
                 if !big { untertitel.padding(.top, 2) }
                 tarifListe(tarife, wahl: wahl).padding(.top, eng ? 10 : 16)
-                if big { untertitel.padding(.top, 8) }
-                if let wahl { hinweise(wahl) }
-                vorteile.padding(.top, eng ? 8 : 16)
+                // Dort folgt gleich der Vergleich; nur warum die Seite aufging, steht noch davor.
+                if big, Kasse.shared.grund != nil { untertitel.padding(.top, 8) }
+                if !big, let wahl { hinweise(wahl) }
+                vorteile.padding(.top, big ? 24 : eng ? 8 : 16)
+                if big, Kasse.shared.grund == nil { untertitel.padding(.top, 24) }
+                if big, let wahl { hinweise(wahl) }
                 kleingedrucktes
             }
             // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
@@ -251,14 +254,14 @@ struct Bezahlseite: View {
     private func tarifGross(_ tarif: Tarif, an: Bool) -> some View {
         let form = RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).font(.custom("Outfit-Light", fixedSize: 30)).foregroundStyle(Palette.ink)
+            Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).font(.custom("Outfit-Light", fixedSize: 34)).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if tarif.testTage > 0 {
-                Text(T("pay.trial.note", tarif.testTage)).font(.custom("Onest-Regular", fixedSize: 22)).foregroundStyle(Palette.accent)
+                Text(T("pay.trial.note", tarif.testTage)).font(.custom("Onest-Regular", fixedSize: 27)).foregroundStyle(Palette.accent)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.card, in: form)
         .overlay(form.stroke(an ? Palette.accent : Palette.hair, lineWidth: an ? 2 : 1))

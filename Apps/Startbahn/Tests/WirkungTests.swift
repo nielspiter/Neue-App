@@ -489,11 +489,27 @@ final class WirkungTests: XCTestCase {
         }
     }
 
-    // Logbuch: Der weiteste Flug füllt die Zeile.
-    func testRunwayScales() {
-        XCTAssertEqual(LogbookView.share(2305, longest: 2305), 1)
-        XCTAssertEqual(LogbookView.share(1152.5, longest: 2305), 0.5)
-        XCTAssertEqual(LogbookView.share(nil, longest: 0), 0.12)
+    /// Logbuch: Alle Bögen starten an derselben Stelle, der weiteste nutzt die Breite, und auch 60 Flüge ragen nirgends hinaus.
+    func testLogArcsFitWithAnyNumberOfFlights() {
+        for width in [272.0, 327, 345, 392] as [CGFloat] {
+            for count in [1, 2, 12, 60] {
+                let kms = (0..<count).map { 300 + Double(($0 * 7) % 60) * 150 }, arcs = LogArcs(kms: kms, width: width)
+                let what = "\(count) Flüge, Breite \(width)"
+                XCTAssertEqual(arcs.spans.count, count, what)
+                XCTAssertEqual(arcs.start + (arcs.spans.max() ?? 0) + 6 + LogArcs.plane, width, accuracy: 0.01, what)
+                for (km, span) in zip(kms, arcs.spans) {
+                    let box = arcs.arc(span).boundingRect
+                    XCTAssertGreaterThanOrEqual(span, LogArcs.least, what)
+                    XCTAssertEqual(box.minX, arcs.start, accuracy: 0.01, what)
+                    XCTAssertGreaterThanOrEqual(box.minY, 0, what)
+                    XCTAssertLessThanOrEqual(box.maxX, width, what)
+                    if span > LogArcs.least { XCTAssertEqual(span / (arcs.spans.max() ?? 1), CGFloat(km / (kms.max() ?? 1)), accuracy: 0.001, what) }
+                }
+                XCTAssertEqual(arcs.line < 2.5, count >= LogArcs.many, what)
+            }
+        }
+        XCTAssertTrue(LogArcs(kms: [], width: 345).spans.isEmpty)
+        XCTAssertEqual(LogArcs(kms: [0, 0], width: 345).spans.count, 2, "Entfernung unbekannt: trotzdem ein Bogen")
     }
 
     func testSubscriptionIsAlwaysCalledPlus() {
@@ -1279,7 +1295,7 @@ final class WirkungTests: XCTestCase {
         let (spaet, danach) = umstieg(45, late: 15)
         XCTAssertEqual(Plan.connection(from: spaet, to: danach)?.buffer, .short)
         XCTAssertEqual(HeadLine.of(spaet, link: Plan.connection(from: spaet, to: danach), flights: [], now: now),
-                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min")), flag: T("state.short"), tone: .bad, place: T("hero.tomorrow", spaet.originAirport?.city ?? "")))
+                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min")), flag: T("state.short"), tone: .bad))
         let (weg, fort) = umstieg(45, late: 45)
         XCTAssertEqual(Plan.connection(from: weg, to: fort)?.buffer, .gone)
         // Reserve: ab 30 Minuten gut, darunter knapp, und knapp laut Plan bleibt ohne Farbe in der Unterzeile.
@@ -1306,7 +1322,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual([line(35).flag, line(60).flag, line(240).flag], [T("state.tight"), T("state.short"), T("state.gone")])
         XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.caution, .bad, .bad])
         XCTAssertEqual(line(240).text, T("flights.delayed", nb("4 h")))
-        XCTAssertEqual([line(0).place, line(240).place], ["", T("hero.today", wienHier)], "die eigene Zeile bei größter Schrift")
+        XCTAssertEqual([line(0).day, line(240).day], ["", T("flights.today")], "bei größter Schrift eine Zeile mit der Verspätung")
         // Am Umsteigeort: laut Plan gelandet, bis die echte Ankunft eingetragen ist.
         let (a, b) = reise()
         XCTAssertEqual(HeadLine.of(b, link: nil, flights: [a, b], now: wien(24, 8, 20)).text, T("flights.connecting", b.originAirport?.city ?? ""))

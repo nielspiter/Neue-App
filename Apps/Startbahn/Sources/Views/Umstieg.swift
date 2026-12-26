@@ -41,9 +41,9 @@ struct ConnectionStrip: View {
         return first.arrival <= next || first.arrival.daysAhead(of: next, in: tz) == 0 ? word : word + " " + first.arrival.shortDay(in: tz)
     }
 
-    /// „LH 400 → JFK“, geht er erst am nächsten Tag, mit Tag davor.
-    static func nextLabel(_ next: Flight, after arrival: Date, in tz: TimeZone?) -> String {
-        let flight = next.displayNumber + " → " + next.destination
+    /// „LH 400 nach New York“, wo es eng ist „LH 400 → JFK“; geht er erst am nächsten Tag, mit Tag davor.
+    static func nextLabel(_ next: Flight, after arrival: Date, in tz: TimeZone?, short: Bool = false) -> String {
+        let flight = short ? next.displayNumber + " → " + next.destination : T("detail.route", next.displayNumber, next.destinationAirport?.town ?? next.destination)
         return next.departure.daysAhead(of: arrival, in: tz) > 0 ? next.departure.shortDay(in: tz) + " · " + flight : flight
     }
 
@@ -90,8 +90,9 @@ struct ConnectionStrip: View {
         first.arrival <= now ? "conn.goneAskNow" : TravelDay(first).inAir(now) ? "conn.goneAskLanding" : "conn.goneAsk"
     }
 
+    /// Bei größter Schrift kurz und flach, damit der Knopf frei über der Menüleiste steht.
     private var main: some View {
-        Button(T("conn.steps"), action: onSteps).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("nextSteps")
+        Button(T(big ? "conn.stepsShort" : "conn.steps"), action: onSteps).buttonStyle(BlockButtonStyle(low: true)).accessibilityIdentifier("nextSteps")
     }
 
     // MARK: Balken
@@ -244,12 +245,19 @@ struct ConnectionStrip: View {
                 .padding(.top, 8)
             }
         } else {
-            HStack(alignment: .top, spacing: 8) {
-                moment(arrives, from, .leading).accessibilityHidden(true)
-                Spacer(minLength: 0)
-                link { moment(leaves, to, .trailing, arrow: true) }
+            ViewThatFits(in: .horizontal) {
+                bothEnds(from, to)
+                bothEnds(from, Self.nextLabel(next, after: first.arrival, in: zone, short: true))
             }
             .padding(.top, 8)
+        }
+    }
+
+    private func bothEnds(_ from: String, _ to: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            moment(arrives, from, .leading).accessibilityHidden(true)
+            Spacer(minLength: 0)
+            link { moment(leaves, to, .trailing, arrow: true) }
         }
     }
 

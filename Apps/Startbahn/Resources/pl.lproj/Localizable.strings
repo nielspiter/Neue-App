@@ -268,8 +268,7 @@
 "rights.under3" = "poniżej 3 h";
 "rights.check.onTime" = "Przylot o czasie";
 "rights.reducedDelay" = "o połowę mniej niż %@ (poniżej 4 godzin)";
-"edit.newDeparture" = "Nowy odlot";
-"manual.delayHint" = "Przy opóźnieniu nic tu nie zmieniaj, użyj „Nowy odlot”.";
+"manual.delayHint" = "Przy opóźnieniu nic tu nie zmieniaj, użyj „Opóźnienie”.";
 "conn.gone" = "%@ odleci przed Twoim przylotem";
 "conn.short" = "Brakuje %@";
 "conn.shortFor" = "do orientacyjnych %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Zgłoszono za %1$@ dnia %2$@";
 "rights.claimedPart" = "Za całą podróż kwota należy się tylko raz. To, co już zgłoszono, jest jej częścią.";
 "conn.missedAsk" = "Przesiadka stracona?";
+
+/* Runde 12 */
+"rights.head.advise" = "Tu może przysługiwać odszkodowanie";
+"rights.adviseText" = "Poproś o sprawdzenie, na przykład w poradni. Avinota nie podaje kwoty, bo sprawa nie jest jednoznaczna.";
+"rights.adviseTag" = "do sprawdzenia";
+"rights.adviseOpen" = "Tu może przysługiwać odszkodowanie. Poproś o sprawdzenie.";
+"rights.flewQuestion" = "Czy to był Twój lot: %@?";
+"rights.flewText" = "Z godzin to nie wynika. Od tego zależy, za co mogą należeć się pieniądze.";
+"rights.flew" = "Lot %@ odbyty";
+"rights.flewAsk" = "Podaj, czy był lot";
+"rights.booking.some" = "Tylko część";
+"rights.bookingLegQuestion" = "%1$@ i %2$@ w jednej rezerwacji?";
+"rights.bookingLegText" = "Przy jednej rezerwacji liczy się przylot do celu podróży, inaczej każdy lot osobno.";
+"rights.bookingLeg" = "Jedna rezerwacja: %@";
+"rights.second" = "Lot zastępczy też miał co najmniej 3 godziny opóźnienia. Możliwa jest druga wypłata, poproś o poradę.";
+"rights.tripFlights" = "Loty tej podróży";
+"edit.arrivalDropped" = "Przylot nie pasował już do planu. Wpisz go ponownie.";
+"edit.delay" = "Opóźnienie";
+"edit.delay.clock" = "Godzina";
+"flights.airline" = "Linia wykonująca lot";
+"flights.airline.why" = "Potrzebne do sprawdzenia praw";
+"conn.stepsShort" = "Co dalej";

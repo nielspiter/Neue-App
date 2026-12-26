@@ -268,8 +268,7 @@
 "rights.under3" = "minder dan 3 h";
 "rights.check.onTime" = "Aankomst op tijd";
 "rights.reducedDelay" = "gehalveerd van %@ (minder dan 4 uur)";
-"edit.newDeparture" = "Nieuw vertrek";
-"manual.delayHint" = "Wijzig bij vertraging hier niets, maar gebruik ‘Nieuw vertrek’.";
+"manual.delayHint" = "Wijzig bij vertraging hier niets, maar gebruik ‘Vertraging’.";
 "conn.gone" = "%@ vertrekt voor u landt";
 "conn.short" = "%@ te kort";
 "conn.shortFor" = "voor richtwaarde %d min";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Voor %1$@ geclaimd op %2$@";
 "rights.claimedPart" = "Voor de hele reis geldt het bedrag maar één keer. Wat u al claimde, hoort daarbij.";
 "conn.missedAsk" = "Aansluiting gemist?";
+
+/* Runde 12 */
+"rights.head.advise" = "Hier kan een recht bestaan";
+"rights.adviseText" = "Laat het nakijken, bijvoorbeeld bij een adviespunt. Avinota noemt geen bedrag, omdat de zaak niet eenduidig is.";
+"rights.adviseTag" = "laten nakijken";
+"rights.adviseOpen" = "Hier kan een recht bestaan. Laat het nakijken.";
+"rights.flewQuestion" = "Vloog u mee met %@?";
+"rights.flewText" = "Uit de tijden blijkt dat niet zeker. Daarvan hangt af waarvoor geld mogelijk is.";
+"rights.flew" = "Meegevlogen met %@";
+"rights.flewAsk" = "Meevliegen opgeven";
+"rights.booking.some" = "Maar een deel";
+"rights.bookingLegQuestion" = "%1$@ en %2$@ in één boeking?";
+"rights.bookingLegText" = "Bij één boeking telt de aankomst op de eindbestemming, anders elke vlucht apart.";
+"rights.bookingLeg" = "Eén boeking: %@";
+"rights.second" = "De vervangende vlucht was zelf minstens 3 uur te laat. Een tweede betaling is mogelijk, vraag advies.";
+"rights.tripFlights" = "Vluchten van deze reis";
+"edit.arrivalDropped" = "De aankomst paste niet meer bij de dienstregeling. Vul ze opnieuw in.";
+"edit.delay" = "Vertraging";
+"edit.delay.clock" = "Tijd";
+"flights.airline" = "Uitvoerende airline";
+"flights.airline.why" = "Nodig om uw rechten te controleren";
+"conn.stepsShort" = "Volgende stappen";

@@ -91,6 +91,17 @@
 86-zum-teil-gefordert-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotClaimed letter -shotClaimedFlight OS111 -shotCase OS111
 87-umstieg-zu-kurz-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 9:30
 88-anschluss-vielleicht-verpasst -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 10:30
+# Runde 12: gemischte Buchung, mitgeflogen, prüfen lassen, zweite Zahlung, Logbuch mit 1, 12 und 60 Flügen
+89-drei-fluege-frage-buchung -shotStage 2 -startTab rights -shotTrip mixed -shotCase SQ221
+90-je-umstieg-frage -shotStage 2 -startTab rights -shotTrip mixed -shotParts first -shotCase SQ221
+91-je-umstieg-ergebnis -shotStage 2 -startTab rights -shotTrip mixed -shotParts all -shotCase SQ221
+92-mitgeflogen-frage -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
+93-pruefen-lassen -shotStage 2 -startTab rights -shotTrip unclear -shotCase OS111
+94-zweite-zahlung -shotStage 2 -startTab rights -shotTrip second -shotCase OS207
+95-aendern-andere-uhrzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 45 -shotDay 1 -shotClock 6:20
+96-logbuch-ein-flug -shotStage 2 -startTab logbook -shotTrip log1
+97-logbuch-zwoelf-fluege -shotStage 2 -startTab logbook -shotTrip log12
+98-logbuch-sechzig-fluege -shotStage 2 -startTab logbook -shotTrip log60
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
@@ -133,7 +144,17 @@ p78-groesste-schrift-zum-teil-gefordert -shotStage 2 -startTab rights -shotTrip 
 p64-franzoesisch-eine-buchung -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111 -app.language fr
 p65-polnisch-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -app.language pl
 p66-franzoesisch-knapp -shotStage 2 -startTab flights -shotTrip munich -shotDay 0 -shotClock 10:55 -app.language fr
+p80-franzoesisch-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400 -app.language fr
+p81-franzoesisch-pruefen-lassen -shotStage 2 -startTab rights -shotTrip unclear -shotCase OS111 -app.language fr
+p82-franzoesisch-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20 -app.language fr
+p83-polnisch-je-umstieg -shotStage 2 -startTab rights -shotTrip mixed -shotParts first -shotCase SQ221 -app.language pl
+p84-polnisch-zweite-zahlung -shotStage 2 -startTab rights -shotTrip second -shotCase OS207 -app.language pl
+p85-polnisch-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20 -app.language pl
+p86-groesste-schrift-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p87-groesste-schrift-pruefen-lassen -shotStage 2 -startTab rights -shotTrip unclear -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p88-groesste-schrift-logbuch -shotStage 2 -startTab logbook -shotTrip log12 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+p89-dunkel-logbuch -shotStage 2 -startTab logbook -shotTrip log12
 p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
 p02-dunkel-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05
 p03-dunkel-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05
@@ -154,6 +175,8 @@ p69-dunkel-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -
 p70-dunkel-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
 light
 klein
+p90-klein-logbuch -shotStage 2 -startTab logbook -shotTrip log60
+p91-klein-mitgeflogen -shotStage 2 -startTab rights -shotTrip missed -shotBooked NO -shotCase LH400
 p13-klein-begruessung -shotStage 0
 p14-klein-leer -shotStage 2 -startTab flights
 p15-klein-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50

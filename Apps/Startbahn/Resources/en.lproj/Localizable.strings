@@ -268,8 +268,7 @@
 "rights.under3" = "under 3 h";
 "rights.check.onTime" = "Arrived on time";
 "rights.reducedDelay" = "halved from %@ (under 4 hours)";
-"edit.newDeparture" = "New departure";
-"manual.delayHint" = "For a delay, change nothing here; use “New departure” instead.";
+"manual.delayHint" = "For a delay, change nothing here; use “Delay” instead.";
 "conn.gone" = "%@ leaves before you land";
 "conn.short" = "%@ too short";
 "conn.shortFor" = "for the %d min guide";
@@ -462,3 +461,25 @@
 "rights.head.claimedPart" = "Claimed for %1$@ on %2$@";
 "rights.claimedPart" = "The amount is due only once for the whole trip. What you already claimed is part of it.";
 "conn.missedAsk" = "Missed your connection?";
+
+/* Runde 12 */
+"rights.head.advise" = "You may have a claim here";
+"rights.adviseText" = "Please have it checked, for example by an advice centre. Avinota gives no amount because the case is not clear-cut.";
+"rights.adviseTag" = "have it checked";
+"rights.adviseOpen" = "You may have a claim here. Please have it checked.";
+"rights.flewQuestion" = "Were you on %@?";
+"rights.flewText" = "The times leave this open. It decides what money may be due for.";
+"rights.flew" = "On board %@";
+"rights.flewAsk" = "State if you flew";
+"rights.booking.some" = "Only some of them";
+"rights.bookingLegQuestion" = "%1$@ and %2$@ in one booking?";
+"rights.bookingLegText" = "In one booking the arrival at the final destination counts, otherwise each flight on its own.";
+"rights.bookingLeg" = "One booking: %@";
+"rights.second" = "The replacement flight was itself at least 3 hours late. A second payment may be possible, please get advice.";
+"rights.tripFlights" = "Flights of this trip";
+"edit.arrivalDropped" = "The arrival no longer matched the schedule. Please enter it again.";
+"edit.delay" = "Delay";
+"edit.delay.clock" = "Time";
+"flights.airline" = "Operating airline";
+"flights.airline.why" = "Needed to check your rights";
+"conn.stepsShort" = "Next steps";
