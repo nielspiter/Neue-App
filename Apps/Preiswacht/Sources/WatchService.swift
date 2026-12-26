@@ -168,9 +168,11 @@ enum WatchService {
         // Ohne Netz wurde nichts geprüft: beim nächsten Öffnen sofort wieder versuchen, nicht erst in einer Stunde.
         if !ohneNetz { watch.lastCheck = now }
         let ok = link.error.isEmpty
-        guard ok, let best = settle(watch, now: now), best.id == id, let price = best.price else { return ok }
+        // Nennt die Seite keinen eindeutigen Preis mehr, zählt ihr alter nicht länger: Sofort gilt der nächste Shop, mit Preis und Knopf.
+        let faelltWeg = ["variants", "from"].contains(link.error)
+        guard ok || faelltWeg, let best = settle(watch, now: now), faelltWeg || best.id == id, let price = best.price else { return ok }
         if best.inStock != false { await notifyIfNeeded(watch, price: price, center: center) }
-        return true
+        return ok
     }
 
     /// Währung einer Seite merken. Solange noch kein Preis da ist, übernimmt sie auch die Wache; danach wechselt sie nur der Nutzer.
