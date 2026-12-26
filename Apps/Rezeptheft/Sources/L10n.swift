@@ -44,7 +44,16 @@ enum AppLanguage {
             "paywall.col.premium": "Plus"
         ]
         if current == "de" { texts.merge(formalGerman) { _, own in own } }
+        if current == "fr" { texts.merge(roundApostrophes("fr")) { own, _ in own } }
         CoreText.apply(language: current, overrides: texts)
+    }
+
+    /// Texte des Kerns mit geradem Apostroph (l'essai), hier mit dem runden der App (l’essai). Der Kern bleibt, wie er ist.
+    static func roundApostrophes(_ language: String) -> [String: String] {
+        guard let kern = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap({ Bundle(url: $0) }),
+              let file = kern.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+              let texts = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return texts.filter { $0.value.contains("'") }.mapValues { $0.replacingOccurrences(of: "'", with: "’") }
     }
 
     /// Der Kern sagt „du“, CookTab auf Deutsch „Sie“.

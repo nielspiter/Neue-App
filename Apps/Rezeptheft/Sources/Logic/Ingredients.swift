@@ -424,8 +424,16 @@ enum IngredientParser {
         if t.isEmpty { t = name.lowercased() }
         let words = t.split(separator: " ").map(String.init)
         guard !words.isEmpty else { return t }
-        return words.map(singular).joined(separator: " ")
+        var single = words.map(singular)
+        // „ser feta“, „200 g sera feta“ und „queijo feta“ sind derselbe Käse wie „Feta“.
+        if single.count > 1, cheeseWords.contains(single[0]), cheeseNames.contains(single[1]) { single.removeFirst() }
+        return single.joined(separator: " ")
     }
+
+    /// Das Wort „Käse“ vor einem Käse, der schon einen Namen hat, sagt nichts dazu.
+    private static let cheeseWords: Set<String> = ["käse", "kaas", "fromage", "queso", "queijo", "formaggio", "ser"]
+    private static let cheeseNames: Set<String> = ["feta", "mozzarella", "gouda", "parmesan", "parmezan", "parmesano", "parmesão", "ricotta", "halloumi", "cheddar",
+                                                   "mascarpone", "gorgonzola", "brie", "camembert", "emmental", "pecorino"]
 
     static let irregular: [String: String] = [
         "eier": "ei", "eggs": "egg", "tomatoes": "tomato", "potatoes": "potato", "leaves": "leaf", "œufs": "œuf",
@@ -444,6 +452,8 @@ enum IngredientParser {
         "papryk": "papryka", "ogórki": "ogórek", "ogórków": "ogórek", "cukinie": "cukinia", "cukinii": "cukinia",
         "pieczarki": "pieczarka", "pieczarek": "pieczarka", "limonki": "limonka", "limonek": "limonka", "banany": "banan",
         "bananów": "banan", "pomarańcze": "pomarańcza", "czosnku": "czosnek",
+        "sera": "ser", "oliwy": "oliwa", "soli": "sól", "masła": "masło", "mąki": "mąka", "cukru": "cukier", "ryżu": "ryż",
+        "mleka": "mleko", "śmietany": "śmietana", "bulionu": "bulion", "parmezanu": "parmezan", "fety": "feta", "pieprzu": "pieprz",
         // Spanisch, Portugiesisch, Französisch, Niederländisch
         "limones": "limón", "pimientos": "pimiento", "limões": "limão", "feijões": "feijão", "choux": "chou",
         "poireaux": "poireau", "uien": "ui", "eieren": "ei", "citroenen": "citroen", "citroen": "citroen", "limoenen": "limoen", "limoen": "limoen", "aardappelen": "aardappel",
@@ -565,7 +575,7 @@ enum ShoppingMerger {
                     id: "\(key)|none", name: displayName(noneItems.map(\.line), total: nil), quantity: nil, unit: nil,
                     recipes: unique(noneItems.map(\.recipe)),
                     unmerged: noneItems.filter { !$0.line.confident }.map(\.line.raw),
-                    aisle: Aisle.classify(first.name),
+                    aisle: Aisle.classify(first),
                     parts: unique(noneItems.map(\.recipe)).map { ShoppingPart(recipe: $0, quantity: nil) }))
             } else {
                 lines[0].unmerged += noneItems.map(\.line.raw)
@@ -609,7 +619,7 @@ enum ShoppingMerger {
             id: "\(key)|\(bucket)", name: displayName(lines, total: quantity), quantity: quantity, unit: unit,
             recipes: unique(items.map(\.recipe)),
             unmerged: lines.filter { !$0.confident }.map(\.raw),
-            aisle: Aisle.classify(lines[0].name),
+            aisle: Aisle.classify(lines[0]),
             parts: parts(items, unit: unit))
     }
 

@@ -372,7 +372,7 @@ struct ShoppingView: View {
     /// hakt ab, nur „2 Rezepte ⌄“ klappt die Teilmengen auf.
     private func row(_ item: Item) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            ZutatIcon(form: item.form, faded: item.checked)
+            ZutatIcon(form: item.form, size: 44, faded: item.checked)
             VStack(alignment: .leading, spacing: 1) {
                 listTitle(item)
                     .strikethrough(item.checked, color: Palette.sub)
@@ -385,7 +385,7 @@ struct ShoppingView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             CheckBox(checked: item.checked)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 5)
         .frame(minHeight: 54)
         .contentShape(Rectangle())
         .onTapGesture { toggle(item) }

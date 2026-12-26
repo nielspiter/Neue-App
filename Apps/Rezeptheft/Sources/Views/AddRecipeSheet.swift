@@ -265,9 +265,9 @@ struct AddRecipeSheet: View {
                 }
             }
             .padding(.top, 7)
-            (Text(Self.freeUntilText(remaining) + ". ").foregroundColor(Palette.ink)
-                + Text(T("add.link.counts")).foregroundColor(Palette.sub))
+            Text(Self.freeUntilText(remaining))
                 .font(Typo.small())
+                .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 4)
@@ -275,7 +275,7 @@ struct AddRecipeSheet: View {
         .accessibilityLabel(T("add.remaining", remaining, free))
     }
 
-    /// „Noch 3 kostenlose Importe bis Sonntag“: letzter Tag der laufenden Kalenderwoche (wie `ImportAllowance` zählt).
+    /// „Bis Sonntag lesen Sie noch 3 Rezepte gratis ein, …“: letzter Tag der laufenden Kalenderwoche (wie `ImportAllowance` zählt).
     static func freeUntilText(_ remaining: Int, now: Date = .now, calendar: Calendar = .current) -> String {
         var day = ""
         if let week = calendar.dateInterval(of: .weekOfYear, for: now) {

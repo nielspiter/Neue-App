@@ -17,6 +17,9 @@ struct RezeptZutat: Identifiable, Hashable, Sendable {
 
     /// Schritt, in dem sie zum ersten Mal dran ist.
     var firstStep: Int { steps.first ?? 0 }
+
+    /// Schritt, in dem sie zum letzten Mal dran ist. Erst danach ist sie verbraucht.
+    var lastStep: Int { steps.last ?? 0 }
 }
 
 enum Zutaten {

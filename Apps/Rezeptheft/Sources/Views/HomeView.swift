@@ -77,7 +77,8 @@ struct HomeView: View {
                                 WochenZeile(days: weekDays) { _ in openPlan() }
                                     .padding(.top, typeSize.isAccessibilitySize ? 14 : 28)
                                 shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
-                                    .padding(.top, 14)
+                                    // Große Schrift: Der Strich unter „heute“ braucht Abstand zur Linie darunter.
+                                    .padding(.top, typeSize.isAccessibilitySize ? 28 : 14)
                             }
                         }
                         .padding(.horizontal, 20)
@@ -167,7 +168,7 @@ struct HomeView: View {
     @ViewBuilder
     private func stage(_ proxy: GeometryProxy) -> some View {
         let top = proxy.safeAreaInsets.top
-        let height = BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.27 : 0.53)
+        let height = BildKopf.hoehe(proxy, share: typeSize.isAccessibilitySize ? 0.25 : 0.53)
         if recipes.isEmpty {
             BildKopf(zutaten: Beispiele.zutaten("risotto"), top: top, height: height)
                 .overlay(alignment: .bottomLeading) {

@@ -342,11 +342,10 @@
 "shop.undo" = "Undo";
 "shop.undo.done" = "%@ ticked off";
 "shop.undo.a11y" = "Undo tick for %@";
-"add.link.counts" = "Counts as 1 import, only if reading works.";
 "add.link.read" = "Read recipe";
-"add.free.until" = "%1$d free imports left until %2$@";
-"add.free.until.one" = "1 free import left until %@";
-"add.free.until.none" = "No free imports left until %@";
+"add.free.until" = "Until %2$@ you can import %1$d more recipes free; only successful ones count.";
+"add.free.until.one" = "Until %@ you can import 1 more recipe free; it only counts if it works.";
+"add.free.until.none" = "Your free imports until %@ are used up; writing by hand stays free.";
 "review.original" = "View original";
 "review.original.title" = "As written in the original";
 "review.original.open" = "Open source";
@@ -491,7 +490,9 @@
 "plus.trialDays" = "%d days free";
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
-"plus.free" = "%d imports a week, plan and shopping stay free.";
+"plus.free" = "Free: %d imports a week, plan, shopping.";
+"plus.remind" = "Reminder on day %d, before the trial ends.";
+"plus.remind.ask" = "With notifications on: reminder on day %d, before the trial ends.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g ground beef|1 onion|2 garlic cloves|400 g canned tomatoes|2 tbsp olive oil|40 g parmesan, grated|salt|fresh parsley";
 "demo.bolognese.steps" = "Finely dice the onion and garlic and soften them in the olive oil.|Add the ground beef and brown it well.|Add the tomatoes, season with salt and simmer gently for 30 minutes.|Cook the spaghetti until al dente.|Toss with the sauce and scatter parmesan and parsley on top.";

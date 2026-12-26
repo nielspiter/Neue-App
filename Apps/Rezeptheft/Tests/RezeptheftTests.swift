@@ -153,6 +153,29 @@ final class AisleTests: XCTestCase {
         XCTAssertEqual(Aisle.classify("Hähnchenbrust"), .meat)
         XCTAssertEqual(Aisle.classify("Spülmittel"), .other)
     }
+
+    func testSameAisleInEveryLanguage() {
+        let expected: [(Aisle, [String])] = [
+            (.pantry, ["canned tomatoes", "tomates en conserve", "tomate en lata", "pomodori pelati", "tomate em lata", "tomatenblokjes uit blik",
+                       "pomidorów z puszki", "oliwy z oliwek", "cukru", "mąki"]),
+            (.dairy, ["eggs", "œufs", "huevos", "uova", "ovos", "eieren", "jajka", "masła", "sera feta", "parmesão"]),
+            (.spices, ["cumin", "comino", "cumino", "cominhos", "komijn", "kuminu", "pimentón", "colorau", "paprikapoeder", "pimenta"]),
+            (.produce, ["red pepper", "peperone rosso", "poivron rouge", "czosnku", "mele", "cebolla, picada fina", "oignon, finement haché"]),
+            (.meat, ["carne macinata", "carne picada", "viande hachée", "mięsa mielonego"])
+        ]
+        for (aisle, names) in expected {
+            for name in names { XCTAssertEqual(Aisle.classify(name), aisle, name) }
+        }
+    }
+
+    /// „1 TL Paprika“ steht im Gewürzregal, „1 rote Paprika“ beim Gemüse.
+    func testSpoonOfPaprikaIsASpice() {
+        for text in ["1 TL Paprika", "1 tsp paprika", "1 cc de paprika", "1 cucchiaino di paprika", "1 łyżeczka słodkiej papryki"] {
+            XCTAssertEqual(Aisle.classify(IngredientParser.parse(text)), .spices, text)
+        }
+        XCTAssertEqual(Aisle.classify(IngredientParser.parse("1 rote Paprika")), .produce)
+        XCTAssertEqual(Aisle.classify(IngredientParser.parse("2 EL Petersilie")), .produce)
+    }
 }
 
 final class QuantityFormatTests: XCTestCase {
@@ -551,6 +574,43 @@ final class ShoppingProgressTests: XCTestCase {
         XCTAssertEqual(rows[0].state, .cleared)
     }
 
+    /// Die Beispielwoche zählt in allen Sprachen gleich: gleich viele Zeilen, dieselben acht offenen Zutaten in denselben Gängen.
+    func testDemoWeekCountsTheSameInEveryLanguage() throws {
+        func week(_ language: String) throws -> [ShoppingProgress.Row] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            func text(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }
+            let staples = Set(["salt", "pepper", "oil"].map { IngredientParser.key(for: text("demo.staple." + $0)) })
+            func items(_ recipe: String, factor: Double) -> [ShoppingMerger.Item] {
+                let lines = text("demo.\(recipe).ing").components(separatedBy: "|").map { IngredientParser.parse($0) }
+                return lines.filter { !staples.contains($0.key) }.map { .init(line: $0.scaled(by: factor), recipe: recipe) }
+            }
+            // Geplant wie in `DemoData`: alles für vier Personen, der Kuchen im Ganzen.
+            let before = items("apple", factor: 1) + items("veg", factor: 2) + items("risotto", factor: 1)
+            let all = before + items("shakshuka", factor: 2)
+            let checks = ShoppingMerger.merge(before).map { ShoppingProgress.Check(key: $0.id, quantity: $0.quantity, unit: $0.unit) }
+            return ShoppingProgress.rows(ShoppingMerger.merge(all), checks: checks)
+        }
+        let german = try week("de")
+        for language in AppLanguage.codes {
+            let rows = try week(language)
+            XCTAssertEqual(rows.count, german.count, language)
+            XCTAssertEqual(rows.map(\.line.aisle), german.map(\.line.aisle), language)
+            XCTAssertEqual(rows.map(\.state), german.map(\.state), language)
+            XCTAssertEqual(rows.filter { $0.state == .open }.count, 8, language)
+        }
+    }
+
+    func testCheeseWithAndWithoutTheWordCheese() {
+        let feta = IngredientParser.key(for: "Feta")
+        for name in ["ser feta do smaku", "sera feta", "queijo feta a gosto", "queso feta", "fromage feta"] {
+            XCTAssertEqual(IngredientParser.key(for: name), feta, name)
+        }
+        XCTAssertEqual(IngredientParser.key(for: "ser"), "ser")
+        XCTAssertEqual(IngredientParser.key(for: "oliwy z oliwek"), IngredientParser.key(for: "Oliwa z oliwek"))
+        XCTAssertEqual(IngredientParser.key(for: "soli"), IngredientParser.key(for: "Sól"))
+    }
+
     func testCheckRemembersWholeAmount() {
         let check = ShoppingCheck(line: lines("5 Zitronen")[0], weekStart: Date())
         XCTAssertEqual(check.record.quantity, 5)
@@ -558,6 +618,37 @@ final class ShoppingProgressTests: XCTestCase {
         check.note(lines("6 Zitronen")[0])
         XCTAssertEqual(check.record.quantity, 6)
         XCTAssertFalse(check.cleared)
+    }
+}
+
+final class CookbookPictureTests: XCTestCase {
+    /// Jedes Buch hat ein eigenes Titelbild, das Risotto aus zwei Büchern steht nur einmal da.
+    func testEveryBookHasItsOwnPicture() {
+        let sunday = ["risotto", "bolognese", "apfel", "ofen"], quick = ["risotto", "shakshuka", "ofen"], baking = ["apfel"]
+        let shown = BuchBilder.auswahl([sunday, quick, baking])
+        XCTAssertEqual(shown, [["bolognese", "ofen"], ["risotto", "shakshuka"], ["apfel"]])
+        XCTAssertEqual(Set(shown.joined()).count, shown.joined().count)
+    }
+
+    func testBookNeverLooksEmpty() {
+        XCTAssertEqual(BuchBilder.auswahl([["a"], ["a"], []]), [["a"], ["a"], []])
+        XCTAssertEqual(BuchBilder.auswahl([["a", "b", "c", "d"]]), [["a", "b", "c"]])
+    }
+}
+
+final class FrenchApostropheTests: XCTestCase {
+    /// Die Texte des Kerns kommen auf Französisch mit demselben runden Apostroph wie die der App.
+    func testCoreTextsUseRoundApostrophes() throws {
+        let texts = AppLanguage.roundApostrophes("fr")
+        let note = try XCTUnwrap(texts["paywall.trialNote"])
+        XCTAssertTrue(note.contains("’"), note)
+        XCTAssertFalse(texts.values.contains { $0.contains("'") })
+    }
+
+    func testOwnTextsUseRoundApostrophes() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: "fr"))
+        let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+        XCTAssertEqual(texts.filter { $0.value.contains("'") }.map(\.key), [])
     }
 }
 
@@ -983,11 +1074,25 @@ final class AuslageTests: XCTestCase {
         for language in AppLanguage.codes {
             let butter = try demo("risotto", language)[6]
             XCTAssertEqual(butter.steps, [0, 4], language)
-            XCTAssertEqual((0..<5).map { MengenBild.stand(butter, step: $0) }, [.jetzt, .drin, .drin, .drin, .jetzt], language)
+            XCTAssertEqual((0..<5).map { MengenBild.stand(butter, step: $0) }, [.jetzt, .kommt, .kommt, .kommt, .jetzt], language)
         }
     }
 
     /// Oben liegen Uhr und Knöpfe: Dort ist kein Stück und kein Zeichen. Loses bleibt neben den Stücken.
+    /// Gilt für jedes Rezept: Solange eine Zutat noch einmal dran ist, ist sie nicht verbraucht.
+    func testIngredientFadesOnlyAfterItsLastStep() {
+        let list = make("", ["2 Eier", "200 g Mehl", "50 g Zucker"],
+                        ["Eier trennen.", "Mehl sieben.", "Mehl und Zucker mischen.", "Eier unterheben.", "Backen."])
+        XCTAssertEqual(list.map(\.steps), [[0, 3], [1, 2], [2]])
+        XCTAssertEqual((0..<5).map { MengenBild.stand(list[0], step: $0) }, [.jetzt, .kommt, .kommt, .jetzt, .drin])
+        XCTAssertEqual((0..<5).map { MengenBild.stand(list[1], step: $0) }, [.kommt, .jetzt, .jetzt, .drin, .drin])
+        for zutat in list {
+            for step in 0..<5 where MengenBild.stand(zutat, step: step) == .drin {
+                XCTAssertFalse(zutat.steps.contains { $0 >= step })
+            }
+        }
+    }
+
     func testNothingLiesUnderTheButtons() throws {
         for key in ["risotto", "shakshuka", "veg", "apple", "bolognese"] {
             let plan = MengenBild.plan(try demo(key, "de"))
@@ -1112,9 +1217,9 @@ final class AuslageTests: XCTestCase {
                 }
             }
         }
-        // Schritt 3 (Brühe angießen): Zwiebel, Wein und Butter sind drin, die Zitronen kommen noch.
+        // Schritt 3 (Brühe angießen): Zwiebel, Wein und Reis sind drin, Zitronen, Parmesan und der Rest der Butter kommen noch.
         let list = try demo("risotto", "fr")
-        let drin = SchildWunsch(zutat: 1, width: 100, height: 26, gleiche: [1, 4, 6, 0])
+        let drin = SchildWunsch(zutat: 1, width: 100, height: 26, gleiche: [1, 4, 0])
         let order = BildAuftrag(art: .feld(step: 2), zutaten: list, oben: 88, schilder: [drin], width: 390, height: 390, scale: 1)
         XCTAssertNotNil(MengenBildner.schildOrte(order, plan: MengenBild.plan(list))[0])
     }

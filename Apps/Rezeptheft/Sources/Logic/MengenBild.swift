@@ -148,11 +148,12 @@ enum MengenBild {
         Zufall.saat(list.map(\.form.rawValue).joined(separator: ","))
     }
 
-    /// `step` nil: alles voll. Kommt eine Zutat mehrmals vor (Butter am Anfang und am Ende), ist sie jedes Mal wieder dran.
+    /// `step` nil: alles voll. Kommt eine Zutat mehrmals vor (Butter am Anfang und am Ende), ist sie jedes Mal wieder dran und
+    /// dazwischen steht sie als Umriss da, weil noch etwas von ihr gebraucht wird. Blass wird sie erst nach ihrem letzten Schritt.
     static func stand(_ zutat: RezeptZutat, step: Int?) -> ZutatStand {
         guard let step else { return .jetzt }
         if zutat.steps.contains(step) { return .jetzt }
-        return zutat.firstStep < step ? .drin : .kommt
+        return zutat.lastStep < step ? .drin : .kommt
     }
 
     // MARK: Plan

@@ -342,11 +342,10 @@
 "shop.undo" = "Anular";
 "shop.undo.done" = "%@ marcado";
 "shop.undo.a11y" = "Anular a marca de %@";
-"add.link.counts" = "Conta como 1 importação, só se a leitura resultar.";
 "add.link.read" = "Ler receita";
-"add.free.until" = "Ainda %1$d importações grátis até %2$@";
-"add.free.until.one" = "Ainda 1 importação grátis até %@";
-"add.free.until.none" = "Sem importações grátis até %@";
+"add.free.until" = "Até %2$@ pode importar grátis mais %1$d receitas; só contam as leituras com sucesso.";
+"add.free.until.one" = "Até %@ pode importar grátis mais 1 receita; só conta se a leitura resultar.";
+"add.free.until.none" = "As importações grátis até %@ acabaram; escrever à mão continua grátis.";
 "review.original" = "Ver original";
 "review.original.title" = "Assim está no original";
 "review.original.open" = "Abrir a fonte";
@@ -491,7 +490,9 @@
 "plus.trialDays" = "%d dias grátis";
 "plus.trialDays.one" = "%d dia grátis";
 "plus.noTrial" = "sem dias grátis";
-"plus.free" = "Grátis: %d importações por semana, plano e compras.";
+"plus.free" = "Grátis: %d importações por semana, plano, compras.";
+"plus.remind" = "Lembrete no dia %d, antes de o teste terminar.";
+"plus.remind.ask" = "Com notificações: lembrete no dia %d, antes de o teste terminar.";
 "demo.bolognese.title" = "Esparguete à bolonhesa";
 "demo.bolognese.ing" = "400 g de esparguete|400 g de carne picada|1 cebola|2 dentes de alho|400 g de tomate em lata|2 c. sopa de azeite|40 g de parmesão, ralado|sal|salsa fresca";
 "demo.bolognese.steps" = "Picar finamente a cebola e o alho e refogá-los no azeite.|Juntar a carne picada e alourar bem.|Juntar o tomate e o sal e deixar apurar 30 minutos em lume brando.|Cozer o esparguete al dente.|Envolver no molho e polvilhar com o parmesão e a salsa.";

@@ -306,6 +306,28 @@ struct RecipeDetailView: View {
         }
     }
 
+    /// Zutaten, die der Schritt nennt, mit den Mengen der gewählten Portionen.
+    private func needed(in step: String, from lines: [IngredientLine]) -> [IngredientLine] {
+        let found = Set(StepIngredients.find(lines, in: step).map(\.raw))
+        return lines.filter { found.contains($0.raw) }
+    }
+
+    /// „320 g Risottoreis · 1 Zwiebel · 40 g Butter“ unter dem Schritt.
+    @ViewBuilder
+    private func neededLine(_ needed: [IngredientLine]) -> some View {
+        if !needed.isEmpty {
+            // Menge und Name bleiben beisammen, umgebrochen wird nur zwischen zwei Zutaten.
+            let parts = needed.map { line -> String in
+                let text = IngredientFormat.full(line.kurzZeile)
+                return large || text.count > 28 ? text : text.replacingOccurrences(of: " ", with: "\u{00A0}")
+            }
+            Text(parts.joined(separator: " · "))
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite.
     private func ingredientRow(_ index: Int, line: IngredientLine) -> some View {
         let done = ticked.contains(index)
@@ -313,10 +335,13 @@ struct RecipeDetailView: View {
             Haptics.tick()
             if done { ticked.remove(index) } else { ticked.insert(index) }
         } label: {
-            ZutatZeile(line: line, faded: done)
-                .padding(.vertical, 8)
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
+            HStack(alignment: .center, spacing: 12) {
+                ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: large ? 44 : 32, faded: done)
+                ZutatZeile(line: line, faded: done)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -351,7 +376,8 @@ struct RecipeDetailView: View {
     }
 
     private var steps: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let all = lines
+        return VStack(alignment: .leading, spacing: 14) {
             if servings != recipe.servings, recipe.steps.contains(where: { StepAmounts.contains($0) }) {
                 Text(TN("cook.textAmounts", recipe.servings))
                     .font(Typo.note())
@@ -364,10 +390,13 @@ struct RecipeDetailView: View {
                         .font(Typo.section().monospacedDigit())
                         .foregroundStyle(Palette.ink)
                         .frame(minWidth: 24, alignment: .leading)
-                    Text(StepHighlight.attributed(step))
-                        .font(Typo.body())
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(StepHighlight.attributed(step))
+                            .font(Typo.body())
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        neededLine(needed(in: step, from: all))
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }

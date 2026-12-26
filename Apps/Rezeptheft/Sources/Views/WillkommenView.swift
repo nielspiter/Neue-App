@@ -33,7 +33,8 @@ struct WillkommenView: View {
             let whole = proxy.size.height + top + proxy.safeAreaInsets.bottom
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BildKopf(zutaten: zutaten, top: top, knoepfe: 67, height: (whole * (large ? 0.36 : 0.577)).rounded(), schilder: schilder(zutaten))
+                    BildKopf(zutaten: zutaten, top: top, knoepfe: 67, height: (whole * (large ? 0.36 : 0.577)).rounded(),
+                            luft: 2, schilder: schilder(zutaten))
                         .overlay(alignment: .top) { link }
                     VStack(alignment: .leading, spacing: 12) {
                         FittedTitle(T("q.welcome.title"), size: 38, limit: 62)

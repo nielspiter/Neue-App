@@ -251,22 +251,34 @@ struct PlanView: View {
         return shown.first { $0.entry.mealKind == .dinner } ?? shown.first
     }
 
-    /// Heute über die ganze Breite: das Rezept in seiner Farbe, darauf „Heute Abend“.
+    /// Heute über die ganze Breite: links „Heute Abend“ auf ruhigem Grund, rechts die Hauptzutaten; ein eigenes Foto füllt den Streifen.
     private func todayPicture(_ entry: PlanEntry, recipe: SavedRecipe) -> some View {
         NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: {
-            RezeptFlaeche(recipe: recipe)
-                .frame(maxWidth: .infinity)
-                .frame(height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
-                .overlay(alignment: .leading) {
-                    BildKapsel { Text(T("home.today.stamp", entry.mealKind.title)) }
-                        .padding(.leading, 14)
-                }
-                .contentShape(Rectangle())
+            HStack(spacing: 12) {
+                BildKapsel { Text(T("home.today.stamp", entry.mealKind.title)) }
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
+                if recipe.imageData == nil { ZutatenReihe(zutaten: recipe.zutaten) }
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
+            .frame(height: 72)
+            .background { todayGround(recipe) }
+            .clipShape(RoundedRectangle(cornerRadius: Look.radius, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // Die Zeile darunter öffnet dasselbe Rezept und trägt den Namen.
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func todayGround(_ recipe: SavedRecipe) -> some View {
+        if recipe.imageData != nil {
+            RezeptFlaeche(recipe: recipe)
+        } else {
+            Color(cgColor: MengenMaler.farbe(MengenBild.grund(recipe.zutaten)))
+        }
     }
 
     private func isPast(_ day: Date) -> Bool { DayKey.string(day) < DayKey.string(nav.now) }

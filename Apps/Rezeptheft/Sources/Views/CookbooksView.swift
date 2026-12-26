@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher: je Buch ein Fries aus den drei neuesten Rezepten (gezeichnet oder Foto), der Name öffnet das ganze Buch.
+/// Kochbücher: je Buch ein Fries aus bis zu drei Rezepten (gezeichnet oder Foto), jedes Buch mit eigenem Titelbild und kein Rezept
+/// doppelt (`BuchBilder`); der Name öffnet das ganze Buch.
 /// Suche über Titel und Zutaten; „…“ neben dem Namen zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
@@ -147,8 +148,9 @@ struct CookbooksView: View {
     /// Je Kochbuch ein Fries, zuletzt Rezepte ohne Buch.
     private var overview: some View {
         VStack(alignment: .leading, spacing: 18) {
-            ForEach(cookbooks) { book in
-                bookSection(book)
+            let shown = BuchBilder.auswahl(cookbooks.map { book in recipes.filter { $0.cookbookIDs.contains(book.id) }.map(\.id) })
+            ForEach(Array(zip(cookbooks, shown)), id: \.0.id) { book, ids in
+                bookSection(book, shown: ids)
             }
             let loose = recipes.filter { recipe in !cookbooks.contains { recipe.cookbookIDs.contains($0.id) } }
             if !loose.isEmpty {
@@ -172,8 +174,8 @@ struct CookbooksView: View {
         .padding(.bottom, 28)
     }
 
-    /// Ein Kochbuch: „Sonntagsessen 3 ›“ (öffnet das ganze Buch), „…“ und die drei neuesten Rezepte.
-    private func bookSection(_ book: Cookbook) -> some View {
+    /// Ein Kochbuch: „Sonntagsessen 3 ›“ (öffnet das ganze Buch), „…“ und bis zu drei Rezepte, `shown` zuerst das Titelbild.
+    private func bookSection(_ book: Cookbook, shown: [UUID]) -> some View {
         let list = recipes.filter { $0.cookbookIDs.contains(book.id) }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 0) {
@@ -214,7 +216,7 @@ struct CookbooksView: View {
                 .accessibilityLabel(T("detail.menu") + ", " + book.name)
                 .padding(.trailing, -10)
             }
-            row(Array(list.prefix(3)))
+            row(shown.compactMap { id in list.first { $0.id == id } })
         }
     }
 
@@ -437,5 +439,29 @@ extension View {
                         if rule { Hairline().padding(.horizontal, 20) }
                     }
             )
+    }
+}
+
+/// Welche Rezepte die Übersicht je Kochbuch zeigt.
+enum BuchBilder {
+    /// `books`: je Buch seine Rezepte, das neueste zuerst. Jedes Buch bekommt erst ein eigenes Titelbild (Bücher mit wenigen Rezepten
+    /// zuerst, sie haben keine Wahl), dann wird aufgefüllt. Ein Rezept steht nur dann zweimal da, wenn ein Buch sonst leer aussähe.
+    static func auswahl<ID: Hashable>(_ books: [[ID]], je: Int = 3) -> [[ID]] {
+        var shown = [[ID]](repeating: [], count: books.count)
+        var used = Set<ID>()
+        func gib(_ index: Int) {
+            guard let next = books[index].first(where: { !used.contains($0) }) else { return }
+            used.insert(next)
+            shown[index].append(next)
+        }
+        let kleineZuerst = books.indices.sorted { (books[$0].count, $0) < (books[$1].count, $1) }
+        kleineZuerst.forEach(gib)
+        for index in books.indices where shown[index].isEmpty {
+            if let first = books[index].first { shown[index].append(first) }
+        }
+        for _ in 1..<max(2, je) {
+            for index in books.indices where shown[index].count < je { gib(index) }
+        }
+        return shown
     }
 }

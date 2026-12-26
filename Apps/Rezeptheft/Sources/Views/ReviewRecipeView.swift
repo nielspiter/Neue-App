@@ -269,9 +269,14 @@ struct ReviewRecipeView: View {
                 kept.insert(line.raw)
             }
         }
-        .padding(14)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .softFill(Palette.tile, radius: Look.askRadius)
+        // Die Fläche ragt über den Rand hinaus, damit Menge und Name in denselben Spalten stehen wie in den Zeilen darunter.
+        .background {
+            RoundedRectangle(cornerRadius: Look.askRadius, style: .continuous)
+                .fill(Palette.tile)
+                .padding(.horizontal, -12)
+        }
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: Look.askRadius, style: .continuous))
         .contextMenu {
             if sourceLink != nil {
@@ -308,35 +313,25 @@ struct ReviewRecipeView: View {
         }
     }
 
-    /// Antwortknopf: weiße Kapsel mit feiner Linie, mindestens 44 pt hoch.
+    /// Kleiner Knopf: weiße Kapsel mit feiner Linie, mindestens 44 pt hoch.
     private func answerChip(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Typo.bodyBold().monospacedDigit())
-                .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-                .frame(minHeight: 44)
-                .background(Capsule().fill(Palette.bg))
-                .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
+        Button(action: action) { kapsel(title) }
+            .buttonStyle(.plain)
     }
 
-    private func textAction(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .font(Typo.note().weight(.semibold))
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+    /// Eine Form für alle kleinen Knöpfe der Seite: Antworten, „Bearbeiten“ und Kochbücher (gewählt = dunkler Rand).
+    private func kapsel(_ title: String, on: Bool = false) -> some View {
+        Text(title)
+            .font(Typo.bodyBold().monospacedDigit())
+            .foregroundStyle(Palette.ink)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(Palette.bg))
+            .overlay(Capsule().strokeBorder(on ? Palette.ink : Palette.line2, lineWidth: on ? 2 : Look.line))
+            .contentShape(Capsule())
     }
 
     /// Portionen und Dauer, je eine Zeile: links der Name, rechts − Wert +.
@@ -388,7 +383,7 @@ struct ReviewRecipeView: View {
                     .titleStyle()
                     .accessibilityAddTraits(.isHeader)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                textAction(T("common.edit")) { editIngredients = true }
+                answerChip(T("common.edit")) { editIngredients = true }
             }
             if parsed.isEmpty {
                 Hairline()
@@ -442,6 +437,10 @@ struct ReviewRecipeView: View {
         .padding(.vertical, 7)
         .frame(minHeight: 47)
         .accessibilityElement(children: .combine)
+        // Am unteren Rand erscheint eine Zeile erst, wenn sie ganz zu sehen ist, statt halb angeschnitten.
+        .scrollTransition(.animated(.easeOut(duration: 0.15)).threshold(.visible(1)), axis: .vertical) { zeile, phase in
+            zeile.opacity(phase == .bottomTrailing ? 0 : 1)
+        }
     }
 
     /// Zeilen der Tabelle: zuerst nur die ersten sechs, wenn der Rest sicher gelesen ist.
@@ -494,7 +493,7 @@ struct ReviewRecipeView: View {
                 .buttonStyle(.plain)
             }
             if showSteps, !draft.steps.isEmpty {
-                textAction(T("common.edit")) { editSteps = true }
+                answerChip(T("common.edit")) { editSteps = true }
                 ForEach(Array(draft.steps.enumerated()), id: \.offset) { index, step in
                     Hairline()
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -528,15 +527,7 @@ struct ReviewRecipeView: View {
                             Haptics.tick()
                             if on { books.remove(book.id) } else { books.insert(book.id) }
                         } label: {
-                            Text(book.name)
-                                .font(Typo.note().weight(.medium))
-                                .lineLimit(1)
-                                .foregroundStyle(Palette.ink)
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 44)
-                                .background(Capsule().fill(Palette.bg))
-                                .overlay(Capsule().strokeBorder(on ? Palette.ink : Palette.line2, lineWidth: on ? 2 : Look.line))
-                                .contentShape(Capsule())
+                            kapsel(book.name, on: on)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])

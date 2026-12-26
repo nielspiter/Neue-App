@@ -342,11 +342,10 @@
 "shop.undo" = "Cofnij";
 "shop.undo.done" = "%@ odhaczone";
 "shop.undo.a11y" = "Cofnij odhaczenie: %@";
-"add.link.counts" = "Liczy się jako 1 import, tylko gdy odczyt się uda.";
 "add.link.read" = "Wczytaj przepis";
-"add.free.until" = "Jeszcze %1$d darmowych importów do: %2$@";
-"add.free.until.one" = "Jeszcze 1 darmowy import do: %@";
-"add.free.until.none" = "Brak darmowych importów do: %@";
+"add.free.until" = "Darmowe importy do wykorzystania: %1$d (ostatni dzień: %2$@), liczą się tylko udane.";
+"add.free.until.one" = "Darmowe importy do wykorzystania: 1 (ostatni dzień: %@), liczą się tylko udane.";
+"add.free.until.none" = "Darmowe importy są wykorzystane (ostatni dzień: %@), ręczne wpisywanie jest nadal darmowe.";
 "review.original" = "Zobacz oryginał";
 "review.original.title" = "Tak jest w oryginale";
 "review.original.open" = "Otwórz źródło";
@@ -491,7 +490,9 @@
 "plus.trialDays" = "Dni za darmo: %d";
 "plus.trialDays.one" = "Dni za darmo: %d";
 "plus.noTrial" = "bez darmowych dni";
-"plus.free" = "Bezpłatnie: importy (%d w tygodniu), plan i zakupy.";
+"plus.free" = "Bezpłatnie: importy (%d w tygodniu), plan, zakupy.";
+"plus.remind" = "Przypomnienie w dniu %d, przed końcem okresu próbnego.";
+"plus.remind.ask" = "Z powiadomieniami: przypomnienie w dniu %d, przed końcem okresu próbnego.";
 "demo.bolognese.title" = "Spaghetti bolognese";
 "demo.bolognese.ing" = "400 g spaghetti|400 g mięsa mielonego|1 cebula|2 ząbki czosnku|400 g pomidorów z puszki|2 łyżki oliwy z oliwek|40 g parmezanu, startego|sól|świeża natka pietruszki";
 "demo.bolognese.steps" = "Drobno posiekaj cebulę i czosnek i zeszklij je na oliwie.|Dodaj mięso mielone i dobrze je podsmaż.|Dodaj pomidory i sól i gotuj na małym ogniu przez 30 minut.|Ugotuj spaghetti al dente.|Wymieszaj z sosem i posyp parmezanem oraz natką pietruszki.";

@@ -72,6 +72,8 @@ struct BildAuftrag: Hashable, Sendable {
     var zutaten: [RezeptZutat] = []
     var factor: Double = 1
     var oben: Double = 0
+    /// So weit unter `oben` beginnt das oberste Schild.
+    var luft: Double = 10
     var schilder: [SchildWunsch] = []
     var width: Double
     var height: Double
@@ -184,33 +186,120 @@ enum MengenBildner {
                 belegt.append(kasten(wunsch, um: ort))
                 return ort
             }
-            var x = MengenBild.breite / 2, y = MengenBild.hoehe / 2
-            let stuecke = plan.stuecke.filter { $0.zutat == wunsch.zutat }
-            if stuecke.count == 2 {
-                x = (stuecke[0].x + stuecke[1].x) / 2
-                y = (stuecke[0].y + stuecke[1].y) / 2
-            } else if let erstes = stuecke.first {
-                x = erstes.x
-                y = erstes.y
-            } else if let haufen = plan.streu.first(where: { $0.zutat == wunsch.zutat }) {
-                x = haufen.x
-                y = haufen.y
-            }
-            let halfW = wunsch.width / 2, halfH = wunsch.height / 2
-            let left = rand + halfW, right = max(rand + halfW, auftrag.width - rand - halfW)
-            let top = auftrag.oben + 10 + halfH, bottom = max(auftrag.oben + 10 + halfH, auftrag.height - 12 - halfH)
-            let cx = min(right, max(left, x * b))
-            let wish = min(bottom, max(top, y * b + auftrag.oben))
-            // Nächster freier Platz über oder unter der Zutat, möglichst ohne ein anderes Stück zu verdecken.
-            let andere = plan.stuecke.filter { $0.zutat != wunsch.zutat && !Stoff.von($0.form).istFluss }.map { stueck -> CGRect in
-                let r = stueck.r * b * 0.7
-                return CGRect(x: stueck.x * b - r, y: stueck.y * b + auftrag.oben - r, width: r * 2, height: r * 2)
-            }
-            let cy = freieHoehe(wish, in: top...bottom, cx: cx, wunsch, ohne: belegt.map { $0.insetBy(dx: -8, dy: -6) } + andere)
-                ?? freieHoehe(wish, in: top...bottom, cx: cx, wunsch, ohne: belegt.map { $0.insetBy(dx: -8, dy: -6) }) ?? wish
-            belegt.append(CGRect(x: cx - halfW, y: cy - halfH, width: wunsch.width, height: wunsch.height))
-            return CGPoint(x: cx, y: cy)
+            guard let ort = mengenOrt(wunsch, auftrag, plan: plan, belegt: belegt) else { return nil }
+            belegt.append(kasten(wunsch, um: ort))
+            return ort
         }
+    }
+
+    /// Ruhigste Stelle für eine Menge: am Rand ihrer Zutat (im Gefäß in der Mitte, in einem Haufen dort, wo er dicht liegt) und
+    /// möglichst auf keiner anderen. So steht „320 g Reis“ nicht auf der Zwiebel und „2 Zitronen“ nicht auf dem weißen Fruchtfleisch.
+    private static func mengenOrt(_ wunsch: SchildWunsch, _ auftrag: BildAuftrag, plan: MengenPlan, belegt: [CGRect]) -> CGPoint? {
+        let b = auftrag.width / MengenBild.breite
+        let eigene = plan.stuecke.filter { $0.zutat == wunsch.zutat }.map { flaeche($0, b, auftrag.oben) }
+        let fremde = plan.stuecke.filter { $0.zutat != wunsch.zutat }.map { stueck -> Hindernis in
+            Hindernis(flaeche: flaeche(stueck, b, auftrag.oben), dran: istDran(stueck.zutat, auftrag))
+        }
+        var haufen: Haufen?
+        if eigene.isEmpty, let streu = plan.streu.first(where: { $0.zutat == wunsch.zutat }) {
+            let punkte = streu.zeichen.map { CGPoint(x: $0.x * b, y: $0.y * b + auftrag.oben) }
+            haufen = Haufen(mitte: CGPoint(x: streu.x * b, y: streu.y * b + auftrag.oben), punkte: punkte)
+        }
+        let voll = belegt.map { $0.insetBy(dx: -8, dy: -6) }
+        let halfW = wunsch.width / 2, halfH = wunsch.height / 2
+        let left = rand + halfW, right = max(left, auftrag.width - rand - halfW)
+        let top = auftrag.oben + auftrag.luft + halfH, bottom = max(top, auftrag.height - 12 - halfH)
+        var least = Double.infinity
+        var best: CGPoint?
+        for y in stride(from: top, through: bottom, by: 5) {
+            for x in stride(from: left, through: right, by: 5) {
+                let ort = CGPoint(x: x, y: y)
+                let rect = kasten(wunsch, um: ort)
+                if voll.contains(where: { $0.intersects(rect) }) { continue }
+                var cost = 0.0
+                for hindernis in fremde { cost += stoert(hindernis, rect) }
+                if cost >= least + 60 { continue }
+                cost += amStueck(eigene, rect, ort)
+                if let haufen { cost += amHaufen(haufen, rect, ort) }
+                if cost < least {
+                    least = cost
+                    best = ort
+                }
+            }
+        }
+        return best
+    }
+
+    /// Ein Stück oder Gefäß im Bild, in Punkten.
+    private struct Flaeche {
+        var kreis: Kreis
+        var istFluss: Bool
+    }
+
+    private struct Hindernis {
+        var flaeche: Flaeche
+        /// Beim Kochen gerade dran (voll gezeichnet). Blasses und Umrisse darf ein Schild eher verdecken.
+        var dran: Bool
+    }
+
+    private struct Haufen {
+        var mitte: CGPoint
+        var punkte: [CGPoint]
+    }
+
+    private static func flaeche(_ stueck: MengenPlan.Stueck, _ b: Double, _ oben: Double) -> Flaeche {
+        let stoff = Stoff.von(stueck.form)
+        let r = stueck.r * b * (stoff.istBlock ? 0.8 : 1)
+        return Flaeche(kreis: Kreis(x: stueck.x * b, y: stueck.y * b + oben, r: r), istFluss: stoff.istFluss)
+    }
+
+    private static func istDran(_ zutat: Int, _ auftrag: BildAuftrag) -> Bool {
+        guard case .feld(let step) = auftrag.art, auftrag.zutaten.indices.contains(zutat) else { return true }
+        return MengenBild.stand(auftrag.zutaten[zutat], step: step) == .jetzt
+    }
+
+    private static func stoert(_ hindernis: Hindernis, _ rect: CGRect) -> Double {
+        let kreis = hindernis.flaeche.kreis
+        let tief = kreis.r - kreis.abstand(rect)
+        guard tief > 0 else { return 0 }
+        let weight: Double = hindernis.flaeche.istFluss ? 2 : 4
+        return hindernis.dran ? tief * weight + 30 : (tief * weight + 3) * 0.25
+    }
+
+    /// Nah am Rand eines eigenen Stücks, ohne dessen Mitte zu verdecken. In ein großes Gefäß passt das Schild ganz hinein.
+    private static func amStueck(_ eigene: [Flaeche], _ rect: CGRect, _ ort: CGPoint) -> Double {
+        guard !eigene.isEmpty else { return 0 }
+        var nearest = Double.infinity
+        var covered = 0.0
+        for flaeche in eigene {
+            let kreis = flaeche.kreis
+            if flaeche.istFluss && Double(rect.width) < kreis.r * 2.8 {
+                nearest = min(nearest, hypot(Double(ort.x) - kreis.x, Double(ort.y) - kreis.y))
+                continue
+            }
+            let abstand = kreis.abstand(rect)
+            let ideal = kreis.r * 0.75
+            let weg = abs(abstand - ideal) * (abstand > ideal ? 5 : 1)
+            nearest = min(nearest, weg + abs(Double(ort.x) - kreis.x) * 0.15)
+            covered += max(0, kreis.r * 0.6 - abstand) * 1.5
+        }
+        return nearest + covered
+    }
+
+    /// Dort, wo rundherum viel vom Haufen zu sehen bleibt. Kleine Haufen (ein Teelöffel) verdeckt das Schild nicht.
+    private static func amHaufen(_ haufen: Haufen, _ rect: CGRect, _ ort: CGPoint) -> Double {
+        let near = rect.insetBy(dx: -14, dy: -14)
+        var around = 0, under = 0
+        for punkt in haufen.punkte where near.contains(punkt) {
+            if rect.contains(punkt) { under += 1 } else { around += 1 }
+        }
+        let small = haufen.punkte.count < 30
+        let weg = hypot(Double(ort.x - haufen.mitte.x), Double(ort.y - haufen.mitte.y)) * (small ? 0.8 : 0.3)
+        let wanted = min(6, Double(haufen.punkte.count) * 0.5)
+        let lonely = max(0, wanted - Double(around)) * 10
+        let shown = Double(min(around, 40)) * 1.2
+        let hidden = small ? Double(under) * 4 : 0
+        return weg + lonely - shown + hidden
     }
 
     private static func kasten(_ wunsch: SchildWunsch, um ort: CGPoint) -> CGRect {
@@ -228,12 +317,15 @@ enum MengenBildner {
         var y: Double
         var r: Double
 
-        /// Liegt das Schild sichtbar auf dem Stück? Den äußersten Rand darf es streifen.
-        func trifft(_ rect: CGRect) -> Bool {
+        /// Abstand der Mitte zum nächsten Punkt des Schilds; 0, wenn das Schild die Mitte bedeckt.
+        func abstand(_ rect: CGRect) -> Double {
             let dx = min(Double(rect.maxX), max(Double(rect.minX), x)) - x
             let dy = min(Double(rect.maxY), max(Double(rect.minY), y)) - y
-            return hypot(dx, dy) < r * 0.85
+            return hypot(dx, dy)
         }
+
+        /// Liegt das Schild sichtbar auf dem Stück? Den äußersten Rand darf es streifen.
+        func trifft(_ rect: CGRect) -> Bool { abstand(rect) < r * 0.85 }
     }
 
     /// Platz für ein Schild zum Stand: mitten auf einer Zutat mit diesem Stand und auf keiner mit einem anderen.
@@ -274,16 +366,6 @@ enum MengenBildner {
         }
         return nil
     }
-
-    private static func freieHoehe(_ wish: Double, in range: ClosedRange<Double>, cx: Double, _ wunsch: SchildWunsch, ohne belegt: [CGRect]) -> Double? {
-        for shift in stride(from: 0.0, through: 400, by: 3) {
-            for y in [wish - shift, wish + shift] where range.contains(y) {
-                let rect = CGRect(x: cx - wunsch.width / 2, y: y - wunsch.height / 2, width: wunsch.width, height: wunsch.height)
-                if !belegt.contains(where: { $0.intersects(rect) }) { return y }
-            }
-        }
-        return nil
-    }
 }
 
 /// Gerechnete Anordnungen, von mehreren Hintergrundaufgaben zugleich genutzt.
@@ -319,6 +401,7 @@ struct MengenAnsicht: View {
     var art: BildAuftrag.Art = .kachel
     var factor: Double = 1
     var oben: CGFloat = 0
+    var luft: CGFloat = 10
     var schilder: [Schild] = []
     @Environment(\.displayScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -355,7 +438,7 @@ struct MengenAnsicht: View {
     }
 
     private func auftrag(_ size: CGSize) -> BildAuftrag {
-        BildAuftrag(art: art, zutaten: zutaten, factor: factor, oben: Double(oben), schilder: schilder.map { $0.wunsch },
+        BildAuftrag(art: art, zutaten: zutaten, factor: factor, oben: Double(oben), luft: Double(luft), schilder: schilder.map { $0.wunsch },
                     width: Double(size.width), height: Double(size.height), scale: Double(scale))
     }
 
@@ -408,6 +491,10 @@ struct Schild: View {
         return SchildWunsch(zutat: zutat, width: Double(width.rounded(.up)), height: Double(height.rounded(.up)), gleiche: gleiche)
     }
 
+    private var form: RoundedRectangle {
+        RoundedRectangle(cornerRadius: gross ? 22 : CGFloat(wunsch.height) / 2, style: .continuous)
+    }
+
     var body: some View {
         let size = wunsch
         Group {
@@ -427,7 +514,9 @@ struct Schild: View {
         .minimumScaleFactor(0.6)
         .padding(.horizontal, gross ? 18 : (leise ? 8 : 12))
         .frame(width: CGFloat(size.width), height: CGFloat(size.height))
-        .background(RoundedRectangle(cornerRadius: gross ? 22 : CGFloat(size.height) / 2, style: .continuous).fill(Palette.schild))
+        .background(form.fill(Palette.schild))
+        // Feine Kante: Auf weißem Reis, Feta oder Fruchtfleisch bliebe das weiße Schild sonst ohne Rand.
+        .overlay(form.strokeBorder(Palette.tinte.opacity(0.16), lineWidth: 1))
     }
 
     private var mengeText: some View {
@@ -445,9 +534,17 @@ extension IngredientLine {
         let name = IngredientFormat.name(self)
         return name.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? name
     }
+
+    /// Dieselbe Zeile ohne Zubereitung nach dem Komma („1 Zwiebel“ statt „1 Zwiebel, fein gewürfelt“).
+    var kurzZeile: IngredientLine {
+        guard quantity != nil || confident else { return self }
+        var out = self
+        out.name = ShoppingMerger.shoppingName(name)
+        return out
+    }
 }
 
-/// Eine Zutat in fester Größe (Listen), auf Wunsch blass (abgehakt).
+/// Eine Zutat in fester Größe (Listen), auf Wunsch so blass wie beim Kochen, was schon im Topf ist (abgehakt).
 struct ZutatIcon: View {
     let form: ZutatForm
     var size: CGFloat
@@ -478,8 +575,52 @@ struct ZutatIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .opacity(faded ? 0.4 : 1)
+        .opacity(faded ? 0.3 : 1)
         .accessibilityHidden(true)
+    }
+}
+
+/// Hauptzutaten eines Rezepts nebeneinander auf seinem Grund, jede ganz und höchstens so viele, wie Platz haben.
+struct ZutatenReihe: View {
+    let zutaten: [RezeptZutat]
+    var size: CGFloat = 48
+    @Environment(\.displayScale) private var scale
+
+    /// Was dem Gericht den Namen gibt zuerst, dann nach Gewicht, jede Form einmal.
+    private var formen: [ZutatForm] {
+        let named = zutaten.filter(\.inTitle)
+        let rest = zutaten.filter { !$0.inTitle }.sorted { $0.grams > $1.grams }
+        var out: [ZutatForm] = []
+        for zutat in named + rest where !out.contains(zutat.form) { out.append(zutat.form) }
+        return out
+    }
+
+    var body: some View {
+        let list = formen
+        ViewThatFits(in: .horizontal) {
+            reihe(Array(list.prefix(4)))
+            reihe(Array(list.prefix(3)))
+            reihe(Array(list.prefix(2)))
+            reihe(Array(list.prefix(1)))
+            Color.clear.frame(width: 1, height: 1)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func reihe(_ list: [ZutatForm]) -> some View {
+        HStack(spacing: 6) {
+            ForEach(list, id: \.self) { form in
+                if let bild = MengenBildner.sofort(auftrag(form)) {
+                    Image(decorative: bild.image, scale: scale)
+                        .resizable()
+                        .frame(width: size, height: size)
+                }
+            }
+        }
+    }
+
+    private func auftrag(_ form: ZutatForm) -> BildAuftrag {
+        BildAuftrag(art: .einzeln(form), width: Double(size), height: Double(size), scale: Double(scale))
     }
 }
 
@@ -557,6 +698,8 @@ struct BildKopf: View {
     /// Wie weit unter `top` die Zutaten beginnen, damit nichts unter Knöpfen liegt.
     var knoepfe: CGFloat = 41
     let height: CGFloat
+    /// Abstand des obersten Schilds zu den Knöpfen darüber.
+    var luft: CGFloat = 10
     var schilder: [Schild] = []
 
     var body: some View {
@@ -576,7 +719,7 @@ struct BildKopf: View {
                     }
                     .accessibilityHidden(true)
             } else {
-                MengenAnsicht(zutaten: zutaten, art: art, factor: factor, oben: top + knoepfe, schilder: schilder)
+                MengenAnsicht(zutaten: zutaten, art: art, factor: factor, oben: top + knoepfe, luft: luft, schilder: schilder)
             }
         }
         .frame(maxWidth: .infinity)

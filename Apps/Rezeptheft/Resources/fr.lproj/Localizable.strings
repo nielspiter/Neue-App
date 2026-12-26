@@ -342,11 +342,10 @@
 "shop.undo" = "Annuler";
 "shop.undo.done" = "%@ coché";
 "shop.undo.a11y" = "Annuler la coche de %@";
-"add.link.counts" = "Compte comme 1 importation, seulement si la lecture réussit.";
 "add.link.read" = "Lire la recette";
-"add.free.until" = "Encore %1$d importations gratuites jusqu’à %2$@";
-"add.free.until.one" = "Encore 1 importation gratuite jusqu’à %@";
-"add.free.until.none" = "Plus d’importation gratuite jusqu’à %@";
+"add.free.until" = "Encore %1$d recettes à importer gratuitement jusqu’à %2$@ ; seules les lectures réussies comptent.";
+"add.free.until.one" = "Encore 1 recette à importer gratuitement jusqu’à %@ ; seule une lecture réussie compte.";
+"add.free.until.none" = "Les importations gratuites jusqu’à %@ sont épuisées ; écrire à la main reste gratuit.";
 "review.original" = "Voir l’original";
 "review.original.title" = "Texte d’origine";
 "review.original.open" = "Ouvrir la source";
@@ -491,7 +490,9 @@
 "plus.trialDays" = "%d jours gratuits";
 "plus.trialDays.one" = "%d jour gratuit";
 "plus.noTrial" = "sans jours gratuits";
-"plus.free" = "Gratuit : %d imports par semaine, menu et courses.";
+"plus.free" = "Gratuit : %d imports par semaine, menu, courses.";
+"plus.remind" = "Rappel au jour %d, avant la fin de l’essai.";
+"plus.remind.ask" = "Avec les notifications : rappel au jour %d, avant la fin de l’essai.";
 "demo.bolognese.title" = "Spaghettis à la bolognaise";
 "demo.bolognese.ing" = "400 g de spaghettis|400 g de viande hachée|1 oignon|2 gousses d’ail|400 g de tomates en conserve|2 cs huile d’olive|40 g de parmesan, râpé|sel|persil frais";
 "demo.bolognese.steps" = "Hacher finement l’oignon et l’ail et les faire suer dans l’huile d’olive.|Ajouter la viande hachée et bien la faire dorer.|Ajouter les tomates et le sel et laisser mijoter 30 minutes.|Cuire les spaghettis al dente.|Mélanger à la sauce, puis parsemer de parmesan et de persil.";

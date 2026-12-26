@@ -342,11 +342,10 @@
 "shop.undo" = "Rückgängig";
 "shop.undo.done" = "%@ abgehakt";
 "shop.undo.a11y" = "Haken bei %@ rückgängig machen";
-"add.link.counts" = "Zählt als 1 Import, nur wenn das Einlesen klappt.";
 "add.link.read" = "Rezept einlesen";
-"add.free.until" = "Noch %1$d kostenlose Importe bis %2$@";
-"add.free.until.one" = "Noch 1 kostenloser Import bis %@";
-"add.free.until.none" = "Keine kostenlosen Importe mehr bis %@";
+"add.free.until" = "Bis %2$@ lesen Sie noch %1$d Rezepte gratis ein, gezählt wird nur, was klappt.";
+"add.free.until.one" = "Bis %@ lesen Sie noch 1 Rezept gratis ein, gezählt wird nur, was klappt.";
+"add.free.until.none" = "Die Gratis-Importe bis %@ sind verbraucht, von Hand schreiben bleibt frei.";
 "review.original" = "Original ansehen";
 "review.original.title" = "So steht es im Original";
 "review.original.open" = "Quelle öffnen";
@@ -491,7 +490,9 @@
 "plus.trialDays" = "%d Tage gratis";
 "plus.trialDays.one" = "%d Tag gratis";
 "plus.noTrial" = "ohne Gratis-Tage";
-"plus.free" = "Gratis bleiben %d Importe pro Woche, Plan und Einkauf.";
+"plus.free" = "Gratis bleiben %d Importe pro Woche, Plan, Einkauf.";
+"plus.remind" = "Erinnerung an Tag %d, bevor der Gratis-Test endet.";
+"plus.remind.ask" = "Mit Mitteilungen: Erinnerung an Tag %d vor Testende.";
 "demo.bolognese.title" = "Spaghetti Bolognese";
 "demo.bolognese.ing" = "400 g Spaghetti|400 g Rinderhackfleisch|1 Zwiebel|2 Knoblauchzehen|400 g Tomaten aus der Dose|2 EL Olivenöl|40 g Parmesan, gerieben|Salz|frische Petersilie";
 "demo.bolognese.steps" = "Zwiebel und Knoblauch fein würfeln und im Olivenöl glasig dünsten.|Hackfleisch zugeben und kräftig anbraten.|Tomaten zugeben, salzen und 30 Minuten leise köcheln lassen.|Spaghetti bissfest kochen.|Mit der Soße mischen, Parmesan und Petersilie darüberstreuen.";
