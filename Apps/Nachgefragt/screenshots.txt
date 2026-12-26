@@ -9,6 +9,7 @@ light
 02c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
 03-sprechen -shotStage 2 -seedDemo YES -startTab ask -shotListening YES
 04-vorsicht -shotStage 2 -seedDemo YES -shotNote scam
+04f-wohl-harmlos -shotStage 2 -seedDemo YES -shotNote harmless
 04b-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
 04c-geld-ueberwiesen -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened money
 04d-nur-geklickt -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES -shotHappened click

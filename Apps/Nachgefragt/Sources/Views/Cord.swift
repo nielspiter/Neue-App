@@ -667,11 +667,13 @@ struct HookedCard: View {
 
     private var passingCord: some View {
         Canvas { context, size in
-            CordInk.vertical(x: size.width / 2, from: 0, to: size.height - 9, width: 9, tone: .green, in: context)
+            CordInk.vertical(x: size.width / 2, from: 9, to: size.height - 9, width: 9, tone: .green, in: context)
+            CordInk.wrap(at: CGPoint(x: size.width / 2, y: 10), angle: .degrees(-90), width: 9, tone: .green, in: context)
             CordInk.wrap(at: CGPoint(x: size.width / 2, y: size.height - 10), angle: .degrees(90), width: 9, tone: .green, in: context)
         }
         .frame(width: 20)
-        .padding(.top, -400)
+        // Beginnt neben „Zurück“: Weiter oben liefe die Schnur durch die Batterieanzeige.
+        .padding(.top, 4)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }

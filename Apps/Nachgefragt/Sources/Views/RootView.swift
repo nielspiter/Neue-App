@@ -86,6 +86,10 @@ struct RootView: View {
                 tab = mode == .scam ? .scam : .ask
                 asker.path = [.note(zettel.id)]
             }
+            if ScreenshotSupport.opensHarmless, let zettel = store.notes.first(where: { $0.mode == .scam && $0.note.verdict == .likelyHarmless }) {
+                tab = .scam
+                asker.path = [.note(zettel.id)]
+            }
             if ScreenshotSupport.opensProfile { asker.path = [.profile] }
             if ScreenshotSupport.showsConsent { asker.showsConsent = true }
         }

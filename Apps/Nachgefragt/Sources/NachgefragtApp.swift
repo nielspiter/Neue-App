@@ -86,6 +86,8 @@ enum ScreenshotSupport {
     static var seedsDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
     /// `-shotNote question|scam`: die neueste Beispiel-Antwort dieser Art öffnen.
     static var openNote: AskMode? { UserDefaults.standard.string(forKey: "shotNote").flatMap(AskMode.init(rawValue:)) }
+    /// `-shotNote harmless`: das neueste Beispiel mit dem Urteil „Wohl harmlos“ öffnen.
+    static var opensHarmless: Bool { UserDefaults.standard.string(forKey: "shotNote") == "harmless" }
     /// `-shotProfile YES`: Profil öffnen.
     static var opensProfile: Bool { UserDefaults.standard.bool(forKey: "shotProfile") }
     /// `-shotConsentAsk YES`: Zustimmungs-Seite zeigen.
