@@ -295,3 +295,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Alternative ohne Verbindung: die Tabelle in APPLE_EINTRAEGE_ANLEITUNG.md in App Store Connect abtippen (ca. 2 Minuten je App).
 
 - Margino (Rotstift): Soll „Frag nach“ auch bei gespeicherten Arbeiten in der Mappe gehen? Dann müssten die gespeicherten, geschwärzten Fotos erneut an die KI gesendet werden; das Datenblatt (APP.md) verspricht bisher das Gegenteil. Bis zur Entscheidung ist es abgeschaltet.
+
+### Spurenfrei (Allergie-Prüfung, Zweig claude/pruefung-spurenfrei, Zugang 2, 26.12.)
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/spurenfrei/privacy.html`, `support.html`). Ohne Adresse teilt „Fehler melden“ den Text statt eine Mail zu öffnen.
+- **Name international:** „Spurenfrei“ ist nur deutsch verständlich; ein Name für die anderen 7 Sprachen wird gebraucht (Vorschlag folgt im Bericht).
