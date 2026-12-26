@@ -125,6 +125,7 @@
 "lines.of.page" = "Zeile %1$d bis %2$d von %3$d, Seite %4$d";
 "line.reset" = "Erste Lesung wiederherstellen";
 "line.reset.confirm" = "Ihre Änderungen an dieser Zeile gehen dabei verloren.";
+"line.sentence" = "Der ganze Satz:";
 "line.unclearWord" = "Es ist nicht eindeutig, wo dieses Wort in der Zeile steht. Bitte berichtigen Sie die Zeile hier selbst.";
 "me.appLanguage" = "Sprache der App";
 "me.consent" = "Zustimmung zum Lesedienst";

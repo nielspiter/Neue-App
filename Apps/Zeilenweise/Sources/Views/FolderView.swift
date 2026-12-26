@@ -11,21 +11,28 @@ struct FolderView: View {
     @State private var opened: SavedDocument?
     @State private var sample: PageSource?
     @State private var showsFacts = false
+    /// Gemessene Höhen: Kopf, Zeilen und sichtbarer Bereich.
+    @State private var heights: [String: CGFloat] = [:]
+    @State private var viewHeight: CGFloat = 0
+    private static let headKey = "head"
 
     var body: some View {
         let people = Folder.people(documents)
         let selected = people.contains(person) ? person : ""
         let list = sources(of: selected)
+        let extra = extraSpace(list)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                head(people: people, selected: selected, sources: list)
+                head(people: people, selected: selected, sources: list).measuresHeight(Self.headKey)
                 ForEach(list) { source in
-                    Button { open(source) } label: { FolderRow(source: source) }.buttonStyle(.plain)
+                    Button { open(source) } label: { FolderRow(source: source).measuresHeight(source.id).padding(.bottom, extra) }.buttonStyle(.plain)
                 }
             }
             .padding(.top, 14)
             .padding(.bottom, StyleMetrics.endPadding)
         }
+        .onPreferenceChange(HeightKey.self) { new in MainActor.assumeIsolated { heights = new } }
+        .readsHeight($viewHeight)
         .deskBackground()
         .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { ScanBar(action: onScan) }
@@ -34,6 +41,13 @@ struct FolderView: View {
         .fullScreenCover(isPresented: $showsFacts) {
             FactsView(sources: list, person: selected == T("folder.noPerson") ? "" : selected, onBack: { showsFacts = false })
         }
+    }
+
+    /// Etwas mehr Abstand, damit am unteren Rand kein schmaler Streifen der nächsten Seite steht.
+    private func extraSpace(_ list: [PageSource]) -> CGFloat {
+        guard viewHeight > 0, let head = heights[Self.headKey] else { return 0 }
+        let rows = list.prefix { heights[$0.id] != nil }.compactMap { heights[$0.id] }
+        return ScreenFit.extra(view: viewHeight, head: head + 14, rows: rows, total: list.count)
     }
 
     private func sources(of name: String) -> [PageSource] {

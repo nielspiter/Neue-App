@@ -72,16 +72,15 @@ struct DictionaryView: View {
 
     @ViewBuilder private var findings: some View {
         let all = Finding.all(in: sources)
-        ForEach(all.prefix(showsAll ? all.count : Self.few)) { item in finding(item).padding(.bottom, 26) }
+        ForEach(all.prefix(showsAll ? all.count : Self.few)) { item in finding(item).padding(.bottom, 20) }
         if all.count > Self.few, !showsAll {
-            Button { showsAll = true } label: { ForwardLabel(title: T("dict.found.all", all.count)) }.buttonStyle(.plain).padding(.bottom, 20)
+            Button { showsAll = true } label: { ForwardLabel(title: T("dict.found.all", all.count)) }.buttonStyle(.plain).padding(.bottom, 48)
         }
     }
 
     private func finding(_ item: Finding) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SourceClip(source: item.source, line: item.place.line, slots: item.place.slots, maxWidth: 240,
-                       shownHeight: Samples.wordHeights[item.source.sampleID]?[item.place.line.line] ?? 1)
+            SourceClip(source: item.source, line: item.place.line, slots: item.place.slots, maxHeight: 64, isEven: true)
             Text(item.term).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text).padding(.top, 8)
             Text(item.meaning).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Text("\(item.source.title), \(T("line.number", item.place.line.line))").font(Typo.small).foregroundStyle(Ink.muted)

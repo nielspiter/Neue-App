@@ -1,11 +1,33 @@
 import SwiftUI
 import UIKit
 
-/// Ausschnitt aus dem Foto einer Seite: gerade geschnitten, dazu die Farbe des Papiers an dieser Stelle.
+/// Ausschnitt aus dem Foto einer Seite: an der Tinte ausgerichtet, dazu die Farbe des Papiers an dieser Stelle.
 struct LineCut: @unchecked Sendable {
     let image: UIImage
     let paper: Color
+    /// Lage auf der Seite (Anteil der Höhe).
+    var top: Double = 0
+    var bottom: Double = 1
+    /// Oberster und unterster Punkt der Tinte je Spalte (Anteil der Höhe); leer, wenn sie sich nicht abhebt.
+    var columns: [ClosedRange<Double>?] = []
     var aspect: CGFloat { image.size.height > 0 ? image.size.width / image.size.height : 14 }
+
+    /// Wo die Schrift beginnt (Anteil der Breite).
+    var inkStart: CGFloat {
+        guard let first = columns.firstIndex(where: { $0 != nil }) else { return 0 }
+        return CGFloat(first) / CGFloat(columns.count)
+    }
+
+    /// Höhe der Tinte zwischen zwei Stellen der Breite, mit etwas Rand (Anteil der Höhe). Ohne Tinte die ganze Höhe.
+    func inkHeight(from: CGFloat, to: CGFloat) -> ClosedRange<CGFloat> {
+        let count = CGFloat(columns.count)
+        let first = max(0, Int(from * count)), last = min(columns.count, Int((to * count).rounded(.up)))
+        guard first < last else { return 0...1 }
+        let found = columns[first..<last].compactMap { $0 }
+        guard let top = found.map(\.lowerBound).min(), let bottom = found.map(\.upperBound).max(), bottom > top else { return 0...1 }
+        let rand = 0.1 * (bottom - top)
+        return CGFloat(max(0, top - rand))...CGFloat(min(1, bottom + rand))
+    }
 }
 
 /// Schneidet Zeilen aus dem Foto. Alles läuft auf dem iPhone, aus den Zeilenkoordinaten der Auswertung.
@@ -13,9 +35,29 @@ enum PaperCut {
     /// Mehr Bildpunkte braucht die Anzeige nicht.
     static let maxWidth: CGFloat = 1400
 
-    static func make(from page: UIImage, top: Double, bottom: Double) -> LineCut? {
-        guard let strip = LineGeometry.strip(of: page, top: top, bottom: bottom) else { return nil }
-        return small(strip)
+    /// Streifen für `rows` Zeilen: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich abgedeckt. Hebt sich die Tinte nicht ab,
+    /// ein einfacher Streifen mit etwas Rand.
+    static func make(from page: UIImage, top: Double, bottom: Double, rows: Int = 1) -> LineCut? {
+        let upright = LineGeometry.upright(page)
+        if let cg = upright.cgImage, let ink = LineInk.find(in: cg, top: top, bottom: bottom, rows: rows) {
+            let height = Double(cg.height)
+            let place = CGRect(x: 0, y: ink.top * height, width: Double(cg.width), height: (ink.bottom - ink.top) * height).integral
+                .intersection(CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            if place.height >= 2, let part = cg.cropping(to: place) {
+                let area = CGRect(x: 0, y: ink.patchTop * height - Double(place.minY), width: Double(cg.width), height: (ink.patchBottom - ink.patchTop) * height)
+                var cut = small(UIImage(cgImage: part, scale: 1, orientation: .up), patch: ink.patch, over: area)
+                cut?.top = Double(place.minY) / height
+                cut?.bottom = Double(place.maxY) / height
+                cut?.columns = ink.columns
+                return cut
+            }
+        }
+        guard let strip = LineGeometry.strip(of: upright, top: top, bottom: bottom) else { return nil }
+        let rand = LineGeometry.margin(top: top, bottom: bottom)
+        var cut = small(strip)
+        cut?.top = max(0, top - rand)
+        cut?.bottom = min(1, bottom + rand)
+        return cut
     }
 
     /// Breite durch Höhe eines Ausschnitts in der Mappe.
@@ -31,7 +73,8 @@ enum PaperCut {
         return small(UIImage(cgImage: part, scale: 1, orientation: .up))
     }
 
-    private static func small(_ strip: UIImage) -> LineCut? {
+    /// `patch` deckt im Streifen die Fläche `area` ab (in Bildpunkten des Streifens).
+    private static func small(_ strip: UIImage, patch: CGImage? = nil, over area: CGRect = .zero) -> LineCut? {
         guard let cg = strip.cgImage else { return nil }
         let scale = min(1, maxWidth / CGFloat(cg.width))
         let size = CGSize(width: max(2, (CGFloat(cg.width) * scale).rounded()), height: max(2, (CGFloat(cg.height) * scale).rounded()))
@@ -39,7 +82,13 @@ enum PaperCut {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
-        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in strip.draw(in: CGRect(origin: .zero, size: size)) }
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            strip.draw(in: CGRect(origin: .zero, size: size))
+            if let patch {
+                let place = CGRect(x: 0, y: area.minY * scale, width: size.width, height: area.height * scale)
+                UIImage(cgImage: patch, scale: 1, orientation: .up).draw(in: place)
+            }
+        }
         return LineCut(image: image, paper: Color(uiColor: paper(of: image)))
     }
 
@@ -65,7 +114,7 @@ enum PaperCut {
     }
 }
 
-/// Streifen einer Seite für die Leseansicht: einmal schneiden und behalten. Gerechnet wird im Hintergrund; die Höhe jeder Zeile
+/// Streifen einer Seite für die Leseansicht: einmal schneiden und behalten. Gerechnet wird im Hintergrund; die Höhe fast jeder Zeile
 /// steht schon vorher fest.
 @MainActor
 @Observable
@@ -89,6 +138,7 @@ final class PageStrips {
     func ink(of line: ReadLine) -> InkLine? { inks[line.id] }
 
     func aspect(of line: ReadLine, in text: PageText) -> CGFloat {
+        if let cut = cuts[line.id] { return cut.aspect }
         let place = text.position(line)
         return LineGeometry.aspect(of: photo(line)?.size ?? .zero, top: place.top, bottom: place.bottom)
     }
@@ -107,14 +157,27 @@ final class PageStrips {
         }
     }
 
-    /// Stellt die Tinte der Zeilen frei (nur für „Nur Tinte zeigen“).
+    /// Lage der Wörter im Streifen (Anteil der Breite); `nil`, solange sie nicht gesucht oder nicht gefunden wurden.
+    func place(of slots: Range<Int>, in line: ReadLine) -> ClosedRange<CGFloat>? {
+        guard let ink = inks[line.id], ink.width > 0, !slots.isEmpty, slots.lowerBound >= 0, slots.upperBound <= ink.words.count else { return nil }
+        let from = ink.words[slots.lowerBound].start / ink.width, to = ink.words[slots.upperBound - 1].end / ink.width
+        return from < to ? from...to : nil
+    }
+
+    /// Stellt die Tinte der Zeilen frei und sucht ihre Wörter (für „Nur Tinte zeigen“ und die Markierung unsicherer Wörter).
     func prepareInk(_ lines: [ReadLine], in text: PageText) async {
         for line in lines {
             let place = text.position(line)
             if let old = inkPositions[line.id], old == place { continue }
             guard let page = photo(line), let strip = LineGeometry.strip(of: page, top: place.top, bottom: place.bottom) else { continue }
             let words = line.original
-            let made = await Task.detached(priority: .userInitiated) { InkMask.make(from: strip, text: words) }.value
+            let made = await Task.detached(priority: .userInitiated) { () -> InkLine? in
+                // Wörter sucht der einfache Streifen; gezeigt wird die Tinte ohne Reste der Nachbarzeilen.
+                guard let found = InkMask.make(from: strip, text: words) else { return nil }
+                let clean = PaperCut.make(from: page, top: place.top, bottom: place.bottom).flatMap { InkMask.make(from: $0.image, text: "") }
+                guard let clean else { return nil }
+                return InkLine(image: clean.image, width: found.width, height: found.height, words: found.words)
+            }.value
             guard !Task.isCancelled else { return }
             inkPositions[line.id] = place
             inks[line.id] = made
@@ -179,8 +242,8 @@ enum CutStore {
     static func cut(_ source: PageSource, _ lines: [ReadLine]) async -> LineCut? {
         if let known = ready(source, lines) { return known }
         guard let first = lines.first, let page = photo(source, first.page) else { return nil }
-        let place = place(lines, in: source.page)
-        guard let made = await Task.detached(priority: .userInitiated, operation: { PaperCut.make(from: page, top: place.top, bottom: place.bottom) }).value
+        let place = place(lines, in: source.page), rows = lines.count
+        guard let made = await Task.detached(priority: .userInitiated, operation: { PaperCut.make(from: page, top: place.top, bottom: place.bottom, rows: rows) }).value
         else { return nil }
         cuts.setObject(Box(made), forKey: key(source, lines) as NSString)
         return made

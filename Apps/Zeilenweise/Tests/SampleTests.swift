@@ -159,6 +159,15 @@ final class SampleTests: XCTestCase {
         }
     }
 
+    /// „Zeile ändern“ zeigt zur achten Zeile den ganzen englischen Satz.
+    func testWholeSentenceOfTheEighthLine() throws {
+        let page = try source("wilhelm").page
+        let lines = page.reading.lines
+        let passage = Passage.find(at: lines[7], in: lines) { page.line($0, language: "en").translation }
+        XCTAssertEqual(passage.text, "It would be kind if you, should Miss Heister not come, were here at 4.")
+        XCTAssertEqual(passage.window.map(\.line), [7, 8])
+    }
+
     func testGapsAreNamed() {
         german {
             XCTAssertEqual(Words.shown("liebe [...] Mutter"), "liebe [unlesbar] Mutter")
@@ -229,7 +238,7 @@ final class SampleTests: XCTestCase {
     func testGivenPlacesStayAsTheyAre() {
         let given = lines([(0.0, 0.05), (0.06, 0.1), (0.11, 0.15)])
         XCTAssertEqual(LineGeometry.repaired(given), given)
-        XCTAssertEqual(LineGeometry.aspect(of: CGSize(width: 1000, height: 1000), top: 0.4, bottom: 0.5), 1000 / 120, accuracy: 0.01)
+        XCTAssertEqual(LineGeometry.aspect(of: CGSize(width: 1000, height: 1000), top: 0.4, bottom: 0.5), 1000 / 140, accuracy: 0.01)
         XCTAssertEqual(LineGeometry.aspect(of: .zero, top: 0.4, bottom: 0.5), 14)
     }
 }

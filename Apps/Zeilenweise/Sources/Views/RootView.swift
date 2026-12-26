@@ -276,6 +276,8 @@ enum ScreenshotSupport {
     static var sampleToOpen: String { UserDefaults.standard.string(forKey: "shotSample") ?? "wilhelm" }
     /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen.
     static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
+    /// `-shotLine 8`: „Fanny an Wilhelm“ ist bis zu dieser Zeile gelesen, sonst bis Zeile 10.
+    static var lastLine: Int { max(0, UserDefaults.standard.integer(forKey: "shotLine")) }
     /// `-shotInk YES`: nur die freigestellte Tinte zeigen.
     static var showsInk: Bool { UserDefaults.standard.bool(forKey: "shotInk") }
     /// `-shotSettings YES`: „Rechtliches“ öffnen, ganz unten.
@@ -325,7 +327,7 @@ enum ScreenshotSupport {
             document.person = ""
             document.createdAt = now.addingTimeInterval(-86_400 * Double(index + 1))
             document.lastOpened = document.createdAt
-            if index == 0 { document.lastLine = 10 }
+            if index == 0 { document.lastLine = lastLine > 0 ? lastLine : 10 }
             context.insert(document)
         }
     }

@@ -125,6 +125,7 @@
 "lines.of.page" = "Linhas %1$d a %2$d de %3$d, página %4$d";
 "line.reset" = "Repor a primeira leitura";
 "line.reset.confirm" = "As suas alterações nesta linha perdem-se.";
+"line.sentence" = "A frase completa:";
 "line.unclearWord" = "Não é claro onde esta palavra está na linha. Corrija aqui a linha.";
 "me.appLanguage" = "Idioma da app";
 "me.consent" = "Consentimento para o serviço de leitura";

@@ -1,7 +1,14 @@
 import SwiftUI
 
+/// Unsicheres Wort im Streifen: seine Lage als Anteil der Breite.
+struct BandSpot: Identifiable {
+    let word: UncertainWord
+    let place: ClosedRange<CGFloat>
+    var id: String { "\(word.text)|\(place.lowerBound)" }
+}
+
 /// Streifen aus dem Originalfoto über die volle Breite: gerade Kanten, kein Schatten. Das Foto liegt 10 pt vom Rand und läuft ringsum
-/// in die Farbe des Papiers aus, damit keine Kante des Ausschnitts zu sehen ist.
+/// in die Farbe des Papiers aus, damit keine Kante des Ausschnitts zu sehen ist. Vergrößert (`zoom`) lässt er sich seitlich schieben.
 struct PaperBand: View {
     @Environment(\.colorScheme) private var scheme
     /// `nil`, solange noch geschnitten wird; die Höhe steht schon fest.
@@ -11,15 +18,49 @@ struct PaperBand: View {
     var ink: InkLine? = nil
     /// Abgeblendete Teile, als Anteil von Breite und Höhe des Fotos.
     var dims: [CGRect] = []
+    var zoom: CGFloat = 1
+    /// Unsichere Wörter; antippen öffnet sie.
+    var spots: [BandSpot] = []
+    var onSpot: (UncertainWord) -> Void = { _ in }
     var width: CGFloat = StyleMetrics.screenWidth
 
     static let inset: CGFloat = 10
     private static let fade: CGFloat = 14
+    private static let start = "inkStart"
 
-    private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) }
+    private var photoWidth: CGFloat { max(1, width - 2 * Self.inset) * zoom }
+    private var stripWidth: CGFloat { photoWidth + 2 * Self.inset }
     private var height: CGFloat { max(20, (photoWidth / max(0.3, aspect)).rounded()) }
 
     var body: some View {
+        Group {
+            if zoom > 1 { sliding } else { strip }
+        }
+        .frame(width: width, height: height)
+        .clipped()
+        .accessibilityHidden(true)
+    }
+
+    /// Beginnt dort, wo die Schrift beginnt.
+    private var sliding: some View {
+        ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                strip.background(alignment: .leading) {
+                    HStack(spacing: 0) {
+                        Color.clear.frame(width: max(0, (cut?.inkStart ?? 0) * photoWidth - Self.inset), height: 1)
+                        Color.clear.frame(width: 1, height: 1).id(Self.start)
+                    }
+                }
+            }
+            .task(id: cut?.inkStart) {
+                // Nur bei eingerückten Zeilen, sonst gehört der Rand des Blatts dazu.
+                guard let cut, cut.inkStart * photoWidth > 0.35 * width else { return }
+                reader.scrollTo(Self.start, anchor: .leading)
+            }
+        }
+    }
+
+    private var strip: some View {
         ZStack(alignment: .leading) {
             if let ink {
                 Image(uiImage: ink.image).renderingMode(.template).resizable().foregroundStyle(Ink.text)
@@ -37,11 +78,30 @@ struct PaperBand: View {
                 }
             }
         }
-        .frame(width: width, height: height)
-        .clipped()
+        .frame(width: stripWidth, height: height)
         // Erst zusammensetzen: Sonst blendet eine Deckkraft von außen Papier, Foto und Ränder einzeln ab, und die Kante des Fotos wird sichtbar.
         .compositingGroup()
-        .accessibilityHidden(true)
+        .overlay(alignment: .topLeading) {
+            if cut != nil { ForEach(spots) { spot in marker(spot) } }
+        }
+    }
+
+    /// Wie im Text darunter: zarter Bernstein und Punkte unter dem Wort.
+    private func marker(_ spot: BandSpot) -> some View {
+        let left = Self.inset + spot.place.lowerBound * photoWidth - 4
+        let wide = (spot.place.upperBound - spot.place.lowerBound) * photoWidth + 8
+        return Button { onSpot(spot.word) } label: {
+            ZStack(alignment: .bottom) {
+                Ink.unsureLight.opacity(0.2)
+                DotLine().stroke(Ink.unsureLight, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 5]))
+                    .frame(height: 3).padding(.horizontal, 2).padding(.bottom, 1)
+            }
+            .frame(width: wide, height: height)
+            // Der schmale Streifen ist niedriger als ein Finger.
+            .contentShape(Rectangle().inset(by: min(0, (height - 44) / 2)))
+        }
+        .buttonStyle(.plain)
+        .offset(x: left)
     }
 
     private func edges(_ paper: Color) -> some View {
@@ -64,7 +124,7 @@ struct PaperBand: View {
     /// Am Rand des Fotos reicht der Schleier darüber hinaus, damit dort keine helle Kante bleibt.
     private func veil(_ part: CGRect) -> CGRect {
         let left = part.minX <= 0 ? -20 : Self.inset + part.minX * photoWidth
-        let right = part.maxX >= 1 ? width + 20 : Self.inset + part.maxX * photoWidth
+        let right = part.maxX >= 1 ? stripWidth + 20 : Self.inset + part.maxX * photoWidth
         let top = part.minY <= 0 ? -10 : part.minY * height, bottom = part.maxY >= 1 ? height + 10 : part.maxY * height
         return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
     }
@@ -77,7 +137,17 @@ struct PaperBand: View {
                 paper.opacity(0.68).frame(width: part.width, height: part.height).blur(radius: 2).offset(x: part.minX, y: part.minY)
             }
         }
-        .frame(width: width, height: height)
+        .frame(width: stripWidth, height: height)
+    }
+}
+
+/// Waagerechte Linie in der Mitte.
+private struct DotLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }
 
@@ -99,7 +169,7 @@ struct SourceBand: View {
     var body: some View {
         let key = CutStore.key(source, lines)
         let cut = loaded?.key == key ? loaded?.cut : CutStore.ready(source, lines)
-        PaperBand(cut: cut, aspect: cut?.aspect ?? 14 / CGFloat(max(1, lines.count)), dims: dims(spotKey(key)))
+        PaperBand(cut: cut, aspect: cut?.aspect ?? 11 / CGFloat(max(1, lines.count)), dims: dims(spotKey(key), cut))
             .task(id: spotKey(key)) {
                 guard let made = await CutStore.cut(source, lines), !Task.isCancelled else { return }
                 loaded = (key, made)
@@ -112,14 +182,12 @@ struct SourceBand: View {
     }
 
     /// Was vor dem ersten und nach dem letzten gezeigten Wort steht.
-    private func dims(_ key: String) -> [CGRect] {
-        guard let passage, let first = lines.first, let last = lines.last else { return [] }
+    private func dims(_ key: String, _ cut: LineCut?) -> [CGRect] {
+        guard let cut, let passage, let first = lines.first, let last = lines.last else { return [] }
         let known = ends?.key == key ? ends : nil
         let start = known?.start ?? passage.start.flatMap { CutStore.measured($0, in: source) }
         let end = known?.end ?? passage.end.flatMap { CutStore.measured($0, in: source) }
-        let all = CutStore.place(lines, in: source.page)
-        let margin = LineGeometry.margin(top: all.top, bottom: all.bottom)
-        let from = max(0, all.top - margin), size = min(1, all.bottom + margin) - from
+        let from = cut.top, size = cut.bottom - cut.top
         guard size > 0 else { return [] }
         func share(_ value: Double) -> CGFloat { min(1, max(0, CGFloat((value - from) / size))) }
         var out: [CGRect] = []
@@ -158,10 +226,8 @@ struct SourceClip: View {
     let slots: Range<Int>?
     /// Größte Höhe; schmale Ausschnitte werden bis dahin vergrößert.
     var maxHeight: CGFloat = 72
-    /// Größte Breite für einzelne Wörter, die dafür höher werden dürfen; `nil` = Breite des Inhalts.
-    var maxWidth: CGFloat? = nil
-    /// So viel der Höhe ist zu sehen, von oben gemessen.
-    var shownHeight: CGFloat = 1
+    /// Eng um die Schrift und immer genau `maxHeight` hoch, damit mehrere Ausschnitte gleich aussehen.
+    var isEven = false
     @State private var cut: LineCut?
     @State private var ink: InkLine?
     @State private var isReady = false
@@ -169,17 +235,7 @@ struct SourceClip: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if isReady, let cut {
-                let part = Self.part(slots, ink: ink, size: cut.image.size)
-                let high = max(1, cut.image.size.height), wide = max(1, part.upperBound - part.lowerBound)
-                // Ein kurzes Wort darf höher werden, sonst ist die Schrift kaum zu erkennen.
-                let grown = maxWidth == nil ? maxHeight / high : max(maxHeight / high, min(108 / high, 140 / wide))
-                let scale = min(grown, (maxWidth ?? StyleMetrics.contentWidth) / wide)
-                Image(uiImage: cut.image).resizable()
-                    .frame(width: cut.image.size.width * scale, height: cut.image.size.height * scale)
-                    .offset(x: -part.lowerBound * scale)
-                    .frame(width: (part.upperBound - part.lowerBound) * scale, height: cut.image.size.height * scale * shownHeight, alignment: .topLeading)
-                    .clipped()
-                    .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
+                clip(cut)
             } else {
                 Ink.hair.frame(width: 160, height: maxHeight)
             }
@@ -192,6 +248,26 @@ struct SourceClip: View {
             cut = made
             isReady = true
         }
+    }
+
+    private func clip(_ cut: LineCut) -> some View {
+        let size = cut.image.size
+        let part = Self.part(slots, ink: ink, size: size)
+        let wide = max(1, part.upperBound - part.lowerBound), full = max(1, size.width)
+        let rows = isEven ? cut.inkHeight(from: part.lowerBound / full, to: part.upperBound / full) : 0...1
+        let top = rows.lowerBound * size.height
+        let high = max(1, (rows.upperBound - rows.lowerBound) * size.height)
+        let scale = min(maxHeight / high, StyleMetrics.contentWidth / wide)
+        let shown = isEven ? maxHeight : high * scale
+        // Ist ein langes Wort flacher als die gemeinsame Höhe, zeigt der Ausschnitt oben und unten mehr vom Foto, sonst Papier.
+        let shift = (shown - high * scale) / 2 - top * scale
+        return Image(uiImage: cut.image).resizable()
+            .frame(width: size.width * scale, height: size.height * scale)
+            .offset(x: -part.lowerBound * scale, y: shift)
+            .frame(width: wide * scale, height: shown, alignment: .topLeading)
+            .background(cut.paper)
+            .clipped()
+            .overlay { if scheme == .dark { Color.black.opacity(0.16) } }
     }
 
     /// Ausschnitt in Bildpunkten: die Wörter mit etwas Rand, nie in das Nachbarwort hinein.
@@ -220,14 +296,16 @@ struct WordBand: View {
     @State private var cut: LineCut?
     @State private var ink: InkLine?
 
-    private static let maxHeight: CGFloat = 96
+    private static let maxHeight: CGFloat = 104
+    /// Platz unter der Schrift für die Linie: Sie schneidet keine Unterlänge.
+    private static let foot: CGFloat = 14
 
     var body: some View {
         Group {
             if let cut, let words = place {
                 band(cut, words)
             } else {
-                PaperBand(cut: cut, aspect: cut?.aspect ?? 14)
+                PaperBand(cut: cut, aspect: cut?.aspect ?? 11)
             }
         }
         .accessibilityHidden(true)
@@ -255,17 +333,22 @@ struct WordBand: View {
     private func band(_ cut: LineCut, _ word: (from: CGFloat, to: CGFloat, left: CGFloat, right: CGFloat)) -> some View {
         let width = StyleMetrics.screenWidth, size = cut.image.size
         let scale = min(Self.maxHeight / max(1, size.height), 0.62 * width / max(1, (word.to - word.from) * size.width))
-        let full = size.width * scale, height = max(40, size.height * scale)
+        let full = size.width * scale, photo = size.height * scale, height = max(40, photo + Self.foot)
         let shift = width / 2 - (word.from + word.to) / 2 * full
         let left = word.left * full + shift, right = word.right * full + shift
         return ZStack(alignment: .topLeading) {
             cut.paper
-            Image(uiImage: cut.image).resizable().frame(width: full, height: size.height * scale).offset(x: shift)
+            Image(uiImage: cut.image).resizable().frame(width: full, height: photo)
+                .overlay(alignment: .bottom) {
+                    // Das Foto läuft unten in das Papier aus, auf dem die Linie steht.
+                    LinearGradient(colors: [cut.paper.opacity(0), cut.paper], startPoint: .top, endPoint: .bottom).frame(height: 5)
+                }
+                .offset(x: shift)
             cut.paper.opacity(0.6).frame(width: max(0, left))
             cut.paper.opacity(0.6).frame(width: max(0, width - right)).offset(x: right)
             if scheme == .dark { Color.black.opacity(0.16) }
             Capsule().fill(Ink.accent).frame(width: (word.to - word.from) * full, height: 3)
-                .offset(x: word.from * full + shift, y: height - 11)
+                .offset(x: word.from * full + shift, y: photo + 3)
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .clipped()

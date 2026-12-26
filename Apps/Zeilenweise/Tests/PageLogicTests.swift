@@ -571,6 +571,7 @@ final class ReadingViewTests: XCTestCase {
         let text = PageText(reading, baseLanguage: "en")
         XCTAssertFalse(text.edits.showsInk)
         let strips = PageStrips(pages: [try XCTUnwrap(UIImage(named: "beispiel-wilhelm.jpg"))])
+        let early = strips.aspect(of: line, in: text)
         await strips.prepare([line], in: text)
         let cut = try XCTUnwrap(strips.cut(of: line))
         XCTAssertNil(strips.ink(of: line))
@@ -578,7 +579,61 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertNotNil(strips.ink(of: line))
         XCTAssertNotNil(strips.cut(of: line))
         // Die Höhe steht schon vor dem Schneiden fest.
-        XCTAssertEqual(strips.aspect(of: line, in: text), cut.aspect, accuracy: 0.4)
+        XCTAssertEqual(early, cut.aspect, accuracy: 0.4)
+        XCTAssertEqual(strips.aspect(of: line, in: text), cut.aspect)
+        // „Heister“ lässt sich im Streifen markieren.
+        let spot = try XCTUnwrap(strips.place(of: 1..<2, in: line))
+        XCTAssertEqual(spot.lowerBound, 132 / 1200, accuracy: 0.03)
+        XCTAssertEqual(spot.upperBound, 371 / 1200, accuracy: 0.03)
+        XCTAssertNil(strips.place(of: 90..<91, in: line))
+    }
+
+    // MARK: Zuschnitt an der Tinte
+
+    /// Zeile von 60 bis 120 (Höhe 60): eigene Unterlänge ganz, Strich der Zeile darüber und Bogen der Zeile darunter nicht.
+    func testNeighbourStrokesAreSeparated() {
+        let width = 200, height = 180
+        var mask = [UInt8](repeating: 0, count: width * height)
+        func fill(_ xs: Range<Int>, _ ys: Range<Int>) { for y in ys { for x in xs { mask[y * width + x] = 1 } } }
+        fill(40..<44, 70..<135)
+        fill(80..<84, 20..<76)
+        fill(120..<150, 116..<120)
+        // Zwei Zeilen, die sich berühren: ein Strich durch beide.
+        fill(170..<174, 75..<175)
+        let parts = LineInk.split(mask, width: width, height: height, upper: 60, lower: 120, size: 60)
+        XCTAssertEqual(parts.own[134 * width + 41], 1, "Unterlänge ganz")
+        XCTAssertEqual(parts.own[72 * width + 81], 0)
+        XCTAssertEqual(parts.foreign[72 * width + 81], 1, "Strich von oben")
+        XCTAssertEqual(parts.foreign[118 * width + 130], 1, "Bogen der nächsten Zeile")
+        XCTAssertEqual(parts.own[90 * width + 171], 1)
+        XCTAssertEqual(parts.foreign[170 * width + 171], 1)
+    }
+
+    func testEverySampleLineIsCutAlongItsInk() throws {
+        for id in Samples.ids {
+            let photo = try XCTUnwrap(Samples.image(id)?.cgImage)
+            for line in try XCTUnwrap(Samples.reading(id)).lines {
+                let found = try XCTUnwrap(LineInk.find(in: photo, top: line.top, bottom: line.bottom), "\(id) \(line.line)")
+                let share = (found.bottom - found.top) / (line.bottom - line.top)
+                XCTAssertGreaterThan(share, 1.3, "\(id) \(line.line)")
+                XCTAssertLessThan(share, 2, "\(id) \(line.line)")
+                XCTAssertEqual(found.columns.count, LineInk.maxWidth)
+            }
+        }
+    }
+
+    func testWindowStaysInsideThePhoto() {
+        XCTAssertEqual(LineGeometry.window(from: 40, to: 60, least: 40, limit: 200), 30...70)
+        XCTAssertEqual(LineGeometry.window(from: 0, to: 20, least: 40, limit: 200), 0...40)
+        XCTAssertEqual(LineGeometry.window(from: 180, to: 200, least: 40, limit: 200), 160...200)
+    }
+
+    func testNothingIsHalfVisibleAtTheBottom() {
+        XCTAssertEqual(ScreenFit.extra(view: 600, head: 90, rows: [160, 160, 160, 160], total: 4), 10)
+        XCTAssertEqual(ScreenFit.extra(view: 900, head: 90, rows: [160, 160], total: 2), 0, "Alles zu sehen")
+        XCTAssertEqual(ScreenFit.extra(view: 540, head: 90, rows: [160, 160, 160], total: 3), 0, "Von der dritten ist genug zu sehen")
+        XCTAssertEqual(ScreenFit.gap(view: 600, above: 500, block: 150, veil: 48, usual: 28), 100)
+        XCTAssertEqual(ScreenFit.gap(view: 600, above: 300, block: 150, veil: 48, usual: 28), 28)
     }
 
     // MARK: D1 – Tinte und Wortstellen

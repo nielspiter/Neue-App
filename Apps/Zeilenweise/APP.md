@@ -39,6 +39,9 @@ Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die 
 darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
 Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
 (`Sources/Passage.swift`); hervorgehoben sind genau die Wörter, die darunter stehen. In der Lesung steht eine Zeile groß da, ein Tipp wechselt sie.
+Jeder Streifen richtet sich nach der Tinte: Ober- und Unterlängen ganz, Reste der Nachbarzeilen weich mit der Farbe des Papiers abgedeckt
+(`Sources/LineInk.swift`, gerechnet im Hintergrund). Die gelesene Zeile steht doppelt so hoch da und lässt sich seitlich schieben. Unsichere Wörter
+sind im Streifen und im Text markiert; antippen öffnet das Wort-Detail.
 Die Mappe zeigt je Seite einen höheren Ausschnitt vom Anfang. „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
 Tinte freistellen („Nur Tinte zeigen“) und Wörter finden: `Sources/Ink.swift`. Eigener Einstieg `Sources/Views/ManuRoot.swift`, eigene Bezahlseite
 `Sources/Views/ManuPaywall.swift` (Preise und Testzeit immer von Apple).

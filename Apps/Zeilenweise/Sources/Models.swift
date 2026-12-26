@@ -275,15 +275,24 @@ enum LineGeometry {
         return (t, b)
     }
 
-    /// Rand über und unter einer Zeile: ein Zehntel ihrer Höhe, damit Ober- und Unterlängen nicht abgeschnitten werden und die
-    /// Nachbarzeile trotzdem nicht hineinragt.
+    /// Rand über und unter einer Zeile, wenn sich die Tinte nicht sicher abhebt und zum Suchen der Wörter: ein Zehntel ihrer Höhe.
     static func margin(top: Double, bottom: Double) -> Double { min(0.012, max(0.004, 0.1 * (bottom - top))) }
 
-    /// Breite geteilt durch Höhe des Streifens samt Rand, aus der Größe des Fotos. So steht die Höhe jeder Zeile fest, bevor das
-    /// Foto geschnitten ist, und beim Lesen rückt nichts nach.
+    /// Höhe eines Streifens in Zeilenhöhen: genug für Ober- und Unterlängen. Nur ungewöhnlich lange Striche machen ihn höher.
+    static let windowHeight = 1.4
+
+    /// Ausschnitt um die Tinte: mindestens `least` hoch, die Tinte in der Mitte, nie über das Bild (0 bis `limit`) hinaus.
+    static func window(from: Double, to: Double, least: Double, limit: Double) -> ClosedRange<Double> {
+        let middle = (from + to) / 2
+        let high = min(limit, max(to - from, least))
+        let top = min(limit - high, max(0, middle - high / 2))
+        return top...(top + high)
+    }
+
+    /// Breite geteilt durch Höhe des Streifens, aus der Größe des Fotos. So steht die Höhe fast jeder Zeile fest, bevor das
+    /// Foto geschnitten ist, und beim Lesen rückt kaum etwas nach.
     static func aspect(of page: CGSize, top: Double, bottom: Double) -> CGFloat {
-        let rand = margin(top: top, bottom: bottom)
-        let height = CGFloat(min(1, bottom + rand) - max(0, top - rand)) * page.height
+        let height = CGFloat(min(1, windowHeight * (bottom - top))) * page.height
         return page.width > 0 && height > 0 ? page.width / height : 14
     }
 

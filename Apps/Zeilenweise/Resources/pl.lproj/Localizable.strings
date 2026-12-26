@@ -125,6 +125,7 @@
 "lines.of.page" = "Wiersze %1$d–%2$d z %3$d, strona %4$d";
 "line.reset" = "Przywróć pierwszy odczyt";
 "line.reset.confirm" = "Zmiany w tym wierszu zostaną utracone.";
+"line.sentence" = "Całe zdanie:";
 "line.unclearWord" = "Nie wiadomo na pewno, gdzie w wierszu znajduje się to słowo. Proszę poprawić wiersz tutaj.";
 "me.appLanguage" = "Język aplikacji";
 "me.consent" = "Zgoda na usługę odczytu";

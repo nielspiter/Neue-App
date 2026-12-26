@@ -325,7 +325,7 @@ struct ReadingView: View {
         let text = page
         let prepared = Task { @MainActor in
             await cache.prepare(order, in: text)
-            if text.edits.showsInk { await cache.prepareInk(order, in: text) }
+            await cache.prepareInk(inkLines(order, in: text), in: text)
         }
         layOut()
         try? await Task.sleep(for: .milliseconds(120))
@@ -457,6 +457,21 @@ struct ReadingView: View {
 
     // MARK: Zeilen
 
+    /// Zeilen, deren Tinte gebraucht wird: alle bei „Nur Tinte zeigen“, sonst nur die mit unsicheren Wörtern, um sie im Streifen zu markieren.
+    private func inkLines(_ lines: [ReadLine], in text: PageText) -> [ReadLine] {
+        text.edits.showsInk ? lines : lines.filter { !text.openWords($0).isEmpty }
+    }
+
+    /// Unsichere Wörter mit ihrer Lage im Streifen. Ist die Stelle nicht eindeutig, bleibt sie dort unmarkiert.
+    private func spots(_ line: ReadLine) -> [BandSpot] {
+        guard let strips else { return [] }
+        return page.openWords(line).compactMap { word in
+            guard let range = PageText.place(word, of: line, in: .original) else { return nil }
+            let slots = Words.slots(of: range, in: line.original)
+            return strips.place(of: slots, in: line).map { BandSpot(word: word, place: $0) }
+        }
+    }
+
     private func row(_ line: ReadLine) -> some View {
         let now = page.line(line, language: shown.language ?? page.baseLanguage)
         let layer: TextLayer? = shown == .original ? .original : shown == .modern ? .modern : nil
@@ -465,7 +480,7 @@ struct ReadingView: View {
                           isStale: layer == nil && now.translationIsStale, isEdited: now.isEdited,
                           cut: strips?.cut(of: line), ink: page.edits.showsInk ? strips?.ink(of: line) : nil,
                           aspect: strips?.aspect(of: line, in: page) ?? 14, hasPhoto: strips?.hasPhoto(line) ?? true, isActive: line.id == active,
-                          onSelect: { select(line) },
+                          spots: spots(line), onSelect: { select(line) },
                           onWord: { open($0, in: line) }, onEdit: { edit(line) })
             .background {
                 GeometryReader { geo in
@@ -635,7 +650,7 @@ struct ReadingView: View {
         }
         Task {
             await strips?.prepare(reading.lines, in: edited)
-            if edited.edits.showsInk { await strips?.prepareInk(reading.lines, in: edited) }
+            await strips?.prepareInk(inkLines(reading.lines, in: edited), in: edited)
         }
     }
 
@@ -757,15 +772,19 @@ struct ReadingRow: View {
     let ink: InkLine?
     let aspect: CGFloat
     let hasPhoto: Bool
-    /// Die Zeile, die gerade gelesen wird: voller Streifen und große Schrift.
+    /// Die Zeile, die gerade gelesen wird: doppelt so hoher, seitlich schiebbarer Streifen und große Schrift.
     let isActive: Bool
+    let spots: [BandSpot]
     let onSelect: () -> Void
     let onWord: (UncertainWord) -> Void
     let onEdit: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: isActive ? 10 : 5) {
-            if hasPhoto { PaperBand(cut: cut, aspect: aspect, ink: ink).opacity(isActive ? 1 : 0.9) }
+            if hasPhoto {
+                PaperBand(cut: cut, aspect: aspect, ink: ink, zoom: isActive ? 2 : 1, spots: spots, onSpot: onWord)
+                    .opacity(isActive ? 1 : 0.9)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 if isActive {
                     MarkedLineText(text: text, marks: marks, font: Typo.medium(26, .title1), onWord: onWord)
@@ -904,7 +923,7 @@ enum PDFExport {
                 for line in text.reading.lines {
                     let now = text.line(line, language: language)
                     if let strip = (text.edits.showsInk ? strips?.ink(of: line)?.image.withTintColor(ink, renderingMode: .alwaysOriginal) : nil) ?? strips?.cut(of: line)?.image {
-                        let h = min(40, width * strip.size.height / max(1, strip.size.width))
+                        let h = min(46, width * strip.size.height / max(1, strip.size.width))
                         // Handschrift und ihre erste Textzeile bleiben zusammen auf einer Seite.
                         if y + h + 20 > page.height - margin { ctx.beginPage(); y = margin }
                         strip.draw(in: CGRect(x: margin, y: y, width: h * strip.size.width / max(1, strip.size.height), height: h))

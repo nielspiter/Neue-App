@@ -26,6 +26,8 @@ enum Ink {
     static let accentText = dynamic(0xA0219B, 0xE08BDC)
     /// Unsicher gelesen (Bernstein nur als Status-Akzent; immer zusammen mit Punktmuster oder „?“, nie nur Farbe).
     static let unsure = dynamic(0xB26A00, 0xE8AE2E)
+    /// Unsicher auf dem Foto: Das Papier bleibt auch im Dunkeln hell.
+    static let unsureLight = dynamic(0xB26A00, 0xB26A00)
     /// Unsicher als Schrift (dunkler als die Linie, damit kleiner Text gut lesbar bleibt).
     static let unsureText = dynamic(0x8F5500, 0xE8AE2E)
     /// Löschen und andere Schritte, die sich nicht zurücknehmen lassen.

@@ -48,7 +48,7 @@ struct PillLabel: View {
     }
 }
 
-/// Druckschrift-Zeile mit markierten Wörtern: gepunktet = unsicher, durchgezogen = entschieden (nicht nur Farbe). Mit `onWord`
+/// Druckschrift-Zeile mit markierten Wörtern: gepunktet auf zartem Bernstein = unsicher, durchgezogen = entschieden (nicht nur Farbe). Mit `onWord`
 /// lassen sie sich antippen.
 struct MarkedLineText: View {
     let text: String
@@ -81,6 +81,7 @@ struct MarkedLineText: View {
             out += AttributedString(Words.shown(String(letters[from..<mark.range.lowerBound])))
             var marked = AttributedString(Words.shown(String(letters[mark.range])))
             marked.underlineStyle = mark.isOpen ? Text.LineStyle(pattern: .dot, color: Ink.unsure) : Text.LineStyle(pattern: .solid, color: Ink.muted)
+            if mark.isOpen { marked.backgroundColor = Ink.unsure.opacity(0.16) }
             if onWord != nil { marked.link = URL(string: "manulinea-word:/\(index)") }
             out += marked
             from = mark.range.upperBound
@@ -149,6 +150,51 @@ struct TargetSample: View {
                     .contentTransition(.opacity)
                     .animation(.easeInOut(duration: 0.2), value: text)
                     .padding(.horizontal, StyleMetrics.margin)
+            }
+        }
+    }
+}
+
+/// Rechnet Abstände so, dass am unteren Rand nichts halb zu sehen ist.
+enum ScreenFit {
+    /// Zusätzlicher Abstand je Zeile einer Liste. Von der nächsten Zeile ist danach nichts zu sehen; ist ohnehin viel von ihr zu
+    /// sehen, bleibt alles, wie es ist.
+    static func extra(view: CGFloat, head: CGFloat, rows: [CGFloat], total: Int, most: CGFloat = 40) -> CGFloat {
+        var end = head, count = 0
+        for row in rows {
+            guard end + row <= view else { break }
+            end += row
+            count += 1
+        }
+        guard count > 0, count < total else { return 0 }
+        let extra = (view - end) / CGFloat(count)
+        return extra <= most ? extra : 0
+    }
+
+    /// Abstand vor einem Absatz: Passt er unter `above` nicht mehr ganz über den ausgeblendeten Rand (`veil`), beginnt er erst dahinter.
+    static func gap(view: CGFloat, above: CGFloat, block: CGFloat, veil: CGFloat, usual: CGFloat) -> CGFloat {
+        guard view > 0, block > 0, above + usual < view, above + usual + block > view - veil else { return usual }
+        return view - above
+    }
+}
+
+/// Gemessene Höhen nach Namen.
+struct HeightKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) { value.merge(nextValue()) { $1 } }
+}
+
+extension View {
+    /// Meldet die eigene Höhe unter diesem Namen.
+    func measuresHeight(_ name: String) -> some View {
+        background { GeometryReader { geo in Color.clear.preference(key: HeightKey.self, value: [name: geo.size.height]) } }
+    }
+
+    /// Schreibt die eigene Höhe nach `height`.
+    func readsHeight(_ height: Binding<CGFloat>) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: geo.size.height, initial: true) { _, new in height.wrappedValue = new }
             }
         }
     }

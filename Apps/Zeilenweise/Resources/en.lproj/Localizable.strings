@@ -125,6 +125,7 @@
 "lines.of.page" = "Lines %1$d to %2$d of %3$d, page %4$d";
 "line.reset" = "Restore the first reading";
 "line.reset.confirm" = "Your changes to this line will be lost.";
+"line.sentence" = "The whole sentence:";
 "line.unclearWord" = "It is not clear where this word stands in the line. Please correct the line here yourself.";
 "me.appLanguage" = "App language";
 "me.consent" = "Consent to the reading service";

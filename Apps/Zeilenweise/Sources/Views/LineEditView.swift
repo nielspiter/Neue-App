@@ -38,7 +38,10 @@ struct LineEditView: View {
                     field(T("layer.original"), $original)
                     field(ShownText.modern.name(of: page), $modern)
                     if String(page.reading.sourceLanguage.prefix(2)).lowercased() != language {
-                        field(T("translation.in", AppLang.name(language)), $translation)
+                        VStack(alignment: .leading, spacing: 10) {
+                            field(T("translation.in", AppLang.name(language)), $translation)
+                            if let sentence { whole(sentence) }
+                        }
                     }
                     if page.isChanged(line) {
                         Button(T("line.reset")) { asksToReset = true }
@@ -94,6 +97,25 @@ struct LineEditView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+
+    // MARK: Ganzer Satz
+
+    /// Übersetzung des ganzen Satzes, wenn er über die Zeile hinausgeht: Für sich allein ist ein Stück davon oft nicht zu verstehen.
+    private var sentence: String? {
+        guard !translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let passage = Passage.find(at: line, in: page.reading.lines) { other in
+            other.id == line.id ? translation : page.line(other, language: language).translation
+        }
+        return passage.window.count > 1 ? passage.text : nil
+    }
+
+    private func whole(_ sentence: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("line.sentence")).font(Typo.small).foregroundStyle(Ink.muted)
+            Text(sentence).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Felder

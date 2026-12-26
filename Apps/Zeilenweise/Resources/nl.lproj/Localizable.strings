@@ -125,6 +125,7 @@
 "lines.of.page" = "Regel %1$d tot en met %2$d van %3$d, pagina %4$d";
 "line.reset" = "Eerste lezing herstellen";
 "line.reset.confirm" = "Uw wijzigingen in deze regel gaan verloren.";
+"line.sentence" = "De hele zin:";
 "line.unclearWord" = "Het is niet duidelijk waar dit woord in de regel staat. Verbeter de regel hier zelf.";
 "me.appLanguage" = "Taal van de app";
 "me.consent" = "Toestemming voor de leesdienst";

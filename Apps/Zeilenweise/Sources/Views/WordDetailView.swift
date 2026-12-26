@@ -17,6 +17,8 @@ struct WordDetailView: View {
     @State private var ownReading = ""
     @State private var isOwn = false
     @FocusState private var isTyping: Bool
+    @State private var heights: [String: CGFloat] = [:]
+    @State private var viewHeight: CGFloat = 0
 
     private var page: PageText { source.page }
     /// Schon übernommene Lesart.
@@ -45,34 +47,52 @@ struct WordDetailView: View {
             .padding(.vertical, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("word.question")).font(Typo.screenTitle).foregroundStyle(Ink.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, StyleMetrics.margin)
-                        .padding(.top, 12)
-                    WordBand(source: source, line: line, slots: slots).padding(.top, 16)
+                    choices.measuresHeight("choices")
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(options) { option in row(option) }
-                        ownField.padding(.top, 8)
-                        if chosen != nil {
-                            Button(T("word.undo")) { Haptics.tick(); onUndo(); onBack() }
-                                .font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
-                        }
-                        preview.padding(.top, 28)
+                        preview.measuresHeight("preview").padding(.top, previewGap)
                         if let explanation { explained(explanation).padding(.top, 28) }
                     }
                     .padding(.horizontal, StyleMetrics.margin)
-                    .padding(.top, 10)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, StyleMetrics.endPadding)
             }
+            .onPreferenceChange(HeightKey.self) { new in MainActor.assumeIsolated { heights = new } }
+            .readsHeight($viewHeight)
             .scrollDismissesKeyboard(.interactively)
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             takeButton.padding(.horizontal, StyleMetrics.margin).padding(.vertical, 12).background(Ink.desk.ignoresSafeArea(edges: .bottom))
                 .fadesContentAbove()
+        }
+    }
+
+    /// Bei sehr großer Schrift steht der Vorschausatz ganz da oder beginnt erst unter dem Rand, nie halb ausgeblendet.
+    private var previewGap: CGFloat {
+        guard typeSize.isAccessibilitySize, !isTyping else { return 28 }
+        return ScreenFit.gap(view: viewHeight, above: heights["choices"] ?? 0, block: heights["preview"] ?? 0, veil: 48, usual: 28)
+    }
+
+    /// Frage, Wort im Original und die Lesarten.
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("word.question")).font(Typo.screenTitle).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.top, 12)
+            WordBand(source: source, line: line, slots: slots).padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(options) { option in row(option) }
+                ownField.padding(.top, 8)
+                if chosen != nil {
+                    Button(T("word.undo")) { Haptics.tick(); onUndo(); onBack() }
+                        .font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
+                }
+            }
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.top, 10)
         }
     }
 
