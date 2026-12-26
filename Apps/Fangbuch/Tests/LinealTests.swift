@@ -692,7 +692,7 @@ final class LinealTests: XCTestCase {
     /// Die Striche enden vor den Zahlen des Maßbands: „52“ und „23“ auf den Beispielfotos bleiben lesbar.
     func testMarksEndBeforeTheNumbersOnTheTape() throws {
         // Lage der Ziffern auf den Bildern (1536 × 1024): Kante, die dem Fisch am nächsten ist.
-        let numbers: [String: CGFloat] = ["demo-forelle": 382, "demo-forelle-klein": 665, "demo-barsch": 730]
+        let numbers: [String: CGFloat] = ["demo-forelle": 755, "demo-forelle-klein": 710, "demo-barsch": 797]
         let frame = CGRect(x: 0, y: 0, width: 1536, height: 1024)
         for (name, edge) in numbers {
             let ends = try XCTUnwrap(DemoPhoto.ends[name])
@@ -711,12 +711,46 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(FangFold.shown(top: 0, height: 100, line: 50, fold: .infinity), 100)
     }
 
-    /// Die Linie „Jetzt“ lässt die Zeile eines fast gleichzeitigen Fangs frei.
-    func testNowLineLeavesRoomForDots() {
-        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [], free: 10), [0...100])
-        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [40], free: 10), [0...30, 50...100])
-        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [5, 98], free: 10), [15...88])
-        XCTAssertEqual(BiteLanes.pieces(from: 0, to: 100, around: [120], free: 10), [0...100])
+    /// Das Schonmaß verdrängt keine Zahl vom Lineal: 26 und 30 stehen beide da, die 26 rückt nur ein wenig ab.
+    func testMinimumKeepsTheTensOnTheRuler() throws {
+        XCTAssertEqual(TapeMath.minimumSpot(line: 260, step: 100, gap: 15), 260, "genug Platz")
+        XCTAssertEqual(try XCTUnwrap(TapeMath.minimumSpot(line: 80, step: 31, gap: 15)), 78, accuracy: 0.001, "26 neben 30")
+        XCTAssertEqual(try XCTUnwrap(TapeMath.minimumSpot(line: 105, step: 50, gap: 15)), 115, accuracy: 0.001, "unter der Zehnerzahl")
+        XCTAssertEqual(try XCTUnwrap(TapeMath.minimumSpot(line: 150, step: 30, gap: 15)), 150, accuracy: 0.001, "genau auf der 50")
+        XCTAssertNil(TapeMath.minimumSpot(line: 65, step: 25, gap: 15), "kein Platz zwischen zwei Zahlen")
+    }
+
+    /// Das Schonmaß liegt im Foto dort, wo es am Maßband steht; berührt die Schätzung es, steht keine Linie da.
+    func testMinimumLineInThePhoto() throws {
+        XCTAssertNil(PhotoMinimum(info: .unknown, minSize: 26))
+        XCTAssertNil(PhotoMinimum(info: .measured(34), minSize: 0))
+        XCTAssertNil(PhotoMinimum(info: .estimated(low: 24, mid: 26, high: 28), minSize: 26))
+        let above = try XCTUnwrap(PhotoMinimum(info: .measured(52), minSize: 26))
+        XCTAssertEqual(above.share, 0.5, accuracy: 0.001)
+        XCTAssertFalse(above.isBelow)
+        XCTAssertTrue(try XCTUnwrap(PhotoMinimum(info: .measured(23), minSize: 26)).isBelow)
+        let box = CGSize(width: 390, height: 260), frame = CGRect(origin: .zero, size: box)
+        let ends = FishEnds(mouthX: 0.1, mouthY: 0.5, tailX: 0.9, tailY: 0.5)
+        let line = try XCTUnwrap(PhotoFrame.minimumLine(ends, share: 0.5, in: frame, box: box))
+        XCTAssertEqual(line.from.x, 195, accuracy: 0.001)
+        XCTAssertEqual(line.to.x, 195, accuracy: 0.001)
+        XCTAssertEqual(line.label.x, 195, accuracy: 0.001)
+        XCTAssertGreaterThan(abs(line.to.y - line.from.y), box.height, "über das ganze Foto")
+        XCTAssertNil(PhotoFrame.minimumLine(ends, share: 1.3, in: frame, box: box), "neben dem Bild")
+        // Stehender Fisch: Die Linie liegt waagerecht, das Schild am rechten Rand.
+        let upright = FishEnds(mouthX: 0.5, mouthY: 0.1, tailX: 0.5, tailY: 0.9)
+        let level = try XCTUnwrap(PhotoFrame.minimumLine(upright, share: 0.5, in: frame, box: box))
+        XCTAssertEqual(level.label.y, 130, accuracy: 0.001)
+        XCTAssertEqual(level.label.x, 390 - PhotoFrame.labelRoom.width, accuracy: 0.001)
+    }
+
+    /// Nur ein Foto, auf dem der Fisch ganz zu sehen ist, ersetzt die Zeichnung am Lineal.
+    func testPhotoMeasuresOnlyWhenTheFishIsWhole() {
+        let box = CGSize(width: 393, height: 262)
+        let lying = FishEnds(mouthX: 0.05, mouthY: 0.5, tailX: 0.95, tailY: 0.5)
+        XCTAssertTrue(PhotoFrame.shows(lying, image: CGSize(width: 1536, height: 1024), box: box))
+        let standing = FishEnds(mouthX: 0.5, mouthY: 0.05, tailX: 0.5, tailY: 0.95)
+        XCTAssertFalse(PhotoFrame.shows(standing, image: CGSize(width: 1024, height: 1536), box: box))
     }
 
     /// Mit eigenen Fotos unter den Zahlen wird das gemeinsame Lineal kürzer, damit alles über dem Knopf bleibt.
@@ -727,7 +761,7 @@ final class LinealTests: XCTestCase {
 
     /// Die Beispiele sind so lang, wie das Maßband auf ihrem Foto zeigt.
     func testDemoPhotosKnowTheirEnds() {
-        for name in ["demo-forelle", "demo-forelle-klein", "demo-barsch", "demo-hecht"] {
+        for name in ["demo-forelle", "demo-forelle-klein", "demo-barsch", "demo-hecht", "demo-zander"] {
             XCTAssertNotNil(DemoPhoto.ends[name]?.checked, name)
             XCTAssertNotNil(ScreenshotSupport.demoFile(name), name)
         }

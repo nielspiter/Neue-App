@@ -179,10 +179,11 @@ enum DemoPhoto {
     /// Maul und Schwanzende auf den Beispielfotos, am Bild gemessen (1536 × 1024 Punkte). Dort steht das Maßband auf 0 und auf der Länge
     /// aus den Beispielen.
     static let ends: [String: FishEnds] = [
-        "demo-forelle": FishEnds(mouthX: 0.0280, mouthY: 0.55, tailX: 0.9609, tailY: 0.55),
-        "demo-forelle-klein": FishEnds(mouthX: 0.1074, mouthY: 0.50, tailX: 0.9095, tailY: 0.50),
-        "demo-barsch": FishEnds(mouthX: 0.0684, mouthY: 0.535, tailX: 0.9297, tailY: 0.535),
-        "demo-hecht": FishEnds(mouthX: 0.0462, mouthY: 0.50, tailX: 0.9473, tailY: 0.50)
+        "demo-forelle": FishEnds(mouthX: 0.0710, mouthY: 0.5254, tailX: 0.9414, tailY: 0.5254),
+        "demo-forelle-klein": FishEnds(mouthX: 0.0924, mouthY: 0.4990, tailX: 0.7812, tailY: 0.4990),
+        "demo-barsch": FishEnds(mouthX: 0.0794, mouthY: 0.5322, tailX: 0.9421, tailY: 0.5322),
+        "demo-hecht": FishEnds(mouthX: 0.0573, mouthY: 0.5029, tailX: 0.9551, tailY: 0.5029),
+        "demo-zander": FishEnds(mouthX: 0.0853, mouthY: 0.5322, tailX: 0.9238, tailY: 0.5322)
     ]
 }
 
@@ -266,13 +267,13 @@ enum ScreenshotSupport {
     }
 
     /// Zwölf erfundene Fänge, neueste zuerst. Der Tag ist der 13. Juni 2026 (`-shotDate`). Die Gewässer sind erfunden und tragen keinen
-    /// echten Ortsnamen, denn die Fotos dazu zeigen andere Orte. Barsch, Forelle und Hecht sind so lang wie auf dem Maßband im Foto.
+    /// echten Ortsnamen, denn die Fotos dazu zeigen andere Orte. Barsch, Forelle, Zander und Hecht sind so lang wie auf dem Maßband im Foto.
     static func samples() -> [Sample] {
         let club = T("demo.water.club"), river = T("demo.water.river"), lake = T("demo.water.lake")
         return [
             Sample(species: .perch, cm: 34, bait: .softbait, water: river, released: true, daysBack: 0, hour: 9, minute: 12),
             Sample(species: .brown_trout, cm: 52, bait: .spinner, water: river, released: false, daysBack: 0, hour: 5, minute: 48),
-            Sample(species: .zander, cm: 58, bait: .softbait, water: lake, released: false, daysBack: 6, hour: 20, minute: 34),
+            Sample(species: .zander, cm: 58, bait: .softbait, water: lake, released: false, daysBack: 6, hour: 20, minute: 34, showsFish: true),
             Sample(species: .pike, cm: 74, bait: .wobbler, water: lake, released: true, daysBack: 8, hour: 5, minute: 21, showsFish: true),
             Sample(species: .roach, cm: 0, bait: .maggot, water: club, released: true, daysBack: 14, hour: 5, minute: 33, place: "demo-teich"),
             Sample(species: .perch, cm: 30, bait: .spinner, water: lake, released: true, daysBack: 21, hour: 6, minute: 5, place: "demo-see"),
@@ -339,6 +340,7 @@ enum ScreenshotSupport {
         case .pike: return "demo-hecht"
         case .perch: return "demo-barsch"
         case .brown_trout: return "demo-forelle"
+        case .zander: return "demo-zander"
         default: return nil
         }
     }

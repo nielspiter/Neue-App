@@ -26,6 +26,18 @@ enum TapeMath {
     /// Abstand der Teilstriche: 1 cm, wenn dafür Platz ist, sonst 5 cm.
     static func tickStep(scale: CGFloat) -> Double { scale >= 2.8 ? 1 : 5 }
 
+    /// Wo die Zahl des Schonmaßes steht, damit sie keine Zehnerzahl verdrängt: Die Reihe 10, 20, 30 bleibt immer vollständig, die 26
+    /// rückt höchstens ein paar Punkte von der 30 weg. `nil` = kein Platz, dann steht das Maß nur in Worten. Alles in Punkten:
+    /// `line` = Lage der Linie, `step` = Abstand der Zahlen, `gap` = Platz, den zwei Zahlen brauchen.
+    static func minimumSpot(line: CGFloat, step: CGFloat, gap: CGFloat) -> CGFloat? {
+        guard step > 0 else { return line }
+        let near = (line / step).rounded() * step
+        let off = line - near
+        if abs(off) < 0.5 || abs(off) >= gap { return line }
+        guard step >= gap * 2 else { return nil }
+        return near + (off > 0 ? gap : -gap)
+    }
+
     /// Lage eines Werts auf dem Lineal (0 bis 1).
     static func position(_ cm: Double, max top: Double) -> Double {
         guard top > 0 else { return 0 }
@@ -168,19 +180,19 @@ struct HangingScale: View {
         let step = TapeMath.labelStep(scale: scale, room: digits + 9)
         var cm = step
         while cm <= top + 0.001 {
-            // Neben dem Schonmaß bleibt Luft: „26“ und „30“ stehen sonst gedrängt.
-            let near = minSize > 0 && abs(y(cm) - y(minSize)) < digits + 7
-            if !near {
+            // Nur auf dem Schonmaß selbst steht dessen fette Zahl statt der grauen.
+            if minSize <= 0 || abs(cm - minSize) > 0.01 {
                 let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
                 context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(cm)), anchor: .trailing)
             }
             cm += step
         }
-        if minSize > 0, minSize <= top {
+        let spot = TapeMath.minimumSpot(line: CGFloat(minSize) * scale, step: CGFloat(step) * scale, gap: digits + 2)
+        if minSize > 0, minSize <= top, let spot {
             let number = CatchTable.cmText(lengthCm: minSize, measured: true)
             let label = Text(number).font(.system(size: digits, weight: .semibold).monospacedDigit())
                 .foregroundColor(isBelow ? FangStyle.bad : FangStyle.ink)
-            context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(minSize)), anchor: .trailing)
+            context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: HangMath.zero + spot), anchor: .trailing)
         }
     }
 
@@ -470,22 +482,8 @@ struct HangingCard<Head: View>: View {
         }
     }
 
-    @ViewBuilder private func number(_ layout: CardLayout) -> some View {
-        let big = BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize)
-        if tapsNumber, let action {
-            Button(action: action) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    big
-                    EditMark()
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(CatchTable.list(T("result.measure.action"), LengthLabel(info).text, note))
-        } else {
-            big
-        }
+    private func number(_ layout: CardLayout) -> some View {
+        LengthNumber(info: info, size: layout.numberSize, note: note, action: tapsNumber ? action : nil)
     }
 
     /// Steht „Nachmessen“ als eigener Knopf unter der Zahl?
@@ -508,22 +506,56 @@ struct HangingCard<Head: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Ein richtiger Knopf, denn erst gemessen zählt die Länge.
     @ViewBuilder private var button: some View {
+        if let action { MeasureAgainButton(action: action) }
+    }
+}
+
+/// Die große Länge; mit `action` führt Antippen zum Nachmessen, der kleine Stift zeigt es.
+struct LengthNumber: View {
+    let info: LengthInfo
+    let size: CGFloat
+    /// Woher die Länge kommt, für die Ansage.
+    let note: String
+    var action: (() -> Void)? = nil
+
+    var body: some View {
         if let action {
             Button(action: action) {
-                Text(T("result.measure.action"))
-                    .font(FangStyle.font(15, .semibold))
-                    .foregroundStyle(FangStyle.chartreuse)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .background(Capsule().fill(FangStyle.petrolSoft))
-                    .contentShape(Capsule())
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    number
+                    EditMark()
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(CatchTable.list(T("result.measure.action"), LengthLabel(info).text, note))
+        } else {
+            number
         }
+    }
+
+    private var number: some View { BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: size) }
+}
+
+/// „Nachmessen“ als richtiger Knopf, denn erst gemessen zählt die Länge.
+struct MeasureAgainButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(T("result.measure.action"))
+                .font(FangStyle.font(15, .semibold))
+                .foregroundStyle(FangStyle.chartreuse)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(FangStyle.petrolSoft))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -577,7 +609,7 @@ struct LyingScale: View {
         let y = 18 + digits / 2
         cm = 0
         while cm <= top + 0.001 {
-            if minSize <= 0 || abs(x(cm) - x(minSize)) >= digits * 1.8 {
+            if minSize <= 0 || abs(cm - minSize) > 0.01 {
                 let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
                 // Jede Zahl steht mittig unter ihrem Strich, nur eine sehr breite rückt vom Bildschirmrand ab.
                 let half = digits * 0.32 * CGFloat(cm.whole.count)
@@ -586,10 +618,11 @@ struct LyingScale: View {
             }
             cm += numbers
         }
-        if minSize > 0, minSize <= top {
+        let spot = TapeMath.minimumSpot(line: CGFloat(minSize) * scale, step: CGFloat(numbers) * scale, gap: digits * 1.5)
+        if minSize > 0, minSize <= top, let spot {
             let label = Text(CatchTable.cmText(lengthCm: minSize, measured: true)).font(.system(size: digits, weight: .semibold).monospacedDigit())
                 .foregroundColor(isBelow ? FangStyle.bad : FangStyle.ink)
-            context.draw(label, at: CGPoint(x: x(minSize), y: y), anchor: .center)
+            context.draw(label, at: CGPoint(x: FangStyle.gutter + spot, y: y), anchor: .center)
         }
     }
 }

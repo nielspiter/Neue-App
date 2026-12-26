@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Fangkarte“: oben die Antwort, darunter das eigene Foto mit Strichen an Maul und Schwanzende. Der Fisch am Lineal zeigt, wie die
-/// Länge zum Schonmaß steht, neben ihm Art und Länge.
-/// Danach Schonzeit und Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
+/// Ergebnis „Fangkarte“: oben die Antwort, darunter das eigene Foto als Hauptbild, mit Strichen an Maul und Schwanzende und dem Schonmaß als
+/// Linie darin, dann Art und Länge. Nur wo im Foto nichts abzulesen ist, liegt stattdessen die Zeichnung am Lineal (`HangingCard`).
+/// Danach die Quelle in einer Zeile zum Aufklappen, Gewässer und Köder und der Verbleib, direkt umschaltbar.
 /// Antippen des Namens ändert die Art (`SpeciesSheet`), Antippen der Zahl misst nach; bei einer Schätzung steht „Nachmessen“ als Knopf da.
 /// „Nachmessen“ ist eine eigene Seite, nach dem Speichern gehört der ganze Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
@@ -155,7 +155,7 @@ struct CatchResultView: View {
             }
             FangActionPage(holds: true) {
                 VStack(alignment: .leading, spacing: 0) {
-                    MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight, reachesTape: isBelow)
+                    picture
                     if large { largeTop } else { top }
                     facts.padding(.horizontal, FangStyle.gutter)
                 }
@@ -167,6 +167,33 @@ struct CatchResultView: View {
         }
     }
 
+    /// Maul und Schwanzende, wenn das Foto selbst misst: beide bekannt, beide im Ausschnitt, und eine Länge steht fest.
+    private var measuredEnds: FishEnds? {
+        guard lengthInfo.best != nil, let ends = analysis.ends else { return nil }
+        let box = CGSize(width: UIScreen.main.bounds.width, height: heroHeight)
+        return PhotoFrame.shows(ends, image: image.size, box: box) ? ends : nil
+    }
+
+    /// Das Foto über den Worten. Misst es selbst, steht es bei üblicher Schrift schon in `top`.
+    @ViewBuilder private var picture: some View {
+        if let ends = measuredEnds {
+            if large {
+                MeasuredPhoto(image: image, ends: ends, height: heroHeight, minimum: PhotoMinimum(info: lengthInfo, minSize: minSize))
+            }
+        } else {
+            MeasuredPhoto(image: image, ends: analysis.ends, height: photoHeight)
+        }
+    }
+
+    /// So hoch, dass ein Querformat ganz zu sehen ist und „Ins Fangbuch“ ohne Rollen dasteht.
+    private var heroHeight: CGFloat {
+        if large { return 230 }
+        let screen = UIScreen.main.bounds.height
+        let usual: CGFloat = lengthInfo.span == nil ? 262 : 236
+        if screen >= 855 { return usual + min(screen - 855, 60) }
+        return max(usual - max(852 - screen, 0), 180)
+    }
+
     /// Am Lineal liegt immer die Zeichnung der Art, das Foto bleibt ein Foto.
     private var figure: FishPicture { .drawing(.of(species)) }
     private var minSize: Double { outcome.rule?.minSizeCm ?? 0 }
@@ -174,7 +201,16 @@ struct CatchResultView: View {
     /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
         guard !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
+        if let ends = measuredEnds { return showsMinimumLine(ends) }
         return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
+    }
+
+    /// Steht die Linie des Schonmaßes im Foto? Nicht, wenn die Schätzung es berührt oder sie neben dem Bild läge.
+    private func showsMinimumLine(_ ends: FishEnds) -> Bool {
+        guard let minimum = PhotoMinimum(info: lengthInfo, minSize: minSize) else { return false }
+        let box = CGSize(width: UIScreen.main.bounds.width, height: heroHeight)
+        let frame = PhotoFrame.rect(image: image.size, box: box, ends: ends)
+        return PhotoFrame.minimumLine(ends, share: minimum.share, in: frame, box: box) != nil
     }
 
     /// Unter dem Schonmaß steht die Zahl unter dem Lineal: Foto und Lineal sind dann etwas niedriger, damit „Ins Fangbuch“ ohne Rollen
@@ -201,7 +237,7 @@ struct CatchResultView: View {
         VerdictText(outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
     }
 
-    /// Der Fisch am Lineal, neben ihm Art und Länge.
+    /// Das Foto mit dem Schonmaß darin, darunter Art und Länge; sonst der Fisch am Lineal.
     @ViewBuilder private var top: some View {
         if lengthInfo.best == nil {
             Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.horizontal, FangStyle.gutter)
@@ -212,6 +248,9 @@ struct CatchResultView: View {
             .padding(.horizontal, FangStyle.gutter)
             .padding(.top, 12)
             .padding(.bottom, 8)
+        } else if let ends = measuredEnds {
+            MeasuredHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, height: heroHeight, note: lengthNote,
+                         action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
                         action: { openMeasure() }, tapsNumber: tapsNumber) { speciesHead }
@@ -236,7 +275,13 @@ struct CatchResultView: View {
 
     /// Große Schrift: Foto, Messung und Antwort stehen im ersten Bild, der Rest folgt beim Rollen.
     @ViewBuilder private var largeTop: some View {
-        if lengthInfo.best != nil {
+        if measuredEnds != nil {
+            BigNumber(number: LengthLabel(lengthInfo).number, unit: T("table.cm"), size: lengthInfo.span == nil ? 72 : 52)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(HangingFish.spoken(lengthInfo, minSize: minSize))
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 6)
+        } else if lengthInfo.best != nil {
             HangingHero(picture: figure, info: lengthInfo, minSize: minSize, height: 250, numberSize: lengthInfo.span == nil ? 60 : 44)
         }
         // Knapp, damit „Selbst gemessen“ noch ganz über der festen Leiste steht; halbe Zeilen blendet sie aus.

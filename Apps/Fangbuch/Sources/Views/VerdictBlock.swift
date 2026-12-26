@@ -373,13 +373,9 @@ struct VerdictBlock: View {
         .contentShape(Rectangle())
     }
 
-    /// Überschrift, darunter die Quelle: Der Vorbehalt darf nie fehlen.
-    private var foldWords: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            line(T("verdict.fold"), 17)
-            source
-        }
-    }
+    /// Eine Zeile: die Quelle mit ihrem Vorbehalt, der nie fehlen darf. Ob heute Schonzeit ist, steht schon in der Antwort; Zeitraum und
+    /// amtliche Stelle folgen beim Aufklappen.
+    private var foldWords: some View { source }
 
     /// Ohne Schonzeit gibt es nichts aufzuklappen, die Zeile öffnet dann gleich die ganze Regel.
     private var foldSymbol: String {
