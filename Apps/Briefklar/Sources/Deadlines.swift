@@ -134,14 +134,14 @@ enum DeadlineRules {
             if let (end, period, differs) = checkedEnd(start) {
                 return Plan(date: end.date, isEstimated: receivedAt == nil || differs,
                             calculation: calculationText(startLabel: T("calc.received"), start: start, amount: period.amount,
-                                                         unit: period.unit, end: end, calendar: calendar),
+                                                         unit: period.unit, end: end, country: country, calendar: calendar),
                             asksForReceipt: true, periodDiffers: differs, wasMoved: end.movedFromWeekend)
             }
         }
         if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate, let (end, period, differs) = checkedEnd(start) {
             return Plan(date: end.date, isEstimated: differs,
                         calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: period.amount,
-                                                     unit: period.unit, end: end, calendar: calendar),
+                                                     unit: period.unit, end: end, country: country, calendar: calendar),
                         asksForReceipt: false, periodDiffers: differs, wasMoved: end.movedFromWeekend)
         }
         // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
@@ -163,9 +163,11 @@ enum DeadlineRules {
         }
     }
 
-    /// Z. B. „Angekommen 26. Nov. 2026 + 1 Monat = 26. Dez. 2026. Das fiel auf Samstag, deshalb gilt Montag, 28. Dez. 2026.“
+    /// Z. B. „Angekommen 26. Nov. 2026 + 1 Monat = 26. Dez. 2026. Das ist ein Samstag, deshalb gilt Montag, 28. Dez. 2026.“
+    /// Der Grund passt zum Tag: Wochenende, Feiertag oder ein Tag, an dem bei österreichischen Ämtern keine Frist endet.
     static func calculationText(startLabel: String, start: Date, amount: Int, unit: String,
-                                end: (date: Date, movedFromWeekend: Bool, original: Date), calendar: Calendar = .current) -> String {
+                                end: (date: Date, movedFromWeekend: Bool, original: Date), country: String = Letters.country,
+                                calendar: Calendar = .current) -> String {
         var day = Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()
         day.timeZone = calendar.timeZone
         var weekday = Date.FormatStyle(locale: AppLang.locale).weekday(.wide)
@@ -173,7 +175,14 @@ enum DeadlineRules {
         let reached = end.movedFromWeekend ? end.original : end.date
         var text = T("calc.line", startLabel, start.formatted(day), periodText(amount: amount, unit: unit), reached.formatted(day))
         if end.movedFromWeekend {
-            text += " " + T("calc.moved", end.original.formatted(weekday), end.date.formatted(weekday), end.date.formatted(day))
+            let next = end.date.formatted(weekday), nextDay = end.date.formatted(day)
+            if isWeekend(end.original, calendar) {
+                text += " " + T("calc.moved", end.original.formatted(weekday), next, nextDay)
+            } else if Holidays.isHoliday(end.original, country: country, calendar: calendar) {
+                text += " " + T("calc.moved.holiday", next, nextDay)
+            } else {
+                text += " " + T("calc.moved.office", next, nextDay)
+            }
         }
         return text
     }

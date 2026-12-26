@@ -359,6 +359,19 @@ final class UmbauTests: XCTestCase {
         }
     }
 
+    /// Im Rahmen ragt der Marker links nicht über die runden Ecken, rechts und unten läuft er frei weiter.
+    func testMarkerStaysInsideRoundedCorner() {
+        let photo = CGRect(x: 20, y: 0, width: 350, height: 140)
+        let card = LetterHero.markerArea(photo: photo, corner: 16)
+        XCTAssertFalse(card.contains(CGPoint(x: 21, y: 139)))
+        XCTAssertFalse(card.contains(CGPoint(x: 18, y: 100)))
+        XCTAssertTrue(card.contains(CGPoint(x: 22, y: 100)))
+        XCTAssertTrue(card.contains(CGPoint(x: 300, y: 100)))
+        XCTAssertTrue(card.contains(CGPoint(x: 380, y: 130)))
+        XCTAssertTrue(card.contains(CGPoint(x: 0, y: 180)))
+        XCTAssertTrue(LetterHero.markerArea(photo: photo, corner: 0).contains(CGPoint(x: 21, y: 139)))
+    }
+
     /// Das Begrüßungsfoto endet unten rein weiß, sonst wechselt der Marker an der Bildkante den Gelbton.
     func testWelcomePhotoEndsWhite() throws {
         let photo = try XCTUnwrap(UIImage(named: "welcome-letter.jpg")?.cgImage)

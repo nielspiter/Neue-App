@@ -5,7 +5,7 @@ import PhotoCore
 struct ReceiptPage: View {
     @Environment(\.today) private var today
     @ScaledMetric(relativeTo: .largeTitle) private var endSize: CGFloat = 40
-    @ScaledMetric(relativeTo: .title2) private var arrivedSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 28
     @Bindable var item: LetterCase
     let analysis: LetterAnalysis
     let deadline: LetterAnalysis.Deadline
@@ -47,19 +47,19 @@ struct ReceiptPage: View {
     var body: some View {
         let plan = self.plan
         let grid = ArrivalDays(letterDate: letterDate, arrived: arrived, end: plan.date, today: today)
-        SubPage(title: title, onBack: onBack) {
-            result(plan)
-            Text(explanation)
-                .font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+        SubPage(title: "", onBack: onBack) {
+            Text(title)
+                .font(.post(fixed: min(titleSize, 42))).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .accessibilityAddTraits(.isHeader)
+            result(plan, showsToday: grid.days.contains(grid.today)).padding(.top, 12)
             ArrivalCalendar(grid: grid) { day in
                 Haptics.tick()
                 picked = Letters.noon(day)
             }
             .padding(.horizontal, -Post.margin / 2)
-            .padding(.top, 12)
-            notes(showsToday: grid.days.contains(grid.today)).padding(.top, 14)
+            .padding(.top, 10)
+            notes(plan).padding(.top, 12)
         } foot: {
             Button(plan.date.map { T("receipt.take", $0.dayMonth) } ?? T("receipt.ok")) {
                 item.confirmReceipt(Letters.noon(arrived))
@@ -70,46 +70,62 @@ struct ReceiptPage: View {
         }
     }
 
-    /// Das Ergebnis zuerst und groß: angekommen, Frist, dann ganz sichtbar, wie gerechnet wurde (auch Wochenende und Feiertag).
-    /// Punkt und Marker sind dieselben Zeichen wie im Kalender darunter.
-    private func result(_ plan: DeadlineRules.Plan) -> some View {
+    /// Ankunftstag und Frist, dann sofort der Kalender. Punkt, Ring und Marker sind dieselben Zeichen wie dort.
+    private func result(_ plan: DeadlineRules.Plan, showsToday: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 9) {
-                Circle().fill(Palette.ink).frame(width: 15, height: 15).accessibilityHidden(true)
-                Text(T("receipt.legend.arrived", arrived.dayMonthShort))
-                    .font(.post(fixed: min(arrivedSize, 40))).foregroundStyle(Palette.ink)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { signs(showsToday: showsToday) }
+                VStack(alignment: .leading, spacing: 8) { signs(showsToday: showsToday) }
             }
             if let end = plan.date {
                 MarkedDate(text: T("receipt.legend.end.plain", end.dayMonthShort), isOpen: isGuess || plan.periodDiffers,
                            font: .post(fixed: min(endSize, 52)), extra: 2, seed: 4)
                     .accessibilityElement(children: .combine)
             }
-            if !plan.calculation.isEmpty {
-                Text(plan.calculation).font(.post(.subheadline)).foregroundStyle(Palette.ink).lineSpacing(2)
-            }
             if plan.periodDiffers { WarningText(T("deadline.differs.period")) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    @ViewBuilder
+    private func signs(showsToday: Bool) -> some View {
+        sign(T("receipt.legend.arrived", arrived.dayMonthShort), strong: true) { Circle().fill(Palette.ink) }
+        if showsToday { sign(T("receipt.legend.today"), strong: false) { Circle().strokeBorder(Palette.ink, lineWidth: 1.6) } }
+    }
+
+    private func sign<Mark: View>(_ text: String, strong: Bool, @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(spacing: 9) {
+            mark().frame(width: 15, height: 15).accessibilityHidden(true)
+            Text(text).font(.post(size: 17, strong: strong)).foregroundStyle(Palette.ink)
+        }
+    }
+
     /// Der Tag ist noch ein Vorschlag: weder bestätigt noch angetippt.
     private var isGuess: Bool { item.receivedAt == nil && picked == nil }
 
-    /// Was der Ring im Kalender heißt, Werktage und der Stand der Regel.
-    private func notes(showsToday: Bool) -> some View {
+    /// Welcher Tag zählt, Hinweis auf Werktage und zum Aufklappen die Rechnung mit dem Stand der Regel.
+    private func notes(_ plan: DeadlineRules.Plan) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if showsToday {
-                HStack(spacing: 9) {
-                    Circle().strokeBorder(Palette.ink, lineWidth: 1.6).frame(width: 15, height: 15).accessibilityHidden(true)
-                    Text(T("receipt.legend.today")).foregroundStyle(Palette.ink)
-                }
+            Text(explanation).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+            if QuotePeriod.countsWorkdays(deadline.quote) {
+                Text(T("deadline.workdays")).font(.post(.subheadline)).foregroundStyle(Palette.ink).lineSpacing(2)
             }
-            if QuotePeriod.countsWorkdays(deadline.quote) { Text(T("deadline.workdays")) }
-            Text(T("deadline.rule", DeadlineRules.asOf))
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 8) {
+                    if !plan.calculation.isEmpty { Text(plan.calculation).foregroundStyle(Palette.ink) }
+                    Text(T("deadline.rule", DeadlineRules.asOf)).foregroundStyle(Palette.soft)
+                }
+                .font(.post(.subheadline))
+                .lineSpacing(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 8)
+            } label: {
+                Text(T("receipt.calc")).font(.post(size: 17)).foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+            }
+            .tint(Palette.soft)
+            .overlay(alignment: .top) { Rule() }
         }
-        .font(.post(size: 14, like: .footnote))
-        .foregroundStyle(Palette.soft)
-        .lineSpacing(2)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

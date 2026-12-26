@@ -110,7 +110,9 @@
 "calc.dated" = "Data pisma";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Ta data jest podana w piśmie.";
-"calc.moved" = "Wypadało to: %@, dlatego obowiązuje %@, %@.";
+"calc.moved" = "To %@, dlatego obowiązuje %@, %@.";
+"calc.moved.holiday" = "To dzień świąteczny, dlatego obowiązuje %@, %@.";
+"calc.moved.office" = "W tym dniu nie upływają terminy w urzędach, dlatego obowiązuje %@, %@.";
 "period.day" = "1 dzień";
 "period.days" = "%d dni";
 "period.week" = "1 tydzień";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Termin: %@";
 "receipt.legend.end.voice" = "Koniec terminu";
 "receipt.take" = "Przyjmij termin: %@";
+"receipt.calc" = "Jak to obliczono";
 "deadline.confirm" = "Data się zgadza";
 "detail.step.hint" = "Odznacza krok";
 "letters.search.close" = "Zamknij wyszukiwanie";

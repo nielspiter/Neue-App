@@ -247,6 +247,27 @@ final class BriefklarTests: XCTestCase {
         XCTAssertTrue(text.contains("28"))
     }
 
+    /// Der Grund passt zum Tag: Wochenende, Feiertag, freier Tag bei österreichischen Ämtern.
+    func testCalculationNamesTheReason() throws {
+        func text(_ start: String, _ country: String, isOfficial: Bool = false) throws -> (text: String, next: String, nextDay: String) {
+            let end = try XCTUnwrap(DeadlineRules.end(start: day(start), amount: 1, unit: "months", country: country, isOfficial: isOfficial, calendar: berlin))
+            XCTAssertTrue(end.movedFromWeekend)
+            var weekday = Date.FormatStyle(locale: AppLang.locale).weekday(.wide)
+            weekday.timeZone = berlin.timeZone
+            var date = Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()
+            date.timeZone = berlin.timeZone
+            let line = DeadlineRules.calculationText(startLabel: T("calc.received"), start: day(start), amount: 1, unit: "months", end: end,
+                                                     country: country, calendar: berlin)
+            return (line, end.date.formatted(weekday), end.date.formatted(date))
+        }
+        // Fr 25.12.2026 ist Feiertag, es gilt Mo 28.12.
+        let holiday = try text("2026-11-25", "DE")
+        XCTAssertTrue(holiday.text.hasSuffix(T("calc.moved.holiday", holiday.next, holiday.nextDay)))
+        // Do 24.12.2026 ist kein Feiertag, bei österreichischen Ämtern endet dann aber keine Frist.
+        let office = try text("2026-11-24", "AT", isOfficial: true)
+        XCTAssertTrue(office.text.hasSuffix(T("calc.moved.office", office.next, office.nextDay)))
+    }
+
     /// Unsicher gelesene Nummern sind markiert; ältere Briefe ohne Angabe gelten als sicher.
     func testUncertainValuesDecode() throws {
         let analysis = try demo()

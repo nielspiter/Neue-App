@@ -26,6 +26,17 @@ struct LetterHero: View {
         return CGRect(x: left, y: 0, width: wide, height: wide * ratio)
     }
 
+    /// Wo der Marker zu sehen ist: links nur auf dem Papier, damit er nicht über dessen runde Ecken ragt. Rechts läuft er aus dem
+    /// Brief hinaus und darunter bis an den Rand des iPhones. Ohne Rahmen (`corner` 0) überall.
+    static func markerArea(photo: CGRect, corner: CGFloat) -> Path {
+        let far: CGFloat = 2000
+        guard corner > 0 else { return Path(CGRect(x: -far, y: -far, width: far * 2, height: far * 2)) }
+        var path = Path(roundedRect: photo, cornerRadius: corner)
+        path.addRect(CGRect(x: photo.midX, y: -far, width: far, height: far + photo.maxY))
+        path.addRect(CGRect(x: -far, y: photo.maxY, width: far * 2, height: far))
+        return path
+    }
+
     private var bandHeight: CGFloat { size * 1.7 }
     private var dateY: CGFloat { photo.maxY + 36 + bandHeight / 2 }
     private var isCard: Bool { colorScheme == .dark || !cutout.isEven }
@@ -89,12 +100,15 @@ struct LetterHero: View {
                 .fill(isCard ? Color.white : Palette.surface)
                 .frame(width: photo.width, height: photo.height)
                 .offset(x: photo.minX)
-            ForEach(Array(cutout.lines.enumerated()), id: \.offset) { index, line in
-                let area = box(line)
-                MarkerPath.line(from: area.minX - 3, to: area.maxX + 4, midY: area.midY, width: thickness(line), seed: CGFloat(index + 3))
-                    .fill(Palette.marker)
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(cutout.lines.enumerated()), id: \.offset) { index, line in
+                    let area = box(line)
+                    MarkerPath.line(from: area.minX - 3, to: area.maxX + 4, midY: area.midY, width: thickness(line), seed: CGFloat(index + 3))
+                        .fill(Palette.marker)
+                }
+                if let turn { MarkerTurn(turn: turn, isAnimated: !ScreenshotSupport.isShot) }
             }
-            if let turn { MarkerTurn(turn: turn, isAnimated: !ScreenshotSupport.isShot) }
+            .mask { Self.markerArea(photo: photo, corner: corner) }
             Image(uiImage: cutout.image)
                 .resizable()
                 .frame(width: photo.width, height: photo.height)

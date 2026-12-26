@@ -110,7 +110,9 @@
 "calc.dated" = "Letter date";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "This date is printed in the letter.";
-"calc.moved" = "That fell on %@, so %@, %@ applies.";
+"calc.moved" = "That is a %@, so %@, %@ applies.";
+"calc.moved.holiday" = "That is a public holiday, so %@, %@ applies.";
+"calc.moved.office" = "Deadlines with public offices do not end on that day, so %@, %@ applies.";
 "period.day" = "1 day";
 "period.days" = "%d days";
 "period.week" = "1 week";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Deadline %@";
 "receipt.legend.end.voice" = "End of the deadline";
 "receipt.take" = "Use deadline %@";
+"receipt.calc" = "How we calculated";
 "deadline.confirm" = "The date is right";
 "detail.step.hint" = "Ticks off the step";
 "letters.search.close" = "Close search";

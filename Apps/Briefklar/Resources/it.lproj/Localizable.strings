@@ -110,7 +110,9 @@
 "calc.dated" = "Data della lettera";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Questa data è scritta nella lettera.";
-"calc.moved" = "Cadeva di %@, quindi vale %@ %@.";
+"calc.moved" = "È %@, quindi vale %@ %@.";
+"calc.moved.holiday" = "È un giorno festivo, quindi vale %@ %@.";
+"calc.moved.office" = "In quel giorno non scadono termini presso gli uffici pubblici, quindi vale %@ %@.";
 "period.day" = "1 giorno";
 "period.days" = "%d giorni";
 "period.week" = "1 settimana";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Scadenza: %@";
 "receipt.legend.end.voice" = "Fine della scadenza";
 "receipt.take" = "Usa la scadenza: %@";
+"receipt.calc" = "Come abbiamo calcolato";
 "deadline.confirm" = "La data è giusta";
 "detail.step.hint" = "Segna il passo come fatto";
 "letters.search.close" = "Chiudi la ricerca";

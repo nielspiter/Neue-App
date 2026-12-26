@@ -110,7 +110,9 @@
 "calc.dated" = "Briefdatum";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Das Datum steht so im Brief.";
-"calc.moved" = "Das fiel auf %@, deshalb gilt %@, %@.";
+"calc.moved" = "Das ist ein %@, deshalb gilt %@, %@.";
+"calc.moved.holiday" = "Das ist ein Feiertag, deshalb gilt %@, %@.";
+"calc.moved.office" = "An diesem Tag endet bei Ämtern keine Frist, deshalb gilt %@, %@.";
 "period.day" = "1 Tag";
 "period.days" = "%d Tage";
 "period.week" = "1 Woche";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Frist %@";
 "receipt.legend.end.voice" = "Ende der Frist";
 "receipt.take" = "Frist %@ übernehmen";
+"receipt.calc" = "So gerechnet";
 "deadline.confirm" = "Datum stimmt";
 "detail.step.hint" = "Hakt den Schritt ab";
 "letters.search.close" = "Suche schließen";

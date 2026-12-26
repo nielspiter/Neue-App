@@ -110,7 +110,9 @@
 "calc.dated" = "Datum brief";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Deze datum staat zo in de brief.";
-"calc.moved" = "Dat viel op %@, daarom geldt %@ %@.";
+"calc.moved" = "Dat is een %@, daarom geldt %@ %@.";
+"calc.moved.holiday" = "Dat is een feestdag, daarom geldt %@ %@.";
+"calc.moved.office" = "Op die dag eindigen bij de overheid geen termijnen, daarom geldt %@ %@.";
 "period.day" = "1 dag";
 "period.days" = "%d dagen";
 "period.week" = "1 week";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Termijn %@";
 "receipt.legend.end.voice" = "Einde van de termijn";
 "receipt.take" = "Termijn %@ overnemen";
+"receipt.calc" = "Zo berekend";
 "deadline.confirm" = "De datum klopt";
 "detail.step.hint" = "Vinkt de stap af";
 "letters.search.close" = "Zoeken sluiten";

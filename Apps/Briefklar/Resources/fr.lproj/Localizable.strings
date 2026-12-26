@@ -110,7 +110,9 @@
 "calc.dated" = "Date du courrier";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Cette date figure dans le courrier.";
-"calc.moved" = "Ce jour tombait un %@, c’est donc le %@ %@ qui compte.";
+"calc.moved" = "C’est un %@, c’est donc le %@ %@ qui compte.";
+"calc.moved.holiday" = "C’est un jour férié, c’est donc le %@ %@ qui compte.";
+"calc.moved.office" = "Aucun délai administratif ne se termine ce jour-là, c’est donc le %@ %@ qui compte.";
 "period.day" = "1 jour";
 "period.days" = "%d jours";
 "period.week" = "1 semaine";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Délai : %@";
 "receipt.legend.end.voice" = "Fin du délai";
 "receipt.take" = "Reprendre le délai : %@";
+"receipt.calc" = "Détail du calcul";
 "deadline.confirm" = "La date est juste";
 "detail.step.hint" = "Coche l’étape";
 "letters.search.close" = "Fermer la recherche";

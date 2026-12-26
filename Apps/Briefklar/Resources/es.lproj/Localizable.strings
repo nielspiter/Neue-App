@@ -110,7 +110,9 @@
 "calc.dated" = "Fecha de la carta";
 "calc.line" = "%@ %@ + %@ = %@.";
 "calc.fixed" = "Esta fecha aparece en la carta.";
-"calc.moved" = "Caía en %@, por eso vale el %@, %@.";
+"calc.moved" = "Es %@, por eso vale el %@, %@.";
+"calc.moved.holiday" = "Es festivo, por eso vale el %@, %@.";
+"calc.moved.office" = "Ese día no vencen plazos ante la administración, por eso vale el %@, %@.";
 "period.day" = "1 día";
 "period.days" = "%d días";
 "period.week" = "1 semana";
@@ -379,6 +381,7 @@
 "receipt.legend.end.plain" = "Plazo: %@";
 "receipt.legend.end.voice" = "Fin del plazo";
 "receipt.take" = "Usar el plazo: %@";
+"receipt.calc" = "Así lo calculamos";
 "deadline.confirm" = "La fecha es correcta";
 "detail.step.hint" = "Marca el paso como hecho";
 "letters.search.close" = "Cerrar la búsqueda";

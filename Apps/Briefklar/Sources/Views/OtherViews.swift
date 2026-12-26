@@ -167,7 +167,7 @@ struct EmptyText: View {
 
 /// Hilfe: eine Liste. Was tun, wenn …, darunter die Beratungsstellen im eigenen Land.
 struct HelpView: View {
-    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Kein Marker: Er gehört echten Fristen mit Datum.
+    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Trägt links den Marker wie in der Liste „Briefe“.
     private var situations: [(title: String, text: String, when: String?)] {
         [
             (T("help.s.missed"), T("help.s.missed.body"), T("help.when.now")),
@@ -225,21 +225,27 @@ struct HelpView: View {
 struct SituationRow: View {
     let title: String
     let text: String
-    /// „vor der Frist“
+    /// „vor der Frist“, gelb wie jede Frist.
     var when: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 17
     @State private var isOpen = false
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    layout {
+                        if when != nil || !isLarge { tag }
                         Text(title).font(.post(.body)).foregroundStyle(Palette.ink)
-                        if let when { Text(when).font(.post(.subheadline)).foregroundStyle(Palette.soft) }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .multilineTextAlignment(.leading)
                     .padding(.vertical, 12)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
@@ -260,6 +266,19 @@ struct SituationRow: View {
             }
         }
         .overlay(alignment: .bottom) { Rule() }
+    }
+
+    /// Linke Spalte, so breit wie in der Liste „Briefe“. Ohne Frist bleibt sie leer, damit alle Fragen untereinander beginnen.
+    private var tag: some View {
+        ZStack(alignment: .leading) {
+            if let when {
+                Text(when).font(.post(fixed: min(tagSize, 34)))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .marked(tail: 13, extra: 6, seed: CGFloat(when.count % 5) + 1)
+            }
+        }
+        .frame(width: isLarge ? nil : 128, alignment: .leading)
     }
 }
 
