@@ -182,11 +182,20 @@ struct RingPicture: Sendable, Equatable {
     private static func colored(ring: [CGPoint], line: [CGPoint], marks: [Mark], reversed: Bool, isOpen: Bool) -> [Part] {
         guard ring.count > 2, line.count > 1, marks.count == line.count else { return [] }
         let dots = evenly(ring, every: 1.2)
-        let around = dots.map { dot -> Mark in
+        var around = dots.map { dot -> Mark in
             let i = nearest(to: dot, on: line, reversed: reversed)
             return isOpen && !isBeside(dot, line, at: i, reversed: reversed) ? Mark(verdict: .even, isBack: true) : marks[i]
         }
         let count = dots.count
+        // In einer engen Biegung nach innen liegt kein Stück des Rings am nächsten bei diesem Kilometer. Der genannte bekommt dort trotzdem seins.
+        let strong = marks.indices.filter { marks[$0].isMost }, seen = around
+        if !strong.isEmpty, seen.filter({ $0.isMost }).count < 12 {
+            let at = strong[strong.count / 2], goal = line[at]
+            let away = seen.indices.map { i -> CGFloat in seen[i].isBack ? .infinity : hypot(dots[i].x - goal.x, dots[i].y - goal.y) }
+            if let middle = away.indices.min(by: { away[$0] < away[$1] }) {
+                for k in -7...7 { around[(middle + k + count) % count] = marks[at] }
+            }
+        }
         // Die Zeichnung beginnt an einem Farbwechsel, sonst läge mitten in einer Farbe eine Naht.
         let start = around.indices.first { around[$0] != around[($0 + count - 1) % count] } ?? 0
         var runs: [(from: Int, to: Int, mark: Mark)] = []
