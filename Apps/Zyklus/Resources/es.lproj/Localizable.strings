@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "equivale a %@ por semana";
 "core.badge.new" = "Nueva insignia";
 "core.trial.notification" = "Tu prueba gratuita termina en dos días. Para seguir, no tienes que hacer nada; puedes cancelar en Ajustes.";
+"cal.legend.note.period" = "Los contornos son estimados, no como anticonceptivo.";
 "cal.legend.note" = "Los contornos y el azul son estimados, no como anticonceptivo.";
 "me.calc.cycles.one" = "calculado a partir de 1 ciclo";
 "me.calc.periods.one" = "calculado a partir de 1 regla";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Regla posible, estimado";
 "plant.day.likely" = "Regla más probable, estimado";
 "plant.day.likely.title" = "Regla más probable";
-"legend.period.estimated" = "Regla, estimada";
 "legend.fertile.short" = "fértil";
 "cal.legend.title" = "Qué significan los signos";
-"cal.legend.flow" = "Cuanto más intenso el sangrado, más grande";
+"cal.legend.flow" = "Círculo pequeño: manchado. Toca un día para ver la intensidad.";
 "cal.legend.entry" = "Síntomas, ánimo o nota";
 "entry.today" = "Hoy, %@";
 "entry.repeat.yesterday" = "Como ayer";
@@ -414,7 +414,7 @@
 "hist.report.free" = "últimos 3 ciclos gratis, todos con Premium";
 "hist.patterns.in" = "En %1$d de %2$d ciclos";
 "hist.patterns.of" = "%1$d de %2$d";
-"hist.patterns.caption" = "Cuanto más alta la hoja, más cerca de la regla. Abajo el inicio del ciclo.";
+"hist.patterns.caption" = "Abajo el inicio del ciclo";
 "pay.cta.trial" = "Probar %d días gratis";
 "me.cycle" = "Ciclo medio";
 "me.values" = "Ciclo y regla";

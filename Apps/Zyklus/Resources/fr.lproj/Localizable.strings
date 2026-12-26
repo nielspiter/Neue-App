@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "soit %@ par semaine";
 "core.badge.new" = "Nouveau badge";
 "core.trial.notification" = "Ton essai gratuit se termine dans deux jours. Pour continuer, tu n’as rien à faire ; tu peux résilier dans les Réglages.";
+"cal.legend.note.period" = "Les contours sont des estimations, pas pour la contraception.";
 "cal.legend.note" = "Contours et bleu : estimations, pas pour la contraception.";
 "me.calc.cycles.one" = "calculé à partir d’un cycle";
 "me.calc.periods.one" = "calculé à partir d’une seule période de règles";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Règles possibles, estimé";
 "plant.day.likely" = "Règles probables, estimé";
 "plant.day.likely.title" = "Règles probables";
-"legend.period.estimated" = "Règles, estimées";
 "legend.fertile.short" = "fertile";
 "cal.legend.title" = "Ce que veulent dire les signes";
-"cal.legend.flow" = "Plus le flux est abondant, plus elle est grande";
+"cal.legend.flow" = "Petit cercle : spotting. Touche un jour pour voir le flux.";
 "cal.legend.entry" = "Symptômes, humeur ou note";
 "entry.today" = "Aujourd’hui, %@";
 "entry.repeat.yesterday" = "Comme hier";
@@ -414,7 +414,7 @@
 "hist.report.free" = "3 derniers cycles gratuits, tous avec Premium";
 "hist.patterns.in" = "Dans %1$d cycles sur %2$d";
 "hist.patterns.of" = "%1$d sur %2$d";
-"hist.patterns.caption" = "Plus la feuille est haute, plus les règles sont proches. En bas le début du cycle.";
+"hist.patterns.caption" = "En bas le début du cycle";
 "pay.cta.trial" = "Essayer %d jours gratuits";
 "me.cycle" = "Cycle moyen";
 "me.values" = "Cycle et règles";

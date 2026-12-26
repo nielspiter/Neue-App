@@ -522,18 +522,45 @@ final class RechnenTests: XCTestCase {
         for value in (0..<50).map({ BloomShape.vary($0, 3) }) { XCTAssertTrue((0..<1).contains(value)) }
     }
 
-    /// Kalender: Die blaue Linie gehört sichtbar zu den Ziffern darüber. Sie berührt weder deren Kreis noch das Blatt und ist
-    /// zur Woche darunter mindestens 1,8-mal so weit weg wie zur eigenen.
-    @MainActor func testFertileLineBelongsToTheDigitsAbove() {
-        XCTAssertGreaterThan(DayCell.lineY - DayCell.line / 2, 0)
-        XCTAssertLessThan(DayCell.lineY + DayCell.line / 2, DayCell.leafY - 5)
-        XCTAssertLessThan(DayCell.leafY + 5, DayCell.strip)
+    /// Kalender: Das Blatt gehört sichtbar zu der Ziffer darüber. Es berührt weder deren Fläche noch die der Woche darunter
+    /// und ist zu dieser weiter weg als zur eigenen.
+    @MainActor func testLeafBelongsToTheDigitsAbove() {
+        let leaf = BloomShape.leaf(18).applying(CGAffineTransform(rotationAngle: -28 * .pi / 180)).boundingRect
         for isLarge in [false, true] {
-            let half = DayCell.circle(isLarge) / 2, scale = DayCell.scale(isLarge)
-            let own = half + DayCell.lineY * scale
-            let next = (DayCell.strip - DayCell.lineY) * scale + (isLarge ? DayCell.largeGap : 0) + half
+            let scale = DayCell.scale(isLarge)
+            let own = (DayCell.leafY + 4 + leaf.minY) * scale
+            let next = (DayCell.strip - DayCell.leafY - 4 - leaf.maxY) * scale + (isLarge ? DayCell.largeGap : 0)
+            XCTAssertGreaterThan(own, 2, "große Schrift: \(isLarge)")
             XCTAssertGreaterThan(next, own * 1.8, "große Schrift: \(isLarge)")
         }
+        XCTAssertEqual(leaf.midX, 8, accuracy: 1, "mittig unter der Ziffer")
+    }
+
+    /// Fruchtbare Tage sind an der Pflanze ein Stück, das weder den Punkt für heute (davor) noch die Triebe berührt.
+    func testFertileBandIsOnePiece() throws {
+        XCTAssertNil(PlantLayout(try model(d(12, 19), showFertile: false)).fertileBand)
+        for isFocus in [false, true] {
+            for day in [d(12, 1), d(12, 4), d(12, 9), d(12, 12)] {
+                let layout = PlantLayout(try model(day, focus: isFocus)), m = layout.model
+                let band = try XCTUnwrap(layout.fertileBand)
+                for d in m.fertilePassed { XCTAssertTrue((band.top...band.bottom).contains(layout.y(d))) }
+                for d in m.fertileAhead { XCTAssertTrue((band.top...band.bottom).contains(layout.aheadY(d))) }
+                // Ist heute der letzte fruchtbare Tag, endet die Fläche unter dem Punkt für heute.
+                if isFocus || !m.fertileAhead.isEmpty { XCTAssertGreaterThan(band.top, layout.fork) }
+                if m.fertilePassed.isEmpty { XCTAssertLessThan(band.bottom, layout.todayY - 11) }
+            }
+        }
+    }
+
+    /// Französisch: der Monatserste als „1er“, sonst nichts.
+    func testFrenchFirstOfTheMonth() {
+        func fr(_ s: String) -> String { FrenchDate.first(s, language: "fr") }
+        XCTAssertEqual(fr("1 janvier"), "1er janvier")
+        XCTAssertEqual(fr("ven. 1\u{00A0}janv."), "ven. 1er\u{00A0}janv.")
+        XCTAssertEqual(fr("1\u{2013}3 janv."), "1er\u{2013}3 janv.")
+        XCTAssertEqual(fr("30 déc. \u{2013} 1 janv."), "30 déc. \u{2013} 1er janv.")
+        for s in ["11 janvier", "21 janv. 2031", "31 déc.", "1er janvier"] { XCTAssertEqual(fr(s), s) }
+        XCTAssertEqual(FrenchDate.first("1 gennaio", language: "it"), "1 gennaio")
     }
 
     func testGoalLinesKeepWordsWhole() {

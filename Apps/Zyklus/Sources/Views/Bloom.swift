@@ -1,7 +1,7 @@
 import SwiftUI
 
-// Die Zeichen von Calendula, überall gleich: volle Blüte = eingetragene Periode (Größe = Stärke der Blutung), Blüte als
-// Umriss = möglich, blaue Linie = fruchtbar (geschätzt), Blatt = eigener Eintrag, Punkt in Tinte = heute.
+// Die Zeichen von Calendula, überall gleich: volle Blüte oder Fläche in Koralle = eingetragene Periode, Umriss = möglich,
+// hellblaue Fläche mit runden Enden = fruchtbar (geschätzt), Blatt = eigener Eintrag, Punkt in Tinte = heute.
 
 /// Formen als Pfade, damit Canvas und Ansichten dieselben benutzen.
 enum BloomShape {
@@ -94,6 +94,12 @@ extension GraphicsContext {
         fill(BloomShape.leaf(length).applying(turn), with: .color(color))
     }
 
+    /// Fruchtbare Tage an der Pflanze: dieselbe hellblaue Fläche wie im Kalender, hier senkrecht.
+    func fertileBand(x: CGFloat, from top: CGFloat, to bottom: CGFloat, width: CGFloat) {
+        let rect = CGRect(x: x - width / 2, y: top, width: width, height: max(1, bottom - top))
+        fill(Path(roundedRect: rect, cornerRadius: min(width, rect.height) / 2), with: .color(Palette.fertileBand))
+    }
+
     func stem(_ path: Path, width: CGFloat, color: Color) {
         stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
     }
@@ -180,24 +186,32 @@ struct DotView: View {
     }
 }
 
-/// Fruchtbare Tage (geschätzt) als Stück der blauen Linie, wie im Kalender und am Stiel.
+/// Fruchtbare Tage (geschätzt) als Stück der hellblauen Fläche, wie im Kalender und am Stiel.
 struct FertileSign: View {
-    var width: CGFloat = 24
-    var height: CGFloat = 6
+    var scale: CGFloat = 1
 
     var body: some View {
-        Capsule().fill(Palette.fertile).frame(width: width, height: height).accessibilityHidden(true)
+        Capsule().fill(Palette.fertileBand).frame(width: 28 * scale, height: 18 * scale).accessibilityHidden(true)
     }
 }
 
-/// Eingetragene Periode als Stück des Bandes im Kalender.
+/// Eingetragene Periode als Stück der Fläche im Kalender.
 struct PeriodSign: View {
     var scale: CGFloat = 1
 
     var body: some View {
-        BloomView(radius: 10 * scale, color: Palette.action, count: Flow.medium.petals)
-            .frame(width: 38 * scale, height: 24 * scale)
-            .background(Palette.band, in: Capsule())
+        Capsule().fill(Palette.band).frame(width: 28 * scale, height: 18 * scale).accessibilityHidden(true)
+    }
+}
+
+/// Möglicher Beginn der Periode im Kalender: Umriss um die Ziffer, am wahrscheinlichsten Tag dicker.
+struct PossibleSign: View {
+    var size: CGFloat
+    var isLikely = false
+
+    var body: some View {
+        Circle().strokeBorder(Palette.coral, lineWidth: isLikely ? 2.5 : 1.25).frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 

@@ -33,6 +33,17 @@ extension View {
         }
     }
 
+    /// Dasselbe unten: Auf Seiten ohne Menüleiste liefe die letzte Zeile sonst unter den Balken des iPhones.
+    func coversHomeBar() -> some View {
+        overlay(alignment: .bottom) {
+            Color.clear
+                .frame(height: 1)
+                .background(Palette.bg, ignoresSafeAreaEdges: .bottom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// Platz für die Menüleiste. Steht auf den vier Hauptseiten selbst, nicht außen um den `NavigationStack`: Dort käme der
     /// Abstand auf der Seite nicht an, und ihr Knopf läge hinter der Leiste.
     func clearsTabBar() -> some View {
@@ -618,7 +629,8 @@ struct RadioMark: View {
     }
 }
 
-/// Stärke der Blutung als Kacheln mit wachsender Blüte. Lange Wörter: zwei Reihen; sehr große Schrift: je Stärke eine Zeile.
+/// Stärke der Blutung als gleich breite Kacheln mit wachsender Blüte. Ein langes Wort bricht an seiner Trennstelle um; passt
+/// auch das nicht, stehen sie in zwei Reihen; sehr große Schrift: je Stärke eine Zeile.
 struct FlowTiles: View {
     var levels: [Flow] = Flow.allCases
     let selected: Flow?
@@ -631,14 +643,8 @@ struct FlowTiles: View {
                 ForEach(levels) { tile($0, isRow: true) }
             }
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    ForEach(levels) { tile($0, isRow: false) }
-                }
-                VStack(spacing: 6) {
-                    HStack(spacing: 6) { ForEach(levels.prefix(2)) { tile($0, isRow: false) } }
-                    HStack(spacing: 6) { ForEach(levels.dropFirst(2)) { tile($0, isRow: false) } }
-                }
+            EqualTiles(spacing: 6) {
+                ForEach(levels) { tile($0, isRow: false) }
             }
         }
     }
@@ -661,17 +667,19 @@ struct FlowTiles: View {
                 } else {
                     VStack(spacing: 2) {
                         BloomView(radius: flow.tileRadius, count: flow.petals, heart: true).frame(height: 62)
-                        // Kleine Schrift, damit das lange Wort seine Kachel kaum breiter macht. Der Platz für die halbfette
-                        // Schrift ist immer frei: Beim Antippen springt nichts.
-                        ZStack {
+                        // Der Platz für die halbfette Schrift ist immer frei: Beim Antippen springt nichts. Der längste
+                        // Wortteil gibt die kleinste Breite vor, damit kein Wort an falscher Stelle bricht.
+                        ZStack(alignment: .top) {
+                            Text(verbatim: longestPart(flow.title)).font(Typo.note.weight(.semibold)).lineLimit(1).fixedSize().hidden()
                             name(flow, isOn: isOn, font: Typo.note.weight(.semibold)).hidden()
                             name(flow, isOn: isOn, font: isOn ? Typo.note.weight(.semibold) : Typo.note)
                         }
-                        .lineLimit(1)
-                        .fixedSize()
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.horizontal, 5)
-                    .frame(maxWidth: .infinity, minHeight: 104)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: hasBreak ? .top : .center)
                 }
             }
             .background(isOn ? Palette.ink : Palette.soft, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
@@ -682,8 +690,53 @@ struct FlowTiles: View {
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 
+    /// Steht ein Wort in zwei Zeilen, beginnen alle Kacheln oben: So bleiben die Blüten auf einer Höhe.
+    private var hasBreak: Bool { levels.contains { $0.title.contains("\u{00AD}") } }
+
+    /// Längster Teil zwischen Leerzeichen und weichen Trennstrichen, mit Trennstrich.
+    private func longestPart(_ title: String) -> String {
+        let parts = title.components(separatedBy: "\u{00AD}")
+        let words = parts.enumerated().flatMap { index, part in
+            (index < parts.count - 1 ? part + "-" : part).components(separatedBy: " ")
+        }
+        return words.max { $0.count < $1.count } ?? title
+    }
+
     private func name(_ flow: Flow, isOn: Bool, font: Font) -> some View {
         Text(flow.title).font(font).foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+    }
+}
+
+/// Gleich breite, gleich hohe Kacheln in einer Reihe; ist eine zu schmal für ihren Inhalt, je zwei nebeneinander.
+struct EqualTiles: Layout {
+    var spacing: CGFloat = 6
+
+    private func measure(_ width: CGFloat, _ subviews: Subviews) -> (columns: Int, size: CGSize) {
+        let least = subviews.map { $0.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width }.max() ?? 0
+        let count = max(1, subviews.count)
+        let single = (width - CGFloat(count - 1) * spacing) / CGFloat(count)
+        let columns = least <= single ? count : min(2, count)
+        let side = max(0, (width - CGFloat(columns - 1) * spacing) / CGFloat(columns))
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: side, height: nil)).height }.max() ?? 0
+        return (columns, CGSize(width: side, height: height))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 353
+        guard !subviews.isEmpty else { return CGSize(width: width, height: 0) }
+        let tile = measure(width, subviews)
+        let rows = CGFloat((subviews.count + tile.columns - 1) / tile.columns)
+        return CGSize(width: width, height: rows * tile.size.height + (rows - 1) * spacing)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let tile = measure(bounds.width, subviews)
+        for (index, view) in subviews.enumerated() {
+            let x = bounds.minX + CGFloat(index % tile.columns) * (tile.size.width + spacing)
+            let y = bounds.minY + CGFloat(index / tile.columns) * (tile.size.height + spacing)
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(tile.size))
+        }
     }
 }
 
@@ -770,7 +823,7 @@ struct MonthPick: View {
             }
             // Der Platz ist immer frei: Beim Antippen springt nichts.
             HStack(spacing: 6) {
-                PeriodSign(scale: 0.75)
+                PeriodSign()
                 Text(T("legend.period")).font(Typo.note).foregroundStyle(Palette.mute)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

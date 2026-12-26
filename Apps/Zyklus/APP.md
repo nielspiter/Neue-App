@@ -16,11 +16,11 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
 | Aufbau | eigene Wurzel, Leiste, Fragebogen und Bezahlseite in der App; Kern-Variante: classic (ohne Mittelknopf) · counter · tiles · planThenMain · calm · calm · none · cards · filled · capsule, solid · plain · default, semibold |
-| Farben | Weiß bzw. echtes Dunkel (#0B0B0F), keine Karten, keine Schatten; Koralle #F2655A (Blüten), Knöpfe #D0473C mit weißer Schrift 4,52:1 (dunkel #F2655A mit dunkler Schrift), Text-Koralle #B8392F (dunkel #FF8A80); Himmelblau #3B8FE8 (fruchtbar, geschätzt) – gültig: Sources/Recipe.swift (Palette) |
+| Farben | Weiß bzw. echtes Dunkel (#0B0B0F), keine Karten, keine Schatten; Koralle #F2655A (Blüten), Knöpfe #D0473C mit weißer Schrift 4,52:1 (dunkel #F2655A mit dunkler Schrift), Text-Koralle #B8392F (dunkel #FF8A80); Hellblau #C3DEFB (fruchtbar, geschätzt) – gültig: Sources/Recipe.swift (Palette) |
 | Schrift | SF Pro (Systemschrift) überall: Titel halbfett, große Zahlen leicht, Text normal; keine Serife, kein Rounded (seit 19.12., DESIGN_STANDARD §1 „Keine Serifen-Titel“) – gültig: Sources/Recipe.swift (Typo) |
 
 ## Stand der Bildschirme (25.12.2026): „Der Zyklus wächst, die Periode ist die Blüte“
-Vier Zeichen, überall gleich: volle Blüte = eingetragene Periode (Größe = Stärke), Blüte als Umriss = möglich, blauer Punkt = fruchtbar (geschätzt), Blatt = eigener Eintrag; Punkt in Tinte = heute (`Views/Bloom.swift`).
+Vier Zeichen, überall gleich: volle Blüte (im Kalender Fläche hinter der Zahl) = eingetragene Periode, Umriss = möglich, hellblaue Fläche = fruchtbar (geschätzt), Blatt = eigener Eintrag; Punkt in Tinte = heute (`Views/Bloom.swift`).
 - Fünf kurze Startseiten (`Views/StartFlow.swift`), dann eine Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch). Zykluslänge und Periodenlänge wachsen neben dem Zahlenrad als Pflanze mit; nach der Wahl des ersten Tags zeigt das Band, welche Tage als Periode eingetragen werden.
 - Heute: große Spanne („5–7 Tage“), darunter die Pflanze (`Plant.swift`, `Views/PlantView.swift`), Eintragen, Beginn/Ende mit Rückgängig den ganzen Tag. Am ersten Tag der Periode öffnet sich die Blüte. Größte Schrift: Knöpfe gleich unter der Spanne, dann eine Liste derselben Zeichen.
 - Eintragen: „Wie gestern“ zum Übernehmen, Blutung als Blüten, Stimmung als kleine Blumen, Knopf zählt mit.

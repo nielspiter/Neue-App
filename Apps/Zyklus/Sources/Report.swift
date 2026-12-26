@@ -71,7 +71,7 @@ enum CycleReport {
     }
 
     static func fullDate(_ d: Date) -> String {
-        d.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguageChoice.locale))
+        FrenchDate.first(d.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguageChoice.locale)))
     }
 
     static func pdf(logs: [DayValue], limit: Int?, today: Date = .now) -> Data {

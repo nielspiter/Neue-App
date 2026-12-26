@@ -320,6 +320,7 @@ struct SubPage<Content: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .shotScroll()
+        .coversHomeBar()
         .appBackground()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -345,17 +346,17 @@ private struct PatternPage: View {
         SubPage(T("pay.title")) {
             NoteText(T("hist.tally.before", HistoryView.daysBefore)).padding(.top, 8)
             if let top = model.rows.first {
-                NoteText(count(top, model, capital: true), font: Typo.body).padding(.top, 18)
+                NoteText(count(top, model, capital: true), font: Typo.body).padding(.top, 14)
                 Text(top.symptom.standaloneTitle.sentenceStart)
                     .font(.system(size: nameSize, weight: .light))
                     .tracking(-1)
                     .foregroundStyle(Palette.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
-                PatternPicture(days: top.days, labels: model.starts.map(\.dayMonthNumbers), seeds: model.starts.map(BloomShape.seed), pitch: 27)
+                PatternPicture(days: top.days, labels: model.starts.map(\.dayMonthNumbers), seeds: model.starts.map(BloomShape.seed), pitch: 22)
                     .padding(.horizontal, -Metrics.gutter)
-                    .padding(.top, 14)
-                NoteText(T("hist.patterns.caption"), font: Typo.note).padding(.vertical, 10)
+                    .padding(.top, 10)
+                NoteText(T("hist.patterns.caption"), font: Typo.note).padding(.vertical, 8)
                 ForEach(model.rows.dropFirst()) { row in patternRow(row, model) }
             } else {
                 NoteText(T("hist.tally.none"), font: Typo.body).padding(.vertical, 18)

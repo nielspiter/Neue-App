@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "komt neer op %@ per week";
 "core.badge.new" = "Nieuwe badge";
 "core.trial.notification" = "Je gratis proefperiode eindigt over twee dagen. Wil je doorgaan, dan hoef je niets te doen; opzeggen kan in Instellingen.";
+"cal.legend.note.period" = "Omtrekken zijn geschat, niet voor anticonceptie.";
 "cal.legend.note" = "Omtrekken en blauw zijn geschat, niet voor anticonceptie.";
 "me.calc.cycles.one" = "berekend uit 1 cyclus";
 "me.calc.periods.one" = "berekend uit 1 menstruatie";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Menstruatie mogelijk, geschat";
 "plant.day.likely" = "Menstruatie waarschijnlijk, geschat";
 "plant.day.likely.title" = "Menstruatie waarschijnlijk";
-"legend.period.estimated" = "Menstruatie, geschat";
 "legend.fertile.short" = "vruchtbaar";
 "cal.legend.title" = "Wat de tekens betekenen";
-"cal.legend.flow" = "Hoe heviger de bloeding, hoe groter";
+"cal.legend.flow" = "Kleine cirkel: spotting. Tik op een dag voor de hevigheid.";
 "cal.legend.entry" = "Klachten, stemming of notitie";
 "entry.today" = "Vandaag, %@";
 "entry.repeat.yesterday" = "Net als gisteren";
@@ -414,7 +414,7 @@
 "hist.report.free" = "laatste 3 cycli gratis, alle met Premium";
 "hist.patterns.in" = "In %1$d van %2$d cycli";
 "hist.patterns.of" = "%1$d van %2$d";
-"hist.patterns.caption" = "Hoe hoger het blad, hoe dichter bij de menstruatie. Onder het begin van de cyclus.";
+"hist.patterns.caption" = "Onder het begin van de cyclus";
 "pay.cta.trial" = "%d dagen gratis proberen";
 "me.cycle" = "Gemiddelde cyclus";
 "me.values" = "Cyclus en menstruatie";

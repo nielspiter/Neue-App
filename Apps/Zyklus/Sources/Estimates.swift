@@ -109,7 +109,7 @@ struct CalendarMark: Equatable, Sendable {
     }
 }
 
-/// Zusammenhängende Tage in einer Kalenderwoche (Spalten 0 bis 6), für das Band der Periode und die blaue Linie.
+/// Zusammenhängende Tage in einer Kalenderwoche (Spalten 0 bis 6), für die Flächen der Periode und der fruchtbaren Tage.
 struct WeekRun: Equatable, Sendable {
     var first: Int
     var last: Int

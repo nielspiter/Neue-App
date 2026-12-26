@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "to %@ tygodniowo";
 "core.badge.new" = "Nowa odznaka";
 "core.trial.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Aby kontynuować, nic nie musisz robić; anulować możesz w Ustawieniach.";
+"cal.legend.note.period" = "Kontury to szacunek, nie do antykoncepcji.";
 "cal.legend.note" = "Kontury i niebieski to szacunek, nie do antykoncepcji.";
 "me.calc.cycles.one" = "obliczone z 1 cyklu";
 "me.calc.periods.one" = "obliczone z 1 okresu";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Okres możliwy, szacunek";
 "plant.day.likely" = "Okres najpewniej, szacunek";
 "plant.day.likely.title" = "Okres najpewniej";
-"legend.period.estimated" = "Okres, szacunek";
 "legend.fertile.short" = "dni płodne";
 "cal.legend.title" = "Co oznaczają znaki";
-"cal.legend.flow" = "Im silniejsze krwawienie, tym większy";
+"cal.legend.flow" = "Małe kółko: plamienie. Dotknij dnia, aby zobaczyć obfitość.";
 "cal.legend.entry" = "Dolegliwości, nastrój lub notatka";
 "entry.today" = "Dziś, %@";
 "entry.repeat.yesterday" = "Tak jak wczoraj";
@@ -414,7 +414,7 @@
 "hist.report.free" = "3 ostatnie cykle bezpłatnie, wszystkie z Premium";
 "hist.patterns.in" = "W %1$d z %2$d cykli";
 "hist.patterns.of" = "%1$d z %2$d";
-"hist.patterns.caption" = "Im wyżej liść, tym bliżej okresu. U dołu początek cyklu.";
+"hist.patterns.caption" = "U dołu początek cyklu";
 "pay.cta.trial" = "Wypróbuj %d dni za darmo";
 "me.cycle" = "Średni cykl";
 "me.values" = "Cykl i okres";

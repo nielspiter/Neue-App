@@ -218,7 +218,7 @@ enum Palette {
     /// Koralle der Blüten, nie Text auf Hell (3,1:1 auf Weiß).
     static let coral = dyn(0xF2655A, 0xF2655A)
     /// Band der Periodentage im Kalender; darauf stehen die Blüten in `action` (mindestens 3:1).
-    static let band = dyn(0xFDE6E3, 0x3A1C1A)
+    static let band = dyn(0xFBCDC7, 0x5A2723)
     /// Koralle für Schrift und Verweise.
     static let coralText = dyn(0xB8392F, 0xFF8A80)
     /// Fläche des Hauptknopfs und der Schalter: hell mit weißer Schrift 4,52:1, dunkel mit dunkler Schrift 6,4:1.
@@ -228,7 +228,11 @@ enum Palette {
     /// Akzent für den Kern (Theme `accent`): derselbe Ton wie der Hauptknopf.
     static let coreAccent = action
     static let onCoreAccent = onAction
-    /// Fruchtbare Tage (geschätzt): Punkte, nie Schrift.
+    /// Vergangene Periode an der Pflanze: blasser als das, was kommt.
+    static let coralPast = dyn(0xF7A9A2, 0x9A4A43)
+    /// Fruchtbare Tage (geschätzt): überall dieselbe hellblaue Fläche.
+    static let fertileBand = dyn(0xC3DEFB, 0x1B4066)
+    /// Kräftiges Blau, nur als Punkt für den Eisprung, nie Schrift.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
     static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
 }

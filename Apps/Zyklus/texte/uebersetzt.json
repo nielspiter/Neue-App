@@ -396,7 +396,7 @@
   "plant.day.likely.title": "Règles probables",
   "legend.fertile.short": "fertile",
   "cal.legend.title": "Ce que veulent dire les signes",
-  "cal.legend.flow": "Plus le flux est abondant, plus elle est grande",
+  "cal.legend.flow": "Petit cercle : spotting. Touche un jour pour voir le flux.",
   "cal.legend.entry": "Symptômes, humeur ou note",
   "entry.today": "Aujourd’hui, %@",
   "entry.repeat.yesterday": "Comme hier",
@@ -420,10 +420,10 @@
   "me.rem.preview": "Voici l’aspect sur l’écran verrouillé.",
   "me.rem.next": "la prochaine fois le %@",
   "sym.moodSwings.long": "sautes d’humeur",
-  "legend.period.estimated": "Règles, estimées",
   "pay.headline": "Vois ce qui revient avant tes règles",
   "pay.report": "Et le rapport sur tous les cycles",
-  "pay.free": "Restent gratuits : la saisie, le calendrier, la prévision et le rapport des 3 derniers cycles."
+  "pay.free": "Restent gratuits : la saisie, le calendrier, la prévision et le rapport des 3 derniers cycles.",
+  "cal.legend.note.period": "Les contours sont des estimations, pas pour la contraception."
  },
  "es": {
   "tab.today": "Hoy",
@@ -822,7 +822,7 @@
   "plant.day.likely.title": "Regla más probable",
   "legend.fertile.short": "fértil",
   "cal.legend.title": "Qué significan los signos",
-  "cal.legend.flow": "Cuanto más intenso el sangrado, más grande",
+  "cal.legend.flow": "Círculo pequeño: manchado. Toca un día para ver la intensidad.",
   "cal.legend.entry": "Síntomas, ánimo o nota",
   "entry.today": "Hoy, %@",
   "entry.repeat.yesterday": "Como ayer",
@@ -846,10 +846,10 @@
   "me.rem.preview": "Así se ve en la pantalla bloqueada.",
   "me.rem.next": "la próxima vez el %@",
   "sym.moodSwings.long": "cambios de humor",
-  "legend.period.estimated": "Regla, estimada",
   "pay.headline": "Descubre qué se repite antes de tu regla",
   "pay.report": "Y el informe de todos los ciclos",
-  "pay.free": "Siempre gratis: registrar, el calendario, la previsión y el informe de los últimos 3 ciclos."
+  "pay.free": "Siempre gratis: registrar, el calendario, la previsión y el informe de los últimos 3 ciclos.",
+  "cal.legend.note.period": "Los contornos son estimados, no como anticonceptivo."
  },
  "it": {
   "tab.today": "Oggi",
@@ -1248,7 +1248,7 @@
   "plant.day.likely.title": "Mestruazioni più probabili",
   "legend.fertile.short": "fertile",
   "cal.legend.title": "Cosa significano i segni",
-  "cal.legend.flow": "Più è intenso il flusso, più è grande",
+  "cal.legend.flow": "Cerchio piccolo: spotting. Tocca un giorno per vedere il flusso.",
   "cal.legend.entry": "Disturbi, umore o nota",
   "entry.today": "Oggi, %@",
   "entry.repeat.yesterday": "Come ieri",
@@ -1272,10 +1272,10 @@
   "me.rem.preview": "Così appare sulla schermata di blocco.",
   "me.rem.next": "la prossima volta il %@",
   "sym.moodSwings.long": "sbalzi d’umore",
-  "legend.period.estimated": "Mestruazioni, stimate",
   "pay.headline": "Scopri cosa ritorna prima delle mestruazioni",
   "pay.report": "E il report su tutti i cicli",
-  "pay.free": "Restano gratuiti: registrazione, calendario, previsione e il report degli ultimi 3 cicli."
+  "pay.free": "Restano gratuiti: registrazione, calendario, previsione e il report degli ultimi 3 cicli.",
+  "cal.legend.note.period": "I contorni sono stime, non per la contraccezione."
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1674,7 +1674,7 @@
   "plant.day.likely.title": "Menstruação mais provável",
   "legend.fertile.short": "fértil",
   "cal.legend.title": "O que significam os sinais",
-  "cal.legend.flow": "Quanto maior o fluxo, maior a flor",
+  "cal.legend.flow": "Círculo pequeno: spotting. Toca num dia para ver o fluxo.",
   "cal.legend.entry": "Sintomas, humor ou nota",
   "entry.today": "Hoje, %@",
   "entry.repeat.yesterday": "Como ontem",
@@ -1698,10 +1698,10 @@
   "me.rem.preview": "É assim que aparece no ecrã bloqueado.",
   "me.rem.next": "a próxima vez a %@",
   "sym.moodSwings.long": "mudanças de humor",
-  "legend.period.estimated": "Menstruação, estimada",
   "pay.headline": "Descobre o que se repete antes da menstruação",
   "pay.report": "E o relatório de todos os ciclos",
-  "pay.free": "Continuam grátis: registar, calendário, previsão e o relatório dos últimos 3 ciclos."
+  "pay.free": "Continuam grátis: registar, calendário, previsão e o relatório dos últimos 3 ciclos.",
+  "cal.legend.note.period": "Os contornos são estimativas, não para contraceção."
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -2100,7 +2100,7 @@
   "plant.day.likely.title": "Menstruatie waarschijnlijk",
   "legend.fertile.short": "vruchtbaar",
   "cal.legend.title": "Wat de tekens betekenen",
-  "cal.legend.flow": "Hoe heviger de bloeding, hoe groter",
+  "cal.legend.flow": "Kleine cirkel: spotting. Tik op een dag voor de hevigheid.",
   "cal.legend.entry": "Klachten, stemming of notitie",
   "entry.today": "Vandaag, %@",
   "entry.repeat.yesterday": "Net als gisteren",
@@ -2124,10 +2124,10 @@
   "me.rem.preview": "Zo ziet het eruit op het toegangsscherm.",
   "me.rem.next": "de volgende keer op %@",
   "sym.moodSwings.long": "stemmingswisselingen",
-  "legend.period.estimated": "Menstruatie, geschat",
   "pay.headline": "Zie wat er terugkomt voor je menstruatie",
   "pay.report": "Plus het rapport over alle cycli",
-  "pay.free": "Gratis blijven: invoeren, kalender, voorspelling en het rapport over de laatste 3 cycli."
+  "pay.free": "Gratis blijven: invoeren, kalender, voorspelling en het rapport over de laatste 3 cycli.",
+  "cal.legend.note.period": "Omtrekken zijn geschat, niet voor anticonceptie."
  },
  "pl": {
   "tab.today": "Dziś",
@@ -2526,7 +2526,7 @@
   "plant.day.likely.title": "Okres najpewniej",
   "legend.fertile.short": "dni płodne",
   "cal.legend.title": "Co oznaczają znaki",
-  "cal.legend.flow": "Im silniejsze krwawienie, tym większy",
+  "cal.legend.flow": "Małe kółko: plamienie. Dotknij dnia, aby zobaczyć obfitość.",
   "cal.legend.entry": "Dolegliwości, nastrój lub notatka",
   "entry.today": "Dziś, %@",
   "entry.repeat.yesterday": "Tak jak wczoraj",
@@ -2550,9 +2550,9 @@
   "me.rem.preview": "Tak to wygląda na zablokowanym ekranie.",
   "me.rem.next": "następnym razem %@",
   "sym.moodSwings.long": "wahania nastroju",
-  "legend.period.estimated": "Okres, szacunek",
   "pay.headline": "Zobacz, co wraca przed okresem",
   "pay.report": "Do tego raport ze wszystkich cykli",
-  "pay.free": "Bezpłatne pozostają: zapisywanie, kalendarz, prognoza i raport z 3 ostatnich cykli."
+  "pay.free": "Bezpłatne pozostają: zapisywanie, kalendarz, prognoza i raport z 3 ostatnich cykli.",
+  "cal.legend.note.period": "Kontury to szacunek, nie do antykoncepcji."
  }
 }

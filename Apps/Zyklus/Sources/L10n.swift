@@ -86,11 +86,11 @@ extension Double {
 
 extension Date {
     /// "Sa, 19. Dez." in der gewählten Sprache.
-    var shortDay: String { formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    var shortDay: String { FrenchDate.first(formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale))) }
     /// "19. Dez."
-    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    var dayMonth: String { FrenchDate.first(formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale))) }
     /// "19. Dezember"
-    var dayMonthLong: String { formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale)) }
+    var dayMonthLong: String { FrenchDate.first(formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))) }
     /// "19.12." für die Beschriftung unter den Stielen.
     var dayMonthNumbers: String { formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguageChoice.locale)) }
     /// "4. Jul", "29. Sep", "25. Nov": Monat immer gleich gekürzt, für Spalten untereinander (Verlauf). Blindtest v13: Die
@@ -104,12 +104,21 @@ extension Date {
         f.timeZone = CycleMath.calendar.timeZone
         let pattern = DateFormatter.dateFormat(fromTemplate: "dMMM", options: 0, locale: locale) ?? "d MMM"
         f.dateFormat = pattern.replacingOccurrences(of: "MMM", with: "LLL")
-        return f.string(from: self)
+        return FrenchDate.first(f.string(from: self))
     }
     /// "Montag, 14. Dezember"
-    var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)) }
+    var longDay: String { FrenchDate.first(formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale))) }
     /// "Dezember 2026"
     var monthYear: String { formatted(.dateTime.month(.wide).year().locale(AppLanguageChoice.locale)) }
+}
+
+/// Französisch schreibt den Monatsersten als „1er janvier“; das System liefert „1 janvier“. Andere Sprachen bleiben, wie sie
+/// sind. Nur für Texte mit Monatsnamen, nicht für Zahlen wie „01/12“.
+enum FrenchDate {
+    static func first(_ text: String, language: String? = AppLanguageChoice.locale.language.languageCode?.identifier) -> String {
+        guard language == "fr" else { return text }
+        return text.replacingOccurrences(of: "(?<![0-9])1(?=[ \\u00A0\\u2009\\u202F\\u2013-])", with: "1er", options: .regularExpression)
+    }
 }
 
 /// Zeitspanne in der Schreibweise der gewählten Sprache: „18.–20. Dez.“, „30. Dez. – 4. Jan.“; ein Tag: „18. Dez.“
@@ -126,7 +135,7 @@ enum DayRange {
         f.calendar = CycleMath.calendar
         f.timeZone = CycleMath.calendar.timeZone
         f.dateTemplate = "dMMM"
-        return f.string(from: a, to: b)
+        return FrenchDate.first(f.string(from: a, to: b))
     }
 }
 

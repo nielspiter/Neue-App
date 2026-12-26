@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "equals %@ per week";
 "core.badge.new" = "New badge";
 "core.trial.notification" = "Your free trial ends in two days. To continue, you don’t need to do anything; you can cancel in Settings.";
+"cal.legend.note.period" = "Outlines are estimates, not for contraception.";
 "cal.legend.note" = "Outlines and blue are estimates, not for contraception.";
 "me.calc.cycles.one" = "calculated from 1 cycle";
 "me.calc.periods.one" = "calculated from 1 period";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Period possible, estimated";
 "plant.day.likely" = "Period most likely, estimated";
 "plant.day.likely.title" = "Period most likely";
-"legend.period.estimated" = "Period, estimated";
 "legend.fertile.short" = "fertile";
 "cal.legend.title" = "What the signs mean";
-"cal.legend.flow" = "The heavier the bleeding, the larger";
+"cal.legend.flow" = "Small circle: spotting. Tap a day to see the flow.";
 "cal.legend.entry" = "Symptoms, mood or note";
 "entry.today" = "Today, %@";
 "entry.repeat.yesterday" = "Same as yesterday";
@@ -414,7 +414,7 @@
 "hist.report.free" = "last 3 cycles free, all with Premium";
 "hist.patterns.in" = "In %1$d of %2$d cycles";
 "hist.patterns.of" = "%1$d of %2$d";
-"hist.patterns.caption" = "The higher the leaf, the closer to the period. Start of the cycle below.";
+"hist.patterns.caption" = "Start of the cycle below";
 "pay.cta.trial" = "Try %d days for free";
 "me.cycle" = "Average cycle";
 "me.values" = "Cycle and period";

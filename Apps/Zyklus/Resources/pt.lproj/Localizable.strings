@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "equivale a %@ por semana";
 "core.badge.new" = "Novo distintivo";
 "core.trial.notification" = "O teu teste gratuito termina dentro de dois dias. Para continuares, não tens de fazer nada; podes cancelar nas Definições.";
+"cal.legend.note.period" = "Os contornos são estimativas, não para contraceção.";
 "cal.legend.note" = "Contornos e azul são estimativas, não para contraceção.";
 "me.calc.cycles.one" = "calculado a partir de 1 ciclo";
 "me.calc.periods.one" = "calculado a partir de 1 menstruação";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Menstruação possível, estimado";
 "plant.day.likely" = "Menstruação mais provável, estimado";
 "plant.day.likely.title" = "Menstruação mais provável";
-"legend.period.estimated" = "Menstruação, estimada";
 "legend.fertile.short" = "fértil";
 "cal.legend.title" = "O que significam os sinais";
-"cal.legend.flow" = "Quanto maior o fluxo, maior a flor";
+"cal.legend.flow" = "Círculo pequeno: spotting. Toca num dia para ver o fluxo.";
 "cal.legend.entry" = "Sintomas, humor ou nota";
 "entry.today" = "Hoje, %@";
 "entry.repeat.yesterday" = "Como ontem";
@@ -414,7 +414,7 @@
 "hist.report.free" = "últimos 3 ciclos grátis, todos com Premium";
 "hist.patterns.in" = "Em %1$d de %2$d ciclos";
 "hist.patterns.of" = "%1$d de %2$d";
-"hist.patterns.caption" = "Quanto mais alta a folha, mais perto da menstruação. Em baixo o início do ciclo.";
+"hist.patterns.caption" = "Em baixo o início do ciclo";
 "pay.cta.trial" = "Experimentar %d dias grátis";
 "me.cycle" = "Ciclo médio";
 "me.values" = "Ciclo e menstruação";

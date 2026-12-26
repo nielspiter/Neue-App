@@ -300,6 +300,7 @@
 "core.plan.perWeek" = "entspricht %@ pro Woche";
 "core.badge.new" = "Neues Abzeichen";
 "core.trial.notification" = "Dein Gratis-Test endet in zwei Tagen. Willst du weitermachen, musst du nichts tun; kündigen geht in den Einstellungen.";
+"cal.legend.note.period" = "Umrisse sind geschätzt, nicht zur Verhütung.";
 "cal.legend.note" = "Umrisse und Blau sind geschätzt, nicht zur Verhütung.";
 "me.calc.cycles.one" = "berechnet aus 1 Zyklus";
 "me.calc.periods.one" = "berechnet aus 1 Periode";
@@ -396,10 +397,9 @@
 "plant.day.possible" = "Periode möglich, geschätzt";
 "plant.day.likely" = "Periode am ehesten, geschätzt";
 "plant.day.likely.title" = "Periode am ehesten";
-"legend.period.estimated" = "Periode, geschätzt";
 "legend.fertile.short" = "fruchtbar";
 "cal.legend.title" = "Was die Zeichen heißen";
-"cal.legend.flow" = "Je stärker die Blutung, desto größer";
+"cal.legend.flow" = "Kleiner Kreis: Schmierblutung. Die Stärke steht am Tag.";
 "cal.legend.entry" = "Beschwerden, Stimmung oder Notiz";
 "entry.today" = "Heute, %@";
 "entry.repeat.yesterday" = "Wie gestern";
@@ -414,7 +414,7 @@
 "hist.report.free" = "letzte 3 Zyklen gratis, alle mit Premium";
 "hist.patterns.in" = "In %1$d von %2$d Zyklen";
 "hist.patterns.of" = "%1$d von %2$d";
-"hist.patterns.caption" = "Je höher das Blatt, desto näher an der Periode. Unten der Beginn des Zyklus.";
+"hist.patterns.caption" = "Unten der Beginn des Zyklus";
 "pay.cta.trial" = "%d Tage gratis testen";
 "me.cycle" = "Zyklus im Schnitt";
 "me.values" = "Zyklus und Periode";
