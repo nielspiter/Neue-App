@@ -41,6 +41,8 @@ struct AppShell<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Der Knopf wächst mit der Schrift, deshalb wird die Leiste gemessen.
     @State private var barHeight: CGFloat = 136
+    /// Oberkante der Leiste auf dem Bildschirm.
+    @State private var barTop: CGFloat = .infinity
 
     private typealias P = AppRecipe.Palette
 
@@ -57,8 +59,10 @@ struct AppShell<Content: View>: View {
                         .toolbar(.hidden, for: .tabBar)
                 }
             }
+            .environment(\.barTop, barTop)
             bar
                 .background(HeightReader { barHeight = $0 })
+                .background(TopReader { barTop = $0 })
                 // Deckend, mit einer Haarlinie: Darüber steht nie eine blasse halbe Zeile.
                 .background {
                     VStack(spacing: 0) {
@@ -127,6 +131,57 @@ struct AppShell<Content: View>: View {
         .accessibilityLabel(tab.title)
         .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.symbol) }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct BarTopKey: EnvironmentKey {
+    static let defaultValue: CGFloat = .infinity
+}
+
+extension EnvironmentValues {
+    /// Oberkante der Menüleiste auf dem Bildschirm; ohne Leiste unendlich.
+    var barTop: CGFloat {
+        get { self[BarTopKey.self] }
+        set { self[BarTopKey.self] = newValue }
+    }
+}
+
+/// Text in Listen steht ganz da oder gar nicht: Reicht er unter die Menüleiste, wird er ausgeblendet, statt mitten in der Zeile abgeschnitten.
+private struct ClearOfBar: ViewModifier {
+    @Environment(\.barTop) private var barTop
+
+    func body(content: Content) -> some View {
+        let limit = barTop
+        return content.visualEffect { effect, geo in
+            effect.opacity(Self.opacity(bottom: geo.frame(in: .global).maxY, limit: limit))
+        }
+    }
+
+    /// Voll bis 8 Punkt über der Leiste, an ihr unsichtbar.
+    nonisolated static func opacity(bottom: CGFloat, limit: CGFloat) -> Double {
+        guard limit.isFinite else { return 1 }
+        let share = (limit - bottom) / 8
+        return Double(min(1, max(0, share)))
+    }
+}
+
+extension View {
+    func clearOfBar() -> some View { modifier(ClearOfBar()) }
+}
+
+/// Meldet die Oberkante der Ansicht, hinter der sie liegt, auf dem Bildschirm.
+private struct TopReader: View {
+    let onChange: (CGFloat) -> Void
+
+    init(_ onChange: @escaping (CGFloat) -> Void) { self.onChange = onChange }
+
+    var body: some View {
+        GeometryReader { geo in
+            let top = geo.frame(in: .global).minY
+            Color.clear
+                .onAppear { onChange(top) }
+                .onChange(of: top) { _, value in onChange(value) }
+        }
     }
 }
 

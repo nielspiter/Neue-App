@@ -314,7 +314,7 @@
 "speaker.alternate" = "Take turns from here";
 "speaker.rest.one" = "Also for the paragraph after it";
 "speaker.rest" = "Also for the %d paragraphs after it";
-"speaker.skip" = "Not sure";
+"speaker.skip" = "Skip";
 "time.minutes" = "%d minutes";
 "gap.clock" = "%@ to %@.";
 "gap.times" = "The times only count what was recorded. That’s why it continues at %@.";
@@ -367,6 +367,7 @@
 "speaker.alternate.how" = "To the end: %@";
 "plus.f.noLanguage" = "Summary: not yet in the language of your conversations.";
 "speaker.many" = "Select several";
+"speaker.list" = "As a list";
 "speaker.between" = "Select all in between";
 "me.export.preview" = "How the shared text looks";
 "speaker.maybe" = "%@?";

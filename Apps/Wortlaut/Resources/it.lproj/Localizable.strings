@@ -314,7 +314,7 @@
 "speaker.alternate" = "Alternati da qui in poi";
 "speaker.rest.one" = "Anche per il paragrafo seguente";
 "speaker.rest" = "Anche per i %d paragrafi seguenti";
-"speaker.skip" = "Non lo so";
+"speaker.skip" = "Salta";
 "time.minutes" = "%d minuti";
 "gap.clock" = "Dalle %@ alle %@.";
 "gap.times" = "I tempi contano solo ciò che è registrato. Per questo si riprende da %@.";
@@ -367,6 +367,7 @@
 "speaker.alternate.how" = "Fino alla fine: %@";
 "plus.f.noLanguage" = "Riepilogo: non ancora nella lingua delle Sue conversazioni.";
 "speaker.many" = "Selezione multipla";
+"speaker.list" = "Come elenco";
 "speaker.between" = "Scegliere anche quelli in mezzo";
 "me.export.preview" = "Ecco il testo condiviso";
 "speaker.maybe" = "%@?";

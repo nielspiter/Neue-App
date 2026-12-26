@@ -314,7 +314,7 @@
 "speaker.alternate" = "Odtąd na zmianę";
 "speaker.rest.one" = "Także dla następnego akapitu";
 "speaker.rest" = "Także dla kolejnych akapitów (%d)";
-"speaker.skip" = "Nie wiem";
+"speaker.skip" = "Pomiń";
 "time.minutes" = "%d min";
 "gap.clock" = "Od %@ do %@.";
 "gap.times" = "Czas liczy tylko to, co nagrano. Dlatego dalej jest %@.";
@@ -367,6 +367,7 @@
 "speaker.alternate.how" = "Do końca: %@";
 "plus.f.noLanguage" = "Podsumowanie: jeszcze nie w języku Państwa rozmów.";
 "speaker.many" = "Wybierz kilka";
+"speaker.list" = "Jako lista";
 "speaker.between" = "Wybierz też te pomiędzy";
 "me.export.preview" = "Tak wygląda udostępniony tekst";
 "speaker.maybe" = "%@?";

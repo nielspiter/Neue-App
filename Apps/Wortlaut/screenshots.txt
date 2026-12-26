@@ -21,6 +21,7 @@ ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
 abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
 06-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+wer-spricht-liste -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotList YES
 wer-spricht-wechsel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotTurns YES
 wer-spricht-griffe -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotGrips YES
 wer-spricht-abwechselnd -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotOffer YES
@@ -84,6 +85,7 @@ dark
 08-gespraeche-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 dunkel-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
 dunkel-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+dunkel-wer-spricht-liste -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotList YES
 dunkel-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 dunkel-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
 dunkel-einstieg -shotStage 0

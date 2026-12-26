@@ -104,7 +104,10 @@ struct ProfileView: View {
                 Button { path.append(Route.dataSheet) } label: {
                     HStack(spacing: 6) {
                         Text(T("me.datasheet.open"))
+                        // Dasselbe Feld wie in den Zeilen darunter, damit alle Pfeile übereinander stehen.
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
+                            .frame(width: 16)
+                            .accessibilityHidden(true)
                     }
                     .fontWeight(.semibold).foregroundStyle(P.ink)
                     .frame(minHeight: 44)

@@ -314,7 +314,7 @@
 "speaker.alternate" = "Vanaf hier om de beurt";
 "speaker.rest.one" = "Ook voor de alinea erna";
 "speaker.rest" = "Ook voor de %d alinea’s erna";
-"speaker.skip" = "Weet ik niet";
+"speaker.skip" = "Overslaan";
 "time.minutes" = "%d minuten";
 "gap.clock" = "Van %@ tot %@ uur.";
 "gap.times" = "De tijden tellen alleen wat is opgenomen. Daarom gaat het verder bij %@.";
@@ -367,6 +367,7 @@
 "speaker.alternate.how" = "Tot het einde: %@";
 "plus.f.noLanguage" = "Samenvatting: nog niet in de taal van uw gesprekken.";
 "speaker.many" = "Meerdere kiezen";
+"speaker.list" = "Als lijst";
 "speaker.between" = "Alles ertussen kiezen";
 "me.export.preview" = "Zo ziet de gedeelde tekst eruit";
 "speaker.maybe" = "%@?";

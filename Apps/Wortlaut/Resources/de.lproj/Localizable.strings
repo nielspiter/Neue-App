@@ -314,7 +314,7 @@
 "speaker.alternate" = "Ab hier abwechselnd";
 "speaker.rest.one" = "Auch für den Absatz danach";
 "speaker.rest" = "Auch für die %d Absätze danach";
-"speaker.skip" = "Weiß ich nicht";
+"speaker.skip" = "Überspringen";
 "time.minutes" = "%d Minuten";
 "gap.clock" = "%@ bis %@ Uhr.";
 "gap.times" = "Die Zeiten zählen nur, was aufgenommen ist. Deshalb geht es mit %@ weiter.";
@@ -367,6 +367,7 @@
 "speaker.alternate.how" = "Bis zum Ende: %@";
 "plus.f.noLanguage" = "Zusammenfassung: noch nicht in der Sprache Ihrer Gespräche.";
 "speaker.many" = "Mehrere wählen";
+"speaker.list" = "Als Liste";
 "speaker.between" = "Alle dazwischen wählen";
 "me.export.preview" = "So sieht der geteilte Text aus";
 "speaker.maybe" = "%@?";

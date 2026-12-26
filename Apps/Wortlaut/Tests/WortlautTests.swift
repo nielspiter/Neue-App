@@ -35,6 +35,17 @@ final class WortlautTests: XCTestCase {
         XCTAssertEqual(TimeText.srt(62.5), "00:01:02,500")
     }
 
+    /// Dauern in Worten werden überall gleich gerundet: 02:46 sind 3 Minuten, in jeder Sprache.
+    func testDurationIsRoundedTheSameInEveryLanguage() {
+        let saved = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey)
+        defer { UserDefaults.standard.set(saved, forKey: AppLanguageChoice.storageKey) }
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            XCTAssertTrue(DurationText.full(166).hasPrefix("3"), code)
+            XCTAssertTrue(DurationText.full(149).hasPrefix("2"), code)
+        }
+    }
+
     func testSearchFindsSnippetAndTime() {
         let source = TranscriptSearch.Source(id: UUID(), title: "Hausarzt", segments: [
             Segment(start: 10, end: 20, text: "Wir starten mit Physio, zweimal die Woche."),

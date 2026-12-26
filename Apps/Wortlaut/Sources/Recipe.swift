@@ -22,6 +22,8 @@ enum AppRecipe {
     enum Palette {
         /// Hintergrund der Seiten.
         static let paper = AppRecipe.dynamic(0xFAFAFB, 0x0B0B0F)
+        /// Blatt über einer Seite: Im Dunkeln eine Stufe heller, sonst verschwände seine Kante im Grund.
+        static let sheet = AppRecipe.dynamic(0xFAFAFB, 0x16171C)
         /// Karten und Listenzeilen.
         static let card = AppRecipe.dynamic(0xFFFFFF, 0x16171C)
         /// Schrift.
