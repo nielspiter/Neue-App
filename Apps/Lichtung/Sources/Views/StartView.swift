@@ -23,17 +23,17 @@ extension View {
     }
 }
 
-/// Start: die große Zahl, darunter der Balken, der sie nach Speicherplatz teilt. Antippen wählt einen Bereich: Name an der Linie, Bildfläche und
-/// Hauptknopf wechseln mit. Darunter je Bereich eine ruhige Zeile, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und
-/// stehen darum als eigener Block unter den gezählten Bereichen.
+/// Start: die große Zahl, darunter für jedes Bild dahinter ein Strich. Es folgt der nächste Schritt als große Bildfläche und je Bereich eine
+/// Zeile mit eigenem Vorschaubild, der größte Posten oben. Große Videos zählen nicht zur großen Zahl und stehen darum als eigener Block
+/// unter den gezählten Bereichen.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var path: [StartRoute]
     @State private var showsInfo = false
-    /// Im Band gewählter Bereich; ohne Wahl gilt der Vorschlag aus `primary`.
-    @State private var picked: AreaKind?
+    /// Seite der quadratischen Vorschaubilder in den Zeilen
+    @ScaledMetric(relativeTo: .body) private var thumbSide: CGFloat = 36
     let onPass: () -> Void
 
     var body: some View {
@@ -78,10 +78,8 @@ struct StartView: View {
         return result
     }
 
-    /// Beschriftung und Ziel des einen Hauptknopfs: was im Band gewählt ist, sonst was im Fragebogen gewählt wurde, sonst der größte Bereich.
-    static func primary(_ report: LibraryReport, goal: String? = nil, picked: AreaKind? = nil) -> (title: String, area: AreaKind)? {
-        // Ist der gewählte Bereich inzwischen leer, gilt wieder der Vorschlag.
-        if let picked, report.bytes(picked) > 0 { return (T("start.review.\(picked.rawValue)"), picked) }
+    /// Beschriftung und Ziel des einen Hauptknopfs: was im Fragebogen gewählt wurde, sonst der größte Bereich.
+    static func primary(_ report: LibraryReport, goal: String? = nil) -> (title: String, area: AreaKind)? {
         let wanted: AreaKind? = {
             switch goal {
             case "screenshots": return report.bytes(.expired) > 0 ? .expired : .oldScreenshots
@@ -106,7 +104,7 @@ struct StartView: View {
     // MARK: Seite
 
     private func page(_ report: LibraryReport) -> some View {
-        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"], picked: picked)
+        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"])
         let foot = Button {
             if let primary { open(primary.area) } else { onPass() }
         } label: {
@@ -149,7 +147,7 @@ struct StartView: View {
         if store.isScanning { ProgressView().controlSize(.small).accessibilityLabel(T("scan.running")) }
     }
 
-    /// Große Zahl = Summe der Abschnitte im Band, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
+    /// Große Zahl = Summe der gezählten Bereiche, ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
     @ViewBuilder private func filled(_ report: LibraryReport, next: AreaKind) -> some View {
         let onlyVideos = report.proposed.bytes == 0 && report.count(.videos) > 0
         let main = onlyVideos ? report.sum(.videos) : report.proposed
@@ -157,23 +155,20 @@ struct StartView: View {
         let shown: AreaKind? = report.bytes(next) > 0 ? next : (onlyVideos ? .videos : nil)
         let parts = Self.bandParts(report)
         let photos: Int = parts.reduce(0) { $0 + $1.count }
-        let canGo: String = T("start.canGo") + ", " + count(photos)
-        let selected: Int? = parts.firstIndex { $0.area == shown }
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
             .padding(.top, 6)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
+        infoButton(onlyVideos ? T("start.onlyVideos") : TCount("start.canGo", photos))
         if !parts.isEmpty {
-            GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
+            CountBar(parts: Self.bar(parts))
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
+                .padding(.bottom, 12)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(132, least: 108))
-                        // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
-                        .id(shown)
-                    row(shown, report, isNext: true)
+                    NextPicture(parts: NextPicture.parts(shown, report), height: typeSize.isAccessibilitySize ? 150 : LStyle.fitted(148, least: 108))
+                    row(shown, report, parts, isNext: true)
                 }
                 .contentShape(Rectangle())
             }
@@ -181,12 +176,12 @@ struct StartView: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(AreaText.detail(shown, report))
             .accessibilityIdentifier("start.area.\(shown.rawValue)")
-            // Ohne Band (nur Videos) braucht das Bild eigene Luft.
+            // Ohne Strichleiste (nur Videos) braucht das Bild eigene Luft.
             .padding(.top, parts.isEmpty ? 18 : 0)
         }
         ForEach(Self.others(report, next: shown), id: \.self) { area in
             ThinRule()
-            Button { open(area) } label: { row(area, report) }
+            Button { open(area) } label: { row(area, report, parts) }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(AreaText.detail(area, report))
@@ -202,8 +197,8 @@ struct StartView: View {
     /// Eigener Block für das, was nicht in der großen Zahl steckt.
     private func videoBlock(_ report: LibraryReport) -> some View {
         Button { open(.videos) } label: {
-            row(.videos, report)
-                .padding(.horizontal, 14)
+            row(.videos, report, [])
+                .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: LStyle.fieldRadius, style: .continuous).fill(LStyle.card))
         }
@@ -219,63 +214,71 @@ struct StartView: View {
         rows(report).filter { $0 != next && report.bytes($0) > 0 }
     }
 
-    /// Ton aus dem Balken, Name und Betrag. Videos wählt man selbst, sie haben ein Abspielzeichen statt des Tons.
-    private func row(_ area: AreaKind, _ report: LibraryReport, isNext: Bool = false) -> some View {
-        let rank = Self.rows(report).firstIndex(of: area)
-        let title = Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
+    /// Vorschaubild, Name mit Anzahl, Betrag. Der nächste Schritt hat sein großes Bild schon darüber.
+    private func row(_ area: AreaKind, _ report: LibraryReport, _ parts: [Part], isNext: Bool = false) -> some View {
+        let large = typeSize.isAccessibilitySize
         let sum = Text(size(area, report)).lFont(.body).foregroundStyle(LStyle.mute)
-        return HStack(spacing: 10) {
-            Group {
-                if let rank { SpaceKey(rank: rank) } else {
-                    Image(systemName: "play.fill").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
-                }
-            }
-            .frame(width: 12)
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) {
-                    title
-                    sum
-                    if area == .videos { videoNote }
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            } else {
+        return HStack(spacing: 12) {
+            if !isNext, let picture = FieldArea.pictures(area, report).first { thumb(picture) }
+            VStack(alignment: .leading, spacing: large ? 2 : 0) {
+                Text(area.title).lFont(isNext ? .strong : .body).foregroundStyle(LStyle.fg)
                 if area == .videos {
-                    // In langen Sprachen steht der Zusatz unter dem Namen.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { title; videoNote }.lineLimit(1).fixedSize()
-                        VStack(alignment: .leading, spacing: 0) { title; videoNote }.lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                } else {
-                    title.lineLimit(1).minimumScaleFactor(0.7)
+                    videoNote
+                } else if let rank = parts.firstIndex(where: { $0.area == area }) {
+                    countLine(parts[rank].count, rank: rank)
                 }
-                Spacer(minLength: 8)
-                sum.lineLimit(1).fixedSize()
+                if large { sum }
             }
+            .lineLimit(large ? nil : 1)
+            .minimumScaleFactor(large ? 1 : 0.7)
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: large ? 0 : 8)
+            if !large { sum.lineLimit(1).fixedSize() }
             Chevron()
         }
-        .padding(.vertical, typeSize.isAccessibilitySize ? 10 : 0)
+        .padding(.vertical, large ? 10 : 0)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
-    private var videoNote: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
-
-    /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
-    private func count(_ photos: Int) -> String {
-        let text = TCount("series.count", photos)
-        return text.prefix(1).lowercased() + text.dropFirst()
+    /// Immer quadratisch, auch bei größter Schrift.
+    private func thumb(_ item: LibItem) -> some View {
+        let side = min(max(thumbSide, 36), 64)
+        return Tile(item: item, radius: 8)
+            .frame(width: side, height: side)
+            .overlay { if item.isVideo { PlayMark(size: 13) } }
+            .accessibilityHidden(true)
     }
 
-    /// Die Bereiche des Bands: alle mit Betrag, der größte zuerst.
-    static func bandParts(_ report: LibraryReport) -> [GroupBand.Part] {
-        let sums = amounts(report)
-        return rows(report).compactMap { area in
+    /// Ein Strich im Ton der Strichleiste, dahinter die Anzahl.
+    private func countLine(_ count: Int, rank: Int) -> some View {
+        HStack(spacing: 6) {
+            StrokeKey(rank: rank)
+            Text(TCount("series.count", count)).lFont(.small).foregroundStyle(LStyle.mute)
+        }
+    }
+
+    private var videoNote: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
+
+    /// Ein Bereich der Strichleiste.
+    struct Part: Equatable {
+        let area: AreaKind
+        let count: Int
+        let bytes: Int64
+    }
+
+    /// Alle Bereiche mit Betrag, der größte zuerst.
+    static func bandParts(_ report: LibraryReport) -> [Part] {
+        rows(report).compactMap { area in
             let photos = report.photos(area)
             let bytes = ByteSum(photos).bytes
-            guard bytes > 0, let sum = sums[area] else { return nil }
-            return GroupBand.Part(area: area, count: photos.count, bytes: bytes, sum: Fmt.size(sum))
+            return bytes > 0 ? Part(area: area, count: photos.count, bytes: bytes) : nil
         }
+    }
+
+    /// Dieselben Bereiche als Striche.
+    static func bar(_ parts: [Part]) -> [CountBar.Part] {
+        parts.enumerated().map { CountBar.Part(count: $0.element.count, lit: $0.element.count, tone: LStyle.shareTone($0.offset)) }
     }
 
     private func infoButton(_ title: String) -> some View {

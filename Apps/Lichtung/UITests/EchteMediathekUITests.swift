@@ -187,7 +187,10 @@ final class EchteMediathekUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 1, "Die alte Liste zeigt die Serie noch")
         app.buttons["Serien"].firstMatch.tap()
         XCTAssertTrue(app.buttons["series.row"].firstMatch.waitForExistence(timeout: 10))
-        app.buttons["bar.delete"].firstMatch.tap()
+        // „Alle löschen“ steht am Ende der Liste.
+        let all = app.buttons["bar.delete"].firstMatch
+        for _ in 0..<8 where !(all.exists && all.isHittable) { app.swipeUp() }
+        all.tap()
         let changed = app.staticTexts["Nichts gelöscht"]
         XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")
         photo("nichts-geloescht")

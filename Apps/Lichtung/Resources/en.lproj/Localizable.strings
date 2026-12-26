@@ -147,7 +147,7 @@
 "why.estimated" = "no date";
 "why.oneTimeCode" = "One-time code, usually short-lived";
 "why.ticket" = "Event on %@, over";
-"start.saldo.note" = "This could go: the sum of all sections in the bar. Large videos and unread screenshots are not counted. How much space you really gain depends on iCloud and “Recently Deleted”.";
+"start.saldo.note" = "This could go: the sum of all areas in the line bar. Large videos and unread screenshots are not counted. How much space you really gain depends on iCloud and “Recently Deleted”.";
 "start.saldo.a11y" = "Could go: %@";
 "series.ask" = "Which one stays?";
 "series.keepBadge" = "Stays";
@@ -227,7 +227,10 @@
 "kern.du.fine" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
 "kern.du.cancelHelp" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, FotoSaldo Full stays active until the end of the paid period.";
 "kern.du.cancelHelpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
-"start.canGo" = "can go";
+"start.canGo" = "can go, %d photos";
+"start.canGo.one" = "can go, 1 photo";
+"strokes.scale" = "1 line stands for up to %d photos.";
+"series.strokes" = "One line per photo: red can go, black stays.";
 "expired.sureHead" = "Definitely over";
 "expired.checkHead" = "To check";
 "expired.checkWhy" = "Something here may still be valid. Nothing is preselected.";
@@ -319,7 +322,7 @@
 "gone.photos.one" = "1 photo deleted";
 "gone.mixed" = "%d photos and videos deleted";
 "gone.mixed.one" = "1 photo or video deleted";
-"band.note" = "The bar splits the total by storage: each shade also stands in front of its row. Tap a section to see its photos. In the lists, each line is one photo: red can go, black stays, short and grey is still open. With very many photos, one line stands for several.";
+"band.note" = "Below the big number, each photo that can go has its own line, grouped by area as in the list. The line in front of each count has the same shade. In the lists, red can go, black stays, short and grey is still open. With very many photos, one line stands for several.";
 "start.empty.kept" = "Your latest photos stay";
 "dups.copies" = "%d copies";
 "dups.copies.one" = "1 copy";

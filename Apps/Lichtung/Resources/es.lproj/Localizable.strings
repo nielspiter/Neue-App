@@ -147,7 +147,7 @@
 "why.estimated" = "sin fecha";
 "why.oneTimeCode" = "Código de un uso, suele durar poco";
 "why.ticket" = "Evento el %@, pasado";
-"start.saldo.note" = "Esto podría irse: la suma de todos los tramos de la barra. Los vídeos grandes y las capturas sin leer no se cuentan. El espacio que ganas de verdad depende de iCloud y de «Eliminado».";
+"start.saldo.note" = "Esto podría irse: la suma de todos los grupos de la barra de rayas. Los vídeos grandes y las capturas sin leer no se cuentan. El espacio que ganas de verdad depende de iCloud y de «Eliminado».";
 "start.saldo.a11y" = "Podría irse: %@";
 "series.ask" = "¿Cuál se queda?";
 "series.keepBadge" = "Se queda";
@@ -227,7 +227,10 @@
 "kern.du.fine" = "%1$d días gratis. Primer cargo el %2$@: %3$@ al %4$@. Se renueva automáticamente. Puedes cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
 "kern.du.cancelHelp" = "Puedes cancelar en cualquier momento directamente con Apple. El botón abre la página correcta. Otra vía: Ajustes del iPhone, tu nombre, Suscripciones. Tras cancelar, FotoSaldo Completo sigue activo hasta el final del periodo pagado.";
 "kern.du.cancelHelpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
-"start.canGo" = "pueden irse";
+"start.canGo" = "pueden irse, %d fotos";
+"start.canGo.one" = "puede irse, 1 foto";
+"strokes.scale" = "1 raya representa hasta %d fotos.";
+"series.strokes" = "Una raya por foto: rojo puede irse, negro se queda.";
 "expired.sureHead" = "Caducado seguro";
 "expired.checkHead" = "Por revisar";
 "expired.checkWhy" = "Algo de esto puede seguir siendo válido. Nada está preseleccionado.";
@@ -319,7 +322,7 @@
 "gone.photos.one" = "1 foto eliminada";
 "gone.mixed" = "%d fotos y vídeos eliminados";
 "gone.mixed.one" = "1 foto o vídeo eliminado";
-"band.note" = "La barra reparte el total según el espacio: cada tono aparece también delante de su fila. Toca un tramo para ver sus fotos. En las listas, cada raya es una foto: rojo puede irse, negro se queda, corta y gris aún está por decidir. Si hay muchísimas, una raya representa varias.";
+"band.note" = "Bajo el número grande, cada foto que puede irse tiene su raya, por grupos como en la lista. La raya delante de cada cantidad tiene el mismo tono. En las listas, rojo puede irse, negro se queda, corta y gris aún está por decidir. Si hay muchísimas fotos, una raya representa varias.";
 "start.empty.kept" = "Tus fotos más recientes se quedan";
 "dups.copies" = "%d copias";
 "dups.copies.one" = "1 copia";

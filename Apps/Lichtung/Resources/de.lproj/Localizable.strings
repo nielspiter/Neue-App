@@ -147,7 +147,7 @@
 "why.estimated" = "kein Datum";
 "why.oneTimeCode" = "Einmal-Code, meist nur kurz gültig";
 "why.ticket" = "Termin am %@, vorbei";
-"start.saldo.note" = "Das könnte weg: die Summe aller Abschnitte im Balken. Große Videos und ungelesene Screenshots zählen nicht mit. Wie viel Platz wirklich frei wird, hängt von iCloud und „Zuletzt gelöscht“ ab.";
+"start.saldo.note" = "Das könnte weg: die Summe aller Bereiche in der Strichleiste. Große Videos und ungelesene Screenshots zählen nicht mit. Wie viel Platz wirklich frei wird, hängt von iCloud und „Zuletzt gelöscht“ ab.";
 "start.saldo.a11y" = "Könnte weg: %@";
 "series.ask" = "Welches bleibt?";
 "series.keepBadge" = "Bleibt";
@@ -227,7 +227,10 @@
 "kern.du.fine" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
 "kern.du.cancelHelp" = "Kündigen geht jederzeit direkt bei Apple. Der Knopf öffnet die richtige Seite. Anderer Weg: iPhone-Einstellungen, dein Name, Abonnements. Nach dem Kündigen bleibt FotoSaldo Voll bis zum Ende des bezahlten Zeitraums.";
 "kern.du.cancelHelpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
-"start.canGo" = "können weg";
+"start.canGo" = "können weg, %d Bilder";
+"start.canGo.one" = "können weg, 1 Bild";
+"strokes.scale" = "1 Strich steht für bis zu %d Bilder.";
+"series.strokes" = "Ein Strich je Bild: Rot kann weg, Schwarz bleibt.";
 "expired.sureHead" = "Sicher vorbei";
 "expired.checkHead" = "Zum Prüfen";
 "expired.checkWhy" = "Hier kann noch etwas gelten. Nichts ist vorgewählt.";
@@ -319,7 +322,7 @@
 "gone.photos.one" = "1 Bild gelöscht";
 "gone.mixed" = "%d Bilder und Videos gelöscht";
 "gone.mixed.one" = "1 Bild oder Video gelöscht";
-"band.note" = "Der Balken teilt die Summe nach Speicherplatz auf: Jeder Ton steht auch vor der Zeile seines Bereichs. Tippe einen Abschnitt an, um seine Bilder zu sehen. In den Listen ist jeder Strich ein Bild: Rot kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";
+"band.note" = "Unter der großen Zahl steht für jedes Bild, das weg kann, ein Strich, geordnet nach Bereichen wie in der Liste. Denselben Ton hat der Strich vor der Anzahl. In den Listen heißt Rot: kann weg, Schwarz: bleibt, kurz und grau: noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";
 "start.empty.kept" = "Deine neuesten Bilder bleiben";
 "dups.copies" = "%d Kopien";
 "dups.copies.one" = "1 Kopie";

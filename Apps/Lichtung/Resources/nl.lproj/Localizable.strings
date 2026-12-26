@@ -147,7 +147,7 @@
 "why.estimated" = "geen datum";
 "why.oneTimeCode" = "Eenmalige code, meestal kort geldig";
 "why.ticket" = "Op %@, voorbij";
-"start.saldo.note" = "Dit kan weg: de som van alle delen van de balk. Grote video’s en ongelezen screenshots tellen niet mee. Hoeveel ruimte je echt wint, hangt af van iCloud en ‘Recent verwijderd’.";
+"start.saldo.note" = "Dit kan weg: de som van alle groepen in de streepjesbalk. Grote video’s en ongelezen screenshots tellen niet mee. Hoeveel ruimte je echt wint, hangt af van iCloud en ‘Recent verwijderd’.";
 "start.saldo.a11y" = "Kan weg: %@";
 "series.ask" = "Welke blijft?";
 "series.keepBadge" = "Blijft";
@@ -227,7 +227,10 @@
 "kern.du.fine" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
 "kern.du.cancelHelp" = "Opzeggen kan altijd rechtstreeks bij Apple. De knop opent de juiste pagina. Andere route: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft FotoSaldo Volledig actief tot het einde van de betaalde periode.";
 "kern.du.cancelHelpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
-"start.canGo" = "kunnen weg";
+"start.canGo" = "kunnen weg, %d foto’s";
+"start.canGo.one" = "kan weg, 1 foto";
+"strokes.scale" = "1 streepje staat voor maximaal %d foto’s.";
+"series.strokes" = "Eén streepje per foto: rood kan weg, zwart blijft.";
 "expired.sureHead" = "Zeker voorbij";
 "expired.checkHead" = "Om te controleren";
 "expired.checkWhy" = "Hier kan nog iets geldig zijn. Niets is vooraf gekozen.";
@@ -319,7 +322,7 @@
 "gone.photos.one" = "1 foto verwijderd";
 "gone.mixed" = "%d foto’s en video’s verwijderd";
 "gone.mixed.one" = "1 foto of video verwijderd";
-"band.note" = "De balk verdeelt het totaal naar opslagruimte: elke tint staat ook voor zijn regel. Tik op een deel om de foto’s te zien. In de lijsten is elk streepje een foto: rood kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";
+"band.note" = "Onder het grote getal heeft elke foto die weg kan een streepje, per groep zoals in de lijst. Het streepje voor elk aantal heeft dezelfde tint. In de lijsten betekent rood: kan weg, zwart: blijft, kort en grijs: nog open. Bij heel veel foto’s staat één streepje voor meerdere.";
 "start.empty.kept" = "Je nieuwste foto’s blijven";
 "dups.copies" = "%d kopieën";
 "dups.copies.one" = "1 kopie";

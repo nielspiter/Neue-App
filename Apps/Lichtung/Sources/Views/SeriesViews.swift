@@ -20,7 +20,6 @@ struct SeriesTab: View {
 struct SeriesListView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
     let open: (StartRoute) -> Void
 
@@ -28,12 +27,13 @@ struct SeriesListView: View {
         let series = store.report?.series ?? []
         let proposal = store.report?.proposal(.series) ?? []
         let marked = store.trashItems()
-        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series, proposal)), footRolls: false, hasMenu: true) {
+        LPage(title: T("series.title"), foot: series.isEmpty ? nil : AnyView(foot(series)), footRolls: false, hasMenu: true) {
             if store.report == nil {
                 ScanningBlock()
             } else {
                 Text(intro(series.count, proposal.count)).lFont(.body).foregroundStyle(LStyle.mute)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                if !series.isEmpty { Hint(T("series.strokes")).padding(.top, 2) }
                 if !marked.isEmpty { MarkedRow(items: marked) { open(.marked) }.padding(.top, 8) }
                 LazyVStack(alignment: .leading, spacing: 18) {
                     ForEach(series) { s in
@@ -45,7 +45,7 @@ struct SeriesListView: View {
                 }
                 .padding(.top, 14)
                 if !series.isEmpty {
-                    if typeSize.isAccessibilitySize { deleteAll(proposal).padding(.top, 20) }
+                    deleteAll(proposal).padding(.top, 20)
                     AfterNote()
                 }
             }
@@ -57,16 +57,13 @@ struct SeriesListView: View {
         return series == 1 ? T("series.intro.one", photos) : T("series.intro", series, photos)
     }
 
-    /// Bei Bedienhilfen-Schrift bleibt nur „Durchsehen“ fest stehen; „Alle löschen“ folgt am Ende der Liste.
-    private func foot(_ series: [PhotoSeries], _ proposal: [LibItem]) -> some View {
-        VStack(spacing: 2) {
-            Button { if let first = series.first { open(.series(first.id)) } } label: {
-                Text(T("series.review")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(LButtonStyle())
-            .accessibilityIdentifier("series.review")
-            if !typeSize.isAccessibilitySize { deleteAll(proposal) }
+    /// Fest steht nur „Durchsehen“; „Alle löschen“ folgt am Ende der Liste, wenn man alle gesehen hat.
+    private func foot(_ series: [PhotoSeries]) -> some View {
+        Button { if let first = series.first { open(.series(first.id)) } } label: {
+            Text(T("series.review")).frame(maxWidth: .infinity)
         }
+        .buttonStyle(LButtonStyle())
+        .accessibilityIdentifier("series.review")
     }
 
     @ViewBuilder private func deleteAll(_ proposal: [LibItem]) -> some View {
@@ -121,20 +118,16 @@ private struct SeriesRow: View {
 
     private var size: String { Fmt.size(series.deletable().map(\.item)) }
 
-    /// Eins füllt die Fläche, zwei stehen untereinander, bei dreien ist das letzte breit.
+    /// Eins füllt die Fläche, zwei stehen untereinander, bei dreien ist das letzte breit. Sind es mehr als vier, zählt das vierte Feld den Rest.
     private func others(_ away: [LibItem]) -> some View {
-        let shown = Array(away.prefix(4))
+        let shown = Array(away.prefix(away.count > 4 ? 3 : 4))
+        let more = away.count - shown.count
         let rows: [[LibItem]] = shown.count < 3 ? shown.map { [$0] } : [Array(shown.prefix(2)), Array(shown.dropFirst(2))]
         return VStack(spacing: SpaceLayout.gap) {
             ForEach(rows.indices, id: \.self) { r in
                 HStack(spacing: SpaceLayout.gap) {
-                    ForEach(rows[r]) { item in
-                        Tile(item: item)
-                            .overlay {
-                                if away.count > 4, item.id == shown.last?.id { MoreCount(count: away.count - 4) }
-                            }
-                            .verdict(item.isProtected ? .stays : .goes, size: 22)
-                    }
+                    ForEach(rows[r]) { Tile(item: $0).verdict($0.isProtected ? .stays : .goes, size: 22) }
+                    if more > 0, r == rows.count - 1 { MoreCount(count: more) }
                 }
             }
         }

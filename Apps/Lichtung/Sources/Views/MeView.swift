@@ -23,7 +23,7 @@ struct MeView: View {
         NavigationStack(path: $path) {
             LPage(title: T("tab.me"), hasMenu: true) {
                 deleted
-                account.padding(.top, 16)
+                account.padding(.top, 10)
                 settings.padding(.top, 10)
             }
             .navigationDestination(for: MeRoute.self) { _ in AboutPage() }
@@ -54,8 +54,9 @@ struct MeView: View {
         } else {
             let left = store.freeLeft
             LineRow(title: T("me.left", Fmt.month(LichtClock.now)), value: T("count.of", left, FreeAllowance.limit), strongValue: true, minHeight: 36)
-            // Gefüllt ist, was noch frei ist: dieselbe Zahl wie in der Zeile darüber.
-            ShareBar(fraction: Double(left) / Double(FreeAllowance.limit)).padding(.top, 4).padding(.bottom, 14)
+            // Ein Strich je Bild im Monat. Voll ist, was noch frei ist: dieselbe Zahl wie in der Zeile darüber.
+            CountBar(parts: [CountBar.Part(count: FreeAllowance.limit, lit: left, tone: LStyle.danger)], height: 20)
+                .padding(.top, 2).padding(.bottom, 10)
             ThinRule()
             row(T("me.plus"), value: Offer(core).year, strong: true, tint: LStyle.link) { core.isPaywallPresented = true }
         }
