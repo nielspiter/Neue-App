@@ -477,6 +477,7 @@ struct RightsDetailView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .rand().padding(.bottom, 16)
             }
+            .shotBottom()
         }
         .background(Palette.paper)
         .toolbar(.hidden, for: .navigationBar)
@@ -686,7 +687,8 @@ struct RightsDetailView: View {
             MenuRow(text: T("rights.rerouteQuestion"), selection: Binding<Int?>(get: { subject.rerouteEarlierMinutes }, set: { subject.rerouteEarlierMinutes = $0 }),
                     options: Self.departureOptions)
         case .deadline:
-            Row {
+            // Bei größter Schrift steht das Datum darunter, sonst zerreißt es „Richtwert Deutschland“.
+            Row(stacks: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     RowText(text: T("rights.deadline"))
                     Text(T("rights.deadline.guide")).schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
