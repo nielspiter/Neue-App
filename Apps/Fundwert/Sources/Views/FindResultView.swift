@@ -392,7 +392,7 @@ extension Wertblock where Knopf == EmptyView {
     }
 }
 
-/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag als schwarzer Teil der Vorderkante (Gutachten, selbst
+/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag als schwarzer Teil des Bretts (Gutachten, selbst
 /// nachgesehen, verkauft); ohne Betrag bleibt das Brett weiß und der Grund steht an der Stelle der Zahl.
 struct Festwert: View {
     let titel: String

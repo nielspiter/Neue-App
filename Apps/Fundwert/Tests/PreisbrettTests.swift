@@ -81,6 +81,15 @@ final class PreisbrettTests: XCTestCase {
         }
     }
 
+    /// 0 und das Ende der Skala stehen nur dann neben den Preisen, wenn beide Platz haben, sonst in der zweiten Zeile.
+    func testScaleEndsMoveBelowWhenTheyDoNotFit() {
+        XCTAssertTrue(Kantenpreise.passt(start: 60, ende: 280, breite: 360, null: 20, letzte: 50))
+        XCTAssertFalse(Kantenpreise.passt(start: 30, ende: 280, breite: 360, null: 20, letzte: 50), "0 zu nah")
+        XCTAssertFalse(Kantenpreise.passt(start: 60, ende: 300, breite: 360, null: 20, letzte: 50), "Ende zu nah")
+        XCTAssertTrue(Kantenpreise.passt(start: 0, ende: 280, breite: 360, null: 0, letzte: 50), "0 steht schon als Preis da")
+        XCTAssertTrue(Kantenpreise.passt(start: 60, ende: 360, breite: 360, null: 20, letzte: 0), "Ende steht schon als Preis da")
+    }
+
     /// Zusammen gezeigte Stücke liegen auf einer Skala: gleicher Betrag, gleicher Ort.
     func testPiecesShownTogetherShareOneScale() throws {
         let cheap = Stueckwert.von(Find(analysis: try demo(low: 40, high: 110), photo: nil))

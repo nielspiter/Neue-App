@@ -38,7 +38,9 @@ enum Inv {
     static let brettSchatten = Color(UIColor { traits in
         UIColor(Color(hex: 0x0A1B33)).withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.6 : 0.2)
     })
-    /// Blauer Preisteil an der Vorderkante, oben und unten (dazwischen `stamp`).
+    /// Blauer Preisteil: Fläche hinten und vorn, Vorderkante oben und unten (dazwischen `stamp`).
+    static let glasHinten = dynamic(0xA9CDEF, 0x2F5F92)
+    static let glasVorn = dynamic(0x6FACE4, 0x4583C4)
     static let kanteOben = dynamic(0x2F80D0, 0x8CC2F8)
     static let kanteUnten = dynamic(0x0E559E, 0x3F87D2)
     /// Statuspunkte (nur als Punkt, nie als Fläche).
