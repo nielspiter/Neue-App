@@ -210,7 +210,10 @@ struct WaiterCardView: View {
             withAnimation(wenigBewegung ? nil : Animation.easeInOut(duration: 0.35)) { zugedreht.toggle() }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "arrow.counterclockwise").accessibilityHidden(true)
+                // In größter Schrift fest, sonst wird der Knopf höher und breiter als sein Platz neben „Vorlesen“.
+                Image(systemName: "arrow.counterclockwise")
+                    .font(isLarge ? .system(size: 28, weight: .semibold) : nil)
+                    .accessibilityHidden(true)
                 if !isLarge { Text(T("waiter.turn")).lineLimit(1).minimumScaleFactor(0.5) }
             }
         }
