@@ -425,8 +425,10 @@ struct OutlineComparison: Equatable {
         var isSame: Bool { percent == 0 }
         var text: String {
             if isSame { return T("measure.same") }
-            return (percent > 0 ? "+" : "−") + "\(abs(percent))\u{00A0}%"
+            return (percent > 0 ? "+" : "−") + amount
         }
+        /// „3 %“ ohne Vorzeichen: überall, wo „breiter“ oder „schmaler“ daneben steht. Sonst stünde die Richtung doppelt da.
+        var amount: String { isSame ? T("measure.same") : "\(abs(percent))\u{00A0}%" }
     }
 
     static let tolerance = 2.0

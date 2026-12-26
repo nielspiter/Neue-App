@@ -14,7 +14,7 @@
 "save.failed" = "Nie udało się zapisać. Może brakuje miejsca.";
 "camera.review" = "Twoje zdjęcia";
 "camera.hint.front" = "Cała sylwetka w kadrze, ręce lekko odsunięte od ciała.";
-"camera.hint.clothes" = "Najlepiej w obcisłym stroju bez rękawów.";
+"camera.hint.clothes" = "Najlepiej w obcisłym stroju. T-shirt też może być.";
 "camera.hint.side" = "Stań bokiem, ręce luźno. To pomaga w ocenie.";
 "camera.hint.back" = "Tyłem do aparatu. Tylko tak można ocenić plecy i pośladki.";
 "camera.timer" = "Samowyzwalacz";
@@ -429,6 +429,8 @@
 "me.times" = "%d×";
 "example.person" = "Przykładowa osoba, stworzona przez AI.";
 "example.numbers" = "Liczby nie pochodzą z pomiaru tego zdjęcia.";
+"example.numbers.photo" = "Wartość na zdjęciu zmierzono na nim, pozostałe liczby to przykłady.";
+"example.values" = "Przykładowe wartości";
 "example.shoulders.wider" = "Barki są szersze.";
 "example.shoulders.wider.by" = "Barki są szersze o %d\U00A0%%.";
 "kern.error.notConfigured" = "Analiza nie jest teraz możliwa. Twoje zdjęcie nie zostało wysłane. Możesz zapisać je bez AI i mimo to porównywać.";

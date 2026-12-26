@@ -452,7 +452,7 @@ struct PaywallExample {
         var heading: Text {
             let name = Text(BodyRegion.title(for: region)).fontWeight(.semibold).foregroundColor(Ink.text)
             guard let change else { return name }
-            let value = Text(" " + change.text).fontWeight(.semibold).foregroundColor(change.percent > 0 ? Ink.gapText : Ink.text)
+            let value = Text(" " + change.amount).fontWeight(.semibold).foregroundColor(change.percent > 0 ? Ink.gapText : Ink.text)
             return name + value + Text(" " + change.word(.shoulders)).foregroundColor(Ink.sub)
         }
     }

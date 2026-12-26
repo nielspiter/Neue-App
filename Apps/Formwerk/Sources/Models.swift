@@ -115,6 +115,9 @@ enum Trend {
 
 /// Körperfett-Veränderung in Worten statt „−3,0 %“.
 enum BodyFatChange {
+    /// „17–21 % → 16–20 %“: am Ergebnis und im Vergleich dieselbe Angabe.
+    static func spans(before: BodyFatRange, after: BodyFatRange) -> String { before.text + " → " + after.text }
+
     static func text(before: BodyFatRange, after: BodyFatRange) -> String {
         switch step(before: before, after: after) {
         case -2: return T("bfchange.muchLower")

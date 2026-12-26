@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ich: eine einheitliche Liste ohne Figur und Zeitleiste. Schutz der Fotos, Rhythmus, Erinnerung, Hilfe und Premium.
+/// Ich: neben der Überschrift die eigene Körperlinie, darunter eine einheitliche Liste. Schutz der Fotos, Rhythmus, Erinnerung, Hilfe und Premium.
 /// Ziel und Fragebogen sowie Sprache, Export, Datenschutz und Löschen liegen je eine Seite tiefer.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
@@ -51,8 +52,27 @@ struct ProfileScreen: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             PageTitle(T("me.title"))
-            Text(T("me.sub")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            Text(T("me.sub")).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 92)
+        .overlay(alignment: .topTrailing) {
+            if !typeSize.isAccessibilitySize { ownLine }
+        }
+    }
+
+    /// „Deine Linie“: die neueste eigene, Kopf bis Hüfte. Ohne Foto die gestrichelte Vorlage. Kein Vergleich, darum ohne Spalt.
+    private var ownLine: some View {
+        let place = FigurePlace(height: 200, axisX: 42, crownY: 3)
+        return ZStack {
+            if let story = LineStory(Array(checkIns.reversed())) {
+                GapFigure(newest: story.newest, place: place, lineWidth: 2)
+            } else {
+                TemplateFigure(place: place)
+            }
+        }
+        .frame(width: 84, height: 120)
+        .fadesOut(bottom: 30)
     }
 
     // MARK: Zeilen
@@ -182,7 +202,7 @@ struct ProfileScreen: View {
             if !notAllowed { Text(reminderText) }
         }
         .font(.footnote)
-        .foregroundStyle(Ink.sub)
+        .foregroundStyle(Ink.text)
         .fixedSize(horizontal: false, vertical: true)
     }
 

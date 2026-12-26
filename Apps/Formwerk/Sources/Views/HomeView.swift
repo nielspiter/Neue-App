@@ -49,7 +49,7 @@ struct HomeView: View {
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage(story) } else { page(story, size: geo.size) }
+                    if isLarge { largePage(story, height: geo.size.height) } else { page(story, size: geo.size) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 24)
@@ -81,31 +81,28 @@ struct HomeView: View {
     }
 
     /// Größte Schrift: ohne Figur, alles untereinander, Datum gleich unter dem Titel, beide Knöpfe rollen mit.
-    @ViewBuilder
-    private func largePage(_ story: LineStory?) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+    /// Für die Figur ist hier kein Platz; ein angeschnittener Rest sagt nichts. Die Veränderung steht als Text da.
+    private func largePage(_ story: LineStory?, height: CGFloat) -> some View {
+        FoldStack(fold: height - 9, spacing: 20) {
             header
             if let careText { CareNote(text: careText) }
-            buttons
-        }
-        .padding(.horizontal, FormLayout.margin)
-        .padding(.top, 9)
-        // Für die Figur ist hier kein Platz; ein angeschnittener Rest sagt nichts. Die Veränderung steht als Text da.
-        VStack(alignment: .leading, spacing: 20) {
-            belowStage
+            buttons.foldGap(16)
+            exercises
+            training
+            planOver
             if let story { changesInWords(story) }
             disclaimer
         }
         .padding(.horizontal, FormLayout.margin)
-        .padding(.top, 24)
+        .padding(.top, 9)
     }
 
     private var belowStage: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 20 : 8) {
+        VStack(alignment: .leading, spacing: 8) {
             exercises
             training
             planOver
-            if !isLarge { disclaimer.padding(.top, 12) }
+            disclaimer.padding(.top, 12)
         }
     }
 
@@ -163,7 +160,12 @@ struct HomeView: View {
     private func figure(_ story: LineStory?, place: FigurePlace, lineWidth: CGFloat) -> some View {
         if let story {
             GrowingGap(id: latest?.id.uuidString ?? "", storageKey: "formwerk.shown.home") { part in
-                GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: lineWidth, part: part)
+                ZStack {
+                    GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: lineWidth, part: part)
+                    // Im Oberkörper ist Platz: rechts vom Arm, über dem Wert der Taille.
+                    ShoulderLoupe(first: story.first, newest: story.newest, sides: story.sides, place: place,
+                                  center: place.point(CGPoint(x: -0.045, y: 0.232)), diameter: min(place.height * 0.075, 116), part: part)
+                }
             }
         } else {
             TemplateFigure(place: place)
@@ -180,6 +182,7 @@ struct HomeView: View {
             if let wider {
                 changeLabel(wider, .shoulders)
                 if let since = sinceText(story) { sinceLabel(since) }
+                ExampleValuesNote()
             }
         }
         .frame(width: max(shoulder.x - FormLayout.margin - 10, 80), alignment: .leading)
@@ -207,7 +210,7 @@ struct HomeView: View {
     private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(partTitle(part)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
-            Text(change.text).font(.system(size: 44, weight: .semibold)).monospacedDigit().tracking(-1)
+            Text(change.amount).font(.system(size: 44, weight: .semibold)).monospacedDigit().tracking(-1)
                 .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             Text(change.word(part)).font(.subheadline).foregroundStyle(Ink.text)
         }
@@ -215,7 +218,7 @@ struct HomeView: View {
         .minimumScaleFactor(0.5)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([partTitle(part), change.text, change.word(part)].joined(separator: " "))
+        .accessibilityLabel(partTitle(part) + " " + change.phrase(part))
     }
 
     private func partTitle(_ part: LineGap.Part) -> String {
@@ -232,12 +235,13 @@ struct HomeView: View {
                 if let shoulders { changeSentence(shoulders, .shoulders) }
                 if let waist { changeSentence(waist, .waist) }
                 if let since = sinceText(story) { sinceLabel(since) }
+                ExampleValuesNote()
             }
         }
     }
 
     private func changeSentence(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
-        Text([partTitle(part), change.text, change.word(part)].joined(separator: " "))
+        Text(partTitle(part) + " " + change.phrase(part))
             .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
     }
 

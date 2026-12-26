@@ -41,8 +41,24 @@ private enum ExampleFile {
 struct ExampleNote: View {
     /// Stehen Zahlen auf derselben Seite, sagt der Satz, dass sie nicht aus diesen Fotos stammen.
     var hasNumbers = true
+    /// Der Wert direkt auf dem Foto stammt aus dessen eigener Linie; nur die übrigen Zahlen sind Beispiele.
+    var isMeasured = false
+
+    private var text: String {
+        guard hasNumbers else { return T("example.person") }
+        return T("example.person") + " " + (isMeasured ? T("example.numbers.photo") : T("example.numbers"))
+    }
 
     var body: some View {
-        Text(hasNumbers ? T("example.person") + " " + T("example.numbers") : T("example.person")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Steht bei den Werten der Beispiel-Check-ins, solange sie im Verlauf liegen. Bei eigenen Fotos nie.
+struct ExampleValuesNote: View {
+    var body: some View {
+        if ScreenshotSupport.showsExamples {
+            Text(T("example.values")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

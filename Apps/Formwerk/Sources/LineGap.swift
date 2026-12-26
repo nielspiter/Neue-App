@@ -135,6 +135,11 @@ extension OutlineComparison.Change {
 }
 
 extension OutlineComparison.Change {
+    /// „3 % schmaler“ oder „gleich“.
+    func phrase(_ part: LineGap.Part) -> String { isSame ? amount : amount + " " + word(part) }
+}
+
+extension OutlineComparison.Change {
     /// „Die Schultern sind breiter.“ für Beispiele: ohne „deine“, denn gemessen wurde nicht der Nutzer. `numbered` nennt die Zahl im Satz.
     func exampleSentence(numbered: Bool = false) -> String {
         if !isSame, percent > 0 { return numbered ? T("example.shoulders.wider.by", percent) : T("example.shoulders.wider") }

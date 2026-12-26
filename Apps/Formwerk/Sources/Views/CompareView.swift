@@ -43,7 +43,7 @@ struct CompareView: View {
 
     var body: some View {
         GeometryReader { geo in
-            FormPage(title: nil) {
+            FormPage(title: nil, fold: geo.size.height) {
                 if let ends {
                     comparison(ends.before, ends.after, height: geo.size.height)
                 } else {
@@ -90,27 +90,26 @@ struct CompareView: View {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
+        .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
         VStack(alignment: .leading, spacing: 8) {
             if hasTimeline {
                 LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers,
                              // Figur, Zeitleiste und Satz passen zusammen auf eine Bildschirmhöhe.
-                             figureHeight: min(max(height - 200, 300), 560)) { index in
+                             figureHeight: min(max(height - (ScreenshotSupport.showsExamples ? 226 : 200), 300), 560)) { index in
                     dateMenu(isBefore: index == 0, before, after)
                 }
                 .id("\(before.id)\(after.id)")
             } else {
                 viewer(before, after, height: height)
-                if mode != .line, ScreenshotSupport.showsExamples { ExampleNote() }
+                if mode != .line, ScreenshotSupport.showsExamples { ExampleNote(isMeasured: !hideNumbers) }
             }
+            if mode == .line { ExampleValuesNote() }
             // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
             if !hasTimeline || isLarge { pickers(before, after) }
             if mode == .line { notes(measured) }
         }
         if isLarge { shareButton }
         changes(before, after, measured)
-            // Unter dem Schieber beginnt die Überschrift erst unterhalb des festen Knopfs, nicht halb darüber.
-            .padding(.top, mode == .slider && !isLarge ? 16 : 0)
-            .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
     }
 
     @ViewBuilder
@@ -208,15 +207,15 @@ struct CompareView: View {
                 slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
             } else {
                 // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
-                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 194 : 150), 300), 600))
+                slider(before, after).frame(height: min(max(height - (ScreenshotSupport.showsExamples ? 212 : 150), 300), 600))
             }
         case .pair:
             HStack(spacing: 6) {
                 photo(before)
-                photo(after).overlay { photoLine(before, after) }
+                photo(after).overlay { photoLine(before, after) }.overlay { photoValues(before, after) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)")
+            .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)" + spokenValues(before, after))
         }
     }
 
@@ -226,12 +225,30 @@ struct CompareView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    private func photoStory(_ before: CheckIn, _ after: CheckIn) -> LineStory? {
+        guard bothUsable(before, after), let newest = after.photoLine else { return nil }
+        return LineStory(newest: newest.onPhoto, first: (date: before.date, outline: before.photoLine?.onPhoto))
+    }
+
     /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
     private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if bothUsable(before, after), let newest = after.photoLine {
-            AlignedLine(story: LineStory(newest: newest.onPhoto, first: (date: before.date, outline: before.photoLine?.onPhoto)))
-        }
+        if let story = photoStory(before, after) { AlignedLine(story: story) }
+    }
+
+    /// Die Werte dazu, aus genau dieser Linie.
+    @ViewBuilder
+    private func photoValues(_ before: CheckIn, _ after: CheckIn) -> some View {
+        if !hideNumbers, let story = photoStory(before, after) { AlignedValues(story: story) }
+    }
+
+    /// Dieselben Werte zum Vorlesen, mit Komma davor; leer, wenn nichts gemessen wurde.
+    private func spokenValues(_ before: CheckIn, _ after: CheckIn) -> String {
+        guard !hideNumbers, let comparison = photoStory(before, after)?.comparison else { return "" }
+        var text = ""
+        if let shoulders = comparison.shoulders, !shoulders.isSame { text += ", " + T("measure.shoulders") + " " + shoulders.phrase(.shoulders) }
+        if let waist = comparison.waist, !waist.isSame { text += ", " + T("measure.waist") + " " + waist.phrase(.waist) }
+        return text
     }
 
     private func bothUsable(_ before: CheckIn, _ after: CheckIn) -> Bool {
@@ -262,7 +279,9 @@ struct CompareView: View {
                     .overlay {
                         Image(systemName: "arrow.left.and.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x0E1116))
                     }
-                    .offset(x: width * split - 18)
+                    // Unterhalb des Rumpfs, damit der Griff keinen Wert verdeckt.
+                    .offset(x: width * split - 18, y: geo.size.height * 0.3)
+                photoValues(before, after)
             }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
@@ -272,7 +291,7 @@ struct CompareView: View {
             })
         }
         .accessibilityElement()
-        .accessibilityLabel(T("compare.slider"))
+        .accessibilityLabel(T("compare.slider") + spokenValues(before, after))
         .accessibilityValue("\(Int(split * 100)) %")
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -300,12 +319,14 @@ struct CompareView: View {
 
     // MARK: Was sich verändert hat
 
+    /// Einzelne Blöcke statt eines großen: So schiebt `FoldStack` nur die Zeile weiter, die der feste Knopf anschneiden würde.
+    @ViewBuilder
     private func changes(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
         let deltas: [RegionDelta] = {
             guard let a = before.analysis, let b = after.analysis else { return [] }
             return CheckInMath.regionDeltas(from: a, to: b)
         }()
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             FormHeading(T("compare.changed"))
             if !deltas.isEmpty, !measured.isComparable {
                 // Ungleiche Aufnahmen täuschen Entwicklung vor. Dann lieber nichts behaupten.
@@ -315,7 +336,10 @@ struct CompareView: View {
             } else {
                 Text(T("compare.noAnalysis")).font(.body).foregroundStyle(Ink.sub)
             }
-            ForEach(facts(before, after, measured), id: \.title) { fact in
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        ForEach(facts(before, after, measured), id: \.title) { fact in
+            VStack(alignment: .leading, spacing: 10) {
                 Hairline()
                 ViewThatFits(in: .horizontal) {
                     HStack {
@@ -331,10 +355,13 @@ struct CompareView: View {
                 .font(.subheadline)
                 .foregroundStyle(Ink.text)
             }
-            Text(hideNumbers || !measured.isComparable ? T("compare.hint") : T("measure.note") + " " + T("compare.hint"))
-                .font(.footnote).foregroundStyle(Ink.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .foldGap(10)
         }
-        .fixedSize(horizontal: false, vertical: true)
+        Text(hideNumbers || !measured.isComparable ? T("compare.hint") : T("measure.note") + " " + T("compare.hint"))
+            .font(.footnote).foregroundStyle(Ink.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .foldGap(10)
     }
 
     private struct Fact {
@@ -347,7 +374,7 @@ struct CompareView: View {
         guard !hideNumbers else { return [] }
         var result: [Fact] = []
         if measured.isComparable, before.bfHigh > 0, after.bfHigh > 0 {
-            result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.text(before: before.bodyFat, after: after.bodyFat)))
+            result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.spans(before: before.bodyFat, after: after.bodyFat)))
         }
         if before.weightKg > 0, after.weightKg > 0 {
             result.append(Fact(title: T("measure.weight"), value: signed(after.weightKg - before.weightKg) + " kg"))
@@ -482,6 +509,7 @@ struct LineTimeline<DateLabel: View>: View {
             ZStack(alignment: .topLeading) {
                 GapFigure(first: entries[0].points, newest: line, sides: sides, showsFirst: true, place: place, lineWidth: 2.2)
                     .fadesOut(bottom: 60)
+                if position > 0.02 { loupe(line, sides: sides, place: place) }
                 if isAtEnd, showsNumbers, comparison.isComparable, let newest = entries.last?.points {
                     if let change = comparison.shoulders { measure(newest, .shoulders, at: 0.215, change, T("measure.shoulders"), place) }
                     if let change = comparison.waist { measure(newest, .waist, at: 0.375, change, T("measure.waist"), place) }
@@ -491,6 +519,14 @@ struct LineTimeline<DateLabel: View>: View {
         .frame(height: figureHeight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("contour.a11y", entries.count))
+    }
+
+    /// Oben links neben dem Kopf ist immer frei: Dort steht die Schulter vergrößert.
+    private func loupe(_ line: [CGPoint], sides: LineGap.Sides, place: FigurePlace) -> some View {
+        let free: CGFloat = place.axisX - place.height * 0.06
+        let diameter: CGFloat = min(place.height * 0.12, free, 108)
+        let center = CGPoint(x: diameter / 2 + 1, y: place.crownY + diameter / 2)
+        return ShoulderLoupe(first: entries[0].points, newest: line, sides: sides, place: place, center: center, diameter: diameter)
     }
 
     /// Gestrichelte Maßlinie quer durch den Körper, der Wert in der Mitte.
@@ -514,7 +550,7 @@ struct LineTimeline<DateLabel: View>: View {
             .accessibilityHidden(true)
             VStack(spacing: 0) {
                 Text(title).font(.subheadline).foregroundStyle(Ink.sub)
-                Text(change.text).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
+                Text(change.amount).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
                 if !change.isSame { Text(change.word(part)).font(.footnote).foregroundStyle(Ink.sub) }
             }
             .lineLimit(1)

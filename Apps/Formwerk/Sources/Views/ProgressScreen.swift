@@ -51,17 +51,19 @@ struct ProgressScreen: View {
     var body: some View {
         let lines = HistoryLines(checkIns)
         return NavigationStack {
-            FormPage(title: headline(lines)) {
-                if checkIns.isEmpty, measures.isEmpty {
-                    empty
-                } else {
-                    history(lines)
-                    if !checkIns.isEmpty { list }
+            GeometryReader { geo in
+                FormPage(title: headline(lines), fold: geo.size.height) {
+                    if checkIns.isEmpty, measures.isEmpty {
+                        empty
+                    } else {
+                        history(lines)
+                        if !checkIns.isEmpty { list }
+                    }
+                    if isLarge { measureButton }
+                    photosBlock
+                    if let plan { planBlock(plan) }
+                    badgeBlock(lines)
                 }
-                if isLarge { measureButton }
-                photosBlock
-                if let plan { planBlock(plan) }
-                badgeBlock(lines)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !isLarge {
@@ -94,16 +96,15 @@ struct ProgressScreen: View {
 
     // MARK: Leer
 
+    @ViewBuilder
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            GeometryReader { geo in
-                TemplateFigure(place: FigurePlace(height: 620, axisX: geo.size.width / 2, crownY: -40))
-            }
-            .frame(height: 230)
-            .fadesOut(top: 20, bottom: 60)
-            Text(T("progress.empty")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-            Button(T("home.photo.take"), action: onCheckIn).buttonStyle(.formMain)
+        GeometryReader { geo in
+            TemplateFigure(place: FigurePlace(height: 620, axisX: geo.size.width / 2, crownY: -40))
         }
+        .frame(height: 230)
+        .fadesOut(top: 20, bottom: 60)
+        Text(T("progress.empty")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(16)
+        Button(T("home.photo.take"), action: onCheckIn).buttonStyle(.formMain).foldGap(16)
     }
 
     // MARK: Zeitachse
@@ -149,25 +150,24 @@ struct ProgressScreen: View {
     @ViewBuilder
     private func history(_ lines: HistoryLines) -> some View {
         let shown = entries(lines)
-        VStack(alignment: .leading, spacing: 16) {
-            if shown.isEmpty {
-                Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-            } else {
-                VStack(spacing: 0) {
-                    if let part = current.part, let index = shownIndex(shown) {
-                        HistoryFigure(lines: lines.lines, selected: index, part: part)
-                    }
-                    HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil,
-                                 isAxisOnly: current.part != nil, selected: current.part == nil ? nil : shownIndex(shown)) { picked = $0 }
+        if shown.isEmpty {
+            Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+        } else {
+            VStack(spacing: 0) {
+                if let part = current.part, let index = shownIndex(shown) {
+                    HistoryFigure(lines: lines.lines, selected: index, part: part)
                 }
-                .padding(.horizontal, -FormLayout.margin)
-                .id("\(current.rawValue)\(region.rawValue)")
+                HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil,
+                             isAxisOnly: current.part != nil, selected: current.part == nil ? nil : shownIndex(shown)) { picked = $0 }
             }
-            controls
-            if let caption, !shown.isEmpty {
-                Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-            }
+            .padding(.horizontal, -FormLayout.margin)
+            .id("\(current.rawValue)\(region.rawValue)")
         }
+        controls.foldGap(16)
+        if let caption, !shown.isEmpty {
+            Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true).foldGap(12)
+        }
+        if ScreenshotSupport.showsExamples { ExampleValuesNote().foldGap(12) }
     }
 
     /// Foto, dessen Linie groß steht: das angetippte, sonst das neueste mit brauchbarer Linie.
@@ -261,12 +261,13 @@ struct ProgressScreen: View {
     // MARK: Alle Fotos
 
     private var list: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(checkIns.reversed()) { checkIn in
+        ForEach(checkIns.reversed()) { checkIn in
+            VStack(alignment: .leading, spacing: 0) {
                 NavigationLink(value: checkIn.id) { CheckInRow(checkIn: checkIn, hideNumbers: hidesNumbers, now: now) }
                     .buttonStyle(.plain)
                 Hairline()
             }
+            .foldGap(checkIn.id == checkIns.last?.id ? 20 : 0)
         }
     }
 

@@ -14,7 +14,7 @@
 "save.failed" = "Não foi possível guardar. Talvez não haja espaço.";
 "camera.review" = "As suas fotos";
 "camera.hint.front" = "Corpo inteiro na imagem, braços ligeiramente afastados.";
-"camera.hint.clothes" = "De preferência com roupa justa e sem mangas.";
+"camera.hint.clothes" = "De preferência com roupa justa. Uma T-shirt também serve.";
 "camera.hint.side" = "Vire-se de lado, braços soltos. Ajuda na estimativa.";
 "camera.hint.back" = "De costas para a câmara. Só assim se avaliam costas e glúteos.";
 "camera.timer" = "Temporizador";
@@ -429,6 +429,8 @@
 "me.times" = "%d×";
 "example.person" = "Pessoa de exemplo, criada com IA.";
 "example.numbers" = "Os números não foram medidos nesta foto.";
+"example.numbers.photo" = "O valor na imagem foi medido nela; todos os outros números são exemplos.";
+"example.values" = "Valores de exemplo";
 "example.shoulders.wider" = "Os ombros estão mais largos.";
 "example.shoulders.wider.by" = "Os ombros estão %d\U00A0%% mais largos.";
 "kern.error.notConfigured" = "De momento não é possível fazer a análise. A sua foto não foi enviada. Pode guardá-la sem IA e comparar na mesma.";

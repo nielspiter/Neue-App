@@ -14,7 +14,7 @@
 "save.failed" = "Salvataggio non riuscito. Forse lo spazio è esaurito.";
 "camera.review" = "Le tue foto";
 "camera.hint.front" = "Tutto il corpo nell’inquadratura, braccia un po’ staccate.";
-"camera.hint.clothes" = "Meglio indumenti aderenti e senza maniche.";
+"camera.hint.clothes" = "Meglio indumenti aderenti. Va bene anche una maglietta.";
 "camera.hint.side" = "Mettiti di lato, braccia rilassate. Aiuta la stima.";
 "camera.hint.back" = "Schiena verso la fotocamera. Solo così si valutano schiena e glutei.";
 "camera.timer" = "Autoscatto";
@@ -429,6 +429,8 @@
 "me.times" = "%d×";
 "example.person" = "Persona di esempio, creata con l’IA.";
 "example.numbers" = "I numeri non sono misurati su questa foto.";
+"example.numbers.photo" = "Il valore nell’immagine è misurato lì, tutti gli altri numeri sono esempi.";
+"example.values" = "Valori di esempio";
 "example.shoulders.wider" = "Le spalle sono più larghe.";
 "example.shoulders.wider.by" = "Le spalle sono più larghe del %d\U00A0%%.";
 "kern.error.notConfigured" = "Al momento l’analisi non è possibile. La tua foto non è stata inviata. Puoi salvarla senza IA e confrontarla comunque.";

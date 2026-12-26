@@ -100,6 +100,9 @@ final class OutlineTests: XCTestCase {
         XCTAssertEqual(comparison.waist?.percent ?? 0, -6, accuracy: 1)
         XCTAssertEqual(comparison.shoulders?.text.hasPrefix("+"), true)
         XCTAssertEqual(comparison.waist?.text.hasPrefix("−"), true)
+        // Neben „schmaler“ steht die Zahl ohne Vorzeichen.
+        XCTAssertEqual(comparison.waist?.phrase(.waist).contains("−"), false)
+        XCTAssertEqual(comparison.waist?.phrase(.waist).hasSuffix(T("change.waist.narrower")), true)
     }
 
     // MARK: Keine Maße bei ungleicher Ausrichtung

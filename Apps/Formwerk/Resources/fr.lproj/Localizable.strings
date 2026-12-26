@@ -14,7 +14,7 @@
 "save.failed" = "L’enregistrement a échoué. Le stockage est peut-être plein.";
 "camera.review" = "Vos photos";
 "camera.hint.front" = "Corps entier dans le cadre, bras légèrement écartés.";
-"camera.hint.clothes" = "De préférence près du corps et sans manches.";
+"camera.hint.clothes" = "De préférence près du corps. Un T-shirt convient aussi.";
 "camera.hint.side" = "Tournez-vous de profil, bras détendus. Cela aide l’estimation.";
 "camera.hint.back" = "Dos à la caméra. C’est le seul moyen d’évaluer le dos et les fessiers.";
 "camera.timer" = "Retardateur";
@@ -429,6 +429,8 @@
 "me.times" = "%d×";
 "example.person" = "Personne d’exemple, créée par IA.";
 "example.numbers" = "Les chiffres ne sont pas mesurés sur cette photo.";
+"example.numbers.photo" = "La valeur sur l’image y est mesurée, tous les autres chiffres sont des exemples.";
+"example.values" = "Valeurs d’exemple";
 "example.shoulders.wider" = "Les épaules sont plus larges.";
 "example.shoulders.wider.by" = "Les épaules sont %d\U00A0%% plus larges.";
 "kern.error.notConfigured" = "Aucune analyse n’est possible pour le moment. Votre photo n’a pas été envoyée. Vous pouvez l’enregistrer sans IA et la comparer quand même.";

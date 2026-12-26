@@ -149,29 +149,49 @@ struct CheckInResultView: View {
 
     private func page(height: CGFloat) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                hero(story, height: heroHeight(height))
-                VStack(alignment: .leading, spacing: 0) {
-                    // Der Hinweis auf Hilfe steht vor allen Werten.
-                    if needsCare { CareNote(text: T("care.result")).padding(.vertical, 12) }
-                    facts(story)
-                    if showsDetails { details }
-                    if typeSize.isAccessibilitySize, !showsPhoto, let story { wholeFigure(story) }
-                    footnotes.padding(.top, 14)
-                }
-                .padding(.horizontal, FormLayout.margin)
-                .background {
-                    GeometryReader { inner in
-                        Color.clear
-                            .onAppear { keepRest(inner.size.height) }
-                            .onChange(of: inner.size.height) { _, new in keepRest(new) }
-                    }
-                }
-            }
-            .padding(.bottom, 24)
+            if typeSize.isAccessibilitySize { largePage(height: height) } else { normalPage(height: height) }
         }
         .scrollDismissesKeyboard(.interactively)
         .coversStatusBar()
+    }
+
+    /// Größte Schrift: Statt eines angeschnittenen Rests steht die ganze Figur unter den Werten.
+    private func largePage(height: CGFloat) -> some View {
+        FoldStack(fold: height - 9, spacing: 0) {
+            headline(story)
+            photoTile.foldGap(16)
+            if showsPhoto { photos.padding(.horizontal, -FormLayout.margin).foldGap(16) }
+            if needsCare { CareNote(text: T("care.result")).foldGap(12) }
+            facts(story)
+            if showsDetails { details }
+            if !showsPhoto, let story { wholeFigure(story) }
+            footnotes.foldGap(14)
+        }
+        .padding(.horizontal, FormLayout.margin)
+        .padding(.top, 9)
+        .padding(.bottom, 24)
+    }
+
+    private func normalPage(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            hero(story, height: heroHeight(height))
+            VStack(alignment: .leading, spacing: 0) {
+                // Der Hinweis auf Hilfe steht vor allen Werten.
+                if needsCare { CareNote(text: T("care.result")).padding(.vertical, 12) }
+                facts(story)
+                if showsDetails { details }
+                footnotes.padding(.top, 14)
+            }
+            .padding(.horizontal, FormLayout.margin)
+            .background {
+                GeometryReader { inner in
+                    Color.clear
+                        .onAppear { keepRest(inner.size.height) }
+                        .onChange(of: inner.size.height) { _, new in keepRest(new) }
+                }
+            }
+        }
+        .padding(.bottom, 24)
     }
 
     private func keepRest(_ height: CGFloat) {
@@ -198,35 +218,24 @@ struct CheckInResultView: View {
 
     @ViewBuilder
     private func hero(_ story: LineStory?, height: CGFloat) -> some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
-                headline(story)
-                photoTile
-            }
-            .padding(.horizontal, FormLayout.margin)
-            .padding(.top, 9)
-            // Statt eines angeschnittenen Rests steht die ganze Figur unter den Werten.
-            if showsPhoto { photos.padding(.top, 16) }
-        } else {
-            ZStack(alignment: .topLeading) {
-                if showsPhoto {
-                    photos.padding(.top, 9)
-                } else {
-                    shoulder(story).fadesOut(top: 44, bottom: 90)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Spacer(minLength: 0)
-                        headline(story)
-                    }
-                    .frame(maxWidth: 250, alignment: .leading)
-                    .padding(.leading, FormLayout.margin)
-                    .padding(.bottom, 44)
+        ZStack(alignment: .topLeading) {
+            if showsPhoto {
+                photos.padding(.top, 9)
+            } else {
+                shoulder(story).fadesOut(top: 44, bottom: 90)
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer(minLength: 0)
+                    headline(story)
                 }
+                .frame(maxWidth: 250, alignment: .leading)
+                .padding(.leading, FormLayout.margin)
+                .padding(.bottom, 44)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: height)
-            .overlay(alignment: .topTrailing) {
-                photoTile.padding(.trailing, FormLayout.margin).padding(.top, 9)
-            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: height)
+        .overlay(alignment: .topTrailing) {
+            photoTile.padding(.trailing, FormLayout.margin).padding(.top, 9)
         }
     }
 
@@ -260,8 +269,8 @@ struct CheckInResultView: View {
                 ProgressView()
             } else if let story {
                 if !hideNumbers, let change = story.comparison?.shoulders {
-                    BigFigure(change.text, size: change.isSame ? 64 : 92, weight: .light)
-                        .accessibilityLabel(T("measure.shoulders") + " " + change.text)
+                    BigFigure(change.amount, size: change.isSame ? 64 : 92, weight: .light)
+                        .accessibilityLabel(T("measure.shoulders") + " " + change.phrase(.shoulders))
                 }
                 Text(sentence(story))
                     .font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
@@ -397,9 +406,9 @@ struct CheckInResultView: View {
         .accessibilityValue(showsDetails ? T("a11y.open") : T("a11y.closed"))
     }
 
-    /// „−6 % schmaler“.
+    /// „6 % schmaler“.
     private func waistText(_ change: OutlineComparison.Change) -> Text {
-        let value = Text(change.text).fontWeight(.semibold)
+        let value = Text(change.amount).fontWeight(.semibold)
         guard !change.isSame else { return value }
         return value + Text(" " + change.word(.waist)).foregroundColor(Ink.sub)
     }

@@ -204,11 +204,13 @@ struct PageTitle: View {
 struct FormPage<Content: View>: View {
     /// `nil` = die Seite bringt ihre Überschrift selbst mit (Start).
     let title: String?
+    /// Sichtbare Höhe der Seite, von außen gemessen; `nil` = ohne Rücksicht auf den unteren Rand.
+    var fold: CGFloat?
     @ViewBuilder var content: Content
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            FoldStack(fold: fold.map { $0 - 9 - FoldStack.edge } ?? 0, spacing: 20) {
                 if let title {
                     PageTitle(title)
                 }
@@ -225,7 +227,64 @@ struct FormPage<Content: View>: View {
     }
 }
 
+/// Untereinander wie `VStack`, linksbündig. Ein Block, der über den unteren Bildrand liefe, beginnt erst darunter: So steht beim Öffnen
+/// keine angeschnittene oder halb verblasste Zeile über Leiste oder Knopf. Der Rand kommt fest von außen; hier misst sich nichts selbst.
+struct FoldStack: Layout {
+    /// Höhe des Auslaufs über festen Knöpfen (`softEdge`).
+    static let edge: CGFloat = 28
+
+    /// Unterer Rand in den Maßen dieser Fläche; 0 = keiner.
+    var fold: CGFloat = 0
+    var spacing: CGFloat = 20
+
+    struct Gap: LayoutValueKey {
+        static let defaultValue: CGFloat? = nil
+    }
+
+    /// Oberkanten aller Blöcke und die Gesamthöhe. `gaps`: Abstand jedes Blocks zum vorigen.
+    static func tops(heights: [CGFloat], gaps: [CGFloat], fold: CGFloat) -> (tops: [CGFloat], height: CGFloat) {
+        var tops: [CGFloat] = []
+        var bottom: CGFloat = 0
+        for index in heights.indices {
+            let height = heights[index]
+            var top: CGFloat = index == 0 ? 0 : bottom + gaps[index]
+            let isCut = top < fold && top + height > fold
+            // Große Blöcke (Figur, Foto) bleiben stehen: Sie wegzuschieben ließe die Seite leer aussehen.
+            if isCut, index > 0, height < fold * 0.6 { top = fold + edge }
+            tops.append(top)
+            bottom = top + height
+        }
+        return (tops, bottom)
+    }
+
+    private func arranged(_ width: CGFloat?, _ subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+        let proposal = ProposedViewSize(width: width, height: nil)
+        let heights: [CGFloat] = subviews.map { $0.sizeThatFits(proposal).height }
+        let gaps: [CGFloat] = subviews.map { $0[Gap.self] ?? spacing }
+        return Self.tops(heights: heights, gaps: gaps, fold: fold)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let height = arranged(proposal.width, subviews).height
+        if let width = proposal.width, width.isFinite { return CGSize(width: width, height: height) }
+        let widths: [CGFloat] = subviews.map { $0.sizeThatFits(.unspecified).width }
+        return CGSize(width: widths.max() ?? 0, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = arranged(bounds.width, subviews).tops
+        let size = ProposedViewSize(width: bounds.width, height: nil)
+        for index in subviews.indices {
+            let spot = CGPoint(x: bounds.minX, y: bounds.minY + tops[index])
+            subviews[index].place(at: spot, anchor: .topLeading, proposal: size)
+        }
+    }
+}
+
 extension View {
+    /// Eigener Abstand zum Block darüber in einem `FoldStack`.
+    func foldGap(_ gap: CGFloat) -> some View { layoutValue(key: FoldStack.Gap.self, value: gap) }
+
     /// Über festen Knöpfen läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
     /// `isFirm` = feine Linie statt Auslauf, wo sonst eine halb verblasste Textzeile stehen bliebe.
     func softEdge(isFirm: Bool = false) -> some View {

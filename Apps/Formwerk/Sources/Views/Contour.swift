@@ -385,19 +385,178 @@ struct AlignedPhoto: View {
     }
 }
 
+/// Der Spalt auf einem Foto, mit denselben Zeichen wie in der Zeichnung: breiter blau, schmaler dunkel schraffiert auf Weiß.
+/// Beide Kanten sind geglättet, sonst stünden Stofffalten als Zacken da.
+private struct PhotoGap {
+    var blue = Path()
+    var white = Path()
+    var hatch = Path()
+    var oldEdge = Path()
+
+    /// Kleinster Abstand in Punkten, ab dem schraffiert wird.
+    private static let least: CGFloat = 0.9
+
+    init(_ story: LineStory, place: FigurePlace) {
+        for piece in LineGap.pieces(from: story.first, to: story.newest, sides: story.sides.only(.wider)) {
+            let edges = Self.edges(piece, place: place)
+            blue.addPath(SmoothLine.between(edges.old, edges.new))
+        }
+        for piece in LineGap.pieces(from: story.first, to: story.newest, sides: story.sides.only(.narrower)) {
+            let edges = Self.edges(piece, place: place)
+            guard let rows = Hatch.rows(edges.old, edges.new, least: Self.least) else { continue }
+            let old = edges.old.filter { rows.contains($0.y) }
+            let new = edges.new.filter { rows.contains($0.y) }
+            white.addPath(SmoothLine.between(old, new))
+            hatch.addPath(Hatch.path(edges.old, edges.new, least: Self.least, rows: rows))
+            oldEdge.addPath(SmoothLine.open(old))
+        }
+    }
+
+    /// Ein Stück besteht aus der alten Kante abwärts und der neuen wieder aufwärts, beide gleich lang.
+    private static func edges(_ piece: [CGPoint], place: FigurePlace) -> (old: [CGPoint], new: [CGPoint]) {
+        let half = piece.count / 2
+        let old: [CGPoint] = piece.prefix(half).map(place.point)
+        let new: [CGPoint] = piece.suffix(half).reversed().map(place.point)
+        return (old: calm(old), new: calm(new))
+    }
+
+    /// Mittelwert über bis zu sieben Zeilen; die Enden bleiben stehen.
+    private static func calm(_ points: [CGPoint]) -> [CGPoint] {
+        points.indices.map { index in
+            let reach = min(3, index, points.count - 1 - index)
+            var sum: CGFloat = 0
+            for near in (index - reach)...(index + reach) { sum += points[near].x }
+            return CGPoint(x: sum / CGFloat(reach * 2 + 1), y: points[index].y)
+        }
+    }
+}
+
 /// Neue Linie und Spalt genau über einem `AlignedPhoto` des neuesten Fotos.
 struct AlignedLine: View {
     let story: LineStory
 
+    private static let ink = Color(hex: 0x0E1116)
+
     var body: some View {
         GeometryReader { geo in
-            // Auf kleinen Fotos dünner. Wo der Abstand kaum breiter als die Linie ist, stünden von der Schraffur nur Zacken über.
+            let place = AlignedPhoto.place(in: geo.size)
+            let gap = PhotoGap(story, place: place)
+            // Auf kleinen Fotos dünner.
             let width: CGFloat = geo.size.width < 240 ? 1.4 : 2
-            GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: AlignedPhoto.place(in: geo.size),
-                      lineWidth: width, oldWidth: width - 0.2, lineColor: .white, oldColor: Color(hex: 0x8A93A5), gapColor: Color(hex: 0x3D3DF5),
-                      fillsBody: false, leastGap: width / 2 + 0.6)
+            let line = FigureShape(to: story.newest, place: place)
+            ZStack {
+                // Zarter dunkler Saum: Weiß bliebe vor einer hellen Wand sonst unsichtbar.
+                line.stroke(Self.ink.opacity(0.28), style: StrokeStyle(lineWidth: width + 1.2, lineJoin: .round))
+                line.stroke(.white, style: StrokeStyle(lineWidth: width, lineJoin: .round))
+                gap.blue.fill(Color(hex: 0x3D3DF5))
+                gap.white.fill(.white)
+                gap.hatch.stroke(Self.ink, lineWidth: Hatch.width)
+                gap.oldEdge.stroke(Self.ink, lineWidth: 0.9)
+            }
         }
         .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Die gemessenen Werte auf dem Foto, dort, wo sie gemessen wurden: im Rumpf auf Höhe ihrer Stelle. Nur was sich messbar verändert hat.
+struct AlignedValues: View {
+    let story: LineStory
+
+    var body: some View {
+        GeometryReader { geo in
+            let place = AlignedPhoto.place(in: geo.size)
+            let width = trunkWidth(place)
+            if let shoulders = story.comparison?.shoulders, !shoulders.isSame {
+                tag(T("measure.shoulders"), shoulders, .shoulders, width).position(place.point(CGPoint(x: 0, y: 0.215)))
+            }
+            if let waist = story.comparison?.waist, !waist.isSame {
+                tag(T("measure.waist"), waist, .waist, width).position(place.point(CGPoint(x: 0, y: 0.36)))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Schmaler als der Rumpf: Der Wert deckt nie seine eigene Schraffur zu.
+    private func trunkWidth(_ place: FigurePlace) -> CGFloat {
+        let left: CGFloat = LineGap.edge(story.newest, part: .waist, right: false, at: 0.36)?.x ?? -0.09
+        let right: CGFloat = LineGap.edge(story.newest, part: .waist, right: true, at: 0.36)?.x ?? 0.09
+        return min(max((right - left) * place.height - 10, 60), 132)
+    }
+
+    private func tag(_ title: String, _ change: OutlineComparison.Change, _ part: LineGap.Part, _ width: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(title).font(.caption)
+            Text(change.phrase(part)).font(.footnote.weight(.semibold)).monospacedDigit()
+        }
+        .foregroundStyle(Color(hex: 0x0E1116))
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .frame(width: width)
+        .background(.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+/// Runde Lupe auf der linken Schulter: derselbe Spalt, dreimal so groß. Nur für die Schulter, nie für Rumpf oder Taille.
+struct ShoulderLoupe: View {
+    var first: [CGPoint]
+    let newest: [CGPoint]
+    let sides: LineGap.Sides
+    /// Lage der Figur, auf der die Lupe liegt.
+    let place: FigurePlace
+    let center: CGPoint
+    let diameter: CGFloat
+    var part: CGFloat = 1
+
+    private static let zoom: CGFloat = 3
+
+    var body: some View {
+        if sides.shoulders != .same, let edge = LineGap.edge(newest, part: .shoulders, right: false, at: 0.215) {
+            let spot = place.point(edge)
+            let ring: CGFloat = diameter / Self.zoom
+            ZStack {
+                Circle().stroke(Ink.text, lineWidth: 1).frame(width: ring, height: ring).position(spot)
+                link(from: spot, ring: ring / 2).stroke(Ink.text, lineWidth: 1)
+                glass(edge).position(center)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func glass(_ edge: CGPoint) -> some View {
+        let height: CGFloat = place.height * Self.zoom
+        let near = FigurePlace(height: height, axisX: diameter / 2 - edge.x * height, crownY: diameter / 2 - edge.y * height)
+        return GapFigure(first: first, newest: newest, sides: LineGap.Sides(shoulders: sides.shoulders), place: near, lineWidth: 2.6, part: part)
+            .frame(width: diameter, height: diameter)
+            .background(Ink.ground)
+            .clipShape(Circle())
+            .overlay { Circle().strokeBorder(Ink.text, lineWidth: 1.6) }
+            .overlay(alignment: .bottomTrailing) {
+                Text(verbatim: "3×").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.text)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(Ink.ground, in: Capsule())
+            }
+    }
+
+    /// Strich vom kleinen Ring zum Rand der Lupe.
+    private func link(from spot: CGPoint, ring: CGFloat) -> Path {
+        let dx: CGFloat = center.x - spot.x
+        let dy: CGFloat = center.y - spot.y
+        let length: CGFloat = (dx * dx + dy * dy).squareRoot()
+        let radius: CGFloat = diameter / 2
+        guard length > ring + radius else { return Path() }
+        let start: CGFloat = ring / length
+        let end: CGFloat = (length - radius) / length
+        var path = Path()
+        path.move(to: CGPoint(x: spot.x + dx * start, y: spot.y + dy * start))
+        path.addLine(to: CGPoint(x: spot.x + dx * end, y: spot.y + dy * end))
+        return path
     }
 }
 

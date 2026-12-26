@@ -24,6 +24,15 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(BodyFatRange(low: 16, high: 20).text, "16–20 %")
     }
 
+    /// Ein Block, den der untere Rand anschnitte, beginnt darunter; große Blöcke und alles andere bleiben an ihrem Platz.
+    func testBlocksAreNotCutAtTheFold() {
+        let moved = FoldStack.tops(heights: [80, 50, 50], gaps: [0, 10, 0], fold: 160)
+        XCTAssertEqual(moved.tops, [0, 90, 160 + FoldStack.edge])
+        XCTAssertEqual(moved.height, 210 + FoldStack.edge)
+        XCTAssertEqual(FoldStack.tops(heights: [80, 150], gaps: [0, 10], fold: 160).tops, [0, 90])
+        XCTAssertEqual(FoldStack.tops(heights: [80, 50, 50], gaps: [0, 10, 0], fold: 0).tops, [0, 90, 140])
+    }
+
     func testSelfTimer() {
         XCTAssertEqual(SelfTimer.off.ticks, [])
         XCTAssertEqual(SelfTimer.short.ticks, [3, 2, 1])

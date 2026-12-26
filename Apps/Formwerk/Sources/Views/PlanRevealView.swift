@@ -24,48 +24,48 @@ struct PlanRevealView: View {
     }
 
     private func reveal(_ plan: BodyPlan) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                PageTitle(T("plan.title"))
-                Text(T("plan.subtitle", plan.effectiveGoal.title, plan.blockEnd.longDay)).font(.body).foregroundStyle(Ink.sub)
-                // Die Beispiel-Linie steht auf dem ersten Tag des Maßbands: Hier beginnt es.
-                VStack(alignment: .leading, spacing: 0) {
-                    LineShape(points: ExampleBody.curve())
-                        .stroke(Ink.text, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
-                        .frame(width: 92, height: 200)
+        GeometryReader { geo in
+            ScrollView {
+                FoldStack(fold: geo.size.height - 28 - FoldStack.edge, spacing: 20) {
+                    PageTitle(T("plan.title"))
+                    Text(T("plan.subtitle", plan.effectiveGoal.title, plan.blockEnd.longDay)).font(.body).foregroundStyle(Ink.text)
+                    // Die Beispiel-Linie steht auf dem ersten Tag des Maßbands: Hier beginnt es.
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .center, spacing: 12) {
+                            GapFigure(newest: ExampleBody.curve(), place: FigurePlace(height: 192, axisX: 46, crownY: ContourShape.inset), lineWidth: 2.4)
+                                .frame(width: 92, height: 200)
+                            Text(T("pay.drawn")).font(.footnote).foregroundStyle(Ink.sub)
+                        }
                         .padding(.leading, -8)
                         .padding(.bottom, -ContourShape.inset - WeekTape.baseline)
-                        .accessibilityHidden(true)
-                    WeekTape(plan: plan, done: plan.checkInDates.map { _ in false }, now: plan.startDate, gap: 0...0.2, showsDates: true)
+                        WeekTape(plan: plan, done: plan.checkInDates.map { _ in false }, now: plan.startDate, gap: 0...0.2, showsDates: true)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("plan.dates")).font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
+                        Text(rhythm(plan)).font(.subheadline).foregroundStyle(Ink.text)
+                    }
+                    fact(T("plan.training"), T("plan.training.value", plan.trainingDays))
+                    fact(T("plan.focus"), focus(plan))
+                    fact(T("plan.each"), T("plan.each.value"))
+                    if plan.lowBMI || plan.wellbeingCaution {
+                        CareNote(text: plan.lowBMI ? T("care.lowbmi") : T("care.onboarding"))
+                    } else if plan.effectiveGoal == .defined {
+                        Text(T("plan.defined.note")).font(.footnote).foregroundStyle(Ink.sub)
+                    }
+                    // Ein Wert, der aus dem Gewicht kommt: weg, wenn jemand keine Zahlen sehen will.
+                    if !plan.hideBodyFat {
+                        Text(T("plan.protein", Int(plan.proteinLow), Int(plan.proteinHigh))).font(.footnote).foregroundStyle(Ink.sub)
+                    }
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("plan.dates")).font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
-                    Text(rhythm(plan)).font(.subheadline).foregroundStyle(Ink.sub)
-                }
-                Hairline()
-                fact(T("plan.training"), T("plan.training.value", plan.trainingDays))
-                Hairline()
-                fact(T("plan.focus"), focus(plan))
-                Hairline()
-                fact(T("plan.each"), T("plan.each.value"))
-                if plan.lowBMI || plan.wellbeingCaution {
-                    CareNote(text: plan.lowBMI ? T("care.lowbmi") : T("care.onboarding"))
-                } else if plan.effectiveGoal == .defined {
-                    Text(T("plan.defined.note")).font(.footnote).foregroundStyle(Ink.sub)
-                }
-                // Ein Wert, der aus dem Gewicht kommt: weg, wenn jemand keine Zahlen sehen will.
-                if !plan.hideBodyFat {
-                    Text(T("plan.protein", Int(plan.proteinLow), Int(plan.proteinHigh))).font(.footnote).foregroundStyle(Ink.sub)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 640, alignment: .leading)
+                .padding(.horizontal, FormLayout.margin)
+                .padding(.top, 28)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: 640, alignment: .leading)
-            .padding(.horizontal, FormLayout.margin)
-            .padding(.top, 28)
-            .padding(.bottom, 24)
-            .frame(maxWidth: .infinity)
+            .coversStatusBar()
         }
-        .coversStatusBar()
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
     }
 
@@ -84,9 +84,11 @@ struct PlanRevealView: View {
 
     private func fact(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline).foregroundStyle(Ink.sub)
-            Text(value).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+            Hairline().padding(.bottom, 18)
+            Text(title).font(.body.weight(.semibold))
+            Text(value).font(.subheadline)
         }
+        .foregroundStyle(Ink.text)
         .accessibilityElement(children: .combine)
     }
 
