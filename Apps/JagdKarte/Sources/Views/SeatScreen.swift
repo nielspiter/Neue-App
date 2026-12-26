@@ -47,8 +47,6 @@ struct SeatScreen: View {
     private var turn: WindSlot? { isSeat ? day.turn : nil }
     /// Dieselbe Stunde an der Rose. Auf dem Luftbild nur der Wind jetzt, dort nennt das Blatt die Drehung.
     private var ringTurn: WindSlot? { kind == .standard ? turn : nil }
-    /// Blasse Karte hinter Rose und Fahne: Auf kräftigem Wald stünde Grün auf Grün. Nur der laufende Ansitz in sehr großer Schrift bleibt kräftig.
-    private var isCalm: Bool { !(big && isRunningHere) }
     /// Der Sitz, zu dem „Passenden Sitz zeigen“ springt.
     private var better: Facility? {
         guard isSeat, outlook.fit == .borderline || outlook.fit == .bad else { return nil }
@@ -122,7 +120,8 @@ struct SeatScreen: View {
     private func picture(_ frame: SeatFrame, fade: CGFloat) -> some View {
         let map = frame.map(around: seat.coord)
         return ZStack(alignment: .topLeading) {
-            MapImage(fit: map, size: frame.size, kind: kind, isCalm: isCalm)
+            // Immer die blasse Karte, auch in sehr großer Schrift: Auf kräftigem Wald stünden Rose und Fahne Grün auf Grün.
+            MapImage(fit: map, size: frame.size, kind: kind, isCalm: true)
             Canvas { ctx, _ in
                 guard isSeat else { return }
                 if showRings {

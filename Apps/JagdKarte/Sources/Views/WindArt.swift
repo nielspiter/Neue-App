@@ -709,7 +709,7 @@ struct SeatLens: View {
     var plumes: [(bearing: Double, color: Color)] = []
     var plumeMeters = 450.0
     let fit: WindFit
-    /// Läuft weit vor dem Rand weich aus: Apples Fluss- und Ortsnamen stehen sonst halb abgeschnitten im Kreis („dder“). Die Grenze liegt darüber.
+    /// Läuft weit vor dem Rand weich aus: Apples Fluss- und Ortsnamen stehen sonst halb abgeschnitten im Kreis („dder“). Ohne Grenze, die bräche im Verlauf ab.
     var fades = false
 
     var body: some View {
