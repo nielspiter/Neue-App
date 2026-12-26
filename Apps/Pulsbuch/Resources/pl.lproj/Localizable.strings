@@ -290,7 +290,7 @@
 "next.today.morning" = "Następny pomiar dziś rano";
 "next.tomorrow" = "Następny pomiar jutro, %@";
 "next.tomorrow.morning" = "Następny pomiar jutro rano";
-"paywall.includes" = "Porównanie, wykres 90 dni, kilka osób.";
+"paywall.includes" = "Premium: porównywanie okresów, wykres od 90 dni, kilka osób.";
 "report.avg.every" = "Średnia ze wszystkich pomiarów";
 "report.born" = "Data urodzenia";
 "report.days.few" = "%1$d z %2$d dni\nw celu";
@@ -309,7 +309,6 @@
 "week.mean.other" = "Średnia tygodnia z %d pomiarów, mmHg";
 "week.days.morning" = "%1$d z %2$d poranków w celu";
 "week.days.evening" = "%1$d z %2$d wieczorów w celu";
-"paywall.short" = "Premium pokazuje oba okresy obok siebie.";
 "week.days.morning.one" = "%1$d z %2$d poranka w celu";
 "week.days.evening.one" = "%1$d z %2$d wieczoru w celu";
 "guide.images" = "Przykładowe obrazy, utworzone przez AI.";
@@ -318,3 +317,10 @@
 "posture.cuff" = "Mankiet dwa palce nad zgięciem łokcia";
 "posture.feet" = "Stopy płasko";
 "posture.heart" = "Mankiet na wysokości serca, dwa palce nad zgięciem łokcia";
+"today.avg.morning" = "Średnia dziś rano";
+"today.avg.evening" = "Średnia dziś wieczorem";
+"report.span.all" = "cały okres";
+"report.finding.morning" = "Rano średnia była w celu w %1$d z %2$d dni.";
+"report.finding.morning.one" = "Rano średnia była w celu w %1$d z %2$d dnia.";
+"report.finding.evening" = "Wieczorem średnia była w celu w %1$d z %2$d dni.";
+"report.finding.evening.one" = "Wieczorem średnia była w celu w %1$d z %2$d dnia.";

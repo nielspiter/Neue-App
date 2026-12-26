@@ -106,7 +106,7 @@ struct OfferView: View {
                             // Bedingungen und was Premium ist. Unten bleibt nur der Knopf fest.
                             VStack(alignment: .leading, spacing: 12) { title; picture(1.1) }
                             plans; terms
-                            VStack(alignment: .leading, spacing: 16) { short; benefits }
+                            benefits
                             linkRows.id("end")
                         } else {
                             picture(unit); benefits; plans; terms
@@ -191,11 +191,6 @@ struct OfferView: View {
                 .fixedSize(horizontal: false, vertical: true)
             CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit, isCompact: isLarge)
         }
-    }
-
-    private var short: some View {
-        Text(T("paywall.short")).font(Praxis.text(17, max: 28)).foregroundStyle(Praxis.ink)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var benefits: some View {

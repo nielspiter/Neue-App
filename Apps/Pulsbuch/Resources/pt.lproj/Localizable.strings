@@ -290,7 +290,7 @@
 "next.today.morning" = "Próxima medição esta manhã";
 "next.tomorrow" = "Próxima medição amanhã, %@";
 "next.tomorrow.morning" = "Próxima medição amanhã de manhã";
-"paywall.includes" = "Comparação, gráfico de 90 dias, várias pessoas.";
+"paywall.includes" = "Premium: comparar períodos, gráfico a partir de 90 dias, várias pessoas.";
 "report.avg.every" = "Média de todas as medições";
 "report.born" = "Data de nascimento";
 "report.days.few" = "%1$d de %2$d dias\nno objetivo";
@@ -309,7 +309,6 @@
 "week.mean.other" = "Média da semana de %d medições, mmHg";
 "week.days.morning" = "%1$d de %2$d manhãs no objetivo";
 "week.days.evening" = "%1$d de %2$d noites no objetivo";
-"paywall.short" = "O Premium mostra os dois períodos lado a lado.";
 "week.days.morning.one" = "%1$d de %2$d manhã no objetivo";
 "week.days.evening.one" = "%1$d de %2$d noite no objetivo";
 "guide.images" = "Imagens de exemplo, criadas com IA.";
@@ -318,3 +317,10 @@
 "posture.cuff" = "Braçadeira dois dedos acima da dobra do cotovelo";
 "posture.feet" = "Pés no chão";
 "posture.heart" = "Braçadeira à altura do coração, dois dedos acima da dobra do cotovelo";
+"today.avg.morning" = "Média desta manhã";
+"today.avg.evening" = "Média desta noite";
+"report.span.all" = "todo o período";
+"report.finding.morning" = "De manhã, a média ficou no objetivo em %1$d de %2$d dias.";
+"report.finding.morning.one" = "De manhã, a média ficou no objetivo em %1$d de %2$d dia.";
+"report.finding.evening" = "À noite, a média ficou no objetivo em %1$d de %2$d dias.";
+"report.finding.evening.one" = "À noite, a média ficou no objetivo em %1$d de %2$d dia.";

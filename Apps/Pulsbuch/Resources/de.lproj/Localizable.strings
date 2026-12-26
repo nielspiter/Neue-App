@@ -290,7 +290,7 @@
 "next.today.morning" = "Nächste Messung heute Morgen";
 "next.tomorrow" = "Nächste Messung morgen, %@";
 "next.tomorrow.morning" = "Nächste Messung morgen früh";
-"paywall.includes" = "Vergleich, 90-Tage-Diagramm, weitere Personen.";
+"paywall.includes" = "Premium: Zeiträume vergleichen, Diagramm ab 90 Tagen, mehrere Personen.";
 "report.avg.every" = "Mittel aller Messungen";
 "report.born" = "Geburtsdatum";
 "report.days.few" = "%1$d von %2$d Tagen\nim Ziel";
@@ -309,7 +309,6 @@
 "week.mean.other" = "Mittel der Woche aus %d Messungen, mmHg";
 "week.days.morning" = "%1$d von %2$d Morgen im Ziel";
 "week.days.evening" = "%1$d von %2$d Abenden im Ziel";
-"paywall.short" = "Premium zeigt beide Zeiträume nebeneinander.";
 "week.days.morning.one" = "%1$d von %2$d Morgen im Ziel";
 "week.days.evening.one" = "%1$d von %2$d Abend im Ziel";
 "guide.images" = "Beispielbilder, mit KI erzeugt.";
@@ -318,3 +317,10 @@
 "posture.cuff" = "Manschette zwei Finger über der Ellenbeuge";
 "posture.feet" = "Füße flach";
 "posture.heart" = "Manschette auf Herzhöhe, zwei Finger über der Ellenbeuge";
+"today.avg.morning" = "Heute Morgen im Mittel";
+"today.avg.evening" = "Heute Abend im Mittel";
+"report.span.all" = "gesamte Zeit";
+"report.finding.morning" = "Ihr Mittel lag morgens an %1$d von %2$d Tagen im Ziel.";
+"report.finding.morning.one" = "Ihr Mittel lag morgens an %1$d von %2$d Tag im Ziel.";
+"report.finding.evening" = "Ihr Mittel lag abends an %1$d von %2$d Tagen im Ziel.";
+"report.finding.evening.one" = "Ihr Mittel lag abends an %1$d von %2$d Tag im Ziel.";

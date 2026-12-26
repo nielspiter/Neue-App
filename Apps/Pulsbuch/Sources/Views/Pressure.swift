@@ -3,8 +3,8 @@ import UIKit
 import CoreText
 import PhotoCore
 
-// Das Zeichen für EIN Wertepaar: ein Strich vom oberen bis zum unteren Wert, mit seinen zwei Zahlen daneben. Mehrere Tage stehen als Punkte
-// in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine
+// Das Zeichen für EIN Wertepaar: ein Strich vom oberen bis zum unteren Wert, mit seinen zwei Zahlen daneben. Sieben Tage stehen als
+// Striche nebeneinander, mehr als Punkte in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine
 // nur um das obere und nur um das untere Strichende, Himbeere = nicht im Ziel, am Strich genau die Strecke zwischen Wert und Ziellinie,
 // klein und blass = noch offen.
 
@@ -149,8 +149,8 @@ struct GoalZones: Equatable {
 }
 
 /// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er reicht genau vom oberen bis zum unteren Wert und behält die Farbe seiner
-/// Tageszeit. Himbeere ist nur die Strecke zwischen einem Wert und seiner Ziellinie: oben das Stück des Strichs über der Linie, unten eine
-/// zarte Verbindung vom Strichende hinab zur Linie. So weit fehlt es bis zum Ziel.
+/// Tageszeit. Himbeere ist nur die Strecke zwischen einem Wert und seiner Ziellinie: oben das Stück des Strichs über der Linie, unten ein
+/// zartes Stück vom Strichende hinab zur Linie, gerade angesetzt wie oben und erst an der Linie rund. So weit fehlt es bis zum Ziel.
 struct BarSpan: Equatable {
     /// Ein Stück des Strichs, von seinem oberen Ende gemessen.
     struct Piece: Equatable {
@@ -219,19 +219,26 @@ struct BarSpan: Equatable {
     /// Das untere Strichende, wenn es nicht im Ziel ist. Darüber endet die obere Zone.
     var lowerMark: CGFloat? { check.isLowerOver ? top + height - width / 2 : nil }
 
-    /// Umriss der Verbindung: Sie beginnt hinter der Rundung des Strichs und steht gerade auf der Linie.
+    /// Platz der Verbindung: Sie beginnt am geraden Strichende, einen Hauch darunter geschoben, damit keine Naht zu sehen ist, und endet auf der Linie.
     func linkRect(x: CGFloat) -> CGRect? {
         guard let link else { return nil }
-        let hidden = min(width / 2, height)
+        let hidden = min(0.5, height)
         return CGRect(x: x, y: top + link.top - hidden, width: width, height: link.height + hidden)
     }
 
-    /// Die Umrisse der Stücke: außen rund, dazwischen gerade. Ein niedriges Stück ist flacher gerundet und behält so die volle Breite.
+    /// Umriss der Verbindung: oben gerade am Strich, unten rund. Strich und Verbindung sind zusammen eine Form ohne vorstehende Ecken.
+    func linkOutline(x: CGFloat) -> CGPath? {
+        linkRect(x: x).map { Self.outline($0, isTopRound: false, isBottomRound: true) }
+    }
+
+    /// Die Umrisse der Stücke: außen rund, dazwischen und zur Verbindung hin gerade. Ein niedriges Stück ist flacher gerundet und behält so die volle Breite.
     func outlines(x: CGFloat) -> [(path: CGPath, isOver: Bool)] {
         let all = pieces
+        let isEndRound = link == nil
         return all.enumerated().map { index, piece in
             let rect = CGRect(x: x, y: top + piece.top, width: width, height: piece.height)
-            return (path: Self.outline(rect, isTopRound: index == 0, isBottomRound: index == all.count - 1), isOver: piece.isOver)
+            let isLast = index == all.count - 1
+            return (path: Self.outline(rect, isTopRound: index == 0, isBottomRound: isLast && isEndRound), isOver: piece.isOver)
         }
     }
 
@@ -276,8 +283,8 @@ extension GraphicsContext {
             let rect = CGRect(x: x, y: span.top, width: width, height: max(span.height * grown, width))
             return fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(part.color))
         }
-        if let rect = span.linkRect(x: x) {
-            fill(Path(rect), with: .color(Praxis.overSoft))
+        if let link = span.linkOutline(x: x) {
+            fill(Path(link), with: .color(Praxis.overSoft))
         }
         for piece in span.outlines(x: x) {
             fill(Path(piece.path), with: .color(piece.isOver ? Praxis.over : part.color))

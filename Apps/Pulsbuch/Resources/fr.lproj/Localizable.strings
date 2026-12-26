@@ -290,7 +290,7 @@
 "next.today.morning" = "Prochaine mesure ce matin";
 "next.tomorrow" = "Prochaine mesure demain, %@";
 "next.tomorrow.morning" = "Prochaine mesure demain matin";
-"paywall.includes" = "Comparaison, graphique 90 jours, plusieurs personnes.";
+"paywall.includes" = "Premium : comparer des périodes, graphique à partir de 90 jours, plusieurs personnes.";
 "report.avg.every" = "Moyenne de toutes les mesures";
 "report.born" = "Date de naissance";
 "report.days.few" = "%1$d sur %2$d jours\ndans l’objectif";
@@ -309,7 +309,6 @@
 "week.mean.other" = "Moyenne de la semaine sur %d mesures, mmHg";
 "week.days.morning" = "%1$d sur %2$d matins dans l’objectif";
 "week.days.evening" = "%1$d sur %2$d soirs dans l’objectif";
-"paywall.short" = "Premium montre les deux périodes côte à côte.";
 "week.days.morning.one" = "%1$d sur %2$d matin dans l’objectif";
 "week.days.evening.one" = "%1$d sur %2$d soir dans l’objectif";
 "guide.images" = "Images d’exemple, créées par IA.";
@@ -318,3 +317,10 @@
 "posture.cuff" = "Brassard deux doigts au-dessus du pli du coude";
 "posture.feet" = "Pieds à plat";
 "posture.heart" = "Brassard à hauteur du cœur, deux doigts au-dessus du pli du coude";
+"today.avg.morning" = "Moyenne de ce matin";
+"today.avg.evening" = "Moyenne de ce soir";
+"report.span.all" = "toute la période";
+"report.finding.morning" = "Le matin, votre moyenne était dans l’objectif pour %1$d des %2$d jours.";
+"report.finding.morning.one" = "Le matin, votre moyenne était dans l’objectif pour %1$d jour sur %2$d.";
+"report.finding.evening" = "Le soir, votre moyenne était dans l’objectif pour %1$d des %2$d jours.";
+"report.finding.evening.one" = "Le soir, votre moyenne était dans l’objectif pour %1$d jour sur %2$d.";
