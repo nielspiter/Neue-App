@@ -199,7 +199,7 @@ struct HairPaywall: View {
             let zone = half.zone(preferring: planStore.plan?.focusZone ?? .hairline)
             let isExample = half.done == 0
             VStack(spacing: 7) {
-                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: 104)
+                StripBand(images: isExample ? examples(half.dates.count, zone) : half.images(zone), zone: zone, height: 140)
                 StripDates(dates: half.dates, newest: isExample ? nil : half.checks.lastIndex { $0 != nil })
                 if isExample { ExampleNote() } else { SampleNote() }
             }
