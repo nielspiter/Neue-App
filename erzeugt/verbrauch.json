@@ -8504,5 +8504,49 @@
    "quality",
    "size"
   ]
+ },
+ "folenda-pass-jana": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 127,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 127
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1499
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "folenda-pass-tobias": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 134,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 134
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1506
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
