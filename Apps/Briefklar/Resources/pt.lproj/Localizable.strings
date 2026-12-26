@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Texto exato, cálculo, lembrete";
 "row.deadline.denied" = "Sem lembrete: notificações desligadas";
 "row.photo" = "Ver a carta";
-"row.more" = "Resposta e carta original";
 "row.estimated.sub" = "O prazo é estimado até verificar o dia.";
 "row.receipt.other" = "Disso depende outro prazo.";
 "row.received" = "Chegou em %@";

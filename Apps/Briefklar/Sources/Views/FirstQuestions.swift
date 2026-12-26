@@ -147,7 +147,7 @@ struct CountryRows: View {
     var body: some View {
         WhenRows(options: ["DE", "AT", "CH"].map { code in
             WhenChoice(id: code, title: T("country.\(code)"), when: SampleSentence.day(country: code).map { T("list.by", $0.dayMonthShort) } ?? "")
-        }, selection: $selection)
+        }, showsEvery: true, selection: $selection)
     }
 }
 
@@ -164,6 +164,8 @@ struct WhenRows: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [WhenChoice]
+    /// Bei den Ländern zeigt jede Zeile ihre Frist, denn dort ist jede anders.
+    var showsEvery = false
     @Binding var selection: String
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -196,14 +198,17 @@ struct WhenRows: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if !isLarge { Spacer(minLength: 0) }
-                if isOn {
+                if isOn || showsEvery {
                     Text(option.when).font(.post(size: 16)).foregroundStyle(Palette.soft)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
             }
             if isLarge { Spacer(minLength: 0) }
-            if isOn { Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink) }
+            // Unsichtbar bleibt der Haken stehen, damit die Fristen untereinander bündig sind.
+            if isOn || showsEvery {
+                Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink).opacity(isOn ? 1 : 0)
+            }
         }
         .padding(.vertical, isLarge ? 12 : 4)
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)

@@ -41,7 +41,6 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @State private var showPages = false
     @State private var cutout: LetterCutout?
     @State private var searched = false
-    @State private var showsMore = false
     @State private var pageHeight: CGFloat = 0
     @State private var barHeight: CGFloat = 0
 
@@ -54,7 +53,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
 
     var body: some View {
         ScrollView {
-            FoldStack(fold: PostFold.make(page: pageHeight, above: barHeight + 14)) {
+            FoldStack(fold: isLarge ? nil : PostFold.make(page: pageHeight, above: barHeight + 14)) {
                 VStack(alignment: .leading, spacing: 16) {
                     if !warning.isEmpty { WarningText(warning) }
                     // Zweifel am Brief zuerst: noch vor Frist und Betrag.
@@ -201,31 +200,13 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if !analysis.amounts.isEmpty || !analysis.references.isEmpty {
                 PostRow(title: T("result.facts"), detail: factsDetail) { onOpen(.part(.facts)) }
             }
-            if hasMore {
-                PostRow(title: T("row.more"), detail: moreDetail, isOpen: showsMore) {
-                    withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() }
-                }
+            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
+                onOpen(.part(.reply))
             }
-            if showsMore || !hasMore { moreRows }
+            if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
+            if !images.isEmpty { PostRow(title: T("row.photo"), detail: letterLine) { showPages = true } }
             Rule()
         }
-    }
-
-    /// Antwort, Rückfragen und Brieffoto stehen eingeklappt; die Antwort ist auch über den Hauptknopf und den Einspruch erreichbar.
-    private var hasMore: Bool { showsAsk || !images.isEmpty }
-
-    private var moreDetail: String {
-        if item.draft != nil { return T("reply.saved") }
-        return showsAsk ? T("ask.title") : ""
-    }
-
-    @ViewBuilder
-    private var moreRows: some View {
-        PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
-            onOpen(.part(.reply))
-        }
-        if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
-        if !images.isEmpty { PostRow(title: T("row.photo"), detail: letterLine) { showPages = true } }
     }
 
     /// Zwei bis drei Sätze der Erklärung, gleich lesbar. Bei Zweifeln am Brief und bei größter Schrift nur der erste.

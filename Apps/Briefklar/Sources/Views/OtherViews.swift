@@ -188,7 +188,8 @@ struct HelpView: View {
     @State private var pageHeight: CGFloat = 0
     /// Sobald eine Antwort offen ist, bleibt jede Zeile dort, wo sie ist.
     @State private var wasOpened = false
-    private var fold: PostFold? { wasOpened ? nil : PostFold.make(page: pageHeight, above: 10, under: 0) }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var fold: PostFold? { wasOpened || typeSize.isAccessibilitySize ? nil : PostFold.make(page: pageHeight, above: 10, under: 0) }
 
     private var countryName: String {
         switch Letters.country {

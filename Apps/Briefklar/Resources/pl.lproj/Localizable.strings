@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Treść, obliczenie, przypomnienie";
 "row.deadline.denied" = "Bez przypomnienia: powiadomienia wyłączone";
 "row.photo" = "Zobacz pismo";
-"row.more" = "Odpowiedź i oryginał pisma";
 "row.estimated.sub" = "Termin jest szacowany, dopóki nie sprawdzisz dnia.";
 "row.receipt.other" = "Od tego zależy inny termin.";
 "row.received" = "Doręczono %@";

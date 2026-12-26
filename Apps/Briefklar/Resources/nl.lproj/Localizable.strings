@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Letterlijke tekst, berekening, herinnering";
 "row.deadline.denied" = "Geen herinnering: meldingen staan uit";
 "row.photo" = "Brief bekijken";
-"row.more" = "Antwoord en originele brief";
 "row.estimated.sub" = "De termijn is geschat tot je de dag controleert.";
 "row.receipt.other" = "Daar hangt nog een termijn van af.";
 "row.received" = "Aangekomen op %@";

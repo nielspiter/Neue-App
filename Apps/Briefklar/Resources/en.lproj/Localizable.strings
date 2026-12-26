@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Wording, calculation, reminder";
 "row.deadline.denied" = "No reminder: notifications are off";
 "row.photo" = "View the letter";
-"row.more" = "Reply and original letter";
 "row.estimated.sub" = "The deadline is estimated until you check the day.";
 "row.receipt.other" = "Another deadline depends on it.";
 "row.received" = "Arrived on %@";

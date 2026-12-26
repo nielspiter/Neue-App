@@ -23,8 +23,6 @@ struct WelcomeView: View {
 struct WelcomePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onNext: () -> Void
-    @State private var pageHeight: CGFloat = 0
-    @State private var footHeight: CGFloat = 0
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -32,7 +30,7 @@ struct WelcomePage: View {
         if isLarge {
             // Größte Schrift: nur Worte, sonst schiebt das Foto alles aus dem ersten Bild.
             ScrollView {
-                FoldStack(fold: PostFold.make(page: pageHeight, above: 0, foot: footHeight)) {
+                VStack(alignment: .leading, spacing: 0) {
                     largeHeadline.padding(.top, 8)
                     // Etwas weniger groß, damit der erste Satz ganz über den Knopf passt.
                     mainSentence.padding(.top, 16).dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -42,10 +40,9 @@ struct WelcomePage: View {
                 .padding(.horizontal, Post.margin)
                 .padding(.bottom, 24)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { FootBar { next }.readsHeight($footHeight) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { FootBar { next } }
             .coversStatusBar()
             .background(Palette.surface.ignoresSafeArea())
-            .readsHeight($pageHeight, onlyGrows: true)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

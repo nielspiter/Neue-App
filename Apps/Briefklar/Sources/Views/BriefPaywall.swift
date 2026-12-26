@@ -74,19 +74,12 @@ struct BriefPaywall: View {
         return list
     }
 
-    @State private var pageHeight: CGFloat = 0
-    @State private var footHeight: CGFloat = 0
-
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
         ScrollView {
-            Group {
-                if isLarge {
-                    FoldStack(fold: PostFold.make(page: pageHeight, above: 8, foot: footHeight)) { largePage }
-                } else {
-                    VStack(alignment: .leading, spacing: 0) { page }
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                if isLarge { largePage } else { page }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Post.margin)
@@ -94,11 +87,10 @@ struct BriefPaywall: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isLarge, let offer = selected { FootBar { fixedBuy(offer) }.readsHeight($footHeight) }
+            if isLarge, let offer = selected { FootBar { fixedBuy(offer) } }
         }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
-        .readsHeight($pageHeight, onlyGrows: true)
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -170,7 +162,7 @@ struct BriefPaywall: View {
         if offers.isEmpty {
             plans
         } else {
-            // Jedes Abo ein eigener Block: Über dem Knopf steht nie ein halbes. Etwas weniger groß, damit das erste ganz zu sehen ist.
+            // Etwas weniger groß, damit beide Abos mit Preis zu sehen sind.
             ForEach(offers) { offer in
                 VStack(spacing: 0) {
                     Rule()

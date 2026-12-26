@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Testo esatto, calcolo, promemoria";
 "row.deadline.denied" = "Nessun promemoria: notifiche disattivate";
 "row.photo" = "Vedi la lettera";
-"row.more" = "Risposta e lettera originale";
 "row.estimated.sub" = "La scadenza è stimata finché non controlli il giorno.";
 "row.receipt.other" = "Da questo dipende un’altra scadenza.";
 "row.received" = "Arrivata il %@";

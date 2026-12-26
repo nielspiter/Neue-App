@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Wortlaut, Rechnung, Erinnerung";
 "row.deadline.denied" = "Keine Erinnerung: Mitteilungen sind aus";
 "row.photo" = "Brief ansehen";
-"row.more" = "Antwort und Originalbrief";
 "row.estimated.sub" = "Die Frist ist geschätzt, bis du den Tag prüfst.";
 "row.receipt.other" = "Davon hängt eine weitere Frist ab.";
 "row.received" = "Angekommen am %@";

@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Texto exacto, cálculo, recordatorio";
 "row.deadline.denied" = "Sin recordatorio: notificaciones desactivadas";
 "row.photo" = "Ver la carta";
-"row.more" = "Respuesta y carta original";
 "row.estimated.sub" = "El plazo es estimado hasta que revises el día.";
 "row.receipt.other" = "De ello depende otro plazo.";
 "row.received" = "Llegó el %@";

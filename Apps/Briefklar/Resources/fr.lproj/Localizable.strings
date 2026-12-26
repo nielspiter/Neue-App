@@ -366,7 +366,6 @@
 "row.deadline.sub" = "Texte exact, calcul, rappel";
 "row.deadline.denied" = "Pas de rappel : notifications désactivées";
 "row.photo" = "Voir le courrier";
-"row.more" = "Réponse et courrier original";
 "row.estimated.sub" = "Le délai est estimé tant que le jour n’est pas vérifié.";
 "row.receipt.other" = "Un autre délai en dépend.";
 "row.received" = "Arrivé le %@";

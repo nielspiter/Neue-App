@@ -118,12 +118,15 @@ struct FoldStack: Layout {
         return (tops, top + height)
     }
 
-    /// Oberkante jedes Blocks. Bliebe dadurch mehr als zwei Fünftel des ersten Bilds leer, steht der Block, wo er ist.
+    /// So viel darf höchstens leer bleiben. Mehr wäre beim Rollen als Loch in der Seite zu sehen.
+    static let maxGap: CGFloat = 40
+
+    /// Oberkante jedes Blocks. Ist von ihm mehr als `maxGap` zu sehen, steht er, wo er ist.
     static func tops(heights: [CGFloat], fold: PostFold?) -> [CGFloat] {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for height in heights {
-            if let fold, height > 0, y < fold.next, y + height > fold.limit, fold.limit - y <= fold.limit * 0.4 { y = fold.next }
+            if let fold, height > 0, y < fold.next, y + height > fold.limit, fold.limit - y <= maxGap { y = fold.next }
             tops.append(y)
             y += height
         }
@@ -168,8 +171,9 @@ struct SubPage<Content: View, Foot: View>: View {
     @State private var barHeight: CGFloat = 0
     @State private var footHeight: CGFloat = 0
 
+    /// In den größten Schriften bliebe sonst fast eine halbe Seite leer; dort zeigt die angeschnittene Zeile, dass es weitergeht.
     private var fold: PostFold? {
-        PostFold.make(page: pageHeight, above: barHeight + 8, foot: typeSize.isAccessibilitySize ? 0 : footHeight)
+        typeSize.isAccessibilitySize ? nil : PostFold.make(page: pageHeight, above: barHeight + 8, foot: footHeight)
     }
 
     var body: some View {
@@ -226,8 +230,6 @@ struct PostRow: View {
     let title: String
     var detail = ""
     var strong = false
-    /// Zeile zum Aufklappen: Der Pfeil zeigt nach unten oder oben. `nil` = öffnet eine Seite.
-    var isOpen: Bool? = nil
     let action: () -> Void
 
     var body: some View {
@@ -242,11 +244,7 @@ struct PostRow: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if let isOpen {
-                    Chevron().rotationEffect(.degrees(isOpen ? -90 : 90))
-                } else {
-                    Chevron()
-                }
+                Chevron()
             }
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, minHeight: detail.isEmpty ? 56 : 76, alignment: .leading)
