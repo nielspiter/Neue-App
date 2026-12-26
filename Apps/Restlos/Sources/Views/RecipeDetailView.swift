@@ -14,7 +14,8 @@ struct RecipeDetailView: View {
     @State private var celebrate = false
     @State private var timerEnd: Date?
     @State private var addedToList = false
-    @State private var rescuedNow: Int?
+    /// Nach dem Kochen aus dem Vorrat abgebucht (sichtbar, mit „Rückgängig“).
+    @State private var usedNow: [PantryItem] = []
 
     var body: some View {
         ZStack {
@@ -37,7 +38,7 @@ struct RecipeDetailView: View {
             if celebrate { ConfettiView() }
         }
         .safeAreaInset(edge: .top) { timerBanner }
-        .screenBackground()
+        .background(Kitchen.background.ignoresSafeArea())
         .onChange(of: cooking) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .navigationTitle(saved.title)
@@ -55,10 +56,16 @@ struct RecipeDetailView: View {
             if saved.cookedAt != nil {
                 InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
             }
-            if let rescuedNow, rescuedNow > 0 {
-                Label(T("recipe.rescuedNow", rescuedNow), systemImage: "leaf.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+            if !usedNow.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Label(T("recipe.usedNow", NameList.joined(usedNow.map(\.name), limit: 4)), systemImage: "checkmark.circle")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(Kitchen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button(T("recipe.usedNow.undo"), action: undoUsed)
+                        .font(.subheadline.weight(.semibold))
+                }
             }
             if cooking && saved.cookedAt == nil {
                 Label(T("recipe.screenOn"), systemImage: "sun.max.fill")
@@ -77,15 +84,25 @@ struct RecipeDetailView: View {
                 // Nichts stillschweigend voraussetzen (Soll F2).
                 Text(T("recipe.basics")).font(.caption).foregroundStyle(.secondary)
                 if !idea.missing.isEmpty {
+                    let toBuy = Staples.toBuy(idea.missing, staples: Staples.load())
                     Text(T("recipe.toBuy")).font(theme.font(.headline, weight: .bold)).padding(.top, 6)
-                    ForEach(idea.missing, id: \.self) { Label($0, systemImage: "cart").foregroundStyle(.orange) }
-                    Button(action: { addMissing(idea) }) {
-                        Label(addedToList ? T("recipe.onList") : T("recipe.addToList"),
-                              systemImage: addedToList ? "checkmark" : "cart.badge.plus")
+                    ForEach(idea.missing, id: \.self) { name in
+                        if toBuy.contains(name) {
+                            Label(name, systemImage: "cart").foregroundStyle(Kitchen.today)
+                        } else {
+                            // Grundvorrat („Das habe ich immer da“): kommt nicht auf die Liste.
+                            Label(T("recipe.staple", name), systemImage: "checkmark.circle").foregroundStyle(Color.readableSecondary)
+                        }
                     }
-                    .buttonStyle(.secondary)
-                    .disabled(addedToList)
-                    .padding(.top, 4)
+                    if !toBuy.isEmpty {
+                        Button(action: { addMissing(toBuy, recipe: idea.title) }) {
+                            Label(addedToList ? T("recipe.onList") : T("recipe.addToList"),
+                                  systemImage: addedToList ? "checkmark" : "cart.badge.plus")
+                        }
+                        .buttonStyle(.secondary)
+                        .disabled(addedToList)
+                        .padding(.top, 4)
+                    }
                 }
             }
             .font(theme.font(.body))
@@ -182,25 +199,31 @@ struct RecipeDetailView: View {
         withAnimation { timerEnd = nil }
     }
 
-    private func addMissing(_ idea: RecipeIdea) {
+    /// Nur, was wirklich fehlt: Der Grundvorrat ist schon herausgefiltert (`Staples.toBuy`).
+    private func addMissing(_ names: [String], recipe: String) {
         let existing = Set(((try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? []).filter { !$0.done }.map { Pantry.normalized($0.name) })
-        for name in idea.missing where !existing.contains(Pantry.normalized(name)) {
-            context.insert(ShoppingItem(name: name, fromRecipe: idea.title))
+        for name in names where !existing.contains(Pantry.normalized(name)) {
+            context.insert(ShoppingItem(name: name, fromRecipe: recipe))
         }
         try? context.save()
         Haptics.success()
         withAnimation { addedToList = true }
     }
 
-    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren.
-    private func markPantryUsed(_ idea: RecipeIdea) -> Int {
+    /// Nach dem Kochen: passende Dinge im Vorrat als verbraucht markieren (nur ganze Wörter, `Pantry.usedBy`).
+    private func markPantryUsed(_ idea: RecipeIdea) -> [PantryItem] {
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>())) ?? []).filter(\.isOpen)
-        var count = 0
-        for item in open where idea.uses.contains(where: { Pantry.matches($0, item.name) }) {
-            item.usedAt = .now
-            count += 1
-        }
-        return count
+        let used = Pantry.usedBy(idea, in: open)
+        for item in used { item.usedAt = .now }
+        return used
+    }
+
+    /// Falsch abgebucht? Zurück in den Kühlschrank.
+    private func undoUsed() {
+        for item in usedNow { item.usedAt = nil }
+        try? context.save()
+        withAnimation { usedNow = [] }
+        Task { await PantryReminder.refresh(context: context) }
     }
 
     private func advance(isLast: Bool) {
@@ -208,7 +231,7 @@ struct RecipeDetailView: View {
         if let end = timerEnd, end <= .now { stopTimer() }
         if isLast {
             saved.cookedAt = .now
-            if let idea = saved.idea { rescuedNow = markPantryUsed(idea) }
+            if let idea = saved.idea { usedNow = markPantryUsed(idea) }
             try? context.save()
             stopTimer()
             celebrate = true
@@ -221,34 +244,63 @@ struct RecipeDetailView: View {
     }
 }
 
-/// Alle gespeicherten Rezepte.
+/// Alle gespeicherten Rezepte (Design D3): große Karten, oben das Rezept, das am meisten bald Fälliges verbraucht.
 struct SavedRecipesView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
+    private var pantry: [PantryItem]
     let onScan: () -> Void
+
+    private var urgent: [String] { Pantry.urgentNames(pantry) }
+
+    private func rescues(_ recipe: SavedRecipe) -> Int {
+        recipe.idea.map { Pantry.rescueCount($0, urgent: urgent) } ?? 0
+    }
+
+    /// Offene zuerst (meiste Rettung oben, dann neueste), danach die gekochten.
+    private var ordered: [SavedRecipe] {
+        let open = recipes.filter { $0.cookedAt == nil }.sorted { a, b in
+            let ra = rescues(a), rb = rescues(b)
+            return ra != rb ? ra > rb : a.savedAt > b.savedAt
+        }
+        return open + recipes.filter { $0.cookedAt != nil }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
                 if recipes.isEmpty {
-                    EmptyStateView(systemImage: "book.fill", title: T("saved.empty.title"), message: T("saved.empty.body"),
+                    EmptyStateView(systemImage: "book", title: T("saved.empty.title"), message: T("saved.empty.body"),
                                    actionTitle: T("scan.title"), action: onScan)
                         .frame(maxHeight: .infinity)
                 } else {
                     List {
-                        ForEach(recipes) { recipe in
+                        if UserDefaults.standard.bool(forKey: "seedDemo") {
+                            SampleDataNote()
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
+                        ForEach(ordered) { recipe in
                             NavigationLink { RecipeDetailView(saved: recipe) } label: {
-                                SavedRow(recipe: recipe)
+                                RecipeCard(recipe: recipe, rescues: rescues(recipe))
                             }
+                            .buttonStyle(.plain)
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
                         }
-                        .onDelete { offsets in offsets.forEach { context.delete(recipes[$0]) } }
+                        .onDelete { offsets in
+                            let doomed = offsets.map { ordered[$0] }
+                            doomed.forEach { context.delete($0) }
+                            try? context.save()
+                        }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
-            .screenBackground()
+            .background(Kitchen.background.ignoresSafeArea())
             .navigationTitle(T("tab.recipes"))
         }
     }

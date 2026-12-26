@@ -1,5 +1,4 @@
 "common.close" = "Close";
-"tab.home" = "Home";
 "tab.recipes" = "Recipes";
 "tab.progress" = "Rescued";
 "tab.profile" = "Profile";
@@ -14,7 +13,7 @@
 "q.diet.vegetarian" = "Vegetarian";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "What can't you eat?";
-"q.allergies.sub" = "Restlos asks the AI to leave these out and flags recipes that might contain them. With an allergy, please still check every pack yourself.";
+"q.allergies.sub" = "Restlos asks the AI to leave these out and hides recipes that might contain them. With an allergy, please still check every pack yourself.";
 "q.allergies.none" = "None of these";
 "q.allergies.gluten" = "Gluten";
 "q.allergies.lactose" = "Lactose";
@@ -42,19 +41,9 @@
 "q.goal.3" = "3 times";
 "q.goal.5" = "5 times";
 
-"profile.ready.title" = "Your kitchen profile is set";
-"profile.ready.sub" = "From now on, every recipe fits you.";
-"profile.ready.fact" = "In Germany, around 78 kg of food per person ends up in household waste every year (Thünen Institute, 2020 data). Every leftover dish helps.";
-"profile.ready.cta" = "Let's go";
-"profile.row.diet" = "Diet";
-"profile.row.servings" = "People";
-"profile.row.time" = "Time";
-"profile.row.allergies" = "Leave out";
-"profile.row.goal" = "Weekly goal";
-"profile.row.goalValue" = "%d leftover dishes";
 "profile.kitchen" = "Kitchen";
 "profile.redo" = "Change kitchen profile";
-"profile.reminder" = "Reminders (dinner and items due soon)";
+"profile.reminder" = "Reminders";
 "rem.evening" = "What's left in the fridge? One photo and you'll know what to cook.";
 
 "paywall.headline" = "Throw away less food, week by week";
@@ -68,14 +57,13 @@
 "scan.tip.1" = "Open the door wide, get everything in";
 "scan.tip.2" = "Pantry, counter or a shopping receipt works too";
 "scan.tip.3" = "Good light helps recognition";
-"scan.describe" = "Anything else that isn't visible? (optional)";
+"scan.describe" = "Anything else at home that isn't visible? (optional, e.g. eggs in the cupboard)";
 "scan.step.1" = "Recognising ingredients …";
 "scan.step.2" = "Checking what needs using up …";
 "scan.step.3" = "Finding matching recipes …";
 
 "result.found" = "ingredients found";
 "result.found.sub" = "Here's what you can cook today:";
-"result.recipes" = "Your recipes";
 "result.none.title" = "No ingredients found";
 "result.none.body" = "Try a photo where the food is clearly visible.";
 
@@ -86,7 +74,6 @@
 "recipe.hard" = "Challenging";
 "recipe.uses" = "Uses: %@";
 "recipe.missing" = "Still needed: %@";
-"recipe.meta" = "%1$d min · %2$d ingredients rescued";
 "recipe.youHave" = "You already have";
 "recipe.toBuy" = "You still need";
 "recipe.steps" = "%d steps";
@@ -96,34 +83,11 @@
 "recipe.finish" = "Finished cooking!";
 "recipe.cooked" = "Cooked";
 
-"home.morning" = "Good morning";
-"home.day" = "Hello";
-"home.evening" = "Good evening";
-"home.week" = "Your weekly goal";
-"home.week.done" = "Done! Everything else is a bonus.";
-"home.week.left" = "%d to go this week";
 "home.free" = "%d free";
-"home.recent" = "Recently found";
-"next.label" = "Your next step";
-"next.cook" = "Cook %@";
-"next.cook.d" = "You saved it, the ingredients are waiting.";
-"next.cook.button" = "Open recipe";
-"next.scan.title" = "What are you cooking today?";
-"next.scan.d" = "Snap your fridge and get three matching ideas.";
 
 "saved.empty.title" = "No recipes yet";
 "saved.empty.body" = "Recipes you open are saved here.";
 
-"progress.rescued" = "Rescued ingredients";
-"progress.rescued.sub" = "Ingredients that ended up in cooked dishes instead of the bin.";
-"progress.cooked" = "Cooked";
-"progress.week" = "This week";
-"progress.streak" = "Best streak";
-"progress.weekPlan" = "Your week";
-"progress.dish" = "Leftover dish %d";
-"progress.dish.done" = "Cooked, great!";
-"progress.dish.current" = "Snap your fridge and cook one of the recipes.";
-"progress.dish.later" = "Coming up.";
 "progress.badges" = "Badges";
 
 "badge.first_scan" = "First look";
@@ -142,18 +106,8 @@
 "badge.streak_3.d" = "Cooked leftovers 3 days in a row";
 "result.none.retake" = "Take a new photo";
 
-"tab.pantry" = "Pantry";
-"pantry.title" = "Pantry";
-"pantry.segment.pantry" = "In the fridge";
-"pantry.segment.shopping" = "Shopping";
 "shopping.title" = "Shopping list";
-"pantry.empty.title" = "Nothing in your pantry yet";
-"pantry.empty.body" = "Snap your fridge. Restlos remembers what you have and what needs eating soon.";
-"pantry.cookUrgent" = "Recipe for %d items due soon";
-"pantry.group.today" = "Use today";
-"pantry.group.soon" = "In 1 to 2 days";
-"pantry.group.fine" = "Still fine";
-"pantry.hint" = "Shelf life is an estimate from the photo; the date on the pack counts. Tap = change the date. Swipe right = used, swipe left = thrown away or keeps longer.";
+"pantry.hint" = "Days are estimates from the photo; the date on the pack counts. Tap an item: used, thrown away, 2 more days or change the date.";
 "pantry.add" = "Add something";
 "pantry.used" = "Used";
 "pantry.wasted" = "Thrown away";
@@ -177,15 +131,12 @@
 "shopping.share" = "Share list";
 "shopping.for" = "for %@";
 "rem.useby.title" = "Use it soon";
-"rem.useby.body" = "Should be eaten soon: %@. One photo and Restlos has a recipe for it.";
 "result.pantry.done" = "%d items in your pantry";
-"result.pantry.done.sub" = "Find them under Pantry, sorted by what needs eating first.";
+"result.pantry.done.sub" = "They are now in the fridge on the start screen, sorted by what needs eating first.";
 "result.pantry.title" = "Remember what you have";
-"result.pantry.sub" = "Restlos reminds you before anything goes off.";
 "result.pantry.button" = "Add %d ingredients to pantry";
 "recipe.rescues.one" = "Rescues 1 ingredient that's due soon";
 "recipe.rescues" = "Rescues %d ingredients that are due soon";
-"recipe.rescuedNow" = "%d pantry items used up";
 "recipe.screenOn" = "Your screen stays on while you cook.";
 "recipe.onList" = "On your shopping list";
 "recipe.addToList" = "Add to shopping list";
@@ -194,13 +145,6 @@
 "recipe.timer.stop" = "Stop";
 "recipe.timer.notify" = "Your %d minutes are up.";
 "paywall.b.pantry" = "Pantry with shelf life and reminders";
-"home.useFirst" = "Use first";
-"home.useFirst.more" = "and %d more";
-"home.useFirst.hint" = "Opens your pantry";
-"progress.balance" = "Your balance";
-"progress.balance.used" = "%d used up";
-"progress.balance.wasted" = "%d thrown away";
-"progress.balance.value" = "Rescued: about %@ (estimate)";
 "demo.pantry" = "Spinach|Plain yogurt|Oats";
 "demo.used" = "Peppers|Potatoes|Carrots|Broccoli";
 "demo.wasted" = "Cream";
@@ -214,14 +158,11 @@
 "recipe.allergyWarn" = "May contain %@. Please check.";
 "pantry.dates.title" = "Best before or use by?";
 "pantry.dates.body" = "\"Best before\" (yogurt, pasta, cans) means the maker guarantees quality until then; it's often fine afterwards. \"Use by\" (minced meat, fresh fish, poultry) is a limit: don't eat it after that date. The days in Restlos are estimates from the photo; the date on the pack is what counts.";
-"pantry.meatWarn" = "Use by: don't eat after this date";
 "pantry.meatWarn.long" = "Meat, fish and raw eggs: the date on the pack counts. Don't eat them after the use-by date, even if they still look fine.";
 "pantry.edit" = "Edit";
-"pantry.edit.hint" = "Opens date and amount to change them";
 "pantry.edit.date" = "Use by";
 "pantry.edit.note" = "Restlos estimated the date from the photo. Feel free to enter the date from the pack.";
 "common.done" = "Done";
-"home.week.saved" = "Rescued this week: about %@ (estimate)";
 
 /* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
 "result.refresh.title" = "Recipes no longer quite fit";
@@ -237,9 +178,9 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Quick note before we peek into your fridge";
 "kern.consent.send.title" = "%@ spots the ingredients in your photo";
-"kern.consent.send.detail" = "The photo is sent encrypted for this purpose only. We do not store it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
+"kern.consent.send.detail" = "Together with the photo, your language, country, a random ID and your kitchen details (diet, allergies, staples, items due soon, optional text) are sent encrypted for this purpose only. We store none of it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
 "kern.consent.local.title" = "Pantry, recipes and shopping list stay in your kitchen";
-"kern.consent.local.detail" = "That means only on this iPhone, no account.";
+"kern.consent.local.detail" = "That means only on this iPhone, no account (and in your iCloud backup if it is on).";
 "kern.consent.control.title" = "You are in control";
 "kern.consent.control.detail" = "You can withdraw your consent in your profile.";
 "kern.consent.agree" = "Okay, snap my fridge";
@@ -271,3 +212,62 @@
 "staples.suggest" = "Add common basics";
 "staples.footer" = "These don't need to be in the photo and never go on the shopping list. Separate with commas.";
 "staples.defaults" = "Salt, pepper, oil, sugar, flour, onions";
+
+/* Prüfrunde 26.12.: Kühlschrank als Start, Böden, Erinnerungen je Tag, Abbuchen mit Rückgängig */
+"tab.fridge" = "Fridge";
+"tab.shopping" = "Shopping";
+"fridge.shelf.today" = "Today";
+"fridge.shelf.soon" = "Next two days";
+"fridge.shelf.later" = "Keeps a while";
+"fridge.shelf.empty" = "Empty";
+"fridge.empty" = "Take a photo, we'll sort it in.";
+"fridge.item.hint" = "Opens: used, thrown away, 2 more days, edit";
+"fridge.item.message" = "%@: eaten, thrown away or does it keep longer?";
+"home.title.empty" = "Your fridge is still empty";
+"home.title.today" = "Today: %@";
+"home.title.soon" = "Soon: %@";
+"home.title.fine" = "Everything keeps for now";
+"home.sub.empty" = "One photo is enough: Restlos sees what's there and suggests three recipes.";
+"home.sub.cook" = "One photo, then three recipes that use up %@ first.";
+"home.sub.fine" = "Nothing has to go today. A photo still brings three ideas.";
+"home.cook" = "Cook something from it";
+"home.cook.hint" = "Opens the camera; what needs using soon is sent along as a hint.";
+"home.saved" = "Saved";
+"names.more" = "%1$@ and %2$d more";
+"recipe.meta.uses" = "%1$d min · uses %2$@";
+"recipe.staple" = "%@ (always at home)";
+"recipe.usedNow" = "Used from your fridge: %@";
+"recipe.usedNow.undo" = "Undo";
+"rem.useby.today" = "Use today: %@";
+"rem.useby.tomorrow" = "Due tomorrow: %@";
+"result.hidden.retry" = "Suggest other recipes";
+"result.pantry.remind" = "Turn on reminders";
+"result.pantry.sub.on" = "Restlos reminds you the day before and on the day at 5 pm.";
+"result.pantry.sub.off" = "Restlos remembers what needs using first. Reminders are off.";
+"result.refresh.rules" = "Must follow";
+"result.refresh.without" = "without %@";
+"result.refresh.avoid" = "do not use: %@";
+"plan.title" = "Your fridge is waiting";
+"plan.fridge" = "Take a photo, we'll sort it in.";
+"plan.people" = "%d people";
+"plan.people.one" = "1 person";
+"plan.later" = "Look around first";
+"plan.without" = "without %@";
+"plan.diet.all" = "everything";
+"profile.reminder.footer" = "The day before and on the day at 5 pm, plus a dinner question at 5:30 pm.";
+"profile.reminder.denied" = "Notifications are off in iPhone Settings. Allow them for Restlos there, then turn this on.";
+"progress.rescued.count" = "food items saved";
+"progress.rescued.one" = "food item saved";
+"progress.rescued.empty" = "Nothing saved yet. Tap something in your fridge that you ate, or finish cooking a recipe.";
+"progress.value" = "About %@ (estimate)";
+"progress.wasted" = "%d thrown away";
+"progress.wasted.one" = "1 thrown away";
+"progress.week.line" = "This week %1$d of %2$d leftover meals";
+"progress.streak.line" = "%d days in a row";
+"demo.note" = "Sample data";
+"export.shopping" = "Shopping";
+"export.bought" = "bought";
+"export.toBuy" = "to buy";
+"scan.extra.1" = "Now the crisper drawer (optional)";
+"scan.extra.2" = "Now the pantry or fridge door (optional)";
+"scan.extra.hint" = "Helps find hidden things. You can also analyse right away.";

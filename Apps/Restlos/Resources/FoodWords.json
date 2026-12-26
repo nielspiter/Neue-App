@@ -1,0 +1,2174 @@
+{
+  "_comment": "Suchwörter für die Prüfung auf Ernährung und Allergie (Models.swift, FoodLexicon). Ganze Wörter; in den Sprachen unter compound auch Anfang und Ende zusammengesetzter Wörter (Sojajoghurt, Thunfisch). exempt: Wortanfänge oder Nachbarwörter, die einen Treffer harmlos machen (Hafermilch, oat milk, lait de coco). markers: Beiwörter davor oder danach (vegan, pflanzlich). falseFriends: Wörter, die nie zählen (Honigmelone, al dente). Geprüft mit Tests in Tests/RestlosTests.swift.",
+  "compound": [
+    "de",
+    "nl",
+    "en"
+  ],
+  "prepositions": [
+    "de",
+    "di",
+    "d",
+    "da",
+    "do",
+    "du",
+    "del",
+    "della",
+    "des",
+    "al",
+    "au",
+    "aux"
+  ],
+  "none": [
+    "keine",
+    "keins",
+    "nichts",
+    "none",
+    "no",
+    "nothing",
+    "aucun",
+    "aucune",
+    "rien",
+    "ninguno",
+    "ninguna",
+    "nada",
+    "nessuno",
+    "nessuna",
+    "niente",
+    "nenhum",
+    "nenhuma",
+    "geen",
+    "niets",
+    "brak",
+    "nic",
+    "n/a",
+    "-"
+  ],
+  "lang": {
+    "de": {
+      "also": [
+        "en"
+      ],
+      "falseFriends": [
+        "honigmelone",
+        "butternut",
+        "muskatnuss",
+        "kokosnuss",
+        "rinde",
+        "dente",
+        "buchweizen",
+        "johannisbrot",
+        "eierschwammerl",
+        "eiweißreich",
+        "momente"
+      ],
+      "startOnly": [
+        "ente"
+      ],
+      "exact": [
+        "hack",
+        "eiweiß",
+        "eigelb",
+        "eiklar"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "weizen",
+            "mehl",
+            "nudel",
+            "pasta",
+            "spaghetti",
+            "brot",
+            "brötchen",
+            "toast",
+            "couscous",
+            "bulgur",
+            "dinkel",
+            "roggen",
+            "gerste",
+            "paniermehl",
+            "semmel",
+            "pizza",
+            "teig",
+            "sojasauce",
+            "seitan",
+            "spätzle",
+            "lasagne",
+            "tortellini",
+            "gnocchi",
+            "knödel",
+            "grieß",
+            "zwieback",
+            "keks",
+            "kuchen"
+          ],
+          "exempt": [
+            "reis",
+            "mais",
+            "mandel",
+            "kokos",
+            "kichererbsen",
+            "hirse",
+            "kartoffel",
+            "tapioka",
+            "quinoa",
+            "amaranth",
+            "linsen",
+            "erbsen",
+            "glas",
+            "soja",
+            "zucchini",
+            "glutenfrei"
+          ],
+          "exemptKeys": [
+            "mehl",
+            "nudel",
+            "pasta",
+            "spaghetti",
+            "teig"
+          ],
+          "markers": [
+            "glutenfrei"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "milch",
+            "sahne",
+            "käse",
+            "feta",
+            "mozzarella",
+            "parmesan",
+            "joghurt",
+            "jogurt",
+            "quark",
+            "butter",
+            "schmand",
+            "frischkäse",
+            "ricotta",
+            "mascarpone",
+            "rahm",
+            "gouda",
+            "emmentaler",
+            "kefir",
+            "molke",
+            "crème fraîche",
+            "creme fraiche",
+            "schlagsahne",
+            "burrata",
+            "halloumi",
+            "pecorino",
+            "gorgonzola",
+            "camembert"
+          ],
+          "exempt": [
+            "hafer",
+            "soja",
+            "kokos",
+            "mandel",
+            "reis",
+            "erbsen",
+            "cashew",
+            "pflanz",
+            "vegan",
+            "erdnuss",
+            "haselnuss",
+            "nuss",
+            "kakao",
+            "shea",
+            "dinkel"
+          ],
+          "markers": [
+            "vegan",
+            "pflanzlich"
+          ],
+          "allergyMarkers": [
+            "laktosefrei"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "nuss",
+            "nüsse",
+            "mandel",
+            "haselnuss",
+            "walnuss",
+            "cashew",
+            "pistazie",
+            "pekan",
+            "erdnuss",
+            "pesto",
+            "macadamia",
+            "paranuss",
+            "marzipan",
+            "nougat",
+            "krokant"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "ei",
+            "eier",
+            "eiern",
+            "eigelb",
+            "eiweiß",
+            "eiklar",
+            "mayonnaise",
+            "mayo",
+            "omelett",
+            "omelette",
+            "rührei",
+            "spiegelei",
+            "frittata",
+            "baiser"
+          ],
+          "markers": [
+            "vegan"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "fisch",
+            "lachs",
+            "thunfisch",
+            "garnele",
+            "shrimp",
+            "krabbe",
+            "muschel",
+            "sardine",
+            "hering",
+            "forelle",
+            "kabeljau",
+            "sardelle",
+            "scampi",
+            "tintenfisch",
+            "calamari",
+            "meeresfrüchte",
+            "dorsch",
+            "seelachs",
+            "makrele",
+            "matjes",
+            "surimi",
+            "fischsauce"
+          ],
+          "exempt": [
+            "vegan"
+          ],
+          "markers": [
+            "vegan",
+            "pflanzlich"
+          ],
+          "falseFriends": [
+            "muschelnudel"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "fleisch",
+            "hähnchen",
+            "hühnchen",
+            "huhn",
+            "pute",
+            "truthahn",
+            "rind",
+            "schwein",
+            "hackfleisch",
+            "hack",
+            "speck",
+            "schinken",
+            "wurst",
+            "salami",
+            "chorizo",
+            "lamm",
+            "ente",
+            "kalb",
+            "geflügel",
+            "hühnerbrühe",
+            "rinderbrühe",
+            "fischfond",
+            "gelatine",
+            "bacon",
+            "pancetta",
+            "leberkäse",
+            "würstchen",
+            "frikadelle",
+            "schnitzel",
+            "gulasch",
+            "kassler",
+            "mett"
+          ],
+          "exempt": [
+            "soja",
+            "vegan",
+            "veggie",
+            "vegetar",
+            "tofu",
+            "pflanz",
+            "seitan",
+            "erbsen"
+          ],
+          "markers": [
+            "vegan",
+            "vegetarisch",
+            "pflanzlich"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "honig",
+            "ghee",
+            "gelatine",
+            "butterschmalz",
+            "schmalz"
+          ]
+        }
+      }
+    },
+    "en": {
+      "falseFriends": [
+        "butternut",
+        "nutmeg",
+        "coconut",
+        "creamy",
+        "beefsteak",
+        "buckwheat",
+        "eggplant",
+        "lamb s lettuce",
+        "lambs lettuce",
+        "cream of tartar",
+        "cheesecloth",
+        "crab apple",
+        "pitaya",
+        "honeydew"
+      ],
+      "exact": [
+        "ham",
+        "egg",
+        "cod",
+        "rye",
+        "nut",
+        "toast",
+        "mince"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "wheat",
+            "flour",
+            "noodle",
+            "pasta",
+            "spaghetti",
+            "bread",
+            "barley",
+            "rye",
+            "spelt",
+            "breadcrumb",
+            "soy sauce",
+            "dough",
+            "couscous",
+            "bulgur",
+            "pizza",
+            "seitan",
+            "cracker",
+            "biscuit",
+            "tortilla",
+            "pita",
+            "bagel",
+            "lasagna",
+            "lasagne",
+            "gnocchi"
+          ],
+          "exempt": [
+            "rice",
+            "corn",
+            "almond",
+            "coconut",
+            "chickpea",
+            "potato",
+            "tapioca",
+            "glass",
+            "zucchini",
+            "courgette",
+            "lentil",
+            "gluten-free"
+          ],
+          "exemptKeys": [
+            "flour",
+            "noodle",
+            "pasta",
+            "spaghetti",
+            "tortilla"
+          ],
+          "markers": [
+            "gluten-free"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "milk",
+            "cream",
+            "cheese",
+            "yogurt",
+            "yoghurt",
+            "butter",
+            "feta",
+            "mozzarella",
+            "parmesan",
+            "ricotta",
+            "mascarpone",
+            "quark",
+            "buttermilk",
+            "whey",
+            "kefir",
+            "creme fraiche",
+            "sour cream",
+            "cheddar",
+            "halloumi",
+            "paneer"
+          ],
+          "exempt": [
+            "oat",
+            "soy",
+            "soya",
+            "coconut",
+            "almond",
+            "rice",
+            "plant",
+            "vegan",
+            "peanut",
+            "cashew",
+            "cocoa",
+            "shea",
+            "dairy-free",
+            "non-dairy",
+            "nut"
+          ],
+          "markers": [
+            "vegan",
+            "plant-based",
+            "dairy-free",
+            "non-dairy"
+          ],
+          "allergyMarkers": [
+            "lactose-free"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "nut",
+            "nuts",
+            "almond",
+            "hazelnut",
+            "walnut",
+            "cashew",
+            "pistachio",
+            "pecan",
+            "peanut",
+            "pesto",
+            "macadamia",
+            "marzipan",
+            "praline"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "egg",
+            "eggs",
+            "mayonnaise",
+            "mayo",
+            "omelet",
+            "omelette",
+            "frittata",
+            "meringue",
+            "yolk"
+          ],
+          "markers": [
+            "vegan"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "fish",
+            "salmon",
+            "tuna",
+            "prawn",
+            "shrimp",
+            "crab",
+            "mussel",
+            "anchovy",
+            "anchovies",
+            "cod",
+            "trout",
+            "sardine",
+            "herring",
+            "mackerel",
+            "squid",
+            "calamari",
+            "seafood",
+            "scallop",
+            "lobster",
+            "fish sauce"
+          ],
+          "exempt": [
+            "vegan"
+          ],
+          "markers": [
+            "vegan",
+            "plant-based"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "meat",
+            "chicken",
+            "turkey",
+            "beef",
+            "pork",
+            "bacon",
+            "ham",
+            "sausage",
+            "lamb",
+            "duck",
+            "gelatin",
+            "gelatine",
+            "salami",
+            "chorizo",
+            "veal",
+            "mince",
+            "pancetta",
+            "prosciutto",
+            "pepperoni",
+            "steak",
+            "meatball",
+            "chicken stock",
+            "beef stock"
+          ],
+          "exempt": [
+            "soy",
+            "soya",
+            "vegan",
+            "veggie",
+            "vegetarian",
+            "plant",
+            "tofu",
+            "coconut"
+          ],
+          "markers": [
+            "vegan",
+            "vegetarian",
+            "plant-based",
+            "meat-free"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "honey",
+            "ghee",
+            "gelatin",
+            "gelatine",
+            "lard"
+          ]
+        }
+      }
+    },
+    "fr": {
+      "falseFriends": [
+        "laitue",
+        "noix de coco",
+        "noix de muscade",
+        "cremeu",
+        "pate de tomate"
+      ],
+      "exact": [
+        "ble",
+        "pain",
+        "porc",
+        "veau",
+        "lard",
+        "thon",
+        "miel",
+        "noix"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "farine",
+            "ble",
+            "pates",
+            "pâtes",
+            "spaghetti",
+            "pain",
+            "nouille",
+            "couscous",
+            "boulgour",
+            "epeautre",
+            "seigle",
+            "orge",
+            "chapelure",
+            "pizza",
+            "pâte",
+            "sauce soja",
+            "seitan",
+            "biscuit",
+            "brioche",
+            "baguette",
+            "semoule",
+            "lasagne",
+            "gnocchi",
+            "tortilla"
+          ],
+          "exempt": [
+            "riz",
+            "mais",
+            "maïs",
+            "amande",
+            "coco",
+            "pois",
+            "sarrasin",
+            "chataigne",
+            "chataignes",
+            "pomme",
+            "lentille",
+            "sans-gluten"
+          ],
+          "exemptKeys": [
+            "farine",
+            "pates",
+            "pâtes",
+            "nouille",
+            "pâte",
+            "spaghetti"
+          ],
+          "markers": [
+            "sans-gluten"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "lait",
+            "beurre",
+            "crème",
+            "creme",
+            "fromage",
+            "yaourt",
+            "yogourt",
+            "mozzarella",
+            "parmesan",
+            "feta",
+            "ricotta",
+            "mascarpone",
+            "emmental",
+            "gruyère",
+            "babeurre",
+            "chevre",
+            "chèvre",
+            "bechamel",
+            "béchamel",
+            "raclette",
+            "camembert",
+            "brie",
+            "comte",
+            "comté"
+          ],
+          "exempt": [
+            "coco",
+            "soja",
+            "avoine",
+            "amande",
+            "riz",
+            "vegetal",
+            "végétal",
+            "cacahuete",
+            "cacahuète",
+            "arachide",
+            "noisette",
+            "cajou",
+            "cacao",
+            "vegan"
+          ],
+          "markers": [
+            "vegetal",
+            "végétal",
+            "vegetale",
+            "végétale",
+            "vegan",
+            "vegane",
+            "végane"
+          ],
+          "allergyMarkers": [
+            "sans-lactose"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "noix",
+            "noisette",
+            "amande",
+            "cacahuete",
+            "cacahuète",
+            "arachide",
+            "pistache",
+            "cajou",
+            "pecan",
+            "pécan",
+            "pesto",
+            "macadamia",
+            "praline",
+            "praliné",
+            "massepain",
+            "nougat"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "oeuf",
+            "œuf",
+            "oeufs",
+            "œufs",
+            "mayonnaise",
+            "omelette",
+            "jaune d'oeuf",
+            "meringue"
+          ],
+          "markers": [
+            "vegan",
+            "végétal"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "poisson",
+            "saumon",
+            "thon",
+            "cabillaud",
+            "crevette",
+            "crabe",
+            "anchois",
+            "sardine",
+            "hareng",
+            "truite",
+            "fruits de mer",
+            "calamar",
+            "maquereau",
+            "colin",
+            "merlu",
+            "surimi",
+            "sauce poisson"
+          ],
+          "markers": [
+            "vegan",
+            "végétal"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "viande",
+            "poulet",
+            "boeuf",
+            "bœuf",
+            "porc",
+            "jambon",
+            "lard",
+            "lardon",
+            "bacon",
+            "saucisse",
+            "saucisson",
+            "chorizo",
+            "canard",
+            "agneau",
+            "veau",
+            "dinde",
+            "gelatine",
+            "gélatine",
+            "steak",
+            "merguez",
+            "salami",
+            "volaille",
+            "bouillon de poulet",
+            "bouillon de boeuf",
+            "pancetta"
+          ],
+          "exempt": [
+            "soja",
+            "vegan",
+            "vegetal",
+            "végétal",
+            "tofu"
+          ],
+          "markers": [
+            "vegetal",
+            "végétal",
+            "vegetale",
+            "végétale",
+            "vegan",
+            "vegetarien",
+            "végétarien"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "miel",
+            "ghee",
+            "gelatine",
+            "gélatine",
+            "saindoux"
+          ]
+        }
+      }
+    },
+    "es": {
+      "falseFriends": [
+        "nuez moscada",
+        "pasta de tomate",
+        "pasta de curry",
+        "pasta de miso",
+        "pasta de sesamo",
+        "pasta de dientes",
+        "aceituna"
+      ],
+      "exact": [
+        "pan",
+        "mani",
+        "maní",
+        "res",
+        "atun",
+        "atún",
+        "miel"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "harina",
+            "trigo",
+            "pasta",
+            "espagueti",
+            "espaguetis",
+            "fideo",
+            "pan",
+            "panecillo",
+            "tostada",
+            "cuscus",
+            "cuscús",
+            "bulgur",
+            "espelta",
+            "centeno",
+            "cebada",
+            "pan rallado",
+            "pizza",
+            "salsa de soja",
+            "seitan",
+            "galleta",
+            "bizcocho",
+            "lasaña",
+            "ñoqui",
+            "empanada",
+            "hojaldre"
+          ],
+          "exempt": [
+            "arroz",
+            "maiz",
+            "maíz",
+            "almendra",
+            "coco",
+            "garbanzo",
+            "yuca",
+            "tapioca",
+            "patata",
+            "papa",
+            "lenteja",
+            "sin-gluten"
+          ],
+          "exemptKeys": [
+            "harina",
+            "pasta",
+            "fideo",
+            "espagueti",
+            "espaguetis",
+            "pan"
+          ],
+          "markers": [
+            "sin-gluten"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "leche",
+            "nata",
+            "mantequilla",
+            "queso",
+            "yogur",
+            "requeson",
+            "requesón",
+            "crema",
+            "mozzarella",
+            "parmesano",
+            "feta",
+            "ricota",
+            "ricotta",
+            "mascarpone",
+            "suero",
+            "bechamel",
+            "bechamel"
+          ],
+          "exempt": [
+            "coco",
+            "soja",
+            "avena",
+            "almendra",
+            "arroz",
+            "vegetal",
+            "cacahuete",
+            "cacahuate",
+            "anacardo",
+            "cacao",
+            "vegano",
+            "vegana"
+          ],
+          "markers": [
+            "vegetal",
+            "vegano",
+            "vegana"
+          ],
+          "allergyMarkers": [
+            "sin-lactosa",
+            "deslactosada"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "nuez",
+            "nueces",
+            "avellana",
+            "almendra",
+            "anacardo",
+            "pistacho",
+            "pecana",
+            "cacahuete",
+            "cacahuate",
+            "mani",
+            "maní",
+            "pesto",
+            "macadamia",
+            "mazapan",
+            "mazapán",
+            "turron",
+            "turrón"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "huevo",
+            "huevos",
+            "mayonesa",
+            "yema",
+            "merengue",
+            "omelet"
+          ],
+          "markers": [
+            "vegano",
+            "vegana"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "pescado",
+            "salmon",
+            "salmón",
+            "atun",
+            "atún",
+            "bacalao",
+            "gamba",
+            "camaron",
+            "camarón",
+            "langostino",
+            "cangrejo",
+            "mejillon",
+            "mejillón",
+            "anchoa",
+            "boqueron",
+            "boquerón",
+            "sardina",
+            "arenque",
+            "trucha",
+            "calamar",
+            "pulpo",
+            "marisco",
+            "merluza",
+            "caballa",
+            "salsa de pescado"
+          ],
+          "markers": [
+            "vegano",
+            "vegana",
+            "vegetal"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "carne",
+            "pollo",
+            "ternera",
+            "cerdo",
+            "jamon",
+            "jamón",
+            "tocino",
+            "beicon",
+            "bacon",
+            "panceta",
+            "salchicha",
+            "chorizo",
+            "salami",
+            "cordero",
+            "pato",
+            "pavo",
+            "gelatina",
+            "caldo de pollo",
+            "caldo de carne",
+            "lomo",
+            "chuleta",
+            "morcilla",
+            "carne picada",
+            "res"
+          ],
+          "exempt": [
+            "soja",
+            "vegano",
+            "vegana",
+            "vegetal",
+            "tofu"
+          ],
+          "markers": [
+            "vegetal",
+            "vegano",
+            "vegana",
+            "vegetariano",
+            "vegetariana"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "miel",
+            "ghee",
+            "gelatina",
+            "manteca de cerdo"
+          ]
+        }
+      }
+    },
+    "it": {
+      "falseFriends": [
+        "noce moscata",
+        "noce di cocco",
+        "grano saraceno",
+        "panetto"
+      ],
+      "exact": [
+        "pane",
+        "noce",
+        "noci",
+        "orzo"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "farina",
+            "frumento",
+            "pasta",
+            "spaghetti",
+            "pane",
+            "pangrattato",
+            "tagliatelle",
+            "penne",
+            "fusilli",
+            "lasagne",
+            "gnocchi",
+            "couscous",
+            "bulgur",
+            "farro",
+            "orzo",
+            "segale",
+            "pizza",
+            "impasto",
+            "salsa di soia",
+            "seitan",
+            "piadina",
+            "biscotti",
+            "biscotto",
+            "crostini",
+            "grissini",
+            "panino",
+            "focaccia",
+            "ravioli",
+            "tortellini",
+            "pasta sfoglia"
+          ],
+          "exempt": [
+            "riso",
+            "mais",
+            "mandorle",
+            "mandorla",
+            "cocco",
+            "ceci",
+            "patate",
+            "tapioca",
+            "lenticchie",
+            "zucchine",
+            "senza-glutine"
+          ],
+          "exemptKeys": [
+            "farina",
+            "pasta",
+            "spaghetti",
+            "pane",
+            "penne",
+            "fusilli"
+          ],
+          "markers": [
+            "senza-glutine"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "latte",
+            "panna",
+            "burro",
+            "formaggio",
+            "mozzarella",
+            "parmigiano",
+            "grana",
+            "pecorino",
+            "ricotta",
+            "mascarpone",
+            "gorgonzola",
+            "yogurt",
+            "feta",
+            "stracchino",
+            "besciamella",
+            "burrata",
+            "scamorza",
+            "provola",
+            "fontina",
+            "taleggio",
+            "panna cotta",
+            "latticini"
+          ],
+          "exempt": [
+            "cocco",
+            "soia",
+            "avena",
+            "mandorla",
+            "mandorle",
+            "riso",
+            "vegetale",
+            "arachidi",
+            "anacardi",
+            "cacao",
+            "vegano",
+            "vegana"
+          ],
+          "markers": [
+            "vegetale",
+            "vegetali",
+            "vegano",
+            "vegana"
+          ],
+          "allergyMarkers": [
+            "senza-lattosio",
+            "delattosato",
+            "delattosata"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "noci",
+            "noce",
+            "nocciola",
+            "nocciole",
+            "mandorla",
+            "mandorle",
+            "anacardi",
+            "anacardo",
+            "pistacchi",
+            "pistacchio",
+            "pecan",
+            "arachidi",
+            "arachide",
+            "pesto",
+            "macadamia",
+            "marzapane",
+            "torrone",
+            "gianduia"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "uovo",
+            "uova",
+            "tuorlo",
+            "tuorli",
+            "albume",
+            "albumi",
+            "maionese",
+            "frittata",
+            "meringa",
+            "carbonara"
+          ],
+          "markers": [
+            "vegano",
+            "vegana",
+            "vegetale"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "pesce",
+            "salmone",
+            "tonno",
+            "merluzzo",
+            "baccala",
+            "baccalà",
+            "gamberi",
+            "gambero",
+            "gamberetti",
+            "granchio",
+            "cozze",
+            "vongole",
+            "acciuga",
+            "acciughe",
+            "alici",
+            "sardine",
+            "sardina",
+            "aringa",
+            "trota",
+            "calamari",
+            "calamaro",
+            "polpo",
+            "frutti di mare",
+            "sgombro",
+            "orata",
+            "branzino",
+            "salsa di pesce"
+          ],
+          "markers": [
+            "vegano",
+            "vegana",
+            "vegetale"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "carne",
+            "pollo",
+            "manzo",
+            "maiale",
+            "prosciutto",
+            "pancetta",
+            "guanciale",
+            "speck",
+            "salsiccia",
+            "salame",
+            "mortadella",
+            "bresaola",
+            "agnello",
+            "anatra",
+            "tacchino",
+            "vitello",
+            "gelatina",
+            "brodo di carne",
+            "brodo di pollo",
+            "ragu",
+            "ragù",
+            "bistecca",
+            "polpette",
+            "wurstel",
+            "würstel",
+            "lardo"
+          ],
+          "exempt": [
+            "soia",
+            "vegano",
+            "vegana",
+            "vegetale",
+            "tofu"
+          ],
+          "markers": [
+            "vegetale",
+            "vegano",
+            "vegana",
+            "vegetariano",
+            "vegetariana"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "miele",
+            "ghee",
+            "gelatina",
+            "strutto",
+            "colla di pesce"
+          ]
+        }
+      }
+    },
+    "pt": {
+      "falseFriends": [
+        "massa de tomate",
+        "massa de pimentao",
+        "noz-moscada",
+        "noz moscada",
+        "leite de coco"
+      ],
+      "exact": [
+        "pao",
+        "pão",
+        "paes",
+        "pães",
+        "noz",
+        "nozes",
+        "mel",
+        "ovo",
+        "ovos",
+        "boi",
+        "peru",
+        "atum",
+        "nata",
+        "natas"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "farinha",
+            "trigo",
+            "massa",
+            "esparguete",
+            "espaguete",
+            "macarrao",
+            "macarrão",
+            "pao",
+            "pão",
+            "paes",
+            "pães",
+            "pao ralado",
+            "pão ralado",
+            "cuscuz",
+            "bulgur",
+            "espelta",
+            "centeio",
+            "cevada",
+            "pizza",
+            "molho de soja",
+            "seitan",
+            "bolacha",
+            "biscoito",
+            "lasanha",
+            "nhoque",
+            "torrada",
+            "tosta"
+          ],
+          "exempt": [
+            "arroz",
+            "milho",
+            "amendoa",
+            "amêndoa",
+            "coco",
+            "grao",
+            "grão",
+            "mandioca",
+            "tapioca",
+            "batata",
+            "lentilha",
+            "sem-gluten",
+            "sem-glúten"
+          ],
+          "exemptKeys": [
+            "farinha",
+            "massa",
+            "macarrao",
+            "macarrão",
+            "esparguete",
+            "espaguete"
+          ],
+          "markers": [
+            "sem-gluten",
+            "sem-glúten"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "leite",
+            "natas",
+            "nata",
+            "creme de leite",
+            "manteiga",
+            "queijo",
+            "iogurte",
+            "requeijao",
+            "requeijão",
+            "mozzarella",
+            "mucarela",
+            "muçarela",
+            "parmesao",
+            "parmesão",
+            "feta",
+            "ricota",
+            "mascarpone",
+            "soro de leite",
+            "bechamel"
+          ],
+          "exempt": [
+            "coco",
+            "soja",
+            "aveia",
+            "amendoa",
+            "amêndoa",
+            "arroz",
+            "vegetal",
+            "amendoim",
+            "caju",
+            "cacau",
+            "vegano",
+            "vegana"
+          ],
+          "markers": [
+            "vegetal",
+            "vegano",
+            "vegana"
+          ],
+          "allergyMarkers": [
+            "sem-lactose",
+            "zero-lactose"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "noz",
+            "nozes",
+            "avela",
+            "avelã",
+            "avelas",
+            "avelãs",
+            "amendoa",
+            "amêndoa",
+            "amendoas",
+            "amêndoas",
+            "caju",
+            "castanha",
+            "castanhas",
+            "pistacio",
+            "pistácio",
+            "amendoim",
+            "pesto",
+            "macadamia",
+            "maçapão",
+            "macapao"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "ovo",
+            "ovos",
+            "gema",
+            "gemas",
+            "maionese",
+            "omelete",
+            "merengue"
+          ],
+          "markers": [
+            "vegano",
+            "vegana",
+            "vegetal"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "peixe",
+            "salmao",
+            "salmão",
+            "atum",
+            "bacalhau",
+            "camarao",
+            "camarão",
+            "camaroes",
+            "camarões",
+            "gamba",
+            "gambas",
+            "caranguejo",
+            "mexilhao",
+            "mexilhão",
+            "mexilhoes",
+            "mexilhões",
+            "anchova",
+            "sardinha",
+            "arenque",
+            "truta",
+            "lula",
+            "polvo",
+            "marisco",
+            "pescada",
+            "cavala",
+            "molho de peixe"
+          ],
+          "markers": [
+            "vegano",
+            "vegana",
+            "vegetal"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "carne",
+            "frango",
+            "vaca",
+            "boi",
+            "porco",
+            "presunto",
+            "bacon",
+            "toucinho",
+            "linguica",
+            "linguiça",
+            "chourico",
+            "chouriço",
+            "salame",
+            "cordeiro",
+            "pato",
+            "peru",
+            "vitela",
+            "gelatina",
+            "caldo de galinha",
+            "caldo de carne",
+            "galinha",
+            "fiambre",
+            "carne moida",
+            "carne moída",
+            "bife",
+            "picanha",
+            "salsicha",
+            "alheira"
+          ],
+          "exempt": [
+            "soja",
+            "vegano",
+            "vegana",
+            "vegetal",
+            "tofu"
+          ],
+          "markers": [
+            "vegetal",
+            "vegano",
+            "vegana",
+            "vegetariano",
+            "vegetariana"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "mel",
+            "ghee",
+            "gelatina",
+            "banha"
+          ]
+        }
+      }
+    },
+    "nl": {
+      "falseFriends": [
+        "bloemkool",
+        "nootmuskaat",
+        "kokosnoot",
+        "honingmeloen",
+        "butternut",
+        "koekenpan"
+      ],
+      "exact": [
+        "ei",
+        "vis",
+        "kip",
+        "ham",
+        "lam",
+        "rund",
+        "eiwit"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "tarwe",
+            "bloem",
+            "meel",
+            "pasta",
+            "spaghetti",
+            "brood",
+            "broodje",
+            "noedel",
+            "noedels",
+            "couscous",
+            "bulgur",
+            "spelt",
+            "rogge",
+            "gerst",
+            "paneermeel",
+            "pizza",
+            "deeg",
+            "sojasaus",
+            "seitan",
+            "beschuit",
+            "koek",
+            "cracker",
+            "lasagne",
+            "gnocchi",
+            "wrap",
+            "tortilla",
+            "boterham"
+          ],
+          "exempt": [
+            "rijst",
+            "mais",
+            "amandel",
+            "kokos",
+            "kikkererwten",
+            "boekweit",
+            "aardappel",
+            "tapioca",
+            "linzen",
+            "glas",
+            "courgette",
+            "glutenvrij"
+          ],
+          "exemptKeys": [
+            "bloem",
+            "meel",
+            "pasta",
+            "noedel",
+            "noedels",
+            "spaghetti"
+          ],
+          "markers": [
+            "glutenvrij",
+            "glutenvrije"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "melk",
+            "room",
+            "slagroom",
+            "kaas",
+            "boter",
+            "yoghurt",
+            "kwark",
+            "feta",
+            "mozzarella",
+            "parmezaan",
+            "ricotta",
+            "mascarpone",
+            "karnemelk",
+            "roomkaas",
+            "creme fraiche",
+            "zure room",
+            "halloumi"
+          ],
+          "exempt": [
+            "haver",
+            "soja",
+            "kokos",
+            "amandel",
+            "rijst",
+            "plantaardig",
+            "vegan",
+            "erwten",
+            "pinda",
+            "cashew",
+            "cacao",
+            "notenboter"
+          ],
+          "markers": [
+            "plantaardig",
+            "plantaardige",
+            "vegan",
+            "vegane",
+            "veganistisch",
+            "veganistische"
+          ],
+          "allergyMarkers": [
+            "lactosevrij",
+            "lactosevrije"
+          ],
+          "falseFriends": [
+            "boterham"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "noot",
+            "noten",
+            "hazelnoot",
+            "walnoot",
+            "amandel",
+            "cashew",
+            "pistache",
+            "pecan",
+            "pinda",
+            "pesto",
+            "macadamia",
+            "marsepein",
+            "nougat"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "ei",
+            "eieren",
+            "eidooier",
+            "eigeel",
+            "eiwit",
+            "mayonaise",
+            "omelet",
+            "meringue",
+            "spiegelei",
+            "roerei",
+            "roereieren"
+          ],
+          "markers": [
+            "vegan",
+            "plantaardig",
+            "plantaardige"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "vis",
+            "visfilet",
+            "vissaus",
+            "zalm",
+            "tonijn",
+            "garnaal",
+            "garnalen",
+            "krab",
+            "mossel",
+            "ansjovis",
+            "haring",
+            "forel",
+            "kabeljauw",
+            "inktvis",
+            "zeevruchten",
+            "makreel",
+            "sardine",
+            "sardientjes",
+            "schol",
+            "pangasius",
+            "visbouillon"
+          ],
+          "markers": [
+            "vegan",
+            "plantaardig",
+            "plantaardige"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "vlees",
+            "kip",
+            "kipfilet",
+            "kippen",
+            "kippenbouillon",
+            "rund",
+            "rundvlees",
+            "rundergehakt",
+            "varkensgehakt",
+            "varken",
+            "spek",
+            "ham",
+            "worst",
+            "salami",
+            "chorizo",
+            "lam",
+            "lams",
+            "eend",
+            "kalkoen",
+            "kalfs",
+            "kalf",
+            "gelatine",
+            "bacon",
+            "pancetta",
+            "gehaktbal",
+            "gehaktballen",
+            "rookworst",
+            "frikandel",
+            "runderbouillon"
+          ],
+          "exempt": [
+            "soja",
+            "vegan",
+            "vega",
+            "vegetar",
+            "plantaardig",
+            "tofu"
+          ],
+          "markers": [
+            "vegan",
+            "vegetarisch",
+            "vegetarische",
+            "plantaardig",
+            "plantaardige"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "honing",
+            "ghee",
+            "gelatine",
+            "reuzel"
+          ]
+        }
+      }
+    },
+    "pl": {
+      "falseFriends": [
+        "orzech kokosowy",
+        "orzechy kokosowe",
+        "wiórki kokosowe",
+        "gałka muszkatołowa",
+        "drobno"
+      ],
+      "exact": [
+        "ser",
+        "sera",
+        "serem",
+        "sery",
+        "serek",
+        "serka",
+        "serki",
+        "jaj",
+        "jaja",
+        "jajami",
+        "jajek",
+        "drob",
+        "drób",
+        "drobiu",
+        "miod",
+        "miód",
+        "miodu",
+        "miodem",
+        "maka",
+        "mąka",
+        "maki",
+        "mąki",
+        "mace",
+        "mące",
+        "mąką",
+        "mięso",
+        "mięsa",
+        "mięsem",
+        "mięsie",
+        "mięsny",
+        "mięsna",
+        "mięsne",
+        "mięsnym"
+      ],
+      "groups": {
+        "gluten": {
+          "keys": [
+            "maka",
+            "mąka",
+            "maki",
+            "mąki",
+            "mace",
+            "mące",
+            "mąką",
+            "makaron",
+            "chleb",
+            "chleba",
+            "bulk",
+            "bułk",
+            "pieczyw",
+            "kuskus",
+            "bulgur",
+            "orkisz",
+            "zyto",
+            "żyto",
+            "zytni",
+            "żytni",
+            "jeczmien",
+            "jęczmień",
+            "jęczmienn",
+            "bułka tarta",
+            "pizza",
+            "ciasto",
+            "ciasta",
+            "sos sojowy",
+            "seitan",
+            "pierog",
+            "pierogi",
+            "kluski",
+            "nalesnik",
+            "naleśnik",
+            "grzank",
+            "herbatnik",
+            "lazania",
+            "lasagne",
+            "pszenn",
+            "pszenic",
+            "ciastem",
+            "ciasteczk"
+          ],
+          "exempt": [
+            "ryzow",
+            "ryżow",
+            "kukurydz",
+            "migdał",
+            "kokosow",
+            "ciecierzyc",
+            "gryczan",
+            "ziemniacz",
+            "bezglutenow",
+            "soczewic"
+          ],
+          "exemptKeys": [
+            "maka",
+            "mąka",
+            "maki",
+            "mąki",
+            "mace",
+            "mące",
+            "mąką",
+            "makaron"
+          ],
+          "markers": [
+            "bezglutenow",
+            "ryzow",
+            "ryżow",
+            "kukurydzian",
+            "gryczan",
+            "ziemniaczan",
+            "kokosow"
+          ]
+        },
+        "lactose": {
+          "keys": [
+            "mleko",
+            "mleka",
+            "mlekiem",
+            "mleku",
+            "smietan",
+            "śmietan",
+            "masło",
+            "masła",
+            "masłem",
+            "ser",
+            "sera",
+            "serem",
+            "sery",
+            "serek",
+            "serka",
+            "serki",
+            "jogurt",
+            "twaróg",
+            "twarog",
+            "twaroż",
+            "twaroz",
+            "kefir",
+            "maślank",
+            "maslank",
+            "mozzarell",
+            "parmezan",
+            "feta",
+            "ricotta",
+            "mascarpone",
+            "serwatk",
+            "bryndz",
+            "mleczn",
+            "maśle",
+            "serow"
+          ],
+          "exempt": [
+            "kokosow",
+            "owsian",
+            "sojow",
+            "roślin",
+            "roslin",
+            "migdałow",
+            "ryżow",
+            "ryzow",
+            "orzechow",
+            "wegan",
+            "kakaow"
+          ],
+          "markers": [
+            "kokosow",
+            "owsian",
+            "sojow",
+            "roślin",
+            "roslin",
+            "migdałow",
+            "ryżow",
+            "ryzow",
+            "wegan",
+            "orzechow",
+            "kakaow"
+          ],
+          "allergyMarkers": [
+            "bezlaktozow"
+          ]
+        },
+        "nuts": {
+          "keys": [
+            "orzech",
+            "orzechy",
+            "orzechów",
+            "orzechami",
+            "orzeszk",
+            "migdał",
+            "nerkowc",
+            "pistacj",
+            "pekan",
+            "laskow",
+            "pesto",
+            "makadamia",
+            "marcepan",
+            "nugat",
+            "chałw"
+          ]
+        },
+        "eggs": {
+          "keys": [
+            "jajko",
+            "jajka",
+            "jajkiem",
+            "jajek",
+            "jaja",
+            "jajami",
+            "jaj",
+            "jajeczn",
+            "żółtk",
+            "zoltk",
+            "białk jaja",
+            "majonez",
+            "omlet",
+            "beza",
+            "bezy"
+          ],
+          "markers": [
+            "wegan",
+            "roślin",
+            "roslin"
+          ]
+        },
+        "fish": {
+          "keys": [
+            "ryba",
+            "ryby",
+            "rybę",
+            "rybe",
+            "rybą",
+            "rybn",
+            "łosoś",
+            "łososi",
+            "losos",
+            "tuńczyk",
+            "tunczyk",
+            "krewetk",
+            "krab",
+            "małż",
+            "malz",
+            "śledź",
+            "śledzi",
+            "sledz",
+            "pstrąg",
+            "pstrag",
+            "dorsz",
+            "sardynk",
+            "anchois",
+            "owoce morza",
+            "kalmar",
+            "makrel",
+            "mintaj",
+            "dorada",
+            "sos rybny"
+          ],
+          "markers": [
+            "wegan",
+            "roślin",
+            "roslin"
+          ]
+        },
+        "meat": {
+          "keys": [
+            "kurczak",
+            "kurczęc",
+            "kurcz",
+            "drobiow",
+            "drob",
+            "drób",
+            "drobiu",
+            "wołow",
+            "wolow",
+            "wieprzow",
+            "schab",
+            "boczek",
+            "boczk",
+            "szynk",
+            "kiełbas",
+            "kielbas",
+            "parówk",
+            "parowk",
+            "salami",
+            "chorizo",
+            "jagnię",
+            "jagnie",
+            "kaczk",
+            "kaczka",
+            "indyk",
+            "cielęc",
+            "cielec",
+            "żelatyn",
+            "zelatyn",
+            "rosół",
+            "rosol",
+            "kotlet",
+            "pasztet",
+            "smalec",
+            "słonin",
+            "slonin",
+            "mięso",
+            "mięsa",
+            "mięsem",
+            "mięsie",
+            "mięsny",
+            "mięsna",
+            "mięsne",
+            "mięsnym",
+            "jagnięcina",
+            "jagnięciny"
+          ],
+          "exempt": [
+            "sojow",
+            "wegan",
+            "roślin",
+            "roslin",
+            "tofu",
+            "wegetarian"
+          ],
+          "markers": [
+            "sojow",
+            "wegan",
+            "roślin",
+            "roslin",
+            "wegetarian"
+          ]
+        },
+        "otherAnimal": {
+          "keys": [
+            "miód",
+            "miod",
+            "miodu",
+            "miodem",
+            "ghee",
+            "żelatyn",
+            "zelatyn",
+            "smalec"
+          ]
+        }
+      }
+    }
+  }
+}

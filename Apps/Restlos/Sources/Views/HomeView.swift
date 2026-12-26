@@ -2,45 +2,79 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Wochenziel, nächster Schritt, zuletzt gefundene Rezepte.
+/// Start und Vorrat in einem (Design D1, D2): Titel nennt, was heute weg muss, darunter der offene Kühlschrank,
+/// darunter der Knopf „Daraus etwas kochen“.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
-    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
+    @Environment(\.modelContext) private var context
     @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
-    private var pantry: [PantryItem]
+    private var items: [PantryItem]
+    @Query(sort: \SavedRecipe.savedAt, order: .reverse) private var recipes: [SavedRecipe]
     let onScan: () -> Void
-    var onOpenPantry: () -> Void = {}
     var onOpenProfile: () -> Void = {}
 
-    private var urgent: [PantryItem] { pantry.filter { $0.daysLeft() <= 2 } }
-    @Query private var allPantry: [PantryItem]
-    private var weekValue: Double { Pantry.valueUsedThisWeek(allPantry) }
+    @State private var selected: PantryItem?
+    @State private var editing: PantryItem?
+    @State private var showAdd = false
+    @State private var didShotEdit = false
+    /// Nach Mitternacht neu zeichnen: „heute“ und die Böden hängen vom Datum ab.
+    @State private var day = Calendar.current.startOfDay(for: .now)
+    @Environment(\.scenePhase) private var scenePhase
 
-    private var cookedWeek: Int { Achievements.cookedThisWeek(recipes) }
-    private var goal: Int { Achievements.weeklyGoal }
-    private var openRecipe: SavedRecipe? { recipes.first { $0.cookedAt == nil } }
+    private var todayNames: [String] { Pantry.todayNames(items) }
+    private var soonNames: [String] { Pantry.urgentNames(items) }
+    /// Gemerktes, noch nicht gekochtes Rezept, das am meisten bald Fälliges nutzt.
+    private var openRecipe: SavedRecipe? {
+        let open = recipes.filter { $0.cookedAt == nil }
+        return open.max { a, b in
+            let ra = a.idea.map { Pantry.rescueCount($0, urgent: soonNames) } ?? 0
+            let rb = b.idea.map { Pantry.rescueCount($0, urgent: soonNames) } ?? 0
+            return ra != rb ? ra < rb : a.savedAt < b.savedAt
+        }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    weekCard
-                    if !urgent.isEmpty { useFirstCard }
-                    nextStep
-                    if !recipes.isEmpty {
-                        SectionHeader(T("home.recent"))
-                        ForEach(recipes.prefix(3)) { recipe in
-                            NavigationLink { RecipeDetailView(saved: recipe) } label: { SavedRow(recipe: recipe) }
-                                .buttonStyle(.plain)
-                        }
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(title)
+                            .font(.system(size: 34, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.readableSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    if items.isEmpty {
+                        EmptyFridgeView(height: 320, message: T("fridge.empty"))
+                    } else {
+                        FridgeView(items: items, onScan: onScan,
+                                   onSelect: { selected = $0 },
+                                   onUsed: { mark($0, used: true) },
+                                   onWasted: { mark($0, used: false) },
+                                   onExtend: extend)
+                    }
+                    Button(action: onScan) {
+                        Label(items.isEmpty ? T("scan.title") : T("home.cook"), systemImage: "camera")
+                    }
+                    .buttonStyle(KitchenPrimaryButtonStyle())
+                    .accessibilityHint(T("home.cook.hint"))
+                    if let openRecipe {
+                        NavigationLink { RecipeDetailView(saved: openRecipe) } label: { savedRow(openRecipe) }
+                            .buttonStyle(.plain)
+                    }
+                    footer
                 }
                 .padding(.horizontal, 20)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
+                .id(day)
             }
-            .screenBackground()
-            .navigationTitle(greeting)
+            .background(Kitchen.background.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onOpenProfile) {
@@ -49,116 +83,158 @@ struct HomeView: View {
                     .accessibilityLabel(T("tab.profile"))
                 }
             }
-        }
-    }
-
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: .now)
-        return hour < 11 ? T("home.morning") : hour < 17 ? T("home.day") : T("home.evening")
-    }
-
-    private var weekCard: some View {
-        Card(padding: 20) {
-            HStack(spacing: 20) {
-                ZStack {
-                    ProgressRing(progress: Double(cookedWeek) / Double(max(goal, 1)), lineWidth: 12)
-                    Text("\(cookedWeek)/\(goal)").font(theme.font(.title3, weight: .bold)).monospacedDigit()
-                }
-                .frame(width: 92, height: 92)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("home.week")).font(theme.font(.headline, weight: .bold))
-                    Text(cookedWeek >= goal ? T("home.week.done") : T("home.week.left", goal - cookedWeek))
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                    if weekValue > 0 {
-                        Text(T("home.week.saved", LocalMoney.local(weekValue)))
-                            .font(theme.font(.footnote, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                    }
-                    if !core.purchases.hasAccess {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
-                    }
-                }
+            .confirmationDialog(selected?.name ?? "", isPresented: Binding(get: { selected != nil }, set: { if !$0 { selected = nil } }),
+                                titleVisibility: .visible, presenting: selected) { item in
+                Button(T("pantry.used")) { mark(item, used: true) }
+                Button(T("pantry.extend")) { extend(item) }
+                Button(T("pantry.edit")) { editing = item }
+                Button(T("pantry.wasted"), role: .destructive) { mark(item, used: false) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { item in
+                Text(T("fridge.item.message", item.amount.isEmpty ? item.name : "\(item.name) · \(item.amount)"))
+            }
+            .sheet(isPresented: $showAdd) { AddPantryItemSheet().presentationDetents([.medium]) }
+            .sheet(item: $editing) { item in EditPantryItemSheet(item: item).presentationDetents([.medium]) }
+            // Nur für das Bildschirmfoto „4-vorrat-bearbeiten“ (`-shotEdit YES`): Blatt zum Ändern öffnen, sobald Daten da sind.
+            .onChange(of: items.count, initial: true) { _, count in
+                guard UserDefaults.standard.bool(forKey: "shotEdit"), !didShotEdit, count > 0 else { return }
+                didShotEdit = true
+                editing = items.first
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { day = Calendar.current.startOfDay(for: .now) }
             }
         }
     }
 
-    private var useFirstCard: some View {
-        Button(action: onOpenPantry) {
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Label(T("home.useFirst"), systemImage: "clock.badge.exclamationmark.fill")
-                            .font(theme.font(.headline, weight: .bold))
-                            .foregroundStyle(.orange)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                    }
-                    ForEach(urgent.prefix(3)) { item in
-                        HStack {
-                            Text(item.name).font(theme.font(.body))
-                            Spacer()
-                            DaysLeftPill(daysLeft: item.daysLeft())
-                        }
-                    }
-                    if urgent.count > 3 {
-                        Text(T("home.useFirst.more", urgent.count - 3)).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("home.useFirst.hint"))
+    private var title: String {
+        if items.isEmpty { return T("home.title.empty") }
+        if !todayNames.isEmpty { return T("home.title.today", NameList.joined(todayNames)) }
+        if !soonNames.isEmpty { return T("home.title.soon", NameList.joined(soonNames)) }
+        return T("home.title.fine")
+    }
+
+    private var subtitle: String {
+        if items.isEmpty { return T("home.sub.empty") }
+        let names = soonNames
+        return names.isEmpty ? T("home.sub.fine") : T("home.sub.cook", NameList.joined(names, limit: 2))
     }
 
     @ViewBuilder
-    private var nextStep: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                if let openRecipe {
-                    Text(T("next.cook", openRecipe.title)).font(theme.font(.headline, weight: .bold))
-                    Text(T("next.cook.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    NavigationLink { RecipeDetailView(saved: openRecipe) } label: {
-                        Label(T("next.cook.button"), systemImage: "frying.pan.fill")
-                    }
-                    .buttonStyle(.primary)
-                } else {
-                    Text(T("next.scan.title")).font(theme.font(.headline, weight: .bold))
-                    Text(T("next.scan.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(action: onScan) { Label(T("scan.title"), systemImage: "camera.fill") }
-                        .buttonStyle(.primary)
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 18) {
+                Button { showAdd = true } label: { Label(T("pantry.add"), systemImage: "plus") }
+                if !core.purchases.hasAccess {
+                    Spacer(minLength: 0)
+                    Text(T("home.free", core.gate.freeScansLeft)).foregroundStyle(Color.readableSecondary)
                 }
             }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Kitchen.ink)
+            if !items.isEmpty {
+                Text(T("pantry.hint")).font(.footnote).foregroundStyle(Color.readableSecondary)
+                DisclosureGroup(T("pantry.dates.title")) {
+                    Text(T("pantry.dates.body")).font(.footnote).foregroundStyle(Color.readableSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.footnote.weight(.semibold))
+                .tint(Kitchen.ink)
+            }
+            SampleDataNote()
         }
+    }
+
+    private func savedRow(_ recipe: SavedRecipe) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("home.saved")).font(.caption.weight(.semibold)).foregroundStyle(Color.readableSecondary)
+                Text(recipe.title).font(.body.weight(.semibold)).foregroundStyle(.primary).lineLimit(2)
+                if let idea = recipe.idea {
+                    Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 2)))
+                        .font(.footnote).foregroundStyle(Color.readableSecondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").foregroundStyle(Color.readableSecondary)
+        }
+        .padding(16)
+        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func mark(_ item: PantryItem, used: Bool) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            if used { item.usedAt = .now; Haptics.success() } else { item.discardedAt = .now; Haptics.tap() }
+            try? context.save()
+        }
+        Task { await PantryReminder.refresh(context: context) }
+    }
+
+    private func extend(_ item: PantryItem) {
+        item.useBy = Calendar.current.date(byAdding: .day, value: 2, to: max(item.useBy, .now)) ?? item.useBy
+        try? context.save()
+        Task { await PantryReminder.refresh(context: context) }
     }
 }
 
-struct SavedRow: View {
-    @Environment(\.theme) private var theme
+/// Rezept als Karte: Foto 16:10 (oder die Zutaten als Zeichnung), Titel 22, „15 Min. · verbraucht Reis, Spinat“.
+struct RecipeCard: View {
     let recipe: SavedRecipe
+    var rescues: Int = 0
 
     var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                Group {
-                    if let data = recipe.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        ZStack { theme.accent.opacity(0.12); Image(systemName: "fork.knife").foregroundStyle(theme.accent) }
+        VStack(alignment: .leading, spacing: 12) {
+            picture
+                .frame(maxWidth: .infinity)
+                .aspectRatio(16 / 10, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(recipe.title).font(.system(size: 22, weight: .semibold)).foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    if recipe.cookedAt != nil {
+                        Label(T("recipe.cooked"), systemImage: "checkmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Kitchen.ink)
                     }
                 }
-                .frame(width: 54, height: 54)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(recipe.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
-                    if let idea = recipe.idea {
-                        Text(T("recipe.meta", idea.minutes, idea.uses.count)).font(.caption).foregroundStyle(.secondary)
-                    }
+                if let idea = recipe.idea {
+                    Text(T("recipe.meta.uses", idea.minutes, NameList.joined(idea.uses, limit: 3)))
+                        .font(.subheadline).foregroundStyle(Color.readableSecondary)
                 }
-                Spacer()
-                if recipe.cookedAt != nil {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent).font(.title3)
+                if rescues > 0 && recipe.cookedAt == nil {
+                    Text(rescues == 1 ? T("recipe.rescues.one") : T("recipe.rescues", rescues))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Kitchen.today)
+                }
+            }
+        }
+        .padding(14)
+        .background(Kitchen.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Kitchen.glass, lineWidth: 1) }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let data = recipe.photo, let image = UIImage(data: data) {
+            Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
+        } else {
+            // Ohne Foto: die verwendeten Zutaten als Zeichnung auf einem Glasboden (sagt, was drin ist).
+            ZStack(alignment: .bottom) {
+                Kitchen.background
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom, spacing: 8) {
+                        ForEach(Array((recipe.idea?.uses ?? []).prefix(4).enumerated()), id: \.offset) { _, use in
+                            FoodFigure(name: use, category: Pantry.guessCategory(use))
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    Capsule().fill(Kitchen.glass).frame(height: 2).padding(.horizontal, 18).padding(.top, 6).padding(.bottom, 18)
                 }
             }
         }

@@ -8,7 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
-    /// Profil liegt hinter dem Knopf oben rechts auf dem Start: vier Reiter plus Kamera passen in die schwebende Leiste.
+    /// Profil liegt hinter dem Knopf oben rechts auf dem Kühlschrank; die Leiste hat vier beschriftete Plätze.
     @State private var showProfile = false
     /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
     @MainActor private static var didSeed = false
@@ -16,14 +16,14 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true }, onOpenPantry: { tab = "pantry" }, onOpenProfile: { showProfile = true })
-                },
-                ShellTab(id: "pantry", title: T("tab.pantry"), systemImage: "refrigerator") {
-                    PantryView(onScan: { showScan = true })
+                ShellTab(id: "home", title: T("tab.fridge"), systemImage: "refrigerator") {
+                    HomeView(onScan: { showScan = true }, onOpenProfile: { showProfile = true })
                 },
                 ShellTab(id: "recipes", title: T("tab.recipes"), systemImage: "book") {
                     SavedRecipesView(onScan: { showScan = true })
+                },
+                ShellTab(id: "shopping", title: T("tab.shopping"), systemImage: "cart") {
+                    ShoppingScreen()
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "leaf") {
                     ProgressScreen(onScan: { showScan = true })
@@ -31,6 +31,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.title"),
+            // Die Kamera ist der Knopf „+“ am Kühlschrank und „Daraus etwas kochen“; die Leiste bleibt flach.
+            hidesScanButtonOn: ["home", "recipes", "shopping", "progress"],
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
@@ -39,7 +41,12 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FridgeAnalysis, FridgeResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
-                countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
+                // Zählt nur, wenn mindestens ein Rezept zur Ernährung und zu den Allergien passt (sonst gibt es nichts).
+                countsAsScan: { output in
+                    let profile = RecipeSafety.profile()
+                    return output.isFoodScene
+                        && output.recipes.contains { RecipeSafety.isSafe($0, diet: profile.diet, allergies: profile.allergies) }
+                },
                 rejection: { output in
                     output.isFoodScene && !output.recipes.isEmpty
                         ? nil
@@ -54,6 +61,8 @@ struct RootView: View {
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
+        // Erinnerungen bei jedem Start neu planen; ist die Erlaubnis in iOS weg, geht der Schalter aus.
+        .task { await PantryReminder.syncWithSystem(context: context) }
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -64,14 +73,18 @@ struct RootView: View {
     /// Was im Vorrat in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.
     private func urgentNames() -> [String] {
         let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
-        return open.filter { $0.daysLeft() <= 2 }.prefix(6).map(\.name)
+        return Pantry.urgentNames(open)
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab progress`).
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") {
-            if start == "profile" { showProfile = true } else { tab = start }
+            switch start {
+            case "profile": showProfile = true
+            case "pantry": tab = defaults.string(forKey: "pantrySection") == "shopping" ? "shopping" : "home"
+            default: tab = start
+            }
         }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
               ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,

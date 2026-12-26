@@ -5,31 +5,29 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "fridge"
 
-    static let theme = Theme(
-        accent: Color(hex: 0x17A673),
-        accentSecondary: Color(hex: 0x8BCF4E),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 18,
-        scanSymbol: "refrigerator.fill",
-        surface: .outlined,
-        buttonShape: .rounded,
-        buttonFill: .solid,
-        backdrop: .tinted,
-        headingWeight: .bold,
-        layout: LayoutVariants(
-            shell: .floating,
-            onboardingProgress: .segments,
-            onboardingOptions: .tiles,
-            entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .checklist,
-            captureFrame: .rounded,
-            roadmap: .cards,
-            consent: .rows,
-            privacyLine: .belowTitle
+    /// Design-Prüfung D1: kühler heller Grund, Nachtblau #12355B für Schrift und Knopf, Orange nur für „heute“
+    /// (Views/Kitchen.swift), durchgehend SF Pro. Leiste flach mit vier beschrifteten Plätzen; die Kamera ist der
+    /// Knopf „+“ am Kühlschrank.
+    static let theme: Theme = {
+        var theme = Theme.premium(
+            accent: Color(hex: 0x12355B),
+            scanSymbol: "camera",
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .segments,
+                onboardingOptions: .tiles,
+                entry: .planThenMain,
+                paywall: .comparison,
+                discovery: .checklist,
+                captureFrame: .rounded,
+                roadmap: .cards,
+                consent: .rows,
+                privacyLine: .belowTitle
+            )
         )
-    )
+        theme.buttonShape = .capsule
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -39,7 +37,10 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "restlos.premium.yearly",
             monthlyID: "restlos.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Beispielpreise ohne Antwort von Apple, wie in APP.md vorgeschlagen (echte Preise legt der Inhaber fest).
+            sampleYearlyPrice: 14.99,
+            sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/restlos/privacy.html")!,
@@ -81,6 +82,11 @@ enum AppRecipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
             descriptionPrompt: T("scan.describe"),
+            // Wie beim Marktführer (Foodoholic: bis zu 3 Fotos): Gemüsefach und Vorratsschrank zusätzlich, freiwillig.
+            extraShots: [
+                ExtraShot(title: T("scan.extra.1"), hint: T("scan.extra.hint")),
+                ExtraShot(title: T("scan.extra.2"), hint: T("scan.extra.hint"))
+            ],
             context: {
                 var context: [String: String] = [:]
                 switch answers["diet"] {

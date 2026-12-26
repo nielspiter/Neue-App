@@ -19,8 +19,12 @@ struct FridgeResultView: View {
     @State private var excluded: Set<String> = []
     @State private var extra: [Ingredient] = []
     @State private var newIngredient = ""
-    private let allergies = OnboardingStore.load().list("allergies").filter { $0 != "none" }
-    private let diet = OnboardingStore.load()["diet"]
+    /// Sind Erinnerungen wirklich an (Schalter und Erlaubnis)? Erst dann verspricht die Karte eine Erinnerung.
+    @State private var remindersOn = false
+    @Query(filter: #Predicate<PantryItem> { $0.usedAt == nil && $0.discardedAt == nil }, sort: \PantryItem.useBy)
+    private var pantry: [PantryItem]
+    private let allergies = RecipeSafety.profile().allergies
+    private let diet = RecipeSafety.profile().diet
 
     private var image: UIImage { scan.image }
     private var analysis: FridgeAnalysis { scan.output }
@@ -40,7 +44,8 @@ struct FridgeResultView: View {
                                    actionTitle: T("result.none.retake"), action: scan.retake)
                 }
             }
-            .screenBackground()
+            .background(Kitchen.background.ignoresSafeArea())
+            .task { remindersOn = await PantryReminder.isActive() }
             .onChange(of: analysis) { _, _ in
                 // Neue Vorschläge mit der geänderten Auswahl: Liste neu beginnen.
                 excluded = []
@@ -64,8 +69,8 @@ struct FridgeResultView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        CountUp(Double(analysis.ingredients.count), font: .system(size: 44, weight: .heavy, design: theme.fontDesign))
-                            .foregroundStyle(theme.gradient)
+                        CountUp(Double(analysis.ingredients.count), font: .system(size: 44, weight: .light))
+                            .foregroundStyle(Kitchen.ink)
                         Text(T("result.found")).font(theme.font(.title3, weight: .semibold))
                     }
                     Text(T("result.found.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -78,14 +83,8 @@ struct FridgeResultView: View {
                 // Sperrfehler-Schutz: Rezepte gegen Ernährungsweise oder Allergie werden nicht gezeigt, nur gezählt.
                 let safe = analysis.recipes.filter { isSafe($0) }
                 let hidden = analysis.recipes.count - safe.count
-                let groups = safe.groupedByMissing()
-                if hidden > 0 {
-                    Card {
-                        Label(hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden), systemImage: "eye.slash")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                let groups = safe.groupedByMissing(rescues: { rescueCount($0) })
+                if hidden > 0 { hiddenCard(hidden: hidden, allHidden: safe.isEmpty) }
                 if !groups.complete.isEmpty {
                     SectionHeader(T("result.group.complete"))
                     ideaCards(groups.complete, offset: 0)
@@ -115,7 +114,7 @@ struct FridgeResultView: View {
                 RecipeDetailView(saved: savedRecipe(for: idea))
             } label: {
                 IdeaCard(idea: idea, isSaved: saved[idea.title] != nil,
-                         rescuesUrgent: idea.uses.filter { use in urgentNames.contains { Pantry.matches(use, $0) } }.count,
+                         rescuesUrgent: rescueCount(idea),
                          allergyHits: AllergyCheck.hits(in: idea, allergies: allergies),
                          dietConflicts: DietCheck.conflicts(in: idea, diet: diet),
                          usesRemoved: idea.uses.filter { use in excluded.contains { Pantry.matches(use, Pantry.normalized($0)) } })
@@ -128,7 +127,52 @@ struct FridgeResultView: View {
     }
 
     private func isSafe(_ idea: RecipeIdea) -> Bool {
-        DietCheck.conflicts(in: idea, diet: diet).isEmpty && AllergyCheck.hits(in: idea, allergies: allergies).isEmpty
+        RecipeSafety.isSafe(idea, diet: diet, allergies: allergies)
+    }
+
+    /// Wie viel bald Fälliges (aus dem Foto und aus dem Vorrat) ein Rezept verbraucht.
+    private func rescueCount(_ idea: RecipeIdea) -> Int {
+        Pantry.rescueCount(idea, urgent: urgentNames)
+    }
+
+    /// Rezepte gegen Ernährung oder Allergie werden nicht gezeigt. Sind alle weg, gibt es neue Vorschläge mit
+    /// demselben Foto (zählt nicht als neue Auswertung).
+    private func hiddenCard(hidden: Int, allHidden: Bool) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(hidden == 1 ? T("result.hidden.one") : T("result.hidden", hidden), systemImage: "eye.slash")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                if allHidden {
+                    if scan.canReanalyze {
+                        Button {
+                            Haptics.tap()
+                            scan.reanalyze([T("result.refresh.rules"): rulesText])
+                        } label: {
+                            Text(T("result.hidden.retry"))
+                        }
+                        .buttonStyle(.primary)
+                    } else {
+                        Button(T("result.none.retake"), action: scan.retake).buttonStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Für die KI: was die vorigen Rezepte falsch gemacht haben.
+    private var rulesText: String {
+        var parts: [String] = []
+        switch diet {
+        case "vegan": parts.append(T("q.diet.vegan"))
+        case "vegetarian": parts.append(T("q.diet.vegetarian"))
+        default: break
+        }
+        let names = allergies.map { T("q.allergies.\($0)") }
+        if !names.isEmpty { parts.append(T("result.refresh.without", names.joined(separator: ", "))) }
+        let found = analysis.recipes.flatMap { DietCheck.conflicts(in: $0, diet: diet) }
+        if !found.isEmpty { parts.append(T("result.refresh.avoid", Array(Set(found)).sorted().prefix(6).joined(separator: ", "))) }
+        return parts.joined(separator: "; ")
     }
 
     /// Was zuerst weg muss, steht vorn. Selbst ergänzte Zutaten kommen ans Ende.
@@ -212,8 +256,8 @@ struct FridgeResultView: View {
         newIngredient = ""
     }
 
-    private var urgentNames: Set<String> {
-        Set(analysis.ingredients.filter { $0.useWithinDays <= 2 }.map { Pantry.normalized($0.name) })
+    private var urgentNames: [String] {
+        analysis.ingredients.filter { $0.useWithinDays <= 2 && !excluded.contains($0.name) }.map(\.name) + Pantry.urgentNames(pantry)
     }
 
     private var pantryCard: some View {
@@ -230,7 +274,8 @@ struct FridgeResultView: View {
                         Text(T("result.pantry.done.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     } else {
                         Text(T("result.pantry.title")).font(theme.font(.headline, weight: .bold))
-                        Text(T("result.pantry.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(remindersOn ? T("result.pantry.sub.on") : T("result.pantry.sub.off"))
+                            .font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -242,6 +287,16 @@ struct FridgeResultView: View {
                 .buttonStyle(.secondary)
                 .disabled(chosenIngredients.isEmpty)
                 .padding(.top, 6)
+            }
+            if !remindersOn {
+                Button {
+                    Task { remindersOn = await PantryReminder.enable(context: context) }
+                } label: {
+                    Label(T("result.pantry.remind"), systemImage: "bell")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Kitchen.ink)
+                .padding(.top, 4)
             }
             }
         }
@@ -304,19 +359,19 @@ struct IdeaCard: View {
                     // „5 von 6 da“ wie bei Foodoholic: auf einen Blick, wie viel noch fehlt.
                     HStack(spacing: 8) {
                         ProgressView(value: Double(haveCount), total: Double(haveTotal))
-                            .tint(haveCount == haveTotal ? theme.accent : .orange)
+                            .tint(haveCount == haveTotal ? theme.accent : Kitchen.today)
                             .frame(maxWidth: 90)
                             .accessibilityHidden(true)
                         Text(T("recipe.have", haveCount, haveTotal))
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(haveCount == haveTotal ? theme.accent : .orange)
+                            .foregroundStyle(haveCount == haveTotal ? theme.accent : Kitchen.today)
                     }
                     .accessibilityElement(children: .combine)
                 }
                 if !usesRemoved.isEmpty {
                     Label(T("recipe.usesRemoved", usesRemoved.joined(separator: ", ")), systemImage: "minus.circle")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Kitchen.today)
                 }
                 if !dietConflicts.isEmpty {
                     Label(T("recipe.dietWarn", dietConflicts.joined(separator: ", ")), systemImage: "exclamationmark.triangle.fill")
@@ -336,7 +391,7 @@ struct IdeaCard: View {
                 }
                 Text(T("recipe.uses", idea.uses.joined(separator: ", "))).font(.footnote).foregroundStyle(.secondary)
                 if !idea.missing.isEmpty {
-                    Text(T("recipe.missing", idea.missing.joined(separator: ", "))).font(.footnote).foregroundStyle(.orange)
+                    Text(T("recipe.missing", idea.missing.joined(separator: ", "))).font(.footnote).foregroundStyle(Kitchen.today)
                 }
             }
         }
@@ -378,12 +433,12 @@ struct IngredientChip: View {
             if urgent {
                 Text(item.useWithinDays <= 0 ? T("days.today") : item.useWithinDays == 1 ? T("days.one") : T("days.n", item.useWithinDays))
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Kitchen.today)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background((isOff ? Color.secondary : urgent ? Color.orange : theme.accent).opacity(0.13), in: Capsule())
+        .background((isOff ? Color.secondary : urgent ? Kitchen.today : theme.accent).opacity(0.12), in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }

@@ -1,5 +1,4 @@
 "common.close" = "Schließen";
-"tab.home" = "Start";
 "tab.recipes" = "Rezepte";
 "tab.progress" = "Gerettet";
 "tab.profile" = "Profil";
@@ -14,7 +13,7 @@
 "q.diet.vegetarian" = "Vegetarisch";
 "q.diet.vegan" = "Vegan";
 "q.allergies.title" = "Was verträgst du nicht?";
-"q.allergies.sub" = "Restlos bittet die KI, diese Zutaten wegzulassen, und markiert Rezepte, die sie enthalten könnten. Bei einer Allergie bitte trotzdem jede Packung selbst prüfen.";
+"q.allergies.sub" = "Restlos bittet die KI, diese Zutaten wegzulassen, und blendet Rezepte aus, die sie enthalten könnten. Bei einer Allergie bitte trotzdem jede Packung selbst prüfen.";
 "q.allergies.none" = "Nichts davon";
 "q.allergies.gluten" = "Gluten";
 "q.allergies.lactose" = "Laktose";
@@ -42,19 +41,9 @@
 "q.goal.3" = "3 Mal";
 "q.goal.5" = "5 Mal";
 
-"profile.ready.title" = "Dein Küchenprofil steht";
-"profile.ready.sub" = "Jedes Rezept passt ab jetzt zu dir.";
-"profile.ready.fact" = "In Deutschland landen pro Kopf rund 78 kg Lebensmittel im Jahr im Hausmüll (Thünen-Institut, Daten für 2020). Jedes Reste-Gericht hilft.";
-"profile.ready.cta" = "Los geht's";
-"profile.row.diet" = "Ernährung";
-"profile.row.servings" = "Personen";
-"profile.row.time" = "Zeit";
-"profile.row.allergies" = "Weglassen";
-"profile.row.goal" = "Wochenziel";
-"profile.row.goalValue" = "%d Reste-Gerichte";
 "profile.kitchen" = "Küche";
 "profile.redo" = "Küchenprofil ändern";
-"profile.reminder" = "Erinnerungen (Abendessen und bald Fälliges)";
+"profile.reminder" = "Erinnerungen";
 "rem.evening" = "Was ist noch im Kühlschrank? Ein Foto und du weißt, was du kochen kannst.";
 
 "paywall.headline" = "Weniger Reste wegwerfen, jede Woche";
@@ -68,14 +57,13 @@
 "scan.tip.1" = "Tür ganz auf, alles im Bild";
 "scan.tip.2" = "Auch Vorratsschrank, Arbeitsplatte oder Kassenzettel geht";
 "scan.tip.3" = "Gutes Licht hilft beim Erkennen";
-"scan.describe" = "Noch etwas da, das man nicht sieht? (optional)";
+"scan.describe" = "Noch etwas da, das man nicht sieht? (optional, z. B. Eier im Schrank)";
 "scan.step.1" = "Erkenne Zutaten …";
 "scan.step.2" = "Prüfe, was bald weg muss …";
 "scan.step.3" = "Suche passende Rezepte …";
 
 "result.found" = "Zutaten gefunden";
 "result.found.sub" = "Daraus kannst du heute kochen:";
-"result.recipes" = "Deine Rezepte";
 "result.none.title" = "Keine Zutaten erkannt";
 "result.none.body" = "Versuch es mit einem Foto, auf dem die Lebensmittel gut zu sehen sind.";
 
@@ -86,7 +74,6 @@
 "recipe.hard" = "Anspruchsvoll";
 "recipe.uses" = "Verwendet: %@";
 "recipe.missing" = "Fehlt noch: %@";
-"recipe.meta" = "%1$d Min. · %2$d Zutaten gerettet";
 "recipe.youHave" = "Hast du schon";
 "recipe.toBuy" = "Brauchst du noch";
 "recipe.steps" = "%d Schritte";
@@ -96,34 +83,11 @@
 "recipe.finish" = "Fertig gekocht!";
 "recipe.cooked" = "Gekocht";
 
-"home.morning" = "Guten Morgen";
-"home.day" = "Hallo";
-"home.evening" = "Guten Abend";
-"home.week" = "Dein Wochenziel";
-"home.week.done" = "Geschafft! Alles darüber ist Bonus.";
-"home.week.left" = "Noch %d bis zum Wochenziel";
 "home.free" = "%d gratis";
-"home.recent" = "Zuletzt gefunden";
-"next.label" = "Dein nächster Schritt";
-"next.cook" = "%@ kochen";
-"next.cook.d" = "Du hast es gespeichert, die Zutaten warten.";
-"next.cook.button" = "Rezept öffnen";
-"next.scan.title" = "Was kochst du heute?";
-"next.scan.d" = "Fotografiere deinen Kühlschrank und bekomme drei passende Ideen.";
 
 "saved.empty.title" = "Noch keine Rezepte";
 "saved.empty.body" = "Rezepte, die du öffnest, werden hier gespeichert.";
 
-"progress.rescued" = "Gerettete Zutaten";
-"progress.rescued.sub" = "Zutaten, die in gekochten Gerichten gelandet sind statt im Müll.";
-"progress.cooked" = "Gekocht";
-"progress.week" = "Diese Woche";
-"progress.streak" = "Beste Serie";
-"progress.weekPlan" = "Dein Wochenplan";
-"progress.dish" = "Reste-Gericht %d";
-"progress.dish.done" = "Gekocht, super!";
-"progress.dish.current" = "Fotografiere deinen Kühlschrank und koche eines der Rezepte.";
-"progress.dish.later" = "Kommt noch.";
 "progress.badges" = "Abzeichen";
 
 "badge.first_scan" = "Erster Blick";
@@ -142,18 +106,8 @@
 "badge.streak_3.d" = "3 Tage am Stück Reste verkocht";
 "result.none.retake" = "Neues Foto machen";
 
-"tab.pantry" = "Vorrat";
-"pantry.title" = "Vorrat";
-"pantry.segment.pantry" = "Im Kühlschrank";
-"pantry.segment.shopping" = "Einkaufen";
 "shopping.title" = "Einkaufsliste";
-"pantry.empty.title" = "Noch nichts im Vorrat";
-"pantry.empty.body" = "Fotografiere deinen Kühlschrank. Restlos merkt sich, was da ist und was bald weg muss.";
-"pantry.cookUrgent" = "Rezept für %d bald fällige Sachen";
-"pantry.group.today" = "Heute verbrauchen";
-"pantry.group.soon" = "In 1 bis 2 Tagen";
-"pantry.group.fine" = "Hält noch";
-"pantry.hint" = "Haltbarkeit ist eine Schätzung aus dem Foto, das Datum auf der Packung gilt. Antippen = Datum ändern. Nach rechts wischen = verbraucht, nach links = weggeworfen oder länger haltbar.";
+"pantry.hint" = "Die Tage sind Schätzungen aus dem Foto, das Datum auf der Packung gilt. Tippe auf ein Lebensmittel: verbraucht, weggeworfen, 2 Tage länger oder Datum ändern.";
 "pantry.add" = "Etwas hinzufügen";
 "pantry.used" = "Verbraucht";
 "pantry.wasted" = "Weggeworfen";
@@ -177,15 +131,12 @@
 "shopping.share" = "Liste teilen";
 "shopping.for" = "für %@";
 "rem.useby.title" = "Bald verbrauchen";
-"rem.useby.body" = "Sollte bald weg: %@. Ein Foto und Restlos hat ein Rezept dafür.";
 "result.pantry.done" = "%d Sachen im Vorrat";
-"result.pantry.done.sub" = "Du siehst sie unter Vorrat, sortiert nach dem, was zuerst weg muss.";
+"result.pantry.done.sub" = "Sie stehen jetzt im Kühlschrank auf dem Start, sortiert nach dem, was zuerst weg muss.";
 "result.pantry.title" = "Merken, was da ist";
-"result.pantry.sub" = "Restlos erinnert dich, bevor etwas schlecht wird.";
 "result.pantry.button" = "%d Zutaten in den Vorrat";
 "recipe.rescues.one" = "Rettet 1 Zutat, die bald weg muss";
 "recipe.rescues" = "Rettet %d Zutaten, die bald weg müssen";
-"recipe.rescuedNow" = "%d Sachen aus dem Vorrat verbraucht";
 "recipe.screenOn" = "Der Bildschirm bleibt beim Kochen an.";
 "recipe.onList" = "Steht auf der Einkaufsliste";
 "recipe.addToList" = "Auf die Einkaufsliste";
@@ -194,13 +145,6 @@
 "recipe.timer.stop" = "Beenden";
 "recipe.timer.notify" = "Die %d Minuten sind um.";
 "paywall.b.pantry" = "Vorrat mit Haltbarkeit und Erinnerung";
-"home.useFirst" = "Zuerst verbrauchen";
-"home.useFirst.more" = "und %d weitere";
-"home.useFirst.hint" = "Öffnet deinen Vorrat";
-"progress.balance" = "Deine Bilanz";
-"progress.balance.used" = "%d verbraucht";
-"progress.balance.wasted" = "%d weggeworfen";
-"progress.balance.value" = "Gerettet: ca. %@ (Schätzung)";
 "demo.pantry" = "Spinat|Naturjoghurt|Haferflocken";
 "demo.used" = "Paprika|Kartoffeln|Möhren|Brokkoli";
 "demo.wasted" = "Sahne";
@@ -214,14 +158,11 @@
 "recipe.allergyWarn" = "Kann %@ enthalten. Bitte prüfen.";
 "pantry.dates.title" = "Mindestens haltbar oder zu verbrauchen?";
 "pantry.dates.body" = "„Mindestens haltbar bis“ (Joghurt, Nudeln, Konserven) heißt: Bis dahin garantiert der Hersteller die Qualität, oft ist es danach noch gut. „Zu verbrauchen bis“ (Hackfleisch, frischer Fisch, Geflügel) ist eine Grenze: danach nicht mehr essen. Die Tage in Restlos sind Schätzungen aus dem Foto, das Datum auf der Packung gilt.";
-"pantry.meatWarn" = "Zu verbrauchen bis, danach nicht mehr essen";
 "pantry.meatWarn.long" = "Fleisch, Fisch und rohe Eier: Das Datum auf der Packung gilt. Nach „zu verbrauchen bis“ nicht mehr essen, auch wenn es noch gut aussieht.";
 "pantry.edit" = "Bearbeiten";
-"pantry.edit.hint" = "Öffnet Datum und Menge zum Ändern";
 "pantry.edit.date" = "Verbrauchen bis";
 "pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
 "common.done" = "Fertig";
-"home.week.saved" = "Diese Woche gerettet: ca. %@ (Schätzung)";
 
 /* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
 "result.refresh.title" = "Rezepte passen nicht mehr ganz";
@@ -237,9 +178,9 @@
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Kurz bevor wir in deinen Kühlschrank schauen";
 "kern.consent.send.title" = "%@ erkennt die Zutaten auf deinem Foto";
-"kern.consent.send.detail" = "Das Foto geht verschlüsselt nur dafür hinaus. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
+"kern.consent.send.detail" = "Mit dem Foto gehen Sprache, Land, eine zufällige Kennung und deine Küchen-Angaben (Ernährung, Allergien, Grundvorrat, bald Fälliges, freiwilliger Text) verschlüsselt hinaus, nur dafür. Wir speichern nichts davon, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
 "kern.consent.local.title" = "Vorrat, Rezepte und Einkaufsliste bleiben in deiner Küche";
-"kern.consent.local.detail" = "Also nur auf diesem iPhone, ohne Konto.";
+"kern.consent.local.detail" = "Also nur auf diesem iPhone, ohne Konto (und in deiner iCloud-Sicherung, wenn sie an ist).";
 "kern.consent.control.title" = "Du hast es in der Hand";
 "kern.consent.control.detail" = "Die Zustimmung lässt sich im Profil wieder zurücknehmen.";
 "kern.consent.agree" = "Okay, Kühlschrank fotografieren";
@@ -271,3 +212,62 @@
 "staples.suggest" = "Übliche Grundzutaten eintragen";
 "staples.footer" = "Diese Zutaten müssen nicht im Foto sein und kommen nie auf die Einkaufsliste. Mit Komma trennen.";
 "staples.defaults" = "Salz, Pfeffer, Öl, Zucker, Mehl, Zwiebeln";
+
+/* Prüfrunde 26.12.: Kühlschrank als Start, Böden, Erinnerungen je Tag, Abbuchen mit Rückgängig */
+"tab.fridge" = "Kühlschrank";
+"tab.shopping" = "Einkauf";
+"fridge.shelf.today" = "Heute";
+"fridge.shelf.soon" = "Morgen und übermorgen";
+"fridge.shelf.later" = "Hat Zeit";
+"fridge.shelf.empty" = "Leer";
+"fridge.empty" = "Mach ein Foto, wir sortieren ein.";
+"fridge.item.hint" = "Öffnet: verbraucht, weggeworfen, 2 Tage länger, bearbeiten";
+"fridge.item.message" = "%@: gegessen, weggeworfen oder hält es länger?";
+"home.title.empty" = "Dein Kühlschrank ist noch leer";
+"home.title.today" = "Heute: %@";
+"home.title.soon" = "Bald: %@";
+"home.title.fine" = "Alles hält noch";
+"home.sub.empty" = "Ein Foto genügt: Restlos erkennt, was da ist, und schlägt drei Rezepte vor.";
+"home.sub.cook" = "Ein Foto, dann drei Rezepte, die %@ zuerst verbrauchen.";
+"home.sub.fine" = "Nichts muss heute weg. Ein Foto bringt trotzdem drei Ideen.";
+"home.cook" = "Daraus etwas kochen";
+"home.cook.hint" = "Öffnet die Kamera; was bald weg muss, geht als Hinweis mit.";
+"home.saved" = "Gemerkt";
+"names.more" = "%1$@ und %2$d weitere";
+"recipe.meta.uses" = "%1$d Min. · verbraucht %2$@";
+"recipe.staple" = "%@ (hast du immer da)";
+"recipe.usedNow" = "Aus dem Vorrat verbraucht: %@";
+"recipe.usedNow.undo" = "Rückgängig";
+"rem.useby.today" = "Heute verbrauchen: %@";
+"rem.useby.tomorrow" = "Morgen fällig: %@";
+"result.hidden.retry" = "Andere Rezepte vorschlagen";
+"result.pantry.remind" = "Erinnern einschalten";
+"result.pantry.sub.on" = "Restlos erinnert dich am Vortag und am Tag selbst um 17 Uhr.";
+"result.pantry.sub.off" = "Restlos merkt sich, was zuerst weg muss. Erinnerungen sind aus.";
+"result.refresh.rules" = "Unbedingt einhalten";
+"result.refresh.without" = "ohne %@";
+"result.refresh.avoid" = "nicht verwenden: %@";
+"plan.title" = "Dein Kühlschrank wartet";
+"plan.fridge" = "Mach ein Foto, wir sortieren ein.";
+"plan.people" = "%d Personen";
+"plan.people.one" = "1 Person";
+"plan.later" = "Erst umsehen";
+"plan.without" = "ohne %@";
+"plan.diet.all" = "alles";
+"profile.reminder.footer" = "Am Vortag und am Tag selbst um 17 Uhr, dazu um 17:30 die Frage nach dem Abendessen.";
+"profile.reminder.denied" = "Mitteilungen sind in den iPhone-Einstellungen aus. Dort für Restlos erlauben, dann hier einschalten.";
+"progress.rescued.count" = "Lebensmittel gerettet";
+"progress.rescued.one" = "Lebensmittel gerettet";
+"progress.rescued.empty" = "Noch nichts gerettet. Tippe im Kühlschrank auf etwas, das du gegessen hast, oder koche ein Rezept fertig.";
+"progress.value" = "Etwa %@ geschätzt";
+"progress.wasted" = "%d weggeworfen";
+"progress.wasted.one" = "1 weggeworfen";
+"progress.week.line" = "Diese Woche %1$d von %2$d Reste-Gerichten";
+"progress.streak.line" = "%d Tage in Folge";
+"demo.note" = "Beispieldaten";
+"export.shopping" = "Einkauf";
+"export.bought" = "gekauft";
+"export.toBuy" = "noch kaufen";
+"scan.extra.1" = "Jetzt das Gemüsefach (freiwillig)";
+"scan.extra.2" = "Jetzt Vorratsschrank oder Kühlschranktür (freiwillig)";
+"scan.extra.hint" = "Hilft, Verdecktes zu finden. Du kannst auch gleich auswerten.";

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 struct KitchenExport: Transferable {
     let csv: String
 
-    static func make(pantry: [PantryItem], recipes: [SavedRecipe]) -> KitchenExport {
+    static func make(pantry: [PantryItem], recipes: [SavedRecipe], shopping: [ShoppingItem] = []) -> KitchenExport {
         let day = DateFormatter()
         day.dateFormat = "yyyy-MM-dd"
         day.locale = Locale(identifier: "en_US_POSIX")
@@ -20,6 +20,10 @@ struct KitchenExport: Transferable {
         for recipe in recipes.sorted(by: { $0.savedAt < $1.savedAt }) {
             lines.append([T("export.recipe"), clean(recipe.title), "", day.string(from: recipe.cookedAt ?? recipe.savedAt),
                           recipe.cookedAt != nil ? T("export.cooked") : T("export.saved"), ""].joined(separator: ";"))
+        }
+        for item in shopping.sorted(by: { $0.addedAt < $1.addedAt }) {
+            lines.append([T("export.shopping"), clean(item.name), "", day.string(from: item.addedAt),
+                          item.done ? T("export.bought") : T("export.toBuy"), ""].joined(separator: ";"))
         }
         return KitchenExport(csv: lines.joined(separator: "\n") + "\n")
     }

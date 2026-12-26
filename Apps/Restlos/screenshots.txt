@@ -1,15 +1,18 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Prüfrunde 26.12.: Start und Vorrat sind derselbe Bildschirm (Kühlschrank mit drei Böden). "4-vorrat" zeigt darum
+# jetzt das Blatt zum Ändern eines Lebensmittels; neu sind der leere Kühlschrank und die Einkaufsliste als eigener Reiter.
 1-fragebogen -shotStage 0
 1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
 2-plan -shotStage 1 -seedDemo YES
-4-einkaufsliste -shotStage 2 -seedDemo YES -startTab pantry -pantrySection shopping
+3-start -shotStage 2 -seedDemo YES -startTab home
+3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3c-start-leer -shotStage 2 -startTab home
 4-rezepte -shotStage 2 -seedDemo YES -startTab recipes
+4-einkaufsliste -shotStage 2 -seedDemo YES -startTab shopping
+4-vorrat-bearbeiten -shotStage 2 -seedDemo YES -startTab home -shotEdit YES
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
-3-start -shotStage 2 -seedDemo YES
-4-vorrat -shotStage 2 -seedDemo YES -startTab pantry
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 9-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
