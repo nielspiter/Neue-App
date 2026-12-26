@@ -111,10 +111,18 @@ extension View {
     }
 
     /// Beim Rollen liegt kein Foto hinter der Menüleiste, ihre Wörter stehen immer auf ruhigem Grund.
-    /// Ab iOS 26 schwebt die Leiste auf eigenem Glas: Dort laufen die Fotos darunter durch, ohne harten Schnitt.
+    /// Ab iOS 26 schwebt die Leiste auf eigenem Glas: Dort laufen die Fotos davor weich aus, ohne harten Schnitt.
     @ViewBuilder
     func deckendeLeiste() -> some View {
-        if #available(iOS 26, *) { self } else {
+        if #available(iOS 26, *) {
+            // Ohne deckenden Grund scheinen Zeilen und Fotomarken durch das Glas zwischen die Namen der Reiter.
+            overlay(alignment: .bottom) {
+                LinearGradient(colors: [Farbe.grund.opacity(0), Farbe.grund], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .background(alignment: .bottom) { Color.clear.frame(height: 1).background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
+                    .allowsHitTesting(false)
+            }
+        } else {
             overlay(alignment: .bottom) { Haarlinie().background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
         }
     }
