@@ -319,8 +319,3 @@
 "posture.heart" = "Brassard à hauteur du cœur, deux doigts au-dessus du pli du coude";
 "today.avg.morning" = "Moyenne de ce matin";
 "today.avg.evening" = "Moyenne de ce soir";
-"report.span.all" = "toute la période";
-"report.finding.morning" = "Le matin, votre moyenne était dans l’objectif pour %1$d des %2$d jours.";
-"report.finding.morning.one" = "Le matin, votre moyenne était dans l’objectif pour %1$d jour sur %2$d.";
-"report.finding.evening" = "Le soir, votre moyenne était dans l’objectif pour %1$d des %2$d jours.";
-"report.finding.evening.one" = "Le soir, votre moyenne était dans l’objectif pour %1$d jour sur %2$d.";

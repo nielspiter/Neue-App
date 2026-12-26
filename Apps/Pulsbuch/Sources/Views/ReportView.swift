@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 import PDFKit
 
-/// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß als ganzer Satz, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
+/// Bericht: oben die Mittel morgens und abends, zugleich der Umschalter. Darunter groß, an wie vielen Tagen das Mittel im Ziel lag, und das Diagramm dazu:
 /// oberer und unterer Wert in zwei Spuren, je Tag ein Punkt. Dann eine Zeile zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF mit beiden Diagrammen; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
     let readings: [Reading]
@@ -92,7 +92,7 @@ struct ReportView: View {
 
     private func empty(isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            if isFirst { WeekStrokes(days: Insights.firstWeek(), height: 32).accessibilityHidden(true) }
+            if isFirst { WeekTracks(days: Insights.firstWeek(), height: 56).accessibilityHidden(true) }
             Text(isFirst ? T("report.none") : T("history.empty.message"))
                 .font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -148,7 +148,7 @@ struct ReportView: View {
     /// Gibt es nur eine Tageszeit, ist nichts umzuschalten: Das Mittel steht ohne Feld da.
     @ViewBuilder
     private func field(_ part: Daypart, _ mean: Average, isOn: Bool, isAlone: Bool, values: [ReadingValue]) -> some View {
-        let label = "\(name(part)), \(span). \(Spoken.mean(mean, target: target))"
+        let label = "\(name(part)). \(Spoken.mean(mean, target: target))"
         let value = details(part, mean, values: values, isSpoken: true)
         if isAlone {
             fieldLabel(part, mean, isOn: true)
@@ -174,9 +174,6 @@ struct ReportView: View {
         }
     }
 
-    /// Der Zeitraum des Mittels: „30 Tage“. Ohne ihn hieße „Morgens im Mittel“ hier dasselbe wie auf „Heute“.
-    private var span: String { period == .all ? T("report.span.all") : period.title }
-
     private func fieldLabel(_ part: Daypart, _ mean: Average, isOn: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let shown = mean.shown(target)
@@ -191,12 +188,10 @@ struct ReportView: View {
             // 128 Punkte hat ein halbes Feld auch auf dem schmalsten iPhone.
             InkNumber(shown, size: InkMetrics.fitting([shown.text], size: isLarge ? 72 : 40, width: isLarge ? 260 : 128),
                       check: target?.check(mean) ?? TargetCheck())
-            Text(span).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
         }
     }
 
-    /// Groß das Ergebnis als ganzer Satz, „Ihr Mittel lag morgens an 20 von 28 Tagen im Ziel.“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
+    /// Groß das Ergebnis in einem Satz, „20 von 28 Morgen im Ziel“, darunter das Diagramm, das ihn zeigt; größte Schrift: das Diagramm zuerst.
     @ViewBuilder
     private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
         if let mean = Insights.average(values, part) {
@@ -207,7 +202,7 @@ struct ReportView: View {
                     Text(result(part, mean, values: values))
                         .font(target == nil ? Praxis.text(15, relativeTo: .footnote) : Praxis.text(22, .semibold, relativeTo: .title2, max: 38))
                         .foregroundStyle(Praxis.ink)
-                        .lineLimit(isLarge ? nil : 2).minimumScaleFactor(0.7)
+                        .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute).fixedSize()
@@ -219,18 +214,11 @@ struct ReportView: View {
         }
     }
 
-    /// Der Satz über dem Diagramm, nur gezählt, ohne Deutung. Morgens und abends mit ihrem Namen, sonst „von 28 Tagen“; ohne Ziel Zahl der Messungen und Puls.
+    /// Der Satz über dem Diagramm. Morgens und abends mit ihrem Namen, sonst „von 28 Tagen“; ohne Ziel Zahl der Messungen und Puls.
     private func result(_ part: Daypart, _ mean: Average, values: [ReadingValue]) -> String {
         let isNamed = part == .morning || part == .evening
-        if let target, isNamed { return Self.finding(Insights.daysInTarget(values, part, target: target), part) }
+        if target != nil, isNamed, let text = WeekSentences.text(values, part, target: target) { return text }
         return details(part, mean, values: values, isSpoken: false)
-    }
-
-    /// „Ihr Mittel lag morgens an 20 von 28 Tagen im Ziel.“
-    static func finding(_ found: (hits: Int, days: Int), _ part: Daypart) -> String {
-        let name = part == .morning ? "report.finding.morning" : "report.finding.evening"
-        let key = Plural(found.days) == .one ? name + ".one" : name
-        return T(key, found.hits, found.days)
     }
 
     /// „20 von 28 Tagen im Ziel“; ohne Ziel die Zahl der Messungen und der Puls. VoiceOver sagt immer alles.

@@ -319,8 +319,3 @@
 "posture.heart" = "Manchet op harthoogte, twee vingers boven de elleboogplooi";
 "today.avg.morning" = "Gemiddeld vanochtend";
 "today.avg.evening" = "Gemiddeld vanavond";
-"report.span.all" = "hele periode";
-"report.finding.morning" = "’s Ochtends lag het gemiddelde op %1$d van %2$d dagen binnen doel.";
-"report.finding.morning.one" = "’s Ochtends lag het gemiddelde op %1$d van %2$d dag binnen doel.";
-"report.finding.evening" = "’s Avonds lag het gemiddelde op %1$d van %2$d dagen binnen doel.";
-"report.finding.evening.one" = "’s Avonds lag het gemiddelde op %1$d van %2$d dag binnen doel.";

@@ -319,8 +319,3 @@
 "posture.heart" = "Manguito a la altura del corazón, dos dedos por encima de la flexura del codo";
 "today.avg.morning" = "Media de esta mañana";
 "today.avg.evening" = "Media de esta noche";
-"report.span.all" = "todo el periodo";
-"report.finding.morning" = "Por la mañana, la media estuvo dentro del objetivo en %1$d de %2$d días.";
-"report.finding.morning.one" = "Por la mañana, la media estuvo dentro del objetivo en %1$d de %2$d día.";
-"report.finding.evening" = "Por la noche, la media estuvo dentro del objetivo en %1$d de %2$d días.";
-"report.finding.evening.one" = "Por la noche, la media estuvo dentro del objetivo en %1$d de %2$d día.";

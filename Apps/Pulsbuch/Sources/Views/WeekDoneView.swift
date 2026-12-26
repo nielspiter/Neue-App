@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Einmal, wenn sieben Tage morgens und abends gemessen sind: groß das Mittel der Woche, darunter als großes Bild ihre
-/// sieben Tage in Strichen wie auf „Heute“. Dann in einem Satz je Tageszeit, wie die eigene Woche war; diese zwei Sätze sind zugleich die Legende.
+/// Einmal, wenn sieben Tage morgens und abends gemessen sind: groß das Mittel der Woche, darunter ihre sieben Tage in zwei
+/// Spuren wie auf „Heute“. Dann in einem Satz je Tageszeit, wie die eigene Woche war; diese zwei Sätze sind zugleich die Legende.
 struct WeekDoneView: View {
     let readings: [ReadingValue]
     /// Letzter Tag der vollen Woche.
@@ -29,7 +29,7 @@ struct WeekDoneView: View {
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 6)
             .padding(.bottom, 8)
-            FittingPage(sizes: [240, 180, 106]) { height in
+            FittingPage(sizes: [198, 160, 110]) { height in
                 page(columns, height: height)
             } foot: {
                 Button(T("week.report"), action: onReport)
@@ -44,14 +44,14 @@ struct WeekDoneView: View {
         .task { await grow() }
     }
 
-    /// Die Striche wachsen von links nach rechts, dann erscheint das Ergebnis.
+    /// Die Punkte erscheinen von links nach rechts, dann erscheint das Ergebnis.
     @MainActor
     private func grow() async {
         if reduceMotion {
             progress = 1
         } else {
-            withAnimation(.linear(duration: WeekStrokes.duration).delay(0.25)) { progress = 1 }
-            try? await Task.sleep(nanoseconds: UInt64((WeekStrokes.duration + 0.25) * 1_000_000_000))
+            withAnimation(.linear(duration: WeekTracks.duration).delay(0.25)) { progress = 1 }
+            try? await Task.sleep(nanoseconds: UInt64((WeekTracks.duration + 0.25) * 1_000_000_000))
             guard !Task.isCancelled else { return }
         }
         withAnimation(.easeOut(duration: 0.35)) { isComplete = true }
@@ -77,7 +77,7 @@ struct WeekDoneView: View {
                 Spacer(minLength: 12)
                 if let mean { result(mean, size: 78) }
                 Spacer(minLength: 16)
-                WeekStrokes(days: shown, height: height, target: target, showsValues: true, now: lastDay, marksToday: false, progress: progress)
+                WeekTracks(days: shown, height: height, target: target, showsValues: true, now: lastDay, marksToday: false, progress: progress)
                     .accessibilityHidden(true)
                 Spacer(minLength: 16)
             }

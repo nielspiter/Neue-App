@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
-/// Darunter die Messwoche: sieben Tage als Striche wie im Tagesblatt, was noch kommt, bleibt leer, und in einer Zeile, wie oft das Ziel erreicht war.
+/// Darunter die Messwoche: sieben Tage in zwei Spuren, was noch kommt, ist blass, und in einer Zeile, wie oft das Ziel erreicht war.
 /// Vor der ersten Messung und in der Pause vor der zweiten steht dort die richtige Haltung (`PostureFigure`).
 /// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
@@ -78,10 +78,10 @@ struct TodayView: View {
         return nil
     }
 
-    /// Alles auf der Seite außer dem großen Strich und dem Feld mit den Strichen der Woche: Urteil, Zeile zur Messung, Überschrift und Zählzeile der Woche und Abstände.
-    static let around: CGFloat = 248
+    /// Alles auf der Seite außer dem großen Strich und den zwei Spuren der Woche: Urteil, Zeile zur Messung, Überschrift und Zählzeile der Woche und Abstände.
+    static let around: CGFloat = 245
     static let leastHero: CGFloat = 118
-    static let leastWeek: CGFloat = 65
+    static let leastWeek: CGFloat = 68
     /// In der Pause: alles außer dem großen Strich, mit dem Block „Zweite Messung in“.
     private static let waiting: CGFloat = 234
     /// Höhe des Bilds in der Pause: groß, wo Platz ist, sonst so klein, dass die Seite möglichst nicht rollt.
@@ -177,7 +177,7 @@ struct TodayView: View {
         .padding(.top, 16)
     }
 
-    /// Eine Zeile unter dem Urteil: „Heute Morgen im Mittel, Puls 69“, im Bericht steht dagegen der Zeitraum beim Mittel. Fehlt die zweite Messung oder ist der Wert von einem anderen Tag, steht
+    /// Eine Zeile unter dem Urteil: „Heute Morgen im Mittel, Puls 69“. Fehlt die zweite Messung oder ist der Wert von einem anderen Tag, steht
     /// es dabei. Aus wie vielen Messungen das Mittel ist, nennen das Tagesblatt und VoiceOver.
     private func caption(_ sitting: Insights.Sitting, now: Date) -> some View {
         let isToday = Calendar.current.isDate(sitting.date, inSameDayAs: now)
@@ -284,7 +284,7 @@ struct TodayView: View {
         return hasOnlyOther ? nil : running
     }
 
-    /// Je Tageszeit ein Strich zwischen beiden Grenzen; was sie verfehlt, nennt seinen Wert. Darunter eine
+    /// Oberer und unterer Wert je in ihrer Spur mit ihrer Grenze; was sie verfehlt, steht darüber und nennt seinen Wert. Darunter eine
     /// Zeile, die zählt und zugleich die zwei Farben erklärt.
     private func sevenDays(_ columns: [WeekColumn], now: Date, height: CGFloat) -> some View {
         let mornings = columns.filter { Insights.average($0.readings, .morning) != nil }.count
@@ -292,7 +292,7 @@ struct TodayView: View {
         let measured = columns.flatMap(\.readings)
         return VStack(alignment: .leading, spacing: 0) {
             weekHead(columns).padding(.bottom, 4)
-            WeekStrokes(days: columns, height: height, target: target, showsValues: true, now: now)
+            WeekTracks(days: columns, height: height, target: target, showsValues: true, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", mornings, evenings))
             if !measured.isEmpty { WeekLine(readings: measured, target: target).padding(.top, 6) }

@@ -319,8 +319,3 @@
 "posture.heart" = "Bracciale all’altezza del cuore, due dita sopra la piega del gomito";
 "today.avg.morning" = "Media di stamattina";
 "today.avg.evening" = "Media di stasera";
-"report.span.all" = "tutto il periodo";
-"report.finding.morning" = "Al mattino la media era nell’obiettivo in %1$d su %2$d giorni.";
-"report.finding.morning.one" = "Al mattino la media era nell’obiettivo in %1$d su %2$d giorno.";
-"report.finding.evening" = "Alla sera la media era nell’obiettivo in %1$d su %2$d giorni.";
-"report.finding.evening.one" = "Alla sera la media era nell’obiettivo in %1$d su %2$d giorno.";

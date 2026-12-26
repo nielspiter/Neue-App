@@ -3,8 +3,8 @@ import UIKit
 import CoreText
 import PhotoCore
 
-// Das Zeichen für EIN Wertepaar: ein Strich vom oberen bis zum unteren Wert, mit seinen zwei Zahlen daneben. Sieben Tage stehen als
-// Striche nebeneinander, mehr als Punkte in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine
+// Das Zeichen für EIN Wertepaar: ein Strich vom oberen bis zum unteren Wert, mit seinen zwei Zahlen daneben. Mehrere Tage stehen als Punkte
+// in zwei Spuren (`Tracks.swift`). Jedes Zeichen heißt überall dasselbe: dunkel = morgens, blaugrau = abends, zarte Fläche = Ziel, je eine
 // nur um das obere und nur um das untere Strichende, Himbeere = nicht im Ziel, am Strich genau die Strecke zwischen Wert und Ziellinie,
 // klein und blass = noch offen.
 

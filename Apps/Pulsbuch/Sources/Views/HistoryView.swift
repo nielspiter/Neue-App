@@ -111,7 +111,7 @@ struct HistoryView: View {
         VStack(alignment: .leading, spacing: 6) {
             if readings.isEmpty {
                 // Die sieben Tage, die hier entstehen: noch lauter leere Plätze.
-                WeekStrokes(days: Insights.firstWeek(), height: 32)
+                WeekTracks(days: Insights.firstWeek(), height: 56)
                     .accessibilityHidden(true)
                     .padding(.bottom, 24)
             }

@@ -319,8 +319,3 @@
 "posture.heart" = "Cuff at heart level, two fingers above the elbow crease";
 "today.avg.morning" = "This morning’s average";
 "today.avg.evening" = "This evening’s average";
-"report.span.all" = "all time";
-"report.finding.morning" = "Your morning average was in target on %1$d of %2$d days.";
-"report.finding.morning.one" = "Your morning average was in target on %1$d of %2$d day.";
-"report.finding.evening" = "Your evening average was in target on %1$d of %2$d days.";
-"report.finding.evening.one" = "Your evening average was in target on %1$d of %2$d day.";
