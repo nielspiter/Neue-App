@@ -681,7 +681,8 @@ struct StarterPicker: View {
     private var tray: some View {
         let count = StarterPiece.outfits(picked)
         return VStack(alignment: .leading, spacing: 8) {
-            if !typeSize.isAccessibilitySize { ThreadedPieces(pieces: picked) }
+            // Ohne Auswahl bleibt der Platz für die Kleidung.
+            if !typeSize.isAccessibilitySize && !picked.isEmpty { ThreadedPieces(pieces: picked) }
             Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
             Button(T("starter.add", picked.count), action: add).buttonStyle(.ink).disabled(picked.isEmpty).padding(.horizontal, 24)
@@ -697,13 +698,16 @@ struct StarterPicker: View {
             PageHead(title: T("starter.title")) { PlusMenu(start: start) }
             Text(T("starter.body")).font(Face.body).foregroundStyle(Tone.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 8).padding(.bottom, 20)
-            LazyVGrid(columns: ClosetGrid.columns(typeSize), spacing: 14) {
+            LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(StarterPiece.all) { piece in tile(piece) }
             }
             Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk).padding(.top, 20)
         }
         .padding(.horizontal, 24).padding(.top, 6).padding(.bottom, 28)
     }
+
+    /// Zu viert nebeneinander stehen alle drei Reihen über der Leiste, statt dass die letzte nur angeschnitten hervorschaut.
+    private var columns: [GridItem] { typeSize >= .xLarge ? ClosetGrid.columns(typeSize) : ClosetGrid.equal(4, spacing: 8) }
 
     private func tile(_ piece: StarterPiece) -> some View {
         let on = StarterChoice.contains(piece, in: raw)
@@ -712,7 +716,7 @@ struct StarterPicker: View {
             withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                GarmentFigure(cut: piece.cut, hex: piece.hex).padding(12)
+                GarmentFigure(cut: piece.cut, hex: piece.hex).padding(8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
@@ -723,7 +727,7 @@ struct StarterPicker: View {
                     }
                     .aspectRatio(0.86, contentMode: .fit)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
+                    .minimumScaleFactor(0.8).multilineTextAlignment(.leading)
             }
         }
         .buttonStyle(.plain)

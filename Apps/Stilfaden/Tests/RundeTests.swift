@@ -262,11 +262,16 @@ final class RundeTests: XCTestCase {
         XCTAssertEqual(plan.rows, 5)
         XCTAssertEqual(plan.column(1), 3)
         XCTAssertEqual(plan.row(5), 1)
-        XCTAssertTrue(plan.isStrong(after: 1))
-        XCTAssertFalse(plan.isStrong(after: 2), "danach ein freier Tag")
-        XCTAssertFalse(plan.isStrong(after: 4), "über das Wochenende bleibt er zart")
-        XCTAssertFalse(plan.isStrong(after: 20), "nach heute kommt nichts")
-        XCTAssertTrue(MonthPlan(layout: (0, 28), worn: [], today: 9).pale(column: 49, row: 82).isEmpty, "ohne Eintrag kein Faden")
+        XCTAssertTrue(plan.isLinked(after: 1))
+        XCTAssertFalse(plan.isLinked(after: 2), "danach ein freier Tag")
+        XCTAssertFalse(plan.isLinked(after: 4), "über das Wochenende ist er unterbrochen")
+        XCTAssertFalse(plan.isLinked(after: 20), "nach heute kommt nichts")
+        // Nur vom 1. zum 2. (Spalten 3 und 4); an freien Tagen liegt keine Linie.
+        let drawn = plan.thread(column: 50, row: 82).boundingRect
+        XCTAssertEqual(drawn.minX, 175, accuracy: 0.01)
+        XCTAssertEqual(drawn.maxX, 225, accuracy: 0.01)
+        XCTAssertEqual(drawn.maxY, MonthPlan.threadLine, accuracy: 0.01)
+        XCTAssertTrue(MonthPlan(layout: (0, 28), worn: [], today: 9).thread(column: 49, row: 82).isEmpty, "ohne Eintrag kein Faden")
         XCTAssertEqual(MonthPlan(layout: (0, 31), worn: [2, 12], today: nil).end, 12, "vergangener Monat: bis zum letzten Eintrag")
     }
 
@@ -405,11 +410,25 @@ final class RundeTests: XCTestCase {
         let coat = try XCTUnwrap(Cloth.dyed(.coat, "#1F2A44", open: true)), closed = try XCTUnwrap(Cloth.dyed(.coat, "#1F2A44"))
         XCTAssertEqual(coat.size, closed.size)
         XCTAssertFalse(coat === closed)
-        // Schuhe stecken nur unter der langen Hose und nur im Stoff-Satz.
+        // Im Stoff-Satz stecken die Schuhe unter jedem Saum, unter der langen Hose am weitesten; eigene Fotos stehen frei.
         XCTAssertGreaterThan(StagePlan.shoeLift([.top, .bottom, .shoes], hem: StagePlan.hem, drawn: true), 8)
         XCTAssertEqual(StagePlan.shoeLift([.top, .bottom, .shoes], hem: StagePlan.hem, drawn: false), 0)
-        XCTAssertEqual(StagePlan.shoeLift([.top, .bottom, .shoes], hem: 364, drawn: true), 0)
-        XCTAssertEqual(StagePlan.shoeLift([.dress, .shoes], hem: 480, drawn: true), 0)
+        XCTAssertEqual(StagePlan.shoeLift([.top, .bottom, .shoes], hem: 364, drawn: true), 14)
+        XCTAssertEqual(StagePlan.shoeLift([.dress, .shoes], hem: 425, drawn: false), 0)
+        XCTAssertEqual(StagePlan.shoeLift([.shoes], hem: StagePlan.hem, drawn: true), 0)
+        XCTAssertEqual(StagePlan.shoeLift([.dress, .shoes], hem: 480, drawn: true), 14)
+    }
+
+    /// Das Öhr ist ein offenes Loch, in dem man den Faden sieht, mit Stahl darüber und darunter.
+    func testNeedleHasAnOpenEye() {
+        let height: CGFloat = 11, w = height / 2
+        let needle = NeedleShape().path(in: CGRect(x: 0, y: 0, width: 103, height: height))
+        let eye = NeedleShape.eye * w
+        XCTAssertFalse(needle.contains(CGPoint(x: eye, y: w), eoFill: true))
+        XCTAssertFalse(needle.contains(CGPoint(x: eye, y: w * 0.65), eoFill: true))
+        XCTAssertTrue(needle.contains(CGPoint(x: eye, y: w * 0.38), eoFill: true))
+        XCTAssertTrue(needle.contains(CGPoint(x: eye, y: w * 1.62), eoFill: true))
+        XCTAssertTrue(needle.contains(CGPoint(x: 50, y: w), eoFill: true))
     }
 
     /// Falten bleiben in jeder Farbe sichtbar, Weiß wird nicht grau, und die Kurve stimmt mit `tools/kleider.py` überein.

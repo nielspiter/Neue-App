@@ -68,24 +68,49 @@ struct ThreadLine: View {
 
 // MARK: - Nadel
 
-/// Umriss der Nadel mit Öhr links und Spitze rechts.
+/// Umriss der Nadel mit offenem Öhr links und Spitze rechts. Alle Maße in Nadelbreiten, halbe Höhe der Fläche.
 struct NeedleShape: Shape {
+    /// Mitte des Öhrs, vom Nadelkopf aus.
+    static let eye: CGFloat = 2.1
+
     func path(in rect: CGRect) -> Path {
-        let w = rect.height / 1.4, end = rect.maxX, mid = rect.midY
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + 3 + x, y: mid + y * w) }
-        let body = end - rect.minX - 3
-        let tip = CGPoint(x: end, y: mid)
+        let w = rect.height / 2
+        let long = rect.width
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x, y: rect.midY + y * w) }
         var path = Path()
-        path.move(to: at(-3, 0))
-        path.addCurve(to: at(7, -0.7), control1: at(-3, -0.6), control2: at(2, -0.72))
-        path.addCurve(to: tip, control1: at(18, -0.62), control2: at(body * 0.6, -0.42))
-        path.addCurve(to: at(7, 0.7), control1: at(body * 0.6, 0.42), control2: at(18, 0.62))
-        path.addCurve(to: at(-3, 0), control1: at(2, 0.72), control2: at(-3, 0.6))
+        path.move(to: at(0, 0))
+        path.addCurve(to: at(2.2 * w, -0.8), control1: at(0, -0.5), control2: at(w, -0.8))
+        path.addCurve(to: at(long, 0), control1: at(4.8 * w, -0.8), control2: at(long * 0.6, -0.4))
+        path.addCurve(to: at(2.2 * w, 0.8), control1: at(long * 0.6, 0.4), control2: at(4.8 * w, 0.8))
+        path.addCurve(to: at(0, 0), control1: at(w, 0.8), control2: at(0, 0.5))
         path.closeSubpath()
-        path.move(to: at(1.5, 0))
-        path.addCurve(to: at(12, 0), control1: at(1.5, 0.28), control2: at(11, 0.28))
-        path.addCurve(to: at(1.5, 0), control1: at(11, -0.28), control2: at(1.5, -0.28))
+        path.move(to: at(0.6 * w, 0))
+        path.addCurve(to: at(3.6 * w, 0), control1: at(0.6 * w, -0.58), control2: at(3.6 * w, -0.58))
+        path.addCurve(to: at(0.6 * w, 0), control1: at(3.6 * w, 0.58), control2: at(0.6 * w, 0.58))
         path.closeSubpath()
+        return path
+    }
+}
+
+/// Der Faden an der Nadel: vorn über den Kopf ins Öhr, dahinter als kurzes loses Ende wieder heraus.
+private struct EyeThread: Shape {
+    let behind: Bool
+    /// 1 oder -1, damit das lose Ende auch an einer gedrehten Nadel nach unten hängt.
+    var down: CGFloat = 1
+
+    func path(in rect: CGRect) -> Path {
+        let w = rect.height / 2
+        let eye = CGPoint(x: rect.minX + NeedleShape.eye * w, y: rect.midY)
+        var path = Path()
+        path.move(to: eye)
+        if behind {
+            let end = CGPoint(x: eye.x + 1.6 * w, y: eye.y + 2.6 * w * down)
+            let first = CGPoint(x: eye.x + 1.3 * w, y: eye.y + 0.2 * w * down)
+            let second = CGPoint(x: eye.x + 0.6 * w, y: eye.y + 1.7 * w * down)
+            path.addCurve(to: end, control1: first, control2: second)
+        } else {
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.midY))
+        }
         return path
     }
 }
@@ -105,20 +130,21 @@ struct Needle: View {
     ])
 
     var body: some View {
-        let height = width * 1.4
-        NeedleShape()
-            .fill(LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true))
-            .frame(width: length + 3, height: height)
-            .overlay(alignment: .leading) {
-                // Das letzte Stück Faden läuft über den Nadelkopf ins Öhr.
-                Capsule().fill(Tone.thread).frame(width: 8, height: width * 0.36)
-            }
-            .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
-            // Nach dem Drehen, damit der Schatten auch bei einer Nadel nach links unten liegt.
-            .shadow(color: Color.black.opacity(0.25), radius: 1.4, x: 0, y: width * 0.6)
-            .offset(x: x, y: y - height / 2)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        let height = width * 2
+        let steel = LinearGradient(gradient: Self.steel, startPoint: .top, endPoint: .bottom)
+        let down: CGFloat = cos(angle * .pi / 180) < 0 ? -1 : 1
+        ZStack {
+            Twine(line: EyeThread(behind: true, down: down), width: width * 0.55)
+            NeedleShape().fill(steel, style: FillStyle(eoFill: true))
+            Twine(line: EyeThread(behind: false), width: width * 0.55)
+        }
+        .frame(width: length + 3, height: height)
+        .rotationEffect(.degrees(angle), anchor: UnitPoint(x: 0, y: 0.5))
+        // Nach dem Drehen, damit der Schatten auch bei einer Nadel nach links unten liegt.
+        .shadow(color: Color.black.opacity(0.25), radius: 1.4, x: 0, y: width * 0.6)
+        .offset(x: x, y: y - height / 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -382,10 +408,11 @@ enum StagePlan {
         }
     }
 
-    /// So weit rutschen die Schuhe aus dem Stoff-Satz (von vorn fotografiert) unter eine lange Hose, wie getragen. Unter Shorts, Rock und
-    /// Kleid und auf eigenen Fotos stehen sie frei.
+    /// So weit rutschen die Schuhe aus dem Stoff-Satz (von vorn fotografiert) unter den Saum, wie getragen: unter eine lange Hose weiter,
+    /// unter Shorts, Rock und Kleid nur ein Stück, damit sie nicht in der Luft schweben. Auf eigenen Fotos stehen sie frei.
     static func shoeLift(_ kinds: [GarmentCategory], hem: CGFloat, drawn: Bool) -> CGFloat {
-        drawn && kinds.contains(.bottom) && hem > 460 ? 22 : 0
+        guard drawn, kinds.contains(.bottom) || kinds.contains(.dress) else { return 0 }
+        return kinds.contains(.bottom) && hem > 460 ? 22 : 14
     }
 
     /// Liegt etwas unter dem Mantel, zeigt er statt des Futters die Kombi.

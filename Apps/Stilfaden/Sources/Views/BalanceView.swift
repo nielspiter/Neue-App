@@ -149,8 +149,8 @@ struct BalanceView: View {
     }
 }
 
-/// Der Monat am Faden: an jedem eingetragenen Tag hängt die getragene Kombi. Zwischen zwei getragenen Tagen ist der
-/// Faden kräftig, sonst nur ein Hauch. Antippen zeigt, was es war.
+/// Der Monat am Faden: an jedem eingetragenen Tag hängt die getragene Kombi. Der Faden verbindet nur getragene Tage, die
+/// aufeinander folgen; freie Tage bleiben leer. Antippen zeigt, was es war.
 struct MonthCalendar: View {
     let events: [WearEvent]
     let garments: [Garment]
@@ -217,20 +217,18 @@ struct MonthCalendar: View {
 
     private func grid(_ plan: MonthPlan, days: [Int: [UUID]], column: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            ThreadPath(line: plan.pale(column: column, row: Self.rowHeight))
-                .stroke(Tone.thread.opacity(0.35), lineWidth: 1).accessibilityHidden(true)
-            Twine(line: ThreadPath(line: plan.strong(column: column, row: Self.rowHeight)), width: 2.6)
+            Twine(line: ThreadPath(line: plan.thread(column: column, row: Self.rowHeight)), width: 2.6)
             ForEach(1...plan.count, id: \.self) { day in
                 cell(day, ids: days[day], isToday: day == today)
                     .frame(width: column, height: Self.rowHeight, alignment: .top)
                     .offset(x: CGFloat(plan.column(day)) * column, y: CGFloat(plan.row(day)) * Self.rowHeight)
             }
-            if let today, !plan.worn.isEmpty {
-                // Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
+            if let today, plan.worn.contains(today) {
+                // Heute schon eingetragen: Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
                 let right = plan.column(today) >= 6
                 let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
                 Twine(line: ThreadPath(line: Path { path in
-                    path.move(to: CGPoint(x: middle, y: top + (plan.worn.contains(today) ? 53 : 61)))
+                    path.move(to: CGPoint(x: middle, y: top + MonthPlan.threadLine))
                     path.addLine(to: CGPoint(x: middle + (right ? -24 : 24), y: top + 55))
                 }), width: 2.6)
                 Needle(x: (CGFloat(plan.column(today)) + 0.5) * column + (right ? -20 : 20),
@@ -252,14 +250,15 @@ struct MonthCalendar: View {
             Haptics.tick()
             withAnimation(.snappy) { selectedDay = on ? nil : day }
         } label: {
-            VStack(spacing: 1) {
+            // Abstand, damit der Kragen den dunklen Kreis von heute nicht berührt.
+            VStack(spacing: 4) {
                 Text(verbatim: "\(day)").font(ids == nil ? Face.small : Face.smallStrong).monospacedDigit()
                     .foregroundStyle(isToday ? Tone.onInk : (ids == nil ? Tone.muted : Tone.ink))
                     .underline(on && !isToday)
                     .frame(width: 28, height: 26)
                     .background(isToday ? Tone.ink : Color.clear, in: Circle())
                 if let ids {
-                    OutfitFigure(pieces: pieces(ids).map { FigurePiece($0, side: 200) }, height: 56, showsShoes: false)
+                    OutfitFigure(pieces: pieces(ids).map { FigurePiece($0, side: 200) }, height: 52, showsShoes: false)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).contentShape(Rectangle())
@@ -298,33 +297,20 @@ struct MonthPlan {
     func column(_ day: Int) -> Int { (leading + day - 1) % 7 }
     func row(_ day: Int) -> Int { (leading + day - 1) / 7 }
 
-    /// Kräftig ist der Faden nur zwischen zwei getragenen Tagen derselben Woche.
-    func isStrong(after day: Int) -> Bool { column(day) < 6 && worn.contains(day) && worn.contains(day + 1) && day < end }
+    /// Höhe des Fadens im Feld eines Tages: an der Hüfte der Kombi.
+    static let threadLine: CGFloat = 53
 
-    func strong(column width: CGFloat, row height: CGFloat) -> Path { path(width, height, strong: true) }
-    func pale(column width: CGFloat, row height: CGFloat) -> Path { path(width, height, strong: false) }
+    /// Der Faden läuft nur zwischen zwei getragenen Tagen derselben Woche.
+    func isLinked(after day: Int) -> Bool { column(day) < 6 && worn.contains(day) && worn.contains(day + 1) && day < end }
 
-    private func path(_ width: CGFloat, _ height: CGFloat, strong: Bool) -> Path {
+    func thread(column width: CGFloat, row height: CGFloat) -> Path {
         var path = Path()
         guard end > 1 else { return path }
-        func spot(_ day: Int) -> CGPoint {
-            // An freien Tagen hängt der Faden etwas tiefer.
-            CGPoint(x: (CGFloat(column(day)) + 0.5) * width, y: CGFloat(row(day)) * height + 53 + (worn.contains(day) ? 0 : 8))
-        }
-        for day in 1..<end where isStrong(after: day) == strong {
-            let from = spot(day)
-            if column(day) == 6 {
-                // Am Wochenende läuft er rechts hinaus und links in der nächsten Reihe wieder herein.
-                let next = spot(day + 1)
-                path.move(to: from)
-                path.addLine(to: CGPoint(x: from.x + width / 2 + 24, y: from.y))
-                path.move(to: CGPoint(x: -24, y: next.y + 4))
-                path.addCurve(to: next, control1: CGPoint(x: -10, y: next.y + 4), control2: CGPoint(x: next.x - 16, y: next.y))
-            } else {
-                let to = spot(day + 1)
-                path.move(to: from)
-                path.addCurve(to: to, control1: CGPoint(x: from.x + 16, y: from.y), control2: CGPoint(x: to.x - 16, y: to.y))
-            }
+        for day in 1..<end where isLinked(after: day) {
+            let x = (CGFloat(column(day)) + 0.5) * width
+            let y = CGFloat(row(day)) * height + Self.threadLine
+            path.move(to: CGPoint(x: x, y: y))
+            path.addLine(to: CGPoint(x: x + width, y: y))
         }
         return path
     }

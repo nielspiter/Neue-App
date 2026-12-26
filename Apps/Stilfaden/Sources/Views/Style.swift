@@ -78,7 +78,7 @@ extension View {
         }
     }
 
-    /// Dunkle Kleidung auf dunklem Grund: etwas aufgehellt und mit feinem Lichtrand, sonst versinkt ihr Umriss.
+    /// Dunkle Kleidung auf dunklem Grund: kaum merklich aufgehellt, mit einem Hauch Lichtrand. Schwarz bleibt schwarz.
     func liftedInDark() -> some View { modifier(DarkLift()) }
 
     /// Seitenfarbe bis an alle Ränder.
@@ -90,7 +90,7 @@ private struct DarkLift: ViewModifier {
 
     func body(content: Content) -> some View {
         let isDark = scheme == .dark
-        content.brightness(isDark ? 0.13 : 0).shadow(color: Color.white.opacity(isDark ? 0.45 : 0), radius: 1.2)
+        content.brightness(isDark ? 0.04 : 0).shadow(color: Color.white.opacity(isDark ? 0.16 : 0), radius: 1)
     }
 }
 

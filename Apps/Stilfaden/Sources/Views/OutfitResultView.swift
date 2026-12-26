@@ -100,8 +100,18 @@ struct OutfitResultView: View {
 
     private var content: some View {
         GeometryReader { geo in page(screen: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom, width: geo.size.width) }
+            .overlay(alignment: .top) { clockVeil }
             .overlay(alignment: .top) { topBar }
             .safeAreaInset(edge: .bottom) { actions }
+    }
+
+    /// Heller, im Dunkeln dunkler Verlauf unter der Uhr: Uhrzeit und Akku bleiben auf jedem Foto lesbar.
+    private var clockVeil: some View {
+        let stops = [Gradient.Stop(color: Tone.page.opacity(0.72), location: 0), Gradient.Stop(color: Tone.page.opacity(0.62), location: 0.6),
+                     Gradient.Stop(color: Tone.page.opacity(0), location: 1)]
+        let veil = LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+        return Color.clear.frame(height: 14).background(veil, ignoresSafeAreaEdges: .top)
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 
     /// Das Foto nimmt ein Drittel der Höhe, damit Rat und Tausch im ersten Bild stehen. Antippen zeigt es ganz.
