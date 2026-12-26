@@ -224,7 +224,7 @@ final class FaelleTests: XCTestCase {
     func testOldClaimSurvivesTheTrip() {
         let a = flug("OS111", "VIE", "FRA", wien(24, 6, 50), 85, late: 240), b = flug("LH400", "FRA", "JFK", wien(24, 10, 5), 530, late: 420), all = [a, b]
         a.markClaimed(letterCopied: true, now: wien(26, 9, 0))
-        let am = wien(26, 9, 0).dayMonth(), teil = T("rights.head.claimedPart", "OS\u{00A0}111", am)
+        let am = wien(26, 9, 0).dayMonth(), teil = T("rights.head.claimedPart", "OS\u{00A0}111", am.unbroken)
         XCTAssertEqual(fall(a, all).question, .booking)
         XCTAssertEqual(fall(a, all).title, teil, "nicht nur die Frage")
         XCTAssertFalse(fall(a, all).reply.isEmpty, "das Antwortdatum bleibt")

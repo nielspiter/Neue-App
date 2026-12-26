@@ -57,7 +57,7 @@ struct RightsCase {
     /// „Gefordert am 26. Dez.“, bei einem Teil der Reise „Für OS 111 am 26. Dez. gefordert“.
     static func claimedTitle(_ c: Claim) -> String? {
         guard let at = c.claimedAt?.dayMonth() else { return nil }
-        return c.claimedPart.isEmpty ? T("rights.head.claimed", at) : T("rights.head.claimedPart", Claim.numbers(c.claimedPart), at)
+        return c.claimedPart.isEmpty ? T("rights.head.claimed", at) : T("rights.head.claimedPart", Claim.numbers(c.claimedPart), at.unbroken)
     }
 
     // MARK: Offene Fragen
