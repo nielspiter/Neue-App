@@ -221,7 +221,7 @@
 "paint.undo" = "Annuler";
 "paint.keep" = "Exclure";
 "paint.own" = "Couleur perso";
-"paint.range" = "Étendue";
+"paint.range" = "Surface sur la photo";
 "paint.photo.a11y" = "Photo de votre pièce, touchez un mur pour le colorer";
 "paint.a11y.top" = "Colorer le mur en haut au centre";
 "colour.white" = "Blanc chaud";

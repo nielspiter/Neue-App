@@ -221,7 +221,7 @@
 "paint.undo" = "Cofnij";
 "paint.keep" = "Pomiń";
 "paint.own" = "Własny kolor";
-"paint.range" = "Zasięg";
+"paint.range" = "Obszar na zdjęciu";
 "paint.photo.a11y" = "Zdjęcie pokoju, dotknij ściany, aby ją pokolorować";
 "paint.a11y.top" = "Pokoloruj ścianę u góry pośrodku";
 "colour.white" = "Ciepła biel";

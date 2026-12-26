@@ -554,7 +554,7 @@ struct HakenKreis: View {
     }
 }
 
-/// Eine Sache auf der Einkaufsliste: ihre Stelle im Foto des Raums, was, in welcher Größe oder Menge, für welchen Raum, rechts der Preis.
+/// Eine Sache auf der Einkaufsliste: was, in welcher Größe oder Menge, für welchen Raum, rechts der Preis.
 struct EinkaufZeile: View {
     let entry: ShoppingEntry
     let isBought: Bool
@@ -568,43 +568,18 @@ struct EinkaufZeile: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 12) {
-                        circle
-                        picture(104)
-                    }
+                    circle
                     edit
                 }
             } else {
                 HStack(alignment: .top, spacing: 0) {
-                    circle.padding(.top, 6)
-                    picture(56).padding(.top, 6).padding(.trailing, 12)
+                    circle
                     edit.padding(.top, 10)
                 }
             }
         }
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Ausschnitt aus dem Foto; ohne Foto oder Stelle das Zeichen der Gruppe.
-    private func picture(_ side: CGFloat) -> some View {
-        Button(action: onEdit) {
-            Group {
-                if let photo = entry.room.stageImage, let spot = entry.change.spot, spot.isVisible {
-                    FotoAusschnitt(image: photo, x: CGFloat(spot.x) / 100, y: CGFloat(spot.y) / 100, share: 0.4, side: side, radius: 12)
-                } else {
-                    Image(systemName: ShoppingGroup(kind: entry.change.kind).symbol)
-                        .font(.system(size: side * 0.32, weight: .semibold))
-                        .foregroundStyle(Grundriss.ink)
-                        .frame(width: side, height: side)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Grundriss.card))
-                }
-            }
-            .opacity(isBought ? 0.6 : 1)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHidden(true)
     }
 
     private var circle: some View {

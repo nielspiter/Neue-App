@@ -221,7 +221,7 @@
 "paint.undo" = "Annulla";
 "paint.keep" = "Escludi";
 "paint.own" = "Colore personale";
-"paint.range" = "Estensione";
+"paint.range" = "Area nella foto";
 "paint.photo.a11y" = "Foto della tua stanza, tocca una parete per colorarla";
 "paint.a11y.top" = "Colora la parete in alto al centro";
 "colour.white" = "Bianco caldo";

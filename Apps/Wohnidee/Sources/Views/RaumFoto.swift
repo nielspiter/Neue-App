@@ -71,14 +71,13 @@ struct SchildNummer: View {
     }
 }
 
-/// Punkt genau an der Stelle eines Schritts: weiß mit dunklem Ring, auf jedem Foto gleich. Erledigt blau mit weißem Ring.
+/// Punkt genau an der Stelle eines Schritts: weiß mit dunklem Ring, auf jedem Foto gleich.
 struct StellenPunkt: View {
     static let size: CGFloat = 11
-    var isDone = false
 
     var body: some View {
-        Circle().fill(isDone ? Grundriss.done : Color.white)
-            .overlay(Circle().strokeBorder(isDone ? Color.white : Color(hex: Grundriss.inkHex), lineWidth: isDone ? 2 : 2.5))
+        Circle().fill(Color.white)
+            .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: 2.5))
             .frame(width: Self.size, height: Self.size)
             .shadow(color: .black.opacity(0.3), radius: 1.5)
     }
@@ -112,8 +111,6 @@ struct FotoMarken: View {
     var selected: Int?
     /// Nur der gewählte Schritt; die übrigen fallen weg.
     var showsOnlySelected = false
-    /// Nur der gewählte Schritt hat seine Nummer; die übrigen sind kleine Punkte.
-    var showsOthersAsDots = false
     let image: CGSize
     let frame: CGSize
     var anchor = SpotMap.center
@@ -147,53 +144,26 @@ struct FotoMarken: View {
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
         let radius = (showsOnlySelected ? size + Self.extra : size) / 2
-        if showsOthersAsDots { return dotPlaces(shown: shown, points: points, seen: Array(seen)) }
         let wanted = SpotMap.discs(for: seen.map { points[$0] }, reach: radius + (showsOnlySelected ? Self.wideGap : Self.gap), radius: radius,
                                    frame: frame, blocked: blocked, isBeside: showsOnlySelected)
         let discs = SpotMap.spread(wanted, distance: size * 1.3, frame: frame, inset: radius + 3)
         return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }
 
-    /// Nur die Nummer des gewählten Schritts braucht Platz; sie steht neben seiner Stelle und weicht den anderen Punkten aus.
-    private func dotPlaces(shown: [Int], points: [CGPoint], seen: [Int]) -> [Place] {
-        let radius = (size + Self.extra) / 2
-        let order = seen.filter { shown[$0] == selected } + seen.filter { shown[$0] != selected }
-        let spots = order.map { points[$0] }
-        let discs = SpotMap.discs(for: spots, reach: radius + Self.gap, radius: radius, frame: frame, blocked: blocked)
-        return order.indices.map { position in
-            Place(index: shown[order[position]], point: spots[position], disc: discs[position])
-        }
-    }
-
     var body: some View {
         let places = self.places
         ZStack {
             ForEach(places, id: \.index) { place in
-                if isDot(place.index) {
-                    StellenPunkt(isDone: done.contains(place.index)).position(place.point)
-                } else {
-                    StellenStrich(from: place.point, to: place.disc)
-                    StellenPunkt().position(place.point)
-                }
+                StellenStrich(from: place.point, to: place.disc)
+                StellenPunkt().position(place.point)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             ForEach(places, id: \.index) { place in
-                if isDot(place.index) {
-                    dotButton(place.index).position(place.point)
-                } else {
-                    disc(place.index).position(place.disc)
-                }
+                disc(place.index).position(place.disc)
             }
         }
         .frame(width: frame.width, height: frame.height)
-    }
-
-    private func isDot(_ index: Int) -> Bool { showsOthersAsDots && selected != index }
-
-    /// Tippfläche über dem kleinen Punkt.
-    private func dotButton(_ index: Int) -> some View {
-        button(index, Color.clear.frame(width: StellenPunkt.size, height: StellenPunkt.size))
     }
 
     private func disc(_ index: Int) -> some View {
@@ -216,8 +186,8 @@ struct FotoMarken: View {
 
 /// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
 struct RaumFoto: View {
-    /// `all`: Jeder Schritt hat seine Nummer. `selected`: nur der gewählte. `dots`: der gewählte mit Nummer, die übrigen als kleine Punkte.
-    enum Marks { case none, selected, dots, all }
+    /// `all`: Jeder Schritt hat seine Nummer. `selected`: nur der gewählte.
+    enum Marks { case none, selected, all }
 
     let image: UIImage
     var changes: [InteriorProposal.Change] = []
@@ -252,7 +222,6 @@ struct RaumFoto: View {
                 if isUnderClock { UhrSchleier(isOnlyForDark: isBrightAtTop).frame(width: geo.size.width) }
                 if marks != .none {
                     FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
-                               showsOthersAsDots: marks == .dots,
                                image: image.size, frame: geo.size, anchor: anchor,
                                blocked: blocked(geo.size) + things(area), onSelect: onSelect)
                 }

@@ -221,7 +221,7 @@
 "paint.undo" = "Rückgängig";
 "paint.keep" = "Ausnehmen";
 "paint.own" = "Eigene Farbe";
-"paint.range" = "Reichweite";
+"paint.range" = "Fläche im Foto";
 "paint.photo.a11y" = "Foto Ihres Raums, zum Färben auf eine Wand tippen";
 "paint.a11y.top" = "Wand oben in der Mitte färben";
 "colour.white" = "Warmweiß";

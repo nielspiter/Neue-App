@@ -12,6 +12,8 @@ struct PaintView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: PaintDraft
+    /// Gefärbter Anteil des Fotos, 0 bis 1.
+    @State private var share = 0.0
     @State private var pixels: PixelImage?
     @State private var rendered: UIImage?
     @State private var showsBefore = false
@@ -217,7 +219,7 @@ struct PaintView: View {
 
     // MARK: Fläche
 
-    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts. Die Zahl ist die Stellung des Reglers.
+    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts. Der Wert ist der gefärbte Anteil am Foto.
     private var range: some View {
         AdaptiveRow(alignment: .center, spacing: 16) {
             Text(T("paint.range")).font(Grundriss.body).accessibilityHidden(true)
@@ -233,9 +235,7 @@ struct PaintView: View {
     }
 
     private var shareText: String {
-        let range = WallPaint.toleranceRange
-        let place = (draft.tolerance - range.lowerBound) / (range.upperBound - range.lowerBound)
-        return min(max(place, 0), 1).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.locale))
+        (draft.points.isEmpty ? 0 : share).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.locale))
     }
 
     private var tools: some View {
@@ -303,12 +303,13 @@ struct PaintView: View {
         guard !Task.isCancelled else { return }
         let current = draft
         let source = photo
-        let result = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+        let result = await Task.detached(priority: .userInitiated) { () -> (UIImage?, Double)? in
             guard let found = WallPaint.result(of: pixels, draft: current, field: field) else { return nil }
-            return WallPaint.sharp(source, small: pixels, painted: found.image)
+            return (WallPaint.sharp(source, small: pixels, painted: found.image), found.share)
         }.value
         guard !Task.isCancelled else { return }
-        rendered = result
+        rendered = result?.0
+        share = result?.1 ?? 0
         isWorking = false
     }
 

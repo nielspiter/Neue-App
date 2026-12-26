@@ -221,7 +221,7 @@
 "paint.undo" = "Deshacer";
 "paint.keep" = "Excluir";
 "paint.own" = "Color propio";
-"paint.range" = "Alcance";
+"paint.range" = "Área en la foto";
 "paint.photo.a11y" = "Foto de tu espacio, toca una pared para pintarla";
 "paint.a11y.top" = "Pintar la pared arriba en el centro";
 "colour.white" = "Blanco cálido";

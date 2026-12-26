@@ -221,7 +221,7 @@
 "paint.undo" = "Undo";
 "paint.keep" = "Leave out";
 "paint.own" = "Own colour";
-"paint.range" = "Reach";
+"paint.range" = "Area in photo";
 "paint.photo.a11y" = "Photo of your room, tap a wall to colour it";
 "paint.a11y.top" = "Colour the wall at the top centre";
 "colour.white" = "Warm white";

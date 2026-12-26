@@ -54,7 +54,6 @@ struct PlanTab: View {
                 .padding(.bottom, PremiumMetrics.section)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .overlay(alignment: .bottom) { AuslaufSchleier() }
             .statusBarShield()
             .grundrissScreen()
         }
@@ -179,7 +178,16 @@ struct PlanTab: View {
         }
         ForEach(ShoppingList.grouped(open)) { part in
             VStack(alignment: .leading, spacing: 0) {
-                Abschnitt(part.group.title).padding(.bottom, 4)
+                HStack(spacing: 10) {
+                    Image(systemName: part.group.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Grundriss.ink)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(Grundriss.card))
+                        .accessibilityHidden(true)
+                    Abschnitt(part.group.title)
+                }
+                .padding(.bottom, 4)
                 ForEach(part.entries) { entry in shoppingRow(entry, isBought: false) }
             }
         }
