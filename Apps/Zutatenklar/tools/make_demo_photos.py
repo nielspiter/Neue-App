@@ -22,7 +22,7 @@ BOLD = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 HEAVY = "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf"
 PACKS = ["fruchtgummi", "muesli", "kekse", "joghurt", "pizza", "riegel", "bruehe"]
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
-INK = (44, 24, 58)              # dunkles Violett: dieselbe Druckfarbe wie die Folie
+INK = (26, 12, 36)              # dunkles Violett: dieselbe Druckfarbe wie die Folie
 # Ecken des leeren Feldes in listinta-rueckseite.png (links oben, rechts oben, rechts unten, links unten).
 FIELD = [(170, 381), (869, 381), (852, 1084), (175, 1085)]
 Z = 2                           # gerechnet wird in doppelter Größe, damit die Druckschrift scharf bleibt
@@ -30,8 +30,9 @@ FLAT = (1400, 1408)             # das Feld, gerade gelegt
 BEND = 95                       # wie weit Feld und Schrift den Falten nachgeben
 BOW = 9                         # so weit hängen die Zeilen zum Rand hin durch: Der Beutel ist prall gefüllt
 SIDES = (96, 936)               # Ausschnitt für den Einstieg, links und rechts (Bildpunkte der Vorlage)
-ROWS = 9.2                      # neun ganze Zeilen und etwas Luft, „Gelatine“ in der mittleren (`LabelPhoto` zeigt gekürzt fünf)
-LEADING = 1.2
+ROWS = 9.05                     # neun ganze Zeilen und etwas Luft, „Gelatine“ in der mittleren (`LabelPhoto` zeigt gekürzt fünf)
+LEADING = 1.26
+NAME_GAP = 0.3                  # Luft unter dem Produktnamen, in Zeilen
 # Schriftzug je Packung: Mitte und Breite in der Vorlage, Farbe.
 BRAND = "Muster"
 BRANDS = {"bruehe": (512, 262, 330, (255, 255, 255)), "fruchtgummi": (512, 262, 330, (255, 255, 255)),
@@ -199,11 +200,11 @@ def printed(label):
     while True:
         font = ImageFont.truetype(SANS, size)
         body = wrap(text, font, w - 2 * m)
-        if m + (1 + len(body)) * size * LEADING + m <= h:
+        if m + (1 + NAME_GAP + len(body)) * size * LEADING + m <= h:
             break
         size -= 1
-    # Der Name steht im selben Zeilenmaß direkt über der Liste, immer in einer Zeile.
-    big = round(size * 1.05)
+    # Der Name steht abgesetzt über der Liste, immer in einer Zeile.
+    big = round(size * 1.1)
     while ImageFont.truetype(BOLD, big).getlength(name) > w - 2 * m:
         big -= 1
     bold = ImageFont.truetype(BOLD, big)
@@ -213,7 +214,7 @@ def printed(label):
     base = m + size * 0.95
     d.text((m, base), name, font=bold, fill=INK, anchor="ls")
     for number, line in enumerate(body, 1):
-        y = base + number * pitch
+        y = base + (number + NAME_GAP) * pitch
         d.text((m, y), line, font=font, fill=INK, anchor="ls")
         at = line.lower().find(word.lower())
         if at >= 0 and box is None:

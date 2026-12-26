@@ -93,8 +93,11 @@ struct LabelPhoto: View {
     static func fiveLines(width: CGFloat) -> CGFloat? {
         guard let size = DemoData.labelPhoto()?.image.size, size.width > 0 else { return nil }
         let full = width * size.height / size.width
-        return full * 5.2 / 9.2
+        return full * 5.48 / 9.05
     }
+
+    /// So viel rückt das Foto im gekürzten Ausschnitt nach unten: Der Produktname steht etwas abgesetzt und bleibt ganz im Bild.
+    private var lift: CGFloat { (height ?? 0) * 0.16 / 5.48 }
 
     var body: some View {
         if let photo = DemoData.labelPhoto() {
@@ -106,6 +109,7 @@ struct LabelPhoto: View {
                 }
                 .compositingGroup()
                 .fixedSize(horizontal: false, vertical: true)
+                .offset(y: lift)
                 .frame(height: height, alignment: .center)
                 .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
                 .accessibilityElement(children: .ignore)
