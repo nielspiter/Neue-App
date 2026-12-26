@@ -67,7 +67,7 @@ struct WalkView: View {
                         words(inspection)
                         controls(inspection).padding(.top, 18)
                         tips.padding(.top, 20)
-                        StationPicture(station: current, paint: car?.paint, form: car?.form ?? .compact, size: 260)
+                        StationPicture(station: current, paint: car?.paint, form: car?.form ?? .compact, size: 260, showsMarks: true)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 24)
                         overview(inspection).padding(.top, 12)
@@ -352,7 +352,7 @@ struct WalkScene: View {
                 ForEach(others(plan, proxy.size)) { other in pin(other, plan) }
                 front.position(x: plan.car.x, y: 24)
                 Pointer(from: plan.focus, to: here, radius: plan.circle / 2, color: Lupe.btn, width: 3)
-                StationPicture(station: station, paint: paint, form: form, size: plan.circle - 12).position(plan.focus)
+                StationPicture(station: station, paint: paint, form: form, size: plan.circle - 12, showsMarks: true).position(plan.focus)
                 StationPin(station: station, state: .open, isCurrent: true).position(here)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

@@ -203,7 +203,7 @@ struct QuietButtonStyle: ButtonStyle {
 
 // MARK: - Fund
 
-/// Ein Fund als Zeile: rundes Foto, Name, was der Betrag bezahlt, Betrag. Bei großer Schrift alles untereinander.
+/// Ein Fund als Zeile: rundes Foto, Name, Reparatur, Spielraum beim Preis. Bei großer Schrift alles untereinander.
 struct FindingRow: View {
     let finding: Finding
     let image: UIImage?
@@ -251,7 +251,7 @@ struct FindingRow: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(finding.title).font(.body.weight(.semibold))
             if !finding.subline.isEmpty { Text(finding.subline).font(.subheadline).foregroundStyle(Lupe.mute) }
-            if showsAmount { Text(finding.amountText).font(.body.weight(.semibold).monospacedDigit()) }
+            if showsAmount { Text(finding.labelledAmount).font(.body.weight(.semibold).monospacedDigit()) }
         }
         .foregroundStyle(Lupe.fg)
         .multilineTextAlignment(.leading)
@@ -266,6 +266,9 @@ extension Finding {
         return discountHigh > 0 ? Fmt.euroRange(discountLow, discountHigh) : T(severity.titleKey)
     }
 
+    /// Betrag mit dem Wort, wofür er steht: „Spielraum 200–400 €“ ist, was sich beim Preis verhandeln lässt, keine Werkstattrechnung.
+    var labelledAmount: String { discountHigh > 0 && !dismissed ? T("finding.range", amountText) : amountText }
+
     /// Kurzer Name am Bild: „Delle“, „Kratzer“, „Reifen“.
     var kindTitle: String { T("kind.\(Finding.kinds.contains(kind) ? kind : "other")") }
 
@@ -273,10 +276,10 @@ extension Finding {
     static let kinds = ["paint", "panel_gap", "dent", "scratch", "rust", "crack", "glass", "light", "tire", "brake", "leak", "warning_light",
                         "interior_wear", "odometer", "structure", "other"]
 
-    /// Zweite Zeile im Bericht: beim Reifen immer der Hinweis zum Nachmessen, sonst was der Betrag bezahlt, sonst die Begründung.
+    /// Zweite Zeile im Bericht: beim Reifen immer der Hinweis zum Nachmessen, sonst die Reparatur, sonst die Begründung.
     var subline: String {
         if kind == "tire" { return [T("tread.check"), work].compactMap { $0 }.joined(separator: " ") }
-        return work ?? reason
+        return work.map { T("amount.covers", $0) } ?? reason
     }
 
     /// „Station 2 · recht sicher“. Der Ort steht im Titel; der Name der Station nennt manchmal ein anderes Bauteil.
@@ -392,7 +395,7 @@ struct SpotPhoto: View {
     /// Betrag neben dem Ring, auf dem Foto immer dunkel auf Weiß. Vorgelesen wird er am Ring.
     private func priceTag(_ price: String, ring: CGPoint, others: [CGPoint], box: CGSize) -> some View {
         let diameter = Self.ring
-        return PriceTag(text: price)
+        return PriceTag(text: price, shrinks: false)
             .environment(\.colorScheme, .light)
             .alignmentGuide(.leading) { size in
                 -SpotCrop.tagOrigin(ring: ring, others: others, diameter: diameter, tag: CGSize(width: size.width, height: size.height), box: box).x
@@ -436,18 +439,67 @@ struct SampleTag: View {
     }
 }
 
-/// Schließen in der Kopfzeile eines Blatts: überall dasselbe Kreuz, immer links; das Wort wird nur vorgelesen.
-struct SheetCloseButton: View {
-    let action: () -> Void
+/// Kopfzeile einer Unterseite oder eines Blatts: links ein runder Knopf, rechts höchstens eine Aktion. Beide Knöpfe stehen auf der
+/// Inhaltskante; die Leiste des Systems setzt sie daneben und zieht das Kreuz zu einem Oval.
+struct PageHeader<Trailing: View>: View {
+    var glyph: GlyphKind = .close
+    var title: String?
+    let onLeave: () -> Void
+    @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
-        Button(action: action) {
-            Glyph(kind: .close, size: 18)
-                .foregroundStyle(Lupe.fg)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+        HStack(spacing: 10) {
+            RoundIconButton(glyph: glyph, label: glyph == .back ? CoreText.current("common.back") : T("common.close"), action: onLeave)
+            Text(title ?? "").lupe(.body).foregroundStyle(Lupe.mute)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(title == nil)
+            trailing().fixedSize().frame(minWidth: 44, minHeight: 44)
         }
-        .accessibilityLabel(T("common.close"))
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.horizontal, Lupe.margin)
+        .padding(.top, glyph == .back ? 0 : 12)
+        .padding(.bottom, 6)
+        .background(Lupe.bg)
+    }
+}
+
+extension PageHeader where Trailing == Color {
+    init(glyph: GlyphKind = .close, title: String? = nil, onLeave: @escaping () -> Void) {
+        self.init(glyph: glyph, title: title, onLeave: onLeave) { Color.clear }
+    }
+}
+
+extension View {
+    /// Eigene Kopfzeile statt der des Systems.
+    func lupeHeader<Header: View>(@ViewBuilder _ header: () -> Header) -> some View {
+        safeAreaInset(edge: .top, spacing: 0, content: header)
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Ohne Kopfzeile des Systems schaltet iOS das Zurückwischen vom Rand ab; das holt es zurück.
+struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = Gate.shared
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+    }
+
+    /// Nur auf Unterseiten und nie mitten in einem Wechsel.
+    final class Gate: NSObject, UIGestureRecognizerDelegate {
+        static let shared = Gate()
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let stack = gestureRecognizer.view?.next as? UINavigationController else { return false }
+            return stack.viewControllers.count > 1 && stack.transitionCoordinator == nil
+        }
     }
 }
 

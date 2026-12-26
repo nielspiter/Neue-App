@@ -109,59 +109,73 @@ struct ReportsView: View {
         LensItem.items(col.inspection, form: col.car.form) { store.image(of: $0, in: col.inspection) }
     }
 
-    /// Stellplätze nebeneinander, mit Linien dazwischen. Unter jedem Auto die Fotos der Funde, groß der Preis nach Abzug; Einzelheiten
-    /// zeigt der Bericht nach dem Antippen. Jede Zeile hat in allen Spalten dieselbe Höhe.
+    /// Stellplätze nebeneinander, mit Linien dazwischen: Auto, Fotos der Funde, Name. Darunter je Auto eine Zeile über die ganze
+    /// Breite, damit der Preis nach Abzug groß und in einer Zeile steht. Einzelheiten zeigt der Bericht nach dem Antippen.
     private func parking(_ cols: [Column]) -> some View {
-        VStack(spacing: 0) {
-            if cols.contains(where: { !$0.hints.isEmpty }) {
-                HStack(alignment: .bottom, spacing: 0) {
-                    ForEach(cols) { col in
-                        cell(col) {
-                            Text(col.hints.joined(separator: "\n")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
-                                .minimumScaleFactor(0.8)
-                                .padding(.bottom, 10)
-                        }
-                    }
-                }
-            }
-            HStack(spacing: 0) {
-                ForEach(cols) { col in
-                    ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 186, lens: 40)
-                        .contentShape(Rectangle())
-                        .onTapGesture { open(col) }
-                }
-            }
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
-                ForEach(cols) { col in
-                    cell(col) {
-                        VStack(spacing: 2) {
-                            Text(col.car.shortName).lupe(.rowTitle).foregroundStyle(Lupe.fg).lineLimit(2).minimumScaleFactor(0.7)
-                            if !col.inspection.isComplete {
-                                Text(T("walk.done", col.inspection.doneCount)).lupe(.note).foregroundStyle(Lupe.mute)
-                            }
-                            if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
-                        }
-                        .padding(.top, 10)
-                    }
-                }
+                ForEach(cols) { col in bay(col) }
             }
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(cols) { col in
-                    cell(col) { afterPrice(col.sums) }
-                }
-            }
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(cols) { col in
-                    cell(col) { askingPrice(col.sums) }
-                }
-            }
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(cols) { col in
-                    cell(col) { findingsLine(col.inspection.remarkCount).padding(.bottom, 4) }
-                }
+            .background { bays(cols.count) }
+            Text(T("report.realistic")).lupe(.body).foregroundStyle(Lupe.mute)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, 14)
+            ForEach(cols) { col in
+                priceRow(col)
+                if col.id != cols.last?.id { LupeRule() }
             }
         }
-        .background { bays(cols.count) }
+    }
+
+    private func bay(_ col: Column) -> some View {
+        VStack(spacing: 2) {
+            ParkedCar(paint: col.car.paint, form: col.car.form, items: items(col), height: 160, lens: 40)
+                .padding(.bottom, 6)
+            Text(col.car.shortName).lupe(.note).foregroundStyle(Lupe.fg).lineLimit(1).minimumScaleFactor(0.7)
+            if !col.inspection.isComplete {
+                Text(T("walk.done", col.inspection.doneCount)).lupe(.note).foregroundStyle(Lupe.mute)
+            }
+            if col.inspection.hasSample, !comparesOnlySamples { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 5)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { open(col) }
+        // Die Zeile darunter sagt dasselbe und mehr.
+        .accessibilityHidden(true)
+    }
+
+    /// Links Name, Funde und was sich messen lässt; rechts groß der Preis nach Abzug, klein das Angebot.
+    private func priceRow(_ col: Column) -> some View {
+        Button { open(col) } label: {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(col.car.shortName).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    findingsLine(col.inspection.remarkCount)
+                    ForEach(col.hints, id: \.self) { hint in
+                        Text(hint).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(col.sums.afterText ?? "–")
+                        .lupeSize(24, .semibold, relativeTo: .title2)
+                        .foregroundStyle(Lupe.fg)
+                    Text(T("reports.row.price") + " " + (col.sums.askingText ?? "–")).monospacedDigit().lupe(.note).foregroundStyle(Lupe.mute)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 
     /// Senkrechte Linien zwischen den Stellplätzen über die ganze Höhe.
@@ -177,45 +191,9 @@ struct ReportsView: View {
         .accessibilityHidden(true)
     }
 
-    /// Ein Feld der Spalte: Der Tipp öffnet den Bericht, wo immer man das Auto antippt.
-    private func cell<Content: View>(_ col: Column, @ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 5)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture { open(col) }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { open(col) }
-    }
-
     private func open(_ col: Column) {
         Haptics.tick()
         path.append(col.inspection.id)
-    }
-
-    /// Die führende Zahl der Spalte.
-    private func afterPrice(_ sums: CarSums) -> some View {
-        VStack(spacing: 0) {
-            ForEach(sums.afterLines, id: \.self) { line in
-                Text(line).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            Text(T("reports.row.after")).lupe(.note).foregroundStyle(Lupe.mute)
-        }
-        .padding(.top, 8)
-    }
-
-    private func askingPrice(_ sums: CarSums) -> some View {
-        Text(T("reports.row.price") + " " + (sums.askingText ?? "–"))
-            .monospacedDigit()
-            .lupe(.note)
-            .foregroundStyle(Lupe.mute)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.top, 2)
     }
 
     /// „1 Fund“ mit Pfeil: Dahinter stehen Fotos und Einzelheiten.
@@ -225,7 +203,6 @@ struct ReportsView: View {
             Glyph(kind: .chevron, size: 11)
         }
         .foregroundStyle(findingsColor(count))
-        .frame(minHeight: 44)
     }
 
     /// Sehr große Schrift: jedes Auto als eigener Block statt drei schmaler Spalten.

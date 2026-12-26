@@ -324,18 +324,24 @@ struct GarageView: View {
         let vin: String? = car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))
         return VStack(spacing: 0) {
             LinkRow(title: T("garage.vin"), value: vin, height: Self.row) { sheet = .vin }.lupeWholeLine()
-            LupeRule()
             if let inspection {
                 if inspection.isComplete {
-                    LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) }.lupeWholeLine()
+                    ruled(LinkRow(title: T("garage.newWalk"), height: Self.row) { newWalk(car.id) })
                 } else {
-                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount), height: Self.row) { openReport(inspection.id) }
-                        .lupeWholeLine()
+                    ruled(LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount), height: Self.row) { openReport(inspection.id) })
                 }
-                LupeRule()
             }
-            LinkRow(title: T("garage.edit"), height: Self.row) { sheet = .editCar(car) }.lupeWholeLine()
+            ruled(LinkRow(title: T("garage.edit"), height: Self.row) { sheet = .editCar(car) })
         }
+    }
+
+    /// Die Trennlinie gehört zur Zeile darunter und verschwindet mit ihr: Allein läge sie dicht über der Linie der Menüleiste.
+    private func ruled(_ row: LinkRow) -> some View {
+        VStack(spacing: 0) {
+            LupeRule()
+            row
+        }
+        .lupeWholeLine()
     }
 
     private static let row: CGFloat = 44

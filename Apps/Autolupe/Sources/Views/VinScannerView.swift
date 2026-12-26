@@ -59,13 +59,7 @@ struct VinScannerView: View {
                 guard access == .ask else { return }
                 access = await AVCaptureDevice.requestAccess(for: .video) ? .allowed : .denied
             }
-            .navigationTitle(T("vin.scan.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    SheetCloseButton { dismiss() }
-                }
-            }
+            .lupeHeader { PageHeader(title: T("vin.scan.title")) { dismiss() } }
         }
     }
 }

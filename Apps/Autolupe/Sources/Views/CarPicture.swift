@@ -120,10 +120,8 @@ struct CarColors {
         shade = LupeHex(Self.mix(bodyHex, 0x0C1214, 0.22)).color
         let darkGlass: UInt32 = isWhite ? 0x33434C : 0x0F171A
         glass = LupeHex(isDark ? darkGlass : 0x5C6E79).color
-        // Weiße Scheinwerfer gingen im weißen Lack unter.
-        let darkLamp: UInt32 = isWhite ? 0x9DB7C4 : 0xC9D5DA
-        let lightLamp: UInt32 = isWhite ? 0xD3E0E6 : 0xFFFFFF
-        lamp = LupeHex(isDark ? darkLamp : lightLamp).color
+        // Bei jedem Lack dieselben Scheinwerfer: neutral hell, auf Weiß noch vom Blech zu unterscheiden.
+        lamp = LupeHex(isDark ? 0xCDD4D7 : 0xE1E6E8).color
         lampCore = LupeHex(isDark ? 0x71838D : 0x9FB2BC).color
         gloss = isDark ? 0.07 : 0.15
         taillight = LupeHex(Self.mix(bodyHex, edgeHex, 0.45)).color
@@ -393,12 +391,14 @@ struct LensView: View {
 /// Schild am Foto: an der Lupe immer unten in der Mitte mit dem Namen des Funds, auf dem großen Foto der Betrag; wächst mit der Schriftgröße, so weit das Bild es zulässt.
 struct PriceTag: View {
     let text: String
+    /// Lange Namen am kleinen runden Foto etwas kleiner setzen; auf dem großen Foto ist Platz.
+    var shrinks = true
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     var body: some View {
         let k: CGFloat = min(scale, 1.8)
         // Lange Namen („Cuentakilómetros“) etwas kleiner, damit das Schild mittig bleibt und nicht über den Bildschirmrand ragt.
-        let fit: CGFloat = min(1, 14 / CGFloat(max(text.count, 1)))
+        let fit: CGFloat = shrinks ? min(1, 14 / CGFloat(max(text.count, 1))) : 1
         Text(text)
             .font(.system(size: 16 * k * fit, weight: .semibold).monospacedDigit())
             .foregroundStyle(Lupe.fg)
@@ -410,8 +410,8 @@ struct PriceTag: View {
     }
 }
 
-/// Das Auto mit seinen Funden: große Fotos daneben, eine Linie zur Stelle, am Foto der Name. Ein Betrag steht hier nicht: Er wäre die
-/// Reparatur, die große Zahl darunter aber der Spielraum beim Preis. Antippen führt zum Bericht.
+/// Das Auto mit seinen Funden: große Fotos daneben, eine Linie zur Stelle, am Foto der Name. Ein Betrag steht hier nicht: Der
+/// Spielraum beim Preis steht groß darunter. Antippen führt zum Bericht.
 struct FindingsCar: View {
     let paint: CarPaint?
     var form: CarForm = .compact
@@ -473,7 +473,7 @@ struct FindingsCar: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel([item.name, item.price].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([item.name, item.price.map { T("finding.range", $0) }].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -485,14 +485,18 @@ struct Pointer: View {
     let radius: CGFloat
     var color: Color = Lupe.pin
     var width: CGFloat = 2.5
+    /// Knick der Linie, wenn der gerade Weg über ein anderes Bauteil liefe.
+    var corner: CGPoint?
 
     var body: some View {
-        let dx = to.x - from.x, dy = to.y - from.y
+        let next: CGPoint = corner ?? to
+        let dx = next.x - from.x, dy = next.y - from.y
         let length = max(hypot(dx, dy), 1)
         ZStack(alignment: .topLeading) {
             if length > radius {
                 Path { path in
                     path.move(to: CGPoint(x: from.x + dx / length * radius, y: from.y + dy / length * radius))
+                    if let corner { path.addArc(tangent1End: corner, tangent2End: to, radius: 14) }
                     path.addLine(to: to)
                 }
                 .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))

@@ -3,8 +3,9 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Prüfbericht: Urteil, Funde mit Foto und Betrag, darunter die Summe. Hauptknopf sind die Fragen an den Verkäufer; ein Tipp auf
-/// einen Fund zeigt Foto, Begründung und Sicherheit. Stationen, Reifen und Kilometer folgen darunter.
+/// Prüfbericht: Urteil, dann Fund, Spielraum und neuer Preis als ein Block. Hauptknopf sind die Fragen an den Verkäufer; ein Tipp auf
+/// einen Fund zeigt Foto, Begründung und Sicherheit. Stationen, unauffällige Reifen und Kilometer
+/// folgen als Zeilen mit kurzem Wert; Auffälliges steht offen da.
 struct ReportView: View {
     @Environment(GarageStore.self) private var store
     let inspectionID: UUID
@@ -25,6 +26,8 @@ struct ReportView: View {
 
     @State private var sheet: Sheet?
     @State private var showsStations = false
+    @State private var showsTires = false
+    @State private var showsMileage = false
     @State private var confirmDelete = false
     @State private var prepared = false
     @Environment(\.dismiss) private var dismiss
@@ -43,38 +46,51 @@ struct ReportView: View {
             }
         }
         .lupeScreen()
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .lupeHeader { header }
+        .background { SwipeBack() }
         .onDisappear { ReportExport.cleanUp() }
+    }
+
+    private var header: some View {
+        let inspection = store.inspection(inspectionID)
+        let car = inspection.flatMap { store.car($0.carID) }
+        return PageHeader(glyph: .back, title: headerTitle(inspection, car), onLeave: { dismiss() }) {
+            if let inspection, let car { shareButton(inspection, car) }
+        }
+    }
+
+    private func headerTitle(_ inspection: Inspection?, _ car: Car?) -> String? {
+        guard let inspection, let car else { return nil }
+        return car.displayName + " · " + Fmt.dayMonthName(inspection.started)
+    }
+
+    private func shareButton(_ inspection: Inspection, _ car: Car) -> some View {
+        ShareLink(item: ReportFile(inspection: inspection, car: car),
+                  preview: SharePreview(T("report.pdf.title", car.displayName))) {
+            Image(systemName: "square.and.arrow.up")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(Lupe.fg)
+                .frame(width: 44, height: 44)
+                .background(Lupe.soft, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("report.share"))
     }
 
     private func page(_ inspection: Inspection, _ car: Car) -> some View {
         VStack(spacing: 0) {
-            ScrollView {
-                content(inspection, car)
-                    .padding(.horizontal, Lupe.margin)
-                    .padding(.top, 4)
-                    .padding(.bottom, Lupe.groupGap)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    content(inspection, car, proxy)
+                        .padding(.horizontal, Lupe.margin)
+                        .padding(.top, 4)
+                        .padding(.bottom, Lupe.groupGap)
+                }
             }
             if !isLarge {
                 // Zeilen blenden als Ganzes aus (`lupeWholeLine`); ein hoher Auslauf läge halb auf der letzten.
                 questionsButton(inspection).lupeBottomBar(fade: 8)
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(car.displayName + " · " + Fmt.dayMonthName(inspection.started)).lupe(.body).foregroundStyle(Lupe.mute)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: ReportFile(inspection: inspection, car: car),
-                          preview: SharePreview(T("report.pdf.title", car.displayName))) {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .tint(Lupe.fg)
-                .accessibilityLabel(T("report.share"))
             }
         }
         .sheet(item: $sheet) { item in
@@ -97,7 +113,7 @@ struct ReportView: View {
 
     // MARK: Aufbau
 
-    private func content(_ inspection: Inspection, _ car: Car) -> some View {
+    private func content(_ inspection: Inspection, _ car: Car, _ proxy: ScrollViewProxy) -> some View {
         let sums = CarSums(inspection, car)
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.hasSample, !sums.hasRange { SampleTag().frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 6) }
@@ -115,18 +131,24 @@ struct ReportView: View {
                         .padding(.top, 8)
                 }
             } else {
-                findings(inspection, sums).padding(.top, 8)
-            }
-            if !isLarge {
-                if sums.hasRange {
-                    Rectangle().fill(Lupe.fg).frame(height: 2).accessibilityHidden(true)
-                        .padding(.top, 8)
+                if isLarge {
+                    findings(inspection, sums).padding(.top, 8)
+                } else {
+                    result(inspection, sums).padding(.top, 8)
                 }
+            }
+            if !isLarge, inspection.counted.isEmpty {
                 amounts(sums, isSample: inspection.hasSample).padding(.top, 12)
             }
-            stations(inspection).padding(.top, 14)
+            striking(inspection, car)
+            VStack(alignment: .leading, spacing: 0) {
+                LupeRule()
+                stations(inspection)
+                tires(inspection, proxy)
+                mileage(inspection, car, proxy)
+            }
+            .padding(.top, 14)
             openStations(inspection)
-            measurements(inspection, car)
             footer(inspection, car)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,6 +163,17 @@ struct ReportView: View {
     }
 
     // MARK: Funde und Summe
+
+    /// Fund, Spielraum und neuer Preis gehören zusammen: ein Block auf ruhigem Grund.
+    private func result(_ inspection: Inspection, _ sums: CarSums) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            findings(inspection, sums)
+            LupeRule()
+            amounts(sums, isSample: inspection.hasSample).padding(.vertical, 12)
+        }
+        .padding(.horizontal, 16)
+        .background(Lupe.soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
 
     /// Ein einzelner Betrag wäre genau die große Zahl darunter; dann nennt die Zeile nur den Schaden.
     private func findings(_ inspection: Inspection, _ sums: CarSums) -> some View {
@@ -161,10 +194,12 @@ struct ReportView: View {
                 AmountBlock(text: sums.rangeText, caption: isLarge ? T("report.range") : nil)
                 // Wofür die Zahl steht und woher sie kommt, in einem Satz gleich darunter.
                 if !isLarge { basis("report.range.basis", isSample: isSample) }
-                // Die Spanne bleibt in einer Zeile zusammen.
-                if let asking = sums.askingText, let after = sums.afterText?.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}") {
-                    Text(afterLine(asking, after)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let asking = sums.askingText, let after = sums.afterText {
+                    VStack(spacing: 4) {
+                        priceRow(T("reports.row.price"), asking, isNew: false)
+                        priceRow(T("report.realistic"), after, isNew: true)
+                    }
+                    .padding(.top, 2)
                 }
             } else if let asking = sums.askingText {
                 Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
@@ -183,12 +218,18 @@ struct ReportView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// „Angebot 12.900 €, danach 12.050–12.450 €“, der neue Preis halbfett.
-    private func afterLine(_ asking: String, _ after: String) -> AttributedString {
-        var line = AttributedString(T("report.after", asking, after))
-        let bold: Font = .body.weight(.semibold).monospacedDigit()
-        if let range = line.range(of: after) { line[range].font = bold }
-        return line
+    /// „Angebot  12.900 €“ und darunter „Angebot nach Abzug  12.000–12.400 €“; der neue Preis führt und bleibt in einer Zeile.
+    private func priceRow(_ label: String, _ price: String, isNew: Bool) -> some View {
+        LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(label).lupe(.body).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            LupeSpacer()
+            Text(price).font((isNew ? Font.title3.weight(.semibold) : Font.body).monospacedDigit()).foregroundStyle(Lupe.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Auffällige Messwerte
@@ -216,28 +257,7 @@ struct ReportView: View {
     /// „11 Stellen ohne Fund, 12 von 12 fertig“. Ein Tipp zeigt alle zwölf; von dort lässt sich jede neu fotografieren.
     private func stations(_ inspection: Inspection) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            LupeRule()
-            Button {
-                Haptics.tick()
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsStations.toggle() }
-            } label: {
-                HStack(spacing: 10) {
-                    LupeStack(spacing: 4) {
-                        Text(Fmt.clear(inspection.clearCount)).font(.body).foregroundStyle(Lupe.fg)
-                        LupeSpacer()
-                        Text(T("walk.done", inspection.doneCount)).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
-                        .rotationEffect(.degrees(showsStations ? -90 : 90))
-                }
-                .padding(.vertical, 8)
-                .frame(minHeight: 46)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T(showsStations ? "a11y.collapse" : "a11y.expand"))
+            foldRow(Fmt.clear(inspection.clearCount), T("walk.done", inspection.doneCount), isOpen: showsStations) { showsStations.toggle() }
             if showsStations {
                 ForEach(StationID.allCases) { station in
                     LinkRow(title: "\(station.number)  " + station.title, value: inspection.state(station).title) {
@@ -269,33 +289,115 @@ struct ReportView: View {
         }
     }
 
-    // MARK: Reifen, Kilometer
-
-    @ViewBuilder
-    private func measurements(_ inspection: Inspection, _ car: Car) -> some View {
-        // Steht oben schon ein Hinweis zum Profil, dann nicht noch einmal.
-        if let tread = inspection.tread, !inspection.issues(at: .tires).contains(.lowTread) {
-            TreadNote(tread: tread)
-                .lupeWholeLine()
-                .padding(.top, Lupe.groupGap)
-        }
-        let km = inspection.odometer ?? car.mileageKm
-        if let km, let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started) {
-            VStack(alignment: .leading, spacing: 10) {
-                LupeStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(Fmt.distance(km: km)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+    /// Zeile zum Aufklappen: links worum es geht, rechts der kurze Wert.
+    private func foldRow(_ title: String, _ value: String, isOpen: Bool, toggle: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { toggle() }
+        } label: {
+            HStack(spacing: 10) {
+                LupeStack(spacing: 4) {
+                    Text(title).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
                     LupeSpacer()
-                    Text(T(mileageKey(Rules.mileageCheck(km, usual: usual)))).lupe(.body).foregroundStyle(Lupe.mute)
+                    Text(value).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
                         .multilineTextAlignment(isLarge ? .leading : .trailing)
                 }
-                .lupeWholeLine()
-                MileageStrip(km: km, usual: usual).lupeWholeLine()
-                Text(T("report.km.source", Fmt.distance(km: Rules.kmPerYear.lowerBound), Fmt.distance(km: Rules.kmPerYear.upperBound)))
-                    .lupe(.note).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lupeWholeLine()
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
+                    .rotationEffect(.degrees(isOpen ? -90 : 90))
             }
-            .padding(.top, Lupe.groupGap)
+            .padding(.vertical, 8)
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T(isOpen ? "a11y.collapse" : "a11y.expand"))
+    }
+
+    // MARK: Reifen, Kilometer
+
+    /// Kilometerstand mit der üblichen Spanne zum Alter; `nil` ohne Stand oder Erstzulassung.
+    private struct Mileage {
+        let km: Double
+        let usual: ClosedRange<Double>
+        let check: Rules.MileageCheck
+    }
+
+    private func mileageData(_ inspection: Inspection, _ car: Car) -> Mileage? {
+        guard let km = inspection.odometer ?? car.mileageKm,
+              let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started) else { return nil }
+        return Mileage(km: km, usual: usual, check: Rules.mileageCheck(km, usual: usual))
+    }
+
+    /// Profil, zu dem oben noch kein Hinweis steht.
+    private func tread(_ inspection: Inspection) -> TreadImpression? {
+        inspection.issues(at: .tires).contains(.lowTread) ? nil : inspection.tread
+    }
+
+    /// Niedriges Profil und ungewöhnliche Kilometer stehen immer offen da.
+    @ViewBuilder
+    private func striking(_ inspection: Inspection, _ car: Car) -> some View {
+        if let tread = tread(inspection), tread != .fine {
+            TreadNote(tread: tread)
+                .lupeWholeLine()
+                .padding(.top, 18)
+        }
+        if let data = mileageData(inspection, car), data.check != .usual {
+            VStack(alignment: .leading, spacing: 10) {
+                LupeStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(Fmt.distance(km: data.km)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    LupeSpacer()
+                    Text(T(mileageKey(data.check))).lupe(.body).foregroundStyle(Lupe.mute)
+                        .multilineTextAlignment(isLarge ? .leading : .trailing)
+                }
+                mileageDetail(data)
+            }
+            .lupeWholeLine()
+            .padding(.top, 18)
+        }
+    }
+
+    @ViewBuilder
+    private func tires(_ inspection: Inspection, _ proxy: ScrollViewProxy) -> some View {
+        if tread(inspection) == .fine {
+            foldRow(T("report.tires"), T("tread.fine.short"), isOpen: showsTires) {
+                showsTires.toggle()
+                if showsTires { reveal("tires", proxy) }
+            }
+            if showsTires { TreadNote(tread: .fine).padding(.bottom, 14).id("tires") }
+            LupeRule()
+        }
+    }
+
+    @ViewBuilder
+    private func mileage(_ inspection: Inspection, _ car: Car, _ proxy: ScrollViewProxy) -> some View {
+        if let data = mileageData(inspection, car), data.check == .usual {
+            foldRow(Fmt.distance(km: data.km), T(mileageKey(data.check)), isOpen: showsMileage) {
+                showsMileage.toggle()
+                if showsMileage { reveal("mileage", proxy) }
+            }
+            if showsMileage { mileageDetail(data).padding(.bottom, 14).id("mileage") }
+            LupeRule()
+        }
+    }
+
+    /// Skala und Faustregel; als Ganzes, damit am festen Knopf nie nur ein Rest der Skala steht.
+    private func mileageDetail(_ data: Mileage) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MileageStrip(km: data.km, usual: data.usual)
+            Text(T("report.km.source", Fmt.distance(km: Rules.kmPerYear.lowerBound), Fmt.distance(km: Rules.kmPerYear.upperBound)))
+                .lupe(.note).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Rollt Aufgeklapptes einmal ganz über den festen Knopf, falls es darunter läge.
+    private func reveal(_ id: String, _ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 250_000_000)
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo(id) }
         }
     }
 
@@ -379,7 +481,7 @@ private struct FindingSheet: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            PhotoCloseButton { dismiss() }.padding(16).shadow(color: .black.opacity(0.18), radius: 6)
+            PhotoCloseButton { dismiss() }.padding(.leading, Lupe.margin).padding(.top, 16).shadow(color: .black.opacity(0.18), radius: 6)
         }
         .lupeScreen()
         // Das Foto reicht bis an den Blattrand: Blatt und Grund brauchen dieselbe Rundung, sonst steht in der Ecke eine zweite Linie.
@@ -390,7 +492,7 @@ private struct FindingSheet: View {
     private func marks(_ finding: Finding) -> [SpotPhoto.Mark] {
         guard let spot = finding.spot else { return [] }
         return [SpotPhoto.Mark(id: finding.id, spot: spot, title: finding.title,
-                               price: finding.discountHigh > 0 && !finding.dismissed ? finding.amountText : nil)]
+                               price: finding.discountHigh > 0 && !finding.dismissed ? finding.labelledAmount : nil)]
     }
 }
 
@@ -440,11 +542,7 @@ struct QuestionsSheet: View {
                 .padding(.bottom, Lupe.groupGap)
             }
             .lupeScreen()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    SheetCloseButton { dismiss() }
-                }
-            }
+            .lupeHeader { PageHeader { dismiss() } }
         }
     }
 }

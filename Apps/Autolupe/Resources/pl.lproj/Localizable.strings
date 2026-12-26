@@ -125,6 +125,7 @@
 "report.station" = "Punkt %ld";
 "report.negotiation" = "Pytania do sprzedawcy";
 "report.tread" = "Bieżnik na zdjęciach";
+"report.tires" = "Opony";
 "report.km.usual" = "typowo od %@ do %@";
 "report.km.ok" = "zgodny z wiekiem";
 "report.km.low" = "mały przebieg – zajrzyj do książki serwisowej";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Wróć do obchodu";
 "result.warnings.hint" = "Przy pracującym silniku musi zgasnąć. Jeśli świeci dalej, najpierw ustal przyczynę.";
 "finding.dismissed" = "nie liczy się";
+"finding.range" = "Do negocjacji %@";
 "findings.one" = "1 usterka";
 "findings.many" = "Usterki: %ld";
 "garage.report" = "Zobacz raport";
@@ -354,16 +356,14 @@
 "paint.orange" = "Pomarańczowy";
 "form.paint" = "Kolor lakieru";
 "form.paint.hint" = "Bez wyboru Rondaro weźmie kolor z pierwszego zdjęcia nadwozia.";
-"amount.estimated" = "szacunkowo";
-"amount.covers" = "Kwota: %@.";
+"amount.covers" = "Naprawa: %@.";
 "clear.one" = "Bez uwag: 1";
 "clear.many" = "Bez uwag: %ld";
 "report.ask.one" = "1 pytanie do sprzedawcy";
 "report.ask.many" = "Pytania do sprzedawcy: %ld";
-"report.after" = "Cena %1$@, potem %2$@";
 "reports.row.after" = "po odliczeniu";
 "reports.lightest" = "Najlżejsze usterki";
-"reports.lowest" = "Najniższa cena po odliczeniu";
+"reports.lowest" = "Najniższa cena";
 "reports.hints.note" = "Porównujemy tylko usterki i ceny, to nie jest rada, by kupić. Kwoty szacuje AI, bez ukrytych uszkodzeń.";
 "reports.hints.none" = "Brak uwagi nad autami: potrzebne są dwa auta po 9 punktów, w tym silnik, wnętrze i opony, oraz wyraźna różnica. Kwoty szacuje AI, bez ukrytych uszkodzeń.";
 "ask.general" = "Zapytaj też";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "Bieżnik wygląda na bardzo niski. Zmierz go przed jazdą.";
 "tread.low" = "Bieżnik opon wygląda na niski. Zmierz go.";
 "tread.fine" = "Bieżnik opon wygląda na wystarczający.";
+"tread.fine.short" = "bieżnik wygląda na wystarczający";
 "tread.measure" = "Zmierz go.";
 "tread.check" = "Zmierz.";
 "tread.how" = "Zmierz miernikiem bieżnika; wiele warsztatów zrobi to za darmo. Poniżej 1,6 mm jazda jest zabroniona.";

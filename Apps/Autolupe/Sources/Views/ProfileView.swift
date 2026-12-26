@@ -78,12 +78,12 @@ struct ProfileView: View {
             .padding(.top, 6)
     }
 
-    /// Bis zu drei Autos in ihrer Lackfarbe, die neuesten zuerst.
+    /// Bis zu drei Autos unter der Lupe, jedes in seiner Lackfarbe und Bauform, die neuesten zuerst.
     private var cars: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(store.activeCars.prefix(3)) { car in
-                VStack(spacing: 4) {
-                    CarPicture(paint: car.paint, form: car.form, height: 150)
+                VStack(spacing: 6) {
+                    StationPicture(station: .sideR, paint: car.paint, form: car.form, size: 92)
                     Text(car.shortName).font(.subheadline).foregroundStyle(Lupe.fg)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

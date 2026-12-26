@@ -71,11 +71,7 @@ struct VinView: View {
                 }
             }
             .lupeScreen()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    SheetCloseButton { dismiss() }
-                }
-            }
+            .lupeHeader { PageHeader { dismiss() } }
         }
         .sheet(isPresented: $showScanner) {
             VinScannerView { found in text = found.text }

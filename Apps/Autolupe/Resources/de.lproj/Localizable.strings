@@ -125,6 +125,7 @@
 "report.station" = "Station %ld";
 "report.negotiation" = "Fragen an den Verkäufer";
 "report.tread" = "Reifenprofil auf den Fotos";
+"report.tires" = "Reifen";
 "report.km.usual" = "üblich %@ bis %@";
 "report.km.ok" = "passt zum Alter";
 "report.km.low" = "wenig gefahren – Serviceheft ansehen";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Zurück zum Rundgang";
 "result.warnings.hint" = "Bei laufendem Motor muss sie ausgehen. Bleibt sie an, erst die Ursache klären.";
 "finding.dismissed" = "zählt nicht mit";
+"finding.range" = "Spielraum %@";
 "findings.one" = "1 Fund";
 "findings.many" = "%ld Funde";
 "garage.report" = "Prüfbericht ansehen";
@@ -354,16 +356,14 @@
 "paint.orange" = "Orange";
 "form.paint" = "Lackfarbe";
 "form.paint.hint" = "Ohne Auswahl nimmt Rondaro die Farbe vom ersten Außenfoto.";
-"amount.estimated" = "geschätzt";
-"amount.covers" = "Betrag: %@.";
+"amount.covers" = "Reparatur: %@.";
 "clear.one" = "1 Stelle ohne Fund";
 "clear.many" = "%ld Stellen ohne Fund";
 "report.ask.one" = "1 Frage an den Verkäufer";
 "report.ask.many" = "%ld Fragen an den Verkäufer";
-"report.after" = "Angebot %1$@, danach %2$@";
 "reports.row.after" = "nach Abzug";
 "reports.lightest" = "Leichteste Funde";
-"reports.lowest" = "Niedrigster Preis nach Abzug";
+"reports.lowest" = "Niedrigster Preis";
 "reports.hints.note" = "Verglichen werden nur Funde und Preise, keine Kaufempfehlung. Beträge von der KI geschätzt, verborgene Schäden fehlen.";
 "reports.hints.none" = "Kein Hinweis über den Autos: Dafür brauchen zwei Autos je 9 Stationen, darunter Motorraum, Innenraum und Reifen, und einen klaren Unterschied. Beträge von der KI geschätzt, verborgene Schäden fehlen.";
 "ask.general" = "Außerdem fragen";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "Das Profil sieht sehr niedrig aus. Bitte vor der Fahrt nachmessen.";
 "tread.low" = "Das Reifenprofil sieht niedrig aus. Bitte nachmessen.";
 "tread.fine" = "Das Reifenprofil sieht ausreichend aus.";
+"tread.fine.short" = "Profil wirkt ausreichend";
 "tread.measure" = "Bitte nachmessen.";
 "tread.check" = "Nachmessen.";
 "tread.how" = "So misst du nach: 1-Euro-Münze ins Profil stecken. Verschwindet der goldene Rand, sind es mindestens 3 mm. Unter 1,6 mm ist verboten.";

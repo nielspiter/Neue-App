@@ -125,6 +125,7 @@
 "report.station" = "Poste %ld";
 "report.negotiation" = "Questions au vendeur";
 "report.tread" = "Profil des pneus sur les photos";
+"report.tires" = "Pneus";
 "report.km.usual" = "habituel : %@ à %@";
 "report.km.ok" = "cohérent avec l'âge";
 "report.km.low" = "peu roulé – regarder le carnet d'entretien";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Retour au tour";
 "result.warnings.hint" = "Il doit s'éteindre moteur en marche. S'il reste allumé, cherchez d'abord la cause.";
 "finding.dismissed" = "non compté";
+"finding.range" = "Marge %@";
 "findings.one" = "1 constat";
 "findings.many" = "%ld constats";
 "garage.report" = "Voir le rapport";
@@ -354,16 +356,14 @@
 "paint.orange" = "Orange";
 "form.paint" = "Couleur";
 "form.paint.hint" = "Sans choix, Rondaro reprend la couleur de la première photo extérieure.";
-"amount.estimated" = "estimé";
-"amount.covers" = "Montant : %@.";
+"amount.covers" = "Réparation : %@.";
 "clear.one" = "1 poste sans constat";
 "clear.many" = "%ld postes sans constat";
 "report.ask.one" = "1 question au vendeur";
 "report.ask.many" = "%ld questions au vendeur";
-"report.after" = "Prix demandé %1$@, ensuite %2$@";
 "reports.row.after" = "après déduction";
 "reports.lightest" = "Constats les plus légers";
-"reports.lowest" = "Prix le plus bas après déduction";
+"reports.lowest" = "Prix le plus bas";
 "reports.hints.note" = "Seuls constats et prix sont comparés, ce n'est pas un conseil d'achat. Montants estimés par l'IA, sans les dégâts cachés.";
 "reports.hints.none" = "Aucune mention au-dessus des voitures : il faut deux voitures avec 9 postes chacune, dont moteur, habitacle et pneus, et un écart net. Montants estimés par l'IA, sans les dégâts cachés.";
 "ask.general" = "À demander aussi";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "Le profil semble très faible. Mesurez-le avant de rouler.";
 "tread.low" = "Le profil des pneus semble faible. Mesurez-le.";
 "tread.fine" = "Le profil des pneus semble suffisant.";
+"tread.fine.short" = "profil semble suffisant";
 "tread.measure" = "À mesurer.";
 "tread.check" = "À mesurer.";
 "tread.how" = "Pour mesurer : glissez une pièce de 1 euro dans le profil. Si le bord doré disparaît, il reste au moins 3 mm. Moins de 1,6 mm est interdit.";

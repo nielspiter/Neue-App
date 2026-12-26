@@ -125,6 +125,7 @@
 "report.station" = "Station %ld";
 "report.negotiation" = "Questions for the seller";
 "report.tread" = "Tyre tread in the photos";
+"report.tires" = "Tyres";
 "report.km.usual" = "typical %@ to %@";
 "report.km.ok" = "in line with age";
 "report.km.low" = "low mileage – look at the service book";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Back to the walk-round";
 "result.warnings.hint" = "It must go out once the engine is running. If it stays on, find the cause first.";
 "finding.dismissed" = "not counted";
+"finding.range" = "Negotiable %@";
 "findings.one" = "1 finding";
 "findings.many" = "%ld findings";
 "garage.report" = "View the report";
@@ -354,16 +356,14 @@
 "paint.orange" = "Orange";
 "form.paint" = "Paint colour";
 "form.paint.hint" = "If you leave this open, Rondaro takes the colour from the first outside photo.";
-"amount.estimated" = "estimated";
-"amount.covers" = "Amount: %@.";
+"amount.covers" = "Repair: %@.";
 "clear.one" = "1 spot clear";
 "clear.many" = "%ld spots clear";
 "report.ask.one" = "1 question for the seller";
 "report.ask.many" = "%ld questions for the seller";
-"report.after" = "Asking %1$@, then %2$@";
 "reports.row.after" = "after deduction";
 "reports.lightest" = "Mildest findings";
-"reports.lowest" = "Lowest price after deduction";
+"reports.lowest" = "Lowest price";
 "reports.hints.note" = "Only findings and prices are compared, this is not advice to buy. Amounts estimated by AI, hidden damage is not included.";
 "reports.hints.none" = "No note above the cars: that takes two cars with 9 stations each, including engine bay, interior and tyres, and a clear difference. Amounts estimated by AI, hidden damage is not included.";
 "ask.general" = "Also ask";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "The tread looks very low. Please measure it before driving.";
 "tread.low" = "The tyre tread looks low. Please measure it.";
 "tread.fine" = "The tyre tread looks sufficient.";
+"tread.fine.short" = "tread looks sufficient";
 "tread.measure" = "Please measure it.";
 "tread.check" = "Measure it.";
 "tread.how" = "To measure it, use a tread depth gauge; most tyre shops do it for free. Below 1.6 mm is illegal.";

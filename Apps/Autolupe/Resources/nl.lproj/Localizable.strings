@@ -125,6 +125,7 @@
 "report.station" = "Punt %ld";
 "report.negotiation" = "Vragen aan de verkoper";
 "report.tread" = "Bandenprofiel op de foto's";
+"report.tires" = "Banden";
 "report.km.usual" = "gebruikelijk %@ tot %@";
 "report.km.ok" = "past bij de leeftijd";
 "report.km.low" = "weinig gereden – bekijk het onderhouds\U00ADboekje";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Terug naar de rondgang";
 "result.warnings.hint" = "Bij draaiende motor moet het uitgaan. Blijft het aan, zoek dan eerst de oorzaak.";
 "finding.dismissed" = "telt niet mee";
+"finding.range" = "Ruimte %@";
 "findings.one" = "1 bevinding";
 "findings.many" = "%ld bevindingen";
 "garage.report" = "Rapport bekijken";
@@ -354,16 +356,14 @@
 "paint.orange" = "Oranje";
 "form.paint" = "Lakkleur";
 "form.paint.hint" = "Kies je niets, dan neemt Rondaro de kleur van de eerste buitenfoto.";
-"amount.estimated" = "geschat";
-"amount.covers" = "Bedrag: %@.";
+"amount.covers" = "Reparatie: %@.";
 "clear.one" = "1 punt zonder bevinding";
 "clear.many" = "%ld punten zonder bevinding";
 "report.ask.one" = "1 vraag aan de verkoper";
 "report.ask.many" = "%ld vragen aan de verkoper";
-"report.after" = "Vraagprijs %1$@, daarna %2$@";
 "reports.row.after" = "na aftrek";
 "reports.lightest" = "Lichtste bevindingen";
-"reports.lowest" = "Laagste prijs na aftrek";
+"reports.lowest" = "Laagste prijs";
 "reports.hints.note" = "Alleen bevindingen en prijzen worden vergeleken, dit is geen koopadvies. Bedragen geschat door AI, verborgen schade ontbreekt.";
 "reports.hints.none" = "Geen aanduiding boven de auto's: daarvoor zijn twee auto's met elk 9 punten nodig, waaronder motor, interieur en banden, en een duidelijk verschil. Bedragen geschat door AI, verborgen schade ontbreekt.";
 "ask.general" = "Vraag ook";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "Het profiel lijkt erg laag. Meet het na voor je rijdt.";
 "tread.low" = "Het bandenprofiel lijkt laag. Meet het na.";
 "tread.fine" = "Het bandenprofiel lijkt voldoende.";
+"tread.fine.short" = "profiel lijkt voldoende";
 "tread.measure" = "Meet het na.";
 "tread.check" = "Nameten.";
 "tread.how" = "Zo meet je: steek een munt van 1 euro in het profiel. Verdwijnt de gouden rand, dan is het minstens 3 mm. Onder 1,6 mm is verboden.";

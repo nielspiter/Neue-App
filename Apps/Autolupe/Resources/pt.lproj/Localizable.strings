@@ -125,6 +125,7 @@
 "report.station" = "Ponto %ld";
 "report.negotiation" = "Perguntas ao vendedor";
 "report.tread" = "Piso dos pneus nas fotos";
+"report.tires" = "Pneus";
 "report.km.usual" = "habitual: %@ a %@";
 "report.km.ok" = "coerente com a idade";
 "report.km.low" = "poucos km – veja o livro de revisões";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Voltar à volta";
 "result.warnings.hint" = "Com o motor a trabalhar tem de apagar. Se ficar acesa, esclareça primeiro a causa.";
 "finding.dismissed" = "não conta";
+"finding.range" = "Margem %@";
 "findings.one" = "1 constatação";
 "findings.many" = "%ld constatações";
 "garage.report" = "Ver o relatório";
@@ -354,16 +356,14 @@
 "paint.orange" = "Laranja";
 "form.paint" = "Cor";
 "form.paint.hint" = "Sem escolha, o Rondaro usa a cor da primeira foto exterior.";
-"amount.estimated" = "estimado";
-"amount.covers" = "Valor: %@.";
+"amount.covers" = "Reparação: %@.";
 "clear.one" = "1 ponto sem constatações";
 "clear.many" = "%ld pontos sem constatações";
 "report.ask.one" = "1 pergunta ao vendedor";
 "report.ask.many" = "%ld perguntas ao vendedor";
-"report.after" = "Pedido %1$@, depois %2$@";
 "reports.row.after" = "após dedução";
 "reports.lightest" = "Constatações mais leves";
-"reports.lowest" = "Preço mais baixo após dedução";
+"reports.lowest" = "Preço mais baixo";
 "reports.hints.note" = "Comparam-se só constatações e preços, não é um conselho de compra. Valores estimados pela IA, sem danos ocultos.";
 "reports.hints.none" = "Sem indicação por cima dos carros: são precisos dois carros com 9 pontos cada, incluindo motor, interior e pneus, e uma diferença clara. Valores estimados pela IA, sem danos ocultos.";
 "ask.general" = "Pergunte também";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "O piso parece muito baixo. Meça-o antes de conduzir.";
 "tread.low" = "O piso dos pneus parece baixo. Meça-o.";
 "tread.fine" = "O piso dos pneus parece suficiente.";
+"tread.fine.short" = "piso parece suficiente";
 "tread.measure" = "Meça-o.";
 "tread.check" = "A medir.";
 "tread.how" = "Para medir: coloque uma moeda de 1 euro no piso. Se a borda dourada desaparecer, há pelo menos 3 mm. Abaixo de 1,6 mm é proibido.";

@@ -123,17 +123,9 @@ struct CarFormView: View {
                 Button(T("form.leave.discard"), role: .destructive) { dismiss() }
                 Button(T("form.leave.stay"), role: .cancel) {}
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    SheetCloseButton { if hasUnsavedChanges { askLeave = true } else { dismiss() } }
-                }
-                if !isNew {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.save")) { save(walk: false) }
-                            .fontWeight(.semibold)
-                            .tint(Lupe.ac)
-                            .disabled(isSaving)
-                    }
+            .lupeHeader {
+                PageHeader(onLeave: leave) {
+                    if !isNew { saveButton }
                 }
             }
         }
@@ -146,6 +138,21 @@ struct CarFormView: View {
         .onChange(of: car) { _, _ in saveDraft() }
         .onChange(of: price) { _, _ in saveDraft() }
         .onChange(of: km) { _, _ in saveDraft() }
+    }
+
+    private func leave() {
+        if hasUnsavedChanges { askLeave = true } else { dismiss() }
+    }
+
+    private var saveButton: some View {
+        Button { save(walk: false) } label: {
+            Text(T("common.save")).lupe(.button).foregroundStyle(Lupe.ac)
+                .fixedSize()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isSaving)
     }
 
     /// Lackfarbe: Das gezeichnete Auto trägt sie überall. Ohne Wahl kommt sie vom ersten Außenfoto.

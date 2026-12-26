@@ -122,7 +122,7 @@ struct StationResultView: View {
         list.compactMap { finding in
             guard finding.photoIndex == index, let spot = finding.spot else { return nil }
             return SpotPhoto.Mark(id: finding.id, spot: spot, title: finding.title,
-                                  price: finding.discountHigh > 0 && !finding.dismissed ? finding.amountText : nil)
+                                  price: finding.discountHigh > 0 && !finding.dismissed ? finding.labelledAmount : nil)
         }
     }
 
@@ -265,19 +265,21 @@ struct StationResultView: View {
     }
 }
 
-/// Ein Fund in Worten: Station und Sicherheit, Name, Betrag, Begründung, was der Betrag bezahlt, Frage an den Verkäufer.
+/// Ein Fund in Worten: Station und Sicherheit, Name, Betrag, Begründung, die Reparatur dazu, Frage an den Verkäufer.
 /// Ergebnis der Station und Bericht zeigen genau dasselbe.
 struct FindingWords: View {
     let finding: Finding
+    private var showsRange: Bool { finding.discountHigh > 0 && !finding.dismissed }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(finding.placeText).lupe(.body).foregroundStyle(Lupe.mute)
+            Text(finding.placeText + (showsRange ? " · " + T(finding.severity.titleKey) : "")).lupe(.body).foregroundStyle(Lupe.mute)
             TitleText(text: finding.title, size: 28).padding(.top, 2)
             LupeStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(finding.amountText).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
-                if finding.discountHigh > 0, !finding.dismissed {
-                    Text(T("amount.estimated") + " · " + T(finding.severity.titleKey)).lupe(.body).foregroundStyle(Lupe.mute)
+                // Was sich beim Preis verhandeln lässt; die Reparatur dazu steht unten als eigener Satz.
+                if showsRange {
+                    Text(T("report.range")).lupe(.body).foregroundStyle(Lupe.mute)
                 }
             }
             .padding(.top, 2)

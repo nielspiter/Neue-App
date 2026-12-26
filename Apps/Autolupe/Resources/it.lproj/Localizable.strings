@@ -125,6 +125,7 @@
 "report.station" = "Punto %ld";
 "report.negotiation" = "Domande al venditore";
 "report.tread" = "Battistrada nelle foto";
+"report.tires" = "Pneumatici";
 "report.km.usual" = "di solito da %@ a %@";
 "report.km.ok" = "adeguato all'età";
 "report.km.low" = "pochi km – guarda il libretto di manutenzione";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Torna al giro";
 "result.warnings.hint" = "Con il motore acceso deve spegnersi. Se resta accesa, chiarisci prima la causa.";
 "finding.dismissed" = "non conteggiato";
+"finding.range" = "Margine %@";
 "findings.one" = "1 rilievo";
 "findings.many" = "%ld rilievi";
 "garage.report" = "Vedi il rapporto";
@@ -354,16 +356,14 @@
 "paint.orange" = "Arancione";
 "form.paint" = "Colore";
 "form.paint.hint" = "Senza scelta, Rondaro prende il colore dalla prima foto esterna.";
-"amount.estimated" = "stimato";
-"amount.covers" = "Importo: %@.";
+"amount.covers" = "Riparazione: %@.";
 "clear.one" = "1 punto senza rilievi";
 "clear.many" = "%ld punti senza rilievi";
 "report.ask.one" = "1 domanda al venditore";
 "report.ask.many" = "%ld domande al venditore";
-"report.after" = "Richiesti %1$@, poi %2$@";
 "reports.row.after" = "dopo la detrazione";
 "reports.lightest" = "Rilievi più lievi";
-"reports.lowest" = "Prezzo più basso dopo la detrazione";
+"reports.lowest" = "Prezzo più basso";
 "reports.hints.note" = "Si confrontano solo rilievi e prezzi, non è un consiglio d'acquisto. Importi stimati dall'IA, senza i danni nascosti.";
 "reports.hints.none" = "Nessuna indicazione sopra le auto: servono due auto con 9 punti ciascuna, compresi motore, interni e pneumatici, e una differenza netta. Importi stimati dall'IA, senza i danni nascosti.";
 "ask.general" = "Chiedi anche";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "Il battistrada sembra molto basso. Misuralo prima di guidare.";
 "tread.low" = "Il battistrada dei pneumatici sembra basso. Misuralo.";
 "tread.fine" = "Il battistrada dei pneumatici sembra sufficiente.";
+"tread.fine.short" = "sembra sufficiente";
 "tread.measure" = "Da misurare.";
 "tread.check" = "Da misurare.";
 "tread.how" = "Per misurare: infila una moneta da 1 euro nel battistrada. Se il bordo dorato sparisce, ci sono almeno 3 mm. Sotto 1,6 mm è vietato.";

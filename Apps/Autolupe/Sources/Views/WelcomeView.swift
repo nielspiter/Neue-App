@@ -79,6 +79,7 @@ private struct WelcomeScene: View {
             let sample = DemoData.Sample.golfCrack
             let finding = sample.finding
             let map = FindingPlaces.map([finding], form: .compact)[finding.id] ?? sample.station.mapPoint
+            let target = CarPlace.point(map, center: center, height: height)
             let captionTop: CGFloat = focus.y + Self.lens * k / 2 + 26
             // Das Auto läuft neben der Lupe aus: Unter ihrem Schild bleibt nichts von der Zeichnung stehen.
             let carEnd: CGFloat = focus.y + Self.lens * k * 0.2
@@ -90,7 +91,8 @@ private struct WelcomeScene: View {
                         LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeStart), .init(color: .clear, location: fadeEnd)],
                                        startPoint: .top, endPoint: .bottom)
                     }
-                Pointer(from: focus, to: CarPlace.point(map, center: center, height: height), radius: Self.lens * k / 2 + 6)
+                // Senkrecht hoch und dann zur Ecke: Der gerade Weg liefe quer über den Scheinwerfer.
+                Pointer(from: focus, to: target, radius: Self.lens * k / 2 + 6, corner: CGPoint(x: focus.x, y: target.y))
                 // Weniger vergrößert als am kleinen Foto, sonst würde das große Bild weich.
                 LensView(image: SamplePhoto.named(sample.photo), spot: sample.spot, size: Self.lens * k, zoom: 1.9)
                     .overlay(alignment: .bottom) { PriceTag(text: finding.kindTitle).offset(y: 11) }
@@ -98,7 +100,7 @@ private struct WelcomeScene: View {
                 // Der Betrag, wofür er steht, und dass es ein Beispiel ist.
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(finding.amountText).font(.title3.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
-                    Text(T("demo.crack.w") + " · " + T("demo.picture")).font(.footnote).foregroundStyle(Lupe.mute)
+                    Text(T("paywall.sample")).font(.footnote).foregroundStyle(Lupe.mute)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -112,7 +114,8 @@ private struct WelcomeScene: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([T("demo.picture"), T("demo.crack.t"),
-                             Fmt.euroRange(DemoData.Sample.golfCrack.item.discountLow, DemoData.Sample.golfCrack.item.discountHigh)].joined(separator: ", "))
+                             Fmt.euroRange(DemoData.Sample.golfCrack.item.discountLow, DemoData.Sample.golfCrack.item.discountHigh),
+                             T("paywall.sample")].joined(separator: ", "))
         .accessibilityAddTraits(.isImage)
     }
 }

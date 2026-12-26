@@ -41,8 +41,9 @@ struct ChecklistsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize, let car = store.currentCar {
-                CarPicture(paint: car.paint, form: car.form, height: 88)
+            // Dieselbe Lupe wie im Rundgang, mit dem Auto in seiner Lackfarbe.
+            if !typeSize.isAccessibilitySize {
+                StationPicture(station: .fenderFR, paint: store.currentCar?.paint, form: store.currentCar?.form ?? .compact, size: 76)
             }
         }
     }

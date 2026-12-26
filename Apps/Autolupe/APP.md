@@ -47,17 +47,22 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
   Radhäusern; von oben schauen die Reifen hervor. Keine Marke, kein Modell, kein Logo.
 - **Angefangener Rundgang:** groß „6 von 12 fertig“, der Betrag klein als „bisher“.
 - **Betrag am Foto:** steht neben dem Ring, nie darauf (`SpotCrop.tagOrigin`); bei sehr großer Schrift nur unter dem Foto.
+- **Runde vom 26.12. abends:** Jeder Betrag heißt Spielraum beim Preis (so liefert ihn die Auswertung: was sich wegen des Funds verhandeln
+  lässt), die Reparatur dazu steht als eigener Satz „Reparatur: …“, nie als Preis. Im Bericht stehen Fund, Spielraum und neuer Preis in einem
+  Block; unauffällige Reifen und Kilometer sind eine Zeile mit Kurzwert, niedriges Profil und ungewöhnliche Kilometer bleiben offen. Im
+  Vergleich hat jedes Auto unter den Stellplätzen eine Zeile mit dem Preis nach Abzug. Die Lupe zeigt von der Seite Rad bis Rad mit grün
+  nachgezogenen Türspalten und Schwellern; dieselbe Lupe steht auf Checklisten und Profil.
 - **Bericht:** kein Vorspann über den Funden. „Beispiel. Spielraum beim Preis, von der KI geschätzt. Kein Gutachten.“ steht als ein Satz unter der Summe;
   gibt es nur einen Betrag, nennt der Fund darüber nur den Schaden,
   „11 Stellen ohne Fund“ in der Zeile zum Rundgang.
 - **Rundgang:** großes gezeichnetes Beispielbild je Station in der Lackfarbe (`StationPicture`, Pfade in `Sources/Style/StationShape.swift`).
-- **Vergleich:** am Auto nur rote Punkte; groß der Preis nach Abzug, klein das Angebot, Fotos und Rest im Bericht nach dem Antippen.
+- **Vergleich:** am Auto nur rote Punkte; darunter groß der Preis nach Abzug, klein das Angebot, Fotos und Rest im Bericht nach dem Antippen.
   **Bezahlseite:** rote Punkte, die Fotos als Reihe darunter.
 - **Zeichen:** Schließen ist überall das Kreuz links, „Beispiel“ steht rechts; an der Lupe steht unten mittig der Name des Funds.
 - **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.
 - **Beträge:** eine Rechnung (`Sources/Model/Sums.swift`) für Garage, Bericht, Vergleich, Bezahlseite und PDF, mit Tests.
 - **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.
-- **Vergleich:** nur zwei messbare Hinweise („Leichteste Funde“, „Niedrigster Preis nach Abzug“), keine Kaufempfehlung.
+- **Vergleich:** nur zwei messbare Hinweise („Leichteste Funde“, „Niedrigster Preis“, gemeint ist der nach Abzug, wie die Überschrift sagt), keine Kaufempfehlung.
 - **Bezahlseite und Einstieg** sind eigene Seiten (`LupePaywall`, `WelcomeView`); der Kern bekommt dafür nur den Umgebungswert `paywallPage`.
 - **Bilder:** siehe `BILDNACHWEISE.md`.
 

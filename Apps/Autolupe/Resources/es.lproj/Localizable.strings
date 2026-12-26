@@ -125,6 +125,7 @@
 "report.station" = "Punto %ld";
 "report.negotiation" = "Preguntas al vendedor";
 "report.tread" = "Dibujo en las fotos";
+"report.tires" = "Neumáticos";
 "report.km.usual" = "habitual: %@ a %@";
 "report.km.ok" = "acorde a la edad";
 "report.km.low" = "pocos km: mira el libro de mantenimiento";
@@ -288,6 +289,7 @@
 "result.toWalk" = "Volver a la vuelta";
 "result.warnings.hint" = "Debe apagarse con el motor en marcha. Si sigue encendido, aclara antes la causa.";
 "finding.dismissed" = "no cuenta";
+"finding.range" = "Margen %@";
 "findings.one" = "1 hallazgo";
 "findings.many" = "%ld hallazgos";
 "garage.report" = "Ver el informe";
@@ -354,16 +356,14 @@
 "paint.orange" = "Naranja";
 "form.paint" = "Color";
 "form.paint.hint" = "Si no eliges, Rondaro toma el color de la primera foto exterior.";
-"amount.estimated" = "estimado";
-"amount.covers" = "Importe: %@.";
+"amount.covers" = "Reparación: %@.";
 "clear.one" = "1 punto sin hallazgos";
 "clear.many" = "%ld puntos sin hallazgos";
 "report.ask.one" = "1 pregunta al vendedor";
 "report.ask.many" = "%ld preguntas al vendedor";
-"report.after" = "Precio %1$@, después %2$@";
 "reports.row.after" = "tras el descuento";
 "reports.lightest" = "Hallazgos más leves";
-"reports.lowest" = "Precio más bajo tras el descuento";
+"reports.lowest" = "Precio más bajo";
 "reports.hints.note" = "Solo se comparan hallazgos y precios, no es una recomendación de compra. Importes estimados por la IA, sin daños ocultos.";
 "reports.hints.none" = "Sin indicación sobre los coches: hacen falta dos coches con 9 puntos cada uno, incluidos motor, interior y neumáticos, y una diferencia clara. Importes estimados por la IA, sin daños ocultos.";
 "ask.general" = "Pregunta también";
@@ -388,6 +388,7 @@
 "tread.veryLow" = "El dibujo parece muy bajo. Mídelo antes de conducir.";
 "tread.low" = "El dibujo de los neumáticos parece bajo. Mídelo.";
 "tread.fine" = "El dibujo de los neumáticos parece suficiente.";
+"tread.fine.short" = "dibujo parece suficiente";
 "tread.measure" = "Mídelo.";
 "tread.check" = "Mídelo.";
 "tread.how" = "Para medirlo: mete una moneda de 1 euro en el dibujo. Si el borde dorado desaparece, hay al menos 3 mm. Menos de 1,6 mm está prohibido.";
