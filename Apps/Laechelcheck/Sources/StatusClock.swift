@@ -72,10 +72,16 @@ struct StatusShade: View {
     var body: some View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
-            VStack(spacing: 0) {
-                Color.black.opacity(0.5).frame(height: top)
-                LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom).frame(height: 24)
-            }
+            // Läuft lang und weich aus: Auf dem weißen Blatt sähe eine kurze Kante wie ein grauer Balken aus.
+            LinearGradient(
+                stops: [
+                    .init(color: .black.opacity(0.52), location: 0), .init(color: .black.opacity(0.5), location: 0.3),
+                    .init(color: .black.opacity(0.3), location: 0.52), .init(color: .black.opacity(0.1), location: 0.76),
+                    .init(color: .clear, location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: top + 64)
             .offset(y: -top)
         }
         .allowsHitTesting(false)

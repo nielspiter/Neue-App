@@ -251,11 +251,20 @@ struct PhotoTopPage<Photo: View, Content: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .ignoresSafeArea(edges: bleeds ? .top : [])
+            .sharpTopEdge()
             if isCovered || !bleeds { StatusCover() } else if hasLightClock { StatusShade() }
         }
         .onPreferenceChange(PhotoBottomKey.self) { isCovered = $0 < 70 }
         .lightStatusClock(showsLightClock)
         .background(Smile.page.ignoresSafeArea())
+    }
+}
+
+extension View {
+    /// Ab iOS 26 macht das System rollende Seiten unter der Uhr unscharf. Auf einem Foto sieht das wie ein Bildfehler aus.
+    @ViewBuilder
+    func sharpTopEdge() -> some View {
+        if #available(iOS 26, *) { scrollEdgeEffectHidden(true, for: .top) } else { self }
     }
 }
 
