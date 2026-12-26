@@ -42,7 +42,7 @@
   "quick_fix": "Let it dry a little, then water",
   "causes": [
     {
-      "title": "Probably too much water",
+      "title": "Too much water",
       "likelihood": "high",
       "check": "The soil is still wet 3 cm down, or water is standing in the outer pot."
     },
@@ -64,5 +64,6 @@
     "Take a follow-up photo after 14 days."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

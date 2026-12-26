@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "core.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "core.trust.nextStep" = "Your next step";
-"demo.case.c1" = "Probably too much water";
+"demo.case.c1" = "Too much water";
 "demo.case.c1.check" = "The soil is still wet 3 cm down, or water is standing in the outer pot.";
 "demo.case.fix" = "Let it dry a little, then water";
 "demo.case.problem" = "One leaf is turning yellow and brown";
-"demo.case2.c1" = "Probably root rot from too much water";
+"demo.case2.c1" = "Root rot from too much water";
 "demo.case2.c1.check" = "Press the roots: rotten ones are soft and hollow, healthy ones firm.";
 "demo.case2.fix" = "Cut off soft roots, repot";
 "demo.case2.plant" = "Orchid (Phalaenopsis)";
 "demo.case2.problem" = "Limp leaves, brown roots";
-"demo.case3.c1" = "Probably air that is too dry";
+"demo.case3.c1" = "Air that is too dry";
 "demo.case3.c1.check" = "The plant stands close to a radiator and the edges curl.";
 "demo.case3.fix" = "Keep the air moister, use low-lime water";
 "demo.case3.plant" = "Prayer plant (Calathea)";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Most likely cause";
 "doc.check" = "Check: %@";
 "doc.closed.on" = "Closed on %@";
-"doc.compare" = "Before and after";
+"doc.compare" = "All photos";
 "doc.delete" = "Delete case";
 "doc.delete.confirm" = "Delete this case and all its follow-up photos?";
 "doc.disclaimer" = "An estimate, not a guarantee. If a child or pet ate from the plant: call poison control or a vet.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "No specimen in your herbarium yet.";
 "history.all" = "Show all %d entries";
 "history.fertilize" = "Fertilized";
+"history.photo.add" = "New photo";
+"history.photo.remove" = "Remove photo";
+"history.photos" = "Photos over time";
 "history.remove" = "Remove entry";
 "history.water" = "Watered";
 "label.number.full" = "Specimen no. %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: take a new photo on %@";
 "start.done" = "All done for today";
 "start.empty.body" = "One photo is enough. After that, you'll see here when the next watering is due.";
-"start.grey" = "Grey means: water";
 "start.next" = "%@: %@";
 "start.question" = "What plant is this?";
 "start.today.more" = "%d more in the garden";
@@ -322,6 +324,7 @@
 "undo.name" = "Undo: %@";
 "water.a11y" = "%@, watering: %@";
 "water.done" = "watered";
+"water.in" = "in %d days";
 "water.noplan" = "no watering plan";
 "water.overdue" = "due for %d days";
 "water.overdue.one" = "due since yesterday";

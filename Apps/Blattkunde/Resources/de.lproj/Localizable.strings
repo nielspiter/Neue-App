@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "Wir erinnern Sie per Mitteilung, dass der Test bald endet.";
 "core.trial.reminder.detail.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.";
 "core.trust.nextStep" = "Ihr nächster Schritt";
-"demo.case.c1" = "Wahrscheinlich zu viel Wasser";
+"demo.case.c1" = "Zu viel Wasser";
 "demo.case.c1.check" = "Die Erde ist 3 cm tief noch nass, oder im Übertopf steht Wasser.";
 "demo.case.fix" = "Erst antrocknen lassen, dann gießen";
 "demo.case.problem" = "Ein Blatt wird gelb und braun";
-"demo.case2.c1" = "Wahrscheinlich Wurzelfäule durch Nässe";
+"demo.case2.c1" = "Wurzelfäule durch Nässe";
 "demo.case2.c1.check" = "Drück die Wurzeln: Faule sind weich und hohl, gesunde fest.";
 "demo.case2.fix" = "Weiche Wurzeln abschneiden, neu topfen";
 "demo.case2.plant" = "Orchidee (Phalaenopsis)";
 "demo.case2.problem" = "Schlaffe Blätter, braune Wurzeln";
-"demo.case3.c1" = "Wahrscheinlich zu trockene Luft";
+"demo.case3.c1" = "Zu trockene Luft";
 "demo.case3.c1.check" = "Die Pflanze steht nah an der Heizung, die Ränder rollen sich ein.";
 "demo.case3.fix" = "Luft feuchter halten, kalkarm gießen";
 "demo.case3.plant" = "Korbmarante (Calathea)";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Wahrscheinlichste Ursache";
 "doc.check" = "Prüfen: %@";
 "doc.closed.on" = "Geschlossen am %@";
-"doc.compare" = "Vorher und nachher";
+"doc.compare" = "Alle Fotos";
 "doc.delete" = "Fall löschen";
 "doc.delete.confirm" = "Diesen Fall mit allen Kontrollfotos löschen?";
 "doc.disclaimer" = "Einschätzung, keine Garantie. Hat ein Kind oder Tier von der Pflanze gegessen: Giftnotruf oder Tierarzt.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "Noch kein Beleg im Herbar.";
 "history.all" = "Alle %d Einträge zeigen";
 "history.fertilize" = "Gedüngt";
+"history.photo.add" = "Neues Foto";
+"history.photo.remove" = "Foto entfernen";
+"history.photos" = "Fotos im Verlauf";
 "history.remove" = "Eintrag entfernen";
 "history.water" = "Gegossen";
 "label.number.full" = "Beleg Nr. %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: am %@ neu fotografieren";
 "start.done" = "Für heute fertig";
 "start.empty.body" = "Ein Foto genügt. Danach sehen Sie hier, wann das nächste Gießen dran ist.";
-"start.grey" = "Grau heißt: gießen";
 "start.next" = "%@: %@";
 "start.question" = "Welche Pflanze ist das?";
 "start.today.more" = "%d weitere im Garten";
@@ -322,6 +324,7 @@
 "undo.name" = "Rückgängig: %@";
 "water.a11y" = "%@, Gießen: %@";
 "water.done" = "gegossen";
+"water.in" = "in %d Tagen";
 "water.noplan" = "kein Gießplan";
 "water.overdue" = "seit %d Tagen fällig";
 "water.overdue.one" = "seit gestern fällig";

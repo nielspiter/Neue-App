@@ -13,6 +13,8 @@ enum Herb {
 
     static let sheet = dynamic(0xFFFFFF, 0x0D1110)
     static let card = dynamic(0xF1F5F3, 0x1A201E)
+    /// Gewählter Umschalter: in beiden Aussehen heller als seine Fläche.
+    static let raised = dynamic(0xFFFFFF, 0x3A4641)
     static let ink = dynamic(0x121815, 0xF2F5F3)
     static let mute = dynamic(0x5C6863, 0x9DAAA4)
     static let line = dynamic(0xE6EBE8, 0x242B28)

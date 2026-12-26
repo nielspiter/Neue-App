@@ -42,7 +42,7 @@
   "quick_fix": "Erst antrocknen lassen, dann gießen",
   "causes": [
     {
-      "title": "Wahrscheinlich zu viel Wasser",
+      "title": "Zu viel Wasser",
       "likelihood": "high",
       "check": "Die Erde ist 3 cm tief noch nass, oder im Übertopf steht Wasser."
     },
@@ -64,5 +64,6 @@
     "Nach 14 Tagen ein Kontrollfoto machen."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

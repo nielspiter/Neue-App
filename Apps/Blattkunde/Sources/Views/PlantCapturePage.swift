@@ -30,7 +30,7 @@ struct PlantCapturePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var camera = PlantCamera()
     /// `-shotCameraPreview YES` zeigt den Stand nach dem ersten Foto.
-    @State private var shots: [UIImage] = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? [PhotoCache.demo(PlantCamera.exampleName)].compactMap { $0 } : []
+    @State private var shots: [UIImage] = UserDefaults.standard.bool(forKey: "shotCameraPreview") ? [PhotoCache.demo(PlantCamera.firstShotName)].compactMap { $0 } : []
     @State private var pickerItem: PhotosPickerItem?
     @State private var isCapturing = false
     @State private var loadFailed = false

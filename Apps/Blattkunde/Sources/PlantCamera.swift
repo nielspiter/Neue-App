@@ -29,6 +29,9 @@ final class PlantCamera: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     /// Beispielfoto statt Aufnahme: beim Doktor (`-doctorShot YES`) die kranke Pflanze, passend zur Beispiel-Diagnose.
     static var exampleName: String { UserDefaults.standard.bool(forKey: "doctorShot") ? "doctor-0" : "demo-scan" }
 
+    /// Schon aufgenommenes erstes Foto auf dem Bildschirmfoto der Kamera: das Blatt derselben Orchidee, die der Sucher zeigt.
+    static var firstShotName: String { UserDefaults.standard.bool(forKey: "doctorShot") ? "doctor-0" : "kamera-1" }
+
     func start() {
         if UserDefaults.standard.string(forKey: "shotCamera") == "denied" { status = .denied; return }
         if Self.isPreview { status = .ready; return }

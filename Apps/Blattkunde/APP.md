@@ -13,7 +13,12 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
   Orangerot = giftig. Alle Werte in `Sources/Views/Herbar.swift`. „Lichtblatt“, „Haarlinie“, „Kühlbogen“ und „Herbarbeleg“ sind verworfen.
 - Fotos groß (25.12.2026): Start zeigt eine Pflanze über die ganze Breite, die übrigen klein in einer Zeile; Grau ist ein helles Schwarzweißfoto,
   Schrift auf Fotos immer weiß. Garten: heute fällige Pflanze in voller Breite. Doktor beginnt mit dem offenen Fall. Bezahlseite zeigt
-  vier Beispielpflanzen als Band. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
+  eine eigene Pflanze (sonst das Beispiel) und das Angebot in einem Satz. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
+- Gießstand erklärt sich selbst (26.12.2026): Auf jeder Kachel steht unter dem Namen ein Tropfen mit „heute“, „morgen“, „in 3 Tagen“; der Start zeigt die
+  übrigen Pflanzen als Fotostreifen. Der Satz „Grau heißt: gießen“ entfällt.
+- Doktor: feiner weißer Ring um die befallene Stelle (`DamageSpot`, Feld `spot` im Proxy-Rezept `pflanzen-doktor` ab Fassung 2; ohne Angabe kein Ring).
+  Mit Kontrollfoto stehen erstes und neuestes Foto nebeneinander. Wahrscheinlichkeit als Wort, keine Striche.
+- Pflanzenseite: „Fotos im Verlauf“ mit „Neues Foto“ (`Specimen.laterPhotos`, nur auf dem Gerät). Start und Garten zeigen das neueste Foto, das Herbar das erste.
 - Wasserregel (eine für alle Seiten, `Watering.waterLevel`): Es zählen nur die Tage bis zum nächsten Gießen. Fällig = 0, je Tag 30 % + 10 %,
   ab 7 Tagen voll; am Gießtag selbst immer voll; ohne Gießplan volles Foto.
   Die Grenze zwischen Farbe und Grau ist ein weicher Übergang, nie eine Linie: Jede Pflanze bleibt ein Foto.
@@ -45,4 +50,4 @@ Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 
 ## Fotos vor dem Store
 - Erledigt am 25.12.2026: Fensterblatt (`demo-scan`), Zitronenbaum (`garden-2`), Lupine (`herbar-1`), Nachweise in `BILDNACHWEISE.md`.
-- Doktor (`doctor-0` bis `-2`) und Fensterblatt im Garten (`garden-0`): seit 25.12.2026 KI-Beispielbilder mit sichtbarem Schaden und passendem, vorsichtigem Befund. Echte Schadensfotos wären noch besser. Kein Bild behauptet eine Heilung: `garden-0` ist der gesunde Stand vor dem Fall.
+- Doktor (`doctor-0` bis `-2`) und Fensterblatt im Garten (`garden-0`): seit 25.12.2026 KI-Beispielbilder mit sichtbarem Schaden und passendem, vorsichtigem Befund. Echte Schadensfotos wären noch besser. Die Monstera gibt es dreimal (`garden-0` gesund, `doctor-0` krank, `garden-0-spaeter` ohne das kranke Blatt); im Beispiel-Garten trägt der Verlauf die Marke „Beispiel“. In Store-Texten nie als echten Erfolg ausgeben.

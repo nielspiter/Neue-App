@@ -42,7 +42,7 @@
   "quick_fix": "Deixar secar um pouco, depois regar",
   "causes": [
     {
-      "title": "Provavelmente água a mais",
+      "title": "Água a mais",
       "likelihood": "high",
       "check": "A terra ainda está molhada a 3 cm de profundidade ou há água no vaso exterior."
     },
@@ -64,5 +64,6 @@
     "Tirar uma foto de controlo após 14 dias."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

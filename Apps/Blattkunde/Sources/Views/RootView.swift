@@ -278,6 +278,9 @@ struct RootView: View {
 /// Beispiel-Garten für Bildschirmfotos und den ersten Eindruck im Demo-Modus.
 @MainActor
 enum DemoGarden {
+    /// Der Beispiel-Garten ist geladen (nur Bildschirmfotos): Fotoverläufe tragen dann die Marke „Beispiel“.
+    nonisolated static var isShown: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+
     /// Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons, Pexels oder mit KI erzeugt; Quellen und Lizenzen in DemoPhotos/QUELLEN.md).
     static func photo(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
@@ -293,11 +296,6 @@ enum DemoGarden {
         case 3: return Toxicity(humans: .unknown, dogs: .unknown, cats: .unknown, note: "", source: "")
         default: return Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: "ASPCA")
         }
-    }
-
-    /// Namen der Beispielpflanzen in der gezeigten Sprache.
-    nonisolated static func names(_ key: String) -> [String] {
-        T(key).split(separator: "|").map { $0.split(separator: ";").first.map { String($0) } ?? "" }
     }
 
     static func seed(context: ModelContext) {
@@ -330,6 +328,12 @@ enum DemoGarden {
             }
             specimen.lastWatered = last
             if index != 3 { Watering.markFertilized(specimen, at: day(-(10 + index * 3))) }
+            // Das Fensterblatt im Lauf eines Monats: gesund, dann der Fall unten, dann ohne das kranke Blatt.
+            if index == 0 {
+                specimen.laterPhotos = [("doctor-0", -21), ("garden-0-spaeter", -7)].compactMap { name, offset in
+                    photo(name).map { FollowUp(date: day(offset), photo: $0) }
+                }
+            }
             context.insert(specimen)
         }
         // Zwei reine Herbar-Belege vom Spaziergang.
@@ -341,20 +345,25 @@ enum DemoGarden {
                                    toxicity: Toxicity(humans: tox, dogs: tox, cats: tox, note: "", source: ""), kind: "wild")
             context.insert(Specimen(number: number, analysis: analysis, photo: photo("herbar-\(offset)"), inGarden: false, createdAt: day(-2 - offset)))
         }
-        // Drei Fälle, der neueste offen. Das Fensterblatt ist die Pflanze aus dem Garten (Foto oben: vor einem Monat noch gesund).
-        func addCase(_ number: Int, plant: String, key: String, photo name: String, createdAt: Date, recheckDays: Int) -> DoctorCase {
+        // Drei Fälle, der neueste offen und mit einem Kontrollfoto. Das Fensterblatt ist die Pflanze aus dem Garten.
+        func addCase(_ number: Int, plant: String, key: String, photo name: String, createdAt: Date, recheckDays: Int,
+                     spot: DamageSpot) -> DoctorCase {
             let diagnosis = Diagnosis(
                 isPlant: true, plantName: plant, problem: T("\(key).problem"), quickFix: T("\(key).fix"),
                 causes: [Cause(title: T("\(key).c1"), likelihood: "high", check: T("\(key).c1.check"))],
-                steps: [], recheckDays: recheckDays, severity: "mild"
+                steps: [], recheckDays: recheckDays, severity: "mild", spot: spot
             )
             let item = DoctorCase(number: number, diagnosis: diagnosis, photo: photo(name), createdAt: createdAt)
             context.insert(item)
             return item
         }
-        _ = addCase(7, plant: entries.first?.first ?? "", key: "demo.case", photo: "doctor-0", createdAt: day(-3), recheckDays: 14)
-        _ = addCase(6, plant: T("demo.case2.plant"), key: "demo.case2", photo: "doctor-1", createdAt: day(-9), recheckDays: 28)
-        addCase(5, plant: T("demo.case3.plant"), key: "demo.case3", photo: "doctor-2", createdAt: day(-34), recheckDays: 14).closedAt = day(-2)
+        let monstera = addCase(7, plant: entries.first?.first ?? "", key: "demo.case", photo: "doctor-0", createdAt: day(-21), recheckDays: 14,
+                               spot: DamageSpot(x: 0.74, y: 0.66, r: 0.13))
+        if let later = photo("garden-0-spaeter") { monstera.addFollowUp(photo: later, at: day(-7)) }
+        _ = addCase(6, plant: T("demo.case2.plant"), key: "demo.case2", photo: "doctor-1", createdAt: day(-24), recheckDays: 28,
+                    spot: DamageSpot(x: 0.4, y: 0.72, r: 0.2))
+        addCase(5, plant: T("demo.case3.plant"), key: "demo.case3", photo: "doctor-2", createdAt: day(-34), recheckDays: 14,
+                spot: DamageSpot(x: 0.78, y: 0.58, r: 0.13)).closedAt = day(-2)
         try? context.save()
     }
 }

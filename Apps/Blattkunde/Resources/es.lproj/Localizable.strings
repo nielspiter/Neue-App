@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "Le avisaremos con una notificación de que la prueba termina pronto.";
 "core.trial.reminder.detail.ask" = "Si permite las notificaciones, le avisaremos de que la prueba termina pronto.";
 "core.trust.nextStep" = "Su siguiente paso";
-"demo.case.c1" = "Probablemente demasiada agua";
+"demo.case.c1" = "Demasiada agua";
 "demo.case.c1.check" = "La tierra sigue mojada a 3 cm de profundidad o hay agua en el macetero.";
 "demo.case.fix" = "Dejar secar un poco, luego regar";
 "demo.case.problem" = "Una hoja se pone amarilla y marrón";
-"demo.case2.c1" = "Probablemente raíces podridas por exceso de agua";
+"demo.case2.c1" = "Raíces podridas por exceso de agua";
 "demo.case2.c1.check" = "Aprieta las raíces: las podridas están blandas y huecas, las sanas firmes.";
 "demo.case2.fix" = "Cortar las raíces blandas y trasplantar";
 "demo.case2.plant" = "Orquídea (Phalaenopsis)";
 "demo.case2.problem" = "Hojas flácidas, raíces marrones";
-"demo.case3.c1" = "Probablemente aire demasiado seco";
+"demo.case3.c1" = "Aire demasiado seco";
 "demo.case3.c1.check" = "La planta está cerca de un radiador y los bordes se enrollan.";
 "demo.case3.fix" = "Más humedad, agua con poca cal";
 "demo.case3.plant" = "Calatea";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Causa más probable";
 "doc.check" = "Compruebe: %@";
 "doc.closed.on" = "Cerrado el %@";
-"doc.compare" = "Antes y después";
+"doc.compare" = "Todas las fotos";
 "doc.delete" = "Eliminar caso";
 "doc.delete.confirm" = "¿Eliminar este caso con todas sus fotos de revisión?";
 "doc.disclaimer" = "Una estimación, no una garantía. Si un niño o un animal ha comido de la planta: llame a un centro toxicológico o al veterinario.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "Aún no hay ejemplares en su herbario.";
 "history.all" = "Mostrar las %d entradas";
 "history.fertilize" = "Abonada";
+"history.photo.add" = "Nueva foto";
+"history.photo.remove" = "Quitar foto";
+"history.photos" = "Fotos en el tiempo";
 "history.remove" = "Quitar entrada";
 "history.water" = "Regada";
 "label.number.full" = "Ejemplar n.º %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: foto nueva el %@";
 "start.done" = "Listo por hoy";
 "start.empty.body" = "Basta una foto. Después verá aquí cuándo toca regar.";
-"start.grey" = "Gris significa: regar";
 "start.next" = "%@: %@";
 "start.question" = "¿Qué planta es?";
 "start.today.more" = "%d más en el jardín";
@@ -322,6 +324,7 @@
 "undo.name" = "Deshacer: %@";
 "water.a11y" = "%@, riego: %@";
 "water.done" = "regada";
+"water.in" = "en %d días";
 "water.noplan" = "sin plan de riego";
 "water.overdue" = "pendiente desde hace %d días";
 "water.overdue.one" = "pendiente desde ayer";

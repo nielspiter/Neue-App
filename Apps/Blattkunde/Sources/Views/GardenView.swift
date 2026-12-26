@@ -25,7 +25,6 @@ struct GardenView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WaterDesk.self) private var desk
-    @AppStorage(Household.greyKnownKey) private var greyKnown = false
     /// Haushalt im Profil geändert: Filter und Hinweise sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
 
@@ -170,7 +169,6 @@ struct GardenView: View {
             if isDue {
                 WaterPill(name: plant.displayName) {
                     desk.water(plant, context: context, reduceMotion: reduceMotion)
-                    greyKnown = true
                 }
                 .padding(WaterTile.inset(nameSize))
             }
@@ -214,11 +212,11 @@ struct WaterTile: View {
         let level = Watering.waterLevel(for: specimen, now: today)
         let day = Watering.dayText(for: specimen, now: today)
         let feeds = Watering.needsFeeding(specimen, now: today)
-        WaterPhoto(image: PhotoCache.image(specimen.photo), level: level)
+        WaterPhoto(image: PhotoCache.image(specimen.currentPhoto), level: level)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(specimen.displayName).herbFont(nameSize, cap: 36).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(day)
+                    DropDay(text: day, hasPlan: level != nil)
                     if feeds { Label(T("fertilize.today"), systemImage: "leaf") }
                 }
                 .font(HerbFont.scaled(15, weight: .semibold))
@@ -322,7 +320,7 @@ struct RegisterTabs: View {
                         .foregroundStyle(selected ? Herb.ink : Herb.mute)
                         .padding(.horizontal, 6)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background { if selected { Capsule().fill(Herb.sheet).padding(3) } }
+                        .background { if selected { Capsule().fill(Herb.raised).padding(3) } }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -361,6 +359,7 @@ struct SpecimenDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var showsLight = false
+    @State private var showsCamera = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.herbToday) private var today
     /// Etikett als Bild zum Teilen; wird nur neu gezeichnet, wenn sich Name oder Sprache ändert.
@@ -379,7 +378,7 @@ struct SpecimenDetailView: View {
     }
 
     var body: some View {
-        PhotoPage(headerHeight: 440) { _ in
+        PhotoPage(headerHeight: 320) { _ in
             photo
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -388,6 +387,8 @@ struct SpecimenDetailView: View {
                 }
                 VStack(alignment: .leading, spacing: 28) {
                     if let analysis = specimen.analysis {
+                        if specimen.inGarden { waterButton }
+                        PhotoHistory(specimen: specimen, onAdd: { showsCamera = true }, onRemove: removePhoto)
                         if specimen.inGarden { waterBlock }
                         careBlock(analysis.care)
                         nameBlock
@@ -405,13 +406,22 @@ struct SpecimenDetailView: View {
         .onChange(of: specimen.displayName) { _, _ in renderLabel() }
         .onDisappear { if !deleted { save() } }
         .toolbarBackground(.hidden, for: .navigationBar)
+        .fullScreenCover(isPresented: $showsCamera) {
+            PhotoCapture { image in
+                showsCamera = false
+                guard let image, let photo = PhotoStore.jpeg(image) else { return }
+                specimen.laterPhotos.append(FollowUp(date: .now, photo: photo))
+                save()
+            }
+            .ignoresSafeArea()
+        }
         .sheet(isPresented: $showsLight) { LightMeterView(target: specimen.analysis?.care.lightLevel ?? -1, plantName: specimen.displayName) }
     }
 
     /// Das Foto mit Wasserstand (nur im Garten), Name groß darauf.
     private var photo: some View {
         let level = specimen.inGarden ? Watering.waterLevel(for: specimen, now: today) : nil
-        return WaterPhoto(image: PhotoCache.image(specimen.photo), level: level)
+        return WaterPhoto(image: PhotoCache.image(specimen.currentPhoto), level: level)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(specimen.displayName)
@@ -421,7 +431,7 @@ struct SpecimenDetailView: View {
                         .minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
                     if specimen.inGarden {
-                        Label(Watering.dayText(for: specimen, now: today), systemImage: "drop")
+                        DropDay(text: Watering.dayText(for: specimen, now: today), hasPlan: level != nil)
                             .herbFont(17, cap: 28)
                     }
                 }
@@ -512,6 +522,11 @@ struct SpecimenDetailView: View {
         }
     }
 
+    private func removePhoto(_ item: FollowUp) {
+        specimen.laterPhotos.removeAll { $0 == item }
+        save()
+    }
+
     private func save() {
         try? context.save()
         Task { await Watering.scheduleAll(context: context) }
@@ -563,21 +578,24 @@ struct SpecimenDetailView: View {
         }
     }
 
-    /// Gießen und Düngen; der Knopf sagt, was er tut, danach kurz „Heute gegossen“.
+    /// Der Knopf sagt, was er tut, danach kurz „Heute gegossen“.
+    private var waterButton: some View {
+        Button {
+            withAnimation(reduceMotion ? .easeInOut(duration: 0.3) : .spring(duration: 0.9, bounce: 0.12)) { Watering.markWatered(specimen) }
+            Haptics.success()
+            save()
+            flash(.water)
+        } label: {
+            Label(confirmed == .water ? T("watered.done") : T("watered.mark"), systemImage: confirmed == .water ? "checkmark" : "drop")
+        }
+        .buttonStyle(BlockButtonStyle(water: true))
+        .disabled(confirmed == .water)
+        .accessibilityIdentifier("detail.watered")
+    }
+
+    /// Abstände für Gießen und Düngen.
     private var waterBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(reduceMotion ? .easeInOut(duration: 0.3) : .spring(duration: 0.9, bounce: 0.12)) { Watering.markWatered(specimen) }
-                UserDefaults.standard.set(true, forKey: Household.greyKnownKey)
-                Haptics.success()
-                save()
-                flash(.water)
-            } label: {
-                Label(confirmed == .water ? T("watered.done") : T("watered.mark"), systemImage: confirmed == .water ? "checkmark" : "drop")
-            }
-            .buttonStyle(BlockButtonStyle(water: true))
-            .disabled(confirmed == .water)
-            .accessibilityIdentifier("detail.watered")
             // Neuer Abstand plant die Erinnerung sofort neu (Blattkunde-P4).
             // 0 = kein Gießplan (z. B. draußen im Beet); gespeichert als -1, damit der Vorschlag der KI nicht zurückkommt.
             Stepper(value: Binding(get: { specimen.waterEveryDays }, set: { specimen.waterEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
@@ -650,6 +668,72 @@ struct SpecimenDetailView: View {
         let renderer = ImageRenderer(content: label)
         renderer.scale = 3
         labelImage = renderer.uiImage
+    }
+}
+
+/// Die Pflanze im Lauf der Zeit: erstes Foto und jedes spätere mit Datum. Bis drei Fotos füllen die Breite, danach rollt die Reihe.
+struct PhotoHistory: View {
+    let specimen: Specimen
+    let onAdd: () -> Void
+    let onRemove: (FollowUp) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let photos = specimen.photoHistory
+        VStack(alignment: .leading, spacing: 10) {
+            Adaptive(spacing: 8) {
+                SectionTitle(T("history.photos")).frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onAdd) {
+                    Label(T("history.photo.add"), systemImage: "camera")
+                        .font(HerbFont.scaled(17, weight: .semibold))
+                        .foregroundStyle(Herb.jade)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("detail.photo.add")
+            }
+            // Ein einzelnes Foto steht schon groß oben.
+            if photos.count > 1 {
+                if photos.count <= 3 && !typeSize.isAccessibilitySize {
+                    row(photos, width: nil)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) { row(photos, width: 128) }
+                        .defaultScrollAnchor(.trailing)
+                }
+            }
+        }
+    }
+
+    private func row(_ photos: [FollowUp], width: CGFloat?) -> some View {
+        HStack(alignment: .top, spacing: 2) {
+            ForEach(photos.indices, id: \.self) { index in
+                tile(photos[index], isFirst: index == 0, isLast: index == photos.count - 1).frame(width: width)
+            }
+        }
+    }
+
+    private func tile(_ item: FollowUp, isFirst: Bool, isLast: Bool) -> some View {
+        let day = item.date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale))
+        return VStack(alignment: .leading, spacing: 5) {
+            Color.clear
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                .overlay { WaterPhoto(image: PhotoCache.image(item.photo, maxPixels: 800), level: nil, shade: 0) }
+                .overlay(alignment: .bottomLeading) { if isLast && DemoGarden.isShown { ExamplePill().padding(6) } }
+                .clipped()
+            Text(day).font(HerbFont.scaled(13)).foregroundStyle(Herb.mute).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .contextMenu {
+            // Das erste Foto gehört zum Herbarbeleg und bleibt.
+            if !isFirst {
+                Button(role: .destructive) { onRemove(item) } label: { Label(T("history.photo.remove"), systemImage: "trash") }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(day)
+        .accessibilityAddTraits(.isImage)
     }
 }
 

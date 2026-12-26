@@ -42,7 +42,7 @@
   "quick_fix": "Najpierw przesuszyć, potem podlać",
   "causes": [
     {
-      "title": "Prawdopodobnie za dużo wody",
+      "title": "Za dużo wody",
       "likelihood": "high",
       "check": "Ziemia na głębokości 3 cm jest nadal mokra albo w osłonce stoi woda."
     },
@@ -64,5 +64,6 @@
     "Po 14 dniach zrobić zdjęcie kontrolne."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

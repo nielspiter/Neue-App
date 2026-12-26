@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "La avviseremo con una notifica che la prova sta per terminare.";
 "core.trial.reminder.detail.ask" = "Se consente le notifiche, la avviseremo che la prova sta per terminare.";
 "core.trust.nextStep" = "Il suo prossimo passo";
-"demo.case.c1" = "Probabilmente troppa acqua";
+"demo.case.c1" = "Troppa acqua";
 "demo.case.c1.check" = "Il terriccio è ancora bagnato a 3 cm di profondità o c’è acqua nel coprivaso.";
 "demo.case.fix" = "Lasciare asciugare un po’, poi annaffiare";
 "demo.case.problem" = "Una foglia diventa gialla e marrone";
-"demo.case2.c1" = "Probabilmente radici marce per troppa acqua";
+"demo.case2.c1" = "Radici marce per troppa acqua";
 "demo.case2.c1.check" = "Premi le radici: quelle marce sono molli e vuote, quelle sane sode.";
 "demo.case2.fix" = "Tagliare le radici molli e rinvasare";
 "demo.case2.plant" = "Orchidea (Phalaenopsis)";
 "demo.case2.problem" = "Foglie molli, radici marroni";
-"demo.case3.c1" = "Probabilmente aria troppo secca";
+"demo.case3.c1" = "Aria troppo secca";
 "demo.case3.c1.check" = "La pianta è vicina a un termosifone e i bordi si arricciano.";
 "demo.case3.fix" = "Aria più umida, acqua poco calcarea";
 "demo.case3.plant" = "Calathea";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Causa più probabile";
 "doc.check" = "Verifichi: %@";
 "doc.closed.on" = "Chiuso il %@";
-"doc.compare" = "Prima e dopo";
+"doc.compare" = "Tutte le foto";
 "doc.delete" = "Elimina caso";
 "doc.delete.confirm" = "Eliminare questo caso con tutte le foto di controllo?";
 "doc.disclaimer" = "Una stima, non una garanzia. Se un bambino o un animale ha mangiato parte della pianta: chiami il centro antiveleni o il veterinario.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "Ancora nessun campione nell'erbario.";
 "history.all" = "Mostra tutte le %d voci";
 "history.fertilize" = "Concimata";
+"history.photo.add" = "Nuova foto";
+"history.photo.remove" = "Rimuovi foto";
+"history.photos" = "Foto nel tempo";
 "history.remove" = "Rimuovi voce";
 "history.water" = "Annaffiata";
 "label.number.full" = "Campione n. %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: nuova foto il %@";
 "start.done" = "Per oggi è tutto fatto";
 "start.empty.body" = "Basta una foto. Poi vedrà qui quando annaffiare.";
-"start.grey" = "Grigio vuol dire: annaffiare";
 "start.next" = "%@: %@";
 "start.question" = "Che pianta è?";
 "start.today.more" = "Altre %d in giardino";
@@ -322,6 +324,7 @@
 "undo.name" = "Annulla: %@";
 "water.a11y" = "%@, annaffiatura: %@";
 "water.done" = "annaffiata";
+"water.in" = "tra %d giorni";
 "water.noplan" = "nessun piano d'irrigazione";
 "water.overdue" = "da %d giorni";
 "water.overdue.one" = "da ieri";

@@ -16,7 +16,8 @@ light
 02-start -shotStage 2 -seedDemo YES
 03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
 03b-kamera-verweigert -shotStage 2 -seedDemo YES -shotCamera denied
-03c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -shotConsent YES
+# Ohne -shotCameraPreview: Dieses Argument überspringt die Zustimmung, im echten Ablauf kommt sie immer vor der ersten Aufnahme.
+03c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES
 05-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

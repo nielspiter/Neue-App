@@ -126,7 +126,7 @@ enum Watering {
         return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: monday) }
     }
 
-    /// Kurzer Text für die Spalte „Gießen“: überfällig (seit wann), heute, morgen oder Wochentag.
+    /// Kurzer Text für „Gießen“: überfällig (seit wann), heute, morgen, „in 3 Tagen“ oder das Datum.
     static func dueLabel(lastWatered: Date?, everyDays: Int, now: Date = .now) -> String {
         guard let due = nextDue(lastWatered: lastWatered, everyDays: everyDays) else { return "–" }
         return dayLabel(due, now: now)
@@ -139,7 +139,7 @@ enum Watering {
         if days < -1 { return T("water.overdue", -days) }
         if days == 0 { return T("water.today") }
         if days == 1 { return T("water.tomorrow") }
-        if days < 7 { return due.formatted(.dateTime.weekday(.abbreviated).locale(PlantLanguage.locale)) }
+        if days < 14 { return T("water.in", days) }
         return due.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale))
     }
 
@@ -339,12 +339,10 @@ enum Household {
     static let blockedKey = "pflanzen.reminders.blocked"
     /// Zählt jede Änderung des Haushalts mit, damit offene Seiten ihre Gift-Hinweise sofort neu zeichnen.
     static let revisionKey = "pflanzen.household.revision"
-    /// „Grau heißt: gießen“ ist verstanden (nach dem ersten „Gegossen“ auf dem Start).
-    static let greyKnownKey = "pflanzen.greyKnown"
 
     /// Alle eigenen Einstellungen löschen („Alle Daten löschen“). Die Sprache bleibt: Sie ist keine Angabe über den Haushalt.
     static func eraseSettings(defaults: UserDefaults = .standard) {
-        for key in [remindersKey, reminderHourKey, blockedKey, revisionKey, greyKnownKey] { defaults.removeObject(forKey: key) }
+        for key in [remindersKey, reminderHourKey, blockedKey, revisionKey] { defaults.removeObject(forKey: key) }
     }
 
     /// Lebt jemand im Haushalt, für den Gift-Hinweise zählen?

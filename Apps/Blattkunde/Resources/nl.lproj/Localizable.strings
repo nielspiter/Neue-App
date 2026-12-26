@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "We herinneren u met een melding eraan dat de proefperiode bijna afloopt.";
 "core.trial.reminder.detail.ask" = "Als u meldingen toestaat, herinneren we u eraan dat de proefperiode bijna afloopt.";
 "core.trust.nextStep" = "Uw volgende stap";
-"demo.case.c1" = "Waarschijnlijk te veel water";
+"demo.case.c1" = "Te veel water";
 "demo.case.c1.check" = "De grond is op 3 cm diepte nog nat, of er staat water in de sierpot.";
 "demo.case.fix" = "Eerst laten opdrogen, dan water geven";
 "demo.case.problem" = "Eén blad wordt geel en bruin";
-"demo.case2.c1" = "Waarschijnlijk wortelrot door te veel water";
+"demo.case2.c1" = "Wortelrot door te veel water";
 "demo.case2.c1.check" = "Druk op de wortels: rotte zijn zacht en hol, gezonde stevig.";
 "demo.case2.fix" = "Zachte wortels afknippen, verpotten";
 "demo.case2.plant" = "Orchidee (Phalaenopsis)";
 "demo.case2.problem" = "Slappe bladeren, bruine wortels";
-"demo.case3.c1" = "Waarschijnlijk te droge lucht";
+"demo.case3.c1" = "Te droge lucht";
 "demo.case3.c1.check" = "De plant staat dicht bij de verwarming en de randen krullen.";
 "demo.case3.fix" = "Lucht vochtiger houden, kalkarm water geven";
 "demo.case3.plant" = "Calathea";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Meest waarschijnlijke oorzaak";
 "doc.check" = "Controleer: %@";
 "doc.closed.on" = "Gesloten op %@";
-"doc.compare" = "Voor en na";
+"doc.compare" = "Alle foto's";
 "doc.delete" = "Geval verwijderen";
 "doc.delete.confirm" = "Dit geval met alle controlefoto's verwijderen?";
 "doc.disclaimer" = "Een inschatting, geen garantie. Heeft een kind of huisdier van de plant gegeten: bel een vergiftigingencentrum of een dierenarts.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "Nog geen exemplaar in uw herbarium.";
 "history.all" = "Alle %d notities tonen";
 "history.fertilize" = "Gevoed";
+"history.photo.add" = "Nieuwe foto";
+"history.photo.remove" = "Foto verwijderen";
+"history.photos" = "Foto's in de tijd";
 "history.remove" = "Notitie verwijderen";
 "history.water" = "Water gegeven";
 "label.number.full" = "Exemplaar nr. %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: nieuwe foto op %@";
 "start.done" = "Klaar voor vandaag";
 "start.empty.body" = "Eén foto is genoeg. Daarna ziet u hier wanneer er weer water nodig is.";
-"start.grey" = "Grijs betekent: water geven";
 "start.next" = "%@: %@";
 "start.question" = "Welke plant is dit?";
 "start.today.more" = "Nog %d in de tuin";
@@ -322,6 +324,7 @@
 "undo.name" = "Ongedaan maken: %@";
 "water.a11y" = "%@, water geven: %@";
 "water.done" = "water gegeven";
+"water.in" = "over %d dagen";
 "water.noplan" = "geen gietschema";
 "water.overdue" = "sinds %d dagen";
 "water.overdue.one" = "sinds gisteren";

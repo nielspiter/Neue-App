@@ -42,7 +42,7 @@
   "quick_fix": "Laisser sécher un peu, puis arroser",
   "causes": [
     {
-      "title": "Probablement trop d’eau",
+      "title": "Trop d’eau",
       "likelihood": "high",
       "check": "Le terreau est encore mouillé à 3 cm, ou de l’eau stagne dans le cache-pot."
     },
@@ -64,5 +64,6 @@
     "Prendre une photo de contrôle après 14 jours."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

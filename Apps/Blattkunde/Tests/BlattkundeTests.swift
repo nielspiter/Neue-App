@@ -562,7 +562,10 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(cases.map(\.number), [7, 6, 5])
         XCTAssertEqual(cases.map(\.isOpen), [true, true, false])
         XCTAssertEqual(Set(cases.compactMap(\.photo)).count, 3)
-        XCTAssertTrue(cases.allSatisfy { !$0.isRecheckDue() && $0.followUps.isEmpty })
+        XCTAssertTrue(cases.allSatisfy { !$0.isRecheckDue() })
+        // Nur das Fensterblatt hat schon ein Kontrollfoto; jeder Fall zeigt, wo der Schaden sitzt.
+        XCTAssertEqual(cases.map(\.followUps.count), [1, 0, 0])
+        XCTAssertTrue(cases.allSatisfy { $0.diagnosis?.spot?.checked != nil })
         for item in cases {
             let diagnosis = try XCTUnwrap(item.diagnosis)
             XCTAssertFalse(([diagnosis.problem, diagnosis.quickFix, diagnosis.plantName] + diagnosis.causes.map(\.title)).contains { $0.hasPrefix("demo.") })
@@ -570,6 +573,64 @@ final class BlattkundeTests: XCTestCase {
         // Dieselbe Diagnose im Ergebnis und im gespeicherten Fall.
         let result = try JSONDecoder().decode(Diagnosis.self, from: demoData())
         XCTAssertEqual(result.steps.count, 4)
+        XCTAssertEqual(result.spot, cases.first?.diagnosis?.spot)
+    }
+
+    /// Dieselbe Pflanze im Verlauf: gesund, krank, erholt; Start und Garten zeigen das neueste Foto, das Herbar das erste.
+    @MainActor
+    func testPhotoHistoryKeepsFirstAndShowsLatest() throws {
+        let container = try ModelContainer(for: Specimen.self, DoctorCase.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        DemoGarden.seed(context: context)
+        let plants = try context.fetch(FetchDescriptor<Specimen>(sortBy: [SortDescriptor(\.number)]))
+        let plant = try XCTUnwrap(plants.first)
+        let first = plant.photo
+        XCTAssertEqual(plant.photoHistory.count, 3)
+        XCTAssertEqual(plant.photoHistory.map(\.date), plant.photoHistory.map(\.date).sorted())
+        XCTAssertEqual(plant.currentPhoto, DemoGarden.photo("garden-0-spaeter"))
+        plant.laterPhotos.append(FollowUp(date: .now, photo: Data([1, 2, 3])))
+        XCTAssertEqual(plant.currentPhoto, Data([1, 2, 3]))
+        plant.laterPhotos.removeAll()
+        XCTAssertEqual(plant.currentPhoto, first)
+        XCTAssertEqual(plants[1].photoHistory.count, 1)
+    }
+
+    /// Markierung: nur brauchbare Angaben zählen, gesunde Pflanzen haben keine, ältere Antworten ohne Feld bleiben lesbar.
+    func testDamageSpotIsChecked() throws {
+        func spot(_ json: String, severity: String = "mild") throws -> DamageSpot? {
+            let text = #"{"is_plant": true, "causes": [], "severity": "\#(severity)"\#(json)}"#
+            return try JSONDecoder().decode(Diagnosis.self, from: Data(text.utf8)).spot
+        }
+        XCTAssertNil(try spot(""))
+        XCTAssertNil(try spot(#", "spot": {"x": 0, "y": 0, "r": 0}"#))
+        XCTAssertNil(try spot(#", "spot": {"x": 420, "y": 300, "r": 0.1}"#))
+        XCTAssertNil(try spot(#", "spot": {"x": 0.5, "y": 0.5, "r": 0.1}"#, severity: "healthy"))
+        XCTAssertEqual(try spot(#", "spot": {"x": 0.5, "y": 0.5, "r": 0.8}"#), DamageSpot(x: 0.5, y: 0.5, r: 0.3))
+    }
+
+    /// Ausschnitt: füllt die Fläche immer ganz und rückt die markierte Stelle hinein.
+    func testPhotoFitFillsAndShowsFocus() {
+        let box = CGSize(width: 194, height: 380), image = CGSize(width: 1024, height: 1365)
+        for focus in [nil, CGPoint(x: 0.86, y: 0.38), CGPoint(x: 0, y: 1)] {
+            let rect = PhotoFit.rect(image: image, in: box, focus: focus)
+            XCTAssertLessThanOrEqual(rect.minX, 0.01)
+            XCTAssertLessThanOrEqual(rect.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(rect.maxX, box.width - 0.01)
+            XCTAssertGreaterThanOrEqual(rect.maxY, box.height - 0.01)
+        }
+        let rect = PhotoFit.rect(image: image, in: box, focus: CGPoint(x: 0.86, y: 0.38))
+        XCTAssertTrue((0...box.width).contains(rect.minX + 0.86 * rect.width))
+    }
+
+    /// Auf jeder Kachel steht, in wie vielen Tagen gegossen wird; weit weg steht das Datum.
+    func testDueLabelCountsDays() {
+        let now = Date.now
+        func label(_ days: Int) -> String { Watering.dueLabel(lastWatered: now, everyDays: days, now: now) }
+        XCTAssertEqual(label(1), T("water.tomorrow"))
+        XCTAssertEqual(label(3), T("water.in", 3))
+        XCTAssertEqual(label(13), T("water.in", 13))
+        XCTAssertNotEqual(label(14), T("water.in", 14))
     }
 
     /// Beispiel-Diagnose nennt die Fingerprobe nur einmal.
@@ -702,7 +763,7 @@ final class BlattkundeTests: XCTestCase {
         let name = "BlattkundeTests.erase"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey, Household.greyKnownKey]
+        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey]
         for key in keys { defaults.set(1, forKey: key) }
         Household.eraseSettings(defaults: defaults)
         for key in keys { XCTAssertNil(defaults.object(forKey: key), key) }

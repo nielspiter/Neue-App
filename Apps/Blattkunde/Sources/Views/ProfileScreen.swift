@@ -24,10 +24,16 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
-                    summary
-                        .listRowInsets(EdgeInsets())
+                    // Eigene Zeile mit dem Einzug der Liste: So steht der Titel genau über den Schaltern darunter.
+                    summaryTitle
                         .listRowSeparator(.hidden)
                         .listRowBackground(Herb.sheet)
+                    if !check.plants.isEmpty {
+                        summaryPhotos
+                            .listRowInsets(EdgeInsets())
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Herb.sheet)
+                    }
                 }
                 Section {
                     memberToggle("kids", T("q.household.kids"))
@@ -115,30 +121,30 @@ struct ProfileScreen: View {
     }
 
     /// „2 giftige Pflanzen im Garten“ mit den zwei wichtigsten Fotos, groß; alle Namen stehen unten bei Kindern, Hund und Katze.
-    private var summary: some View {
-        let check = HouseholdCheck(garden: specimens.filter(\.inGarden), members: householdRevision >= 0 ? Household.members : [])
-        return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                PageTitle(check.title)
-                if let detail = check.detail {
-                    Text(detail).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 14)
-            if !check.plants.isEmpty {
-                if typeSize.isAccessibilitySize {
-                    VStack(spacing: 2) { ForEach(check.plants.prefix(2)) { tile($0).frame(height: 260) } }
-                } else {
-                    HStack(spacing: 2) { ForEach(check.plants.prefix(2)) { tile($0) } }.frame(height: 240)
-                }
+    private var check: HouseholdCheck {
+        HouseholdCheck(garden: specimens.filter(\.inGarden), members: householdRevision >= 0 ? Household.members : [])
+    }
+
+    private var summaryTitle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            PageTitle(check.title)
+            if let detail = check.detail {
+                Text(detail).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
+    @ViewBuilder private var summaryPhotos: some View {
+        let plants = check.plants
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0).frame(height: 260) } }
+        } else {
+            HStack(spacing: 2) { ForEach(plants.prefix(2)) { tile($0) } }.frame(height: 240)
+        }
+    }
+
     private func tile(_ plant: Specimen) -> some View {
-        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.photo), toxicity: plant.analysis?.shownToxicity ?? .unknown)
+        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.currentPhoto), toxicity: plant.analysis?.shownToxicity ?? .unknown)
     }
 
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.

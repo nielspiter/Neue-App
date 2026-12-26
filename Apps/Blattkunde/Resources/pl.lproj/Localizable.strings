@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "Przyjdzie powiadomienie, że okres próbny wkrótce się kończy.";
 "core.trial.reminder.detail.ask" = "Po zezwoleniu na powiadomienia przyjdzie przypomnienie, że okres próbny wkrótce się kończy.";
 "core.trust.nextStep" = "Twój następny krok";
-"demo.case.c1" = "Prawdopodobnie za dużo wody";
+"demo.case.c1" = "Za dużo wody";
 "demo.case.c1.check" = "Ziemia na głębokości 3 cm jest nadal mokra albo w osłonce stoi woda.";
 "demo.case.fix" = "Najpierw przesuszyć, potem podlać";
 "demo.case.problem" = "Jeden liść żółknie i brązowieje";
-"demo.case2.c1" = "Prawdopodobnie gnicie korzeni od nadmiaru wody";
+"demo.case2.c1" = "Gnicie korzeni od nadmiaru wody";
 "demo.case2.c1.check" = "Naciśnij korzenie: zgniłe są miękkie i puste, zdrowe twarde.";
 "demo.case2.fix" = "Odciąć miękkie korzenie, przesadzić";
 "demo.case2.plant" = "Storczyk (Phalaenopsis)";
 "demo.case2.problem" = "Wiotkie liście, brązowe korzenie";
-"demo.case3.c1" = "Prawdopodobnie zbyt suche powietrze";
+"demo.case3.c1" = "Zbyt suche powietrze";
 "demo.case3.c1.check" = "Roślina stoi blisko kaloryfera, a brzegi się zwijają.";
 "demo.case3.fix" = "Wilgotniejsze powietrze, miękka woda";
 "demo.case3.plant" = "Kalatea";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Najbardziej prawdopodobna przyczyna";
 "doc.check" = "Sprawdzić: %@";
 "doc.closed.on" = "Zamknięto %@";
-"doc.compare" = "Przed i po";
+"doc.compare" = "Wszystkie zdjęcia";
 "doc.delete" = "Usuń przypadek";
 "doc.delete.confirm" = "Usunąć ten przypadek ze wszystkimi zdjęciami kontrolnymi?";
 "doc.disclaimer" = "Szacunek, nie gwarancja. Jeśli dziecko lub zwierzę zjadło część rośliny: ośrodek toksykologiczny lub weterynarz.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "W zielniku nie ma jeszcze okazów.";
 "history.all" = "Pokaż wszystkie wpisy: %d";
 "history.fertilize" = "Nawieziona";
+"history.photo.add" = "Nowe zdjęcie";
+"history.photo.remove" = "Usuń zdjęcie";
+"history.photos" = "Zdjęcia w czasie";
 "history.remove" = "Usuń wpis";
 "history.water" = "Podlana";
 "label.number.full" = "Okaz nr %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@: nowe zdjęcie %@";
 "start.done" = "Na dziś gotowe";
 "start.empty.body" = "Wystarczy jedno zdjęcie. Potem widać tutaj, kiedy znów podlać.";
-"start.grey" = "Szary znaczy: podlać";
 "start.next" = "%@: %@";
 "start.question" = "Co to za roślina?";
 "start.today.more" = "Jeszcze %d w ogrodzie";
@@ -322,6 +324,7 @@
 "undo.name" = "Cofnij: %@";
 "water.a11y" = "%@, podlewanie: %@";
 "water.done" = "podlana";
+"water.in" = "za %d dni";
 "water.noplan" = "bez planu podlewania";
 "water.overdue" = "od %d dni";
 "water.overdue.one" = "od wczoraj";

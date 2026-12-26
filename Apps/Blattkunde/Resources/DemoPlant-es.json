@@ -42,7 +42,7 @@
   "quick_fix": "Dejar secar un poco, luego regar",
   "causes": [
     {
-      "title": "Probablemente demasiada agua",
+      "title": "Demasiada agua",
       "likelihood": "high",
       "check": "La tierra sigue mojada a 3 cm de profundidad o hay agua en el macetero."
     },
@@ -64,5 +64,6 @@
     "Hacer una foto de control a los 14 días."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

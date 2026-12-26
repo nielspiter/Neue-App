@@ -64,16 +64,16 @@
 "core.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "core.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";
 "core.trust.nextStep" = "Votre prochaine étape";
-"demo.case.c1" = "Probablement trop d’eau";
+"demo.case.c1" = "Trop d’eau";
 "demo.case.c1.check" = "Le terreau est encore mouillé à 3 cm, ou de l’eau stagne dans le cache-pot.";
 "demo.case.fix" = "Laisser sécher un peu, puis arroser";
 "demo.case.problem" = "Une feuille jaunit et brunit";
-"demo.case2.c1" = "Probablement des racines pourries par l’excès d’eau";
+"demo.case2.c1" = "Racines pourries par l’excès d’eau";
 "demo.case2.c1.check" = "Pressez les racines : pourries, elles sont molles et creuses ; saines, elles sont fermes.";
 "demo.case2.fix" = "Couper les racines molles, rempoter";
 "demo.case2.plant" = "Orchidée (Phalaenopsis)";
 "demo.case2.problem" = "Feuilles molles, racines brunes";
-"demo.case3.c1" = "Probablement un air trop sec";
+"demo.case3.c1" = "Air trop sec";
 "demo.case3.c1.check" = "La plante est près d’un radiateur et les bords s’enroulent.";
 "demo.case3.fix" = "Air plus humide, eau peu calcaire";
 "demo.case3.plant" = "Calathea";
@@ -98,7 +98,7 @@
 "doc.cause.likely" = "Cause la plus probable";
 "doc.check" = "À vérifier : %@";
 "doc.closed.on" = "Clos le %@";
-"doc.compare" = "Avant et après";
+"doc.compare" = "Toutes les photos";
 "doc.delete" = "Supprimer le cas";
 "doc.delete.confirm" = "Supprimer ce cas et toutes ses photos de contrôle ?";
 "doc.disclaimer" = "Une estimation, pas une garantie. Si un enfant ou un animal a mangé de la plante : appelez le centre antipoison ou un vétérinaire.";
@@ -154,6 +154,9 @@
 "herbar.empty" = "Aucun spécimen dans l'herbier pour l'instant.";
 "history.all" = "Afficher les %d entrées";
 "history.fertilize" = "Fertilisée";
+"history.photo.add" = "Nouvelle photo";
+"history.photo.remove" = "Supprimer la photo";
+"history.photos" = "Photos au fil du temps";
 "history.remove" = "Supprimer l'entrée";
 "history.water" = "Arrosée";
 "label.number.full" = "Spécimen n° %@ · %@";
@@ -286,7 +289,6 @@
 "start.case.recheck" = "%@ : nouvelle photo le %@";
 "start.done" = "C'est fini pour aujourd'hui";
 "start.empty.body" = "Une photo suffit. Ensuite, vous verrez ici quand arroser.";
-"start.grey" = "Gris veut dire : arroser";
 "start.next" = "%@ : %@";
 "start.question" = "Quelle est cette plante ?";
 "start.today.more" = "%d autres au jardin";
@@ -322,6 +324,7 @@
 "undo.name" = "Annuler : %@";
 "water.a11y" = "%@, arrosage : %@";
 "water.done" = "arrosée";
+"water.in" = "dans %d jours";
 "water.noplan" = "pas de plan d'arrosage";
 "water.overdue" = "à faire depuis %d jours";
 "water.overdue.one" = "à faire depuis hier";

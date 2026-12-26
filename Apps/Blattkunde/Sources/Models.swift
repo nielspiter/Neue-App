@@ -210,6 +210,19 @@ struct Cause: Codable, Equatable, Hashable {
     }
 }
 
+/// Befallene Stelle im ersten Foto: Mitte und Halbmesser als Anteil (0…1), der Halbmesser zählt an der Bildbreite. Ungefähr, wie die KI sie sieht.
+struct DamageSpot: Codable, Equatable {
+    var x: Double
+    var y: Double
+    var r: Double
+
+    /// Unbrauchbare Angaben (außerhalb des Fotos, Größe 0) ergeben keine Markierung.
+    var checked: DamageSpot? {
+        guard (0...1).contains(x), (0...1).contains(y), r > 0, r <= 1 else { return nil }
+        return DamageSpot(x: x, y: y, r: min(max(r, 0.06), 0.3))
+    }
+}
+
 /// Antwort der KI beim Pflanzen-Doktor (Proxy: recipes/pflanzen-doktor.ts).
 struct Diagnosis: Codable, Equatable {
     var isPlant: Bool
@@ -225,14 +238,16 @@ struct Diagnosis: Codable, Equatable {
     /// "healthy", "mild", "serious"
     var severity: String
     var tip: String
+    /// Wo der Schaden sitzt; `nil` = keine Markierung (gesund, unklar oder ältere Antwort).
+    var spot: DamageSpot?
 
     enum CodingKeys: String, CodingKey {
         case isPlant = "is_plant", plantName = "plant_name", problem, quickFix = "quick_fix", causes, steps,
-             recheckDays = "recheck_days", severity, tip
+             recheckDays = "recheck_days", severity, tip, spot
     }
 
     init(isPlant: Bool, plantName: String, problem: String, quickFix: String, causes: [Cause], steps: [String],
-         recheckDays: Int, severity: String, tip: String = "") {
+         recheckDays: Int, severity: String, tip: String = "", spot: DamageSpot? = nil) {
         self.isPlant = isPlant
         self.plantName = plantName
         self.problem = problem
@@ -242,6 +257,7 @@ struct Diagnosis: Codable, Equatable {
         self.recheckDays = recheckDays
         self.severity = severity
         self.tip = tip
+        self.spot = spot
     }
 
     init(from decoder: Decoder) throws {
@@ -256,6 +272,7 @@ struct Diagnosis: Codable, Equatable {
         recheckDays = min(max((try? c.decode(Int.self, forKey: .recheckDays)) ?? 7, 3), 30)
         severity = (try? c.decode(String.self, forKey: .severity)) ?? "mild"
         tip = (try? c.decode(String.self, forKey: .tip)) ?? ""
+        spot = severity == "healthy" ? nil : (try? c.decode(DamageSpot.self, forKey: .spot))?.checked
     }
 
     var isUsable: Bool { isPlant && (!causes.isEmpty || severity == "healthy") }
@@ -289,6 +306,10 @@ final class Specimen {
     var fertilizeEveryDaysOverride: Int = 0
     /// Seit wann im Garten: Ab hier zählt der Gießplan, solange noch nie „gegossen“ abgehakt wurde.
     var gardenSince: Date?
+    /// Spätere Fotos derselben Pflanze (`FollowUp`-Liste), nur auf dem Gerät.
+    @Attribute(.externalStorage) var laterPhotosData: Data?
+    /// Das jüngste davon einzeln, damit Start und Garten nicht die ganze Liste lesen.
+    @Attribute(.externalStorage) var latestPhoto: Data?
 
     init(number: Int, analysis: PlantID, photo: Data?, inGarden: Bool, createdAt: Date = .now) {
         self.number = number
@@ -298,6 +319,25 @@ final class Specimen {
         self.inGarden = inGarden
         // Nicht als „gegossen“ eintragen: Das hat niemand getan. Der Plan zählt ab dem Tag im Garten.
         self.gardenSince = inGarden ? createdAt : nil
+    }
+
+    /// So sieht die Pflanze jetzt aus: das neueste Foto, sonst das erste. Das Herbar behält immer das erste.
+    var currentPhoto: Data? { latestPhoto ?? photo }
+
+    var laterPhotos: [FollowUp] {
+        get { laterPhotosData.flatMap { try? PropertyListDecoder().decode([FollowUp].self, from: $0) } ?? [] }
+        set {
+            let sorted = newValue.sorted { $0.date < $1.date }
+            let encoder = PropertyListEncoder()
+            encoder.outputFormat = .binary
+            laterPhotosData = sorted.isEmpty ? nil : try? encoder.encode(sorted)
+            latestPhoto = sorted.last?.photo
+        }
+    }
+
+    /// Alle Fotos mit Datum, das erste zuerst.
+    var photoHistory: [FollowUp] {
+        (photo.map { [FollowUp(date: createdAt, photo: $0)] } ?? []) + laterPhotos
     }
 
     var analysis: PlantID? { analysisData.flatMap { try? JSONDecoder().decode(PlantID.self, from: $0) } }
@@ -350,7 +390,7 @@ struct CareEvent: Codable, Equatable, Identifiable {
     var id: String { "\(kind.rawValue)-\(date.timeIntervalSince1970)" }
 }
 
-/// Ein Kontrollfoto der Nachkontrolle.
+/// Ein späteres Foto mit Datum: Kontrollfoto eines Falls oder neues Foto einer Pflanze.
 struct FollowUp: Codable, Equatable {
     var date: Date
     var photo: Data

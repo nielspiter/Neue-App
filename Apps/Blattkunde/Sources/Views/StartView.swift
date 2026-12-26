@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Start: eine Pflanze, groß über die ganze Breite: die, die heute Wasser braucht, sonst die nächste.
-/// Darunter ein Satz und die eine Handlung des Tages: „Gegossen“. Die übrigen stehen klein mit ihrem Wasserstand in einer Zeile.
+/// Darunter ein Satz und die eine Handlung des Tages: „Gegossen“. Die übrigen stehen als Streifen über der Menüleiste: je mehr Farbe,
+/// desto länger reicht das Wasser.
 struct StartView: View {
     let onScan: () -> Void
     /// Öffnet einen vorhandenen Fall (nicht die Kamera für einen neuen).
@@ -21,8 +22,6 @@ struct StartView: View {
     @State private var focus: PersistentIdentifier?
     /// Gerade gegossene Pflanze: bleibt noch groß stehen, bis die Farbe oben angekommen ist.
     @State private var filling: PersistentIdentifier?
-    /// Was Grau heißt, steht nur da, bis zum ersten Mal „Gegossen“ getippt wurde.
-    @AppStorage(Household.greyKnownKey) private var greyKnown = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -53,6 +52,7 @@ struct StartView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                         .padding(.bottom, 16)
+                    if !isLarge { gardenStrip }
                 }
                 .frame(minHeight: proxy.size.height + proxy.safeAreaInsets.top, alignment: .top)
             }
@@ -73,7 +73,7 @@ struct StartView: View {
     private func hero(_ plant: Specimen) -> some View {
         let level = Watering.waterLevel(for: plant, now: today)
         return Button(action: onGarden) {
-            WaterPhoto(image: PhotoCache.image(plant.photo), level: level, shade: isTask ? 0 : 0.6)
+            WaterPhoto(image: PhotoCache.image(plant.currentPhoto), level: level, shade: isTask ? 0 : 0.6)
                 .overlay(alignment: .bottomLeading) {
                     if !isTask { heroCaption(plant, hasPlan: level != nil) }
                 }
@@ -87,11 +87,7 @@ struct StartView: View {
     private func heroCaption(_ plant: Specimen, hasPlan: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(plant.displayName).herbFont(28, cap: 40).lineLimit(2).minimumScaleFactor(0.7)
-            HStack(spacing: 5) {
-                if hasPlan { Image(systemName: "drop") }
-                Text(Watering.dayText(for: plant, now: today)).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .herbFont(17, cap: 30)
+            DropDay(text: Watering.dayText(for: plant, now: today), hasPlan: hasPlan).herbFont(17, cap: 30)
         }
         .foregroundStyle(.white)
         .multilineTextAlignment(.leading)
@@ -128,7 +124,7 @@ struct StartView: View {
             if !isTask || dueCase != nil { caseRow }
             mainButton.padding(.top, isTask ? 14 : 8)
             if isLarge { hint }
-            gardenRow.padding(.top, 8)
+            if isLarge { gardenRow.padding(.top, 8) }
         }
     }
 
@@ -140,7 +136,7 @@ struct StartView: View {
         }
     }
 
-    /// Höchstens eine ruhige Zeile: seit wann es fällig ist, was Grau heißt, oder wer am nächsten Gießtag zusammen dran ist.
+    /// Höchstens eine ruhige Zeile: seit wann es fällig ist oder wer am nächsten Gießtag zusammen dran ist.
     @ViewBuilder private var hint: some View {
         if let text = hintText {
             Text(text)
@@ -155,7 +151,7 @@ struct StartView: View {
         guard isTask, let main else { return nextLine }
         if filling == main.id { return nil }
         if let days = Watering.daysUntilDue(main, now: today), days < 0 { return Watering.dayText(for: main, now: today).sentenceStart }
-        return greyKnown ? nil : T("start.grey")
+        return nil
     }
 
     private func title(_ text: String) -> some View {
@@ -177,32 +173,55 @@ struct StartView: View {
         return day.formatted(style.locale(PlantLanguage.locale)).sentenceStart
     }
 
-    /// Die übrigen Pflanzen, jede klein mit ihrem Wasserstand; führt in den Garten.
-    @ViewBuilder private var gardenRow: some View {
-        let count = others.count
-        if count > 0 {
+    /// Die übrigen Pflanzen als Fotostreifen, die nächsten zuerst; führt in den Garten.
+    @ViewBuilder private var gardenStrip: some View {
+        let plants = others
+        if !plants.isEmpty {
             Button(action: onGarden) {
-                HStack(spacing: 12) {
-                    if !isLarge {
-                        HStack(spacing: 2) {
-                            ForEach(others.prefix(3)) { plant in
-                                WaterPhoto(image: PhotoCache.image(plant.photo), level: Watering.waterLevel(for: plant, now: today), shade: 0)
-                                    .frame(width: 48, height: 56)
-                            }
-                        }
+                HStack(spacing: 2) {
+                    ForEach(plants.prefix(3)) { stripTile($0) }
+                    if plants.count > 3 {
+                        Text(verbatim: "+\(plants.count - 3)")
+                            .font(HerbFont.scaled(17, weight: .semibold))
+                            .foregroundStyle(Herb.ink)
+                            .lineLimit(1)
+                            .frame(width: 56)
+                            .frame(maxHeight: .infinity)
+                            .background(Herb.card)
                     }
-                    Text(TN("start.today.more", count, count)).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(HerbFont.scaled(13, weight: .semibold)).foregroundStyle(Herb.mute)
-                        .accessibilityHidden(true)
                 }
-                .font(HerbFont.scaled(17))
-                .foregroundStyle(Herb.ink)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 56)
+                .frame(height: 88)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(stripLabel(plants))
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    private func stripTile(_ plant: Specimen) -> some View {
+        let level = Watering.waterLevel(for: plant, now: today)
+        return WaterPhoto(image: PhotoCache.image(plant.currentPhoto), level: level, shade: 0.8)
+            .overlay(alignment: .bottomLeading) {
+                DropDay(text: Watering.dayText(for: plant, short: true, now: today), hasPlan: level != nil)
+                    .font(HerbFont.scaled(15, weight: .semibold))
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 9)
+            }
+    }
+
+    private func stripLabel(_ plants: [Specimen]) -> String {
+        let days = plants.prefix(3).map { T("water.a11y", $0.displayName, Watering.dayText(for: $0, now: today)) }
+        return ([TN("start.today.more", plants.count, plants.count)] + days).joined(separator: ". ")
+    }
+
+    /// Bei sehr großer Schrift eine Zeile statt des Streifens.
+    @ViewBuilder private var gardenRow: some View {
+        let count = others.count
+        if count > 0 {
+            Button(action: onGarden) { ArrowRow(title: TN("start.today.more", count, count)) }
+                .buttonStyle(.plain)
         }
     }
 
@@ -241,7 +260,6 @@ struct StartView: View {
         let id = plant.id
         filling = id
         desk.water(plant, context: context, reduceMotion: reduceMotion)
-        withAnimation(.easeInOut(duration: 0.3)) { greyKnown = true }
         Task {
             // Erst wenn die Farbe oben ist, kommt die nächste durstige Pflanze an die Reihe.
             try? await Task.sleep(for: .seconds(1.4))

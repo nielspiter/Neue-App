@@ -10,6 +10,8 @@ struct WaterPhoto: View {
     let level: Double?
     /// So viel der Höhe dunkelt unten ab, damit weiße Schrift lesbar ist; 0 = keine Schrift auf dem Foto.
     var shade: CGFloat = 0.6
+    /// Diese Stelle des Fotos (Anteil 0…1) rückt, wenn nötig, in den Ausschnitt; `nil` = Mitte.
+    var focus: CGPoint?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -45,7 +47,10 @@ struct WaterPhoto: View {
     private func picture(_ size: CGSize) -> some View {
         ZStack {
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+                let rect = PhotoFit.rect(image: image.size, in: size, focus: focus)
+                Image(uiImage: image).resizable()
+                    .frame(width: rect.width, height: rect.height)
+                    .position(x: rect.midX, y: rect.midY)
             } else {
                 Herb.tint
                 LeafGlyph().frame(width: min(size.width * 0.5, 90), height: min(size.width * 0.6, 110))
@@ -64,19 +69,38 @@ struct WaterPhoto: View {
     }
 }
 
-/// Name senkrecht, von unten nach oben, für schmale Spalten. Verkleinert sich, statt abgeschnitten zu werden.
-struct UprightName: View {
+/// Lage eines Fotos, das eine Fläche ganz füllt. Ausschnitt und Markierung rechnen damit gleich.
+enum PhotoFit {
+    static func rect(image: CGSize, in box: CGSize, focus: CGPoint? = nil) -> CGRect {
+        guard image.width > 0, image.height > 0, box.width > 0, box.height > 0 else { return CGRect(origin: .zero, size: box) }
+        let scale = max(box.width / image.width, box.height / image.height)
+        let width = image.width * scale, height = image.height * scale
+        var x = (box.width - width) / 2, y = (box.height - height) / 2
+        if let focus {
+            // Nur so weit schieben wie nötig: Die Stelle liegt dann in der Mitte und über der Schrift am unteren Rand.
+            x += shift(x + focus.x * width, into: box.width * 0.25, box.width * 0.75)
+            y += shift(y + focus.y * height, into: box.height * 0.2, box.height * 0.55)
+        }
+        // Nie über den Rand hinaus schieben: Die Fläche bleibt ganz gefüllt.
+        return CGRect(x: min(0, max(box.width - width, x)), y: min(0, max(box.height - height, y)), width: width, height: height)
+    }
+
+    private static func shift(_ value: CGFloat, into low: CGFloat, _ high: CGFloat) -> CGFloat {
+        min(max(value, low), high) - value
+    }
+}
+
+/// Tropfen und nächster Gießtag, auf jedem Foto gleich: „in 3 Tagen“. Ohne Gießplan kein Tropfen.
+struct DropDay: View {
     let text: String
-    let length: CGFloat
+    var hasPlan = true
 
     var body: some View {
-        Text(text)
-            .herbFont(21, cap: 30)
-            .lineLimit(1)
-            .minimumScaleFactor(0.55)
-            .frame(width: length, height: 28, alignment: .leading)
-            .rotationEffect(.degrees(-90))
-            .frame(width: 28, height: length)
+        HStack(spacing: 4) {
+            if hasPlan { Image(systemName: "drop").accessibilityHidden(true) }
+            Text(text).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(.white)
     }
 }
 

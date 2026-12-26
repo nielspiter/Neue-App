@@ -42,7 +42,7 @@
   "quick_fix": "Lasciare asciugare un po’, poi annaffiare",
   "causes": [
     {
-      "title": "Probabilmente troppa acqua",
+      "title": "Troppa acqua",
       "likelihood": "high",
       "check": "Il terriccio è ancora bagnato a 3 cm di profondità o c’è acqua nel coprivaso."
     },
@@ -64,5 +64,6 @@
     "Fare una foto di controllo dopo 14 giorni."
   ],
   "recheck_days": 14,
+  "spot": {"x": 0.74, "y": 0.66, "r": 0.13},
   "severity": "mild"
 }

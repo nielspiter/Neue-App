@@ -70,7 +70,7 @@ struct DoctorView: View {
     }
 }
 
-/// Der offene Fall auf dem Reiter: großes Foto mit dem Problem, darunter das eine, das jetzt hilft, und das nächste Foto.
+/// Der offene Fall auf dem Reiter: großes Foto mit dem Problem (mit Kontrollfoto: erstes und neuestes nebeneinander), darunter das eine, das jetzt hilft, und das nächste Foto.
 struct CurrentCase: View {
     let doctorCase: DoctorCase
     @Environment(\.herbToday) private var today
@@ -79,8 +79,9 @@ struct CurrentCase: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let diagnosis = doctorCase.diagnosis {
-                CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo))
-                    .frame(height: typeSize.isAccessibilitySize ? 340 : 400)
+                CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
+                    .frame(height: typeSize.isAccessibilitySize ? 340 : 380)
+                if !doctorCase.followUps.isEmpty { CaseTitle(diagnosis: diagnosis).padding(.horizontal, 20).padding(.top, 16) }
                 if !diagnosis.quickFix.isEmpty {
                     QuickFix(text: diagnosis.quickFix).padding(.horizontal, 20).padding(.top, 16)
                 }
@@ -145,9 +146,11 @@ struct CaseTile: View {
 struct CaseHeader: View {
     let diagnosis: Diagnosis
     let photo: UIImage?
+    /// Befallene Stelle; `nil` = nicht markieren.
+    var spot: DamageSpot?
 
     var body: some View {
-        WaterPhoto(image: photo, level: nil, shade: 0.7)
+        MarkedPhoto(image: photo, spot: spot, shade: 0.7)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(diagnosis.problem)
@@ -161,6 +164,91 @@ struct CaseHeader: View {
                 .foregroundStyle(.white)
                 .padding(20)
             }
+    }
+}
+
+/// Foto mit einem feinen Ring um die befallene Stelle; der Ausschnitt rückt sie ins Bild.
+struct MarkedPhoto: View {
+    let image: UIImage?
+    let spot: DamageSpot?
+    var shade: CGFloat = 0.6
+
+    private var focus: CGPoint? { spot.map { CGPoint(x: $0.x, y: $0.y) } }
+
+    var body: some View {
+        WaterPhoto(image: image, level: nil, shade: shade, focus: focus)
+            .overlay {
+                if let spot, let image {
+                    GeometryReader { proxy in
+                        let rect = PhotoFit.rect(image: image.size, in: proxy.size, focus: focus)
+                        let radius: CGFloat = max(22, CGFloat(spot.r) * rect.width)
+                        let center = CGPoint(x: rect.minX + CGFloat(spot.x) * rect.width, y: rect.minY + CGFloat(spot.y) * rect.height)
+                        ring
+                            .frame(width: radius * 2, height: radius * 2)
+                            .position(center)
+                    }
+                }
+            }
+            .clipped()
+    }
+
+    /// Weiß mit dunklem Saum: auf hellen wie dunklen Blättern zu sehen, ohne eine Farbe mit eigener Bedeutung.
+    private var ring: some View {
+        ZStack {
+            Circle().strokeBorder(Herb.shade.opacity(0.4), lineWidth: 4)
+            Circle().strokeBorder(Color.white, lineWidth: 2).padding(1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Fotos oben im Fall: solange es nur eines gibt, mit dem Problem darauf; danach das erste und das neueste nebeneinander, beide mit Datum.
+struct CasePhotos: View {
+    let doctorCase: DoctorCase
+    let diagnosis: Diagnosis
+
+    var body: some View {
+        if let latest = doctorCase.followUps.last {
+            HStack(spacing: 2) {
+                MarkedPhoto(image: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot)
+                    .overlay(alignment: .bottomLeading) { day(doctorCase.createdAt).padding(.leading, 20) }
+                WaterPhoto(image: PhotoCache.image(latest.photo), level: nil, focus: diagnosis.spot.map { CGPoint(x: $0.x, y: $0.y) })
+                    .overlay(alignment: .bottomLeading) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if DemoGarden.isShown { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+                            day(latest.date)
+                        }
+                        .padding(.leading, 12)
+                    }
+            }
+        } else {
+            CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo), spot: diagnosis.spot)
+        }
+    }
+
+    private func day(_ date: Date) -> some View {
+        Text(date.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
+            .font(HerbFont.scaled(15, weight: .semibold))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.trailing, 8)
+            .padding(.bottom, 14)
+    }
+}
+
+/// Problem und Pflanze unter dem Fotopaar.
+struct CaseTitle: View {
+    let diagnosis: Diagnosis
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            PageTitle(diagnosis.problem)
+            Text(diagnosis.shownName).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute)
+        }
+        .multilineTextAlignment(.leading)
     }
 }
 
@@ -178,7 +266,7 @@ struct CaseSheet: View {
             if let first = diagnosis.causes.first {
                 VStack(alignment: .leading, spacing: 8) {
                     FieldLabel(T("doc.cause.likely"))
-                    causeRow(first)
+                    causeRow(first, isFirst: true)
                     if diagnosis.causes.count > 1 {
                         DisclosureGroup(isExpanded: $showsMoreCauses) {
                             VStack(alignment: .leading, spacing: 10) {
@@ -225,13 +313,16 @@ struct CaseSheet: View {
         }
     }
 
-    private func causeRow(_ cause: Cause) -> some View {
+    private func causeRow(_ cause: Cause, isFirst: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Adaptive(alignment: .firstTextBaseline, spacing: 8) {
                 Text(cause.title).font(HerbFont.scaled(16, weight: .semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
-                LikelihoodMarks(level: cause.level)
+                // Die erste steht schon unter „Wahrscheinlichste Ursache“; ein Wort braucht sie nur, wenn auch sie nicht sehr wahrscheinlich ist.
+                if !isFirst || cause.level < 3 {
+                    Text(Certainty.label(cause.level)).font(HerbFont.scaled(15)).foregroundStyle(Herb.mute)
+                }
             }
             if !cause.check.isEmpty {
                 Text(T("doc.check", cause.check))
@@ -242,23 +333,6 @@ struct CaseSheet: View {
         }
         .foregroundStyle(Herb.ink)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Drei Striche für die Wahrscheinlichkeit einer Ursache.
-struct LikelihoodMarks: View {
-    let level: Int
-
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<3, id: \.self) { index in
-                Capsule()
-                    .fill(index < level ? Herb.jade : Herb.line)
-                    .frame(width: 14, height: 6)
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(Certainty.label(level))
     }
 }
 
@@ -295,7 +369,7 @@ struct DiagnosisResultView: View {
 
     var body: some View {
         PhotoPage(headerHeight: 380) { top in
-            CaseHeader(diagnosis: diagnosis, photo: image)
+            CaseHeader(diagnosis: diagnosis, photo: image, spot: spot)
                 .overlay(alignment: .topLeading) { if isDemo { ExamplePill().padding(.leading, 20).padding(.top, top + 20) } }
                 .overlay(alignment: .topTrailing) { CloseCircle(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, top + 8) }
         } content: {
@@ -316,6 +390,8 @@ struct DiagnosisResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20)
+            // Der weiche Rand über dem festen Knopf deckt sonst die letzte Zeile halb zu.
+            .padding(.bottom, 12)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLarge {
@@ -341,6 +417,9 @@ struct DiagnosisResultView: View {
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Eine Beispiel-Diagnose gehört zu einem anderen Foto: Auf dem eigenen wird dann nichts markiert.
+    private var spot: DamageSpot? { isDemo && !UserDefaults.standard.bool(forKey: "doctorShot") ? nil : diagnosis.spot }
 
     private var saveButton: some View {
         Button(action: save) { Text(T("doc.save")) }
@@ -414,13 +493,14 @@ struct CaseDetailView: View {
     var body: some View {
         PhotoPage(headerHeight: 380) { _ in
             if let diagnosis = doctorCase.diagnosis {
-                CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo))
+                CasePhotos(doctorCase: doctorCase, diagnosis: diagnosis)
             } else {
                 Herb.card
             }
         } content: {
             VStack(alignment: .leading, spacing: 20) {
                 if let diagnosis = doctorCase.diagnosis {
+                    if !doctorCase.followUps.isEmpty { CaseTitle(diagnosis: diagnosis) }
                     CaseSheet(diagnosis: diagnosis,
                               doneSteps: Binding(get: { doctorCase.doneSteps }, set: { doctorCase.doneSteps = $0; try? context.save() }))
                 }
@@ -455,10 +535,10 @@ struct CaseDetailView: View {
         }
     }
 
-    /// Vorher und nachher: das erste Foto und jedes Kontrollfoto, zwei je Reihe.
+    /// Alle Fotos des Falls, zwei je Reihe; bei nur einem Kontrollfoto stehen beide schon oben.
     @ViewBuilder private var compare: some View {
         let followUps = doctorCase.followUps
-        if !followUps.isEmpty {
+        if followUps.count > 1 {
             VStack(alignment: .leading, spacing: 8) {
                 SectionTitle(T("doc.compare"))
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 2), GridItem(.flexible(), spacing: 2)], spacing: 12) {
