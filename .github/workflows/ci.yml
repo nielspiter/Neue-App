@@ -125,7 +125,7 @@ jobs:
           grep -E "error:|failed \(|\*\* TEST FAILED|Test Case .* failed" "$RUNNER_TEMP/test-${{ matrix.app }}.log" | grep -v "CoreData:" | head -n 60 || echo "Keine Fehlerzeilen gefunden."
 
       - name: Fotos auf demselben Mac
-        if: always()
+        if: false # Programm unverändert, der Fotosatz stammt aus Lauf 51934457539
         timeout-minutes: 240
         env:
           SHOT_FILTER: "alle"
