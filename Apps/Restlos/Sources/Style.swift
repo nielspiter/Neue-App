@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben und Maße der App. Eine Regel: Rot heißt „heute“ (oder schon drüber), sonst nichts.
-/// Groß und fett ist nur das fälligste Lebensmittel. Graues Brett = Fach im Kühlschrank oder Weggeworfenes, schwarzes Brett = Rezept oder geschafft, hohles Wort = fehlt noch.
+/// Farben und Maße der App. Eine Regel: Rot liegt hinter der Kante, für alles, was heute weg muss oder in der Bilanz weggeworfen ist.
+/// Groß und fett ist nur das fälligste Lebensmittel. Graues Brett = Fach im Kühlschrank, schwarzes Brett = Rezept oder geschafft, hohles Wort = fehlt noch.
 enum Kante {
     static let grund = paar(0xFFFFFF, 0x0B0B0F)
     static let tinte = paar(0x101217, 0xF4F5F8)
@@ -91,8 +91,17 @@ enum Kante {
         }
     }
 
-    /// Breite des Graus auf dem Brett der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Grau.
-    static func bilanzGrau(gegessen: Int, weggeworfen: Int, breite: CGFloat) -> CGFloat {
+    /// Schriftgröße des Weggeworfenen in der Bilanz: das Wertvollste zuerst und am größten, nie so groß wie die Zahl darüber.
+    static func bilanzGroesse(platz: Int) -> CGFloat {
+        switch platz {
+        case 0: return 32
+        case 1: return 26
+        default: return 21
+        }
+    }
+
+    /// Breite des Rots in der Bilanz: Anteil des Weggeworfenen, höchstens 40 Prozent, ohne Verlust kein Rot.
+    static func bilanzRot(gegessen: Int, weggeworfen: Int, breite: CGFloat) -> CGFloat {
         guard weggeworfen > 0 else { return 0 }
         let anteil = CGFloat(weggeworfen) / CGFloat(gegessen + weggeworfen)
         return min(max(breite * anteil, 44), breite * 0.4)
@@ -103,7 +112,7 @@ enum Kante {
         text.replacingOccurrences(of: "([0-9½¼¾]) (?=\\p{L})", with: "$1\u{00A0}", options: .regularExpression)
     }
 
-    /// Rot auf dem Brett beim Kochen: so breit wie der Anteil der offenen Schritte, wird mit jedem Schritt kürzer.
+    /// Offener Teil des Fortschrittsbretts: so breit wie der Anteil der offenen Schritte, wird mit jedem Schritt kürzer.
     static func kochRot(offen: Int, alle: Int, breite: CGFloat = 109) -> CGFloat {
         guard alle > 0 else { return 0 }
         return breite * CGFloat(max(offen, 0)) / CGFloat(alle)

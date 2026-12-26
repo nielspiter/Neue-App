@@ -32,10 +32,12 @@ struct RecipeDetailView: View {
     @State private var addedToList = false
     @State private var confirmDelete = false
     @State private var rests: [Rest] = []
-    /// Was heute weg muss und hier gekocht wird: steht auf dem Brett, dessen Rot mit jedem Schritt kürzer wird.
+    /// Was heute weg muss und hier gekocht wird: kippt über die Kante ins Rot. Den Fortschritt sagt „Schritt 4 von 5“.
     @State private var rettet: Faellig?
     @ScaledMetric(relativeTo: .largeTitle) private var stepSize: CGFloat = 42
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .title2) private var dueSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .title2) private var dueSizeLarge: CGFloat = 27
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -226,7 +228,7 @@ struct RecipeDetailView: View {
                     Text(T("recipe.stepOf", step + 1, idea.steps.count)).foregroundStyle(Kante.grau)
                 }
                 .padding(.top, 8)
-                FortschrittsBrett(fertig: step, alle: idea.steps.count, faellig: rettet)
+                cookingEdge(idea)
                     .padding(.horizontal, -Kante.rand)
                     .padding(.top, 20)
                 Text(text)
@@ -258,6 +260,39 @@ struct RecipeDetailView: View {
                 .padding(.vertical, 12)
                 .background(Kante.grund)
                 .weicherRand(isLarge)
+        }
+    }
+
+    /// Fälliges kippt ins Rot, darunter „heute“. Ist nichts fällig, zeigt das schwarze Brett den Fortschritt.
+    @ViewBuilder
+    private func cookingEdge(_ idea: RecipeIdea) -> some View {
+        if let rettet {
+            Group {
+                if isLarge {
+                    dueStraight(rettet)
+                } else {
+                    KippFach(name: rettet.name, groesse: dueSize, kante: Kante.rotBreite(gross: false), imRot: Tage.kurz(rettet.days))
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(rettet.name), \(Tage.lang(rettet.days))")
+        } else {
+            FortschrittsBrett(fertig: step, alle: idea.steps.count)
+        }
+    }
+
+    /// Größte Schrift: Das Wort steht gerade im Seitenrand, „heute“ im Rot darunter.
+    private func dueStraight(_ due: Faellig) -> some View {
+        let size = Kante.passend(due.name, dueSizeLarge, platz: Kante.breite - 2 * Kante.rand)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(due.name)
+                .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Kante.rand)
+            Brett()
+            Text(Tage.kurz(due.days)).font(.title3.weight(.semibold)).foregroundStyle(Color.white)
+                .padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
+                .padding(.leading, Kante.rand).padding(.top, 8)
         }
     }
 

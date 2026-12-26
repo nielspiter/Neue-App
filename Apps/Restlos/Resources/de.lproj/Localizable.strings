@@ -240,7 +240,8 @@
 "balance.none" = "Diese Woche ist noch nichts weg";
 "balance.week" = "Diese Woche";
 "balance.week.value" = "Diese Woche, gerettet ca. %@ (geschätzt)";
-"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes liegt darunter im Grau.";
+"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes kippt darunter ins Rot.";
+"balance.delete" = "Eintrag löschen";
 "balance.wasted.spoken" = "Weggeworfen: %@";
 "balance.goal" = "Wochenziel Reste-Gerichte";
 "balance.of" = "%1$d von %2$d";

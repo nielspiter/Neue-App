@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz der Woche: Gegessenes gestapelt, Weggeworfenes darunter im Grau. Das Brett dazwischen zeigt den Anteil.
-/// Laut ist nur die Überschrift mit den Zahlen.
+/// Bilanz der Woche: Gegessenes liegt auf dem schwarzen Brett, Weggeworfenes kippt darunter ins Rot. Das Rot ist so breit wie sein
+/// Anteil. Hauptsache ist die Überschrift mit den Zahlen.
 struct BalanceView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
@@ -11,7 +11,8 @@ struct BalanceView: View {
     @Query private var pantry: [PantryItem]
     let onScan: () -> Void
     @State private var showBadges = false
-    @ScaledMetric(relativeTo: .title2) private var wordSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var wordSize: CGFloat = 21
+    @ScaledMetric(relativeTo: .title2) private var wordFactor: CGFloat = 1
 
     private var balance: Pantry.Balance { Pantry.balanceThisWeek(pantry) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -26,16 +27,22 @@ struct BalanceView: View {
         pantry.filter { thisWeek($0.usedAt) }.sorted { ($0.usedAt ?? .distantPast) > ($1.usedAt ?? .distantPast) }
     }
 
+    /// Das Wertvollste (geschätzt) zuerst, bei gleichem Wert das Neueste.
     private var wasted: [PantryItem] {
-        pantry.filter { $0.usedAt == nil && thisWeek($0.discardedAt) }.sorted { ($0.discardedAt ?? .distantPast) > ($1.discardedAt ?? .distantPast) }
+        let thrown = pantry.filter { $0.usedAt == nil && thisWeek($0.discardedAt) }
+        return thrown.sorted { a, b in
+            if a.estValue != b.estValue { return a.estValue > b.estValue }
+            return (a.discardedAt ?? .distantPast) > (b.discardedAt ?? .distantPast)
+        }
     }
 
     var body: some View {
         let balance = self.balance
+        let red = Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Group {
-                    Titel(text: title(balance)).padding(.top, 8)
+                    Titel(text: title(balance), size: isLarge ? 32 : 38).padding(.top, 8)
                     Text(balance.usedValue >= 0.5 ? T("balance.week.value", LocalMoney.local(balance.usedValue)) : T("balance.week"))
                         .font(.subheadline).foregroundStyle(Kante.grau).padding(.top, 6)
                 }
@@ -43,8 +50,8 @@ struct BalanceView: View {
                 if eaten.isEmpty && wasted.isEmpty {
                     LeeresBrett(wort: T("pantry.used"), text: T("balance.empty"), schwarz: true)
                 } else {
-                    stack(balance)
-                    if !wasted.isEmpty { wastedRows }
+                    stack(red)
+                    if !wasted.isEmpty { wastedWords(red) }
                 }
                 goalRow
                 if isLarge, showsScan { scanButton.padding(.top, 16) }
@@ -71,61 +78,70 @@ struct BalanceView: View {
         balance.usedCount + balance.wastedCount == 0 ? T("balance.none") : T("balance.title", balance.usedCount, balance.wastedCount)
     }
 
-    private func stack(_ balance: Pantry.Balance) -> some View {
+    /// Gegessenes als Fließtext auf dem schwarzen Brett. Der rote Teil des Bretts ist der Anteil des Weggeworfenen.
+    private func stack(_ red: CGFloat) -> some View {
         let eaten = self.eaten
-        let platz = Kante.breite - 2 * Kante.rand
-        // Ohne Gegessenes gibt es kein Schwarz auf dem Brett.
-        let grau = eaten.isEmpty ? Kante.breite
-            : Kante.bilanzGrau(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         return VStack(alignment: .leading, spacing: 0) {
             if eaten.isEmpty {
                 Text(T("balance.empty")).foregroundStyle(Kante.grau)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Kante.rand)
-                    .padding(.bottom, 16)
-            }
-            ForEach(Array(eaten.enumerated()), id: \.element.persistentModelID) { index, item in
-                let size = Kante.passend(item.name, wordSize, platz: platz)
-                Text(item.name)
-                    .font(.system(size: size)).tracking(-0.025 * size)
-                    .lineLimit(isLarge ? 3 : 1)
-                    .minimumScaleFactor(0.55)
-                    .padding(.horizontal, Kante.rand)
-                    .padding(.vertical, 7)
-                if index < eaten.count - 1 { Linie() }
-            }
-            Brett(dicke: 12, farbe: Kante.tinte).overlay(alignment: .trailing) { Kante.brett.frame(width: grau) }.accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 20)
-    }
-
-    /// Direkt unter dem Brett, waagerecht: je Weggeworfenes eine Zeile, so hoch wie die Zeilen des Gegessenen darüber.
-    private var wastedRows: some View {
-        let platz = Kante.breite - 2 * Kante.rand
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(wasted.enumerated()), id: \.element.persistentModelID) { index, item in
-                let size = Kante.passend(item.name, wordSize, platz: platz)
-                layout {
-                    Text(item.name)
-                        .font(.system(size: size)).tracking(-0.025 * size)
-                        .lineLimit(isLarge ? 3 : 1)
-                        .minimumScaleFactor(0.55)
-                    if index == 0 {
-                        if !isLarge { Spacer(minLength: 0) }
-                        Text(T("pantry.wasted")).font(.subheadline).foregroundStyle(Kante.grau).fixedSize(horizontal: !isLarge, vertical: true)
+            } else {
+                FlowLayout(spacing: 7) {
+                    ForEach(eaten, id: \.persistentModelID) { item in
+                        eatenWord(item, isLast: item.persistentModelID == eaten.last?.persistentModelID)
                     }
                 }
-                .padding(.vertical, 7)
+                .padding(.horizontal, Kante.rand)
+            }
+            // Ohne Gegessenes gibt es kein Schwarz auf dem Brett.
+            Brett(dicke: 12, farbe: eaten.isEmpty ? Kante.brett : Kante.tinte)
+                .overlay(alignment: .trailing) { Kante.rot.frame(width: red) }
+                .accessibilityHidden(true)
+                .padding(.top, 14)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 24)
+    }
+
+    private func eatenWord(_ item: PantryItem, isLast: Bool) -> some View {
+        let size = Kante.passend(item.name + ",", wordSize, platz: Kante.breite - 2 * Kante.rand)
+        return Text(isLast ? item.name : item.name + ",")
+            .font(.system(size: size)).tracking(-0.025 * size)
+            .contentShape(Rectangle())
+            .modifier(EntryActions(item: item, label: item.name + ", " + T("pantry.used")))
+    }
+
+    /// Unter dem Brett: Jedes weggeworfene Lebensmittel kippt über die Kante ins Rot, das Wertvollste zuerst und am größten.
+    private func wastedWords(_ red: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !isLarge {
+                Text(T("pantry.wasted")).font(.subheadline).foregroundStyle(Kante.grau)
+                    .padding(.leading, Kante.rand)
+                    .padding(.top, 12)
+                    .accessibilityHidden(true)
+            }
+            ForEach(Array(wasted.enumerated()), id: \.element.persistentModelID) { index, item in
+                wastedWord(item, index: index, red: red)
+                    .modifier(EntryActions(item: item, label: T("balance.wasted.spoken", item.name)))
             }
         }
-        .padding(.horizontal, Kante.rand)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Kante.flaeche)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("balance.wasted.spoken", wasted.map(\.name).joined(separator: ", ")))
+        .background(alignment: .trailing) {
+            if !isLarge { Kante.rot.frame(width: red).accessibilityHidden(true) }
+        }
+    }
+
+    @ViewBuilder
+    private func wastedWord(_ item: PantryItem, index: Int, red: CGFloat) -> some View {
+        let isFirst = index == 0
+        if isLarge {
+            // Größte Schrift: Der Name steht gerade und ganz im Seitenrand, „Weggeworfen“ im Rot darunter.
+            FachZeile(name: item.name, rechts: T("pantry.wasted"), haupt: isFirst ? 28 : nil, rot: true)
+        } else {
+            KippFach(name: item.name, groesse: Kante.bilanzGroesse(platz: index) * wordFactor, kante: red,
+                     grad: isFirst ? 8 : 6, brett: isFirst ? 4 : 1, oben: isFirst ? 26 : 16)
+        }
     }
 
     private var goalRow: some View {
@@ -155,6 +171,28 @@ struct BalanceView: View {
         .frame(minHeight: 48)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ein Eintrag der Bilanz: langes Drücken löscht ihn, für VoiceOver als Aktion.
+private struct EntryActions: ViewModifier {
+    @Environment(\.modelContext) private var context
+    let item: PantryItem
+    let label: String
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityAction(named: Text(T("balance.delete"))) { delete() }
+            .contextMenu {
+                Button(role: .destructive) { delete() } label: { Label(T("balance.delete"), systemImage: "trash") }
+            }
+    }
+
+    private func delete() {
+        withAnimation { context.delete(item) }
+        PantryActions.save(context)
     }
 }
 

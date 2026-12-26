@@ -274,42 +274,53 @@ struct LeeresBrett: View {
     }
 }
 
-/// Fortschritt als Brett: Das schwarze Brett wächst von links. Beim Kochen schiebt es das Rot der fälligen Zutat hinaus.
+/// Fortschritt als Brett: Das schwarze Brett wächst von links.
 struct FortschrittsBrett: View {
     let fertig: Int
     let alle: Int
-    /// Fällige Zutat, die auf dem Brett steht; ohne sie bleibt der Rest grau.
-    var faellig: Faellig?
-    @ScaledMetric(relativeTo: .title2) private var groesse: CGFloat = 27
-    @ScaledMetric(relativeTo: .body) private var hoehe: CGFloat = 32
 
     var body: some View {
         let offen = Kante.kochRot(offen: alle - fertig, alle: alle, breite: Kante.breite)
-        VStack(alignment: .leading, spacing: 0) {
-            if let faellig {
-                let size = Kante.passend(faellig.name, groesse, platz: Kante.breite - 2 * Kante.rand)
-                Text(faellig.name)
-                    .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Kante.rand)
-            }
-            HStack(spacing: 0) {
-                Kante.tinte
-                if let faellig {
-                    Kante.rot.frame(width: offen).overlay {
-                        Text(Tage.kurz(faellig.days)).font(.body.weight(.semibold)).foregroundStyle(Color.white)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                            .padding(.horizontal, 4)
-                    }
-                } else {
-                    Kante.brett.frame(width: offen)
-                }
-            }
-            .frame(height: faellig == nil ? 6 : hoehe)
+        HStack(spacing: 0) {
+            Kante.tinte
+            Kante.brett.frame(width: offen)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(faellig.map { "\($0.name), \(Tage.lang($0.days))" } ?? "")
-        .accessibilityHidden(faellig == nil)
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Wort kippt vom grauen Brett ins Rot am rechten Rand; `imRot` steht darunter weiß auf dem Rot.
+struct KippFach: View {
+    let name: String
+    let groesse: CGFloat
+    let kante: CGFloat
+    var grad: Double = 6
+    var brett: CGFloat = 4
+    var oben: CGFloat = 26
+    var imRot: String?
+
+    private var ueberstand: CGFloat { min(90, max(kante - 8, 0)) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            KippWort(name: name, groesse: groesse, kante: kante, hoechsterUeberstand: ueberstand, grad: grad)
+                .padding(.top, oben)
+            Brett(dicke: brett).padding(.trailing, kante)
+            if let imRot {
+                Text(imRot).font(.body.weight(.semibold)).foregroundStyle(Color.white)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 6)
+                    .frame(width: kante)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.top, 16)
+                    .padding(.bottom, 12)
+            } else {
+                Color.clear.frame(height: 14)
+            }
+        }
+        .background(alignment: .trailing) { Kante.rot.frame(width: kante).accessibilityHidden(true) }
+        .contentShape(Rectangle())
     }
 }
 
@@ -334,8 +345,7 @@ struct GerichtFoto: View {
                 }
             }
             .clipped()
-            // Am kleinen Foto oben: Rollt es unter die Leiste, bleibt das Schild lesbar.
-            .overlay(alignment: klein ? .topLeading : .bottomLeading) {
+            .overlay(alignment: .bottomLeading) {
                 Text(T("photo.example"))
                     .font(klein ? .caption2 : .footnote)
                     .foregroundStyle(Kante.tinte)

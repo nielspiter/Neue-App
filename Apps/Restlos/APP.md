@@ -17,7 +17,8 @@ Kühlschrank fotografieren, prüfen, was erkannt wurde, das Fälligste zuerst ve
 - **Kochen:** ein Schritt je Seite, Bildschirm bleibt an, Timer aus dem Schritt mit Mitteilung. Danach gilt nur das als gegessen, was laut
   Menge leer ist; jede Zutat lässt sich richtigstellen.
 - **Einkauf:** Fehlendes aus Rezepten, eigene Einträge, teilen.
-- **Bilanz:** gegessen gegen weggeworfen für die laufende Woche, Wochenziel, Abzeichen, dazu alles seit dem ersten Tag.
+- **Bilanz:** gegessen gegen weggeworfen für die laufende Woche, Wochenziel, Abzeichen, dazu alles seit dem ersten Tag. Einträge
+  löschen durch langes Drücken und als VoiceOver-Aktion.
 - **Ich:** was immer da ist, alle Küchenangaben, Erinnerung (am Vortag um 17 Uhr, täglich 17:30 Uhr), Export, Abo, Datenschutz.
 - **Schutz:** Rezepte gegen Allergie oder Ernährung werden ausgeblendet und gezählt; gespeicherte tragen eine Warnung, wenn sich die Angaben
   ändern. Fleisch und Fisch mit „zu verbrauchen bis“, auch bei Handeintrag. Nach diesem Tag gehen sie nicht mehr als „zuerst

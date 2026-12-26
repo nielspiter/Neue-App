@@ -393,9 +393,11 @@ struct FridgeResultView: View {
     }
 
     private func row(_ idea: RecipeIdea, top: CGFloat) -> some View {
-        Button { opened = saved(idea) } label: {
+        // Größte Schrift: ohne Foto, der Pfeil steht dann neben dem Namen, sonst neben der Zeile darunter.
+        let datei = isLarge ? nil : Beispielbild.datei(idea)
+        return Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                if !isLarge, let datei = Beispielbild.datei(idea) {
+                if let datei {
                     HStack(alignment: .bottom, spacing: 12) {
                         Text(idea.title).wort(22, weight: .regular).multilineTextAlignment(.leading)
                             .padding(.leading, Kante.rand)
@@ -414,9 +416,15 @@ struct FridgeResultView: View {
                     .padding(.top, 20)
                 }
                 Brett(dicke: 1, farbe: Kante.tinte)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)
-                    warnings(idea)
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)
+                        warnings(idea)
+                    }
+                    if datei != nil {
+                        Spacer(minLength: 0)
+                        chevron
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, Kante.rand)

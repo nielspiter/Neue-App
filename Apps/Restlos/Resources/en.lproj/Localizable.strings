@@ -240,7 +240,8 @@
 "balance.none" = "Nothing gone yet this week";
 "balance.week" = "This week";
 "balance.week.value" = "This week, saved about %@ (estimated)";
-"balance.empty" = "What you eat piles up here. What you throw away lies below in gray.";
+"balance.empty" = "What you eat piles up here. What you throw away tips into the red below.";
+"balance.delete" = "Delete entry";
 "balance.wasted.spoken" = "Thrown away: %@";
 "balance.goal" = "Weekly goal, leftover dishes";
 "balance.of" = "%1$d of %2$d";

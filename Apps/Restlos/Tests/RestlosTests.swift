@@ -204,9 +204,11 @@ final class RestlosTests: XCTestCase {
     }
 
     func testGreyShowsShareThrownAway() {
-        XCTAssertEqual(Kante.bilanzGrau(gegessen: 6, weggeworfen: 0, breite: 393), 0)
-        XCTAssertEqual(Kante.bilanzGrau(gegessen: 6, weggeworfen: 1, breite: 392), 56, accuracy: 0.01)
-        XCTAssertEqual(Kante.bilanzGrau(gegessen: 0, weggeworfen: 3, breite: 390), 156, accuracy: 0.01)
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 0, breite: 393), 0)
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 6, weggeworfen: 1, breite: 392), 56, accuracy: 0.01)
+        XCTAssertEqual(Kante.bilanzRot(gegessen: 0, weggeworfen: 3, breite: 390), 156, accuracy: 0.01)
+        XCTAssertGreaterThan(Kante.bilanzGroesse(platz: 0), Kante.bilanzGroesse(platz: 1))
+        XCTAssertGreaterThan(Kante.bilanzGroesse(platz: 1), Kante.bilanzGroesse(platz: 2))
         XCTAssertEqual(Kante.kochRot(offen: 5, alle: 5), 109)
         XCTAssertEqual(Kante.kochRot(offen: 0, alle: 5), 0)
         XCTAssertEqual(Kante.kochRot(offen: 1, alle: 0), 0)
