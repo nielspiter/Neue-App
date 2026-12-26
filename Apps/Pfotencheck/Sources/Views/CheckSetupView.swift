@@ -499,11 +499,12 @@ struct CheckSetupView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         EmergencyActions()
-        TextSection(title: T("setup.emergency.youSaid")) {
-            Sentences(items: Triage.redFlags(for: species).filter { session.flags.contains($0.id) }.map(\.title))
-        }
+        // Alle Hinweise für den Weg bleiben offen; eingeklappt ist nur, was man eben selbst angekreuzt hat.
         TextSection(title: T("emergency.onTheWay")) {
             Sentences(items: (1...4).map { T("emergency.way.\($0)") })
+        }
+        FoldRow(title: T("setup.emergency.youSaid")) {
+            Sentences(items: Triage.redFlags(for: species).filter { session.flags.contains($0.id) }.map(\.title))
         }
     }
 

@@ -450,7 +450,7 @@
 "body.obese.short" = "excesso de peso";
 "home.newSpot" = "Nova zona";
 "home.food" = "Ver alimento";
-"home.from.still" = "%1$@ (%2$@), mas a ida ao veterinário continua a ser aconselhada.";
+"home.from.still" = "Mesmo depois da fotografia de controlo, a ida ao veterinário continua a ser aconselhada.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "Em aberto: %1$d, resolvidas: %2$d";
 "history.count.one" = "Em aberto: %1$d, resolvidas: %2$d";

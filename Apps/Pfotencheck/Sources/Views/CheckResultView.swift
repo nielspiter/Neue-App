@@ -73,28 +73,20 @@ struct CheckResultView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        picture(width: geo.size.width, height: geo.size.height)
+                        firstPage(size: geo.size)
                         VStack(alignment: .leading, spacing: 16) {
-                            verdict
-                            if level == .emergency { EmergencyActions() }
-                            if isPoor { poorPhoto }
-                            if !analysis.warningSigns.isEmpty {
-                                TextSection(title: T("result.warning"), tint: Palette.alarm) {
-                                    Text(analysis.warningSigns.map(\.sentence).joined(separator: " ")).font(AppFont.body).foregroundStyle(Palette.ink)
-                                        .fixedSize(horizontal: false, vertical: true)
+                            steps
+                            VStack(spacing: 0) {
+                                why
+                                if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
+                                    Button {
+                                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("more", anchor: .top) }
+                                    } label: { LinkRow(title: T("result.more")) }
+                                    .buttonStyle(.plain)
                                 }
-                            }
-                            // Erst was zu tun ist, dann Ursachen und Fragen.
-                            todo.padding(.top, 6)
-                            if !analysis.possibleCauses.isEmpty || !analysis.vetQuestions.isEmpty {
-                                Button {
-                                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { proxy.scrollTo("more", anchor: .top) }
-                                } label: { LinkRow(title: T("result.more")) }
-                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.horizontal, 24)
-                        .padding(.top, 14)
                         details
                             .padding(.horizontal, 24)
                             .padding(.top, 26)
@@ -104,6 +96,35 @@ struct CheckResultView: View {
             }
         }
         .bottomAction { actions }
+    }
+
+    /// Bis zum Rat füllt der Inhalt genau den Platz über den Knöpfen: Das Bild gibt nach, damit keine Zeile im weichen Rand verblasst.
+    private func firstPage(size: CGSize) -> some View {
+        let fills = isWide(size.width)
+        return VStack(alignment: .leading, spacing: 0) {
+            picture(width: size.width, height: size.height)
+            VStack(alignment: .leading, spacing: 16) {
+                verdict
+                if level == .emergency { EmergencyActions() }
+                if isPoor { poorPhoto }
+                if !analysis.warningSigns.isEmpty { warnings }
+                TextSection(title: T(level == .watch ? "result.care" : "result.now")) { Sentences(items: [level.advice]) }
+                    .padding(.top, 6)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24)
+            .padding(.top, 14)
+            .padding(.bottom, fills ? 20 : 10)
+        }
+        .frame(minHeight: fills ? size.height : nil, alignment: .top)
+    }
+
+    /// „Sofort zum Tierarzt, wenn“: immer offen.
+    private var warnings: some View {
+        TextSection(title: T("result.warning"), tint: Palette.alarm) {
+            Text(analysis.warningSigns.map(\.sentence).joined(separator: " ")).font(AppFont.body).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// Alles Weitere: was zu sehen war, Vergleich, Ursachen, Fragen, Kontrollfoto.
@@ -167,7 +188,7 @@ struct CheckResultView: View {
     @ViewBuilder
     private func picture(width: CGFloat, height: CGFloat) -> some View {
         if isWide(width) {
-            wide(width: width, height: min(width * 0.76, height * 0.42))
+            wide(width: width, least: min(width * 0.55, height * 0.36))
         } else {
             photo(diameter: SpotPhoto.sharp(isLarge || level == .emergency ? 200 : min(324, height * 0.52, width * 0.83),
                                             image: images[0], scale: displayScale))
@@ -175,9 +196,11 @@ struct CheckResultView: View {
     }
 
     /// Der Ring so groß, dass nur sein unterer Bogen auf der Seite liegt: Die Stelle füllt die Breite. Antippen zeigt das ganze Foto.
-    private func wide(width: CGFloat, height: CGFloat) -> some View {
+    private func wide(width: CGFloat, least: CGFloat) -> some View {
         Button { showPhoto = true } label: {
-            Color.clear.frame(width: width, height: height)
+            Color.clear
+                .frame(width: width)
+                .frame(minHeight: least, maxHeight: width * 0.9)
                 .overlay { Image(uiImage: images[0]).resizable().scaledToFill() }
                 .clipShape(LensArc())
                 .overlay { LensArc().stroke(Palette.rim, lineWidth: 12) }
@@ -188,7 +211,6 @@ struct CheckResultView: View {
         .accessibilityLabel(T("result.photo"))
         .opacity(isGrown ? 1 : 0)
         .onAppear { withAnimation(reduceMotion ? nil : .easeOut(duration: 0.45)) { isGrown = true } }
-        .frame(width: width, height: height)
         .clipped()
         .padding(.bottom, 4)
     }
@@ -258,26 +280,32 @@ struct CheckResultView: View {
         }
     }
 
-    /// Mit Begründung stehen Grund und Rat unter „Warum zum Tierarzt“, die Handgriffe bis dahin für sich unter „Das tust du jetzt“.
+    /// Der Grund klappt nur auf, wenn der Rat zum Tierarzt schon offen dasteht.
+    private var foldsReason: Bool { level != .watch && !reason.isEmpty }
+
+    /// Die Handgriffe unter dem Rat; ohne Aufklappzeile stehen Grund und Sicherheit gleich dabei.
     @ViewBuilder
-    private var todo: some View {
-        if level == .watch || reason.isEmpty {
-            advice(title: level == .watch ? T("result.care") : T("result.now"), steps: analysis.untilVet)
-        } else {
-            advice(title: T("result.why"), steps: [])
-            if !analysis.untilVet.isEmpty {
-                TextSection(title: T("result.now")) { Sentences(items: analysis.untilVet) }
+    private var steps: some View {
+        let open: [String] = foldsReason || reason.isEmpty ? [] : [reason]
+        let items: [String] = open + analysis.untilVet
+        if !items.isEmpty { Sentences(items: items) }
+        if !foldsReason { certaintyLine }
+    }
+
+    /// „Warum zum Tierarzt“: zum Aufklappen, die Empfehlung selbst steht immer offen darüber.
+    @ViewBuilder
+    private var why: some View {
+        if foldsReason {
+            FoldRow(title: T("result.why")) {
+                Sentences(items: [reason])
+                certaintyLine
             }
         }
     }
 
-    private func advice(title: String, steps: [String]) -> some View {
-        let grounds: [String] = [reason, level.advice].filter { !$0.isEmpty }
-        return TextSection(title: title) {
-            Sentences(items: grounds + steps)
-            Text(certainty).font(AppFont.small).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private var certaintyLine: some View {
+        Text(certainty).font(AppFont.small).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.

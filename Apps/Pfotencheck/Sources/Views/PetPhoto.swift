@@ -66,6 +66,12 @@ struct PhotoStage: Equatable {
         PhotoPoint(x: Double((place.x - frame.minX) / max(frame.width, 1)), y: Double((place.y - frame.minY) / max(frame.height, 1)))
     }
 
+    /// Ringe wachsen mit dem Tier: Auf einem kleinen Tier sind sie kleiner, sonst verdeckt der Ring am Maul das ganze Maul.
+    func ringScale(_ anchors: PetAnchors) -> CGFloat {
+        let tall: CGFloat = frame.height * CGFloat(anchors.subject.height)
+        return min(1, max(0.55, tall / 560))
+    }
+
     /// Kopf groß: füllt drei Viertel der Breite, der Körper läuft unten aus dem Feld. `below`: So hoch reicht der Knopf oben rechts, darunter beginnt der Kopf.
     static func head(_ anchors: PetAnchors, isCutout: Bool, in size: CGSize, below: CGFloat = 0) -> PhotoStage {
         let head: CGRect = anchors.face.rect, subject: CGRect = anchors.subject.rect
@@ -192,13 +198,15 @@ struct SpotRing: View {
     let color: Color
     let diameter: CGFloat
     var width: CGFloat = 4.5
+    /// Breite des hellen Rands innen und außen.
+    var rim: CGFloat = 2.5
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(Palette.rim, lineWidth: width + 5)
-            Circle().strokeBorder(color, lineWidth: width).padding(2.5)
+            Circle().strokeBorder(Palette.rim, lineWidth: width + rim * 2)
+            Circle().strokeBorder(color, lineWidth: width).padding(rim)
         }
-        .frame(width: diameter + 5, height: diameter + 5)
+        .frame(width: diameter + rim * 2, height: diameter + rim * 2)
         .accessibilityHidden(true)
     }
 }

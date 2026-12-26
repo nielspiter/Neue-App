@@ -145,6 +145,30 @@ struct TextSection<Content: View>: View {
     }
 }
 
+/// Zeile zum Aufklappen für Gründe und Einzelheiten. Warnungen und Ratschläge stehen immer offen da, nie hier drin.
+struct FoldRow<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            DisclosureGroup(isExpanded: $isOpen) {
+                VStack(alignment: .leading, spacing: 8) { content() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 14)
+            } label: {
+                Text(title).font(AppFont.text(.body, .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 50)
+            }
+            .tint(Palette.muted)
+        }
+    }
+}
+
 /// Sätze untereinander, ohne Aufzählungszeichen.
 struct Sentences: View {
     let items: [String]

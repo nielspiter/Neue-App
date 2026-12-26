@@ -450,7 +450,7 @@
 "body.obese.short" = "trop lourd";
 "home.newSpot" = "Nouvel endroit";
 "home.food" = "Vérifier un aliment";
-"home.from.still" = "%1$@ (%2$@), mais la visite chez le vétérinaire reste conseillée.";
+"home.from.still" = "Même après la photo de contrôle, la visite chez le vétérinaire reste conseillée.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "À suivre : %1$d, terminé : %2$d";
 "history.count.one" = "À suivre : %1$d, terminé : %2$d";

@@ -30,7 +30,7 @@ struct FoodCheckView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: 20) {
                     Text(T("food.title")).font(AppFont.title).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -43,6 +43,7 @@ struct FoodCheckView: View {
                         ate(verdict)
                     }
                     VStack(alignment: .leading, spacing: 4) {
+                        if hasInput { hint.padding(.bottom, 8) }
                         VetDisclaimer()
                         SourceLink(title: T("food.source"), url: FoodSafety.sourceURL)
                     }
@@ -132,8 +133,8 @@ struct FoodCheckView: View {
                     .padding(.vertical, 12)
                     .overlay(alignment: .bottom) { Rectangle().fill(typing ? Palette.action : Palette.muted).frame(height: typing ? 2 : 1) }
                     .accessibilityIdentifier("food.typed")
-                Text(T("food.sub")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Mit einer Antwort rückt der Hinweis ans Ende, damit Urteil, Gift und Knöpfe ohne Rollen zu sehen sind.
+                if !hasInput { hint }
             }
             Toggle(isOn: $ateAlready) {
                 Text(T("food.ate")).font(AppFont.strong).foregroundStyle(Palette.ink)
@@ -143,11 +144,16 @@ struct FoodCheckView: View {
         }
     }
 
+    private var hint: some View {
+        Text(T("food.sub")).font(AppFont.text(.footnote)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     // MARK: Antwort
 
     private var answer: some View {
         let verdict = self.verdict
-        return VStack(alignment: .leading, spacing: 20) {
+        return VStack(alignment: .leading, spacing: 16) {
             Hairline()
             VStack(alignment: .leading, spacing: 8) {
                 if let product = result?.product, !product.isEmpty {
@@ -155,6 +161,10 @@ struct FoodCheckView: View {
                 }
                 DotLine(level: verdict.level.dot, text: verdict.level.title, font: AppFont.text(.title2, .semibold))
                     .accessibilityAddTraits(.isHeader)
+                // Schon gefressen: Der Anruf steht vor der Erklärung, das Gift wird trotzdem gleich genannt.
+                if ateAlready, !verdict.listHits.isEmpty {
+                    Text(verdict.listHits.map(\.title).joined(separator: ", ")).font(AppFont.strong).foregroundStyle(Palette.ink)
+                }
                 if let summary = result?.summary, !summary.isEmpty, verdict.listHits.isEmpty || result?.verdict == "dangerous" {
                     Text(summary).font(AppFont.body).foregroundStyle(Palette.ink)
                 }

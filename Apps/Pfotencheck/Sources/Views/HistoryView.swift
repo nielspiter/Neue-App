@@ -319,8 +319,10 @@ private struct SpotMap: View {
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58 - 10, height: size.height - 8)
+            // Rechts derselbe Rand wie bei den Fotos darunter.
+            let box = CGRect(x: size.width * 0.42, y: 0, width: size.width * 0.58 - 24, height: size.height - 8)
             let stage = PhotoStage.whole(look.anchors, isCutout: look.isCutout, in: box)
+            let scale = stage.ringScale(look.anchors)
             let tops = self.tops(groups.compactMap { pet.photoPoint($0.relevant) }.map { stage.place($0) }, height: size.height)
             ZStack(alignment: .topLeading) {
                 // Zur Pfote läuft die Linie hinter dem Tier entlang, damit sie nicht das andere Vorderbein kreuzt.
@@ -328,13 +330,12 @@ private struct SpotMap: View {
                 PetPhoto(look: look, stage: stage)
                 links(stage, tops: tops) { $0.latest.area != .paw || !look.isCutout }
                 ForEach(quiet) { group in
-                    if let point = pet.photoPoint(group.relevant) { quietRing(group).position(stage.place(point)) }
+                    if let point = pet.photoPoint(group.relevant) { quietRing(group, scale: scale).position(stage.place(point)) }
                 }
                 ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                     if let point = pet.photoPoint(group.relevant) {
                         let ring = stage.place(point)
-                        let radius: CGFloat = group.isOpen ? 16 : 14
-                        SpotRing(color: group.ringColor, diameter: radius * 2, width: 4).position(ring).allowsHitTesting(false)
+                        SpotRing(color: group.ringColor, diameter: radius(group, scale) * 2, width: 4 * scale, rim: 2.5 * scale).position(ring).allowsHitTesting(false)
                         entry(group).offset(x: 24, y: tops[index])
                     }
                 }
@@ -342,20 +343,22 @@ private struct SpotMap: View {
         }
     }
 
+    private func radius(_ group: SpotGroup, _ scale: CGFloat) -> CGFloat { (group.isOpen ? 16 : 14) * scale }
+
     private func links(_ stage: PhotoStage, tops: [CGFloat], _ isShown: @escaping (SpotGroup) -> Bool) -> some View {
-        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+        let scale = stage.ringScale(look.anchors)
+        return ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
             if isShown(group), let point = pet.photoPoint(group.relevant) {
                 let start = CGPoint(x: 24 + photo / 2, y: tops[index] + photo / 2)
-                let radius: CGFloat = group.isOpen ? 16 : 14
-                LinkLine(from: start, to: stage.place(point), startGap: photo / 2 + 3, endGap: radius + 2,
+                LinkLine(from: start, to: stage.place(point), startGap: photo / 2 + 3, endGap: radius(group, scale) + 2,
                          color: group.ringColor, delay: Double(index) * 0.08)
             }
         }
     }
 
-    private func quietRing(_ group: SpotGroup) -> some View {
+    private func quietRing(_ group: SpotGroup, scale: CGFloat) -> some View {
         Button { onOpen(group.relevant) } label: {
-            SpotRing(color: Palette.done, diameter: 20, width: 3)
+            SpotRing(color: Palette.done, diameter: 20 * scale, width: 3 * scale, rim: 2.5 * scale)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }

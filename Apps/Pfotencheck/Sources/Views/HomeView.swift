@@ -184,7 +184,8 @@ struct HomeView: View {
             }
         case .appointment(let id):
             if let check = checks.first(where: { $0.id == id }) {
-                return Moment(title: check.urgency.title, line: check.visitStaysAdvised ? stillAdvised(check) : line(check),
+                // Ob es besser aussieht, sagt das Kontrollfoto nicht sicher: Hier steht nur, dass der Besuch empfohlen bleibt.
+                return Moment(title: check.urgency.title, line: check.visitStaysAdvised ? T("home.from.still") : line(check),
                               check: check, saysUrgency: true, action: .appointment(check))
             }
         case .look(let area):
@@ -210,11 +211,6 @@ struct HomeView: View {
     /// „Gerötete Stelle an der Lefze, vor 3 Tagen.“
     private func line(_ check: HealthCheck) -> String {
         T("home.from", check.headline.trimmingCharacters(in: CharacterSet(charactersIn: " .!")), Dates.ago(check.date))
-    }
-
-    /// Fortschritt und Rat in einem Satz: „… fast abgeheilt (vor 2 Tagen), der Tierarztbesuch bleibt trotzdem empfohlen.“
-    private func stillAdvised(_ check: HealthCheck) -> String {
-        T("home.from.still", check.headline.trimmingCharacters(in: CharacterSet(charactersIn: " .!")), Dates.ago(check.date))
     }
 
     // MARK: Bild

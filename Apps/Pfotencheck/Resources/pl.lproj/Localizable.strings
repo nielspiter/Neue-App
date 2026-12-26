@@ -450,7 +450,7 @@
 "body.obese.short" = "za ciężko";
 "home.newSpot" = "Nowe miejsce";
 "home.food" = "Sprawdź karmę";
-"home.from.still" = "%1$@ (%2$@), ale wizyta u weterynarza jest nadal zalecana.";
+"home.from.still" = "Także po zdjęciu kontrolnym wizyta u weterynarza jest nadal zalecana.";
 "home.from" = "%1$@, %2$@.";
 "history.count" = "Otwarte: %1$d, załatwione: %2$d";
 "history.count.one" = "Otwarte: %1$d, załatwione: %2$d";
