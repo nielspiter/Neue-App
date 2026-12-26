@@ -154,6 +154,7 @@
 "vegan.check" = "Only an estimate from the photo. The ingredient list or asking brings certainty.";
 "result.shares" = "What this plate adds";
 "result.shares.hint" = "Estimate from the recognised ingredients. A photo cannot measure iodine or B12. Supplements are not included here.";
+"result.covered" = "%@: “good” from your supplement, not from the food";
 "result.swaps" = "What else would fit";
 "result.swap.from" = "instead of %@";
 "result.swap.add" = "Add to list";

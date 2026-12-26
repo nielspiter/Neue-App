@@ -47,7 +47,7 @@ struct PaywallExample {
         }
         return build(caption: T("paywall.plate.example"), id: UUID(), photo: PlatePhotos.sample("demo-curry"),
                      amounts: NutrientAmounts(kcal: 720, protein: 24, iron: 6.5, calcium: 160, iodine: 5, b12: 0, omega3: 0.2),
-                     motifs: Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.picture(.supplement)) }),
+                     motifs: Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.supplement(for: $0)) }),
                      targets: targets, nutrient: .calcium, idea: T("paywall.idea"), gain: T("paywall.idea.gain"))
     }
 

@@ -154,6 +154,7 @@
 "vegan.check" = "Nur eine Einschätzung vom Foto. Zutatenliste oder Nachfragen bringt Gewissheit.";
 "result.shares" = "Was dieser Teller beiträgt";
 "result.shares.hint" = "Schätzung aus den erkannten Zutaten. Jod und B12 kann ein Foto nicht messen. Ergänzungen sind hier nicht eingerechnet.";
+"result.covered" = "%@: „gut“ durch deine Ergänzung, nicht durch das Essen";
 "result.swaps" = "Was noch dazu passt";
 "result.swap.from" = "statt %@";
 "result.swap.add" = "Auf die Liste";

@@ -14,9 +14,12 @@ struct ShoppingView: View {
 
     @State private var newItem = ""
     @FocusState private var typing: Bool
+    @State private var pageEnd: CGFloat = 0
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
+    /// Bei größter Schrift rollen die hohen Zeilen wie gewohnt durch.
+    private var lineLimit: CGFloat? { isLarge || pageEnd == 0 ? nil : pageEnd }
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
 
@@ -50,6 +53,7 @@ struct ShoppingView: View {
             .listRowSeparatorTint(Gruen.line)
         }
         .listStyle(.plain)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
         .environment(\.defaultMinListRowHeight, 1)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -70,11 +74,11 @@ struct ShoppingView: View {
     }
 
     private func plateView(_ plate: WeekPlate, isLead: Bool) -> PlateView {
-        let radius: CGFloat = isLarge ? 94 : isLead ? 104 : 72
+        let radius: CGFloat = isLarge ? 84 : isLead ? 80 : 64
         // Noch nie etwas eingetragen: ein blasser Beispielteller statt grauer Felder.
         if plates.isEmpty && plate.isBlank { return SamplePlate.pale(radius: radius) }
         let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
+        return plate.view(radius: radius, plus: wanted, plusRadius: isLead ? 12 : 10, plusAt: isLead ? 0.8 : 0.78)
     }
 
     @ViewBuilder
@@ -103,7 +107,7 @@ struct ShoppingView: View {
                 CheckDot(on: item.done).padding(.top, isLarge ? 14 : 0)
                 RowText(title: item.title, detail: detail(item), struck: item.done)
                 Spacer(minLength: 8)
-                if !isLarge { FoodThumb(id: item.foodID) }
+                if !isLarge, item.source != "own" { FoodThumb(id: item.foodID) }
             }
             .padding(.vertical, 8)
             .frame(minHeight: 62)
@@ -147,14 +151,18 @@ struct ShoppingView: View {
             PartTitle(T("shop.for", group.nutrient.inSentence))
                 .padding(.top, 26)
                 .padding(.bottom, 2)
+                .modifier(WholeLine(limit: lineLimit))
                 .listRowSeparator(.hidden)
             ForEach(group.foods) { food in
-                ideaRow(food).listRowSeparator(food.id == group.foods.last?.id ? .hidden : .visible, edges: .bottom)
+                ideaRow(food)
+                    .modifier(WholeLine(limit: lineLimit, slack: 6))
+                    .listRowSeparator(food.id == group.foods.last?.id ? .hidden : .visible, edges: .bottom)
             }
         }
         if ideas.count > 1 {
             Button(T("shop.addAll")) { ideas.forEach(add) }
                 .buttonStyle(PillButtonStyle())
+                .modifier(WholeLine(limit: lineLimit))
                 .padding(.top, 12)
                 .listRowSeparator(.hidden)
         }

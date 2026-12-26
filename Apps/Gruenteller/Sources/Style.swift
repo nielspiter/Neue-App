@@ -269,6 +269,22 @@ struct SmallPrint: View {
     }
 }
 
+/// Zeile, die unten nicht ganz auf die Seite passt: Sie bleibt unsichtbar, bis sie ganz da ist, statt halb angeschnitten zu stehen.
+/// `limit` = Unterkante der Seite auf dem Bildschirm, `slack` = Luft unter dem Text der Zeile. Ändert nur die Deckkraft, nie die Lage.
+struct WholeLine: ViewModifier {
+    let limit: CGFloat?
+    var slack: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let end = (limit ?? .infinity) + slack
+        content.visualEffect { view, area in
+            let bottom = area.frame(in: .global).maxY
+            // Nie ganz null: VoiceOver erreicht die Zeile weiterhin.
+            return view.opacity(bottom > end + 1 ? 0.02 : 1)
+        }
+    }
+}
+
 /// Feste Knöpfe am unteren Rand auf ruhiger Fläche; was darunter durchläuft, blendet weich aus.
 struct BottomBar<Content: View>: View {
     private static func stops(_ ground: Color) -> [Gradient.Stop] {

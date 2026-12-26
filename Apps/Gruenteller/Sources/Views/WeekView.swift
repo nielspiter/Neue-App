@@ -19,33 +19,44 @@ struct WeekView: View {
 
     @State private var selected: Nutrient?
     @State private var showQuick = false
+    @State private var pageEnd: CGFloat = 0
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
+    /// Unterkante für ganze Zeilen: über dem Auslauf des Knopfs. Bei größter Schrift rollen die hohen Zeilen durch.
+    private var line: WholeLine {
+        let end: CGFloat? = isLarge || pageEnd == 0 ? nil : pageEnd - Self.fade
+        return WholeLine(limit: end)
+    }
+    /// Kurzer Auslauf: Der grüne Haken der letzten Zeile darüber bleibt in voller Farbe.
+    private static let fade: CGFloat = 16
     private var todayPlates: [Plate] { plates.on(AppClock.now) }
 
     var body: some View {
         let plate = WeekPlate(plates: plates, logs: logs, targets: targets)
         NavigationStack {
-            ScrollViewReader { scroller in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if isLarge { largeTop(plate) } else { top(plate) }
-                        more(plate.week)
+            VStack(spacing: 0) {
+                ScrollViewReader { scroller in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if isLarge { largeTop(plate) } else { top(plate) }
+                            more(plate.week)
+                        }
+                        .padding(.horizontal, Gruen.margin)
+                        .padding(.top, 4)
+                        .padding(.bottom, Gruen.tail)
                     }
-                    .padding(.horizontal, Gruen.margin)
-                    .padding(.top, 4)
-                    .padding(.bottom, Gruen.tail)
+                    .task {
+                        // Nur für Bildschirmfotos: weiter unten beginnen.
+                        guard UserDefaults.standard.string(forKey: "scrollTo") == "nutrients" else { return }
+                        try? await Task.sleep(for: .milliseconds(400))
+                        scroller.scrollTo("nutrients", anchor: .top)
+                    }
                 }
-                .task {
-                    // Nur für Bildschirmfotos: weiter unten beginnen.
-                    guard UserDefaults.standard.string(forKey: "scrollTo") == "nutrients" else { return }
-                    try? await Task.sleep(for: .milliseconds(400))
-                    scroller.scrollTo("nutrients", anchor: .top)
-                }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
+                actions
             }
             .background(Gruen.page.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { actions }
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selected) { nutrient in
@@ -219,6 +230,7 @@ struct WeekView: View {
             if week.todayPending { SmallPrint(T("week.pending")) }
             if week.uncertainCount > 0 { SmallPrint(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
+        .modifier(line)
         .padding(.top, 24)
     }
 
@@ -227,11 +239,16 @@ struct WeekView: View {
     private func more(_ week: WeekStatus) -> some View {
         let plants = PlantVariety.count(names: plates.filter { week.weekStart <= $0.date }.map(\.plantNames))
         return VStack(alignment: .leading, spacing: 0) {
-            PartTitle(T("week.today")).padding(.top, 24)
-            if todayPlates.isEmpty { SmallPrint(T("week.today.empty")).padding(.top, 6) }
+            VStack(alignment: .leading, spacing: 6) {
+                PartTitle(T("week.today"))
+                if todayPlates.isEmpty { SmallPrint(T("week.today.empty")) }
+            }
+            .modifier(line)
+            .padding(.top, 24)
             ForEach(todayPlates) { plate in
                 NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
                     .buttonStyle(.plain)
+                    .modifier(line)
                     .contextMenu {
                         Button(role: .destructive) {
                             context.delete(plate)
@@ -243,21 +260,20 @@ struct WeekView: View {
                 if plate.id != todayPlates.last?.id { Rule() }
             }
             VStack(alignment: .leading, spacing: 6) {
-                if plants > 0 { SmallPrint(T("week.plants", plants, PlantVariety.weeklyGoal)) }
+                if plants > 0 { SmallPrint(T("week.plants", plants, PlantVariety.weeklyGoal)).modifier(line) }
                 if !core.purchases.hasAccess {
                     let left = core.gate.freeScansLeft
-                    SmallPrint(left == 1 ? T("week.free.one") : T("week.free", left))
+                    SmallPrint(left == 1 ? T("week.free.one") : T("week.free", left)).modifier(line)
                 }
-                SmallPrint(T("week.privacy"))
-                SmallPrint(T("disclaimer"))
+                SmallPrint(T("week.privacy")).modifier(line)
+                SmallPrint(T("disclaimer")).modifier(line)
             }
             .padding(.top, 20)
         }
     }
 
     private var actions: some View {
-        // Kurzer Auslauf: Der grüne Haken der letzten Zeile darüber bleibt in voller Farbe.
-        BottomBar(fade: 16) {
+        BottomBar(fade: Self.fade) {
             HStack(spacing: 10) {
                 Button(action: onScan) {
                     Label(T("week.photo"), systemImage: "camera")
@@ -360,32 +376,20 @@ struct NutrientDetailSheet: View {
                 }
                 HStack(spacing: 14) {
                     plate.view(radius: 27, gap: 1.5, outlined: [nutrient]).accessibilityHidden(true)
-                    RowText(title: T("detail.state", light.label), detail: average)
+                    RowText(title: T("detail.state", light.label), detail: nutrient.photoEstimable ? average : "")
                 }
                 .padding(.top, 10)
                 // Nur wo schon etwas liegt. Bei einem leeren Feld stehen sofort die Quellen mit dem Listenknopf.
                 if let story, light.fill > 0 {
-                    Text(T("field.fills")).font(.footnote).foregroundStyle(Gruen.mute).padding(.top, 18)
+                    Text(T("field.fills")).font(.subheadline.weight(.semibold)).foregroundStyle(Gruen.ink).padding(.top, 18)
                     FieldStoryRow(nutrient: nutrient, story: story).padding(.top, 6)
                 }
-                Text(nutrient.why).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                Text(explanation).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                 PartTitle(T("detail.sources")).padding(.top, 26)
                 ForEach(GapFoods.foods(for: nutrient)) { food in
                     let onList = shopping.contains { !$0.done && $0.foodID == food.id }
                     VStack(spacing: 0) {
-                        FlexRow(minHeight: 62) {
-                            RowText(title: food.title, detail: food.detail)
-                        } trailing: {
-                            HStack(spacing: 10) {
-                                FoodThumb(id: food.id)
-                                // Immer einzeilig: Der Text daneben bricht um, nicht der Knopf.
-                                Button(T(onList ? "result.swap.added" : "week.addToList")) { add(food) }
-                                    .lineLimit(1)
-                                    .fixedSize()
-                                    .buttonStyle(PillButtonStyle())
-                                    .disabled(onList)
-                            }
-                        }
+                        sourceRow(food, onList: onList)
                         Rule()
                     }
                     .modifier(WholeRow(limit: rowLimit))
@@ -405,8 +409,36 @@ struct NutrientDetailSheet: View {
     /// Bei größter Schrift ist eine Zeile fast so hoch wie das Blatt, dort rollt sie wie gewohnt durch.
     private var rowLimit: CGFloat? { typeSize.isAccessibilitySize || pageHeight == 0 ? nil : pageHeight }
 
+    /// Wie in der Einkaufsliste: Ein Tipp auf die Zeile setzt sie auf die Liste, der Haken zeigt, dass sie dort steht.
+    private func sourceRow(_ food: GapFoods.Food, onList: Bool) -> some View {
+        Button { if !onList { add(food) } } label: {
+            FlexRow(minHeight: 58) {
+                RowText(title: food.title, detail: food.shortDetail)
+            } trailing: {
+                HStack(spacing: 12) {
+                    FoodThumb(id: food.id)
+                    Image(systemName: onList ? "checkmark" : "plus")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(onList ? Gruen.mute : Gruen.ink)
+                        .frame(width: 28)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(food.title + ", " + food.detail)
+        .accessibilityValue(onList ? T("result.swap.added") : "")
+        .accessibilityHint(onList ? "" : T("week.addToList"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { if !onList { add(food) } }
+    }
+
+    /// Wo ein Foto keine Zahl hergibt, steht der Hinweis dazu im selben Absatz wie die Erklärung.
+    private var explanation: String {
+        nutrient.photoEstimable ? nutrient.why : nutrient.why + " " + T("detail.avg.words")
+    }
+
     private var average: String {
-        guard nutrient.photoEstimable else { return T("detail.avg.words") }
         return T("detail.avg", nutrient.span(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
     }
 

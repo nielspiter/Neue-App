@@ -55,7 +55,7 @@ enum PlateAnswers {
             out[.calcium] = .extra(.fortifiedDrink)
             out[.b12] = .extra(.fortifiedDrink)
         }
-        for supplement in targets.supplements { out[supplement.covers] = .picture(.supplement) }
+        for supplement in targets.supplements { out[supplement.covers] = FieldMotif.supplement(for: supplement.covers) }
         return out
     }
 
@@ -105,6 +105,8 @@ struct PlateQuestions: View {
 
     /// Schlüssel des Kerns: bei welcher Frage man zuletzt war.
     private static let indexKey = "core.onboarding.index"
+    /// Klein: Auf diesen Seiten ist die Frage die Hauptsache.
+    private static let plateRadius: CGFloat = 76
 
     @State private var answers: OnboardingAnswers
     @State private var index: Int
@@ -253,7 +255,7 @@ struct PlateQuestions: View {
         let fields = PlateAnswers.fields(answers, targets: targets)
         let known = PlateAnswers.known(answers)
         let numbers = known.filter { (fields[$0]?.level ?? 0) == 0 }
-        let view = PlateView(radius: isLarge ? 74 : 88, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
+        let view = PlateView(radius: isLarge ? 64 : Self.plateRadius, fields: fields, motifs: PlateAnswers.motifs(answers, targets: targets), gap: 4,
                              outlined: PlateAnswers.focus(question.id),
                              words: words(fields, known: known, targets: targets))
         Group {
@@ -262,7 +264,7 @@ struct PlateQuestions: View {
             } else {
                 NamedPlate(plate: view, nameFont: .subheadline.weight(.semibold))
                     .overlay(alignment: .top) {
-                        TargetNumbers(targets: targets, visible: numbers, radius: 88).padding(.top, 26)
+                        TargetNumbers(targets: targets, visible: numbers, radius: Self.plateRadius).padding(.top, 26)
                     }
             }
         }

@@ -125,7 +125,14 @@ struct PlateResultView: View {
                 if analysis.veganStatus != "vegan" { veganWarning.padding(.top, 14) }
                 PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
                 plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
-                extrasSection.padding(.top, 22)
+                if let note = supplementNote(insights) {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(Gruen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                }
+                extrasSection.padding(.top, 16)
                 if isDemo { DemoPill().padding(.top, 14) }
                 details.padding(.top, 30)
             }
@@ -136,12 +143,20 @@ struct PlateResultView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
+    /// Ein Feld, das nur wegen einer abgehakten Ergänzung voll ist, sagt das dazu. Das Essen selbst liefert dort weniger.
+    private func supplementNote(_ insights: [NutrientInsight]) -> String? {
+        let ticked = insights.filter { covered.contains($0.nutrient) && $0.level != .much }
+        guard !ticked.isEmpty else { return nil }
+        let names = ticked.map(\.nutrient.title).formatted(.list(type: .and))
+        return T("result.covered", names)
+    }
+
     /// Was der Nutzer angegeben hat, als Bild: die abgehakte Ergänzung oder das Angetippte.
     private var motifs: [Nutrient: FieldMotif] {
         var out: [Nutrient: FieldMotif] = [:]
         for nutrient in Nutrient.allCases {
             if covered.contains(nutrient) {
-                out[nutrient] = .picture(.supplement)
+                out[nutrient] = FieldMotif.supplement(for: nutrient)
             } else {
                 out[nutrient] = FieldMotif.top(nutrient, in: extras)
             }
@@ -151,7 +166,7 @@ struct PlateResultView: View {
 
     @ViewBuilder
     private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
-        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, pictures: sources, motifs: motifs, whole: round,
+        let view = PlateView(radius: isLarge ? 110 : 124, fields: fields, pictures: sources, motifs: motifs, whole: round,
                              plus: gap.map { [$0] } ?? [], cut: cut, words: words)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 24)

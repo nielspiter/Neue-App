@@ -20,6 +20,8 @@ Einzelne Zutaten in `Resources/Zutaten` (Felder und Vorschauen ohne eigenes Foto
 | Datei | Zeigt |
 | --- | --- |
 | zutat-b12.png | Tropffläschchen und Tablette ohne Aufschrift (abgehakte Ergänzung) |
+| zutat-tablette.png | die Tablette aus demselben Bild, einzeln (Jod-Tablette) |
+| zutat-kichererbsen.png | drei Kichererbsen, freigestellt aus dem Bild der Hülsenfrüchte |
 | zutat-jodsalz.png | Schale mit Salz und Holzlöffel |
 | zutat-hafer.jpg | Haferflocken |
 | zutat-reis.jpg | Vollkornreis |

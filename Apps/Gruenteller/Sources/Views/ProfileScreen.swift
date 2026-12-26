@@ -20,6 +20,7 @@ struct ProfileScreen: View {
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
     @State private var path: [Page] = []
+    @State private var pageEnd: CGFloat = 0
 
     private var shopWeekday: Int { shopDay > 0 ? shopDay : (OnboardingStore.load().int("shopDay") ?? 0) }
     private var targets: NutrientTargets { targetsStore.current }
@@ -34,15 +35,17 @@ struct ProfileScreen: View {
                     if typeSize.isAccessibilitySize {
                         targetList.padding(.top, 16)
                     } else {
-                        TargetPlate(targets: targets).padding(.top, 10)
+                        TargetPlate(targets: targets, radius: 112).padding(.top, 10)
                     }
-                    rows.padding(.top, 22)
-                    SmallPrint(T("disclaimer")).padding(.top, 20)
+                    // Gleich unter den Zahlen: So steht der Hinweis beim Öffnen ganz da und nicht halb hinter der Leiste.
+                    SmallPrint(T("disclaimer")).padding(.top, 12)
+                    rows.padding(.top, 14)
                 }
                 .padding(.horizontal, Gruen.margin)
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { pageEnd = $0 }
             .background(Gruen.page.ignoresSafeArea())
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
@@ -77,6 +80,12 @@ struct ProfileScreen: View {
 
     // MARK: Zeilen
 
+    /// Unter dem Text einer Zeile sind rund 14 Punkt Luft; erst wenn der Text selbst abgeschnitten wäre, bleibt sie weg.
+    private var line: WholeLine {
+        let end: CGFloat? = typeSize.isAccessibilitySize || pageEnd == 0 ? nil : pageEnd
+        return WholeLine(limit: end, slack: 12)
+    }
+
     private var rows: some View {
         VStack(spacing: 0) {
             Toggle(isOn: supplementBinding(.b12)) {
@@ -87,10 +96,11 @@ struct ProfileScreen: View {
             .padding(.trailing, 2)
             .padding(.vertical, 6)
             .frame(minHeight: 52)
+            .modifier(line)
             Rule()
             link(.reminders, T("profile.reminders"), reminderText)
             Rule()
-            shopDayRow
+            shopDayRow.modifier(line)
             Rule()
             link(.person, T("me.person"), personText)
             Rule()
@@ -111,6 +121,7 @@ struct ProfileScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .modifier(line)
     }
 
     private var shopDayRow: some View {
@@ -200,7 +211,7 @@ struct ProfileScreen: View {
             if !typeSize.isAccessibilitySize {
                 Section {
                     VStack(spacing: 12) {
-                        TargetPlate(targets: targets, radius: 104, covered: Set(targets.supplements.map(\.covers)))
+                        TargetPlate(targets: targets, radius: 84, covered: Set(targets.supplements.map(\.covers)))
                         Text(T("me.person.legend"))
                             .font(.footnote)
                             .foregroundStyle(Gruen.mute)

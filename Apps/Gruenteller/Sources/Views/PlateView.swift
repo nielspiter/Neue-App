@@ -299,29 +299,65 @@ struct NamedPlate: View {
             // Unten bündig: Ohne kleines Wort säße der Name sonst zu weit über dem Teller.
             label(.protein, .center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(height: rowHeight - 5, alignment: .bottom)
-            label(.iron, .leading).padding(.top, rowHeight + radius * 0.22 - 15)
-            label(.b12, .trailing).padding(.top, rowHeight + radius * 0.22 - 15)
+                .frame(height: words.isEmpty ? rowHeight - 5 : rowHeight - 2, alignment: .bottom)
+            label(.iron, .leading).padding(.top, upper)
+            label(.b12, .trailing).padding(.top, upper)
             label(.omega3, .leading).padding(.top, rowHeight + radius * 1.84 - 15)
             label(.iodine, .trailing).padding(.top, rowHeight + radius * 1.84 - 15)
-            label(.calcium, .center).padding(.top, rowHeight + radius * 2 + 10)
+            label(.calcium, .center).padding(.top, rowHeight + radius * 2 + (words.isEmpty ? 10 : 6))
         }
+        // Auf breiten Geräten rücken die Wörter an die Felder heran, statt am Seitenrand zu stehen.
+        .frame(maxWidth: radius * 2 + 116)
         .frame(maxWidth: .infinity)
         // Die Wörter liegen am Bild und wachsen nur so weit, wie Platz ist; ab großer Schrift gibt es die Liste.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
+    /// Mit Stufe etwas höher: So bleibt das Wort neben der Rundung frei.
+    private var upper: CGFloat {
+        let base = rowHeight + plate.radius * 0.22
+        return base - (words.isEmpty ? 15 : 21)
+    }
+
+    /// Am blassen Beispielteller liegt noch nichts vom Nutzer.
+    private func level(_ nutrient: Nutrient) -> Int {
+        plate.isExample ? 0 : plate.fields[nutrient]?.level ?? 0
+    }
+
     private func label(_ nutrient: Nutrient, _ side: HorizontalAlignment) -> some View {
         let edge: Alignment = side == .leading ? .leading : side == .trailing ? .trailing : .center
         return VStack(alignment: side, spacing: 0) {
-            Text(nutrient.title).font(nameFont).foregroundStyle(Gruen.ink)
-            if let word = words[nutrient] { Text(word).font(.footnote).foregroundStyle(Gruen.mute) }
+            HStack(spacing: 5) {
+                Text(nutrient.title).font(nameFont).foregroundStyle(Gruen.ink)
+                if words[nutrient] != nil { LevelMark(level: level(nutrient)) }
+            }
+            if let word = words[nutrient] { Text(word).font(.subheadline).foregroundStyle(Gruen.ink) }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: edge)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Kleiner Maßstab am Namen: zwei Stufen, ausgefüllt so weit wie das Feld. Keine = noch Platz, eine = etwas, zwei = gut.
+struct LevelMark: View {
+    let level: Int
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            bar(1, height: 6)
+            bar(2, height: 11)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(_ step: Int, height: CGFloat) -> some View {
+        Capsule()
+            .fill(level >= step ? Gruen.ink : Gruen.hole)
+            .overlay { Capsule().strokeBorder(level >= step ? Gruen.ink : Gruen.quiet, lineWidth: 1) }
+            .frame(width: 4, height: height)
     }
 }
 
@@ -385,7 +421,7 @@ struct TargetPlate: View {
     var covered: Set<Nutrient> = []
 
     private var motifs: [Nutrient: FieldMotif] {
-        Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.picture(.supplement)) })
+        Dictionary(uniqueKeysWithValues: covered.map { ($0, FieldMotif.supplement(for: $0)) })
     }
 
     private var fields: [Nutrient: PlateField] {

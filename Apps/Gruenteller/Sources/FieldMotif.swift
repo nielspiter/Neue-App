@@ -2,8 +2,10 @@ import SwiftUI
 
 /// Bild für ein Feld ohne eigenes Foto. Jedes zeigt genau eine Zutat, nie etwas, das nicht auf dem Teller lag.
 enum IngredientPicture: String, CaseIterable, Sendable {
-    /// Fläschchen und Tablette: jede abgehakte Ergänzung (B12, Jod-Tablette, Algenöl).
+    /// Fläschchen und Tablette: abgehakte Ergänzung für B12 oder Algenöl.
     case supplement = "zutat-b12"
+    /// Nur die Tablette: Jod gibt es hier nie als Tropfen.
+    case tablet = "zutat-tablette"
     case salt = "zutat-jodsalz"
     case oats = "zutat-hafer"
     case rice = "zutat-reis"
@@ -17,7 +19,7 @@ enum IngredientPicture: String, CaseIterable, Sendable {
     case kale = "zutat-gruenkohl"
 
     /// Ein einzelnes Ding steht freigestellt im Feld; Loses füllt es ganz, bis an den Rand.
-    var isSingle: Bool { self == .supplement || self == .salt }
+    var isSingle: Bool { self == .supplement || self == .tablet || self == .salt }
     var fileType: String { isSingle ? "png" : "jpg" }
 
     /// Nur Lebensmittel, die auf dem Bild zu sehen sind. Alles andere (Drink, Tofu, Öl) bekommt seinen Namen.
@@ -49,13 +51,14 @@ struct FoodPhoto: Equatable, Sendable {
     static func of(_ food: String) -> FoodPhoto? {
         switch food {
         case "iodsalt": return FoodPhoto(file: "zutat-jodsalz", type: "png")
-        case "b12tablet", "iodtablet", "algaeoil": return supplement
+        case "b12tablet", "algaeoil": return supplement
+        case "iodtablet": return FoodPhoto(file: "zutat-tablette", type: "png")
         case "oats": return FoodPhoto(file: "zutat-hafer", part: CGRect(x: 0, y: 0, width: 0.5, height: 0.5))
         case "walnuts": return FoodPhoto(file: "zutat-walnuss", part: CGRect(x: 0, y: 0, width: 0.5, height: 0.5))
         case "linseeds": return FoodPhoto(file: "zutat-leinsamen", part: CGRect(x: 0, y: 0, width: 0.5, height: 0.5))
         case "kale": return FoodPhoto(file: "zutat-gruenkohl", part: CGRect(x: 0, y: 0, width: 1, height: 1))
         case "iodbread": return FoodPhoto(file: "zutat-brot", part: CGRect(x: 0, y: 0, width: 1, height: 1))
-        case "chickpeas": return FoodPhoto(file: "zutat-huelsen", part: CGRect(x: 0.296, y: 0.025, width: 0.262, height: 0.262))
+        case "chickpeas": return FoodPhoto(file: "zutat-kichererbsen", type: "png")
         case "lentils", "lentils_iron":
             return FoodPhoto(file: "zutat-huelsen", part: CGRect(x: 0.594, y: 0.802, width: 0.198, height: 0.198))
         case "tofu", "calciumtofu": return FoodPhoto(file: "demo-tofu", part: CGRect(x: 0.464, y: 0.381, width: 0.202, height: 0.202))
@@ -73,6 +76,11 @@ enum FieldMotif: Equatable, Sendable {
     static func food(_ food: QuickFood) -> FieldMotif {
         if let picture = IngredientPicture.of(food.id) { return .picture(picture) }
         return .name(shortName(food))
+    }
+
+    /// Bild der Ergänzung, die diesen Nährstoff deckt.
+    static func supplement(for nutrient: Nutrient) -> FieldMotif {
+        .picture(nutrient == .iodine ? .tablet : .supplement)
     }
 
     /// Kurz genug für ein Feld.
@@ -119,7 +127,7 @@ enum FieldMotif: Equatable, Sendable {
     /// mindestens halb so gut liefert. Was es als Bild gibt, geht dabei vor.
     static func plate(_ picks: [(QuickFood, Double)], covered: Set<Nutrient> = []) -> [Nutrient: FieldMotif] {
         var out: [Nutrient: FieldMotif] = [:]
-        for nutrient in covered { out[nutrient] = .picture(.supplement) }
+        for nutrient in covered { out[nutrient] = supplement(for: nutrient) }
         let order: [Nutrient] = [.iron, .calcium, .omega3, .iodine, .b12, .protein]
         for nutrient in order where !covered.contains(nutrient) {
             guard let first = top(nutrient, in: picks) else { continue }
@@ -206,7 +214,7 @@ extension Plate {
     func motifs(covered: Set<Nutrient> = []) -> [Nutrient: FieldMotif] {
         var out: [Nutrient: FieldMotif] = [:]
         for nutrient in Nutrient.allCases {
-            out[nutrient] = covered.contains(nutrient) ? .picture(.supplement) : motif(nutrient)
+            out[nutrient] = covered.contains(nutrient) ? FieldMotif.supplement(for: nutrient) : motif(nutrient)
         }
         guard source == "table" else { return out }
         // Jod und B12 kennt nur `motif` (Jodsalz steht nicht im Namen); die übrigen Felder wiederholen sich nicht.

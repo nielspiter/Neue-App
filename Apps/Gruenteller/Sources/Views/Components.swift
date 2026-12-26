@@ -96,7 +96,7 @@ struct WeekPlate {
         var motifs: [Nutrient: FieldMotif] = [:]
         for (nutrient, field) in fields where field.level > 0 && field.source == .own {
             if covered.contains(nutrient) {
-                motifs[nutrient] = .picture(.supplement)
+                motifs[nutrient] = FieldMotif.supplement(for: nutrient)
                 continue
             }
             guard let share = PlateFill.share(of: nutrient, field: field, week: week, meals: meals),
@@ -168,10 +168,7 @@ struct FieldStoryRow: View {
             switch story {
             case .meal(let plate, let times):
                 PlateThumb(plate: plate, size: 52)
-                VStack(alignment: .leading, spacing: 1) {
-                    RowText(title: plate.name, detail: T(times == 1 ? "field.once" : "field.times", share(plate), times))
-                    SmallPrint(origin(plate))
-                }
+                RowText(title: plate.name, detail: detail(plate, times: times))
             case .supplement(let supplement, let times):
                 CheckDot(on: true).frame(width: 52)
                 RowText(title: supplement.title, detail: T(times == 1 ? "field.ticked.once" : "field.ticked", times))
@@ -181,6 +178,12 @@ struct FieldStoryRow: View {
         .padding(14)
         .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+
+    /// Beitrag und Herkunft in einem Absatz.
+    private func detail(_ plate: Plate, times: Int) -> String {
+        let amount = T(times == 1 ? "field.once" : "field.times", share(plate), times)
+        return amount + ". " + origin(plate) + "."
     }
 
     /// Woher die Angabe kommt: erkannt, angenommen oder selbst eingetragen. Auf dem Teller selbst steht das nicht.
@@ -246,7 +249,8 @@ struct PlateThumb: View {
     }
 }
 
-/// Rundes Foto eines Lebensmittels in Einkauf und Nährstoffblatt. Ohne passendes Foto steht nur der Text da.
+/// Rundes Foto eines Lebensmittels in Einkauf und Nährstoffblatt. Ohne passendes Foto steht überall dasselbe
+/// Besteck-Zeichen wie auf dem Teller, nie ein anderes Essen.
 struct FoodThumb: View {
     let id: String
     var size: CGFloat = 40
@@ -261,6 +265,13 @@ struct FoodThumb: View {
                 .frame(width: size, height: size)
                 .background(Gruen.soft)
                 .clipShape(Circle())
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: "fork.knife")
+                .font(.system(size: size * 0.36, weight: .medium))
+                .foregroundStyle(Gruen.mute)
+                .frame(width: size, height: size)
+                .background(Gruen.soft, in: Circle())
                 .accessibilityHidden(true)
         }
     }

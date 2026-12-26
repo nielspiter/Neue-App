@@ -339,6 +339,8 @@ enum GapFoods {
         var nutrient: Nutrient
         var title: String { T("food.\(id)") }
         var detail: String { T("food.\(id).d") }
+        /// Im Blatt des Nährstoffs steht sein Name schon oben: „ca. 2 mg je 50 g“ statt „ca. 2 mg Eisen je 50 g“.
+        var shortDetail: String { detail.replacingOccurrences(of: "g " + nutrient.inSentence + " ", with: "g ") }
     }
 
     static let table: [Nutrient: [String]] = [
