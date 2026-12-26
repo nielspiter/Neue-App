@@ -6921,5 +6921,335 @@
    "quality",
    "size"
   ]
+ },
+ "restlos-curry": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1453
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-eier": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 73,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 73
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1445
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-nudeln": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1449
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-omelett": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 74,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 74
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1446
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-reisgemuese": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-reis": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 79,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 79
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1451
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos-salat": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 75,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 75
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1447
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-bruehe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 86,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 86
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1842
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-fruchtgummi": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 79,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 79
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1835
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-joghurt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1839
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-kekse": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1839
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-muesli": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 81,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 81
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1837
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-pizza": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 82,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 82
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1838
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-riegel": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1833
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "listinta-rueckseite": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 76,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 76
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1448
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
