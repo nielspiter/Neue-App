@@ -150,6 +150,11 @@ extension BudgetStore {
         pot(for: category).map { level($0).warned(adding: currentMonth.contains(date ?? today) ? amount : 0) }
     }
 
+    /// Stand des Topfs, sobald `amount` gebucht ist; `nil` ohne Topf.
+    func padLevel(_ category: Category, booking amount: Decimal, on date: Date) -> PotLevel? {
+        pot(for: category).map { level($0).booked(currentMonth.contains(date) ? amount : 0) }
+    }
+
     /// Reihenfolge auf „Töpfe“: überzogene zuerst, sonst wie angelegt.
     var potsOverFirst: [Pot] {
         let over = data.pots.filter { remaining($0) < 0 }
@@ -169,14 +174,6 @@ extension BudgetStore {
     func entries(at index: Int, of ramp: MonthRamp, in month: BudgetMonth) -> [Entry] {
         let book = FixedBook(entries: entries, fixed: fixed)
         return entries(in: month).filter { !book.isFixed($0) && ramp.slot(of: $0.date) == index }
-    }
-
-    /// Gehört an diesen Tag eine Fixkosten-Abbuchung, bezahlt oder nicht?
-    func hasFixed(on day: Date, in month: BudgetMonth) -> Bool {
-        let calendar = Calendar.current
-        let book = FixedBook(entries: entries, fixed: fixed)
-        return fixedDues(month).contains { calendar.isDate($0.due, inSameDayAs: day) }
-            || entries(in: month).contains { book.isFixed($0) && !$0.isIncome && calendar.isDate($0.date, inSameDayAs: day) }
     }
 
     /// Bezeichnung einer Buchung (Geschäft, sonst Notiz, sonst Kategorie).

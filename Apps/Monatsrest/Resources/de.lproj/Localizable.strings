@@ -209,7 +209,7 @@
 "compare.less.running" = "%@ weniger als im Vormonat bis zum gleichen Tag";
 "compare.more" = "%@ mehr als im Vormonat";
 "compare.more.running" = "%@ mehr als im Vormonat bis zum gleichen Tag";
-"fix.empty" = "Miete, Strom, Handy: Was jeden Monat sicher abgeht, zieht Quedo gleich vom Monatsrest ab.";
+"fix.empty" = "Miete, Strom, Handy: Was jeden Monat sicher abgeht, zieht Quedo gleich ab.";
 "fix.perYear" = "%@ im Jahr";
 "fix.late" = "%@, noch nicht abgehakt";
 "fix.later" = "Später im Jahr";
@@ -382,7 +382,11 @@
 "fix.thisMonth" = "Diesen Monat";
 "month.back" = "Zurück zu heute";
 "month.dayNone" = "Keine Buchung";
-"month.dayFixed" = "Nur Fixkosten, schon abgezogen";
+"month.dayFixed" = "Fixkosten, schon abgezogen";
+"month.dayIncome" = "Feste Einnahme, schon eingerechnet";
+"month.dayOther" = "Feste Zahlung, zählt in einem anderen Monat";
+"month.daySame" = "An diesem Tag unverändert";
+"month.dayBoth" = "%@ ausgegeben, %@ dazugekommen";
 "month.dayNoDue" = "Keine offenen Fixkosten";
 "month.atPerDay" = "bei %@ pro Tag";
 "month.planOn" = "Geplanter Rest am %@";

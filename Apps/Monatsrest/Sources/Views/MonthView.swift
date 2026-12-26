@@ -31,14 +31,15 @@ struct MonthView: View {
         let ramp = store.ramp(month)
         let comings: [Int: [FixedDue]] = summary.income > 0 ? upcoming(ramp, month) : [:]
         let index: Int? = summary.income > 0 ? picked.flatMap { ramp.value($0) == nil ? nil : $0 } : nil
+        let story = index.flatMap { DayStory.make($0, of: ramp, in: month, entries: store.entries, fixed: store.fixed) }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(month).padding(.horizontal, MRGrid.margin)
                 Group {
-                    if summary.income > 0 { rest(summary, ramp, month, index, comings) } else { spentOnly(summary, month) }
+                    if summary.income > 0 { rest(summary, ramp, month, index, story, comings) } else { spentOnly(summary, month) }
                 }
                 .padding(.top, 12)
-                below(month, ramp, index, comings).padding(.horizontal, MRGrid.margin)
+                below(month, ramp, index, story, comings).padding(.horizontal, MRGrid.margin)
             }
             .padding(.top, MRGrid.top)
             .padding(.bottom, 16)
@@ -52,7 +53,7 @@ struct MonthView: View {
             // Bildschirmfotos: Die Beispieldaten kommen erst nach dem gewählten Tag dazu.
             if UserDefaults.standard.object(forKey: "shotPick") != nil { return }
             #endif
-            if !store.entries.suffix(new - old).allSatisfy({ ramp.slot(of: $0.date) == index }) { picked = nil }
+            if !DayStory.stays(index, after: Array(store.entries.suffix(new - old)), on: ramp, in: month) { picked = nil }
         }
         .sheet(isPresented: $askIncome) {
             MonthValuesSheet(startDay: store.monthStartDay, income: store.monthlyIncome, focusIncome: true)
@@ -73,7 +74,8 @@ struct MonthView: View {
 
     // MARK: Was übrig ist
 
-    private func rest(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
+    private func rest(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?, _ story: DayStory?,
+                      _ comings: [Int: [FixedDue]]) -> some View {
         let value = index.flatMap { ramp.value($0) } ?? s.rest
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
@@ -81,8 +83,8 @@ struct MonthView: View {
                 BigAmount(value, currency: store.currency)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label(s, ramp, month, index, spoken: true) + ": " + value.balance(store.currency))
-                if let index {
-                    dayLine(index, s, ramp, month, comings).mrSentenceLine().padding(.top, 2)
+                if let index, let story {
+                    dayLine(index, story, s, ramp, comings).mrSentenceLine().padding(.top, 2)
                 } else if s.rest < 0 {
                     negative(s)
                 } else {
@@ -173,17 +175,10 @@ struct MonthView: View {
     }
 
     /// Unter dem Stand eines gewählten Tages: was an ihm war. Bei einem kommenden, was noch abgebucht wird, sonst womit gerechnet ist.
-    private func dayLine(_ index: Int, _ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ comings: [Int: [FixedDue]]) -> some View {
-        let text: String
-        if index > ramp.todayIndex {
-            text = comings[index - ramp.todayIndex - 1].map(comingText) ?? T("month.atPerDay", s.perDay.shown(store.currency))
-        } else {
-            let before = index == 0 ? ramp.start : ramp.rest[index - 1]
-            let change = ramp.rest[index] - before
-            // Heben sich Ausgaben und Einnahmen auf, war trotzdem etwas.
-            text = change == 0 && store.entries(at: index, of: ramp, in: month).isEmpty ? T("month.dayNothing")
-                : T(change < 0 ? "month.daySpent" : "month.dayEarned", abs(change).shown(store.currency))
-        }
+    private func dayLine(_ index: Int, _ story: DayStory, _ s: MonthSummary, _ ramp: MonthRamp, _ comings: [Int: [FixedDue]]) -> some View {
+        let text = story.isAhead
+            ? comings[index - ramp.todayIndex - 1].map(comingText) ?? T("month.atPerDay", s.perDay.shown(store.currency))
+            : story.headline { $0.shown(store.currency) }
         return Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
     }
 
@@ -273,31 +268,27 @@ struct MonthView: View {
 
     /// Ist ein Tag gewählt, steht hier, was an ihm war. „Demnächst“ und „Zuletzt“ behalten darunter unsichtbar ihren Platz: Die Seite wird
     /// nicht kürzer, und unter dem Finger springt nichts.
-    private func below(_ month: BudgetMonth, _ ramp: MonthRamp, _ index: Int?, _ comings: [Int: [FixedDue]]) -> some View {
+    private func below(_ month: BudgetMonth, _ ramp: MonthRamp, _ index: Int?, _ story: DayStory?, _ comings: [Int: [FixedDue]]) -> some View {
         ZStack(alignment: .topLeading) {
             lists(month, marked: Set(comings.values.joined().map(\.id)))
                 .opacity(index == nil ? 1 : 0)
                 .allowsHitTesting(index == nil)
                 .accessibilityHidden(index != nil)
-            if let index, let day = ramp.day(index) { dayList(day, index, ramp, month, comings).padding(.top, 24) }
+            if let index, let story, let day = ramp.day(index) { dayList(day, index, story, ramp, month, comings).padding(.top, 24) }
         }
     }
 
-    /// Bis heute die Buchungen des Tages, danach seine offenen Fixkosten.
-    private func dayList(_ day: Date, _ index: Int, _ ramp: MonthRamp, _ month: BudgetMonth, _ comings: [Int: [FixedDue]]) -> some View {
-        let isAhead = index > ramp.todayIndex
-        let dues = isAhead ? comings[index - ramp.todayIndex - 1] ?? [] : []
-        let entries = isAhead ? [] : store.entries(at: index, of: ramp, in: month)
+    /// Bis heute die Buchungen des Tages, danach seine offenen Fixkosten; darunter in Worten, was fest dazugehört.
+    private func dayList(_ day: Date, _ index: Int, _ story: DayStory, _ ramp: MonthRamp, _ month: BudgetMonth, _ comings: [Int: [FixedDue]]) -> some View {
+        let dues = story.isAhead ? comings[index - ramp.todayIndex - 1] ?? [] : []
+        let entries = story.isAhead ? [] : store.entries(at: index, of: ramp, in: month)
         return VStack(alignment: .leading, spacing: 0) {
             MRSectionHead(title: day.day(store.today)).padding(.bottom, 4)
-            if dues.isEmpty && entries.isEmpty {
-                let none = isAhead ? "month.dayNoDue" : store.hasFixed(on: day, in: month) ? "month.dayFixed" : "month.dayNone"
-                Text(T(none)).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
-            }
             ForEach(dues) { due in dueRow(due, detail: due.cost.category.title) }
             ForEach(entries) { entry in
                 entryRow(entry, detail: Calendar.current.isDate(entry.date, inSameDayAs: day) ? entry.category.title : entry.date.near(store.today))
             }
+            ForEach(story.notes, id: \.self) { Text(T($0)).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 4) }
         }
     }
 

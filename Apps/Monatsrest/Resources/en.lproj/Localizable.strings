@@ -382,7 +382,11 @@
 "fix.thisMonth" = "This month";
 "month.back" = "Back to today";
 "month.dayNone" = "No entries";
-"month.dayFixed" = "Only fixed costs, already deducted";
+"month.dayFixed" = "Fixed costs, already deducted";
+"month.dayIncome" = "Regular income, already included";
+"month.dayOther" = "Regular payment, counts in another month";
+"month.daySame" = "Unchanged that day";
+"month.dayBoth" = "%@ spent, %@ came in";
 "month.dayNoDue" = "No fixed costs due";
 "month.atPerDay" = "at %@ a day";
 "month.planOn" = "Planned to be left on %@";

@@ -382,7 +382,11 @@
 "fix.thisMonth" = "Deze maand";
 "month.back" = "Terug naar vandaag";
 "month.dayNone" = "Geen boekingen";
-"month.dayFixed" = "Alleen vaste lasten, al afgetrokken";
+"month.dayFixed" = "Vaste lasten, al afgetrokken";
+"month.dayIncome" = "Vaste inkomsten, al meegerekend";
+"month.dayOther" = "Vaste betaling, telt in een andere maand";
+"month.daySame" = "Ongewijzigd op die dag";
+"month.dayBoth" = "%@ uitgegeven, %@ erbij";
 "month.dayNoDue" = "Geen openstaande vaste lasten";
 "month.atPerDay" = "bij %@ per dag";
 "month.planOn" = "Geplande rest op %@";

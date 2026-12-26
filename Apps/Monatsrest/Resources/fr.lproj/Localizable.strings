@@ -382,7 +382,11 @@
 "fix.thisMonth" = "Ce mois-ci";
 "month.back" = "Retour à aujourd'hui";
 "month.dayNone" = "Aucune opération";
-"month.dayFixed" = "Uniquement des frais fixes, déjà déduits";
+"month.dayFixed" = "Frais fixes, déjà déduits";
+"month.dayIncome" = "Rentrée fixe, déjà comptée";
+"month.dayOther" = "Paiement fixe, compté dans un autre mois";
+"month.daySame" = "Inchangé ce jour-là";
+"month.dayBoth" = "%@ dépensés, %@ reçus";
 "month.dayNoDue" = "Aucun frais fixe à venir";
 "month.atPerDay" = "à %@ par jour";
 "month.planOn" = "Reste prévu au %@";

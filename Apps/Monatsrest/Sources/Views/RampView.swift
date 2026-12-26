@@ -41,6 +41,12 @@ struct RampGeometry {
         return step >= 0 ? now : CGPoint(x: x(Double(max(index, 0)) + 0.5), y: y(ramp.rest[max(index, 0)].double))
     }
 
+    /// Liegt der gewählte Punkt so nah an heute, dass er den Ring berühren würde?
+    func touchesToday(_ index: Int) -> Bool {
+        let p = point(index)
+        return hypot(p.x - now.x, p.y - now.y) < RampDashes.dot + RampDashes.today / 2 + 2
+    }
+
     /// Vom Bildrand über den Startwert und jeden vergangenen Tag bis genau in die Mitte des Heute-Punkts.
     var line: [CGPoint] {
         let first = y(ramp.start.double)
@@ -102,6 +108,8 @@ struct RampGeometry {
 enum RampDashes {
     static let dot: CGFloat = 7
     static let ring: CGFloat = 4.05
+    /// Durchmesser des Rings für heute, solange ein anderer Tag gewählt ist.
+    static let today: CGFloat = 11
     /// Länge samt runder Enden.
     static let dash: CGFloat = 3
 
@@ -156,6 +164,15 @@ struct RampRing: View {
     }
 }
 
+/// Heute, solange ein anderer Tag gewählt ist: ein Ring, größer als die Tage, die noch kommen. Voll ist nur der gewählte.
+struct RampTodayRing: View {
+    var color = MR.ac
+
+    var body: some View {
+        Circle().fill(MR.bg).overlay(Circle().strokeBorder(color, lineWidth: 2)).frame(width: RampDashes.today, height: RampDashes.today)
+    }
+}
+
 struct RampDot: View {
     var color = MR.ac
     var size: CGFloat = 14
@@ -183,6 +200,18 @@ struct RampLine: Shape {
     }
 }
 
+/// Ein Zug mit dem Finger. Ob er der Linie gilt, entscheidet seine erste Bewegung: Senkrecht rollt die Seite, dann ändert er nichts, auch
+/// wenn schon ein Tag gewählt ist.
+struct RampDrag: Equatable {
+    let start: CGPoint
+    let isSideways: Bool
+
+    static func next(_ last: RampDrag?, start: CGPoint, translation: CGSize) -> RampDrag {
+        if let last, last.start == start { return last }
+        return RampDrag(start: start, isSideways: abs(translation.width) > abs(translation.height))
+    }
+}
+
 /// Die Restlinie, das Zeichen von Quedo: Sie fällt vom Monatsanfang bis heute, danach ein offener Punkt je Tag, der noch bleibt.
 /// Jeder Schritt ist genau das „pro Tag“ aus der großen Zeile. Mit dem Finger lässt sich jeder Tag ansehen, auch die kommenden.
 /// Alles steht vom ersten Bild an ganz da, nichts hängt an einer Bewegung.
@@ -196,6 +225,7 @@ struct RampView: View {
     /// Für VoiceOver: „12. Dezember: 1.100,00 €“.
     let valueText: (Int) -> String
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var drag: RampDrag?
 
     var body: some View {
         GeometryReader { geo in
@@ -208,8 +238,12 @@ struct RampView: View {
                 if picked != nil {
                     MR.line.frame(width: 1, height: geo.size.height).position(x: g.point(index).x, y: geo.size.height / 2)
                 }
-                // Die gezogene Linie endet immer in einem Punkt, auch wenn ein anderer Tag gewählt ist.
-                if index != ramp.todayIndex { RampDot(color: (ramp.rest.last ?? 0) < 0 ? MR.over : MR.ac).position(g.now) }
+                // Die gezogene Linie endet immer in einem Zeichen, auch wenn ein anderer Tag gewählt ist.
+                if index != ramp.todayIndex {
+                    RampTodayRing(color: (ramp.rest.last ?? 0) < 0 ? MR.over : MR.ac).position(g.now)
+                    // Der Tag gleich daneben: ein heller Rand trennt ihn vom Ring.
+                    if g.touchesToday(index) { RampDot(color: MR.bg, size: 18).position(g.point(index)) }
+                }
                 RampDot(color: value < 0 ? MR.over : MR.ac).position(g.point(index))
                 if g.showsZero { zeroLabel(g) }
             }
@@ -219,11 +253,15 @@ struct RampView: View {
                 pick(hit == index || hit == ramp.todayIndex ? nil : hit)
             })
             .simultaneousGesture(DragGesture(minimumDistance: 14)
-                .onChanged { drag in
-                    guard abs(drag.translation.width) > abs(drag.translation.height) || picked != nil else { return }
-                    pick(g.pick(at: drag.location.x))
+                .onChanged { value in
+                    let now = RampDrag.next(drag, start: value.startLocation, translation: value.translation)
+                    if drag != now { drag = now }
+                    if now.isSideways { pick(g.pick(at: value.location.x)) }
                 }
-                .onEnded { _ in pick(nil) })
+                .onEnded { _ in
+                    if drag?.isSideways == true { pick(nil) }
+                    drag = nil
+                })
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("ramp.label"))
@@ -328,7 +366,7 @@ private struct RampHalf: Shape {
 }
 
 /// Achse unter der Restlinie: erster Tag, „Heute“ genau unter seinem Punkt, letzter Tag. Was „Heute“ zu nahe käme, entfällt;
-/// der letzte Tag wird vorher noch auf „31.“ gekürzt.
+/// der letzte Tag wird vorher noch auf „31.“ gekürzt. Ist ein anderer Tag gewählt, steht er in Violett da und „Heute“ in Grau.
 struct RampAxis: View {
     var first = ""
     let today: String
@@ -336,6 +374,9 @@ struct RampAxis: View {
     var lastShort = ""
     /// Lage des Punkts im Bild.
     let point: (CGFloat) -> CGFloat
+    /// „Heute“ in Grau neben einem gewählten Tag, und seine Lage.
+    var aside = ""
+    var asidePoint: (CGFloat) -> CGFloat = { _ in 0 }
 
     /// Unter der Restlinie eines Monats; `picked` ist der Tag unter dem Finger.
     init(ramp: MonthRamp, picked: Int?) {
@@ -344,6 +385,10 @@ struct RampAxis: View {
         lastShort = ramp.days.last?.dayOnly ?? ""
         today = picked.flatMap { ramp.day($0)?.dayShort } ?? T("month.today")
         point = { width in RampGeometry(ramp: ramp, size: CGSize(width: width, height: 100)).point(picked ?? ramp.todayIndex).x }
+        if let picked, picked != ramp.todayIndex {
+            aside = T("month.today")
+            asidePoint = { width in RampGeometry(ramp: ramp, size: CGSize(width: width, height: 100)).now.x }
+        }
     }
 
     init(first: String = "", today: String, last: String, lastShort: String = "", point: @escaping (CGFloat) -> CGFloat) {
@@ -355,20 +400,23 @@ struct RampAxis: View {
     }
 
     var body: some View {
-        RampAxisLayout(point: point) {
+        RampAxisLayout(point: point, asidePoint: asidePoint) {
             Text(verbatim: first).mr(.axis).foregroundStyle(MR.sub)
             Text(verbatim: today).mr(.axisStrong).foregroundStyle(MR.ac)
             Text(verbatim: last).mr(.axis).foregroundStyle(MR.sub)
             Text(verbatim: lastShort).mr(.axis).foregroundStyle(MR.sub)
+            Text(verbatim: aside).mr(.axis).foregroundStyle(MR.sub)
         }
         .lineLimit(1)
         .accessibilityHidden(true)
     }
 }
 
-/// Setzt die Beschriftungen der Achse: erster Tag, „Heute“, letzter Tag, letzter Tag gekürzt.
+/// Setzt die Beschriftungen der Achse: erster Tag, „Heute“ oder der gewählte Tag, letzter Tag, letzter Tag gekürzt, „Heute“ neben dem
+/// gewählten Tag.
 struct RampAxisLayout: Layout {
     let point: (CGFloat) -> CGFloat
+    var asidePoint: (CGFloat) -> CGFloat = { _ in 0 }
     static let margin: CGFloat = 24
     /// So nah dürfen sich zwei Beschriftungen kommen.
     static let gap: CGFloat = 8
@@ -388,11 +436,31 @@ struct RampAxisLayout: Layout {
         return (x - label / 2 - margin - first >= gap, width - margin - last - x - label / 2 >= gap)
     }
 
+    /// Mitte von „Heute“ neben dem gewählten Tag. Es rückt zur Seite, damit beide lesbar sind, aber nur so weit, dass es noch unter seinem
+    /// Ring steht; `nil`, wenn das nicht reicht.
+    static func asideX(width: CGFloat, point: CGFloat, label: CGFloat, picked: CGFloat, pickedLabel: CGFloat) -> CGFloat? {
+        guard label > 0 else { return nil }
+        let own = todayX(width: width, point: point, label: label)
+        let other = todayX(width: width, point: picked, label: pickedLabel)
+        let apart = (label + pickedLabel) / 2 + gap
+        let x = point < picked ? min(own, other - apart) : max(own, other + apart)
+        guard abs(x - point) <= label / 2, todayX(width: width, point: x, label: label) == x else { return nil }
+        return x
+    }
+
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 4 else { return }
+        guard subviews.count == 5 else { return }
         let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
         let x = Self.todayX(width: bounds.width, point: point(bounds.width), label: widths[1])
-        let shows = Self.shows(width: bounds.width, today: x, label: widths[1], first: widths[0], last: widths[2])
+        let aside = Self.asideX(width: bounds.width, point: asidePoint(bounds.width), label: widths[4], picked: point(bounds.width), pickedLabel: widths[1])
+        /// Neben beiden Namen muss Platz sein.
+        func fits(_ first: CGFloat, _ last: CGFloat) -> (first: Bool, last: Bool) {
+            let a = Self.shows(width: bounds.width, today: x, label: widths[1], first: first, last: last)
+            guard let aside else { return a }
+            let b = Self.shows(width: bounds.width, today: aside, label: widths[4], first: first, last: last)
+            return (a.first && b.first, a.last && b.last)
+        }
+        let shows = fits(widths[0], widths[2])
         // Was entfällt, liegt weit außerhalb des Bildschirms.
         let away = CGPoint(x: bounds.minX - 4000, y: bounds.midY)
         let left = CGPoint(x: bounds.minX + Self.margin, y: bounds.midY)
@@ -400,8 +468,9 @@ struct RampAxisLayout: Layout {
         subviews[0].place(at: shows.first ? left : away, anchor: .leading, proposal: .unspecified)
         subviews[1].place(at: CGPoint(x: bounds.minX + x, y: bounds.midY), anchor: .center, proposal: .unspecified)
         subviews[2].place(at: shows.last ? right : away, anchor: .trailing, proposal: .unspecified)
-        let short = !shows.last && Self.shows(width: bounds.width, today: x, label: widths[1], first: 0, last: widths[3]).last
+        let short = !shows.last && fits(0, widths[3]).last
         subviews[3].place(at: short ? right : away, anchor: .trailing, proposal: .unspecified)
+        subviews[4].place(at: aside.map { CGPoint(x: bounds.minX + $0, y: bounds.midY) } ?? away, anchor: .center, proposal: .unspecified)
     }
 }
 

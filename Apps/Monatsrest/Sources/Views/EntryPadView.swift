@@ -29,6 +29,8 @@ struct EntryPadView: View {
         let now: MonthSummary
         let then: MonthSummary
         let categories: [Category]
+        /// Was im Topf nach dem Buchen bleibt; `nil` ohne Topf.
+        let level: PotLevel?
     }
 
     init(income: Bool = false, onSaved: @escaping (Entry) -> Void) {
@@ -46,8 +48,8 @@ struct EntryPadView: View {
     private var amount: Decimal? { Decimal.parse(text) }
     private var ready: Bool { (amount ?? 0) > 0 }
     private var large: Bool { typeSize.isAccessibilitySize }
-    /// Anzeige des Betrags; leer = „0“.
-    private var display: String { text.isEmpty ? "0" : text }
+    /// Anzeige des Betrags mit Tausenderzeichen; leer = „0“.
+    private var display: String { text.isEmpty ? "0" : AmountTyping().shown(text) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -95,7 +97,8 @@ struct EntryPadView: View {
 
     /// Alle Zahlen und Felder, wie sie vor dem Buchen dastehen.
     private func state(_ category: Category) -> Done {
-        Done(category: category, now: store.summary(), then: store.summary(adding: amount ?? 0, income: income, on: date), categories: categories)
+        Done(category: category, now: store.summary(), then: store.summary(adding: amount ?? 0, income: income, on: date), categories: categories,
+             level: income || large ? nil : store.padLevel(category, booking: amount ?? 0, on: date))
     }
 
     private var top: some View {
@@ -269,9 +272,10 @@ struct EntryPadView: View {
     }
 
     private func tile(_ category: Category, _ width: CGFloat) -> some View {
-        let level = income || large ? nil : store.padLevel(category, adding: amount ?? 0, on: date)
+        let isDone = done?.category == category
+        let level = isDone ? done?.level : income || large ? nil : store.padLevel(category, adding: amount ?? 0, on: date)
         return Button { save(category) } label: {
-            face(category.title, detail: level.map { $0.rest(store.currency) }, isOver: level?.isOver ?? false, isDone: done?.category == category, width)
+            face(category.title, detail: level.map { $0.rest(store.currency) }, isOver: level?.isOver ?? false, isDone: isDone, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
@@ -288,7 +292,7 @@ struct EntryPadView: View {
                 }
             }
         } label: {
-            face(hit?.title ?? T("pad.more"), detail: nil, isOver: false, isDone: hit != nil, opens: hit == nil, width)
+            face(hit?.title ?? T("pad.more"), detail: hit == nil ? nil : done?.level?.rest(store.currency), isOver: false, isDone: hit != nil, opens: hit == nil, width)
         }
         .buttonStyle(.plain)
         .accessibilityHint(T(ready ? "pad.saveHint" : "pad.amountFirst"))
@@ -296,7 +300,8 @@ struct EntryPadView: View {
     }
 
     /// Ein Feld: Name und Rest im Topf. Ohne Betrag nur ein Rand, denn der Rest ist gerade vor dem Kauf die nützlichste Auskunft; mit
-    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken. „63,75 € zu viel“ steht in Rot, sobald der Betrag den Topf sprengt.
+    /// Betrag violett wie jeder Verweis; gebucht voll mit Haken und dem neuen Rest. „63,75 € zu viel“ steht in Rot, sobald der Betrag den
+    /// Topf sprengt, im vollen Feld weiß.
     private func face(_ name: String, detail: String?, isOver: Bool, isDone: Bool, opens: Bool = false, _ width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .circular)
         let color = isDone ? MR.onBtn : ready ? MR.ac : MR.ink
@@ -308,7 +313,12 @@ struct EntryPadView: View {
                     .minimumScaleFactor(0.55)
                 if opens { MRIcon(glyph: .chevronDown, size: 16, large: 24, lineWidth: 1.9) }
             }
-            if isDone {
+            if isDone, let detail {
+                HStack(spacing: 0) {
+                    MRIcon(glyph: .check, size: 16, lineWidth: 2.6).padding(.leading, -3)
+                    Text(detail).mr(.note).lineLimit(1).minimumScaleFactor(0.45)
+                }
+            } else if isDone {
                 MRIcon(glyph: .check, size: 18, large: 24, lineWidth: 2.4)
             } else if let detail {
                 Text(detail).mr(.note).foregroundStyle(isOver ? MR.over : MR.sub).lineLimit(1)
@@ -348,8 +358,10 @@ struct EntryPadView: View {
         store.add(entry)
         done = before
         Haptics.success()
+        // Nur ein Haken ist auf einen Blick erfasst, der neue Rest will gelesen sein.
+        let pause: UInt64 = before.level == nil ? 350_000_000 : 900_000_000
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 350_000_000)
+            try? await Task.sleep(nanoseconds: pause)
             onSaved(entry)
         }
     }

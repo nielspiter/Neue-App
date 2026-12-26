@@ -141,7 +141,7 @@ private struct MoneyPage: View {
     @Binding var income: String
     @Binding var startDay: Int
     let currency: String
-    @FocusState private var typing: Bool
+    @State private var typing = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -165,21 +165,19 @@ private struct MoneyPage: View {
 
     /// Große Zahl zum Tippen, Währung direkt dahinter.
     private var amount: some View {
-        let n = BigNumber(income.isEmpty ? "0" : income, type: .figure, symbol: MRCurrency.symbol(currency), cursor: true, typeSize: typeSize, width: MRGrid.inner)
-        let box = MRFace.light.ui(n.size).lineHeight
-        return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            TextField(T("profile.income"), text: $income, prompt: MRPrompt("0"))
-                .keyboardType(.decimalPad)
-                .font(MRFace.light.font(n.size))
-                .tracking(n.size * MRType.figure.tracking)
-                .foregroundStyle(MR.ink)
-                .focused($typing)
-                // So breit wie die Zahl: Das Währungszeichen steht direkt dahinter.
-                .fixedSize()
-                .padding(.vertical, (n.line - box) / 2)
-                .accessibilityIdentifier("income")
+        let shown = income.isEmpty ? "0" : AmountTyping().shown(income)
+        let n = BigNumber(shown, type: .figure, symbol: MRCurrency.symbol(currency), cursor: true, typeSize: typeSize, width: MRGrid.inner)
+        let font = MRAmountEntry.font(n.size)
+        let above = (n.line - font.lineHeight) / 2
+        return ZStack(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
+            MRAmountEntry(label: T("profile.income"), identifier: "income", raw: $income, isTyping: $typing, size: n.size)
+                .frame(height: font.lineHeight)
+                .padding(.vertical, above)
+                .alignmentGuide(.firstTextBaseline) { _ in above + font.ascender }
             Text(MRCurrency.symbol(currency)).font(MRFace.regular.font(n.unit)).foregroundStyle(MR.sub)
                 .padding(.vertical, (n.line - MRFace.regular.ui(n.unit).lineHeight) / 2)
+                .padding(.leading, MRAmountEntry.width(shown, size: n.size) + 12)
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
         .padding(.leading, -n.shift)
