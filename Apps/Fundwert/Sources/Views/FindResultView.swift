@@ -376,7 +376,8 @@ struct Wertblock<Knopf: View>: View {
     }
 
     /// Was auf dem Foto beschädigt ist, in Worten.
-    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: " · ") }
+    /// Festes Leerzeichen vor dem Punkt: Er bleibt am Zeilenende und beginnt nie eine Zeile.
+    private var schaeden: String { analysis.visibleSpots.map(\.label).filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ") }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
     private var zeile: String {
