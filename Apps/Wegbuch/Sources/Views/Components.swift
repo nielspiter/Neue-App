@@ -226,12 +226,15 @@ private struct EqualRow: Layout {
 }
 
 /// Die drei Fahrtarten: gleich breit nebeneinander, und wo ein Wort nicht passt, umbrechend untereinander.
+/// `othersOnly`: nur die nicht gewählten, wenn der Knopf darüber die gewählte schon nennt.
 struct PurposePicker: View {
     let selected: Purpose?
+    let othersOnly: Bool
     let onPick: (Purpose) -> Void
 
-    init(selected: Purpose?, onPick: @escaping (Purpose) -> Void) {
+    init(selected: Purpose?, othersOnly: Bool = false, onPick: @escaping (Purpose) -> Void) {
         self.selected = selected
+        self.othersOnly = othersOnly
         self.onPick = onPick
     }
 
@@ -243,8 +246,12 @@ struct PurposePicker: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var shown: [Purpose] {
+        othersOnly ? Purpose.allCases.filter { $0 != selected } : Array(Purpose.allCases)
+    }
+
     private func chips(fills: Bool) -> some View {
-        ForEach(Purpose.allCases) { purpose in
+        ForEach(shown) { purpose in
             WegChip(title: T(purpose.titleKey), selected: purpose == selected, fills: fills, purpose: purpose) { onPick(purpose) }
         }
     }

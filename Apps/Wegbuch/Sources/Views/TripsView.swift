@@ -207,7 +207,8 @@ struct TripsView: View {
             if let sum { Text(sum).weg(.note).foregroundStyle(W.mute).fixedSize() }
         }
         .padding(.top, isFirst ? 0 : 14)
-        .padding(.bottom, 2)
+        // Die größere Überschrift reicht tiefer als die Tachozahl; so ist diese hier genauso nah am Stück wie zwischen zwei Fahrten.
+        .padding(.bottom, large ? 2 : -2)
     }
 
     /// Punkte je Kilometer, für den ganzen Monat gleich: 3,2, bei langen Fahrten so viel weniger, dass die längste auf 96
@@ -220,16 +221,16 @@ struct TripsView: View {
     /// Höhe eines Stücks im Maßstab; nur sehr kurze Fahrten bekommen ein Mindestmaß, sehr lange enden bei 96.
     static func height(km: Double, scale: CGFloat) -> CGFloat { min(max(CGFloat(km) * scale, 10), 96) }
 
-    /// Stück und Text. Die Zeile bleibt antippbar hoch, auch wenn das Stück kürzer ist. Bei großer Schrift ist der Text viel
+    /// Stück und Text. Das Stück beginnt immer oben, damit jede Tachozahl gleich weit über ihrem Stück steht. Die Zeile bleibt antippbar hoch, auch wenn das Stück kürzer ist. Bei großer Schrift ist der Text viel
     /// höher als jedes Stück; dort begleitet ein schmaler Streifen in der Farbe die ganze Zeile.
     private func track<Block: View, Words: View>(km: Double, scale: CGFloat, @ViewBuilder block: () -> Block,
                                                  @ViewBuilder words: () -> Words) -> some View {
         let length: CGFloat = Self.height(km: km, scale: scale)
-        return HStack(alignment: .center, spacing: 16) {
+        return HStack(alignment: .top, spacing: 16) {
             block().frame(width: trackWidth, height: large ? nil : length)
             words()
                 .padding(.vertical, large ? 6 : 1)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: large ? 44 : max(length, 44), alignment: .leading)
         }
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())

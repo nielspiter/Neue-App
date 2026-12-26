@@ -403,6 +403,7 @@
 "editor.late.today" = "Het logboek legt vast dat je de rit pas vandaag invoert.";
 "editor.needs" = "%ld gegevens ontbreken";
 "editor.needs.one" = "Eén gegeven ontbreekt";
+"editor.prefilled" = "Vooraf ingevuld, tik voor alle gegevens";
 "editor.notes" = "Omweg of notitie";
 "editor.saveChange" = "Wijziging bewaren";
 "editor.saveIncomplete" = "Onvolledig bewaren";

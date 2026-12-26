@@ -403,6 +403,7 @@
 "editor.late.today" = "El libro deja constancia de que anotas el viaje hoy.";
 "editor.needs" = "Faltan %ld datos";
 "editor.needs.one" = "Falta un dato";
+"editor.prefilled" = "Ya rellenado, toca para ver todo";
 "editor.notes" = "Desvío o nota";
 "editor.saveChange" = "Guardar el cambio";
 "editor.saveIncomplete" = "Guardar incompleto";

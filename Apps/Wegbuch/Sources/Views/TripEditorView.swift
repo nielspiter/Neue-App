@@ -40,6 +40,8 @@ struct TripEditorView: View {
     @State private var picked = false
     @State private var showAll: Bool
     @State private var showNotes = false
+    /// „Fahrt von Hand“: Die vorausgefüllte Zeile ist aufgeklappt.
+    @State private var showRest = false
     @State private var pickingTime = false
     @State private var confirmDelete = false
     @State private var saveFailed = false
@@ -103,6 +105,7 @@ struct TripEditorView: View {
         }
     }
     private var isGap: Bool { if case .gap = mode { return true } else { return false } }
+    private var isByHand: Bool { if case .new = mode { return true } else { return false } }
     private var isEdit: Bool { if case .edit = mode { return true } else { return false } }
 
     /// Fahrzeuge zur Auswahl; ein stillgelegtes nur, wenn die Fahrt schon dazu gehört.
@@ -170,7 +173,10 @@ struct TripEditorView: View {
             } message: {
                 Text(store.lastError ?? T("error.save"))
             }
-            .onAppear(perform: prefill)
+            .onAppear {
+                prefill()
+                if lacksPrefilled { showRest = true }
+            }
             .onChange(of: trip.vehicleID) { _, _ in followOdo() }
             .onChange(of: trip.from + "|" + trip.to) { _, _ in
                 routeOptions = []
@@ -256,11 +262,60 @@ struct TripEditorView: View {
 
     @ViewBuilder
     private var allFields: some View {
+        if isByHand { byHandFields } else { formFields }
+    }
+
+    /// Fahrt von Hand: zuerst, was nur Sie wissen (Ziel, Tacho Ende, Anlass); was die App schon kennt, steht als eine Zeile
+    /// darunter. Fehlt davon eine Pflichtangabe, stehen die Felder offen da.
+    @ViewBuilder
+    private var byHandFields: some View {
+        WegPair { rest(.to) } second: { rest(.odoEnd) }
+        odoHelp
+        purposeField.padding(.top, 14)
+        restOfBusiness
+        if showRest {
+            if vehicleChoices.count > 1 { vehicleField }
+            WegPair { rest(.from) } second: { rest(.odoStart) }
+            whenField
+            helpersForRoute
+            extras
+        } else {
+            WegTapField(title: T("editor.prefilled"), value: prefilledText) {
+                withAnimation { showRest = true }
+            }
+            .onChange(of: lacksPrefilled) { _, lacks in
+                if lacks { showRest = true }
+            }
+            helpersForRoute
+        }
+    }
+
+    /// Von dem, was die App vorausfüllt, fehlt eine Pflichtangabe.
+    private var lacksPrefilled: Bool { isByHand && (trip.from.trimmed.isEmpty || trip.odoStart == nil) }
+
+    /// „Start Büro, heute, 9:05 bis 9:20, Tacho Beginn 84.333“, dazu das Fahrzeug bei mehreren und eine vorhandene Notiz.
+    private var prefilledText: String {
+        var parts: [String] = []
+        if vehicleChoices.count > 1 { parts.append(TripText.vehicle(store.vehicle(trip.vehicleID))) }
+        parts.append(T("field.from") + " " + trip.from.trimmed)
+        parts.append(TripText.when(start, end, inside: true))
+        if let stand = trip.odoStart { parts.append(T("field.odoStart") + "\u{00A0}" + stand.odo) }
+        if trip.purpose == .business && !trip.detour.trimmed.isEmpty { parts.append(trip.detour.trimmed) }
+        if !trip.note.trimmed.isEmpty { parts.append(trip.note.trimmed) }
+        return parts.joined(separator: ", ")
+    }
+
+    private var whenField: some View {
+        WegTapField(title: T("editor.when"), value: timeSet ? TripText.when(start, end) : T("classify.field.empty"),
+                    missing: !timeSet) { pickingTime = true }
+    }
+
+    @ViewBuilder
+    private var formFields: some View {
         if vehicleChoices.count > 1 { vehicleField }
         WegPair { rest(.from) } second: { rest(.to) }
         helpersForRoute
-        WegTapField(title: T("editor.when"), value: timeSet ? TripText.when(start, end) : T("classify.field.empty"),
-                    missing: !timeSet) { pickingTime = true }
+        whenField
         // Die Stände einer Lücke stehen fest, sie sind unter dem Bild zu lesen.
         if !isGap {
             WegPair { rest(.odoStart) } second: { rest(.odoEnd) }
@@ -566,9 +621,13 @@ struct TripEditorView: View {
             return
         }
         switch Rules.missing(trip).first {
-        case .from: focus = .from
+        case .from:
+            showRest = true
+            focus = .from
         case .to: focus = .to
-        case .odoStart: wantsOdoStart = true
+        case .odoStart:
+            showRest = true
+            wantsOdoStart = true
         case .odoEnd: wantsOdoEnd = true
         case .reason: focus = .reason
         case .partner: focus = .partner

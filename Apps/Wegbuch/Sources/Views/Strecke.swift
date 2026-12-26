@@ -98,8 +98,12 @@ struct RoadStrip: View {
     var filled = false
     /// Auch mit gewählter Fahrtart fehlt noch eine Angabe: Das Fragezeichen bleibt stehen.
     var lacking = false
-    /// Kilometer der Fahrt davor, wenn sie gerade eingetragen wurde: Von ihrem Stück ist dann mehr zu sehen.
-    var bookedLabel: String?
+    /// Nachbarn mit ihren Kilometern beschriften; links ist dafür mehr vom Stück davor zu sehen.
+    var names = false
+    /// Die Fahrt ist eingetragen: Das Band rückt um ein Stück weiter (mit `withAnimation`).
+    var slides = false
+    /// Was sich beim Antippen öffnet; `nil` = nur Bild.
+    var taps: RoadTaps?
     /// Höhe des ganzen Bands, zugleich die eines Stücks ab 26 km. In langen Formularen flacher, damit die Felder Platz haben.
     var height: CGFloat = 104
     /// Kilometer der Nachbarn.
@@ -123,42 +127,95 @@ struct RoadStrip: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
+    /// Sichtbares Stück der Fahrt davor, wenn es beschriftet ist, und Mindestplatz für das danach.
+    static let namedWidth: CGFloat = 84
+    private static let namedRest: CGFloat = 62
+
+    private var room: CGFloat { large ? min(height, 76) : height }
+    private var left: CGFloat { names && before != nil ? Self.namedWidth : W.margin - 3 }
+    private var rest: CGFloat { names ? Self.namedRest : 0 }
+
+    /// Um so viel rückt das Band, bis die Fahrt genau dort liegt, wo ihr Vorgänger war.
+    private var shift: CGFloat { slides ? left + 3 + Self.blockWidth - Self.namedWidth : 0 }
+
     var body: some View {
-        let width: CGFloat = Self.blockWidth
-        let room: CGFloat = large ? min(height, 76) : height
+        drawing
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label)
+            .accessibilityValue(spoken)
+            .overlay(alignment: .top) { touches }
+    }
+
+    private var drawing: some View {
         let own: CGFloat = Self.blockHeight(km: km, in: room)
         // Freie Straße hat noch keine Kilometer und liegt deshalb flach.
         let next: CGFloat = after == .ahead ? Self.lowest(in: room) : Self.blockHeight(km: afterKm, in: room)
-        let left: CGFloat = bookedLabel == nil ? W.margin - 3 : 98
-        VStack(alignment: .leading, spacing: 7) {
+        return VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .bottom, spacing: 3) {
                 Group {
                     if let before { RoadBlock(kind: before).padding(.leading, -14) } else { Color.clear }
                 }
-                .overlay(alignment: .leading) { bookedWords }
                 .frame(width: left, height: Self.blockHeight(km: beforeKm, in: room))
-                piece(own).frame(width: width, height: own)
-                RoadBlock(kind: after).padding(.trailing, -14).frame(height: next)
+                .overlay(alignment: .leading) { name(before, beforeKm).padding(.leading, W.margin).padding(.trailing, 6) }
+                piece(own)
+                    .frame(minWidth: 150, maxWidth: Self.blockWidth)
+                    .frame(height: own)
+                    .layoutPriority(1)
+                RoadBlock(kind: after)
+                    .padding(.trailing, -14 - shift)
+                    .frame(minWidth: rest, maxWidth: .infinity)
+                    .frame(height: next)
+                    .overlay(alignment: .leading) { name(after, afterKm).padding(.leading, 10).padding(.trailing, 4) }
             }
+            .offset(x: -shift)
             .frame(height: room, alignment: .bottom)
             .clipped()
-            if showsStands { stands(width, left: left) }
+            if showsStands { stands.opacity(slides ? 0 : 1) }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(spoken)
+    }
+
+    /// „24 km“ im Stück eines Nachbarn.
+    @ViewBuilder
+    private func name(_ kind: RoadKind?, _ km: Double?) -> some View {
+        if names, let kind, kind != .ahead, let km, km > 0 {
+            Text(TripText.km(km))
+                .font(.custom("SofiaSans-Regular", fixedSize: 20))
+                .foregroundStyle(kind.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+
+    /// Unsichtbare Tippflächen genau über den drei Stücken.
+    @ViewBuilder
+    private var touches: some View {
+        if let taps {
+            HStack(spacing: 3) {
+                touch(taps.before, before, beforeKm).frame(width: left)
+                touch(taps.main, nil, nil)
+                    .frame(minWidth: 150, maxWidth: Self.blockWidth)
+                    .layoutPriority(1)
+                    // Vorgelesen wird das Stück selbst; dieselbe Seite öffnet auch die Strecke darunter.
+                    .accessibilityHidden(true)
+                touch(taps.after, after, afterKm).frame(minWidth: rest, maxWidth: .infinity)
+            }
+            .frame(height: room)
+        }
     }
 
     @ViewBuilder
-    private var bookedWords: some View {
-        if let bookedLabel, let before {
-            Text(bookedLabel)
-                .font(.custom("SofiaSans-Regular", fixedSize: 22))
-                .foregroundStyle(before.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.leading, W.margin)
-                .padding(.trailing, 6)
+    private func touch(_ action: (() -> Void)?, _ kind: RoadKind?, _ km: Double?) -> some View {
+        if let action {
+            let size: String = km.map { TripText.km($0) } ?? ""
+            let meaning: String = kind?.spoken ?? ""
+            Button(action: action) {
+                Color.clear.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(size)
+            .accessibilityValue(meaning)
+        } else {
+            Color.clear.allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 
@@ -195,23 +252,28 @@ struct RoadStrip: View {
     }
 
     @ViewBuilder
-    private func stands(_ width: CGFloat, left: CGFloat) -> some View {
+    private var stands: some View {
         if large {
             if let start {
                 Text(end.map { T("range", start.odo, $0.odo) } ?? start.odo).wegNote().wegMargin()
             }
         } else {
-            HStack(spacing: 8) {
-                Text(start?.odo ?? "–")
-                Spacer(minLength: 0)
-                if main != .ahead { Text(end?.odo ?? "–") }
+            // Gleiche Aufteilung wie das Band darüber, damit die Stände genau unter den Enden des Stücks stehen.
+            HStack(spacing: 3) {
+                Color.clear.frame(width: left, height: 1)
+                HStack(spacing: 8) {
+                    Text(start?.odo ?? "–")
+                    Spacer(minLength: 0)
+                    if main != .ahead { Text(end?.odo ?? "–") }
+                }
+                .weg(.small)
+                .foregroundStyle(W.mute)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 150, maxWidth: Self.blockWidth)
+                .layoutPriority(1)
+                Color.clear.frame(minWidth: rest, maxWidth: .infinity).frame(height: 1)
             }
-            .weg(.small)
-            .foregroundStyle(W.mute)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: width)
-            .padding(.leading, left + 3)
         }
     }
 
@@ -224,17 +286,76 @@ struct RoadStrip: View {
     }
 }
 
+/// Was sich öffnet, wenn ein Stück im Band angetippt wird.
+struct RoadTaps {
+    var main: () -> Void
+    var before: (() -> Void)?
+    var after: (() -> Void)?
+}
+
 extension RoadStrip {
-    /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
-    /// eingetragene Fahrt direkt davor.
+    /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt.
     init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, lacking: Bool = false,
-         booked: Trip? = nil,
-         height: CGFloat = 104, showsStands: Bool = true) {
+         names: Bool = false, slides: Bool = false, taps: RoadTaps? = nil, height: CGFloat = 104, showsStands: Bool = true) {
         let around = Rules.roadAround(trip, in: trips)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
                   km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, showsStands: showsStands,
-                  target: target, filled: filled, lacking: lacking, bookedLabel: booked.map { TripText.km($0) }, height: height,
+                  target: target, filled: filled, lacking: lacking, names: names, slides: slides, taps: taps, height: height,
                   beforeKm: around.beforeKm, afterKm: around.afterKm)
+    }
+}
+
+/// Die laufende Fahrt groß: wo sie begann, seit wie vielen Minuten sie läuft und der Stand, mit dem sie anfing. Links ein Rest der
+/// Fahrt davor, rechts die freie Straße.
+struct RoadRunning: View {
+    let before: RoadKind?
+    let beforeKm: Double?
+    /// Startort; leer, wenn noch keiner bekannt ist.
+    let from: String
+    let label: String
+    let stand: Double?
+    let height: CGFloat
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 3) {
+            Group {
+                if let before { RoadBlock(kind: before).padding(.leading, -14) } else { Color.clear }
+            }
+            .frame(width: W.margin - 3, height: RoadStrip.blockHeight(km: beforeKm, in: 104))
+            RoadBlock(kind: .running)
+                .overlay { words }
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+            RoadBlock(kind: .ahead)
+                .padding(.trailing, -14)
+                .frame(width: W.margin - 3, height: RoadStrip.lowest(in: 104))
+        }
+        .frame(height: height, alignment: .bottom)
+        .clipped()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !from.isEmpty {
+                Text(T("field.from")).weg(.small).foregroundStyle(W.fg)
+                Text(from).weg(.tripName).foregroundStyle(W.fg)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 4)
+            Text(label).weg(.display).foregroundStyle(W.acText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if let stand {
+                Text(T("field.odoStart") + " " + stand.odo).weg(.note).foregroundStyle(W.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
@@ -371,7 +492,8 @@ struct RoadWall: View {
     }
 }
 
-/// Die Wochen (oder Monate) eines Berichts untereinander, alle im selben Maßstab: die längste Zeile füllt die Breite.
+/// Die Wochen (oder Monate) eines Berichts untereinander, alle im selben Maßstab: die längste Zeile füllt die Breite,
+/// und gleiche Kilometer sind in jeder Zeile gleich breit, auch wenn sie verschieden viele Fugen hat.
 struct RoadRows: View {
     let rows: [RoadRow]
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -381,7 +503,6 @@ struct RoadRows: View {
     init(rows: [RoadRow]) { self.rows = rows }
 
     var body: some View {
-        let longest: Double = max(rows.map(\.km).max() ?? 0, 0.1)
         let large: Bool = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
@@ -389,12 +510,12 @@ struct RoadRows: View {
                 let label = Text(title(row, isLast: isLast)).weg(.small).foregroundStyle(W.mute)
                 if large {
                     label
-                    line(row, longest: longest)
+                    line(row)
                 } else {
                     HStack(spacing: 0) {
                         label.lineLimit(1).minimumScaleFactor(0.7)
                             .frame(width: labelWidth, alignment: .leading)
-                        line(row, longest: longest)
+                        line(row)
                     }
                 }
             }
@@ -403,16 +524,25 @@ struct RoadRows: View {
         .accessibilityLabel(rows.map { title($0, isLast: false) + ": " + T("report.km", $0.km.kmShort) }.joined(separator: "; "))
     }
 
-    private func line(_ row: RoadRow, longest: Double) -> some View {
-        let dense: Bool = row.parts.count > 14
-        let gap: CGFloat = dense ? 1 : 3
+    private static func gap(_ row: RoadRow) -> CGFloat { row.parts.count > 14 ? 1 : 3 }
+
+    /// Punkte je Kilometer für alle Zeilen: so viel, dass auch die engste Zeile samt ihren Fugen hineinpasst.
+    static func scale(_ rows: [RoadRow], width: CGFloat) -> CGFloat {
+        let wishes: [CGFloat] = rows.map { row in
+            let gaps: CGFloat = gap(row) * CGFloat(max(row.parts.count - 1, 0))
+            return max(width - gaps, 1) / CGFloat(max(row.km, 0.1))
+        }
+        return wishes.min() ?? 1
+    }
+
+    private func line(_ row: RoadRow) -> some View {
+        let corner: CGFloat = row.parts.count > 14 ? 3 : W.corner
         return GeometryReader { geo in
-            let full: CGFloat = geo.size.width * CGFloat(row.km / longest)
-            let room: CGFloat = max(full - gap * CGFloat(row.parts.count - 1), 1)
-            HStack(spacing: gap) {
+            let scale: CGFloat = Self.scale(rows, width: geo.size.width)
+            HStack(spacing: Self.gap(row)) {
                 ForEach(Array(row.parts.enumerated()), id: \.offset) { _, part in
-                    RoadBlock(kind: part.kind, corner: dense ? 3 : W.corner)
-                        .frame(width: max(room * CGFloat(part.km / row.km), 2))
+                    RoadBlock(kind: part.kind, corner: corner)
+                        .frame(width: max(CGFloat(part.km) * scale, 2))
                 }
             }
         }

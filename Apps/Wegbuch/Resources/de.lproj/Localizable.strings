@@ -403,6 +403,7 @@
 "editor.late.today" = "Das Buch hält fest, dass Sie die Fahrt erst heute eintragen.";
 "editor.needs" = "%ld Angaben fehlen";
 "editor.needs.one" = "Eine Angabe fehlt";
+"editor.prefilled" = "Vorausgefüllt, antippen für alle Angaben";
 "editor.notes" = "Umweg oder Notiz";
 "editor.saveChange" = "Änderung sichern";
 "editor.saveIncomplete" = "Unvollständig sichern";

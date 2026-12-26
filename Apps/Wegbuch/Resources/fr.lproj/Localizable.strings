@@ -403,6 +403,7 @@
 "editor.late.today" = "Le carnet note que vous n'inscrivez ce trajet qu'aujourd'hui.";
 "editor.needs" = "%ld informations manquent";
 "editor.needs.one" = "Une information manque";
+"editor.prefilled" = "Prérempli, touchez pour tout voir";
 "editor.notes" = "Détour ou note";
 "editor.saveChange" = "Enregistrer la modification";
 "editor.saveIncomplete" = "Enregistrer incomplet";

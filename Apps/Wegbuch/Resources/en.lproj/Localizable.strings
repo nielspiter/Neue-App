@@ -403,6 +403,7 @@
 "editor.late.today" = "The logbook records that you are adding this trip only today.";
 "editor.needs" = "%ld details missing";
 "editor.needs.one" = "One detail is missing";
+"editor.prefilled" = "Filled in for you, tap for all details";
 "editor.notes" = "Detour or note";
 "editor.saveChange" = "Save change";
 "editor.saveIncomplete" = "Save as incomplete";

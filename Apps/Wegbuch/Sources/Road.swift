@@ -221,6 +221,19 @@ extension Rules {
         return around(index, steps)
     }
 
+    /// Fahrt oder Lücke direkt vor und nach einer Fahrt, um sie aus dem Band heraus zu öffnen.
+    static func roadNeighbours(_ trip: Trip, in trips: [Trip]) -> (before: RoadStep?, after: RoadStep?) {
+        let steps = road(trips, vehicleID: trip.vehicleID)
+        let found: Int? = steps.firstIndex { step in
+            if case .trip(let other) = step { return other.id == trip.id }
+            return false
+        }
+        guard let index = found else { return (nil, nil) }
+        let before: RoadStep? = index > 0 ? steps[index - 1] : nil
+        let after: RoadStep? = index + 1 < steps.count ? steps[index + 1] : nil
+        return (before, after)
+    }
+
     /// Nachbarn einer Lücke zwischen zwei Ständen. Steht dort noch keine Fahrt danach (nur ein abgelesener Stand),
     /// liegt sie am Ende des Bands.
     static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], vehicleID: String) -> RoadAround {

@@ -403,6 +403,7 @@
 "editor.late.today" = "O livro regista que só hoje adiciona esta viagem.";
 "editor.needs" = "Faltam %ld dados";
 "editor.needs.one" = "Falta um dado";
+"editor.prefilled" = "Já preenchido, toque para ver tudo";
 "editor.notes" = "Desvio ou nota";
 "editor.saveChange" = "Guardar a alteração";
 "editor.saveIncomplete" = "Guardar incompleta";

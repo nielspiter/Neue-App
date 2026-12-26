@@ -87,16 +87,16 @@ struct ReportView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         periodPills
-                        summary(period: period, list: list, gaps: gaps).padding(.top, 12)
-                        checkList(check, gaps: gaps).padding(.top, 22)
-                        shareButtons.padding(.top, 18)
+                        summary(period: period, list: list, gaps: gaps).padding(.top, 8)
+                        checkList(check, gaps: gaps).padding(.top, 18)
+                        shareButtons.padding(.top, 14)
                         // Größte Schrift: Summe, was fehlt und „PDF teilen“ zuerst, das Bild danach.
                         if typeSize.isAccessibilitySize {
                             band(period: period, list: list, gaps: gaps).padding(.top, 14)
                         }
                         if !readingDone {
                             // Guter Rat, keine fehlende Pflichtangabe: deshalb nicht in der Liste.
-                            WegRow(T("report.needs.reading")) { sheet = .odometer }.padding(.top, 10)
+                            WegRow(T("report.needs.reading")) { sheet = .odometer }.padding(.top, 6)
                         }
                         seal.padding(.top, 28)
                         Text(T("report.pdf.detail", vehicle.name)).wegNote().padding(.top, 20)
@@ -191,8 +191,8 @@ struct ReportView: View {
     private func band(period: ReportBuilder.Period, list: [Trip], gaps: [OdometerGap]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             RoadRows(rows: Rules.roadRows(list.filter { !$0.deleted }, gaps: gaps, in: period.interval))
-                .padding(.top, 14)
-                .padding(.bottom, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 12)
             figures(RoadSum(list, gaps: gaps))
         }
     }

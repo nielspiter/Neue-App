@@ -96,8 +96,15 @@ struct PlusPage: View {
                     planList(plans, selected: selected).padding(.top, 14)
                     buyButton(selected).padding(.top, 20)
                     fine(selected).padding(.top, 14)
-                    comparison.padding(.top, 24)
-                    links.padding(.top, 12)
+                    // Mindestens so hoch wie die Seite: Ganz unten beginnt sie mit „Gratis“ statt mit einer halben Zeile
+                    // unter dem Schließen-Knopf. 24 = Rand unter dem Inhalt in `WegPage`.
+                    ZStack(alignment: .topLeading) {
+                        Color.clear.containerRelativeFrame(.vertical) { length, _ in max(length - 24, 0) }
+                        VStack(alignment: .leading, spacing: 0) {
+                            comparison.padding(.top, 28)
+                            links.padding(.top, 12)
+                        }
+                    }
                 } else {
                     comparison.padding(.top, 20)
                     planList(plans, selected: selected).padding(.top, 26)

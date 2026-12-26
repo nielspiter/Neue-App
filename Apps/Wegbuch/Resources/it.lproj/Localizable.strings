@@ -403,6 +403,7 @@
 "editor.late.today" = "Il registro annota che inserisci il viaggio solo oggi.";
 "editor.needs" = "Mancano %ld dati";
 "editor.needs.one" = "Manca un dato";
+"editor.prefilled" = "Già compilato, tocca per vedere tutto";
 "editor.notes" = "Deviazione o nota";
 "editor.saveChange" = "Salva la modifica";
 "editor.saveIncomplete" = "Salva incompleto";

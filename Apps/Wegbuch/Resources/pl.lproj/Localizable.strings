@@ -403,6 +403,7 @@
 "editor.late.today" = "Ewidencja zapisze, że przejazd wpisujesz dopiero dziś.";
 "editor.needs" = "Brakujące dane: %ld";
 "editor.needs.one" = "Brakuje jednej informacji";
+"editor.prefilled" = "Już wypełnione, dotknij, by zobaczyć wszystko";
 "editor.notes" = "Objazd lub notatka";
 "editor.saveChange" = "Zapisz zmianę";
 "editor.saveIncomplete" = "Zapisz niekompletny";
