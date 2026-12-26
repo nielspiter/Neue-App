@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";
 "ergebnis.bild" = "Gecorrigeerde foto";
 "ergebnis.fehler" = "Bewaren is niet gelukt. Probeer het opnieuw.";
-"ergebnis.gerichtet" = "Gecorrigeerd";
 "ergebnis.gesichert" = "Bewaard";
 "ergebnis.halten" = "Vasthouden: origineel";
 "ergebnis.keinRecht" = "Geen toegang om te bewaren. Sta het toe in Instellingen › Gradino › Foto's.";
-"ergebnis.nachher" = "Na";
 "ergebnis.naechstes" = "Volgende foto";
 "ergebnis.original" = "Gradino bewaart een kopie. Je origineel blijft zoals het was.";
 "ergebnis.sichern" = "Bewaren in Foto's";
 "ergebnis.teilen" = "Delen";
 "ergebnis.teilen.ohneOrt" = "Gedeeld zonder locatie.";
-"ergebnis.vorher" = "Voor";
 
 "frage.dunkel" = "Hoe licht moet het zijn?";
 "frage.gesichtImSchatten" = "Hoe licht moet de persoon zijn?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Foto kan niet worden geladen";
 "lade.text" = "Foto wordt gecontroleerd …";
 
-"marke.dunkel" = "te donker";
-"marke.gerichtet" = "verbeterd";
-"marke.gesichtImSchatten" = "in schaduw";
-"marke.hell" = "te licht";
 "marke.horizont" = "scheef";
 
 "messung.farbe" = "kleur";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Persoon in de schaduw";
 "satz.gesichtImSchatten.horizont" = "Persoon in de schaduw, horizon scheef";
 "satz.gut" = "Alles goed";
-"satz.gut.offen" = "Geen fout gevonden";
+"satz.gut.offen" = "%1$d van %2$d punten goed";
 "satz.hell" = "Te licht";
 "satz.hell.horizont" = "Te licht en scheef";
 "satz.horizont" = "De horizon staat scheef";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Gisteren";
 "tag.heute" = "Vandaag";
 
-"vergleich.name" = "Vergelijking, voor en na";
+"vergleich.name" = "Vergelijking, origineel en voorstel";
 
 "verlust.hdr" = "De kopie heeft geen HDR-gloed.";
 "verlust.live" = "De Live Photo wordt een stilstaand beeld, zonder beweging en geluid.";

@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Helligkeit oder Horizont ändern";
 "ergebnis.bild" = "Gerichtetes Foto";
 "ergebnis.fehler" = "Das Sichern hat nicht geklappt. Bitte noch einmal versuchen.";
-"ergebnis.gerichtet" = "Gerichtet";
 "ergebnis.gesichert" = "Gesichert";
 "ergebnis.halten" = "Halten zeigt das Original";
 "ergebnis.keinRecht" = "Kein Zugriff zum Sichern. Erlaube es in Einstellungen › Gradino › Fotos.";
-"ergebnis.nachher" = "Nachher";
 "ergebnis.naechstes" = "Nächstes Foto";
 "ergebnis.original" = "Gradino sichert eine Kopie. Dein Original bleibt, wie es war.";
 "ergebnis.sichern" = "In Fotos sichern";
 "ergebnis.teilen" = "Teilen";
 "ergebnis.teilen.ohneOrt" = "Geteilt wird ohne Aufnahmeort.";
-"ergebnis.vorher" = "Vorher";
 
 "frage.dunkel" = "Wie hell soll es sein?";
 "frage.gesichtImSchatten" = "Wie hell soll die Person sein?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Foto lässt sich nicht laden";
 "lade.text" = "Foto wird geprüft …";
 
-"marke.dunkel" = "zu dunkel";
-"marke.gerichtet" = "gerichtet";
-"marke.gesichtImSchatten" = "im Schatten";
-"marke.hell" = "zu hell";
 "marke.horizont" = "schief";
 
 "messung.farbe" = "Farbe";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Person im Schatten";
 "satz.gesichtImSchatten.horizont" = "Person im Schatten, Horizont schief";
 "satz.gut" = "Alles gut";
-"satz.gut.offen" = "Kein Fehler gefunden";
+"satz.gut.offen" = "%1$d von %2$d Punkten gut";
 "satz.hell" = "Zu hell";
 "satz.hell.horizont" = "Zu hell und schief";
 "satz.horizont" = "Der Horizont ist schief";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Gestern";
 "tag.heute" = "Heute";
 
-"vergleich.name" = "Vergleich, vorher und nachher";
+"vergleich.name" = "Vergleich, Original und Vorschlag";
 
 "verlust.hdr" = "Die Kopie ist ohne HDR-Leuchten.";
 "verlust.live" = "Aus dem Live-Foto wird ein Standbild, ohne Bewegung und Ton.";

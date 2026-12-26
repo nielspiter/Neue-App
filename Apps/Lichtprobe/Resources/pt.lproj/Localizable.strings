@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Mudar brilho ou horizonte";
 "ergebnis.bild" = "Foto corrigida";
 "ergebnis.fehler" = "Não foi possível guardar. Tenta de novo.";
-"ergebnis.gerichtet" = "Corrigida";
 "ergebnis.gesichert" = "Guardada";
 "ergebnis.halten" = "Mantém para ver o original";
 "ergebnis.keinRecht" = "Sem acesso para guardar. Permite em Definições › Gradino › Fotografias.";
-"ergebnis.nachher" = "Depois";
 "ergebnis.naechstes" = "Foto seguinte";
 "ergebnis.original" = "A Gradino guarda uma cópia. O teu original fica como estava.";
 "ergebnis.sichern" = "Guardar em Fotografias";
 "ergebnis.teilen" = "Partilhar";
 "ergebnis.teilen.ohneOrt" = "Partilhada sem a localização.";
-"ergebnis.vorher" = "Antes";
 
 "frage.dunkel" = "Quão clara a queres?";
 "frage.gesichtImSchatten" = "Quão clara queres a pessoa?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Não foi possível carregar a foto";
 "lade.text" = "A verificar a foto …";
 
-"marke.dunkel" = "escura";
-"marke.gerichtet" = "corrigida";
-"marke.gesichtImSchatten" = "na sombra";
-"marke.hell" = "muito clara";
 "marke.horizont" = "torto";
 
 "messung.farbe" = "cor";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Pessoa na sombra";
 "satz.gesichtImSchatten.horizont" = "Pessoa na sombra, horizonte torto";
 "satz.gut" = "Está tudo bem";
-"satz.gut.offen" = "Nenhum defeito encontrado";
+"satz.gut.offen" = "%1$d de %2$d pontos em ordem";
 "satz.hell" = "Demasiado clara";
 "satz.hell.horizont" = "Demasiado clara e torta";
 "satz.horizont" = "O horizonte está torto";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Ontem";
 "tag.heute" = "Hoje";
 
-"vergleich.name" = "Comparação, antes e depois";
+"vergleich.name" = "Comparação, original e sugestão";
 
 "verlust.hdr" = "A cópia perde o brilho HDR.";
 "verlust.live" = "A Live Photo passa a imagem fixa, sem movimento nem som.";

@@ -97,18 +97,18 @@ final class Serie {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf verschiedene Beispielfotos, einige absichtlich
-    /// dunkel oder unscharf gemacht: 3 zum Ansehen, 5 gerichtet, 4 schon gut. Gemessen wird wie bei echten Fotos.
+    /// dunkel, zu hell oder verwackelt gemacht: 3 zum Ansehen, 5 gerichtet, 4 schon gut. Gemessen wird wie bei echten Fotos.
     func beispiele() async {
         guard bilder.isEmpty else { return }
         datum = .now
         bilder = await Task.detached(priority: .userInitiated) {
-            let liste: [(name: String, licht: Double, weich: Double)] = [
-                ("katze", 0, 5), ("hell", 0, 0), ("fruehstueck", 0, 6),
-                ("strand", 0, 0), ("wanderung", -2, 0), ("strasse", -2, 0), ("kueche", -2, 0), ("markt", -2, 0),
-                ("hund", 0, 0), ("kaefer", 0, 0), ("rose", 0, 0), ("see", 0, 0)
+            let liste: [(name: String, licht: Double)] = [
+                ("katze-verwackelt", 0), ("hell", 0), ("fruehstueck-verwackelt", 0),
+                ("meer", 0), ("rose", -2), ("strasse", -2), ("kueche", -2), ("markt", -2),
+                ("schildkroete", 0), ("kaefer", 0), ("blueten", 0), ("see", 0)
             ]
             return liste.compactMap { b in
-                SerienBild.pruefen(Bildwerk.beispiel(b.name, licht: b.licht, weich: b.weich, kante: 640), mitFarbe: false)
+                SerienBild.pruefen(Bildwerk.beispiel(b.name, licht: b.licht, kante: 640), mitFarbe: false)
             }
         }.value
     }
@@ -265,7 +265,7 @@ struct SerieView: View {
             }
         }
         .deckendeUhr()
-        .fuss(ende: ende) { fussKnopf }
+        .fuss(unten: 16, ende: ende) { fussKnopf } // Luft zur Menüleiste
         .grund()
     }
 
@@ -410,7 +410,7 @@ struct SerieView: View {
                 Button { oeffnen(fotos, ab: foto) } label: {
                     if gross {
                         HStack(spacing: 14) {
-                            blickBild(foto, mehr: mehr).frame(width: 120, height: 96)
+                            blickBild(foto, mehr: mehr).frame(width: 100, height: 76)
                             Text(grund(foto)).schrift(.text).foregroundStyle(Farbe.tinte).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Pfeil()
@@ -534,11 +534,11 @@ struct SerienBildAnsicht: View {
         let anders = foto.korrektur != Korrektur()
         return FotoSeite(bild: foto.vorher.size, zurueck: schliessen, titelOben: zaehler, art: .serie) { _ in
             VergleichFoto(original: foto.vorher, vorschlag: foto.nachher, kante: $kante, ruhig: !anders, unterUhr: false,
-                          marken: (links: T("streifen.original"), rechts: T(foto.lage == .ansehen ? "streifen.mitte" : "ergebnis.gerichtet")))
+                          marken: (links: T("streifen.original"), rechts: T("streifen.mitte")))
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if anders && schrift.isAccessibilitySize {
-                    WortPaar(links: T("streifen.original"), rechts: T(foto.lage == .ansehen ? "streifen.mitte" : "ergebnis.gerichtet"))
+                    WortPaar(links: T("streifen.original"), rechts: T("streifen.mitte"))
                         .padding(.top, -8).padding(.bottom, 10)
                 }
                 Satz(titel(foto))

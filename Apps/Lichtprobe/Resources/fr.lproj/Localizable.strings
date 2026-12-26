@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Modifier luminosité ou horizon";
 "ergebnis.bild" = "Photo corrigée";
 "ergebnis.fehler" = "L'enregistrement a échoué. Réessaie.";
-"ergebnis.gerichtet" = "Corrigée";
 "ergebnis.gesichert" = "Enregistrée";
 "ergebnis.halten" = "Maintiens pour l’original";
 "ergebnis.keinRecht" = "Pas d'accès pour enregistrer. Autorise-le dans Réglages › Gradino › Photos.";
-"ergebnis.nachher" = "Après";
 "ergebnis.naechstes" = "Photo suivante";
 "ergebnis.original" = "Gradino enregistre une copie. Ton original reste tel quel.";
 "ergebnis.sichern" = "Enregistrer dans Photos";
 "ergebnis.teilen" = "Partager";
 "ergebnis.teilen.ohneOrt" = "Partagée sans le lieu de prise de vue.";
-"ergebnis.vorher" = "Avant";
 
 "frage.dunkel" = "Claire à quel point ?";
 "frage.gesichtImSchatten" = "La personne, claire à quel point ?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Impossible de charger la photo";
 "lade.text" = "Analyse de la photo …";
 
-"marke.dunkel" = "trop sombre";
-"marke.gerichtet" = "corrigée";
-"marke.gesichtImSchatten" = "dans l’ombre";
-"marke.hell" = "trop claire";
 "marke.horizont" = "penché";
 
 "messung.farbe" = "couleur";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Personne dans l’ombre";
 "satz.gesichtImSchatten.horizont" = "Personne dans l’ombre, horizon penché";
 "satz.gut" = "Tout va bien";
-"satz.gut.offen" = "Aucun défaut trouvé";
+"satz.gut.offen" = "%1$d points sur %2$d en ordre";
 "satz.hell" = "Trop claire";
 "satz.hell.horizont" = "Trop claire et penchée";
 "satz.horizont" = "L’horizon est penché";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Hier";
 "tag.heute" = "Aujourd’hui";
 
-"vergleich.name" = "Comparaison, avant et après";
+"vergleich.name" = "Comparaison, original et proposé";
 
 "verlust.hdr" = "La copie perd l’éclat HDR.";
 "verlust.live" = "La Live Photo devient une image fixe, sans mouvement ni son.";

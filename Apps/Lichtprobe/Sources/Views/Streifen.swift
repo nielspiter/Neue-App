@@ -181,7 +181,9 @@ struct StreifenWahl: View {
     /// Trennlinien und der Balken unter dem gewählten Feld.
     private func linien(_ g: CGSize) -> some View {
         ZStack(alignment: .topLeading) {
-            StreifenLinien(ab: linienAb).fill(Color.white).frame(height: g.height - Self.laenger)
+            StreifenLinien(ab: linienAb).fill(Color.white)
+                .shadow(color: .black.opacity(0.55), radius: 1) // sonst verschwindet die Linie vor hellem Himmel
+                .frame(height: g.height - Self.laenger)
             if let gewaehlt {
                 Rectangle().fill(Farbe.akzent)
                     .frame(width: g.width / 5, height: 6)

@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Change brightness or horizon";
 "ergebnis.bild" = "Fixed photo";
 "ergebnis.fehler" = "Saving didn't work. Please try again.";
-"ergebnis.gerichtet" = "Fixed";
 "ergebnis.gesichert" = "Saved";
 "ergebnis.halten" = "Hold for the original";
 "ergebnis.keinRecht" = "No access to save. Allow it in Settings › Gradino › Photos.";
-"ergebnis.nachher" = "After";
 "ergebnis.naechstes" = "Next photo";
 "ergebnis.original" = "Gradino saves a copy. Your original stays as it was.";
 "ergebnis.sichern" = "Save to Photos";
 "ergebnis.teilen" = "Share";
 "ergebnis.teilen.ohneOrt" = "Shared without the location.";
-"ergebnis.vorher" = "Before";
 
 "frage.dunkel" = "How bright should it be?";
 "frage.gesichtImSchatten" = "How bright should the person be?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Photo can't be loaded";
 "lade.text" = "Checking photo …";
 
-"marke.dunkel" = "too dark";
-"marke.gerichtet" = "fixed";
-"marke.gesichtImSchatten" = "in shadow";
-"marke.hell" = "too bright";
 "marke.horizont" = "tilted";
 
 "messung.farbe" = "colour";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Person in shadow";
 "satz.gesichtImSchatten.horizont" = "Person in shadow, horizon tilted";
 "satz.gut" = "All good";
-"satz.gut.offen" = "No problem found";
+"satz.gut.offen" = "%1$d of %2$d checks fine";
 "satz.hell" = "Too bright";
 "satz.hell.horizont" = "Too bright and tilted";
 "satz.horizont" = "The horizon is tilted";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Yesterday";
 "tag.heute" = "Today";
 
-"vergleich.name" = "Comparison, before and after";
+"vergleich.name" = "Comparison, original and suggested";
 
 "verlust.hdr" = "The copy has no HDR glow.";
 "verlust.live" = "The Live Photo becomes a still image, without motion or sound.";

@@ -11,28 +11,31 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | Datei | Vorlage | Lizenz | verändert |
 | --- | --- | --- | --- |
 | beispiel-brandung.jpg | imazen-26 Nr. 11402 | Public Domain | nein; die Schieflage (4,3°) ist echt |
-| beispiel-brandung-hoch.jpg | dieselbe | Public Domain | Ausschnitt im Hochformat; die Schieflage (4,0°) ist echt |
-| beispiel-strand.jpg | lichtprobe-strand.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | 2 Blenden dunkler und 2,5° schief gemacht |
-| beispiel-portraet.jpg | lichtprobe-portraet.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Person und Raum 1,7 Blenden dunkler, Fenster 0,8 Blenden heller gemacht (Gegenlicht); die Frau gibt es nicht |
+| beispiel-meer.jpg | dieselbe | Public Domain | Ausschnitt im Hochformat, vergrößert, leicht geschärft, auf 2,5° Schieflage gedreht und 2 Blenden dunkler gemacht |
+| beispiel-strand.jpg | lichtprobe-strand.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | 4° schief gemacht; die Personen gibt es nicht |
+| beispiel-portraet.jpg | lichtprobe-portraet.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Person und Raum 0,85 Blenden dunkler, Fenster 0,65 Blenden heller gemacht (Gegenlicht); die Frau gibt es nicht |
 | beispiel-wanderung.jpg | lichtprobe-wanderung.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt |
 | beispiel-kueche.jpg | lichtprobe-kueche.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt |
 | beispiel-hund.jpg | lichtprobe-hund.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt |
 | beispiel-strasse.jpg | lichtprobe-strasse.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | verkleinert |
 | beispiel-see.jpg | lichtprobe-see.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | verkleinert; die Personen gibt es nicht |
-| beispiel-markt.jpg | lichtprobe-markt.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | verkleinert |
-| beispiel-hell.jpg | imazen-26 Nr. 11498 | Public Domain | 2 Blenden heller gemacht |
+| beispiel-markt.jpg | lichtprobe-markt.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt 4:3 |
+| beispiel-hell.jpg | finmetra-fluss.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt, knapp 2 Blenden heller und etwas kontrastreicher gemacht (Himmel ausgefressen) |
 | beispiel-kuehl.jpg | imazen-26 Nr. 11488 | Public Domain | nein |
 | beispiel-regenbogen.jpg | imazen-26 Nr. 11409 | Public Domain | 1 Blende heller gemacht |
 | beispiel-rose.jpg | imazen-26 Nr. 11430 | Public Domain | nein |
 | beispiel-katze.jpg | Pfotencheck/demo-katze.jpg | CC0 | nein |
 | beispiel-kaefer.jpg | Entdeckerfuchs/demo-kaefer.jpg | CC0 | nein |
-| beispiel-fruehstueck.jpg | Bauchgefuehl/demo-fruehstueck.jpg | CC0 | nein |
+| beispiel-katze-verwackelt.jpg | qa/beispielfotos/Pfotencheck/demo-katze.jpg | CC0 | Bewegungsunschärfe in eine Richtung gerechnet |
+| beispiel-schildkroete.jpg | imazen-26 Nr. 11535 | Public Domain | nein |
+| beispiel-blueten.jpg | imazen-26 Nr. 11438 | Public Domain | nein |
+| beispiel-fruehstueck-verwackelt.jpg | qa/beispielfotos/Bauchgefuehl/demo-fruehstueck.jpg | CC0 | Bewegungsunschärfe in eine Richtung gerechnet |
 
-In der App rechnet Gradino einige davon zum Zeigen dunkler (−2 Blenden: wanderung, kueche, hund, strasse, markt) oder unscharf (katze, fruehstueck).
+In der App rechnet Gradino einige davon zum Zeigen dunkler (−2 Blenden: wanderung, kueche, hund, strasse, markt, rose).
 Das geschieht nur für Bildschirmfotos, für die drei Vorher/Nachher-Paare auf der Bezahlseite und für das Streifenfoto der Serie vor der Auswahl. Darunter steht dort, dass die Beispiele absichtlich abgedunkelt sind.
 Die Vorlagen macht `tools/beispielbilder.py` aus den erzeugten Fotos (Zweig `claude/freie-fotos`, Ordner `erzeugt/`), die Paare und Streifen danach `tools/beispielpaare.py`.
 
-`paar-<Name>-vorher.jpg`, `paar-<Name>-nachher.jpg`, `streifen-strand.jpg` und `streifen-wanderung.jpg` (vorher 2 Blenden dunkler gemacht) sind aus den Fotos oben vorgerechnet (gleiche Herkunft), damit die Bilder sofort da sind.
+`paar-<Name>-vorher.jpg`, `paar-<Name>-nachher.jpg`, `streifen-meer.jpg` und `streifen-wanderung.jpg` (vorher 2 Blenden dunkler gemacht) sind aus den Fotos oben vorgerechnet (gleiche Herkunft), damit die Bilder sofort da sind.
 `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit dem, was die App selbst rechnet. Wer die Formeln ändert, muss sie neu rechnen.
 
 ## Nur im Testpaket (`Tests/Pruefsatz`, nicht in der App)

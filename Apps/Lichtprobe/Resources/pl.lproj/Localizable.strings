@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Zmień jasność lub horyzont";
 "ergebnis.bild" = "Poprawione zdjęcie";
 "ergebnis.fehler" = "Zapis się nie udał. Spróbuj ponownie.";
-"ergebnis.gerichtet" = "Poprawione";
 "ergebnis.gesichert" = "Zapisano";
 "ergebnis.halten" = "Przytrzymaj: oryginał";
 "ergebnis.keinRecht" = "Brak dostępu do zapisu. Zezwól na niego w Ustawieniach › Gradino › Zdjęcia.";
-"ergebnis.nachher" = "Po";
 "ergebnis.naechstes" = "Następne zdjęcie";
 "ergebnis.original" = "Gradino zapisuje kopię. Twój oryginał zostaje bez zmian.";
 "ergebnis.sichern" = "Zapisz w Zdjęciach";
 "ergebnis.teilen" = "Udostępnij";
 "ergebnis.teilen.ohneOrt" = "Udostępniane bez miejsca wykonania.";
-"ergebnis.vorher" = "Przed";
 
 "frage.dunkel" = "Jak jasne ma być?";
 "frage.gesichtImSchatten" = "Jak jasna ma być osoba?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Nie można wczytać zdjęcia";
 "lade.text" = "Sprawdzanie zdjęcia …";
 
-"marke.dunkel" = "za ciemne";
-"marke.gerichtet" = "poprawione";
-"marke.gesichtImSchatten" = "w cieniu";
-"marke.hell" = "za jasne";
 "marke.horizont" = "krzywo";
 
 "messung.farbe" = "kolor";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Osoba w cieniu";
 "satz.gesichtImSchatten.horizont" = "Osoba w cieniu, krzywy horyzont";
 "satz.gut" = "Wszystko dobrze";
-"satz.gut.offen" = "Nie znaleziono błędów";
+"satz.gut.offen" = "Dobrze: %1$d z %2$d punktów";
 "satz.hell" = "Za jasne";
 "satz.hell.horizont" = "Za jasne i krzywe";
 "satz.horizont" = "Horyzont jest krzywy";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Wczoraj";
 "tag.heute" = "Dzisiaj";
 
-"vergleich.name" = "Porównanie, przed i po";
+"vergleich.name" = "Porównanie, oryginał i propozycja";
 
 "verlust.hdr" = "Kopia nie ma efektu HDR.";
 "verlust.live" = "Zdjęcie Live Photo stanie się nieruchome, bez ruchu i dźwięku.";

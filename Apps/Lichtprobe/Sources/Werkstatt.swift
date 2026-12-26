@@ -349,18 +349,17 @@ enum Bildwerk {
 
     // MARK: Beispiele
 
-    /// Beispielfoto (Herkunft: docs/beispielfotos-lizenzen.md). Ohne Namen: zwei Freundinnen am Strand, absichtlich 2,5° schief und 2 Stufen dunkler gemacht.
-    static func beispiel(_ name: String = "strand") -> CIImage {
+    /// Beispielfoto (Herkunft: docs/beispielfotos-lizenzen.md). Ohne Namen: Brandung am Meer, absichtlich 2,5° schief und 2 Stufen dunkler gemacht.
+    static func beispiel(_ name: String = "meer") -> CIImage {
         if let url = Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), let bild = CIImage(contentsOf: url) {
             return bild
         }
         return CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 1200, height: 900))
     }
 
-    /// Beispielfoto, auf Wunsch absichtlich `licht` Blenden dunkler oder heller und `weich` unscharf gemacht.
-    static func beispiel(_ name: String, licht: Double, weich: Double = 0, kante: CGFloat) -> CIImage {
+    /// Beispielfoto, auf Wunsch absichtlich `licht` Blenden dunkler oder heller gemacht.
+    static func beispiel(_ name: String, licht: Double, kante: CGFloat) -> CIImage {
         var bild = verkleinert(beispiel(name), kante: kante)
-        let rand = bild.extent
         if licht != 0 {
             let f = CIFilter.exposureAdjust()
             f.inputImage = bild
@@ -368,7 +367,6 @@ enum Bildwerk {
             // Zwischendurch fest rechnen: So sind Werte über Weiß wirklich verloren, wie im echten Foto.
             bild = ui(f.outputImage ?? bild).flatMap { CIImage(image: $0) } ?? bild
         }
-        if weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: weich).cropped(to: rand) }
         return bild
     }
 
@@ -383,9 +381,9 @@ enum Bildwerk {
     // Fertig gerechnete Beispiele im Paket: Start, Bezahlseite, Serie und leeres Archiv zeigen sofort Bilder statt grauer Felder.
     // Gerechnet mit denselben Formeln; `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit der App.
 
-    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (der Strand ist schon als Datei 2 Blenden dunkler).
+    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (das Meer ist schon als Datei 2 Blenden dunkler).
     static let bezahlBeispiele: [(name: String, licht: Double)] = [
-        (name: "strand", licht: 0), (name: "hund", licht: -2), (name: "kueche", licht: -2)
+        (name: "meer", licht: 0), (name: "hund", licht: -2), (name: "markt", licht: -2)
     ]
     static let fertigePaare: [Paar] = bezahlBeispiele.compactMap { fertigesPaar($0.name) }
 

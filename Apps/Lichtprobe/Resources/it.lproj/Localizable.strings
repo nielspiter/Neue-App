@@ -45,17 +45,14 @@
 "ergebnis.aendern.beides" = "Cambia luminosità o orizzonte";
 "ergebnis.bild" = "Foto corretta";
 "ergebnis.fehler" = "Salvataggio non riuscito. Riprova.";
-"ergebnis.gerichtet" = "Corretta";
 "ergebnis.gesichert" = "Salvata";
 "ergebnis.halten" = "Tieni premuto: originale";
 "ergebnis.keinRecht" = "Nessun accesso per salvare. Consentilo in Impostazioni › Gradino › Foto.";
-"ergebnis.nachher" = "Dopo";
 "ergebnis.naechstes" = "Prossima foto";
 "ergebnis.original" = "Gradino salva una copia. Il tuo originale resta com'era.";
 "ergebnis.sichern" = "Salva in Foto";
 "ergebnis.teilen" = "Condividi";
 "ergebnis.teilen.ohneOrt" = "Condivisa senza il luogo dello scatto.";
-"ergebnis.vorher" = "Prima";
 
 "frage.dunkel" = "Quanto chiara la vuoi?";
 "frage.gesichtImSchatten" = "Quanto chiara vuoi la persona?";
@@ -99,10 +96,6 @@
 "lade.fehler.titel" = "Impossibile caricare la foto";
 "lade.text" = "Controllo della foto …";
 
-"marke.dunkel" = "troppo scura";
-"marke.gerichtet" = "corretta";
-"marke.gesichtImSchatten" = "in ombra";
-"marke.hell" = "troppo chiara";
 "marke.horizont" = "storto";
 
 "messung.farbe" = "colore";
@@ -155,7 +148,7 @@
 "satz.gesichtImSchatten" = "Persona in ombra";
 "satz.gesichtImSchatten.horizont" = "Persona in ombra, orizzonte storto";
 "satz.gut" = "Tutto a posto";
-"satz.gut.offen" = "Nessun difetto trovato";
+"satz.gut.offen" = "%1$d punti su %2$d a posto";
 "satz.hell" = "Troppo chiara";
 "satz.hell.horizont" = "Troppo chiara e storta";
 "satz.horizont" = "L’orizzonte è storto";
@@ -248,7 +241,7 @@
 "tag.gestern" = "Ieri";
 "tag.heute" = "Oggi";
 
-"vergleich.name" = "Confronto, prima e dopo";
+"vergleich.name" = "Confronto, originale e proposta";
 
 "verlust.hdr" = "La copia perde la luminosità HDR.";
 "verlust.live" = "La Live Photo diventa un’immagine fissa, senza movimento né audio.";

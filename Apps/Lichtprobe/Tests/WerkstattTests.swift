@@ -71,10 +71,11 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(Set(arten(AppRecipe.beispielFoto)), [.horizont, .dunkel], "Start und „Mit Beispielfoto ausprobieren“")
         XCTAssertEqual(arten("regenbogen").filter { !$0.istFarbe }, [.hell])
         XCTAssertEqual(arten("brandung"), [.horizont])
-        XCTAssertEqual(arten("brandung-hoch"), [.horizont])
+        XCTAssertEqual(arten("strand"), [.horizont])
         XCTAssertEqual(arten("hell"), [.hell])
         XCTAssertEqual(arten("kuehl"), [.zuBlau])
-        XCTAssertEqual(arten("see"), [], "nichts zu richten")
+        for name in ["see", "schildkroete", "blueten"] { XCTAssertEqual(arten(name), [], "\(name): nichts zu richten") }
+        for name in ["katze-verwackelt", "fruehstueck-verwackelt"] { XCTAssertEqual(arten(name), [.unscharf], name) }
     }
 
     func testErgebnisZeileSagtNurWasPassiertIst() {
@@ -232,8 +233,9 @@ final class WerkstattTests: XCTestCase {
         var m = Messung(licht: .ausgewogen, farbe: .neutral, horizont: Horizont(grad: 0, lage: 0.4, abschnitte: Array(repeating: true, count: 16)), kantenbreite: 0.2)
         XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut"))
         m.horizont = nil
-        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut.offen"))
-        XCTAssertNotEqual(T("satz.gut.offen"), "satz.gut.offen")
+        XCTAssertEqual(BefundText.satzOhneBefund(m), T("satz.gut.offen", 3, 4))
+        XCTAssertNotEqual(T("satz.gut.offen", 3, 4), T("satz.gut"))
+        XCTAssertTrue(T("satz.gut.offen", 3, 4).contains("3"))
     }
 
     /// Kleine Paare im Archiv behalten die Form ihres Fotos.

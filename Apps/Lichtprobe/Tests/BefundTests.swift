@@ -69,8 +69,8 @@ final class BefundTests: XCTestCase {
 
     func testSchattenStreifenBleibtBegrenzt() {
         let streifen = Korrektur.probestreifen(.gesichtImSchatten, vorschlag: 1.5)
-        XCTAssertEqual(streifen.map(\.schatten), [0, 0.75, 1.5, 2.25, 2.5])
-        XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, 4).schatten, 2.5)
+        XCTAssertEqual(streifen.map(\.schatten), [0, 0.75, 1.5, 2.25, 3])
+        XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, 4).schatten, 3)
         XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, -1).schatten, 0)
     }
 

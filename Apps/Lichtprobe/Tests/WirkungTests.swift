@@ -115,8 +115,9 @@ final class WirkungTests: XCTestCase {
     }
 
     func testWegHorizontUndDunkel() {
+        pruefeWeg(Bildwerk.beispiel("meer"), .horizont)
+        pruefeWeg(Bildwerk.beispiel("meer"), .dunkel)
         pruefeWeg(Bildwerk.beispiel("strand"), .horizont)
-        pruefeWeg(Bildwerk.beispiel("strand"), .dunkel)
         pruefeWeg(Bildwerk.beispiel("brandung"), .horizont)
     }
 
@@ -351,9 +352,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(BefundRegeln.befunde(aus: m).contains { $0.art == .horizont })
     }
 
-    /// Strand absichtlich, Brandung von Natur aus schief.
+    /// Meer und Strand absichtlich, Brandung von Natur aus schief.
     func testHorizontAmEchtenFoto() throws {
-        for (name, soll) in [("strand", 2.5), ("brandung", 4.3), ("brandung-hoch", 4.0)] {
+        for (name, soll) in [("meer", 2.5), ("strand", 4.0), ("brandung", 4.3)] {
             let foto = Bildwerk.beispiel(name)
             let vorher = try XCTUnwrap(Horizont.suchen(labor.raster(foto)), "\(name): Horizont gefunden")
             XCTAssertEqual(vorher.grad, soll, accuracy: 0.4, name)
@@ -686,7 +687,7 @@ final class WirkungTests: XCTestCase {
 
     /// Die mitgelieferten Beispiele, die absichtlich abgedunkelt gezeigt werden, melden genau das.
     func testAbgedunkelteBeispiele() {
-        for name in ["markt", "wanderung", "kueche", "hund", "strasse"] {
+        for name in ["markt", "wanderung", "kueche", "hund", "strasse", "rose"] {
             let bild = Bildwerk.beispiel(name, licht: -2, kante: 1000)
             XCTAssertTrue(arten(bild).contains(.dunkel), name)
             XCTAssertFalse(arten(bild).contains(.horizont), name)

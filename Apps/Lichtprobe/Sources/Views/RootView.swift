@@ -22,10 +22,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $tab) {
             LichtView(pruefung: pruefung, onWaehlen: fotoWaehlen)
-                .tabItem {
-                    Image(uiImage: FuenfBalken.reiter)
-                    Text(T("tab.licht"))
-                }
+                .tabItem { Label(T("tab.licht"), systemImage: "photo") }
                 .tag("licht")
             SerieView(serie: serie)
                 .tabItem { Label(T("tab.serien"), systemImage: "square.stack") }
@@ -82,10 +79,8 @@ struct RootView: View {
         #endif
         gestartet = true
         if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto, ziel == "licht" {
-            // `-beispielFoto <Name>`: anderes mitgeliefertes Foto; `-beispielWeich 5`: künstlich unscharf.
-            var foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto)
-            let weich = defaults.double(forKey: "beispielWeich")
-            if weich > 0 { foto = foto.clampedToExtent().applyingGaussianBlur(sigma: weich).cropped(to: foto.extent) }
+            // `-beispielFoto <Name>`: anderes mitgeliefertes Foto.
+            let foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto)
             Task { await pruefung.beispielLaden(foto) }
             return
         }
@@ -134,7 +129,7 @@ enum BeispielArchiv {
     }
 
     static let liste: [(name: String, licht: Double, tage: Int)] = [
-        (name: "wanderung", licht: -2, tage: 0), (name: "brandung", licht: 0, tage: 1),
+        (name: "hund", licht: -2, tage: 0), (name: "brandung", licht: 0, tage: 1),
         (name: "regenbogen", licht: 0, tage: 3), (name: "markt", licht: -2, tage: 14)
     ]
 

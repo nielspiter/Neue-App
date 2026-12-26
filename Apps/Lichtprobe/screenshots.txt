@@ -8,9 +8,9 @@ light
 02-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 03-streifen-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotScan YES
 04-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
-05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto brandung-hoch -shotScan YES
+05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto strand -shotScan YES
 05b-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto portraet -shotScan YES
-05c-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze -beispielWeich 5 -shotScan YES
+05c-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze-verwackelt -shotScan YES
 05d-alles-gut-ergebnis -shotStage 2 -seedDemo YES -beispielFoto see -shotScan YES
 06-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
 08-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES

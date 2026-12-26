@@ -20,9 +20,10 @@ enum BefundText {
         return T("satz.gut")
     }
 
-    /// Titel ohne Befund: „Alles gut“ nur, wenn sich jeder Punkt beurteilen ließ.
+    /// Titel ohne Befund: „Alles gut“ nur, wenn sich jeder Punkt beurteilen ließ, sonst „3 von 4 Punkten gut“.
     static func satzOhneBefund(_ m: Messung) -> String {
-        T(BefundRegeln.nichtBeurteilt(m).isEmpty ? "satz.gut" : "satz.gut.offen")
+        let alle = BefundRegeln.Pruefpunkt.allCases.count, offen = BefundRegeln.nichtBeurteilt(m).count
+        return offen == 0 ? T("satz.gut") : T("satz.gut.offen", alle - offen, alle)
     }
 
     /// Überschrift im Archiv: wie der Satz, nur der Horizont allein kürzer.

@@ -17,13 +17,10 @@ struct StartSeite: View {
     @State private var fehler: [BefundArt] = [.horizont, .dunkel]
     @State private var horizont: Horizont?
 
-    /// Ein eigenes Foto; von ihm ist die Lage des Horizonts nicht gespeichert.
-    @State private var eigen = false
-
     /// Das Beispiel liegt fertig in der App und steht sofort da.
     private var gezeigt: [UIImage] { bilder.isEmpty && letztes == nil ? Bildwerk.startStreifen : bilder }
     private var gross: Bool { schrift.isAccessibilitySize }
-    /// Bei großer Schrift ist das Bild niedriger: Dann bleiben Horizont und Menschen im Bild, nicht der Sand davor.
+    /// Bei großer Schrift ist das Bild niedriger: Dann bleibt der Horizont im Bild, nicht der Boden davor.
     private var lage: CGFloat { gross ? 0.25 : 0.5 }
 
     var body: some View {
@@ -80,18 +77,8 @@ struct StartSeite: View {
     private func marken(_ g: CGSize) -> some View {
         let feld = g.width / 5
         return ZStack(alignment: .topLeading) {
-            VStack(alignment: .leading, spacing: 6) {
-                Spacer(minLength: 0)
-                ForEach(fehler.filter { $0 != .horizont || eigen }, id: \.self) { FotoMarke(text: T("marke.\($0.rawValue)"), schmal: true) }
-            }
-            .frame(width: max(0, feld - 6), height: max(0, g.height - 12), alignment: .leading)
-            .offset(x: 3)
-            VStack {
-                Spacer(minLength: 0)
-                FotoMarke(text: T("marke.gerichtet"), schmal: true)
-            }
-            .frame(width: max(0, feld - 6), height: max(0, g.height - 12))
-            .offset(x: 4 * feld + 3)
+            wort("streifen.original", feld, g)
+            wort("streifen.mitte", feld, g).offset(x: 4 * feld)
             if let horizont, let erstes = gezeigt.first {
                 let r = rahmen(erstes, g)
                 FotoMarke(text: T("marke.horizont"), schmal: true)
@@ -102,13 +89,19 @@ struct StartSeite: View {
         .frame(width: g.width, height: g.height, alignment: .topLeading)
     }
 
+    /// Dasselbe Wortpaar wie überall, unten im ersten und im letzten Streifen.
+    private func wort(_ key: String, _ feld: CGFloat, _ g: CGSize) -> some View {
+        FotoMarke(text: T(key), schmal: true)
+            .frame(width: max(0, feld - 6), height: max(0, g.height - 12), alignment: .bottom)
+            .offset(x: 3)
+    }
+
     // MARK: Fünf Fassungen
 
     private struct Fassungen: Sendable {
         let bilder: [UIImage]
         let fehler: [BefundArt]
         let horizont: Horizont?
-        var eigen = false
     }
 
     private func laden() async {
@@ -117,7 +110,7 @@ struct StartSeite: View {
         }
         let neu = await Task.detached(priority: .userInitiated) { () -> Fassungen in
             if let eigenes, let bild = Bildwerk.bild(aus: eigenes.daten) {
-                return Fassungen(bilder: Bildwerk.streifen(eigenes.korrektur, von: bild), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil, eigen: true)
+                return Fassungen(bilder: Bildwerk.streifen(eigenes.korrektur, von: bild), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil)
             }
             let bild = Bildwerk.beispiel(AppRecipe.beispielFoto)
             let messung = Bildwerk.labor.messen(bild), befunde = BefundRegeln.befunde(aus: messung)
@@ -125,7 +118,6 @@ struct StartSeite: View {
         }.value
         guard !Task.isCancelled else { return }
         horizont = neu.horizont
-        eigen = neu.eigen
         fehler = neu.fehler
         bilder = neu.bilder
     }

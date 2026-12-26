@@ -80,6 +80,8 @@ struct SerieVorherNachher: View {
     /// So viel höher ist die obere Reihe: Dort liegen Uhr und Schließen-Knopf, das Motiv bleibt darunter frei.
     private static let mehrOben: CGFloat = 28
     private static let fuge: CGFloat = 2
+    /// Die senkrechten Linien beginnen erst unter der Uhr.
+    private static let fugenAb: CGFloat = 58
 
     private var paare: [Bildwerk.Paar] {
         guard let eigenes else { return Bildwerk.fertigePaare }
@@ -98,11 +100,13 @@ struct SerieVorherNachher: View {
                     stueck(paar.nachher, feld, ganz: oben, zeigt: unten).offset(x: CGFloat(i) * feld, y: oben)
                 }
                 ForEach(1..<max(2, paare.count), id: \.self) { i in
-                    Rectangle().fill(Farbe.grund).frame(width: Self.fuge).offset(x: CGFloat(i) * feld - Self.fuge / 2)
+                    Rectangle().fill(Farbe.grund)
+                        .frame(width: Self.fuge, height: max(0, geo.size.height - Self.fugenAb))
+                        .offset(x: CGFloat(i) * feld - Self.fuge / 2, y: Self.fugenAb)
                 }
                 Rectangle().fill(Farbe.grund).frame(height: Self.fuge).offset(y: oben - Self.fuge / 2)
-                marke("ergebnis.vorher", feld, oben)
-                marke("ergebnis.nachher", feld, geo.size.height)
+                marke("streifen.original", feld, oben)
+                marke("streifen.mitte", feld, geo.size.height)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
@@ -169,7 +173,7 @@ struct VollSeite: View {
             ZStack(alignment: .top) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        // Bei sehr großer Schrift gehört der Platz den Preisen: keine Bilder, der Titel steht neben dem Schließen-Knopf.
+                        // Bei sehr großer Schrift steht statt der Serie ein kleines Paar unter dem Titel (`kleinesPaar`).
                         if !gross {
                             SerieVorherNachher(eigenes: eigenes)
                                 .frame(height: ganz * 0.36)
@@ -226,12 +230,42 @@ struct VollSeite: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.trailing, gross ? 52 : 0)
             if !gross { Beitext(T("voll.text")).padding(.top, 6) }
+            if gross {
+                kleinesPaar.padding(.top, 8)
+                Text(T("paywall.b.befund")).schrift(.neben).foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
             auswahl.padding(.top, gross ? 4 : 12)
             if allesRollt { kleingedrucktes.padding(.top, gross ? 8 : 12) }
-            if gross { Beitext(T("voll.text")).padding(.top, 16) }
+            if gross {
+                Beitext(T("voll.text")).padding(.top, 16)
+                if eigenes == nil { BeispielZeile().padding(.top, 12) }
+            }
             // Zuletzt und mit Abstand: So endet keine dieser Zeilen direkt an der Oberkante des Fußes.
             if allesRollt { verweise.padding(.top, gross ? 20 : 8) }
         }
+    }
+
+    /// Nur bei sehr großer Schrift: ein Foto vorher und nachher, flach, damit die Preise gleich darunter stehen.
+    private var kleinesPaar: some View {
+        let paar = eigenes ?? Bildwerk.fertigesPaar("markt")
+        return HStack(spacing: 2) {
+            haelfte(paar?.vorher, "streifen.original")
+            haelfte(paar?.nachher, "streifen.mitte")
+        }
+        .frame(height: 92)
+        .overlay(alignment: .topLeading) { if eigenes == nil { FotoMarke(text: T("archiv.beispiel"), schmal: true).padding(8) } }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement()
+        .accessibilityLabel(T("vergleich.name"))
+    }
+
+    private func haelfte(_ bild: UIImage?, _ wort: String) -> some View {
+        Farbe.flaeche
+            .overlay { if let bild { Image(uiImage: bild).resizable().scaledToFill() } }
+            .clipped()
+            .overlay(alignment: .bottomLeading) { FotoMarke(text: T(wort), schmal: true).padding(8) }
     }
 
     /// Bei sehr großer Schrift einzeilig, wenn der Satz so neben den Schließen-Knopf passt: Der Platz gehört den Preisen.

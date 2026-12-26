@@ -3,7 +3,7 @@ import Foundation
 /// Wie stark jeder Punkt heller wird, wenn eine Person im Gegenlicht steht. Reine Rechnung an einer kleinen Fassung des Fotos.
 ///
 /// Drei Regeln, geeicht an den Beispielfotos (docs/messung.md):
-/// 1. Nur dunkle Flächen werden heller, ab hellem Mittelgrau bleibt alles, wie es war. Der Übergang ist weich, folgt aber den Kanten
+/// 1. Nur dunkle Flächen werden heller, ab Mittelgrau bleibt alles, wie es war. Der Übergang ist weich, folgt aber den Kanten
 ///    im Foto. Eine einfache Weichzeichnung gäbe dort einen hellen Saum.
 /// 2. Tiefes Schwarz (Haare) steigt weniger, sonst wird es grau.
 /// 3. Haut bekommt einen einheitlichen warmen Ton: Im Schatten haben die Farbkanäle zu wenig Abstufungen, einzelne Stellen kippen ins Graugrüne.
@@ -32,7 +32,7 @@ enum Schattenkarte {
         var summe: Float = 0, summeRot: Float = 0, summeBlau: Float = 0
         for i in 0..<n {
             let hell = grund[i]
-            let dunkel: Float = 1 - uebergang(hell, 0.08, 0.5)
+            let dunkel: Float = 1 - uebergang(hell, 0.08, 0.3)
             let nichtSchwarz: Float = 0.55 + 0.45 * uebergang(hell, 0.001, 0.012)
             maske[i] = dunkel * nichtSchwarz
             let roetlich: Float = weich(rotGruen[i], 0.06, 0.22) - weich(rotGruen[i], 1.4, 2)
@@ -73,7 +73,7 @@ enum Schattenkarte {
             let r = exp2(rotGruen[i]), b = exp2(blauGruen[i])
             let vorher: Float = 0.2126 * r + 0.7152 + 0.0722 * b
             let nachher: Float = 0.2126 * r * rot + 0.7152 + 0.0722 * b * blau
-            let gleich = vorher / nachher * exp2(0.3 * kraft * nahe)
+            let gleich = vorher / nachher * exp2(0.35 * kraft * nahe)
             aus[i * 3] *= rot * gleich
             aus[i * 3 + 1] *= gleich
             aus[i * 3 + 2] *= blau * gleich

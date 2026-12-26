@@ -103,7 +103,7 @@ struct Korrektur: Equatable, Codable, Sendable {
     var drehungGrad: Double = 0
     /// Blendenstufen. Heller: Lichter laufen weich aus. Dunkler: Weiß bleibt Weiß.
     var belichtung: Double = 0
-    /// Aufhellen der Schatten in Blendenstufen (0…2,5).
+    /// Aufhellen der Schatten in Blendenstufen (0…3).
     var schatten: Double = 0
     /// Ausgleich des Verhältnisses Blau/Rot in Prozent, positiv = wärmer.
     var waerme: Double = 0
@@ -143,7 +143,7 @@ struct Korrektur: Equatable, Codable, Sendable {
 
     static func begrenzt(_ art: BefundArt, _ wert: Double) -> Double {
         switch art {
-        case .gesichtImSchatten: return min(2.5, max(0, wert))
+        case .gesichtImSchatten: return min(3, max(0, wert))
         case .zuBlau, .zuWarm: return min(60, max(-40, wert))
         case .horizont, .dunkel, .hell, .unscharf: return wert
         }

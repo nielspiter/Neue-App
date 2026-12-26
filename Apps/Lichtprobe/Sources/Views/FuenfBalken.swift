@@ -1,7 +1,6 @@
 import SwiftUI
-import UIKit
 
-/// Das Zeichen von Gradino: fünf schmale Balken von dunkel nach hell, wie die Streifen im Foto und der Griff. Steht in der App-Leiste, vor „Heller“ und beim Prüfen.
+/// Das Zeichen von Gradino: fünf schmale Balken von dunkel nach hell, wie die Streifen im Foto und der Griff. Steht vor „Heller“ und beim Prüfen.
 struct FuenfBalken: View {
     static let deckkraft: [Double] = [1, 0.76, 0.54, 0.34, 0.16]
     var hoehe: CGFloat = 28
@@ -19,17 +18,6 @@ struct FuenfBalken: View {
         }
         .accessibilityHidden(true)
     }
-
-    /// Dasselbe Zeichen als Symbol für die App-Leiste; iOS färbt es ein.
-    static let reiter: UIImage = {
-        let bild = UIGraphicsImageRenderer(size: CGSize(width: 27, height: 22)).image { _ in
-            for i in 0..<5 {
-                UIColor.black.withAlphaComponent(CGFloat(deckkraft[i])).setFill()
-                UIBezierPath(roundedRect: CGRect(x: 1 + CGFloat(i) * 5.25, y: 1, width: 4, height: 20), cornerRadius: 1).fill()
-            }
-        }
-        return bild.withRenderingMode(.alwaysTemplate)
-    }()
 }
 
 /// Während geprüft wird, laufen die fünf Balken der Reihe nach ein.

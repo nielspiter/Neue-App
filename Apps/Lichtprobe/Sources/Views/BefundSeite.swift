@@ -392,8 +392,8 @@ struct BefundZeile: View {
     private var gross: Bool { schrift.isAccessibilitySize }
 
     private var zeile: some View {
-        HStack(spacing: 14) {
-            if !gross { zeichen.frame(width: 28) }
+        HStack(spacing: gross ? 12 : 14) {
+            zeichen.frame(width: 28)
             VStack(alignment: .leading, spacing: 1) {
                 if gross {
                     ViewThatFits(in: .horizontal) {
