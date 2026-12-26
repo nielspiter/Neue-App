@@ -84,11 +84,11 @@
 "deadline.differs" = "Dieses Datum steht nicht genau so im gefundenen Satz. Prüfe es am Brief und bestätige es unter „Frist ändern“.";
 "deadline.also" = "Weitere Frist: %@";
 "deadline.estimated.short" = "%@, geschätzt";
-"deadline.days" = "noch %d Tage";
+"deadline.days" = "noch %d Tage";
 "deadline.tomorrow" = "morgen fällig";
 "deadline.today" = "heute fällig";
 "deadline.overdue.one" = "seit gestern vorbei";
-"deadline.overdue.days" = "seit %d Tagen vorbei";
+"deadline.overdue.days" = "seit %d Tagen vorbei";
 "deadline.rule" = "Nach fester Regel gerechnet (Stand %@), nur mit landesweiten Feiertagen. Im Zweifel früher handeln.";
 "deadline.kind.respond" = "Antwort";
 "deadline.kind.pay" = "Zahlung";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Wortlaut, Rechnung, Erinnerung";
 "row.deadline.denied" = "Keine Erinnerung: Mitteilungen sind aus";
 "row.photo" = "Brief ansehen";
+"row.more" = "Antwort und Originalbrief";
 "row.estimated.sub" = "Die Frist ist geschätzt, bis du den Tag prüfst.";
 "row.receipt.other" = "Davon hängt eine weitere Frist ab.";
 "row.received" = "Angekommen am %@";

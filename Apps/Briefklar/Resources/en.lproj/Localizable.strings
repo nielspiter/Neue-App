@@ -84,11 +84,11 @@
 "deadline.differs" = "This date does not appear in the sentence exactly like this. Check the letter and confirm it under “Change deadline”.";
 "deadline.also" = "Another deadline: %@";
 "deadline.estimated.short" = "%@, estimated";
-"deadline.days" = "%d days left";
+"deadline.days" = "%d days left";
 "deadline.tomorrow" = "due tomorrow";
 "deadline.today" = "due today";
 "deadline.overdue.one" = "passed yesterday";
-"deadline.overdue.days" = "passed %d days ago";
+"deadline.overdue.days" = "passed %d days ago";
 "deadline.rule" = "Calculated by a fixed rule (as of %@), with nationwide public holidays only. If unsure, act earlier.";
 "deadline.kind.respond" = "Reply";
 "deadline.kind.pay" = "Payment";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Wording, calculation, reminder";
 "row.deadline.denied" = "No reminder: notifications are off";
 "row.photo" = "View the letter";
+"row.more" = "Reply and original letter";
 "row.estimated.sub" = "The deadline is estimated until you check the day.";
 "row.receipt.other" = "Another deadline depends on it.";
 "row.received" = "Arrived on %@";

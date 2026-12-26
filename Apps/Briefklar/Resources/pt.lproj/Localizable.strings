@@ -84,11 +84,11 @@
 "deadline.differs" = "Esta data não aparece assim na frase. Verifique-a e confirme em «Alterar o prazo».";
 "deadline.also" = "Outro prazo: %@";
 "deadline.estimated.short" = "%@, estimado";
-"deadline.days" = "faltam %d dias";
+"deadline.days" = "faltam %d dias";
 "deadline.tomorrow" = "termina amanhã";
 "deadline.today" = "termina hoje";
 "deadline.overdue.one" = "terminou ontem";
-"deadline.overdue.days" = "terminou há %d dias";
+"deadline.overdue.days" = "terminou há %d dias";
 "deadline.rule" = "Calculado por uma regra fixa (%@), só com feriados nacionais. Na dúvida, aja mais cedo.";
 "deadline.kind.respond" = "resposta";
 "deadline.kind.pay" = "pagamento";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Texto exato, cálculo, lembrete";
 "row.deadline.denied" = "Sem lembrete: notificações desligadas";
 "row.photo" = "Ver a carta";
+"row.more" = "Resposta e carta original";
 "row.estimated.sub" = "O prazo é estimado até verificar o dia.";
 "row.receipt.other" = "Disso depende outro prazo.";
 "row.received" = "Chegou em %@";

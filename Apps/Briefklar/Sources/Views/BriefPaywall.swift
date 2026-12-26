@@ -74,12 +74,19 @@ struct BriefPaywall: View {
         return list
     }
 
+    @State private var pageHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
+
     private var selected: PlanLine? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if isLarge { largePage } else { page }
+            Group {
+                if isLarge {
+                    FoldStack(fold: PostFold.make(page: pageHeight, above: 8, foot: footHeight)) { largePage }
+                } else {
+                    VStack(alignment: .leading, spacing: 0) { page }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Post.margin)
@@ -87,10 +94,11 @@ struct BriefPaywall: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isLarge, let offer = selected { FootBar { fixedBuy(offer) } }
+            if isLarge, let offer = selected { FootBar { fixedBuy(offer) }.readsHeight($footHeight) }
         }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
+        .readsHeight($pageHeight, onlyGrows: true)
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -158,8 +166,20 @@ struct BriefPaywall: View {
     @ViewBuilder
     private var largePage: some View {
         closeButton
-        title(20).padding(.top, 8)
-        plans.padding(.top, 10)
+        title(20).padding(.top, 8).padding(.bottom, 10)
+        if offers.isEmpty {
+            plans
+        } else {
+            // Jedes Abo ein eigener Block: Über dem Knopf steht nie ein halbes. Etwas weniger groß, damit das erste ganz zu sehen ist.
+            ForEach(offers) { offer in
+                VStack(spacing: 0) {
+                    Rule()
+                    row(offer)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            Rule()
+        }
         finePrint.padding(.top, 14)
         sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 24)
         sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)

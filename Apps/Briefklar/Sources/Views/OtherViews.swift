@@ -79,8 +79,9 @@ struct LettersView: View {
     }
 
     private func list(_ open: [LetterCase], _ done: [LetterCase]) -> some View {
-        List {
-            ForEach(open) { row($0) }
+        let next = nextID
+        return List {
+            ForEach(open) { row($0, isNext: $0.id == next) }
             if open.isEmpty, query.isEmpty {
                 Text(T("letters.open.empty.body")).font(.post(size: 17)).foregroundStyle(Palette.ink)
                     .padding(.vertical, 12)
@@ -104,12 +105,18 @@ struct LettersView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    private func row(_ item: LetterCase) -> some View {
+    /// Der Brief mit der nächsten Frist, auch während der Suche derselbe.
+    private var nextID: UUID? {
+        guard let first = Letters.sortedOpen(cases, now: today).first else { return nil }
+        return first.nextDue(now: today) == nil ? nil : first.id
+    }
+
+    private func row(_ item: LetterCase, isNext: Bool = false) -> some View {
         Button {
             searchFocused = false
             path = [.letter(item)]
         } label: {
-            LetterRow(item: item)
+            LetterRow(item: item, isNext: isNext)
         }
         .buttonStyle(.plain)
         .plainRow()
@@ -167,7 +174,7 @@ struct EmptyText: View {
 
 /// Hilfe: eine Liste. Was tun, wenn …, darunter die Beratungsstellen im eigenen Land.
 struct HelpView: View {
-    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Trägt links den Marker wie in der Liste „Briefe“.
+    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Steht links ohne Gelb, denn es ist keine echte Frist.
     private var situations: [(title: String, text: String, when: String?)] {
         [
             (T("help.s.missed"), T("help.s.missed.body"), T("help.when.now")),
@@ -177,6 +184,11 @@ struct HelpView: View {
             (T("help.s.scam"), T("help.s.scam.body"), nil)
         ]
     }
+
+    @State private var pageHeight: CGFloat = 0
+    /// Sobald eine Antwort offen ist, bleibt jede Zeile dort, wo sie ist.
+    @State private var wasOpened = false
+    private var fold: PostFold? { wasOpened ? nil : PostFold.make(page: pageHeight, above: 10, under: 0) }
 
     private var countryName: String {
         switch Letters.country {
@@ -189,14 +201,19 @@ struct HelpView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                FoldStack(fold: fold) {
                     PageTitle(T("tab.help")).padding(.bottom, 14)
                     heading(T("help.situations"))
                     ForEach(Array(situations.enumerated()), id: \.offset) { _, item in
-                        SituationRow(title: item.title, text: item.text, when: item.when)
+                        SituationRow(title: item.title, text: item.text, when: item.when) { wasOpened = true }
                     }
-                    heading(T("help.centers", countryName)).padding(.top, 28)
-                    ForEach(AdviceCenters.all(country: Letters.country)) { AdviceRow(center: $0) }
+                    // Die Überschrift bleibt bei ihrer ersten Zeile.
+                    VStack(alignment: .leading, spacing: 0) {
+                        heading(T("help.centers", countryName))
+                        ForEach(centers.prefix(1)) { AdviceRow(center: $0) }
+                    }
+                    .padding(.top, 28)
+                    ForEach(centers.dropFirst()) { AdviceRow(center: $0) }
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("help.asof", AdviceCenters.asOf)).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                         LegalNote()
@@ -210,8 +227,11 @@ struct HelpView: View {
             .coversStatusBar()
             .background(Palette.surface)
             .toolbar(.hidden, for: .navigationBar)
+            .readsHeight($pageHeight, onlyGrows: true)
         }
     }
+
+    private var centers: [AdviceCenter] { AdviceCenters.all(country: Letters.country) }
 
     private func heading(_ text: String) -> some View {
         Text(text)
@@ -225,10 +245,11 @@ struct HelpView: View {
 struct SituationRow: View {
     let title: String
     let text: String
-    /// „vor der Frist“, gelb wie jede Frist.
+    /// „vor der Frist“, ohne Gelb: ein Rat, keine echte Frist.
     var when: String?
+    var onToggle: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 15
     @State private var isOpen = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -237,7 +258,10 @@ struct SituationRow: View {
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isOpen.toggle()
+                    onToggle()
+                }
             } label: {
                 HStack(spacing: 12) {
                     layout {
@@ -272,11 +296,9 @@ struct SituationRow: View {
     private var tag: some View {
         ZStack(alignment: .leading) {
             if let when {
-                Text(when).font(.post(fixed: min(tagSize, 34)))
+                Text(when).font(.post(fixed: min(tagSize, 34))).foregroundStyle(Palette.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.62)
-                    .marked(tail: 13, extra: 6, seed: CGFloat(when.count % 5) + 1)
-                    .padding(.trailing, isLarge ? 0 : 8)  // Der Marker ragt über den Text hinaus und soll die Frage daneben nicht berühren.
             }
         }
         .frame(width: isLarge ? nil : 128, alignment: .leading)

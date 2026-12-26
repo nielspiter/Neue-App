@@ -84,11 +84,11 @@
 "deadline.differs" = "Cette date ne figure pas telle quelle dans la phrase. Vérifiez-la et confirmez-la sous « Modifier le délai ».";
 "deadline.also" = "Autre délai : %@";
 "deadline.estimated.short" = "%@, estimé";
-"deadline.days" = "encore %d jours";
+"deadline.days" = "encore %d jours";
 "deadline.tomorrow" = "pour demain";
 "deadline.today" = "pour aujourd’hui";
 "deadline.overdue.one" = "dépassé depuis hier";
-"deadline.overdue.days" = "dépassé depuis %d jours";
+"deadline.overdue.days" = "dépassé depuis %d jours";
 "deadline.rule" = "Calculé selon une règle fixe (état %@), avec les seuls jours fériés nationaux. En cas de doute, agissez plus tôt.";
 "deadline.kind.respond" = "réponse";
 "deadline.kind.pay" = "paiement";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Texte exact, calcul, rappel";
 "row.deadline.denied" = "Pas de rappel : notifications désactivées";
 "row.photo" = "Voir le courrier";
+"row.more" = "Réponse et courrier original";
 "row.estimated.sub" = "Le délai est estimé tant que le jour n’est pas vérifié.";
 "row.receipt.other" = "Un autre délai en dépend.";
 "row.received" = "Arrivé le %@";

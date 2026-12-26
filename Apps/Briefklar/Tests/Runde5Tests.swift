@@ -195,6 +195,22 @@ final class Runde5Tests: XCTestCase {
 
     // MARK: Gestaltung
 
+    /// Über Knopf und Leiste steht beim Öffnen nie eine halbe Zeile, und nie bleibt dafür fast das ganze erste Bild leer.
+    func testNoHalfRowAboveTheButton() throws {
+        let fold = try XCTUnwrap(PostFold.make(page: 700, above: 60, foot: 76))
+        XCTAssertEqual(fold, PostFold(limit: 532, next: 564))
+        XCTAssertEqual(FoldStack.tops(heights: [300, 200, 80, 80], fold: fold), [0, 300, 564, 644])
+        XCTAssertEqual(FoldStack.tops(heights: [100, 900], fold: fold), [0, 100])
+        XCTAssertEqual(FoldStack.tops(heights: [300, 400], fold: nil), [0, 300])
+        XCTAssertNil(PostFold.make(page: 0, above: 60))
+    }
+
+    /// Im Ergebnis stehen zwei bis drei Sätze der Erklärung.
+    func testResultShowsTwoOrThreeSentences() {
+        XCTAssertEqual(Letters.firstSentences("Eins ist da. Zwei ist da. Drei ist da. Vier ist da."), "Eins ist da. Zwei ist da. Drei ist da.")
+        XCTAssertEqual(Letters.firstSentences("Nur ein Satz."), "Nur ein Satz.")
+    }
+
     func testFontsAreInTheApp() {
         XCTAssertNotNil(UIFont(name: PostFont.regular, size: 17))
         XCTAssertNotNil(UIFont(name: PostFont.bold, size: 17))

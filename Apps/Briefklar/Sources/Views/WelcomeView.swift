@@ -23,6 +23,8 @@ struct WelcomeView: View {
 struct WelcomePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onNext: () -> Void
+    @State private var pageHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -30,17 +32,20 @@ struct WelcomePage: View {
         if isLarge {
             // Größte Schrift: nur Worte, sonst schiebt das Foto alles aus dem ersten Bild.
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    largeHeadline.padding(.top, 24)
-                    sentences
-                    next.padding(.top, 28)
+                FoldStack(fold: PostFold.make(page: pageHeight, above: 0, foot: footHeight)) {
+                    largeHeadline.padding(.top, 8)
+                    // Etwas weniger groß, damit der erste Satz ganz über den Knopf passt.
+                    mainSentence.padding(.top, 16).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    privacySentence.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Post.margin)
                 .padding(.bottom, 24)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { FootBar { next }.readsHeight($footHeight) }
             .coversStatusBar()
             .background(Palette.surface.ignoresSafeArea())
+            .readsHeight($pageHeight, onlyGrows: true)
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -76,11 +81,20 @@ struct WelcomePage: View {
 
     private var sentences: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("q.welcome.sub")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(4)
-            Text(T("q.welcome.b4")).font(.post(size: 14, like: .subheadline)).foregroundStyle(Palette.soft).lineSpacing(3)
+            mainSentence
+            privacySentence
         }
-        .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 16)
+    }
+
+    private var mainSentence: some View {
+        Text(T("q.welcome.sub")).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(4)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var privacySentence: some View {
+        Text(T("q.welcome.b4")).font(.post(size: 14, like: .subheadline)).foregroundStyle(Palette.soft).lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var next: some View {

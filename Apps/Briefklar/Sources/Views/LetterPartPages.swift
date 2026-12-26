@@ -106,23 +106,24 @@ struct WordsPage: View {
 
     var body: some View {
         SubPage(title: T("result.plain"), accessory: AnyView(readButton), onBack: onBack) {
-            VStack(alignment: .leading, spacing: 0) {
+            FoldColumn {
                 if isSuspicious { WarningText(T("scam.title")).padding(.bottom, 16) }
                 headline
                 Text(analysis.summary).font(.post(size: 18)).foregroundStyle(Palette.ink).lineSpacing(4).readingDirection(of: analysis.summary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
                 if !analysis.ifIgnored.isEmpty {
-                    heading(T("result.ifIgnored")).padding(.top, 20)
-                    Text(analysis.ifIgnored.sentenceStart).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
-                        .readingDirection(of: analysis.ifIgnored)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
+                    VStack(alignment: .leading, spacing: 4) {
+                        heading(T("result.ifIgnored"))
+                        Text(analysis.ifIgnored.sentenceStart).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                            .readingDirection(of: analysis.ifIgnored)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 20)
                 }
                 if !item.steps.isEmpty {
                     StepsBlock(steps: item.steps, completed: item.isClosed ? item.steps.count : item.completedSteps,
                                canComplete: isSaved && !item.isClosed, onComplete: onCompleteStep, onUndo: onUndoStep)
-                        .padding(.top, 24)
                 }
                 if let index = analysis.otherDeadlines.firstIndex(where: { $0.kind == "objection" }) {
                     PostRow(title: T("row.disagree.write")) { onOpen(.other(index)) }

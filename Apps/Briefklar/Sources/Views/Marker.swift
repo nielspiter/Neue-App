@@ -220,6 +220,18 @@ struct EstimatedWord: View {
 }
 
 extension View {
+    /// Spätere Frist: nur ein schmaler Strich unter dem Datum. Voll markiert ist immer allein die nächste.
+    func underMarked(seed: CGFloat = 1) -> some View {
+        foregroundStyle(Palette.ink)
+            .background(alignment: .bottom) {
+                MarkerBand(seed: seed)
+                    .fill(Palette.marker)
+                    .frame(height: 5)
+                    .padding(.trailing, -4)
+                    .offset(y: 3)
+            }
+    }
+
     /// Hinterlegt eine Textzeile mit dem Marker. `lead`: wie weit er links vor dem Text beginnt (bis an den Rand des iPhones).
     func marked(lead: CGFloat = Post.margin + 8, tail: CGFloat = 16, extra: CGFloat = 2, seed: CGFloat = 1) -> some View {
         foregroundStyle(Palette.markerInk)

@@ -84,11 +84,11 @@
 "deadline.differs" = "Tej daty nie ma dokładnie w zdaniu. Sprawdź ją i potwierdź w „Zmień termin”.";
 "deadline.also" = "Kolejny termin: %@";
 "deadline.estimated.short" = "%@, szacowany";
-"deadline.days" = "jeszcze %d dni";
+"deadline.days" = "jeszcze %d dni";
 "deadline.tomorrow" = "termin jutro";
 "deadline.today" = "termin dziś";
 "deadline.overdue.one" = "minął wczoraj";
-"deadline.overdue.days" = "minął %d dni temu";
+"deadline.overdue.days" = "minął %d dni temu";
 "deadline.rule" = "Obliczono według stałej reguły (stan %@), tylko ze świętami państwowymi. W razie wątpliwości działaj wcześniej.";
 "deadline.kind.respond" = "odpowiedź";
 "deadline.kind.pay" = "płatność";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Treść, obliczenie, przypomnienie";
 "row.deadline.denied" = "Bez przypomnienia: powiadomienia wyłączone";
 "row.photo" = "Zobacz pismo";
+"row.more" = "Odpowiedź i oryginał pisma";
 "row.estimated.sub" = "Termin jest szacowany, dopóki nie sprawdzisz dnia.";
 "row.receipt.other" = "Od tego zależy inny termin.";
 "row.received" = "Doręczono %@";

@@ -84,11 +84,11 @@
 "deadline.differs" = "Questa data non compare così nella frase. Verificala e confermala in «Modifica la scadenza».";
 "deadline.also" = "Altra scadenza: %@";
 "deadline.estimated.short" = "%@, stimata";
-"deadline.days" = "ancora %d giorni";
+"deadline.days" = "ancora %d giorni";
 "deadline.tomorrow" = "scade domani";
 "deadline.today" = "scade oggi";
 "deadline.overdue.one" = "scaduta ieri";
-"deadline.overdue.days" = "scaduta da %d giorni";
+"deadline.overdue.days" = "scaduta da %d giorni";
 "deadline.rule" = "Calcolata con una regola fissa (aggiornata %@), solo con festività nazionali. Nel dubbio agisci prima.";
 "deadline.kind.respond" = "risposta";
 "deadline.kind.pay" = "pagamento";
@@ -366,6 +366,7 @@
 "row.deadline.sub" = "Testo esatto, calcolo, promemoria";
 "row.deadline.denied" = "Nessun promemoria: notifiche disattivate";
 "row.photo" = "Vedi la lettera";
+"row.more" = "Risposta e lettera originale";
 "row.estimated.sub" = "La scadenza è stimata finché non controlli il giorno.";
 "row.receipt.other" = "Da questo dipende un’altra scadenza.";
 "row.received" = "Arrivata il %@";

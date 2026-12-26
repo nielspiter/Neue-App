@@ -41,6 +41,9 @@ struct LetterPage<Extra: View, Foot: View>: View {
     @State private var showPages = false
     @State private var cutout: LetterCutout?
     @State private var searched = false
+    @State private var showsMore = false
+    @State private var pageHeight: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
 
     private var spots: [QuoteSpot?] { item.spots ?? [] }
     private var mainSpot: QuoteSpot? { spots.first ?? nil }
@@ -51,7 +54,7 @@ struct LetterPage<Extra: View, Foot: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            FoldStack(fold: PostFold.make(page: pageHeight, above: barHeight + 14)) {
                 VStack(alignment: .leading, spacing: 16) {
                     if !warning.isEmpty { WarningText(warning) }
                     // Zweifel am Brief zuerst: noch vor Frist und Betrag.
@@ -64,7 +67,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
                     // Der Knopf steht gleich unter der Ansage. So schneidet er unten nie eine Zeile ab.
                     foot.padding(.top, 20)
                     if !item.questions.isEmpty { AnswersBlock(questions: item.questions).padding(.top, 24) }
-                    rows.padding(.top, 16)
+                    Color.clear.frame(height: 16)
+                    rows
                     extra
                     LegalNote().padding(.top, 24)
                 }
@@ -77,10 +81,12 @@ struct LetterPage<Extra: View, Foot: View>: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             TopBar(title: barTitle, subtitle: barSubtitle, symbol: barSymbol,
                    label: CoreText.current(barSymbol == "xmark" ? "common.close" : "common.back"), action: onBack)
+                .readsHeight($barHeight)
         }
         .background(Palette.surface.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .background { SwipeBack() }
+        .readsHeight($pageHeight, onlyGrows: true)
         .task(id: images.count) { await prepareCutout() }
         .fullScreenCover(isPresented: $showPages) {
             PagesViewer(pages: images) { showPages = false }
@@ -182,10 +188,12 @@ struct LetterPage<Extra: View, Foot: View>: View {
 
     // MARK: Zeilen
 
+    /// Einzelne Zeilen ohne eigenen Stapel, damit unten nie eine halbe steht.
+    @ViewBuilder
     private var rows: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Group {
             if !item.isClosed { estimateRow }
-            PostRow(title: T("result.plain"), detail: Letters.firstSentence(analysis.summary)) { onOpen(.part(.words)) }
+            wordsRow
             ForEach(Array(analysis.otherDeadlines.enumerated()), id: \.offset) { index, other in
                 PostRow(title: otherTitle(other), detail: otherDetail(other)) { onOpen(.other(index)) }
             }
@@ -193,13 +201,56 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if !analysis.amounts.isEmpty || !analysis.references.isEmpty {
                 PostRow(title: T("result.facts"), detail: factsDetail) { onOpen(.part(.facts)) }
             }
-            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
-                onOpen(.part(.reply))
+            if hasMore {
+                PostRow(title: T("row.more"), detail: moreDetail, isOpen: showsMore) {
+                    withAnimation(.easeInOut(duration: 0.2)) { showsMore.toggle() }
+                }
             }
-            if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
-            if !images.isEmpty { PostRow(title: T("row.photo"), detail: letterLine) { showPages = true } }
+            if showsMore || !hasMore { moreRows }
             Rule()
         }
+    }
+
+    /// Antwort, Rückfragen und Brieffoto stehen eingeklappt; die Antwort ist auch über den Hauptknopf und den Einspruch erreichbar.
+    private var hasMore: Bool { showsAsk || !images.isEmpty }
+
+    private var moreDetail: String {
+        if item.draft != nil { return T("reply.saved") }
+        return showsAsk ? T("ask.title") : ""
+    }
+
+    @ViewBuilder
+    private var moreRows: some View {
+        PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
+            onOpen(.part(.reply))
+        }
+        if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
+        if !images.isEmpty { PostRow(title: T("row.photo"), detail: letterLine) { showPages = true } }
+    }
+
+    /// Zwei bis drei Sätze der Erklärung, gleich lesbar. Bei Zweifeln am Brief und bei größter Schrift nur der erste.
+    private var plainWords: String {
+        isLarge || !scamSigns.isEmpty ? Letters.firstSentence(analysis.summary) : Letters.firstSentences(analysis.summary)
+    }
+
+    private var wordsRow: some View {
+        Button { onOpen(.part(.words)) } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("result.plain")).font(.post(size: 17, strong: true)).foregroundStyle(Palette.ink)
+                    Text(plainWords).font(.post(size: 16)).foregroundStyle(Palette.ink).lineSpacing(1)
+                        .readingDirection(of: plainWords)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Chevron()
+            }
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Rule() }
     }
 
     /// Ob die Frist sicher ist, steht immer als erste Zeile unter dem Datum.

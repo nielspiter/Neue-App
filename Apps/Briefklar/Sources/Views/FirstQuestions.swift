@@ -2,8 +2,8 @@ import StoreKit
 import SwiftUI
 import PhotoCore
 
-/// Die zwei Fragen nach der Begrüßung: Sprache der Erklärung und Land. Gebaut wie die Liste „Briefe“: links die Frist, rechts der Name.
-/// Der Marker zeigt, wie dieselbe Frist mit dieser Wahl dasteht. Etwas Sinnvolles ist immer schon gewählt, „Weiter“ reicht.
+/// Die zwei Fragen nach der Begrüßung: Sprache der Erklärung und Land. Links groß der Name; die gewählte Zeile trägt den Haken
+/// und zeigt, wie dieselbe Beispielfrist mit dieser Wahl dasteht. Etwas Sinnvolles ist immer schon gewählt, „Weiter“ reicht.
 struct FirstQuestions: View {
     enum Step: Int { case language, country }
 
@@ -158,11 +158,11 @@ struct WhenChoice: Identifiable {
     let when: String
 }
 
-/// Auswahl in der Form der Briefliste: links die Beispielfrist, rechts der Name. Die gewählte Zeile trägt den Marker.
+/// Auswahl mit dem Haken der App: links groß der Name. Nur die gewählte Zeile zeigt rechts, wie die Beispielfrist damit dasteht.
+/// Kein Gelb, denn hier läuft keine echte Frist.
 struct WhenRows: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 18
     let options: [WhenChoice]
     @Binding var selection: String
 
@@ -173,12 +173,12 @@ struct WhenRows: View {
             Text(T("q.sample")).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 8)
-            ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+            ForEach(options) { option in
                 Button {
                     Haptics.tick()
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { selection = option.id }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { selection = option.id }
                 } label: {
-                    row(option, isOn: option.id == selection, seed: CGFloat(index + 2))
+                    row(option, isOn: option.id == selection)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(option.title)
@@ -188,32 +188,25 @@ struct WhenRows: View {
         }
     }
 
-    private func row(_ option: WhenChoice, isOn: Bool, seed: CGFloat) -> some View {
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
-        return layout {
-            when(option.when, isOn: isOn, seed: seed)
-                .frame(width: isLarge ? nil : 128, alignment: .leading)
-            Text(option.title).font(.post(size: 18, strong: isOn)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+    private func row(_ option: WhenChoice, isOn: Bool) -> some View {
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return HStack(spacing: 12) {
+            layout {
+                Text(option.title).font(.post(size: 20, strong: isOn, like: .title3)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !isLarge { Spacer(minLength: 0) }
+                if isOn {
+                    Text(option.when).font(.post(size: 16)).foregroundStyle(Palette.soft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            if isLarge { Spacer(minLength: 0) }
+            if isOn { Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink) }
         }
         .padding(.vertical, isLarge ? 12 : 4)
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .contentShape(Rectangle())
-    }
-
-    private func when(_ text: String, isOn: Bool, seed: CGFloat) -> some View {
-        Text(text).font(.post(fixed: min(tagSize, 34), strong: isOn))
-            .foregroundStyle(isOn ? Palette.markerInk : Palette.soft)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .background {
-                MarkerBand(seed: seed)
-                    .fill(Palette.marker)
-                    .padding(.leading, -Post.margin - 8)
-                    .padding(.trailing, -13)
-                    .padding(.vertical, -6)
-                    .scaleEffect(x: isOn ? 1 : 0, anchor: .leading)
-            }
     }
 }

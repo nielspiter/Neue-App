@@ -61,6 +61,100 @@ extension TopBar where Trailing == EmptyView {
     }
 }
 
+/// Unterkante des ersten Bilds einer Seite, von der Oberkante des Inhalts gezählt.
+struct PostFold: Equatable {
+    /// Bis hierhin ist beim Öffnen alles klar zu sehen.
+    var limit: CGFloat
+    /// Ab hier ist nichts mehr zu sehen: hinter dem Knopf oder unter dem Rand des iPhones.
+    var next: CGFloat
+
+    /// Höhe des weichen Rands über `FootBar`.
+    static let fade: CGFloat = 32
+
+    /// `above`: was über dem Inhalt steht, `foot`: Höhe des festen Knopfs, `under`: wie weit Inhalt ohne Knopf noch unter dem Strich
+    /// zum Wischen durchscheint. `nil`, solange noch nichts gemessen ist.
+    static func make(page: CGFloat, above: CGFloat, foot: CGFloat = 0, under: CGFloat = 36) -> PostFold? {
+        guard page > above + foot else { return nil }
+        let room: CGFloat = page - above - foot
+        return foot > 0 ? PostFold(limit: room - fade, next: room) : PostFold(limit: room, next: room + under)
+    }
+}
+
+private struct PostFoldKey: EnvironmentKey {
+    static let defaultValue: PostFold? = nil
+}
+
+extension EnvironmentValues {
+    var postFold: PostFold? {
+        get { self[PostFoldKey.self] }
+        set { self[PostFoldKey.self] = newValue }
+    }
+}
+
+/// Blöcke untereinander wie in einem `VStack`. Was beim Öffnen unten angeschnitten oder halb verblasst wäre, rutscht ganz darunter:
+/// Über Knopf und Leiste steht nie eine halbe Zeile.
+struct FoldStack: Layout {
+    var fold: PostFold?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width: CGFloat = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: arrange(width: width, subviews: subviews).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = arrange(width: bounds.width, subviews: subviews).tops
+        let offer = ProposedViewSize(width: bounds.width, height: nil)
+        for (index, top) in tops.enumerated() {
+            let point = CGPoint(x: bounds.minX, y: bounds.minY + top)
+            subviews[index].place(at: point, anchor: .topLeading, proposal: offer)
+        }
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
+        let offer = ProposedViewSize(width: width, height: nil)
+        let heights: [CGFloat] = subviews.map { $0.sizeThatFits(offer).height }
+        let tops = Self.tops(heights: heights, fold: fold)
+        guard let top = tops.last, let height = heights.last else { return ([], 0) }
+        return (tops, top + height)
+    }
+
+    /// Oberkante jedes Blocks. Bliebe dadurch mehr als zwei Fünftel des ersten Bilds leer, steht der Block, wo er ist.
+    static func tops(heights: [CGFloat], fold: PostFold?) -> [CGFloat] {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for height in heights {
+            if let fold, height > 0, y < fold.next, y + height > fold.limit, fold.limit - y <= fold.limit * 0.4 { y = fold.next }
+            tops.append(y)
+            y += height
+        }
+        return tops
+    }
+}
+
+/// `FoldStack` mit der Unterkante der Seite, auf der er steht (`SubPage` misst sie).
+struct FoldColumn<Content: View>: View {
+    @Environment(\.postFold) private var fold
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        FoldStack(fold: fold) { content }
+    }
+}
+
+extension View {
+    /// Merkt sich die Höhe dieser Ansicht. `onlyGrows`: Die Tastatur zählt nicht mit, sonst springt der Inhalt beim Schreiben.
+    func readsHeight(_ height: Binding<CGFloat>, onlyGrows: Bool = false) -> some View {
+        background {
+            GeometryReader { proxy in
+                let value: CGFloat = proxy.size.height
+                Color.clear
+                    .onAppear { height.wrappedValue = onlyGrows ? max(height.wrappedValue, value) : value }
+                    .onChange(of: value) { _, new in height.wrappedValue = onlyGrows ? max(height.wrappedValue, new) : new }
+            }
+        }
+    }
+}
+
 /// Unterseite: Kopf, rollender Inhalt, unten auf Wunsch der Hauptknopf (bei sehr großer Schrift rollt er mit).
 struct SubPage<Content: View, Foot: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -70,11 +164,18 @@ struct SubPage<Content: View, Foot: View>: View {
     let onBack: () -> Void
     @ViewBuilder let content: Content
     @ViewBuilder let foot: Foot
+    @State private var pageHeight: CGFloat = 0
+    @State private var barHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
+
+    private var fold: PostFold? {
+        PostFold.make(page: pageHeight, above: barHeight + 8, foot: typeSize.isAccessibilitySize ? 0 : footHeight)
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                content
+                content.environment(\.postFold, fold)
                 if typeSize.isAccessibilitySize { foot.padding(.top, 24) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,13 +184,14 @@ struct SubPage<Content: View, Foot: View>: View {
             .padding(.bottom, 28)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .top, spacing: 0) { TopBar(title: title, action: onBack) { accessory } }
+        .safeAreaInset(edge: .top, spacing: 0) { TopBar(title: title, action: onBack) { accessory }.readsHeight($barHeight) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !typeSize.isAccessibilitySize, Foot.self != EmptyView.self { FootBar { foot } }
+            if !typeSize.isAccessibilitySize, Foot.self != EmptyView.self { FootBar { foot }.readsHeight($footHeight) }
         }
         .background(Palette.surface.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .background { SwipeBack() }
+        .readsHeight($pageHeight, onlyGrows: true)
     }
 }
 
@@ -124,6 +226,8 @@ struct PostRow: View {
     let title: String
     var detail = ""
     var strong = false
+    /// Zeile zum Aufklappen: Der Pfeil zeigt nach unten oder oben. `nil` = öffnet eine Seite.
+    var isOpen: Bool? = nil
     let action: () -> Void
 
     var body: some View {
@@ -138,7 +242,11 @@ struct PostRow: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Chevron()
+                if let isOpen {
+                    Chevron().rotationEffect(.degrees(isOpen ? -90 : 90))
+                } else {
+                    Chevron()
+                }
             }
             .padding(.vertical, 13)
             .frame(maxWidth: .infinity, minHeight: detail.isEmpty ? 56 : 76, alignment: .leading)

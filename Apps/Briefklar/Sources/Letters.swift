@@ -80,6 +80,19 @@ enum Letters {
         return first.isEmpty ? text : first
     }
 
+    /// Die ersten zwei, höchstens drei Sätze eines Erklärtextes. Der dritte nur, wenn alles zusammen kurz bleibt.
+    static func firstSentences(_ text: String) -> String {
+        var found: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { part, _, _, stop in
+            let sentence = (part ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if !sentence.isEmpty { found.append(sentence) }
+            stop = found.count == 3
+        }
+        guard !found.isEmpty else { return text }
+        let all = found.joined(separator: " ")
+        return all.count <= 220 ? all : found.prefix(2).joined(separator: " ")
+    }
+
     /// Was bis zur Frist zu tun ist, in wenigen Wörtern. Zahlen aus der Auswertung nur, wenn sie auch bei den Beträgen
     /// oder im zitierten Satz stehen, sonst der allgemeine Text zur Art der Frist.
     static func actionText(_ deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> String {

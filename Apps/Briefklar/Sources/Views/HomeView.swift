@@ -149,7 +149,7 @@ struct NextLetter: View {
     }
 }
 
-/// Ein späterer Brief in zwei Zeilen: „Bis 24. Dez. 412 € zahlen.“, darunter Absender und Restzeit.
+/// Ein späterer Brief in zwei Zeilen: „Bis 24. Dez. 412 € zahlen.“, darunter Absender und Restzeit. Das Datum ist nur unterstrichen.
 struct LaterLetter: View {
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -187,7 +187,7 @@ struct LaterLetter: View {
             // Passt beides nicht nebeneinander, steht die Handlung darunter.
             ViewThatFits(in: .horizontal) {
                 if !typeSize.isAccessibilitySize {
-                    HStack(alignment: .firstTextBaseline, spacing: 22) {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
                         date(when)
                         action(headline).lineLimit(1).fixedSize()
                     }
@@ -203,7 +203,7 @@ struct LaterLetter: View {
     }
 
     private func date(_ text: String) -> some View {
-        Text(text).font(.post(fixed: min(lineSize, 40), strong: false)).lineLimit(1).minimumScaleFactor(0.6).marked(tail: 12, extra: 1, seed: 5)
+        Text(text).font(.post(fixed: min(lineSize, 40), strong: false)).lineLimit(1).minimumScaleFactor(0.6).underMarked(seed: 5)
     }
 
     private func action(_ headline: Headline) -> some View {

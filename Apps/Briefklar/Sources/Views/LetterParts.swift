@@ -11,27 +11,39 @@ struct StepsBlock: View {
     let onComplete: () -> Void
     let onUndo: () -> Void
 
+    /// Einzelne Blöcke ohne eigenen Stapel, damit `FoldColumn` zwischen zwei Schritten umbrechen kann.
+    @ViewBuilder
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Die Überschrift bleibt beim ersten Schritt.
+        VStack(alignment: .leading, spacing: 10) {
             Text(T("detail.plan")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 10)
-            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                Button(action: onComplete) { row(index, step) }
-                    .buttonStyle(.plain)
-                    // Schritte werden der Reihe nach erledigt.
-                    .allowsHitTesting(canComplete && index == completed)
-                    .overlay(alignment: .top) { Rule() }
-                    .accessibilityLabel("\(step.title). \(step.detail)")
-                    .accessibilityValue(index < completed ? T("detail.step.done") : "")
-                    .accessibilityHint(canComplete && index == completed ? (index == steps.count - 1 ? T("detail.step.finish") : T("detail.step.hint")) : "")
-                    .accessibilityRemoveTraits(canComplete && index == completed ? [] : .isButton)
-            }
+            if let first = steps.first { button(0, first) }
+        }
+        .padding(.top, 24)
+        ForEach(Array(steps.enumerated().dropFirst()), id: \.offset) { index, step in
+            button(index, step)
+        }
+        VStack(alignment: .leading, spacing: 4) {
             Rule()
             if canComplete, completed > 0 {
-                Button(T("detail.undo"), action: onUndo).buttonStyle(.textLink).padding(.top, 4)
+                Button(T("detail.undo"), action: onUndo).buttonStyle(.textLink)
             }
         }
+    }
+
+    private func button(_ index: Int, _ step: LetterAnalysis.Step) -> some View {
+        // Schritte werden der Reihe nach erledigt.
+        let isCurrent = canComplete && index == completed
+        let hint = index == steps.count - 1 ? T("detail.step.finish") : T("detail.step.hint")
+        return Button(action: onComplete) { row(index, step) }
+            .buttonStyle(.plain)
+            .allowsHitTesting(isCurrent)
+            .overlay(alignment: .top) { Rule() }
+            .accessibilityLabel("\(step.title). \(step.detail)")
+            .accessibilityValue(index < completed ? T("detail.step.done") : "")
+            .accessibilityHint(isCurrent ? hint : "")
+            .accessibilityRemoveTraits(isCurrent ? [] : .isButton)
     }
 
     private func row(_ index: Int, _ step: LetterAnalysis.Step) -> some View {
@@ -264,12 +276,14 @@ struct ScamBlock: View {
     }
 }
 
-/// Brief in der Liste: links gelb, bis wann; daneben Betreff und Absender.
+/// Brief in der Liste: links, bis wann; daneben Betreff und Absender. Voll markiert ist nur die nächste Frist.
 struct LetterRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.today) private var today
     @ScaledMetric(relativeTo: .body) private var tagSize: CGFloat = 18
     let item: LetterCase
+    /// Läuft diese Frist als Nächstes ab?
+    var isNext = false
 
     private var due: DueDate? { item.isClosed ? nil : item.nextDue(now: today) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -309,11 +323,13 @@ struct LetterRow: View {
             Image(systemName: "checkmark").font(.system(size: 19, weight: .medium)).foregroundStyle(Palette.ink)
                 .accessibilityLabel(T("letters.done"))
         } else if let due {
-            Text(Headline.tag(due))
-                .font(.post(fixed: size))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .marked(tail: 13, extra: 6, seed: CGFloat(item.id.uuid.0 % 7) + 1)
+            let seed = CGFloat(item.id.uuid.0 % 7) + 1
+            let date = Text(Headline.tag(due)).font(.post(fixed: size)).lineLimit(1).minimumScaleFactor(0.7)
+            if isNext {
+                date.marked(tail: 13, extra: 6, seed: seed)
+            } else {
+                date.underMarked(seed: seed)
+            }
             if due.isOpen { Text(T("list.estimated")).font(.post(size: 14, like: .footnote)).foregroundStyle(Palette.soft) }
         } else {
             Text(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))
