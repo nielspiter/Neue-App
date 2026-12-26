@@ -125,6 +125,24 @@ extension PhotoFrame {
         return (from, to, CGPoint(x: min(max(x, least), box.width - least), y: top))
     }
 
+    /// Schild bei sehr großer Schrift: am unteren Bildrand unter dem Maßband, dort verdeckt es weder Fisch noch Hand. Die Linie zeigt von oben darauf.
+    /// `nil` bei stehendem Fisch und wenn zwischen Maßband und Bildrand kein Platz ist: Dann steht es wie sonst auf der Linie.
+    static func lowLabel(_ ends: FishEnds, share: CGFloat, in rect: CGRect, box: CGSize, scale: CGFloat) -> CGPoint? {
+        guard let place = Self.spot(ends, share: share, in: rect) else { return nil }
+        let middle = place.middle, down = place.down
+        guard abs(down.y) >= abs(down.x) else { return nil }
+        let half = 14 * scale
+        let y = box.height - half - 3
+        let tapeEnd = middle.y + down.y * place.long * (minimumShare + tapeShare)
+        guard y - half >= tapeEnd else { return nil }
+        let x = middle.x + (y - middle.y) * down.x / down.y
+        let least = min(labelRoom(scale).width, box.width / 2)
+        return CGPoint(x: min(max(x, least), box.width - least), y: y)
+    }
+
+    /// Vom Ende der Linie bis zur Unterkante des Maßbands, als Anteil der Fischlänge.
+    static let tapeShare: CGFloat = 0.05
+
     /// Die vier Ecken der geschätzten Spanne: so hoch wie die Linie des Schonmaßes, von der kürzesten bis zur längsten Länge.
     static func spanCorners(_ ends: FishEnds, shares: ClosedRange<CGFloat>, in rect: CGRect, box: CGSize) -> [CGPoint] {
         guard let low = Self.spot(ends, share: shares.lowerBound, in: rect),
@@ -241,9 +259,19 @@ struct MinimumMark: View {
     private static let red = Color(red: 0.776, green: 0.157, blue: 0.157)
     /// Wächst mit der Schrift, aber nur so weit, dass das Schild den Fisch nicht verdeckt.
     @ScaledMetric(relativeTo: .body) private var textSize: CGFloat = 13
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// So groß passt das Schild noch unter das Maßband.
+    private static let lowSize: CGFloat = 19
+
+    /// Platz unter dem Maßband, nur bei sehr großer Schrift gesucht: Oben läge das große Schild über der Hand am Fisch.
+    private var low: CGPoint? {
+        guard typeSize.isAccessibilitySize else { return nil }
+        return PhotoFrame.lowLabel(ends, share: minimum.share, in: rect, box: box, scale: Self.lowSize / 13)
+    }
 
     var body: some View {
-        let size = min(max(textSize, 12), 23)
+        let low = self.low
+        let size: CGFloat = low == nil ? min(max(textSize, 12), 23) : Self.lowSize
         let scale = size / 13
         if let place = PhotoFrame.minimumLine(ends, share: minimum.share, in: rect, box: box, scale: scale) {
             ZStack(alignment: .topLeading) {
@@ -263,7 +291,7 @@ struct MinimumMark: View {
                     .frame(height: 28 * scale)
                     .background(Capsule().fill(tint))
                     .frame(width: (PhotoFrame.labelRoom(scale).width - 8) * 2)
-                    .position(place.label)
+                    .position(low ?? place.label)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

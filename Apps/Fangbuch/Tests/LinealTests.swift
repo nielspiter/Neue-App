@@ -772,6 +772,21 @@ final class LinealTests: XCTestCase {
         XCTAssertGreaterThan(near.label.y, 28 * 1.7 / 2)
     }
 
+    /// Sehr große Schrift: Das Schild steht unter dem Maßband statt über der Hand, auf allen iPhone-Breiten.
+    func testLargeMinimumLabelLeavesTheHandFree() throws {
+        let ends = try XCTUnwrap(DemoPhoto.ends["demo-forelle"]), scale: CGFloat = 19 / 13
+        for width in [375.0, 393, 402, 440] {
+            let box = CGSize(width: width, height: 230)
+            let frame = PhotoFrame.rect(image: CGSize(width: 1536, height: 1024), box: box, ends: ends)
+            let label = try XCTUnwrap(PhotoFrame.lowLabel(ends, share: 0.5, in: frame, box: box, scale: scale), "\(width)")
+            // Unterkante des Maßbands auf dem Bild: 771 von 1024.
+            XCTAssertGreaterThan(label.y - 14 * scale, frame.minY + frame.height * 771 / 1024 - 1, "\(width)")
+            XCTAssertLessThanOrEqual(label.y + 14 * scale, 230)
+        }
+        let upright = FishEnds(mouthX: 0.5, mouthY: 0.1, tailX: 0.5, tailY: 0.9), box = CGSize(width: 390, height: 260)
+        XCTAssertNil(PhotoFrame.lowLabel(upright, share: 0.5, in: CGRect(origin: .zero, size: box), box: box, scale: scale))
+    }
+
     /// Eine Schätzung liegt als Band im Foto: von der kürzesten bis zur längsten Länge, unten so weit wie die Linie des Schonmaßes.
     func testEstimatedSpanLiesInThePhoto() throws {
         XCTAssertNil(PhotoFrame.spanShares(.measured(52)))
