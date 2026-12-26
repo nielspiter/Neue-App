@@ -59,12 +59,12 @@ struct OpenCheckCard: View {
         .sheet(isPresented: $showSource) { SourceCompareSheet(images: images, lines: [(task.number, task.question, task.studentAnswer)]) }
     }
 
-    /// Das ganze Blatt trägt dieselben Zeichen wie auf „Heute“; die einzelne Zeile nur ihr eigenes.
+    /// Nur die fragliche Stelle ist umrahmt; alle anderen Zeichen würden ablenken.
     @ViewBuilder private func photo(_ mark: PhotoMark) -> some View {
         if whole {
             let image = source.images[mark.page]
             let marks = source.marks(onPage: mark.page)
-            SheetPage(image: image, marks: marks,
+            SheetPage(image: image, marks: [mark],
                       area: SheetCrop.area(of: marks, left: SheetImages.sheetLeft(image, marks: marks)))
         } else {
             SheetLine(source: source, mark: mark)
