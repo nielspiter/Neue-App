@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das erste und das neueste vergleichbare Foto untereinander, darüber der Unterschied in Worten.
+/// Heute: das erste und das neueste vergleichbare Foto untereinander, darüber der Unterschied in Worten. Mit nur einem Foto
+/// nennt der Titel die nächste Aufgabe.
 struct TodayView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     let onScan: () -> Void
@@ -37,7 +38,18 @@ private struct ComparisonToday: View {
     }
 
     private var story: SmileStory {
-        SmileStory.overall(comparable) ?? SmileStory(title: T("today.nonePoor.title"), detail: T("today.nonePoor.body"))
+        guard let overall = SmileStory.overall(comparable) else {
+            return SmileStory(title: T("today.nonePoor.title"), detail: T("today.nonePoor.body"))
+        }
+        return isTaskInTitle ? SmileStory(title: taskTitle, detail: overall.detail) : overall
+    }
+
+    /// Mit nur einem Foto gibt es noch keinen Unterschied: Der Titel nennt die nächste Aufgabe, die Zeile am Knopf entfällt.
+    private var isTaskInTitle: Bool { comparable.count == 1 }
+
+    private var taskTitle: String {
+        guard !isPhotoDue, let nextPhoto else { return T("today.photo.dueTitle") }
+        return T("today.photo.nextTitle", isLarge ? Day.short(nextPhoto) : Day.full(nextPhoto))
     }
 
     /// Erstes und neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.
@@ -91,7 +103,7 @@ private struct ComparisonToday: View {
 
     private var photoButton: some View {
         VStack(spacing: 10) {
-            if !isLarge { due }
+            if !isLarge, !isTaskInTitle { due }
             Button {
                 Haptics.tap()
                 onScan()
@@ -100,14 +112,14 @@ private struct ComparisonToday: View {
             }
             .buttonStyle(PillStyle(isPhotoDue ? .main : .soft))
             // Größte Schrift: „Heute“ steht schon im Knopf; nur ein späterer Termin braucht noch eine Zeile.
-            if isLarge, !isPhotoDue { due }
+            if isLarge, !isPhotoDue, !isTaskInTitle { due }
         }
         .frame(maxWidth: .infinity)
     }
 
     private var buttonText: String {
         guard isLarge else { return T("today.take") }
-        return T(isPhotoDue ? "today.take.now" : "history.take")
+        return T(isPhotoDue && !isTaskInTitle ? "today.take.now" : "history.take")
     }
 
     private var due: some View {
@@ -189,7 +201,7 @@ struct FirstDayView: View {
     @State private var picture: SmilePicture?
 
     var body: some View {
-        PhotoTopPage {
+        PhotoTopPage(hasLightClock: true) {
             SmileStrip(picture: picture, height: 250, label: T("sample.label"), anchorY: 0.58, labelY: 0.58)
                 .onAppear { if picture == nil { picture = Sample.firstDay.picture } }
                 .accessibilityElement(children: .ignore)

@@ -391,6 +391,10 @@
 "whitening.method" = "Method";
 "whitening.more" = "More about this";
 
+/* Heute mit nur einem Foto: Titel mit der nächsten Aufgabe */
+"today.photo.dueTitle" = "Time for a new photo";
+"today.photo.nextTitle" = "Next photo on %@";
+
 /* Farbfelder unter zwei Fotos */
 "shade.field.on" = "Tooth colour, %@";
 "shade.field.today" = "Tooth colour today";

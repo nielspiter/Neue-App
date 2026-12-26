@@ -221,17 +221,21 @@ struct PhotoTopPage<Photo: View, Content: View>: View {
     @Environment(\.colorScheme) private var scheme
     @State private var isCovered = false
     let isPhoto: Bool
+    let hasLightClock: Bool
     let photo: Photo
     let content: Content
 
     /// `isPhoto`: `false` = oben steht Text statt eines Fotos, die Seite beginnt dann unter der Statusleiste.
-    init(isPhoto: Bool = true, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
+    /// `hasLightClock`: helle Uhr auf dunklem Foto, bis das Foto weggerollt ist.
+    init(isPhoto: Bool = true, hasLightClock: Bool = false, @ViewBuilder photo: () -> Photo, @ViewBuilder content: () -> Content) {
         self.isPhoto = isPhoto
+        self.hasLightClock = hasLightClock
         self.photo = photo()
         self.content = content()
     }
 
     private var bleeds: Bool { scheme == .light && isPhoto }
+    private var showsLightClock: Bool { bleeds && hasLightClock && !isCovered }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -247,9 +251,10 @@ struct PhotoTopPage<Photo: View, Content: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .ignoresSafeArea(edges: bleeds ? .top : [])
-            if isCovered || !bleeds { StatusCover() }
+            if isCovered || !bleeds { StatusCover() } else if hasLightClock { StatusShade() }
         }
         .onPreferenceChange(PhotoBottomKey.self) { isCovered = $0 < 70 }
+        .lightStatusClock(showsLightClock)
         .background(Smile.page.ignoresSafeArea())
     }
 }
