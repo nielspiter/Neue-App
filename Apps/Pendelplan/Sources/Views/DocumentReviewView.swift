@@ -282,20 +282,19 @@ private struct ValueQuestion: View {
     @State private var search = Search.running
 
     private var large: Bool { typeSize.isAccessibilitySize }
+    /// Bei großer Schrift so flach, dass über der Stelle kein Rest der vorigen Zeilen steht.
     private var letterHeight: CGFloat { large ? 116 : 282 }
-    /// Bei großer Schrift kleiner, damit Termin und Tag darunter ganz zu sehen sind.
-    private var valueSize: CGFloat { min(scaledValue, large ? 84 : 128) }
+    private var valueSize: CGFloat { min(scaledValue, 128) }
 
     var body: some View {
         FooterPage(isPinned: true) {
-            FoldColumn(offset: 8, isActive: large) {
+            VStack(alignment: .leading, spacing: 0) {
                 if showsSample { SampleTag().padding(.horizontal, Style.gutter).padding(.bottom, 8) }
                 letter
                 ScreenTitle(title)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 14)
-                    .takesSlack()
                 value
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Style.gutter)
@@ -362,7 +361,7 @@ private struct ValueQuestion: View {
         .background(Style.soft)
     }
 
-    /// Der gelesene Wert, der Termin, der Tag und der Grund; jede Angabe ist eine eigene Zeile der Spalte.
+    /// Der gelesene Wert, der Termin, der Tag und der Grund; jede Angabe ist eine eigene Zeile.
     private var value: some View {
         Group {
             if !draft.missingDay {

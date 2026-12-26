@@ -127,10 +127,12 @@ struct ExpensesScreen: View {
     private var houses: some View {
         let mine = ExpenseBalance.share(open, of: .me)
         let theirs = ExpenseBalance.share(open, of: .other)
+        // Ein einziger Posten lässt genug Platz für hohe Häuser; bei mehreren zählt die Liste.
+        let isTall = expenses.count == 1
         return VStack(alignment: .leading, spacing: 0) {
             ShareHouses(me: .init(weight: mine, label: T("expenses.share.mine"), value: Money2.format(mine)),
                         other: .init(weight: theirs, label: T("expenses.share.other", other), value: Money2.format(theirs)),
-                        height: 76, roof: 20, valueStyle: .body)
+                        height: isTall ? 150 : 76, roof: isTall ? 46 : 20, valueStyle: isTall ? .title2 : .body)
             if !open.isEmpty { paidRow.padding(.top, 4) }
         }
         .padding(.top, 22)

@@ -812,7 +812,8 @@ struct MonthGrid: View {
             }
             .padding(.horizontal, Style.gutter)
             .accessibilityHidden(true)
-            VStack(spacing: 13) {
+            // So eng, dass die Legende auch auf dem 17e mit Luft über der Anfrage endet.
+            VStack(spacing: 9) {
                 ForEach(weeks.indices, id: \.self) { index in week(weeks[index], marks: marks) }
             }
         }
@@ -1020,7 +1021,7 @@ struct MonthLegend: View {
     var body: some View {
         let share = calculator.coveredShare(in: .month(month.year, month.month))
         let marks = MonthMarks(month: month, store: store)
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             nights(share)
             signs(marks)
         }
