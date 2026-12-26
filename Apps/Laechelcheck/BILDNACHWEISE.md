@@ -11,7 +11,7 @@ Alle Dateien in `Resources/Beispiele/` zeigen erfundene Menschen und sind **nach
 
 **Bearbeitet:** beschnitten, höchstens zwei Grad gedreht, Mundhaltung bei `beispiel-3-lampe`, `beispiel-4` und `demo-scan` leicht verformt; das weiße Blatt mit seinem
 Schatten ist eingesetzt (an allen Tagen dasselbe Weiß), unter der Lampe in deren Lichtfarbe. **Die Lichtfarbe von `beispiel-1` und `beispiel-2` ist für das ganze Bild
-abgeglichen**, dadurch passt die Zahnfarbe zu den Beispieldaten; einzeln nachgefärbt sind keine Zähne. Gemessen an den Schneidezähnen gegen die Farbleiste der App: rund Stufe 8 / 9 / 6 / 6; die Beispieldaten nennen 9, 9, 6, 6 (`DemoSeed.swift`). In der App steht dabei „Beispiel“ oder „Nachgestelltes Beispiel“
+abgeglichen**, dadurch passt die Zahnfarbe zu den Beispieldaten; einzeln angeglichen ist nur ein Zahn: In `beispiel-1` hatte der linke mittlere Schneidezahn einen grauen Stich und trägt jetzt die Farbe seines Nachbarn. Gemessen an den Schneidezähnen gegen die Farbleiste der App: rund Stufe 8 / 9 / 6 / 6; die Beispieldaten nennen 9, 9, 6, 6 (`DemoSeed.swift`). In der App steht dabei „Beispiel“ oder „Nachgestelltes Beispiel“
 (Begrüßung, erster Tag, Plan, Bezahlseite).
 
 App-Symbol: gezeichnet (`icon_motif.py`). Zeichen: SF Symbols von Apple.

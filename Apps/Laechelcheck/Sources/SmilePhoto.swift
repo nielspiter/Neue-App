@@ -11,6 +11,8 @@ struct SmileLook: Equatable, Sendable {
     var isMirrored = false
     /// Links liegt eine helle, gleichmäßige Fläche: Das Datum steht direkt darauf.
     var hasPaper = false
+    /// Äußerer Lippenrand, in der gezeigten Richtung. `nil` = nicht gefunden.
+    var lips: LipLine?
 }
 
 struct SmilePicture: @unchecked Sendable {
@@ -65,15 +67,18 @@ enum SmileFinder {
 
     static func look(_ image: UIImage) -> SmileLook {
         guard let cg = image.cgImage else { return SmileLook() }
-        let mouth = findMouth(in: cg)
-        guard let grid = LumaGrid(cg) else { return SmileLook(mouth: mouth) }
+        let contour = findLips(in: cg)
+        let mouth = contour.flatMap { box(of: $0) }
+        let lips = contour.flatMap { LipLine(contour: $0) }
+        guard let grid = LumaGrid(cg) else { return SmileLook(mouth: mouth, lips: lips) }
         let size = CGSize(width: cg.width, height: cg.height)
         let flipped = mouth.map { CGRect(x: 1 - $0.maxX, y: $0.minY, width: $0.width, height: $0.height) }
         let left = grid.isPaper(paperArea(image: size, mouth: mouth))
         let area = paperArea(image: size, mouth: flipped)
         let right = grid.isPaper(CGRect(x: 1 - area.maxX, y: area.minY, width: area.width, height: area.height))
         let isMirrored = !left && right
-        return SmileLook(mouth: isMirrored ? flipped : mouth, isMirrored: isMirrored, hasPaper: left || right)
+        return SmileLook(mouth: isMirrored ? flipped : mouth, isMirrored: isMirrored, hasPaper: left || right,
+                         lips: isMirrored ? lips?.mirrored : lips)
     }
 
     /// Wo im Foto das Datum zu stehen kommt (0 bis 1).
@@ -84,15 +89,22 @@ enum SmileFinder {
         return CGRect(x: (12 - frame.minX) / frame.width, y: (45 - frame.minY) / frame.height, width: 84 / frame.width, height: 60 / frame.height)
     }
 
-    private static func findMouth(in image: CGImage) -> CGRect? {
+    /// Umriss der Lippen (0 bis 1, Ursprung oben links).
+    private static func findLips(in image: CGImage) -> [CGPoint]? {
         let request = VNDetectFaceLandmarksRequest()
         try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         let faces: [VNFaceObservation] = request.results ?? []
         guard let face = faces.max(by: { $0.boundingBox.width < $1.boundingBox.width }),
               let lips = face.landmarks?.outerLips, lips.pointCount > 2 else { return nil }
         let box = face.boundingBox
-        let xs = lips.normalizedPoints.map { box.minX + CGFloat($0.x) * box.width }
-        let ys = lips.normalizedPoints.map { 1 - (box.minY + CGFloat($0.y) * box.height) }
+        return lips.normalizedPoints.map { point in
+            CGPoint(x: box.minX + CGFloat(point.x) * box.width, y: 1 - (box.minY + CGFloat(point.y) * box.height))
+        }
+    }
+
+    private static func box(of contour: [CGPoint]) -> CGRect? {
+        let xs = contour.map { $0.x }
+        let ys = contour.map { $0.y }
         guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max(), x1 > x0 else { return nil }
         return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
     }
@@ -160,7 +172,12 @@ enum SmileAlbum {
         if let ready = cached(id) { return ready }
         guard let data else { return nil }
         let picture = await Task.detached(priority: .userInitiated) { () -> SmilePicture? in
-            ImagePrep.downsampled(data: data, maxSide: 1400).map { SmileFinder.picture($0) }
+            guard let image = ImagePrep.downsampled(data: data, maxSide: 1400) else { return nil }
+            let found = SmileFinder.picture(image)
+            guard !found.look.isMirrored, let lips = Sample.lips(of: data) else { return found }
+            var look = found.look
+            look.lips = lips
+            return SmilePicture(image: found.image, look: look)
         }.value
         if let picture { cache.setObject(Entry(picture), forKey: id as NSString) }
         return picture
@@ -281,6 +298,7 @@ struct ShadeSteps: View {
     let after: Side
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var ladderWidth: CGFloat { isLarge ? 240 : 150 }
 
     var body: some View {
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 20))
@@ -299,12 +317,54 @@ struct ShadeSteps: View {
                 Text(T("history.step", side.stage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
                 Text(side.label).font(.footnote).foregroundStyle(Smile.mute)
             }
-            MiniLadder(stage: side.stage, width: isLarge ? 240 : 150, isNewest: isNewest, range: side.range)
+            MiniLadder(stage: side.stage, width: ladderWidth, isNewest: isNewest, range: side.range)
+            HStack(spacing: 4) {
+                Text(T("ladder.light"))
+                Spacer(minLength: 0)
+                Text(T("ladder.dark"))
+            }
+            .font(.caption).foregroundStyle(Smile.mute)
+            .frame(width: ladderWidth)
             Text(T("shade.estimated", side.range.lowerBound, side.range.upperBound)).font(.footnote).foregroundStyle(Smile.mute)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Vergleich zweier Fotos auf einer gemeinsamen Farbleiste: links das frühere, rechts das neue, darunter beide Spannen.
+struct SharedLadder: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let before: ShadeSteps.Side
+    let after: ShadeSteps.Side
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 20))
+            layout {
+                column(before, alignment: .leading)
+                column(after, alignment: isLarge ? .leading : .trailing)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            ShadeLadder(range: after.range, label: after.label, earlier: before.range, earlierLabel: before.label)
+        }
+    }
+
+    private func column(_ side: ShadeSteps.Side, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(side.label).font(.footnote).foregroundStyle(Smile.mute)
+                Text(T("history.step", side.stage)).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+            }
+            Text(T("shade.estimated", side.range.lowerBound, side.range.upperBound)).font(.footnote).foregroundStyle(Smile.mute)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, alignment: alignment == .trailing ? .trailing : .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -552,7 +612,7 @@ struct ShadeLadder: View {
             GeometryReader { geo in
                 let cell = geo.size.width / CGFloat(ShadeScale.count)
                 ZStack(alignment: .topLeading) {
-                    bar.frame(height: 22).offset(y: 25)
+                    bar.frame(height: 22).offset(y: 29)
                     if let earlier {
                         box(earlier, cell: cell, color: Smile.mute, line: 1.5)
                         if let earlierLabel { mark(earlierLabel, for: earlier, cell: cell, width: geo.size.width, isStrong: false) }
@@ -561,7 +621,7 @@ struct ShadeLadder: View {
                     if let label { mark(label, for: range, cell: cell, width: geo.size.width, isStrong: true) }
                 }
             }
-            .frame(height: 54)
+            .frame(height: 58)
             HStack {
                 Text(T("ladder.light"))
                 Spacer()
@@ -589,7 +649,7 @@ struct ShadeLadder: View {
     private func box(_ span: ClosedRange<Int>, cell: CGFloat, color: Color, line: CGFloat) -> some View {
         SpanFrame(color: color, line: line, gap: 2)
             .frame(width: CGFloat(span.count) * cell, height: 22 + 10)
-            .offset(x: CGFloat(span.lowerBound - 1) * cell, y: 25 - 5)
+            .offset(x: CGFloat(span.lowerBound - 1) * cell, y: 29 - 5)
     }
 
     /// Beschriftung über der Mitte der Spanne, am Rand nach innen geschoben. Liegen beide Spannen fast übereinander,

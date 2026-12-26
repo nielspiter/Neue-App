@@ -262,8 +262,61 @@ struct StatusCover: View {
     }
 }
 
+/// Größte Schrift: Hinter dem Home-Balken steht nie Text, davor läuft Gerolltes weich aus.
+struct HomeCover: View {
+    var body: some View {
+        GeometryReader { geo in
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Smile.page.opacity(0), Smile.page], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                Smile.page.frame(height: geo.safeAreaInsets.bottom)
+            }
+            .offset(y: geo.size.height - 14)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct ScreenHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Sichtbare Höhe der Seite zwischen Uhr und festem Knopf, Menüleiste oder Home-Balken.
+    var screenHeight: CGFloat {
+        get { self[ScreenHeightKey.self] }
+        set { self[ScreenHeightKey.self] = newValue }
+    }
+}
+
+/// Misst die sichtbare Höhe für `firstScreen`. Umschließt die rollende Seite.
+struct ScreenReader<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        GeometryReader { geo in content.environment(\.screenHeight, geo.size.height) }
+    }
+}
+
+private struct FirstScreen: ViewModifier {
+    @Environment(\.screenHeight) private var height
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content.frame(minHeight: isOn && height > 0 ? height : nil, alignment: .top)
+    }
+}
+
+extension View {
+    /// Füllt mindestens das erste Bild. Was danach kommt, beginnt beim Rollen und steht nie halb über dem Knopf oder der Leiste.
+    func firstScreen(_ isOn: Bool = true) -> some View { modifier(FirstScreen(isOn: isOn)) }
+}
+
 /// Seite, die mit einem Foto beginnt. Es steht unter der Statusleiste, damit die Uhr lesbar und das Blatt weiß bleibt.
 struct PhotoTopPage<Photo: View, Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let photo: Photo
     let content: Content
 
@@ -274,15 +327,18 @@ struct PhotoTopPage<Photo: View, Content: View>: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    photo
-                    content
+            ScreenReader {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        photo
+                        content
+                    }
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .sharpTopEdge()
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .sharpTopEdge()
             StatusCover()
+            if typeSize.isAccessibilitySize { HomeCover() }
         }
         .background(Smile.page.ignoresSafeArea())
     }

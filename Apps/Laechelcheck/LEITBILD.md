@@ -4,13 +4,14 @@
 Unterschied der Zähne. Ist es gelb, hat das Licht getäuscht. Das sieht man, ohne etwas zu lernen. Das Papier trägt auch die
 Schrift: Das Datum steht auf dem Blatt im Foto.
 
-**Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Auf
-Heute steht der nächste Termin direkt beim Knopf. In Ergebnis und Vergleich stehen unter den Fotos zwei
-schmale Leisten mit Stufe und geschätzter Spanne; die große Farbleiste, Licht und Tipps kommen danach.
+**Eine Seite, ein Satz.** Die großen Fotostreifen sind das Lauteste, der Titel sagt in Worten, was man daran sieht. Heute
+zeigt das letzte Foto groß und direkt darunter, über dem Knopf, das leere Blatt mit dem nächsten Termin; „3 Stufen heller“ ist dort nur eine
+kleine Zeile. Im Ergebnis stehen unter den Fotos zwei schmale Leisten mit Stufe und geschätzter Spanne. Der Vergleich beginnt mit dem
+Schieberegler (Münder deckungsgleich, `PairPlacement`) und zeigt beide Spannen auf einer gemeinsamen Leiste. Jede Leiste nennt „hell“ und „dunkel“.
 
 **Eine Reihenfolge.** Überall steht das frühere Foto oben (oder links), das neue darunter (oder rechts), jedes mit Datum.
 Ein Foto, das noch fehlt, hat schon seinen Platz: leeres Blatt mit Datum, rechts daneben, was zu tun ist (`SheetStrip`:
-leerer Verlauf, Heute mit einem Foto, „Ich“; im Plan steht rechts ein Beispielfoto). Auf der Ziel-Seite steht auf jedem Blatt, was darauf kommt. Im Tagebuch
+leerer Verlauf, Heute, „Ich“; im Plan steht rechts ein Beispielfoto). Auf der Ziel-Seite steht auf jedem Blatt, was darauf kommt. Im Tagebuch
 liegen die Punkte zwischen dem letzten Foto und dem von heute.
 
 ## Farben
@@ -27,8 +28,8 @@ Die Farben der Getränke im Tagebuch stehen in `Sources/Look.swift` und kommen s
 
 ## Schrift und Maße
 Systemschrift. Titel 36 halbfett, Zwischentitel 20 halbfett, Text 17, klein 15 und 13. Rand 20. Knopf 54 hoch als Pille.
-Fotostreifen randlos, ohne Ecken, ohne Abstand; der Mund füllt in jedem Streifen gut die halbe Breite (0,56). Höhen: Heute 182,
-Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104. Kamera: Vorbild und laufendes Bild gleich groß, darüber eine feine Mundkontur um die Lippen.
+Fotostreifen randlos, ohne Ecken, ohne Abstand; der Mund füllt in jedem Streifen gut die halbe Breite (0,56). Höhen: Heute 224, Regler 240,
+Ergebnis zweimal 176, Verlauf 96, Bezahlseite 104. Kamera: Vorbild und laufendes Bild gleich groß, darüber eine feine Linie genau auf dem Lippenrand des letzten Fotos (`LipLine`).
 
 ## Verbote
 - Kein farbiger oder getönter Grund: Er verfälscht den Blick auf Zahnfarben. Fotos im Dunkeln nicht abdunkeln.

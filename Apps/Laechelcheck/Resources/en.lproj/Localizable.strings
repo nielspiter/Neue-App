@@ -153,8 +153,8 @@
 "trend.real.detail" = "The change is bigger than the usual swing between two phone photos.";
 "trend.noise.detail" = "A difference of %d levels is still within what light and angle alone can cause.";
 "trend.notComparable.detail" = "One of the photos was taken in poor light or with flash. Take the next one by a window with white paper.";
-"ladder.light" = "lighter";
-"ladder.dark" = "darker";
+"ladder.light" = "light";
+"ladder.dark" = "dark";
 "ladder.a11y" = "Shade scale: range level %d to %d, 1 is lightest";
 "seen.coffee_tea" = "Brownish film like from coffee or tea";
 "seen.red_wine" = "Discolouration like from red wine";
@@ -223,7 +223,6 @@
 "group.3" = "Medium";
 "group.4" = "Darker";
 "paywall.b.trend" = "Comparison with your last photo after every shot";
-"history.view" = "View";
 "history.view.side" = "Stacked";
 "history.view.slider" = "Slider";
 "history.share" = "Share before/after";

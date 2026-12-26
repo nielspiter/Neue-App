@@ -5,11 +5,12 @@ import PhotoCore
 
 /// Vergleich: das neueste Foto gegen das erste oder das vorige, dazu Kurve, Bilanz der Aufhellung und ein Bild zum Teilen.
 struct ComparePage: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @State private var isAgainstFirst = true
-    @State private var isSlider = false
-    @State private var split = 0.5
+    /// Hauptansicht ist der Regler; „Untereinander“ steht oben rechts.
+    @State private var isSlider = true
+    /// Beim ersten Blick teilt der Regler den Mund in der Mitte (siehe `StripCrop.mouthX`).
+    @State private var split = 0.64
     @State private var shareImage: Image?
 
     /// Neueste zuerst, nur vergleichbare Fotos (Messlatte Nr. 37).
@@ -27,54 +28,67 @@ struct ComparePage: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let pair { comparison(before: pair.before, after: pair.after) }
-                ChartSection(checks: checks)
-                if let balance = WhiteningPlan.balance(checks: checks, since: WhiteningPlan.start) { whitening(balance) }
+        ScreenReader {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    if let pair { comparison(before: pair.before, after: pair.after) }
+                    ChartSection(checks: checks)
+                    if let balance = WhiteningPlan.balance(checks: checks, since: WhiteningPlan.start) { whitening(balance) }
+                }
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, 8)
+                .padding(.bottom, 28)
             }
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, 8)
-            .padding(.bottom, 28)
         }
         .background(Smile.page.ignoresSafeArea())
         .navigationTitle(T("history.compare"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if pair != nil {
+                    Button(isSlider ? T("history.view.side") : T("history.view.slider")) {
+                        Haptics.tick()
+                        isSlider.toggle()
+                    }
+                    .tint(Smile.accent)
+                }
+            }
+        }
     }
 
     @ViewBuilder
     private func comparison(before: SmileCheck, after: SmileCheck) -> some View {
         let change = trend(before, after)
         let story = SmileStory.against(change, date: before.date)
-        Picker(T("history.compare"), selection: $isAgainstFirst) {
-            Text(T("history.compare.first")).tag(true)
-            Text(T("history.compare.previous")).tag(false)
-        }
-        .pickerStyle(.segmented)
-        TitleBlock(title: story.title, detail: story.detail)
-        Group {
-            if isSlider {
-                SliderCompare(before: before, after: after, split: $split)
-            } else {
-                VStack(spacing: 0) {
-                    CheckStrip(check: before, height: 182)
-                    CheckStrip(check: after, height: 182)
-                }
+        VStack(alignment: .leading, spacing: 16) {
+            Picker(T("history.compare"), selection: $isAgainstFirst) {
+                Text(T("history.compare.first")).tag(true)
+                Text(T("history.compare.previous")).tag(false)
             }
+            .pickerStyle(.segmented)
+            TitleBlock(title: story.title, detail: story.detail)
+            photos(before: before, after: after)
+            SharedLadder(before: before.shadeSide, after: after.shadeSide)
         }
-        .padding(.horizontal, -Smile.margin)
-        ShadeSteps(before: before.shadeSide, after: after.shadeSide)
-            .padding(.horizontal, -Smile.margin)
-            // Gehört zu den Fotos; unter dem Regler stehen erst die Daten.
-            .padding(.top, isSlider || typeSize.isAccessibilitySize ? 0 : -20)
-        Picker(T("history.view"), selection: $isSlider) {
-            Text(T("history.view.side")).tag(false)
-            Text(T("history.view.slider")).tag(true)
-        }
-        .pickerStyle(.segmented)
+        .padding(.bottom, 12)
+        // Die Erklärung beginnt erst beim Rollen, statt halb hinter der Menüleiste zu stehen.
+        .firstScreen()
         Fact(title: change.detail, detail: T("source.trend"))
         shareButton
             .task(id: [before.id, after.id]) { shareImage = await ShareCard.image(before: before, after: after, title: story.title) }
+    }
+
+    @ViewBuilder
+    private func photos(before: SmileCheck, after: SmileCheck) -> some View {
+        if isSlider {
+            SliderCompare(before: before, after: after, split: $split)
+        } else {
+            VStack(spacing: 0) {
+                CheckStrip(check: before, height: 150)
+                CheckStrip(check: after, height: 150)
+            }
+            .padding(.horizontal, -Smile.margin)
+        }
     }
 
     /// Bild zum Teilen, z. B. für die Praxis. Entsteht nur auf dem iPhone.
@@ -135,6 +149,8 @@ private struct ChartSection: View {
                 }
             }
             .chartYScale(domain: 1...16)
+            // Der letzte Punkt bleibt frei von der Beschriftung am Rand.
+            .chartXScale(range: .plotDimension(padding: 14))
             .chartYAxis {
                 AxisMarks(values: [1, 8, 16]) { value in
                     AxisGridLine()
@@ -155,7 +171,8 @@ private struct ChartSection: View {
     }
 }
 
-/// Beide Fotos übereinander, gleich ausgeschnitten: Der Regler schiebt die Grenze zwischen altem (links) und neuem Foto.
+/// Beide Fotos übereinander, die Münder rechnerisch deckungsgleich (`PairPlacement`): Der Regler schiebt die Grenze zwischen
+/// früherem (links) und neuem Foto. Datum und Stufe stehen direkt darunter auf derselben Seite.
 private struct SliderCompare: View {
     let before: SmileCheck
     let after: SmileCheck
@@ -164,37 +181,49 @@ private struct SliderCompare: View {
     @State private var new: SmilePicture?
 
     var body: some View {
-        VStack(spacing: 8) {
-            ZStack(alignment: .leading) {
-                SmileStrip(picture: new, height: 260)
-                SmileStrip(picture: old, height: 260)
-                    .mask(alignment: .leading) {
-                        GeometryReader { geo in Rectangle().frame(width: geo.size.width * split) }
-                    }
-                GeometryReader { geo in
-                    Color.white.frame(width: 2).offset(x: geo.size.width * split - 1)
-                }
-            }
-            .frame(height: 260)
-            .accessibilityHidden(true)
-            VStack(spacing: 4) {
-                Slider(value: $split, in: 0...1)
-                    .tint(Smile.accent)
-                    .accessibilityLabel(T("history.view.slider"))
-                HStack {
-                    Text(Day.short(before.date))
-                    Spacer()
-                    Text(Day.short(after.date))
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Smile.ink)
-            }
-            .padding(.horizontal, Smile.margin)
+        VStack(spacing: 6) {
+            GeometryReader { geo in pair(geo.size) }
+                .frame(height: 240)
+                .background(Smile.soft)
+                .clipped()
+                .padding(.horizontal, -Smile.margin)
+                .accessibilityHidden(true)
+            Slider(value: $split, in: 0...1)
+                .tint(Smile.accent)
+                .accessibilityLabel(T("history.view.slider"))
         }
         .task(id: [before.id, after.id]) {
             old = await SmileAlbum.picture(before.id.uuidString, data: before.photo)
             new = await SmileAlbum.picture(after.id.uuidString, data: after.photo)
         }
+    }
+
+    @ViewBuilder
+    private func pair(_ size: CGSize) -> some View {
+        if let old, let new {
+            let place = PairPlacement(old: old, new: new, strip: size)
+            let edge = size.width * CGFloat(split)
+            ZStack(alignment: .topLeading) {
+                photo(new, size: place.newSize, transform: place.new)
+                photo(old, size: place.oldSize, transform: place.old)
+                    .mask(alignment: .leading) { Rectangle().frame(width: edge) }
+                Color.white.frame(width: 2).offset(x: edge - 1)
+            }
+            .frame(width: size.width, height: size.height)
+        }
+    }
+
+    /// Das Foto füllt genau den Streifen; was übersteht, ist abgeschnitten.
+    private func photo(_ picture: SmilePicture, size: CGSize, transform: CGAffineTransform) -> some View {
+        Color.clear
+            .overlay(alignment: .topLeading) {
+                Image(uiImage: picture.image)
+                    .resizable()
+                    .frame(width: size.width, height: size.height)
+                    .scaleEffect(x: picture.look.isMirrored ? -1 : 1, y: 1)
+                    .transformEffect(transform)
+            }
+            .clipped()
     }
 }
 

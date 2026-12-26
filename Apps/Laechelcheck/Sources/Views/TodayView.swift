@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das erste und das neueste vergleichbare Foto untereinander, darüber der Unterschied in Worten. Mit nur einem Foto
-/// nennt der Titel die nächste Aufgabe.
+/// Heute: das letzte Foto groß, direkt darunter das leere Blatt für das nächste. Der Titel nennt die Aufgabe, der Unterschied
+/// zum ersten Foto ist nur eine kleine Zeile; Vorher und Nachher stehen in Verlauf und Ergebnis.
 struct TodayView: View {
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     let onScan: () -> Void
@@ -31,64 +31,29 @@ private struct ComparisonToday: View {
     private var isPhotoDue: Bool { nextPhoto.map { $0 <= .now } ?? true }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    /// Größte Schrift: Das letzte Wort steht in einer eigenen Zeile, damit „heller“ nie getrennt wird.
+    /// Mit einem Foto, das zählt, nennt der Titel die nächste Aufgabe; die Zeile am Knopf entfällt.
+    private var isTaskInTitle: Bool { !comparable.isEmpty }
+
     private var title: String {
-        guard isLarge, comparable.count > 1, let space = story.title.lastIndex(of: " ") else { return story.title }
-        return story.title.replacingCharacters(in: space...space, with: "\n")
-    }
-
-    private var story: SmileStory {
-        guard let overall = SmileStory.overall(comparable) else {
-            return SmileStory(title: T("today.nonePoor.title"), detail: T("today.nonePoor.body"))
-        }
-        return isTaskInTitle ? SmileStory(title: taskTitle, detail: overall.detail) : overall
-    }
-
-    /// Mit nur einem Foto gibt es noch keinen Unterschied: Der Titel nennt die nächste Aufgabe, die Zeile am Knopf entfällt.
-    private var isTaskInTitle: Bool { comparable.count == 1 }
-
-    private var taskTitle: String {
+        guard isTaskInTitle else { return T("today.nonePoor.title") }
         guard !isPhotoDue, let nextPhoto else { return T("today.photo.dueTitle") }
         return T("today.photo.nextTitle", isLarge ? Day.short(nextPhoto) : Day.full(nextPhoto))
     }
 
-    /// Erstes und neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.
-    private var shown: [SmileCheck] {
-        guard let newest = comparable.first, let first = comparable.last else { return Array(checks.prefix(1)) }
-        return first.id == newest.id ? [first] : [first, newest]
+    /// „3 Stufen heller als am 28. November, geschätzt“ in einem Satz, damit Zahl und Tag zusammenbleiben.
+    private var detail: String {
+        guard let story = SmileStory.overall(comparable) else { return T("today.nonePoor.body") }
+        return comparable.count > 1 ? [story.title, story.detail].joined(separator: " ") : story.detail
     }
+
+    /// Neuestes vergleichbares Foto; zählt noch keines, das neueste überhaupt.
+    private var shown: SmileCheck? { comparable.first ?? checks.first }
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    TitleBlock(title: title, detail: isLarge && shown.count == 2 ? nil : story.detail)
-                        .padding(.horizontal, Smile.margin)
-                        .padding(.top, 14)
-                    VStack(spacing: isLarge ? 10 : 0) {
-                        ForEach(shown) { check in
-                            CheckStrip(check: check, height: isLarge ? 104 : 182, note: check.countsInTrend ? nil : T("history.notCounted"))
-                        }
-                        if let waiting { waiting }
-                    }
-                    .padding(.top, 16)
-                    // Größte Schrift: Titel, beide Fotos (mit Datum) und der Knopf stehen im ersten Bild.
-                    if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 16) }
-                    VStack(alignment: .leading, spacing: 14) {
-                        if isLarge, shown.count == 2 {
-                            Text(story.detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
-                        }
-                        if let newest = checks.first, !newest.countsInTrend {
-                            Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
-                                .font(.subheadline).foregroundStyle(Smile.lamp)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        BrushRow(checks: checks)
-                        if let due = DentistPlan.upcoming, due <= .now { dentistLine }
-                    }
-                    .padding(.horizontal, Smile.margin)
-                    .padding(.top, 16)
-                    .padding(.bottom, 20)
+            ScreenReader {
+                ScrollView {
+                    if isLarge { largePage } else { page }
                 }
             }
             StatusCover()
@@ -97,11 +62,71 @@ private struct ComparisonToday: View {
         .bottomActions(isShown: !isLarge) { photoButton }
     }
 
-    /// Solange erst ein Foto zählt, wartet darunter der Platz für das zweite.
-    private var waiting: SheetStrip<SheetText>? {
-        guard comparable.count == 1 else { return nil }
-        let day = nextPhoto.flatMap { $0 > .now ? Day.short($0) : nil } ?? T("tab.today")
-        return SheetStrip(label: day, height: 150, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleBlock(title: title, detail: detail)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, 14)
+            VStack(spacing: 0) {
+                photo(height: 224)
+                waiting
+            }
+            .padding(.top, 16)
+            rows.padding(.top, 16)
+        }
+    }
+
+    /// Größte Schrift: Titel, Foto, Unterschied und Knopf füllen das erste Bild, alles Weitere beginnt beim Rollen.
+    private var largePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                TitleText(title).padding(.horizontal, Smile.margin)
+                photo(height: 104)
+                Text(detail).font(.body).foregroundStyle(Smile.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.horizontal, Smile.margin)
+                photoButton
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Smile.margin)
+            }
+            .padding(.vertical, 14)
+            .firstScreen()
+            rows.padding(.top, 8)
+            waiting
+        }
+    }
+
+    @ViewBuilder
+    private func photo(height: CGFloat) -> some View {
+        if let shown {
+            CheckStrip(check: shown, height: height, note: shown.countsInTrend ? nil : T("history.notCounted"))
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let newest = checks.first, !newest.countsInTrend {
+                Text(T("today.newestPoor", Day.long(newest.date), SmileStory.poorReason(newest.analysis?.conditions)))
+                    .font(.subheadline).foregroundStyle(Smile.lamp)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            BrushRow(checks: checks)
+            if let due = DentistPlan.upcoming, due <= .now { dentistLine }
+        }
+        .padding(.horizontal, Smile.margin)
+        .padding(.bottom, 20)
+    }
+
+    /// Der leere Platz für das nächste Foto: weißes Blatt mit seinem Datum.
+    @ViewBuilder
+    private var waiting: some View {
+        if !comparable.isEmpty {
+            let isSecond = comparable.count == 1
+            let day = isPhotoDue ? nil : nextPhoto.map { Day.short($0) }
+            SheetStrip(label: day ?? T("tab.today"), height: 112,
+                       title: isSecond ? T("sheet.second.title") : T("sheet.next.title"), detail: T("sheet.second.detail"))
+        }
     }
 
     private var photoButton: some View {

@@ -41,35 +41,40 @@ struct HistoryView: View {
 
     private var page: some View {
         ZStack(alignment: .top) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        TitleBlock(title: title, detail: isLarge && !checks.isEmpty ? nil : subtitle)
-                        if isLarge {
-                            if comparable.count >= 2 { largePair }
-                            buttons
-                            if !checks.isEmpty {
-                                Text(subtitle).font(.subheadline).foregroundStyle(Smile.mute)
-                                    .fixedSize(horizontal: false, vertical: true)
+            ScreenReader {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            // „Von 9 auf 6“ steht direkt unter der Zahl, auch bei größter Schrift.
+                            VStack(alignment: .leading, spacing: 4) {
+                                TitleText(title)
+                                Text(subtitle).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+                                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            if isLarge {
+                                if comparable.count >= 2 { largePair }
+                                buttons.dynamicTypeSize(...DynamicTypeSize.accessibility2)
                             }
                         }
-                    }
-                    .padding(.horizontal, Smile.margin)
-                    .padding(.top, 14)
-                    .padding(.bottom, 14)
-                    LazyVStack(alignment: .leading, spacing: isLarge ? 24 : 0) {
-                        if hiddenCount > 0 {
-                            ForEach(oldestFirst.prefix(1)) { check in row(check) }
-                            moreButton
-                            ForEach(oldestFirst.suffix(4)) { check in row(check) }
-                        } else {
-                            ForEach(oldestFirst) { check in row(check) }
+                        .padding(.horizontal, Smile.margin)
+                        .padding(.top, 14)
+                        .padding(.bottom, 14)
+                        .firstScreen(isLarge && comparable.count >= 2)
+                        LazyVStack(alignment: .leading, spacing: isLarge ? 24 : 0) {
+                            if hiddenCount > 0 {
+                                ForEach(oldestFirst.prefix(1)) { check in row(check) }
+                                moreButton
+                                ForEach(oldestFirst.suffix(4)) { check in row(check) }
+                            } else {
+                                ForEach(oldestFirst) { check in row(check) }
+                            }
                         }
-                    }
-                    if checks.isEmpty { emptyStrips } else {
-                        Text(T("history.delete.hint")).font(.footnote).foregroundStyle(Smile.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(Smile.margin)
+                        if checks.isEmpty { emptyStrips } else {
+                            Text(T("history.delete.hint")).font(.footnote).foregroundStyle(Smile.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(Smile.margin)
+                        }
                     }
                 }
             }
@@ -82,8 +87,8 @@ struct HistoryView: View {
     /// Größte Schrift: erstes und neuestes Foto stehen vor den Knöpfen, damit der Vergleich im ersten Bild liegt.
     private var largePair: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let first = comparable.last { CheckStrip(check: first, height: 84) }
-            if let newest = comparable.first { CheckStrip(check: newest, height: 84) }
+            if let first = comparable.last { CheckStrip(check: first, height: 72) }
+            if let newest = comparable.first { CheckStrip(check: newest, height: 72) }
         }
         .padding(.horizontal, -Smile.margin)
     }

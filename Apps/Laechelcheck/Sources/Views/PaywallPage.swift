@@ -82,15 +82,18 @@ struct PaywallPage: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage } else { page }
+            ScreenReader {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isLarge { largePage } else { page }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 8)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
             StatusCover()
+            if isLarge { HomeCover() }
         }
         .background(Smile.page.ignoresSafeArea())
         .foregroundStyle(Smile.ink)
@@ -149,10 +152,13 @@ struct PaywallPage: View {
             plans.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             // Der Titel bleibt das Größte: Knopf und Abbuchung wachsen nur bis zur Größe der Preise.
             buyButton.padding(.top, 14).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            finePrint.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            offerText(isLarge: true).padding(.top, 24)
+            finePrint.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+        .padding(.bottom, 16)
         .padding(.horizontal, Smile.margin)
+        // Preise, Knopf und die ganze Abbuchung stehen allein im ersten Bild, frei vom Home-Balken.
+        .firstScreen()
+        offerText(isLarge: true).padding(.top, 16).padding(.horizontal, Smile.margin)
         example.padding(.top, 20)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink

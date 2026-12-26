@@ -285,6 +285,52 @@ final class LaechelcheckTests: XCTestCase {
         }
     }
 
+    /// Schieberegler: Verschoben, vergrößert und gedreht liegt derselbe Mund wieder genau auf dem anderen.
+    func testLipsAlignExactly() throws {
+        let lips = try XCTUnwrap(Sample.first.lips).placed(in: CGRect(x: 0, y: 0, width: 400, height: 234))
+        let move = CGAffineTransform(translationX: 20, y: -12).rotated(by: 0.05).scaledBy(x: 1.1, y: 1.1)
+        var moved = lips
+        moved.upper = lips.upper.map { $0.applying(move) }
+        moved.lower = lips.lower.map { $0.applying(move) }
+        let fit = lips.aligned(to: moved)
+        for (point, target) in zip(lips.points, moved.points) {
+            let placed = point.applying(fit)
+            XCTAssertEqual(placed.x, target.x, accuracy: 0.01)
+            XCTAssertEqual(placed.y, target.y, accuracy: 0.01)
+        }
+    }
+
+    /// Die Münder der Beispiele liegen im Regler aufeinander, und nirgends bleibt ein leerer Rand.
+    func testSliderPairFillsStrip() throws {
+        let strip = CGSize(width: 393, height: 240)
+        let new = try XCTUnwrap(Sample.today.picture)
+        for sample in [Sample.first, .fourth] {
+            var old = try XCTUnwrap(sample.picture)
+            old = SmilePicture(image: old.image, look: SmileLook(hasPaper: true, lips: sample.lips))
+            let after = SmilePicture(image: new.image, look: SmileLook(hasPaper: true, lips: Sample.today.lips))
+            let place = PairPlacement(old: old, new: after, strip: strip)
+            XCTAssertTrue(PairPlacement.covers(strip, size: place.oldSize, transform: place.old))
+            XCTAssertTrue(PairPlacement.covers(strip, size: place.newSize, transform: place.new))
+            let before = try XCTUnwrap(sample.lips).placed(in: CGRect(origin: .zero, size: place.oldSize)).points
+            let now = try XCTUnwrap(Sample.today.lips).placed(in: CGRect(origin: .zero, size: place.newSize)).points
+            for (a, b) in zip(before, now) {
+                let p = a.applying(place.old), q = b.applying(place.new)
+                XCTAssertLessThan(hypot(p.x - q.x, p.y - q.y), 9)
+            }
+        }
+    }
+
+    /// Der Umriss aus dem Foto wird an gleich verteilten Stellen abgetastet, egal wo er beginnt.
+    func testLipLineFromContour() throws {
+        let contour = [CGPoint(x: 0.5, y: 0.7), CGPoint(x: 0.2, y: 0.5), CGPoint(x: 0.5, y: 0.4), CGPoint(x: 0.8, y: 0.5)]
+        let line = try XCTUnwrap(LipLine(contour: contour))
+        XCTAssertEqual(line.upper.count, LipLine.steps)
+        XCTAssertEqual(line.upper[8].y, 0.4, accuracy: 0.001)
+        XCTAssertEqual(line.lower[8].y, 0.7, accuracy: 0.001)
+        XCTAssertEqual(line.mirrored.mirrored.points[3].x, line.points[3].x, accuracy: 0.001)
+        XCTAssertNil(LipLine(contour: []))
+    }
+
     /// Das Datum steht nur auf einer hellen, gleichmäßigen Fläche ohne weißen Grund.
     func testPaperNeedsBrightAndEvenArea() {
         let side = LumaGrid.side

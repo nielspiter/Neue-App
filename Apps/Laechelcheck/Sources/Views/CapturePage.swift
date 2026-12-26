@@ -14,7 +14,8 @@ struct CapturePage: View {
 
     /// Der Streifen oben zeigt den Mund herangeholt. Damit er im laufenden Bild bei normalem Armabstand ähnlich groß ist, wird
     /// auch dieses vergrößert gezeigt; aufgenommen wird das ganze Bild. Das Beispielfoto der Bildschirmfotos ist schon nah.
-    private static var previewZoom: CGFloat { UserDefaults.standard.bool(forKey: "shotCameraPreview") ? 1 : 2 }
+    private static var previewZoom: CGFloat { isShot ? 1 : 2 }
+    private static var isShot: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,7 +68,19 @@ struct CapturePage: View {
             .task(id: last.id) { lastPicture = await SmileAlbum.picture(last.id.uuidString, data: last.photo) }
     }
 
-    /// Kontur mit etwas Luft um die Lippen.
+    /// Lippenrand des letzten Fotos an derselben Stelle wie im Streifen darüber. In den Bildschirmfotos liegt der Mund des
+    /// Beispielbilds schon genau richtig: Dort ist es dessen eigener Rand.
+    private func lips(_ size: CGSize) -> LipLine? {
+        if Self.isShot, let sample = Sample.today.picture {
+            let frame = StripCrop.frame(image: sample.image.size, mouth: nil, strip: size)
+            return Sample.today.lips?.placed(in: frame)
+        }
+        guard let picture = lastPicture, let lips = picture.look.lips else { return nil }
+        let frame = StripCrop.frame(image: picture.image.size, mouth: picture.look.mouth, strip: size)
+        return lips.placed(in: frame)
+    }
+
+    /// Kein Lippenrand gefunden: allgemeine Mundform mit etwas Luft.
     private func outline(_ size: CGSize) -> CGRect {
         let look = lastPicture?.look
         let mouth = StripCrop.mouthFrame(image: lastPicture?.image.size ?? .zero, mouth: look?.mouth, strip: size)
@@ -75,9 +88,28 @@ struct CapturePage: View {
         return mouth.insetBy(dx: -mouth.width * 0.03, dy: -mouth.height * 0.08)
     }
 
+    @ViewBuilder
+    private func contour(_ size: CGSize) -> some View {
+        if let lips = lips(size) {
+            line(LipOutline(lips: lips))
+        } else {
+            let mouth = outline(size)
+            line(MouthOutline())
+                .frame(width: mouth.width, height: mouth.height)
+                .position(x: mouth.midX, y: mouth.midY)
+        }
+    }
+
+    /// Weiß mit dunklem Saum, damit die Linie auch auf heller Haut zu sehen ist.
+    private func line<Outline: Shape>(_ shape: Outline) -> some View {
+        ZStack {
+            shape.stroke(Color.black.opacity(0.35), lineWidth: 3.5)
+            shape.stroke(Color.white, lineWidth: 1.5)
+        }
+    }
+
     private func live(_ size: CGSize) -> some View {
-        let mouth = outline(size)
-        return Color.black
+        Color.black
             .overlay {
                 context.preview.frame(width: size.width * Self.previewZoom, height: size.height * Self.previewZoom)
             }
@@ -85,15 +117,9 @@ struct CapturePage: View {
             .clipped()
             .contentShape(Rectangle())
             .overlay {
-                ZStack {
-                    // Dunkler Saum, damit die Linie auch auf heller Haut zu sehen ist.
-                    MouthOutline().stroke(Color.black.opacity(0.35), lineWidth: 3.5)
-                    MouthOutline().stroke(Color.white, lineWidth: 1.5)
-                }
-                .frame(width: mouth.width, height: mouth.height)
-                .position(x: mouth.midX, y: mouth.midY)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                contour(size)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .overlay(alignment: .leading) {
                 // Das laufende Bild hat noch kein sicheres Blatt: Das Wort bekommt immer einen weißen Grund.

@@ -153,8 +153,8 @@
 "trend.real.detail" = "Die Veränderung ist größer als die übliche Schwankung zwischen zwei Handyfotos.";
 "trend.noise.detail" = "%d Stufen Unterschied liegen noch im Bereich, den allein Licht und Winkel ausmachen können.";
 "trend.notComparable.detail" = "Eines der Fotos entstand bei schlechtem Licht oder mit Blitz. Mach das nächste am Fenster mit weißem Blatt.";
-"ladder.light" = "heller";
-"ladder.dark" = "dunkler";
+"ladder.light" = "hell";
+"ladder.dark" = "dunkel";
 "ladder.a11y" = "Farbleiste: Spanne Stufe %d bis %d, 1 ist am hellsten";
 "seen.coffee_tea" = "Bräunlicher Belag wie von Kaffee oder Tee";
 "seen.red_wine" = "Verfärbung wie von Rotwein";
@@ -223,7 +223,6 @@
 "group.3" = "Mittel";
 "group.4" = "Dunkler";
 "paywall.b.trend" = "Vergleich mit dem letzten Foto nach jeder Aufnahme";
-"history.view" = "Ansicht";
 "history.view.side" = "Untereinander";
 "history.view.slider" = "Schieberegler";
 "history.share" = "Vorher/Nachher teilen";

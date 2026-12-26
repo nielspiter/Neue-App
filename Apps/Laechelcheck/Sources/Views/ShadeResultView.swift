@@ -68,19 +68,21 @@ struct ShadeResultView: View {
                 headline
                 photos
                 // Größte Schrift: erst die Fotos sehen, dann sichern.
-                if isLarge { actions.padding(.horizontal, Smile.margin) }
+                if isLarge { actions.padding(.horizontal, Smile.margin).dynamicTypeSize(...DynamicTypeSize.accessibility2) } else { firstAnswer }
             }
+            .padding(.bottom, 16)
+            // Mit früherem Foto füllt das Wichtigste das erste Bild; die nächste Überschrift beginnt erst beim Rollen.
+            .firstScreen(before != nil)
         } content: {
             // Größte Schrift: Der Knopf steht direkt unter den Fotos, die Leisten folgen. Die Stufen stehen schon beim Datum.
-            if isLarge { fields.padding(.top, 20) }
-            // So viel Abstand, dass im ersten Bild kein Rest der nächsten Überschrift über dem Knopf steht.
-            VStack(alignment: .leading, spacing: 28) {
-                answer
-                more
+            if isLarge {
+                fields.padding(.top, 20)
+                firstAnswer.padding(.top, 20)
             }
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, 20)
-            .padding(.bottom, 28)
+            VStack(alignment: .leading, spacing: 28) { more }
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, 20)
+                .padding(.bottom, 28)
         }
         .overlay(alignment: .topTrailing) {
             RoundButton(symbol: "xmark", label: T("common.close"), isBar: true) { onDone(savedID != nil) }
@@ -107,6 +109,7 @@ struct ShadeResultView: View {
         VStack(alignment: .leading, spacing: 4) {
             TitleText(story.title).padding(.trailing, isLarge ? 0 : 56)
             Text(story.detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Smile.margin)
@@ -114,16 +117,17 @@ struct ShadeResultView: View {
         .opacity(isShown ? 1 : 0)
     }
 
+    private var before: SmileCheck? { isMisleading ? last : first }
+
     /// Wie überall: zuerst das frühere Foto, darunter das neue, beide gleich groß.
     private var photos: some View {
-        let before = isMisleading ? last : first
-        return VStack(alignment: .leading, spacing: isLarge ? 18 : 0) {
-            if let before { CheckStrip(check: before, height: isLarge ? 112 : 176, value: stepText(before.countsInTrend ? before.stage : nil)) }
+        VStack(alignment: .leading, spacing: isLarge ? 14 : 0) {
+            if let before { CheckStrip(check: before, height: isLarge ? 96 : 176, value: stepText(before.countsInTrend ? before.stage : nil)) }
             VStack(alignment: .leading, spacing: 6) {
                 if isLarge {
                     StripDate(T("result.today"), value: stepText(isMisleading ? nil : analysis.stage)).padding(.horizontal, Smile.margin)
                 }
-                SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 112 : 176), label: isLarge ? nil : T("result.today"))
+                SmileStrip(picture: picture, height: before == nil ? 240 : (isLarge ? 96 : 176), label: isLarge ? nil : T("result.today"))
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(photoSpoken)
@@ -152,6 +156,15 @@ struct ShadeResultView: View {
     }
 
     // MARK: Aussage
+
+    /// Der eine Satz und die Zeile, hinter der alles Weitere steht.
+    private var firstAnswer: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            answer
+            disclosure
+        }
+        .padding(.horizontal, Smile.margin)
+    }
 
     @ViewBuilder
     private var answer: some View {
@@ -188,14 +201,17 @@ struct ShadeResultView: View {
 
     // MARK: Mehr
 
-    @ViewBuilder
-    private var more: some View {
+    private var disclosure: some View {
         DisclosureGroup {
             details.padding(.top, 8)
         } label: {
             Text(T("result.more")).font(.body).foregroundStyle(Smile.ink).frame(minHeight: 44)
         }
         .disclosureGroupStyle(RowDisclosure())
+    }
+
+    @ViewBuilder
+    private var more: some View {
         if !analysis.visibleStains.isEmpty || !analysis.shade.even { observations }
         if !tips.isEmpty {
             PageSection(T("result.tips")) {
