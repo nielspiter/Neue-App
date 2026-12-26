@@ -15,7 +15,7 @@ Hersteller, wenn die Herkunft unklar ist.
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
 | Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Verlauf immer frei |
 | Aufbau | Erste Seite `IntroView` mit dem Beispiel im Leuchtstift, dann zwei Fragen (`QuestionsView`, Zeilen mit angestrichener Beispielzutat) → Prüfprofil → App. Menüleiste nur mit den vier Bereichen, der Fotografieren-Knopf steht fest über der Leiste. Eigene Bezahlseite `ListintaPaywall` (Kern-Haken `paywallPage`). Weiße Seiten ohne Kartenstapel, Systemschrift |
-| Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Kein Grün: „Nichts Fragliches“ steht auf einem farblosen grauen Strich. Werte in `ZKStyle` |
+| Farben | Schwarz auf Weiß wie die Zutatenliste, Hauptknöpfe schwarz. Leuchtstift: fraglich `#FFD05A`, passt nicht `#FFA89E` (dunkel `#F2B93B`, `#F28478`). Mandarine `#F2610D` nur zum Fotografieren. Grau nur als Feld für den Grund hinter einer Zutat. Kein Grün: „Nichts Fragliches“ steht ohne Strich. Werte in `ZKStyle` |
 
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
@@ -49,7 +49,7 @@ Hersteller, wenn die Herkunft unklar ist.
 - Keine falsche Entwarnung: Vanilleextrakt und auf der Packung angegebener Alkohol sind bei halal „fraglich“, streng „passt
   nicht“, auch wenn „pflanzlich“ dabeisteht. Karmin ist bei vegan und vegetarisch immer „passt nicht“
   (`Tests/NoFalseClearanceTests.swift`).
-- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein).
+- Bei Zutaten wie „Aroma“ ohne Angabe von Alkohol steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist; in der Liste steht „strittig“ dabei und die Überschrift bleibt „Nichts Fragliches“. Der Satz dazu sagt, ob das Strittige bei der eigenen Auslegung das Urteil ändert (Karmin ja, Aroma nein); ändert es nichts und ist anderes angestrichen, steht der Satz in der Erklärung nach dem Antippen.
 
 ## Besonderheiten
 - Kein Mindestalter, keine Gesundheits-Hinweise nötig. Kein religiöses Urteil (Text auf jedem Ergebnis).

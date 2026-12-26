@@ -290,6 +290,13 @@
 "result.tap" = "Toca un ingrediente marcado para ver el motivo.";
 "result.tap.hint" = "Muestra u oculta el motivo";
 "result.hints" = "Discutido, pero no dudoso según tu interpretación: %@. Esto no cambia el veredicto.";
+"brief.animal" = "falta el animal";
+"brief.origin" = "falta el origen";
+"brief.disputed" = "discutido, dudoso para ti";
+"brief.disputed.avoid" = "discutido, excluido para ti";
+"brief.slaughter" = "sacrificio sin aclarar";
+"brief.rennet" = "cuajo sin aclarar";
+"brief.clear" = "por aclarar";
 "result.raw.hide" = "Ocultar el texto";
 "result.reuse" = "Entonces añadiste datos sobre ingredientes. Si siguen siendo válidos, puedes usarlos de nuevo.";
 "result.reuse.button" = "Usar esos datos";

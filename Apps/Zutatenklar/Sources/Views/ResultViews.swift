@@ -107,7 +107,7 @@ struct CheckDetailView: View {
     }
 }
 
-/// Das Ergebnis: oben das Urteil als großes Wort im Strich, ein Satz Begründung, darunter die gelesene Zutatenliste, in der
+/// Das Ergebnis: oben das Urteil als großes Wort im Strich, je auffälliger Zutat eine kurze Zeile, darunter die gelesene Zutatenliste, in der
 /// Auffälliges angestrichen ist. Tippen auf eine Zutat klappt ihre Erklärung auf.
 struct CheckResultContent: View {
     @Environment(\.modelContext) private var context
@@ -181,7 +181,7 @@ struct CheckResultContent: View {
                 if check.waitsForAnswer {
                     AskedNote(check: check, results: results, onAnswer: { editing = $0 }).padding(.top, 20)
                 }
-                remarks(reading: reading, results: results, products: products, status: status).padding(.top, 20)
+                remarks(reading: reading, products: products).padding(.top, 20)
                 footer(reading: reading).padding(.top, 24)
                 if isDemo { DemoPill().padding(.top, 16) }
             }
@@ -365,13 +365,12 @@ struct CheckResultContent: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Hinweise zum Ergebnis, offen unter der Liste; bei Strittigem auch, warum es das Urteil nicht ändert. Bei „nichts Fragliches“ stehen die strittigen Zutaten schon oben.
+    /// Hinweise zum Ergebnis, offen unter der Liste. Strittiges ohne Folge für das Urteil trägt in der Liste sein graues Feld; der Satz
+    /// dazu steht in der Erklärung der Zutat, bei „nichts Fragliches“ schon oben.
     @ViewBuilder
-    private func remarks(reading: LabelReading, results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> some View {
-        let hints = status == .fits ? [] : Rules.hints(results)
+    private func remarks(reading: LabelReading, products: [ProductResult]) -> some View {
         let impact = SettingsImpact.shouldShowBehindSwitch(reading: reading, overrides: check.overrides, profile: profile)
         VStack(alignment: .leading, spacing: 14) {
-            if !hints.isEmpty { Text(T("result.hints", hints.map(\.displayName).joined(separator: ", "))) }
             ForEach(reading.seals, id: \.self) { SealRow(seal: $0) }
             if products.contains(where: { $0.diet == .kosher }) { Text(T("note.kosher")) }
             if !reading.mayContain.isEmpty { Text(T("result.traces", reading.mayContain.joined(separator: ", "))) }
@@ -407,9 +406,9 @@ struct CheckResultContent: View {
             // Der Satz „kein religiöses Urteil“ steht auf jedem Ergebnis, in voller Tinte.
             Text(T("result.disclaimer")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 20)
             Text("\(reading.readableTitle). \(T("result.local")). \(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–"))")
-                .font(ZKStyle.text(13))
-                .foregroundStyle(ZKStyle.mute)
-                .padding(.top, 14)
+                .font(ZKStyle.text(15))
+                .foregroundStyle(ZKStyle.ink)
+                .padding(.top, 10)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -498,7 +497,7 @@ struct ResultBar: View {
     }
 }
 
-/// Das Urteil: großes Wort im Strich seiner Farbe, direkt darunter ein Satz, woran es liegt, dann das Produkt. Fehlt das Ende der Liste,
+/// Das Urteil: großes Wort im Strich seiner Farbe, rechts klein das Produktfoto mit dem Zeichen, darunter kurz, woran es liegt, dann das Produkt. Fehlt das Ende der Liste,
 /// steht das zuerst da.
 struct ResultVerdict: View {
     let check: Check
@@ -515,11 +514,8 @@ struct ResultVerdict: View {
             if status == .incomplete {
                 incomplete
             } else {
-                VerdictHeadline(verdict: status.tone, text: status.headline)
-                    .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + status.word)
-                    .accessibilityAddTraits(.isHeader)
-                Text(ResultWording.reason(results: results, products: products, status: status))
-                    .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
+                verdictRow
+                causes.padding(.top, 12)
                 product.padding(.top, 8)
             }
             if products.count > 1 { perDiet.padding(.top, 14) }
@@ -531,6 +527,84 @@ struct ResultVerdict: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Urteil und Foto
+
+    /// Das Foto steht neben dem Wort und macht die Seite nicht höher. Wird es eng, werden erst das Foto und dann das Wort kleiner.
+    @ViewBuilder private var verdictRow: some View {
+        if check.photo == nil {
+            headline(showsSymbol: true)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                headlineWithPhoto(size: 56, scale: 1)
+                headlineWithPhoto(size: 44, scale: 1)
+                headlineWithPhoto(size: 44, scale: 0.8)
+                headline(showsSymbol: true)
+            }
+        }
+    }
+
+    private func headlineWithPhoto(size: CGFloat, scale: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            headline(showsSymbol: false, scale: scale)
+            Spacer(minLength: 0)
+            photo(size)
+        }
+    }
+
+    private func headline(showsSymbol: Bool, scale: CGFloat = 1) -> some View {
+        VerdictHeadline(verdict: status.tone, text: status.headline, showsSymbol: showsSymbol, scale: scale)
+            .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + status.word)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Das eigene Foto wie im Verlauf, mit dem Zeichen des Zustands an der Ecke.
+    private func photo(_ size: CGFloat) -> some View {
+        ProductThumb(data: check.photo, size: size)
+            .overlay(alignment: .bottomTrailing) {
+                VerdictGlyph(verdict: status.tone, size: 20, symbol: status.symbol)
+                    .padding(2)
+                    .background(ZKStyle.page, in: Circle())
+                    .offset(x: 6, y: 4)
+            }
+    }
+
+    // MARK: Woran es liegt
+
+    /// Je auffälliger Zutat eine kurze Zeile. Gibt es keine (nichts Fragliches, nur die Mischung passt nicht), steht der Satz da.
+    @ViewBuilder private var causes: some View {
+        let all = ResultWording.causes(results)
+        let shown = Array(all.prefix(ResultWording.causeLimit))
+        let mixOnly = status == .conflicts && !results.contains { $0.worst == .conflicts }
+        let sentence = ResultWording.reason(results: results, products: products, status: status)
+        VStack(alignment: .leading, spacing: 4) {
+            if all.isEmpty || mixOnly {
+                Text(sentence)
+            }
+            if !all.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(shown, id: \.self) { cause in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VerdictGlyph(verdict: cause.verdict, size: 16)
+                            Text(cause.text)
+                        }
+                    }
+                    if all.count > shown.count { Text(T("mark.more", all.count - shown.count)) }
+                }
+                // Vorgelesen wird die Stufe mit, sie steht sonst nur im Zeichen.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spokenCauses(shown, hidden: all.count - shown.count))
+            }
+        }
+        .font(ZKStyle.text(17))
+        .foregroundStyle(ZKStyle.ink)
+    }
+
+    private func spokenCauses(_ shown: [ResultWording.Cause], hidden: Int) -> String {
+        var parts = shown.map { "\($0.text), \($0.verdict.word)" }
+        if hidden > 0 { parts.append(T("mark.more", hidden)) }
+        return parts.joined(separator: ". ")
     }
 
     /// Produkt und Profil in einer Zeile: Wird es eng, entfällt zuerst die Marke, dann wird die Schrift kleiner; erst zuletzt bricht
@@ -558,8 +632,21 @@ struct ResultVerdict: View {
     @ViewBuilder private var incomplete: some View {
         // Ein zweites Foto ist schon angehängt: Ob die Liste jetzt ganz da ist, sieht nur, wer die Packung in der Hand hat.
         let joined = reading.joined == true
-        Text(joined ? T("result.joined.title") : T("result.missing.title"))
-            .font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink).accessibilityAddTraits(.isHeader)
+        let title = Text(joined ? T("result.joined.title") : T("result.missing.title"))
+            .font(ZKStyle.head(34)).foregroundStyle(ZKStyle.ink)
+        if check.photo == nil {
+            title.accessibilityAddTraits(.isHeader)
+        } else {
+            // Passt der Titel nicht in eine Zeile neben das Foto, bleibt ihm die ganze Breite.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    title.lineLimit(1).fixedSize().accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    photo(44)
+                }
+                title.accessibilityAddTraits(.isHeader)
+            }
+        }
         product.padding(.top, 10)
         Text(joined ? T("result.joined.d") : T("result.missing.d")).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
             .padding(.top, 8)
@@ -616,8 +703,74 @@ struct AskedNote: View {
     }
 }
 
-/// Der eine Satz unter dem Urteil. Reine Rechenlogik, getestet.
+/// Was unter dem Urteil steht: kurze Zeilen je Zutat oder ein Satz. Reine Rechenlogik, getestet.
 enum ResultWording {
+    /// Eine Zeile „Gelatine: Tierart fehlt“ mit der Stufe der Zutat.
+    struct Cause: Hashable {
+        let verdict: Verdict
+        let text: String
+    }
+
+    /// Mehr Zeilen stehen nicht oben; der Rest wird gezählt und ist in der Liste angestrichen.
+    static let causeLimit = 3
+
+    /// Alle Zutaten, die das Urteil beeinflussen, je eine Zeile, was nicht passt zuerst. Strittiges ohne Folge fehlt hier.
+    static func causes(_ results: [IngredientResult]) -> [Cause] {
+        let conflicts = results.filter { $0.worst == .conflicts }
+        let unclear = results.filter { $0.worst == .unclear }
+        var seen = Set<Cause>()
+        var list: [Cause] = []
+        for item in conflicts + unclear {
+            let cause = Cause(verdict: item.worst, text: T("mark.pair", causeName(item), brief(item)))
+            if seen.insert(cause).inserted { list.append(cause) }
+        }
+        return list
+    }
+
+    /// Bei feststehender Herkunft reicht der Name vor der Klammer („Salami: Schwein“); sonst bleibt er ganz, damit nichts fehlt.
+    private static func causeName(_ item: IngredientResult) -> String {
+        let name = item.ingredient.name
+        guard item.worst == .conflicts, !item.guessed, !offending(item).isEmpty else { return name }
+        guard let bracket = name.range(of: " ("), bracket.lowerBound > name.startIndex else { return name }
+        return String(name[..<bracket.lowerBound])
+    }
+
+    /// Der Grund in wenigen Wörtern. Nur Anzeige: Die Einstufung steht schon fest.
+    static func brief(_ item: IngredientResult) -> String {
+        if item.guessed {
+            // Eine Vermutung der KI heißt immer so.
+            let source = item.ingredient.source
+            return source == .unknown ? T("brief.origin") : "\(source.title), \(T("basis.ai.short"))"
+        }
+        if item.disputed { return item.worst == .conflicts ? T("brief.disputed.avoid") : T("brief.disputed") }
+        if item.knownOrigins.isEmpty {
+            guard let entry = item.entry, onlyAnimal(entry.origins) else { return T("brief.origin") }
+            // Vegan und Gelatine: Es ist sicher tierisch, die offene Tierart ist nicht der Grund.
+            let excluded = item.perDiet.contains { $0.value.verdict == .conflicts && entry.rule($0.key) == .no }
+            return excluded ? Source.animalUnspecified.title : T("brief.animal")
+        }
+        if item.worst == .conflicts {
+            let titles = offending(item).map(\.title)
+            return titles.isEmpty ? item.worst.word : titles.joined(separator: ", ")
+        }
+        if item.entry?.id == "cheese", item.ownSource == nil { return T("brief.rennet") }
+        return item.knownOrigins.allSatisfy(\.isMeat) ? T("brief.slaughter") : T("brief.clear")
+    }
+
+    /// Feststehende Herkünfte, die bei einer der Ernährungsweisen nicht passen, in fester Reihenfolge.
+    private static func offending(_ item: IngredientResult) -> [Source] {
+        let diets = item.perDiet.filter { $0.value.verdict == .conflicts }.map(\.key)
+        let known = Source.allCases.filter { item.knownOrigins.contains($0) }
+        return known.filter { source in
+            diets.contains { Rules.sourceRule(source, $0) == .no }
+        }
+    }
+
+    private static func onlyAnimal(_ origins: [Source]) -> Bool {
+        let animals: Set<Source> = [.pork, .beef, .poultry, .otherMeat, .animalUnspecified, .fish, .shellfish, .insect]
+        return !origins.isEmpty && origins.allSatisfy(animals.contains)
+    }
+
     static func reason(results: [IngredientResult], products: [ProductResult], status: CheckStatus) -> String {
         switch status {
         case .conflicts:
@@ -696,6 +849,10 @@ struct IngredientDetail: View {
                     }
                 }
                 .padding(.bottom, 10)
+            }
+            // Strittig, aber ohne Folge für das Urteil: Das steht erst hier, nach dem Antippen.
+            if result.isHint {
+                Text(T("result.hints", result.displayName)).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.bottom, 8)
             }
             ForEach(Self.reasons(result, diets: diets), id: \.self) { line in
                 VStack(alignment: .leading, spacing: 6) {

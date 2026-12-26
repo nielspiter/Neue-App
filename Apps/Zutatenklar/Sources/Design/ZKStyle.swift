@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// Gestaltung „Leuchtstift“ (Meisterentwurf 12/2026): Schwarz auf Weiß wie die Zutatenliste. Farbe trägt nur der Strich über
-/// Auffälligem und der Fotografieren-Knopf (Mandarine). Es gibt nie Grün: „Nichts Fragliches“ steht groß auf einem farblosen
-/// grauen Strich, in der Liste bleibt Unauffälliges ohne Strich.
+/// Auffälligem und der Fotografieren-Knopf (Mandarine). Es gibt nie Grün: „Nichts Fragliches“ steht groß ohne Strich, in der
+/// Liste bleibt Unauffälliges ohne Strich.
 enum ZKStyle {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111318, 0xF2F3F5)          // Schrift, Hauptknopf, Auswahl
@@ -23,7 +23,7 @@ enum ZKStyle {
     // MARK: Leuchtstift: Fläche und dichteres Ende
     static let unclear = dyn(0xFFD05A, 0xF2B93B)      // fraglich
     static let unclearEnd = dyn(0xFFC23A, 0xE3A621)
-    static let calm = dyn(0xE6E9EF, 0x2A2D36)         // ohne Farbe: „nichts Fragliches“, Feld des Zusatzworts
+    static let calm = dyn(0xE6E9EF, 0x2A2D36)         // ohne Farbe: Feld des Grundes hinter einer Zutat
     static let calmEnd = dyn(0xD5D9E2, 0x3A3E49)
     static let conflicts = dyn(0xFFA89E, 0xF28478)    // passt nicht
     static let conflictsEnd = dyn(0xFF9488, 0xE57165)

@@ -290,6 +290,13 @@
 "result.tap" = "Tocca un ingrediente evidenziato per vedere il motivo.";
 "result.tap.hint" = "Mostra o nasconde il motivo";
 "result.hints" = "Discusso, ma non dubbio secondo la tua interpretazione: %@. Questo non cambia il giudizio.";
+"brief.animal" = "animale non indicato";
+"brief.origin" = "origine non indicata";
+"brief.disputed" = "discusso, dubbio per te";
+"brief.disputed.avoid" = "discusso, escluso per te";
+"brief.slaughter" = "macellazione non indicata";
+"brief.rennet" = "caglio non indicato";
+"brief.clear" = "da chiarire";
 "result.raw.hide" = "Nascondi il testo";
 "result.reuse" = "Allora avevi inserito informazioni sugli ingredienti. Se valgono ancora, puoi riprenderle.";
 "result.reuse.button" = "Riprendi le informazioni";

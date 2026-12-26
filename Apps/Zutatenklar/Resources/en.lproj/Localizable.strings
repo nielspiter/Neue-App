@@ -290,6 +290,13 @@
 "result.tap" = "Tap a marked ingredient to see why.";
 "result.tap.hint" = "Shows or hides the reason";
 "result.hints" = "Disputed, but not questionable under your interpretation: %@. This does not change the verdict.";
+"brief.animal" = "animal not stated";
+"brief.origin" = "origin not stated";
+"brief.disputed" = "disputed, unclear for you";
+"brief.disputed.avoid" = "disputed, excluded for you";
+"brief.slaughter" = "slaughter not stated";
+"brief.rennet" = "rennet not stated";
+"brief.clear" = "to clear up";
 "result.raw.hide" = "Hide the text";
 "result.reuse" = "Back then you entered details about ingredients. If they still apply, you can reuse them.";
 "result.reuse.button" = "Reuse the details";

@@ -290,6 +290,13 @@
 "result.tap" = "Dotknij zaznaczonego składnika, aby zobaczyć powód.";
 "result.tap.hint" = "Pokazuje lub ukrywa powód";
 "result.hints" = "Sporne, ale nie wątpliwe w twojej interpretacji: %@. To nie zmienia oceny.";
+"brief.animal" = "brak gatunku zwierzęcia";
+"brief.origin" = "brak pochodzenia";
+"brief.disputed" = "sporne, dla ciebie wątpliwe";
+"brief.disputed.avoid" = "sporne, u ciebie wykluczone";
+"brief.slaughter" = "ubój niewyjaśniony";
+"brief.rennet" = "podpuszczka niewyjaśniona";
+"brief.clear" = "do wyjaśnienia";
 "result.raw.hide" = "Ukryj tekst";
 "result.reuse" = "Wtedy podano informacje o składnikach. Jeśli są nadal aktualne, możesz ich użyć ponownie.";
 "result.reuse.button" = "Użyj tych informacji";

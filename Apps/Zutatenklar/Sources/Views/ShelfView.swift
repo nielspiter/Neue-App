@@ -136,6 +136,10 @@ struct ShelfView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 1)
         .contentMargins(.bottom, 24, for: .scrollContent)
+        // Luft über der Menüleiste: Kein Produktname stößt an ihre Kante, die Liste läuft vorher weich aus.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ZKStyle.page.frame(height: 12).fadesAbove().allowsHitTesting(false).accessibilityHidden(true)
+        }
         .safeAreaInset(edge: .top, spacing: 0) {
             if searching {
                 ZKSearchField(prompt: T("shelf.search"), text: $search, startsFocused: true)

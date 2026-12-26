@@ -95,7 +95,7 @@ struct MarkedText<Detail: View>: View {
                     .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
                         word.marked ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
                     }
-                if word.field == nil, !word.tail.isEmpty { tail(word) }
+                if !word.tail.isEmpty { tail(word) }
             }
         }
     }
@@ -103,12 +103,9 @@ struct MarkedText<Detail: View>: View {
     /// Der Zusatz hinter dem Strich, auf jeder Seite und bei jeder Stufe dasselbe Feld (`MarkerNote`).
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
         tappable(word, hidden: true) {
-            HStack(spacing: 0) {
-                MarkerNote(text: field, em: em)
-                    .opacity(visible ? 1 : 0)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
-                if !word.tail.isEmpty { Text(word.tail).padding(.leading, -em * 0.04) }
-            }
+            MarkerNote(text: field, em: em)
+                .opacity(visible ? 1 : 0)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
         }
     }
 
@@ -216,14 +213,17 @@ struct MarkedWord: Identifiable, Equatable {
             }
             // Das Zusatzwort steht hinter dem letzten Strich der Zutat, ohne Strich hinter dem letzten Wort.
             let fieldAt = parts.lastIndex(where: isMarked) ?? parts.count - 1
-            let spoken = "\(item.displayName): \(item.worst.word)" + (item.field.map { ", \($0)" } ?? "")
+            let field = item.field
+            let spoken = "\(item.displayName): \(item.worst.word)" + (field.map { ", \($0)" } ?? "")
             for (n, part) in parts.enumerated() {
                 let last = n == parts.count - 1
+                // Das graue Feld trennt schon: Dahinter stünden Komma oder Punkt lose im Raum.
+                let closes = last && (field == nil || n != fieldAt)
                 words.append(MarkedWord(
                     id: words.count, owner: item.index, lead: part.lead, text: part.text,
-                    tail: part.trail + (last ? end : ""), isFirst: n == 0, isLast: last,
+                    tail: part.trail + (closes ? end : ""), isFirst: n == 0, isLast: last,
                     verdict: item.worst, marked: isMarked(part), run: position * 1000 + part.segment,
-                    field: n == fieldAt ? item.field : nil,
+                    field: n == fieldAt ? field : nil,
                     sticks: n > 0 && (printed.count < 16 || parts[n - 1].text.hasSuffix("-")),
                     spoken: spoken))
             }
@@ -473,9 +473,12 @@ private struct HeroStroke: ViewModifier {
             .padding(.trailing, font * 0.2)
             .frame(height: font * 1.28)
             .background {
-                MarkerBand(verdict: verdict, progress: progress)
-                    .padding(.leading, -(ZKStyle.margin + 12))
-                    .animation(animation, value: progress)
+                // Ohne Fragliches kein Strich: Grau gehört nur dem Grund hinter einer Zutat.
+                if verdict != .fits {
+                    MarkerBand(verdict: verdict, progress: progress)
+                        .padding(.leading, -(ZKStyle.margin + 12))
+                        .animation(animation, value: progress)
+                }
             }
     }
 }
@@ -499,15 +502,20 @@ enum HeroLines {
     }
 }
 
-/// Das Urteil als großes Wort im Strich mit eigenem Zeichen; der Strich ist grau, wenn nichts Fragliches gefunden wurde.
+/// Das Urteil als großes Wort im Strich mit eigenem Zeichen; ohne Strich, wenn nichts Fragliches gefunden wurde.
 struct VerdictHeadline: View {
     let verdict: Verdict
     let text: String
+    /// Steht das Zeichen schon auf dem Produktfoto daneben, entfällt es hier.
+    var showsSymbol = true
+    /// Kleiner, wenn das Wort neben dem Produktfoto sonst keinen Platz hat.
+    var scale: CGFloat = 1
 
     var body: some View {
         let width = ZKStyle.contentWidth
         let long = text.count > 22
-        let size = ZKStyle.fitting(text, size: long ? 34 : 46, largest: long ? 48 : 64, width: width * 0.8)
+        let full = ZKStyle.fitting(text, size: long ? 34 : 46, largest: long ? 48 : 64, width: width * 0.8)
+        let size = full * scale
         let ink = verdict == .fits ? ZKStyle.ink : ZKStyle.onMark
         let lines = HeroLines.wrap(text, size: size, width: width * 0.8)
         let symbol = Image(systemName: verdict.symbol)
@@ -517,7 +525,7 @@ struct VerdictHeadline: View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(Array(lines.enumerated()), id: \.offset) { number, line in
                 HStack(spacing: size * 0.22) {
-                    if number == 0 { symbol }
+                    if number == 0, showsSymbol { symbol }
                     Text(line).foregroundStyle(ink)
                 }
                 .modifier(HeroStroke(verdict: verdict, font: size, progress: 1, animation: nil))

@@ -290,6 +290,13 @@
 "result.tap" = "Toca num ingrediente marcado para ver o motivo.";
 "result.tap.hint" = "Mostra ou oculta o motivo";
 "result.hints" = "Discutível, mas não duvidoso na tua interpretação: %@. Isto não muda o veredicto.";
+"brief.animal" = "falta o animal";
+"brief.origin" = "falta a origem";
+"brief.disputed" = "discutível, duvidoso para ti";
+"brief.disputed.avoid" = "discutível, excluído para ti";
+"brief.slaughter" = "abate por esclarecer";
+"brief.rennet" = "coalho por esclarecer";
+"brief.clear" = "por esclarecer";
 "result.raw.hide" = "Ocultar o texto";
 "result.reuse" = "Na altura indicaste dados sobre ingredientes. Se ainda forem válidos, podes voltar a usá-los.";
 "result.reuse.button" = "Usar esses dados";

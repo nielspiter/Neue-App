@@ -290,6 +290,13 @@
 "result.tap" = "Tik op een gemarkeerd ingrediënt om de reden te zien.";
 "result.tap.hint" = "Toont of verbergt de reden";
 "result.hints" = "Omstreden, maar niet twijfelachtig in jouw opvatting: %@. Dit verandert het oordeel niet.";
+"brief.animal" = "diersoort ontbreekt";
+"brief.origin" = "herkomst ontbreekt";
+"brief.disputed" = "omstreden, voor jou twijfelachtig";
+"brief.disputed.avoid" = "omstreden, voor jou uitgesloten";
+"brief.slaughter" = "slacht onbekend";
+"brief.rennet" = "stremsel onbekend";
+"brief.clear" = "nog uit te zoeken";
 "result.raw.hide" = "Tekst verbergen";
 "result.reuse" = "Toen heb je gegevens over ingrediënten ingevuld. Kloppen ze nog, dan kun je ze overnemen.";
 "result.reuse.button" = "Gegevens overnemen";

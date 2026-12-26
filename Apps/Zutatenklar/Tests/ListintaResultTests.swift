@@ -163,6 +163,22 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(ResultWording.reason(results: [], products: [], status: .fits), T("result.fits.d"))
     }
 
+    /// Kurze Zeilen unter dem Urteil: jede Zutat, die es beeinflusst, was nicht passt zuerst; Strittiges ohne Folge fehlt.
+    func testCausesNameEveryIngredientThatChangesTheVerdict() {
+        let list = results([item("Gelatine"), item("Aroma"), item("Karmin", e: "E120"), item("Schweinefleisch"), item("Zucker")], halal)
+        let causes = ResultWording.causes(list)
+        XCTAssertEqual(causes.count, list.filter { $0.worst != .fits }.count)
+        XCTAssertEqual(causes.map(\.verdict), [.conflicts, .unclear, .unclear])
+        XCTAssertEqual(causes.map(\.text), [T("mark.pair", "Schweinefleisch", Source.pork.title), T("mark.pair", "Gelatine", T("brief.animal")),
+                                            T("mark.pair", "Karmin", T("brief.disputed"))])
+        let guess = results([item("Xqzvb", source: .pork)], halal)[0]
+        XCTAssertTrue(ResultWording.brief(guess).contains(T("basis.ai.short")), "eine Vermutung heißt immer so")
+        let e471 = results([item("Mono- und Diglyceride", e: "E471")], halal)[0]
+        XCTAssertEqual(ResultWording.brief(e471), T("brief.origin"))
+        XCTAssertEqual(ResultWording.brief(results([item("Gelatine")], vegan)[0]), Source.animalUnspecified.title)
+        XCTAssertEqual(ResultWording.brief(results([item("Lammfleisch")], halal)[0]), T("brief.slaughter"))
+    }
+
     func testMoreThanThreeNamesAreShortened() {
         let many = results(["Xa", "Xb", "Xc", "Xd"].map { item($0) }, halal)
         XCTAssertEqual(ResultWording.names(many), "Xa, Xb, Xc \(T("names.more"))")
@@ -188,7 +204,7 @@ final class ListintaResultTests: XCTestCase {
         let list = results([item("Zucker"), item("Mono- und Diglyceride", e: "E471"), item("Gelatine")], halal)
         let words = MarkedWord.split(list)
         XCTAssertEqual(words.map(\.text), ["Zucker", "Mono-", "und", "Diglyceride", "Gelatine"])
-        XCTAssertEqual(words.map(\.tail), [",", "", "", ",", "."])
+        XCTAssertEqual(words.map(\.tail), [",", "", "", "", ""], "hinter dem grauen Feld steht kein loses Satzzeichen")
         XCTAssertEqual(words.filter(\.isFirst).count, 3, "für VoiceOver ein Element je Zutat")
         XCTAssertEqual(words.map(\.id), Array(0..<5))
         XCTAssertEqual(MarkedWord.strokeOrder(list), [1: 0, 2: 1], "Striche nur bei Auffälligem, der Reihe nach")
@@ -357,12 +373,17 @@ final class ListintaResultTests: XCTestCase {
         }
     }
 
-    /// Lexikon: Der Name bleibt ohne Strich, angestrichen ist nur das Wort dahinter; ohne „woher?“ oder „strittig“ nie gelb.
-    func testLexiconMarksOnlyTheOpenQuestion() {
+    /// Lexikon wie die Zutatenliste: Farbe trägt nur der Name, der Grund steht im grauen Feld; Unauffälliges bleibt ohne Strich.
+    func testLexiconMarksTheIngredientNotTheReason() throws {
         let open = LexiconRow.words("Speisegelatine Pulver", mark: (verdict: .unclear, field: "woher?"))
-        XCTAssertEqual(open.filter(\.marked).map(\.text), ["woher?"])
-        XCTAssertFalse(LexiconRow.words("Rindfleisch", mark: (verdict: .unclear, field: nil)).contains(where: \.marked))
-        XCTAssertEqual(LexiconRow.words("Speck", mark: (verdict: .conflicts, field: nil)).last?.text, Verdict.conflicts.word)
+        XCTAssertEqual(open.filter(\.marked).map(\.text), ["Speisegelatine", "Pulver"])
+        XCTAssertEqual(open.map(\.field), [nil, "woher?"])
+        XCTAssertFalse(LexiconRow.words("Zucker", mark: (verdict: .fits, field: nil)).contains(where: \.marked))
+        // Ohne graues Feld steht die Stufe in Worten in der Zeile darunter, nie nur als Farbe.
+        let entry = try XCTUnwrap(Lexicon.shared.entries.first { $0.id == "e441" })
+        for verdict in [Verdict.unclear, .conflicts] {
+            XCTAssertTrue(LexiconRow.detail(entry, mark: (verdict: verdict, field: nil)).hasSuffix(verdict.word))
+        }
         XCTAssertEqual(open.filter(\.isFirst).count, 1)
     }
 

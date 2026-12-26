@@ -74,7 +74,7 @@ struct SealRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(T("seal.seen", seal.label)).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
-            Text(T("seal.hint")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+            Text(T("seal.hint")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
         }
         .accessibilityElement(children: .combine)
     }

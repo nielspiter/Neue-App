@@ -198,14 +198,14 @@ struct ListintaPaywall: View {
                         Text(name).font(ZKStyle.text(17, weight: .semibold))
                         Text(offer.price).font(ZKStyle.text(17, weight: .semibold))
                         Text(period).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
-                        Text(trial).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                        Text(trial).font(ZKStyle.text(15))
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(name).font(ZKStyle.text(17, weight: .semibold))
-                        Text(trial).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                        Text(trial).font(ZKStyle.text(15))
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
@@ -251,7 +251,7 @@ struct ListintaPaywall: View {
                 if let hint = reminder(offer) { Text(hint) }
             }
             .font(ZKStyle.text(big ? 15 : 13))
-            .foregroundStyle(ZKStyle.mute)
+            .foregroundStyle(ZKStyle.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }

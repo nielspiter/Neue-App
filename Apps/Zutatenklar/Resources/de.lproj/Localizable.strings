@@ -290,6 +290,13 @@
 "result.tap" = "Tippe auf Markiertes, um den Grund zu sehen.";
 "result.tap.hint" = "Zeigt oder verbirgt den Grund";
 "result.hints" = "Strittig, bei deiner Auslegung nicht fraglich: %@. Das ändert das Urteil nicht.";
+"brief.animal" = "Tierart fehlt";
+"brief.origin" = "Herkunft fehlt";
+"brief.disputed" = "strittig, bei dir fraglich";
+"brief.disputed.avoid" = "strittig, bei dir ausgeschlossen";
+"brief.slaughter" = "Schlachtung offen";
+"brief.rennet" = "Lab ungeklärt";
+"brief.clear" = "zu klären";
 "result.raw.hide" = "Text ausblenden";
 "result.reuse" = "Damals hast du Angaben zu Zutaten eingetragen. Gelten sie noch, kannst du sie übernehmen.";
 "result.reuse.button" = "Angaben übernehmen";
