@@ -2309,5 +2309,21 @@
   "name": "listinta-rueckseite",
   "prompt": "Realistic close-up smartphone photograph of the back of a purple fruit gummy bag held in a hand in a kitchen, the bag fills the picture. In the middle there is a large, flat, completely blank white rectangular information field, frontal, evenly lit, sharp edges, no letters anywhere. Soft daylight, real foil texture with folds around the field.",
   "size": "1024x1536"
+ },
+ {
+  "name": "restlos-reispfanne",
+  "prompt": "Exactly the same photograph style as the reference: same plate, same surface, same light, straight from above. The dish now: vegetarian fried rice with diced zucchini, carrot, red pepper and corn. Absolutely no egg.",
+  "images": [
+   "erzeugt/restlos-curry.png"
+  ],
+  "size": "1536x1024"
+ },
+ {
+  "name": "restlos-reis-zucchini",
+  "prompt": "Exactly the same photograph style as the reference: same plate, same surface, same light, straight from above. The dish now: fried rice with zucchini slices and halved cherry tomatoes, topped with one fried egg. No peas, no carrots.",
+  "images": [
+   "erzeugt/restlos-curry.png"
+  ],
+  "size": "1536x1024"
  }
 ]
