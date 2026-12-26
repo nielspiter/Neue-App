@@ -8,6 +8,7 @@ light
 01-einstieg -shotStage 0
 23-frage -shotStage 0 -shotQuestion 0
 42-frage-gewicht -shotStage 0 -shotQuestion 2 -seedDemo YES
+44-frage-altersgrenze -shotStage 0 -shotQuestion 1 -seedDemo YES -shotTooYoung YES
 40-frage-ergaenzung -shotStage 0 -shotQuestion 5 -seedDemo YES
 24-richtwerte -shotStage 1 -seedDemo YES
 02-woche -shotStage 2 -seedDemo YES -startTab week

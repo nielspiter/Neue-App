@@ -72,7 +72,7 @@ struct PlateQuestions: View {
 
     @State private var answers: OnboardingAnswers
     @State private var index: Int
-    @State private var isTooYoung = false
+    @State private var isTooYoung: Bool
 
     init(questions: [OnboardingQuestion], onFinish: @escaping (OnboardingAnswers) -> Void) {
         self.questions = questions
@@ -85,6 +85,11 @@ struct PlateQuestions: View {
         let last = max(questions.filter { $0.isVisible(saved) }.count - 1, 0)
         _answers = State(initialValue: saved)
         _index = State(initialValue: min(max(start, 0), last))
+        _isTooYoung = State(initialValue: false)
+        #if DEBUG
+        // Nur für Bildschirmfotos: `-shotTooYoung YES` zeigt die Altersgrenze.
+        _isTooYoung = State(initialValue: defaults.bool(forKey: "shotTooYoung"))
+        #endif
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -414,7 +419,12 @@ private struct WeightInput: View {
             .accessibilityElement(children: .combine)
             HStack(spacing: 16) {
                 button("minus", by: -step)
-                Slider(value: $value, in: range, step: step) { Text(unit) }.tint(Gruen.ink)
+                // Ohne `step`: Sonst zeichnet iOS 165 Teilstriche, die als graue Linie unter dem Regler kleben. Gerundet wird beim Speichern.
+                Slider(value: $value, in: range) { Text(unit) }.tint(Gruen.ink)
+                    .accessibilityAdjustableAction { direction in
+                        let delta = direction == .increment ? step : -step
+                        value = min(max(value + delta, range.lowerBound), range.upperBound)
+                    }
                 button("plus", by: step)
             }
         }
