@@ -133,7 +133,7 @@ final class ListintaResultTests: XCTestCase {
         XCTAssertEqual(list.map(\.field), [nil, T("mark.disputed")])
         XCTAssertFalse(MarkedWord.split(list).contains(where: \.marked))
         XCTAssertEqual(ResultWording.headline(results: list, status: .fits), T("result.fits.profile"))
-        XCTAssertEqual(ResultWording.reason(results: list, products: [], status: .fits), T("result.hints", "Aroma") + " " + T("result.fits.d"))
+        XCTAssertEqual(ResultWording.reason(results: list, products: [], status: .fits), T("result.fits.hints", "Aroma"))
         XCTAssertEqual(ResultWording.headline(results: results([item("Zucker")], halal), status: .fits), CheckStatus.fits.headline)
     }
 
@@ -329,6 +329,24 @@ final class ListintaResultTests: XCTestCase {
     }
 
     // MARK: Foto und Texte
+
+    /// Im Einstieg liegt der Strich auf dem gedruckten Wort: In jeder Sprache gibt es das Foto und die gemessene Stelle.
+    func testLabelPhotoAndMarkExistInEveryLanguage() throws {
+        for lang in AppLanguageChoice.supported {
+            let photo = try XCTUnwrap(DemoData.labelPhoto(lang), lang)
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(photo.mark), lang)
+            XCTAssertGreaterThan(photo.mark.width * photo.image.size.width, photo.mark.height * photo.image.size.height, lang)
+        }
+    }
+
+    /// Lexikon: Der Name bleibt ohne Strich, angestrichen ist nur das Wort dahinter; ohne „woher?“ oder „strittig“ nie gelb.
+    func testLexiconMarksOnlyTheOpenQuestion() {
+        let open = LexiconRow.words("Speisegelatine Pulver", mark: (verdict: .unclear, field: "woher?"))
+        XCTAssertEqual(open.filter(\.marked).map(\.text), ["woher?"])
+        XCTAssertFalse(LexiconRow.words("Rindfleisch", mark: (verdict: .unclear, field: nil)).contains(where: \.marked))
+        XCTAssertEqual(LexiconRow.words("Speck", mark: (verdict: .conflicts, field: nil)).last?.text, Verdict.conflicts.word)
+        XCTAssertEqual(open.filter(\.isFirst).count, 1)
+    }
 
     /// Der Hinweis unter dem Ergebnis zitiert genau das Wort, das oben als Urteil steht.
     func testDisclaimerQuotesTheVerdictInEveryLanguage() {

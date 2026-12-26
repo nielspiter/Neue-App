@@ -486,7 +486,7 @@ struct ResultBar: View {
     }
 }
 
-/// Das Urteil: großes Wort im Strich seiner Farbe, darunter Produkt und ein Satz, woran es liegt. Fehlt das Ende der Liste,
+/// Das Urteil: großes Wort im Strich seiner Farbe, direkt darunter ein Satz, woran es liegt, dann das Produkt. Fehlt das Ende der Liste,
 /// steht das zuerst da.
 struct ResultVerdict: View {
     let check: Check
@@ -509,11 +509,9 @@ struct ResultVerdict: View {
                 VerdictHeadline(verdict: status.tone, text: headline)
                     .accessibilityLabel(T("result.hero.for", profile.summary) + ": " + (Rules.hints(results).isEmpty ? status.word : headline))
                     .accessibilityAddTraits(.isHeader)
-                product.padding(.top, 12)
-                if !showsAnswerInstead {
-                    Text(ResultWording.reason(results: results, products: products, status: status))
-                        .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 8)
-                }
+                Text(ResultWording.reason(results: results, products: products, status: status))
+                    .font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).padding(.top, 12)
+                product.padding(.top, 8)
             }
             if products.count > 1 { perDiet.padding(.top, 14) }
             ForEach(extraNotes(status), id: \.self) { note in
@@ -526,13 +524,6 @@ struct ResultVerdict: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Schon gefragt, und jede offene Zutat trägt ihren Grund („woher?“, „strittig“) im Strich: Dann steht statt der Aufzählung
-    /// der nächste Schritt da.
-    private var showsAnswerInstead: Bool {
-        let open = results.filter { $0.worst == .unclear }
-        return status == .unclear && check.waitsForAnswer && !open.isEmpty && open.allSatisfy { $0.field != nil }
     }
 
     @ViewBuilder private var asked: some View {
@@ -594,8 +585,8 @@ struct ResultVerdict: View {
 
 /// Der eine Satz unter dem Urteil. Reine Rechenlogik, getestet.
 enum ResultWording {
-    /// Das große Wort. Gehen bei einer Zutat die Auslegungen auseinander, gilt „nichts Fragliches“ ausdrücklich nur für das
-    /// eingestellte Profil.
+    /// Das große Wort. Gehen bei einer Zutat die Auslegungen auseinander, sagt es nur, dass nichts gegen das Profil
+    /// gefunden wurde; der Satz darunter nennt die strittige Zutat.
     static func headline(results: [IngredientResult], status: CheckStatus) -> String {
         status == .fits && !Rules.hints(results).isEmpty ? T("result.fits.profile") : status.headline
     }
@@ -613,7 +604,7 @@ enum ResultWording {
         case .incomplete: return T("result.missing.d")
         case .fits:
             let hints = Rules.hints(results)
-            return hints.isEmpty ? T("result.fits.d") : T("result.hints", names(hints)) + " " + T("result.fits.d")
+            return hints.isEmpty ? T("result.fits.d") : T("result.fits.hints", names(hints))
         }
     }
 

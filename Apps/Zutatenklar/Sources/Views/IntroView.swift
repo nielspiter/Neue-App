@@ -16,33 +16,66 @@ struct IntroView: View {
     private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("intro.title")).font(.system(size: ZKStyle.fitting(T("intro.title"), size: 40, largest: 60, width: ZKStyle.contentWidth), weight: .semibold))
-                        .tracking(-1).foregroundStyle(ZKStyle.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("intro.text")).font(ZKStyle.text(19)).foregroundStyle(ZKStyle.ink).lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-                    example.padding(.top, 34)
-                    Spacer(minLength: 24)
-                    Text(T("plan.price.line", AppRecipe.freeScans)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(T("common.next"), action: onNext)
-                        .buttonStyle(ZKBlockButtonStyle())
-                        .accessibilityIdentifier("intro.next")
-                        .padding(.top, 16)
-                }
-                .fixedSize(horizontal: false, vertical: big)
-                .frame(maxWidth: .infinity, minHeight: max(0, geo.size.height - 32), alignment: .topLeading)
-                .padding(.horizontal, ZKStyle.margin)
-                .padding(.top, 24)
-                .padding(.bottom, 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("intro.title")).font(.system(size: ZKStyle.fitting(T("intro.title"), size: 40, largest: 60, width: ZKStyle.contentWidth), weight: .semibold))
+                    .tracking(-1).foregroundStyle(ZKStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("intro.text")).font(ZKStyle.text(19)).foregroundStyle(ZKStyle.ink).lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+                example.padding(.top, 24)
+                // Größte Schrift: Preis und Knopf laufen mit, statt den halben Bildschirm zu verdecken.
+                if big { footer.padding(.top, 24) }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .padding(.horizontal, ZKStyle.margin)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !big {
+                footer.padding(.horizontal, ZKStyle.margin).padding(.top, 8).padding(.bottom, 8).background(ZKStyle.page).fadesAbove()
+            }
         }
         .background(ZKStyle.page.ignoresSafeArea())
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("plan.price.line", AppRecipe.freeScans)).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("common.next"), action: onNext)
+                .buttonStyle(ZKBlockButtonStyle())
+                .accessibilityIdentifier("intro.next")
+        }
+    }
+
+    /// Die Zutatenliste auf der Packung, der Strich genau auf dem gedruckten Wort.
+    @ViewBuilder private func labelPhoto(_ results: [IngredientResult], main: IngredientResult) -> some View {
+        if let photo = DemoData.labelPhoto() {
+            Image(uiImage: photo.image).resizable().scaledToFit()
+                .overlay {
+                    GeometryReader { geo in
+                        let height = photo.mark.height * geo.size.height
+                        let word = CGRect(x: photo.mark.minX * geo.size.width, y: photo.mark.minY * geo.size.height,
+                                          width: photo.mark.width * geo.size.width, height: height)
+                            .insetBy(dx: -height * 0.18, dy: -height * 0.16)
+                        MarkerBand(verdict: main.worst)
+                            .frame(width: word.width, height: word.height)
+                            .offset(x: word.minX, y: word.minY)
+                            .compositingGroup()
+                            .blendMode(.multiply)
+                    }
+                }
+                .compositingGroup()
+                .clipShape(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(([main] + Self.others(results, besides: main)).map { $0.ingredient.printed }.joined(separator: ", "))
+                .accessibilityAddTraits(.isImage)
+        }
     }
 
     @ViewBuilder private var example: some View {
@@ -52,10 +85,8 @@ struct IntroView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("mark.example", demo.product.name, Self.exampleProfile.diets.map(\.title).joined(separator: ", ")))
                         .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true)
-                    MarkerHero(title: main.ingredient.printed, field: main.field, verdict: main.worst, size: big ? 62 : 76).padding(.top, 10)
-                    if !big {
-                        MarkedText(words: MarkedWord.split(Self.others(results, besides: main), closing: ""), tint: ZKStyle.mute).padding(.top, 20)
-                    }
+                    if !big { labelPhoto(results, main: main).padding(.top, 10) }
+                    MarkerHero(title: main.ingredient.printed, field: main.field, verdict: main.worst, size: big ? 62 : 54).padding(.top, 12)
                 }
             }
         }

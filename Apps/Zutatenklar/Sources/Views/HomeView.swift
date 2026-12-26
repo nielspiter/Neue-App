@@ -117,7 +117,8 @@ struct HomeView: View {
 
     @ViewBuilder private var freeLine: some View {
         if !core.purchases.hasAccess {
-            Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
+            let left = ScreenshotSupport.freeScansLeft(core.gate)
+            Text(left == 1 ? T("home.free.one") : T("home.free", left))
                 .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
         }
     }

@@ -2,7 +2,7 @@
  "de": {
   "muesli": [
    "Haferflocken",
-   "Haselnüsse",
+   "Nüsse (Mandeln, Cashewkerne, Walnüsse, Erdnüsse)",
    "Glukosesirup",
    "Honig",
    "Zucker"
@@ -52,7 +52,7 @@
  "en": {
   "muesli": [
    "Oat flakes",
-   "Hazelnuts",
+   "Nuts (almonds, cashews, walnuts, peanuts)",
    "Glucose syrup",
    "Honey",
    "Sugar"
@@ -102,7 +102,7 @@
  "fr": {
   "muesli": [
    "Flocons d'avoine",
-   "Noisettes",
+   "Fruits à coque (amandes, noix de cajou, noix, cacahuètes)",
    "Sirop de glucose",
    "Miel",
    "Sucre"
@@ -152,7 +152,7 @@
  "es": {
   "muesli": [
    "Copos de avena",
-   "Avellanas",
+   "Frutos secos (almendras, anacardos, nueces, cacahuetes)",
    "Jarabe de glucosa",
    "Miel",
    "Azúcar"
@@ -202,7 +202,7 @@
  "it": {
   "muesli": [
    "Fiocchi d'avena",
-   "Nocciole",
+   "Frutta secca (mandorle, anacardi, noci, arachidi)",
    "Sciroppo di glucosio",
    "Miele",
    "Zucchero"
@@ -252,7 +252,7 @@
  "pt": {
   "muesli": [
    "Flocos de aveia",
-   "Avelãs",
+   "Frutos secos (amêndoas, cajus, nozes, amendoins)",
    "Xarope de glucose",
    "Mel",
    "Açúcar"
@@ -302,7 +302,7 @@
  "nl": {
   "muesli": [
    "Havervlokken",
-   "Hazelnoten",
+   "Noten (amandelen, cashewnoten, walnoten, pinda's)",
    "Glucosestroop",
    "Honing",
    "Suiker"
@@ -352,7 +352,7 @@
  "pl": {
   "muesli": [
    "Płatki owsiane",
-   "Orzechy laskowe",
+   "Orzechy (migdały, nerkowce, orzechy włoskie, orzeszki ziemne)",
    "Syrop glukozowy",
    "Miód",
    "Cukier"

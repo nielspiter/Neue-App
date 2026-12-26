@@ -231,7 +231,10 @@ struct AskMakerSheet: View {
                 .foregroundStyle(ZKStyle.mute)
             ForEach(Array(items.enumerated()), id: \.offset) { number, item in
                 HStack(alignment: .top, spacing: 12) {
-                    Text("\(number + 1)").fontWeight(.semibold).foregroundStyle(ZKStyle.ink)
+                    // Feste Breite: „1“ ist schmaler als „2“, die Fragen beginnen trotzdem am selben Rand.
+                    Text("\(number + 1)").fontWeight(.semibold).monospacedDigit().foregroundStyle(ZKStyle.ink)
+                        .fixedSize()
+                        .frame(width: ZKStyle.scaled(items.count > 9 ? 22 : 12), alignment: .leading)
                         .frame(minHeight: ZKStyle.scaled(26))
                     MarkedText(words: MarkedWord.sentence(item.text, mark: item.mark), size: 17, line: 26)
                 }

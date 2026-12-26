@@ -346,4 +346,5 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per jaar";
 "paywall.cta.start" = "Abonnement starten";
-"result.fits.profile" = "Voor jouw profiel niets twijfelachtigs";
+"result.fits.profile" = "Niets tegen gevonden";
+"result.fits.hints" = "Alleen hier lopen de opvattingen uiteen: %@.";

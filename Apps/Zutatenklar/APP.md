@@ -121,7 +121,7 @@ und als Vorschlag an den Kern-Strang geben (Kern ändern nur dort).
 
 ## Fotos vor dem Store
 - Echte Rückseite eines Fruchtgummi-Beutels ohne Marke, Tageslicht, leicht schräg, Liste mit dem Text aus `DemoLabel.json`,
-  3000 px breit. Bis dahin zeigt die App nur Schrift und selbst gezeichnete Beispiele (`Resources/DemoPhotos`).
+  3000 px breit. Bis dahin zeigt die App nur Schrift und mit KI erzeugte Beispielfotos (`Resources/DemoPhotos`).
 
 ## Offene Punkte
 - Die Herstellerfragen zu Rind, Geflügel und Fleisch nennen halal und koscher zusammen, auch wenn nur eines gewählt ist.

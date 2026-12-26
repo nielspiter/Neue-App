@@ -385,6 +385,7 @@ struct ShoppingListView: View {
                     try? context.save()
                 } label: {
                     HStack(spacing: 12) {
+                        ProductThumb(data: check.photo)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(check.shortName).font(ZKStyle.text(17, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                                 .multilineTextAlignment(.leading)
@@ -405,8 +406,9 @@ struct ShoppingListView: View {
     }
 }
 
-/// Ein Produkt auf der Einkaufsliste: abhaken, Name und Zustand, darunter die angestrichenen Zutaten.
+/// Ein Produkt auf der Einkaufsliste: abhaken, eigenes Foto, Name und Zustand, darunter die angestrichenen Zutaten.
 struct ShoppingLine: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let check: Check
     let profile: DietProfile
 
@@ -416,7 +418,10 @@ struct ShoppingLine: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: check.listDone ? "checkmark.circle.fill" : "circle")
                 .font(.system(size: 26)).foregroundStyle(check.listDone ? ZKStyle.ink : ZKStyle.quiet)
+                .frame(minHeight: typeSize.isAccessibilitySize ? nil : 52)
+            if !typeSize.isAccessibilitySize { ProductThumb(data: check.photo).opacity(check.listDone ? 0.5 : 1) }
             VStack(alignment: .leading, spacing: 4) {
+                if typeSize.isAccessibilitySize { ProductThumb(data: check.photo).opacity(check.listDone ? 0.5 : 1) }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
                         name.lineLimit(1).fixedSize()

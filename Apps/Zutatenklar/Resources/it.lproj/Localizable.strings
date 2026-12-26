@@ -346,4 +346,5 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "all’anno";
 "paywall.cta.start" = "Attiva abbonamento";
-"result.fits.profile" = "Per il tuo profilo, niente di dubbio";
+"result.fits.profile" = "Niente di contrario trovato";
+"result.fits.hints" = "Le interpretazioni divergono solo qui: %@.";

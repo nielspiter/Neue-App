@@ -65,6 +65,7 @@ struct LexiconView: View {
                     Button { opened = entry } label: { LexiconRow(entry: entry, profile: profile) }
                         .buttonStyle(.plain)
                         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                        .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                         .listRowBackground(ZKStyle.page)
                         .listRowSeparatorTint(ZKStyle.line)
@@ -89,7 +90,8 @@ struct LexiconView: View {
     }
 }
 
-/// Ein Eintrag: Name mit Strich nach dem eigenen Profil, darunter die mögliche Herkunft, rechts die E-Nummer.
+/// Ein Eintrag: Name ohne Strich, dahinter angestrichen nur, was offen ist („woher?“, „strittig“) oder nicht passt; darunter die
+/// mögliche Herkunft, rechts die E-Nummer.
 struct LexiconRow: View {
     let entry: LexiconEntry
     let profile: DietProfile
@@ -104,12 +106,29 @@ struct LexiconRow: View {
         return (worst, Rules.knownOrigins(item, override: nil, entries: [entry]).isEmpty ? T("mark.origin") : nil)
     }
 
+    /// Der Name schlicht, dahinter das angestrichene Wort. Gelb gibt es nur bei „woher?“ und „strittig“.
+    static func words(_ name: String, mark: (verdict: Verdict, field: String?)) -> [MarkedWord] {
+        var words = MarkedWord.name(name, verdict: .fits, field: nil)
+        guard !words.isEmpty, mark.verdict != .fits else { return words }
+        words[0].spoken = "\(name): \(mark.verdict.word)" + (mark.field.map { ", \($0)" } ?? "")
+        if let note = mark.field ?? (mark.verdict == .conflicts ? mark.verdict.word : nil) {
+            words.append(MarkedWord(id: words.count, owner: 0, text: note, verdict: mark.verdict, marked: true, run: 1))
+        }
+        return words
+    }
+
+    /// Mögliche Herkunft; steht im Strich kein Wort, sagt diese Zeile, dass die Zutat fraglich ist.
+    static func detail(_ entry: LexiconEntry, mark: (verdict: Verdict, field: String?)) -> String {
+        let origins = entry.origins.map(\.title).joined(separator: ", ")
+        return mark.verdict == .unclear && mark.field == nil ? "\(origins) · \(mark.verdict.word)" : origins
+    }
+
     var body: some View {
         let mark = Self.mark(entry, profile: profile)
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
-                MarkedText(words: MarkedWord.name(entry.name, verdict: mark.verdict, field: mark.field), size: 19, line: 28)
-                Text(entry.origins.map(\.title).joined(separator: ", "))
+                MarkedText(words: Self.words(entry.name, mark: mark), size: 19, line: 28)
+                Text(Self.detail(entry, mark: mark))
                     .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -140,7 +159,7 @@ struct LexiconDetailView: View {
                         Text(entry.e).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.mute)
                     }
                     let mark = LexiconRow.mark(entry, profile: profile)
-                    MarkedText(words: MarkedWord.name(entry.name, verdict: mark.verdict, field: mark.field), size: 28, line: 44)
+                    MarkedText(words: LexiconRow.words(entry.name, mark: mark), size: 28, line: 44)
                         .accessibilityAddTraits(.isHeader)
                     Text(entry.why).font(ZKStyle.text(16)).foregroundStyle(ZKStyle.ink)
                     Text(T("lex.origins", entry.origins.map(\.title).joined(separator: ", ")))

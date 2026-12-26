@@ -81,8 +81,10 @@ struct SealRow: View {
     }
 }
 
-/// Eine Zeile für ein geprüftes Produkt (Start und Verlauf): Name und Zustand, darunter die Liste mit dem Auffälligen zuerst.
+/// Eine Zeile für ein geprüftes Produkt (Start und Verlauf): links das eigene Foto, daneben Name und Zustand, darunter die Liste mit
+/// dem Auffälligen zuerst.
 struct CheckLine: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let check: Check
     let profile: DietProfile
 
@@ -90,19 +92,26 @@ struct CheckLine: View {
         let status = Rules.status(check, profile: profile)
         let reading = check.reading ?? LabelReading.empty
         let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
-        VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    name.lineLimit(1).fixedSize()
-                    Spacer(minLength: 0)
-                    StatusMark(status: status, extra: extra(status)).fixedSize()
+        // Größte Schrift: Das Foto steht über dem Namen, damit der Text die ganze Breite behält.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        layout {
+            ProductThumb(data: check.photo, size: 60)
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        name.lineLimit(1).fixedSize()
+                        Spacer(minLength: 0)
+                        StatusMark(status: status, extra: extra(status)).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        name.lineLimit(2).multilineTextAlignment(.leading)
+                        StatusMark(status: status, extra: extra(status))
+                    }
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    name.lineLimit(2)
-                    StatusMark(status: status, extra: extra(status))
-                }
+                if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete, budget: 44) }
             }
-            if !results.isEmpty { MarkedText(short: results, incomplete: status == .incomplete) }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 12)
@@ -188,6 +197,8 @@ struct ProductThumb: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        // Fotos auf weißem Grund behalten so ihre Kante.
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(ZKStyle.line, lineWidth: 1))
         .accessibilityHidden(true)
     }
 }

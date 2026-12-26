@@ -144,6 +144,12 @@ enum ScreenshotSupport {
         Sample(key: "bruehe", days: 22, kept: true, onList: true, done: true)
     ]
 
+    /// Mit Beispielen im Verlauf sind entsprechend viele Gratis-Prüfungen verbraucht; sonst gilt immer der echte Stand.
+    static func freeScansLeft(_ gate: AccessGate) -> Int {
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return gate.freeScansLeft }
+        return min(gate.freeScansLeft, max(1, gate.freeScans - samples.count))
+    }
+
     /// `-seedDemo YES` ersetzt immer, was da ist: Die Bildschirmfotos laufen nacheinander im selben Simulator, und jedes Bild
     /// soll seine eigenen Beispiele in seiner Sprache zeigen.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
@@ -186,7 +192,7 @@ enum ScreenshotSupport {
         return all.first { $0.productName == name }
     }
 
-    /// Selbst gezeichnetes Beispielbild aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md).
+    /// Beispielbild aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md).
     static func photoData(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
@@ -227,6 +233,16 @@ enum DemoData {
 
     static func results(_ key: String, profile: DietProfile) -> [IngredientResult] {
         Rules.results(for: reading(key), overrides: [:], profile: profile)
+    }
+
+    /// Foto der Beispiel-Zutatenliste in der App-Sprache und wo darauf „Gelatine“ steht (Anteile der Bildgröße, an den
+    /// Bildpunkten gemessen von `tools/make_demo_photos.py`).
+    static func labelPhoto(_ language: String = AppLanguageChoice.current) -> (image: UIImage, mark: CGRect)? {
+        let marks: [String: [Double]] = table("DemoMarks")
+        guard let mark = marks[language], mark.count == 4,
+              let url = Bundle.main.url(forResource: "etikett-\(language)", withExtension: "jpg"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
+        return (image, CGRect(x: mark[0], y: mark[1], width: mark[2], height: mark[3]))
     }
 
     private static func table<Content: Decodable>(_ name: String) -> [String: Content] {

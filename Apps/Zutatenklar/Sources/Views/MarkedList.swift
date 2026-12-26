@@ -99,19 +99,23 @@ struct MarkedText<Detail: View>: View {
         }
     }
 
+    /// In kleiner Schrift endet der Strich vor dem Zusatz: Rund um ein weißes Feld bliebe dort nur ein haarfeiner Farbrand.
+    private var hasGap: Bool { size > 20 }
+
     private func fieldPiece(_ word: MarkedWord, _ field: String) -> some View {
-        tappable(word, hidden: true) {
+        let plain = word.marked && !hasGap
+        return tappable(word, hidden: true) {
             HStack(spacing: 0) {
                 Text(field)
                     .font(.system(size: em * 0.82, weight: .medium))
                     .foregroundStyle(ZKStyle.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
-                    .padding(.horizontal, em * 0.26)
-                    .background(word.marked ? ZKStyle.page : ZKStyle.soft, in: RoundedRectangle(cornerRadius: em * 0.2, style: .continuous))
+                    .padding(.horizontal, plain ? 0 : em * 0.26)
+                    .background(plain ? Color.clear : (word.marked ? ZKStyle.page : ZKStyle.soft), in: RoundedRectangle(cornerRadius: em * 0.2, style: .continuous))
                     .opacity(visible ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.2), value: drawn)
                     .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
-                        word.marked ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
+                        word.marked && hasGap ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
                     }
                 // Der Strich endet unten schräg: Das Satzzeichen steht dort dicht am Zusatz.
                 if !word.tail.isEmpty { Text(word.tail).padding(.leading, word.marked ? em * 0.05 : 0) }
@@ -159,8 +163,9 @@ extension MarkedText where Detail == EmptyView {
     }
 
     /// Kurzform für Start und Verlauf: Auffälliges zuerst, dann, was in zwei Zeilen passt, der Rest als Zahl.
-    init(short results: [IngredientResult], incomplete: Bool, size: CGFloat = 15, line: CGFloat = 24, tint: Color = ZKStyle.mute) {
-        let pick = MarkedShort.pick(results)
+    init(short results: [IngredientResult], incomplete: Bool, size: CGFloat = 15, line: CGFloat = 24, tint: Color = ZKStyle.mute,
+         budget: Int = 58) {
+        let pick = MarkedShort.pick(results, budget: budget)
         self.init(words: MarkedWord.split(pick.items, closing: ""), size: size, line: line, tint: tint,
                   fades: incomplete, rest: incomplete ? 0 : pick.rest)
     }
