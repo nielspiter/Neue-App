@@ -27,9 +27,10 @@ struct PlateConsent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ClosingHeader(title: CoreText.current("consent.title"), onClose: onDecline)
-                points.padding(.top, 20)
-                more.padding(.top, 14)
-                links.padding(.top, 8)
+                points.padding(.top, 8)
+                more.padding(.top, 2)
+                // Beide Datenschutz-Links sind ohne Rollen zu sehen, darum sitzt der Text dicht.
+                links
                 // Größte Schrift: Die Knöpfe rollen mit, sonst bliebe für den Text kaum Platz.
                 if isLarge { buttons.padding(.top, 24) }
             }
@@ -68,7 +69,7 @@ struct PlateConsent: View {
         .foregroundStyle(Gruen.ink)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
 
