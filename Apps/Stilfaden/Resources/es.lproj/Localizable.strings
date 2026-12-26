@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Añade prendas y toca «Me lo pongo hoy» por la mañana.";
 "balance.note" = "Cuenta lo que te has puesto en los últimos 90 días. Lo nuevo cuenta durante dos semanas.";
 "balance.resting" = "Sin usar desde hace tiempo";
-"balance.resting.sub" = "Más de 90 días en el armario";
+"balance.resting.sub" = "Sin usar desde hace más de 90 días";
 "balance.resting.sub.never" = "Más de 90 días, o nunca";
 "balance.share" = "Compartir";
 "balance.share.text" = "Uso %d de las %d prendas de mi armario. Contado con Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Ejemplo, no es un análisis real";
 "result.improve" = "Otra idea";
 "result.inCloset" = "En tu armario: %@";
+"result.instead" = "en vez de";
 "result.leave.body" = "Esta foto ya está revisada. Si cierras, se pierde el resultado.";
 "result.leave.title" = "¿Cerrar sin guardar?";
 "result.leave.yes" = "Descartar";

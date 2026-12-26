@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Leg Teile in den Schrank und tippe morgens auf „Trage ich heute“.";
 "balance.note" = "Mitgezählt wird, was du in den letzten 90 Tagen getragen hast. Neue Teile zählen zwei Wochen lang mit.";
 "balance.resting" = "Lange nicht getragen";
-"balance.resting.sub" = "Seit über 90 Tagen im Schrank";
+"balance.resting.sub" = "Seit über 90 Tagen nicht getragen";
 "balance.resting.sub.never" = "Seit über 90 Tagen oder noch nie";
 "balance.share" = "Teilen";
 "balance.share.text" = "Ich trage %d von %d Teilen in meinem Schrank. Gezählt mit Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Beispiel, keine echte Auswertung";
 "result.improve" = "Noch eine Idee";
 "result.inCloset" = "In deinem Schrank: %@";
+"result.instead" = "statt";
 "result.leave.body" = "Dieses Foto ist schon geprüft. Wenn du schließt, ist das Ergebnis weg.";
 "result.leave.title" = "Ohne Speichern schließen?";
 "result.leave.yes" = "Verwerfen";

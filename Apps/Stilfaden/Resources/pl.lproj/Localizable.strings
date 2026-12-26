@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Dodaj rzeczy i rano stuknij „Dziś to zakładam”.";
 "balance.note" = "Liczy się to, co noszone w ostatnich 90 dniach. Nowe rzeczy liczą się przez dwa tygodnie.";
 "balance.resting" = "Dawno nienoszone";
-"balance.resting.sub" = "Ponad 90 dni w szafie";
+"balance.resting.sub" = "Nienoszone od ponad 90 dni";
 "balance.resting.sub.never" = "Ponad 90 dni albo nigdy";
 "balance.share" = "Udostępnij";
 "balance.share.text" = "Noszę %d z %d rzeczy w mojej szafie. Policzone w Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Przykład, nie prawdziwa analiza";
 "result.improve" = "Jeszcze jeden pomysł";
 "result.inCloset" = "W Twojej szafie: %@";
+"result.instead" = "zamiast";
 "result.leave.body" = "To zdjęcie już sprawdzono. Po zamknięciu wynik przepadnie.";
 "result.leave.title" = "Zamknąć bez zapisywania?";
 "result.leave.yes" = "Odrzuć";

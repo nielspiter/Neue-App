@@ -267,11 +267,19 @@ final class RundeTests: XCTestCase {
         XCTAssertFalse(plan.isLinked(after: 4), "über das Wochenende ist er unterbrochen")
         XCTAssertFalse(plan.isLinked(after: 20), "nach heute kommt nichts")
         // Nur vom 1. zum 2. (Spalten 3 und 4); an freien Tagen liegt keine Linie.
-        let drawn = plan.thread(column: 50, row: 82).boundingRect
-        XCTAssertEqual(drawn.minX, 175, accuracy: 0.01)
-        XCTAssertEqual(drawn.maxX, 225, accuracy: 0.01)
-        XCTAssertEqual(drawn.maxY, MonthPlan.threadLine, accuracy: 0.01)
-        XCTAssertTrue(MonthPlan(layout: (0, 28), worn: [], today: 9).thread(column: 49, row: 82).isEmpty, "ohne Eintrag kein Faden")
+        let drawn = plan.thread(column: 50).boundingRect, first = plan.weeks[0]
+        XCTAssertGreaterThan(first.reach, 0, "der Faden beginnt an der Seite der Hose, nicht in ihrer Mitte")
+        XCTAssertEqual(drawn.minX, 175 + first.reach, accuracy: 0.01)
+        XCTAssertEqual(drawn.maxX, 225 - first.reach, accuracy: 0.01)
+        XCTAssertEqual(drawn.maxY, first.line, accuracy: 0.01)
+        // Die Woche mit dem heutigen Eintrag steht groß, eine angetippte nimmt ihr den Platz; leere Wochen sind flach.
+        XCTAssertEqual(plan.weeks.map(\.isLarge), [false, false, false, true, false])
+        XCTAssertLessThan(plan.weeks[4].height, first.height)
+        let picked = MonthPlan(layout: (3, 30), worn: [1, 2, 4, 5, 20], today: 20, selected: 5)
+        XCTAssertEqual(picked.weeks.map(\.isLarge), [false, true, false, false, false])
+        XCTAssertEqual(picked.height, plan.height, accuracy: 0.01, "Antippen macht den Monat nicht höher")
+        for week in plan.weeks where week.figure > 0 { XCTAssertLessThan(week.line, week.top + week.height) }
+        XCTAssertTrue(MonthPlan(layout: (0, 28), worn: [], today: 9).thread(column: 49).isEmpty, "ohne Eintrag kein Faden")
         XCTAssertEqual(MonthPlan(layout: (0, 31), worn: [2, 12], today: nil).end, 12, "vergangener Monat: bis zum letzten Eintrag")
     }
 

@@ -775,15 +775,21 @@ struct GrowingThread: View {
                 Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold))
                     .foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(StarterPiece.all) { piece in choice(piece) }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(StarterPiece.all) { piece in
+                        choice(piece).containerRelativeFrame(.horizontal, count: perPage, spacing: 8)
+                    }
                 }
-                .padding(.horizontal, 24)
+                .scrollTargetLayout()
             }
-            .padding(.horizontal, -24)
+            // Es passen immer ganze Teile hinein und das Rollen rastet dort ein: Kein Rahmen endet angeschnitten am Rand.
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicatorsFlash(onAppear: true)
         }
     }
+
+    private var perPage: Int { typeSize.isAccessibilitySize ? 2 : (typeSize >= .xLarge ? 3 : 4) }
 
     private func choice(_ piece: StarterPiece) -> some View {
         let on = StarterChoice.contains(piece, in: raw)
@@ -792,12 +798,14 @@ struct GrowingThread: View {
             withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
         } label: {
             VStack(spacing: 6) {
-                GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 60, height: 84).padding(8)
+                GarmentFigure(cut: piece.cut, hex: piece.hex).frame(height: 64)
+                    // Oben ein eigener Streifen für den Haken, damit er neben der Kleidung steht.
+                    .padding(.top, 30).padding(.bottom, 6).padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity)
                     .pickMark(on)
                 Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(2, reservesSpace: true).minimumScaleFactor(0.8)
             }
-            .frame(width: typeSize.isAccessibilitySize ? 150 : 88)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -188,6 +188,7 @@ result.leave.yes|Verwerfen|Discard|Abandonner|Descartar|Elimina|Descartar|Weggoo
 result.demo|Beispiel, keine echte Auswertung|Example, not a real analysis|Exemple, pas une vraie analyse|Ejemplo, no es un análisis real|Esempio, non è un’analisi reale|Exemplo, não é uma análise real|Voorbeeld, geen echte analyse|Przykład, nie prawdziwa analiza
 result.photo|Foto deines Outfits|Photo of your outfit|Photo de votre tenue|Foto de tu look|Foto del tuo outfit|Foto do seu look|Foto van je outfit|Zdjęcie stroju
 result.photo.piece|Foto des Teils|Photo of the item|Photo du vêtement|Foto de la prenda|Foto del capo|Foto da peça|Foto van het stuk|Zdjęcie ubrania
+result.instead|statt|instead of|au lieu de|en vez de|invece di|em vez de|in plaats van|zamiast
 result.why|Warum|Why|Pourquoi|Por qué|Perché|Porquê|Waarom|Dlaczego
 result.colors|Farben|Colours|Couleurs|Colores|Colori|Cores|Kleuren|Kolory
 result.coherence|Zusammenspiel|Harmony|Ensemble|Conjunto|Insieme|Conjunto|Samenspel|Całość
@@ -306,7 +307,7 @@ balance.empty.sub|Leg Teile in den Schrank und tippe morgens auf „Trage ich he
 balance.cost|Einmal anziehen kostet dich im Schnitt %@.|Wearing something once costs you %@ on average.|Chaque port vous coûte en moyenne %@.|Cada uso te cuesta de media %@.|Ogni volta che indossi un capo ti costa in media %@.|Cada utilização custa-lhe em média %@.|Eén keer dragen kost je gemiddeld %@.|Jedno noszenie kosztuje Cię średnio %@.
 balance.cost.none|Trag bei ein paar Teilen den Kaufpreis ein, dann siehst du, was einmal anziehen kostet.|Add the price of a few items to see what wearing them once costs.|Ajoutez le prix de quelques vêtements pour voir ce que coûte chaque port.|Añade el precio de algunas prendas para ver cuánto cuesta cada uso.|Aggiungi il prezzo di qualche capo per vedere quanto costa ogni utilizzo.|Adicione o preço de algumas peças para ver quanto custa cada utilização.|Vul bij een paar stukken de prijs in, dan zie je wat één keer dragen kost.|Podaj cenę kilku rzeczy, a zobaczysz, ile kosztuje jedno noszenie.
 balance.resting|Lange nicht getragen|Not worn for a while|Pas portés depuis longtemps|Sin usar desde hace tiempo|Non indossati da tempo|Há muito sem usar|Lang niet gedragen|Dawno nienoszone
-balance.resting.sub|Seit über 90 Tagen im Schrank|In the closet for over 90 days|Au dressing depuis plus de 90 jours|Más de 90 días en el armario|Nell’armadio da oltre 90 giorni|Há mais de 90 dias no armário|Al ruim 90 dagen in de kast|Ponad 90 dni w szafie
+balance.resting.sub|Seit über 90 Tagen nicht getragen|Not worn for over 90 days|Pas porté depuis plus de 90 jours|Sin usar desde hace más de 90 días|Non indossato da oltre 90 giorni|Não usado há mais de 90 dias|Al ruim 90 dagen niet gedragen|Nienoszone od ponad 90 dni
 balance.resting.sub.never|Seit über 90 Tagen oder noch nie|For over 90 days, or never|Depuis plus de 90 jours, ou jamais|Más de 90 días, o nunca|Da oltre 90 giorni, o mai|Há mais de 90 dias, ou nunca|Al ruim 90 dagen, of nog nooit|Ponad 90 dni albo nigdy
 balance.badges|Abzeichen|Badges|Badges|Insignias|Distintivi|Medalhas|Badges|Odznaki
 balance.badges.sub|%d von %d|%d of %d|%d sur %d|%d de %d|%d di %d|%d de %d|%d van %d|%d z %d

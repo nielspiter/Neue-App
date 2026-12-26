@@ -60,8 +60,81 @@ private struct PierceShape<Line: Shape>: Shape {
     }
 }
 
-/// Gezwirnter Faden: weicher Schatten, Grundstrich, darüber helle kurze Striche als Windung. Wo er im Stoff steckt, sitzt ein
-/// kleines Loch mit Schatten. Der Faden bleibt dazwischen durchgehend: Einzelne Stiche gehören nur den Tragetagen.
+/// Die Drehung des Garns: kurze, schräge Bögen quer über den Faden, in festem Abstand am Weg entlang.
+private struct TwistShape<Line: Shape>: Shape {
+    let line: Line
+    let width: CGFloat
+    /// Versatz in Fadenbreiten, damit helle Stränge zwischen den dunklen Rillen liegen.
+    let phase: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        guard width > 0 else { return path }
+        let pitch = width * 1.05
+        for run in line.path(in: rect).runs() {
+            var next = width * phase
+            for index in 1..<max(run.count, 1) {
+                let from = run[index - 1], to = run[index]
+                let dx = to.x - from.x, dy = to.y - from.y
+                let long = (dx * dx + dy * dy).squareRoot()
+                guard long > 0 else { continue }
+                let along = CGVector(dx: dx / long, dy: dy / long)
+                while next <= long {
+                    let middle = CGPoint(x: from.x + along.dx * next, y: from.y + along.dy * next)
+                    addStrand(to: &path, at: middle, along: along)
+                    next += pitch
+                }
+                next -= long
+            }
+        }
+        return path
+    }
+
+    private func addStrand(to path: inout Path, at middle: CGPoint, along: CGVector) {
+        let half = width * 0.5, side = width * 0.42
+        func spot(_ forward: CGFloat, _ across: CGFloat) -> CGPoint {
+            let f = forward * half, a = across * side
+            return CGPoint(x: middle.x + along.dx * f - along.dy * a, y: middle.y + along.dy * f + along.dx * a)
+        }
+        path.move(to: spot(-1, 1))
+        path.addCurve(to: spot(1, -1), control1: spot(-0.2, 0.8), control2: spot(0.2, -0.8))
+    }
+}
+
+extension Path {
+    /// Der Weg als Punktfolgen, je Teilstück eine; Bögen in feine Schritte zerlegt.
+    fileprivate func runs() -> [[CGPoint]] {
+        var out: [[CGPoint]] = []
+        var run: [CGPoint] = []
+        func bend(to end: CGPoint, _ first: CGPoint, _ second: CGPoint) {
+            guard let start = run.last else { return }
+            let steps = 32
+            for step in 1...steps {
+                let t = CGFloat(step) / CGFloat(steps), u = 1 - t
+                let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+                let x1 = a * start.x + b * first.x, x2 = c * second.x + d * end.x
+                let y1 = a * start.y + b * first.y, y2 = c * second.y + d * end.y
+                run.append(CGPoint(x: x1 + x2, y: y1 + y2))
+            }
+        }
+        forEach { element in
+            switch element {
+            case .move(let to):
+                if run.count > 1 { out.append(run) }
+                run = [to]
+            case .line(let to): run.append(to)
+            case .quadCurve(let to, let control): bend(to: to, control, control)
+            case .curve(let to, let first, let second): bend(to: to, first, second)
+            case .closeSubpath: break
+            }
+        }
+        if run.count > 1 { out.append(run) }
+        return out
+    }
+}
+
+/// Faden aus gedrehtem Garn: weicher Schatten, Grundstrich, darüber schräge Rillen und helle Stränge. Wo er im Stoff steckt,
+/// sinkt er weich ein. Der Faden bleibt dazwischen durchgehend: Einzelne Stiche gehören nur den Tragetagen.
 struct Twine<Line: Shape>: View {
     let line: Line
     var width: CGFloat = 3
@@ -76,30 +149,33 @@ struct Twine<Line: Shape>: View {
             line.trim(from: 0, to: drawn)
                 .stroke(Tone.thread, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
                 .shadow(color: Color.black.opacity(0.2), radius: 1.4, x: width * 0.35, y: width * 0.75)
-            line.trim(from: 0, to: drawn)
-                .stroke(Tone.threadLight, style: StrokeStyle(lineWidth: width * 0.62, lineCap: .butt, lineJoin: .round,
-                                                             dash: [width * 0.75, width * 0.7]))
-                .offset(x: -width * 0.1, y: -width * 0.12)
+            strands(phase: 0.5, width: width * 0.2, color: Color.black.opacity(0.3))
+            strands(phase: 1, width: width * 0.34, color: Tone.threadLight.opacity(0.9))
             if !ends.isEmpty { dips }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    /// Unter dem Faden: das Loch und sein weicher Schatten.
+    private func strands(phase: CGFloat, width thin: CGFloat, color: Color) -> some View {
+        TwistShape(line: line, width: width, phase: phase).trim(from: 0, to: drawn)
+            .stroke(color, style: StrokeStyle(lineWidth: thin, lineCap: .round))
+    }
+
+    /// Unter dem Faden: eine weiche Mulde im Stoff, ohne harten Rand.
     private var holes: some View {
-        let shade = CGSize(width: width * 1.9, height: width * 1.6), hole = CGSize(width: width * 1.44, height: width * 1.24)
+        let shade = CGSize(width: width * 2, height: width * 1.6), hole = CGSize(width: width * 1.32, height: width * 1.12)
         return ZStack {
-            PierceShape(line: line, ends: ends, size: shade).fill(Color.black.opacity(0.22)).blur(radius: 1).offset(y: width * 0.25)
-            PierceShape(line: line, ends: ends, size: hole).fill(Color.black.opacity(0.72))
+            PierceShape(line: line, ends: ends, size: shade).fill(Color.black.opacity(0.2)).blur(radius: width * 0.4).offset(y: width * 0.2)
+            PierceShape(line: line, ends: ends, size: hole).fill(Color.black.opacity(0.5)).blur(radius: width * 0.14)
         }
         .opacity(Double(drawn))
     }
 
-    /// Über dem Faden: Seine Spitze liegt schon im Schatten des Lochs.
+    /// Über dem Faden: Seine Spitze liegt schon im Schatten der Mulde und läuft weich aus.
     private var dips: some View {
-        PierceShape(line: line, ends: ends, size: CGSize(width: width, height: width))
-            .fill(Color(hex: 0x5A0B0D).opacity(0.55))
+        PierceShape(line: line, ends: ends, size: CGSize(width: width * 1.1, height: width))
+            .fill(Color(hex: 0x5A0B0D).opacity(0.5)).blur(radius: width * 0.18)
             .opacity(Double(drawn))
     }
 }
@@ -157,6 +233,14 @@ enum ThreadRow {
         guard let right else { return path }
         path.move(to: CGPoint(x: last.x + reach[reach.count - 1], y: last.y))
         path.addSag(to: CGPoint(x: right, y: last.y - 6), by: 12)
+        return path
+    }
+
+    /// Ein einzelner durchhängender Bogen von einem Teil zum anderen.
+    static func link(from start: CGPoint, to end: CGPoint, sag: CGFloat) -> Path {
+        var path = Path()
+        path.move(to: start)
+        path.addSag(to: end, by: sag)
         return path
     }
 }

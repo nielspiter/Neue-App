@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Voeg stukken toe en tik ’s ochtends op ‘Dit draag ik vandaag’.";
 "balance.note" = "Telt wat je de laatste 90 dagen droeg. Nieuwe stukken tellen twee weken mee.";
 "balance.resting" = "Lang niet gedragen";
-"balance.resting.sub" = "Al ruim 90 dagen in de kast";
+"balance.resting.sub" = "Al ruim 90 dagen niet gedragen";
 "balance.resting.sub.never" = "Al ruim 90 dagen, of nog nooit";
 "balance.share" = "Delen";
 "balance.share.text" = "Ik draag %d van de %d stuks in mijn kast. Geteld met Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Voorbeeld, geen echte analyse";
 "result.improve" = "Nog een idee";
 "result.inCloset" = "In je kast: %@";
+"result.instead" = "in plaats van";
 "result.leave.body" = "Deze foto is al bekeken. Als je sluit, ben je het resultaat kwijt.";
 "result.leave.title" = "Sluiten zonder opslaan?";
 "result.leave.yes" = "Weggooien";

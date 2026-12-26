@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Ajoutez des vêtements et touchez « Je porte ça aujourd’hui » le matin.";
 "balance.note" = "Compte ce que vous avez porté ces 90 derniers jours. Les nouveautés comptent pendant deux semaines.";
 "balance.resting" = "Pas portés depuis longtemps";
-"balance.resting.sub" = "Au dressing depuis plus de 90 jours";
+"balance.resting.sub" = "Pas porté depuis plus de 90 jours";
 "balance.resting.sub.never" = "Depuis plus de 90 jours, ou jamais";
 "balance.share" = "Partager";
 "balance.share.text" = "Je porte %d vêtements sur les %d de mon dressing. Compté avec Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Exemple, pas une vraie analyse";
 "result.improve" = "Une autre idée";
 "result.inCloset" = "Dans votre dressing : %@";
+"result.instead" = "au lieu de";
 "result.leave.body" = "Cette photo a déjà été vérifiée. Si vous fermez, le résultat est perdu.";
 "result.leave.title" = "Fermer sans enregistrer ?";
 "result.leave.yes" = "Abandonner";

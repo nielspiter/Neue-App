@@ -53,11 +53,11 @@ struct BalanceView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head
-                    MonthCalendar(events: events, garments: garments).padding(.top, 14)
-                    Hairline().padding(.top, 10)
+                    MonthCalendar(events: events, garments: garments).padding(.top, 8)
+                    Hairline().padding(.top, 4)
                     if !resting.isEmpty { restingRow }
                     if let step = nextStep {
-                        SectionTitle(T("road.title")).padding(.top, 28)
+                        SectionTitle(T("road.title")).padding(.top, 18)
                         Button(action: step.action) { TapRow(title: step.title, detail: step.detail) }
                     }
                     NavigationLink { BadgesView() } label: {
@@ -119,11 +119,11 @@ struct BalanceView: View {
                 }
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if !big { Spacer(minLength: 0) }
-                HStack(spacing: 14) {
-                    ForEach(Array(resting.prefix(2).reversed())) { garment in GarmentPiece(garment: garment).frame(width: 42, height: 68) }
+                HStack(spacing: 10) {
+                    ForEach(Array(resting.prefix(2).reversed())) { garment in GarmentPiece(garment: garment).frame(width: 36, height: 56) }
                 }
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .overlay(alignment: .bottom) { Hairline() }
@@ -150,14 +150,13 @@ struct BalanceView: View {
 }
 
 /// Der Monat am Faden: an jedem eingetragenen Tag hängt die getragene Kombi. Der Faden verbindet nur getragene Tage, die
-/// aufeinander folgen; freie Tage bleiben leer. Antippen zeigt, was es war.
+/// aufeinander folgen; freie Tage bleiben leer. Die laufende Woche steht groß, leere Wochen sind nur eine Zeile Zahlen.
+/// Antippen zeigt, was es war, und macht dessen Woche groß.
 struct MonthCalendar: View {
     let events: [WearEvent]
     let garments: [Garment]
     @State private var month = Date.now
     @State private var selectedDay: Int?
-
-    static let rowHeight: CGFloat = 82
 
     private var isCurrent: Bool { Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) }
 
@@ -172,7 +171,7 @@ struct MonthCalendar: View {
 
     var body: some View {
         let days = BalanceMath.lastOfDay(events.map { ($0.date, $0.garmentIDs) }, in: month)
-        let plan = MonthPlan(layout: WearCalendar.layout(for: month), worn: Set(days.keys), today: today)
+        let plan = MonthPlan(layout: WearCalendar.layout(for: month), worn: Set(days.keys), today: today, selected: selectedDay)
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 0) {
                 SectionTitle(month.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)).capitalizedFirst)
@@ -187,7 +186,7 @@ struct MonthCalendar: View {
             }
             .accessibilityHidden(true)
             GeometryReader { geo in grid(plan, days: days, column: geo.size.width / 7) }
-                .frame(height: CGFloat(plan.rows) * Self.rowHeight)
+                .frame(height: plan.height)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             if days.isEmpty {
                 Text(T("month.empty")).font(Face.small).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
@@ -218,25 +217,34 @@ struct MonthCalendar: View {
     private func grid(_ plan: MonthPlan, days: [Int: [UUID]], column: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             ForEach(1...plan.count, id: \.self) { day in
-                cell(day, ids: days[day], isToday: day == today)
-                    .frame(width: column, height: Self.rowHeight, alignment: .top)
-                    .offset(x: CGFloat(plan.column(day)) * column, y: CGFloat(plan.row(day)) * Self.rowHeight)
+                let week = plan.weeks[plan.row(day)]
+                cell(day, ids: days[day], isToday: day == today, week: week)
+                    .frame(width: column, height: week.height, alignment: .top)
+                    .offset(x: CGFloat(plan.column(day)) * column, y: week.top)
             }
-            // Über den Kombis: Der Faden sticht in jede Hose ein und kommt dort wieder heraus.
-            Twine(line: ThreadPath(line: plan.thread(column: column, row: Self.rowHeight)), width: 2.6, ends: .both)
-            if let today, plan.worn.contains(today) {
-                // Heute schon eingetragen: Die Nadel steckt am heutigen Tag; am rechten Rand zeigt sie nach links. Der Faden läuft bis ins Öhr.
-                let right = plan.column(today) >= 6
-                let middle = (CGFloat(plan.column(today)) + 0.5) * column, top = CGFloat(plan.row(today)) * Self.rowHeight
-                let start = CGPoint(x: middle, y: top + MonthPlan.threadLine)
-                let head = CGPoint(x: middle + (right ? -20 : 20), y: start.y + 1), angle: Double = right ? 186 : -6
-                Twine(line: ThreadPath(line: Path { path in
-                    path.move(to: start)
-                    path.addCurve(to: head, control1: CGPoint(x: middle + (right ? -7 : 7), y: start.y + 1),
-                                  control2: Needle.before(head, angle: angle, by: 7))
-                }), width: 2.6, ends: .start)
-                Needle(x: head.x, y: head.y, angle: angle, length: 58, width: 3.8)
-            }
+            // Der Faden geht von Hosenseite zu Hosenseite, nie quer über eine Hose.
+            Twine(line: ThreadPath(line: plan.thread(column: column)), width: Self.threadWidth, ends: .both)
+            if let today, plan.worn.contains(today) { needle(plan, today: today, column: column) }
+        }
+    }
+
+    private static let threadWidth: CGFloat = 1.6
+
+    /// Heute schon eingetragen: Die Nadel hängt an der heutigen Kombi. Am rechten Rand hängt sie nach unten, damit sie auf der
+    /// Seite bleibt und die Kombi von gestern frei lässt.
+    private func needle(_ plan: MonthPlan, today: Int, column: CGFloat) -> some View {
+        let week = plan.weeks[plan.row(today)], isLast = plan.column(today) >= 6
+        let start = CGPoint(x: (CGFloat(plan.column(today)) + 0.5) * column + week.reach, y: week.line)
+        let head = CGPoint(x: start.x + 10, y: start.y + (isLast ? 5 : 1))
+        let angle: Double = isLast ? 82 : -6
+        let long: CGFloat = week.isLarge ? 36 : 22
+        let line = Path { path in
+            path.move(to: start)
+            path.addCurve(to: head, control1: CGPoint(x: start.x + 5, y: start.y), control2: Needle.before(head, angle: angle, by: 5))
+        }
+        return ZStack(alignment: .topLeading) {
+            Twine(line: ThreadPath(line: line), width: Self.threadWidth, ends: .start)
+            Needle(x: head.x, y: head.y, angle: angle, length: long, width: 2.8)
         }
     }
 
@@ -247,21 +255,21 @@ struct MonthCalendar: View {
         .buttonStyle(.plain).accessibilityLabel(label)
     }
 
-    private func cell(_ day: Int, ids: [UUID]?, isToday: Bool) -> some View {
+    private func cell(_ day: Int, ids: [UUID]?, isToday: Bool, week: MonthPlan.Week) -> some View {
         let on = selectedDay == day
         return Button {
             Haptics.tick()
             withAnimation(.snappy) { selectedDay = on ? nil : day }
         } label: {
             // Abstand, damit der Kragen den dunklen Kreis von heute nicht berührt.
-            VStack(spacing: 4) {
+            VStack(spacing: week.gap) {
                 Text(verbatim: "\(day)").font(ids == nil ? Face.small : Face.smallStrong).monospacedDigit()
                     .foregroundStyle(isToday ? Tone.onInk : (ids == nil ? Tone.muted : Tone.ink))
                     .underline(on && !isToday)
-                    .frame(width: 28, height: 26)
+                    .frame(width: 28, height: MonthPlan.number)
                     .background(isToday ? Tone.ink : Color.clear, in: Circle())
                 if let ids {
-                    OutfitFigure(pieces: pieces(ids).map { FigurePiece($0, side: 200) }, height: 52, showsShoes: false)
+                    OutfitFigure(pieces: pieces(ids).map { FigurePiece($0, side: 200) }, height: week.figure, showsShoes: false)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).contentShape(Rectangle())
@@ -283,37 +291,76 @@ struct MonthCalendar: View {
 
 /// Lage der Tage im Monat und der Weg des Fadens.
 struct MonthPlan {
+    /// Eine Zeile des Monats.
+    struct Week {
+        let top: CGFloat
+        let height: CGFloat
+        /// Höhe einer Figur, 0 in einer Woche ohne Eintrag.
+        let figure: CGFloat
+        let gap: CGFloat
+        let isLarge: Bool
+
+        private var scale: CGFloat { figure / StagePlan.bare }
+        /// Höhe des Fadens im Monat: an der Hüfte der Hose, unter Hemdsaum und Manschetten.
+        var line: CGFloat { top + MonthPlan.number + gap + 270 * scale }
+        /// Von der Mitte der Figur bis zur Seite der Hose, wo der Faden im Stoff steckt.
+        var reach: CGFloat { 52 * scale }
+    }
+
+    /// Höhe der Zahl eines Tages.
+    static let number: CGFloat = 26
+
+    let weeks: [Week]
     let leading: Int
     let count: Int
     let worn: Set<Int>
     /// Bis hierher läuft der Faden: heute, in vergangenen Monaten der letzte getragene Tag.
     let end: Int
 
-    init(layout: (leading: Int, count: Int), worn: Set<Int>, today: Int?) {
-        leading = layout.leading
-        count = max(layout.count, 1)
+    init(layout: (leading: Int, count: Int), worn: Set<Int>, today: Int?, selected: Int? = nil) {
+        let leading = layout.leading, count = max(layout.count, 1)
+        self.leading = leading
+        self.count = count
         self.worn = worn
         end = worn.isEmpty ? 0 : (today ?? worn.max() ?? 0)
+        func row(_ day: Int) -> Int { (leading + day - 1) / 7 }
+        let filled = Set(worn.map(row))
+        let current = today.map(row).flatMap { filled.contains($0) ? $0 : nil }
+        let large = selected.map(row) ?? current ?? filled.max()
+        var top: CGFloat = 0
+        var list: [Week] = []
+        for index in 0...row(count) {
+            let isLarge = index == large
+            let week: Week
+            if !filled.contains(index) {
+                week = Week(top: top, height: 30, figure: 0, gap: 0, isLarge: false)
+            } else if isLarge {
+                week = Week(top: top, height: 110, figure: 84, gap: 4, isLarge: true)
+            } else {
+                week = Week(top: top, height: 76, figure: 52, gap: 2, isLarge: false)
+            }
+            list.append(week)
+            top += week.height
+        }
+        weeks = list
     }
 
+    var height: CGFloat { weeks.reduce(0) { $0 + $1.height } }
     var rows: Int { (leading + count - 1) / 7 + 1 }
     func column(_ day: Int) -> Int { (leading + day - 1) % 7 }
     func row(_ day: Int) -> Int { (leading + day - 1) / 7 }
 
-    /// Höhe des Fadens im Feld eines Tages: an der Hüfte der Hose, unter Hemdsaum und Manschetten.
-    static let threadLine: CGFloat = 55.5
-
     /// Der Faden läuft nur zwischen zwei getragenen Tagen derselben Woche.
     func isLinked(after day: Int) -> Bool { column(day) < 6 && worn.contains(day) && worn.contains(day + 1) && day < end }
 
-    func thread(column width: CGFloat, row height: CGFloat) -> Path {
+    func thread(column width: CGFloat) -> Path {
         var path = Path()
         guard end > 1 else { return path }
         for day in 1..<end where isLinked(after: day) {
+            let week = weeks[row(day)]
             let x = (CGFloat(column(day)) + 0.5) * width
-            let y = CGFloat(row(day)) * height + Self.threadLine
-            path.move(to: CGPoint(x: x, y: y))
-            path.addLine(to: CGPoint(x: x + width, y: y))
+            path.move(to: CGPoint(x: x + week.reach, y: week.line))
+            path.addLine(to: CGPoint(x: x + width - week.reach, y: week.line))
         }
         return path
     }

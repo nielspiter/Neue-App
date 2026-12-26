@@ -81,18 +81,19 @@ extension View {
         }
     }
 
-    /// Dunkle Kleidung auf dunklem Grund: kaum merklich aufgehellt, ohne Schein am Rand. Schwarz bleibt schwarz.
-    func liftedInDark() -> some View { modifier(DarkLift()) }
+    /// Dunkle Kleidung auf dunklem Grund: ein feiner heller Rand um den Umriss. Die Farbe bleibt, Schwarz bleibt schwarz.
+    func rimmedInDark() -> some View { modifier(DarkRim()) }
 
     /// Seitenfarbe bis an alle Ränder.
     func pageGround() -> some View { background(Tone.page.ignoresSafeArea()) }
 }
 
-private struct DarkLift: ViewModifier {
+private struct DarkRim: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        content.brightness(scheme == .dark ? 0.08 : 0)
+        let rim = scheme == .dark ? Color(hex: 0xC9CDD4) : Color.clear
+        content.shadow(color: rim, radius: 0.7).shadow(color: rim, radius: 0.7)
     }
 }
 

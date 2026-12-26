@@ -384,8 +384,8 @@ private struct ShopAndHome: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
-                    picture("teil-tasche").liftedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
-                    picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
+                    picture("teil-tasche").rimmedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
+                    picture("teil-kleid").frame(width: 85, height: 172).offset(x: Self.dressLeft(in: w), y: 0)
                     Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4, ends: .both)
                 }
             }
@@ -396,21 +396,26 @@ private struct ShopAndHome: View {
             } else {
                 HStack(alignment: .top, spacing: 12) {
                     shop.frame(maxWidth: .infinity, alignment: .leading)
-                    home.frame(width: 133, alignment: .leading)
+                    home.frame(width: Self.homeWidth)
                 }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var shop: some View { caption(T("paywall.shop"), T("paywall.shop.sub")) }
-    private var home: some View { caption(T("paywall.home"), T("paywall.home.sub")) }
+    /// Spalte ganz rechts; Kleid und Beschriftung stehen beide in ihrer Mitte.
+    private static let homeWidth: CGFloat = 133
+    private static func dressLeft(in width: CGFloat) -> CGFloat { width - homeWidth / 2 - 42.5 }
 
-    private func caption(_ title: String, _ sub: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private var shop: some View { caption(T("paywall.shop"), T("paywall.shop.sub"), .leading) }
+    private var home: some View { caption(T("paywall.home"), T("paywall.home.sub"), typeSize.isAccessibilitySize ? .leading : .center) }
+
+    private func caption(_ title: String, _ sub: String, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 0) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
             Text(sub).font(.subheadline).foregroundStyle(Tone.muted)
         }
+        .multilineTextAlignment(side == .center ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -422,7 +427,7 @@ private struct ShopAndHome: View {
     /// Aus der Tasche heraus, unten herum und in den Rock des Kleids hinein.
     private static func thread(in width: CGFloat) -> Path {
         var path = Path()
-        let end = CGPoint(x: width * 0.68 + 24, y: 120)
+        let end = CGPoint(x: dressLeft(in: width) + 24, y: 120)
         path.move(to: CGPoint(x: 98, y: 146))
         path.addCurve(to: end, control1: CGPoint(x: 142, y: 192), control2: CGPoint(x: end.x - 60, y: 156))
         return path

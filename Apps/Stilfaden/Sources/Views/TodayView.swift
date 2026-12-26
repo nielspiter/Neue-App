@@ -399,7 +399,8 @@ struct TodayView: View {
             } else {
                 Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
             }
-            Button { start(.addPiece) } label: { Text(T("add.photo")).frame(maxWidth: .infinity) }.buttonStyle(TextButtonStyle())
+            Button { start(.addPiece) } label: { Text(T("add.photo")).frame(maxWidth: .infinity) }
+                .buttonStyle(PillButtonStyle(fill: Tone.soft))
         }
         .fixedSize(horizontal: false, vertical: true)
     }

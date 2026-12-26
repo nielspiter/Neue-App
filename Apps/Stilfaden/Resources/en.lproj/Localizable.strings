@@ -54,7 +54,7 @@
 "balance.empty.sub" = "Add items to your closet and tap “Wear today” in the morning.";
 "balance.note" = "Counts what you wore in the last 90 days. New items count for their first two weeks.";
 "balance.resting" = "Not worn for a while";
-"balance.resting.sub" = "In the closet for over 90 days";
+"balance.resting.sub" = "Not worn for over 90 days";
 "balance.resting.sub.never" = "For over 90 days, or never";
 "balance.share" = "Share";
 "balance.share.text" = "I wear %d of the %d items in my closet. Counted with Stilfaden.";
@@ -321,6 +321,7 @@
 "result.demo" = "Example, not a real analysis";
 "result.improve" = "Another idea";
 "result.inCloset" = "In your closet: %@";
+"result.instead" = "instead of";
 "result.leave.body" = "This photo has already been checked. If you close, the result is gone.";
 "result.leave.title" = "Close without saving?";
 "result.leave.yes" = "Discard";

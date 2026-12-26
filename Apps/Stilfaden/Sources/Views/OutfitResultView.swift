@@ -165,7 +165,7 @@ struct OutfitResultView: View {
             }
             .padding(.horizontal, 24).padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .top, spacing: 0) { topBar.padding(.horizontal, 8).padding(.bottom, 6).background(Tone.page) }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar.padding(.bottom, 6).background(Tone.page) }
         .safeAreaInset(edge: .bottom) { actions }
     }
 
@@ -221,11 +221,13 @@ struct OutfitResultView: View {
             ShareLink(item: Image(uiImage: image), message: Text(ShareSummary.text(shown)),
                       preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
                 Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .medium)).foregroundStyle(Tone.ink)
-                    .frame(width: 44, height: 44).background(barFill, in: Circle())
+                    .frame(width: 44, height: 44).background(barFill, in: Circle()).contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("result.share"))
         }
-        .padding(.horizontal, 16).padding(.top, 6)
+        // Schließen links und Teilen rechts stehen auf den Kanten des Textes darunter.
+        .padding(.horizontal, 24).padding(.top, 6)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
@@ -441,6 +443,7 @@ struct LookLead: View {
 
 /// Die eigentliche Auswertung; auch im Verlauf wiederverwendet.
 struct LookReport: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let analysis: OutfitAnalysis
     let isPiece: Bool
     let garments: [Garment]
@@ -484,43 +487,101 @@ struct LookReport: View {
         }
     }
 
-    /// Der Tausch als Bild: altes und neues Teil auf dem Faden, nur wenn das neue wirklich im Schrank liegt.
+    /// Der Tausch als Bild: Der Faden führt vom Teil, das bleibt, zum neuen. Das alte liegt blass daneben, ohne Faden. Nur wenn das
+    /// neue wirklich im Schrank liegt.
     @ViewBuilder
     private func swap(_ item: Improvement) -> some View {
         if let new = Wardrobe.owned(item.swapTo, in: garments) {
-            let old = Wardrobe.owned(item.swapFrom, in: garments)
-            let detected = analysis.items.first { $0.name.lowercased() == item.swapFrom.lowercased() }
-            HStack(alignment: .bottom, spacing: 0) {
-                if let old {
-                    swapPiece(GarmentPiece(garment: old), name: old.name, tilt: -4)
-                } else if let detected {
-                    swapPiece(GarmentFigure(cut: detected.cut, hex: detected.colorHex), name: detected.name, tilt: -4)
+            let kept = keptItem(for: new, without: item.swapFrom)
+            let big = typeSize.isAccessibilitySize
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            layout {
+                HStack(alignment: .top, spacing: 0) {
+                    if let kept { swapPiece(picture(of: kept), name: Wardrobe.match(kept, in: garments)?.name ?? kept.name) }
+                    swapPiece(GarmentPiece(garment: new), name: new.name)
                 }
-                swapPiece(GarmentPiece(garment: new), name: new.name, tilt: 3)
-            }
-            .overlay(alignment: .top) {
-                GeometryReader { geo in
-                    let count = old == nil && detected == nil ? 1 : 2
-                    Twine(line: ThreadPath(line: Self.thread(count, in: geo.size.width)), width: 3, ends: .both)
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .top) {
+                    GeometryReader { geo in
+                        let line = Self.thread(from: kept?.garmentCategory, to: new.category, in: geo.size.width)
+                        Twine(line: ThreadPath(line: line), width: 3, ends: kept == nil ? .finish : .both)
+                    }
+                    .frame(height: 128)
                 }
-                .frame(height: 128)
+                instead(item.swapFrom).frame(width: big ? nil : 96)
             }
             .padding(.top, 18)
         }
     }
 
-    /// Durch beide Teile hindurch, in halber Höhe der Bilder.
-    private static func thread(_ count: Int, in width: CGFloat) -> Path {
-        let column = width / CGFloat(count)
-        let spots = (0..<count).map { CGPoint(x: column * (CGFloat($0) + 0.5), y: 50) }
-        return ThreadRow.path(spots, reach: spots.map { _ in 11 }, left: -40, right: width + 40)
+    /// Das Teil vom Foto, das zum neuen anbehalten wird.
+    private func keptItem(for new: Garment, without old: String) -> DetectedItem? {
+        let order: [GarmentCategory] = [.top, .bottom, .dress, .outerwear, .shoes]
+        let rest = analysis.items.filter { $0.name.lowercased() != old.lowercased() && $0.garmentCategory != new.category }
+        for category in order {
+            if let found = rest.first(where: { $0.garmentCategory == category }) { return found }
+        }
+        return nil
     }
 
-    private func swapPiece<Picture: View>(_ picture: Picture, name: String, tilt: Double) -> some View {
+    @ViewBuilder
+    private func picture(of item: DetectedItem) -> some View {
+        if let match = Wardrobe.match(item, in: garments) {
+            GarmentPiece(garment: match)
+        } else {
+            GarmentFigure(cut: item.cut, hex: item.colorHex)
+        }
+    }
+
+    /// Das alte Teil: blass, mit „statt“ über dem Namen.
+    @ViewBuilder
+    private func instead(_ name: String) -> some View {
+        let old = Wardrobe.owned(name, in: garments)
+        let detected = analysis.items.first { $0.name.lowercased() == name.lowercased() }
+        if old != nil || detected != nil {
+            VStack(spacing: 8) {
+                Group {
+                    if let old { GarmentPiece(garment: old) } else if let detected { picture(of: detected) }
+                }
+                .frame(height: 128).opacity(0.45)
+                VStack(spacing: 0) {
+                    Text(T("result.instead")).font(Face.smallStrong)
+                    Text(old?.name ?? detected?.name ?? name).font(Face.small).lineLimit(3)
+                }
+                .foregroundStyle(Tone.muted).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Von der Schulter oder Hüfte des bleibenden Teils zur Seite des neuen; ohne bleibendes Teil vom Rand herein.
+    private static func thread(from kept: GarmentCategory?, to new: GarmentCategory, in width: CGFloat) -> Path {
+        let goal = side(of: new)
+        guard let kept else { return ThreadRow.link(from: CGPoint(x: -40, y: goal.height + 10), to: CGPoint(x: width / 2 - goal.width, y: goal.height), sag: 12) }
+        let begin = side(of: kept)
+        let start = CGPoint(x: width * 0.25 + begin.width, y: begin.height)
+        let end = CGPoint(x: width * 0.75 - goal.width, y: goal.height)
+        return ThreadRow.link(from: start, to: end, sag: 16)
+    }
+
+    /// Wo der Faden in einem 128 hohen Bild steckt: Abstand von der Mitte und Höhe.
+    private static func side(of category: GarmentCategory) -> CGSize {
+        switch category {
+        case .top, .outerwear: return CGSize(width: 37, height: 32)
+        case .bottom: return CGSize(width: 19, height: 34)
+        case .dress: return CGSize(width: 11, height: 34)
+        case .shoes: return CGSize(width: 26, height: 66)
+        case .bag: return CGSize(width: 32, height: 84)
+        case .accessory: return CGSize(width: 8, height: 40)
+        }
+    }
+
+    private func swapPiece<Picture: View>(_ picture: Picture, name: String) -> some View {
         VStack(spacing: 8) {
-            picture.frame(height: 128).rotationEffect(.degrees(tilt))
+            picture.frame(height: 128)
             Text(name).font(Face.small).foregroundStyle(Tone.muted).multilineTextAlignment(.center).lineLimit(3)
-                .padding(.horizontal, 6).background(Tone.page)
+                .padding(.horizontal, 6)
         }
         .frame(maxWidth: .infinity)
     }
@@ -638,7 +699,7 @@ struct BuyReport: View {
         let picture = cutout ?? photo
         return Image(uiImage: picture).resizable().scaledToFit()
             .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(picture) ? 0 : 16, style: .continuous))
-            .liftedInDark()
+            .rimmedInDark()
             .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 130 : 162)
             .accessibilityLabel(item.name)
     }
