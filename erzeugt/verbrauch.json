@@ -2815,5 +2815,680 @@
    "quality",
    "size"
   ]
+ },
+ "zimmer-0": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1200,
+   "input_tokens_details": {
+    "image_tokens": 1102,
+    "text_tokens": 98
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 2829
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-nur-wand": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1503,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 51
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3132
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-nur-vorhang": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1505,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 53
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3134
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-nur-tisch": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1502,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 50
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3131
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-nur-lampe": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1500,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 48
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3129
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-nur-pflanze": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1522,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 70
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3151
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-schritt-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1505,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 53
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3134
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-schritt-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1502,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 50
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3131
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-schritt-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1500,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 48
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3129
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-schritt-5": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1522,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 70
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3151
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-schlaf": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 51
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 1680
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-kueche": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 45,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 45
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 1674
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-balkon": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 41,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 41
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 1670
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "zimmer-balkon-nachher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1521,
+   "input_tokens_details": {
+    "image_tokens": 1452,
+    "text_tokens": 69
+   },
+   "output_tokens": 1629,
+   "output_tokens_details": {
+    "image_tokens": 1629,
+    "text_tokens": 0
+   },
+   "total_tokens": 3150
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fund-brett": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1455
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "fonotinta-gespraech": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 82,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 82
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1454
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-trost": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 46,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 46
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1418
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-angst": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 44,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 44
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1416
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-hoffnung": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 38,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 38
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1410
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "lucevia-dank": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 40,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 40
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1412
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1574,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 38
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2946
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "sepalio-spaeter": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1614,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 78
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2986
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-b1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 60,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 60
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1432
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "laechel-c1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 56,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 56
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 1428
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "wand-schrank-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1580,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 44
+   },
+   "output_tokens": 1372,
+   "output_tokens_details": {
+    "image_tokens": 1372,
+    "text_tokens": 0
+   },
+   "total_tokens": 2952
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "leichtraum-tisch-nachher": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 1600,
+   "input_tokens_details": {
+    "image_tokens": 1536,
+    "text_tokens": 64
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 3356
+  },
+  "felder": [
+   "images",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-ecke-1": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 70,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 70
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1826
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-ecke-2": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 73,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 73
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1829
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-ecke-3": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1833
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "valtago-ecke-4": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 77,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 77
+   },
+   "output_tokens": 1756,
+   "output_tokens_details": {
+    "image_tokens": 1756,
+    "text_tokens": 0
+   },
+   "total_tokens": 1833
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
